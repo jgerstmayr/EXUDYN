@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-12  07:57:29 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -128,29 +128,43 @@ public: // AUTO:
         d["Vshow"] = (bool)visualizationMarkerBodyCable2DShape->GetShow();
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("bodyNumber") == 0) { return py::cast((ObjectIndex)cMarkerBodyCable2DShape->GetParameters().bodyNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("numberOfSegments") == 0) { return py::cast((Index)cMarkerBodyCable2DShape->GetParameters().numberOfSegments); } //! AUTO: get parameter
-        else if (parameterName.compare("verticalOffset") == 0) { return py::cast((Real)cMarkerBodyCable2DShape->GetParameters().verticalOffset); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationMarkerBodyCable2DShape->GetShow()); } //! AUTO: get parameter
-        else {PyError(STDstring("MarkerBodyCable2DShape::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vshow", 4}, {"bodyNumber", 1}, {"name", 0}, {"numberOfSegments", 2}, {"verticalOffset", 3},
+        };
+        static const ParameterIDTable table = {110, "MarkerBodyCable2DShape", 5, 4, 5, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((ObjectIndex)cMarkerBodyCable2DShape->GetParameters().bodyNumber); //bodyNumber
+        case 2: return py::cast((Index)cMarkerBodyCable2DShape->GetParameters().numberOfSegments); //numberOfSegments
+        case 3: return py::cast((Real)cMarkerBodyCable2DShape->GetParameters().verticalOffset); //verticalOffset
+        case 4: return py::cast((bool)visualizationMarkerBodyCable2DShape->GetShow()); //Vshow
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("bodyNumber") == 0) { EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerBodyCable2DShape->GetParameters().bodyNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("numberOfSegments") == 0) { EPyUtils::FromPython(value, cMarkerBodyCable2DShape->GetParameters().numberOfSegments, EPyUtils::RangeCheck::positive, "MarkerBodyCable2DShape.numberOfSegments"); } //! AUTO: set parameter
-        else if (parameterName.compare("verticalOffset") == 0) { EPyUtils::FromPython(value, cMarkerBodyCable2DShape->GetParameters().verticalOffset, "MarkerBodyCable2DShape.verticalOffset"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerBodyCable2DShape->GetShow(), "MarkerBodyCable2DShape.Vshow"); } //! AUTO: set parameter
-        else {PyError(STDstring("MarkerBodyCable2DShape::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerBodyCable2DShape->GetParameters().bodyNumber); break; //bodyNumber
+        case 2: EPyUtils::FromPython(value, cMarkerBodyCable2DShape->GetParameters().numberOfSegments, EPyUtils::RangeCheck::positive, "MarkerBodyCable2DShape.numberOfSegments"); break; //numberOfSegments
+        case 3: EPyUtils::FromPython(value, cMarkerBodyCable2DShape->GetParameters().verticalOffset, "MarkerBodyCable2DShape.verticalOffset"); break; //verticalOffset
+        case 4: EPyUtils::FromPython(value, visualizationMarkerBodyCable2DShape->GetShow(), "MarkerBodyCable2DShape.Vshow"); break; //Vshow
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCMarker()->ParametersHaveChanged();
     }
 

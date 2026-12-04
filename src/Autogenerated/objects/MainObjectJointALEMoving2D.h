@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -148,43 +148,59 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectJointALEMoving2D->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointALEMoving2D->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("slidingMarkerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointALEMoving2D->GetParameters().slidingMarkerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("slidingMarkerOffsets") == 0) { return EPyUtils::ToPython(cObjectJointALEMoving2D->GetParameters().slidingMarkerOffsets); } //! AUTO: get parameter
-        else if (parameterName.compare("slidingOffset") == 0) { return py::cast((Real)cObjectJointALEMoving2D->GetParameters().slidingOffset); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectJointALEMoving2D->GetParameters().nodeNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("usePenaltyFormulation") == 0) { return py::cast((bool)cObjectJointALEMoving2D->GetParameters().usePenaltyFormulation); } //! AUTO: get parameter
-        else if (parameterName.compare("penaltyStiffness") == 0) { return py::cast((Real)cObjectJointALEMoving2D->GetParameters().penaltyStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectJointALEMoving2D->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectJointALEMoving2D->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VdrawSize") == 0) { return py::cast((float)visualizationObjectJointALEMoving2D->GetDrawSize()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectJointALEMoving2D->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectJointALEMoving2D::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 11}, {"VdrawSize", 10}, {"Vshow", 9}, {"activeConnector", 8}, {"markerNumbers", 1},
+            {"name", 0}, {"nodeNumbers", 5}, {"penaltyStiffness", 7}, {"slidingMarkerNumbers", 2},
+            {"slidingMarkerOffsets", 3}, {"slidingOffset", 4}, {"usePenaltyFormulation", 6},
+        };
+        static const ParameterIDTable table = {93, "ObjectJointALEMoving2D", 12, 9, 12, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointALEMoving2D->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointALEMoving2D->GetParameters().slidingMarkerNumbers)); //slidingMarkerNumbers
+        case 3: return EPyUtils::ToPython(cObjectJointALEMoving2D->GetParameters().slidingMarkerOffsets); //slidingMarkerOffsets
+        case 4: return py::cast((Real)cObjectJointALEMoving2D->GetParameters().slidingOffset); //slidingOffset
+        case 5: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectJointALEMoving2D->GetParameters().nodeNumbers)); //nodeNumbers
+        case 6: return py::cast((bool)cObjectJointALEMoving2D->GetParameters().usePenaltyFormulation); //usePenaltyFormulation
+        case 7: return py::cast((Real)cObjectJointALEMoving2D->GetParameters().penaltyStiffness); //penaltyStiffness
+        case 8: return py::cast((bool)cObjectJointALEMoving2D->GetParameters().activeConnector); //activeConnector
+        case 9: return py::cast((bool)visualizationObjectJointALEMoving2D->GetShow()); //Vshow
+        case 10: return py::cast((float)visualizationObjectJointALEMoving2D->GetDrawSize()); //VdrawSize
+        case 11: return py::cast(EPyUtils::ToPythonMember(visualizationObjectJointALEMoving2D->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointALEMoving2D->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("slidingMarkerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointALEMoving2D->GetParameters().slidingMarkerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("slidingMarkerOffsets") == 0) { EPyUtils::FromPython(value, cObjectJointALEMoving2D->GetParameters().slidingMarkerOffsets, "ObjectJointALEMoving2D.slidingMarkerOffsets"); } //! AUTO: set parameter
-        else if (parameterName.compare("slidingOffset") == 0) { EPyUtils::FromPython(value, cObjectJointALEMoving2D->GetParameters().slidingOffset, "ObjectJointALEMoving2D.slidingOffset"); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectJointALEMoving2D->GetParameters().nodeNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("usePenaltyFormulation") == 0) { EPyUtils::FromPython(value, cObjectJointALEMoving2D->GetParameters().usePenaltyFormulation, "ObjectJointALEMoving2D.usePenaltyFormulation"); } //! AUTO: set parameter
-        else if (parameterName.compare("penaltyStiffness") == 0) { EPyUtils::FromPython(value, cObjectJointALEMoving2D->GetParameters().penaltyStiffness, "ObjectJointALEMoving2D.penaltyStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectJointALEMoving2D->GetParameters().activeConnector, "ObjectJointALEMoving2D.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectJointALEMoving2D->GetShow(), "ObjectJointALEMoving2D.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VdrawSize") == 0) { EPyUtils::FromPython(value, visualizationObjectJointALEMoving2D->GetDrawSize(), "ObjectJointALEMoving2D.VdrawSize"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectJointALEMoving2D->GetColor(), "ObjectJointALEMoving2D.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectJointALEMoving2D::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointALEMoving2D->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointALEMoving2D->GetParameters().slidingMarkerNumbers); break; //slidingMarkerNumbers
+        case 3: EPyUtils::FromPython(value, cObjectJointALEMoving2D->GetParameters().slidingMarkerOffsets, "ObjectJointALEMoving2D.slidingMarkerOffsets"); break; //slidingMarkerOffsets
+        case 4: EPyUtils::FromPython(value, cObjectJointALEMoving2D->GetParameters().slidingOffset, "ObjectJointALEMoving2D.slidingOffset"); break; //slidingOffset
+        case 5: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectJointALEMoving2D->GetParameters().nodeNumbers); break; //nodeNumbers
+        case 6: EPyUtils::FromPython(value, cObjectJointALEMoving2D->GetParameters().usePenaltyFormulation, "ObjectJointALEMoving2D.usePenaltyFormulation"); break; //usePenaltyFormulation
+        case 7: EPyUtils::FromPython(value, cObjectJointALEMoving2D->GetParameters().penaltyStiffness, "ObjectJointALEMoving2D.penaltyStiffness"); break; //penaltyStiffness
+        case 8: EPyUtils::FromPython(value, cObjectJointALEMoving2D->GetParameters().activeConnector, "ObjectJointALEMoving2D.activeConnector"); break; //activeConnector
+        case 9: EPyUtils::FromPython(value, visualizationObjectJointALEMoving2D->GetShow(), "ObjectJointALEMoving2D.Vshow"); break; //Vshow
+        case 10: EPyUtils::FromPython(value, visualizationObjectJointALEMoving2D->GetDrawSize(), "ObjectJointALEMoving2D.VdrawSize"); break; //VdrawSize
+        case 11: EPyUtils::FromPython(value, visualizationObjectJointALEMoving2D->GetColor(), "ObjectJointALEMoving2D.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

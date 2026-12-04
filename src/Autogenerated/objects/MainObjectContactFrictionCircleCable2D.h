@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-24  08:49:06 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -158,53 +158,71 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectContactFrictionCircleCable2D->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectContactFrictionCircleCable2D->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectContactFrictionCircleCable2D->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("numberOfContactSegments") == 0) { return py::cast((Index)cObjectContactFrictionCircleCable2D->GetParameters().numberOfContactSegments); } //! AUTO: get parameter
-        else if (parameterName.compare("contactStiffness") == 0) { return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().contactStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("contactDamping") == 0) { return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().contactDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("frictionVelocityPenalty") == 0) { return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().frictionVelocityPenalty); } //! AUTO: get parameter
-        else if (parameterName.compare("frictionStiffness") == 0) { return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().frictionStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("frictionCoefficient") == 0) { return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().frictionCoefficient); } //! AUTO: get parameter
-        else if (parameterName.compare("circleRadius") == 0) { return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().circleRadius); } //! AUTO: get parameter
-        else if (parameterName.compare("useSegmentNormals") == 0) { return py::cast((bool)cObjectContactFrictionCircleCable2D->GetParameters().useSegmentNormals); } //! AUTO: get parameter
-        else if (parameterName.compare("offset") == 0) { return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().offset); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectContactFrictionCircleCable2D->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectContactFrictionCircleCable2D->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VshowContactCircle") == 0) { return py::cast((bool)visualizationObjectContactFrictionCircleCable2D->GetShowContactCircle()); } //! AUTO: get parameter
-        else if (parameterName.compare("VdrawSize") == 0) { return py::cast((float)visualizationObjectContactFrictionCircleCable2D->GetDrawSize()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectContactFrictionCircleCable2D->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectContactFrictionCircleCable2D::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 16}, {"VdrawSize", 15}, {"Vshow", 13}, {"VshowContactCircle", 14},
+            {"activeConnector", 12}, {"circleRadius", 9}, {"contactDamping", 5}, {"contactStiffness", 4},
+            {"frictionCoefficient", 8}, {"frictionStiffness", 7}, {"frictionVelocityPenalty", 6},
+            {"markerNumbers", 1}, {"name", 0}, {"nodeNumber", 2}, {"numberOfContactSegments", 3}, {"offset", 11},
+            {"useSegmentNormals", 10},
+        };
+        static const ParameterIDTable table = {62, "ObjectContactFrictionCircleCable2D", 17, 13, 17, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectContactFrictionCircleCable2D->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((NodeIndex)cObjectContactFrictionCircleCable2D->GetParameters().nodeNumber); //nodeNumber
+        case 3: return py::cast((Index)cObjectContactFrictionCircleCable2D->GetParameters().numberOfContactSegments); //numberOfContactSegments
+        case 4: return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().contactStiffness); //contactStiffness
+        case 5: return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().contactDamping); //contactDamping
+        case 6: return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().frictionVelocityPenalty); //frictionVelocityPenalty
+        case 7: return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().frictionStiffness); //frictionStiffness
+        case 8: return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().frictionCoefficient); //frictionCoefficient
+        case 9: return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().circleRadius); //circleRadius
+        case 10: return py::cast((bool)cObjectContactFrictionCircleCable2D->GetParameters().useSegmentNormals); //useSegmentNormals
+        case 11: return py::cast((Real)cObjectContactFrictionCircleCable2D->GetParameters().offset); //offset
+        case 12: return py::cast((bool)cObjectContactFrictionCircleCable2D->GetParameters().activeConnector); //activeConnector
+        case 13: return py::cast((bool)visualizationObjectContactFrictionCircleCable2D->GetShow()); //Vshow
+        case 14: return py::cast((bool)visualizationObjectContactFrictionCircleCable2D->GetShowContactCircle()); //VshowContactCircle
+        case 15: return py::cast((float)visualizationObjectContactFrictionCircleCable2D->GetDrawSize()); //VdrawSize
+        case 16: return py::cast(EPyUtils::ToPythonMember(visualizationObjectContactFrictionCircleCable2D->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactFrictionCircleCable2D->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactFrictionCircleCable2D->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("numberOfContactSegments") == 0) { EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().numberOfContactSegments, EPyUtils::RangeCheck::positive, "ObjectContactFrictionCircleCable2D.numberOfContactSegments"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactStiffness") == 0) { EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactFrictionCircleCable2D.contactStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactDamping") == 0) { EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactFrictionCircleCable2D.contactDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("frictionVelocityPenalty") == 0) { EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().frictionVelocityPenalty, EPyUtils::RangeCheck::nonNegative, "ObjectContactFrictionCircleCable2D.frictionVelocityPenalty"); } //! AUTO: set parameter
-        else if (parameterName.compare("frictionStiffness") == 0) { EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().frictionStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactFrictionCircleCable2D.frictionStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("frictionCoefficient") == 0) { EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().frictionCoefficient, EPyUtils::RangeCheck::nonNegative, "ObjectContactFrictionCircleCable2D.frictionCoefficient"); } //! AUTO: set parameter
-        else if (parameterName.compare("circleRadius") == 0) { EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().circleRadius, EPyUtils::RangeCheck::nonNegative, "ObjectContactFrictionCircleCable2D.circleRadius"); } //! AUTO: set parameter
-        else if (parameterName.compare("useSegmentNormals") == 0) { EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().useSegmentNormals, "ObjectContactFrictionCircleCable2D.useSegmentNormals"); } //! AUTO: set parameter
-        else if (parameterName.compare("offset") == 0) { EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().offset, "ObjectContactFrictionCircleCable2D.offset"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().activeConnector, "ObjectContactFrictionCircleCable2D.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectContactFrictionCircleCable2D->GetShow(), "ObjectContactFrictionCircleCable2D.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VshowContactCircle") == 0) { EPyUtils::FromPython(value, visualizationObjectContactFrictionCircleCable2D->GetShowContactCircle(), "ObjectContactFrictionCircleCable2D.VshowContactCircle"); } //! AUTO: set parameter
-        else if (parameterName.compare("VdrawSize") == 0) { EPyUtils::FromPython(value, visualizationObjectContactFrictionCircleCable2D->GetDrawSize(), "ObjectContactFrictionCircleCable2D.VdrawSize"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectContactFrictionCircleCable2D->GetColor(), "ObjectContactFrictionCircleCable2D.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectContactFrictionCircleCable2D::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactFrictionCircleCable2D->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactFrictionCircleCable2D->GetParameters().nodeNumber); break; //nodeNumber
+        case 3: EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().numberOfContactSegments, EPyUtils::RangeCheck::positive, "ObjectContactFrictionCircleCable2D.numberOfContactSegments"); break; //numberOfContactSegments
+        case 4: EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactFrictionCircleCable2D.contactStiffness"); break; //contactStiffness
+        case 5: EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactFrictionCircleCable2D.contactDamping"); break; //contactDamping
+        case 6: EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().frictionVelocityPenalty, EPyUtils::RangeCheck::nonNegative, "ObjectContactFrictionCircleCable2D.frictionVelocityPenalty"); break; //frictionVelocityPenalty
+        case 7: EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().frictionStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactFrictionCircleCable2D.frictionStiffness"); break; //frictionStiffness
+        case 8: EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().frictionCoefficient, EPyUtils::RangeCheck::nonNegative, "ObjectContactFrictionCircleCable2D.frictionCoefficient"); break; //frictionCoefficient
+        case 9: EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().circleRadius, EPyUtils::RangeCheck::nonNegative, "ObjectContactFrictionCircleCable2D.circleRadius"); break; //circleRadius
+        case 10: EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().useSegmentNormals, "ObjectContactFrictionCircleCable2D.useSegmentNormals"); break; //useSegmentNormals
+        case 11: EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().offset, "ObjectContactFrictionCircleCable2D.offset"); break; //offset
+        case 12: EPyUtils::FromPython(value, cObjectContactFrictionCircleCable2D->GetParameters().activeConnector, "ObjectContactFrictionCircleCable2D.activeConnector"); break; //activeConnector
+        case 13: EPyUtils::FromPython(value, visualizationObjectContactFrictionCircleCable2D->GetShow(), "ObjectContactFrictionCircleCable2D.Vshow"); break; //Vshow
+        case 14: EPyUtils::FromPython(value, visualizationObjectContactFrictionCircleCable2D->GetShowContactCircle(), "ObjectContactFrictionCircleCable2D.VshowContactCircle"); break; //VshowContactCircle
+        case 15: EPyUtils::FromPython(value, visualizationObjectContactFrictionCircleCable2D->GetDrawSize(), "ObjectContactFrictionCircleCable2D.VdrawSize"); break; //VdrawSize
+        case 16: EPyUtils::FromPython(value, visualizationObjectContactFrictionCircleCable2D->GetColor(), "ObjectContactFrictionCircleCable2D.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

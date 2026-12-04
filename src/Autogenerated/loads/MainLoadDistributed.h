@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-24  14:48:52 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -134,35 +134,50 @@ public: // AUTO:
         d["Vshow"] = (bool)visualizationLoadDistributed->GetShow();
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumber") == 0) { return py::cast((MarkerIndex)cLoadDistributed->GetParameters().markerNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("distributedLoadType") == 0) { return py::cast((DistributedLoadType)cLoadDistributed->GetParameters().distributedLoadType); } //! AUTO: get parameter
-        else if (parameterName.compare("parameters") == 0) { return EPyUtils::ToPython(cLoadDistributed->GetParameters().parameters); } //! AUTO: get parameter
-        else if (parameterName.compare("pointWeight") == 0) { return py::cast((Real)cLoadDistributed->GetParameters().pointWeight); } //! AUTO: get parameter
-        else if (parameterName.compare("densityWeighted") == 0) { return py::cast((bool)cLoadDistributed->GetParameters().densityWeighted); } //! AUTO: get parameter
-        else if (parameterName.compare("loadUserFunction") == 0) { return cLoadDistributed->GetParameters().loadUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationLoadDistributed->GetShow()); } //! AUTO: get parameter
-        else {PyError(STDstring("LoadDistributed::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vshow", 7}, {"densityWeighted", 5}, {"distributedLoadType", 2}, {"loadUserFunction", 6},
+            {"markerNumber", 1}, {"name", 0}, {"parameters", 3}, {"pointWeight", 4},
+        };
+        static const ParameterIDTable table = {124, "LoadDistributed", 8, 7, 8, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((MarkerIndex)cLoadDistributed->GetParameters().markerNumber); //markerNumber
+        case 2: return py::cast((DistributedLoadType)cLoadDistributed->GetParameters().distributedLoadType); //distributedLoadType
+        case 3: return EPyUtils::ToPython(cLoadDistributed->GetParameters().parameters); //parameters
+        case 4: return py::cast((Real)cLoadDistributed->GetParameters().pointWeight); //pointWeight
+        case 5: return py::cast((bool)cLoadDistributed->GetParameters().densityWeighted); //densityWeighted
+        case 6: return cLoadDistributed->GetParameters().loadUserFunction.GetPythonDictionary(); //loadUserFunction
+        case 7: return py::cast((bool)visualizationLoadDistributed->GetShow()); //Vshow
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumber") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cLoadDistributed->GetParameters().markerNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("distributedLoadType") == 0) { EPyUtils::EnumFromPython(value, cLoadDistributed->GetParameters().distributedLoadType, (Index)DistributedLoadType::UserFunction, "LoadDistributed.distributedLoadType"); } //! AUTO: set parameter
-        else if (parameterName.compare("parameters") == 0) { EPyUtils::FromPython(value, cLoadDistributed->GetParameters().parameters); } //! AUTO: set parameter
-        else if (parameterName.compare("pointWeight") == 0) { EPyUtils::FromPython(value, cLoadDistributed->GetParameters().pointWeight, EPyUtils::RangeCheck::nonNegative, "LoadDistributed.pointWeight"); } //! AUTO: set parameter
-        else if (parameterName.compare("densityWeighted") == 0) { EPyUtils::FromPython(value, cLoadDistributed->GetParameters().densityWeighted, "LoadDistributed.densityWeighted"); } //! AUTO: set parameter
-        else if (parameterName.compare("loadUserFunction") == 0) { cLoadDistributed->GetParameters().loadUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationLoadDistributed->GetShow(), "LoadDistributed.Vshow"); } //! AUTO: set parameter
-        else {PyError(STDstring("LoadDistributed::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cLoadDistributed->GetParameters().markerNumber); break; //markerNumber
+        case 2: EPyUtils::EnumFromPython(value, cLoadDistributed->GetParameters().distributedLoadType, (Index)DistributedLoadType::UserFunction, "LoadDistributed.distributedLoadType"); break; //distributedLoadType
+        case 3: EPyUtils::FromPython(value, cLoadDistributed->GetParameters().parameters); break; //parameters
+        case 4: EPyUtils::FromPython(value, cLoadDistributed->GetParameters().pointWeight, EPyUtils::RangeCheck::nonNegative, "LoadDistributed.pointWeight"); break; //pointWeight
+        case 5: EPyUtils::FromPython(value, cLoadDistributed->GetParameters().densityWeighted, "LoadDistributed.densityWeighted"); break; //densityWeighted
+        case 6: cLoadDistributed->GetParameters().loadUserFunction = value; break; //loadUserFunction
+        case 7: EPyUtils::FromPython(value, visualizationLoadDistributed->GetShow(), "LoadDistributed.Vshow"); break; //Vshow
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
     }
 
 };

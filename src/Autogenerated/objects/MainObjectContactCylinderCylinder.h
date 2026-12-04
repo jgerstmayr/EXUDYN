@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-24  14:48:52 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -181,75 +181,97 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectContactCylinderCylinder->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectContactCylinderCylinder->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectContactCylinderCylinder->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("cylindersRadii") == 0) { return EPyUtils::ToPython(cObjectContactCylinderCylinder->GetParameters().cylindersRadii); } //! AUTO: get parameter
-        else if (parameterName.compare("cylindersLengths") == 0) { return EPyUtils::ToPython(cObjectContactCylinderCylinder->GetParameters().cylindersLengths); } //! AUTO: get parameter
-        else if (parameterName.compare("isHollowCylinder1") == 0) { return py::cast((bool)cObjectContactCylinderCylinder->GetParameters().isHollowCylinder1); } //! AUTO: get parameter
-        else if (parameterName.compare("isCapsule0") == 0) { return py::cast((bool)cObjectContactCylinderCylinder->GetParameters().isCapsule0); } //! AUTO: get parameter
-        else if (parameterName.compare("isCapsule1") == 0) { return py::cast((bool)cObjectContactCylinderCylinder->GetParameters().isCapsule1); } //! AUTO: get parameter
-        else if (parameterName.compare("dynamicFriction") == 0) { return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().dynamicFriction); } //! AUTO: get parameter
-        else if (parameterName.compare("frictionProportionalZone") == 0) { return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().frictionProportionalZone); } //! AUTO: get parameter
-        else if (parameterName.compare("rollingFriction") == 0) { return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().rollingFriction); } //! AUTO: get parameter
-        else if (parameterName.compare("rollingViscousFriction") == 0) { return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().rollingViscousFriction); } //! AUTO: get parameter
-        else if (parameterName.compare("frictionStiffness") == 0) { return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().frictionStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("frictionDamping") == 0) { return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().frictionDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("contactStiffness") == 0) { return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().contactStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("contactDamping") == 0) { return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().contactDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("contactStiffnessExponent") == 0) { return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().contactStiffnessExponent); } //! AUTO: get parameter
-        else if (parameterName.compare("contactPlasticityRatio") == 0) { return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().contactPlasticityRatio); } //! AUTO: get parameter
-        else if (parameterName.compare("adhesionCoefficient") == 0) { return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().adhesionCoefficient); } //! AUTO: get parameter
-        else if (parameterName.compare("adhesionExponent") == 0) { return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().adhesionExponent); } //! AUTO: get parameter
-        else if (parameterName.compare("constantPullOffForce") == 0) { return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().constantPullOffForce); } //! AUTO: get parameter
-        else if (parameterName.compare("restitutionCoefficient") == 0) { return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().restitutionCoefficient); } //! AUTO: get parameter
-        else if (parameterName.compare("minimumImpactVelocity") == 0) { return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().minimumImpactVelocity); } //! AUTO: get parameter
-        else if (parameterName.compare("impactModel") == 0) { return py::cast((ContactImpactModel)cObjectContactCylinderCylinder->GetParameters().impactModel); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectContactCylinderCylinder->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("contactForceUserFunction") == 0) { return cObjectContactCylinderCylinder->GetParameters().contactForceUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectContactCylinderCylinder->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectContactCylinderCylinder->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectContactCylinderCylinder::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 27}, {"Vshow", 26}, {"activeConnector", 24}, {"adhesionCoefficient", 18},
+            {"adhesionExponent", 19}, {"constantPullOffForce", 20}, {"contactDamping", 15},
+            {"contactForceUserFunction", 25}, {"contactPlasticityRatio", 17}, {"contactStiffness", 14},
+            {"contactStiffnessExponent", 16}, {"cylindersLengths", 4}, {"cylindersRadii", 3},
+            {"dynamicFriction", 8}, {"frictionDamping", 13}, {"frictionProportionalZone", 9},
+            {"frictionStiffness", 12}, {"impactModel", 23}, {"isCapsule0", 6}, {"isCapsule1", 7},
+            {"isHollowCylinder1", 5}, {"markerNumbers", 1}, {"minimumImpactVelocity", 22}, {"name", 0},
+            {"nodeNumber", 2}, {"restitutionCoefficient", 21}, {"rollingFriction", 10},
+            {"rollingViscousFriction", 11},
+        };
+        static const ParameterIDTable table = {74, "ObjectContactCylinderCylinder", 28, 26, 28, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectContactCylinderCylinder->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((NodeIndex)cObjectContactCylinderCylinder->GetParameters().nodeNumber); //nodeNumber
+        case 3: return EPyUtils::ToPython(cObjectContactCylinderCylinder->GetParameters().cylindersRadii); //cylindersRadii
+        case 4: return EPyUtils::ToPython(cObjectContactCylinderCylinder->GetParameters().cylindersLengths); //cylindersLengths
+        case 5: return py::cast((bool)cObjectContactCylinderCylinder->GetParameters().isHollowCylinder1); //isHollowCylinder1
+        case 6: return py::cast((bool)cObjectContactCylinderCylinder->GetParameters().isCapsule0); //isCapsule0
+        case 7: return py::cast((bool)cObjectContactCylinderCylinder->GetParameters().isCapsule1); //isCapsule1
+        case 8: return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().dynamicFriction); //dynamicFriction
+        case 9: return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().frictionProportionalZone); //frictionProportionalZone
+        case 10: return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().rollingFriction); //rollingFriction
+        case 11: return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().rollingViscousFriction); //rollingViscousFriction
+        case 12: return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().frictionStiffness); //frictionStiffness
+        case 13: return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().frictionDamping); //frictionDamping
+        case 14: return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().contactStiffness); //contactStiffness
+        case 15: return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().contactDamping); //contactDamping
+        case 16: return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().contactStiffnessExponent); //contactStiffnessExponent
+        case 17: return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().contactPlasticityRatio); //contactPlasticityRatio
+        case 18: return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().adhesionCoefficient); //adhesionCoefficient
+        case 19: return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().adhesionExponent); //adhesionExponent
+        case 20: return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().constantPullOffForce); //constantPullOffForce
+        case 21: return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().restitutionCoefficient); //restitutionCoefficient
+        case 22: return py::cast((Real)cObjectContactCylinderCylinder->GetParameters().minimumImpactVelocity); //minimumImpactVelocity
+        case 23: return py::cast((ContactImpactModel)cObjectContactCylinderCylinder->GetParameters().impactModel); //impactModel
+        case 24: return py::cast((bool)cObjectContactCylinderCylinder->GetParameters().activeConnector); //activeConnector
+        case 25: return cObjectContactCylinderCylinder->GetParameters().contactForceUserFunction.GetPythonDictionary(); //contactForceUserFunction
+        case 26: return py::cast((bool)visualizationObjectContactCylinderCylinder->GetShow()); //Vshow
+        case 27: return py::cast(EPyUtils::ToPythonMember(visualizationObjectContactCylinderCylinder->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactCylinderCylinder->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactCylinderCylinder->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("cylindersRadii") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().cylindersRadii); } //! AUTO: set parameter
-        else if (parameterName.compare("cylindersLengths") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().cylindersLengths); } //! AUTO: set parameter
-        else if (parameterName.compare("isHollowCylinder1") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().isHollowCylinder1, "ObjectContactCylinderCylinder.isHollowCylinder1"); } //! AUTO: set parameter
-        else if (parameterName.compare("isCapsule0") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().isCapsule0, "ObjectContactCylinderCylinder.isCapsule0"); } //! AUTO: set parameter
-        else if (parameterName.compare("isCapsule1") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().isCapsule1, "ObjectContactCylinderCylinder.isCapsule1"); } //! AUTO: set parameter
-        else if (parameterName.compare("dynamicFriction") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.dynamicFriction"); } //! AUTO: set parameter
-        else if (parameterName.compare("frictionProportionalZone") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.frictionProportionalZone"); } //! AUTO: set parameter
-        else if (parameterName.compare("rollingFriction") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().rollingFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.rollingFriction"); } //! AUTO: set parameter
-        else if (parameterName.compare("rollingViscousFriction") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().rollingViscousFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.rollingViscousFriction"); } //! AUTO: set parameter
-        else if (parameterName.compare("frictionStiffness") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().frictionStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.frictionStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("frictionDamping") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().frictionDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.frictionDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactStiffness") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.contactStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactDamping") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.contactDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactStiffnessExponent") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().contactStiffnessExponent, EPyUtils::RangeCheck::positive, "ObjectContactCylinderCylinder.contactStiffnessExponent"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactPlasticityRatio") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().contactPlasticityRatio, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.contactPlasticityRatio"); } //! AUTO: set parameter
-        else if (parameterName.compare("adhesionCoefficient") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().adhesionCoefficient, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.adhesionCoefficient"); } //! AUTO: set parameter
-        else if (parameterName.compare("adhesionExponent") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().adhesionExponent, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.adhesionExponent"); } //! AUTO: set parameter
-        else if (parameterName.compare("constantPullOffForce") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().constantPullOffForce, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.constantPullOffForce"); } //! AUTO: set parameter
-        else if (parameterName.compare("restitutionCoefficient") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectContactCylinderCylinder.restitutionCoefficient"); } //! AUTO: set parameter
-        else if (parameterName.compare("minimumImpactVelocity") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.minimumImpactVelocity"); } //! AUTO: set parameter
-        else if (parameterName.compare("impactModel") == 0) { EPyUtils::EnumFromPython(value, cObjectContactCylinderCylinder->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectContactCylinderCylinder.impactModel"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().activeConnector, "ObjectContactCylinderCylinder.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactForceUserFunction") == 0) { cObjectContactCylinderCylinder->GetParameters().contactForceUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectContactCylinderCylinder->GetShow(), "ObjectContactCylinderCylinder.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectContactCylinderCylinder->GetColor(), "ObjectContactCylinderCylinder.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectContactCylinderCylinder::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactCylinderCylinder->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactCylinderCylinder->GetParameters().nodeNumber); break; //nodeNumber
+        case 3: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().cylindersRadii); break; //cylindersRadii
+        case 4: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().cylindersLengths); break; //cylindersLengths
+        case 5: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().isHollowCylinder1, "ObjectContactCylinderCylinder.isHollowCylinder1"); break; //isHollowCylinder1
+        case 6: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().isCapsule0, "ObjectContactCylinderCylinder.isCapsule0"); break; //isCapsule0
+        case 7: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().isCapsule1, "ObjectContactCylinderCylinder.isCapsule1"); break; //isCapsule1
+        case 8: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.dynamicFriction"); break; //dynamicFriction
+        case 9: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.frictionProportionalZone"); break; //frictionProportionalZone
+        case 10: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().rollingFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.rollingFriction"); break; //rollingFriction
+        case 11: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().rollingViscousFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.rollingViscousFriction"); break; //rollingViscousFriction
+        case 12: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().frictionStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.frictionStiffness"); break; //frictionStiffness
+        case 13: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().frictionDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.frictionDamping"); break; //frictionDamping
+        case 14: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.contactStiffness"); break; //contactStiffness
+        case 15: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.contactDamping"); break; //contactDamping
+        case 16: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().contactStiffnessExponent, EPyUtils::RangeCheck::positive, "ObjectContactCylinderCylinder.contactStiffnessExponent"); break; //contactStiffnessExponent
+        case 17: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().contactPlasticityRatio, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.contactPlasticityRatio"); break; //contactPlasticityRatio
+        case 18: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().adhesionCoefficient, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.adhesionCoefficient"); break; //adhesionCoefficient
+        case 19: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().adhesionExponent, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.adhesionExponent"); break; //adhesionExponent
+        case 20: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().constantPullOffForce, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.constantPullOffForce"); break; //constantPullOffForce
+        case 21: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectContactCylinderCylinder.restitutionCoefficient"); break; //restitutionCoefficient
+        case 22: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectContactCylinderCylinder.minimumImpactVelocity"); break; //minimumImpactVelocity
+        case 23: EPyUtils::EnumFromPython(value, cObjectContactCylinderCylinder->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectContactCylinderCylinder.impactModel"); break; //impactModel
+        case 24: EPyUtils::FromPython(value, cObjectContactCylinderCylinder->GetParameters().activeConnector, "ObjectContactCylinderCylinder.activeConnector"); break; //activeConnector
+        case 25: cObjectContactCylinderCylinder->GetParameters().contactForceUserFunction = value; break; //contactForceUserFunction
+        case 26: EPyUtils::FromPython(value, visualizationObjectContactCylinderCylinder->GetShow(), "ObjectContactCylinderCylinder.Vshow"); break; //Vshow
+        case 27: EPyUtils::FromPython(value, visualizationObjectContactCylinderCylinder->GetColor(), "ObjectContactCylinderCylinder.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

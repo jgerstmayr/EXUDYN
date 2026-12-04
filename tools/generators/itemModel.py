@@ -577,3 +577,48 @@ def OutputVariableNames(definition):
         if entry['outputVariable'].name not in names:
             names.append(entry['outputVariable'].name)
     return names
+
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#parameter IDs (docs/dev/design/itemHandles.md, section 2.1): id = parameterIDFactor*t + i, t the number of the item
+#type, i the number of the parameter in the item
+parameterIDFactor = 1024
+#the attributes and functions of the item handles: no parameter may have their names; 'name' is a parameter of every
+#item and means the same
+reservedHandleNames = ['typeName', 'mainSystem', 'visualization', 'createInfo', 'index', 'GetDict', 'GetOutput',
+                       'GetOutputBody', 'Inspect', 'ComputeItem', 'GetStoredData', 'GetValues', 'GetIndex', 'SetIndex',
+                       'GetTypeString']
+
+
+def ParameterTypeNumbers():
+    """the number t of every item type and material type, className -> t: from 1 (an ID below parameterIDFactor
+    is no valid ID), the items in generation order, the material types after them"""
+    names = [definition['className'] for definition in ItemDefinitions()]
+    names += [definition['className'] for definition in __import__('itemDefsMaterials').definitions
+              if definition['classType'] == definitionTypes.ClassTypeMaterial]
+    return {name: t + 1 for (t, name) in enumerate(names)}
+
+
+def ParameterIDNames(definition):
+    """(names, deprecated): the Python names of the parameters of an item in the order of their numbers i - the
+    parameters in definition order, then the visualization parameters with their prefix V - and the deprecated names
+    with the name each forwards to; refuses a parameter that clashes with an attribute of the item handles"""
+    names = []
+    visualizationNames = []
+    deprecated = []
+    for member in definition['members']:
+        if IsDeprecatedItemParameter(member):
+            deprecated.append((member['pythonName'], str(member['description'])))
+        elif IsVariable(member) and IsInterfaceParameter(member):
+            pythonName = member['pythonName']
+            if pythonName in reservedHandleNames:
+                raise ValueError(definition['className'] + '.' + pythonName + ': a parameter may not have a name of '
+                                 + 'an attribute of the item handles, ' + ', '.join(reservedHandleNames))
+            if 'V' in Destination(member):
+                visualizationNames.append('V' + pythonName)
+            else:
+                names.append(pythonName)
+    names += visualizationNames
+    if len(names) > parameterIDFactor:
+        raise ValueError(definition['className'] + ': more than ' + str(parameterIDFactor) + ' parameters')
+    return (names, deprecated)

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-21  14:49:47 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -130,31 +130,46 @@ public: // AUTO:
         d["VshowMarkerNodes"] = (bool)visualizationMarkerSuperElementPosition->GetShowMarkerNodes();
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("bodyNumber") == 0) { return py::cast((ObjectIndex)cMarkerSuperElementPosition->GetParameters().bodyNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("meshNodeNumbers") == 0) { return py::cast(EPyUtils::ToPythonMember(cMarkerSuperElementPosition->GetParameters().meshNodeNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("weightingFactors") == 0) { return EPyUtils::ToPython(cMarkerSuperElementPosition->GetParameters().weightingFactors); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationMarkerSuperElementPosition->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VshowMarkerNodes") == 0) { return py::cast((bool)visualizationMarkerSuperElementPosition->GetShowMarkerNodes()); } //! AUTO: get parameter
-        else {PyError(STDstring("MarkerSuperElementPosition::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vshow", 4}, {"VshowMarkerNodes", 5}, {"bodyNumber", 1}, {"meshNodeNumbers", 2}, {"name", 0},
+            {"weightingFactors", 3},
+        };
+        static const ParameterIDTable table = {105, "MarkerSuperElementPosition", 6, 4, 6, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((ObjectIndex)cMarkerSuperElementPosition->GetParameters().bodyNumber); //bodyNumber
+        case 2: return py::cast(EPyUtils::ToPythonMember(cMarkerSuperElementPosition->GetParameters().meshNodeNumbers)); //meshNodeNumbers
+        case 3: return EPyUtils::ToPython(cMarkerSuperElementPosition->GetParameters().weightingFactors); //weightingFactors
+        case 4: return py::cast((bool)visualizationMarkerSuperElementPosition->GetShow()); //Vshow
+        case 5: return py::cast((bool)visualizationMarkerSuperElementPosition->GetShowMarkerNodes()); //VshowMarkerNodes
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("bodyNumber") == 0) { EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerSuperElementPosition->GetParameters().bodyNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("meshNodeNumbers") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementPosition->GetParameters().meshNodeNumbers, "MarkerSuperElementPosition.meshNodeNumbers"); } //! AUTO: set parameter
-        else if (parameterName.compare("weightingFactors") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementPosition->GetParameters().weightingFactors, "MarkerSuperElementPosition.weightingFactors"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerSuperElementPosition->GetShow(), "MarkerSuperElementPosition.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VshowMarkerNodes") == 0) { EPyUtils::FromPython(value, visualizationMarkerSuperElementPosition->GetShowMarkerNodes(), "MarkerSuperElementPosition.VshowMarkerNodes"); } //! AUTO: set parameter
-        else {PyError(STDstring("MarkerSuperElementPosition::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerSuperElementPosition->GetParameters().bodyNumber); break; //bodyNumber
+        case 2: EPyUtils::FromPython(value, cMarkerSuperElementPosition->GetParameters().meshNodeNumbers, "MarkerSuperElementPosition.meshNodeNumbers"); break; //meshNodeNumbers
+        case 3: EPyUtils::FromPython(value, cMarkerSuperElementPosition->GetParameters().weightingFactors, "MarkerSuperElementPosition.weightingFactors"); break; //weightingFactors
+        case 4: EPyUtils::FromPython(value, visualizationMarkerSuperElementPosition->GetShow(), "MarkerSuperElementPosition.Vshow"); break; //Vshow
+        case 5: EPyUtils::FromPython(value, visualizationMarkerSuperElementPosition->GetShowMarkerNodes(), "MarkerSuperElementPosition.VshowMarkerNodes"); break; //VshowMarkerNodes
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCMarker()->ParametersHaveChanged();
     }
 

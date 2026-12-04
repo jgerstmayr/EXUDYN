@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-24  20:59:23 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -132,39 +132,54 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationMarkerBeamCurve->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("bodyNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<ObjectIndex>(cMarkerBeamCurve->GetParameters().bodyNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("closed") == 0) { return py::cast((bool)cMarkerBeamCurve->GetParameters().closed); } //! AUTO: get parameter
-        else if (parameterName.compare("elementShape") == 0) { return py::cast((bool)cMarkerBeamCurve->GetParameters().elementShape); } //! AUTO: get parameter
-        else if (parameterName.compare("director") == 0) { return EPyUtils::ToPython(cMarkerBeamCurve->GetParameters().director); } //! AUTO: get parameter
-        else if (parameterName.compare("sectionOffset") == 0) { return EPyUtils::ToPython(cMarkerBeamCurve->GetParameters().sectionOffset); } //! AUTO: get parameter
-        else if (parameterName.compare("referenceSegments") == 0) { return EPyUtils::ToPython(cMarkerBeamCurve->GetParameters().referenceSegments); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationMarkerBeamCurve->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VpointsPerSegment") == 0) { return py::cast((Index)visualizationMarkerBeamCurve->GetPointsPerSegment()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationMarkerBeamCurve->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("MarkerBeamCurve::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 9}, {"VpointsPerSegment", 8}, {"Vshow", 7}, {"bodyNumbers", 1}, {"closed", 2},
+            {"director", 4}, {"elementShape", 3}, {"name", 0}, {"referenceSegments", 6}, {"sectionOffset", 5},
+        };
+        static const ParameterIDTable table = {118, "MarkerBeamCurve", 10, 7, 10, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<ObjectIndex>(cMarkerBeamCurve->GetParameters().bodyNumbers)); //bodyNumbers
+        case 2: return py::cast((bool)cMarkerBeamCurve->GetParameters().closed); //closed
+        case 3: return py::cast((bool)cMarkerBeamCurve->GetParameters().elementShape); //elementShape
+        case 4: return EPyUtils::ToPython(cMarkerBeamCurve->GetParameters().director); //director
+        case 5: return EPyUtils::ToPython(cMarkerBeamCurve->GetParameters().sectionOffset); //sectionOffset
+        case 6: return EPyUtils::ToPython(cMarkerBeamCurve->GetParameters().referenceSegments); //referenceSegments
+        case 7: return py::cast((bool)visualizationMarkerBeamCurve->GetShow()); //Vshow
+        case 8: return py::cast((Index)visualizationMarkerBeamCurve->GetPointsPerSegment()); //VpointsPerSegment
+        case 9: return py::cast(EPyUtils::ToPythonMember(visualizationMarkerBeamCurve->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("bodyNumbers") == 0) { EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerBeamCurve->GetParameters().bodyNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("closed") == 0) { EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().closed, "MarkerBeamCurve.closed"); } //! AUTO: set parameter
-        else if (parameterName.compare("elementShape") == 0) { EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().elementShape, "MarkerBeamCurve.elementShape"); } //! AUTO: set parameter
-        else if (parameterName.compare("director") == 0) { EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().director); } //! AUTO: set parameter
-        else if (parameterName.compare("sectionOffset") == 0) { EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().sectionOffset); } //! AUTO: set parameter
-        else if (parameterName.compare("referenceSegments") == 0) { EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().referenceSegments); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerBeamCurve->GetShow(), "MarkerBeamCurve.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VpointsPerSegment") == 0) { EPyUtils::FromPython(value, visualizationMarkerBeamCurve->GetPointsPerSegment(), EPyUtils::RangeCheck::positive, "MarkerBeamCurve.VpointsPerSegment"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationMarkerBeamCurve->GetColor(), "MarkerBeamCurve.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("MarkerBeamCurve::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerBeamCurve->GetParameters().bodyNumbers); break; //bodyNumbers
+        case 2: EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().closed, "MarkerBeamCurve.closed"); break; //closed
+        case 3: EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().elementShape, "MarkerBeamCurve.elementShape"); break; //elementShape
+        case 4: EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().director); break; //director
+        case 5: EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().sectionOffset); break; //sectionOffset
+        case 6: EPyUtils::FromPython(value, cMarkerBeamCurve->GetParameters().referenceSegments); break; //referenceSegments
+        case 7: EPyUtils::FromPython(value, visualizationMarkerBeamCurve->GetShow(), "MarkerBeamCurve.Vshow"); break; //Vshow
+        case 8: EPyUtils::FromPython(value, visualizationMarkerBeamCurve->GetPointsPerSegment(), EPyUtils::RangeCheck::positive, "MarkerBeamCurve.VpointsPerSegment"); break; //VpointsPerSegment
+        case 9: EPyUtils::FromPython(value, visualizationMarkerBeamCurve->GetColor(), "MarkerBeamCurve.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCMarker()->ParametersHaveChanged();
     }
 

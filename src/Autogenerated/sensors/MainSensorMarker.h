@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-01  09:34:02 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -131,33 +131,48 @@ public: // AUTO:
         d["Vshow"] = (bool)visualizationSensorMarker->GetShow();
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumber") == 0) { return py::cast((MarkerIndex)cSensorMarker->GetParameters().markerNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("writeToFile") == 0) { return py::cast((bool)cSensorMarker->GetParameters().writeToFile); } //! AUTO: get parameter
-        else if (parameterName.compare("fileName") == 0) { return py::cast((std::string)cSensorMarker->GetParameters().fileName); } //! AUTO: get parameter
-        else if (parameterName.compare("outputVariableType") == 0) { return py::cast((OutputVariableType)cSensorMarker->GetParameters().outputVariableType); } //! AUTO: get parameter
-        else if (parameterName.compare("storeInternal") == 0) { return py::cast((bool)cSensorMarker->GetParameters().storeInternal); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationSensorMarker->GetShow()); } //! AUTO: get parameter
-        else {PyError(STDstring("SensorMarker::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vshow", 6}, {"fileName", 3}, {"markerNumber", 1}, {"name", 0}, {"outputVariableType", 4},
+            {"storeInternal", 5}, {"writeToFile", 2},
+        };
+        static const ParameterIDTable table = {130, "SensorMarker", 7, 6, 7, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((MarkerIndex)cSensorMarker->GetParameters().markerNumber); //markerNumber
+        case 2: return py::cast((bool)cSensorMarker->GetParameters().writeToFile); //writeToFile
+        case 3: return py::cast((std::string)cSensorMarker->GetParameters().fileName); //fileName
+        case 4: return py::cast((OutputVariableType)cSensorMarker->GetParameters().outputVariableType); //outputVariableType
+        case 5: return py::cast((bool)cSensorMarker->GetParameters().storeInternal); //storeInternal
+        case 6: return py::cast((bool)visualizationSensorMarker->GetShow()); //Vshow
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumber") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cSensorMarker->GetParameters().markerNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("writeToFile") == 0) { EPyUtils::FromPython(value, cSensorMarker->GetParameters().writeToFile, "SensorMarker.writeToFile"); } //! AUTO: set parameter
-        else if (parameterName.compare("fileName") == 0) { EPyUtils::FromPython(value, cSensorMarker->GetParameters().fileName); } //! AUTO: set parameter
-        else if (parameterName.compare("outputVariableType") == 0) { cSensorMarker->GetParameters().outputVariableType = py::cast<OutputVariableType>(value); } //! AUTO: set parameter
-        else if (parameterName.compare("storeInternal") == 0) { EPyUtils::FromPython(value, cSensorMarker->GetParameters().storeInternal, "SensorMarker.storeInternal"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationSensorMarker->GetShow(), "SensorMarker.Vshow"); } //! AUTO: set parameter
-        else {PyError(STDstring("SensorMarker::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cSensorMarker->GetParameters().markerNumber); break; //markerNumber
+        case 2: EPyUtils::FromPython(value, cSensorMarker->GetParameters().writeToFile, "SensorMarker.writeToFile"); break; //writeToFile
+        case 3: EPyUtils::FromPython(value, cSensorMarker->GetParameters().fileName); break; //fileName
+        case 4: cSensorMarker->GetParameters().outputVariableType = py::cast<OutputVariableType>(value); break; //outputVariableType
+        case 5: EPyUtils::FromPython(value, cSensorMarker->GetParameters().storeInternal, "SensorMarker.storeInternal"); break; //storeInternal
+        case 6: EPyUtils::FromPython(value, visualizationSensorMarker->GetShow(), "SensorMarker.Vshow"); break; //Vshow
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
     }
 
 };

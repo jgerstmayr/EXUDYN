@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-01  11:29:39 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -141,41 +141,57 @@ public: // AUTO:
         d["Vshow"] = (bool)visualizationMarkerSuperElementInterface->GetShow();
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("bodyNumber") == 0) { return py::cast((ObjectIndex)cMarkerSuperElementInterface->GetParameters().bodyNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("meshNodeNumbers") == 0) { return py::cast(EPyUtils::ToPythonMember(cMarkerSuperElementInterface->GetParameters().meshNodeNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("weightingFactors") == 0) { return EPyUtils::ToPython(cMarkerSuperElementInterface->GetParameters().weightingFactors); } //! AUTO: get parameter
-        else if (parameterName.compare("interfaceFields") == 0) { return EPyUtils::ToPython(cMarkerSuperElementInterface->GetParameters().interfaceFields); } //! AUTO: get parameter
-        else if (parameterName.compare("interfaceFieldCoefficients") == 0) { return EPyUtils::ToPython(cMarkerSuperElementInterface->GetParameters().interfaceFieldCoefficients); } //! AUTO: get parameter
-        else if (parameterName.compare("interfaceAxes") == 0) { return EPyUtils::ToPython(cMarkerSuperElementInterface->GetParameters().interfaceAxes); } //! AUTO: get parameter
-        else if (parameterName.compare("interfaceLength") == 0) { return py::cast((Real)cMarkerSuperElementInterface->GetParameters().interfaceLength); } //! AUTO: get parameter
-        else if (parameterName.compare("localHT") == 0) { return EPyUtils::ToPython(cMarkerSuperElementInterface->GetParameters().localHT); } //! AUTO: get parameter
-        else if (parameterName.compare("rotationMode") == 0) { return py::cast((MarkerRotationMode)cMarkerSuperElementInterface->GetParameters().rotationMode); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationMarkerSuperElementInterface->GetShow()); } //! AUTO: get parameter
-        else {PyError(STDstring("MarkerSuperElementInterface::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vshow", 10}, {"bodyNumber", 1}, {"interfaceAxes", 6}, {"interfaceFieldCoefficients", 5},
+            {"interfaceFields", 4}, {"interfaceLength", 7}, {"localHT", 8}, {"meshNodeNumbers", 2}, {"name", 0},
+            {"rotationMode", 9}, {"weightingFactors", 3},
+        };
+        static const ParameterIDTable table = {107, "MarkerSuperElementInterface", 11, 10, 11, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((ObjectIndex)cMarkerSuperElementInterface->GetParameters().bodyNumber); //bodyNumber
+        case 2: return py::cast(EPyUtils::ToPythonMember(cMarkerSuperElementInterface->GetParameters().meshNodeNumbers)); //meshNodeNumbers
+        case 3: return EPyUtils::ToPython(cMarkerSuperElementInterface->GetParameters().weightingFactors); //weightingFactors
+        case 4: return EPyUtils::ToPython(cMarkerSuperElementInterface->GetParameters().interfaceFields); //interfaceFields
+        case 5: return EPyUtils::ToPython(cMarkerSuperElementInterface->GetParameters().interfaceFieldCoefficients); //interfaceFieldCoefficients
+        case 6: return EPyUtils::ToPython(cMarkerSuperElementInterface->GetParameters().interfaceAxes); //interfaceAxes
+        case 7: return py::cast((Real)cMarkerSuperElementInterface->GetParameters().interfaceLength); //interfaceLength
+        case 8: return EPyUtils::ToPython(cMarkerSuperElementInterface->GetParameters().localHT); //localHT
+        case 9: return py::cast((MarkerRotationMode)cMarkerSuperElementInterface->GetParameters().rotationMode); //rotationMode
+        case 10: return py::cast((bool)visualizationMarkerSuperElementInterface->GetShow()); //Vshow
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("bodyNumber") == 0) { EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerSuperElementInterface->GetParameters().bodyNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("meshNodeNumbers") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementInterface->GetParameters().meshNodeNumbers, "MarkerSuperElementInterface.meshNodeNumbers"); } //! AUTO: set parameter
-        else if (parameterName.compare("weightingFactors") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementInterface->GetParameters().weightingFactors, "MarkerSuperElementInterface.weightingFactors"); } //! AUTO: set parameter
-        else if (parameterName.compare("interfaceFields") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementInterface->GetParameters().interfaceFields); } //! AUTO: set parameter
-        else if (parameterName.compare("interfaceFieldCoefficients") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementInterface->GetParameters().interfaceFieldCoefficients); } //! AUTO: set parameter
-        else if (parameterName.compare("interfaceAxes") == 0) { EPyUtils::FromPython<Real, 3, 3>(value, cMarkerSuperElementInterface->GetParameters().interfaceAxes); } //! AUTO: set parameter
-        else if (parameterName.compare("interfaceLength") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementInterface->GetParameters().interfaceLength, EPyUtils::RangeCheck::nonNegative, "MarkerSuperElementInterface.interfaceLength"); } //! AUTO: set parameter
-        else if (parameterName.compare("localHT") == 0) { EPyUtils::HTFromPython(value, cMarkerSuperElementInterface->GetParameters().localHT, "MarkerSuperElementInterface.localHT"); } //! AUTO: set parameter
-        else if (parameterName.compare("rotationMode") == 0) { EPyUtils::EnumFromPython(value, cMarkerSuperElementInterface->GetParameters().rotationMode, (Index)MarkerRotationMode::BestFit, "MarkerSuperElementInterface.rotationMode"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerSuperElementInterface->GetShow(), "MarkerSuperElementInterface.Vshow"); } //! AUTO: set parameter
-        else {PyError(STDstring("MarkerSuperElementInterface::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerSuperElementInterface->GetParameters().bodyNumber); break; //bodyNumber
+        case 2: EPyUtils::FromPython(value, cMarkerSuperElementInterface->GetParameters().meshNodeNumbers, "MarkerSuperElementInterface.meshNodeNumbers"); break; //meshNodeNumbers
+        case 3: EPyUtils::FromPython(value, cMarkerSuperElementInterface->GetParameters().weightingFactors, "MarkerSuperElementInterface.weightingFactors"); break; //weightingFactors
+        case 4: EPyUtils::FromPython(value, cMarkerSuperElementInterface->GetParameters().interfaceFields); break; //interfaceFields
+        case 5: EPyUtils::FromPython(value, cMarkerSuperElementInterface->GetParameters().interfaceFieldCoefficients); break; //interfaceFieldCoefficients
+        case 6: EPyUtils::FromPython<Real, 3, 3>(value, cMarkerSuperElementInterface->GetParameters().interfaceAxes); break; //interfaceAxes
+        case 7: EPyUtils::FromPython(value, cMarkerSuperElementInterface->GetParameters().interfaceLength, EPyUtils::RangeCheck::nonNegative, "MarkerSuperElementInterface.interfaceLength"); break; //interfaceLength
+        case 8: EPyUtils::HTFromPython(value, cMarkerSuperElementInterface->GetParameters().localHT, "MarkerSuperElementInterface.localHT"); break; //localHT
+        case 9: EPyUtils::EnumFromPython(value, cMarkerSuperElementInterface->GetParameters().rotationMode, (Index)MarkerRotationMode::BestFit, "MarkerSuperElementInterface.rotationMode"); break; //rotationMode
+        case 10: EPyUtils::FromPython(value, visualizationMarkerSuperElementInterface->GetShow(), "MarkerSuperElementInterface.Vshow"); break; //Vshow
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCMarker()->ParametersHaveChanged();
     }
 

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-03  13:39:04 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -128,35 +128,50 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationMarkerSuperElementSurface->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("bodyNumber") == 0) { return py::cast((ObjectIndex)cMarkerSuperElementSurface->GetParameters().bodyNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("faces") == 0) { return EPyUtils::ToPython(cMarkerSuperElementSurface->GetParameters().faces); } //! AUTO: get parameter
-        else if (parameterName.compare("patchType") == 0) { return py::cast((Index)cMarkerSuperElementSurface->GetParameters().patchType); } //! AUTO: get parameter
-        else if (parameterName.compare("twoSided") == 0) { return py::cast((bool)cMarkerSuperElementSurface->GetParameters().twoSided); } //! AUTO: get parameter
-        else if (parameterName.compare("thickness") == 0) { return py::cast((Real)cMarkerSuperElementSurface->GetParameters().thickness); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationMarkerSuperElementSurface->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationMarkerSuperElementSurface->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("MarkerSuperElementSurface::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 7}, {"Vshow", 6}, {"bodyNumber", 1}, {"faces", 2}, {"name", 0}, {"patchType", 3},
+            {"thickness", 5}, {"twoSided", 4},
+        };
+        static const ParameterIDTable table = {117, "MarkerSuperElementSurface", 8, 6, 8, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((ObjectIndex)cMarkerSuperElementSurface->GetParameters().bodyNumber); //bodyNumber
+        case 2: return EPyUtils::ToPython(cMarkerSuperElementSurface->GetParameters().faces); //faces
+        case 3: return py::cast((Index)cMarkerSuperElementSurface->GetParameters().patchType); //patchType
+        case 4: return py::cast((bool)cMarkerSuperElementSurface->GetParameters().twoSided); //twoSided
+        case 5: return py::cast((Real)cMarkerSuperElementSurface->GetParameters().thickness); //thickness
+        case 6: return py::cast((bool)visualizationMarkerSuperElementSurface->GetShow()); //Vshow
+        case 7: return py::cast(EPyUtils::ToPythonMember(visualizationMarkerSuperElementSurface->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("bodyNumber") == 0) { EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerSuperElementSurface->GetParameters().bodyNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("faces") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementSurface->GetParameters().faces); } //! AUTO: set parameter
-        else if (parameterName.compare("patchType") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementSurface->GetParameters().patchType, EPyUtils::RangeCheck::nonNegative, "MarkerSuperElementSurface.patchType"); } //! AUTO: set parameter
-        else if (parameterName.compare("twoSided") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementSurface->GetParameters().twoSided, "MarkerSuperElementSurface.twoSided"); } //! AUTO: set parameter
-        else if (parameterName.compare("thickness") == 0) { EPyUtils::FromPython(value, cMarkerSuperElementSurface->GetParameters().thickness, EPyUtils::RangeCheck::nonNegative, "MarkerSuperElementSurface.thickness"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerSuperElementSurface->GetShow(), "MarkerSuperElementSurface.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationMarkerSuperElementSurface->GetColor(), "MarkerSuperElementSurface.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("MarkerSuperElementSurface::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerSuperElementSurface->GetParameters().bodyNumber); break; //bodyNumber
+        case 2: EPyUtils::FromPython(value, cMarkerSuperElementSurface->GetParameters().faces); break; //faces
+        case 3: EPyUtils::FromPython(value, cMarkerSuperElementSurface->GetParameters().patchType, EPyUtils::RangeCheck::nonNegative, "MarkerSuperElementSurface.patchType"); break; //patchType
+        case 4: EPyUtils::FromPython(value, cMarkerSuperElementSurface->GetParameters().twoSided, "MarkerSuperElementSurface.twoSided"); break; //twoSided
+        case 5: EPyUtils::FromPython(value, cMarkerSuperElementSurface->GetParameters().thickness, EPyUtils::RangeCheck::nonNegative, "MarkerSuperElementSurface.thickness"); break; //thickness
+        case 6: EPyUtils::FromPython(value, visualizationMarkerSuperElementSurface->GetShow(), "MarkerSuperElementSurface.Vshow"); break; //Vshow
+        case 7: EPyUtils::FromPython(value, visualizationMarkerSuperElementSurface->GetColor(), "MarkerSuperElementSurface.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCMarker()->ParametersHaveChanged();
     }
 

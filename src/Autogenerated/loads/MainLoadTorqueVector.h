@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -127,31 +127,46 @@ public: // AUTO:
         d["Vshow"] = (bool)visualizationLoadTorqueVector->GetShow();
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumber") == 0) { return py::cast((MarkerIndex)cLoadTorqueVector->GetParameters().markerNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("loadVector") == 0) { return EPyUtils::ToPython(cLoadTorqueVector->GetParameters().loadVector); } //! AUTO: get parameter
-        else if (parameterName.compare("bodyFixed") == 0) { return py::cast((bool)cLoadTorqueVector->GetParameters().bodyFixed); } //! AUTO: get parameter
-        else if (parameterName.compare("loadVectorUserFunction") == 0) { return cLoadTorqueVector->GetParameters().loadVectorUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationLoadTorqueVector->GetShow()); } //! AUTO: get parameter
-        else {PyError(STDstring("LoadTorqueVector::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vshow", 5}, {"bodyFixed", 3}, {"loadVector", 2}, {"loadVectorUserFunction", 4},
+            {"markerNumber", 1}, {"name", 0},
+        };
+        static const ParameterIDTable table = {121, "LoadTorqueVector", 6, 5, 6, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((MarkerIndex)cLoadTorqueVector->GetParameters().markerNumber); //markerNumber
+        case 2: return EPyUtils::ToPython(cLoadTorqueVector->GetParameters().loadVector); //loadVector
+        case 3: return py::cast((bool)cLoadTorqueVector->GetParameters().bodyFixed); //bodyFixed
+        case 4: return cLoadTorqueVector->GetParameters().loadVectorUserFunction.GetPythonDictionary(); //loadVectorUserFunction
+        case 5: return py::cast((bool)visualizationLoadTorqueVector->GetShow()); //Vshow
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumber") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cLoadTorqueVector->GetParameters().markerNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("loadVector") == 0) { EPyUtils::FromPython(value, cLoadTorqueVector->GetParameters().loadVector); } //! AUTO: set parameter
-        else if (parameterName.compare("bodyFixed") == 0) { EPyUtils::FromPython(value, cLoadTorqueVector->GetParameters().bodyFixed, "LoadTorqueVector.bodyFixed"); } //! AUTO: set parameter
-        else if (parameterName.compare("loadVectorUserFunction") == 0) { cLoadTorqueVector->GetParameters().loadVectorUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationLoadTorqueVector->GetShow(), "LoadTorqueVector.Vshow"); } //! AUTO: set parameter
-        else {PyError(STDstring("LoadTorqueVector::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cLoadTorqueVector->GetParameters().markerNumber); break; //markerNumber
+        case 2: EPyUtils::FromPython(value, cLoadTorqueVector->GetParameters().loadVector); break; //loadVector
+        case 3: EPyUtils::FromPython(value, cLoadTorqueVector->GetParameters().bodyFixed, "LoadTorqueVector.bodyFixed"); break; //bodyFixed
+        case 4: cLoadTorqueVector->GetParameters().loadVectorUserFunction = value; break; //loadVectorUserFunction
+        case 5: EPyUtils::FromPython(value, visualizationLoadTorqueVector->GetShow(), "LoadTorqueVector.Vshow"); break; //Vshow
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
     }
 
 };

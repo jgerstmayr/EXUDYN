@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-22  21:42:16 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -124,31 +124,46 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationMarkerRigidCurve->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumber") == 0) { return py::cast((MarkerIndex)cMarkerRigidCurve->GetParameters().markerNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("segments") == 0) { return EPyUtils::ToPython(cMarkerRigidCurve->GetParameters().segments); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationMarkerRigidCurve->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VpointsPerSegment") == 0) { return py::cast((Index)visualizationMarkerRigidCurve->GetPointsPerSegment()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationMarkerRigidCurve->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("MarkerRigidCurve::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 5}, {"VpointsPerSegment", 4}, {"Vshow", 3}, {"markerNumber", 1}, {"name", 0},
+            {"segments", 2},
+        };
+        static const ParameterIDTable table = {114, "MarkerRigidCurve", 6, 3, 6, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((MarkerIndex)cMarkerRigidCurve->GetParameters().markerNumber); //markerNumber
+        case 2: return EPyUtils::ToPython(cMarkerRigidCurve->GetParameters().segments); //segments
+        case 3: return py::cast((bool)visualizationMarkerRigidCurve->GetShow()); //Vshow
+        case 4: return py::cast((Index)visualizationMarkerRigidCurve->GetPointsPerSegment()); //VpointsPerSegment
+        case 5: return py::cast(EPyUtils::ToPythonMember(visualizationMarkerRigidCurve->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumber") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cMarkerRigidCurve->GetParameters().markerNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("segments") == 0) { EPyUtils::FromPython(value, cMarkerRigidCurve->GetParameters().segments); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerRigidCurve->GetShow(), "MarkerRigidCurve.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VpointsPerSegment") == 0) { EPyUtils::FromPython(value, visualizationMarkerRigidCurve->GetPointsPerSegment(), EPyUtils::RangeCheck::positive, "MarkerRigidCurve.VpointsPerSegment"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationMarkerRigidCurve->GetColor(), "MarkerRigidCurve.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("MarkerRigidCurve::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cMarkerRigidCurve->GetParameters().markerNumber); break; //markerNumber
+        case 2: EPyUtils::FromPython(value, cMarkerRigidCurve->GetParameters().segments); break; //segments
+        case 3: EPyUtils::FromPython(value, visualizationMarkerRigidCurve->GetShow(), "MarkerRigidCurve.Vshow"); break; //Vshow
+        case 4: EPyUtils::FromPython(value, visualizationMarkerRigidCurve->GetPointsPerSegment(), EPyUtils::RangeCheck::positive, "MarkerRigidCurve.VpointsPerSegment"); break; //VpointsPerSegment
+        case 5: EPyUtils::FromPython(value, visualizationMarkerRigidCurve->GetColor(), "MarkerRigidCurve.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCMarker()->ParametersHaveChanged();
     }
 

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-11  08:46:20 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -136,37 +136,52 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectJointHelicalZ->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointHelicalZ->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("pitch") == 0) { return py::cast((Real)cObjectJointHelicalZ->GetParameters().pitch); } //! AUTO: get parameter
-        else if (parameterName.compare("constrainedAxes") == 0) { return py::cast(EPyUtils::ToPythonMember(cObjectJointHelicalZ->GetParameters().constrainedAxes)); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectJointHelicalZ->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectJointHelicalZ->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VaxisRadius") == 0) { return py::cast((float)visualizationObjectJointHelicalZ->GetAxisRadius()); } //! AUTO: get parameter
-        else if (parameterName.compare("VaxisLength") == 0) { return py::cast((float)visualizationObjectJointHelicalZ->GetAxisLength()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectJointHelicalZ->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectJointHelicalZ::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"VaxisLength", 7}, {"VaxisRadius", 6}, {"Vcolor", 8}, {"Vshow", 5}, {"activeConnector", 4},
+            {"constrainedAxes", 3}, {"markerNumbers", 1}, {"name", 0}, {"pitch", 2},
+        };
+        static const ParameterIDTable table = {85, "ObjectJointHelicalZ", 9, 5, 9, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointHelicalZ->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((Real)cObjectJointHelicalZ->GetParameters().pitch); //pitch
+        case 3: return py::cast(EPyUtils::ToPythonMember(cObjectJointHelicalZ->GetParameters().constrainedAxes)); //constrainedAxes
+        case 4: return py::cast((bool)cObjectJointHelicalZ->GetParameters().activeConnector); //activeConnector
+        case 5: return py::cast((bool)visualizationObjectJointHelicalZ->GetShow()); //Vshow
+        case 6: return py::cast((float)visualizationObjectJointHelicalZ->GetAxisRadius()); //VaxisRadius
+        case 7: return py::cast((float)visualizationObjectJointHelicalZ->GetAxisLength()); //VaxisLength
+        case 8: return py::cast(EPyUtils::ToPythonMember(visualizationObjectJointHelicalZ->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointHelicalZ->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("pitch") == 0) { EPyUtils::FromPython(value, cObjectJointHelicalZ->GetParameters().pitch, "ObjectJointHelicalZ.pitch"); } //! AUTO: set parameter
-        else if (parameterName.compare("constrainedAxes") == 0) { EPyUtils::FromPython(value, cObjectJointHelicalZ->GetParameters().constrainedAxes, "ObjectJointHelicalZ.constrainedAxes"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectJointHelicalZ->GetParameters().activeConnector, "ObjectJointHelicalZ.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectJointHelicalZ->GetShow(), "ObjectJointHelicalZ.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VaxisRadius") == 0) { EPyUtils::FromPython(value, visualizationObjectJointHelicalZ->GetAxisRadius(), "ObjectJointHelicalZ.VaxisRadius"); } //! AUTO: set parameter
-        else if (parameterName.compare("VaxisLength") == 0) { EPyUtils::FromPython(value, visualizationObjectJointHelicalZ->GetAxisLength(), "ObjectJointHelicalZ.VaxisLength"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectJointHelicalZ->GetColor(), "ObjectJointHelicalZ.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectJointHelicalZ::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointHelicalZ->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::FromPython(value, cObjectJointHelicalZ->GetParameters().pitch, "ObjectJointHelicalZ.pitch"); break; //pitch
+        case 3: EPyUtils::FromPython(value, cObjectJointHelicalZ->GetParameters().constrainedAxes, "ObjectJointHelicalZ.constrainedAxes"); break; //constrainedAxes
+        case 4: EPyUtils::FromPython(value, cObjectJointHelicalZ->GetParameters().activeConnector, "ObjectJointHelicalZ.activeConnector"); break; //activeConnector
+        case 5: EPyUtils::FromPython(value, visualizationObjectJointHelicalZ->GetShow(), "ObjectJointHelicalZ.Vshow"); break; //Vshow
+        case 6: EPyUtils::FromPython(value, visualizationObjectJointHelicalZ->GetAxisRadius(), "ObjectJointHelicalZ.VaxisRadius"); break; //VaxisRadius
+        case 7: EPyUtils::FromPython(value, visualizationObjectJointHelicalZ->GetAxisLength(), "ObjectJointHelicalZ.VaxisLength"); break; //VaxisLength
+        case 8: EPyUtils::FromPython(value, visualizationObjectJointHelicalZ->GetColor(), "ObjectJointHelicalZ.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

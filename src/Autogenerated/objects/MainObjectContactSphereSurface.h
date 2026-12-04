@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-02  18:22:38 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -157,51 +157,69 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectContactSphereSurface->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectContactSphereSurface->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectContactSphereSurface->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("sphereRadius") == 0) { return py::cast((Real)cObjectContactSphereSurface->GetParameters().sphereRadius); } //! AUTO: get parameter
-        else if (parameterName.compare("dynamicFriction") == 0) { return py::cast((Real)cObjectContactSphereSurface->GetParameters().dynamicFriction); } //! AUTO: get parameter
-        else if (parameterName.compare("frictionProportionalZone") == 0) { return py::cast((Real)cObjectContactSphereSurface->GetParameters().frictionProportionalZone); } //! AUTO: get parameter
-        else if (parameterName.compare("contactStiffness") == 0) { return py::cast((Real)cObjectContactSphereSurface->GetParameters().contactStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("contactDamping") == 0) { return py::cast((Real)cObjectContactSphereSurface->GetParameters().contactDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("contactStiffnessExponent") == 0) { return py::cast((Real)cObjectContactSphereSurface->GetParameters().contactStiffnessExponent); } //! AUTO: get parameter
-        else if (parameterName.compare("restitutionCoefficient") == 0) { return py::cast((Real)cObjectContactSphereSurface->GetParameters().restitutionCoefficient); } //! AUTO: get parameter
-        else if (parameterName.compare("minimumImpactVelocity") == 0) { return py::cast((Real)cObjectContactSphereSurface->GetParameters().minimumImpactVelocity); } //! AUTO: get parameter
-        else if (parameterName.compare("impactModel") == 0) { return py::cast((ContactImpactModel)cObjectContactSphereSurface->GetParameters().impactModel); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectContactSphereSurface->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("contactForceUserFunction") == 0) { return cObjectContactSphereSurface->GetParameters().contactForceUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectContactSphereSurface->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectContactSphereSurface->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectContactSphereSurface::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 15}, {"Vshow", 14}, {"activeConnector", 12}, {"contactDamping", 7},
+            {"contactForceUserFunction", 13}, {"contactStiffness", 6}, {"contactStiffnessExponent", 8},
+            {"dynamicFriction", 4}, {"frictionProportionalZone", 5}, {"impactModel", 11}, {"markerNumbers", 1},
+            {"minimumImpactVelocity", 10}, {"name", 0}, {"nodeNumber", 2}, {"restitutionCoefficient", 9},
+            {"sphereRadius", 3},
+        };
+        static const ParameterIDTable table = {68, "ObjectContactSphereSurface", 16, 14, 16, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectContactSphereSurface->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((NodeIndex)cObjectContactSphereSurface->GetParameters().nodeNumber); //nodeNumber
+        case 3: return py::cast((Real)cObjectContactSphereSurface->GetParameters().sphereRadius); //sphereRadius
+        case 4: return py::cast((Real)cObjectContactSphereSurface->GetParameters().dynamicFriction); //dynamicFriction
+        case 5: return py::cast((Real)cObjectContactSphereSurface->GetParameters().frictionProportionalZone); //frictionProportionalZone
+        case 6: return py::cast((Real)cObjectContactSphereSurface->GetParameters().contactStiffness); //contactStiffness
+        case 7: return py::cast((Real)cObjectContactSphereSurface->GetParameters().contactDamping); //contactDamping
+        case 8: return py::cast((Real)cObjectContactSphereSurface->GetParameters().contactStiffnessExponent); //contactStiffnessExponent
+        case 9: return py::cast((Real)cObjectContactSphereSurface->GetParameters().restitutionCoefficient); //restitutionCoefficient
+        case 10: return py::cast((Real)cObjectContactSphereSurface->GetParameters().minimumImpactVelocity); //minimumImpactVelocity
+        case 11: return py::cast((ContactImpactModel)cObjectContactSphereSurface->GetParameters().impactModel); //impactModel
+        case 12: return py::cast((bool)cObjectContactSphereSurface->GetParameters().activeConnector); //activeConnector
+        case 13: return cObjectContactSphereSurface->GetParameters().contactForceUserFunction.GetPythonDictionary(); //contactForceUserFunction
+        case 14: return py::cast((bool)visualizationObjectContactSphereSurface->GetShow()); //Vshow
+        case 15: return py::cast(EPyUtils::ToPythonMember(visualizationObjectContactSphereSurface->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactSphereSurface->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactSphereSurface->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("sphereRadius") == 0) { EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().sphereRadius, EPyUtils::RangeCheck::positive, "ObjectContactSphereSurface.sphereRadius"); } //! AUTO: set parameter
-        else if (parameterName.compare("dynamicFriction") == 0) { EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereSurface.dynamicFriction"); } //! AUTO: set parameter
-        else if (parameterName.compare("frictionProportionalZone") == 0) { EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereSurface.frictionProportionalZone"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactStiffness") == 0) { EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereSurface.contactStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactDamping") == 0) { EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereSurface.contactDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactStiffnessExponent") == 0) { EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().contactStiffnessExponent, EPyUtils::RangeCheck::positive, "ObjectContactSphereSurface.contactStiffnessExponent"); } //! AUTO: set parameter
-        else if (parameterName.compare("restitutionCoefficient") == 0) { EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectContactSphereSurface.restitutionCoefficient"); } //! AUTO: set parameter
-        else if (parameterName.compare("minimumImpactVelocity") == 0) { EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereSurface.minimumImpactVelocity"); } //! AUTO: set parameter
-        else if (parameterName.compare("impactModel") == 0) { EPyUtils::EnumFromPython(value, cObjectContactSphereSurface->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectContactSphereSurface.impactModel"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().activeConnector, "ObjectContactSphereSurface.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactForceUserFunction") == 0) { cObjectContactSphereSurface->GetParameters().contactForceUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectContactSphereSurface->GetShow(), "ObjectContactSphereSurface.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectContactSphereSurface->GetColor(), "ObjectContactSphereSurface.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectContactSphereSurface::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactSphereSurface->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactSphereSurface->GetParameters().nodeNumber); break; //nodeNumber
+        case 3: EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().sphereRadius, EPyUtils::RangeCheck::positive, "ObjectContactSphereSurface.sphereRadius"); break; //sphereRadius
+        case 4: EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereSurface.dynamicFriction"); break; //dynamicFriction
+        case 5: EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereSurface.frictionProportionalZone"); break; //frictionProportionalZone
+        case 6: EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereSurface.contactStiffness"); break; //contactStiffness
+        case 7: EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereSurface.contactDamping"); break; //contactDamping
+        case 8: EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().contactStiffnessExponent, EPyUtils::RangeCheck::positive, "ObjectContactSphereSurface.contactStiffnessExponent"); break; //contactStiffnessExponent
+        case 9: EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectContactSphereSurface.restitutionCoefficient"); break; //restitutionCoefficient
+        case 10: EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereSurface.minimumImpactVelocity"); break; //minimumImpactVelocity
+        case 11: EPyUtils::EnumFromPython(value, cObjectContactSphereSurface->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectContactSphereSurface.impactModel"); break; //impactModel
+        case 12: EPyUtils::FromPython(value, cObjectContactSphereSurface->GetParameters().activeConnector, "ObjectContactSphereSurface.activeConnector"); break; //activeConnector
+        case 13: cObjectContactSphereSurface->GetParameters().contactForceUserFunction = value; break; //contactForceUserFunction
+        case 14: EPyUtils::FromPython(value, visualizationObjectContactSphereSurface->GetShow(), "ObjectContactSphereSurface.Vshow"); break; //Vshow
+        case 15: EPyUtils::FromPython(value, visualizationObjectContactSphereSurface->GetColor(), "ObjectContactSphereSurface.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

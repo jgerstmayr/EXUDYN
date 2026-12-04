@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-19  00:42:30 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -164,59 +164,77 @@ public: // AUTO:
         d["VshowNodes"] = (bool)visualizationObjectSolidFEM->GetShowNodes();
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectSolidFEM->GetParameters().nodeNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("elementNodes") == 0) { return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().elementNodes); } //! AUTO: get parameter
-        else if (parameterName.compare("materialNumber") == 0) { return py::cast((MaterialIndex)cObjectSolidFEM->GetParameters().materialNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("numberOfIntegrationPoints") == 0) { return py::cast((Index)cObjectSolidFEM->GetParameters().numberOfIntegrationPoints); } //! AUTO: get parameter
-        else if (parameterName.compare("lumpedMass") == 0) { return py::cast((bool)cObjectSolidFEM->GetParameters().lumpedMass); } //! AUTO: get parameter
-        else if (parameterName.compare("linearKinematics") == 0) { return py::cast((bool)cObjectSolidFEM->GetParameters().linearKinematics); } //! AUTO: get parameter
-        else if (parameterName.compare("meanDilatation") == 0) { return py::cast((bool)cObjectSolidFEM->GetParameters().meanDilatation); } //! AUTO: get parameter
-        else if (parameterName.compare("numericalJacobian") == 0) { return py::cast((bool)cObjectSolidFEM->GetParameters().numericalJacobian); } //! AUTO: get parameter
-        else if (parameterName.compare("temperature") == 0) { return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().temperature); } //! AUTO: get parameter
-        else if (parameterName.compare("initialStress") == 0) { return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().initialStress); } //! AUTO: get parameter
-        else if (parameterName.compare("pressureFaces") == 0) { return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().pressureFaces); } //! AUTO: get parameter
-        else if (parameterName.compare("pressures") == 0) { return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().pressures); } //! AUTO: get parameter
-        else if (parameterName.compare("followerPressure") == 0) { return py::cast((bool)cObjectSolidFEM->GetParameters().followerPressure); } //! AUTO: get parameter
-        else if (parameterName.compare("elementsPerTask") == 0) { return py::cast((Index)cObjectSolidFEM->GetParameters().elementsPerTask); } //! AUTO: get parameter
-        else if (parameterName.compare("dataNodeNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectSolidFEM->GetParameters().dataNodeNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectSolidFEM->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectSolidFEM->GetColor())); } //! AUTO: get parameter
-        else if (parameterName.compare("VtriangleMesh") == 0) { return EPyUtils::ToPython(visualizationObjectSolidFEM->GetTriangleMesh()); } //! AUTO: get parameter
-        else if (parameterName.compare("VshowNodes") == 0) { return py::cast((bool)visualizationObjectSolidFEM->GetShowNodes()); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectSolidFEM::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 17}, {"Vshow", 16}, {"VshowNodes", 19}, {"VtriangleMesh", 18}, {"dataNodeNumbers", 15},
+            {"elementNodes", 2}, {"elementsPerTask", 14}, {"followerPressure", 13}, {"initialStress", 10},
+            {"linearKinematics", 6}, {"lumpedMass", 5}, {"materialNumber", 3}, {"meanDilatation", 7},
+            {"name", 0}, {"nodeNumbers", 1}, {"numberOfIntegrationPoints", 4}, {"numericalJacobian", 8},
+            {"pressureFaces", 11}, {"pressures", 12}, {"temperature", 9},
+        };
+        static const ParameterIDTable table = {40, "ObjectSolidFEM", 20, 16, 20, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectSolidFEM->GetParameters().nodeNumbers)); //nodeNumbers
+        case 2: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().elementNodes); //elementNodes
+        case 3: return py::cast((MaterialIndex)cObjectSolidFEM->GetParameters().materialNumber); //materialNumber
+        case 4: return py::cast((Index)cObjectSolidFEM->GetParameters().numberOfIntegrationPoints); //numberOfIntegrationPoints
+        case 5: return py::cast((bool)cObjectSolidFEM->GetParameters().lumpedMass); //lumpedMass
+        case 6: return py::cast((bool)cObjectSolidFEM->GetParameters().linearKinematics); //linearKinematics
+        case 7: return py::cast((bool)cObjectSolidFEM->GetParameters().meanDilatation); //meanDilatation
+        case 8: return py::cast((bool)cObjectSolidFEM->GetParameters().numericalJacobian); //numericalJacobian
+        case 9: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().temperature); //temperature
+        case 10: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().initialStress); //initialStress
+        case 11: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().pressureFaces); //pressureFaces
+        case 12: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().pressures); //pressures
+        case 13: return py::cast((bool)cObjectSolidFEM->GetParameters().followerPressure); //followerPressure
+        case 14: return py::cast((Index)cObjectSolidFEM->GetParameters().elementsPerTask); //elementsPerTask
+        case 15: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectSolidFEM->GetParameters().dataNodeNumbers)); //dataNodeNumbers
+        case 16: return py::cast((bool)visualizationObjectSolidFEM->GetShow()); //Vshow
+        case 17: return py::cast(EPyUtils::ToPythonMember(visualizationObjectSolidFEM->GetColor())); //Vcolor
+        case 18: return EPyUtils::ToPython(visualizationObjectSolidFEM->GetTriangleMesh()); //VtriangleMesh
+        case 19: return py::cast((bool)visualizationObjectSolidFEM->GetShowNodes()); //VshowNodes
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidFEM->GetParameters().nodeNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("elementNodes") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().elementNodes); } //! AUTO: set parameter
-        else if (parameterName.compare("materialNumber") == 0) { EPyUtils::ItemIndexFromPython<MaterialIndex>(value, cObjectSolidFEM->GetParameters().materialNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("numberOfIntegrationPoints") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().numberOfIntegrationPoints, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.numberOfIntegrationPoints"); } //! AUTO: set parameter
-        else if (parameterName.compare("lumpedMass") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().lumpedMass, "ObjectSolidFEM.lumpedMass"); } //! AUTO: set parameter
-        else if (parameterName.compare("linearKinematics") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().linearKinematics, "ObjectSolidFEM.linearKinematics"); } //! AUTO: set parameter
-        else if (parameterName.compare("meanDilatation") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().meanDilatation, "ObjectSolidFEM.meanDilatation"); } //! AUTO: set parameter
-        else if (parameterName.compare("numericalJacobian") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().numericalJacobian, "ObjectSolidFEM.numericalJacobian"); } //! AUTO: set parameter
-        else if (parameterName.compare("temperature") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().temperature); } //! AUTO: set parameter
-        else if (parameterName.compare("initialStress") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().initialStress); } //! AUTO: set parameter
-        else if (parameterName.compare("pressureFaces") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().pressureFaces); } //! AUTO: set parameter
-        else if (parameterName.compare("pressures") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().pressures); } //! AUTO: set parameter
-        else if (parameterName.compare("followerPressure") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().followerPressure, "ObjectSolidFEM.followerPressure"); } //! AUTO: set parameter
-        else if (parameterName.compare("elementsPerTask") == 0) { EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().elementsPerTask, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.elementsPerTask"); } //! AUTO: set parameter
-        else if (parameterName.compare("dataNodeNumbers") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidFEM->GetParameters().dataNodeNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShow(), "ObjectSolidFEM.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetColor(), "ObjectSolidFEM.Vcolor"); } //! AUTO: set parameter
-        else if (parameterName.compare("VtriangleMesh") == 0) { EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetTriangleMesh()); } //! AUTO: set parameter
-        else if (parameterName.compare("VshowNodes") == 0) { EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShowNodes(), "ObjectSolidFEM.VshowNodes"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectSolidFEM::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidFEM->GetParameters().nodeNumbers); break; //nodeNumbers
+        case 2: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().elementNodes); break; //elementNodes
+        case 3: EPyUtils::ItemIndexFromPython<MaterialIndex>(value, cObjectSolidFEM->GetParameters().materialNumber); break; //materialNumber
+        case 4: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().numberOfIntegrationPoints, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.numberOfIntegrationPoints"); break; //numberOfIntegrationPoints
+        case 5: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().lumpedMass, "ObjectSolidFEM.lumpedMass"); break; //lumpedMass
+        case 6: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().linearKinematics, "ObjectSolidFEM.linearKinematics"); break; //linearKinematics
+        case 7: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().meanDilatation, "ObjectSolidFEM.meanDilatation"); break; //meanDilatation
+        case 8: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().numericalJacobian, "ObjectSolidFEM.numericalJacobian"); break; //numericalJacobian
+        case 9: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().temperature); break; //temperature
+        case 10: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().initialStress); break; //initialStress
+        case 11: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().pressureFaces); break; //pressureFaces
+        case 12: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().pressures); break; //pressures
+        case 13: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().followerPressure, "ObjectSolidFEM.followerPressure"); break; //followerPressure
+        case 14: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().elementsPerTask, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.elementsPerTask"); break; //elementsPerTask
+        case 15: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidFEM->GetParameters().dataNodeNumbers); break; //dataNodeNumbers
+        case 16: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShow(), "ObjectSolidFEM.Vshow"); break; //Vshow
+        case 17: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetColor(), "ObjectSolidFEM.Vcolor"); break; //Vcolor
+        case 18: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetTriangleMesh()); break; //VtriangleMesh
+        case 19: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShowNodes(), "ObjectSolidFEM.VshowNodes"); break; //VshowNodes
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

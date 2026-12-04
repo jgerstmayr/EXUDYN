@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-24  14:48:52 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -147,47 +147,64 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectJournalBearing->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJournalBearing->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("journalRadius") == 0) { return py::cast((Real)cObjectJournalBearing->GetParameters().journalRadius); } //! AUTO: get parameter
-        else if (parameterName.compare("bearingRadius") == 0) { return py::cast((Real)cObjectJournalBearing->GetParameters().bearingRadius); } //! AUTO: get parameter
-        else if (parameterName.compare("bearingLength") == 0) { return py::cast((Real)cObjectJournalBearing->GetParameters().bearingLength); } //! AUTO: get parameter
-        else if (parameterName.compare("viscosity") == 0) { return py::cast((Real)cObjectJournalBearing->GetParameters().viscosity); } //! AUTO: get parameter
-        else if (parameterName.compare("bearingModel") == 0) { return py::cast((JournalBearingModel)cObjectJournalBearing->GetParameters().bearingModel); } //! AUTO: get parameter
-        else if (parameterName.compare("maximumEccentricityRatio") == 0) { return py::cast((Real)cObjectJournalBearing->GetParameters().maximumEccentricityRatio); } //! AUTO: get parameter
-        else if (parameterName.compare("contactStiffness") == 0) { return py::cast((Real)cObjectJournalBearing->GetParameters().contactStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("contactDamping") == 0) { return py::cast((Real)cObjectJournalBearing->GetParameters().contactDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectJournalBearing->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("forceUserFunction") == 0) { return cObjectJournalBearing->GetParameters().forceUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectJournalBearing->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectJournalBearing->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectJournalBearing::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 13}, {"Vshow", 12}, {"activeConnector", 10}, {"bearingLength", 4}, {"bearingModel", 6},
+            {"bearingRadius", 3}, {"contactDamping", 9}, {"contactStiffness", 8}, {"forceUserFunction", 11},
+            {"journalRadius", 2}, {"markerNumbers", 1}, {"maximumEccentricityRatio", 7}, {"name", 0},
+            {"viscosity", 5},
+        };
+        static const ParameterIDTable table = {80, "ObjectJournalBearing", 14, 12, 14, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJournalBearing->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((Real)cObjectJournalBearing->GetParameters().journalRadius); //journalRadius
+        case 3: return py::cast((Real)cObjectJournalBearing->GetParameters().bearingRadius); //bearingRadius
+        case 4: return py::cast((Real)cObjectJournalBearing->GetParameters().bearingLength); //bearingLength
+        case 5: return py::cast((Real)cObjectJournalBearing->GetParameters().viscosity); //viscosity
+        case 6: return py::cast((JournalBearingModel)cObjectJournalBearing->GetParameters().bearingModel); //bearingModel
+        case 7: return py::cast((Real)cObjectJournalBearing->GetParameters().maximumEccentricityRatio); //maximumEccentricityRatio
+        case 8: return py::cast((Real)cObjectJournalBearing->GetParameters().contactStiffness); //contactStiffness
+        case 9: return py::cast((Real)cObjectJournalBearing->GetParameters().contactDamping); //contactDamping
+        case 10: return py::cast((bool)cObjectJournalBearing->GetParameters().activeConnector); //activeConnector
+        case 11: return cObjectJournalBearing->GetParameters().forceUserFunction.GetPythonDictionary(); //forceUserFunction
+        case 12: return py::cast((bool)visualizationObjectJournalBearing->GetShow()); //Vshow
+        case 13: return py::cast(EPyUtils::ToPythonMember(visualizationObjectJournalBearing->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJournalBearing->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("journalRadius") == 0) { EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().journalRadius, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.journalRadius"); } //! AUTO: set parameter
-        else if (parameterName.compare("bearingRadius") == 0) { EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().bearingRadius, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.bearingRadius"); } //! AUTO: set parameter
-        else if (parameterName.compare("bearingLength") == 0) { EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().bearingLength, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.bearingLength"); } //! AUTO: set parameter
-        else if (parameterName.compare("viscosity") == 0) { EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().viscosity, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.viscosity"); } //! AUTO: set parameter
-        else if (parameterName.compare("bearingModel") == 0) { EPyUtils::EnumFromPython(value, cObjectJournalBearing->GetParameters().bearingModel, (Index)JournalBearingModel::Long, "ObjectJournalBearing.bearingModel"); } //! AUTO: set parameter
-        else if (parameterName.compare("maximumEccentricityRatio") == 0) { EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().maximumEccentricityRatio, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.maximumEccentricityRatio"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactStiffness") == 0) { EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.contactStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactDamping") == 0) { EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.contactDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().activeConnector, "ObjectJournalBearing.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("forceUserFunction") == 0) { cObjectJournalBearing->GetParameters().forceUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectJournalBearing->GetShow(), "ObjectJournalBearing.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectJournalBearing->GetColor(), "ObjectJournalBearing.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectJournalBearing::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJournalBearing->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().journalRadius, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.journalRadius"); break; //journalRadius
+        case 3: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().bearingRadius, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.bearingRadius"); break; //bearingRadius
+        case 4: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().bearingLength, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.bearingLength"); break; //bearingLength
+        case 5: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().viscosity, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.viscosity"); break; //viscosity
+        case 6: EPyUtils::EnumFromPython(value, cObjectJournalBearing->GetParameters().bearingModel, (Index)JournalBearingModel::Long, "ObjectJournalBearing.bearingModel"); break; //bearingModel
+        case 7: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().maximumEccentricityRatio, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.maximumEccentricityRatio"); break; //maximumEccentricityRatio
+        case 8: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.contactStiffness"); break; //contactStiffness
+        case 9: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.contactDamping"); break; //contactDamping
+        case 10: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().activeConnector, "ObjectJournalBearing.activeConnector"); break; //activeConnector
+        case 11: cObjectJournalBearing->GetParameters().forceUserFunction = value; break; //forceUserFunction
+        case 12: EPyUtils::FromPython(value, visualizationObjectJournalBearing->GetShow(), "ObjectJournalBearing.Vshow"); break; //Vshow
+        case 13: EPyUtils::FromPython(value, visualizationObjectJournalBearing->GetColor(), "ObjectJournalBearing.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

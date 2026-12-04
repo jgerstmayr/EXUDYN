@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -133,35 +133,50 @@ public: // AUTO:
         d["Vshow"] = (bool)visualizationSensorSuperElement->GetShow();
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("bodyNumber") == 0) { return py::cast((ObjectIndex)cSensorSuperElement->GetParameters().bodyNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("meshNodeNumber") == 0) { return py::cast((Index)cSensorSuperElement->GetParameters().meshNodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("writeToFile") == 0) { return py::cast((bool)cSensorSuperElement->GetParameters().writeToFile); } //! AUTO: get parameter
-        else if (parameterName.compare("fileName") == 0) { return py::cast((std::string)cSensorSuperElement->GetParameters().fileName); } //! AUTO: get parameter
-        else if (parameterName.compare("outputVariableType") == 0) { return py::cast((OutputVariableType)cSensorSuperElement->GetParameters().outputVariableType); } //! AUTO: get parameter
-        else if (parameterName.compare("storeInternal") == 0) { return py::cast((bool)cSensorSuperElement->GetParameters().storeInternal); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationSensorSuperElement->GetShow()); } //! AUTO: get parameter
-        else {PyError(STDstring("SensorSuperElement::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vshow", 7}, {"bodyNumber", 1}, {"fileName", 4}, {"meshNodeNumber", 2}, {"name", 0},
+            {"outputVariableType", 5}, {"storeInternal", 6}, {"writeToFile", 3},
+        };
+        static const ParameterIDTable table = {128, "SensorSuperElement", 8, 7, 8, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((ObjectIndex)cSensorSuperElement->GetParameters().bodyNumber); //bodyNumber
+        case 2: return py::cast((Index)cSensorSuperElement->GetParameters().meshNodeNumber); //meshNodeNumber
+        case 3: return py::cast((bool)cSensorSuperElement->GetParameters().writeToFile); //writeToFile
+        case 4: return py::cast((std::string)cSensorSuperElement->GetParameters().fileName); //fileName
+        case 5: return py::cast((OutputVariableType)cSensorSuperElement->GetParameters().outputVariableType); //outputVariableType
+        case 6: return py::cast((bool)cSensorSuperElement->GetParameters().storeInternal); //storeInternal
+        case 7: return py::cast((bool)visualizationSensorSuperElement->GetShow()); //Vshow
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("bodyNumber") == 0) { EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cSensorSuperElement->GetParameters().bodyNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("meshNodeNumber") == 0) { EPyUtils::FromPython(value, cSensorSuperElement->GetParameters().meshNodeNumber, EPyUtils::RangeCheck::nonNegative, "SensorSuperElement.meshNodeNumber"); } //! AUTO: set parameter
-        else if (parameterName.compare("writeToFile") == 0) { EPyUtils::FromPython(value, cSensorSuperElement->GetParameters().writeToFile, "SensorSuperElement.writeToFile"); } //! AUTO: set parameter
-        else if (parameterName.compare("fileName") == 0) { EPyUtils::FromPython(value, cSensorSuperElement->GetParameters().fileName); } //! AUTO: set parameter
-        else if (parameterName.compare("outputVariableType") == 0) { cSensorSuperElement->GetParameters().outputVariableType = py::cast<OutputVariableType>(value); } //! AUTO: set parameter
-        else if (parameterName.compare("storeInternal") == 0) { EPyUtils::FromPython(value, cSensorSuperElement->GetParameters().storeInternal, "SensorSuperElement.storeInternal"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationSensorSuperElement->GetShow(), "SensorSuperElement.Vshow"); } //! AUTO: set parameter
-        else {PyError(STDstring("SensorSuperElement::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cSensorSuperElement->GetParameters().bodyNumber); break; //bodyNumber
+        case 2: EPyUtils::FromPython(value, cSensorSuperElement->GetParameters().meshNodeNumber, EPyUtils::RangeCheck::nonNegative, "SensorSuperElement.meshNodeNumber"); break; //meshNodeNumber
+        case 3: EPyUtils::FromPython(value, cSensorSuperElement->GetParameters().writeToFile, "SensorSuperElement.writeToFile"); break; //writeToFile
+        case 4: EPyUtils::FromPython(value, cSensorSuperElement->GetParameters().fileName); break; //fileName
+        case 5: cSensorSuperElement->GetParameters().outputVariableType = py::cast<OutputVariableType>(value); break; //outputVariableType
+        case 6: EPyUtils::FromPython(value, cSensorSuperElement->GetParameters().storeInternal, "SensorSuperElement.storeInternal"); break; //storeInternal
+        case 7: EPyUtils::FromPython(value, visualizationSensorSuperElement->GetShow(), "SensorSuperElement.Vshow"); break; //Vshow
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
     }
 
 };

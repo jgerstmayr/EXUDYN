@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-25  22:03:12 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -139,35 +139,49 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectBeamGeometricallyExact->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>((ArrayIndex)cObjectBeamGeometricallyExact->GetParameters().nodeNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("length") == 0) { return py::cast((Real)cObjectBeamGeometricallyExact->GetParameters().length); } //! AUTO: get parameter
-        else if (parameterName.compare("sectionData") == 0) { return py::cast(GetInternalBeamSection()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectBeamGeometricallyExact->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VsectionGeometry") == 0) { return py::cast((BeamSectionGeometry)visualizationObjectBeamGeometricallyExact->GetSectionGeometry()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectBeamGeometricallyExact->GetColor())); } //! AUTO: get parameter
-        else if (parameterName.compare("physicsLength") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact.physicsLength", "ObjectBeamGeometricallyExact: the parameter physicsLength is deprecated since 1.12.258 and removed in 2031; use length"); return py::cast((Real)cObjectBeamGeometricallyExact->GetParameters().length); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectBeamGeometricallyExact::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 6}, {"VsectionGeometry", 5}, {"Vshow", 4}, {"length", 2}, {"name", 0}, {"nodeNumbers", 1},
+            {"physicsLength", 2, "ObjectBeamGeometricallyExact: the parameter physicsLength is deprecated since 1.12.258 and removed in 2031; use length"},
+            {"sectionData", 3},
+        };
+        static const ParameterIDTable table = {37, "ObjectBeamGeometricallyExact", 7, 4, 8, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>((ArrayIndex)cObjectBeamGeometricallyExact->GetParameters().nodeNumbers)); //nodeNumbers
+        case 2: return py::cast((Real)cObjectBeamGeometricallyExact->GetParameters().length); //length
+        case 3: return py::cast(GetInternalBeamSection()); //sectionData
+        case 4: return py::cast((bool)visualizationObjectBeamGeometricallyExact->GetShow()); //Vshow
+        case 5: return py::cast((BeamSectionGeometry)visualizationObjectBeamGeometricallyExact->GetSectionGeometry()); //VsectionGeometry
+        case 6: return py::cast(EPyUtils::ToPythonMember(visualizationObjectBeamGeometricallyExact->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectBeamGeometricallyExact->GetParameters().nodeNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("length") == 0) { EPyUtils::FromPython(value, cObjectBeamGeometricallyExact->GetParameters().length, EPyUtils::RangeCheck::positive, "ObjectBeamGeometricallyExact.length"); } //! AUTO: set parameter
-        else if (parameterName.compare("sectionData") == 0) { SetInternalBeamSection(value); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectBeamGeometricallyExact->GetShow(), "ObjectBeamGeometricallyExact.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VsectionGeometry") == 0) { visualizationObjectBeamGeometricallyExact->GetSectionGeometry() = py::cast<BeamSectionGeometry>(value); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectBeamGeometricallyExact->GetColor(), "ObjectBeamGeometricallyExact.Vcolor"); } //! AUTO: set parameter
-        else if (parameterName.compare("physicsLength") == 0) { PyDeprecated("items", "ObjectBeamGeometricallyExact.physicsLength", "ObjectBeamGeometricallyExact: the parameter physicsLength is deprecated since 1.12.258 and removed in 2031; use length"); EPyUtils::FromPython(value, cObjectBeamGeometricallyExact->GetParameters().length, EPyUtils::RangeCheck::positive, "ObjectBeamGeometricallyExact.physicsLength"); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectBeamGeometricallyExact::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectBeamGeometricallyExact->GetParameters().nodeNumbers); break; //nodeNumbers
+        case 2: EPyUtils::FromPython(value, cObjectBeamGeometricallyExact->GetParameters().length, EPyUtils::RangeCheck::positive, "ObjectBeamGeometricallyExact.length"); break; //length
+        case 3: SetInternalBeamSection(value); break; //sectionData
+        case 4: EPyUtils::FromPython(value, visualizationObjectBeamGeometricallyExact->GetShow(), "ObjectBeamGeometricallyExact.Vshow"); break; //Vshow
+        case 5: visualizationObjectBeamGeometricallyExact->GetSectionGeometry() = py::cast<BeamSectionGeometry>(value); break; //VsectionGeometry
+        case 6: EPyUtils::FromPython(value, visualizationObjectBeamGeometricallyExact->GetColor(), "ObjectBeamGeometricallyExact.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

@@ -52,7 +52,7 @@ G = 'tools/generators/generated/'
 stages = [
     Stage('tools/generators/itemHeaderEmitter.py', ['definitions'],
           [A + 'nodes', A + 'objects', A + 'markers', A + 'loads', A + 'sensors', A + 'PySymbolicUserFunctionSet.h',
-           A + 'PythonUserFunctionsTemplates.h', A + 'objectFactoryAutoReg.h']),
+           A + 'PythonUserFunctionsTemplates.h', A + 'objectFactoryAutoReg.h', A + 'ItemParameterTypes.h']),
     Stage('tools/generators/itemInterfaceEmitter.py', ['definitions'], ['python/exudyn/itemInterface.py']),
     Stage('tools/generators/typesEmitter.py', ['definitions'], ['python/exudyn/types/items.py', 'python/exudyn/types/settings.py'],
           writesOnlyWhenChanged=True),

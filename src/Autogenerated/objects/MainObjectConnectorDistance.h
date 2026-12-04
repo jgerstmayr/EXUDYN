@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -129,33 +129,48 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectConnectorDistance->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectConnectorDistance->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("distance") == 0) { return py::cast((Real)cObjectConnectorDistance->GetParameters().distance); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectConnectorDistance->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectConnectorDistance->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VdrawSize") == 0) { return py::cast((float)visualizationObjectConnectorDistance->GetDrawSize()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorDistance->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectConnectorDistance::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 6}, {"VdrawSize", 5}, {"Vshow", 4}, {"activeConnector", 3}, {"distance", 2},
+            {"markerNumbers", 1}, {"name", 0},
+        };
+        static const ParameterIDTable table = {55, "ObjectConnectorDistance", 7, 4, 7, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectConnectorDistance->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((Real)cObjectConnectorDistance->GetParameters().distance); //distance
+        case 3: return py::cast((bool)cObjectConnectorDistance->GetParameters().activeConnector); //activeConnector
+        case 4: return py::cast((bool)visualizationObjectConnectorDistance->GetShow()); //Vshow
+        case 5: return py::cast((float)visualizationObjectConnectorDistance->GetDrawSize()); //VdrawSize
+        case 6: return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorDistance->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectConnectorDistance->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("distance") == 0) { EPyUtils::FromPython(value, cObjectConnectorDistance->GetParameters().distance, EPyUtils::RangeCheck::positive, "ObjectConnectorDistance.distance"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectConnectorDistance->GetParameters().activeConnector, "ObjectConnectorDistance.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorDistance->GetShow(), "ObjectConnectorDistance.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VdrawSize") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorDistance->GetDrawSize(), "ObjectConnectorDistance.VdrawSize"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorDistance->GetColor(), "ObjectConnectorDistance.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectConnectorDistance::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectConnectorDistance->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::FromPython(value, cObjectConnectorDistance->GetParameters().distance, EPyUtils::RangeCheck::positive, "ObjectConnectorDistance.distance"); break; //distance
+        case 3: EPyUtils::FromPython(value, cObjectConnectorDistance->GetParameters().activeConnector, "ObjectConnectorDistance.activeConnector"); break; //activeConnector
+        case 4: EPyUtils::FromPython(value, visualizationObjectConnectorDistance->GetShow(), "ObjectConnectorDistance.Vshow"); break; //Vshow
+        case 5: EPyUtils::FromPython(value, visualizationObjectConnectorDistance->GetDrawSize(), "ObjectConnectorDistance.VdrawSize"); break; //VdrawSize
+        case 6: EPyUtils::FromPython(value, visualizationObjectConnectorDistance->GetColor(), "ObjectConnectorDistance.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

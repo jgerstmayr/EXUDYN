@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  23:28:38 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -137,37 +137,53 @@ public: // AUTO:
         d["Vshow"] = (bool)visualizationMarkerBodyUser->GetShow();
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("bodyNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<ObjectIndex>(cMarkerBodyUser->GetParameters().bodyNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("providedMarkerType") == 0) { return py::cast((Marker::Type)cMarkerBodyUser->GetParameters().providedMarkerType); } //! AUTO: get parameter
-        else if (parameterName.compare("parameters") == 0) { return EPyUtils::ToPython(cMarkerBodyUser->GetParameters().parameters); } //! AUTO: get parameter
-        else if (parameterName.compare("positionUserFunction") == 0) { return cMarkerBodyUser->GetParameters().positionUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("positionJacobianUserFunction") == 0) { return cMarkerBodyUser->GetParameters().positionJacobianUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("rotationMatrixUserFunction") == 0) { return cMarkerBodyUser->GetParameters().rotationMatrixUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("rotationJacobianUserFunction") == 0) { return cMarkerBodyUser->GetParameters().rotationJacobianUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationMarkerBodyUser->GetShow()); } //! AUTO: get parameter
-        else {PyError(STDstring("MarkerBodyUser::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vshow", 8}, {"bodyNumbers", 1}, {"name", 0}, {"parameters", 3},
+            {"positionJacobianUserFunction", 5}, {"positionUserFunction", 4}, {"providedMarkerType", 2},
+            {"rotationJacobianUserFunction", 7}, {"rotationMatrixUserFunction", 6},
+        };
+        static const ParameterIDTable table = {112, "MarkerBodyUser", 9, 8, 9, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<ObjectIndex>(cMarkerBodyUser->GetParameters().bodyNumbers)); //bodyNumbers
+        case 2: return py::cast((Marker::Type)cMarkerBodyUser->GetParameters().providedMarkerType); //providedMarkerType
+        case 3: return EPyUtils::ToPython(cMarkerBodyUser->GetParameters().parameters); //parameters
+        case 4: return cMarkerBodyUser->GetParameters().positionUserFunction.GetPythonDictionary(); //positionUserFunction
+        case 5: return cMarkerBodyUser->GetParameters().positionJacobianUserFunction.GetPythonDictionary(); //positionJacobianUserFunction
+        case 6: return cMarkerBodyUser->GetParameters().rotationMatrixUserFunction.GetPythonDictionary(); //rotationMatrixUserFunction
+        case 7: return cMarkerBodyUser->GetParameters().rotationJacobianUserFunction.GetPythonDictionary(); //rotationJacobianUserFunction
+        case 8: return py::cast((bool)visualizationMarkerBodyUser->GetShow()); //Vshow
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("bodyNumbers") == 0) { EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerBodyUser->GetParameters().bodyNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("providedMarkerType") == 0) { EPyUtils::EnumFromPython(value, cMarkerBodyUser->GetParameters().providedMarkerType, (Index)Marker::EndOfEnumList - 1, "MarkerBodyUser.providedMarkerType"); } //! AUTO: set parameter
-        else if (parameterName.compare("parameters") == 0) { EPyUtils::FromPython(value, cMarkerBodyUser->GetParameters().parameters); } //! AUTO: set parameter
-        else if (parameterName.compare("positionUserFunction") == 0) { cMarkerBodyUser->GetParameters().positionUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("positionJacobianUserFunction") == 0) { cMarkerBodyUser->GetParameters().positionJacobianUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("rotationMatrixUserFunction") == 0) { cMarkerBodyUser->GetParameters().rotationMatrixUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("rotationJacobianUserFunction") == 0) { cMarkerBodyUser->GetParameters().rotationJacobianUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerBodyUser->GetShow(), "MarkerBodyUser.Vshow"); } //! AUTO: set parameter
-        else {PyError(STDstring("MarkerBodyUser::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerBodyUser->GetParameters().bodyNumbers); break; //bodyNumbers
+        case 2: EPyUtils::EnumFromPython(value, cMarkerBodyUser->GetParameters().providedMarkerType, (Index)Marker::EndOfEnumList - 1, "MarkerBodyUser.providedMarkerType"); break; //providedMarkerType
+        case 3: EPyUtils::FromPython(value, cMarkerBodyUser->GetParameters().parameters); break; //parameters
+        case 4: cMarkerBodyUser->GetParameters().positionUserFunction = value; break; //positionUserFunction
+        case 5: cMarkerBodyUser->GetParameters().positionJacobianUserFunction = value; break; //positionJacobianUserFunction
+        case 6: cMarkerBodyUser->GetParameters().rotationMatrixUserFunction = value; break; //rotationMatrixUserFunction
+        case 7: cMarkerBodyUser->GetParameters().rotationJacobianUserFunction = value; break; //rotationJacobianUserFunction
+        case 8: EPyUtils::FromPython(value, visualizationMarkerBodyUser->GetShow(), "MarkerBodyUser.Vshow"); break; //Vshow
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCMarker()->ParametersHaveChanged();
     }
 

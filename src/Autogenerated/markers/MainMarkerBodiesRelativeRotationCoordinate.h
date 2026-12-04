@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-13  22:27:06 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -138,39 +138,54 @@ public: // AUTO:
         d["Vshow"] = (bool)visualizationMarkerBodiesRelativeRotationCoordinate->GetShow();
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("bodyNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<ObjectIndex>(cMarkerBodiesRelativeRotationCoordinate->GetParameters().bodyNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cMarkerBodiesRelativeRotationCoordinate->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("localPosition0") == 0) { return EPyUtils::ToPython(cMarkerBodiesRelativeRotationCoordinate->GetParameters().localPosition0); } //! AUTO: get parameter
-        else if (parameterName.compare("localPosition1") == 0) { return EPyUtils::ToPython(cMarkerBodiesRelativeRotationCoordinate->GetParameters().localPosition1); } //! AUTO: get parameter
-        else if (parameterName.compare("axis0") == 0) { return EPyUtils::ToPython(cMarkerBodiesRelativeRotationCoordinate->GetParameters().axis0); } //! AUTO: get parameter
-        else if (parameterName.compare("localRotation0") == 0) { return EPyUtils::ToPython(cMarkerBodiesRelativeRotationCoordinate->GetParameters().localRotation0); } //! AUTO: get parameter
-        else if (parameterName.compare("localRotation1") == 0) { return EPyUtils::ToPython(cMarkerBodiesRelativeRotationCoordinate->GetParameters().localRotation1); } //! AUTO: get parameter
-        else if (parameterName.compare("offset") == 0) { return py::cast((Real)cMarkerBodiesRelativeRotationCoordinate->GetParameters().offset); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationMarkerBodiesRelativeRotationCoordinate->GetShow()); } //! AUTO: get parameter
-        else {PyError(STDstring("MarkerBodiesRelativeRotationCoordinate::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vshow", 9}, {"axis0", 5}, {"bodyNumbers", 1}, {"localPosition0", 3}, {"localPosition1", 4},
+            {"localRotation0", 6}, {"localRotation1", 7}, {"name", 0}, {"nodeNumber", 2}, {"offset", 8},
+        };
+        static const ParameterIDTable table = {104, "MarkerBodiesRelativeRotationCoordinate", 10, 9, 10, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<ObjectIndex>(cMarkerBodiesRelativeRotationCoordinate->GetParameters().bodyNumbers)); //bodyNumbers
+        case 2: return py::cast((NodeIndex)cMarkerBodiesRelativeRotationCoordinate->GetParameters().nodeNumber); //nodeNumber
+        case 3: return EPyUtils::ToPython(cMarkerBodiesRelativeRotationCoordinate->GetParameters().localPosition0); //localPosition0
+        case 4: return EPyUtils::ToPython(cMarkerBodiesRelativeRotationCoordinate->GetParameters().localPosition1); //localPosition1
+        case 5: return EPyUtils::ToPython(cMarkerBodiesRelativeRotationCoordinate->GetParameters().axis0); //axis0
+        case 6: return EPyUtils::ToPython(cMarkerBodiesRelativeRotationCoordinate->GetParameters().localRotation0); //localRotation0
+        case 7: return EPyUtils::ToPython(cMarkerBodiesRelativeRotationCoordinate->GetParameters().localRotation1); //localRotation1
+        case 8: return py::cast((Real)cMarkerBodiesRelativeRotationCoordinate->GetParameters().offset); //offset
+        case 9: return py::cast((bool)visualizationMarkerBodiesRelativeRotationCoordinate->GetShow()); //Vshow
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("bodyNumbers") == 0) { EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerBodiesRelativeRotationCoordinate->GetParameters().bodyNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cMarkerBodiesRelativeRotationCoordinate->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("localPosition0") == 0) { EPyUtils::FromPython(value, cMarkerBodiesRelativeRotationCoordinate->GetParameters().localPosition0); } //! AUTO: set parameter
-        else if (parameterName.compare("localPosition1") == 0) { EPyUtils::FromPython(value, cMarkerBodiesRelativeRotationCoordinate->GetParameters().localPosition1); } //! AUTO: set parameter
-        else if (parameterName.compare("axis0") == 0) { EPyUtils::FromPython(value, cMarkerBodiesRelativeRotationCoordinate->GetParameters().axis0); } //! AUTO: set parameter
-        else if (parameterName.compare("localRotation0") == 0) { EPyUtils::FromPython<Real, 3, 3>(value, cMarkerBodiesRelativeRotationCoordinate->GetParameters().localRotation0); } //! AUTO: set parameter
-        else if (parameterName.compare("localRotation1") == 0) { EPyUtils::FromPython<Real, 3, 3>(value, cMarkerBodiesRelativeRotationCoordinate->GetParameters().localRotation1); } //! AUTO: set parameter
-        else if (parameterName.compare("offset") == 0) { EPyUtils::FromPython(value, cMarkerBodiesRelativeRotationCoordinate->GetParameters().offset, "MarkerBodiesRelativeRotationCoordinate.offset"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationMarkerBodiesRelativeRotationCoordinate->GetShow(), "MarkerBodiesRelativeRotationCoordinate.Vshow"); } //! AUTO: set parameter
-        else {PyError(STDstring("MarkerBodiesRelativeRotationCoordinate::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<ObjectIndex>(value, cMarkerBodiesRelativeRotationCoordinate->GetParameters().bodyNumbers); break; //bodyNumbers
+        case 2: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cMarkerBodiesRelativeRotationCoordinate->GetParameters().nodeNumber); break; //nodeNumber
+        case 3: EPyUtils::FromPython(value, cMarkerBodiesRelativeRotationCoordinate->GetParameters().localPosition0); break; //localPosition0
+        case 4: EPyUtils::FromPython(value, cMarkerBodiesRelativeRotationCoordinate->GetParameters().localPosition1); break; //localPosition1
+        case 5: EPyUtils::FromPython(value, cMarkerBodiesRelativeRotationCoordinate->GetParameters().axis0); break; //axis0
+        case 6: EPyUtils::FromPython<Real, 3, 3>(value, cMarkerBodiesRelativeRotationCoordinate->GetParameters().localRotation0); break; //localRotation0
+        case 7: EPyUtils::FromPython<Real, 3, 3>(value, cMarkerBodiesRelativeRotationCoordinate->GetParameters().localRotation1); break; //localRotation1
+        case 8: EPyUtils::FromPython(value, cMarkerBodiesRelativeRotationCoordinate->GetParameters().offset, "MarkerBodiesRelativeRotationCoordinate.offset"); break; //offset
+        case 9: EPyUtils::FromPython(value, visualizationMarkerBodiesRelativeRotationCoordinate->GetShow(), "MarkerBodiesRelativeRotationCoordinate.Vshow"); break; //Vshow
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCMarker()->ParametersHaveChanged();
     }
 

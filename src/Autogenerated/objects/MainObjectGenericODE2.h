@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -157,51 +157,69 @@ public: // AUTO:
         d["VgraphicsDataUserFunction"] = (py::object)visualizationObjectGenericODE2->GetGraphicsDataUserFunction();
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectGenericODE2->GetParameters().nodeNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("massMatrix") == 0) { return py::cast((PyMatrixContainer)cObjectGenericODE2->GetParameters().massMatrix); } //! AUTO: get parameter
-        else if (parameterName.compare("stiffnessMatrix") == 0) { return py::cast((PyMatrixContainer)cObjectGenericODE2->GetParameters().stiffnessMatrix); } //! AUTO: get parameter
-        else if (parameterName.compare("dampingMatrix") == 0) { return py::cast((PyMatrixContainer)cObjectGenericODE2->GetParameters().dampingMatrix); } //! AUTO: get parameter
-        else if (parameterName.compare("forceVector") == 0) { return EPyUtils::ToPython(cObjectGenericODE2->GetParameters().forceVector); } //! AUTO: get parameter
-        else if (parameterName.compare("forceUserFunction") == 0) { return cObjectGenericODE2->GetParameters().forceUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("massMatrixUserFunction") == 0) { return cObjectGenericODE2->GetParameters().massMatrixUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("jacobianUserFunction") == 0) { return cObjectGenericODE2->GetParameters().jacobianUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("coordinateIndexPerNode") == 0) { return py::cast(EPyUtils::ToPythonMember(cObjectGenericODE2->GetParameters().coordinateIndexPerNode)); } //! AUTO: get parameter
-        else if (parameterName.compare("tempCoordinates") == 0) { return EPyUtils::ToPython(cObjectGenericODE2->GetTempCoordinates()); } //! AUTO: get parameter
-        else if (parameterName.compare("tempCoordinates_t") == 0) { return EPyUtils::ToPython(cObjectGenericODE2->GetTempCoordinates_t()); } //! AUTO: get parameter
-        else if (parameterName.compare("tempCoordinates_tt") == 0) { return EPyUtils::ToPython(cObjectGenericODE2->GetTempCoordinates_tt()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectGenericODE2->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectGenericODE2->GetColor())); } //! AUTO: get parameter
-        else if (parameterName.compare("VtriangleMesh") == 0) { return EPyUtils::ToPython(visualizationObjectGenericODE2->GetTriangleMesh()); } //! AUTO: get parameter
-        else if (parameterName.compare("VshowNodes") == 0) { return py::cast((bool)visualizationObjectGenericODE2->GetShowNodes()); } //! AUTO: get parameter
-        else if (parameterName.compare("VgraphicsDataUserFunction") == 0) { return visualizationObjectGenericODE2->GetGraphicsDataUserFunction().GetPythonDictionary(); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectGenericODE2::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 14}, {"VgraphicsDataUserFunction", 17}, {"Vshow", 13}, {"VshowNodes", 16},
+            {"VtriangleMesh", 15}, {"coordinateIndexPerNode", 9}, {"dampingMatrix", 4}, {"forceUserFunction", 6},
+            {"forceVector", 5}, {"jacobianUserFunction", 8}, {"massMatrix", 2}, {"massMatrixUserFunction", 7},
+            {"name", 0}, {"nodeNumbers", 1}, {"stiffnessMatrix", 3}, {"tempCoordinates", 10},
+            {"tempCoordinates_t", 11}, {"tempCoordinates_tt", 12},
+        };
+        static const ParameterIDTable table = {25, "ObjectGenericODE2", 18, 13, 18, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectGenericODE2->GetParameters().nodeNumbers)); //nodeNumbers
+        case 2: return py::cast((PyMatrixContainer)cObjectGenericODE2->GetParameters().massMatrix); //massMatrix
+        case 3: return py::cast((PyMatrixContainer)cObjectGenericODE2->GetParameters().stiffnessMatrix); //stiffnessMatrix
+        case 4: return py::cast((PyMatrixContainer)cObjectGenericODE2->GetParameters().dampingMatrix); //dampingMatrix
+        case 5: return EPyUtils::ToPython(cObjectGenericODE2->GetParameters().forceVector); //forceVector
+        case 6: return cObjectGenericODE2->GetParameters().forceUserFunction.GetPythonDictionary(); //forceUserFunction
+        case 7: return cObjectGenericODE2->GetParameters().massMatrixUserFunction.GetPythonDictionary(); //massMatrixUserFunction
+        case 8: return cObjectGenericODE2->GetParameters().jacobianUserFunction.GetPythonDictionary(); //jacobianUserFunction
+        case 9: return py::cast(EPyUtils::ToPythonMember(cObjectGenericODE2->GetParameters().coordinateIndexPerNode)); //coordinateIndexPerNode
+        case 10: return EPyUtils::ToPython(cObjectGenericODE2->GetTempCoordinates()); //tempCoordinates
+        case 11: return EPyUtils::ToPython(cObjectGenericODE2->GetTempCoordinates_t()); //tempCoordinates_t
+        case 12: return EPyUtils::ToPython(cObjectGenericODE2->GetTempCoordinates_tt()); //tempCoordinates_tt
+        case 13: return py::cast((bool)visualizationObjectGenericODE2->GetShow()); //Vshow
+        case 14: return py::cast(EPyUtils::ToPythonMember(visualizationObjectGenericODE2->GetColor())); //Vcolor
+        case 15: return EPyUtils::ToPython(visualizationObjectGenericODE2->GetTriangleMesh()); //VtriangleMesh
+        case 16: return py::cast((bool)visualizationObjectGenericODE2->GetShowNodes()); //VshowNodes
+        case 17: return visualizationObjectGenericODE2->GetGraphicsDataUserFunction().GetPythonDictionary(); //VgraphicsDataUserFunction
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumbers") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectGenericODE2->GetParameters().nodeNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("massMatrix") == 0) { EPyUtils::SetPyMatrixContainerSafely(value, cObjectGenericODE2->GetParameters().massMatrix); } //! AUTO: set parameter
-        else if (parameterName.compare("stiffnessMatrix") == 0) { EPyUtils::SetPyMatrixContainerSafely(value, cObjectGenericODE2->GetParameters().stiffnessMatrix); } //! AUTO: set parameter
-        else if (parameterName.compare("dampingMatrix") == 0) { EPyUtils::SetPyMatrixContainerSafely(value, cObjectGenericODE2->GetParameters().dampingMatrix); } //! AUTO: set parameter
-        else if (parameterName.compare("forceVector") == 0) { EPyUtils::FromPython(value, cObjectGenericODE2->GetParameters().forceVector); } //! AUTO: set parameter
-        else if (parameterName.compare("forceUserFunction") == 0) { cObjectGenericODE2->GetParameters().forceUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("massMatrixUserFunction") == 0) { cObjectGenericODE2->GetParameters().massMatrixUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("jacobianUserFunction") == 0) { cObjectGenericODE2->GetParameters().jacobianUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectGenericODE2->GetShow(), "ObjectGenericODE2.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectGenericODE2->GetColor(), "ObjectGenericODE2.Vcolor"); } //! AUTO: set parameter
-        else if (parameterName.compare("VtriangleMesh") == 0) { EPyUtils::FromPython(value, visualizationObjectGenericODE2->GetTriangleMesh()); } //! AUTO: set parameter
-        else if (parameterName.compare("VshowNodes") == 0) { EPyUtils::FromPython(value, visualizationObjectGenericODE2->GetShowNodes(), "ObjectGenericODE2.VshowNodes"); } //! AUTO: set parameter
-        else if (parameterName.compare("VgraphicsDataUserFunction") == 0) { visualizationObjectGenericODE2->GetGraphicsDataUserFunction() = value; } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectGenericODE2::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectGenericODE2->GetParameters().nodeNumbers); break; //nodeNumbers
+        case 2: EPyUtils::SetPyMatrixContainerSafely(value, cObjectGenericODE2->GetParameters().massMatrix); break; //massMatrix
+        case 3: EPyUtils::SetPyMatrixContainerSafely(value, cObjectGenericODE2->GetParameters().stiffnessMatrix); break; //stiffnessMatrix
+        case 4: EPyUtils::SetPyMatrixContainerSafely(value, cObjectGenericODE2->GetParameters().dampingMatrix); break; //dampingMatrix
+        case 5: EPyUtils::FromPython(value, cObjectGenericODE2->GetParameters().forceVector); break; //forceVector
+        case 6: cObjectGenericODE2->GetParameters().forceUserFunction = value; break; //forceUserFunction
+        case 7: cObjectGenericODE2->GetParameters().massMatrixUserFunction = value; break; //massMatrixUserFunction
+        case 8: cObjectGenericODE2->GetParameters().jacobianUserFunction = value; break; //jacobianUserFunction
+        case 13: EPyUtils::FromPython(value, visualizationObjectGenericODE2->GetShow(), "ObjectGenericODE2.Vshow"); break; //Vshow
+        case 14: EPyUtils::FromPython(value, visualizationObjectGenericODE2->GetColor(), "ObjectGenericODE2.Vcolor"); break; //Vcolor
+        case 15: EPyUtils::FromPython(value, visualizationObjectGenericODE2->GetTriangleMesh()); break; //VtriangleMesh
+        case 16: EPyUtils::FromPython(value, visualizationObjectGenericODE2->GetShowNodes(), "ObjectGenericODE2.VshowNodes"); break; //VshowNodes
+        case 17: visualizationObjectGenericODE2->GetGraphicsDataUserFunction() = value; break; //VgraphicsDataUserFunction
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

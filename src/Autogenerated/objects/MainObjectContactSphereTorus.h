@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-24  14:48:52 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -175,71 +175,91 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectContactSphereTorus->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectContactSphereTorus->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectContactSphereTorus->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("sphereRadius") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().sphereRadius); } //! AUTO: get parameter
-        else if (parameterName.compare("torusMajorRadius") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().torusMajorRadius); } //! AUTO: get parameter
-        else if (parameterName.compare("torusMinorRadius") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().torusMinorRadius); } //! AUTO: get parameter
-        else if (parameterName.compare("torusAxis") == 0) { return EPyUtils::ToPython(cObjectContactSphereTorus->GetParameters().torusAxis); } //! AUTO: get parameter
-        else if (parameterName.compare("dynamicFriction") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().dynamicFriction); } //! AUTO: get parameter
-        else if (parameterName.compare("frictionProportionalZone") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().frictionProportionalZone); } //! AUTO: get parameter
-        else if (parameterName.compare("rollingFriction") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().rollingFriction); } //! AUTO: get parameter
-        else if (parameterName.compare("rollingViscousFriction") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().rollingViscousFriction); } //! AUTO: get parameter
-        else if (parameterName.compare("drillingFriction") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().drillingFriction); } //! AUTO: get parameter
-        else if (parameterName.compare("drillingRadius") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().drillingRadius); } //! AUTO: get parameter
-        else if (parameterName.compare("drillingViscousFriction") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().drillingViscousFriction); } //! AUTO: get parameter
-        else if (parameterName.compare("frictionStiffness") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().frictionStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("frictionDamping") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().frictionDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("contactStiffness") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().contactStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("contactDamping") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().contactDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("contactStiffnessExponent") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().contactStiffnessExponent); } //! AUTO: get parameter
-        else if (parameterName.compare("restitutionCoefficient") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().restitutionCoefficient); } //! AUTO: get parameter
-        else if (parameterName.compare("minimumImpactVelocity") == 0) { return py::cast((Real)cObjectContactSphereTorus->GetParameters().minimumImpactVelocity); } //! AUTO: get parameter
-        else if (parameterName.compare("impactModel") == 0) { return py::cast((ContactImpactModel)cObjectContactSphereTorus->GetParameters().impactModel); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectContactSphereTorus->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectContactSphereTorus->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectContactSphereTorus->GetColor())); } //! AUTO: get parameter
-        else if (parameterName.compare("radiusSphere") == 0) { PyDeprecated("items", "ObjectContactSphereTorus.radiusSphere", "ObjectContactSphereTorus: the parameter radiusSphere is deprecated since 1.12.258 and removed in 2031; use sphereRadius"); return py::cast((Real)cObjectContactSphereTorus->GetParameters().sphereRadius); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectContactSphereTorus::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 24}, {"Vshow", 23}, {"activeConnector", 22}, {"contactDamping", 17},
+            {"contactStiffness", 16}, {"contactStiffnessExponent", 18}, {"drillingFriction", 11},
+            {"drillingRadius", 12}, {"drillingViscousFriction", 13}, {"dynamicFriction", 7},
+            {"frictionDamping", 15}, {"frictionProportionalZone", 8}, {"frictionStiffness", 14},
+            {"impactModel", 21}, {"markerNumbers", 1}, {"minimumImpactVelocity", 20}, {"name", 0},
+            {"nodeNumber", 2},
+            {"radiusSphere", 3, "ObjectContactSphereTorus: the parameter radiusSphere is deprecated since 1.12.258 and removed in 2031; use sphereRadius"},
+            {"restitutionCoefficient", 19}, {"rollingFriction", 9}, {"rollingViscousFriction", 10},
+            {"sphereRadius", 3}, {"torusAxis", 6}, {"torusMajorRadius", 4}, {"torusMinorRadius", 5},
+        };
+        static const ParameterIDTable table = {64, "ObjectContactSphereTorus", 25, 23, 26, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectContactSphereTorus->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((NodeIndex)cObjectContactSphereTorus->GetParameters().nodeNumber); //nodeNumber
+        case 3: return py::cast((Real)cObjectContactSphereTorus->GetParameters().sphereRadius); //sphereRadius
+        case 4: return py::cast((Real)cObjectContactSphereTorus->GetParameters().torusMajorRadius); //torusMajorRadius
+        case 5: return py::cast((Real)cObjectContactSphereTorus->GetParameters().torusMinorRadius); //torusMinorRadius
+        case 6: return EPyUtils::ToPython(cObjectContactSphereTorus->GetParameters().torusAxis); //torusAxis
+        case 7: return py::cast((Real)cObjectContactSphereTorus->GetParameters().dynamicFriction); //dynamicFriction
+        case 8: return py::cast((Real)cObjectContactSphereTorus->GetParameters().frictionProportionalZone); //frictionProportionalZone
+        case 9: return py::cast((Real)cObjectContactSphereTorus->GetParameters().rollingFriction); //rollingFriction
+        case 10: return py::cast((Real)cObjectContactSphereTorus->GetParameters().rollingViscousFriction); //rollingViscousFriction
+        case 11: return py::cast((Real)cObjectContactSphereTorus->GetParameters().drillingFriction); //drillingFriction
+        case 12: return py::cast((Real)cObjectContactSphereTorus->GetParameters().drillingRadius); //drillingRadius
+        case 13: return py::cast((Real)cObjectContactSphereTorus->GetParameters().drillingViscousFriction); //drillingViscousFriction
+        case 14: return py::cast((Real)cObjectContactSphereTorus->GetParameters().frictionStiffness); //frictionStiffness
+        case 15: return py::cast((Real)cObjectContactSphereTorus->GetParameters().frictionDamping); //frictionDamping
+        case 16: return py::cast((Real)cObjectContactSphereTorus->GetParameters().contactStiffness); //contactStiffness
+        case 17: return py::cast((Real)cObjectContactSphereTorus->GetParameters().contactDamping); //contactDamping
+        case 18: return py::cast((Real)cObjectContactSphereTorus->GetParameters().contactStiffnessExponent); //contactStiffnessExponent
+        case 19: return py::cast((Real)cObjectContactSphereTorus->GetParameters().restitutionCoefficient); //restitutionCoefficient
+        case 20: return py::cast((Real)cObjectContactSphereTorus->GetParameters().minimumImpactVelocity); //minimumImpactVelocity
+        case 21: return py::cast((ContactImpactModel)cObjectContactSphereTorus->GetParameters().impactModel); //impactModel
+        case 22: return py::cast((bool)cObjectContactSphereTorus->GetParameters().activeConnector); //activeConnector
+        case 23: return py::cast((bool)visualizationObjectContactSphereTorus->GetShow()); //Vshow
+        case 24: return py::cast(EPyUtils::ToPythonMember(visualizationObjectContactSphereTorus->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactSphereTorus->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactSphereTorus->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("sphereRadius") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().sphereRadius, EPyUtils::RangeCheck::positive, "ObjectContactSphereTorus.sphereRadius"); } //! AUTO: set parameter
-        else if (parameterName.compare("torusMajorRadius") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().torusMajorRadius, EPyUtils::RangeCheck::positive, "ObjectContactSphereTorus.torusMajorRadius"); } //! AUTO: set parameter
-        else if (parameterName.compare("torusMinorRadius") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().torusMinorRadius, EPyUtils::RangeCheck::positive, "ObjectContactSphereTorus.torusMinorRadius"); } //! AUTO: set parameter
-        else if (parameterName.compare("torusAxis") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().torusAxis); } //! AUTO: set parameter
-        else if (parameterName.compare("dynamicFriction") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.dynamicFriction"); } //! AUTO: set parameter
-        else if (parameterName.compare("frictionProportionalZone") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.frictionProportionalZone"); } //! AUTO: set parameter
-        else if (parameterName.compare("rollingFriction") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().rollingFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.rollingFriction"); } //! AUTO: set parameter
-        else if (parameterName.compare("rollingViscousFriction") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().rollingViscousFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.rollingViscousFriction"); } //! AUTO: set parameter
-        else if (parameterName.compare("drillingFriction") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().drillingFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.drillingFriction"); } //! AUTO: set parameter
-        else if (parameterName.compare("drillingRadius") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().drillingRadius, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.drillingRadius"); } //! AUTO: set parameter
-        else if (parameterName.compare("drillingViscousFriction") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().drillingViscousFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.drillingViscousFriction"); } //! AUTO: set parameter
-        else if (parameterName.compare("frictionStiffness") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().frictionStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.frictionStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("frictionDamping") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().frictionDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.frictionDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactStiffness") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.contactStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactDamping") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.contactDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactStiffnessExponent") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().contactStiffnessExponent, EPyUtils::RangeCheck::positive, "ObjectContactSphereTorus.contactStiffnessExponent"); } //! AUTO: set parameter
-        else if (parameterName.compare("restitutionCoefficient") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectContactSphereTorus.restitutionCoefficient"); } //! AUTO: set parameter
-        else if (parameterName.compare("minimumImpactVelocity") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.minimumImpactVelocity"); } //! AUTO: set parameter
-        else if (parameterName.compare("impactModel") == 0) { EPyUtils::EnumFromPython(value, cObjectContactSphereTorus->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectContactSphereTorus.impactModel"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().activeConnector, "ObjectContactSphereTorus.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectContactSphereTorus->GetShow(), "ObjectContactSphereTorus.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectContactSphereTorus->GetColor(), "ObjectContactSphereTorus.Vcolor"); } //! AUTO: set parameter
-        else if (parameterName.compare("radiusSphere") == 0) { PyDeprecated("items", "ObjectContactSphereTorus.radiusSphere", "ObjectContactSphereTorus: the parameter radiusSphere is deprecated since 1.12.258 and removed in 2031; use sphereRadius"); EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().sphereRadius, EPyUtils::RangeCheck::positive, "ObjectContactSphereTorus.radiusSphere"); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectContactSphereTorus::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactSphereTorus->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactSphereTorus->GetParameters().nodeNumber); break; //nodeNumber
+        case 3: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().sphereRadius, EPyUtils::RangeCheck::positive, "ObjectContactSphereTorus.sphereRadius"); break; //sphereRadius
+        case 4: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().torusMajorRadius, EPyUtils::RangeCheck::positive, "ObjectContactSphereTorus.torusMajorRadius"); break; //torusMajorRadius
+        case 5: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().torusMinorRadius, EPyUtils::RangeCheck::positive, "ObjectContactSphereTorus.torusMinorRadius"); break; //torusMinorRadius
+        case 6: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().torusAxis); break; //torusAxis
+        case 7: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.dynamicFriction"); break; //dynamicFriction
+        case 8: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.frictionProportionalZone"); break; //frictionProportionalZone
+        case 9: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().rollingFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.rollingFriction"); break; //rollingFriction
+        case 10: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().rollingViscousFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.rollingViscousFriction"); break; //rollingViscousFriction
+        case 11: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().drillingFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.drillingFriction"); break; //drillingFriction
+        case 12: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().drillingRadius, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.drillingRadius"); break; //drillingRadius
+        case 13: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().drillingViscousFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.drillingViscousFriction"); break; //drillingViscousFriction
+        case 14: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().frictionStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.frictionStiffness"); break; //frictionStiffness
+        case 15: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().frictionDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.frictionDamping"); break; //frictionDamping
+        case 16: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.contactStiffness"); break; //contactStiffness
+        case 17: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.contactDamping"); break; //contactDamping
+        case 18: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().contactStiffnessExponent, EPyUtils::RangeCheck::positive, "ObjectContactSphereTorus.contactStiffnessExponent"); break; //contactStiffnessExponent
+        case 19: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectContactSphereTorus.restitutionCoefficient"); break; //restitutionCoefficient
+        case 20: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectContactSphereTorus.minimumImpactVelocity"); break; //minimumImpactVelocity
+        case 21: EPyUtils::EnumFromPython(value, cObjectContactSphereTorus->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectContactSphereTorus.impactModel"); break; //impactModel
+        case 22: EPyUtils::FromPython(value, cObjectContactSphereTorus->GetParameters().activeConnector, "ObjectContactSphereTorus.activeConnector"); break; //activeConnector
+        case 23: EPyUtils::FromPython(value, visualizationObjectContactSphereTorus->GetShow(), "ObjectContactSphereTorus.Vshow"); break; //Vshow
+        case 24: EPyUtils::FromPython(value, visualizationObjectContactSphereTorus->GetColor(), "ObjectContactSphereTorus.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

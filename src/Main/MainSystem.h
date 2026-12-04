@@ -248,9 +248,9 @@ public:
 	//py::object PyCallNodeFunction(Index nodeNumber, STDstring functionName, py::dict args);
 
 	//! Get (read) parameter 'parameterName' of 'objectNumber' via pybind / pyhton interface instead of obtaining the whole dictionary with GetDictionary
-	virtual py::object PyGetNodeParameter(const py::object& itemIndex, const STDstring& parameterName) const;
+	virtual py::object PyGetNodeParameter(const py::object& itemIndex, const py::object& parameter) const;
 	//! Set (write) parameter 'parameterName' of 'itemNumber' to 'value' via pybind / pyhton interface instead of writing the whole dictionary with SetWithDictionary(...)
-	virtual void PySetNodeParameter(const py::object& itemIndex, const STDstring& parameterName, const py::object& value);
+	virtual void PySetNodeParameter(const py::object& itemIndex, const py::object& parameter, const py::object& value);
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//   OBJECTS
@@ -288,9 +288,9 @@ public:
 	py::array_t<Real> PyGetObjectOutputIntegrationPoints(const py::object& itemIndex, OutputVariableType variableType, ConfigurationType configuration) const;
 
 	//! Get (read) parameter 'parameterName' of 'objectNumber' via pybind / pyhton interface instead of obtaining the whole dictionary with GetDictionary
-	virtual py::object PyGetObjectParameter(const py::object& itemIndex, const STDstring& parameterName) const;
+	virtual py::object PyGetObjectParameter(const py::object& itemIndex, const py::object& parameter) const;
 	//! Set (write) parameter 'parameterName' of 'objectNumber' to 'value' via pybind / pyhton interface instead of writing the whole dictionary with SetWithDictionary(...)
-	virtual void PySetObjectParameter(const py::object& itemIndex, const STDstring& parameterName, const py::object& value);
+	virtual void PySetObjectParameter(const py::object& itemIndex, const py::object& parameter, const py::object& value);
 
 
 
@@ -317,9 +317,9 @@ public:
 	py::dict PyGetMarkerDefaults(STDstring typeName);
 
 	//! Get (read) parameter 'parameterName' of 'itemNumber' via pybind / pyhton interface instead of obtaining the whole dictionary with GetDictionary
-	virtual py::object PyGetMarkerParameter(const py::object& itemIndex, const STDstring& parameterName) const;
+	virtual py::object PyGetMarkerParameter(const py::object& itemIndex, const py::object& parameter) const;
 	//! Set (write) parameter 'parameterName' of 'itemNumber' to 'value' via pybind / pyhton interface instead of writing the whole dictionary with SetWithDictionary(...)
-	virtual void PySetMarkerParameter(const py::object& itemIndex, const STDstring& parameterName, const py::object& value);
+	virtual void PySetMarkerParameter(const py::object& itemIndex, const py::object& parameter, const py::object& value);
 
 	//! Get specific output variable with variable type
 	virtual py::object PyGetMarkerOutputVariable(const py::object& itemIndex, OutputVariableType variableType, ConfigurationType configuration = ConfigurationType::Current) const;
@@ -353,9 +353,9 @@ public:
 	virtual py::object PyGetLoadValues(const py::object& itemIndex) const;
 
 	//! Get (read) parameter 'parameterName' of 'itemNumber' via pybind / pyhton interface instead of obtaining the whole dictionary with GetDictionary
-	virtual py::object PyGetLoadParameter(const py::object& itemIndex, const STDstring& parameterName) const;
+	virtual py::object PyGetLoadParameter(const py::object& itemIndex, const py::object& parameter) const;
 	//! Set (write) parameter 'parameterName' of 'itemNumber' to 'value' via pybind / pyhton interface instead of writing the whole dictionary with SetWithDictionary(...)
-	virtual void PySetLoadParameter(const py::object& itemIndex, const STDstring& parameterName, const py::object& value);
+	virtual void PySetLoadParameter(const py::object& itemIndex, const py::object& parameter, const py::object& value);
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//   SENSOR
@@ -385,9 +385,9 @@ public:
 	void PySetSensorStoredData(const py::object& itemIndex, Index index, const std::vector<Real>& row);
 
 	//! Get (read) parameter 'parameterName' of 'itemNumber' via pybind / pyhton interface instead of obtaining the whole dictionary with GetDictionary
-	virtual py::object PyGetSensorParameter(const py::object& itemIndex, const STDstring& parameterName) const;
+	virtual py::object PyGetSensorParameter(const py::object& itemIndex, const py::object& parameter) const;
 	//! Set (write) parameter 'parameterName' of 'itemNumber' to 'value' via pybind / pyhton interface instead of writing the whole dictionary with SetWithDictionary(...)
-	virtual void PySetSensorParameter(const py::object& itemIndex, const STDstring& parameterName, const py::object& value);
+	virtual void PySetSensorParameter(const py::object& itemIndex, const py::object& parameter, const py::object& value);
 
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//materials (#3522): the dictionary interface of MainMaterial

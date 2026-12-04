@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-24  14:48:52 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -175,69 +175,90 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectContactCurveCurve->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectContactCurveCurve->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectContactCurveCurve->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("curveRadius0") == 0) { return py::cast((Real)cObjectContactCurveCurve->GetParameters().curveRadius0); } //! AUTO: get parameter
-        else if (parameterName.compare("curveRadius1") == 0) { return py::cast((Real)cObjectContactCurveCurve->GetParameters().curveRadius1); } //! AUTO: get parameter
-        else if (parameterName.compare("contactStiffness") == 0) { return py::cast((Real)cObjectContactCurveCurve->GetParameters().contactStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("contactDamping") == 0) { return py::cast((Real)cObjectContactCurveCurve->GetParameters().contactDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("lineContactStiffness") == 0) { return py::cast((Real)cObjectContactCurveCurve->GetParameters().lineContactStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("lineContactDamping") == 0) { return py::cast((Real)cObjectContactCurveCurve->GetParameters().lineContactDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("lineContactLength") == 0) { return py::cast((Real)cObjectContactCurveCurve->GetParameters().lineContactLength); } //! AUTO: get parameter
-        else if (parameterName.compare("numberOfIntegrationPoints") == 0) { return py::cast((Index)cObjectContactCurveCurve->GetParameters().numberOfIntegrationPoints); } //! AUTO: get parameter
-        else if (parameterName.compare("lineContactAngle") == 0) { return py::cast((Real)cObjectContactCurveCurve->GetParameters().lineContactAngle); } //! AUTO: get parameter
-        else if (parameterName.compare("pointContactAngle") == 0) { return py::cast((Real)cObjectContactCurveCurve->GetParameters().pointContactAngle); } //! AUTO: get parameter
-        else if (parameterName.compare("segmentHysteresis") == 0) { return py::cast((Real)cObjectContactCurveCurve->GetParameters().segmentHysteresis); } //! AUTO: get parameter
-        else if (parameterName.compare("dynamicFriction") == 0) { return py::cast((Real)cObjectContactCurveCurve->GetParameters().dynamicFriction); } //! AUTO: get parameter
-        else if (parameterName.compare("frictionProportionalZone") == 0) { return py::cast((Real)cObjectContactCurveCurve->GetParameters().frictionProportionalZone); } //! AUTO: get parameter
-        else if (parameterName.compare("contactStiffnessExponent") == 0) { return py::cast((Real)cObjectContactCurveCurve->GetParameters().contactStiffnessExponent); } //! AUTO: get parameter
-        else if (parameterName.compare("restitutionCoefficient") == 0) { return py::cast((Real)cObjectContactCurveCurve->GetParameters().restitutionCoefficient); } //! AUTO: get parameter
-        else if (parameterName.compare("minimumImpactVelocity") == 0) { return py::cast((Real)cObjectContactCurveCurve->GetParameters().minimumImpactVelocity); } //! AUTO: get parameter
-        else if (parameterName.compare("impactModel") == 0) { return py::cast((ContactImpactModel)cObjectContactCurveCurve->GetParameters().impactModel); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectContactCurveCurve->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("contactForceUserFunction") == 0) { return cObjectContactCurveCurve->GetParameters().contactForceUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectContactCurveCurve->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VpointsPerSegment") == 0) { return py::cast((Index)visualizationObjectContactCurveCurve->GetPointsPerSegment()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectContactCurveCurve->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectContactCurveCurve::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 24}, {"VpointsPerSegment", 23}, {"Vshow", 22}, {"activeConnector", 20},
+            {"contactDamping", 6}, {"contactForceUserFunction", 21}, {"contactStiffness", 5},
+            {"contactStiffnessExponent", 16}, {"curveRadius0", 3}, {"curveRadius1", 4}, {"dynamicFriction", 14},
+            {"frictionProportionalZone", 15}, {"impactModel", 19}, {"lineContactAngle", 11},
+            {"lineContactDamping", 8}, {"lineContactLength", 9}, {"lineContactStiffness", 7},
+            {"markerNumbers", 1}, {"minimumImpactVelocity", 18}, {"name", 0}, {"nodeNumber", 2},
+            {"numberOfIntegrationPoints", 10}, {"pointContactAngle", 12}, {"restitutionCoefficient", 17},
+            {"segmentHysteresis", 13},
+        };
+        static const ParameterIDTable table = {73, "ObjectContactCurveCurve", 25, 22, 25, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectContactCurveCurve->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((NodeIndex)cObjectContactCurveCurve->GetParameters().nodeNumber); //nodeNumber
+        case 3: return py::cast((Real)cObjectContactCurveCurve->GetParameters().curveRadius0); //curveRadius0
+        case 4: return py::cast((Real)cObjectContactCurveCurve->GetParameters().curveRadius1); //curveRadius1
+        case 5: return py::cast((Real)cObjectContactCurveCurve->GetParameters().contactStiffness); //contactStiffness
+        case 6: return py::cast((Real)cObjectContactCurveCurve->GetParameters().contactDamping); //contactDamping
+        case 7: return py::cast((Real)cObjectContactCurveCurve->GetParameters().lineContactStiffness); //lineContactStiffness
+        case 8: return py::cast((Real)cObjectContactCurveCurve->GetParameters().lineContactDamping); //lineContactDamping
+        case 9: return py::cast((Real)cObjectContactCurveCurve->GetParameters().lineContactLength); //lineContactLength
+        case 10: return py::cast((Index)cObjectContactCurveCurve->GetParameters().numberOfIntegrationPoints); //numberOfIntegrationPoints
+        case 11: return py::cast((Real)cObjectContactCurveCurve->GetParameters().lineContactAngle); //lineContactAngle
+        case 12: return py::cast((Real)cObjectContactCurveCurve->GetParameters().pointContactAngle); //pointContactAngle
+        case 13: return py::cast((Real)cObjectContactCurveCurve->GetParameters().segmentHysteresis); //segmentHysteresis
+        case 14: return py::cast((Real)cObjectContactCurveCurve->GetParameters().dynamicFriction); //dynamicFriction
+        case 15: return py::cast((Real)cObjectContactCurveCurve->GetParameters().frictionProportionalZone); //frictionProportionalZone
+        case 16: return py::cast((Real)cObjectContactCurveCurve->GetParameters().contactStiffnessExponent); //contactStiffnessExponent
+        case 17: return py::cast((Real)cObjectContactCurveCurve->GetParameters().restitutionCoefficient); //restitutionCoefficient
+        case 18: return py::cast((Real)cObjectContactCurveCurve->GetParameters().minimumImpactVelocity); //minimumImpactVelocity
+        case 19: return py::cast((ContactImpactModel)cObjectContactCurveCurve->GetParameters().impactModel); //impactModel
+        case 20: return py::cast((bool)cObjectContactCurveCurve->GetParameters().activeConnector); //activeConnector
+        case 21: return cObjectContactCurveCurve->GetParameters().contactForceUserFunction.GetPythonDictionary(); //contactForceUserFunction
+        case 22: return py::cast((bool)visualizationObjectContactCurveCurve->GetShow()); //Vshow
+        case 23: return py::cast((Index)visualizationObjectContactCurveCurve->GetPointsPerSegment()); //VpointsPerSegment
+        case 24: return py::cast(EPyUtils::ToPythonMember(visualizationObjectContactCurveCurve->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactCurveCurve->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactCurveCurve->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("curveRadius0") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().curveRadius0, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.curveRadius0"); } //! AUTO: set parameter
-        else if (parameterName.compare("curveRadius1") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().curveRadius1, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.curveRadius1"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactStiffness") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.contactStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactDamping") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.contactDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("lineContactStiffness") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().lineContactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.lineContactStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("lineContactDamping") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().lineContactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.lineContactDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("lineContactLength") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().lineContactLength, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.lineContactLength"); } //! AUTO: set parameter
-        else if (parameterName.compare("numberOfIntegrationPoints") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().numberOfIntegrationPoints, EPyUtils::RangeCheck::positive, "ObjectContactCurveCurve.numberOfIntegrationPoints"); } //! AUTO: set parameter
-        else if (parameterName.compare("lineContactAngle") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().lineContactAngle, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.lineContactAngle"); } //! AUTO: set parameter
-        else if (parameterName.compare("pointContactAngle") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().pointContactAngle, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.pointContactAngle"); } //! AUTO: set parameter
-        else if (parameterName.compare("segmentHysteresis") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().segmentHysteresis, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.segmentHysteresis"); } //! AUTO: set parameter
-        else if (parameterName.compare("dynamicFriction") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.dynamicFriction"); } //! AUTO: set parameter
-        else if (parameterName.compare("frictionProportionalZone") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.frictionProportionalZone"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactStiffnessExponent") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().contactStiffnessExponent, EPyUtils::RangeCheck::positive, "ObjectContactCurveCurve.contactStiffnessExponent"); } //! AUTO: set parameter
-        else if (parameterName.compare("restitutionCoefficient") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectContactCurveCurve.restitutionCoefficient"); } //! AUTO: set parameter
-        else if (parameterName.compare("minimumImpactVelocity") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.minimumImpactVelocity"); } //! AUTO: set parameter
-        else if (parameterName.compare("impactModel") == 0) { EPyUtils::EnumFromPython(value, cObjectContactCurveCurve->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectContactCurveCurve.impactModel"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().activeConnector, "ObjectContactCurveCurve.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactForceUserFunction") == 0) { cObjectContactCurveCurve->GetParameters().contactForceUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectContactCurveCurve->GetShow(), "ObjectContactCurveCurve.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VpointsPerSegment") == 0) { EPyUtils::FromPython(value, visualizationObjectContactCurveCurve->GetPointsPerSegment(), EPyUtils::RangeCheck::positive, "ObjectContactCurveCurve.VpointsPerSegment"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectContactCurveCurve->GetColor(), "ObjectContactCurveCurve.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectContactCurveCurve::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactCurveCurve->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactCurveCurve->GetParameters().nodeNumber); break; //nodeNumber
+        case 3: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().curveRadius0, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.curveRadius0"); break; //curveRadius0
+        case 4: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().curveRadius1, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.curveRadius1"); break; //curveRadius1
+        case 5: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.contactStiffness"); break; //contactStiffness
+        case 6: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.contactDamping"); break; //contactDamping
+        case 7: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().lineContactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.lineContactStiffness"); break; //lineContactStiffness
+        case 8: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().lineContactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.lineContactDamping"); break; //lineContactDamping
+        case 9: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().lineContactLength, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.lineContactLength"); break; //lineContactLength
+        case 10: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().numberOfIntegrationPoints, EPyUtils::RangeCheck::positive, "ObjectContactCurveCurve.numberOfIntegrationPoints"); break; //numberOfIntegrationPoints
+        case 11: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().lineContactAngle, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.lineContactAngle"); break; //lineContactAngle
+        case 12: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().pointContactAngle, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.pointContactAngle"); break; //pointContactAngle
+        case 13: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().segmentHysteresis, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.segmentHysteresis"); break; //segmentHysteresis
+        case 14: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.dynamicFriction"); break; //dynamicFriction
+        case 15: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.frictionProportionalZone"); break; //frictionProportionalZone
+        case 16: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().contactStiffnessExponent, EPyUtils::RangeCheck::positive, "ObjectContactCurveCurve.contactStiffnessExponent"); break; //contactStiffnessExponent
+        case 17: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().restitutionCoefficient, EPyUtils::RangeCheck::positive, "ObjectContactCurveCurve.restitutionCoefficient"); break; //restitutionCoefficient
+        case 18: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().minimumImpactVelocity, EPyUtils::RangeCheck::nonNegative, "ObjectContactCurveCurve.minimumImpactVelocity"); break; //minimumImpactVelocity
+        case 19: EPyUtils::EnumFromPython(value, cObjectContactCurveCurve->GetParameters().impactModel, (Index)ContactImpactModel::GonthierCarvalhoMartins, "ObjectContactCurveCurve.impactModel"); break; //impactModel
+        case 20: EPyUtils::FromPython(value, cObjectContactCurveCurve->GetParameters().activeConnector, "ObjectContactCurveCurve.activeConnector"); break; //activeConnector
+        case 21: cObjectContactCurveCurve->GetParameters().contactForceUserFunction = value; break; //contactForceUserFunction
+        case 22: EPyUtils::FromPython(value, visualizationObjectContactCurveCurve->GetShow(), "ObjectContactCurveCurve.Vshow"); break; //Vshow
+        case 23: EPyUtils::FromPython(value, visualizationObjectContactCurveCurve->GetPointsPerSegment(), EPyUtils::RangeCheck::positive, "ObjectContactCurveCurve.VpointsPerSegment"); break; //VpointsPerSegment
+        case 24: EPyUtils::FromPython(value, visualizationObjectContactCurveCurve->GetColor(), "ObjectContactCurveCurve.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

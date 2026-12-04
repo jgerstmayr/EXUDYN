@@ -2477,7 +2477,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   mbs.GetNodeAEIndex(nodeNumber=0)
   ```
 
-- **`GetNodeParameter(nodeNumber, parameterName)`**: get nodes's parameter from node number (type NodeIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix
+- **`GetNodeParameter(nodeNumber, parameterName)`**: get nodes's parameter from node number (type NodeIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. NodePoint.parameterIDs.referenceCoordinates, which is faster; an ID of another item type is refused
 
   *Example*:
 
@@ -2485,7 +2485,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   mbs.GetNodeParameter(0, 'referenceCoordinates')
   ```
 
-- **`SetNodeParameter(nodeNumber, parameterName, value)`**: set parameter 'parameterName' of node with node number (type NodeIndex) to value; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix
+- **`SetNodeParameter(nodeNumber, parameterName, value)`**: set parameter 'parameterName' of node with node number (type NodeIndex) to value; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. NodePoint.parameterIDs.referenceCoordinates, which is faster; an ID of another item type is refused
 
   *Example*:
 
@@ -2594,7 +2594,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   S = mbs.GetObjectOutputIntegrationPoints(objectNumber = 1, variableType = exu.OutputVariableType.StressLocal)
   ```
 
-- **`GetObjectParameter(objectNumber, parameterName)`**: get objects's parameter from object number (type ObjectIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead
+- **`GetObjectParameter(objectNumber, parameterName)`**: get objects's parameter from object number (type ObjectIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused
 
   *Example*:
 
@@ -2602,7 +2602,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   mbs.GetObjectParameter(objectNumber = 0, parameterName = 'nodeNumber')
   ```
 
-- **`SetObjectParameter(objectNumber, parameterName, value)`**: set parameter 'parameterName' of object with object number (type ObjectIndex) to value;; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead
+- **`SetObjectParameter(objectNumber, parameterName, value)`**: set parameter 'parameterName' of object with object number (type ObjectIndex) to value;; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused
 
   *Example*:
 
@@ -2686,8 +2686,8 @@ The class **MainSystem** has the following **functions and structures** regardin
   markerDict = mbs.GetMarkerDefaults(markerType)
   ```
 
-- **`GetMarkerParameter(markerNumber, parameterName)`**: get markers's parameter from markerNumber and parameterName; parameter names can be found for the specific items in the reference manual
-- **`SetMarkerParameter(markerNumber, parameterName, value)`**: set parameter 'parameterName' of marker with markerNumber to value; parameter names can be found for the specific items in the reference manual
+- **`GetMarkerParameter(markerNumber, parameterName)`**: get markers's parameter from markerNumber and parameterName; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. MarkerBodyRigid.parameterIDs.localPosition, which is faster; an ID of another item type is refused
+- **`SetMarkerParameter(markerNumber, parameterName, value)`**: set parameter 'parameterName' of marker with markerNumber to value; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. MarkerBodyRigid.parameterIDs.localPosition, which is faster; an ID of another item type is refused
 - **`GetMarkerOutput(markerNumber, variableType, configuration = exu.ConfigurationType.Current)`**: get the ouput of the marker specified with the OutputVariableType; currently only provides Displacement, Position and Velocity for position based markers, and RotationMatrix, Rotation and AngularVelocity(Local) for markers providing orientation; Coordinates and Coordinates_t available for coordinate markers; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation)
 
   *Example*:
@@ -2791,8 +2791,8 @@ The class **MainSystem** has the following **functions and structures** regardin
   ```
 
 - **`GetLoadValues(loadNumber)`**: Get current load values, specifically if user-defined loads are used; a scalar load (LoadCoordinate) as float, a vector load as numpy array
-- **`GetLoadParameter(loadNumber, parameterName)`**: get loads's parameter from loadNumber and parameterName; parameter names can be found for the specific items in the reference manual
-- **`SetLoadParameter(loadNumber, parameterName, value)`**: set parameter 'parameterName' of load with loadNumber to value; parameter names can be found for the specific items in the reference manual
+- **`GetLoadParameter(loadNumber, parameterName)`**: get loads's parameter from loadNumber and parameterName; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. LoadForceVector.parameterIDs.loadVector, which is faster; an ID of another item type is refused
+- **`SetLoadParameter(loadNumber, parameterName, value)`**: set parameter 'parameterName' of load with loadNumber to value; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. LoadForceVector.parameterIDs.loadVector, which is faster; an ID of another item type is refused
 
 
 (sec-mainsystem-sensor)=
@@ -2887,8 +2887,8 @@ The class **MainSystem** has the following **functions and structures** regardin
   mbs.SetSensorStoredData(sensorNumber, -1, [0, 0, 0, 4*pi])
   ```
 
-- **`GetSensorParameter(sensorNumber, parameterName)`**: get sensors's parameter from sensorNumber and parameterName; parameter names can be found for the specific items in the reference manual
-- **`SetSensorParameter(sensorNumber, parameterName, value)`**: set parameter 'parameterName' of sensor with sensorNumber to value; parameter names can be found for the specific items in the reference manual
+- **`GetSensorParameter(sensorNumber, parameterName)`**: get sensors's parameter from sensorNumber and parameterName; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. SensorBody.parameterIDs.localPosition, which is faster; an ID of another item type is refused
+- **`SetSensorParameter(sensorNumber, parameterName, value)`**: set parameter 'parameterName' of sensor with sensorNumber to value; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. SensorBody.parameterIDs.localPosition, which is faster; an ID of another item type is refused
 
 
 (sec-mainsystem-material)=

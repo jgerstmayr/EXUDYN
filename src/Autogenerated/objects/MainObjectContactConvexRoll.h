@@ -4,7 +4,7 @@
 *
 * @author       Manzl Peter
 * @date         2019-07-01 (generated)
-* @date         2026-12-02  23:40:53 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -158,53 +158,72 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectContactConvexRoll->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectContactConvexRoll->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectContactConvexRoll->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("contactStiffness") == 0) { return py::cast((Real)cObjectContactConvexRoll->GetParameters().contactStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("contactDamping") == 0) { return py::cast((Real)cObjectContactConvexRoll->GetParameters().contactDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("dynamicFriction") == 0) { return py::cast((Real)cObjectContactConvexRoll->GetParameters().dynamicFriction); } //! AUTO: get parameter
-        else if (parameterName.compare("staticFrictionOffset") == 0) { return py::cast((Real)cObjectContactConvexRoll->GetParameters().staticFrictionOffset); } //! AUTO: get parameter
-        else if (parameterName.compare("viscousFriction") == 0) { return py::cast((Real)cObjectContactConvexRoll->GetParameters().viscousFriction); } //! AUTO: get parameter
-        else if (parameterName.compare("exponentialDecayStatic") == 0) { return py::cast((Real)cObjectContactConvexRoll->GetParameters().exponentialDecayStatic); } //! AUTO: get parameter
-        else if (parameterName.compare("frictionProportionalZone") == 0) { return py::cast((Real)cObjectContactConvexRoll->GetParameters().frictionProportionalZone); } //! AUTO: get parameter
-        else if (parameterName.compare("rollLength") == 0) { return py::cast((Real)cObjectContactConvexRoll->GetParameters().rollLength); } //! AUTO: get parameter
-        else if (parameterName.compare("coefficientsHull") == 0) { return EPyUtils::ToPython(cObjectContactConvexRoll->GetParameters().coefficientsHull); } //! AUTO: get parameter
-        else if (parameterName.compare("coefficientsHullDerivative") == 0) { return EPyUtils::ToPython(cObjectContactConvexRoll->GetCoefficientsHullDerivative()); } //! AUTO: get parameter
-        else if (parameterName.compare("coefficientsHullDDerivative") == 0) { return EPyUtils::ToPython(cObjectContactConvexRoll->GetCoefficientsHullDDerivative()); } //! AUTO: get parameter
-        else if (parameterName.compare("rBoundingSphere") == 0) { return py::cast((Real)cObjectContactConvexRoll->GetRBoundingSphere()); } //! AUTO: get parameter
-        else if (parameterName.compare("pContact") == 0) { return EPyUtils::ToPython(cObjectContactConvexRoll->GetPContact()); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectContactConvexRoll->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectContactConvexRoll->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectContactConvexRoll->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectContactConvexRoll::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 18}, {"Vshow", 17}, {"activeConnector", 16}, {"coefficientsHull", 11},
+            {"coefficientsHullDDerivative", 13}, {"coefficientsHullDerivative", 12}, {"contactDamping", 4},
+            {"contactStiffness", 3}, {"dynamicFriction", 5}, {"exponentialDecayStatic", 8},
+            {"frictionProportionalZone", 9}, {"markerNumbers", 1}, {"name", 0}, {"nodeNumber", 2},
+            {"pContact", 15}, {"rBoundingSphere", 14}, {"rollLength", 10}, {"staticFrictionOffset", 6},
+            {"viscousFriction", 7},
+        };
+        static const ParameterIDTable table = {59, "ObjectContactConvexRoll", 19, 17, 19, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectContactConvexRoll->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((NodeIndex)cObjectContactConvexRoll->GetParameters().nodeNumber); //nodeNumber
+        case 3: return py::cast((Real)cObjectContactConvexRoll->GetParameters().contactStiffness); //contactStiffness
+        case 4: return py::cast((Real)cObjectContactConvexRoll->GetParameters().contactDamping); //contactDamping
+        case 5: return py::cast((Real)cObjectContactConvexRoll->GetParameters().dynamicFriction); //dynamicFriction
+        case 6: return py::cast((Real)cObjectContactConvexRoll->GetParameters().staticFrictionOffset); //staticFrictionOffset
+        case 7: return py::cast((Real)cObjectContactConvexRoll->GetParameters().viscousFriction); //viscousFriction
+        case 8: return py::cast((Real)cObjectContactConvexRoll->GetParameters().exponentialDecayStatic); //exponentialDecayStatic
+        case 9: return py::cast((Real)cObjectContactConvexRoll->GetParameters().frictionProportionalZone); //frictionProportionalZone
+        case 10: return py::cast((Real)cObjectContactConvexRoll->GetParameters().rollLength); //rollLength
+        case 11: return EPyUtils::ToPython(cObjectContactConvexRoll->GetParameters().coefficientsHull); //coefficientsHull
+        case 12: return EPyUtils::ToPython(cObjectContactConvexRoll->GetCoefficientsHullDerivative()); //coefficientsHullDerivative
+        case 13: return EPyUtils::ToPython(cObjectContactConvexRoll->GetCoefficientsHullDDerivative()); //coefficientsHullDDerivative
+        case 14: return py::cast((Real)cObjectContactConvexRoll->GetRBoundingSphere()); //rBoundingSphere
+        case 15: return EPyUtils::ToPython(cObjectContactConvexRoll->GetPContact()); //pContact
+        case 16: return py::cast((bool)cObjectContactConvexRoll->GetParameters().activeConnector); //activeConnector
+        case 17: return py::cast((bool)visualizationObjectContactConvexRoll->GetShow()); //Vshow
+        case 18: return py::cast(EPyUtils::ToPythonMember(visualizationObjectContactConvexRoll->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactConvexRoll->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactConvexRoll->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("contactStiffness") == 0) { EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().contactStiffness, "ObjectContactConvexRoll.contactStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("contactDamping") == 0) { EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().contactDamping, "ObjectContactConvexRoll.contactDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("dynamicFriction") == 0) { EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactConvexRoll.dynamicFriction"); } //! AUTO: set parameter
-        else if (parameterName.compare("staticFrictionOffset") == 0) { EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().staticFrictionOffset, EPyUtils::RangeCheck::nonNegative, "ObjectContactConvexRoll.staticFrictionOffset"); } //! AUTO: set parameter
-        else if (parameterName.compare("viscousFriction") == 0) { EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().viscousFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactConvexRoll.viscousFriction"); } //! AUTO: set parameter
-        else if (parameterName.compare("exponentialDecayStatic") == 0) { EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().exponentialDecayStatic, EPyUtils::RangeCheck::positive, "ObjectContactConvexRoll.exponentialDecayStatic"); } //! AUTO: set parameter
-        else if (parameterName.compare("frictionProportionalZone") == 0) { EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactConvexRoll.frictionProportionalZone"); } //! AUTO: set parameter
-        else if (parameterName.compare("rollLength") == 0) { EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().rollLength, EPyUtils::RangeCheck::nonNegative, "ObjectContactConvexRoll.rollLength"); } //! AUTO: set parameter
-        else if (parameterName.compare("coefficientsHull") == 0) { EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().coefficientsHull); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().activeConnector, "ObjectContactConvexRoll.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectContactConvexRoll->GetShow(), "ObjectContactConvexRoll.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectContactConvexRoll->GetColor(), "ObjectContactConvexRoll.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectContactConvexRoll::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectContactConvexRoll->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectContactConvexRoll->GetParameters().nodeNumber); break; //nodeNumber
+        case 3: EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().contactStiffness, "ObjectContactConvexRoll.contactStiffness"); break; //contactStiffness
+        case 4: EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().contactDamping, "ObjectContactConvexRoll.contactDamping"); break; //contactDamping
+        case 5: EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().dynamicFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactConvexRoll.dynamicFriction"); break; //dynamicFriction
+        case 6: EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().staticFrictionOffset, EPyUtils::RangeCheck::nonNegative, "ObjectContactConvexRoll.staticFrictionOffset"); break; //staticFrictionOffset
+        case 7: EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().viscousFriction, EPyUtils::RangeCheck::nonNegative, "ObjectContactConvexRoll.viscousFriction"); break; //viscousFriction
+        case 8: EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().exponentialDecayStatic, EPyUtils::RangeCheck::positive, "ObjectContactConvexRoll.exponentialDecayStatic"); break; //exponentialDecayStatic
+        case 9: EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().frictionProportionalZone, EPyUtils::RangeCheck::nonNegative, "ObjectContactConvexRoll.frictionProportionalZone"); break; //frictionProportionalZone
+        case 10: EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().rollLength, EPyUtils::RangeCheck::nonNegative, "ObjectContactConvexRoll.rollLength"); break; //rollLength
+        case 11: EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().coefficientsHull); break; //coefficientsHull
+        case 16: EPyUtils::FromPython(value, cObjectContactConvexRoll->GetParameters().activeConnector, "ObjectContactConvexRoll.activeConnector"); break; //activeConnector
+        case 17: EPyUtils::FromPython(value, visualizationObjectContactConvexRoll->GetShow(), "ObjectContactConvexRoll.Vshow"); break; //Vshow
+        case 18: EPyUtils::FromPython(value, visualizationObjectContactConvexRoll->GetColor(), "ObjectContactConvexRoll.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

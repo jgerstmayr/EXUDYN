@@ -834,16 +834,16 @@ class MainSystem:
         """
         ...
     @overload
-    def GetNodeParameter(self, nodeNumber: NodeIndex, parameterName: str) -> Any: 
-        """Get nodes's parameter from node number (type NodeIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix.
+    def GetNodeParameter(self, nodeNumber: NodeIndex, parameterName: Union[str, int]) -> Any: 
+        """Get nodes's parameter from node number (type NodeIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. NodePoint.parameterIDs.referenceCoordinates, which is faster; an ID of another item type is refused.
         
         Examples:
             mbs.GetNodeParameter(0, 'referenceCoordinates')
         """
         ...
     @overload
-    def SetNodeParameter(self, nodeNumber: NodeIndex, parameterName: str, value: Any) -> None: 
-        """Set parameter 'parameterName' of node with node number (type NodeIndex) to value; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix.
+    def SetNodeParameter(self, nodeNumber: NodeIndex, parameterName: Union[str, int], value: Any) -> None: 
+        """Set parameter 'parameterName' of node with node number (type NodeIndex) to value; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. NodePoint.parameterIDs.referenceCoordinates, which is faster; an ID of another item type is refused.
         
         Examples:
             mbs.SetNodeParameter(0, 'Vshow', True)
@@ -933,16 +933,16 @@ class MainSystem:
         """
         ...
     @overload
-    def GetObjectParameter(self, objectNumber: ObjectIndex, parameterName: str) -> Any: 
-        """Get objects's parameter from object number (type ObjectIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead.
+    def GetObjectParameter(self, objectNumber: ObjectIndex, parameterName: Union[str, int]) -> Any: 
+        """Get objects's parameter from object number (type ObjectIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused.
         
         Examples:
             mbs.GetObjectParameter(objectNumber = 0, parameterName = 'nodeNumber')
         """
         ...
     @overload
-    def SetObjectParameter(self, objectNumber: ObjectIndex, parameterName: str, value: Any) -> None: 
-        """Set parameter 'parameterName' of object with object number (type ObjectIndex) to value;; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead.
+    def SetObjectParameter(self, objectNumber: ObjectIndex, parameterName: Union[str, int], value: Any) -> None: 
+        """Set parameter 'parameterName' of object with object number (type ObjectIndex) to value;; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused.
         
         Examples:
             mbs.SetObjectParameter(objectNumber = 0, parameterName = 'Vshow', value=True)
@@ -1003,12 +1003,12 @@ class MainSystem:
         """
         ...
     @overload
-    def GetMarkerParameter(self, markerNumber: MarkerIndex, parameterName: str) -> Any: 
-        """Get markers's parameter from markerNumber and parameterName; parameter names can be found for the specific items in the reference manual."""
+    def GetMarkerParameter(self, markerNumber: MarkerIndex, parameterName: Union[str, int]) -> Any: 
+        """Get markers's parameter from markerNumber and parameterName; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. MarkerBodyRigid.parameterIDs.localPosition, which is faster; an ID of another item type is refused."""
         ...
     @overload
-    def SetMarkerParameter(self, markerNumber: MarkerIndex, parameterName: str, value: Any) -> None: 
-        """Set parameter 'parameterName' of marker with markerNumber to value; parameter names can be found for the specific items in the reference manual."""
+    def SetMarkerParameter(self, markerNumber: MarkerIndex, parameterName: Union[str, int], value: Any) -> None: 
+        """Set parameter 'parameterName' of marker with markerNumber to value; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. MarkerBodyRigid.parameterIDs.localPosition, which is faster; an ID of another item type is refused."""
         ...
     @overload
     def GetMarkerOutput(self, markerNumber: MarkerIndex, variableType: OutputVariableType, configuration: ConfigurationType=ConfigurationType.Current) -> List[float]: 
@@ -1094,12 +1094,12 @@ class MainSystem:
         """Get current load values, specifically if user-defined loads are used; a scalar load (LoadCoordinate) as float, a vector load as numpy array."""
         ...
     @overload
-    def GetLoadParameter(self, loadNumber: LoadIndex, parameterName: str) -> Any: 
-        """Get loads's parameter from loadNumber and parameterName; parameter names can be found for the specific items in the reference manual."""
+    def GetLoadParameter(self, loadNumber: LoadIndex, parameterName: Union[str, int]) -> Any: 
+        """Get loads's parameter from loadNumber and parameterName; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. LoadForceVector.parameterIDs.loadVector, which is faster; an ID of another item type is refused."""
         ...
     @overload
-    def SetLoadParameter(self, loadNumber: LoadIndex, parameterName: str, value: Any) -> None: 
-        """Set parameter 'parameterName' of load with loadNumber to value; parameter names can be found for the specific items in the reference manual."""
+    def SetLoadParameter(self, loadNumber: LoadIndex, parameterName: Union[str, int], value: Any) -> None: 
+        """Set parameter 'parameterName' of load with loadNumber to value; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. LoadForceVector.parameterIDs.loadVector, which is faster; an ID of another item type is refused."""
         ...
     @overload
     def AddSensor(self, pyObject: Any) -> SensorIndex: 
@@ -1173,12 +1173,12 @@ class MainSystem:
         """
         ...
     @overload
-    def GetSensorParameter(self, sensorNumber: SensorIndex, parameterName: str) -> Any: 
-        """Get sensors's parameter from sensorNumber and parameterName; parameter names can be found for the specific items in the reference manual."""
+    def GetSensorParameter(self, sensorNumber: SensorIndex, parameterName: Union[str, int]) -> Any: 
+        """Get sensors's parameter from sensorNumber and parameterName; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. SensorBody.parameterIDs.localPosition, which is faster; an ID of another item type is refused."""
         ...
     @overload
-    def SetSensorParameter(self, sensorNumber: SensorIndex, parameterName: str, value: Any) -> None: 
-        """Set parameter 'parameterName' of sensor with sensorNumber to value; parameter names can be found for the specific items in the reference manual."""
+    def SetSensorParameter(self, sensorNumber: SensorIndex, parameterName: Union[str, int], value: Any) -> None: 
+        """Set parameter 'parameterName' of sensor with sensorNumber to value; parameter names can be found for the specific items in the reference manual; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. SensorBody.parameterIDs.localPosition, which is faster; an ID of another item type is refused."""
         ...
     @overload
     def AddMaterial(self, pyObject: Any) -> MaterialIndex: 

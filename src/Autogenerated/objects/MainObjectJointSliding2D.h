@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -149,45 +149,60 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectJointSliding2D->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointSliding2D->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("slidingMarkerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointSliding2D->GetParameters().slidingMarkerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("slidingMarkerOffsets") == 0) { return EPyUtils::ToPython(cObjectJointSliding2D->GetParameters().slidingMarkerOffsets); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectJointSliding2D->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("useClassicalFormulation") == 0) { return py::cast((bool)cObjectJointSliding2D->GetParameters().useClassicalFormulation); } //! AUTO: get parameter
-        else if (parameterName.compare("constrainRotation") == 0) { return py::cast((bool)cObjectJointSliding2D->GetParameters().constrainRotation); } //! AUTO: get parameter
-        else if (parameterName.compare("axialForce") == 0) { return py::cast((Real)cObjectJointSliding2D->GetParameters().axialForce); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectJointSliding2D->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectJointSliding2D->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VdrawSize") == 0) { return py::cast((float)visualizationObjectJointSliding2D->GetDrawSize()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectJointSliding2D->GetColor())); } //! AUTO: get parameter
-        else if (parameterName.compare("classicalFormulation") == 0) { PyDeprecated("items", "ObjectJointSliding2D.classicalFormulation", "ObjectJointSliding2D: the parameter classicalFormulation is deprecated since 1.12.258 and removed in 2031; use useClassicalFormulation"); return py::cast((bool)cObjectJointSliding2D->GetParameters().useClassicalFormulation); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectJointSliding2D::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 11}, {"VdrawSize", 10}, {"Vshow", 9}, {"activeConnector", 8}, {"axialForce", 7},
+            {"classicalFormulation", 5, "ObjectJointSliding2D: the parameter classicalFormulation is deprecated since 1.12.258 and removed in 2031; use useClassicalFormulation"},
+            {"constrainRotation", 6}, {"markerNumbers", 1}, {"name", 0}, {"nodeNumber", 4},
+            {"slidingMarkerNumbers", 2}, {"slidingMarkerOffsets", 3}, {"useClassicalFormulation", 5},
+        };
+        static const ParameterIDTable table = {92, "ObjectJointSliding2D", 12, 9, 13, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointSliding2D->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointSliding2D->GetParameters().slidingMarkerNumbers)); //slidingMarkerNumbers
+        case 3: return EPyUtils::ToPython(cObjectJointSliding2D->GetParameters().slidingMarkerOffsets); //slidingMarkerOffsets
+        case 4: return py::cast((NodeIndex)cObjectJointSliding2D->GetParameters().nodeNumber); //nodeNumber
+        case 5: return py::cast((bool)cObjectJointSliding2D->GetParameters().useClassicalFormulation); //useClassicalFormulation
+        case 6: return py::cast((bool)cObjectJointSliding2D->GetParameters().constrainRotation); //constrainRotation
+        case 7: return py::cast((Real)cObjectJointSliding2D->GetParameters().axialForce); //axialForce
+        case 8: return py::cast((bool)cObjectJointSliding2D->GetParameters().activeConnector); //activeConnector
+        case 9: return py::cast((bool)visualizationObjectJointSliding2D->GetShow()); //Vshow
+        case 10: return py::cast((float)visualizationObjectJointSliding2D->GetDrawSize()); //VdrawSize
+        case 11: return py::cast(EPyUtils::ToPythonMember(visualizationObjectJointSliding2D->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointSliding2D->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("slidingMarkerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointSliding2D->GetParameters().slidingMarkerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("slidingMarkerOffsets") == 0) { EPyUtils::FromPython(value, cObjectJointSliding2D->GetParameters().slidingMarkerOffsets, "ObjectJointSliding2D.slidingMarkerOffsets"); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectJointSliding2D->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("useClassicalFormulation") == 0) { EPyUtils::FromPython(value, cObjectJointSliding2D->GetParameters().useClassicalFormulation, "ObjectJointSliding2D.useClassicalFormulation"); } //! AUTO: set parameter
-        else if (parameterName.compare("constrainRotation") == 0) { EPyUtils::FromPython(value, cObjectJointSliding2D->GetParameters().constrainRotation, "ObjectJointSliding2D.constrainRotation"); } //! AUTO: set parameter
-        else if (parameterName.compare("axialForce") == 0) { EPyUtils::FromPython(value, cObjectJointSliding2D->GetParameters().axialForce, "ObjectJointSliding2D.axialForce"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectJointSliding2D->GetParameters().activeConnector, "ObjectJointSliding2D.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectJointSliding2D->GetShow(), "ObjectJointSliding2D.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VdrawSize") == 0) { EPyUtils::FromPython(value, visualizationObjectJointSliding2D->GetDrawSize(), "ObjectJointSliding2D.VdrawSize"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectJointSliding2D->GetColor(), "ObjectJointSliding2D.Vcolor"); } //! AUTO: set parameter
-        else if (parameterName.compare("classicalFormulation") == 0) { PyDeprecated("items", "ObjectJointSliding2D.classicalFormulation", "ObjectJointSliding2D: the parameter classicalFormulation is deprecated since 1.12.258 and removed in 2031; use useClassicalFormulation"); EPyUtils::FromPython(value, cObjectJointSliding2D->GetParameters().useClassicalFormulation, "ObjectJointSliding2D.classicalFormulation"); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectJointSliding2D::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointSliding2D->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointSliding2D->GetParameters().slidingMarkerNumbers); break; //slidingMarkerNumbers
+        case 3: EPyUtils::FromPython(value, cObjectJointSliding2D->GetParameters().slidingMarkerOffsets, "ObjectJointSliding2D.slidingMarkerOffsets"); break; //slidingMarkerOffsets
+        case 4: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectJointSliding2D->GetParameters().nodeNumber); break; //nodeNumber
+        case 5: EPyUtils::FromPython(value, cObjectJointSliding2D->GetParameters().useClassicalFormulation, "ObjectJointSliding2D.useClassicalFormulation"); break; //useClassicalFormulation
+        case 6: EPyUtils::FromPython(value, cObjectJointSliding2D->GetParameters().constrainRotation, "ObjectJointSliding2D.constrainRotation"); break; //constrainRotation
+        case 7: EPyUtils::FromPython(value, cObjectJointSliding2D->GetParameters().axialForce, "ObjectJointSliding2D.axialForce"); break; //axialForce
+        case 8: EPyUtils::FromPython(value, cObjectJointSliding2D->GetParameters().activeConnector, "ObjectJointSliding2D.activeConnector"); break; //activeConnector
+        case 9: EPyUtils::FromPython(value, visualizationObjectJointSliding2D->GetShow(), "ObjectJointSliding2D.Vshow"); break; //Vshow
+        case 10: EPyUtils::FromPython(value, visualizationObjectJointSliding2D->GetDrawSize(), "ObjectJointSliding2D.VdrawSize"); break; //VdrawSize
+        case 11: EPyUtils::FromPython(value, visualizationObjectJointSliding2D->GetColor(), "ObjectJointSliding2D.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

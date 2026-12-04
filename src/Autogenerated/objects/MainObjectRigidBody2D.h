@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-22  22:43:42 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -142,41 +142,53 @@ public: // AUTO:
         d["VgraphicsData"] = PyGetBodyGraphicsDataList(visualizationObjectRigidBody2D->GetGraphicsData(), addGraphicsData);
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("mass") == 0) { return py::cast((Real)cObjectRigidBody2D->GetParameters().mass); } //! AUTO: get parameter
-        else if (parameterName.compare("inertia") == 0) { return py::cast((Real)cObjectRigidBody2D->GetParameters().inertia); } //! AUTO: get parameter
-        else if (parameterName.compare("centerOfMass") == 0) { return EPyUtils::ToPython(cObjectRigidBody2D->GetParameters().centerOfMass); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectRigidBody2D->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectRigidBody2D->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VgraphicsDataUserFunction") == 0) { return visualizationObjectRigidBody2D->GetGraphicsDataUserFunction().GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("VgraphicsData") == 0) { return PyGetBodyGraphicsDataList(visualizationObjectRigidBody2D->GetGraphicsData(), true); } //! AUTO: get parameter
-        else if (parameterName.compare("physicsMass") == 0) { PyDeprecated("items", "ObjectRigidBody2D.physicsMass", "ObjectRigidBody2D: the parameter physicsMass is deprecated since 1.12.258 and removed in 2031; use mass"); return py::cast((Real)cObjectRigidBody2D->GetParameters().mass); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsInertia") == 0) { PyDeprecated("items", "ObjectRigidBody2D.physicsInertia", "ObjectRigidBody2D: the parameter physicsInertia is deprecated since 1.12.258 and removed in 2031; use inertia"); return py::cast((Real)cObjectRigidBody2D->GetParameters().inertia); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsCenterOfMass") == 0) { PyDeprecated("items", "ObjectRigidBody2D.physicsCenterOfMass", "ObjectRigidBody2D: the parameter physicsCenterOfMass is deprecated since 1.12.258 and removed in 2031; use centerOfMass"); return EPyUtils::ToPython(cObjectRigidBody2D->GetParameters().centerOfMass); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectRigidBody2D::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"VgraphicsData", 7}, {"VgraphicsDataUserFunction", 6}, {"Vshow", 5}, {"centerOfMass", 3},
+            {"inertia", 2}, {"mass", 1}, {"name", 0}, {"nodeNumber", 4},
+            {"physicsCenterOfMass", 3, "ObjectRigidBody2D: the parameter physicsCenterOfMass is deprecated since 1.12.258 and removed in 2031; use centerOfMass"},
+            {"physicsInertia", 2, "ObjectRigidBody2D: the parameter physicsInertia is deprecated since 1.12.258 and removed in 2031; use inertia"},
+            {"physicsMass", 1, "ObjectRigidBody2D: the parameter physicsMass is deprecated since 1.12.258 and removed in 2031; use mass"},
+        };
+        static const ParameterIDTable table = {24, "ObjectRigidBody2D", 8, 5, 11, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast((Real)cObjectRigidBody2D->GetParameters().mass); //mass
+        case 2: return py::cast((Real)cObjectRigidBody2D->GetParameters().inertia); //inertia
+        case 3: return EPyUtils::ToPython(cObjectRigidBody2D->GetParameters().centerOfMass); //centerOfMass
+        case 4: return py::cast((NodeIndex)cObjectRigidBody2D->GetParameters().nodeNumber); //nodeNumber
+        case 5: return py::cast((bool)visualizationObjectRigidBody2D->GetShow()); //Vshow
+        case 6: return visualizationObjectRigidBody2D->GetGraphicsDataUserFunction().GetPythonDictionary(); //VgraphicsDataUserFunction
+        case 7: return PyGetBodyGraphicsDataList(visualizationObjectRigidBody2D->GetGraphicsData(), true); //VgraphicsData
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("mass") == 0) { EPyUtils::FromPython(value, cObjectRigidBody2D->GetParameters().mass, EPyUtils::RangeCheck::nonNegative, "ObjectRigidBody2D.mass"); } //! AUTO: set parameter
-        else if (parameterName.compare("inertia") == 0) { EPyUtils::FromPython(value, cObjectRigidBody2D->GetParameters().inertia, EPyUtils::RangeCheck::nonNegative, "ObjectRigidBody2D.inertia"); } //! AUTO: set parameter
-        else if (parameterName.compare("centerOfMass") == 0) { EPyUtils::FromPython(value, cObjectRigidBody2D->GetParameters().centerOfMass); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectRigidBody2D->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectRigidBody2D->GetShow(), "ObjectRigidBody2D.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VgraphicsDataUserFunction") == 0) { visualizationObjectRigidBody2D->GetGraphicsDataUserFunction() = value; } //! AUTO: set parameter
-        else if (parameterName.compare("VgraphicsData") == 0) { PyWriteBodyGraphicsDataList(value, visualizationObjectRigidBody2D->GetGraphicsData()); } //! AUTO: set parameter
-        else if (parameterName.compare("physicsMass") == 0) { PyDeprecated("items", "ObjectRigidBody2D.physicsMass", "ObjectRigidBody2D: the parameter physicsMass is deprecated since 1.12.258 and removed in 2031; use mass"); EPyUtils::FromPython(value, cObjectRigidBody2D->GetParameters().mass, EPyUtils::RangeCheck::nonNegative, "ObjectRigidBody2D.physicsMass"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsInertia") == 0) { PyDeprecated("items", "ObjectRigidBody2D.physicsInertia", "ObjectRigidBody2D: the parameter physicsInertia is deprecated since 1.12.258 and removed in 2031; use inertia"); EPyUtils::FromPython(value, cObjectRigidBody2D->GetParameters().inertia, EPyUtils::RangeCheck::nonNegative, "ObjectRigidBody2D.physicsInertia"); } //! AUTO: deprecated, searched last
-        else if (parameterName.compare("physicsCenterOfMass") == 0) { PyDeprecated("items", "ObjectRigidBody2D.physicsCenterOfMass", "ObjectRigidBody2D: the parameter physicsCenterOfMass is deprecated since 1.12.258 and removed in 2031; use centerOfMass"); EPyUtils::FromPython(value, cObjectRigidBody2D->GetParameters().centerOfMass); } //! AUTO: deprecated, searched last
-        else {PyError(STDstring("ObjectRigidBody2D::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::FromPython(value, cObjectRigidBody2D->GetParameters().mass, EPyUtils::RangeCheck::nonNegative, "ObjectRigidBody2D.mass"); break; //mass
+        case 2: EPyUtils::FromPython(value, cObjectRigidBody2D->GetParameters().inertia, EPyUtils::RangeCheck::nonNegative, "ObjectRigidBody2D.inertia"); break; //inertia
+        case 3: EPyUtils::FromPython(value, cObjectRigidBody2D->GetParameters().centerOfMass); break; //centerOfMass
+        case 4: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectRigidBody2D->GetParameters().nodeNumber); break; //nodeNumber
+        case 5: EPyUtils::FromPython(value, visualizationObjectRigidBody2D->GetShow(), "ObjectRigidBody2D.Vshow"); break; //Vshow
+        case 6: visualizationObjectRigidBody2D->GetGraphicsDataUserFunction() = value; break; //VgraphicsDataUserFunction
+        case 7: PyWriteBodyGraphicsDataList(value, visualizationObjectRigidBody2D->GetGraphicsData()); break; //VgraphicsData
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

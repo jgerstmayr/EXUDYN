@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-24  20:59:23 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -147,41 +147,57 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectJointCurve2D->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointCurve2D->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("nodeNumber") == 0) { return py::cast((NodeIndex)cObjectJointCurve2D->GetParameters().nodeNumber); } //! AUTO: get parameter
-        else if (parameterName.compare("constrainRotation") == 0) { return py::cast((bool)cObjectJointCurve2D->GetParameters().constrainRotation); } //! AUTO: get parameter
-        else if (parameterName.compare("axialForce") == 0) { return py::cast((Real)cObjectJointCurve2D->GetParameters().axialForce); } //! AUTO: get parameter
-        else if (parameterName.compare("curveCoordinateUserFunction") == 0) { return cObjectJointCurve2D->GetParameters().curveCoordinateUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("segmentHysteresis") == 0) { return py::cast((Real)cObjectJointCurve2D->GetParameters().segmentHysteresis); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectJointCurve2D->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectJointCurve2D->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VdrawSize") == 0) { return py::cast((float)visualizationObjectJointCurve2D->GetDrawSize()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectJointCurve2D->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectJointCurve2D::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 10}, {"VdrawSize", 9}, {"Vshow", 8}, {"activeConnector", 7}, {"axialForce", 4},
+            {"constrainRotation", 3}, {"curveCoordinateUserFunction", 5}, {"markerNumbers", 1}, {"name", 0},
+            {"nodeNumber", 2}, {"segmentHysteresis", 6},
+        };
+        static const ParameterIDTable table = {91, "ObjectJointCurve2D", 11, 8, 11, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointCurve2D->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((NodeIndex)cObjectJointCurve2D->GetParameters().nodeNumber); //nodeNumber
+        case 3: return py::cast((bool)cObjectJointCurve2D->GetParameters().constrainRotation); //constrainRotation
+        case 4: return py::cast((Real)cObjectJointCurve2D->GetParameters().axialForce); //axialForce
+        case 5: return cObjectJointCurve2D->GetParameters().curveCoordinateUserFunction.GetPythonDictionary(); //curveCoordinateUserFunction
+        case 6: return py::cast((Real)cObjectJointCurve2D->GetParameters().segmentHysteresis); //segmentHysteresis
+        case 7: return py::cast((bool)cObjectJointCurve2D->GetParameters().activeConnector); //activeConnector
+        case 8: return py::cast((bool)visualizationObjectJointCurve2D->GetShow()); //Vshow
+        case 9: return py::cast((float)visualizationObjectJointCurve2D->GetDrawSize()); //VdrawSize
+        case 10: return py::cast(EPyUtils::ToPythonMember(visualizationObjectJointCurve2D->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointCurve2D->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("nodeNumber") == 0) { EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectJointCurve2D->GetParameters().nodeNumber); } //! AUTO: set parameter
-        else if (parameterName.compare("constrainRotation") == 0) { EPyUtils::FromPython(value, cObjectJointCurve2D->GetParameters().constrainRotation, "ObjectJointCurve2D.constrainRotation"); } //! AUTO: set parameter
-        else if (parameterName.compare("axialForce") == 0) { EPyUtils::FromPython(value, cObjectJointCurve2D->GetParameters().axialForce, "ObjectJointCurve2D.axialForce"); } //! AUTO: set parameter
-        else if (parameterName.compare("curveCoordinateUserFunction") == 0) { cObjectJointCurve2D->GetParameters().curveCoordinateUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("segmentHysteresis") == 0) { EPyUtils::FromPython(value, cObjectJointCurve2D->GetParameters().segmentHysteresis, EPyUtils::RangeCheck::nonNegative, "ObjectJointCurve2D.segmentHysteresis"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectJointCurve2D->GetParameters().activeConnector, "ObjectJointCurve2D.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectJointCurve2D->GetShow(), "ObjectJointCurve2D.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VdrawSize") == 0) { EPyUtils::FromPython(value, visualizationObjectJointCurve2D->GetDrawSize(), "ObjectJointCurve2D.VdrawSize"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectJointCurve2D->GetColor(), "ObjectJointCurve2D.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectJointCurve2D::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointCurve2D->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectJointCurve2D->GetParameters().nodeNumber); break; //nodeNumber
+        case 3: EPyUtils::FromPython(value, cObjectJointCurve2D->GetParameters().constrainRotation, "ObjectJointCurve2D.constrainRotation"); break; //constrainRotation
+        case 4: EPyUtils::FromPython(value, cObjectJointCurve2D->GetParameters().axialForce, "ObjectJointCurve2D.axialForce"); break; //axialForce
+        case 5: cObjectJointCurve2D->GetParameters().curveCoordinateUserFunction = value; break; //curveCoordinateUserFunction
+        case 6: EPyUtils::FromPython(value, cObjectJointCurve2D->GetParameters().segmentHysteresis, EPyUtils::RangeCheck::nonNegative, "ObjectJointCurve2D.segmentHysteresis"); break; //segmentHysteresis
+        case 7: EPyUtils::FromPython(value, cObjectJointCurve2D->GetParameters().activeConnector, "ObjectJointCurve2D.activeConnector"); break; //activeConnector
+        case 8: EPyUtils::FromPython(value, visualizationObjectJointCurve2D->GetShow(), "ObjectJointCurve2D.Vshow"); break; //Vshow
+        case 9: EPyUtils::FromPython(value, visualizationObjectJointCurve2D->GetDrawSize(), "ObjectJointCurve2D.VdrawSize"); break; //VdrawSize
+        case 10: EPyUtils::FromPython(value, visualizationObjectJointCurve2D->GetColor(), "ObjectJointCurve2D.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

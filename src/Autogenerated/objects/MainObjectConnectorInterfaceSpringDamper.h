@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  08:44:12 (last modified)
+* @date         2026-12-04  07:56:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -145,45 +145,62 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectConnectorInterfaceSpringDamper->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectConnectorInterfaceSpringDamper->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("normalStiffness") == 0) { return py::cast((Real)cObjectConnectorInterfaceSpringDamper->GetParameters().normalStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("tangentialStiffness") == 0) { return py::cast((Real)cObjectConnectorInterfaceSpringDamper->GetParameters().tangentialStiffness); } //! AUTO: get parameter
-        else if (parameterName.compare("normalDamping") == 0) { return py::cast((Real)cObjectConnectorInterfaceSpringDamper->GetParameters().normalDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("tangentialDamping") == 0) { return py::cast((Real)cObjectConnectorInterfaceSpringDamper->GetParameters().tangentialDamping); } //! AUTO: get parameter
-        else if (parameterName.compare("integrationPoints") == 0) { return EPyUtils::ToPython(cObjectConnectorInterfaceSpringDamper->GetParameters().integrationPoints); } //! AUTO: get parameter
-        else if (parameterName.compare("integrationWeights") == 0) { return EPyUtils::ToPython(cObjectConnectorInterfaceSpringDamper->GetParameters().integrationWeights); } //! AUTO: get parameter
-        else if (parameterName.compare("tractionUserFunction") == 0) { return cObjectConnectorInterfaceSpringDamper->GetParameters().tractionUserFunction.GetPythonDictionary(); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectConnectorInterfaceSpringDamper->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectConnectorInterfaceSpringDamper->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VdrawSize") == 0) { return py::cast((float)visualizationObjectConnectorInterfaceSpringDamper->GetDrawSize()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorInterfaceSpringDamper->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectConnectorInterfaceSpringDamper::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 12}, {"VdrawSize", 11}, {"Vshow", 10}, {"activeConnector", 9}, {"integrationPoints", 6},
+            {"integrationWeights", 7}, {"markerNumbers", 1}, {"name", 0}, {"normalDamping", 4},
+            {"normalStiffness", 2}, {"tangentialDamping", 5}, {"tangentialStiffness", 3},
+            {"tractionUserFunction", 8},
+        };
+        static const ParameterIDTable table = {44, "ObjectConnectorInterfaceSpringDamper", 13, 10, 13, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectConnectorInterfaceSpringDamper->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast((Real)cObjectConnectorInterfaceSpringDamper->GetParameters().normalStiffness); //normalStiffness
+        case 3: return py::cast((Real)cObjectConnectorInterfaceSpringDamper->GetParameters().tangentialStiffness); //tangentialStiffness
+        case 4: return py::cast((Real)cObjectConnectorInterfaceSpringDamper->GetParameters().normalDamping); //normalDamping
+        case 5: return py::cast((Real)cObjectConnectorInterfaceSpringDamper->GetParameters().tangentialDamping); //tangentialDamping
+        case 6: return EPyUtils::ToPython(cObjectConnectorInterfaceSpringDamper->GetParameters().integrationPoints); //integrationPoints
+        case 7: return EPyUtils::ToPython(cObjectConnectorInterfaceSpringDamper->GetParameters().integrationWeights); //integrationWeights
+        case 8: return cObjectConnectorInterfaceSpringDamper->GetParameters().tractionUserFunction.GetPythonDictionary(); //tractionUserFunction
+        case 9: return py::cast((bool)cObjectConnectorInterfaceSpringDamper->GetParameters().activeConnector); //activeConnector
+        case 10: return py::cast((bool)visualizationObjectConnectorInterfaceSpringDamper->GetShow()); //Vshow
+        case 11: return py::cast((float)visualizationObjectConnectorInterfaceSpringDamper->GetDrawSize()); //VdrawSize
+        case 12: return py::cast(EPyUtils::ToPythonMember(visualizationObjectConnectorInterfaceSpringDamper->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectConnectorInterfaceSpringDamper->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("normalStiffness") == 0) { EPyUtils::FromPython(value, cObjectConnectorInterfaceSpringDamper->GetParameters().normalStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorInterfaceSpringDamper.normalStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("tangentialStiffness") == 0) { EPyUtils::FromPython(value, cObjectConnectorInterfaceSpringDamper->GetParameters().tangentialStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorInterfaceSpringDamper.tangentialStiffness"); } //! AUTO: set parameter
-        else if (parameterName.compare("normalDamping") == 0) { EPyUtils::FromPython(value, cObjectConnectorInterfaceSpringDamper->GetParameters().normalDamping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorInterfaceSpringDamper.normalDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("tangentialDamping") == 0) { EPyUtils::FromPython(value, cObjectConnectorInterfaceSpringDamper->GetParameters().tangentialDamping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorInterfaceSpringDamper.tangentialDamping"); } //! AUTO: set parameter
-        else if (parameterName.compare("integrationPoints") == 0) { EPyUtils::FromPython(value, cObjectConnectorInterfaceSpringDamper->GetParameters().integrationPoints); } //! AUTO: set parameter
-        else if (parameterName.compare("integrationWeights") == 0) { EPyUtils::FromPython(value, cObjectConnectorInterfaceSpringDamper->GetParameters().integrationWeights, "ObjectConnectorInterfaceSpringDamper.integrationWeights"); } //! AUTO: set parameter
-        else if (parameterName.compare("tractionUserFunction") == 0) { cObjectConnectorInterfaceSpringDamper->GetParameters().tractionUserFunction = value; } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectConnectorInterfaceSpringDamper->GetParameters().activeConnector, "ObjectConnectorInterfaceSpringDamper.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorInterfaceSpringDamper->GetShow(), "ObjectConnectorInterfaceSpringDamper.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VdrawSize") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorInterfaceSpringDamper->GetDrawSize(), "ObjectConnectorInterfaceSpringDamper.VdrawSize"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectConnectorInterfaceSpringDamper->GetColor(), "ObjectConnectorInterfaceSpringDamper.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectConnectorInterfaceSpringDamper::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectConnectorInterfaceSpringDamper->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::FromPython(value, cObjectConnectorInterfaceSpringDamper->GetParameters().normalStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorInterfaceSpringDamper.normalStiffness"); break; //normalStiffness
+        case 3: EPyUtils::FromPython(value, cObjectConnectorInterfaceSpringDamper->GetParameters().tangentialStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorInterfaceSpringDamper.tangentialStiffness"); break; //tangentialStiffness
+        case 4: EPyUtils::FromPython(value, cObjectConnectorInterfaceSpringDamper->GetParameters().normalDamping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorInterfaceSpringDamper.normalDamping"); break; //normalDamping
+        case 5: EPyUtils::FromPython(value, cObjectConnectorInterfaceSpringDamper->GetParameters().tangentialDamping, EPyUtils::RangeCheck::nonNegative, "ObjectConnectorInterfaceSpringDamper.tangentialDamping"); break; //tangentialDamping
+        case 6: EPyUtils::FromPython(value, cObjectConnectorInterfaceSpringDamper->GetParameters().integrationPoints); break; //integrationPoints
+        case 7: EPyUtils::FromPython(value, cObjectConnectorInterfaceSpringDamper->GetParameters().integrationWeights, "ObjectConnectorInterfaceSpringDamper.integrationWeights"); break; //integrationWeights
+        case 8: cObjectConnectorInterfaceSpringDamper->GetParameters().tractionUserFunction = value; break; //tractionUserFunction
+        case 9: EPyUtils::FromPython(value, cObjectConnectorInterfaceSpringDamper->GetParameters().activeConnector, "ObjectConnectorInterfaceSpringDamper.activeConnector"); break; //activeConnector
+        case 10: EPyUtils::FromPython(value, visualizationObjectConnectorInterfaceSpringDamper->GetShow(), "ObjectConnectorInterfaceSpringDamper.Vshow"); break; //Vshow
+        case 11: EPyUtils::FromPython(value, visualizationObjectConnectorInterfaceSpringDamper->GetDrawSize(), "ObjectConnectorInterfaceSpringDamper.VdrawSize"); break; //VdrawSize
+        case 12: EPyUtils::FromPython(value, visualizationObjectConnectorInterfaceSpringDamper->GetColor(), "ObjectConnectorInterfaceSpringDamper.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 

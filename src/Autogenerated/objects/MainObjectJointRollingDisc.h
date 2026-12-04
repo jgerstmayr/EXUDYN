@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-10-12  00:21:22 (last modified)
+* @date         2026-12-04  07:56:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -138,39 +138,54 @@ public: // AUTO:
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectJointRollingDisc->GetColor());
         return d;
     }
-
-    //! AUTO:  parameter read access
-    virtual py::object GetParameter(const STDstring& parameterName) const override
+    //! AUTO:  the parameter names sorted, with their numbers; ID = 1024*typeNumber + number
+    virtual const ParameterIDTable& GetParameterIDTable() const override
     {
-        if (parameterName.compare("name") == 0) { return py::cast((std::string)name); } //! AUTO: get parameter
-        else if (parameterName.compare("markerNumbers") == 0) { return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointRollingDisc->GetParameters().markerNumbers)); } //! AUTO: get parameter
-        else if (parameterName.compare("constrainedAxes") == 0) { return py::cast(EPyUtils::ToPythonMember(cObjectJointRollingDisc->GetParameters().constrainedAxes)); } //! AUTO: get parameter
-        else if (parameterName.compare("activeConnector") == 0) { return py::cast((bool)cObjectJointRollingDisc->GetParameters().activeConnector); } //! AUTO: get parameter
-        else if (parameterName.compare("discRadius") == 0) { return py::cast((Real)cObjectJointRollingDisc->GetParameters().discRadius); } //! AUTO: get parameter
-        else if (parameterName.compare("discAxis") == 0) { return EPyUtils::ToPython(cObjectJointRollingDisc->GetParameters().discAxis); } //! AUTO: get parameter
-        else if (parameterName.compare("planeNormal") == 0) { return EPyUtils::ToPython(cObjectJointRollingDisc->GetParameters().planeNormal); } //! AUTO: get parameter
-        else if (parameterName.compare("Vshow") == 0) { return py::cast((bool)visualizationObjectJointRollingDisc->GetShow()); } //! AUTO: get parameter
-        else if (parameterName.compare("VdiscWidth") == 0) { return py::cast((float)visualizationObjectJointRollingDisc->GetDiscWidth()); } //! AUTO: get parameter
-        else if (parameterName.compare("Vcolor") == 0) { return py::cast(EPyUtils::ToPythonMember(visualizationObjectJointRollingDisc->GetColor())); } //! AUTO: get parameter
-        else {PyError(STDstring("ObjectJointRollingDisc::GetParameter(...): illegal parameter name ")+parameterName+" cannot be read", PyErrorType::valueError);} // AUTO: add warning for user
+        static const ParameterIDEntry entries[] = {
+            {"Vcolor", 9}, {"VdiscWidth", 8}, {"Vshow", 7}, {"activeConnector", 3}, {"constrainedAxes", 2},
+            {"discAxis", 5}, {"discRadius", 4}, {"markerNumbers", 1}, {"name", 0}, {"planeNormal", 6},
+        };
+        static const ParameterIDTable table = {87, "ObjectJointRollingDisc", 10, 7, 10, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        return table;
+    }
+
+    //! AUTO:  parameter read access by the number of the parameter
+    virtual py::object GetParameterByNumber(Index number) const override
+    {
+        switch (number)
+        {
+        case 0: return py::cast((std::string)name); //name
+        case 1: return py::cast(EPyUtils::ItemIndexToPython<MarkerIndex>(cObjectJointRollingDisc->GetParameters().markerNumbers)); //markerNumbers
+        case 2: return py::cast(EPyUtils::ToPythonMember(cObjectJointRollingDisc->GetParameters().constrainedAxes)); //constrainedAxes
+        case 3: return py::cast((bool)cObjectJointRollingDisc->GetParameters().activeConnector); //activeConnector
+        case 4: return py::cast((Real)cObjectJointRollingDisc->GetParameters().discRadius); //discRadius
+        case 5: return EPyUtils::ToPython(cObjectJointRollingDisc->GetParameters().discAxis); //discAxis
+        case 6: return EPyUtils::ToPython(cObjectJointRollingDisc->GetParameters().planeNormal); //planeNormal
+        case 7: return py::cast((bool)visualizationObjectJointRollingDisc->GetShow()); //Vshow
+        case 8: return py::cast((float)visualizationObjectJointRollingDisc->GetDiscWidth()); //VdiscWidth
+        case 9: return py::cast(EPyUtils::ToPythonMember(visualizationObjectJointRollingDisc->GetColor())); //Vcolor
+        }
+        RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
     }
 
-
-    //! AUTO:  parameter write access
-    virtual void SetParameter(const STDstring& parameterName, const py::object& value) override
+    //! AUTO:  parameter write access by the number of the parameter
+    virtual void SetParameterByNumber(Index number, const py::object& value) override
     {
-        if (parameterName.compare("name") == 0) { EPyUtils::FromPython(value, name); } //! AUTO: set parameter
-        else if (parameterName.compare("markerNumbers") == 0) { EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointRollingDisc->GetParameters().markerNumbers); } //! AUTO: set parameter
-        else if (parameterName.compare("constrainedAxes") == 0) { EPyUtils::FromPython(value, cObjectJointRollingDisc->GetParameters().constrainedAxes, "ObjectJointRollingDisc.constrainedAxes"); } //! AUTO: set parameter
-        else if (parameterName.compare("activeConnector") == 0) { EPyUtils::FromPython(value, cObjectJointRollingDisc->GetParameters().activeConnector, "ObjectJointRollingDisc.activeConnector"); } //! AUTO: set parameter
-        else if (parameterName.compare("discRadius") == 0) { EPyUtils::FromPython(value, cObjectJointRollingDisc->GetParameters().discRadius, EPyUtils::RangeCheck::positive, "ObjectJointRollingDisc.discRadius"); } //! AUTO: set parameter
-        else if (parameterName.compare("discAxis") == 0) { EPyUtils::FromPython(value, cObjectJointRollingDisc->GetParameters().discAxis); } //! AUTO: set parameter
-        else if (parameterName.compare("planeNormal") == 0) { EPyUtils::FromPython(value, cObjectJointRollingDisc->GetParameters().planeNormal); } //! AUTO: set parameter
-        else if (parameterName.compare("Vshow") == 0) { EPyUtils::FromPython(value, visualizationObjectJointRollingDisc->GetShow(), "ObjectJointRollingDisc.Vshow"); } //! AUTO: set parameter
-        else if (parameterName.compare("VdiscWidth") == 0) { EPyUtils::FromPython(value, visualizationObjectJointRollingDisc->GetDiscWidth(), "ObjectJointRollingDisc.VdiscWidth"); } //! AUTO: set parameter
-        else if (parameterName.compare("Vcolor") == 0) { EPyUtils::FromPython(value, visualizationObjectJointRollingDisc->GetColor(), "ObjectJointRollingDisc.Vcolor"); } //! AUTO: set parameter
-        else {PyError(STDstring("ObjectJointRollingDisc::SetParameter(...): illegal parameter name ")+parameterName+" cannot be modified", PyErrorType::valueError);} // AUTO: add warning for user
+        switch (number)
+        {
+        case 0: EPyUtils::FromPython(value, name); break; //name
+        case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cObjectJointRollingDisc->GetParameters().markerNumbers); break; //markerNumbers
+        case 2: EPyUtils::FromPython(value, cObjectJointRollingDisc->GetParameters().constrainedAxes, "ObjectJointRollingDisc.constrainedAxes"); break; //constrainedAxes
+        case 3: EPyUtils::FromPython(value, cObjectJointRollingDisc->GetParameters().activeConnector, "ObjectJointRollingDisc.activeConnector"); break; //activeConnector
+        case 4: EPyUtils::FromPython(value, cObjectJointRollingDisc->GetParameters().discRadius, EPyUtils::RangeCheck::positive, "ObjectJointRollingDisc.discRadius"); break; //discRadius
+        case 5: EPyUtils::FromPython(value, cObjectJointRollingDisc->GetParameters().discAxis); break; //discAxis
+        case 6: EPyUtils::FromPython(value, cObjectJointRollingDisc->GetParameters().planeNormal); break; //planeNormal
+        case 7: EPyUtils::FromPython(value, visualizationObjectJointRollingDisc->GetShow(), "ObjectJointRollingDisc.Vshow"); break; //Vshow
+        case 8: EPyUtils::FromPython(value, visualizationObjectJointRollingDisc->GetDiscWidth(), "ObjectJointRollingDisc.VdiscWidth"); break; //VdiscWidth
+        case 9: EPyUtils::FromPython(value, visualizationObjectJointRollingDisc->GetColor(), "ObjectJointRollingDisc.Vcolor"); break; //Vcolor
+        default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
+        }
         GetCObject()->ParametersHaveChanged();
     }
 
