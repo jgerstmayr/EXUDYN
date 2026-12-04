@@ -338,7 +338,8 @@ bool MainObjectConnectorCoordinateSpringDamperExt::CheckPreAssembleConsistency(c
         {
             errorString = "ObjectConnectorCoordinateSpringDamperExt: the data node (NodeGenericData " + EXUstd::ToString(parameters.nodeNumber)
                 + ") must have " + EXUstd::ToString(nBuiltIn) + " data coordinates (friction mode, last sticking position, limit stop state"
-                + (hasBacklash ? STDstring(", flank state of the backlash)") : STDstring(")"))
+                + (nBuiltIn >= 4 ? STDstring(", flank state of the backlash") : STDstring(""))
+                + (nBuiltIn >= 6 ? STDstring(", impact velocities of the limit stops and the flanks for the impactModel)") : STDstring(")"))
                 + (postNewtonUF ? STDstring(" or more") : STDstring("")) + ", but has " + EXUstd::ToString(nc);
             return false;
         }
@@ -361,6 +362,9 @@ bool MainObjectConnectorCoordinateSpringDamperExt::CheckPreAssembleConsistency(c
         errorString = "ObjectConnectorCoordinateSpringDamperExt: backlash must be zero or positive, but is " + EXUstd::ToString(parameters.backlash);
         return false;
     }
+
+    if (!IsInRange(errorString, parameters.restitutionCoefficient, 0., 1., "ObjectConnectorCoordinateSpringDamperExt: ", "restitutionCoefficient")) { return false; }
+    if (!IsInRange(errorString, (Index)parameters.impactModel, 0, 2, "ObjectConnectorCoordinateSpringDamperExt: ", "impactModel")) { return false; }
 
     if (parameters.useLimitStops && parameters.limitStopsLower > parameters.limitStopsUpper)
     {

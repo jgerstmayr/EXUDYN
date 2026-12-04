@@ -1,9 +1,9 @@
 # Backlash in ObjectConnectorCoordinateSpringDamperExt, and the joint axes
 
 A design note, 2026-12-03, decided by the maintainer on 2026-12-04 and implemented as #3872 (backlash), #3873 (stops
-that never pull), #3874 (PostNewton user function) and #3875 (the friction texts). Section 1 is the model as built,
-2 the check of the data coordinates that decided the variant, 3 the stops, 4 the user function, 5 what is left for
-later, 6 the alternatives still worth knowing, 7 the tests, 8 the joint axes (`JointAxisFeatures`), a step of its own.
+that never pull), #3874 (PostNewton user function), #3875 (the friction texts) and #3876 (the contact law). Section 1
+is the model as built, 2 the check of the data coordinates that decided the variant, 3 the stops, 4 the user function,
+5 the contact law, 6 the alternatives still worth knowing, 7 the tests, 8 the joint axes (`JointAxisFeatures`), a step of its own.
 
 ## 1. The model (variant V2)
 
@@ -87,12 +87,37 @@ support came from the generator without new machinery (the signature test counts
 coordinateSpringDamperExtPostNewtonUserFunctionTest.py reproduces the built-in limit stops bit for bit in Python and
 as recording. The data node of the two user functions may have any number of coordinates.
 
-## 5. Later: the contact law of stops and flanks
+## 5. The contact law of stops and flanks
 
-A contact law (`contactModel`, a restitution coefficient, Hunt-Crossley-like damping proportional to the penetration,
-as `ObjectContactCoordinate` has) is an optional later step. The code is prepared: every stop and flank force goes
-through `StopContactForce(side, penetration, velocity, stiffness, damping)`; a law needs the impact velocity, which
-would be one more data coordinate per stop set (or the start-of-step state), and a parameter selecting the law.
+Implemented as #3876. `impactModel` (`ContactImpactModel`: `Linear` 0, the default; `HuntCrossley` 1;
+`GonthierCarvalhoMartins` 2), `restitutionCoefficient` $e$ and `minimumImpactVelocity` - the names, numbering and
+formulas of `ObjectContactCoordinate` and the sphere and primitive contacts; one law for the limit stops and the
+flanks. (The maintainer's word `contactModel` is taken by `ObjectContactCurveCircles` for the integral or point
+model; the law of the impact is `impactModel` in every contact item.) With the depth $\delta$, its rate
+$\dot\delta$ and the stiffness and damping $k_s$, $d_s$ of the stop:
+
+$$f_s = \max\big(0,\; k_s\delta + d_s\dot\delta - \lambda\,\delta\,\dot\delta\big), \qquad \lambda = \frac{k_s}{v_-}\,c(e),$$
+
+$c(e)$ the factor of the model (0 for Linear). The factor $\lambda$ is computed in one place,
+`ContactImpactDampingFactor` in src/ImplObjects/ContactPrimitiveForce.h, which `ContactPrimitiveForce`,
+`ObjectContactCoordinate`, `ObjectContactSphereSphere`, `ObjectContactSphereTorus` and this connector call (the four
+copies of the formula were merged, bit for bit). The stiffness $k$ of the connector is not part of the law.
+
+**The impact velocity** $v_-$ is a data coordinate per stop set: 4 for the limit stops, 5 for the flanks, so a node of
+6 coordinates whenever an impact model is set together with stops or backlash (3 and 4 otherwise, unchanged). The
+start-of-step state was not an option: a contact lasts many steps and the velocity at its beginning is gone after the
+first. The PostNewton step writes $|v|$ (at a flank $|v - v_{off}|$) when the frozen state of the iteration is free and
+the new one is in contact - the iteration whose state was free computed the step without the stop, so $v$ is the
+speed of the approach, and with `useRecommendedStepSize` the step ends at the contact; the later iterations of the
+step and the later steps keep it until the next contact. A contact present from the start has $v_- = 0$ and the
+linear law, unless `minimumImpactVelocity` $> 0$. This follows the rules of section 2: the count depends only on the
+parameters (`GetDataVariablesSize`), the consistency check names it, and the force computation checks it for a later
+change of the parameters.
+
+Measured (coordinateSpringDamperExtImpactModelTest.py, 1 kg at 1 m/s on a stop of $10^5$ N/m, $d_s = 0$, steps of
+$10^{-4}$ with the recommended step): rebound ratio over $e$ - Gonthier/Carvalho-Martins $e = 0.8$: $8\cdot 10^{-5}$,
+$e = 0.5$: $5\cdot 10^{-4}$ (stop, flank, and a flank moving with the offset at 0.2 m/s), $e = 0.2$: 2.3 % (the
+Gonthier branch below $e = 1/3$ is approximate); Hunt-Crossley $e = 0.95$: 0.25 %. The stops never pull with any law.
 
 ## 6. Alternatives (not taken, for reference)
 
@@ -116,6 +141,7 @@ would be one more data coordinate per stop set (or the start-of-step state), and
 | coordinateSpringDamperExtBacklashGearTest.py | gear stage $n = 4$ with a stick-slip load: hysteresis $b + 2 f_d/k_b$ ($4\cdot 10^{-7}$), lost motion of the motor (within one step) |
 | coordinateSpringDamperExtStopsNoPullTest.py | the no-pull of a stop and a flank |
 | coordinateSpringDamperExtPostNewtonUserFunctionTest.py | custom stops by the two user functions, Python and symbolic, equal to the built-in ones |
+| coordinateSpringDamperExtImpactModelTest.py | the impact models at a stop and a flank (also a moving one): the rebound ratio is the restitution coefficient |
 
 ## 8. The joint axes: JointAxisFeatures (a step of its own, later)
 
