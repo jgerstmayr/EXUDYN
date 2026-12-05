@@ -582,14 +582,23 @@ namespace SolidTetrahedron
 	//! initialStress: the initial stress S0 (Voigt) of the points, 6 values per point, or nullptr (#3597); userContext: what
 	//! the stressUserFunction of MaterialSolidUser gets, nullptr for the other materials (#3688); postNewton: with
 	//! historyOut, the postNewtonUserFunction of MaterialSolidUser replaces historyOut by its new history and adds its
-	//! error and step size, nullptr: not called (#3691)
+	//! error and step size, nullptr: not called (#3691); jacobianT: with computeJacobian the derivative of the forces by
+	//! the nodal temperatures, 3 nNodes x nNodes, zero without thermal expansion, or nullptr (#3916)
 	inline void ElementForces(const CMaterial& material, Index nNodes, Index nPoints, const Real* gradients, const Real* weights,
 		const Real* nodalMass, bool linear, bool meanDilatation, const ElementVector& u, const ElementVector& v, const Real* temperatures,
 		ElementVector& forces, bool computeJacobian, ElementMatrix& jacobianX, ElementMatrix& jacobianV,
 		const Real* history = nullptr, Real* historyOut = nullptr, Real timeStep = 0., const Real* initialStress = nullptr,
-		const MaterialSolid::UserLawContext* userContext = nullptr, MaterialSolid::UserPostNewtonResult* postNewton = nullptr)
+		const MaterialSolid::UserLawContext* userContext = nullptr, MaterialSolid::UserPostNewtonResult* postNewton = nullptr,
+		ElementMatrix* jacobianT = nullptr)
 	{
 		const Index n = 3 * nNodes;
+		const bool thermalJacobian = computeJacobian && jacobianT != nullptr; //the derivative by the temperatures (#3916)
+		const bool thermal = thermalJacobian && temperatures != nullptr && MaterialIsGroupActive(material, MaterialGroup::ThermalExpansion);
+		if (thermalJacobian)
+		{
+			jacobianT->SetNumberOfRowsAndColumns(n, nNodes);
+			jacobianT->SetAll(0.);
+		}
 		const bool userLaw = material.solidLaw == MaterialSolidLaw::User; //the stress of a user function (#3688)
 		if (userLaw) { CheckUserLaw(material, userContext, history != nullptr); }
 		const bool plastic = MaterialIsGroupActive(material, MaterialGroup::Plasticity); //(#3545)
@@ -635,6 +644,8 @@ namespace SolidTetrahedron
 			const Real theta = PointThermalStretch(material, nNodes, nPoints, g, temperatures);
 			Vector6D S;
 			Matrix6D D, D_t; //D_t = dS/dE_t of the user law
+			Vector6D S_theta(0.); //with thermal: dS/dtheta of the law (#3916)
+			const Vector6D unitVoigt({ 1., 1., 1., 0., 0., 0. });
 			StrainOperator(nNodes, grad, linear ? EXUmath::unitMatrix3D : F, B);
 			if (userLaw) //the strain, its rate B v and the stress of the user function (#3688)
 			{
@@ -649,6 +660,12 @@ namespace SolidTetrahedron
 				const Vector6D strain = linear ? LinearStrain(H, theta) : HistoryStrain(false, H);
 				UserLawStress(material, *userContext, X, pointValues, h0, h, (pointHistory && historyOut) ? &historyOut[g * nHistory] : nullptr,
 					strain, strainRate, linear ? 1. : theta, S, D, D_t, computeJacobian);
+				if (thermal && linear) { S_theta = -1. * (D * unitVoigt); } //the strain minus (theta - 1) I
+				else if (thermal) //S = theta S_u(E_e, E_t,e) with E_e = (C/theta^2 - I)/2, E_t,e = E_t/theta^2
+				{
+					S_theta = S - D * (2. * strain + unitVoigt) - 2. * (D_t * strainRate);
+					S_theta *= 1. / theta;
+				}
 				if (postNewton && pointHistory && historyOut && material.hasPostNewtonUserFunction) //the switches of the point (#3691)
 				{
 					Real h1[maxHistory];
@@ -661,10 +678,27 @@ namespace SolidTetrahedron
 			{
 				S = D0 * LinearStrain(H, theta);
 				D = D0;
+				if (thermal) { S_theta = -1. * (D0 * unitVoigt); }
 			}
 			else
 			{
 				ThermoelasticStress(pointMaterial, F, theta, S, D, computeJacobian);
+				if (thermal) //S = theta S(F/theta), dS/dtheta = (S - D C)/theta, C = 2 E + I
+				{
+					S_theta = S - D * (2. * HistoryStrain(false, H) + unitVoigt);
+					S_theta *= 1. / theta;
+				}
+			}
+			if (thermal) //df_c/dT_j = w B_c^T dS/dtheta alpha_T N_j (#3916)
+			{
+				const Real* N = PointShapeFunctions(nNodes, nPoints) + g * nNodes;
+				for (Index c = 0; c < n; c++)
+				{
+					Real value = 0.;
+					for (Index I = 0; I < 6; I++) { value += B[I][c] * S_theta[I]; }
+					value *= w * material.thermalExpansionCoefficient;
+					for (Index j = 0; j < nNodes; j++) { (*jacobianT)(c, j) += value * N[j]; }
+				}
 			}
 			const Real* S0 = initialStress ? &initialStress[g * 6] : nullptr; //S = S(E) + S0, D unchanged (#3597)
 			if (plastic) //the stress and the tangent of the return mapping from the history of the start of the step (#3545)
@@ -1150,6 +1184,39 @@ namespace SolidTetrahedron
 	}
 
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+	//HEAT EQUATION (#3916)
+
+	//! the conduction matrix of an element, K_ij = int k grad N_i . grad N_j dV with the rule of the forces (exact for
+	//! TET4 and TET10 with straight edges), nNodes x nNodes row by row, with the reference data of ReferenceData
+	inline void ConductionMatrix(Index nNodes, Index nPoints, const Real* gradients, const Real* weights, Real conductivity,
+		Real* conduction)
+	{
+		for (Index k = 0; k < nNodes * nNodes; k++) { conduction[k] = 0.; }
+		for (Index g = 0; g < nPoints; g++)
+		{
+			const Real* grad = &gradients[g * nNodes * 3];
+			const Real w = weights[g] * conductivity;
+			for (Index i = 0; i < nNodes; i++)
+			{
+				for (Index j = 0; j < nNodes; j++)
+				{
+					conduction[i * nNodes + j] += w * (grad[3 * i] * grad[3 * j] + grad[3 * i + 1] * grad[3 * j + 1] + grad[3 * i + 2] * grad[3 * j + 2]);
+				}
+			}
+		}
+	}
+
+	//! the volume of the element lumped to its nodes as its mass is (HRZ: the diagonal of the consistent matrix scaled to
+	//! the volume), so that a uniform field has the same share at every point of the element; of the reference positions X
+	inline void LumpedVolumes(Index nNodes, const ElementVector& X, Real* volumes)
+	{
+		Real gradients[maxNodes * 3], weights[1], nodalVolume[maxNodes * maxNodes], integrals[maxNodes];
+		Real volume;
+		ReferenceData(nNodes, X, 1, 1., true, gradients, weights, nodalVolume, integrals, volume);
+		for (Index i = 0; i < nNodes; i++) { volumes[i] = nodalVolume[i * nNodes + i]; }
+	}
+
+	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//SURFACE PRESSURE (#3559)
 
 	static constexpr Index maxFaceNodes = 6;	//!< a face of TET10
@@ -1199,20 +1266,41 @@ namespace SolidTetrahedron
 		}
 	}
 
+	//! the 6 points of degree 4 of a triangle (Dunavant): the natural coordinates and the weights, summing to 1/2
+	static const Real facePointsA1 = 0.445948490915965, faceWeight1 = 0.5 * 0.223381589678011;
+	static const Real facePointsA2 = 0.091576213509771, faceWeight2 = 0.5 * 0.109951743655322;
+	static const Real facePoints6[6][3] = { {facePointsA1, facePointsA1, faceWeight1}, {1. - 2. * facePointsA1, facePointsA1, faceWeight1},
+		{facePointsA1, 1. - 2. * facePointsA1, faceWeight1}, {facePointsA2, facePointsA2, faceWeight2},
+		{1. - 2. * facePointsA2, facePointsA2, faceWeight2}, {facePointsA2, 1. - 2. * facePointsA2, faceWeight2} };
+
+	//! the matrix int N_i N_j dA of a face of nf = 3 or 6 nodes at the positions x (3 per face node), nf x nf row by row,
+	//! with the 6 points of degree 4, exact for flat faces; for the convection on the faces (#3916)
+	inline void FaceMassMatrix(Index nf, const Real* x, Real* matrix)
+	{
+		for (Index k = 0; k < nf * nf; k++) { matrix[k] = 0.; }
+		for (Index g = 0; g < 6; g++)
+		{
+			Real N[maxFaceNodes], dNxi[maxFaceNodes], dNeta[maxFaceNodes];
+			FaceShapeFunctions(nf, facePoints6[g][0], facePoints6[g][1], N, dNxi, dNeta);
+			Vector3D xXi(0.), xEta(0.);
+			for (Index j = 0; j < nf; j++)
+			{
+				for (Index a = 0; a < 3; a++) { xXi[a] += dNxi[j] * x[3 * j + a]; xEta[a] += dNeta[j] * x[3 * j + a]; }
+			}
+			const Real w = facePoints6[g][2] * xXi.CrossProduct(xEta).GetL2Norm();
+			for (Index i = 0; i < nf; i++) { for (Index j = 0; j < nf; j++) { matrix[i * nf + j] += w * N[i] * N[j]; } }
+		}
+	}
+
 	//! the nodal forces of a pressure p on a face of nf = 3 or 6 nodes at the positions x (3 per face node),
 	//! f_i = -p int N_i (x_xi x x_eta) dxi deta, a positive pressure pushing into the body (the face oriented outward);
 	//! exact for the flat 3-node face (1 point) and the 6-node face (6 points, degree 4); with stiffness != nullptr also
 	//! df_i/dx_j, 3nf x 3nf row by row, from d(a x b) = -[b]x da + [a]x db
 	inline void FacePressureForces(Index nf, const Real* x, Real p, Real* f, Real* stiffness)
 	{
-		//Dunavant, degree 4, the weights summing to 1/2 (the area of the reference triangle)
-		static const Real a1 = 0.445948490915965, w1 = 0.5 * 0.223381589678011;
-		static const Real a2 = 0.091576213509771, w2 = 0.5 * 0.109951743655322;
-		static const Real points6[6][3] = { {a1, a1, w1}, {1. - 2. * a1, a1, w1}, {a1, 1. - 2. * a1, w1},
-			{a2, a2, w2}, {1. - 2. * a2, a2, w2}, {a2, 1. - 2. * a2, w2} };
 		static const Real points1[1][3] = { {1. / 3., 1. / 3., 0.5} };
 		const Index nPoints = (nf == 3) ? 1 : 6;
-		const Real(*points)[3] = (nf == 3) ? points1 : points6;
+		const Real(*points)[3] = (nf == 3) ? points1 : facePoints6;
 		const Index n = 3 * nf;
 		for (Index k = 0; k < n; k++) { f[k] = 0.; }
 		if (stiffness) { for (Index k = 0; k < n * n; k++) { stiffness[k] = 0.; } }

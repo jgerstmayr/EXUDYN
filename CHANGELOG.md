@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 141 | 1.14.142 |
+| 1.14 | Parker | 142 | 1.14.143 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.143** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The heat equation of the solid: temperature as ODE1 coordinates of ObjectSolidFEM with the material groups thermalConduction and thermalCapacity (#3916)
+  - description: Maintainer 2026-12-05: do revision1.15 step RG15.2 (docs/dev/design/materials.md section 2): the temperature of the solid becomes nodal unknowns, the heat equation rho c T\_t = div(k grad T) + Q in the reference configuration as ODE1 rows, coupled to the mechanics through thermalExpansion, with the groups thermalConduction and thermalCapacity of the materials.
+  - **notes:** ObjectSolidFEM solves the heat equation: with temperatureNodeNumber (a NodeGenericODE1 with one coordinate per mesh node, added by CreateSolidFEM(..., initialTemperature=...)) the nodal temperatures are computed together with the motion - conduction, a heat source, convection on faces, a lumped heat capacity - and drive the thermal expansion, with analytic Jacobians; the material groups thermalConduction (LawThermalConduction) and thermalCapacity (LawThermalCapacity) hold the conductivity and the specific heat, and the standard materials carry the thermal data; SolveStatic with staticSolver.constrainODE1Coordinates=False gives the steady state.
+  - date resolved: **2026-12-05 11:20**, date raised: 2026-12-05
 - **1.14.142** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` rosInterface: the joint trajectory controller of a robot in Exudyn compensates gravity (#3915)
   - description: Maintainer 2026-12-05, from ROS2CommandRobot.py, which adds the static joint torques in its PreStepUserFunction: a robot controlled through AddJointTrajectorySubscriber (and the joint command subscriber) compensates gravity at its commanded joint coordinates as a robot controller does, switched by an argument, so that the examples need no compensation of their own.
   - **notes:** A robot commanded through the ROS 2 interface (joint trajectories, joint commands, tool poses, cmd\_vel, the joint states of a digital twin) is held against gravity at its commanded joint coordinates, as by the controller of a real robot: the static joint torques are added to the joint forces of the model in jointForceVector; gravityCompensation=False switches it off.

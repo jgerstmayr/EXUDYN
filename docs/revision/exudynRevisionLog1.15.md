@@ -2686,3 +2686,44 @@ RG4.60 to RG4.69.
   fields and axes are identical; the coefficients of the interface fields (`np.linalg.lstsq` in CMS.py) differ by
   1.4e-14, the result by 4e-13 through the stiff clamping springs (1e4 E h). A round-off of numpy's linear algebra: the
   tolerance factor 100 of TestExamplesToleranceFactors, as for the other models of this kind.
+
+<a id="rg15-2"></a>
+### RG15.2 — The heat equation of ObjectSolidFEM, the groups thermalConduction and thermalCapacity (2026-12-05, sub-agent, #3916)
+
+- Materials: `LawThermalConduction` (`conductivity`) and `LawThermalCapacity` (`specificHeat`), groups 5 and 6 of
+  `MaterialGroup`, active if non-zero; `MainMaterial.IsGroup` asks `LawTypeName` instead of a list. The standard
+  materials carry the expansion coefficient (reference 293.15 K), the conductivity and the specific heat of their
+  database rows; `'thermal'` selects the three groups. So `StandardMaterial(...)` has an active thermal expansion by
+  default - without temperatures on the object it does nothing; standardMaterialsTest checks the thermal values
+  instead of the refusal, materialItemsTest, materialHandlesTest and test_materialParameterIDs know the new groups
+  (their results unchanged).
+- ObjectSolidFEM: `temperatureNodeNumber` (a `NodeGenericODE1` with one coordinate per mesh node, the node after the
+  data nodes, ODE1 size = mesh nodes), `heatSource`, `convectionFaces`, `convectionCoefficients`,
+  `ambientTemperatures`; `ComputeODE1RHS` gives $C^{-1}(Q - K_T T - H(T - T_a))$. Decided: the capacity lumped (HRZ,
+  the lumped volumes of the mass) - the system has no ODE1 mass matrix; all mesh nodes carry temperatures (TET10 also
+  its midside nodes), so that the temperatures interpolate as the displacements; conduction in the reference
+  configuration; the convection matrix on the reference faces; `temperature` must be empty with the node.
+  `CreateSolidFEM(initialTemperature=...)` adds the node (a scalar or one value per FEM node);
+  `CreateSolidTetrahedraFromFEM` refuses such a mesh (a single element takes no temperature node).
+- Jacobians, analytic and sparse: `CObject::AppendJacobianODE1RHS` (heat equation by the temperatures, triplets in
+  the system indices, used by `CSystem::JacobianODE1RHS`) and `AppendJacobianODE2_ODE1` (forces by the temperatures,
+  serial and per task, from `ElementForces(..., jacobianT)` with $\partial\Sm/\partial\vartheta$ of each law); the
+  dense per-object path would have formed blocks of mesh size. `PreComputeItemLists` refused objects with tasks and
+  ODE1 dependencies; it accepts them now if they give `ODE2_ODE1_function`. Constant stiffness (#3857) is off with
+  a temperature node and thermal expansion.
+- Measured (solidHeatEquationTest.py, 0.3-0.5 s): a cosine mode of an insulated bar (k = 100, rho c = 1e4, 5 s)
+  amplitude error 1.5e-3 TET4 (16 elements along) and 2.5e-3 TET10 (8), max nodal error 0.9 and 2 percent - the
+  lumped capacity lets a field vary across the one-element cross-section; the amplitude converges with h^2 for TET4,
+  the nodal error only with the cross-section mesh. Uniform heat source 6e-13; steady state with convection at both
+  ends (SolveStatic, `constrainODE1Coordinates=False`) 3e-12 against the linear profile, the expansion of the bar by
+  it to 6e-16; the Jacobians ODE2-ODE1 and ODE1-ODE1 against system-wide numerical differentiation 4e-8 to 6e-8
+  (TET4, TET10 nonlinear and linear, deformed, with convection and source); 4 threads against 1 thread 2e-16.
+- Not done (design/materials.md section 1): thermoelastic heating and plastic dissipation, ObjectSolidTetrahedron
+  with a temperature node, a temperature node shared by several meshes, radiation, prescribed surface temperature,
+  heat flux loads, the consistent capacity, the cost of `AppendJacobianODE2_ODE1` (element forces evaluated again)
+  and the serial ODE1 right-hand side; the coupled subsystems of RG5.10.
+- Found, not fixed: the static solver warns "system contains ODE1 equations, which is untested" for the steady state;
+  `exudev build` from venvP312 still labels the step venvP313 and does not install (#3911).
+- Gates: build clean (venvP312, wheel installed by hand); regenerate.py twice, the second a no-op; `runTestSuite.py
+  --parallel` 505 test models and 130 mini examples successful, no existing result changed (P3.12); pytest
+  python/testing passed (parameterConversionReference.txt recorded for the five new parameters).

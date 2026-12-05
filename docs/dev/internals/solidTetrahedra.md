@@ -2,7 +2,7 @@
 
 How `ObjectSolidFEM` (a mesh of tetrahedra) and `ObjectSolidTetrahedron` (one element) compute: the shared element
 kernel, the integration, the materials and their history, the outputs, the surface pressure, the parallel tasks, the
-decisions and the measurements. For whoever changes these objects; the theory a user needs is the manual section
+heat equation of the mesh, the decisions and the measurements. For whoever changes these objects; the theory a user needs is the manual section
 {ref}`sec-theory-solids`, the parameters are on the item pages, the materials are items of their own
 (`definitions/itemDefsMaterials.py`).
 
@@ -192,6 +192,7 @@ evaluation of a field in the parallel tasks of the mesh.
 | `solidTetrahedronTest.py` | the patch test (uniaxial tension, the exact homogeneous solution) for the laws, TET4 and TET10, Cauchy stress and Almansi strain, the analytic against the numerical Jacobian, the free block in rigid motion |
 | `solidFEMTest.py` | mesh equal to single elements (residual, Jacobian, mass, dynamic run: 0.0); the tangent at the reference configuration equal to the Abaqus stiffness of blockC3D4/C3D10 to 1e-15, the mass to 5e-16 and 3e-15; eigenfrequencies to 1e-12; 4 threads equal to 1; the cantilever of TET10 within 0.55 percent of ObjectBeamGeometricallyExact |
 | `solidThermalExpansionTest.py` | free expansion to 3e-16, the clamped stress in closed form, a bar bent by a linear temperature |
+| `solidHeatEquationTest.py` | the heat equation: a cosine mode of an insulated bar against the analytic decay (amplitude 1.5e-3 TET4, 2.5e-3 TET10), a uniform heat source to 6e-13, the steady state with convection against the linear profile to 3e-12, the expansion by the computed temperature to round-off, the Jacobians ODE2-ODE1 and ODE1-ODE1 against system-wide differences (6e-8), 4 threads equal to 1, the refusals |
 | `solidMeanDilatationTest.py` | the Jacobian, the forces as the derivative of the energy, a nearly incompressible cantilever against beam theory |
 | `solidPlasticityJ2Test.py`, `solidFEMPlasticityTest.py` | uniaxial loading and unloading against the analytic curve, the Jacobian at a plastic state, rejected steps leave no history, the release in one Newton step |
 | `solidViscoelasticMaxwellTest.py` | relaxation against the backward Euler solution of the branches, the Jacobian with a history |
@@ -205,3 +206,32 @@ evaluation of a field in the parallel tasks of the mesh.
 | `materialSolidUserPostNewtonTest.py` | a stick/slip element of the postNewtonUserFunction against `LawPlasticityJ2` |
 | `solidPiezoPatchTest.py` | a piezo patch of a user law against `initialStress` and the bimetal beam theory, the charge density as history |
 | `NGsolveTetrahedraImportTest.py` | the NGsolve import of TET10 in the C3D10 order, one element set per material |
+
+## 9. The heat equation of the mesh
+
+`ObjectSolidFEM` with `temperatureNodeNumber` (#3916): the temperatures of the mesh nodes are the coordinates of one
+`NodeGenericODE1` (reference coordinate plus coordinate), the object's ODE1 coordinates after its data nodes;
+`ElementTemperatures` takes them in the configuration asked for, instead of the prescribed `temperature`, which must
+then be empty.
+
+- **Equations**: `ComputeHeatEquation` assembles per element the conduction matrix (`ConductionMatrix` of the kernel,
+  the gradients and weights of the forces' rule), per convection face $h \int N_i N_j\, dA$ (`FaceMassMatrix`, the
+  six-point rule shared with `FacePressureForces`, on the reference positions) and the source $q V_i$, and divides by
+  the lumped capacity $\rho c V_i$. `nodalVolumes` are the HRZ-lumped volumes (`LumpedVolumes`, the lumped mass with
+  density 1), computed in `PreCompute`. The ODE1 form of the system has no mass matrix of ODE1 coordinates, so the
+  capacity is lumped; a uniform field heats exactly, a field across an element of a coarse cross-section deviates a
+  little from the consistent capacity.
+- **Jacobians**: the system's ODE1 part was dense per object (`ComputeJacobianODE1RHS` into local matrices); a mesh
+  needs sparse blocks, so `CObject` has `AppendJacobianODE1RHS` (the heat equation by the temperatures, as triplets in
+  the system indices) and `AppendJacobianODE2_ODE1` (the forces by the temperatures, per task), used by
+  `CSystem::JacobianODE1RHS` and, for a sparse container, by the ODE2 Jacobian, serially and in the tasks; an object with
+  tasks and ODE1 dependencies must give the latter (`PreComputeItemLists`). The derivative of the forces is
+  $\partial \fv / \partial T_j = \sum_g w_g \Bm\tp \partial\Sm/\partial\vartheta\, \alpha_T N_j$ from `ElementForces`
+  (`jacobianT`): $\partial\Sm/\partial\vartheta = (\Sm - \mathbb{D}(2\Em + \Im))/\vartheta$ for the nonlinear laws,
+  with the term of $\mathbb{D}_t$ for a user law, and $-\mathbb{D}_0\Im$ in a linear element. It evaluates the element
+  forces with the Jacobian again; the ODE1 right-hand side is computed serially.
+- **Constant stiffness** (#3857) is off with a temperature node and thermal expansion: $\fv_0$ would depend on the
+  temperatures.
+- **Checks** at `Assemble`: the node type and size, an active `thermalCapacity` and a density, `heatSource`,
+  `convectionFaces` and their coefficients only with the node. `CreateSolidTetrahedraFromFEM` refuses a mesh with the
+  heat equation: a single element takes no temperature node.

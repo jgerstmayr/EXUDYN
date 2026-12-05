@@ -1,0 +1,16 @@
+{
+  "number": 3916,
+  "title": "The heat equation of the solid: temperature as ODE1 coordinates of ObjectSolidFEM with the material groups thermalConduction and thermalCapacity",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "Maintainer 2026-12-05: do revision1.15 step RG15.2 (docs/dev/design/materials.md section 2): the temperature of the solid becomes nodal unknowns, the heat equation rho c T_t = div(k grad T) + Q in the reference configuration as ODE1 rows, coupled to the mechanics through thermalExpansion, with the groups thermalConduction and thermalCapacity of the materials.",
+  "dateRaised": "2026-12-05",
+  "deadline": "2027-06-03",
+  "dateResolved": "2026-12-05 11:20",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectSolidFEM.cpp",
+  "releaseNotes": "ObjectSolidFEM solves the heat equation: with temperatureNodeNumber (a NodeGenericODE1 with one coordinate per mesh node, added by CreateSolidFEM(..., initialTemperature=...)) the nodal temperatures are computed together with the motion - conduction, a heat source, convection on faces, a lumped heat capacity - and drive the thermal expansion, with analytic Jacobians; the material groups thermalConduction (LawThermalConduction) and thermalCapacity (LawThermalCapacity) hold the conductivity and the specific heat, and the standard materials carry the thermal data; SolveStatic with staticSolver.constrainODE1Coordinates=False gives the steady state.",
+  "resolvedInVersion": "1.14.143"
+}

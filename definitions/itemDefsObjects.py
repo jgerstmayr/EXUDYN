@@ -7604,6 +7604,7 @@ definitions.append(ItemDefinition(
     mutable std::vector<Real> elementStiffness; //!< with constantStiffness per element its stiffness matrix K, 3 n x 3 n of its n nodes, row by row
     mutable std::vector<Real> elementDamping; //!< with constantStiffness and a damping per element its damping matrix D, as K; empty otherwise
     mutable std::vector<Real> elementForces0; //!< with constantStiffness per element its forces f0 at u = 0 and v = 0, of the initial stress and the thermal strain
+    mutable std::vector<Real> nodalVolumes; //!< per mesh node its lumped reference volume, the share of the heat capacity and of the heat source (#3916)
 """,
     addPublicC=r"""    //! the number of elements, the rows of elementNodes
     Index NumberOfElements() const { return parameters.elementNodes.NumberOfRows(); }
@@ -7631,8 +7632,17 @@ definitions.append(ItemDefinition(
     void AppendElementJacobian(Index element, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltgODE2, SparseTripletVector& triplets) const;
     //! the elements [first, end) of a task of the parallel loops
     void TaskElements(Index task, Index& first, Index& end) const;
-    //! the temperatures of the nodes of an element into temperatures, which it returns, or nullptr without temperatures
-    const Real* ElementTemperatures(Index element, Real* temperatures) const;
+    //! the temperatures of the nodes of an element into temperatures, which it returns, or nullptr without temperatures:
+    //! the coordinates of the temperature node in the configuration, else the prescribed temperatures (#3916)
+    const Real* ElementTemperatures(Index element, Real* temperatures, ConfigurationType configuration = ConfigurationType::Current) const;
+    //! true if the temperatures are the coordinates of temperatureNodeNumber, the heat equation (#3916)
+    bool HasTemperatureNode() const { return parameters.temperatureNodeNumber != EXUstd::InvalidIndex; }
+    //! the temperature of mesh node k in a configuration: the reference value plus the coordinate of the temperature node
+    Real NodeTemperature(Index k, ConfigurationType configuration) const;
+    //! the right-hand side of the heat equation, T_t = C^-1 (Q - K T - H (T - T_a)), into rhs (one per mesh node) if not
+    //! nullptr, and with triplets != nullptr its derivative by the temperatures times factorODE1, appended in the indices
+    //! of the system Jacobian (#3916)
+    void ComputeHeatEquation(Vector* rhs, Real factorODE1, SparseTripletVector* triplets) const;
     //! the center of mass of the mesh, or its velocity, in a configuration
     Vector3D GetCenterOfMass(ConfigurationType configuration, bool velocity) const;
     //! the strain energy of the mesh in a configuration
@@ -7675,7 +7685,7 @@ definitions.append(ItemDefinition(
 
     #### Its data
 
-    - `temperature`: one temperature per mesh node, or empty.
+    - `temperature`: one prescribed temperature per mesh node, or empty; not with `temperatureNodeNumber`.
     - `dataNodeNumbers`: for a material with a history, one `NodeGenericData` per element in the order of the rows of
       `elementNodes`, each with `mbs.GetMaterialHistorySize(materialNumber)` values per integration point (section
       [](#sec-theory-solids-history)). The data nodes are nodes of the object after the mesh nodes; the mesh node
@@ -7690,6 +7700,20 @@ definitions.append(ItemDefinition(
     - `elementsPerTask`: the elements of one task of the parallel loops of the residual, the Jacobian and the mass
       matrix, so that one mesh is computed on all threads.
 
+    #### The heat equation
+
+    With `temperatureNodeNumber`, a `NodeGenericODE1` with one coordinate per mesh node, the temperatures of the mesh
+    nodes are unknowns: the reference coordinate of the node plus its coordinate, solved together with the motion in one
+    system. They follow the heat equation in the reference configuration, section [](#sec-theory-solids-heat), of the
+    groups `thermalConduction` and `thermalCapacity` of the material, with the heat source `heatSource` and the
+    convection on the faces `convectionFaces`, in the rows `[element, face]` of `pressureFaces`; the remaining surface is
+    insulated. The heat capacity is lumped to the nodes as the mass is with `lumpedMass`, so that the temperatures are
+    first order equations $\dot \mathbf{T} = \Cm^{-1}(\mathbf{Q} - \Km_T \mathbf{T} - \Hm(\mathbf{T} - \mathbf{T}_a))$, and the thermal expansion of the
+    material acts with these temperatures. The Jacobians by the temperatures - of the heat equation and of the forces
+    - are analytic. `CreateSolidFEM` with `initialTemperature` adds the node; the steady state is the static solution
+    with `staticSolver.constrainODE1Coordinates = False`. A single `ObjectSolidTetrahedron` does not take the
+    temperature node.
+
     #### Markers, loads and outputs
 
     `MarkerSuperElementPosition` and `MarkerSuperElementRigid` act on the mesh nodes, `MarkerNodePosition` on a single
@@ -7701,8 +7725,8 @@ definitions.append(ItemDefinition(
     energies are those of all elements. At the mesh nodes (`GetObjectOutputSuperElement`, `SensorSuperElement`, the
     contour colors) the output variables of the node, and `StrainLocal`, `StrainPlasticLocal`, `StressLocal`, `Strain`,
     `Stress` and `HistoryLocal` averaged over the elements of the node; with the contour component -1 the von Mises
-    stress or the equivalent strain. `Temperature` is the prescribed temperature of the mesh node, without
-    `temperature` the reference temperature of the material.
+    stress or the equivalent strain. `Temperature` is the temperature of the mesh node: of the temperature node, else
+    the prescribed one, without both the reference temperature of the material.
     """,
     mainParentClass=MainParentClassMainObjectBody,
     miniExample=r"""    #a cube of six TET4 of a soft material, the face z = 0 clamped, under gravity
@@ -7750,7 +7774,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(itemKind=ItemMaterial), destination=DestComp+DestParam,
             pythonName='materialNumber',
             defaultValue=DVInvalidIndex,
-            description=r'the material item, with a solid law; its density, solid law and damping are used'),
+            description=r'the material item, with a solid law; its density, solid law, damping and thermal expansion are used, with temperatureNodeNumber also its thermal conduction and capacity'),
         ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
             pythonName='numberOfIntegrationPoints',
             defaultValue=0,
@@ -7774,7 +7798,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
             pythonName='temperature',
             defaultValue='Vector()',
-            description=r'[SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain'),
+            description=r'[SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain, or the temperatures of temperatureNodeNumber'),
         ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
             pythonName='initialStress',
             defaultValue='Matrix()',
@@ -7795,6 +7819,26 @@ definitions.append(ItemDefinition(
             pythonName='elementsPerTask',
             defaultValue=64,
             description=r'the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task'),
+        ItemParameter(type=TIndex(itemKind=ItemNode), destination=DestComp+DestParam,
+            pythonName='temperatureNodeNumber',
+            defaultValue=DVInvalidIndex,
+            description=r'a NodeGenericODE1 with one coordinate per mesh node, the temperatures $T_k$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature'),
+        ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
+            pythonName='heatSource',
+            defaultValue='Vector()',
+            description=r'[SI:W/m^3] the heat generated per unit reference volume, one value per mesh node or one for the whole mesh; empty: none; needs temperatureNodeNumber'),
+        ItemParameter(type=TNumpyMatrixI, destination=DestComp+DestParam,
+            pythonName='convectionFaces',
+            defaultValue='MatrixI()',
+            description=r'the faces with a heat exchange by convection, one row [element, face] per face as in pressureFaces; empty: none, the surface is insulated; needs temperatureNodeNumber'),
+        ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
+            pythonName='convectionCoefficients',
+            defaultValue='Vector()',
+            description=r'[SI:W/(m^2 K)] the heat transfer coefficients $h$ of convectionFaces, one per face or one for all faces'),
+        ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
+            pythonName='ambientTemperatures',
+            defaultValue='Vector()',
+            description=r'[SI:K] the ambient temperatures $T_a$ of convectionFaces, one per face or one for all faces'),
         ItemParameter(type=TArrayIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='dataNodeNumbers',
             defaultValue='ArrayIndex()',
@@ -7823,9 +7867,20 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('AddMassTimesAcceleration'),
         ItemFunctionDef('ComputeMassMatrix'),
         ItemFunctionDef('ComputeODE2LHS'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst,
+            pythonName='ComputeODE1RHS', args='Vector& ode1Rhs',
+            description=r'the right-hand side of the heat equation, the rates of the temperatures of the mesh nodes (#3916)'),
         ItemFunctionDef('GetAvailableJacobians',
-            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function);'),
+            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function + (HasTemperatureNode() ? JacobianType::ODE1_ODE1 + JacobianType::ODE1_ODE1_function + JacobianType::ODE2_ODE1 + JacobianType::ODE2_ODE1_function : 0));'),
         ItemFunctionDef('ComputeJacobianODE2_ODE2'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='AppendJacobianODE2_ODE1',
+            args='Index task, Real factorODE1, SparseTripletVector& triplets',
+            description=r'the derivative of the forces of the elements of a task (-1: all) by the temperatures of the temperature node, as triplets of the system Jacobian (#3916)'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='AppendJacobianODE1RHS',
+            args='Real factorODE2, Real factorODE2_t, Real factorODE1, SparseTripletVector& triplets',
+            description=r'the derivative of the heat equation by the temperatures, as triplets of the system Jacobian (#3916)'),
         #the types serve MarkerSuperElementPosition/Rigid, and MarkerBodyMass by the mass integrals; the general body
         #markers at a local position are refused at Assemble() (#2734)
         ItemAccessFunctionTypes(ownMarkers='SuperElement', ownMarkerTypes=['TranslationalVelocity_qt', 'AngularVelocity_qt']),
@@ -7845,14 +7900,16 @@ definitions.append(ItemDefinition(
             implementation='return "SolidFEM";',
             description=r'Get type name of object; could also be realized via a string -> type conversion?'),
         ItemFunctionDef('GetNodeNumber',
-            implementation='const Index n = parameters.nodeNumbers.NumberOfItems(); return localIndex < n ? parameters.nodeNumbers[localIndex] : parameters.dataNodeNumbers[localIndex - n];'),
+            implementation='const Index n = parameters.nodeNumbers.NumberOfItems(), nData = parameters.dataNodeNumbers.NumberOfItems(); return localIndex < n ? parameters.nodeNumbers[localIndex] : (localIndex < n + nData ? parameters.dataNodeNumbers[localIndex - n] : parameters.temperatureNodeNumber);'),
         ItemFunctionDef('SetNodeNumber',
-            implementation='const Index n = parameters.nodeNumbers.NumberOfItems(); if (localIndex < n) { parameters.nodeNumbers[localIndex]=nodeNumber; } else { parameters.dataNodeNumbers[localIndex - n]=nodeNumber; }'),
+            implementation='const Index n = parameters.nodeNumbers.NumberOfItems(), nData = parameters.dataNodeNumbers.NumberOfItems(); if (localIndex < n) { parameters.nodeNumbers[localIndex]=nodeNumber; } else if (localIndex < n + nData) { parameters.dataNodeNumbers[localIndex - n]=nodeNumber; } else { parameters.temperatureNodeNumber=nodeNumber; }'),
         ItemFunctionDef('GetNumberOfNodes',
-            implementation='return parameters.nodeNumbers.NumberOfItems() + parameters.dataNodeNumbers.NumberOfItems();'),
+            implementation='return parameters.nodeNumbers.NumberOfItems() + parameters.dataNodeNumbers.NumberOfItems() + (HasTemperatureNode() ? 1 : 0);'),
         ItemFunctionDef('GetODE2Size',
             implementation='return 3*parameters.nodeNumbers.NumberOfItems();'),
-        ItemRequestedTypes('Node', [], description=r'the NodePoint nodes, and the NodeGenericData of dataNodeNumbers; checked by CheckPreAssembleConsistency'),
+        ItemFunctionDef('GetODE1Size',
+            implementation='return HasTemperatureNode() ? parameters.nodeNumbers.NumberOfItems() : 0;'),
+        ItemRequestedTypes('Node', [], description=r'the NodePoint nodes, the NodeGenericData of dataNodeNumbers and the NodeGenericODE1 of temperatureNodeNumber; checked by CheckPreAssembleConsistency'),
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
             pythonName='HasPostNewtonStepBody', implementation='return parameters.dataNodeNumbers.NumberOfItems() != 0;',
             description=r'true with data nodes: the history of the integration points (plasticity, viscoelasticity, the user law) is written after each step'),

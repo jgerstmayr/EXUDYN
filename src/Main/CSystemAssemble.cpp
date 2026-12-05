@@ -1299,9 +1299,9 @@ cSystemData.objectsBodyWithODE2Coords.Flush();
 			Index nTasks = object->NumberOfTasks();
 			if (nTasks <= 1) { tasks.Append(ObjectTask{ i, -1 }); continue; }
 			JacobianType::Type jacobians = object->GetAvailableJacobians();
-			if (!(jacobians & JacobianType::ODE2_ODE2_function) || (jacobians & JacobianType::ODE2_ODE1))
+			if (!(jacobians & JacobianType::ODE2_ODE2_function) || ((jacobians & JacobianType::ODE2_ODE1) && !(jacobians & JacobianType::ODE2_ODE1_function)))
 			{
-				SysError("CSystem::PreComputeItemLists: object " + EXUstd::ToString(i) + " gives several tasks, which needs its own ODE2 Jacobian and none by ODE1 coordinates");
+				SysError("CSystem::PreComputeItemLists: object " + EXUstd::ToString(i) + " gives several tasks, which needs its own ODE2 Jacobian, also by the ODE1 coordinates");
 			}
 			for (Index task = 0; task < nTasks; task++) { tasks.Append(ObjectTask{ i, task }); }
 			//its data computed before the parallel loops, in which its tasks only read it

@@ -10,7 +10,7 @@ whoever adds a law, a material type or a section; what the solid elements do wit
 
 | file | contents |
 |---|---|
-| `src/System/CMaterial.h` | `CMaterial`: the density and, per group, the law (an enum) and its parameters; the enums `MaterialSolidLaw`, `MaterialDampingLaw`, `MaterialThermalExpansionLaw`, `MaterialPlasticityLaw`, `MaterialViscoelasticityLaw`, `MaterialGroup`; `MaterialIsGroupActive`, `MaterialNumberOfHistoryVariables` and the history sizes |
+| `src/System/CMaterial.h` | `CMaterial`: the density and, per group, the law (an enum) and its parameters; the enums `MaterialSolidLaw`, `MaterialDampingLaw`, `MaterialThermalExpansionLaw`, `MaterialThermalConductionLaw`, `MaterialThermalCapacityLaw`, `MaterialPlasticityLaw`, `MaterialViscoelasticityLaw`, `MaterialGroup`; `MaterialIsGroupActive`, `MaterialNumberOfHistoryVariables` and the history sizes |
 | `src/System/CMaterialSolid.h` | namespace `MaterialSolid`: the solid laws as free functions on `CMaterial` - `LameConstants`, `LinearElasticity`, `Stress` ($\Sm$ and $\mathbb{D}$), `StrainEnergyDensity`, the invariant laws - and the declarations of the user law (`UserStress`, `UserPostNewton`, in `evaluateUserFunctions.cpp`) |
 | `src/System/CMaterialUser.h` | `MaterialUserLaw`: the `stressUserFunction` and `postNewtonUserFunction` of `MaterialSolidUser`, apart because they need pybind11 |
 | `src/System/MainMaterial.h` | `MainMaterial`: name, material type, the parameters by their numbers (the switch) and the conversion from and to the dictionary through them, by hand |
@@ -33,8 +33,9 @@ A **material type** is named by its solid law - `MaterialSolidBasic` (St. Venant
 Hooke's law in a linear one), `MaterialSolidNeoHooke`, `MaterialSolidMooneyRivlin`, `MaterialSolidUser` - and has the
 name, the density, the parameters of its solid law flat (`youngsModulus`, `poissonsRatio`; `c10`, `c01`,
 `bulkModulus`; the user functions), and the **groups by physics as structure parameters**: `damping`,
-`thermalExpansion`, `plasticity`, `viscoelasticity`. Each group holds one **law**, a small class with its type and
-parameters (`LawDampingRayleigh`, `LawThermalExpansion`, `LawPlasticityJ2`, `LawViscoelasticMaxwell`); a law is not a
+`thermalExpansion`, `plasticity`, `viscoelasticity`, `thermalConduction`, `thermalCapacity`. Each group holds one
+**law**, a small class with its type and parameters (`LawDampingRayleigh`, `LawThermalExpansion`, `LawPlasticityJ2`,
+`LawViscoelasticMaxwell`, `LawThermalConduction`, `LawThermalCapacity`); a law is not a
 material and `AddMaterial` refuses it (it has no `materialType`).
 
 - **Every group exists**, with a default law whose parameters are zero; a group not given keeps it. So a material type
@@ -90,7 +91,8 @@ Maxwell branch (at most 8), `numberOfHistoryVariables` of the user law; the elem
 its defining parameters, any or all of them non-zero: the solid law of `SolidBasic` and `SolidNeoHooke` if
 `youngsModulus` is non-zero (a Poisson's ratio of 0 is valid), `SolidMooneyRivlin` if `c10` or `c01` is, `SolidUser` if
 it has a `stressUserFunction`; Rayleigh damping if `alpha` or `beta` is; thermal expansion if its `coefficient` is; J2
-if `yieldStress` is; Maxwell if a branch has a shear modulus. The rule is applied by the one C++ function
+if `yieldStress` is; Maxwell if a branch has a shear modulus; thermal conduction if `conductivity` is, thermal capacity
+if `specificHeat` is. The rule is applied by the one C++ function
 `MaterialIsGroupActive(material, group)`, which the objects call; it is not part of the Python interface, and the
 generated page and the docstring of each type and law state its rule (`materialEmitter.ActiveText`). An object checks at `Assemble` that the
 groups it needs are active and refuses with the object, the material and the group named.
@@ -174,10 +176,11 @@ Rayleigh $\alpha$, $\beta$.
 ## 7. Standard materials and the FEM interface
 
 `StandardMaterial(materialName, groups=None, name=None)` returns a `MaterialSolidBasic` from `standardMaterialData`,
-one dict per material with a set of values per group (today `solid`: density, Young's modulus, Poisson's ratio,
+one dict per material with a set of values per group (`solid`: density, Young's modulus, Poisson's ratio;
+`thermalExpansion`: the coefficient at the reference temperature 293.15 K; `thermalConduction`, `thermalCapacity`;
 nominal values at room temperature): the density always, the groups selected by `groups` - a physics (`'mechanical'`,
 `'thermal'`) or a group (`'solid'`, `'thermalExpansion'`), None for all the database has; a selected group without data
-raises. A further group is a column set of the dict and an entry of `_groupsOfPhysics`.
+raises. The thermal expansion of a standard material acts only on an object with temperatures. A further group is a column set of the dict and an entry of `_groupsOfPhysics`.
 
 The functions of `exudyn.FEM` that need a material take a material item, its dict, `{elementSet: material}` for
 several regions, and a material number where they know the `mbs` (M11) - [femPackage.md](femPackage.md) section 4.

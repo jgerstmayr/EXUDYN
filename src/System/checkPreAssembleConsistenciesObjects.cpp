@@ -3095,6 +3095,69 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 			return false;
 		}
 	}
+	//the heat equation: the temperature node, the heat source, the convection faces (#3916)
+	const CObjectSolidFEMParameters& p = cObject->GetParameters();
+	const Index nConvection = p.convectionFaces.NumberOfRows() * p.convectionFaces.NumberOfColumns() != 0 ? p.convectionFaces.NumberOfRows() : 0;
+	if (!cObject->HasTemperatureNode())
+	{
+		if (p.heatSource.NumberOfItems() != 0 || nConvection != 0)
+		{
+			errorString = "ObjectSolidFEM: heatSource and convectionFaces need the heat equation, a temperatureNodeNumber";
+			return false;
+		}
+		return true;
+	}
+	const CNode* temperatureNode = cObject->GetCNode(nNodes + nData);
+	if (temperatureNode->GetType() != Node::GenericODE1 || temperatureNode->GetNumberOfODE1Coordinates() != nNodes)
+	{
+		errorString = "ObjectSolidFEM: temperatureNodeNumber must be a NodeGenericODE1 with one coordinate per mesh node, " + EXUstd::ToString(nNodes)
+			+ ", but has " + EXUstd::ToString(temperatureNode->GetNumberOfODE1Coordinates()) + " ODE1 coordinates";
+		return false;
+	}
+	if (nTemperatures != 0)
+	{
+		errorString = "ObjectSolidFEM: temperature must be empty with a temperatureNodeNumber, whose coordinates are the temperatures";
+		return false;
+	}
+	const CMaterial& material = *mainSystem.GetCSystem().GetSystemData().GetCMaterials()[materialNumber];
+	if (material.density <= 0. || !MaterialIsGroupActive(material, MaterialGroup::ThermalCapacity))
+	{
+		errorString = "ObjectSolidFEM: the heat equation (temperatureNodeNumber) needs a material with a density and the group thermalCapacity (LawThermalCapacity)";
+		return false;
+	}
+	if (p.heatSource.NumberOfItems() > 1 && p.heatSource.NumberOfItems() != nNodes)
+	{
+		errorString = "ObjectSolidFEM: heatSource must be empty, one value or one value per mesh node, " + EXUstd::ToString(nNodes)
+			+ ", but has " + EXUstd::ToString(p.heatSource.NumberOfItems());
+		return false;
+	}
+	if (nConvection != 0 && p.convectionFaces.NumberOfColumns() != 2)
+	{
+		errorString = "ObjectSolidFEM: convectionFaces must have one row [element, face] per face, 2 columns, but has " + EXUstd::ToString(p.convectionFaces.NumberOfColumns());
+		return false;
+	}
+	for (Index k = 0; k < nConvection; k++)
+	{
+		if (!EXUstd::IndexIsInRange(p.convectionFaces(k, 0), 0, nElements) || !EXUstd::IndexIsInRange(p.convectionFaces(k, 1), 0, 4))
+		{
+			errorString = "ObjectSolidFEM: row " + EXUstd::ToString(k) + " of convectionFaces must be [element, face] with an element of elementNodes (0.."
+				+ EXUstd::ToString(nElements - 1) + ") and a local face 0..3, but is [" + EXUstd::ToString(p.convectionFaces(k, 0)) + ", "
+				+ EXUstd::ToString(p.convectionFaces(k, 1)) + "]";
+			return false;
+		}
+	}
+	const Vector* faceValues[2] = { &p.convectionCoefficients, &p.ambientTemperatures };
+	const char* faceValueNames[2] = { "convectionCoefficients", "ambientTemperatures" };
+	for (Index i = 0; i < 2; i++)
+	{
+		const Index n = faceValues[i]->NumberOfItems();
+		if ((nConvection == 0 && n != 0) || (nConvection != 0 && n != 1 && n != nConvection))
+		{
+			errorString = STDstring("ObjectSolidFEM: ") + faceValueNames[i] + " must have one value per face of convectionFaces (" + EXUstd::ToString(nConvection)
+				+ ") or one value for all faces, and be empty without convectionFaces, but has " + EXUstd::ToString(n) + " values";
+			return false;
+		}
+	}
 	return true;
 }
 

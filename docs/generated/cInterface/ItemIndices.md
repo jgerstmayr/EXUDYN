@@ -78,7 +78,7 @@ of `parameterIDs`, and an ID of another item type raises an `ExudynValueError`.
 
 The index that `mbs.AddMaterial` and `mbs.GetMaterialNumber` return, and the `materialNumber` of a solid, is a
 handle of the material. Its parameters are attributes, and each group (`damping`, `thermalExpansion`, `plasticity`,
-`viscoelasticity`) is an attribute object with the parameters of its law. Reading and writing go through
+`viscoelasticity`, `thermalConduction`, `thermalCapacity`) is an attribute object with the parameters of its law. Reading and writing go through
 `mbs.GetMaterialParameter` and `mbs.SetMaterialParameter`, so a change acts in the next evaluation, also during a
 simulation. A group is not assigned as a whole: set its parameters, or give its dict to
 `mbs.SetMaterialParameter(m, 'damping', {...})` or `mbs.ModifyMaterial`. A group object, `mSteel.damping`, reaches

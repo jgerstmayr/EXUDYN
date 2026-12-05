@@ -176,8 +176,8 @@ __all__ = [
     'VSensorSuperElement', 'SensorSuperElement', 'VSensorKinematicTree', 'SensorKinematicTree',
     'VSensorMarker', 'SensorMarker', 'VSensorLoad', 'SensorLoad', 'VSensorUserFunction',
     'SensorUserFunction', 'LawDampingRayleigh', 'LawThermalExpansion', 'LawPlasticityJ2',
-    'LawViscoelasticMaxwell', 'MaterialSolidBasic', 'MaterialSolidNeoHooke',
-    'MaterialSolidMooneyRivlin', 'MaterialSolidUser',
+    'LawViscoelasticMaxwell', 'LawThermalConduction', 'LawThermalCapacity', 'MaterialSolidBasic',
+    'MaterialSolidNeoHooke', 'MaterialSolidMooneyRivlin', 'MaterialSolidUser',
     ]
 
 
@@ -6230,7 +6230,7 @@ class ObjectSolidFEM:
 
         elementNodes: one element per row, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10 columns, TET10); type: array_like
 
-        materialNumber: the material item, with a solid law; its density, solid law and damping are used; type: MaterialIndex
+        materialNumber: the material item, with a solid law; its density, solid law, damping and thermal expansion are used, with temperatureNodeNumber also its thermal conduction and capacity; type: MaterialIndex
 
         numberOfIntegrationPoints: the points of the integration of the forces per element: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5
 
@@ -6242,7 +6242,7 @@ class ObjectSolidFEM:
 
         numericalJacobian: True: the Jacobian of each element by central differences of its forces, a check of the analytic one; the forces are evaluated at the integration points also with linearKinematics; type: bool
 
-        temperature: [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain; type: array_like
+        temperature: [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain, or the temperatures of temperatureNodeNumber; type: array_like
 
         initialStress: [SI:Pa] the initial stress :math:`\Sm_0` at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none; type: array_like
 
@@ -6253,6 +6253,16 @@ class ObjectSolidFEM:
         followerPressure: True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces; type: bool
 
         elementsPerTask: the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task; type: int
+
+        temperatureNodeNumber: a NodeGenericODE1 with one coordinate per mesh node, the temperatures :math:`T_k` [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature; type: NodeIndex
+
+        heatSource: [SI:W/m^3] the heat generated per unit reference volume, one value per mesh node or one for the whole mesh; empty: none; needs temperatureNodeNumber; type: array_like
+
+        convectionFaces: the faces with a heat exchange by convection, one row [element, face] per face as in pressureFaces; empty: none, the surface is insulated; needs temperatureNodeNumber; type: array_like
+
+        convectionCoefficients: [SI:W/(m^2 K)] the heat transfer coefficients :math:`h` of convectionFaces, one per face or one for all faces; type: array_like
+
+        ambientTemperatures: [SI:K] the ambient temperatures :math:`T_a` of convectionFaces, one per face or one for all faces; type: array_like
 
         dataNodeNumbers: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law; type: ArrayNodeIndex
 
@@ -6265,10 +6275,11 @@ class ObjectSolidFEM:
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, nodeNumbers, elementNodes, materialNumber, numberOfIntegrationPoints, lumpedMass,
          linearKinematics, meanDilatation, numericalJacobian, temperature, initialStress, pressureFaces,
-         pressures, followerPressure, elementsPerTask, dataNodeNumbers, Vshow, Vcolor, VtriangleMesh,
-         VshowNodes,) = range(40960, 40980)
+         pressures, followerPressure, elementsPerTask, temperatureNodeNumber, heatSource, convectionFaces,
+         convectionCoefficients, ambientTemperatures, dataNodeNumbers, Vshow, Vcolor, VtriangleMesh,
+         VshowNodes,) = range(40960, 40985)
 
-    def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], initialStress = [], pressureFaces = [], pressures = [], followerPressure = True, elementsPerTask = 64, dataNodeNumbers = [], visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], initialStress = [], pressureFaces = [], pressures = [], followerPressure = True, elementsPerTask = 64, temperatureNodeNumber = exudyn.InvalidIndex(), heatSource = [], convectionFaces = [], convectionCoefficients = [], ambientTemperatures = [], dataNodeNumbers = [], visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.elementNodes = np.array(elementNodes)
@@ -6284,6 +6295,11 @@ class ObjectSolidFEM:
         self.pressures = CheckForValidNumpyArray(pressures)
         self.followerPressure = followerPressure
         self.elementsPerTask = elementsPerTask
+        self.temperatureNodeNumber = temperatureNodeNumber
+        self.heatSource = CheckForValidNumpyArray(heatSource)
+        self.convectionFaces = np.array(convectionFaces)
+        self.convectionCoefficients = CheckForValidNumpyArray(convectionCoefficients)
+        self.ambientTemperatures = CheckForValidNumpyArray(ambientTemperatures)
         self.dataNodeNumbers = copy.copy(dataNodeNumbers)
         self.visualization = _ItemVisualization(visualization, VObjectSolidFEM)
 
@@ -6304,6 +6320,11 @@ class ObjectSolidFEM:
         yield 'pressures', self.pressures
         yield 'followerPressure', self.followerPressure
         yield 'elementsPerTask', self.elementsPerTask
+        yield 'temperatureNodeNumber', self.temperatureNodeNumber
+        yield 'heatSource', self.heatSource
+        yield 'convectionFaces', self.convectionFaces
+        yield 'convectionCoefficients', self.convectionCoefficients
+        yield 'ambientTemperatures', self.ambientTemperatures
         yield 'dataNodeNumbers', self.dataNodeNumbers
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'Vcolor', dict(self.visualization)["color"]
@@ -14714,6 +14735,46 @@ class LawViscoelasticMaxwell:
     def __repr__(self):
         return str(dict(self))
 
+class LawThermalConduction:
+    """Isotropic heat conduction of the group thermalConduction (Fourier's law), for the heat equation of the solid elements.
+    
+    Args:
+        conductivity: [SI:W/(m K)] thermal conductivity
+
+    Notes:
+        The law is active if conductivity is not zero.
+
+    """
+    def __init__(self, conductivity = 0.):
+        self.conductivity = conductivity
+
+    def __iter__(self):
+        yield 'lawType', 'ThermalConduction'
+        yield 'conductivity', self.conductivity
+
+    def __repr__(self):
+        return str(dict(self))
+
+class LawThermalCapacity:
+    """A constant specific heat of the group thermalCapacity, for the heat equation of the solid elements.
+    
+    Args:
+        specificHeat: [SI:J/(kg K)] specific heat capacity
+
+    Notes:
+        The law is active if specificHeat is not zero.
+
+    """
+    def __init__(self, specificHeat = 0.):
+        self.specificHeat = specificHeat
+
+    def __iter__(self):
+        yield 'lawType', 'ThermalCapacity'
+        yield 'specificHeat', self.specificHeat
+
+    def __repr__(self):
+        return str(dict(self))
+
 class MaterialSolidBasic:
     r"""An isotropic elastic solid given by Young's modulus and Poisson's ratio: the Saint Venant-Kirchhoff law in a geometrically nonlinear element, Hooke's law in a linear one.
     
@@ -14734,6 +14795,10 @@ class MaterialSolidBasic:
 
         viscoelasticity: the law of the group viscoelasticity; with its defaults the material is elastic; a law of the group viscoelasticity, default LawViscoelasticMaxwell()
 
+        thermalConduction: the law of the group thermalConduction; with its defaults the material conducts no heat; a law of the group thermalConduction, default LawThermalConduction()
+
+        thermalCapacity: the law of the group thermalCapacity; with its defaults the material has no heat capacity; a law of the group thermalCapacity, default LawThermalCapacity()
+
     Notes:
         The solid law is active if youngsModulus is not zero.
 
@@ -14748,8 +14813,12 @@ class MaterialSolidBasic:
             (group, yieldStress, hardeningModulus,) = range(138250, 138253)
         class viscoelasticity:
             (group, shearModuli, relaxationTimes,) = range(138253, 138256)
+        class thermalConduction:
+            (group, conductivity,) = range(138256, 138258)
+        class thermalCapacity:
+            (group, specificHeat,) = range(138258, 138260)
 
-    def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None):
+    def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None, thermalConduction = None, thermalCapacity = None):
         self.name = name
         self.density = density
         self.youngsModulus = youngsModulus
@@ -14758,6 +14827,8 @@ class MaterialSolidBasic:
         self.thermalExpansion = LawThermalExpansion() if thermalExpansion is None else thermalExpansion
         self.plasticity = LawPlasticityJ2() if plasticity is None else plasticity
         self.viscoelasticity = LawViscoelasticMaxwell() if viscoelasticity is None else viscoelasticity
+        self.thermalConduction = LawThermalConduction() if thermalConduction is None else thermalConduction
+        self.thermalCapacity = LawThermalCapacity() if thermalCapacity is None else thermalCapacity
 
     def __iter__(self):
         yield 'materialType', 'SolidBasic'
@@ -14769,6 +14840,8 @@ class MaterialSolidBasic:
         yield 'thermalExpansion', dict(self.thermalExpansion)
         yield 'plasticity', dict(self.plasticity)
         yield 'viscoelasticity', dict(self.viscoelasticity)
+        yield 'thermalConduction', dict(self.thermalConduction)
+        yield 'thermalCapacity', dict(self.thermalCapacity)
 
     def __repr__(self):
         return str(dict(self))
@@ -14793,6 +14866,10 @@ class MaterialSolidNeoHooke:
 
         viscoelasticity: the law of the group viscoelasticity; with its defaults the material is elastic; a law of the group viscoelasticity, default LawViscoelasticMaxwell()
 
+        thermalConduction: the law of the group thermalConduction; with its defaults the material conducts no heat; a law of the group thermalConduction, default LawThermalConduction()
+
+        thermalCapacity: the law of the group thermalCapacity; with its defaults the material has no heat capacity; a law of the group thermalCapacity, default LawThermalCapacity()
+
     Notes:
         The solid law is active if youngsModulus is not zero.
 
@@ -14807,8 +14884,12 @@ class MaterialSolidNeoHooke:
             (group, yieldStress, hardeningModulus,) = range(139274, 139277)
         class viscoelasticity:
             (group, shearModuli, relaxationTimes,) = range(139277, 139280)
+        class thermalConduction:
+            (group, conductivity,) = range(139280, 139282)
+        class thermalCapacity:
+            (group, specificHeat,) = range(139282, 139284)
 
-    def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None):
+    def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None, thermalConduction = None, thermalCapacity = None):
         self.name = name
         self.density = density
         self.youngsModulus = youngsModulus
@@ -14817,6 +14898,8 @@ class MaterialSolidNeoHooke:
         self.thermalExpansion = LawThermalExpansion() if thermalExpansion is None else thermalExpansion
         self.plasticity = LawPlasticityJ2() if plasticity is None else plasticity
         self.viscoelasticity = LawViscoelasticMaxwell() if viscoelasticity is None else viscoelasticity
+        self.thermalConduction = LawThermalConduction() if thermalConduction is None else thermalConduction
+        self.thermalCapacity = LawThermalCapacity() if thermalCapacity is None else thermalCapacity
 
     def __iter__(self):
         yield 'materialType', 'SolidNeoHooke'
@@ -14828,6 +14911,8 @@ class MaterialSolidNeoHooke:
         yield 'thermalExpansion', dict(self.thermalExpansion)
         yield 'plasticity', dict(self.plasticity)
         yield 'viscoelasticity', dict(self.viscoelasticity)
+        yield 'thermalConduction', dict(self.thermalConduction)
+        yield 'thermalCapacity', dict(self.thermalCapacity)
 
     def __repr__(self):
         return str(dict(self))
@@ -14854,6 +14939,10 @@ class MaterialSolidMooneyRivlin:
 
         viscoelasticity: the law of the group viscoelasticity; with its defaults the material is elastic; a law of the group viscoelasticity, default LawViscoelasticMaxwell()
 
+        thermalConduction: the law of the group thermalConduction; with its defaults the material conducts no heat; a law of the group thermalConduction, default LawThermalConduction()
+
+        thermalCapacity: the law of the group thermalCapacity; with its defaults the material has no heat capacity; a law of the group thermalCapacity, default LawThermalCapacity()
+
     Notes:
         The solid law is active if c10 or c01 is not zero.
 
@@ -14868,8 +14957,12 @@ class MaterialSolidMooneyRivlin:
             (group, yieldStress, hardeningModulus,) = range(140299, 140302)
         class viscoelasticity:
             (group, shearModuli, relaxationTimes,) = range(140302, 140305)
+        class thermalConduction:
+            (group, conductivity,) = range(140305, 140307)
+        class thermalCapacity:
+            (group, specificHeat,) = range(140307, 140309)
 
-    def __init__(self, name = '', density = 0., c10 = 0., c01 = 0., bulkModulus = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None):
+    def __init__(self, name = '', density = 0., c10 = 0., c01 = 0., bulkModulus = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None, thermalConduction = None, thermalCapacity = None):
         self.name = name
         self.density = density
         self.c10 = c10
@@ -14879,6 +14972,8 @@ class MaterialSolidMooneyRivlin:
         self.thermalExpansion = LawThermalExpansion() if thermalExpansion is None else thermalExpansion
         self.plasticity = LawPlasticityJ2() if plasticity is None else plasticity
         self.viscoelasticity = LawViscoelasticMaxwell() if viscoelasticity is None else viscoelasticity
+        self.thermalConduction = LawThermalConduction() if thermalConduction is None else thermalConduction
+        self.thermalCapacity = LawThermalCapacity() if thermalCapacity is None else thermalCapacity
 
     def __iter__(self):
         yield 'materialType', 'SolidMooneyRivlin'
@@ -14891,6 +14986,8 @@ class MaterialSolidMooneyRivlin:
         yield 'thermalExpansion', dict(self.thermalExpansion)
         yield 'plasticity', dict(self.plasticity)
         yield 'viscoelasticity', dict(self.viscoelasticity)
+        yield 'thermalConduction', dict(self.thermalConduction)
+        yield 'thermalCapacity', dict(self.thermalCapacity)
 
     def __repr__(self):
         return str(dict(self))
@@ -14919,6 +15016,10 @@ class MaterialSolidUser:
 
         viscoelasticity: the law of the group viscoelasticity; with its defaults the material is elastic; a law of the group viscoelasticity, default LawViscoelasticMaxwell()
 
+        thermalConduction: the law of the group thermalConduction; with its defaults the material conducts no heat; a law of the group thermalConduction, default LawThermalConduction()
+
+        thermalCapacity: the law of the group thermalCapacity; with its defaults the material has no heat capacity; a law of the group thermalCapacity, default LawThermalCapacity()
+
     Notes:
         The solid law is active if stressUserFunction is not zero.
 
@@ -14933,8 +15034,12 @@ class MaterialSolidUser:
             (group, yieldStress, hardeningModulus,) = range(141324, 141327)
         class viscoelasticity:
             (group, shearModuli, relaxationTimes,) = range(141327, 141330)
+        class thermalConduction:
+            (group, conductivity,) = range(141330, 141332)
+        class thermalCapacity:
+            (group, specificHeat,) = range(141332, 141334)
 
-    def __init__(self, name = '', density = 0., stressUserFunction = 0, postNewtonUserFunction = 0, userParameters = [], numberOfHistoryVariables = 0, damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None):
+    def __init__(self, name = '', density = 0., stressUserFunction = 0, postNewtonUserFunction = 0, userParameters = [], numberOfHistoryVariables = 0, damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None, thermalConduction = None, thermalCapacity = None):
         self.name = name
         self.density = density
         self.stressUserFunction = stressUserFunction
@@ -14945,6 +15050,8 @@ class MaterialSolidUser:
         self.thermalExpansion = LawThermalExpansion() if thermalExpansion is None else thermalExpansion
         self.plasticity = LawPlasticityJ2() if plasticity is None else plasticity
         self.viscoelasticity = LawViscoelasticMaxwell() if viscoelasticity is None else viscoelasticity
+        self.thermalConduction = LawThermalConduction() if thermalConduction is None else thermalConduction
+        self.thermalCapacity = LawThermalCapacity() if thermalCapacity is None else thermalCapacity
 
     def __iter__(self):
         yield 'materialType', 'SolidUser'
@@ -14958,6 +15065,8 @@ class MaterialSolidUser:
         yield 'thermalExpansion', dict(self.thermalExpansion)
         yield 'plasticity', dict(self.plasticity)
         yield 'viscoelasticity', dict(self.viscoelasticity)
+        yield 'thermalConduction', dict(self.thermalConduction)
+        yield 'thermalCapacity', dict(self.thermalCapacity)
 
     def __repr__(self):
         return str(dict(self))

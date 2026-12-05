@@ -15,7 +15,7 @@
 #           contain, and how it is checked.
 #
 # Contents: MaterialSolidBasic, MaterialSolidNeoHooke, MaterialSolidMooneyRivlin, MaterialSolidUser, LawDampingRayleigh,
-#           LawThermalExpansion, LawPlasticityJ2, LawViscoelasticMaxwell
+#           LawThermalExpansion, LawPlasticityJ2, LawViscoelasticMaxwell, LawThermalConduction, LawThermalCapacity
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -43,7 +43,13 @@ def _Groups():
                               description=r"""the law of the group plasticity; with its defaults the material is elastic"""),
             MaterialParameter(pythonName='viscoelasticity', type=TypeSpec('LawViscoelasticMaxwell'), defaultValue='LawViscoelasticMaxwell()',
                               group='viscoelasticity',
-                              description=r"""the law of the group viscoelasticity; with its defaults the material is elastic""")]
+                              description=r"""the law of the group viscoelasticity; with its defaults the material is elastic"""),
+            MaterialParameter(pythonName='thermalConduction', type=TypeSpec('LawThermalConduction'), defaultValue='LawThermalConduction()',
+                              group='thermalConduction',
+                              description=r"""the law of the group thermalConduction; with its defaults the material conducts no heat"""),
+            MaterialParameter(pythonName='thermalCapacity', type=TypeSpec('LawThermalCapacity'), defaultValue='LawThermalCapacity()',
+                              group='thermalCapacity',
+                              description=r"""the law of the group thermalCapacity; with its defaults the material has no heat capacity""")]
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   MaterialSolidBasic   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -364,5 +370,41 @@ definitions.append(MaterialDefinition(
     Euler method with the consistent tangent and keep them as the history of their integration points:
     [](#sec-theory-solids-history). The law works with every solid law but `MaterialSolidUser`, not together with
     `LawPlasticityJ2`, the temperature of the nodes or `meanDilatation`.
+    """,
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   LawThermalConduction   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(MaterialDefinition(
+    className='LawThermalConduction',
+    group='thermalConduction',
+    overallDescription=r"""Isotropic heat conduction of the group thermalConduction (Fourier's law), for the heat equation of the solid elements.""",
+    active=('any', ['conductivity']),
+    members=[
+        MaterialParameter(pythonName='conductivity', type=TReal(minimum=0), defaultValue=0.,
+                          description=r"""$k$ [SI:W/(m K)] thermal conductivity"""),
+        ],
+    detailedDescription=r"""
+    The heat flux per unit reference area is $\mathbf{q} = -k \nabla_X T$, the gradient taken in the reference
+    configuration. Together with `LawThermalCapacity` it gives the heat equation of a solid whose temperatures are
+    coordinates: [](#sec-theory-solids-heat).
+    """,
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   LawThermalCapacity   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(MaterialDefinition(
+    className='LawThermalCapacity',
+    group='thermalCapacity',
+    overallDescription=r"""A constant specific heat of the group thermalCapacity, for the heat equation of the solid elements.""",
+    active=('any', ['specificHeat']),
+    members=[
+        MaterialParameter(pythonName='specificHeat', type=TReal(minimum=0), defaultValue=0.,
+                          description=r"""$c$ [SI:J/(kg K)] specific heat capacity"""),
+        ],
+    detailedDescription=r"""
+    A volume $V$ of the density $\rho$ stores the heat $\rho\, c\, V\, (T - T_0)$ relative to a temperature $T_0$. The
+    heat equation of the solid elements needs this group and a density different from zero:
+    [](#sec-theory-solids-heat).
     """,
     ))

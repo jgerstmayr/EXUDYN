@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.142.dev1
+- Exudyn version = 1.14.143.dev1
 - last change = 2026-12-05
-- Number of issues = 3917
-- Number of resolved issues = 3895 (142 in current version)
+- Number of issues = 3918
+- Number of resolved issues = 3896 (143 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,8 +12610,8 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` The heat equation of the solid: temperature as ODE1 coordinates of ObjectSolidFEM with the material groups thermalConduction and thermalCapacity (#3916)
-  - description: Maintainer 2026-12-05: do revision1.15 step RG15.2 (docs/dev/design/materials.md section 2): the temperature of the solid becomes nodal unknowns, the heat equation rho c T\_t = div(k grad T) + Q in the reference configuration as ODE1 rows, coupled to the mechanics through thermalExpansion, with the groups thermalConduction and thermalCapacity of the materials.
+- `CHECK` `LOW EFF` `raised by: Claude-JG` SolveStatic with ODE1 coordinates warns that it is untested, also for the steady state of the heat equation of ObjectSolidFEM (#3917)
+  - description: Found by RG15.2 (2026-12-05): SolveStatic with staticSolver.constrainODE1Coordinates=False gives the steady state of the heat equation exactly (3e-12 against the linear profile in solidHeatEquationTest), but warns solver.staticSolverODE1 that ODE1 equations are untested; the warning to be revised now that a test covers the case.
   - date raised: 2026-12-05
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)

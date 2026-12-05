@@ -82,7 +82,7 @@ that they are cleaned up.
    the sub-steps of tier 1, the linear CMS chain.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
-3. **Smaller open steps**: the heat equation of the solid (RG15.2).
+3. **Smaller open steps**: the warning of SolveStatic with ODE1 coordinates (RG15.2.1).
 4. **A tracking camera on a body without graphics** (#3909, found with the ROS 2 interface): not yet in the plan.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
@@ -129,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.2 thermalConduction and thermalCapacity with the heat equation of the solid
+  - RG15.2 thermalConduction and thermalCapacity with the heat equation of the solid (1 open sub-step)
   - RG15.3 The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order (2 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.14 The open decisions of docs/dev/design/FEMredesign.md (section 8, P5-P11) taken by the maintainer
@@ -158,7 +158,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 4 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 5 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1109,9 +1109,15 @@ From revision2026c group RG22 and revision2026c group RG25: what remains of the 
 
 #3916. Formerly revision2026c step RG22.3.8. The materials of revision2026c step RG22.3 are built; this is what is open of them (docs/dev/design/materials.md).
 
-Moved from revision2026c step RG22.3.2: the laws of the groups when the temperature becomes an unknown of the solid (temperature as ODE1 coordinates, materials.md section 2, from nonlinearTetrahedra.md section 6.2.2).
+Moved from revision2026c step RG22.3.2: the laws of the groups when the temperature becomes an unknown of the solid (temperature as ODE1 coordinates, from nonlinearTetrahedra.md section 6.2.2).
 
 Maintainer 2026-12-05: do it.
+
+Done 2026-12-05 (agent): the temperatures of ObjectSolidFEM as a NodeGenericODE1 (temperatureNodeNumber), conduction, heat source, convection faces, lumped capacity, the coupling by thermalExpansion, analytic sparse Jacobians, one monolithic system; the groups thermalConduction and thermalCapacity with the standard materials; solidHeatEquationTest.py. Open: thermoelastic heating and plastic dissipation, ObjectSolidTetrahedron, radiation (docs/dev/design/materials.md section 1). [log](exudynRevisionLog1.15.md#rg15-2)
+
+#### **OPEN_RG15.2.1** SolveStatic with ODE1 coordinates: the warning of untested ODE1 equations revised
+
+#3917, found by RG15.2: the steady state of the heat equation is exact, the warning solver.staticSolverODE1 says it is untested.
 
 ### **OPEN_RG15.3** The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
 
