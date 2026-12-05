@@ -305,7 +305,8 @@ definitions.append(ItemKindDefinition(
       continuation needs less than half a turn per step. The shortest route is `axisFeatures` of
       `mbs.CreateRevoluteJoint`, `CreatePrismaticJoint` and `CreateGenericJoint`: a `JointAxisFeatures` adds the
       marker, its data node and the connectors of a spring-damper, a PD servo, limits, backlash, friction or a
-      servo-constraint of the axis.
+      servo-constraint of the axis; the marker is `createInfo.axisMarkerNumber` of the joint, on which
+      `SensorMarker` with `Coordinates` measures the angle over the turns (the marker gives no `RotationVector`).
     - **The spring-damper**: its `Rotation` output and its torque use the angle continued in its data node;
       `offset` and `velocityOffset` are the control inputs, `torque` a constant drive.
       `Robot.CreateRedundantCoordinateMBS` uses it for the PD control of the revolute joints, and adds the
@@ -316,6 +317,8 @@ definitions.append(ItemKindDefinition(
 
     The example `serialRobotUR5MultiTurn.py` shows the three together: two UR5 robots whose first and last
     axes turn several times, one controlled by the joint coordinates, the other by the spring-dampers.
+    `serialRobotBacklashFriction.py` measures the joints of a robot built with `axisFeatures`, whose turret
+    turns more than once, by the joint coordinates and by `RotationVector` of the joint.
     """,
     ))
 

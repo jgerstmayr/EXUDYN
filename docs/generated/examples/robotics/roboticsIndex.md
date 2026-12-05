@@ -16,6 +16,7 @@ This section includes the robotics examples: serial robots, kinematic trees, mob
 | {doc}`reinforcementLearningRobot.py <reinforcementLearningRobot>` | Reinforcement learning example with stable-baselines3 |
 | {doc}`ROSMobileManipulator.py <ROSMobileManipulator>` | This example shows how to communicate between an Exudyn simulation and ROS To make use of this example, you need to ... |
 | {doc}`ROSTurtle.py <ROSTurtle>` | This example shows how to communicate between an exudyn simulation and ROS To make use of this example, you need to ... |
+| {doc}`serialRobotBacklashFriction.py <serialRobotBacklashFriction>` | A serial robot with four revolute joints - a turret about the vertical axis, shoulder, elbow and wrist about horizontal ... |
 | {doc}`serialRobotFlexible.py <serialRobotFlexible>` | A serial robot (the geometry of the Puma560) in redundant coordinates on a rigid base or, with useFlexBody = True, on a ... |
 | {doc}`serialRobotInteractiveLimits.py <serialRobotInteractiveLimits>` | The Staeubli TX2-90L of exudyn.robotics.models with the meshes of its URDF, moved interactively by the buttons and ... |
 | {doc}`serialRobotInverseKinematics.py <serialRobotInverseKinematics>` | Example of a serial robot with minimal coordinates using the inverse kinematics Funcion of Exudyn |

@@ -6,7 +6,9 @@
 #           and a slider on a prismatic joint, each built with the bodies and with markers (a MarkerBodyRigid turned
 #           against the joint frame, a MarkerNodeRigid), give the same motion; a reduced flexible rotor
 #           (ObjectFFRFreducedOrder) on a revolute joint at a MarkerSuperElementRigid, with a spring, a limit and a
-#           torque, whose joint coordinate follows the rotation of its marker.
+#           torque, whose joint coordinate follows the rotation of its marker; a disc on a revolute joint with
+#           axisFeatures turns twice, measured over the turns by SensorMarker with Coordinates on the joint
+#           coordinate marker and by SensorObject with RotationVector on the joint.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-04
@@ -140,6 +142,48 @@ try:
     Check(False, 'no error for a marker added after')
 except exu.ExudynError as e:
     Check('added before' in str(e), 'the error says the order: ' + str(e))
+
+#4) the rotation over several turns: a disc on a revolute joint with axisFeatures, built with the bodies and with a
+#   marker of the disc, accelerated by a torque through two turns; the joint coordinate (SensorMarker with Coordinates on
+#   createInfo.axisMarkerNumber, continued by the data node of the marker) and the rotation of the joint (SensorObject
+#   with RotationVector, continued from the last stored row) follow the angle beyond +-pi, against the closed form
+#   phi = omega0*t + alpha*t^2/2 (to the error of the integrator); the relative coordinate marker gives no RotationVector
+disc = InertiaCylinder(density=1000, length=0.05, outerRadius=0.2, axis=2)
+(omega0, torque, tEnd) = (4., 0.3, 2.)
+alpha = torque/disc.InertiaCOM()[2, 2]
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+oGround = mbs.CreateGround()
+angleSensors = []
+for useMarkers in [False, True]:
+    oDisc = mbs.CreateRigidBody(inertia=disc, referencePosition=[0.5*useMarkers, 0, 0], initialAngularVelocity=[0, 0, omega0])
+    mbs.AddLoad(LoadTorqueVector(markerNumber=mbs.AddMarker(MarkerBodyRigid(bodyNumber=oDisc)), loadVector=[0, 0, torque]))
+    itemNumbers = [oGround, mbs.AddMarker(MarkerNodeRigid(nodeNumber=mbs.GetObject(oDisc)['nodeNumber']))] if useMarkers else [oGround, oDisc]
+    oDiscJoint = mbs.CreateRevoluteJoint(itemNumbers=itemNumbers, position=[] if useMarkers else [0, 0, 0], axis=[0, 0, 1],
+                                         axisFeatures=JointAxisFeatures(damping=0)) #only the joint coordinate
+    angleSensors += [mbs.AddSensor(SensorMarker(markerNumber=oDiscJoint.createInfo.axisMarkerNumber, storeInternal=True,
+                                                outputVariableType=exu.OutputVariableType.Coordinates)),
+                     mbs.AddSensor(SensorObject(objectNumber=oDiscJoint, storeInternal=True,
+                                                outputVariableType=exu.OutputVariableType.RotationVector))]
+mbs.Assemble()
+mbs.SolveDynamic(Settings(tEnd, 1e-3))
+angles = [mbs.GetSensorStoredData(s)[:, 1] for s in angleSensors[0::2]] + [mbs.GetSensorStoredData(s)[:, 3] for s in angleSensors[1::2]]
+time = mbs.GetSensorStoredData(angleSensors[0])[:, 0]
+phi = omega0*time + 0.5*alpha*time**2
+deviation = max(np.abs(angle - phi).max() for angle in angles)
+difference = max(np.abs(angle - angles[0]).max() for angle in angles)
+exu.Print('disc: angle at the end', angles[0][-1], '=', angles[0][-1]/(2*np.pi), 'turns, largest deviation from the closed form', deviation, ', between the sensors', difference)
+Check(angles[0][-1] > 4*np.pi, 'the disc turns more than twice')
+Check(deviation < 1e-4, 'the angle follows the closed form over the turns')
+Check(difference < 1e-10, 'joint coordinate and RotationVector of the joint, with bodies and with a marker, the same')
+try:
+    mbs.AddSensor(SensorMarker(markerNumber=oDiscJoint.createInfo.axisMarkerNumber, storeInternal=True,
+                               outputVariableType=exu.OutputVariableType.RotationVector))
+    mbs.Assemble()
+    Check(False, 'no error for RotationVector of the relative coordinate marker')
+except exu.ExudynError as e:
+    Check('RotationVector' in str(e) and 'Coordinates' in str(e), 'the error names the outputs of the marker: ' + str(e))
+testResult += float(sum(angle[-1] for angle in angles))*1e-3
 
 testResult += errors
 exu.Print('failed checks:', errors)
