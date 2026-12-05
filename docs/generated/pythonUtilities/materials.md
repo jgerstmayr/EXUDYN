@@ -12,12 +12,12 @@ temperature); the sections of beams and plates from a material and a section geo
 (sec-materials-standardmaterial)=
 ## Function: StandardMaterial
 
-[`StandardMaterial(materialName, groups = None, name = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L66)
+[`StandardMaterial(materialName, groups = None, name = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L79)
 
 - **function description**: a material item of a standard material: a MaterialSolidBasic with the density and the selected groups of the database standardMaterialData, the other groups at their defaults (inactive)
 - **input**:
   - `materialName`: a MaterialName, or its name as a string, e.g. 'Steel'
-  - `groups`: None for every group the database has for the material; or a list of physics ('mechanical', 'thermal') and groups ('solid', 'thermalExpansion'); a selected group without data for the material raises
+  - `groups`: None for every group the database has for the material; or a list of physics ('mechanical', 'thermal') and groups ('solid', 'thermalExpansion', 'thermalConduction', 'thermalCapacity'); a selected group without data for the material raises
   - `name`: the name of the material item; None gives the name of the material
 - **output**: a MaterialSolidBasic, to be added with mbs.AddMaterial(...)
 
@@ -36,7 +36,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/flexi
 (sec-materials-rectangularsection)=
 ## Function: RectangularSection
 
-[`RectangularSection(width, height)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L120)
+[`RectangularSection(width, height)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L137)
 
 - **function description**: the BeamSectionGeometry of a rectangle centred at the axis: width along the local y-axis, height along z
 - **input**:
@@ -51,7 +51,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSection
 (sec-materials-circularsection)=
 ## Function: CircularSection
 
-[`CircularSection(radius, radiusZ = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L135)
+[`CircularSection(radius, radiusZ = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L152)
 
 - **function description**: the BeamSectionGeometry of a circle, or an ellipse with radius along y and radiusZ along z
 - **input**:
@@ -66,7 +66,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSection
 (sec-materials-tubesection)=
 ## Function: TubeSection
 
-[`TubeSection(outerRadius, innerRadius)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L150)
+[`TubeSection(outerRadius, innerRadius)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L167)
 
 - **function description**: the BeamSectionGeometry of a circular tube
 - **input**:
@@ -81,7 +81,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSection
 (sec-materials-beamsectionfrommaterial)=
 ## Function: BeamSectionFromMaterial
 
-[`BeamSectionFromMaterial(material, sectionGeometry)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L223)
+[`BeamSectionFromMaterial(material, sectionGeometry)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L240)
 
 - **function description**: the BeamSection of a homogeneous, linear elastic beam: the material and the geometry of the section give the stiffness, damping and inertia of ObjectANCFBeam, ObjectBeamGeometricallyExact and, through their sectionData, of the cables and 2D beams; the stiffness matrix is diag(EA, kGA, kGA, GJ, EI_y, EI_z), the inertia per length diag(rho(I_y + I_z), rho I_y, rho I_z), with I_y the integral of z^2 and I_z that of y^2
 - **input**:
@@ -105,7 +105,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSection
 (sec-materials-planestressmatrix)=
 ## Function: PlaneStressMatrix
 
-[`PlaneStressMatrix(youngsModulus, poissonsRatio)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L253)
+[`PlaneStressMatrix(youngsModulus, poissonsRatio)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L270)
 
 - **function description**: the 3 x 3 plane-stress material matrix E/(1-nu^2) [[1, nu, 0], [nu, 1, 0], [0, 0, (1-nu)/2]] of the strains (eps_xx, eps_yy, gamma_xy) of an isotropic plate
 - **input**:
@@ -120,7 +120,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSection
 (sec-materials-platesectionfrommaterial)=
 ## Function: PlateSectionFromMaterial
 
-[`PlateSectionFromMaterial(material, thickness)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L267)
+[`PlateSectionFromMaterial(material, thickness)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/materials.py#L284)
 
 - **function description**: the PlateSection of a homogeneous, isotropic plate of constant thickness h: the strain coefficients D_b h, the curvature coefficients D_b h^3/12 with the plane-stress matrix D_b of PlaneStressMatrix, the density, and the damping of the material: alpha mass-proportional, beta stiffness-proportional for the membrane and the bending
 - **input**:

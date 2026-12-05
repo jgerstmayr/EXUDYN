@@ -139,9 +139,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`interfaceLa
 (sec-fem-createsolidfem)=
 ## Function: CreateSolidFEM
 
-[`CreateSolidFEM(mbs, fem, material, elementSet = None, nodeNumbers = None, color = (0.9,0.4,0.4,1.), **parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L33)
+[`CreateSolidFEM(mbs, fem, material, elementSet = None, nodeNumbers = None, color = (0.9,0.4,0.4,1.), initialTemperature = None, **parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L33)
 
-- **function description**: add the tetrahedra of a mesh as an ObjectSolidFEM, a geometrically nonlinear mesh of TET4 or TET10 on NodePoint nodes with a material item; with its surface as triangleMesh, curved for TET10; further keyword arguments are parameters of ObjectSolidFEM, e.g. lumpedMass=True or numberOfIntegrationPoints=5; for a material with plasticity, viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per element for the history, as dataNodeNumbers
+- **function description**: add the tetrahedra of a mesh as an ObjectSolidFEM, a geometrically nonlinear mesh of TET4 or TET10 on NodePoint nodes with a material item; with its surface as triangleMesh, curved for TET10; further keyword arguments are parameters of ObjectSolidFEM, e.g. lumpedMass=True or numberOfIntegrationPoints=5; for a material with plasticity, viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per element for the history, as dataNodeNumbers; with initialTemperature the heat equation of the mesh, a NodeGenericODE1 of the temperatures of its mesh nodes as temperatureNodeNumber
 - **input**:
   - `mbs`: the system to which the nodes and the object are added
   - `fem`: the FEMinterface with the mesh
@@ -149,6 +149,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`interfaceLa
   - `elementSet`: None for all elements, or the name or the index of an element set (FEMinterface.GetSolidElements); several element sets, e.g. of several materials, are several objects on the same nodes
   - `nodeNumbers`: None: a NodePoint is added for every node of the mesh; or the node list a former call returned, so that the objects share their nodes
   - `color`: the color of the drawn surface
+  - `initialTemperature`: None: no heat equation; else the initial temperature, one value or one per node of the mesh in the order of fem.nodes['Position']: a NodeGenericODE1 is added with one coordinate per mesh node of the object, the reference coordinates zero, so that its coordinates are the temperatures
 - **output**: [objectNumber, nodeList]: the number of the ObjectSolidFEM and the mbs node numbers of all mesh nodes, in the order of fem.nodes['Position']
 
 *example*:
@@ -169,7 +170,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlex
 (sec-fem-createsolidtetrahedrafromfem)=
 ## Function: CreateSolidTetrahedraFromFEM
 
-[`CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements = None, point = None, activeElement = False, show = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L86)
+[`CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements = None, point = None, activeElement = False, show = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L96)
 
 - **function description**: add single ObjectSolidTetrahedron on the nodes of elements of an ObjectSolidFEM, with its parameters: inactive, as views where a sensor or marker inside an element is needed - its forces go to the nodes of the mesh -, or active, the whole mesh as single elements; the parameters are copied once, the objects stay independent; each takes the data node of the history of its element, the temperatures of its nodes and the initial stress of its integration points, if the mesh has them
 - **input**:
@@ -182,13 +183,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlex
 - **output**: the list of the object numbers of the ObjectSolidTetrahedron; with point, also the natural coordinates of the point in its element: [[objectNumber], localPosition]
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidInitialStressTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidInitialStressTest.py) (TM), [`solidPlasticStrainNodesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPlasticStrainNodesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidHeatEquationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidHeatEquationTest.py) (TM), [`solidInitialStressTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidInitialStressTest.py) (TM), [`solidPlasticStrainNodesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPlasticStrainNodesTest.py) (TM)
 
 
 (sec-fem-initialstressfromfunction)=
 ## Function: InitialStressFromFunction
 
-[`InitialStressFromFunction(mbs, objectNumber, function)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L150)
+[`InitialStressFromFunction(mbs, objectNumber, function)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L163)
 
 - **function description**: the initial stress of an ObjectSolidFEM or ObjectSolidTetrahedron from a stress field given by a function of the reference position, evaluated once at the integration points of the object, in the form of its parameter initialStress
 - **input**:

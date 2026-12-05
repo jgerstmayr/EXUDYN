@@ -12,7 +12,7 @@ You can view and download this file on Github: [standardMaterialsTest.py](https:
 #
 # Details:  The standard materials of exudyn.materials: StandardMaterial for every MaterialName gives a
 #           MaterialSolidBasic with the values of standardMaterialData, also by the name as a string; the groups
-#           select the data ('solid', 'mechanical'), a group without data ('thermal') and an unknown material raise.
+#           select the data ('solid', 'mechanical', 'thermal'), an unknown group and an unknown material raise.
 #           Then a cantilever of linear TET10 elements under a tip load, of copper and of titanium, which have the
 #           same Poisson's ratio: the deflections are in the inverse ratio of Young's moduli. The result is the number
 #           of passed checks plus the deflection of the titanium cantilever in micrometers.
@@ -50,7 +50,10 @@ d = StandardMaterial(MaterialName.Aluminium, groups=['mechanical'])
 checks += [d.youngsModulus == 70e9]
 d = StandardMaterial(MaterialName.Aluminium, groups=[])
 checks += [d.youngsModulus == 0 and d.density == 2700.]
-for (args, kwargs) in [(('Copper',), {'groups': ['thermal']}), (('Unobtainium',), {}), (('Steel',), {'groups': 'solid'}),
+d = StandardMaterial(MaterialName.Copper, groups=['thermal']) #the thermal expansion, conduction and capacity
+checks += [d.youngsModulus == 0 and d.thermalExpansion.coefficient == 16.5e-6 and d.thermalConduction.conductivity == 400.
+           and d.thermalCapacity.specificHeat == 385.]
+for (args, kwargs) in [(('Unobtainium',), {}), (('Steel',), {'groups': 'solid'}),
                        (('Steel',), {'groups': ['electrical']})]:
     try:
         StandardMaterial(*args, **kwargs)

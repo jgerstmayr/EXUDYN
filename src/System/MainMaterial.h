@@ -5,7 +5,7 @@
 * @details      The material types are named by their solid law: 'SolidBasic' (isotropic, St. Venant-Kirchhoff in a
 *               nonlinear element, Hooke's law in a linear one), 'SolidNeoHooke' (compressible Neo-Hooke) and
 *               'SolidMooneyRivlin', 'SolidUser' (a stressUserFunction, #3688); every type has the density and the groups
-*               damping, thermalExpansion, plasticity and viscoelasticity, each a dictionary such as
+*               damping, thermalExpansion, plasticity, viscoelasticity, thermalConduction and thermalCapacity, each a dictionary such as
 *               {'lawType': 'DampingRayleigh', 'alpha': ..., 'beta': ...}. A key not given keeps its value, an unknown
 *               key or an invalid value is refused with the material named.
 *               The parameters are read and written by their numbers, which the generated table of the type
@@ -51,7 +51,8 @@ protected:
 		userParameters, numberOfHistoryVariables };
 	enum class GroupParameter { damping, dampingAlpha, dampingBeta, thermalExpansion, thermalExpansionCoefficient,
 		thermalExpansionReferenceTemperature, plasticity, plasticityYieldStress, plasticityHardeningModulus,
-		viscoelasticity, viscoelasticityShearModuli, viscoelasticityRelaxationTimes, numberOfGroupParameters };
+		viscoelasticity, viscoelasticityShearModuli, viscoelasticityRelaxationTimes, thermalConduction,
+		thermalConductionConductivity, thermalCapacity, thermalCapacitySpecificHeat, numberOfGroupParameters };
 
 	//! the first SolidParameter of the solid law and their number
 	void SolidParameterRange(Index& first, Index& count) const
@@ -79,6 +80,8 @@ protected:
 		case GroupParameter::thermalExpansion: return "ThermalExpansion";
 		case GroupParameter::plasticity: return "PlasticityJ2";
 		case GroupParameter::viscoelasticity: return "ViscoelasticMaxwell";
+		case GroupParameter::thermalConduction: return "ThermalConduction";
+		case GroupParameter::thermalCapacity: return "ThermalCapacity";
 		default: return "";
 		}
 	}
@@ -125,7 +128,8 @@ public:
 	bool IsGroup(Index number) const
 	{
 		Index i = number - FirstGroupNumber();
-		return i >= 0 && i < (Index)GroupParameter::numberOfGroupParameters && i % 3 == 0;
+		if (i < 0 || i >= (Index)GroupParameter::numberOfGroupParameters) { return false; }
+		return LawTypeName((GroupParameter)i)[0] != 0; //only a group has a law
 	}
 
 	//! the paths of a group ('damping.alpha, damping.beta') that follow its number
@@ -189,6 +193,8 @@ public:
 		case GroupParameter::plasticityHardeningModulus: return py::float_(cMaterial->hardeningModulus);
 		case GroupParameter::viscoelasticityShearModuli: return py::cast(cMaterial->maxwellShearModuli);
 		case GroupParameter::viscoelasticityRelaxationTimes: return py::cast(cMaterial->maxwellRelaxationTimes);
+		case GroupParameter::thermalConductionConductivity: return py::float_(cMaterial->thermalConductivity);
+		case GroupParameter::thermalCapacitySpecificHeat: return py::float_(cMaterial->specificHeat);
 		default: break;
 		}
 		RaiseParameterNotAccessible(*parameterIDTable, number, false);
@@ -350,6 +356,8 @@ protected:
 		case GroupParameter::plasticityHardeningModulus: cMaterial->hardeningModulus = ReadReal(value, path); return;
 		case GroupParameter::viscoelasticityShearModuli: cMaterial->maxwellShearModuli = ReadRealList(value, path); return;
 		case GroupParameter::viscoelasticityRelaxationTimes: cMaterial->maxwellRelaxationTimes = ReadRealList(value, path); return;
+		case GroupParameter::thermalConductionConductivity: cMaterial->thermalConductivity = ReadReal(value, path); return;
+		case GroupParameter::thermalCapacitySpecificHeat: cMaterial->specificHeat = ReadReal(value, path); return;
 		default: break;
 		}
 		RaiseParameterNotAccessible(*parameterIDTable, number, true);

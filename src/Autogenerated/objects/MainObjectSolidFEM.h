@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  07:56:58 (last modified)
+* @date         2026-12-05  10:37:16 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -101,7 +101,7 @@ public: // AUTO:
         return "SolidFEM";
     }
 
-    //! AUTO:  the NodePoint nodes, and the NodeGenericData of dataNodeNumbers; checked by CheckPreAssembleConsistency
+    //! AUTO:  the NodePoint nodes, the NodeGenericData of dataNodeNumbers and the NodeGenericODE1 of temperatureNodeNumber; checked by CheckPreAssembleConsistency
     virtual Node::Type GetRequestedNodeType() const override
     {
         return Node::_None;
@@ -128,6 +128,11 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "pressures")) { EPyUtils::FromPython(d["pressures"], cObjectSolidFEM->GetParameters().pressures); }
         if (EPyUtils::DictItemExists(d, "followerPressure")) { EPyUtils::FromPython(d["followerPressure"], cObjectSolidFEM->GetParameters().followerPressure, "ObjectSolidFEM.followerPressure"); }
         if (EPyUtils::DictItemExists(d, "elementsPerTask")) { EPyUtils::FromPython(d["elementsPerTask"], cObjectSolidFEM->GetParameters().elementsPerTask, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.elementsPerTask"); }
+        if (EPyUtils::DictItemExists(d, "temperatureNodeNumber")) { EPyUtils::ItemIndexFromPython<NodeIndex>(d["temperatureNodeNumber"], cObjectSolidFEM->GetParameters().temperatureNodeNumber); }
+        if (EPyUtils::DictItemExists(d, "heatSource")) { EPyUtils::FromPython(d["heatSource"], cObjectSolidFEM->GetParameters().heatSource); }
+        if (EPyUtils::DictItemExists(d, "convectionFaces")) { EPyUtils::FromPython(d["convectionFaces"], cObjectSolidFEM->GetParameters().convectionFaces); }
+        if (EPyUtils::DictItemExists(d, "convectionCoefficients")) { EPyUtils::FromPython(d["convectionCoefficients"], cObjectSolidFEM->GetParameters().convectionCoefficients); }
+        if (EPyUtils::DictItemExists(d, "ambientTemperatures")) { EPyUtils::FromPython(d["ambientTemperatures"], cObjectSolidFEM->GetParameters().ambientTemperatures); }
         if (EPyUtils::DictItemExists(d, "dataNodeNumbers")) { EPyUtils::ItemIndexFromPython<NodeIndex>(d["dataNodeNumbers"], cObjectSolidFEM->GetParameters().dataNodeNumbers); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationObjectSolidFEM->GetShow(), "ObjectSolidFEM.Vshow"); }
@@ -156,6 +161,11 @@ public: // AUTO:
         d["pressures"] = EPyUtils::ToPython(cObjectSolidFEM->GetParameters().pressures);
         d["followerPressure"] = (bool)cObjectSolidFEM->GetParameters().followerPressure;
         d["elementsPerTask"] = (Index)cObjectSolidFEM->GetParameters().elementsPerTask;
+        d["temperatureNodeNumber"] = (NodeIndex)cObjectSolidFEM->GetParameters().temperatureNodeNumber;
+        d["heatSource"] = EPyUtils::ToPython(cObjectSolidFEM->GetParameters().heatSource);
+        d["convectionFaces"] = EPyUtils::ToPython(cObjectSolidFEM->GetParameters().convectionFaces);
+        d["convectionCoefficients"] = EPyUtils::ToPython(cObjectSolidFEM->GetParameters().convectionCoefficients);
+        d["ambientTemperatures"] = EPyUtils::ToPython(cObjectSolidFEM->GetParameters().ambientTemperatures);
         d["dataNodeNumbers"] = EPyUtils::ItemIndexToPython<NodeIndex>(cObjectSolidFEM->GetParameters().dataNodeNumbers);
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationObjectSolidFEM->GetShow();
@@ -168,13 +178,15 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"Vcolor", 17}, {"Vshow", 16}, {"VshowNodes", 19}, {"VtriangleMesh", 18}, {"dataNodeNumbers", 15},
-            {"elementNodes", 2}, {"elementsPerTask", 14}, {"followerPressure", 13}, {"initialStress", 10},
-            {"linearKinematics", 6}, {"lumpedMass", 5}, {"materialNumber", 3}, {"meanDilatation", 7},
-            {"name", 0}, {"nodeNumbers", 1}, {"numberOfIntegrationPoints", 4}, {"numericalJacobian", 8},
-            {"pressureFaces", 11}, {"pressures", 12}, {"temperature", 9},
+            {"Vcolor", 22}, {"Vshow", 21}, {"VshowNodes", 24}, {"VtriangleMesh", 23},
+            {"ambientTemperatures", 19}, {"convectionCoefficients", 18}, {"convectionFaces", 17},
+            {"dataNodeNumbers", 20}, {"elementNodes", 2}, {"elementsPerTask", 14}, {"followerPressure", 13},
+            {"heatSource", 16}, {"initialStress", 10}, {"linearKinematics", 6}, {"lumpedMass", 5},
+            {"materialNumber", 3}, {"meanDilatation", 7}, {"name", 0}, {"nodeNumbers", 1},
+            {"numberOfIntegrationPoints", 4}, {"numericalJacobian", 8}, {"pressureFaces", 11}, {"pressures", 12},
+            {"temperature", 9}, {"temperatureNodeNumber", 15},
         };
-        static const ParameterIDTable table = {40, "ObjectSolidFEM", 20, 16, 20, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {40, "ObjectSolidFEM", 25, 21, 25, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -198,11 +210,16 @@ public: // AUTO:
         case 12: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().pressures); //pressures
         case 13: return py::cast((bool)cObjectSolidFEM->GetParameters().followerPressure); //followerPressure
         case 14: return py::cast((Index)cObjectSolidFEM->GetParameters().elementsPerTask); //elementsPerTask
-        case 15: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectSolidFEM->GetParameters().dataNodeNumbers)); //dataNodeNumbers
-        case 16: return py::cast((bool)visualizationObjectSolidFEM->GetShow()); //Vshow
-        case 17: return py::cast(EPyUtils::ToPythonMember(visualizationObjectSolidFEM->GetColor())); //Vcolor
-        case 18: return EPyUtils::ToPython(visualizationObjectSolidFEM->GetTriangleMesh()); //VtriangleMesh
-        case 19: return py::cast((bool)visualizationObjectSolidFEM->GetShowNodes()); //VshowNodes
+        case 15: return py::cast((NodeIndex)cObjectSolidFEM->GetParameters().temperatureNodeNumber); //temperatureNodeNumber
+        case 16: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().heatSource); //heatSource
+        case 17: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().convectionFaces); //convectionFaces
+        case 18: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().convectionCoefficients); //convectionCoefficients
+        case 19: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().ambientTemperatures); //ambientTemperatures
+        case 20: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectSolidFEM->GetParameters().dataNodeNumbers)); //dataNodeNumbers
+        case 21: return py::cast((bool)visualizationObjectSolidFEM->GetShow()); //Vshow
+        case 22: return py::cast(EPyUtils::ToPythonMember(visualizationObjectSolidFEM->GetColor())); //Vcolor
+        case 23: return EPyUtils::ToPython(visualizationObjectSolidFEM->GetTriangleMesh()); //VtriangleMesh
+        case 24: return py::cast((bool)visualizationObjectSolidFEM->GetShowNodes()); //VshowNodes
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -228,11 +245,16 @@ public: // AUTO:
         case 12: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().pressures); break; //pressures
         case 13: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().followerPressure, "ObjectSolidFEM.followerPressure"); break; //followerPressure
         case 14: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().elementsPerTask, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.elementsPerTask"); break; //elementsPerTask
-        case 15: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidFEM->GetParameters().dataNodeNumbers); break; //dataNodeNumbers
-        case 16: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShow(), "ObjectSolidFEM.Vshow"); break; //Vshow
-        case 17: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetColor(), "ObjectSolidFEM.Vcolor"); break; //Vcolor
-        case 18: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetTriangleMesh()); break; //VtriangleMesh
-        case 19: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShowNodes(), "ObjectSolidFEM.VshowNodes"); break; //VshowNodes
+        case 15: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidFEM->GetParameters().temperatureNodeNumber); break; //temperatureNodeNumber
+        case 16: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().heatSource); break; //heatSource
+        case 17: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().convectionFaces); break; //convectionFaces
+        case 18: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().convectionCoefficients); break; //convectionCoefficients
+        case 19: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().ambientTemperatures); break; //ambientTemperatures
+        case 20: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidFEM->GetParameters().dataNodeNumbers); break; //dataNodeNumbers
+        case 21: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShow(), "ObjectSolidFEM.Vshow"); break; //Vshow
+        case 22: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetColor(), "ObjectSolidFEM.Vcolor"); break; //Vcolor
+        case 23: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetTriangleMesh()); break; //VtriangleMesh
+        case 24: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShowNodes(), "ObjectSolidFEM.VshowNodes"); break; //VshowNodes
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
         GetCObject()->ParametersHaveChanged();

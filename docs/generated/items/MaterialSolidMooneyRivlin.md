@@ -23,6 +23,8 @@ The parameters of the material type; in a dictionary, its `materialType` is 'Sol
 | **thermalExpansion** | a law of the group thermalExpansion | LawThermalExpansion() | the law of the group thermalExpansion; with its defaults the material has no thermal strain; the laws: [LawThermalExpansion](#sec-item-lawthermalexpansion) |
 | **plasticity** | a law of the group plasticity | LawPlasticityJ2() | the law of the group plasticity; with its defaults the material is elastic; the laws: [LawPlasticityJ2](#sec-item-lawplasticityj2) |
 | **viscoelasticity** | a law of the group viscoelasticity | LawViscoelasticMaxwell() | the law of the group viscoelasticity; with its defaults the material is elastic; the laws: [LawViscoelasticMaxwell](#sec-item-lawviscoelasticmaxwell) |
+| **thermalConduction** | a law of the group thermalConduction | LawThermalConduction() | the law of the group thermalConduction; with its defaults the material conducts no heat; the laws: [LawThermalConduction](#sec-item-lawthermalconduction) |
+| **thermalCapacity** | a law of the group thermalCapacity | LawThermalCapacity() | the law of the group thermalCapacity; with its defaults the material has no heat capacity; the laws: [LawThermalCapacity](#sec-item-lawthermalcapacity) |
 
 ## Active
 

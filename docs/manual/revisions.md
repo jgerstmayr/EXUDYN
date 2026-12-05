@@ -376,6 +376,14 @@ The development versions after 1.14.6, which lead to 1.15.
   materials, besides STL (#3891).
 - **`exudyn.cMath.maxFloat` and `epsFloat`** (#3886): the largest number and the machine epsilon of Exudyn's `Real`,
   e.g. for a bound that is never reached.
+- **The heat equation of `ObjectSolidFEM`** (#3916): with `temperatureNodeNumber`, a `NodeGenericODE1` with one
+  coordinate per mesh node, the temperatures of the mesh are computed together with the motion - conduction, a heat
+  source, convection on faces - and drive the thermal expansion; `CreateSolidFEM(..., initialTemperature=...)` adds
+  the node, the static solver with `staticSolver.constrainODE1Coordinates=False` gives the steady state. The new
+  material groups `thermalConduction` (`LawThermalConduction`) and `thermalCapacity` (`LawThermalCapacity`) hold the
+  conductivity and the specific heat; `StandardMaterial` selects them with the group `'thermal'` and sets them, with
+  the thermal expansion, by default ({ref}`sec-theory-solids-heat`,
+  [solidHeatEquationTest.py](../../python/TestModels/solidHeatEquationTest.py)).
 
 ### Errors that say more
 

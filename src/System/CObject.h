@@ -242,7 +242,7 @@ public:
 		EXUmath::SparseVector& sparseVector) const { CHECKandTHROWstring("ERROR: illegal call to CObject::ComputeODE2LHSTask"); }
 
 	//! task 'task' of the ODE2 Jacobian, factorODE2 d(LHS)/dq + factorODE2_t d(LHS)/dq_t, APPENDED to triplets in the
-	//! global indices of ltgODE2 (#3530); the object has its own analytic ODE2 Jacobian and none by ODE1 coordinates
+	//! global indices of ltgODE2 (#3530); the object has its own analytic ODE2 Jacobian, by ODE1 coordinates only by AppendJacobianODE2_ODE1
 	virtual void ComputeJacobianODE2Task(Index task, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltgODE2,
 		SparseTripletVector& triplets) const { CHECKandTHROWstring("ERROR: illegal call to CObject::ComputeJacobianODE2Task"); }
 
@@ -263,6 +263,18 @@ public:
 	//! the flag ODE2_ODE1_function is set (#3143), right after the object's ODE2 Jacobian, whose marker Jacobians a
 	//! connector finds in temp.markerTemp (#3201)
 	virtual void ComputeJacobianODE2_ODE1(const CSystemData& systemData, TemporaryComputationData& temp, ResizableMatrix& jacobian) const { CHECKandTHROWstring("ERROR: illegal call to CObject::ComputeJacobianODE2_ODE1"); }
+
+	//! the sparse form of ComputeJacobianODE2_ODE1, for an object whose block is sparse, as a mesh with the temperatures
+	//! as ODE1 coordinates (#3916): factorODE1 d(LHS)/dy of the task 'task' (-1: the whole object) APPENDED to triplets,
+	//! in the indices of the system Jacobian - the ODE2 rows, the ODE1 columns after the ODE2 ones; false: not
+	//! available, then the system calls ComputeJacobianODE2_ODE1
+	virtual bool AppendJacobianODE2_ODE1(Index task, Real factorODE1, SparseTripletVector& triplets) const { return false; }
+
+	//! the sparse form of ComputeJacobianODE1RHS (#3916): factorODE1 dF/dy + factorODE2 dF/dq + factorODE2_t dF/dq_t of
+	//! the ODE1 right-hand side F, APPENDED to triplets in the indices of the system Jacobian - the ODE1 rows and columns
+	//! after the ODE2 ones; false: not available, then the system calls ComputeJacobianODE1RHS or differentiates
+	//! numerically
+	virtual bool AppendJacobianODE1RHS(Real factorODE2, Real factorODE2_t, Real factorODE1, SparseTripletVector& triplets) const { return false; }
 
     //! compute derivative of algebraic equations w.r.t. ODE2 in jacobian_ODE2 [and w.r.t. ODE2_t coordinates in jacobian_ODE2_t if flag ODE2_t_AE_function is set] [and w.r.t. ODE1 coordinates in jacobian_ODE1 if flag ODE1_AE_function is set] [and w.r.t. AE coordinates if flag AE_AE_function is set in GetAvailableJacobians()]; jacobian[_t] has dimension GetAlgebraicEquationsSize() x GetODE2Size(); q are the system coordinates
     virtual void ComputeJacobianAE(ResizableMatrix& jacobian_ODE2, ResizableMatrix& jacobian_ODE2_t, ResizableMatrix& jacobian_ODE1, ResizableMatrix& jacobian_AE) const { CHECKandTHROWstring("ERROR: illegal call to CObject::ComputeJacobianAE"); }

@@ -123,7 +123,7 @@ def test_everyPathByNameAndByID():
                 mbs.SetMaterialParameter(handle, pID, byName)
                 assert _Same(byName, mbs.GetMaterialParameter(handle, path)), (className, path)
             numberOfPaths += 1
-    assert numberOfPaths == 16 + 17 + 16 + 18
+    assert numberOfPaths == 20 + 21 + 20 + 22 #with the groups thermalConduction and thermalCapacity, 2 paths each
     SC.Reset()
 
 

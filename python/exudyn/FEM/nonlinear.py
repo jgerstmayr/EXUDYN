@@ -30,12 +30,14 @@ def _SolidPointsPerElement(nodesPerElement, numberOfIntegrationPoints):
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-def CreateSolidFEM(mbs, fem, material, elementSet=None, nodeNumbers=None, color=(0.9,0.4,0.4,1.), **parameters):
+def CreateSolidFEM(mbs, fem, material, elementSet=None, nodeNumbers=None, color=(0.9,0.4,0.4,1.), initialTemperature=None,
+                   **parameters):
     """add the tetrahedra of a mesh as an ObjectSolidFEM, a geometrically nonlinear mesh of TET4 or TET10 on NodePoint
     nodes with a material item; with its surface as triangleMesh, curved for TET10; further keyword arguments are
     parameters of ObjectSolidFEM, e.g. lumpedMass=True or numberOfIntegrationPoints=5; for a material with plasticity,
     viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per element for the history, as
-    dataNodeNumbers
+    dataNodeNumbers; with initialTemperature the heat equation of the mesh, a NodeGenericODE1 of the temperatures of its
+    mesh nodes as temperatureNodeNumber
 
     Args:
         mbs: the system to which the nodes and the object are added
@@ -47,6 +49,9 @@ def CreateSolidFEM(mbs, fem, material, elementSet=None, nodeNumbers=None, color=
         nodeNumbers: None: a NodePoint is added for every node of the mesh; or the node list a former call returned, so
             that the objects share their nodes
         color: the color of the drawn surface
+        initialTemperature: None: no heat equation; else the initial temperature, one value or one per node of the mesh
+            in the order of fem.nodes['Position']: a NodeGenericODE1 is added with one coordinate per mesh node of the
+            object, the reference coordinates zero, so that its coordinates are the temperatures
 
     Returns:
         [objectNumber, nodeList]: the number of the ObjectSolidFEM and the mbs node numbers of all mesh nodes, in the
@@ -76,6 +81,11 @@ def CreateSolidFEM(mbs, fem, material, elementSet=None, nodeNumbers=None, color=
             parameters['dataNodeNumbers'] = [mbs.AddNode(eii.NodeGenericData(numberOfDataCoordinates=nData,
                                                                              initialCoordinates=[0.]*nData))
                                              for e in range(len(elements))]
+    if initialTemperature is not None and 'temperatureNodeNumber' not in parameters:
+        temperatures = np.broadcast_to(np.array(initialTemperature, dtype=float), (fem.NumberOfNodes(),))[used]
+        parameters['temperatureNodeNumber'] = mbs.AddNode(eii.NodeGenericODE1(numberOfODE1Coordinates=len(used),
+                                                                             referenceCoordinates=[0.]*len(used),
+                                                                             initialCoordinates=list(temperatures)))
     oSolidFEM = mbs.AddObject(eii.ObjectSolidFEM(nodeNumbers=[int(nodeNumbers[k]) for k in used],
                                                  elementNodes=local[elements], materialNumber=materialNumber,
                                                  visualization=eii.VObjectSolidFEM(triangleMesh=local[triangles], color=list(color)),
@@ -105,6 +115,9 @@ def CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements=None, point=None,
     data = mbs.GetObject(objectSolidFEM)
     if data['objectType'] != 'SolidFEM':
         raise ValueError('CreateSolidTetrahedraFromFEM: object ' + str(objectSolidFEM) + ' is no ObjectSolidFEM')
+    if data['temperatureNodeNumber'] != exu.InvalidIndex():
+        raise ValueError('CreateSolidTetrahedraFromFEM: the ObjectSolidFEM has the heat equation (temperatureNodeNumber), '
+                         'whose temperatures a single ObjectSolidTetrahedron does not take')
     nodeNumbers = np.array(data['nodeNumbers'], dtype=int)
     elementNodes = np.array(data['elementNodes'], dtype=int)
     localPosition = None

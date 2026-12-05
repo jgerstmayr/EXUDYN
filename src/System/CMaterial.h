@@ -32,8 +32,13 @@ enum class MaterialThermalExpansionLaw { None = 0, Isotropic = 1 };
 enum class MaterialPlasticityLaw { None = 0, J2 = 1 };
 //! the law of the group viscoelasticity (#3551)
 enum class MaterialViscoelasticityLaw { None = 0, Maxwell = 1 };
+//! the law of the group thermalConduction (#3916)
+enum class MaterialThermalConductionLaw { None = 0, Isotropic = 1 };
+//! the law of the group thermalCapacity (#3916)
+enum class MaterialThermalCapacityLaw { None = 0, Constant = 1 };
 //! the groups of a material, for MaterialIsGroupActive
-enum class MaterialGroup { Solid = 0, Damping = 1, ThermalExpansion = 2, Plasticity = 3, Viscoelasticity = 4 };
+enum class MaterialGroup { Solid = 0, Damping = 1, ThermalExpansion = 2, Plasticity = 3, Viscoelasticity = 4, ThermalConduction = 5,
+	ThermalCapacity = 6 };
 
 //! the user function of MaterialSolidUser, in CMaterialUser.h, which needs pybind11 (#3688)
 class MaterialUserLaw;
@@ -71,6 +76,12 @@ public:
 	std::vector<Real> maxwellShearModuli;              //!< the shear moduli of the Maxwell branches [SI:N/m^2]; empty: elastic
 	std::vector<Real> maxwellRelaxationTimes;          //!< the relaxation times of the Maxwell branches [SI:s]
 
+	MaterialThermalConductionLaw thermalConductionLaw = MaterialThermalConductionLaw::Isotropic; //!< the heat conduction law (#3916)
+	Real thermalConductivity = 0.;                     //!< isotropic thermal conductivity [SI:W/(m K)]
+
+	MaterialThermalCapacityLaw thermalCapacityLaw = MaterialThermalCapacityLaw::Constant; //!< the heat capacity law (#3916)
+	Real specificHeat = 0.;                            //!< specific heat capacity [SI:J/(kg K)]
+
 	Index changeCounter = 0;                           //!< incremented by every change of the material (M5)
 
 	virtual ~CMaterial() {}
@@ -89,7 +100,8 @@ public:
 //! true if a group of the material is considered by its users: the rule each law declares, its defining parameters
 //! non-zero (M8): the solid law Basic or NeoHooke if youngsModulus != 0, MooneyRivlin if c10 or c01 != 0, User if it has
 //! a stressUserFunction; Rayleigh damping if alpha or beta != 0; thermal expansion if its coefficient != 0; J2
-//! plasticity if yieldStress != 0; Maxwell viscoelasticity if a branch has a shear modulus != 0
+//! plasticity if yieldStress != 0; Maxwell viscoelasticity if a branch has a shear modulus != 0; thermal conduction if
+//! its conductivity != 0; thermal capacity if its specific heat != 0
 inline bool MaterialIsGroupActive(const CMaterial& material, MaterialGroup group)
 {
 	switch (group)
@@ -113,6 +125,10 @@ inline bool MaterialIsGroupActive(const CMaterial& material, MaterialGroup group
 		if (material.viscoelasticityLaw != MaterialViscoelasticityLaw::Maxwell) { return false; }
 		for (Real G : material.maxwellShearModuli) { if (G != 0.) { return true; } }
 		return false;
+	case MaterialGroup::ThermalConduction:
+		return material.thermalConductionLaw == MaterialThermalConductionLaw::Isotropic && material.thermalConductivity != 0.;
+	case MaterialGroup::ThermalCapacity:
+		return material.thermalCapacityLaw == MaterialThermalCapacityLaw::Constant && material.specificHeat != 0.;
 	default: return false;
 	}
 }

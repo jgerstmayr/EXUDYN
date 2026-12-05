@@ -15,4 +15,6 @@ LawDampingRayleigh
 LawThermalExpansion
 LawPlasticityJ2
 LawViscoelasticMaxwell
+LawThermalConduction
+LawThermalCapacity
 ```

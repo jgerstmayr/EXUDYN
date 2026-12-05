@@ -302,8 +302,13 @@ bool CSystem::ComputeLocalJacobianODE2(TemporaryComputationData& temp, const Num
 		local.ode2 = LocalJacobian::analytic;
 		if (diffODE1 && (jacType & JacobianType::ODE2_ODE1_function))
 		{
-			object->ComputeJacobianODE2_ODE1(cSystemData, temp, temp.localJacobianODE1);
-			local.ode1 = LocalJacobian::analytic;
+			//a sparse block goes with the triplets of the ODE2 block (#3916)
+			if (temp.jacobianODE2Container.UseDenseMatrix() || !object->AppendJacobianODE2_ODE1(-1, -factorODE1,
+				temp.jacobianODE2Container.GetInternalSparseTripletMatrix().GetTriplets())) //minus (-): RHS = -LHS
+			{
+				object->ComputeJacobianODE2_ODE1(cSystemData, temp, temp.localJacobianODE1);
+				local.ode1 = LocalJacobian::analytic;
+			}
 		}
 		else if (diffODE1)
 		{
@@ -492,6 +497,10 @@ void CSystem::JacobianODE2RHS(TemporaryComputationDataArray& tempArray, const Nu
 					{
 						object->ComputeJacobianODE2Task(objectTask.task, -factorODE2, -factorODE2_t, cSystemData.GetLocalToGlobalODE2()[j],
 							threadTemp.sparseTriplets); //minus (-): RHS = -LHS
+						if (factorODE1 != 0.) //the block by the ODE1 coordinates of an object of several tasks (#3916)
+						{
+							object->AppendJacobianODE2_ODE1(objectTask.task, -factorODE1, threadTemp.sparseTriplets);
+						}
 					}
 					return;
 				}
@@ -792,6 +801,13 @@ void CSystem::JacobianODE1RHS(TemporaryComputationDataArray& tempArray, const Nu
 		LocalJacobian local;
 		for (Index j : cSystemData.listComputeObjectODE1Rhs)
 		{
+			const CObject* object = cSystemData.GetCObjects()[j];
+			temp.sparseTriplets.SetNumberOfItems(0);
+			if (object->IsActive() && object->AppendJacobianODE1RHS(factorODE2, factorODE2_t, factorODE1, temp.sparseTriplets)) //a sparse block (#3916)
+			{
+				jacobianGM.AddSparseTriplets(temp.sparseTriplets);
+				continue;
+			}
 			if (ComputeLocalJacobianODE1(temp, numDiff, j, factorODE2, factorODE2_t, factorODE1, local))
 			{
 				AddLocalJacobianODE1(temp, j, factorODE2, factorODE2_t, factorODE1, local, jacobianGM);

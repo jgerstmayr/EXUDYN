@@ -1122,6 +1122,8 @@ Moved from revision2026c step RG22.3.2: the laws of the groups when the temperat
 
 Maintainer 2026-12-05: do it.
 
+Done 2026-12-05 (agent): the temperatures of ObjectSolidFEM as a NodeGenericODE1 (temperatureNodeNumber), conduction, heat source, convection faces, lumped capacity, the coupling by thermalExpansion, analytic sparse Jacobians, one monolithic system; the groups thermalConduction and thermalCapacity with the standard materials; solidHeatEquationTest.py. Open: thermoelastic heating and plastic dissipation, ObjectSolidTetrahedron, radiation (docs/dev/design/materials.md section 1). [log](exudynRevisionLog1.15.md#rg15-2)
+
 ### **OPEN_RG15.3** The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
 
 FEMredesign.md, tiers 1 and 2 (sections 2 and 3, work packages L1-L11 and S1-S6): the linear CMS chain first (maintainer 2026-12-05), then the mesh sources, ties and the free-interface bases with the mean-axis frame (S5). The matrices are the seam of the three paths, NGsolve a backend (section 1). 2026-12-05: nonlinearFFRF.md merged into FEMredesign.md, checked against the code, with a triage and the proposed decisions P1-P11 (section 8). Sub-steps after the decisions.

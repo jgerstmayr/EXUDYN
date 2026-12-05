@@ -74,7 +74,7 @@ Check(dict(mSteel.damping) == {'typeName': 'LawDampingRayleigh', 'alpha': 0., 'b
 dSteel = dict(mSteel)
 Check(dSteel['typeName'] == 'MaterialSolidBasic' and dSteel['youngsModulus'] == 2e11 and dSteel['damping'] == dict(mSteel.damping)
       and list(dSteel) == ['typeName', 'name', 'density', 'youngsModulus', 'poissonsRatio', 'damping', 'thermalExpansion',
-                           'plasticity', 'viscoelasticity'], 'dict of the handle')
+                           'plasticity', 'viscoelasticity', 'thermalConduction', 'thermalCapacity'], 'dict of the handle')
 Check(mSteel.GetItemDict() == mbs.GetMaterial(mSteel) and mSteel.GetItemDict()['damping']['lawType'] == 'DampingRayleigh',
       'GetItemDict')
 
