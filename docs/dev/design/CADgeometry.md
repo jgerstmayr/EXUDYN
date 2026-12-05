@@ -11,15 +11,16 @@ Package facts checked on 2026-12-05 (section 11).
 
 ## 0. Summary
 
-- **A new submodule `exudyn.geometry`** holds the geometry: import (STEP, BREP, STL and other triangle meshes),
-  scripted construction, topology queries, names, mass properties, tessellation. The mesh stays in `exudyn.FEM`.
+- **A new submodule `exudyn.geometry`** holds the geometry: import (STEP, BREP; triangle meshes such as STL only as
+  surfaces, read by `graphics`), scripted construction, topology queries, names, mass properties, tessellation. The mesh stays in `exudyn.FEM`.
 - **The seam is a `Geometry` object with named entities.** `fem.MeshFromGeometry(geo, ...)` is the only function
   that knows both sides; each named face becomes a node set and a surface set, each named solid an element set.
 - **Primary backend: `netgen.occ`** (OpenCascade inside the pip package `netgen-mesher`), which Exudyn's NGsolve
   examples use today. It reads and writes STEP with face names, selects faces, computes mass properties and meshes
   with TET4/TET10, without NGsolve.
-- **Optional backends**, each imported at the point of use: gmsh (meshing, hexahedra), OCP via build123d or
-  CadQuery (scripted CAD), trimesh (triangle mesh formats). Nothing becomes mandatory (CLAUDE.md rule 6).
+- **Optional backends**, each imported at the point of use: gmsh (meshing, hexahedra; with FEM), OCP via build123d
+  or CadQuery (scripted CAD), trimesh (triangle mesh formats). The methods of `Geometry` depend on the backend as
+  little as possible, so that another backend can follow. Nothing becomes mandatory (CLAUDE.md rule 6).
 - **AI-workability is a requirement, not an extra**: every entity is reachable by name and by a geometric query, the
   geometry describes itself as text and as a dict, and a selection is a line of a script, never a GUI pick.
 - **NVIDIA**: the Omniverse CAD converters are not usable from a pip-installed package; OpenUSD (`usd-core`) and
@@ -221,16 +222,15 @@ fem.ComputeHurtyCraigBamptonModes(interfaces=interfaces, nEigenModes=10)
 - **Shapes cross between bindings as BREP or STEP data**, not as C++ objects: OCP, netgen.occ and gmsh link
   different OCCT versions (8.0.1, 7.8.1, gmsh's own), so a shape object of one is not one of the other. `FromOCP`
   writes the BREP of the OCP shape into memory and reads it with netgen.occ; names go through STEP.
-- Triangle meshes (STL and others) give a `Geometry` without a B-rep: its faces are the patches of a feature-angle
-  segmentation (the connected patches of FEMredesign L4), with fitted planes and cylinders; queries work the same,
-  meshing needs a closed surface (netgen meshes an STL volume, `netgenSTLtest.py`).
+- Triangle meshes (STL and others) are not treated specially: they hold a surface only, their readers stay in
+  `graphics`, and a closed one is meshed by netgen as a volume (`netgenSTLtest.py`); there is no segmentation into
+  faces and no fit of planes and cylinders (decision G5).
 
 ### 5.5 Internal geometry functionality
 
-Kept in numpy, without a backend: the entity table, the queries on it, the selections, `Describe`/`Summary`, the
-segmentation and the plane, cylinder and sphere fits of triangle meshes, and the mass properties of closed triangle
-meshes (the code of `graphics.FromSTLfile` moves here and `graphics` calls it). Nothing of a B-rep kernel is written
-in Exudyn.
+Kept in numpy, without a backend: the entity table, the queries on it, the selections and `Describe`/`Summary`; the
+mass properties of closed triangle meshes stay in `graphics.FromSTLfile`. Nothing of a B-rep kernel is written in
+Exudyn.
 
 ---
 
@@ -274,7 +274,6 @@ What FEMredesign.md must keep open or change before it is finalized:
 | L5 `surfaceSets`, sets by name, `metaData` | named faces become `nodeSets` **and** `surfaceSets` with the same name; named solids `elementSets` with a material per set | sets keyed by unique names, `[element, face]` rows; a `metaData['geometry']` slot (source, unit, entity type, axis, radius) saved with `SaveToFile`; set operations as in L5 |
 | L1, P2 interface dicts | an interface from a named surface set | `GetInterface` accepts a set name besides a node list; weights from the surface set's faces; an optional exact frame (cylinder axis) from `metaData['geometry']` instead of the fitted one |
 | L2 node selection | the geometric queries repeat the `GetNodesIn...` functions | L2 stays for meshes without geometry; the query names alike (`inBox`, `GetNodesInBox`); examples select by name where a geometry exists |
-| L4 surface patches | the patches of a mesh are the faces of a triangle `Geometry` | one segmentation code, used by both |
 | L7 NGsolve backend | `MeshFromGeometry(mesher='netgen')` gives a netgen mesh without NGsolve | the netgen mesh is kept privately, so that `backend='ngsolve'` builds its forms from the same mesh; `ImportMeshFromNGsolve` also fills `surfaceSets` from the boundary names |
 | S1, S2 importers | Abaqus `*Surface`, gmsh physical groups: the same named sets | one set structure for all sources; the gmsh mesher of `MeshFromGeometry` writes or reads `.msh` through S2's parser |
 | D7 of femPackage.md | gmsh as an optional mesher | D7 says "no dependency for the importers"; it stays for the file parsers, and is extended by: optional meshers imported at the point of use (G4) |
@@ -301,20 +300,22 @@ The tiers R and N are not coupled beyond the element sets with materials.
 
 ---
 
-## 9. Open decisions
+## 9. Decisions of the maintainer (2026-12-05)
 
-| # | question | recommendation |
+No plan step and no issue yet; the decisions hold for when the work is planned.
+
+| # | question | decision |
 |---|---|---|
 | G1 | name of the module | `exudyn.geometry` (section 5.1) |
-| G2 | primary backend | `netgen.occ`; it is already used, and covers STEP, names, queries, mass and TET10 in one package |
+| G2 | primary backend | `netgen.occ` first; the methods of `Geometry` as independent of the backend as possible (G3) |
 | G3 | a `Geometry` wrapper with an entity table, or the backend shapes directly | the wrapper: names, stable ids, `Describe` and errors are Exudyn's; the backend shape stays reachable as `geo.shape` |
-| G4 | gmsh as an optional mesher; FEM D7 extended to optional meshers at the point of use | yes, after the netgen path; never bundled (GPL) |
-| G5 | triangle meshes (STL) as a `Geometry` without B-rep, with segmented faces | yes; the STL readers stay in `graphics`, the mass properties move to the geometry module |
+| G4 | gmsh as an optional mesher; FEM D7 extended to optional meshers at the point of use | yes, together with FEM; never bundled (GPL) |
+| G5 | triangle meshes (STL) | not treated specially: a surface only; the STL readers and the mass properties stay in `graphics`; no segmentation into faces |
 | G6 | OCP shapes (build123d, CadQuery) as input | `FromOCP` through an in-memory BREP; OCP not a dependency |
-| G7 | STEP assemblies to multibody models (one body per part, joints from named faces) | later, after the single-part path; the same pattern as `urdfImport` |
+| G7 | STEP assemblies to multibody models (one body per part, joints from named faces) | yes, later, after the single-part path, the same pattern as `urdfImport`; not planned as a step yet |
 | G8 | the order of the two notes | the sets and `metaData['geometry']` of L5 and `GetInterface(name)` fixed in FEMredesign.md before L5 and L1 are built; `MeshFromGeometry` after L5 |
-| G9 | NVIDIA USD BRep and OpenUSD | no dependency now; an OpenUSD scene export is a note of its own; USD BRep looked at again when it has wheels for 3.11-3.15 |
-| G10 | where the tessellation for the renderer lives | `geo.GraphicsData()` in the geometry module, calling `graphics.FromPointsAndTrigs`; `graphics` does not import the geometry module |
+| G9 | NVIDIA USD BRep and OpenUSD | not planned, no dependency now |
+| G10 | where the tessellation for the renderer lives | `geo.GraphicsData()` in the geometry module, calling `graphics.FromPointsAndTrigs`; `graphics` does not import the geometry module; if the two would depend on each other, a third helper module in `misc` takes the shared part |
 | G11 | the persistent names | in the script (queries) and in STEP (`SaveSTEP`); no side file of names |
 
 ---
