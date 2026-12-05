@@ -1,8 +1,8 @@
 # Bifurcations, continuation and chaos
 
 A design note, proposed 2026-11-29: what Exudyn could offer for the analysis of nonlinear dynamics - bifurcation
-diagrams, the continuation of equilibria and periodic solutions with their stability, and a numerical measure of
-chaos. It is removed if the maintainer decides not to do it. The linearization about a steady motion is
+diagrams, the continuation of equilibria and periodic solutions with their stability - by shooting and by harmonic
+balance -, and a numerical measure of chaos. It is removed if the maintainer decides not to do it. The linearization about a steady motion is
 `mbs.ComputeLinearizedMotion` (#3811); this note builds on it but does not need it.
 
 ## 1. What exists
@@ -17,8 +17,9 @@ chaos. It is removed if the maintainer decides not to do it. The linearization a
 - `exudyn.signalProcessing.ComputeFFT`, sensors with `storeInternal`, `mbs.systemData.SetSystemState` and
   `GetSystemState` to run a simulation from a stored state.
 
-There is no continuation (arc length), no periodic solution as an unknown, no Floquet multipliers and no measure of
-chaos.
+There is no continuation (arc length), no periodic solution as an unknown (neither in time nor in the frequency
+domain), no frequency response of a nonlinear system other than by simulating every frequency into its steady state,
+no Floquet multipliers and no measure of chaos.
 
 ## 2. What the user has and wants
 
@@ -31,6 +32,10 @@ impacts, buckling structures. The questions are of three kinds:
 2. **Where are the equilibria and periodic solutions, and when do they lose stability?** Continuation: the branch
    followed through limit points, the stability along it, the points where it changes.
 3. **Is the motion chaotic?** A number that says so: the largest Lyapunov exponent, or a test on one signal.
+4. **What is the steady-state response to a periodic excitation, over the excitation frequency?** The nonlinear
+   frequency response curve with its folds and jumps - rotors with nonlinear bearings, friction dampers, gears,
+   joints with clearance, Duffing-type structures -, and the backbone curve of the free vibration. A time simulation
+   per frequency pays for the transient at every point and misses the unstable branch between the folds.
 
 ## 3. Proposal, in the order of use and effort
 
@@ -89,24 +94,92 @@ followed over $\lambda$. Feasible for small systems (up to some tens of states);
 switching points. Checked with the van der Pol oscillator and the forced Duffing oscillator (the frequency response
 with its fold points).
 
+### E. Periodic solutions by harmonic balance
+
+The standard method for the frequency response of nonlinear mechanical systems: the periodic solution is sought
+directly as a truncated Fourier series, so there is no transient and no time integration. For the excitation frequency
+$\omega$ and $H$ harmonics
+
+$$q(t) = a_0 + \sum_{k=1}^{H} \left( a_k \cos k\omega t + b_k \sin k\omega t \right),$$
+
+with $n(2H+1)$ unknowns $\hat{q} = (a_0, a_1, b_1, \dots)$ for $n$ coordinates. The residual of the equations of
+motion $r(q, \dot{q}, \ddot{q}, t) = M(q)\ddot{q} - f(q, \dot{q}, t)$ is projected onto the same harmonics (Galerkin),
+$R(\hat{q}, \omega) = 0$.
+
+**Alternating frequency-time (AFT) - how it fits Exudyn.** The nonlinear forces are not expanded analytically:
+$\hat{q}$ gives $q, \dot{q}, \ddot{q}$ at $N \ge 2H+1$ equidistant times of one period (typically $N = 4H$ against
+aliasing), the system residual is evaluated at each sample, and a discrete Fourier transform takes it back to the
+harmonics. The system is a black box at given $(q, \dot{q}, \ddot{q}, t)$, which is what Exudyn has: the coordinates
+are set in `mbs.systemData`, and the right-hand side and the mass matrix come from the solver functions that
+`ComputeLinearizedSystem` uses (`ComputeODE2RHS`, `ComputeMassMatrix`). So every item works, including user
+functions, connectors with nonlinear characteristics, FFRF and reduced-order bodies; the excitation is a load with a
+user function of $t$, and $\omega$ is set by the same `SetParameter(mbs, value)` as the parameter of A.
+
+**Jacobian.** Analytic from the time-domain tangents, no finite differences: with $\Gamma$ the matrix of the
+inverse DFT,
+$\partial R / \partial \hat{q} = \sum_j \Gamma_j^T \left( K_j \Gamma_j + \omega D_j \Gamma_j' + \omega^2 M_j \Gamma_j'' \right)$,
+where $K_j$, $D_j$, $M_j$ are the stiffness, damping and mass matrices at the sample $j$ (`ComputeJacobianODE2RHS`
+with its factors, `ComputeMassMatrix`) - the same quantities as the Newton iteration of the implicit solver.
+$\partial R / \partial \omega$ follows from the derivatives of $\Gamma'$ and $\Gamma''$ and, for the excitation, by a
+difference. The system has $n(2H+1)$ equations, dense for small $n$, block-sparse (scipy.sparse) for larger.
+
+**Continuation and stability.** The predictor and arc-length corrector of C follow $\hat{q}(\omega)$ through the
+folds of the frequency response; the same machinery gives the backbone curve (unforced, conservative, with $\omega$ an
+unknown and a phase condition as in D). The stability of a solution: Floquet multipliers by the monodromy matrix of D,
+started from $q(0)$ of the series (one period simulated per state, robust), or Hill's method from the eigenvalues of
+the harmonic Jacobian (no simulation, but the physical eigenvalues must be sorted out of $n(2H+1)$ ones) - Floquet
+first, Hill for larger systems.
+
+**What needs care in a multibody system.**
+- *Constraints*: the algebraic equations $g(q) = 0$ are balanced like the residual, the Lagrange multipliers are
+  expanded in harmonics too (the index of the DAE does not matter, nothing is integrated); for small models
+  alternatively the null-space elimination of `ComputeODE2Eigenvalues`.
+- *Rotating coordinates*: the angle of a rotor at speed $\Omega$ is not periodic; it is expanded as
+  $\Omega t + $ harmonics, with $\Omega$ given (forced) or an unknown.
+- *Nonsmooth forces* (impacts, stick-slip, clearance): AFT handles them, but the series converges slowly (Gibbs);
+  many harmonics or a regularized characteristic. Shooting (D) is the better method there.
+- *The number of harmonics*: checked by the energy in the highest harmonics, or by comparing $H$ and $2H$.
+
+**Shooting or harmonic balance.** Shooting (D) is exact in time and suits nonsmooth and strongly nonlinear systems,
+but costs one simulation per state for the Jacobian. Harmonic balance suits smooth, weakly to moderately nonlinear
+systems with many coordinates and the sweep over frequency - the usual case of rotors and structures - and is much
+cheaper per point. Both share the continuation of C and the Floquet multipliers of D.
+
+**Output.** The coefficients, the amplitude of every coordinate and harmonic over $\omega$, and the periodic solution
+as a time history of one period. It is written as a solution file, so that the sensors, the plots and the solution
+viewer show the periodic motion. Function: `exudyn.nonlinearDynamics.HarmonicBalance(mbs, SetParameter, omega,
+nHarmonics, ...)` for one point, and the continuation through `Continuation(...)` of C. Checked with the forced
+Duffing oscillator against shooting (D) and the time integration into the steady state, a Jeffcott rotor with a
+nonlinear bearing, and a constrained model (a crank mechanism with a nonlinear spring).
+
 ## 4. What is not proposed
 
 - An interface to external continuation packages (AUTO, MatCont, COCO): they need the vector field as a function of
   their own, which a multibody system with constraints and switching items is not; a dependency and its maintenance
   for few users.
+- Quasi-periodic solutions by harmonic balance with several base frequencies (two incommensurate excitations, a rotor
+  with its own speed and an external one): a torus of unknowns, for later if a case asks for it; the bifurcation
+  diagram of A shows such motions.
 - The full Lyapunov spectrum: needs the variational equations or $n$ neighbours, and the largest exponent answers the
   question "chaotic or not".
 
 ## 5. Proposed steps
 
-A new step RG13.16 *Nonlinear dynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation*, with
-sub-steps in the order of section 3: A and B first (small, Python, every model), then C, then D. Each with its test
-model and an example; the module `exudyn.nonlinearDynamics` is optional (numpy only; scipy where it is there).
+A new step of group RG13 *Nonlinear dynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation,
+periodic solutions* (the number RG13.16 proposed first is taken), with sub-steps in the order of section 3: A and B
+first (small, Python, every model), then C, then D and E, which share the continuation of C and the Floquet
+multipliers of D. Each with its test model and an example; the module `exudyn.nonlinearDynamics` is optional (numpy
+only; scipy where it is there).
 
 ## 6. Open decisions of the maintainer
 
-1. Whether to do it, and which of A to D.
+1. Whether to do it, and which of A to E.
 2. The name and place of the module (`exudyn.nonlinearDynamics`, or in `exudyn.processing` and
    `exudyn.signalProcessing`).
 3. For B, whether the neighbour is a second `mbs` in the same SystemContainer (simple, twice the memory) or one system
    switched between two stored states (half the memory, the states set every interval).
+4. For E, whether harmonic balance comes before shooting (D): it serves the frequency responses of rotors and
+   structures, the more common question, and its stability can start with Hill's method; or after D, reusing its
+   Floquet multipliers.
+5. For E, whether the AFT evaluation stays in Python (the system residual per sample through the solver functions; fine
+   for some hundred coordinates and tens of harmonics) or gets a C++ loop over the samples for large models.
