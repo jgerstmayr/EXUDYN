@@ -859,7 +859,7 @@ void CSystem::ComputeODE2SingleLoad(Index loadIndex, TemporaryComputationData& t
 }
 
 
-//! compute LTG for ODE2 loads; separate between ltg for equations (action) and dependent coordinates
+//! the generalized force on the coordinates of a body from the selected sources
 void CSystem::ComputeBodyGeneralizedForce(Index bodyNumber, Index sources, Vector& generalizedForce)
 {
 	const ArrayIndex& ltgBody = cSystemData.GetLocalToGlobalODE2()[bodyNumber];
@@ -911,7 +911,7 @@ void CSystem::ComputeBodyGeneralizedForce(Index bodyNumber, Index sources, Vecto
 		for (Index j = 0; j < cSystemData.GetCLoads().NumberOfItems(); j++)
 		{
 			ComputeODE2SingleLoadLTG(j, ltgEquations, ltgODE2, ltgODE1);
-			if (ActsOnBody(ltgODE2)) { ComputeODE2SingleLoad(j, temp, time, loads, false); }
+			if (ActsOnBody(ltgEquations)) { ComputeODE2SingleLoad(j, temp, time, loads, false); }
 		}
 		for (Index i = 0; i < ltgBody.NumberOfItems(); i++) { generalizedForce[i] += loads[ltgBody[i]]; }
 	}
@@ -1864,6 +1864,8 @@ void CSystem::ComputeObjectReactionForces(TemporaryComputationData& temp, Index 
 	localODE2.SetAll(0.);
 	if (!(filledJacobians & (JacobianType::AE_ODE2 + JacobianType::AE_ODE2_t))) { return; }
 	const ResizableMatrix& jacobian = ((filledJacobians & JacobianType::AE_ODE2) && !usesVelocityLevel) ? temp.localJacobianAE_ODE2 : temp.localJacobianAE_ODE2_t;
+	localODE2.SetNumberOfItems(jacobian.NumberOfColumns()); //the columns of the Jacobian: also a virtual Jacobian of a kinematic tree (SensorKinematicTree)
+	localODE2.SetAll(0.);
 	for (Index j = 0; j < jacobian.NumberOfColumns(); j++)
 	{
 		for (Index i = 0; i < jacobian.NumberOfRows(); i++) { localODE2[j] += lambda[ltgAE[i]] * jacobian(i, j); }

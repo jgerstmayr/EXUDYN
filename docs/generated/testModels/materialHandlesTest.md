@@ -118,6 +118,13 @@ Check(Refused(lambda: mbs.GetMaterialParameter(mSteel, MaterialSolidMooneyRivlin
       'the ID of another material type')
 Check(Refused(lambda: mbs.GetMaterialParameter(mSteel, ObjectMassPoint.parameterIDs.mass), exu.ExudynValueError),
       'the ID of an item')
+#a refused change changes nothing: neither the keys before the refused one nor the group parameters before it
+Check(Refused(lambda: mbs.ModifyMaterial(mSteel, {'density': 1000., 'unknownKey': 3}), exu.ExudynValueError)
+      and mSteel.density == 7850, 'a refused ModifyMaterial')
+Check(Refused(lambda: mbs.SetMaterialParameter(mSteel, 'damping', {'alpha': 5., 'beta': -1}), exu.ExudynValueError)
+      and mSteel.damping.alpha == 0.5, 'a refused group')
+#== and hash of the handles: by number and system
+Check(mSteel == nSteel and mSteel != mRubber and mSteel == 0 and hash(mSteel) == hash(0), '== and hash of material handles')
 
 #a block of tetrahedra under gravity, clamped at x = 0, solved again with the stiffness doubled through the handle
 fem = FEMinterface()

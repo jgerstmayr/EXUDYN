@@ -59,13 +59,16 @@ const char* ParameterName(const ParameterIDTable& table, Index number)
 	return "";
 }
 
-STDstring ParameterNames(const ParameterIDTable& table)
+STDstring ParameterNames(const ParameterIDTable& table, Index endNumber, bool topLevelOnly)
 {
 	STDstring names;
-	for (Index number = 0; number < table.numberOfParameters; number++)
+	if (endNumber < 0) { endNumber = table.numberOfParameters; }
+	for (Index number = 0; number < endNumber; number++)
 	{
-		if (number != 0) { names += ", "; }
-		names += ParameterName(table, number);
+		const char* name = ParameterName(table, number);
+		if (topLevelOnly && std::strchr(name, '.') != nullptr) { continue; }
+		if (names.size()) { names += ", "; }
+		names += name;
 	}
 	return names;
 }

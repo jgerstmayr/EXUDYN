@@ -50,14 +50,11 @@ Real ComputeFrictionForce(Real relPos, Real relVel, Real lastStickPos, Real last
                     parameters.exponentialDecayStatic, parameters.frictionProportionalZone);
 
                 forceError += fabs(frictionForce) - fabs(stribeck);
-                //newStateFriction = EXUstd::SignReal(relVel)*fabs(stribeck); //switch to slipping
                 newStateFriction = stribeck; //switch to slipping
             }
             else //stay at stick
             {
-                //pout << "case stick: force=" << frictionForce << "\n";
                 newStateFriction = 0; //update in any case, to have correct value of friction in state variable
-                //pout << "case stick: force=" << frictionForce << "\n";
             }
         }
     }
@@ -380,8 +377,8 @@ Real CObjectConnectorCoordinateSpringDamperExt::PostNewtonStep(const MarkerDataS
         ComputeLimitStops(relPos, relVel, data[2], 0., parameters, newState, discontinuousError);
         RecommendStepToSwitch(dataStartOfStep[2], newState, relVel, stepSize, recommendedStepSize);
         if (impactModel && data[2] == 0 && newState != 0) { data[dataIndexImpactVelocityLimitStops] = fabs(relVel); }
+        data[2] = newState;
     }
-    data[2] = newState;
 
     if (parameters.backlash != 0)
     {

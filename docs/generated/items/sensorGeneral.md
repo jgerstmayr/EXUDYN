@@ -44,7 +44,7 @@ an error of `mbs.Assemble()` otherwise; the `mbs.Get...Output` functions do not 
 `mbs.GetSensorValues` continues from the last row without storing.
 
 - The item must turn less than half a turn between two writes (`solution.sensors.writePeriod`), better
-less than a quarter turn: a change of more than $\pi/2$ gives the warning `sensor.continuousRotation`,
+less than a quarter turn: a change of more than $\pi/2$ gives the warning `sensor.rotationVectorWritePeriod`,
 which therefore fires for rotations of $\pi/2$ to $3\pi/2$ per write; a rotation of more than $\pi$ is
 taken for the shorter one the other way round.
 - A simulation starts from the principal value, $|\boldsymbol{\theta}| \le \pi$, unless

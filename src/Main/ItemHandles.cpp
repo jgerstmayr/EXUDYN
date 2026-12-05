@@ -3,7 +3,7 @@
 * @details		Details:
 				- docs/dev/design/itemHandles.md, section 3
 				- here: the parameters as attributes (__getattr__, __setattr__), mainSystem, typeName, ==, hash;
-				  the functions of the handles that call MainSystem (GetDict, GetOutput, ...) are in
+				  the functions of the handles that call MainSystem (GetItemDict, GetOutput, ...) are in
 				  python/exudyn/misc/itemHandles.py
 *
 * @author		Gerstmayr Johannes
@@ -83,7 +83,7 @@ namespace
 		{
 			return self.GetIndex() == py::cast<Index>(py::int_(other));
 		}
-		throw py::type_error(STDstring(className) + " == " + STDstring(py::str(Py_TYPE(other.ptr())->tp_name)) +
+		throw py::type_error(STDstring(className) + " == " + STDstring(py::str(py::type::handle_of(other).attr("__name__"))) +
 			": an index compares with an index of the same kind (" + className + "), with an int or with None");
 	}
 
@@ -137,9 +137,8 @@ namespace
 		Index number = ParameterNumberFromName(table, name);
 		if (number < 0 || number >= table.firstVisualizationParameter)
 		{
-			STDstring names;
-			for (Index i = 0; i < table.firstVisualizationParameter; i++) { names += (i ? ", " : "") + STDstring(ParameterName(table, i)); }
-			throw py::attribute_error(STDstring(table.typeName) + " has no parameter '" + name + "'; its parameters are: " + names +
+			throw py::attribute_error(STDstring(table.typeName) + " has no parameter '" + name + "'; its parameters are: " +
+				ParameterNames(table, table.firstVisualizationParameter) +
 				"; the visualization parameters are attributes of .visualization");
 		}
 		return number;
@@ -193,13 +192,8 @@ namespace
 		Index number = (name.find('.') == STDstring::npos) ? ParameterNumberFromName(table, name) : -1;
 		if (number < 0)
 		{
-			STDstring names;
-			for (Index i = 0; i < table.numberOfParameters; i++)
-			{
-				const char* path = ParameterName(table, i);
-				if (std::strchr(path, '.') == nullptr) { names += (names.size() ? ", " : "") + STDstring(path); }
-			}
-			throw py::attribute_error(STDstring(table.typeName) + " has no parameter '" + name + "'; its parameters are: " + names +
+			throw py::attribute_error(STDstring(table.typeName) + " has no parameter '" + name + "'; its parameters are: " +
+				ParameterNames(table, -1, true) +
 				"; the parameters of a group are attributes of the group, mSteel.damping.beta");
 		}
 		return number;

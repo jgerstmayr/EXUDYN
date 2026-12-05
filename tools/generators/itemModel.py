@@ -585,7 +585,7 @@ def OutputVariableNames(definition):
 parameterIDFactor = 1024
 #the attributes and functions of the item handles: no parameter may have their names; 'name' is a parameter of every
 #item and means the same
-reservedHandleNames = ['typeName', 'mainSystem', 'visualization', 'createInfo', 'index', 'GetDict', 'GetOutput',
+reservedHandleNames = ['typeName', 'mainSystem', 'visualization', 'createInfo', 'index', 'GetItemDict', 'GetOutput',
                        'GetOutputBody', 'Inspect', 'ComputeItem', 'GetStoredData', 'GetValues', 'GetIndex', 'SetIndex',
                        'GetTypeString']
 

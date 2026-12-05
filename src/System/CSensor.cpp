@@ -134,7 +134,7 @@ void CSensor::SetStoredDataRow(Index index, const Vector& row)
 			EXUstd::ToString(storage.NumberOfColumns()) + " (the time and the values of the sensor)", PyErrorType::valueError);
 		return;
 	}
-	if (index < -rows)
+	if (index < -EXUstd::Maximum(rows, (Index)1)) //-1 of no rows appends
 	{
 		ReleaseInternalStorage();
 		PyError("SetSensorStoredData: index " + EXUstd::ToString(index) + " is out of range for " + EXUstd::ToString(rows) +
@@ -151,9 +151,10 @@ void CSensor::SetStoredDataRow(Index index, const Vector& row)
 	ReleaseInternalStorage();
 }
 
-void CSensor::StartContinuation()
+void CSensor::StartContinuation(bool append)
 {
 	continuationStart.SetNumberOfItems(0);
+	if (append) { storedDataSetByUser = false; return; } //appending continues from the stored rows
 	LockInternalStorage();
 	const ResizableMatrix& storage = internalStorage;
 	if (storedDataSetByUser && storage.NumberOfRows() != 0)

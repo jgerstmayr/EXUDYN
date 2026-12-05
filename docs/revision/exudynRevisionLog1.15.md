@@ -2306,3 +2306,62 @@ RG4.60 to RG4.69.
   examples of the two markers (0.3, 2.0). createJointAxisFeaturesTest.py: the refusal of a marker in itemNumbers
   replaced by that of a position marker, its result unchanged.
 - The type numbers of the items after the new markers moved by 2 (the parameter IDs are generated with them).
+
+<a id="rg9-cleanup"></a>
+### RG9 closed — the cleanup review of the group (2026-12-05, sub-agents)
+
+- The sensors (RG9.20 to RG9.24), the item and material handles (RG9.25, RG9.26) and the connector and joint axis
+  (RG9.27 to RG9.30) read once more by three agents; each finding checked in the code, the fixes made, built and
+  tested here. Changed:
+  - SetSensorStoredData with -1 on a sensor without rows appends, as documented (it raised an IndexError); a row set
+    before a simulation with `solution.sensors.append` no longer makes the next simulation without append continue
+    from the last row of the appending one (`CSensor::StartContinuation(append)` at every start but a restart). The
+    warning of a RotationVector sensor written too seldom is `sensor.rotationVectorWritePeriod` (it carried the name of
+    the removed parameter continuousRotation; not released). sensorContinuousRotationTest checks both, 104.4985786922055
+    to 106.49857869220553.
+  - SensorBody: the loads are selected by the coordinates they act on, not by those they depend on (the same result,
+    fewer loads evaluated); the reaction forces of the constraints on a kinematic tree by `CSystem::
+    ComputeObjectReactionForces`, which sizes the result by the columns of the Jacobian (a copy in CObjectKinematicTree
+    before); `forceSources` names ForceLocal and TorqueLocal.
+  - A material change is all or nothing: ModifyMaterial, SetMaterialParameter and the handles that raise leave the
+    material unchanged (they had set the keys before the refused one, without the change counter, so the solids kept
+    their data); materialHandlesTest checks it and == and hash of the material handles, the result unchanged.
+  - Handles: `ParameterNames(table, endNumber, topLevelOnly)` the one list of names for the messages (three loops
+    before); `HasValidSystem` removed (unused); the generator reserves `GetItemDict` (it reserved the old `GetDict`);
+    the error of == names the type without its module; `_StoreCreateInfo` below the matrix helpers, which have their
+    note and decorator back.
+  - JointAxisFeatures refuses limits without `limitsStiffness`, a backlash without `backlashStiffness`, dry friction of
+    the bristle model without `stickingStiffness` (Assemble refused it with the names of the connector) and a
+    `viscousFriction` alone, which the connector ignores without dry friction or `frictionProportionalZone` (it is the
+    damping); the class docstring names the markers between rigid markers. createJointAxisFeaturesTest 14.718413210981803
+    to 18.718413210981804 (four refusals). The connector refuses `restitutionCoefficient=0` with
+    GonthierCarvalhoMartins (it threw at the first contact); its limit-stop state is written only with limit stops;
+    dead comments removed; its examples name jointAxisFeatures.py.
+  - Texts: the joint rotations of the joint pages name MarkerRelativeRotationCoordinate and `axisFeatures` as the
+    shortest route; internals/robotics.md one connector per joint by JointAxisFeatures; comments of the data
+    coordinates and the marker message.
+- Gates: build, regeneration, the serial suite, pytest, docs; the fast module: suite and performance tests, the AVX2
+  references recorded again (createJointAxisFeaturesTest, stale since #3886, jointAxisFeaturesMarkersTest new,
+  sensorContinuousRotationTest, robotFrictionEndStopsTest at 1e-13); the performance tests with the regular module.
+- Proposed as issues, not raised yet:
+  1. The design notes that have served: itemHandles.md (decided and built; two open points, the symbolic
+     ItemParameter and the deprecation of returnDict; it states an attribute cache and `mbs.objects[i]` that do not
+     exist) into docs/dev/internals/itemHandles.md with the 17 code references; connectorBacklash.md (all done, 8.1
+     and 8.3 contradict 8.5) into docs/dev/internals/jointAxisFeatures.md; continuousRotation.md removed, its section 4
+     (ObjectJointGenericExt) an issue of its own.
+  2. A material group kept over mbs.Reset() writes into the material that has its number now (MaterialGroup binds
+     the functions of mbs, the token is not checked; decision 8 of itemHandles.md says "not checked").
+  3. The rest of PostDiscontinuousIterationStep: CSystem::PostDiscontinuousIterationStep, the virtual of
+     CObjectConnector and its entry of itemFunctions.py, which nothing calls (RG9.25 kept them).
+  4. #3810 publishes in CHANGELOG.md `continuousRotation=True` and SetSensorContinuousReference, which #3824 replaced
+     before the release: its releaseNotes emptied or the issue closed as superseded, through the tracker.
+  5. sensorContinuousRotationTest.py renamed to sensorRotationVectorTest.py, after the output it tests.
+  6. One header of the four relative coordinate markers: the angle with its continuation and PostNewtonStep, the
+     Jacobian projected on the axis, the drawing of the two points (about 60 lines twice).
+  7. ObjectConnectorCoordinateSpringDamperExt ignores viscousFrictionFactor without dry friction and
+     frictionProportionalZone=0; the contact items accept restitutionCoefficient=0, which GonthierCarvalhoMartins
+     refuses at the first contact; the robots return the one connector of a joint as jointFrictionList and
+     jointEndStopList (a jointConnectorList).
+  8. SensorBody evaluates all objects, loads and GeneralContacts with two vectors of the system size per sensor and
+     evaluation (the list of the acting items at Assemble, as RG9.20 planned); tests of MarkerKinematicTreeRigid in
+     the relative coordinate markers and of createInfo after a deletion.

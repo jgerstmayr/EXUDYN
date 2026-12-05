@@ -198,7 +198,22 @@ public:
 	//! set the parameter of this number to value, a group from its dictionary; increments the change counter
 	void SetParameterByNumber(Index number, const py::handle& value)
 	{
-		SetValue(number, value);
+		ChangeOrRestore([&]() { SetValue(number, value); });
+	}
+
+	//! run a change of the material: all of it and the change counter incremented, or, if it raises, nothing
+	template<typename Function>
+	void ChangeOrRestore(const Function& change)
+	{
+		CMaterial saved = *cMaterial;
+		STDstring savedName = name;
+		try { change(); }
+		catch (...)
+		{
+			*cMaterial = saved;
+			name = savedName;
+			throw;
+		}
 		cMaterial->changeCounter++;
 	}
 
@@ -251,6 +266,13 @@ public:
 	//! set the material from a dictionary; keys not given keep their values; increments the change counter
 	void SetWithDictionary(const py::dict& d)
 	{
+		ChangeOrRestore([&]() { SetValuesFromDictionary(d); });
+	}
+
+protected:
+	//! the keys of the dictionary set one by one, without the change counter
+	void SetValuesFromDictionary(const py::dict& d)
+	{
 		if (d.contains("name")) { name = py::cast<STDstring>(d["name"]); }
 		if (d.contains("materialType"))
 		{
@@ -265,21 +287,13 @@ public:
 			Index number = (key.find('.') == STDstring::npos) ? ParameterNumberFromName(*parameterIDTable, key) : -1;
 			if (number < 0)
 			{
-				STDstring keys;
-				for (Index i = 0; i < parameterIDTable->numberOfParameters; i++)
-				{
-					const char* path = ParameterName(*parameterIDTable, i);
-					if (std::strchr(path, '.') == nullptr) { keys += (keys.size() ? ", " : "") + STDstring(path); }
-				}
 				CHECKandTHROWstring(("material '" + name + "' (" + materialType + "): unknown parameter '" + key
-					+ "'; the parameters: " + keys).c_str(), ExudynValueError);
+					+ "'; the parameters: " + ParameterNames(*parameterIDTable, -1, true)).c_str(), ExudynValueError);
 			}
 			SetValue(number, item.second);
 		}
-		cMaterial->changeCounter++;
 	}
 
-protected:
 	//! set the parameter of this number to value, without the change counter
 	void SetValue(Index number, const py::handle& value)
 	{

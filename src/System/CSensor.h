@@ -187,9 +187,10 @@ public:
 	//! the end appends the row; the row is the value a RotationVector continues from (MainSystem.SetSensorStoredData)
 	void SetStoredDataRow(Index index, const Vector& row);
 
-	//! at the start of a simulation that does not append to the stored data: the last row set by SetStoredDataRow
-	//! becomes the value from which RotationVector continues, the rows of the last simulation are removed by the solver
-	void StartContinuation();
+	//! at the start of a simulation (not a restart): without append the last row set by SetStoredDataRow becomes the
+	//! value from which RotationVector continues, the rows of the last simulation are removed by the solver; with append
+	//! the stored rows continue, and a row set before counts only for this simulation
+	void StartContinuation(bool append);
 
 	//! read access to internal storage
 	virtual const ResizableMatrix& GetInternalStorage() const { return internalStorage; }

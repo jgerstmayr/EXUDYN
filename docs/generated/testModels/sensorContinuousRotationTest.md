@@ -21,7 +21,7 @@ You can view and download this file on Github: [sensorContinuousRotationTest.py]
 #               servo-constraint), its torque J*a;
 #           (d) a second simulation starts from the principal value, from a row set by SetSensorStoredData, or
 #               continues the stored rows with solution.sensors.append;
-#           (e) a write period too long for the rotation gives the warning sensor.continuousRotation; the index of
+#           (e) a write period too long for the rotation gives the warning sensor.rotationVectorWritePeriod; the index of
 #               SetSensorStoredData counts as for a Python list; RotationVector needs storeInternal and is refused by
 #               the Get...Output functions.
 #           The result is the number of checks that pass plus the final angles.
@@ -168,6 +168,7 @@ exu.Print('(d) continued from SetSensorStoredData: angle at the end', dataBody3[
           Phi(tEnd+1), ', largest error', errorBody3)
 checks += [errorBody3 < 1e-4*Phi(tEnd+1), dataBody3[0,0] == tEnd + 0.5]
 
+mbs.SetSensorStoredData(sBody, -1, list(dataBody3[-1])) #a row set before appending counts for that simulation only
 simulationSettings.solution.sensors.append = True
 Continue(tEnd + 1, tEnd + 1.5)
 simulationSettings.solution.sensors.append = False
@@ -175,13 +176,17 @@ dataBody4 = mbs.GetSensorStoredData(sBody)
 checks += [len(dataBody4) > len(dataBody3), np.max(np.abs(dataBody4[:,3] - Phi(dataBody4[:,0]))) < 1e-4*Phi(tEnd+1.5)]
 
 #(e) a write period too long: the joint turns about 3 rad between two writes
-warningsBefore = exu.diagnostics.warnings.counts.get('sensor.continuousRotation', 0)
+warningsBefore = exu.diagnostics.warnings.counts.get('sensor.rotationVectorWritePeriod', 0)
 simulationSettings.solution.sensors.writePeriod = 0.11 #the joint turns about pi between two writes; the warning fires for pi/2 to 3 pi/2
 Continue(tEnd + 1.5, tEnd + 2)
 simulationSettings.solution.sensors.writePeriod = 0.01
-checks += [exu.diagnostics.warnings.counts.get('sensor.continuousRotation', 0) > warningsBefore]
+checks += [exu.diagnostics.warnings.counts.get('sensor.rotationVectorWritePeriod', 0) > warningsBefore]
+checks += [abs(mbs.GetSensorStoredData(sBody)[0,3]) <= np.pi] #without append from the principal value again
 
-#the index of SetSensorStoredData as for a list: replace row 0 and the last row, append beyond the end
+#the index of SetSensorStoredData as for a list: replace row 0 and the last row, append beyond the end; -1 of no rows appends
+sEmpty = mbs.AddSensor(SensorBody(bodyNumber=bFree, storeInternal=True, outputVariableType=OVT.Position))
+mbs.SetSensorStoredData(sEmpty, -1, [0, 1, 2, 3])
+checks += [mbs.GetSensorStoredData(sEmpty).shape == (1, 4)]
 nRows = len(mbs.GetSensorStoredData(sSpin[0]))
 mbs.SetSensorStoredData(sSpin[0], 0, [0, 1, 2, 3])
 mbs.SetSensorStoredData(sSpin[0], -1, [9, 4, 5, 6])

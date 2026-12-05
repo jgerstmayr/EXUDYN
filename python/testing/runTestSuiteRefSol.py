@@ -236,7 +236,7 @@ def TestExamplesReferenceSolution():
         'coordinateSpringDamperExtStopsNoPullTest.py':4.005042456633939, #new 2026-12-04: a damped limit stop and a damped flank release at zero force, the rebound velocity against the Kelvin-Voigt contact (#3873)
         'coordinateSpringDamperExtPostNewtonUserFunctionTest.py':6.762964784563945, #new 2026-12-04: custom limit stops by springForceUserFunction and postNewtonStepUserFunction, Python and symbolic, against the built-in ones (#3874)
         'coordinateSpringDamperExtImpactModelTest.py':12.027286825237871, #new 2026-12-04: the impact models of the limit stops and the flanks, the rebound velocity ratio is the restitution coefficient (#3876)
-        'createJointAxisFeaturesTest.py':14.718413210981803, #new 2026-12-04: JointAxisFeatures in CreateRevoluteJoint, CreatePrismaticJoint and CreateGenericJoint against the hand-built items, the refusals (#3877); 2026-12-04: a limit on one side, the universal joint, AddJointAxisFeatures (#3886)
+        'createJointAxisFeaturesTest.py':18.718413210981804, #2026-12-05: four refusals more, of limits, backlash and dry friction without contact stiffness and of a viscous friction alone (RG9 cleanup), before 14.718413210981803; new 2026-12-04: JointAxisFeatures in CreateRevoluteJoint, CreatePrismaticJoint and CreateGenericJoint against the hand-built items, the refusals (#3877); 2026-12-04: a limit on one side, the universal joint, AddJointAxisFeatures (#3886)
         'jointAxisFeaturesMarkersTest.py':1.5484633572393685, #new 2026-12-04: JointAxisFeatures of joints given by rigid markers, MarkerRelativeRotationCoordinate and MarkerRelativeTranslationCoordinate, on a reduced flexible rotor (#3887)
         'interfaceNodesOnLineTest.py':9.019587434407653, #new 2026-11-29: interface nodes on a line or one node refused by RBE2, RBE3 and MarkerSuperElementRigid, a block hinged on an edge (#3793)
         'interfaceSharedNodesTest.py':2.993167131169858, #new 2026-11-29: RBE3 interfaces that share nodes, the constraints of the static modes, the reduced body against the full mesh; RBE2 refuses them (#3793)
@@ -367,7 +367,7 @@ def TestExamplesReferenceSolution():
         'processingOptimizationTest.py':28.617331780049835, #new 2026-11-30: processing.Minimize and GeneticOptimization on problems with a known optimum, the bounds clamped (#3805)
         'roboticsMobileKinematicsTest.py':21.7953301691796, #2026-12-04: the constraints scaled by the stiffness of the coordinates in the implicit solvers (#3867), before 21.79533016917944; 2026-12-02: the friction of the rolling discs of the pressing force only (#3850), before 21.799211501806262; new 2026-11-30: robotics.mobile.MobileKinematics against the closed form of the rollers and a simulated platform (#3805)
         'bicycleLinearizationTest.py':-53.80941279423469, #2026-11-30: mbs.ComputeLinearizedMotion, the benchmark bicycle linearized about its steady motion against the eigenvalues of Meijaard et al. 2007 (#3807, #3811)
-        'sensorContinuousRotationTest.py':104.4985786922055, #2026-12-04: the constraints scaled by the stiffness of the coordinates in the implicit solvers (#3867), before 104.49857869220419; 2026-12-01: RotationVector sensors over several turns, SetSensorStoredData, MarkerBodiesRelativeRotationCoordinate and a servo-constraint (#3824)
+        'sensorContinuousRotationTest.py':106.49857869220553, #2026-12-05: two checks more, SetSensorStoredData of -1 on a sensor without rows and the start after an appending simulation (RG9 cleanup), before 104.4985786922055; 2026-12-04: the constraints scaled by the stiffness of the coordinates in the implicit solvers (#3867), before 104.49857869220419; 2026-12-01: RotationVector sensors over several turns, SetSensorStoredData, MarkerBodiesRelativeRotationCoordinate and a servo-constraint (#3824)
         'serialRobotMultiTurnTest.py':27.850683698238335, #2026-12-02: the control starts at the trajectory (#3842), before 27.850683892215496; 2026-12-01: two UR5 with axes turning several times, controlled by torsional and by coordinate spring-dampers, RotationVector sensors (#3825)
         'interfaceGenericODE2Test.py':3.01289367953299, #2026-12-03: the static solver scales the constraint equations for the sparse LU (#3863), before 3.0128936795319117; new 2026-12-01: MarkerSuperElementInterface on ObjectGenericODE2, two linear blocks joined by ObjectJointInterface and ObjectConnectorInterfaceSpringDamper against one (#3827)
         'femEmbeddedPointTest.py':1.597473020666507, #new 2026-12-01: FEMinterface.GetEmbeddedPoint, points inside a Tet4 and a Tet10 mesh as MarkerSuperElementPosition, the bending line of a block (#2980)
@@ -1043,7 +1043,7 @@ def AVX2ReferenceSolutionUpdate():
         'contactBeamImpactTest.py':                8.700239,                  #drift 2.2e-04
         'sphereTriangleTest2.py':                  4.179975196100511,         #drift 1.5e-04
         'explicitSolversPostNewtonTest.py':        4.557770844507367,         #drift 1.1e-04
-        'createJointAxisFeaturesTest.py':          15.181751266976914,        #drift 2.2e-05; stale since #3886 (new cases), to be recorded again by the fast-module suite
+        'createJointAxisFeaturesTest.py':          18.718435372860323,        #drift 2.2e-05
         'contactSphereSphereTest.py':              0.4113703289637088,        #drift 3.0e-06
         'restartFileTest.py':                      -2.931848,                 #drift 1.0e-06
         'generalContactImplicit1.py':              0.7758156549599001,        #drift 8.9e-08
@@ -1051,6 +1051,7 @@ def AVX2ReferenceSolutionUpdate():
         'createSphereTriangleContact.py':          4.838926121418758,         #drift 2.8e-08
         'coordinateSpringDamperExt.py':            17.49830283328239,         #drift 2.8e-08
         'createSphereQuadContact.py':              1.1244630032585012,        #drift 1.9e-08
+        'jointAxisFeaturesMarkersTest.py':         1.548463342090983,         #drift 1.5e-08
         'computeItemTest.py':                      71.26280786192554,         #drift 4.6e-09
         'rollingDiscTangentialForces.py':          1.0342017408763016,        #drift 4.0e-09
         'helicalJointTest.py':                     62.32477542985392,         #drift 1.4e-09
@@ -1079,8 +1080,8 @@ def AVX2ReferenceSolutionUpdate():
         'generalContactSpheresTest.py':            -1.1138547720263723,       #drift 6.3e-13
         'markerSuperElementRigidSolidTest.py':     2.1942531395840077,        #drift 4.9e-13
         'contactCylinderCylinderRollingTest.py':   6.3212970149266,           #drift 4.5e-13
-        'sensorContinuousRotationTest.py':         104.49857869220587,        #drift 3.7e-13
         'rollingCoinTest.py':                      1.0681869706812361,        #drift 3.4e-13
+        'sensorContinuousRotationTest.py':         106.49857869220587,        #drift 3.4e-13
         'coordinateVectorNumericalJacobianTest.py': 0.7921083921835432,        #drift 3.1e-13
         'ObjectJointGeneric.py':                   -3.1340201971054027,       #drift 3.0e-13
         'sphericalJointTest.py':                   4.409080445924361,         #drift 2.9e-13
@@ -1090,10 +1091,10 @@ def AVX2ReferenceSolutionUpdate():
         'interfaceGenericODE2Test.py':             3.012893679532818,         #drift 1.7e-13
         'revoluteJointPrismaticJointTest.py':      1.2538806796370445,        #drift 1.7e-13
         'femEmbeddedPointTest.py':                 1.5974730206663819,        #drift 1.3e-13
+        'robotFrictionEndStopsTest.py':            11.670965062986195,        #drift 1.0e-13
         'symbolicItemOutputTest.py':               3.4207948324001975,        #drift 9.6e-14
         'carRollingDiscTest.py':                   -0.2394004880420017,       #drift 9.4e-14
         'genericODE2test.py':                      0.03604546349916921,       #drift 8.0e-14
-        'robotFrictionEndStopsTest.py':            11.670965062986092,        #drift 7.1e-14
         'ANCFcable2DuserFunction.py':              0.6015588367721201,        #drift 5.9e-14
         'masslessBodiesTest.py':                   -2.982326245562857,        #drift 5.8e-14
         'geometricallyExactBeam2DquadraticTest.py': 0.7426300926714134,        #drift 5.6e-14

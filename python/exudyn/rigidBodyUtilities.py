@@ -1241,9 +1241,10 @@ class InertiaCylinder(RigidBodyInertia):
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class JointAxisFeatures:
     """the drive, limits, backlash and friction of the free axis of a joint, the argument axisFeatures of
-    mbs.CreateRevoluteJoint, mbs.CreatePrismaticJoint and mbs.CreateGenericJoint; the Create function adds the joint
-    coordinate (MarkerBodiesRelativeRotationCoordinate or MarkerBodiesRelativeTranslationCoordinate, with a data node
-    continuing the angle), one ObjectConnectorCoordinateSpringDamperExt between it and a ground coordinate for the
+    mbs.CreateRevoluteJoint, mbs.CreatePrismaticJoint and mbs.CreateGenericJoint (and of AddJointAxisFeatures); the
+    Create function adds the joint coordinate (MarkerBodiesRelativeRotationCoordinate or
+    MarkerBodiesRelativeTranslationCoordinate between two bodies, MarkerRelativeRotationCoordinate or
+    MarkerRelativeTranslationCoordinate where a rigid marker is given, with a data node continuing the angle), one ObjectConnectorCoordinateSpringDamperExt between it and a ground coordinate for the
     spring-damper, the limits, the backlash and the friction, and an ObjectConnectorCoordinate for the servo constraint;
     the field names are those of the joint, each names the parameter of the item it sets; the values are checked as the
     items check them
@@ -1269,7 +1270,7 @@ class JointAxisFeatures:
                  frictionProportionalZone=0., stickingStiffness=0., stickingDamping=0.,
                  servoOffsetUserFunction=0, servoOffsetUserFunction_t=0):
         """the features of one joint axis; the joint coordinate q is the angle (revolute) or the translation
-        (prismatic) of body 1 relative to body 0, 0 in the reference configuration
+        (prismatic) of body 1 or marker 1 relative to body 0 or marker 0, 0 in the reference configuration
 
         Args:
             stiffness: the stiffness of the axis, acting against q - offset (connector: stiffness)
@@ -1278,20 +1279,20 @@ class JointAxisFeatures:
             velocityOffset: the set value of the velocity of q of the damper (connector: velocityOffset)
             limitsLower: the lower limit of q, None for none; a limit on one side only is given by the other None, which the connector gets as -exudyn.cMath.maxFloat (connector: limitStopsLower, useLimitStops)
             limitsUpper: the upper limit of q, None for none; None with limitsLower is exudyn.cMath.maxFloat for the connector (connector: limitStopsUpper)
-            limitsStiffness: the contact stiffness of the limits (connector: limitStopsStiffness)
+            limitsStiffness: the contact stiffness of the limits, larger than 0 with limits (connector: limitStopsStiffness)
             limitsDamping: the contact damping of the limits (connector: limitStopsDamping)
             backlash: the width of a play about the offset, 0 for none (connector: backlash)
-            backlashStiffness: the contact stiffness of the flanks of the play (connector: backlashStiffness)
+            backlashStiffness: the contact stiffness of the flanks of the play, larger than 0 with a backlash (connector: backlashStiffness)
             backlashDamping: the contact damping of the flanks (connector: backlashDamping)
             impactModel: the contact law of the limits and the flanks, an exu.ContactImpactModel or 0, 1, 2 (connector: impactModel)
             restitutionCoefficient: the coefficient of restitution of the impact models, 0 < value <= 1 (connector: restitutionCoefficient)
             minimumImpactVelocity: the lower bound of the impact velocity of the impact models (connector: minimumImpactVelocity)
             dynamicFriction: the dry friction force or torque when sliding (connector: dynamicFrictionForce)
             staticFriction: the static friction offset, added to dynamicFriction at rest (connector: staticFrictionOffsetForce)
-            viscousFriction: the viscous friction factor when sliding (connector: viscousFrictionFactor)
+            viscousFriction: the viscous friction factor when sliding, with dynamicFriction, staticFriction or frictionProportionalZone; alone it is the damping (connector: viscousFrictionFactor)
             exponentialDecayStatic: the velocity of the exponential decay of staticFriction (connector: exponentialDecayStatic)
             frictionProportionalZone: 0 for the bristle model with stickingStiffness (for implicit solvers), else the regularized friction of this velocity zone (connector: frictionProportionalZone)
-            stickingStiffness: the stiffness of the bristle model when sticking (connector: stickingStiffness)
+            stickingStiffness: the stiffness of the bristle model when sticking, larger than 0 with dry friction and frictionProportionalZone=0 (connector: stickingStiffness)
             stickingDamping: the damping of the bristle model when sticking (connector: stickingDamping)
             servoOffsetUserFunction: a function UF(mbs, t, itemNumber, offset) of the set value of q, which adds a servo constraint holding q at UF; its Lagrange multiplier is the drive force or torque; not with limits or backlash (constraint: offsetUserFunction)
             servoOffsetUserFunction_t: the time derivative of servoOffsetUserFunction, for the velocity level of the solvers (constraint: offsetUserFunction_t)
@@ -1361,6 +1362,17 @@ class JointAxisFeatures:
                                  'a backlash needs the PD servo (stiffness, damping and offset), whose set value the play surrounds')
         elif self.servoOffsetUserFunction_t not in (None, 0):
             raise ValueError('ERROR in ' + where + ' in argument servoOffsetUserFunction_t: it needs servoOffsetUserFunction')
+        if self.HasLimits() and self.limitsStiffness == 0:
+            raise ValueError('ERROR in ' + where + ' in argument limitsStiffness: limits need a contact stiffness larger than 0')
+        if self.backlash != 0 and self.backlashStiffness == 0:
+            raise ValueError('ERROR in ' + where + ' in argument backlashStiffness: a backlash needs a contact stiffness of its flanks larger than 0')
+        dryFriction = self.dynamicFriction != 0 or self.staticFriction != 0
+        if dryFriction and self.frictionProportionalZone == 0 and self.stickingStiffness == 0:
+            raise ValueError('ERROR in ' + where + ' in argument stickingStiffness: the bristle friction model (frictionProportionalZone=0) '
+                             'needs stickingStiffness larger than 0')
+        if self.viscousFriction != 0 and not dryFriction and self.frictionProportionalZone == 0:
+            raise ValueError('ERROR in ' + where + ' in argument viscousFriction: the viscous friction acts together with the dry friction '
+                             '(dynamicFriction or staticFriction) or with frictionProportionalZone larger than 0; a viscous friction alone is the damping')
 
     def HasLimits(self):
         """True, if the axis has a limit on one side or on both"""

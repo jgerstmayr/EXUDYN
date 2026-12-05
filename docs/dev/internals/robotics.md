@@ -34,7 +34,8 @@ model of rigid bodies and joints. Both give the same control and the same sensor
   compensation in the robot, and `mbs.SetPreStepUserFunction(robot.PreStepControl)` applies the PD control of the links
   to the joint coordinates (the node coordinates of the tree, `MarkerBodiesRelativeRotationCoordinate` between the
   bodies of the redundant model). The static compensation is `StaticTorques`, the dynamic one `InverseDynamics`.
-- **Friction and end stops** per link, each a `CoordinateSpringDamperExt` on the joint coordinate; `Robot(...,
+- **Friction and end stops** per link, one `CoordinateSpringDamperExt` on the joint coordinate carrying both, its
+  parameters mapped by `JointAxisFeatures.ConnectorParameters` as in the Create functions of the joints; `Robot(...,
   enableEndStops=False)` and `SetJointFriction` for all links.
 - **Sensors**: `AddSensors` with a list of output variables per group (joint angles, velocities, torques, ...).
 

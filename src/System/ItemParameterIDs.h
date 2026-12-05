@@ -57,8 +57,9 @@ Index ParameterNumberFromName(const ParameterIDTable& table, const STDstring& na
 //! the name of the parameter of this number
 const char* ParameterName(const ParameterIDTable& table, Index number);
 
-//! the names of the parameters, in the order of their numbers, separated by ', '; for the messages
-STDstring ParameterNames(const ParameterIDTable& table);
+//! the names of the parameters, in the order of their numbers, separated by ', '; for the messages; the numbers below
+//! endNumber (-1: all), with topLevelOnly not the parameters of a group (a path with '.')
+STDstring ParameterNames(const ParameterIDTable& table, Index endNumber = -1, bool topLevelOnly = false);
 
 //! the class name of a type number of the parameter IDs, "" if there is none
 const char* ParameterTypeName(Index typeNumber);

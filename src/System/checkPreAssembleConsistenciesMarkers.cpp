@@ -205,7 +205,7 @@ bool MainMarkerBodiesRelativeRotationCoordinate::CheckPreAssembleConsistency(con
 	//objects are already checked to be body type in CSystem
 	if (fabs(cMarker->GetParameters().axis0.GetL2Norm() - 1.) > toleranceNorm)
 	{
-		errorString = "MainMarkerBodiesRelativeRotationCoordinate: axis0 must have length 1";
+		errorString = "MarkerBodiesRelativeRotationCoordinate: axis0 must have length 1";
 		return false;
 	}
 	return BodiesProvideRigidBodyAccess(mainSystem, cMarker->GetParameters().bodyNumbers, true, true,

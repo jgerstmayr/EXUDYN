@@ -43,7 +43,7 @@ any number of turns:
 
 | route | item | for |
 |---|---|---|
-| the joint coordinate | `MarkerBodiesRelativeRotationCoordinate` with `nodeNumber` of a `NodeGenericData` | control and drive: a coordinate connector on it |
+| the joint coordinate | `MarkerBodiesRelativeRotationCoordinate` (two bodies) or `MarkerRelativeRotationCoordinate` (two rigid markers) with `nodeNumber` of a `NodeGenericData` | control and drive: a coordinate connector on it |
 | the spring-damper | `ObjectConnectorTorsionalSpringDamper` with `nodeNumber` of a `NodeGenericData` | control: a PD controller about the $z$-axis of its joint frames |
 | the sensor | a sensor with `RotationVector` and `storeInternal = True` | measuring only |
 
@@ -54,7 +54,10 @@ set to the desired angle and angular velocity in a pre-step user function, and
 `ObjectConnectorCoordinate` with `offsetUserFunction` (and `offsetUserFunction_t`) drives the joint as a
 servo-constraint; `LoadCoordinate` applies a torque about the axis, and a coordinate sensor
 (`SensorMarker` with `Coordinates`, or `SensorNode` of the data node) measures the angle. The
-continuation needs less than half a turn per step.
+continuation needs less than half a turn per step. The shortest route is `axisFeatures` of
+`mbs.CreateRevoluteJoint`, `CreatePrismaticJoint` and `CreateGenericJoint`: a `JointAxisFeatures` adds the
+marker, its data node and the connectors of a spring-damper, a PD servo, limits, backlash, friction or a
+servo-constraint of the axis.
 - **The spring-damper**: its `Rotation` output and its torque use the angle continued in its data node;
 `offset` and `velocityOffset` are the control inputs, `torque` a constant drive.
 `Robot.CreateRedundantCoordinateMBS` uses it for the PD control of the revolute joints, and adds the

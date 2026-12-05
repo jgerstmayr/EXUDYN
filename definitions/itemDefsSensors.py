@@ -317,7 +317,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
             pythonName='forceSources',
             defaultValue=15,
-            description=r'the items whose forces the outputs Force, Torque and ForceCoordinates sum, as the sum of 1: connectors, 2: constraints, 4: loads, 8: GeneralContact; 15: all of them'),
+            description=r'the items whose forces the outputs Force, ForceLocal, Torque, TorqueLocal and ForceCoordinates sum, as the sum of 1: connectors, 2: constraints, 4: loads, 8: GeneralContact; 15: all of them'),
         ItemFunctionDef('GetObjectNumber',
             implementation='return parameters.bodyNumber;'),
         ItemFunctionDef('SetObjectNumber',

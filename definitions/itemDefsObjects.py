@@ -10076,7 +10076,7 @@ definitions.append(ItemDefinition(
     addIncludesC=r"""class MainSystem; //AUTO; for std::function / userFunction; avoid including MainSystem.h
 """,
     cParentClass=ParentClassCObjectConnector,
-    examples=['Examples/gearBacklash.py', 'TestModels/coordinateSpringDamperExtBacklashTest.py',
+    examples=['Examples/gearBacklash.py', 'Examples/jointAxisFeatures.py', 'TestModels/coordinateSpringDamperExtBacklashTest.py',
               'TestModels/coordinateSpringDamperExtBacklashOscillationTest.py', 'TestModels/coordinateSpringDamperExtBacklashGearTest.py',
               'TestModels/coordinateSpringDamperExtStopsNoPullTest.py', 'TestModels/coordinateSpringDamperExtPostNewtonUserFunctionTest.py',
               'TestModels/coordinateSpringDamperExtLimitStopStepTest.py', 'TestModels/coordinateSpringDamperExtImpactModelTest.py'],

@@ -84,7 +84,8 @@ that they are cleaned up.
    evaluation as for the other remarks.
 3. **Smaller open steps**: the heat equation of the solid (RG15.2).
 4. **ROS 2** (ROS2transition.md, section 5; RG11.15): the decisions of the maintainer.
-5. **The cleanup review of the structural core group**, closed 2026-12-04 (docs/dev/CODING_STYLE.md, *Working principles*).
+5. **The findings of the cleanup review of the structural core group** ([log](exudynRevisionLog1.15.md#rg9-cleanup)):
+   the decisions of the maintainer on the eight proposed issues, the served design notes first.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
 when there is more time; RG14 is done by someone else.
@@ -647,7 +648,7 @@ differentiation, #1104 the generic object, #1722 `exudyn.Parameter`, #88 data de
 inverse-dynamics solvers). This is where **2.0** comes from (decision D15). Put off: the energy of contact and
 special objects (#2202).
 
-2026-12-04: all steps closed with RG9.29.3; open: the cleanup review of the group (a next step).
+2026-12-04: all steps closed with RG9.29.3. 2026-12-05: the cleanup review of the group done; eight findings proposed as issues. [log](exudynRevisionLog1.15.md#rg9-cleanup)
 
 ### **CLOSED_RG9.20** A force sensor of bodies, with the loads as GeneralContact collects them
 

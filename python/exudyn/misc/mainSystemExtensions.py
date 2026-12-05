@@ -87,14 +87,6 @@ __all__ = [
 #pattern appears elsewhere in the package (exudyn.FEM, kinematicTree.py); those are not touched here
 #because nothing measured makes them matter, and a public utility would be new API.
 @docmeta(public=False)
-def _StoreCreateInfo(mbs, mainItem, info, given=[]):
-    """store the items a Create function added besides its main item, read as mainItem.createInfo; a marker given by the
-    caller (in given, e.g. itemNumbers) and an entry None or invalid are left out"""
-    givenMarkers = [int(item) for item in given if isinstance(item, exudyn.MarkerIndex)]
-    exudyn.misc.itemHandles.StoreCreateInfo(mbs, mainItem, {key: value for (key, value) in info.items()
-        if not (isinstance(value, exudyn.MarkerIndex) and int(value) in givenMarkers)})
-
-
 def _MatVec3(A, v):
     """A @ v for 3x3 by 3, with a summation order fixed by this source; see the note above."""
     return np.array([A[i][0]*v[0] + A[i][1]*v[1] + A[i][2]*v[2] for i in range(3)])
@@ -104,6 +96,14 @@ def _MatMul3x3(A, B):
     """A @ B for 3x3 by 3x3, with a summation order fixed by this source; see the note above."""
     return np.array([[A[i][0]*B[0][j] + A[i][1]*B[1][j] + A[i][2]*B[2][j]
                       for j in range(3)] for i in range(3)])
+
+@docmeta(public=False)
+def _StoreCreateInfo(mbs, mainItem, info, given=[]):
+    """store the items a Create function added besides its main item, read as mainItem.createInfo; a marker given by the
+    caller (in given, e.g. itemNumbers) and an entry None or invalid are left out"""
+    givenMarkers = [int(item) for item in given if isinstance(item, exudyn.MarkerIndex)]
+    exudyn.misc.itemHandles.StoreCreateInfo(mbs, mainItem, {key: value for (key, value) in info.items()
+        if not (isinstance(value, exudyn.MarkerIndex) and int(value) in givenMarkers)})
 
 
 #THE ITEMS A CREATE FUNCTION CONNECTS (#2863): itemNumbers, two entries, each a body (ObjectIndex, or an int) at a local
@@ -2105,7 +2105,6 @@ def MainSystemCreateGenericJoint(mbs, name='', itemNumbers=[None, None],
     axisItems = {}
     if axisFeatures is not None:
         for axisIndex in sorted(axisFeatures):
-            freeRotations = [i for i in range(3, 6) if constrainedAxes[i] == 0]
             axisItems.update(AddJointAxisFeatures(mbs, mbs.GetObject(oJoint)['name'], itemNumbers, pJ0, pJ1, MRjoint0, MRjoint1,
                                axisIndex, axisFeatures[axisIndex], suffix=str(axisIndex),
                                rotationInFrame1=(len(freeRotations) == 2 and axisIndex == freeRotations[1])))

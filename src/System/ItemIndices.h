@@ -49,8 +49,6 @@ public:
 	std::weak_ptr<char> token;			//!< expires when the system is reset or deleted
 
 	void SetMainSystem(MainSystem* system, const std::shared_ptr<char>& systemToken) { mainSystem = system; token = systemToken; }
-	//! true if the index knows a system, which still exists and has not been reset
-	bool HasValidSystem() const { return mainSystem != nullptr && !token.expired(); }
 };
 
 

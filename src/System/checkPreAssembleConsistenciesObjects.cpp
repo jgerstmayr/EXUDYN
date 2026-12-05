@@ -329,7 +329,7 @@ bool MainObjectConnectorCoordinateSpringDamperExt::CheckPreAssembleConsistency(c
 
     if (needsDataNode)
     {
-        //the built-in law: 3 data coordinates, 4 with backlash; more only for a postNewtonStepUserFunction, which
+        //the built-in law: 3 data coordinates, 4 with backlash, 6 with an impact model; more only for a postNewtonStepUserFunction, which
         //writes all of them; with springForceUserFunction and postNewtonStepUserFunction the data node is theirs
         Index nc = cObject->GetCNode(0)->GetNumberOfDataCoordinates();
         Index nBuiltIn = cObject->GetDataVariablesSize();
@@ -364,6 +364,11 @@ bool MainObjectConnectorCoordinateSpringDamperExt::CheckPreAssembleConsistency(c
     }
 
     if (!IsInRange(errorString, parameters.restitutionCoefficient, 0., 1., "ObjectConnectorCoordinateSpringDamperExt: ", "restitutionCoefficient")) { return false; }
+    if (parameters.restitutionCoefficient == 0. && parameters.impactModel == ContactImpactModel::GonthierCarvalhoMartins)
+    {
+        errorString = "ObjectConnectorCoordinateSpringDamperExt: restitutionCoefficient must be larger than 0 for the impactModel GonthierCarvalhoMartins";
+        return false;
+    }
     if (!IsInRange(errorString, (Index)parameters.impactModel, 0, 2, "ObjectConnectorCoordinateSpringDamperExt: ", "impactModel")) { return false; }
 
     if (parameters.useLimitStops && parameters.limitStopsLower > parameters.limitStopsUpper)

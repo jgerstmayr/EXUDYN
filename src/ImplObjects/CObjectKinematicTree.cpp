@@ -1318,25 +1318,7 @@ static void KinematicTreeMarkerForces(CSystem& cSystem, Index treeNumber, const 
 			if (!acts) { continue; }
 			if (EXUstd::IsOfType(object->GetType(), CObjectType::Constraint))
 			{
-				const Vector& lambda = cSystemData.GetCData().currentState.AECoords;
-				if (!((const CObjectConstraint*)object)->ComputeReactionForcesConnector(cSystemData, temp, lambda, local))
-				{
-					bool usesVelocityLevel;
-					JacobianType::Type filledJacobians;
-					cSystem.ComputeObjectJacobianAE(j, temp, usesVelocityLevel, filledJacobians);
-					const ArrayIndex& ltgAE = cSystemData.GetLocalToGlobalAE()[j];
-					const ResizableMatrix& jacobian = ((filledJacobians & JacobianType::AE_ODE2) && !usesVelocityLevel) ?
-						temp.localJacobianAE_ODE2 : temp.localJacobianAE_ODE2_t;
-					local.SetNumberOfItems(jacobian.NumberOfColumns());
-					local.SetAll(0.);
-					if (filledJacobians & (JacobianType::AE_ODE2 + JacobianType::AE_ODE2_t))
-					{
-						for (Index c = 0; c < jacobian.NumberOfColumns(); c++)
-						{
-							for (Index r = 0; r < jacobian.NumberOfRows(); r++) { local[c] += lambda[ltgAE[r]] * jacobian(r, c); }
-						}
-					}
-				}
+				cSystem.ComputeObjectReactionForces(temp, j, local);
 			}
 			else
 			{
