@@ -133,7 +133,6 @@ FurtherExamples/FurtherExamplesIndex
 | {doc}`rigidRotor3Dnutation.py <rigidRotor3Dnutation>` | Example with 3D rotor, test nutation with point force |
 | {doc}`rigidRotor3Drunup.py <rigidRotor3Drunup>` | Example with 3D rotor, showing runup |
 | {doc}`rollerBearningModel.py <rollerBearningModel>` | Test for SphereSphereContact |
-| {doc}`ROSMassPoint.py <ROSMassPoint>` | This example shows how to communicate between an exudyn simulation and ROS publisher and subscriber from bash To make ... |
 | {doc}`scopeExample.py <scopeExample>` | The scopes of the render window (#3237): a double pendulum of two mass points, its heights over the last 5 seconds, the ... |
 | {doc}`shapeOptimization.py <shapeOptimization>` | Example for simple shape optimization with NGsolve/Netgen |
 | {doc}`simple4linkPendulumBing.py <simple4linkPendulumBing>` | 4-link pendulum |

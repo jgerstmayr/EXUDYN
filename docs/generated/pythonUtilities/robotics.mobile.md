@@ -25,7 +25,7 @@ specific friction angle of rolling disc is used to model rolls of mecanum wheels
 - **notes**: for coordinate system, see Python function definition
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/ROSMobileManipulator.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROSMobileManipulator.py) (Ex), [`roboticsMobileKinematicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsMobileKinematicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsMobileKinematicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsMobileKinematicsTest.py) (TM)
 
 
 (sec-mobile-generatrix2polynomial)=
@@ -157,4 +157,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 - **author**: Peter Manzl
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mobileRobotsNavigation.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileRobotsNavigation.py) (Ex), [`robotics/ROSMobileManipulator.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROSMobileManipulator.py) (Ex), [`roboticsMobileKinematicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsMobileKinematicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mobileRobotsNavigation.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileRobotsNavigation.py) (Ex), [`roboticsMobileKinematicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsMobileKinematicsTest.py) (TM)

@@ -14,8 +14,9 @@ This section includes the robotics examples: serial robots, kinematic trees, mob
 | {doc}`pathPlanningUR5.py <pathPlanningUR5>` | Two UR5 plan and run collision-free motions |
 | {doc}`quadrupedsFloatingBase.py <quadrupedsFloatingBase>` | ANYmal B and Boston Dynamics Spot side by side in one model, each a kinematic tree on a floating base by ... |
 | {doc}`reinforcementLearningRobot.py <reinforcementLearningRobot>` | Reinforcement learning example with stable-baselines3 |
-| {doc}`ROSMobileManipulator.py <ROSMobileManipulator>` | This example shows how to communicate between an Exudyn simulation and ROS To make use of this example, you need to ... |
-| {doc}`ROSTurtle.py <ROSTurtle>` | This example shows how to communicate between an exudyn simulation and ROS To make use of this example, you need to ... |
+| {doc}`ROS2CommandRobot.py <ROS2CommandRobot>` | ROS 2, Exudyn as planner and digital twin of a robot reached by ROS 2: the planner waits for the joint states of the ... |
+| {doc}`ROS2DifferentialDrive.py <ROS2DifferentialDrive>` | ROS 2, the simple case: a differential drive like a TurtleBot in a room, simulated in Exudyn and connected to ROS 2 by ... |
+| {doc}`ROS2MobileManipulator.py <ROS2MobileManipulator>` | ROS 2, the advanced case: a mobile manipulator - a differential drive platform with a UR5 arm and a gripper of two ... |
 | {doc}`serialRobotFlexible.py <serialRobotFlexible>` | A serial robot (the geometry of the Puma560) in redundant coordinates on a rigid base or, with useFlexBody = True, on a ... |
 | {doc}`serialRobotInteractiveLimits.py <serialRobotInteractiveLimits>` | The Staeubli TX2-90L of exudyn.robotics.models with the meshes of its URDF, moved interactively by the buttons and ... |
 | {doc}`serialRobotInverseKinematics.py <serialRobotInverseKinematics>` | Example of a serial robot with minimal coordinates using the inverse kinematics Funcion of Exudyn |

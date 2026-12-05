@@ -80,12 +80,16 @@ importToDistribution = {
 exemptImports = {
     'rtbdata':       'the data package (rtb-data) of roboticstoolbox-python, which is in [all] and installs it (#3280)',
     'xacrodoc':      'the xacro reader of roboticstoolbox-python 1.5, which is in [all] and installs it (#3280)',
-    'rospy':         'ROS is not distributed on PyPI; installed with the ROS distribution',
-    'geometry_msgs': 'ROS message package, not on PyPI',
-    'std_msgs':      'ROS message package, not on PyPI',
-    'std_srvs':      'ROS service package, not on PyPI; imported by the ROS node '
-                     'python/Examples/testData/ROS/ROSControlMobileManipulator.py, which came into '
-                     'the repository with the supplementary files.4',
+    'rclpy':         'ROS 2 is not distributed on PyPI; installed with the ROS 2 distribution or by RoboStack (conda)',
+    'geometry_msgs': 'ROS 2 message package, not on PyPI',
+    'sensor_msgs':   'ROS 2 message package, not on PyPI',
+    'std_msgs':      'ROS 2 message package, not on PyPI',
+    'trajectory_msgs': 'ROS 2 message package, not on PyPI',
+    'builtin_interfaces': 'ROS 2 message package, not on PyPI',
+    'ROS2ControlDifferentialDrive': 'a ROS 2 node of python/Examples/testData/ROS2, whose steering the example '
+                     'robotics/ROS2DifferentialDrive.py imports for its run without ROS 2 peers',
+    'ROS2ControlMobileManipulator': 'a ROS 2 node of python/Examples/testData/ROS2, whose mission the example '
+                     'robotics/ROS2MobileManipulator.py imports for its run without ROS 2 peers',
     'pyansys':       'imported inside GenerateStressModesFromPyAnsys() only, behind a flag that '
                      'is False; the distribution was renamed to ansys-mapdl-reader and pulling '
                      'it into [tests] would be a large dependency for dead code',
