@@ -1116,9 +1116,11 @@ From revision2026c group RG22 and revision2026c group RG25: what remains of the 
 
 ### **OPEN_RG15.2** thermalConduction and thermalCapacity with the heat equation of the solid
 
-Formerly revision2026c step RG22.3.8. The materials of revision2026c step RG22.3 are built; this is what is open of them (docs/dev/design/materials.md).
+#3916. Formerly revision2026c step RG22.3.8. The materials of revision2026c step RG22.3 are built; this is what is open of them (docs/dev/design/materials.md).
 
-Moved from revision2026c step RG22.3.2: the laws of the groups when the temperature becomes an unknown of the solid (temperature as ODE1 coordinates, materials.md section 8, from nonlinearTetrahedra.md section 6.2.2).
+Moved from revision2026c step RG22.3.2: the laws of the groups when the temperature becomes an unknown of the solid (temperature as ODE1 coordinates, materials.md section 2, from nonlinearTetrahedra.md section 6.2.2).
+
+Maintainer 2026-12-05: do it.
 
 ### **OPEN_RG15.3** The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
 

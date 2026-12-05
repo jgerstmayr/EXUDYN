@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.137.dev1
 - last change = 2026-12-05
-- Number of issues = 3916
+- Number of issues = 3917
 - Number of resolved issues = 3890 (137 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` The heat equation of the solid: temperature as ODE1 coordinates of ObjectSolidFEM with the material groups thermalConduction and thermalCapacity (#3916)
+  - description: Maintainer 2026-12-05: do revision1.15 step RG15.2 (docs/dev/design/materials.md section 2): the temperature of the solid becomes nodal unknowns, the heat equation rho c T\_t = div(k grad T) + Q in the reference configuration as ODE1 rows, coupled to the mechanics through thermalExpansion, with the groups thermalConduction and thermalCapacity of the materials.
+  - date raised: 2026-12-05
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` rosInterface: the joint trajectory controller of a robot in Exudyn compensates gravity (#3915)
   - description: Maintainer 2026-12-05, from ROS2CommandRobot.py, which adds the static joint torques in its PreStepUserFunction: a robot controlled through AddJointTrajectorySubscriber (and the joint command subscriber) compensates gravity at its commanded joint coordinates as a robot controller does, switched by an argument, so that the examples need no compensation of their own.
   - date raised: 2026-12-05
