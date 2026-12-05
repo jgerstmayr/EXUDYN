@@ -875,7 +875,7 @@ def ItemCppHeaders(definition):
     sList[3] += space4+'}\n'
 
     #+++++++++++++++++++++++++++++++++++++++++++++++
-    #the parameters by their numbers (docs/dev/design/itemHandles.md): the table of the names and the switches
+    #the parameters by their numbers (docs/dev/internals/itemHandles.md): the table of the names and the switches
     sList[3] += ParameterAccessFunctions(definition, readCases, writeCases, deprecatedWarnings)
 
     #.def("__repr__", &Vector2::toString);

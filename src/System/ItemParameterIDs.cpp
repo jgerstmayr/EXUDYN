@@ -1,7 +1,7 @@
 /** ***********************************************************************************************
 * @brief		The parameter IDs of the items: the conversion of a name or an ID to the number of a parameter
 * @details		Details:
-				- docs/dev/design/itemHandles.md, section 2
+				- docs/dev/internals/itemHandles.md, section 2
 *
 * @author		Gerstmayr Johannes
 * @date			2026-12-04 (created)

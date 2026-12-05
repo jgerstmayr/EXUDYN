@@ -261,3 +261,27 @@ over a soft mat of Tet10, the contact distributed over the points of the mat aga
 point only). The examples `contactFlexiblePlate.py` (a ball and a rope on a two-sided plate) and
 `contactFlexibleHalfPipe.py` (a ball and a sliding cube on the smooth inner face of a solid half-pipe) run them on
 deformable surfaces.
+
+## 9. Options, not planned
+
+What the surface markers could carry further; none is a step of the plan, each waits for a model that needs it.
+
+- **A point sliding on a surface**, `ObjectJointSurface`: a position marker on a surface marker,
+  $\mathbf{p} - \mathbf{r}(u, v) = \mathbf{0}$ with $(u, v)$ as algebraic coordinates and their tangential balance,
+  as `ObjectJointCurve` with $s$ ([curves.md](curves.md) section 5); the patch a state switched after the step. A
+  ball joint on a cam, a pin in a slotted surface.
+- **Friction and a gap that opens in `ObjectConnectorInterfaceSpringDamper`**: the traction user function covers a
+  smooth nonlinear law; a stick-slip law and a gap that opens and closes need a state per integration point - a
+  `NodeGenericData` with 3 data coordinates per point (the contact state, the last tangential slip in $u$ and $v$),
+  the law of the primitive contacts per point, the switching in `PostNewtonStep` as the surface contacts do
+  (`UpdateContactPointState`). The interface then is a bolted joint or a press fit whose contact can slip and open;
+  the regularized friction of the user function covers the first uses.
+- **`MarkerSuperElementInterface` on `ObjectFFRF`**, refused at Assemble: its mesh nodes are local coordinates in the
+  frame, so the Jacobian needs $w_i \boldsymbol{\Phi}^{(i)\mathrm{T}} \mathbf{R}^{\mathrm{T}} \mathbf{A}$ in the
+  columns of the local node coordinates, with the frame rotation $\mathbf{A}$, and nothing in those of the frame;
+  this case in `ComputeMarkerData` and a test as for `ObjectGenericODE2`. `ObjectFFRF` is the full, slow formulation
+  of which `ObjectFFRFreducedOrder` is the reduced one, and its users take the reduced body.
+- **Many pairs**: the surface contacts are single items that follow their closest points locally. Many patches
+  against many bodies - the broad phase over the boxes of the patches, the parallel loop over the pairs, the mortar
+  contact of two surfaces - belong to the contact module (`docs/dev/design/futureContactModule.md`); the markers give
+  it the boxes of the patches and the coordinates of each patch without a second representation.

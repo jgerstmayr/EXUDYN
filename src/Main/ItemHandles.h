@@ -1,7 +1,7 @@
 /** ***********************************************************************************************
 * @brief		The item handles: an index of a node, object, marker, load, sensor or material that knows its system
 * @details		Details:
-				- docs/dev/design/itemHandles.md, section 3
+				- docs/dev/internals/itemHandles.md, section 3
 				- the index classes (System/ItemIndices.h) carry the system and its token
 				- MainSystem returns its indices as handles (MainSystem::Handle); the parameters of the item are
 				  attributes of the handle, read and written by their numbers (System/ItemParameterIDs.h)

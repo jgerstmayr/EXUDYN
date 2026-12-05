@@ -6,7 +6,7 @@
 				- the generated Main classes give their table (the names sorted, for the search by name)
 				  and switch on the number in GetParameterByNumber / SetParameterByNumber
 				- an ID carries its item type, so an ID of another item type is refused
-				- docs/dev/design/itemHandles.md, section 2
+				- docs/dev/internals/itemHandles.md, section 2
 *
 * @author		Gerstmayr Johannes
 * @date			2026-12-04 (created)
