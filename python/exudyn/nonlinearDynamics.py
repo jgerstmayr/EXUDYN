@@ -1,8 +1,9 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN python utility library
 #
-# Details:  The analysis of nonlinear dynamics by simulation: bifurcation diagrams over a parameter, and the largest
-#           Lyapunov exponent of a model; the 0-1 test for chaos on one signal is in exudyn.signalProcessing.
+# Details:  The analysis of nonlinear dynamics: bifurcation diagrams over a parameter by simulation, the largest
+#           Lyapunov exponent of a model, the continuation of static equilibria by the pseudo arc length; the 0-1 test
+#           for chaos on one signal is in exudyn.signalProcessing.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-05
@@ -16,9 +17,9 @@ import exudyn
 from exudyn.misc.docmeta import docmeta
 import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform
 
-#public API of this module; kept complete by tools/checkAll.py
+#public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'BifurcationDiagram', 'LargestLyapunovExponent',
+    'BifurcationDiagram', 'LargestLyapunovExponent', 'ContinuationOfEquilibria',
     ]
 
 
@@ -157,6 +158,55 @@ def _SetStateVector(mbs, x, state):
     mbs.systemData.SetSystemState([list(v) for v in newState], exudyn.ConfigurationType.Initial)
 
 
+def _ConstraintJacobians(mbs, x, state):
+    """the Jacobians of the algebraic equations of mbs at the state x [ODE2, ODE2_t, ODE1]: (Cq, Cv), by the
+    coordinates [ODE2, ODE1] and by the velocities ODE2_t; the initial values of mbs are set to x"""
+    (n2, n1) = (len(state[0]), len(state[2]))
+    _SetStateVector(mbs, x, state)
+    settings = exudyn.SimulationSettings()
+    settings.solution.file.write = False
+    settings.solution.sensors.active = False
+    settings.staticSolver.verboseMode = 0
+    solver = exudyn.MainSolverStatic()
+    solver.InitializeSolver(mbs, settings)
+    matrices = []
+    for factors in [(1., 0., 1.), (0., 1., 0.)]:
+        solver.ComputeJacobianODE2RHS(mbs, 0., 0., 0.) #sets the Jacobian to zero
+        solver.ComputeJacobianAE(mbs, scalarFactor_ODE2=factors[0], scalarFactor_ODE2_t=factors[1],
+                                 scalarFactor_ODE1=factors[2])
+        matrices += [solver.GetSystemJacobian()[n2 + n1:, :n2 + n1]]
+    solver.FinalizeSolver(mbs, settings)
+    return (matrices[0], matrices[1][:, :n2])
+
+
+def _Project(C, z, target=None):
+    """z changed by the least correction so that C z = target (default 0)"""
+    if len(C) == 0:
+        return z
+    residual = C @ z - (0. if target is None else target)
+    return z - C.T @ np.linalg.lstsq(C @ C.T, residual, rcond=None)[0]
+
+
+def _ConsistentNeighbour(mbs, x, state, direction, delta0, w):
+    """the state of the neighbour at about the distance delta0 from x along direction, which keeps the constraints:
+    the coordinates move in the null space of the constraints on the position level, and the velocities are
+    corrected at the new coordinates so that the constraints on the velocity level have the values of x"""
+    (n2, n1) = (len(state[0]), len(state[2]))
+    if len(state[3]) == 0:
+        return x + delta0*direction/cMath.norm(w*direction)
+    (Cq, Cv) = _ConstraintJacobians(mbs, x, state)
+    velocityRows = np.any(Cv != 0., axis=1) #the constraints on the velocity level, e.g. rolling
+    coordinates = np.r_[0:n2, 2*n2:2*n2 + n1]
+    d = np.array(direction, dtype=float)
+    d[coordinates] = _Project(Cq[~velocityRows], d[coordinates])
+    xNew = x + delta0*d/cMath.norm(w*d)
+    G0 = np.where(velocityRows[:, None], Cv, Cq[:, :n2]) #the velocity Jacobian: C_q for the others
+    (Cq, Cv) = _ConstraintJacobians(mbs, xNew, state)
+    G1 = np.where(velocityRows[:, None], Cv, Cq[:, :n2])
+    xNew[n2:2*n2] = _Project(G1, xNew[n2:2*n2], G0 @ x[n2:2*n2])
+    return xNew
+
+
 @docmeta(author='Johannes Gerstmayr', date='2026-12-05')
 def LargestLyapunovExponent(CreateModel, tEnd, interval, stepSize, tTransient=0., delta0=1e-8, weights=None,
                             simulationSettings=None, solverType=exudyn.DynamicSolverType.RK44):
@@ -168,8 +218,10 @@ def LargestLyapunovExponent(CreateModel, tEnd, interval, stepSize, tTransient=0.
 
     The model is built twice by CreateModel, as two MainSystems of one SystemContainer. The state is
     [ODE2, ODE2_t, ODE1], the algebraic and data coordinates are taken from the model. The neighbour of a constrained
-    system satisfies the constraints only to the order of delta0, which the implicit solver corrects in its first
-    step; its check of the initial constraints is switched off for this run.
+    system starts in the null space of the constraint Jacobian, with the velocities corrected so that it keeps the
+    constraints on the velocity level, so that every solver for constraints can be used; the intervals are
+    simulated with constant steps, automaticStepSize is switched off for this run, as the two trajectories must take
+    the same steps for their errors to cancel.
 
     Args:
         CreateModel: a function CreateModel(mbs) that adds the items of the model to the empty MainSystem mbs
@@ -183,8 +235,9 @@ def LargestLyapunovExponent(CreateModel, tEnd, interval, stepSize, tTransient=0.
             different units; None: all 1
         simulationSettings: exu.SimulationSettings for the solver; the start time, end time and number of steps are
             set here and set back afterwards; None: default settings, no solution file
-        solverType: an exudyn.DynamicSolverType; default RK44, which has no numerical damping; for stiff or
-            constrained models GeneralizedAlpha, with a spectral radius below 1 for constraints (e.g. 0.9)
+        solverType: an exudyn.DynamicSolverType; default RK44, which has no numerical damping; for constrained
+            models a solver that keeps the constraints on the velocity level, TrapezoidalGGL, LobattoIIIC4GGL or
+            Radau5, or GeneralizedAlpha with a spectral radius below 1
 
     Returns:
         :tuple: (exponent, times, estimates): the largest Lyapunov exponent, and the running estimate after each
@@ -209,14 +262,14 @@ def LargestLyapunovExponent(CreateModel, tEnd, interval, stepSize, tTransient=0.
         CreateModel(mbs)
         mbs.Assemble()
     (reference, neighbour) = systems
-    alpha = simulationSettings.timeIntegration.generalizedAlpha
-    storedCheck = alpha.checkInitialConstraints
-    alpha.checkInitialConstraints = False
+    it = simulationSettings.timeIntegration
+    stored = it.automaticStepSize
+    it.automaticStepSize = False #the same steps for both trajectories, so that the errors of the steps cancel
     try:
         return _BenettinIntervals(systems, tEnd, interval, stepSize, tTransient, delta0, weights, simulationSettings,
                                   solverType)
     finally:
-        alpha.checkInitialConstraints = storedCheck
+        it.automaticStepSize = stored
 
 
 def _BenettinIntervals(systems, tEnd, interval, stepSize, tTransient, delta0, weights, simulationSettings, solverType):
@@ -232,8 +285,10 @@ def _BenettinIntervals(systems, tEnd, interval, stepSize, tTransient, delta0, we
     if len(x) == 0:
         raise ValueError('LargestLyapunovExponent: the model has no ODE2 or ODE1 coordinates')
     direction = np.random.default_rng(0).uniform(-1., 1., len(x)) #a fixed direction, for repeatable results
+    xNeighbour = _ConsistentNeighbour(neighbour, x, state, direction, delta0, w)
     _SetStateVector(reference, x, state)
-    _SetStateVector(neighbour, x + delta0*direction/cMath.norm(w*direction), state)
+    _SetStateVector(neighbour, xNeighbour, state)
+    distance0 = cMath.norm(w*(xNeighbour - x)) #delta0 up to the correction of the velocities
 
     numberOfIntervals = int(np.floor((tEnd - tTransient)/interval + 1e-9))
     times = np.zeros(numberOfIntervals)
@@ -250,8 +305,282 @@ def _BenettinIntervals(systems, tEnd, interval, stepSize, tTransient, delta0, we
         if not distance > 0:
             raise ValueError('LargestLyapunovExponent: the neighbour has reached the trajectory (distance '
                              + str(distance) + '); a larger delta0 or a shorter interval')
-        sumLog += cMath.log(distance/delta0)
+        sumLog += cMath.log(distance/distance0)
+        distance0 = delta0
         _SetStateVector(neighbour, x + (delta0/distance)*difference, stateNeighbour)
         times[i] = t0 + interval
         estimates[i] = sumLog/((i + 1)*interval)
     return (estimates[-1], times, estimates)
+
+
+class _StaticSystem:
+    """the static residual R(x, parameter) and its Jacobian of an assembled mbs, x = [ODE2, ODE1, AE] of the current
+    configuration, computed by a MainSolverStatic; the load factor is 1 and the constraints are not scaled"""
+    def __init__(self, mbs, SetParameter, simulationSettings):
+        self.mbs = mbs
+        self.SetParameter = SetParameter
+        self.settings = simulationSettings
+        self.solver = exudyn.MainSolverStatic()
+        self.solver.InitializeSolver(mbs, simulationSettings)
+        self.n2 = self.solver.GetODE2size()
+        self.n1 = self.solver.GetODE1size()
+        self.nAE = self.solver.GetAEsize()
+
+    def Set(self, x, parameter):
+        (n2, n1) = (self.n2, self.n1)
+        self.SetParameter(self.mbs, parameter)
+        current = exudyn.ConfigurationType.Current
+        self.mbs.systemData.SetODE2Coordinates(list(x[:n2]), configuration=current)
+        if n1 > 0:
+            self.mbs.systemData.SetODE1Coordinates(list(x[n2:n2 + n1]), configuration=current)
+        if self.nAE > 0:
+            self.mbs.systemData.SetAECoordinates(list(x[n2 + n1:]), configuration=current)
+
+    def Residual(self, x, parameter):
+        self.Set(x, parameter)
+        self.solver.ComputeNewtonResidual(self.mbs, self.settings)
+        return np.array(self.solver.GetSystemResidual())
+
+    def Jacobian(self, x, parameter):
+        """the Jacobian R_x, and R_parameter by a finite difference"""
+        self.Set(x, parameter)
+        self.solver.ComputeNewtonJacobian(self.mbs, self.settings)
+        J = np.array(self.solver.GetSystemJacobian())
+        h = 1e-7*max(1., abs(parameter))
+        Rp = (self.Residual(x, parameter + h) - self.Residual(x, parameter - h))/(2*h)
+        return (J, Rp)
+
+    def UnstableDirections(self, J):
+        """the number of eigenvalues with negative real part of the stiffness matrix, in the null space of the
+        constraint Jacobian, and the eigenvalues sorted by their real parts"""
+        (n2, n1) = (self.n2, self.n1)
+        K = J[:n2, :n2]
+        if self.nAE > 0:
+            C = J[n2 + n1:, :n2]
+            (U, S, Vt) = np.linalg.svd(C)
+            rank = int(np.sum(S > 1e-12*max(1., S[0]))) if len(S) else 0
+            N = Vt[rank:].T
+            K = N.T @ K @ N
+        values = np.linalg.eigvals(K)
+        values = np.sort(values.real)
+        return (int(np.sum(values < 0.)), values)
+
+
+@docmeta(author='Johannes Gerstmayr', date='2026-12-05')
+def ContinuationOfEquilibria(mbs, SetParameter, parameterStart, parameterEnd, stepSize, maxSteps=1000,
+                             minStepSize=None, maxStepSize=None, coordinateScale=None, tolerance=1e-10,
+                             maxIterations=12, computeStability=True, sensorNumbers=[], simulationSettings=None):
+    """the branch of static equilibria R(q, p) = 0 of a model over a parameter p, followed by the pseudo arc length
+    method, also around limit points (folds), where the load passes a maximum and the branch turns back, as in a
+    snap-through; along the branch the stability, and the limit and branch points where it changes
+
+    Each step predicts along the tangent of the branch and corrects by Newton on the residual of the static solver
+    together with the arc-length condition; the step size follows the number of Newton iterations. The residual, the
+    Jacobian (the tangent stiffness) and the constraints are those of SolveStatic, at the load factor 1, the derivative
+    by the parameter is taken by a central difference. The arc length is measured in units of the parameter,
+    ds^2 = dp^2 + |dq|^2/coordinateScale^2, with q the ODE2 and ODE1 coordinates. Stability: the number of negative
+    eigenvalues of the tangent stiffness in the null space of the constraint Jacobian, which is the number of unstable
+    directions of a conservative system; a limit point is where it changes and the parameter turns back, a branch
+    point (a bifurcation, e.g. buckling) where it changes and the parameter goes on. Both are located on the branch
+    between two steps, a limit point where dp/ds and a branch point where the eigenvalue passes zero. The matrices are dense: for models up to some hundred coordinates. The branch that starts at a branch point is not
+    followed; an imperfection, e.g. a small transverse load, turns the branch point into a limit point or a smooth
+    branch.
+
+    Args:
+        mbs: the assembled MainSystem; the initial values are the start of the Newton iteration of the first point;
+            the initial values are not changed
+        SetParameter: a function SetParameter(mbs, value) that sets the parameter in the model, e.g. by
+            mbs.SetLoadParameter(load, 'loadVector', [0, -value, 0]) or a value that a user function reads from
+            mbs.variables
+        parameterStart: the parameter of the first point, an equilibrium found by Newton from the initial values
+        parameterEnd: the branch is followed until the parameter passes this value (at its side of parameterStart)
+        stepSize: the first step of the arc length, in units of the parameter
+        maxSteps: the most steps
+        minStepSize: the smallest step; None: stepSize*1e-4; the continuation stops with a warning below it
+        maxStepSize: the largest step; None: 10*stepSize
+        coordinateScale: the norm of the coordinates that counts like a unit of the parameter in the arc length; None:
+            the norm of dq/dp at the first point, so that the first steps change the parameter and the coordinates
+            alike; 1 if this is zero
+        tolerance: Newton converged if the step of the coordinates and the parameter, in the norm of the arc length,
+            is below tolerance times the norm of the point (1 at least)
+        maxIterations: the most Newton iterations of a step before it is halved
+        computeStability: if True, the eigenvalues of the reduced tangent stiffness at every point (dense), giving the
+            unstable directions and the limit and branch points
+        sensorNumbers: sensors that are evaluated at every point (in the current configuration)
+        simulationSettings: exu.SimulationSettings for the static solver (Newton numerical differentiation, the loads
+            Jacobian); staticSolver.useLoadFactor, stabilizerODE2term and linearSolver.scaleConstraints are set here
+            and set back; None: default settings
+
+    Returns:
+        :dict: 'parameter': the parameter at the points (numpy array); 'coordinates': the ODE2 coordinates (one row per
+            point); 'algebraicCoordinates': the Lagrange multipliers; 'sensorValues': for each sensor of
+            sensorNumbers an array with a row per point; 'unstableDirections': the number per point (-1 without
+            computeStability); 'specialPoints': a list of dicts with 'type' ('limit' or 'branch'), 'parameter',
+            'coordinates' and 'index' (the point after it); 'arcLength': the arc length at the points
+
+    Example:
+        #a load F on the apex of a shallow truss, by mbs.SetLoadParameter
+        def SetForce(mbs, value):
+            mbs.SetLoadParameter(load, 'loadVector', [0, -value, 0])
+        result = exudyn.nonlinearDynamics.ContinuationOfEquilibria(mbs, SetForce, 0., 2000., stepSize=50.)
+        print(result['specialPoints'])  #the limit points of the snap-through
+        plt.plot(-result['coordinates'][:, 1], result['parameter'])
+    """
+    if simulationSettings is None:
+        simulationSettings = exudyn.SimulationSettings()
+    if stepSize <= 0:
+        raise ValueError('ContinuationOfEquilibria: stepSize must be positive')
+    if minStepSize is None:
+        minStepSize = 1e-4*stepSize
+    if maxStepSize is None:
+        maxStepSize = 10*stepSize
+    if not mbs.systemIsConsistent:
+        raise ValueError('ContinuationOfEquilibria: mbs is not assembled; call mbs.Assemble() first')
+
+    stored = (simulationSettings.staticSolver.useLoadFactor, simulationSettings.staticSolver.stabilizerODE2term,
+              simulationSettings.linearSolver.scaleConstraints, simulationSettings.staticSolver.verboseMode,
+              simulationSettings.solution.file.write, simulationSettings.solution.sensors.active)
+    simulationSettings.staticSolver.useLoadFactor = False #the parameter is the load
+    simulationSettings.staticSolver.stabilizerODE2term = 0.
+    simulationSettings.linearSolver.scaleConstraints = False #the AE rows of the Jacobian as those of the residual
+    simulationSettings.staticSolver.verboseMode = 0
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.sensors.active = False
+    try:
+        system = _StaticSystem(mbs, SetParameter, simulationSettings)
+        return _ArcLength(system, parameterStart, parameterEnd, stepSize, maxSteps, minStepSize, maxStepSize,
+                          coordinateScale, tolerance, maxIterations, computeStability, sensorNumbers)
+    finally:
+        (simulationSettings.staticSolver.useLoadFactor, simulationSettings.staticSolver.stabilizerODE2term,
+         simulationSettings.linearSolver.scaleConstraints, simulationSettings.staticSolver.verboseMode,
+         simulationSettings.solution.file.write, simulationSettings.solution.sensors.active) = stored
+        SetParameter(mbs, parameterStart)
+
+
+def _ArcLength(system, parameterStart, parameterEnd, stepSize, maxSteps, minStepSize, maxStepSize, coordinateScale,
+               tolerance, maxIterations, computeStability, sensorNumbers):
+    """the steps of ContinuationOfEquilibria"""
+    mbs = system.mbs
+    (n2, n1, nAE) = (system.n2, system.n1, system.nAE)
+    nq = n2 + n1
+    initial = mbs.systemData.GetSystemState(exudyn.ConfigurationType.Initial)
+    x = np.concatenate([initial[0], initial[2], initial[3]]).astype(float)
+    p = float(parameterStart)
+    direction = 1. if parameterEnd >= parameterStart else -1.
+
+    #the first point: Newton at the fixed parameter
+    for i in range(maxIterations):
+        (J, Rp) = system.Jacobian(x, p)
+        dx = np.linalg.solve(J, system.Residual(x, p))
+        x -= dx
+        if cMath.norm(dx[:nq]) <= tolerance*max(1., cMath.norm(x[:nq])):
+            break
+    else:
+        raise ValueError('ContinuationOfEquilibria: no equilibrium at parameterStart = ' + str(p) + ' found by Newton '
+                         'from the initial values')
+    (J, Rp) = system.Jacobian(x, p)
+    dxdp = -np.linalg.solve(J, Rp)
+    if coordinateScale is None:
+        coordinateScale = cMath.norm(dxdp[:nq])
+        if not coordinateScale > 0:
+            coordinateScale = 1.
+    weights = np.concatenate([np.ones(nq)/coordinateScale**2, np.zeros(nAE), [1.]]) #ds^2 = z^T W z, z = [x, p]
+
+    def Normalized(t):
+        return t/np.sqrt(t @ (weights*t))
+
+    def Corrector(z, t, h):
+        """the point at the arc length h from z along the tangent t: predictor and Newton; (point, iterations) or
+        (None, iterations) if Newton fails"""
+        zNew = z + h*t
+        for i in range(maxIterations):
+            (J, Rp) = system.Jacobian(zNew[:-1], zNew[-1])
+            A = np.block([[J, Rp[:, None]], [(weights*t)[None, :]]])
+            b = np.concatenate([system.Residual(zNew[:-1], zNew[-1]), [(weights*t) @ (zNew - z) - h]])
+            try:
+                dz = np.linalg.solve(A, b)
+            except np.linalg.LinAlgError:
+                return (None, i + 1)
+            zNew -= dz
+            if np.sqrt(dz @ (weights*dz)) <= tolerance*max(1., np.sqrt(zNew @ (weights*zNew))):
+                return (zNew, i + 1)
+        return (None, maxIterations)
+
+    def PointData(z, tPrevious):
+        """the tangent [dx, dp]/ds at the point z, oriented as tPrevious, and the stability"""
+        (J, Rp) = system.Jacobian(z[:-1], z[-1])
+        A = np.block([[J, Rp[:, None]], [(weights*tPrevious)[None, :]]])
+        b = np.zeros(len(z)); b[-1] = 1.
+        t = Normalized(np.linalg.solve(A, b))
+        (count, values) = system.UnstableDirections(J) if computeStability else (-1, None)
+        return (t, count, values)
+
+    z = np.concatenate([x, [p]])
+    t = Normalized(direction*np.concatenate([dxdp, [1.]]))
+    (t, count, values) = PointData(z, t)
+    (points, tangents, arcLengths, counts, eigenvalues) = ([z], [t], [0.], [count], [values])
+
+    h = stepSize
+    for step in range(maxSteps):
+        if direction*(z[-1] - parameterEnd) > 0:
+            break
+        (zNew, iterations) = Corrector(z, t, h)
+        while zNew is None and h >= 2*minStepSize:
+            h *= 0.5
+            (zNew, iterations) = Corrector(z, t, h)
+        if zNew is None:
+            exudyn.diagnostics.Warn('nonlinearDynamics.continuation', 'ContinuationOfEquilibria: Newton failed down to '
+                                    'the step size minStepSize at parameter = ' + str(z[-1]) + '; the branch ends here')
+            break
+        (t, count, values) = PointData(zNew, t)
+        z = zNew
+        (points, tangents, arcLengths, counts, eigenvalues) = (points + [z], tangents + [t], arcLengths + [arcLengths[-1] + h],
+                                                              counts + [count], eigenvalues + [values])
+        h = min(maxStepSize, max(minStepSize, h*min(2., max(0.5, 4./iterations)))) #4 iterations as the aim
+
+    #the limit and branch points, where the count of unstable directions changes, by the regula falsi on the arc length
+    #from the point before: for a limit point the zero of dp/ds, for a branch point that of the eigenvalue that changes
+    special = []
+    for k in range(1, len(points) if computeStability else 0):
+        (a, b) = (counts[k-1], counts[k])
+        if a == b:
+            continue
+        kind = 'limit' if tangents[k-1][-1]*tangents[k][-1] < 0 else 'branch'
+        def Indicator(t, values):
+            return t[-1] if kind == 'limit' else values[min(a, b)]
+        (s0, s1) = (0., arcLengths[k] - arcLengths[k-1])
+        (g0, g1) = (Indicator(tangents[k-1], eigenvalues[k-1]), Indicator(tangents[k], eigenvalues[k]))
+        #without convergence (e.g. a step that jumped to another branch), the linear interpolation between the points
+        f = g0/(g0 - g1) if g0 != g1 else 0.5
+        zLinear = points[k-1] + f*(points[k] - points[k-1])
+        side = 0
+        for i in range(30):
+            s = s0 + (s1 - s0)*g0/(g0 - g1) if g0 != g1 else 0.5*(s0 + s1)
+            (zs, iterations) = Corrector(points[k-1], tangents[k-1], s)
+            if zs is None:
+                zs = zLinear
+                break
+            (ts, count, values) = PointData(zs, tangents[k-1])
+            g = Indicator(ts, values)
+            if g*g0 > 0:
+                (s0, g0) = (s, g)
+                g1 *= 0.5 if side == -1 else 1. #Illinois: the end that stays twice is halved
+                side = -1
+            else:
+                (s1, g1) = (s, g)
+                g0 *= 0.5 if side == 1 else 1.
+                side = 1
+            if s1 - s0 <= 1e-10*(arcLengths[k] - arcLengths[k-1]) or g == 0.:
+                break
+        special.append({'type': kind, 'parameter': zs[-1], 'coordinates': zs[:n2], 'index': k})
+
+    sensorValues = [[] for s in sensorNumbers]
+    for z in points:
+        system.Set(z[:-1], z[-1])
+        for (k, s) in enumerate(sensorNumbers):
+            sensorValues[k].append(np.array(mbs.GetSensorValues(s, configuration=exudyn.ConfigurationType.Current),
+                                            dtype=float).flatten())
+    points = np.array(points)
+    return {'parameter': points[:, -1], 'coordinates': points[:, :n2], 'algebraicCoordinates': points[:, nq:-1],
+            'sensorValues': [np.array(v) for v in sensorValues], 'unstableDirections': np.array(counts),
+            'specialPoints': special, 'arcLength': np.array(arcLengths)}

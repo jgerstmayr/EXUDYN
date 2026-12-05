@@ -5,7 +5,8 @@
 #           the Lorenz system (ODE1, sigma=10, rho=28, b=8/3) with its exponent 0.906 and K near 1; a damped
 #           oscillator, whose exponent is -d/(2m), with the weights that scale positions and velocities; a double
 #           pendulum of two mass points on distance constraints, regular at small swings (exponent about 0, K near 0)
-#           and chaotic from the horizontal (a positive exponent).
+#           and chaotic from the horizontal (a positive exponent), with the neighbour on the constraints and a solver
+#           that keeps the constraints on the velocity level.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-05
@@ -75,14 +76,13 @@ def DoublePendulum(mbs, phi0):
 settings = exu.SimulationSettings()
 settings.solution.file.write = False
 settings.timeIntegration.verboseMode = 0
-settings.timeIntegration.generalizedAlpha.spectralRadius = 0.9
 pendulum = dict(tEnd=100, interval=0.5, stepSize=0.002, simulationSettings=settings,
-                solverType=exu.DynamicSolverType.GeneralizedAlpha)
+                solverType=exu.DynamicSolverType.TrapezoidalGGL)
 (exponentSmall, times, estimates) = LargestLyapunovExponent(lambda mbs: DoublePendulum(mbs, 0.1), **pendulum)
 (exponentLarge, times, estimates) = LargestLyapunovExponent(lambda mbs: DoublePendulum(mbs, 2.5), **pendulum)
 exu.Print('double pendulum: exponent', exponentSmall, 'at small swings,', exponentLarge, 'from phi0 = 2.5')
 checks += [abs(exponentSmall) < 0.05, exponentLarge > 0.5]
-checks += [settings.timeIntegration.generalizedAlpha.checkInitialConstraints == True] #set back
+checks += [settings.timeIntegration.automaticStepSize == True] #set back
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the 0-1 test on one signal: x of the Lorenz system, the horizontal position of the lower mass at small swings
@@ -98,7 +98,7 @@ def Signal(CreateModel, tEnd, stepSize, solverType, simulationSettings):
 
 data = Signal(Lorenz, 300, 0.01, exu.DynamicSolverType.RK44, settings)
 KLorenz = ZeroOneTestForChaos(data[2000::10, 1]) #after the transient, every 0.1 s
-data = Signal(lambda mbs: DoublePendulum(mbs, 0.1), 200, 0.005, exu.DynamicSolverType.GeneralizedAlpha, settings)
+data = Signal(lambda mbs: DoublePendulum(mbs, 0.1), 200, 0.005, exu.DynamicSolverType.TrapezoidalGGL, settings)
 KPendulum = ZeroOneTestForChaos(data[::100, 1]) #every 0.5 s
 exu.Print('0-1 test: K =', KLorenz, 'for the Lorenz system,', KPendulum, 'for the double pendulum at small swings')
 checks += [KLorenz > 0.9, abs(KPendulum) < 0.2]

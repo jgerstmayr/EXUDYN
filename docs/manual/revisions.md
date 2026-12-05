@@ -407,9 +407,13 @@ The development versions after 1.14.6, which lead to 1.15.
   `BifurcationDiagram` simulates a model over the values of a parameter and collects a sensor in a Poincare section -
   stroboscopic at a period, at the upward crossings of a component, or at the maxima -, optionally following a branch
   from one value to the next; `LargestLyapunovExponent` measures the divergence of two neighbouring copies of a model,
-  also with constraints. `exudyn.signalProcessing.ZeroOneTestForChaos` tells chaotic from regular motion by one
-  signal ([bifurcationDiagramTest.py](../../python/TestModels/bifurcationDiagramTest.py),
-  [lyapunovExponentTest.py](../../python/TestModels/lyapunovExponentTest.py)).
+  also with constraints and with every solver for them; `ContinuationOfEquilibria` follows the static equilibria over
+  a parameter by the pseudo arc length, through limit points such as a snap-through, with the stability and the limit
+  and branch points (buckling) along the branch. `exudyn.signalProcessing.ZeroOneTestForChaos` tells chaotic from
+  regular motion by one signal ([bifurcationDiagramTest.py](../../python/TestModels/bifurcationDiagramTest.py),
+  [lyapunovExponentTest.py](../../python/TestModels/lyapunovExponentTest.py),
+  [continuationEquilibriaTest.py](../../python/TestModels/continuationEquilibriaTest.py); the example
+  [frictionBeltChaos.py](../../python/Examples/frictionBeltChaos.py) analyses a friction oscillator on a belt).
 
 ### Errors that say more
 

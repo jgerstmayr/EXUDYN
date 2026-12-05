@@ -3,8 +3,9 @@
 (sec-module-nonlineardynamics)=
 # Module: nonlinearDynamics
 
-The analysis of nonlinear dynamics by simulation: bifurcation diagrams over a parameter, and the largest
-Lyapunov exponent of a model; the 0-1 test for chaos on one signal is in exudyn.signalProcessing.
+The analysis of nonlinear dynamics: bifurcation diagrams over a parameter by simulation, the largest
+Lyapunov exponent of a model, the continuation of static equilibria by the pseudo arc length; the 0-1 test
+for chaos on one signal is in exudyn.signalProcessing.
 
 - **Author**: Johannes Gerstmayr
 - **Date**: 2026-12-05
@@ -12,7 +13,7 @@ Lyapunov exponent of a model; the 0-1 test for chaos on one signal is in exudyn.
 (sec-nonlineardynamics-bifurcationdiagram)=
 ## Function: BifurcationDiagram
 
-[`BifurcationDiagram(mbs, SetParameter, values, sensorNumber, tTransient, tRecord, stepSize, simulationSettings = None, solverType = None, component = 0, sectionPeriod = None, crossingComponent = None, crossingValue = 0., carryState = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/nonlinearDynamics.py#L66)
+[`BifurcationDiagram(mbs, SetParameter, values, sensorNumber, tTransient, tRecord, stepSize, simulationSettings = None, solverType = None, component = 0, sectionPeriod = None, crossingComponent = None, crossingValue = 0., carryState = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/nonlinearDynamics.py#L67)
 
 - **function description**: the bifurcation diagram of a model over a parameter, by simulation: for each value of the parameter the model is simulated over tTransient, which is skipped, and tRecord, in which the values of a sensor in a Poincare section are collected; works with every item, also with friction, impacts and other nonsmooth behaviour The section is one of three: with sectionPeriod, the values at the multiples of this period in time (the stroboscopic section of a periodically excited system, period 2*pi/omega); with crossingComponent, the values where this component of the sensor crosses crossingValue upwards (e.g. the velocity through zero for an autonomous system); otherwise the local maxima of the component. A periodic motion gives as many points as the multiple of the period, a chaotic one a cloud. For a parallel computation, ParameterVariation of exudyn.processing calls a function that builds the model for one parameter value and calls this function with values=[value]; the states are then not carried over.
 - **input**:
@@ -48,15 +49,15 @@ Lyapunov exponent of a model; the 0-1 test for chaos on one signal is in exudyn.
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bifurcationDiagramTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bifurcationDiagramTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`frictionBeltChaos.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/frictionBeltChaos.py) (Ex), [`bifurcationDiagramTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bifurcationDiagramTest.py) (TM), [`frictionBeltChaosTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/frictionBeltChaosTest.py) (TM)
 
 
 (sec-nonlineardynamics-largestlyapunovexponent)=
 ## Function: LargestLyapunovExponent
 
-[`LargestLyapunovExponent(CreateModel, tEnd, interval, stepSize, tTransient = 0., delta0 = 1e-8, weights = None, simulationSettings = None, solverType = exudyn.DynamicSolverType.RK44)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/nonlinearDynamics.py#L161)
+[`LargestLyapunovExponent(CreateModel, tEnd, interval, stepSize, tTransient = 0., delta0 = 1e-8, weights = None, simulationSettings = None, solverType = exudyn.DynamicSolverType.RK44)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/nonlinearDynamics.py#L211)
 
-- **function description**: the largest Lyapunov exponent of a model by two neighbouring trajectories (Benettin): the model and a copy whose state differs by delta0 are simulated over intervals; after each interval the distance of the states is measured and the neighbour set back to the distance delta0 along their difference; the exponent is the mean logarithmic growth per time; positive: chaotic, about zero: periodic or quasi-periodic, negative: a stable equilibrium The model is built twice by CreateModel, as two MainSystems of one SystemContainer. The state is [ODE2, ODE2_t, ODE1], the algebraic and data coordinates are taken from the model. The neighbour of a constrained system satisfies the constraints only to the order of delta0, which the implicit solver corrects in its first step; its check of the initial constraints is switched off for this run.
+- **function description**: the largest Lyapunov exponent of a model by two neighbouring trajectories (Benettin): the model and a copy whose state differs by delta0 are simulated over intervals; after each interval the distance of the states is measured and the neighbour set back to the distance delta0 along their difference; the exponent is the mean logarithmic growth per time; positive: chaotic, about zero: periodic or quasi-periodic, negative: a stable equilibrium The model is built twice by CreateModel, as two MainSystems of one SystemContainer. The state is [ODE2, ODE2_t, ODE1], the algebraic and data coordinates are taken from the model. The neighbour of a constrained system starts in the null space of the constraint Jacobian, with the velocities corrected so that it keeps the constraints on the velocity level, so that every solver for constraints can be used; the intervals are simulated with constant steps, automaticStepSize is switched off for this run, as the two trajectories must take the same steps for their errors to cancel.
 - **input**:
   - `CreateModel`: a function CreateModel(mbs) that adds the items of the model to the empty MainSystem mbs
   - `tEnd`: the end time
@@ -66,7 +67,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bifurcation
   - `delta0`: the distance of the neighbour, in the (weighted) norm of the state
   - `weights`: None, or a weight per state coordinate for the norm, e.g. to scale positions and velocities of different units; None: all 1
   - `simulationSettings`: exu.SimulationSettings for the solver; the start time, end time and number of steps are set here and set back afterwards; None: default settings, no solution file
-  - `solverType`: an exudyn.DynamicSolverType; default RK44, which has no numerical damping; for stiff or constrained models GeneralizedAlpha, with a spectral radius below 1 for constraints (e.g. 0.9)
+  - `solverType`: an exudyn.DynamicSolverType; default RK44, which has no numerical damping; for constrained models a solver that keeps the constraints on the velocity level, TrapezoidalGGL, LobattoIIIC4GGL or Radau5, or GeneralizedAlpha with a spectral radius below 1
 - **output**: (type: tuple) (exponent, times, estimates): the largest Lyapunov exponent, and the running estimate after each interval at its end time, to judge the convergence
 - **author**: Johannes Gerstmayr
 - **date**: 2026-12-05
@@ -82,4 +83,45 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bifurcation
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`lyapunovExponentTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/lyapunovExponentTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`frictionBeltChaos.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/frictionBeltChaos.py) (Ex), [`frictionBeltChaosTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/frictionBeltChaosTest.py) (TM), [`lyapunovExponentTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/lyapunovExponentTest.py) (TM)
+
+
+(sec-nonlineardynamics-continuationofequilibria)=
+## Function: ContinuationOfEquilibria
+
+[`ContinuationOfEquilibria(mbs, SetParameter, parameterStart, parameterEnd, stepSize, maxSteps = 1000, minStepSize = None, maxStepSize = None, coordinateScale = None, tolerance = 1e-10, maxIterations = 12, computeStability = True, sensorNumbers = [], simulationSettings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/nonlinearDynamics.py#L370)
+
+- **function description**: the branch of static equilibria R(q, p) = 0 of a model over a parameter p, followed by the pseudo arc length method, also around limit points (folds), where the load passes a maximum and the branch turns back, as in a snap-through; along the branch the stability, and the limit and branch points where it changes Each step predicts along the tangent of the branch and corrects by Newton on the residual of the static solver together with the arc-length condition; the step size follows the number of Newton iterations. The residual, the Jacobian (the tangent stiffness) and the constraints are those of SolveStatic, at the load factor 1, the derivative by the parameter is taken by a central difference. The arc length is measured in units of the parameter, ds^2 = dp^2 + |dq|^2/coordinateScale^2, with q the ODE2 and ODE1 coordinates. Stability: the number of negative eigenvalues of the tangent stiffness in the null space of the constraint Jacobian, which is the number of unstable directions of a conservative system; a limit point is where it changes and the parameter turns back, a branch point (a bifurcation, e.g. buckling) where it changes and the parameter goes on. Both are located on the branch between two steps, a limit point where dp/ds and a branch point where the eigenvalue passes zero. The matrices are dense: for models up to some hundred coordinates. The branch that starts at a branch point is not followed; an imperfection, e.g. a small transverse load, turns the branch point into a limit point or a smooth branch.
+- **input**:
+  - `mbs`: the assembled MainSystem; the initial values are the start of the Newton iteration of the first point; the initial values are not changed
+  - `SetParameter`: a function SetParameter(mbs, value) that sets the parameter in the model, e.g. by mbs.SetLoadParameter(load, 'loadVector', [0, -value, 0]) or a value that a user function reads from mbs.variables
+  - `parameterStart`: the parameter of the first point, an equilibrium found by Newton from the initial values
+  - `parameterEnd`: the branch is followed until the parameter passes this value (at its side of parameterStart)
+  - `stepSize`: the first step of the arc length, in units of the parameter
+  - `maxSteps`: the most steps
+  - `minStepSize`: the smallest step; None: stepSize*1e-4; the continuation stops with a warning below it
+  - `maxStepSize`: the largest step; None: 10*stepSize
+  - `coordinateScale`: the norm of the coordinates that counts like a unit of the parameter in the arc length; None: the norm of dq/dp at the first point, so that the first steps change the parameter and the coordinates alike; 1 if this is zero
+  - `tolerance`: Newton converged if the step of the coordinates and the parameter, in the norm of the arc length, is below tolerance times the norm of the point (1 at least)
+  - `maxIterations`: the most Newton iterations of a step before it is halved
+  - `computeStability`: if True, the eigenvalues of the reduced tangent stiffness at every point (dense), giving the unstable directions and the limit and branch points
+  - `sensorNumbers`: sensors that are evaluated at every point (in the current configuration)
+  - `simulationSettings`: exu.SimulationSettings for the static solver (Newton numerical differentiation, the loads Jacobian); staticSolver.useLoadFactor, stabilizerODE2term and linearSolver.scaleConstraints are set here and set back; None: default settings
+- **output**: (type: dict) 'parameter': the parameter at the points (numpy array); 'coordinates': the ODE2 coordinates (one row per point); 'algebraicCoordinates': the Lagrange multipliers; 'sensorValues': for each sensor of sensorNumbers an array with a row per point; 'unstableDirections': the number per point (-1 without computeStability); 'specialPoints': a list of dicts with 'type' ('limit' or 'branch'), 'parameter', 'coordinates' and 'index' (the point after it); 'arcLength': the arc length at the points
+- **author**: Johannes Gerstmayr
+- **date**: 2026-12-05
+
+*example*:
+
+```python
+  #a load F on the apex of a shallow truss, by mbs.SetLoadParameter
+  def SetForce(mbs, value):
+      mbs.SetLoadParameter(load, 'loadVector', [0, -value, 0])
+  result = exudyn.nonlinearDynamics.ContinuationOfEquilibria(mbs, SetForce, 0., 2000., stepSize=50.)
+  print(result['specialPoints'])  #the limit points of the snap-through
+  plt.plot(-result['coordinates'][:, 1], result['parameter'])
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`continuationEquilibriaTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/continuationEquilibriaTest.py) (TM)

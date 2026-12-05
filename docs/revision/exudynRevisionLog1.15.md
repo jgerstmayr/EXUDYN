@@ -2824,3 +2824,56 @@ RG4.60 to RG4.69.
   without, the norm oscillating within a period); the double pendulum of two mass points on distance constraints
   -0.0008 at phi0 = 0.1 and 1.31 at 2.5; K 0.997 for Lorenz, 0.013 for the pendulum at small swings. Failed checks as
   the result. 1.9 s.
+- Follow-up (maintainer: why not LobattoIIIA or GGL?): the neighbour of a constrained model now starts on the
+  constraints - the position direction projected into the null space of the constraint Jacobian, the velocities
+  corrected at the new positions so that the velocity-level constraints have the values of the reference (Jacobians
+  from MainSolverStatic.ComputeJacobianAE); `checkInitialConstraints` is no longer touched. The run switches
+  `automaticStepSize` off: with the automatic step size of LobattoIIIA4 and Radau5 the two trajectories took different
+  steps, and the difference of their errors (about the tolerance) swamped delta0 - 0.12 instead of 0 at small swings.
+  Now the double pendulum at phi0 = 0.1 gives 0.0029 with GeneralizedAlpha 0.9, TrapezoidalIndex2, TrapezoidalGGL,
+  LobattoIIIA4, LobattoIIIC4GGL and Radau5 alike (t = 100, the 1/t decay of a regular motion); from phi0 = 2.5 1.25 to
+  1.52 (chaotic, finite time). GeneralizedAlpha with spectral radius 1 and TrapezoidalIndex2 still fail from 2.5
+  (minimum step size, constraint drift). The test takes TrapezoidalGGL: 0.0029 and 1.52.
+
+<a id="rg13-17-3"></a>
+### RG13.17.3 — continuation of equilibria by pseudo arc length (2026-12-05, #3918)
+
+- `exudyn.nonlinearDynamics.ContinuationOfEquilibria(mbs, SetParameter, parameterStart, parameterEnd, stepSize, ...)`:
+  the unknowns [ODE2, ODE1, AE] and the parameter; residual and Jacobian from `MainSolverStatic.ComputeNewtonResidual`
+  and `ComputeNewtonJacobian` with `useLoadFactor=False` (the parameter is the load), `stabilizerODE2term=0` and
+  `linearSolver.scaleConstraints=False` - with the scaling the AE rows of the Jacobian are scaled and the residual is
+  not, which the bordered system cannot take; all set back. dR/dp by a central difference. Arc length in units of the
+  parameter, ds^2 = dp^2 + |dq|^2/coordinateScale^2 (the multipliers not in it); default coordinateScale |dq/dp| at
+  the start. Step size by the Newton iterations (4 as the aim), halved on failure.
+- Stability: the negative eigenvalues of the ODE2 block of the Jacobian in the null space of C_q (SVD), dense. A
+  change of the count is a limit point if dp/ds changes sign, else a branch point; both refined on the branch by the
+  Illinois regula falsi on the arc length from the point before (the corrector of a step), on dp/ds or on the
+  eigenvalue that passes zero. The first version interpolated with cubic Hermite polynomials between the points: 2e-4
+  off at the truss with the default steps; refined: 1e-14.
+- continuationEquilibriaTest.py: the von Mises truss (a = 1, h = 0.2, k = 1e4) - F(w) against 2k(L0/L - 1)u to 1e-12
+  over 30 points through both limit points, +-30.1914740 at L^3 = L0 a^2 to 1e-13, one unstable direction between
+  them; the clamped ANCF column (8 elements, three coordinate constraints, so the AE path is used): one branch point
+  at 2.46802 against the Euler load 2.46740; with a transverse load 1e-3 P no special point, all stable, the end
+  rotated by 2.17 rad at 2 Pcr, against the elastica (P/Pcr = (2K(k)/pi)^2, K by the AGM) to 9e-4 where the rotation
+  exceeds 1 rad. 0.45 s.
+- Found: with the imperfection 1e-4 and the automatic coordinateScale (|dq/dp| at the start is the small axial
+  compression), the first steps jump from the stable path near Pcr to the unstable trivial branch; the special point
+  then falls back to the linear interpolation. The test gives coordinateScale = 0.1; the docstring says what it means.
+  The branch from a branch point is not followed (an imperfection is the way).
+
+<a id="rg13-17-6"></a>
+### RG13.17.6 — a realistic example of the nonlinear analysis (2026-12-05, #3918)
+
+- The friction oscillator on a belt (the second proposal of the design; the rotor with clearance needs shooting and
+  harmonic balance): m = k = 1, the force 0.5 cos(Omega t), the belt at 0.2; LuGre (sigma0 = 100, sigma1 = 5,
+  Fc = 0.5, Fs = 1, vs = 0.1) - the bristle state makes the model an ObjectGenericODE1 [x, v, z]; the right-hand side
+  a symbolic user function with Omega a named variable (`esym.Real('Omega', ..., scope=mbs)`,
+  `mbs.symbolicVariables.Set`): 150 periods with 1300 steps in 0.3 s.
+- The parameters were searched with the tools: F0 = 1 gave exponents of +2 that changed with the step size (the block
+  in resonance drifting, x to -25), not chaos; F0 = 0.5, vb = 0.2 gives chaos at Omega 0.9 to 1.3 with exponents 0.03
+  to 0.07 for T/1000, T/2000, T/4000 alike and K 0.99; period 2 at 1.4 (-0.19), small-amplitude regular motion at
+  1.5 to 2.1 (exponents about 0), period 1 above 2.2. sigma0 = 1000 needs steps below 1e-3 for RK44.
+- Examples/frictionBeltChaos.py: the stroboscopic section at 81 frequencies, the exponents at 17, the 0-1 test at 1.1
+  (0.996) and 1.4 (-0.045), one figure with both (looked at); 28 s. frictionBeltChaosTest.py: Omega 2.3, 1.4, 1.1 -
+  1 and 2 distinct points and 273 of 300, K -0.04, -0.05, 0.996, exponents -0.10, -0.19, 0.068; failed checks as the
+  result; 3.6 s.

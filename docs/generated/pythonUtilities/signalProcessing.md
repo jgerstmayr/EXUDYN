@@ -83,7 +83,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`nMassOscill
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`lyapunovExponentTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/lyapunovExponentTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`frictionBeltChaos.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/frictionBeltChaos.py) (Ex), [`frictionBeltChaosTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/frictionBeltChaosTest.py) (TM), [`lyapunovExponentTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/lyapunovExponentTest.py) (TM)
 
 
 (sec-signalprocessing-getinterpolatedsignalvalue)=

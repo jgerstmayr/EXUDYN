@@ -98,6 +98,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`contactSphereTriangleRollingTest.py <contactSphereTriangleRollingTest>` | Rolling and drilling resistance and the bristle stiffness of ObjectContactSphereTriangle (#2131, #2097), a sphere on ... |
 | {doc}`contactSurfaceSurfaceTest.py <contactSurfaceSurfaceTest>` | ObjectContactSurfaceSurface (#3834), the Gauss points of the patches of one surface marker against another: (1) a rigid ... |
 | {doc}`contactUserFunctionTest.py <contactUserFunctionTest>` | The contactForceUserFunction of ObjectContactSphereCylinder and ObjectContactSphereTriangle (#3324): balls dropped with ... |
+| {doc}`continuationEquilibriaTest.py <continuationEquilibriaTest>` | exudyn.nonlinearDynamics.ContinuationOfEquilibria by the pseudo arc length: the snap-through of a shallow two-bar truss ... |
 | {doc}`contourColorInterpolationTest.py <contourColorInterpolationTest>` | Contour colors interpolated by value (#3539): a rigid body drawn as a quad from x=-1 to x=1 of two triangles, the ... |
 | {doc}`ConvexContactTest.py <ConvexContactTest>` | Test with ObjectContactConvexRoll, which models a roll of a mechanum wheel or any other roll which is described by a ... |
 | {doc}`convexConvexContactTest.py <convexConvexContactTest>` | ObjectContactConvexConvex (#3331): the Distance of a deactivated contact of two tilted boxes against ... |
@@ -162,6 +163,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`flyballGovernorLieGroupTest.py <flyballGovernorLieGroupTest>` | The Lie group integrator of the explicit solvers on the stiff flyball governor (IFToMM benchmark problem, ... |
 | {doc}`fourBarMechanismIftomm.py <fourBarMechanismIftomm>` | double four-bar mechanism according to IFToMM benchmarks |
 | {doc}`fourBarMechanismTest.py <fourBarMechanismTest>` | Test model for four bar mechanism |
+| {doc}`frictionBeltChaosTest.py <frictionBeltChaosTest>` | The nonlinear analysis of a friction oscillator on a moving belt, as in Examples/frictionBeltChaos.py: a block on a ... |
 | {doc}`generalContactCylinderTest.py <generalContactCylinderTest>` | model with GeneralContact of a cylinder modelled by spheres rolling on triangle ground mesh |
 | {doc}`generalContactCylinderTrigsTest.py <generalContactCylinderTrigsTest>` | model with GeneralContact of a cylinder modelled by triangles rolling on a bed of spherical markers |
 | {doc}`generalContactFrictionTests.py <generalContactFrictionTests>` | test friction of spheres and spheres-trigs |

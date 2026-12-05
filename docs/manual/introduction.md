@@ -48,7 +48,7 @@ Python parts, see {numref}`fig-exudyn-candpython`.
   - `exudyn.FEM`: everything related to finite element import and creation of model order reduction flexible bodies
   - `exudyn.lieGroupBasics`: a collection of Python functions for Lie group methods (SO3, SE3, log, exp, Texp, ...)
   - `exudyn.misc.mainSystemExtensions`: mapping of some functions to MainSystem (mbs)
-  - `exudyn.nonlinearDynamics`: the analysis of nonlinear dynamics by simulation - bifurcation diagrams over a parameter, the largest Lyapunov exponent
+  - `exudyn.nonlinearDynamics`: the analysis of nonlinear dynamics - bifurcation diagrams over a parameter by simulation, the largest Lyapunov exponent, the continuation of static equilibria with their limit and branch points
   - `exudyn.physics`: containing helper functions, which are physics related such as friction
   - `exudyn.plot`: contains PlotSensor(...), a very versatile interface to matplotlib and other valuable helper functions
   - `exudyn.processing`: methods for optimization, parameter variation, sensitivity analysis, etc.

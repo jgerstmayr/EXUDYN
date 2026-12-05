@@ -123,7 +123,7 @@ when there is more time; RG14 is done by someone else.
   - RG13.13 A kinematic solver for constrained systems, evaluated
   - RG13.14 Inverse dynamics of constrained systems, evaluated
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
-  - RG13.17 Nonlinear dynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions (5 open sub-steps)
+  - RG13.17 Nonlinear dynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions (3 open sub-steps)
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
@@ -156,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 11 | Advanced solvers |
+| RG13 | OPEN | 9 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 1 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1095,9 +1095,11 @@ Design section 3 B: Benettin with the neighbour as a second mbs in the same Syst
 
 Done 2026-12-05: exudyn.nonlinearDynamics.LargestLyapunovExponent (the model built twice by CreateModel, weights per state coordinate), exudyn.signalProcessing.ZeroOneTestForChaos. lyapunovExponentTest.py: Lorenz 0.89 (0.906), a damped oscillator -d/(2m) to 1e-3, a double pendulum on distance constraints, 0-1 test K 0.997 and 0.013. [log](exudynRevisionLog1.15.md#rg13-17-2)
 
-#### **OPEN_RG13.17.3** Continuation of equilibria by pseudo arc length
+#### **CLOSED_RG13.17.3** Continuation of equilibria by pseudo arc length
 
 Design section 3 C: on the static solver, the stability and the limit and branch points along the branch; the shallow arch, the Euler buckling load.
+
+Done 2026-12-05: exudyn.nonlinearDynamics.ContinuationOfEquilibria - residual and Jacobian of MainSolverStatic, the derivative by the parameter by a central difference, step size by the Newton iterations, stability in the null space of the constraints, limit and branch points refined on the branch by the regula falsi. continuationEquilibriaTest.py: the shallow two-bar truss (von Mises truss, the discrete shallow arch) analytic to 1e-12 through both limit points, the Euler load of an ANCF column as branch point (2.5e-4 with 8 elements), the imperfect column against the elastica. [log](exudynRevisionLog1.15.md#rg13-17-3)
 
 #### **OPEN_RG13.17.4** Periodic solutions by shooting, Floquet multipliers, their continuation
 
@@ -1107,9 +1109,11 @@ Design section 3 D: the monodromy matrix by finite differences, the multipliers 
 
 Design section 3 E: AFT in Python on the solver functions, the Jacobian from the time-domain tangents, continuation through the folds, the backbone curve, stability by the Floquet multipliers of RG13.17.4; the Duffing oscillator against shooting, a constrained model.
 
-#### **OPEN_RG13.17.6** A realistic example of the nonlinear analysis
+#### **CLOSED_RG13.17.6** A realistic example of the nonlinear analysis
 
 Design section 5: a model of engineering size beside the Duffing oscillator - proposed a rotor in bearings with clearance (frequency response with jumps, by harmonic balance and shooting) or a friction oscillator on a belt (bifurcation diagram, Lyapunov exponent) - as an example in python/Examples with a test model.
+
+Done 2026-12-05: the friction oscillator on a belt, LuGre friction with a Stribeck curve, harmonically excited; ObjectGenericODE1 with a symbolic right-hand side (0.3 s per 150 periods). Examples/frictionBeltChaos.py: the bifurcation diagram over the excitation frequency and the Lyapunov exponents, chaos at Omega 0.9 to 1.3; frictionBeltChaosTest.py: period 1, period 2 and chaos by the three tools. The rotor with clearance waits for shooting and harmonic balance (RG13.17.4, RG13.17.5). [log](exudynRevisionLog1.15.md#rg13-17-6)
 
 #### **OPEN_RG13.17.7** Nonlinear analysis on symbolic system models
 
