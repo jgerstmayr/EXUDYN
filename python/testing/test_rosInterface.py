@@ -294,6 +294,31 @@ def testCameraImage(bus):
     assert green == 0 #the green box is to the left, outside the view
 
 
+def testCameraInsideItsBody(bus):
+    """a camera on a body without graphicsDataList sits inside the box of its inertia, which CreateRigidBody draws: the
+    image has one colour, unless nearDistance leaves the box out"""
+    def Image(nearDistance):
+        SC = exu.SystemContainer()
+        mbs = SC.AddSystem()
+        mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, 0], size=8),
+                                           graphics.Brick(centerPoint=[3, 0, 0.5], size=[0.5, 0.5, 1], color=graphics.color.red)])
+        oBody = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.2]*3), referencePosition=[0, 0, 0.5], gravity=[0, 0, 0])
+        mCamera = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oBody))
+        ros = rosInterface.ROSInterface()
+        ros.AddCameraPublisher(SC, mCamera, topic='/camera%s' % nearDistance, size=(80, 60), fieldOfView=40, period=1.,
+                               nearDistance=nearDistance)
+        ros.AddToSystem(mbs)
+        Solve(mbs, 0.01)
+        message = bus.Messages('/camera%s' % nearDistance)[-1]
+        return np.frombuffer(bytes(message.data), dtype=np.uint8).reshape((60, 80, 3)).astype(int)
+
+    image = Image(None)
+    assert np.all(image == image[0, 0]) #the inside of the box
+    image = Image(0.15) #beyond the half edge 0.1 of the box
+    center = image[25:35, 35:45]
+    assert np.all(center[:, :, 0] > center[:, :, 1] + 40), center[0, 0] #the red box in the middle
+
+
 #%%+++ case B: Exudyn commanding a robot reached by ROS 2
 def testCommandingARobot(bus):
     """a joint trajectory sent to a robot (here a second interface with a simulated robot) and its joint states received;

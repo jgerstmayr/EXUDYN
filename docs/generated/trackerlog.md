@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.147.dev1
+- Exudyn version = 1.14.148.dev1
 - last change = 2026-12-05
 - Number of issues = 3918
-- Number of resolved issues = 3900 (147 in current version)
+- Number of resolved issues = 3901 (148 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12671,6 +12671,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Renderer: a camera following a marker (trackMarker) on a body without graphics draws a blank image (#3909)
-  - description: Found by the ROS 2 interface (RG11.15): a view whose camera tracks a marker of a body that has no graphics gives an empty image in RedrawAndGetImage; with graphics on the body the image is right.
-  - date raised: 2026-12-05

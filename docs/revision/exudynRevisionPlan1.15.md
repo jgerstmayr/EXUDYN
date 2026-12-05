@@ -82,8 +82,6 @@ that they are cleaned up.
    the sub-steps of tier 1, the linear CMS chain.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
-3. **RG6.44 - the camera of a raytraced view inside the graphics of its own body** (#3909): what the image shows when
-   the tracked marker lies inside a body, small.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
 when there is more time; RG14 is done by someone else.
@@ -595,6 +593,8 @@ raytracer for curved geometry and curved Hex20 faces (#2709).
 ### **OPEN_RG6.44** The camera of a raytraced view inside the graphics of its own body
 
 #3909, found by the ROS 2 interface (RG11.15); Maintainer 2026-12-05: add a step. Cause, found 2026-12-05: the body is not without graphics - mbs.CreateRigidBody with an empty graphicsDataList draws the box of its inertia, and the camera at the marker sits inside it; the raytracer hits the inside of the box from every pixel, a single colour (the OpenGL view looks out through the back faces). Proposed: a near distance of the raytraced camera, as the near plane of OpenGL - the rays start at a small distance from the eye (a setting in raytracing, with a default from the scene size); AddCameraPublisher and the docstring of camera.trackMarker say that the graphics of the body around the camera hide the view; a test with the camera in the inertia box of its body. [log](exudynRevisionLog1.15.md#rg6-44-cause)
+
+Done 2026-12-05, otherwise than proposed: the near distance exists - camera.nearFarPlaneOffset with flag 1 sets the near plane of the raytracer too, and with it the image shows the scene. No new setting; AddCameraPublisher takes nearDistance and sets it, its docstring and the description of camera.trackMarker say that the graphics around the camera hide the view; testCameraInsideItsBody in test_rosInterface.py. To close with group RG6 (its cleanup review). [log](exudynRevisionLog1.15.md#rg6-44)
 
 ## **OPEN_RG8** Compiled C++ user items
 

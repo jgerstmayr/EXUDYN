@@ -2313,7 +2313,7 @@ class VSettingsCamera:
     perspective: float
     """parameter prescribes amount of perspective (0=no perspective=orthographic projection; positive values increase perspective; feasible values are 0.001 (little perspective) ... 1 (extreme: 5), where larger values are possible but should be used with care; NOTE that the relation to the common field of view (FOV) angle alpha, with alpha=90°, is given by perspective = tan(alpha/2) = 1; mouse coordinates (F3) can not be shown with perspective>0."""
     trackMarker: int
-    """if valid marker index is provided and marker provides position (and orientation), the centerpoint of the scene follows the marker (and orientation); depends on trackMarkerPosition and trackMarkerOrientation; by default, only position is tracked."""
+    """if valid marker index is provided and marker provides position (and orientation), the centerpoint of the scene follows the marker (and orientation); depends on trackMarkerPosition and trackMarkerOrientation; by default, only position is tracked; with modelCentricView=False, the camera sits at the marker and graphics around it hide the view - also the box of the inertia that mbs.CreateRigidBody draws for a body without graphicsDataList; a near plane beyond them, set by nearFarPlaneOffset, leaves them out."""
     trackMarkerMbsNumber: int
     """number of main system which is used to track marker; if only 1 mbs is in the SystemContainer, use 0; if there are several mbs, it needs to specify the number."""
     trackMarkerOrientation: Tuple[float,float,float]

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 146 | 1.14.147 |
+| 1.14 | Parker | 147 | 1.14.148 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.148** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Renderer: a camera following a marker (trackMarker) on a body without graphics draws a blank image (#3909)
+  - description: Found by the ROS 2 interface (RG11.15): a view whose camera tracks a marker of a body that has no graphics gives an empty image in RedrawAndGetImage; with graphics on the body the image is right.
+  - **notes:** The camera of a view that tracks a marker sits inside the graphics of its body - also the inertia box that CreateRigidBody draws without graphicsDataList - and sees only that; camera.nearFarPlaneOffset moves the near plane beyond them, ROSInterface.AddCameraPublisher sets it with nearDistance.
+  - date resolved: **2026-12-05 19:37**, date raised: 2026-12-05
 - **1.14.147** `CHECK` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` SolveStatic with ODE1 coordinates warns that it is untested, also for the steady state of the heat equation of ObjectSolidFEM (#3917)
   - description: Found by RG15.2 (2026-12-05): SolveStatic with staticSolver.constrainODE1Coordinates=False gives the steady state of the heat equation exactly (3e-12 against the linear profile in solidHeatEquationTest), but warns solver.staticSolverODE1 that ODE1 equations are untested; the warning to be revised now that a test covers the case.
   - **notes:** SolveStatic with ODE1 coordinates: with staticSolver.constrainODE1Coordinates=True (default) the ODE1 coordinates keep their initial values also when their equations have a right-hand side, where the solver failed; with False they are solved for the steady state; the warning that ODE1 equations are untested is removed.

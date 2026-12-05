@@ -4230,7 +4230,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsCamera& data) {
     d["value"] = data.trackMarker;
     d["type"] = "Int";
     d["size"] = std::vector<int>{1};
-    d["description"] = "if valid marker index is provided and marker provides position (and orientation), the centerpoint of the scene follows the marker (and orientation); depends on trackMarkerPosition and trackMarkerOrientation; by default, only position is tracked";
+    d["description"] = "if valid marker index is provided and marker provides position (and orientation), the centerpoint of the scene follows the marker (and orientation); depends on trackMarkerPosition and trackMarkerOrientation; by default, only position is tracked; with modelCentricView=False, the camera sits at the marker and graphics around it hide the view - also the box of the inertia that mbs.CreateRigidBody draws for a body without graphicsDataList; a near plane beyond them, set by nearFarPlaneOffset, leaves them out";
     structureDict["trackMarker"] = d;
 
     d = py::dict(); //reset local dict

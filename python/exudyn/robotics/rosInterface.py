@@ -847,10 +847,12 @@ class ROSInterface:
         return self.AddPublisher(LaserScan, topic, period=period, function=Function)
 
     def AddCameraPublisher(self, SC, marker, topic=standardTopics['image'], frameId='camera', viewID=1, size=(320, 240),
-                           fieldOfView=60., period=0.5, mbsNumber=0, worldFrameId=None):
+                           fieldOfView=60., period=0.5, mbsNumber=0, worldFrameId=None, nearDistance=None):
         """a camera at a rigid marker, publishing sensor_msgs/Image (rgb8): the view along the x axis of the marker, with
         its z axis up, rendered by the raytracer without a window, in the view viewID of the renderer, which the camera
-        takes over (its window size, camera settings and model view); view 0, the main view, stays as it is
+        takes over (its window size, camera settings and model view); view 0, the main view, stays as it is; graphics
+        around the camera hide the view - also the box of its inertia that mbs.CreateRigidBody draws for a body without
+        graphicsDataList -, unless nearDistance leaves them out
 
         Args:
             SC: the SystemContainer
@@ -863,6 +865,9 @@ class ROSInterface:
             period: the interval in simulation time
             mbsNumber: the number of the MainSystem of the marker in SC
             worldFrameId: None, or the frame of the global coordinates, in which the frame of the camera is published on tf
+            nearDistance: None for the automatic near plane, or the distance from the camera within which nothing is
+                drawn, such as the graphics of the body that carries the camera; it sets camera.nearFarPlaneOffset, with
+                the far plane at 10 times the size of the scene
 
         Returns:
             the ROSTopic
@@ -894,6 +899,8 @@ class ROSInterface:
             camera.trackMarkerMbsNumber = mbsNumber
             camera.trackMarkerOrientation = [1, 1, 1]
             camera.cameraPosition = [0, 0, 0]
+            if nearDistance is not None:
+                camera.nearFarPlaneOffset = [nearDistance, max(10*state['maxSceneSize'], 2*nearDistance), 1]
             zoom = cMath.tan(0.5*fieldOfView*np.pi/180)*0.5*state['maxSceneSize']/perspective
             SC.renderer.SetModelView(zoom=zoom, rotationVector=list(rotationVector), centerPoint=[0, 0, 0], viewID=viewID)
             image = np.asarray(SC.renderer.RedrawAndGetImage(useRaytracer=True, viewID=viewID), dtype=np.uint8)

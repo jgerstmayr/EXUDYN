@@ -329,9 +329,9 @@ An earlier version of this module, for ROS 1 by rospy, was written by Martin Ser
 (sec-rosinterface-rosinterface-addcamerapublisher)=
 ### Class function: AddCameraPublisher
 
-[`AddCameraPublisher(self, SC, marker, topic = standardTopics['image'], frameId = 'camera', viewID = 1, size = (320, 240), fieldOfView = 60., period = 0.5, mbsNumber = 0, worldFrameId = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L849)
+[`AddCameraPublisher(self, SC, marker, topic = standardTopics['image'], frameId = 'camera', viewID = 1, size = (320, 240), fieldOfView = 60., period = 0.5, mbsNumber = 0, worldFrameId = None, nearDistance = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L849)
 
-- **class function description**: a camera at a rigid marker, publishing sensor_msgs/Image (rgb8): the view along the x axis of the marker, with its z axis up, rendered by the raytracer without a window, in the view viewID of the renderer, which the camera takes over (its window size, camera settings and model view); view 0, the main view, stays as it is
+- **class function description**: a camera at a rigid marker, publishing sensor_msgs/Image (rgb8): the view along the x axis of the marker, with its z axis up, rendered by the raytracer without a window, in the view viewID of the renderer, which the camera takes over (its window size, camera settings and model view); view 0, the main view, stays as it is; graphics around the camera hide the view - also the box of its inertia that mbs.CreateRigidBody draws for a body without graphicsDataList -, unless nearDistance leaves them out
 - **input**:
   - `SC`: the SystemContainer
   - `marker`: the rigid marker of the camera
@@ -343,13 +343,14 @@ An earlier version of this module, for ROS 1 by rospy, was written by Martin Ser
   - `period`: the interval in simulation time
   - `mbsNumber`: the number of the MainSystem of the marker in SC
   - `worldFrameId`: None, or the frame of the global coordinates, in which the frame of the camera is published on tf
+  - `nearDistance`: None for the automatic near plane, or the distance from the camera within which nothing is drawn, such as the graphics of the body that carries the camera; it sets camera.nearFarPlaneOffset, with the far plane at 10 times the size of the scene
 - **output**: the ROSTopic
 
 
 (sec-rosinterface-rosinterface-addjointtrajectorypublisher)=
 ### Class function: AddJointTrajectoryPublisher
 
-[`AddJointTrajectoryPublisher(self, jointNames, topic = standardTopics['jointTrajectory'])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L911)
+[`AddJointTrajectoryPublisher(self, jointNames, topic = standardTopics['jointTrajectory'])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L918)
 
 - **class function description**: a publisher of trajectory_msgs/JointTrajectory for the joints jointNames of a robot reached by ROS 2
 - **input**:
@@ -361,7 +362,7 @@ An earlier version of this module, for ROS 1 by rospy, was written by Martin Ser
 (sec-rosinterface-rosinterface-addjointstatesubscriber)=
 ### Class function: AddJointStateSubscriber
 
-[`AddJointStateSubscriber(self, topic = standardTopics['jointStates'], jointNames = None, robot = None, gravityCompensation = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L925)
+[`AddJointStateSubscriber(self, topic = standardTopics['jointStates'], jointNames = None, robot = None, gravityCompensation = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L932)
 
 - **class function description**: a subscription of sensor_msgs/JointState of a robot reached by ROS 2; with robot, a digital twin: the joints of the model of robot follow the received positions and velocities by its PD control
 - **input**:
@@ -375,7 +376,7 @@ An earlier version of this module, for ROS 1 by rospy, was written by Martin Ser
 (sec-rosinterface-rosinterface-addvelocitypublisher)=
 ### Class function: AddVelocityPublisher
 
-[`AddVelocityPublisher(self, topic = standardTopics['cmdVel'])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L952)
+[`AddVelocityPublisher(self, topic = standardTopics['cmdVel'])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L959)
 
 - **class function description**: a publisher of geometry_msgs/Twist for the cmd_vel of a mobile base reached by ROS 2
 - **output**: the VelocityCommand, with Send
@@ -384,7 +385,7 @@ An earlier version of this module, for ROS 1 by rospy, was written by Martin Ser
 (sec-rosinterface-rosinterface-addodometrysubscriber)=
 ### Class function: AddOdometrySubscriber
 
-[`AddOdometrySubscriber(self, topic = standardTopics['odom'])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L960)
+[`AddOdometrySubscriber(self, topic = standardTopics['odom'])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L967)
 
 - **class function description**: a subscription of nav_msgs/Odometry of a mobile base reached by ROS 2
 - **output**: the OdometryReceiver, with Pose and Velocity
@@ -393,7 +394,7 @@ An earlier version of this module, for ROS 1 by rospy, was written by Martin Ser
 (sec-rosinterface-rosinterface-spinonce)=
 ### Class function: SpinOnce
 
-[`SpinOnce(self, mbs = None, t = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L969)
+[`SpinOnce(self, mbs = None, t = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L976)
 
 - **class function description**: receive the messages, apply the commands to the models of the robots and publish what is due at time t; called in each step by AddToSystem, or by the PreStepUserFunction of the model
 - **input**:
@@ -405,7 +406,7 @@ An earlier version of this module, for ROS 1 by rospy, was written by Martin Ser
 (sec-rosinterface-rosinterface-addtosystem)=
 ### Class function: AddToSystem
 
-[`AddToSystem(self, mbs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L996)
+[`AddToSystem(self, mbs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L1003)
 
 - **class function description**: set the PreStepUserFunction of mbs to SpinOnce; a model with a PreStepUserFunction of its own calls SpinOnce(mbs, t) in it instead
 
@@ -413,7 +414,7 @@ An earlier version of this module, for ROS 1 by rospy, was written by Martin Ser
 (sec-rosinterface-rosinterface-shutdown)=
 ### Class function: Shutdown
 
-[`Shutdown(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L1001)
+[`Shutdown(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L1008)
 
 - **class function description**: destroy the node; rclpy.shutdown() if this interface called rclpy.init()
 

@@ -2776,3 +2776,16 @@ RG4.60 to RG4.69.
   (`inertia.GetGraphics`), and the camera at the marker is inside it. Ruled out: the scene size and the tracking -
   extra geometry around the camera, the render state and the tracked position are the same in both cases. Proposed in
   the plan step.
+
+<a id="rg6-44"></a>
+### RG6.44 — the camera inside the graphics of its own body (2026-12-05, #3909)
+
+- The near plane the step proposed exists: `camera.nearFarPlaneOffset = [near, far, 1]` sets zNear and zFar of
+  `ComputePerspectiveFrustum`, which the raytracer uses for the rays from the eye (`ComputePixelColor`, minDistanceZ)
+  as OpenGL does. The probe of #3909 with the camera in the box of 0.2 of its inertia: the automatic near plane
+  (0.004 for a scene of 4.4) gives one colour, [0.15, 100, 1] the red wall in front and the background. No new setting.
+- Done: `ROSInterface.AddCameraPublisher(..., nearDistance=None)` sets `nearFarPlaneOffset` to [nearDistance,
+  10 maxSceneSize, 1]; its docstring and the description of `camera.trackMarker` say that the graphics around a
+  camera-centric view at the marker hide it, also the inertia box of `CreateRigidBody` without graphicsDataList.
+  testCameraInsideItsBody (test_rosInterface.py): one colour without, the red box in the middle with nearDistance=0.15.
+- RG6.44 stays OPEN: it is the only open step of group RG6, which closes with its cleanup review.

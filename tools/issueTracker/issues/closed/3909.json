@@ -1,0 +1,15 @@
+{
+  "number": 3909,
+  "title": "Renderer: a camera following a marker (trackMarker) on a body without graphics draws a blank image",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found by the ROS 2 interface (RG11.15): a view whose camera tracks a marker of a body that has no graphics gives an empty image in RedrawAndGetImage; with graphics on the body the image is right.",
+  "dateRaised": "2026-12-05",
+  "deadline": "2027-06-03",
+  "dateResolved": "2026-12-05 19:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The camera of a view that tracks a marker sits inside the graphics of its body - also the inertia box that CreateRigidBody draws without graphicsDataList - and sees only that; camera.nearFarPlaneOffset moves the near plane beyond them, ROSInterface.AddCameraPublisher sets it with nearDistance.",
+  "resolvedInVersion": "1.14.148"
+}
