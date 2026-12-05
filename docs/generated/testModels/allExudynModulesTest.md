@@ -43,7 +43,6 @@ exu.Print('first module location=',str(allModules[0]))
 
 excludeModules = ['__init__.py', #fail
                   '__main__.py',       #the command line of the package; importing it RUNS it
-                  'rosInterface.py',   #rospy usually missing
                   #'artificialIntelligence.py'
                   ]
 

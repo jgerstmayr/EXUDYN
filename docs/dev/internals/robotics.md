@@ -15,7 +15,8 @@ analysis, the measurements and the decisions of each step are in the log (exudyn
 | `urdfImport.py` | the URDF import (`GetURDFrobotData`, `RobotFromURDFdata`, `ReduceURDFrobotData`, `RobotModelDictFromData`), the meshes and their mass properties, the inertia checks and completion, the collision shapes, the connection to the Robotics Toolbox for Python (`MakeCorkeRobot`, `LoadURDFrobot`) |
 | `models.py` | the robots as dictionaries that run without the toolbox and without files: Puma560, UR5, UR10, Franka Emika Panda, Stäubli TX2-90L, KUKA LBR iiwa 14, ANYmal B (Spot comes from the HDF5 data), with named configurations, friction, PD values and simple collision shapes |
 | `navigation.py` | path planning and the controllers of mobile robots ([robotPlanning.md](robotPlanning.md)) |
-| `utilities.py`, `special.py`, `mobile.py`, `rosInterface.py` | helpers; manipulability; mecanum wheels; the ROS interface (untested in the suite, no ROS there) - not revised |
+| `utilities.py`, `special.py`, `mobile.py` | helpers; manipulability; mecanum wheels - not revised |
+| `rosInterface.py` | the ROS 2 interface (rclpy, imported at the first use): a node per `ROSInterface`, spun by `SpinOnce` in the PreStepUserFunction; the commands of all subscriptions of a robot collected in one `_RobotModel`, written as the offsets of its PD control; stamps from the simulation time. Tested without ROS 2 by `python/testing/rclpyEmulation.py` (`test_rosInterface.py`), whose message definitions are checked against those of rosbags |
 | `src/Pymodules/PyKinematicChain.h` | `exudyn.cUtilities.KinematicChain`, the kinematics in C++ |
 
 ## 2. Robot and its two models
