@@ -83,9 +83,10 @@ that they are cleaned up.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 3. **Smaller open steps**: the heat equation of the solid (RG15.2).
-4. **The findings of the night 2026-12-05** (#3908-#3912: the renderer views without a window, a tracking camera on a
-   body without graphics, the allocation warning of a PreStepUserFunction, exudev build in another environment, a
-   result of venvP314): into the plan by the decision of the maintainer.
+4. **The findings of the night 2026-12-05** (maintainer 2026-12-05): exudev build in another environment (RG10.30),
+   the renderer views without a window (RG6.43), the allocation warning of a PreStepUserFunction (RG9.44, evaluated
+   first), a result of venvP314 (RG2.13.5), gravity compensation by the ROS 2 interface (RG11.20); #3909, a tracking
+   camera on a body without graphics, not yet in the plan.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
 when there is more time; RG14 is done by someone else.
@@ -100,12 +101,14 @@ when there is more time; RG14 is done by someone else.
   - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG2** Testing and verification
-  - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments (1 open sub-step)
+  - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments (2 open sub-steps)
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
   - RG5.20 A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
+- **RG6** Graphics and rendering
+  - RG6.43 EnableView and DisableView of a renderer without a window
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -117,6 +120,12 @@ when there is more time; RG14 is done by someone else.
   - RG8.8 Generate a plugin skeleton from a user's definition file
   - RG8.9 Document what a plugin may and must do
   - RG8.10 Let an item take a user function compiled in C++
+- **RG9** Structural core improvements
+  - RG9.44 The memory allocation warning and a PreStepUserFunction that writes the offsets of connectors
+- **RG10** Tooling and process
+  - RG10.30 exudev build --no-conda labels, tests and installs for the running interpreter
+- **RG11** Misc
+  - RG11.20 The ROS 2 interface compensates gravity for a robot controlled through it
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
@@ -132,7 +141,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.2 thermalConduction and thermalCapacity with the heat equation of the solid
-  - RG15.3 The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
+  - RG15.3 The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order (2 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.14 The open decisions of docs/dev/design/FEMredesign.md (section 8, P5-P11) taken by the maintainer
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
@@ -149,17 +158,18 @@ when there is more time; RG14 is done by someone else.
 | group | status | open steps | title |
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
-| RG2 | OPEN | 2 | Testing and verification |
+| RG2 | OPEN | 3 | Testing and verification |
 | RG4 | CLOSED | 0 | Implementation problems and bugs |
 | RG5 | OPEN | 4 | Performance |
-| RG6 | CLOSED | 0 | Graphics and rendering |
+| RG6 | OPEN | 1 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | CLOSED | 0 | Structural core improvements |
-| RG11 | CLOSED | 0 | Misc |
+| RG9 | OPEN | 1 | Structural core improvements |
+| RG10 | OPEN | 1 | Tooling and process |
+| RG11 | OPEN | 1 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 2 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 4 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -279,6 +289,10 @@ What the test suite, the examples and pytest do not cover.
 #3809, found in the cp315 run of RG2.13 (2026-11-29): the manylinux path passed no tags to manylinuxBuild.sh, so every run built and tested cp311 to cp315.
 
 2026-11-29: done - exudev linux passes the tags of --py to manylinuxBuild.sh; generate, docs, scripts, notebooks and figures take --env only, a --py there is an error instead of being ignored; test_exudev.py checks that every command that declares --py reads it, see [log](exudynRevisionLog1.15.md#rg2-13-4).
+
+#### **OPEN_RG2.13.5** interfaceGenericODE2Test differs by 4e-13 in venvP314
+
+#3912, found by the agent of RG9.43; Maintainer 2026-12-05: do it.
 
 ### **CLOSED_RG2.14** The test suite below a minute serially: the models above 0.5 s reduced in steps, bodies or cases, with the same coverage
 
@@ -529,7 +543,7 @@ Done 2026-12-02. [log](exudynRevisionLog1.15.md#rg5-20-2)
 
 #3890. Found by the demos (RG11.18, hydraulicTipper.py); maintainer 2026-12-04: a step. From about 4.5 s the explicit solver warns of memory allocations in every step, from the convex contacts. Done 2026-12-04: not the contacts - the Euler-parameter term of the explicit solvers allocated in every evaluation; members of the solver now. [log](exudynRevisionLog1.15.md#rg5-26)
 
-## **CLOSED_RG6** Graphics and rendering
+## **OPEN_RG6** Graphics and rendering
 
 The renderer, the settings dialogs, and the rendering revision they are heading for. Not planned, by decision: a
 raytracer for curved geometry and curved Hex20 faces (#2709).
@@ -579,6 +593,10 @@ raytracer for curved geometry and curved Hex20 faces (#2709).
 ### **CLOSED_RG6.42** ObjectContactFrictionCircleCable2D draws its segments without contact regardless of contact.show.curves
 
 #3880. Found by RG6.41; maintainer 2026-12-04: yes, raise and resolve. Done 2026-12-04: both cable contacts draw their segments only with show.curves. [log](exudynRevisionLog1.15.md#rg6-42)
+
+### **OPEN_RG6.43** EnableView and DisableView of a renderer without a window
+
+#3908, found by the ROS 2 interface (RG11.15); Maintainer 2026-12-05: do it. EnableView before the first use of an inactive renderer is lost, DisableView enables the view.
 
 ## **OPEN_RG8** Compiled C++ user items
 
@@ -639,7 +657,7 @@ Maintainer 2026-11-26: the old issues of this step are closed as moved to new is
 
 Maintainer 2026-11-26: the old issues of this step are closed as moved to new issues; the step is defined, with new issues, when RG8 starts.
 
-## **CLOSED_RG9** Structural core improvements
+## **OPEN_RG9** Structural core improvements
 
 The architecture of the core, where one change touches every item; the HUGE issues are its backlog (#354 automatic
 differentiation, #1104 the generic object, #1722 `exudyn.Parameter`, #88 data dependencies, #1821 kinematics and #1822
@@ -888,7 +906,17 @@ Done 2026-12-05: sensor.SetStoredData(index, row). [log](exudynRevisionLog1.15.m
 
 Done 2026-12-05 (agent): Examples/robotics/serialRobotBacklashFriction.py; jointAxisFeaturesMarkersTest part 5, a disc over two turns measured by Coordinates of the axis marker and RotationVector of the joint. [log](exudynRevisionLog1.15.md#rg9-43)
 
-## **CLOSED_RG11** Misc
+### **OPEN_RG9.44** The memory allocation warning and a PreStepUserFunction that writes the offsets of connectors
+
+#3910, found by the ROS 2 interface (RG11.15). Maintainer 2026-12-05: evaluate first; a general way to stop counting the allocations of a PreStepUserFunction by a flag of exudyn.special may be considered; for the specific cases such as the offsets of connectors, possibly a way without allocation, e.g. the vectors with a limited local memory, which would be more efficient anyway.
+
+## **OPEN_RG10** Tooling and process
+
+### **OPEN_RG10.30** exudev build --no-conda labels, tests and installs for the running interpreter
+
+#3911, found by three agents of 2026-12-05; Maintainer 2026-12-05: do it.
+
+## **OPEN_RG11** Misc
 
 What belongs to no group, including what was left of revision2026b groups 12 to 18. Put off, by decision of
 the maintainer: MiniExamples of the FFRF objects (#2732, with tetrahedral elements), the $\partial(\Cm_\qv\tp\lambdav)/
@@ -964,6 +992,10 @@ Done 2026-12-03: hydraulicTipper.py, marbleSpiral.py, robotsDrawing.py, ballOnRu
 ### **CLOSED_RG11.19** LoadURDFgraphics reads Collada (.dae) meshes
 
 #3891. Found by the demos (RG11.18, robotsDrawing.py, which carries a URDF copy with STL meshes); maintainer 2026-12-04: a step. The triangles of a Collada file read with the standard library and numpy. Done 2026-12-04: by ReadColladaMesh, with the colors of the materials; robotsDrawing.py without the workaround. [log](exudynRevisionLog1.15.md#rg11-19)
+
+### **OPEN_RG11.20** The ROS 2 interface compensates gravity for a robot controlled through it
+
+#3915. Maintainer 2026-12-05, from ROS2CommandRobot.py (RG11.15): yes, the interface compensates gravity.
 
 ## **OPEN_RG12** Symbolic
 
@@ -1091,6 +1123,14 @@ Moved from revision2026c step RG22.3.2: the laws of the groups when the temperat
 ### **OPEN_RG15.3** The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
 
 FEMredesign.md, tiers 1 and 2 (sections 2 and 3, work packages L1-L11 and S1-S6): the linear CMS chain first (maintainer 2026-12-05), then the mesh sources, ties and the free-interface bases with the mean-axis frame (S5). The matrices are the seam of the three paths, NGsolve a backend (section 1). 2026-12-05: nonlinearFFRF.md merged into FEMredesign.md, checked against the code, with a triage and the proposed decisions P1-P11 (section 8). Sub-steps after the decisions.
+
+#### **OPEN_RG15.3.1** ComputeHurtyCraigBamptonModes with noStaticModes
+
+#3913, found while checking FEMredesign.md (section 0); Maintainer 2026-12-05: raise it.
+
+#### **OPEN_RG15.3.2** fem.interfaces saved and loaded with the FEMinterface
+
+#3914, found while checking FEMredesign.md (section 0); Maintainer 2026-12-05: raise it.
 
 ### **CLOSED_RG15.4** Craig-Bampton modes and MarkerSuperElementRigid: interface nodes on a line, one node, or in two interfaces raise errors naming the interface
 

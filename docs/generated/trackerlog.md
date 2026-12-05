@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.137.dev1
 - last change = 2026-12-05
-- Number of issues = 3913
+- Number of issues = 3916
 - Number of resolved issues = 3890 (137 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `LOW EFF` `raised by: Claude-JG` rosInterface: the joint trajectory controller of a robot in Exudyn compensates gravity (#3915)
+  - description: Maintainer 2026-12-05, from ROS2CommandRobot.py, which adds the static joint torques in its PreStepUserFunction: a robot controlled through AddJointTrajectorySubscriber (and the joint command subscriber) compensates gravity at its commanded joint coordinates as a robot controller does, switched by an argument, so that the examples need no compensation of their own.
+  - date raised: 2026-12-05
 - `TESTING` `LOW EFF` `raised by: Claude-JG` interfaceGenericODE2Test differs by 4e-13 in venvP314 (#3912)
   - description: Found by the agent of RG9.43: interfaceGenericODE2Test gives a result 3.98e-13 from its reference in venvP314 (tolerance 5e-14), also run alone; the other environments pass. To check the numpy/scipy versions of venvP314 and whether the result is sensitive by design (a larger tolerance or a better conditioned check).
   - date raised: 2026-12-05
@@ -12681,6 +12684,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` FEMinterface: fem.interfaces, set by ComputeHurtyCraigBamptonModes, is not written by GetDictionary and SaveToFile (#3914)
+  - description: Found while checking FEMredesign.md (2026-12-05): the interfaces of the Craig-Bampton modes (self.interfaces, the rows of the static modes per interface) are lost after SaveToFile and LoadFromFile, so that a loaded FEMinterface cannot give the interface of a marker by its name.
+  - date raised: 2026-12-05
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ComputeHurtyCraigBamptonModes with computationMode noStaticModes fails: it compares against HCBstaticModeSelection.onlyEigenModes, which does not exist (#3913)
+  - description: Found while checking FEMredesign.md (2026-12-05): the branch of the eigen modes only tests HCBstaticModeSelection.onlyEigenModes, but the enum has noStaticModes, so the mode raises an AttributeError; the branch also refuses nEigenModes != 0 where it needs nEigenModes \> 0, and uses eigVecs that it does not compute. No test covers the mode.
+  - date raised: 2026-12-05
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` exudev build run from another environment labels the build P313 and does not install the wheel (#3911)
   - description: Found by three agents of 2026-12-05: python tools/exudev --no-conda build run with venvP311, venvP312 or venvP314 builds a wheel of that Python but names the step venvP313 and skips the install ("no wheel for P313"); the wheel was installed by hand. --no-conda should take the running interpreter for the label and the install.
   - date raised: 2026-12-05

@@ -32,7 +32,7 @@ The analysis of nonlinear dynamics (bifurcation diagrams, Lyapunov exponents, co
 | **3. Rotordynamics** | R0 mesh evaluator; R1 tangent at a prestressed state; R2 Euler and Coriolis loads of a moving frame; R3 geometric stiffening matrices; R4 the stiffening in the reduced body; R5 reduced Campbell diagram; R6 parametric prestressed models | L1, L8, the element kernel | SolidFEM kernel only | M each, R4 L |
 | **4. Nonlinear reduced bodies** | N1 enriched basis; N2 ECSW training; N3 the item of the hyper-reduced force; N4 the range of BestFit; N5 exact SVK tensors; N6 quadratic manifold | R0, L8 | SolidFEM kernel only | M-L, N6 research |
 
-Two defects found while checking this note, to be raised as issues:
+Two defects found while checking this note, raised as #3913 and #3914 (RG15.3.1, RG15.3.2):
 - `ComputeHurtyCraigBamptonModes` compares against `HCBstaticModeSelection.onlyEigenModes`, which does not exist (the
   enum has `noStaticModes`).
 - `fem.interfaces`, set by the HCB function, is not written by `GetDictionary`/`SaveToFile`.
