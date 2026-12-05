@@ -997,6 +997,8 @@ Done 2026-12-03: hydraulicTipper.py, marbleSpiral.py, robotsDrawing.py, ballOnRu
 
 #3915. Maintainer 2026-12-05, from ROS2CommandRobot.py (RG11.15): yes, the interface compensates gravity.
 
+Done 2026-12-05 (agent): `gravityCompensation=True` of the functions of rosInterface that command a robot, -StaticTorques at the commanded coordinates added to the joint forces of the model in jointForceVector; ROS2CommandRobot.py without its own compensation (results identical), ROS2MobileManipulator.py now at its commanded arm pose; test_rosInterface.py +2; run with real ROS 2 (venvROS2). [log](exudynRevisionLog1.15.md#rg11-20)
+
 ## **OPEN_RG12** Symbolic
 
 `exudyn.symbolic` and its user functions (maintainer 2026-10-12): the interface of the symbolic user functions was the

@@ -356,11 +356,13 @@ The development versions after 1.14.6, which lead to 1.15.
   marker of a superelement or of a node (#3887). `Examples/robotics/serialRobotBacklashFriction.py`: a four-axis robot
   with backlash, dry friction and PD servos through `JointAxisFeatures` on a blended trajectory, the desired and the
   real joint angles and velocities and the tracking errors in the renderer scopes (#3903).
-- **ROS 2** (#3905, #3906): a robot of `CreateKinematicTree` publishes its joint states, tool pose, odometry, a laser
-  scan and a raytraced camera image, and takes joint trajectories, joint commands, target poses and cmd_vel; Exudyn
-  sends trajectories to a robot reached by ROS 2 and follows its joint states as a digital twin; the stamps are the
-  simulation time, `/clock` is optional. Examples `robotics/ROS2DifferentialDrive.py`, `ROS2MobileManipulator.py` and
-  `ROS2CommandRobot.py`, with their nodes in `testData/ROS2` ({ref}`sec-robotics-ros`).
+- **ROS 2** (#3905, #3906, #3915): a robot of `CreateKinematicTree` publishes its joint states, tool pose, odometry, a
+  laser scan and a raytraced camera image, and takes joint trajectories, joint commands, target poses and cmd_vel;
+  Exudyn sends trajectories to a robot reached by ROS 2 and follows its joint states as a digital twin; a commanded
+  robot is held against gravity at its commanded joint coordinates, as by the controller of a real robot
+  (`gravityCompensation`); the stamps are the simulation time, `/clock` is optional. Examples
+  `robotics/ROS2DifferentialDrive.py`, `ROS2MobileManipulator.py` and `ROS2CommandRobot.py`, with their nodes in
+  `testData/ROS2` ({ref}`sec-robotics-ros`).
 - **`MarkerRelativeRotationCoordinate` and `MarkerRelativeTranslationCoordinate`** (#3887): the rotation and the
   translation of one rigid marker relative to another as a coordinate marker, as `MarkerBodiesRelativeRotationCoordinate`
   and `MarkerBodiesRelativeTranslationCoordinate` give them between two bodies; on any rigid marker - of a body, a
