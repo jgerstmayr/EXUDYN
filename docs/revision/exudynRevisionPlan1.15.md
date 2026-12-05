@@ -83,7 +83,7 @@ that they are cleaned up.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 3. **Smaller open steps**: the heat equation of the solid (RG15.2).
-4. **A tracking camera on a body without graphics** (#3909, found by RG11.15): not yet in the plan.
+4. **A tracking camera on a body without graphics** (#3909, found with the ROS 2 interface): not yet in the plan.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
 when there is more time; RG14 is done by someone else.
