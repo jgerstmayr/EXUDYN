@@ -117,8 +117,22 @@ when there is more time; RG14 is done by someone else.
   - RG8.8 Generate a plugin skeleton from a user's definition file
   - RG8.9 Document what a plugin may and must do
   - RG8.10 Let an item take a user function compiled in C++
+- **RG9** Structural core improvements
+  - RG9.31 Served design notes: itemHandles.md and connectorBacklash.md into internals, continuousRotation.md, systemContainerParallel.md and coupledSystems.md removed, surfaceMarkers.md into internals/surfaces.md
+  - RG9.32 Item indices and material groups refuse access after mbs.Reset or the deletion of the system
+  - RG9.33 The unused remainder of PostDiscontinuousIterationStep removed
+  - RG9.34 The release notes of #3810 no longer announce continuousRotation, replaced by #3824 before the release
+  - RG9.35 sensorContinuousRotationTest.py renamed to sensorRotationVectorTest.py
+  - RG9.36 One shared implementation of the four relative coordinate markers
+  - RG9.37 ObjectConnectorCoordinateSpringDamperExt: viscousFrictionFactor acts also without dry friction
+  - RG9.38 Contact items refuse restitutionCoefficient=0 with the GonthierCarvalhoMartins model
+  - RG9.39 Robot: jointConnectorList replaces jointFrictionList and jointEndStopList
+  - RG9.40 SensorBody evaluates only the items acting on its body
+  - RG9.41 Tests: MarkerKinematicTreeRigid in the relative coordinate markers, createInfo after a deletion
+  - RG9.42 SensorIndex.SetStoredData
+  - RG9.43 A robot with backlash and friction on a blended trajectory, desired and real motion in scopes; RotationVector sensors with JointAxisFeatures
 - **RG11** Misc
-  - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
+  - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical (4 open sub-steps)
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
@@ -156,8 +170,8 @@ when there is more time; RG14 is done by someone else.
 | RG5 | OPEN | 4 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | CLOSED | 0 | Structural core improvements |
-| RG11 | OPEN | 1 | Misc |
+| RG9 | OPEN | 13 | Structural core improvements |
+| RG11 | OPEN | 5 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
@@ -641,7 +655,7 @@ Maintainer 2026-11-26: the old issues of this step are closed as moved to new is
 
 Maintainer 2026-11-26: the old issues of this step are closed as moved to new issues; the step is defined, with new issues, when RG8 starts.
 
-## **CLOSED_RG9** Structural core improvements
+## **OPEN_RG9** Structural core improvements
 
 The architecture of the core, where one change touches every item; the HUGE issues are its backlog (#354 automatic
 differentiation, #1104 the generic object, #1722 `exudyn.Parameter`, #88 data dependencies, #1821 kinematics and #1822
@@ -812,6 +826,58 @@ Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built li
 
 #3889. Found by the demos (RG11.18, marbleSpiral.py); maintainer 2026-12-04: a step. Two colliding marbles cross the bottom pole of the bowl 1.4 mm beside it at 2.1 m/s and fall through the surface, Newton fails at 7.65 s; a single ball stays. The demo keeps the poles horizontal. Done 2026-12-04: the seam of the patch, not the pole; the walk to the neighbour starts at the point of its edge; the demo with vertical poles. [log](exudynRevisionLog1.15.md#rg9-30)
 
+### **OPEN_RG9.31** Served design notes: itemHandles.md and connectorBacklash.md into internals, continuousRotation.md, systemContainerParallel.md and coupledSystems.md removed, surfaceMarkers.md into internals/surfaces.md
+
+#3892. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): move and correct the two notes, remove continuousRotation.md (its ObjectJointGenericExt not needed now); systemContainerParallel.md and coupledSystems.md will not be done, kept by the maintainer outside the repository; the RG steps of connectorBacklash.md, itemHandles.md and surfaceMarkers.md checked as done first.
+
+### **OPEN_RG9.32** Item indices and material groups refuse access after mbs.Reset or the deletion of the system
+
+#3893. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): safety first; decouple the handles from a system that was reset (reverses decision 8 of itemHandles.md); the dicts of mbs.GetObject stay copies.
+
+### **OPEN_RG9.33** The unused remainder of PostDiscontinuousIterationStep removed
+
+#3894. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): remove.
+
+### **OPEN_RG9.34** The release notes of #3810 no longer announce continuousRotation, replaced by #3824 before the release
+
+Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): the generated CHANGELOG.md publishes the releaseNotes of #3810 (continuousRotation=True, SetSensorContinuousReference), which #3824 replaced before any release; the release notes of #3810 corrected through the tracker.
+
+### **OPEN_RG9.35** sensorContinuousRotationTest.py renamed to sensorRotationVectorTest.py
+
+#3895. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): ok.
+
+### **OPEN_RG9.36** One shared implementation of the four relative coordinate markers
+
+#3896. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): ok.
+
+### **OPEN_RG9.37** ObjectConnectorCoordinateSpringDamperExt: viscousFrictionFactor acts also without dry friction
+
+#3897. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): proposed: the viscous friction always acts as a force proportional to the velocity, JointAxisFeatures no longer refuses it alone; implement.
+
+### **OPEN_RG9.38** Contact items refuse restitutionCoefficient=0 with the GonthierCarvalhoMartins model
+
+#3898. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): proposed: refused at Assemble by every contact item with this model, as the connector; implement.
+
+### **OPEN_RG9.39** Robot: jointConnectorList replaces jointFrictionList and jointEndStopList
+
+#3899. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): the robots returned the one connector of a joint under two keys; one key jointConnectorList, the old keys removed, not aliased (they would mislead), a note in revisions.md.
+
+### **OPEN_RG9.40** SensorBody evaluates only the items acting on its body
+
+#3900. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): proposed: the acting items collected at Assemble, no allocations per evaluation; implement.
+
+### **OPEN_RG9.41** Tests: MarkerKinematicTreeRigid in the relative coordinate markers, createInfo after a deletion
+
+#3901. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): ok.
+
+### **OPEN_RG9.42** SensorIndex.SetStoredData
+
+#3902. Maintainer 2026-12-05: mbs.Set/GetSensorStoredData through the sensor index.
+
+### **OPEN_RG9.43** A robot with backlash and friction on a blended trajectory, desired and real motion in scopes; RotationVector sensors with JointAxisFeatures
+
+#3903. Maintainer 2026-12-05, on connectorBacklash.md: a robot demo with a trajectory with blending, backlash and friction, the desired and real trajectory on position and velocity level in scopes; one test and one example show how the continued rotation sensors are added with JointAxisFeatures (on the relative rotation marker).
+
 ## **OPEN_RG11** Misc
 
 What belongs to no group, including what was left of revision2026b groups 12 to 18. Put off, by decision of
@@ -826,6 +892,24 @@ of `MarkerNodeRigid`, and `GetPosition2D` of a planar frame (#2809).
 Maintainer 2026-11-27: checked and possibly ported after 1.14; goes to group 11 of the plan 1.15 with revision2026c step RG1.8.
 
 Maintainer 2026-12-03: propose the transition to ROS 2 in a design file, and which Python package lets us emulate ROS 2 for tests without a full installation. Proposal 2026-12-03: docs/dev/design/ROS2transition.md (rosInterface on rclpy, ROS 1 dropped, the three examples ported, decisions in its section 5) and ROS2tests.md (an emulation of rclpy in python/testing, rosbags for the message definitions, RoboStack for a real ROS 2 in a conda environment).
+
+Maintainer 2026-12-05, decisions of ROS2transition.md section 5: (1) ROS 1 dropped, rosInterface becomes ROS 2, completely rewritten, with a short note on the earlier ROS 1 version by Martin Sereinig; (2) the interface completely revised, a first step towards combining ROS 2 with Exudyn; (3) tested mainly by level A, manually by level C with the newest ROS 2 that RoboStack offers in a conda environment; three cases: A) a robot in Exudyn (joint values, TCP pose, gripper read and prescribed; a camera by the raytracer; a laser scanner) published by ROS 2, B) a planner or digital twin in Exudyn commanding a robot reached by ROS 2, C) a real robot replacing the simulated one by the same interface (considered, not tested), each for a simple (turtle-like) and an advanced (mobile manipulator) case; ROS 2 standard topic names. Sub-steps .1 to .4.
+
+#### **OPEN_RG11.15.1** Level A: an emulation of rclpy and the pytest of the interface; level B by rosbags if installed
+
+#3904. Maintainer 2026-12-05: mainly level A; installation instructions in ROS2tests.md; RoboStack and rosbags installed and tried if possible.
+
+#### **OPEN_RG11.15.2** exudyn.robotics.rosInterface rewritten for ROS 2: robots, camera and laser scanner in Exudyn (A), Exudyn commanding a ROS 2 robot (B), real robots by the same topics (C)
+
+#3905. Maintainer 2026-12-05: completely revised, a first step towards combining ROS 2 with Exudyn; ROS 2 standard topic names; a short note on the earlier ROS 1 version by Martin Sereinig.
+
+#### **OPEN_RG11.15.3** ROS 2 examples: a differential drive robot and the rebuilt mobile manipulator
+
+#3906. Maintainer 2026-12-05: a turtle-like differential drive robot in Exudyn as the simple case; the mobile manipulator rebuilt fully (the ROS models are outdated) as the advanced case.
+
+#### **OPEN_RG11.15.4** ROS 2 in robotics.md, ROS2tests.md with the RoboStack installation, revisions.md
+
+#3907. Maintainer 2026-12-05: level C once per release by hand on this machine (RoboStack).
 
 ### **CLOSED_RG11.16** graphics.Brick with roundness: edges as quarter cylinders, corners as sphere octants
 

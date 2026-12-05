@@ -1,0 +1,11 @@
+{
+  "number": 3894,
+  "title": "The unused remainder of PostDiscontinuousIterationStep removed",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "CSystem::PostDiscontinuousIterationStep, the virtual function of CObjectConnector and its entry in itemFunctions.py are called by nothing since the empty overrides were removed (RG9.25); removed.",
+  "dateRaised": "2026-12-05",
+  "deadline": "2027-06-03"
+}

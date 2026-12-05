@@ -1,0 +1,11 @@
+{
+  "number": 3907,
+  "title": "ROS 2 in the documentation: robotics.md, the installation of RoboStack, the tests",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "robotics.md section ROS for ROS 2: installation (system or RoboStack conda environment), the topics, running the examples; ROS2tests.md with the instructions for the RoboStack environment and the manual test once per release; revisions.md: ROS 1 dropped.",
+  "dateRaised": "2026-12-05",
+  "deadline": "2027-06-03"
+}

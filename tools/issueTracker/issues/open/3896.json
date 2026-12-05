@@ -1,0 +1,11 @@
+{
+  "number": 3896,
+  "title": "One shared implementation of the relative coordinate markers",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "MarkerBodiesRelativeRotationCoordinate, MarkerBodiesRelativeTranslationCoordinate, MarkerRelativeRotationCoordinate and MarkerRelativeTranslationCoordinate repeat the angle with its continuation and PostNewtonStep, the Jacobian projected on the axis and the drawing of the two points (about 60 lines twice); one shared header.",
+  "dateRaised": "2026-12-05",
+  "deadline": "2027-06-03"
+}

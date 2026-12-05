@@ -1,0 +1,11 @@
+{
+  "number": 3898,
+  "title": "Contact items refuse restitutionCoefficient=0 with the GonthierCarvalhoMartins model",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "FIX",
+  "effort": "LOW",
+  "description": "The damping of the GonthierCarvalhoMartins impact model divides by the coefficient of restitution; the contact items accepted 0 and failed at the first contact (or gave inf). They refuse it at Assemble, as ObjectConnectorCoordinateSpringDamperExt does.",
+  "dateRaised": "2026-12-05",
+  "deadline": "2027-06-03"
+}

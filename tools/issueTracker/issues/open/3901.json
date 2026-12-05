@@ -1,0 +1,11 @@
+{
+  "number": 3901,
+  "title": "Tests of MarkerKinematicTreeRigid in the relative coordinate markers and of createInfo after a deletion",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "Gaps found by the cleanup review of RG9: the relative coordinate markers between rigid markers of a kinematic tree, and the createInfo of a Create function after one of its items was deleted.",
+  "dateRaised": "2026-12-05",
+  "deadline": "2027-06-03"
+}

@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.120.dev1
 - last change = 2026-12-05
-- Number of issues = 3892
+- Number of issues = 3908
 - Number of resolved issues = 3873 (120 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,54 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `DOCU` `LOW EFF` `raised by: Claude-JG` ROS 2 in the documentation: robotics.md, the installation of RoboStack, the tests (#3907)
+  - description: robotics.md section ROS for ROS 2: installation (system or RoboStack conda environment), the topics, running the examples; ROS2tests.md with the instructions for the RoboStack environment and the manual test once per release; revisions.md: ROS 1 dropped.
+  - date raised: 2026-12-05
+- `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` ROS 2 examples: a differential drive robot and a rebuilt mobile manipulator (#3906)
+  - description: The simple case: a differential drive robot in Exudyn driven by cmd\_vel and publishing odometry and a laser scan (turtlesim-like); the advanced case: the mobile manipulator rebuilt (platform and arm) with joint states, trajectory commands, cmd\_vel, scan and camera; a case B example where Exudyn commands a robot over ROS 2. The ROS 1 examples replaced.
+  - date raised: 2026-12-05
+- `CHANGE` `HIGH EFF` `raised by: Claude-JG` exudyn.robotics.rosInterface rewritten for ROS 2 (#3905)
+  - description: ROS 1 dropped (end of life). The interface rewritten for rclpy as a first step to combine ROS 2 with Exudyn, with the ROS 2 standard topic names: a robot in Exudyn publishes its joint states, TCP pose and gripper and takes joint or TCP commands, a camera by the raytracer publishes images and a laser scanner its scan (case A); a planner or digital twin in Exudyn commands a robot reached by ROS 2 (case B); the same topics let a real robot replace the simulated one (case C). An earlier ROS 1 version was by Martin Sereinig.
+  - date raised: 2026-12-05
+- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` ROS 2 interface tested by an emulation of rclpy (#3904)
+  - description: Level A of docs/dev/design/ROS2tests.md: python/testing/rclpyEmulation.py with an in-process bus and the message types used, and a pytest of the interface; level B (rosbags message definitions) when rosbags is installed.
+  - date raised: 2026-12-05
+- `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` A robot with backlash and friction following a blended trajectory, the desired and real motion in scopes (#3903)
+  - description: An example of a serial robot whose joints have JointAxisFeatures with backlash and friction, driven along a trajectory with blending; the desired and the real joint positions and velocities shown in the scopes of the renderer. One test and this example show how sensors of the joint rotation continued over several turns (RotationVector of the relative rotation marker) are added with JointAxisFeatures.
+  - date raised: 2026-12-05
+- `EXTENSION` `LOW EFF` `raised by: Claude-JG` SensorIndex.SetStoredData, the counterpart of GetStoredData (#3902)
+  - description: mbs.SetSensorStoredData is reached through the sensor index as well, as GetValues and GetStoredData are.
+  - date raised: 2026-12-05
+- `TESTING` `LOW EFF` `raised by: Claude-JG` Tests of MarkerKinematicTreeRigid in the relative coordinate markers and of createInfo after a deletion (#3901)
+  - description: Gaps found by the cleanup review of RG9: the relative coordinate markers between rigid markers of a kinematic tree, and the createInfo of a Create function after one of its items was deleted.
+  - date raised: 2026-12-05
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` SensorBody evaluates only the items acting on its body (#3900)
+  - description: SensorBody evaluated all objects, loads and GeneralContacts with two vectors of the system size per sensor and evaluation, slow with many sensors in a large model. The items acting on the coordinates of the body are collected at Assemble; the evaluation takes only these, without allocations.
+  - date raised: 2026-12-05
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` Robot: jointConnectorList replaces jointFrictionList and jointEndStopList (#3899)
+  - description: Since one CoordinateSpringDamperExt per joint carries spring, limit stops and friction (JointAxisFeatures), CreateKinematicTree and CreateRedundantCoordinateMBS returned the same connector under the two keys jointFrictionList and jointEndStopList. One key jointConnectorList; the two old keys removed (maintainer 2026-12-05: aliases would mislead), revisions.md names the replacement.
+  - date raised: 2026-12-05
+- `FIX` `LOW EFF` `raised by: Claude-JG` Contact items refuse restitutionCoefficient=0 with the GonthierCarvalhoMartins model (#3898)
+  - description: The damping of the GonthierCarvalhoMartins impact model divides by the coefficient of restitution; the contact items accepted 0 and failed at the first contact (or gave inf). They refuse it at Assemble, as ObjectConnectorCoordinateSpringDamperExt does.
+  - date raised: 2026-12-05
+- `FIX` `LOW EFF` `raised by: Claude-JG` ObjectConnectorCoordinateSpringDamperExt: viscousFrictionFactor acts also without dry friction (#3897)
+  - description: The viscous friction of the connector was computed only inside the dry friction law, so viscousFrictionFactor alone (without dynamic friction and with frictionProportionalZone=0) had no effect; it acts now as a force proportional to the velocity, and JointAxisFeatures no longer refuses viscousFriction alone.
+  - date raised: 2026-12-05
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` One shared implementation of the relative coordinate markers (#3896)
+  - description: MarkerBodiesRelativeRotationCoordinate, MarkerBodiesRelativeTranslationCoordinate, MarkerRelativeRotationCoordinate and MarkerRelativeTranslationCoordinate repeat the angle with its continuation and PostNewtonStep, the Jacobian projected on the axis and the drawing of the two points (about 60 lines twice); one shared header.
+  - date raised: 2026-12-05
+- `TESTING` `LOW EFF` `raised by: Claude-JG` sensorContinuousRotationTest.py renamed to sensorRotationVectorTest.py (#3895)
+  - description: The test checks the output variable RotationVector and SetSensorStoredData; continuousRotation of the sensors no longer exists. Renamed with its reference values and documentation.
+  - date raised: 2026-12-05
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` The unused remainder of PostDiscontinuousIterationStep removed (#3894)
+  - description: CSystem::PostDiscontinuousIterationStep, the virtual function of CObjectConnector and its entry in itemFunctions.py are called by nothing since the empty overrides were removed (RG9.25); removed.
+  - date raised: 2026-12-05
+- `FIX` `MEDIUM EFF` `raised by: Claude-JG` Item indices and material groups refuse access after mbs.Reset or the deletion of the system (#3893)
+  - description: A material group (and an item index with its attribute access) kept over mbs.Reset() reads and writes the item or material that has its number now, silently. The handles carry the system and a reset counter; after Reset or after the system is deleted, an attribute access raises with a message that the system was reset; the number itself (int) stays usable. Safety first (maintainer 2026-12-05): the dicts of mbs.GetObject are copies and cannot do this.
+  - date raised: 2026-12-05
+- `DOCU` `LOW EFF` `raised by: Claude-JG` Served design notes moved into internals or removed (#3892)
+  - description: The cleanup review of RG9 found design notes whose content is built: itemHandles.md into docs/dev/internals/itemHandles.md and connectorBacklash.md into docs/dev/internals/jointAxisFeatures.md, their stale claims corrected (an attribute cache and mbs.objects\[i\] that do not exist; sections 8.1 and 8.3 against 8.5); continuousRotation.md removed (its ObjectJointGenericExt not pursued now); the open options of surfaceMarkers.md into internals/surfaces.md; systemContainerParallel.md and coupledSystems.md removed as abandoned (kept by the maintainer outside the repository).
+  - date raised: 2026-12-05
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
   - date raised: 2026-12-03

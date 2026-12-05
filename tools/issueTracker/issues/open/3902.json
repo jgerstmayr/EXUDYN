@@ -1,0 +1,11 @@
+{
+  "number": 3902,
+  "title": "SensorIndex.SetStoredData, the counterpart of GetStoredData",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "mbs.SetSensorStoredData is reached through the sensor index as well, as GetValues and GetStoredData are.",
+  "dateRaised": "2026-12-05",
+  "deadline": "2027-06-03"
+}

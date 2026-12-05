@@ -1,0 +1,11 @@
+{
+  "number": 3895,
+  "title": "sensorContinuousRotationTest.py renamed to sensorRotationVectorTest.py",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "The test checks the output variable RotationVector and SetSensorStoredData; continuousRotation of the sensors no longer exists. Renamed with its reference values and documentation.",
+  "dateRaised": "2026-12-05",
+  "deadline": "2027-06-03"
+}

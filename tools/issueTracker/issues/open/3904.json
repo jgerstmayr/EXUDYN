@@ -1,0 +1,11 @@
+{
+  "number": 3904,
+  "title": "ROS 2 interface tested by an emulation of rclpy",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "MEDIUM",
+  "description": "Level A of docs/dev/design/ROS2tests.md: python/testing/rclpyEmulation.py with an in-process bus and the message types used, and a pytest of the interface; level B (rosbags message definitions) when rosbags is installed.",
+  "dateRaised": "2026-12-05",
+  "deadline": "2027-06-03"
+}

@@ -1,0 +1,11 @@
+{
+  "number": 3892,
+  "title": "Served design notes moved into internals or removed",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "The cleanup review of RG9 found design notes whose content is built: itemHandles.md into docs/dev/internals/itemHandles.md and connectorBacklash.md into docs/dev/internals/jointAxisFeatures.md, their stale claims corrected (an attribute cache and mbs.objects[i] that do not exist; sections 8.1 and 8.3 against 8.5); continuousRotation.md removed (its ObjectJointGenericExt not pursued now); the open options of surfaceMarkers.md into internals/surfaces.md; systemContainerParallel.md and coupledSystems.md removed as abandoned (kept by the maintainer outside the repository).",
+  "dateRaised": "2026-12-05",
+  "deadline": "2027-06-03"
+}

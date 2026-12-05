@@ -1,0 +1,11 @@
+{
+  "number": 3899,
+  "title": "Robot: jointConnectorList replaces jointFrictionList and jointEndStopList",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "Since one CoordinateSpringDamperExt per joint carries spring, limit stops and friction (JointAxisFeatures), CreateKinematicTree and CreateRedundantCoordinateMBS returned the same connector under the two keys jointFrictionList and jointEndStopList. One key jointConnectorList; the two old keys removed (maintainer 2026-12-05: aliases would mislead), revisions.md names the replacement.",
+  "dateRaised": "2026-12-05",
+  "deadline": "2027-06-03"
+}

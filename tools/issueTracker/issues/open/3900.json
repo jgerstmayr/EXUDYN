@@ -1,0 +1,11 @@
+{
+  "number": 3900,
+  "title": "SensorBody evaluates only the items acting on its body",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "SensorBody evaluated all objects, loads and GeneralContacts with two vectors of the system size per sensor and evaluation, slow with many sensors in a large model. The items acting on the coordinates of the body are collected at Assemble; the evaluation takes only these, without allocations.",
+  "dateRaised": "2026-12-05",
+  "deadline": "2027-06-03"
+}

@@ -1,0 +1,11 @@
+{
+  "number": 3905,
+  "title": "exudyn.robotics.rosInterface rewritten for ROS 2",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "HIGH",
+  "description": "ROS 1 dropped (end of life). The interface rewritten for rclpy as a first step to combine ROS 2 with Exudyn, with the ROS 2 standard topic names: a robot in Exudyn publishes its joint states, TCP pose and gripper and takes joint or TCP commands, a camera by the raytracer publishes images and a laser scanner its scan (case A); a planner or digital twin in Exudyn commands a robot reached by ROS 2 (case B); the same topics let a real robot replace the simulated one (case C). An earlier ROS 1 version was by Martin Sereinig.",
+  "dateRaised": "2026-12-05",
+  "deadline": "2027-06-03"
+}
