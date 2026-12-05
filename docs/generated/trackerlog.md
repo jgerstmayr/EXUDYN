@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.148.dev1
 - last change = 2026-12-05
-- Number of issues = 3918
+- Number of issues = 3919
 - Number of resolved issues = 3901 (148 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` exudyn.nonlinearDynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions by shooting and harmonic balance (#3918)
+  - description: A new optional module exudyn.nonlinearDynamics (numpy, scipy where available) for the analysis of nonlinear dynamics of multibody models: bifurcation diagrams by simulation, the largest Lyapunov exponent and the 0-1 test for chaos, the continuation of equilibria by pseudo arc length, periodic solutions by shooting with Floquet multipliers and by harmonic balance with alternating frequency-time evaluation, frequency response curves; a realistic example and the use of symbolic system models for exact derivatives. Design: docs/dev/design/nonlinearDynamicsTools.md.
+  - date raised: 2026-12-05
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
   - date raised: 2026-12-03

@@ -123,6 +123,7 @@ when there is more time; RG14 is done by someone else.
   - RG13.13 A kinematic solver for constrained systems, evaluated
   - RG13.14 Inverse dynamics of constrained systems, evaluated
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
+  - RG13.17 Nonlinear dynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions (7 open sub-steps)
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
@@ -155,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 5 | Advanced solvers |
+| RG13 | OPEN | 13 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 1 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1077,6 +1078,38 @@ Maintainer 2026-11-30: accepted. 2026-11-30: done in solver.py, with a section i
 ### **CLOSED_RG13.16** The implicit solver fails at a polytope edge with friction
 
 #3888. Found by the demos (RG11.18, hydraulicTipper.py); maintainer 2026-12-04: a step. CreateConvexConvexContact with friction: the implicit solver fails at t = 5.61 s, where the crates tip over the rear edge of the bed, also without the crate-crate contacts; the demo uses RK44. 2026-12-04, analysis: not the contact (smooth there) - a switching contact point drives the step to `minimumStepSize` (1e-8), where Newton stalls on the round-off of the hydraulic pressure equations; passes with `minimumStepSize = 1e-6` (16 to 21 s against 23 to 29 s of RK44). Maintainer 2026-12-04: the demo implicit with that setting and the revolute joint, the explicit solver as an option. Done 2026-12-04: `useExplicitSolver` in hydraulicTipper.py. [log](exudynRevisionLog1.15.md#rg13-16)
+
+### **OPEN_RG13.17** Nonlinear dynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions
+
+#3918. Design docs/dev/design/nonlinearDynamicsTools.md. Maintainer 2026-12-05: do it, all of A to E; the module `exudyn.nonlinearDynamics` (optional, numpy, scipy where there); the neighbour of the Lyapunov exponent a second mbs in the same SystemContainer; shooting (D) before harmonic balance (E), the simpler method first; the AFT evaluation of E in Python for now; a realistic example beside the Duffing oscillator, and the use of the symbolic system, each in a sub-step of its own. Each sub-step with its test model.
+
+#### **OPEN_RG13.17.1** Bifurcation diagrams by simulation
+
+Design section 3 A: `BifurcationDiagram`, on ParameterVariation and sensors, the Poincare section or the maxima, optionally carrying the state from one parameter value to the next; the Duffing oscillator.
+
+#### **OPEN_RG13.17.2** The largest Lyapunov exponent and the 0-1 test for chaos
+
+Design section 3 B: Benettin with the neighbour as a second mbs in the same SystemContainer; the 0-1 test in exudyn.signalProcessing; the Lorenz system, the double pendulum.
+
+#### **OPEN_RG13.17.3** Continuation of equilibria by pseudo arc length
+
+Design section 3 C: on the static solver, the stability and the limit and branch points along the branch; the shallow arch, the Euler buckling load.
+
+#### **OPEN_RG13.17.4** Periodic solutions by shooting, Floquet multipliers, their continuation
+
+Design section 3 D: the monodromy matrix by finite differences, the multipliers and the bifurcations they show, continuation with the predictor of RG13.17.3; van der Pol, the forced Duffing oscillator.
+
+#### **OPEN_RG13.17.5** Periodic solutions and frequency responses by harmonic balance
+
+Design section 3 E: AFT in Python on the solver functions, the Jacobian from the time-domain tangents, continuation through the folds, the backbone curve, stability by the Floquet multipliers of RG13.17.4; the Duffing oscillator against shooting, a constrained model.
+
+#### **OPEN_RG13.17.6** A realistic example of the nonlinear analysis
+
+Design section 5: a model of engineering size beside the Duffing oscillator - proposed a rotor in bearings with clearance (frequency response with jumps, by harmonic balance and shooting) or a friction oscillator on a belt (bifurcation diagram, Lyapunov exponent) - as an example in python/Examples with a test model.
+
+#### **OPEN_RG13.17.7** Nonlinear analysis on symbolic system models
+
+Design section 3 F: a model given as a symbolic system has its equations and their exact derivatives - the static Jacobian and the derivative by the parameter for the continuation, the variational equations for the monodromy matrix without finite differences, the tangents of harmonic balance, polynomial nonlinearities balanced analytically; the methods of RG13.17.1 to RG13.17.5 take them when the model offers them.
 
 ## **OPEN_RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
 

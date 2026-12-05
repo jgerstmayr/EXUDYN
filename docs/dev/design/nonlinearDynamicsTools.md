@@ -2,8 +2,9 @@
 
 A design note, proposed 2026-11-29: what Exudyn could offer for the analysis of nonlinear dynamics - bifurcation
 diagrams, the continuation of equilibria and periodic solutions with their stability - by shooting and by harmonic
-balance -, and a numerical measure of chaos. It is removed if the maintainer decides not to do it. The linearization about a steady motion is
-`mbs.ComputeLinearizedMotion` (#3811); this note builds on it but does not need it.
+balance -, and a numerical measure of chaos. Decided by the maintainer 2026-12-05 (section 6), step RG13.17 of the
+plan 1.15. The linearization about a steady motion is `mbs.ComputeLinearizedMotion` (#3811); this note builds on it
+but does not need it.
 
 ## 1. What exists
 
@@ -152,6 +153,22 @@ nHarmonics, ...)` for one point, and the continuation through `Continuation(...)
 Duffing oscillator against shooting (D) and the time integration into the steady state, a Jeffcott rotor with a
 nonlinear bearing, and a constrained model (a crank mechanism with a nonlinear spring).
 
+### F. Models given as a symbolic system
+
+A model written with the symbolic system has its equations as expressions, and their exact derivatives come from
+`esym.Jacobian` as programs (docs/dev/internals/symbolicSystem.md). The methods above use them where a model offers
+them, and fall back to the general path otherwise:
+- C: the static Jacobian $R_q$ and the derivative by the parameter $R_\lambda$ exactly, the parameter a symbolic
+  variable instead of a finite difference;
+- D: the monodromy matrix from the variational equations $\dot{\Phi} = J(x(t))\,\Phi$, integrated with the
+  periodic solution, instead of one simulation per state; the full Lyapunov spectrum then becomes cheap;
+- E: the tangents of every sample exactly, and polynomial nonlinearities (Duffing-type springs, geometric stiffening)
+  balanced analytically, without the sampling and its aliasing;
+- the equations themselves printable, so that the user, or an AI tool, sees what is analysed.
+
+This is the simpler way for small models written as equations - the textbook oscillators, reduced models of
+rotors and vehicles -, while the general path covers every item.
+
 ## 4. What is not proposed
 
 - An interface to external continuation packages (AUTO, MatCont, COCO): they need the vector field as a function of
@@ -163,23 +180,27 @@ nonlinear bearing, and a constrained model (a crank mechanism with a nonlinear s
 - The full Lyapunov spectrum: needs the variational equations or $n$ neighbours, and the largest exponent answers the
   question "chaotic or not".
 
-## 5. Proposed steps
+## 5. Steps
 
-A new step of group RG13 *Nonlinear dynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation,
-periodic solutions* (the number RG13.16 proposed first is taken), with sub-steps in the order of section 3: A and B
-first (small, Python, every model), then C, then D and E, which share the continuation of C and the Floquet
-multipliers of D. Each with its test model and an example; the module `exudyn.nonlinearDynamics` is optional (numpy
-only; scipy where it is there).
+Step RG13.17 of the plan 1.15 (#3918), with sub-steps in the order of the decisions (section 6): A (RG13.17.1) and B
+(RG13.17.2) first - small, Python, every model -, then C (RG13.17.3), then D (RG13.17.4) and E (RG13.17.5), which share
+the continuation of C and the Floquet multipliers of D. Each with its test model.
 
-## 6. Open decisions of the maintainer
+**A realistic example** (RG13.17.6), beside the Duffing oscillator of the tests: a model of engineering size that shows
+what the tools are for. Proposed: a rotor in two bearings with radial clearance (or a nonlinear bearing
+characteristic), excited by its unbalance - the frequency response with its jumps by harmonic balance, checked by
+shooting at a few points and by a run-up simulation; or a friction oscillator on a belt with LuGre friction - the
+bifurcation diagram over the belt speed and the Lyapunov exponent along it. One of them as an example in
+python/Examples, with a test model.
 
-1. Whether to do it, and which of A to E.
-2. The name and place of the module (`exudyn.nonlinearDynamics`, or in `exudyn.processing` and
-   `exudyn.signalProcessing`).
-3. For B, whether the neighbour is a second `mbs` in the same SystemContainer (simple, twice the memory) or one system
-   switched between two stored states (half the memory, the states set every interval).
-4. For E, whether harmonic balance comes before shooting (D): it serves the frequency responses of rotors and
-   structures, the more common question, and its stability can start with Hill's method; or after D, reusing its
-   Floquet multipliers.
-5. For E, whether the AFT evaluation stays in Python (the system residual per sample through the solver functions; fine
-   for some hundred coordinates and tens of harmonics) or gets a C++ loop over the samples for large models.
+**The symbolic system** (RG13.17.7, section 3 F).
+
+## 6. Decisions of the maintainer (2026-12-05)
+
+1. Done, all of A to E, as a step of RG13.
+2. The module is `exudyn.nonlinearDynamics` (optional: numpy, scipy where it is there).
+3. For B, the neighbour is a second `mbs` in the same SystemContainer.
+4. The simpler method first: shooting (D) before harmonic balance (E); E takes its stability from the Floquet
+   multipliers of D, Hill's method later if a large model needs it.
+5. The AFT evaluation of E stays in Python for now.
+6. A realistic example beside the Duffing oscillator, and the use of the symbolic system, each in a sub-step of its own.
