@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.132.dev1
+- Exudyn version = 1.14.137.dev1
 - last change = 2026-12-05
-- Number of issues = 3908
-- Number of resolved issues = 3885 (132 in current version)
+- Number of issues = 3913
+- Number of resolved issues = 3890 (137 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,17 +12610,11 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `DOCU` `LOW EFF` `raised by: Claude-JG` ROS 2 in the documentation: robotics.md, the installation of RoboStack, the tests (#3907)
-  - description: robotics.md section ROS for ROS 2: installation (system or RoboStack conda environment), the topics, running the examples; ROS2tests.md with the instructions for the RoboStack environment and the manual test once per release; revisions.md: ROS 1 dropped.
+- `TESTING` `LOW EFF` `raised by: Claude-JG` interfaceGenericODE2Test differs by 4e-13 in venvP314 (#3912)
+  - description: Found by the agent of RG9.43: interfaceGenericODE2Test gives a result 3.98e-13 from its reference in venvP314 (tolerance 5e-14), also run alone; the other environments pass. To check the numpy/scipy versions of venvP314 and whether the result is sensitive by design (a larger tolerance or a better conditioned check).
   - date raised: 2026-12-05
-- `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` ROS 2 examples: a differential drive robot and a rebuilt mobile manipulator (#3906)
-  - description: The simple case: a differential drive robot in Exudyn driven by cmd\_vel and publishing odometry and a laser scan (turtlesim-like); the advanced case: the mobile manipulator rebuilt (platform and arm) with joint states, trajectory commands, cmd\_vel, scan and camera; a case B example where Exudyn commands a robot over ROS 2. The ROS 1 examples replaced.
-  - date raised: 2026-12-05
-- `CHANGE` `HIGH EFF` `raised by: Claude-JG` exudyn.robotics.rosInterface rewritten for ROS 2 (#3905)
-  - description: ROS 1 dropped (end of life). The interface rewritten for rclpy as a first step to combine ROS 2 with Exudyn, with the ROS 2 standard topic names: a robot in Exudyn publishes its joint states, TCP pose and gripper and takes joint or TCP commands, a camera by the raytracer publishes images and a laser scanner its scan (case A); a planner or digital twin in Exudyn commands a robot reached by ROS 2 (case B); the same topics let a real robot replace the simulated one (case C). An earlier ROS 1 version was by Martin Sereinig.
-  - date raised: 2026-12-05
-- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` ROS 2 interface tested by an emulation of rclpy (#3904)
-  - description: Level A of docs/dev/design/ROS2tests.md: python/testing/rclpyEmulation.py with an in-process bus and the message types used, and a pytest of the interface; level B (rosbags message definitions) when rosbags is installed.
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` The memory allocation warning of the solvers fires for a PreStepUserFunction that writes the offsets of connectors (#3910)
+  - description: Found by the ROS 2 interface (RG11.15): a PreStepUserFunction that sets offset vectors of connectors with mbs.SetObjectParameter in every step (the PD control of a robot) triggers the solver.memoryAllocations warning, although the model does what the documentation recommends; the allocation of the parameter set, not of the solver, to be found and avoided, or the warning to name it.
   - date raised: 2026-12-05
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
@@ -12672,9 +12666,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: The maintainer, 2026-09-29: CObject::ComputeODE2LHS (bodies, not connectors) getting the coordinates directly instead of retrieving them from the nodes, which enables simpler automatic differentiation. A real performance question with several cases: objects with one node (MassPoint, RigidBody, ...) can use linked data, while finite elements etc. would get displacement and velocity coordinates from the interface. First an evaluation step - what is there now, what are the best options. revision2026b group RG15.
   - **remarks:** revision2026c step RG11.7 closed 2026-11-09: a remark in group RG5, a measured performance step only
   - date raised: 2026-09-29
-- `TESTING` <span class="textblue">`LOW`</span> `HIGH EFF` `raised by: Claude-JG` the ROS examples were last tested in 2023 and nobody can run them (#2511)
-  - description: ROSMassPoint.py; ROSTurtle.py and ROSMobileManipulator.py were written and tested in 2023 against ROS1 noetic. They have not been run since: the maintainer has no ROS installation; and ExampleSkipReason() skips anything importing rospy; so the automated example run never touches them either. Their supplementary files - the ROS nodes; the launch file and the STL geometry - had been in an Examples/supplementary folder that no longer exists; the headers still pointed at it until revision2026 step R5.18.4 moved them to python/Examples/testData/ROS/ and said so. Each file now carries a STATUS note: it is a working illustration of how the coupling is put together; not something that runs unchanged - topic names; message types and the node layout have to be adapted to the installation and the ROS version. ROS1 noetic reached end of life in May 2025; so the open question is whether these should be ported to ROS2 or marked historical. Needs somebody with a ROS installation.
-  - date raised: 2026-09-18
 - `EXTENSION` `HIGH EFF` solver (#2110)
   - description: add flag for local frame implicit solver, computing jacobians in local frame and using specific step updates
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
@@ -12690,3 +12681,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` exudev build run from another environment labels the build P313 and does not install the wheel (#3911)
+  - description: Found by three agents of 2026-12-05: python tools/exudev --no-conda build run with venvP311, venvP312 or venvP314 builds a wheel of that Python but names the step venvP313 and skips the install ("no wheel for P313"); the wheel was installed by hand. --no-conda should take the running interpreter for the label and the install.
+  - date raised: 2026-12-05
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Renderer: a camera following a marker (trackMarker) on a body without graphics draws a blank image (#3909)
+  - description: Found by the ROS 2 interface (RG11.15): a view whose camera tracks a marker of a body that has no graphics gives an empty image in RedrawAndGetImage; with graphics on the body the image is right.
+  - date raised: 2026-12-05
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Renderer: EnableView before the first use of an inactive renderer is lost, DisableView enables the view (#3908)
+  - description: Found by the ROS 2 interface (RG11.15): with the renderer inactive (no window), SC.renderer.EnableView(1) before the first SetState or redraw is lost, since that first use initializes all views and disables them; the workaround in rosInterface is SetState({}, viewID=0) first. DisableView sets viewEnabled=true when the renderer is inactive (MainSystemContainer.cpp, around line 1002).
+  - date raised: 2026-12-05

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 131 | 1.14.132 |
+| 1.14 | Parker | 136 | 1.14.137 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,26 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.137** `TESTING` `LOW` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` the ROS examples were last tested in 2023 and nobody can run them (#2511)
+  - description: ROSMassPoint.py; ROSTurtle.py and ROSMobileManipulator.py were written and tested in 2023 against ROS1 noetic. They have not been run since: the maintainer has no ROS installation; and ExampleSkipReason() skips anything importing rospy; so the automated example run never touches them either. Their supplementary files - the ROS nodes; the launch file and the STL geometry - had been in an Examples/supplementary folder that no longer exists; the headers still pointed at it until revision2026 step R5.18.4 moved them to python/Examples/testData/ROS/ and said so. Each file now carries a STATUS note: it is a working illustration of how the coupling is put together; not something that runs unchanged - topic names; message types and the node layout have to be adapted to the installation and the ROS version. ROS1 noetic reached end of life in May 2025; so the open question is whether these should be ported to ROS2 or marked historical. Needs somebody with a ROS installation.
+  - **notes:** The ROS examples are ported to ROS 2 (robotics/ROS2DifferentialDrive.py, ROS2MobileManipulator.py, ROS2CommandRobot.py) and tested with RoboStack; the ROS 1 examples are removed.
+  - date resolved: **2026-12-05 03:37**, date raised: 2026-09-18
+- **1.14.136** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ROS 2 in the documentation: robotics.md, the installation of RoboStack, the tests (#3907)
+  - description: robotics.md section ROS for ROS 2: installation (system or RoboStack conda environment), the topics, running the examples; ROS2tests.md with the instructions for the RoboStack environment and the manual test once per release; revisions.md: ROS 1 dropped.
+  - **notes:** The ROS section of the robotics page describes ROS 2: the installation by RoboStack, the topics, how to run the examples.
+  - date resolved: **2026-12-05 03:36**, date raised: 2026-12-05
+- **1.14.135** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ROS 2 examples: a differential drive robot and a rebuilt mobile manipulator (#3906)
+  - description: The simple case: a differential drive robot in Exudyn driven by cmd\_vel and publishing odometry and a laser scan (turtlesim-like); the advanced case: the mobile manipulator rebuilt (platform and arm) with joint states, trajectory commands, cmd\_vel, scan and camera; a case B example where Exudyn commands a robot over ROS 2. The ROS 1 examples replaced.
+  - **notes:** Examples robotics/ROS2DifferentialDrive.py, ROS2MobileManipulator.py and ROS2CommandRobot.py, with their ROS 2 nodes in testData/ROS2; the ROS 1 examples are removed.
+  - date resolved: **2026-12-05 03:36**, date raised: 2026-12-05
+- **1.14.134** `CHANGE` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.robotics.rosInterface rewritten for ROS 2 (#3905)
+  - description: ROS 1 dropped (end of life). The interface rewritten for rclpy as a first step to combine ROS 2 with Exudyn, with the ROS 2 standard topic names: a robot in Exudyn publishes its joint states, TCP pose and gripper and takes joint or TCP commands, a camera by the raytracer publishes images and a laser scanner its scan (case A); a planner or digital twin in Exudyn commands a robot reached by ROS 2 (case B); the same topics let a real robot replace the simulated one (case C). An earlier ROS 1 version was by Martin Sereinig.
+  - **notes:** exudyn.robotics.rosInterface is for ROS 2 (rclpy, the standard topics): a robot in Exudyn publishes joint states, tool pose, odometry, a laser scan and a raytraced camera image and takes joint trajectories, joint commands, target poses and cmd\_vel; Exudyn commands a robot reached by ROS 2 and follows it as a digital twin. The ROS 1 interface is removed.
+  - date resolved: **2026-12-05 03:36**, date raised: 2026-12-05
+- **1.14.133** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ROS 2 interface tested by an emulation of rclpy (#3904)
+  - description: Level A of docs/dev/design/ROS2tests.md: python/testing/rclpyEmulation.py with an in-process bus and the message types used, and a pytest of the interface; level B (rosbags message definitions) when rosbags is installed.
+  - **notes:** Tests of the ROS 2 interface without ROS 2: an emulation of rclpy in python/testing and a pytest, which checks the messages against the definitions of rosbags when it is installed.
+  - date resolved: **2026-12-05 03:36**, date raised: 2026-12-05
 - **1.14.132** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A robot with backlash and friction following a blended trajectory, the desired and real motion in scopes (#3903)
   - description: An example of a serial robot whose joints have JointAxisFeatures with backlash and friction, driven along a trajectory with blending; the desired and the real joint positions and velocities shown in the scopes of the renderer. One test and this example show how sensors of the joint rotation continued over several turns (RotationVector of the relative rotation marker) are added with JointAxisFeatures.
   - **notes:** Example robotics/serialRobotBacklashFriction.py: a four-axis robot with backlash, dry friction and PD servos through JointAxisFeatures on a blended trajectory, the desired and real joint angles and velocities and the tracking errors in the renderer scopes.

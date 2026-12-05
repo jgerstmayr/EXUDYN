@@ -2,10 +2,14 @@
   "number": 3906,
   "title": "ROS 2 examples: a differential drive robot and a rebuilt mobile manipulator",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXAMPLE",
   "effort": "MEDIUM",
   "description": "The simple case: a differential drive robot in Exudyn driven by cmd_vel and publishing odometry and a laser scan (turtlesim-like); the advanced case: the mobile manipulator rebuilt (platform and arm) with joint states, trajectory commands, cmd_vel, scan and camera; a case B example where Exudyn commands a robot over ROS 2. The ROS 1 examples replaced.",
   "dateRaised": "2026-12-05",
-  "deadline": "2027-06-03"
+  "deadline": "2027-06-03",
+  "dateResolved": "2026-12-05 03:36",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Examples robotics/ROS2DifferentialDrive.py, ROS2MobileManipulator.py and ROS2CommandRobot.py, with their ROS 2 nodes in testData/ROS2; the ROS 1 examples are removed.",
+  "resolvedInVersion": "1.14.135"
 }

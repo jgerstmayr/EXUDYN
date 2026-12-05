@@ -2544,3 +2544,62 @@ RG4.60 to RG4.69.
   contactPrimitivesTableTest 11.52235739134898); pytest (the return annotation of SensorIndex.SetStoredData and a
   deprecated `physicsMass` of the new test fixed); docs; the fast module: suite with the AVX2 references recorded
   again (the three, and the renamed sensorRotationVectorTest); the performance tests with both modules.
+
+<a id="rg11-15"></a>
+### RG11.15 — ROS 2: rosInterface by rclpy, its emulation and tests, three examples (2026-12-05, sub-agent, #3904-#3907)
+
+- Maintainer 2026-12-05: ROS 1 dropped, the interface written anew for rclpy and not bound to the old names; cases A (a
+  robot in Exudyn, with camera and laser scanner), B (Exudyn as planner or digital twin of a robot reached by ROS 2) and
+  C (a real robot with the same interface, designed, not tested); standard topics with an optional namespace;
+  `AddToSystem` and `SpinOnce`, stamps by the simulation time, optional `/clock`, rclpy imported lazily; tests by an
+  emulation of rclpy and rosbags; the ROS 1 examples replaced; network allowed for rosbags and RoboStack.
+- `python/exudyn/robotics/rosInterface.py` (about 950 lines; the ROS 1 version of M. Sereinig and P. Manzl named in the
+  header): one node per `ROSInterface` with a `SingleThreadedExecutor`, `spin_once(timeout_sec=0)` until no callback
+  is left; case A `AddJointStatePublisher`, `AddPosePublisher` (+ `/tf`), `AddJointTrajectorySubscriber` (from the
+  stamp of the header, linear or cubic Hermite with velocities, as joint_trajectory_controller),
+  `AddJointCommandSubscriber`, `AddToolPoseSubscriber` (`InverseKinematicsNumerical`, 5 restarts),
+  `AddMobileBase` (cmd_vel in, odom and `/tf` out, differential or holonomic, wheels turning, stop after a timeout),
+  `AddLaserScanPublisher` (`ShortestDistanceAlongLine`, no return as inf), `AddCameraPublisher` (view 1 of the
+  renderer without a window, camera-centric at a marker, raytraced, rgb8); case B `AddJointTrajectoryPublisher`
+  (`Send`, `SendTrajectory` of a `motion.Trajectory`), `AddJointStateSubscriber` (with `robot` a digital twin),
+  `AddVelocityPublisher`, `AddOdometrySubscriber`; generic `AddPublisher`, `AddSubscriber`, `PublishTransforms`. The
+  commands of all subscriptions of a robot are collected in one model of it and written as the offsets of its PD
+  control.
+- Tests: `python/testing/rclpyEmulation.py` (in-process bus, the ROS 2 field types checked as rclpy does: float fields
+  only float, sequences list or array.array) and `test_rosInterface.py`, 12 tests - joint states and trajectory, joint
+  commands and tool pose, mobile base with namespace and timeout, laser scan (2, 2√2, inf), camera image (a red box in
+  the center), commanding a robot and a digital twin, velocity and odometry, clock and stamps, errors, the ImportError
+  without rclpy, and the emulated messages against the typestores Lyrical and Jazzy of rosbags.
+  `allExudynModulesTest.py` imports rosInterface.py now (it imports without rclpy).
+- Examples, replacing ROSMassPoint.py, robotics/ROSTurtle.py, robotics/ROSMobileManipulator.py and testData/ROS/
+  (ROSBringupTurtle.launch, ROSControlMobileManipulator.py, ROSControlTurtleVelocity.py, ROSTurtle.stl,
+  ROSbodykairos.stl): robotics/ROS2DifferentialDrive.py (room with obstacles, scan 180 rays, odometry, clock; node
+  testData/ROS2/ROS2ControlDifferentialDrive.py steering by the scan), robotics/ROS2MobileManipulator.py (platform with
+  UR5 and two fingers, scan, camera, tool pose; node testData/ROS2/ROS2ControlMobileManipulator.py with a mission on
+  `use_sim_time`: drive, trajectory, gripper, target pose, lift), robotics/ROS2CommandRobot.py (planner and twin, the
+  robot a second Exudyn process with `-robot`; static gravity compensation on both). Without windows each runs alone,
+  a second node in the same process; runTestExamples skips them without rclpy (`indirectPackageNeeds`) and the nodes of
+  testData/ROS2 always; checkExtras exempts rclpy and the message packages. Raytraced at start, middle and end, the
+  camera images looked at.
+- Real ROS 2: RoboStack Lyrical Luth (Python 3.14) in venvROS2, exudyn built by exudev into it. The three examples
+  unattended with rclpy give the results of the emulation to the printed digits; in two processes
+  (`ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST`): the differential drive driven by its node to (4.74, 1.09), `/scan` 10 Hz,
+  `ros2 topic list` and `echo /odom` as expected; the mobile manipulator with its mission node on `/clock`, tool at
+  the end (2.247, 1.209, 0.605), all four received topics logged; ROS2CommandRobot -robot / -planner, deviation from
+  the plan 0.03 rad (the processes start at different times; 0.0035 rad in one process).
+- Found, not fixed: EnableView before the first use of an inactive renderer is lost (the first `SetState`/redraw
+  initializes all views and disables them), and DisableView sets `viewEnabled=true` when the renderer is inactive
+  (MainSystemContainer.cpp:1002); a trackMarker camera on a body without graphics draws a blank image; the
+  solver.memoryAllocations warning fires for a PreStepUserFunction that writes the offset vectors; `exudev build` from
+  venvP312 labels the step venvP313 and does not install the wheel; a plain `pip wheel` in the RoboStack environment
+  fails at linking (LNK1181 gdi32.lib) without the compiler setup of exudev.
+- Gates: build (venvP312, cp312 wheel installed by hand; venvROS2 cp314), regeneration a no-op, `runTestSuite.py
+  --parallel` 504 test models and 130 mini examples successful (P3.12), pytest test_rosInterface.py 12 passed,
+  `exudev docs` ok; runTestExamples not run in full (the new examples are skipped without rclpy; run directly with
+  rclpy instead).
+- Merged into v2-dev (the generated pages regenerated after the merge); the main session replaced math.sin, cos, tan and
+  atan2 of rosInterface.py by exudyn.cMath (test_checkPythonMath); pytest, the parallel suite (504, 130) and docs in
+  venvExuP313. The findings raised as #3908 (EnableView/DisableView of an inactive renderer), #3909 (trackMarker on a
+  body without graphics), #3910 (allocation warning for a PreStepUserFunction writing offsets), #3911 (exudev build
+  from another environment). Open for the maintainer: gravity compensation in the interface (ROS2CommandRobot.py does
+  it in the script); ROS 2 in a container for CI (would touch .github/workflows); turtlesim not tried.

@@ -23,6 +23,7 @@ import importlib
 import math
 import numpy as np
 import exudyn
+import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform
 from exudyn.rigidBodyUtilities import RotationMatrix2EulerParameters, EulerParameters2RotationMatrix, RotationMatrix2RotationVector
 
 #public API of this module; kept complete by tools/checkAll.py
@@ -274,7 +275,7 @@ class OdometryReceiver(ROSTopic):
             return None
         pose = self.message.pose.pose
         A = _RotationMatrix(pose.orientation)
-        return np.array([pose.position.x, pose.position.y, math.atan2(A[1, 0], A[0, 0])])
+        return np.array([pose.position.x, pose.position.y, cMath.atan2(A[1, 0], A[0, 0])])
 
     def Velocity(self):
         """the last received velocity [forward, sideways, turn rate] in the frame of the base; None before the first message"""
@@ -399,7 +400,7 @@ class _MobileBase:
         (ix, iy, iphi) = self.poseJoints
         (v, vSide, omega) = self.velocity
         phi = model.q[iphi]
-        (c, s) = (math.cos(phi), math.sin(phi))
+        (c, s) = (cMath.cos(phi), cMath.sin(phi))
         model.q_t[ix] = c*v - s*vSide
         model.q_t[iy] = s*v + c*vSide
         model.q_t[iphi] = omega
@@ -722,7 +723,7 @@ class ROSInterface:
         (ix, iy, iphi) = poseJoints
         def Function(mbs, t):
             (q, q_t, effort) = model.JointCoordinates()
-            (c, s) = (math.cos(q[iphi]), math.sin(q[iphi]))
+            (c, s) = (cMath.cos(q[iphi]), cMath.sin(q[iphi]))
             A = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]])
             p = [q[ix], q[iy], 0.]
             message = Odometry(child_frame_id=baseFrameId)
@@ -766,7 +767,7 @@ class ROSInterface:
             raise ValueError('ROSInterface.AddLaserScanPublisher: numberOfRays must be > 1')
         LaserScan = _Message('sensor_msgs/LaserScan')
         increment = (angleMax - angleMin)/(numberOfRays - 1)
-        directions = [np.array([math.cos(angleMin + i*increment), math.sin(angleMin + i*increment), 0.]) for i in range(numberOfRays)]
+        directions = [np.array([cMath.cos(angleMin + i*increment), cMath.sin(angleMin + i*increment), 0.]) for i in range(numberOfRays)]
         def Function(mbs, t):
             (p, A) = _MarkerFrame(mbs, marker)
             contact = mbs.GetGeneralContact(generalContactIndex)
@@ -832,7 +833,7 @@ class ROSInterface:
             camera.trackMarkerMbsNumber = mbsNumber
             camera.trackMarkerOrientation = [1, 1, 1]
             camera.cameraPosition = [0, 0, 0]
-            zoom = math.tan(0.5*fieldOfView*np.pi/180)*0.5*state['maxSceneSize']/perspective
+            zoom = cMath.tan(0.5*fieldOfView*np.pi/180)*0.5*state['maxSceneSize']/perspective
             SC.renderer.SetModelView(zoom=zoom, rotationVector=list(rotationVector), centerPoint=[0, 0, 0], viewID=viewID)
             image = np.asarray(SC.renderer.RedrawAndGetImage(useRaytracer=True, viewID=viewID), dtype=np.uint8)
             (height, width) = image.shape[0:2]

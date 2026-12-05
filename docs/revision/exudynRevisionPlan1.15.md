@@ -83,9 +83,9 @@ that they are cleaned up.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 3. **Smaller open steps**: the heat equation of the solid (RG15.2).
-4. **ROS 2** (ROS2transition.md, section 5; RG11.15): the decisions of the maintainer.
-5. **The findings of the cleanup review of the structural core group** ([log](exudynRevisionLog1.15.md#rg9-cleanup)):
-   the decisions of the maintainer on the eight proposed issues, the served design notes first.
+4. **The findings of the night 2026-12-05** (#3908-#3912: the renderer views without a window, a tracking camera on a
+   body without graphics, the allocation warning of a PreStepUserFunction, exudev build in another environment, a
+   result of venvP314): into the plan by the decision of the maintainer.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
 when there is more time; RG14 is done by someone else.
@@ -117,8 +117,6 @@ when there is more time; RG14 is done by someone else.
   - RG8.8 Generate a plugin skeleton from a user's definition file
   - RG8.9 Document what a plugin may and must do
   - RG8.10 Let an item take a user function compiled in C++
-- **RG11** Misc
-  - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical (4 open sub-steps)
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
@@ -157,7 +155,7 @@ when there is more time; RG14 is done by someone else.
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
-| RG11 | OPEN | 5 | Misc |
+| RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
@@ -890,14 +888,14 @@ Done 2026-12-05: sensor.SetStoredData(index, row). [log](exudynRevisionLog1.15.m
 
 Done 2026-12-05 (agent): Examples/robotics/serialRobotBacklashFriction.py; jointAxisFeaturesMarkersTest part 5, a disc over two turns measured by Coordinates of the axis marker and RotationVector of the joint. [log](exudynRevisionLog1.15.md#rg9-43)
 
-## **OPEN_RG11** Misc
+## **CLOSED_RG11** Misc
 
 What belongs to no group, including what was left of revision2026b groups 12 to 18. Put off, by decision of
 the maintainer: MiniExamples of the FFRF objects (#2732, with tetrahedral elements), the $\partial(\Cm_\qv\tp\lambdav)/
 \partial\qv$ term of the joints and `GeneralContact` on the marker interface (#2745), a translation in the `localHT`
 of `MarkerNodeRigid`, and `GetPosition2D` of a planar frame (#2809).
 
-### **OPEN_RG11.15** The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
+### **CLOSED_RG11.15** The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
 
 #2511. Maintainer 2026-11-26: done under Misc in 1.14.
 
@@ -907,21 +905,31 @@ Maintainer 2026-12-03: propose the transition to ROS 2 in a design file, and whi
 
 Maintainer 2026-12-05, decisions of ROS2transition.md section 5: (1) ROS 1 dropped, rosInterface becomes ROS 2, completely rewritten, with a short note on the earlier ROS 1 version by Martin Sereinig; (2) the interface completely revised, a first step towards combining ROS 2 with Exudyn; (3) tested mainly by level A, manually by level C with the newest ROS 2 that RoboStack offers in a conda environment; three cases: A) a robot in Exudyn (joint values, TCP pose, gripper read and prescribed; a camera by the raytracer; a laser scanner) published by ROS 2, B) a planner or digital twin in Exudyn commanding a robot reached by ROS 2, C) a real robot replacing the simulated one by the same interface (considered, not tested), each for a simple (turtle-like) and an advanced (mobile manipulator) case; ROS 2 standard topic names. Sub-steps .1 to .4.
 
-#### **OPEN_RG11.15.1** Level A: an emulation of rclpy and the pytest of the interface; level B by rosbags if installed
+Done 2026-12-05: the interface for ROS 2 and three examples, sub-steps .1 to .4; findings #3908-#3911. [log](exudynRevisionLog1.15.md#rg11-15)
+
+#### **CLOSED_RG11.15.1** Level A: an emulation of rclpy and the pytest of the interface; level B by rosbags if installed
 
 #3904. Maintainer 2026-12-05: mainly level A; installation instructions in ROS2tests.md; RoboStack and rosbags installed and tried if possible.
 
-#### **OPEN_RG11.15.2** exudyn.robotics.rosInterface rewritten for ROS 2: robots, camera and laser scanner in Exudyn (A), Exudyn commanding a ROS 2 robot (B), real robots by the same topics (C)
+Done 2026-12-05 (agent): python/testing/rclpyEmulation.py and test_rosInterface.py (12 tests, the messages against the rosbags typestores Lyrical and Jazzy). [log](exudynRevisionLog1.15.md#rg11-15)
+
+#### **CLOSED_RG11.15.2** exudyn.robotics.rosInterface rewritten for ROS 2: robots, camera and laser scanner in Exudyn (A), Exudyn commanding a ROS 2 robot (B), real robots by the same topics (C)
 
 #3905. Maintainer 2026-12-05: completely revised, a first step towards combining ROS 2 with Exudyn; ROS 2 standard topic names; a short note on the earlier ROS 1 version by Martin Sereinig.
 
-#### **OPEN_RG11.15.3** ROS 2 examples: a differential drive robot and the rebuilt mobile manipulator
+Done 2026-12-05 (agent): ROSInterface on rclpy with the cases A and B, generic publishers and subscriptions; run against RoboStack Lyrical in two processes. [log](exudynRevisionLog1.15.md#rg11-15)
+
+#### **CLOSED_RG11.15.3** ROS 2 examples: a differential drive robot and the rebuilt mobile manipulator
 
 #3906. Maintainer 2026-12-05: a turtle-like differential drive robot in Exudyn as the simple case; the mobile manipulator rebuilt fully (the ROS models are outdated) as the advanced case.
 
-#### **OPEN_RG11.15.4** ROS 2 in robotics.md, ROS2tests.md with the RoboStack installation, revisions.md
+Done 2026-12-05 (agent): ROS2DifferentialDrive.py, ROS2MobileManipulator.py (rebuilt), ROS2CommandRobot.py with the nodes in testData/ROS2; the ROS 1 examples removed. [log](exudynRevisionLog1.15.md#rg11-15)
+
+#### **CLOSED_RG11.15.4** ROS 2 in robotics.md, ROS2tests.md with the RoboStack installation, revisions.md
 
 #3907. Maintainer 2026-12-05: level C once per release by hand on this machine (RoboStack).
+
+Done 2026-12-05 (agent): robotics.md section ROS, ROS2tests.md with the RoboStack installation (venvROS2), revisions.md. [log](exudynRevisionLog1.15.md#rg11-15)
 
 ### **CLOSED_RG11.16** graphics.Brick with roundness: edges as quarter cylinders, corners as sphere octants
 

@@ -1,0 +1,12 @@
+{
+  "number": 3911,
+  "title": "exudev build run from another environment labels the build P313 and does not install the wheel",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found by three agents of 2026-12-05: python tools/exudev --no-conda build run with venvP311, venvP312 or venvP314 builds a wheel of that Python but names the step venvP313 and skips the install (\"no wheel for P313\"); the wheel was installed by hand. --no-conda should take the running interpreter for the label and the install.",
+  "dateRaised": "2026-12-05",
+  "deadline": "2027-06-03",
+  "file": "tools/exudev"
+}
