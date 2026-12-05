@@ -1,0 +1,359 @@
+# CAD geometry: import, named regions and the link to FEM
+
+A design note of a new submodule for solid and boundary-representation (B-rep) geometry: STEP import and export,
+queries and names of faces, edges and solids, mass properties, tessellation for graphics, and the hand-over to the
+mesh generation of `exudyn.FEM`. It is planned together with [FEMredesign.md](FEMredesign.md), because the named
+regions of the geometry become the node, element and surface sets of the mesh and from there the boundary
+conditions, joints, CMS interfaces and contact surfaces. Section 7 lists what FEMredesign.md must keep open or change.
+Package facts checked on 2026-12-05 (section 11).
+
+---
+
+## 0. Summary
+
+- **A new submodule `exudyn.geometry`** holds the geometry: import (STEP, BREP, STL and other triangle meshes),
+  scripted construction, topology queries, names, mass properties, tessellation. The mesh stays in `exudyn.FEM`.
+- **The seam is a `Geometry` object with named entities.** `fem.MeshFromGeometry(geo, ...)` is the only function
+  that knows both sides; each named face becomes a node set and a surface set, each named solid an element set.
+- **Primary backend: `netgen.occ`** (OpenCascade inside the pip package `netgen-mesher`), which Exudyn's NGsolve
+  examples use today. It reads and writes STEP with face names, selects faces, computes mass properties and meshes
+  with TET4/TET10, without NGsolve.
+- **Optional backends**, each imported at the point of use: gmsh (meshing, hexahedra), OCP via build123d or
+  CadQuery (scripted CAD), trimesh (triangle mesh formats). Nothing becomes mandatory (CLAUDE.md rule 6).
+- **AI-workability is a requirement, not an extra**: every entity is reachable by name and by a geometric query, the
+  geometry describes itself as text and as a dict, and a selection is a line of a script, never a GUI pick.
+- **NVIDIA**: the Omniverse CAD converters are not usable from a pip-installed package; OpenUSD (`usd-core`) and
+  NVIDIA's open B-rep kernel `usd-brep` are watched, not adopted (section 8).
+
+---
+
+## 1. Purpose and scope
+
+In scope:
+- reading solids and their B-rep (faces, edges, vertices, solids, assemblies) from STEP and BREP files, and triangle
+  meshes from STL, OBJ, PLY, glTF;
+- scripted construction of solids, so that a model is a reproducible script;
+- names: kept from the file, given by queries in a script, written back to STEP;
+- queries: by name, surface type, normal, axis, radius, position, box, adjacency; bounding box, area, volume, mass,
+  center of mass and inertia;
+- the hand-over to FEM meshing (TET4/TET10, later hexahedra) with named sets;
+- tessellation for the renderer, with the exact feature edges;
+- shapes for rigid bodies (inertia), joints (axes of cylindrical faces), surface markers and contact.
+
+Not in scope: a CAD modeler of Exudyn's own, parametric feature trees, GUI picking, healing of broken files beyond
+what the backend does, a mesher of Exudyn's own.
+
+---
+
+## 2. What exists today
+
+| where | what | geometry kind |
+|---|---|---|
+| Examples `NGsolveOCC*.py`, `NGsolveGeometry.py`, `netgenSTLtest.py`, `NGsolvePistonEngine.py` | `netgen.occ` scripted solids, faces named by `faces.Max(Y).name = ...`, meshed by `OCCGeometry(...).GenerateMesh` | B-rep (user code) |
+| `FEM/ngsolveInterface.py` | `ImportMeshFromNGsolve(mesh, ..., boundaryNamesList)`, `CreateNGsolveBoundaryNodeSets`, `GetNodesOfNGsolveBoundary`: the boundary names of an NGsolve mesh become node sets | mesh with names |
+| `FEM/importers.py` | Abaqus `.inp` (nodes, one element block, surface triangles), Ansys text exports | mesh |
+| `FEM/mesh.py` | `GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInCube`, `GetNodesOnLine`, `GetNodesOnCylinder`, `GetNodesOnCircle`, `GetNodeWeightsFromSurfaceAreas`, `VolumeToSurfaceElements`, `CreateTetrahedralBlockMesh` | mesh, by coordinates |
+| `FEM/CMS.py` | `GetInterface(nodeList, weights, fields)`: frame and polynomial fields of an interface (FlexibleIE, PolynomialIE) | mesh |
+| `graphics.py` | `FromSTLfile` (with `density`: mass, COM, inertia of the enclosed volume), `FromSTLfileASCII`, `ExportSTL`, `FromPyMeshlabFile` (pymeshlab), `NGsolveMesh2PointsAndTrigs`, `FromPointsAndTrigs`, `OrientTriangles`, `BoundingBox` | triangles |
+| `robotics/urdfImport.py` | `ReadColladaMesh`, `CompleteInertiasFromMeshes`, `ConvexHullOfMesh`, `FitCapsulesToMesh` | triangles |
+| `surfaces.py` | `PlanePatch`, `CylinderPatch`, `SpherePatch`, `BezierPatch`, `GregoryTrianglePatch` for the surface markers | analytic patches |
+| `mainSystemExtensions.py` | a docstring example with `netgen.occ.Box` | - |
+
+What is missing: no STEP import outside user code with netgen; names reach FEM only as node sets of the NGsolve path,
+not as surface sets; no exact mass properties or axes from B-rep; the selection of mesh nodes by coordinates repeats
+in every example what the geometry already knows; no text description of an imported geometry.
+
+The bounds: numpy is the only mandatory dependency (CLAUDE.md rule 6), the zero-dependency build (DECISIONS.md D4),
+SciPy required by `exudyn.FEM` and no `meshio`, `gmsh` or `pypardiso` for the FEM importers
+(internals/femPackage.md, D12 and D7).
+
+---
+
+## 3. Requirements
+
+1. **Formats**: STEP (AP203/AP214/AP242) and BREP read with topology and names; STEP written; STL, OBJ, PLY, glTF read
+   as triangle meshes.
+2. **Only external Python packages**, optional, failing at the point of use with an `ImportError` that names the pip
+   command; no C++ dependency of Exudyn.
+3. **Names travel**: a name given in the CAD system or in the script reaches the FEM sets, the interfaces, the
+   contact surfaces and the graphics.
+4. **AI-workable**:
+   - every entity reachable by name and by a geometric query, never only by an index that changes with the file;
+   - `Describe()` gives a short text, `Summary()` a JSON-able dict: counts, units, bounding box, mass properties,
+     the named entities and per face its type, area, center, normal or axis and radius;
+   - a selection that matches nothing, or more than expected, raises an error that lists the candidates;
+   - results ordered deterministically, so two runs print the same text;
+   - an image without a window (the raytracer of the renderer) to check the geometry;
+   - selections stay in the script; names are written to STEP, so a later run needs no picking.
+5. **Units**: SI inside; the file unit read or given (`scale`), stated in the summary.
+6. **Python 3.11-3.15, Windows, Linux, macOS** where the backend has wheels; tests skipped without the backend.
+7. **Small**: the module is a thin layer over the backend, a few hundred lines; no copy of the backend's API.
+
+---
+
+## 4. Package survey
+
+| package | license | pip wheels (checked 2026-12-05) | size per wheel | B-rep, STEP | meshing | maintenance |
+|---|---|---|---|---|---|---|
+| **netgen-mesher** (`netgen.occ`) | LGPL-2.1; OCCT 7.8.1 in `netgen-occt` (LGPL-2.1 with exception) | 6.2.2608: CPython 3.10-3.14, Windows x64, Linux x64, macOS universal2 | 8-11 MB plus `netgen-occt` | STEP read with face names, `WriteStep`, `WriteBrep`, booleans, `Glue`, selections, `mass`, `center`, `inertia`, `bounding_box` | TET4/TET10 (curved second order), surface meshes, local `maxh` per face | active (2026-10) |
+| **gmsh** | GPL-2.0-or-later; closed-source integration needs another license | 4.15.2: py3-none (any Python 3), Windows x64, Linux x64, macOS x64/arm64 | 36-42 MB | OCC kernel: STEP/IGES/BREP with labels, `getEntitiesInBoundingBox`, mass, center, inertia | tetrahedra, hexahedra, transfinite, physical groups | active (2026-03) |
+| **cadquery-ocp** (OCP) | Apache-2.0 (bindings); OCCT LGPL | 8.0.1.1.0: CPython 3.11-3.14, Windows, Linux x64/arm64, macOS | 48-68 MB | full OCCT 8.0.1 API | OCCT tessellation only | active (2026-10) |
+| **build123d** | Apache-2.0 | 0.14.0 (2026-12-04), Python 3.11-3.14, pure Python on OCP | small + OCP | scripted CAD, selectors by type, position, area, sort and group; `import_step`, `export_step` | tessellation only | active |
+| **cadquery** | Apache-2.0 | 2.8.0 (2026-06), Python >=3.11, needs OCP <8 and nlopt, casadi, trame, numba | small + many deps | scripted CAD, string selectors (`">Z"`), STEP | tessellation only | active |
+| **pythonocc-core** | LGPL-3.0 | conda-forge only (8.0.1.2, 2026-10); PyPI has 0.16 of 2014 | - | full OCCT API (SWIG) | tessellation only | active, not pip |
+| **trimesh** | MIT | 5.2.2 (2026-11), pure Python, numpy only | small | no B-rep; STEP only through `cascadio` (STEP to GLB, triangles) | no volume mesh | active |
+| **cascadio** | MIT | 0.1.1: CPython 3.9-3.14, Windows, Linux, macOS | 17-28 MB | STEP to GLB (tessellated, topology lost) | - | young |
+| **manifold3d** | Apache-2.0 | 3.5.5: CPython 3.9-3.15, all platforms | 1-2 MB | no; robust booleans of manifold triangle meshes, face IDs kept | - | active |
+| **meshio** | MIT | 5.3.5 (2024-01), pure Python | small | no; many mesh file formats | - | no release since 2024 |
+| **pyvista** (VTK) | MIT (VTK BSD) | 0.49.3 (2026-11) | large (VTK) | no | via add-ons | active; a second renderer |
+| **open3d** | MIT | 0.20.0: CPython 3.10-3.14; Linux x64 400 MB | 48-400 MB | no; point clouds, scans | surface reconstruction | active |
+| **usd-core** (OpenUSD) | TOST-1.0 (Apache-2.0 based) | 26.11: CPython 3.11-3.14, all platforms | 13-41 MB | no STEP; USD scenes, meshes | - | active |
+| **usd-brep** (NVIDIA) | Apache-2.0 | 1.0.2 (2026-11): CPython 3.12 only, Windows, Linux | - | NURBS B-rep kernel (SMLib), booleans, tessellation, USD `BrepArray`; OCCT converters | tessellation | first release 2026-10 |
+| **warp-lang** (NVIDIA) | Apache-2.0 | 1.20.0: CPython 3.11-3.15 | - | no; GPU mesh queries, volumes | - | active |
+
+Verified locally with netgen-mesher 6.2.2608 (venvP314): a box with faces named `top` and `bottom`, written by
+`WriteStep`, read again by `OCCGeometry('t.step')`, keeps both names; `shape.faces['top']` and `shape.faces[Z > 2.9]`
+select it; `mass`, `center`, `inertia`, `bounding_box` are exact; `GenerateMesh` gives the boundary names
+`top`/`bottom` per surface element (`FaceDescriptor(index).bcname`), and `SecondOrder()` makes 10-node tetrahedra -
+all without NGsolve.
+
+**Recommendation**:
+- **Primary: `netgen.occ`.** It is in use, pip-installable on the three platforms, LGPL (dynamic use from Python is
+  unproblematic for Exudyn's license), small, and the only package that covers STEP, names, queries, mass properties
+  and a TET10 mesher in one. Its mesh feeds both paths of FEMredesign.md: the element kernel
+  (`ComputeMassAndStiffnessMatrices`) and NGsolve as a backend (L7).
+- **Optional: gmsh** as a second mesher (hexahedra, structured and transfinite meshes, large assemblies). Its GPL
+  license is fine for an optional import by the user, but gmsh must never be bundled or required.
+- **Optional: OCP shapes** from build123d or CadQuery are accepted as input (section 5.4), for users and AI tools that
+  script CAD in these libraries, whose selectors are the most expressive. Not a backend of the module.
+- **Optional: trimesh** for triangle mesh formats beyond STL (OBJ, PLY, glTF, 3MF); `manifold3d` for mesh booleans
+  where needed. STL stays with Exudyn's own reader in `graphics.py`.
+- **Not used**: pythonocc-core (conda only), meshio (unmaintained; FEMredesign S2 parses `.msh` itself), pyvista and
+  open3d (size, second renderer), cascadio (topology lost).
+
+---
+
+## 5. The module `exudyn.geometry`
+
+### 5.1 Name
+
+| name | for | against |
+|---|---|---|
+| **`exudyn.geometry`** | says what it is; covers B-rep and triangle meshes; no module of that name in `exudyn` | a common word: "geometry" also means the graphics and contact shapes; the docstring says "solid and B-rep geometry" |
+| `exudyn.cad` | short, clear for STEP | suggests a CAD modeler; triangle meshes are not CAD |
+| `exudyn.brep` | precise | too narrow for STL and meshes; a term unknown to many users |
+| `exudyn.shapes` | neutral | clashes in meaning with the contact shapes (futureContactModule.md section 3) |
+
+Recommendation: `exudyn.geometry`, a package `python/exudyn/geometry/` (`geometryCore.py`, `backendNetgen.py`,
+`backendGmsh.py`, `meshFormats.py`), imported lazily like `exudyn.FEM`. `graphics` stays the render data,
+`surfaces` the patches of the surface markers, `FEM` the mesh.
+
+### 5.2 Objects
+
+- **`Geometry`**: one shape (solid, compound or assembly) of a backend, with `unit` (meters per file unit),
+  `source` (file name, hash), and the entity table.
+- **Entity table**: per solid, face, edge (vertices on request) a row with `kind`, `id` (stable within one
+  `Geometry`, ordered by a geometric key: center, then area), `name`, `surfaceType` (plane, cylinder, cone, sphere,
+  torus, bspline, other), `area`/`length`, `center`, `normal` (planes), `axis`, `radius` (cylinders, cones, circles),
+  `boundingBox`, and the adjacency (faces of an edge, solids of a face). Built once, numpy arrays.
+- **`Selection`**: a list of entities of one kind, the result of a query, with `Name(name)`, `Ids()`, `Axis()`,
+  `Center()`, `Area()`, set operations (`|`, `&`, `-`) and `Expect(n)` (raises if the count differs).
+
+The backend shape stays accessible (`geo.shape`), so that nothing of netgen.occ or OCP is hidden or copied.
+
+### 5.3 API sketch
+
+```python
+import exudyn.geometry as eg
+
+geo = eg.ImportSTEP('bracket.step', unit='mm')       #or eg.ImportBREP, eg.ImportMesh('part.stl'); SI inside
+print(geo.Describe())
+# Geometry 'bracket.step': 1 solid, 26 faces, 64 edges; unit mm -> m; box [0,0,0]-[0.12,0.04,0.03] m
+# volume 5.81e-05 m^3; with density 7850: mass 0.456 kg, COM [0.061, 0.020, 0.012]
+# named faces: 'mount' (plane, n=[0,0,-1], 2.4e-3 m^2), 'bore' (cylinder, axis [0,0,1] through [0.1,0.02,0], r=0.006)
+# unnamed faces: 24 (12 plane, 8 cylinder, 4 bspline); geo.Summary() lists all
+d = geo.Summary()                                     #JSON-able dict, deterministic order
+
+#select by type, direction, position, size, name; every query is one line of the script
+bores = geo.Faces(surfaceType='cylinder', axis=[0,0,1], radius=(0.005, 0.007)).Expect(2)
+bores.Sorted(key='x')[0].Name('boreLeft')
+bores.Sorted(key='x')[1].Name('boreRight')
+geo.Faces(normal=[0,0,-1], extreme='min z').Expect(1).Name('mount')
+geo.Faces(inBox=([0,0,0],[0.01,0.04,0.03])).Name('clamp')  #all faces inside the box
+geo.Faces(near=[0.06, 0.02, 0.03]).Expect(1).Name('load')   #the face closest to a point
+geo.Faces(name='bore*')                                     #names with wildcards
+
+axis = geo.Faces(name='boreLeft').Axis()            #[point, direction] of the exact cylinder
+mp = geo.MassProperties(density=7850)                #mass, COM, inertia at COM: exact, from the B-rep
+geo.SaveSTEP('bracketNamed.step')                    #names kept for the next run
+
+#scripted construction: the backend's own API, wrapped as a Geometry
+import netgen.occ as occ
+box = occ.Box((0,0,0), (0.1,0.04,0.02)) - occ.Cylinder(occ.Pnt(0.08,0.02,0), occ.Z, r=0.006, h=0.02)
+geo2 = eg.Geometry(box)
+geo3 = eg.FromOCP(build123dPart)                     #a build123d or CadQuery shape, via an in-memory BREP
+
+#graphics: tessellation with the exact feature edges and colors per name
+gData = geo.GraphicsData(color=graphics.color.steelblue, faceColors={'bore*': graphics.color.red},
+                         tolerance=1e-4, addEdges=True)
+geo.RenderImage('bracket.png')                       #raytraced, no window; for checking by people and AI tools
+```
+
+The mesh, in `exudyn.FEM`:
+
+```python
+from exudyn.FEM import FEMinterface
+fem = FEMinterface()
+fem.MeshFromGeometry(geo, maxh=0.004, order=2, mesher='netgen',      #'gmsh' optional
+                     localSize={'bore*': 0.001})
+# fills nodes, elements (TET10), and for every named entity:
+#   nodeSets['boreLeft'], surfaceSets['boreLeft'] ([element, face] rows), elementSets[<solid name>]
+#   metaData['geometry'] = {'source', 'unit', 'entities': {'boreLeft': {'surfaceType':'cylinder','axis':...}, ...}}
+fem.ComputeMassAndStiffnessMatrices(material=steel)
+interfaces = [fem.GetInterface('boreLeft'), fem.GetInterface('boreRight', fields=['stretch'])]
+fem.ComputeHurtyCraigBamptonModes(interfaces=interfaces, nEigenModes=10)
+```
+
+### 5.4 Backends and their exchange
+
+- One backend class per package (`netgen`, `gmsh`) implements: read, write, entity table, tessellate, mass
+  properties, mesh. The `Geometry` holds the shape of its backend.
+- **Shapes cross between bindings as BREP or STEP data**, not as C++ objects: OCP, netgen.occ and gmsh link
+  different OCCT versions (8.0.1, 7.8.1, gmsh's own), so a shape object of one is not one of the other. `FromOCP`
+  writes the BREP of the OCP shape into memory and reads it with netgen.occ; names go through STEP.
+- Triangle meshes (STL and others) give a `Geometry` without a B-rep: its faces are the patches of a feature-angle
+  segmentation (the connected patches of FEMredesign L4), with fitted planes and cylinders; queries work the same,
+  meshing needs a closed surface (netgen meshes an STL volume, `netgenSTLtest.py`).
+
+### 5.5 Internal geometry functionality
+
+Kept in numpy, without a backend: the entity table, the queries on it, the selections, `Describe`/`Summary`, the
+segmentation and the plane, cylinder and sphere fits of triangle meshes, and the mass properties of closed triangle
+meshes (the code of `graphics.FromSTLfile` moves here and `graphics` calls it). Nothing of a B-rep kernel is written
+in Exudyn.
+
+---
+
+## 6. The data flow
+
+```
+STEP, BREP ----\                             +--> FEM.MeshFromGeometry --> FEMinterface: nodes, elements,
+scripted shape --> Geometry (backend shape   |      (netgen | gmsh)         nodeSets, elementSets, surfaceSets,
+(netgen.occ,  |    + entity table + names) --+                              metaData['geometry']
+ OCP)         |                              |                                |
+STL, OBJ, ... /                              |                                +--> GetInterface(name) --> HCB, S5 modes
+                                             |                                +--> ObjectSolidFEM: fixed nodes,
+                                             |                                |    pressureFaces, convection faces
+                                             |                                +--> TieSurfaces, contact surfaces
+                                             +--> MassProperties --> mbs.CreateRigidBody(inertia=...)
+                                             +--> Axis(), Center() --> joints (CreateRevoluteJoint axis, position)
+                                             +--> GraphicsData --> graphicsDataList of bodies; ExportSTL
+                                             +--> PlanePatch/CylinderPatch --> surface markers (exudyn.surfaces)
+                                             +--> triangles, convex hulls, primitives --> contact (GeneralContact,
+                                                  the future contact module)
+```
+
+- **Rigid bodies**: the exact inertia replaces `FromSTLfile(density=...)` for STEP parts.
+- **Joints**: the axis of a named cylindrical face is the joint axis; the center of a named planar face its position.
+- **Surface markers**: a planar or cylindrical face maps one to one to `surfaces.PlanePatch`/`CylinderPatch`; a
+  B-spline face to Bezier patches is research.
+- **Contact**: a face recognized as sphere, cylinder or plane gives an analytic contact shape; others give triangles
+  (futureContactModule.md section 3), tessellated with a tolerance, not the FEM mesh.
+- **Assemblies**: the parts of a STEP assembly with their placements and names; one rigid or flexible body per part,
+  as the URDF import does per link (decision G7).
+
+---
+
+## 7. Couplings to FEMredesign.md
+
+What FEMredesign.md must keep open or change before it is finalized:
+
+| FEMredesign | coupling | needed |
+|---|---|---|
+| 1.2 the seam | a new mesh source `MeshFromGeometry` | the seam table gets the row; the sets are filled by name like those of Abaqus and gmsh |
+| L5 `surfaceSets`, sets by name, `metaData` | named faces become `nodeSets` **and** `surfaceSets` with the same name; named solids `elementSets` with a material per set | sets keyed by unique names, `[element, face]` rows; a `metaData['geometry']` slot (source, unit, entity type, axis, radius) saved with `SaveToFile`; set operations as in L5 |
+| L1, P2 interface dicts | an interface from a named surface set | `GetInterface` accepts a set name besides a node list; weights from the surface set's faces; an optional exact frame (cylinder axis) from `metaData['geometry']` instead of the fitted one |
+| L2 node selection | the geometric queries repeat the `GetNodesIn...` functions | L2 stays for meshes without geometry; the query names alike (`inBox`, `GetNodesInBox`); examples select by name where a geometry exists |
+| L4 surface patches | the patches of a mesh are the faces of a triangle `Geometry` | one segmentation code, used by both |
+| L7 NGsolve backend | `MeshFromGeometry(mesher='netgen')` gives a netgen mesh without NGsolve | the netgen mesh is kept privately, so that `backend='ngsolve'` builds its forms from the same mesh; `ImportMeshFromNGsolve` also fills `surfaceSets` from the boundary names |
+| S1, S2 importers | Abaqus `*Surface`, gmsh physical groups: the same named sets | one set structure for all sources; the gmsh mesher of `MeshFromGeometry` writes or reads `.msh` through S2's parser |
+| D7 of femPackage.md | gmsh as an optional mesher | D7 says "no dependency for the importers"; it stays for the file parsers, and is extended by: optional meshers imported at the point of use (G4) |
+| S4 merged meshes and ties | glued solids (shared faces, conforming mesh) or separate parts | `Glue` in the geometry gives a conforming mesh; separate named parts go to `Merge`/`TieSurfaces` with the names of the contact faces |
+| S6 mesh tools | hexahedra, structured meshes, units | hexahedra through gmsh when `ObjectSolidHexahedron` exists; units converted in the geometry, so `ScaleGeometry` is for meshes only |
+| `ObjectSolidFEM`, the heat equation | pressure faces, convection faces, fixed nodes | taken from the named surface and node sets |
+| TET10 | curved second-order nodes on the exact surface | the element kernel and the stress modes accept curved TET10; FEMredesign 1.2 rule 3 (equal results of the paths for straight edges) holds only for straight edges |
+| 1.4 conventions | names of new functions | `MeshFromGeometry`, `GetInterface(name)`; `verbose` only; errors `"FEMinterface.MeshFromGeometry: ..."` |
+
+The tiers R and N are not coupled beyond the element sets with materials.
+
+---
+
+## 8. NVIDIA, Omniverse and OpenUSD
+
+| what | usable from a pip-installed Python package | assessment |
+|---|---|---|
+| **Omniverse CAD converter** (`omni.kit.converter.cad`, `omni.kit.converter.hoops`, `hoops_core`): STEP, IGES, CATIA, SolidWorks, NX, JT to USD; uses Tech Soft 3D's HOOPS Exchange, licensed by NVIDIA | no: Kit extensions, run inside Omniverse Kit apps; redistribution under NVIDIA's license terms (the documentation of the versions differs) | not usable for Exudyn; a user with Omniverse can convert to USD or STEP outside Exudyn |
+| **OpenUSD** (`usd-core`) | yes, all platforms, Python 3.11-3.14 | a scene format (meshes, transforms, animation), not B-rep; useful later to **export** an Exudyn scene and animation to Omniverse, Blender or Isaac; not for import of CAD |
+| **USD BRep** (`usd-brep`, SMLib kernel, Apache-2.0, first public release October 2026) | partly: wheels for CPython 3.12 only, Windows and Linux; bundles OpenUSD 25.11 and must not share a process with `usd-core` 25.11 | an exact NURBS B-rep in Python with booleans and tessellation and OCCT converters; promising for AI work on exact geometry, too young and too narrow in Python versions now; watched (G9) |
+| **OpenUSD Exchange SDK** (`usd-exchange`) | yes | writing USD from own data; only with a USD export |
+| **Warp** (`warp-lang`) | yes, Python 3.11-3.15 | GPU mesh queries, volumes; belongs to the GPU contact work (cudaRoadmap.md), not to import |
+| neural B-rep research (UV-Net, BRepNet, BrepGen and others, mostly Autodesk and academia; NVIDIA's contribution is USD BRep) | research code | the entity table with surface types, adjacency and names is the representation these methods use; the module stays compatible by keeping it explicit |
+
+---
+
+## 9. Open decisions
+
+| # | question | recommendation |
+|---|---|---|
+| G1 | name of the module | `exudyn.geometry` (section 5.1) |
+| G2 | primary backend | `netgen.occ`; it is already used, and covers STEP, names, queries, mass and TET10 in one package |
+| G3 | a `Geometry` wrapper with an entity table, or the backend shapes directly | the wrapper: names, stable ids, `Describe` and errors are Exudyn's; the backend shape stays reachable as `geo.shape` |
+| G4 | gmsh as an optional mesher; FEM D7 extended to optional meshers at the point of use | yes, after the netgen path; never bundled (GPL) |
+| G5 | triangle meshes (STL) as a `Geometry` without B-rep, with segmented faces | yes; the STL readers stay in `graphics`, the mass properties move to the geometry module |
+| G6 | OCP shapes (build123d, CadQuery) as input | `FromOCP` through an in-memory BREP; OCP not a dependency |
+| G7 | STEP assemblies to multibody models (one body per part, joints from named faces) | later, after the single-part path; the same pattern as `urdfImport` |
+| G8 | the order of the two notes | the sets and `metaData['geometry']` of L5 and `GetInterface(name)` fixed in FEMredesign.md before L5 and L1 are built; `MeshFromGeometry` after L5 |
+| G9 | NVIDIA USD BRep and OpenUSD | no dependency now; an OpenUSD scene export is a note of its own; USD BRep looked at again when it has wheels for 3.11-3.15 |
+| G10 | where the tessellation for the renderer lives | `geo.GraphicsData()` in the geometry module, calling `graphics.FromPointsAndTrigs`; `graphics` does not import the geometry module |
+| G11 | the persistent names | in the script (queries) and in STEP (`SaveSTEP`); no side file of names |
+
+---
+
+## 10. Risks
+
+- **Python versions**: the OCCT-based wheels (netgen-mesher, cadquery-ocp, build123d) stop at 3.14 today, while Exudyn
+  supports 3.15; the module is usable on 3.15 only with gmsh or for triangle meshes until they follow. Tests skip.
+- **Two OCCT versions in one process** (netgen-occt 7.8.1, OCP with 8.0.1): not checked whether both import side by
+  side on all platforms. The BREP exchange avoids passing objects, not loading both libraries.
+- **Topological naming**: face ids change after booleans, healing or a new backend version. Mitigation: ids only
+  within one `Geometry`, names and queries across runs, `Expect(n)` in scripts.
+- **STEP names**: names of the CAD system arrive only where the exporter writes them (product and face labels in
+  AP214/AP242); netgen reads face names, the behavior for other entity names is to be tested per CAD system.
+- **Units**: OCCT converts to millimeters by default; the unit must be read or given and stated in `Describe`.
+- **Mesh quality** of thin walls and small fillets: local sizes by name (`localSize`), and the FEM mesh checks of S6.
+- **Licenses**: LGPL (netgen, OCCT) and GPL (gmsh) are used, not bundled; Exudyn's license is unaffected as long as no
+  wheel of Exudyn contains them.
+- **Size of the module**: a thin layer; anything the backend does is called, not re-implemented (CLAUDE.md rule 11).
+
+---
+
+## 11. Sources (checked 2026-12-05)
+
+- netgen-mesher on PyPI: https://pypi.org/project/netgen-mesher/ (6.2.2608, LGPL-2.1, wheels 3.10-3.14), its
+  dependency `netgen-occt==7.8.1`: https://pypi.org/pypi/netgen-mesher/json; the API checked locally (venvP314).
+- netgen.occ tutorial: https://docu.ngsolve.org/latest/i-tutorials/unit-4.4-occ/occ.html; STEP names:
+  https://forum.ngsolve.org/t/import-step-files-map-named-surface-to-boundary-condition-definition/1464
+- gmsh: https://pypi.org/project/gmsh/ (4.15.2, GPL-2.0-or-later), https://gmsh.info/doc/texinfo/gmsh.html
+- cadquery-ocp: https://pypi.org/project/cadquery-ocp/ (8.0.1.1.0, Apache-2.0)
+- build123d: https://pypi.org/project/build123d/ (0.14.0); cadquery: https://pypi.org/pypi/cadquery/json (2.8.0)
+- pythonocc-core: https://github.com/tpaviot/pythonocc-core (8.0.1.2, conda-forge), https://pypi.org/project/pythonocc-core/
+- trimesh: https://pypi.org/project/trimesh/ (5.2.2); cascadio: https://pypi.org/project/cascadio/ (0.1.1)
+- manifold3d: https://pypi.org/project/manifold3d/ (3.5.5); meshio: https://pypi.org/project/meshio/ (5.3.5, 2024-01)
+- pyvista: https://pypi.org/project/pyvista/ (0.49.3); open3d: https://pypi.org/project/open3d/ (0.20.0)
+- usd-core: https://pypi.org/project/usd-core/ (26.11); warp-lang: https://pypi.org/project/warp-lang/ (1.20.0)
+- USD BRep: https://github.com/NVIDIA-Omniverse/usd-brep, https://pypi.org/project/usd-brep/ (1.0.2),
+  https://develop3d.com/cad/nvidia-launches-usd-brep-geometry-kernel-for-solid-modelling/
+- Omniverse converters: https://docs.omniverse.nvidia.com/kit/docs/omni.kit.converter.hoops/latest/Overview.html,
+  https://docs.omniverse.nvidia.com/kit/docs/omni.kit.converter.cad/latest/Overview.html,
+  https://developer.nvidia.com/blog/building-cad-to-usd-workflows-with-nvidia-omniverse
+- B-rep data for learning: Better STEP, https://arxiv.org/html/2506.05417v1
