@@ -1,266 +1,1004 @@
-# The FEM package: what is open for 1.14.x
+# FEM: the open design of exudyn.FEM, reduced and solid bodies
 
-A design note of the work on `exudyn.FEM` planned for 1.14.x in a later revision plan. The package as built - its
-modules, the mixins of `FEMinterface`, the rules of the dependencies, the material arguments, the matrices from
-`ObjectSolidFEM`, the weights of TET10 interfaces, the two ways to add a reduced body, the decisions D1-D12 - is in
-[internals/femPackage.md](../internals/femPackage.md). Companions: [nonlinearFFRF.md](nonlinearFFRF.md) (nonlinear
-reduced bodies and rotors), [materials.md](materials.md), [internals/surfaces.md](../internals/surfaces.md) (the surfaces),
-internals/superElements.md and internals/solidTetrahedra.md.
+A design note of the open work on `exudyn.FEM`, on reduced bodies (`ObjectFFRFreducedOrder`) and on the solid
+elements (`ObjectSolidFEM`): the linear component mode synthesis chain, mesh sources, free-interface bases,
+rotordynamics with stress stiffening, and geometrically nonlinear reduced bodies. It gives each feature its method,
+what it builds on, its function interface, and a triage. What is built is described in the internals pages:
+- [internals/femPackage.md](../internals/femPackage.md): the package, the mixins of `FEMinterface`, decisions D1-D12;
+- [internals/superElements.md](../internals/superElements.md): the markers of reduced and solid bodies, BestFit;
+- [internals/interfaceElements.md](../internals/interfaceElements.md): FlexibleIE, PolynomialIE, `GetInterface`, the
+  interface joint and spring-damper;
+- [internals/solidTetrahedra.md](../internals/solidTetrahedra.md): the element kernel;
+- [internals/surfaces.md](../internals/surfaces.md): the surface markers;
+- [internals/materials.md](../internals/materials.md): the material items.
 
-## 1. Performance hot spots in Python
+The analysis of nonlinear dynamics (bifurcation diagrams, Lyapunov exponents, continuation) is a separate note,
+[nonlinearDynamicsTools.md](nonlinearDynamicsTools.md). Checked against the code on 2026-12-05.
 
-| function | today | proposal |
-|---|---|---|
-| `ComputePostProcessingModes` | Tet4: loop over elements and modes, `_Tet4`, a multiprocessing pool; Tet10: all modes at once (`_Tet10NodalStrainModes`) | C++ (section 6.1) |
-| `_SolidElementsSurface` | the faces counted by their sorted nodes in a Python loop over the elements | one C++ face hashing with `VolumeToSurfaceElements` (section 6.2) |
-| `GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInCube`, `GetNodesOnCylinder`, `GetNodesOnCircle` | loop over all nodes | one numpy expression each |
-| `GetNodeWeightsFromSurfaceAreas` | loop over all triangles | vectorized |
-| RBE3 in `ComputeHurtyCraigBamptonModes` | dense SVD per interface | sparse constraint rows (section 2) |
+---
 
-## 2. Hurty-Craig-Bampton
+## 0. Summary and triage
 
-- **Sparse RBE3**: the averaging conditions as 6 sparse constraint rows per interface, C u = r, static modes from the
-  saddle-point system [[K, C^T], [C, 0]] - no dense SVD, any interface size; the same machinery for `FlexibleIE` with
-  more rows per interface.
-- **One factorization**: `factorized` (static modes) and `eigsh` with a shift (eigenmodes) factorize K_ii separately;
-  one factorization, passed to `eigsh` as `OPinv`, serves both (section 8).
-- **Repeatable results**: `eigsh` with a fixed start vector `v0`.
-- **Code size**: about 440 lines with the modes of all computation modes; split into helpers per mode (constraint
-  matrix, static modes, fixed-interface modes, assembly of the basis).
-- **The interface dicts** of `GetInterface` as the input of `ComputeHurtyCraigBamptonModes`, besides
-  `boundaryNodesList`/`boundaryNodesWeights` (section 9, node lists).
+**Decisions of the maintainer (2026-12-05):**
+- The linear CMS chain comes first: the functions users run today should be fast, robust and alike.
+- The matrices are the seam between the paths (section 1.2).
+- The analysis of nonlinear dynamics stays in its own note.
+- The tiers are ordered by dependency and value, not tied to a release.
 
-## 3. Gyroscopic matrix and Campbell diagram
+| tier | features | builds on | paths | effort |
+|---|---|---|---|---|
+| **1. Linear CMS chain** | L1 HCB on interface dicts, sparse and with one factorization; L2 vectorized node selection and weights; L3 stress modes in C++; L4 surface and weights in C++; L5 the data of the `FEMinterface`; L6 one function for the reduced body; L7 NGsolve as a backend; L8 a factorization of Exudyn's sparse solvers (after a timing); L9 modal tools and a tested Campbell diagram; L10 conventions and aliases; L11 the deprecation of `KirchhoffMaterial` | the existing CMS.py, mesh.py, the element kernel | all | S-M each; about 4-6 weeks of agent work in total |
+| **2. Sources, substructures, free interfaces** | S1 the Abaqus parser completed; S2 gmsh, Ansys `.cdb`, Matrix Market; S3 NGsolve-free sister examples; S4 merged meshes and ties; S5 free-interface bases and the mean-axis frame; S6 mesh tools | L1, L4, L5 | all | S-M each |
+| **3. Rotordynamics** | R0 mesh evaluator; R1 tangent at a prestressed state; R2 Euler and Coriolis loads of a moving frame; R3 geometric stiffening matrices; R4 the stiffening in the reduced body; R5 reduced Campbell diagram; R6 parametric prestressed models | L1, L8, the element kernel | SolidFEM kernel only | M each, R4 L |
+| **4. Nonlinear reduced bodies** | N1 enriched basis; N2 ECSW training; N3 the item of the hyper-reduced force; N4 the range of BestFit; N5 exact SVK tensors; N6 quadratic manifold | R0, L8 | SolidFEM kernel only | M-L, N6 research |
 
-`ComputeCampbellDiagram` builds dense first-order matrices (limit about 5000 unknowns) and is not tested. Proposal: a
-reduced version (projection on a mode basis, dense eigenproblem of size 2m), mode tracking by MAC between speeds, a
-test against the analytic splitting of a disk rotor; `GetGyroscopicMatrix` checked for `np.dot` on sparse matrices.
+Two defects found while checking this note, to be raised as issues:
+- `ComputeHurtyCraigBamptonModes` compares against `HCBstaticModeSelection.onlyEigenModes`, which does not exist (the
+  enum has `noStaticModes`).
+- `fem.interfaces`, set by the HCB function, is not written by `GetDictionary`/`SaveToFile`.
 
-## 4. The reduced body and the data of the FEMinterface
+---
 
-- `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder(...)` and `mbs.CreateFFRFReducedOrderObject(...)` overlap
-  with different arguments. `CreateFFRFReducedOrderObject` is the recommended function; the interface class holds the
-  data and its `AddObjectFFRFreducedOrder` calls the same code with the same argument names.
-- `nodes` is a dict of node types, but every function requires exactly one `'Position'` set: documented as the only
-  type, checked where the mesh is set.
-- Sets: `nodeSets`, `elementSets`, and new `surfaceSets` - faces as `[element, face]` rows, the form of
-  `GetSolidElementFaces` and of `pressureFaces` of `ObjectSolidFEM` - for pressures, ties and interfaces;
-  `GetNodeSet(name)` and set operations.
-- `metaData`: units (SI), the source file, the material per element set.
-- One file for a reduced body: mesh, sets, modes, reduced matrices, stress modes.
-- `CreateLinearFEMObjectGenericODE2` stays; its relation to `ObjectSolidFEM(linearKinematics=True)` documented.
-- `CMSObjectComputeNorm` extended to `ObjectSolidFEM`.
+## 1. The three paths and the seam
 
-## 5. Materials
+### 1.1 Today
 
-`KirchhoffMaterial` is deprecated in 1.14.x with expiry 2031 once the material items cover its uses, in particular the
-several regions of the NGsolve import (D5); no rename, which would give users a third name for one class.
+| path | mesh | matrices | modes | stress modes | body |
+|---|---|---|---|---|---|
+| **FEMinterface** (own or imported) | `CreateTetrahedralBlockMesh`, `ImportFromAbaqusInputFile`, `ReadNodalCoordinatesFromAnsys`, `ReadElementsFromAnsys` | imported (`ReadMassMatrixFromAbaqus`, ..., `...FromAnsys`) or `ComputeMassAndStiffnessMatrices(material)` from the element kernel | `ComputeEigenmodes`, `ComputeEigenModesWithBoundaryNodes` (dense), `ComputeHurtyCraigBamptonModes` (RBE2, RBE3, FlexibleIE, PolynomialIE) | `ComputePostProcessingModes` (Tet4 in a Python loop with a pool, Tet10 vectorized) | `mbs.CreateFFRFReducedOrderObject`, `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`, `CreateLinearFEMObjectGenericODE2` |
+| **NGsolve** | `ImportMeshFromNGsolve` (boundary node sets from the boundary names) | from NGsolve's bilinear forms | `ComputeEigenmodesNGsolve`, `ComputeHurtyCraigBamptonModesNGsolve` (RBE2 only) | `ComputePostProcessingModesNGsolve` | the same; `CreateNonlinearFEMObjectGenericODE2NGsolve` (nonlinear, user function) |
+| **SolidFEM** | any `FEMinterface` with TET4/TET10 | the kernel, as above | the same | none of its own | `nonlinear.CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`, `InitialStressFromFunction` |
 
-## 6. C++ functionality
+The parallel functions differ in their arguments:
+- `verbose` against `verboseMode` and `timerTreshold`.
+- The NGsolve variants take the NGsolve objects (`bfM`, `bfK`, `fes`).
+- The NGsolve HCB has no weights, no computation mode, no `excludeRigidBodyMotion`.
+- The material is `material=` in the newer functions, `density, youngsModulus, poissonsRatio` or `materials` in the
+  older ones.
+- The reduced body takes `positionRef`, `rotationMatrixRef` in `AddObjectFFRFreducedOrder`, but `referencePosition`,
+  `referenceRotationMatrix` in `CreateFFRFReducedOrderObject`.
 
-### 6.1 Postprocessing (stress and strain) modes
+### 1.2 The seam: the `FEMinterface` with its matrices
 
-`ObjectSolidFEM` computes `StressLocal` and `StrainLocal` at the mesh nodes, each element evaluated at the node and
-averaged over the elements of the node (internals/solidTetrahedra.md, section 4); with `linearKinematics=True` this is
-the linear modal stress, also at the TET10 mid nodes. Missing is the batch for a matrix of displacement fields without
-setting the system state m times. Proposal: a stateless function on the element kernel,
+Every path ends in the same data, and every function after it takes only the `FEMinterface`:
 
-```python
-modes = exudyn.cUtilities.SolidMeshNodalOutputs(positions, elements, displacementFields, material,
-                                                outputVariableType=exu.OutputVariableType.StressLocal)
-# positions n x 3, elements e x 4 or e x 10 (C3D4/C3D10), displacementFields 3n x m; returns n x 6 x m
+```
+mesh source                          the seam (FEMinterface)                         path-independent functions
+-------------------------            -----------------------------------------       ----------------------------------
+CreateTetrahedralBlockMesh, S6  -->  nodes['Position'], elements (TET4/TET10, ...)   GetNodesIn..., GetInterface (L2)
+Abaqus, Ansys, gmsh (S1, S2)    -->  nodeSets, elementSets, surfaceSets (L5)    -->  ComputeEigenmodes (L7)
+ImportMeshFromNGsolve           -->  metaData: units, material per element set      ComputeHurtyCraigBamptonModes (L1)
+                                     massMatrix, stiffnessMatrix (CSR)               ComputeFreeInterfaceModes (S5)
+matrices: imported, or               [_ngsolve: the forms, for the backend L7]       ComputePostProcessingModes (L3)
+ComputeMassAndStiffnessMatrices                                                      CreateFFRFReducedOrderObject (L6)
+(the element kernel)                                                                 CreateSolidFEM, the R and N features
 ```
 
-with `material` a material item or its dict; parallel over modes. It replaces the Python postprocessing, `_Tet4` and the
-pool; checked against `ComputePostProcessingModesNGsolve` (TET4 exact, TET10 at the corners).
+Rules:
+1. A function after the seam has **one name and one argument list for all paths**. Where NGsolve is faster, it is a
+   `backend='ngsolve'` of the same function (L7). The backend changes the linear algebra (the factorization, the
+   eigensolver, the element integration of the stress modes), not the method: interfaces, weights, constraint rows and
+   the assembly of the basis stay in the package code. So the NGsolve backend of the HCB modes gets RBE3,
+   FlexibleIE and PolynomialIE as well.
+2. The `...NGsolve` functions stay as thin wrappers. They are deprecated only where the gain is clear (CODING_STYLE.md
+   on deprecations).
+3. A result does not depend on the path beyond rounding when the mesh is the same and has straight edges. Tests run
+   both paths on one mesh where NGsolve is installed (`ComputeMassAndStiffnessMatrices` equals NGsolve's matrices to
+   rounding today).
 
-### 6.2 Surface extraction and node weights
+### 1.3 What needs the element kernel
 
-```python
-surface = exudyn.cUtilities.SolidMeshSurface(elements)   #faces of one element only, by hashing the sorted corners
-weights = exudyn.cUtilities.SurfaceNodeWeights(positions, faces, nodeList)   #the weights of internals/femPackage.md section 3
-```
+Tiers 3 and 4, the nonlinear materials (`MaterialSolidUser`, plasticity), initial stress and the embedded points need
+the **element kernel** (`SolidTetrahedronKernel.h`), not a particular mesh source. A mesh from NGsolve, Abaqus or
+gmsh with TET4/TET10 elements serves them all. Only imported matrices without elements (an Ansys matrix export
+alone) are limited to the linear chain. These features are therefore "internal" in the sense of Exudyn's own element
+code: the speed-dependent stiffening of rotors (R) is the first of them.
 
-One implementation for `VolumeToSurfaceElements` and `_SolidElementsSurface`, outward by the element orientation; it
-also gives the `[element, face]` rows and connected surface patches (cylindrical bores as interface candidates), the
-surface of the solid mesh for the surface markers.
+### 1.4 Conventions of new functions
 
-## 7. Independence from NGsolve
-
-| task | with NGsolve | without NGsolve |
-|---|---|---|
-| geometry and mesh | `netgen.occ`, `ngs.Mesh` | `CreateTetrahedralBlockMesh` and further structured meshes (section 12); Abaqus and Ansys files |
-| boundary node sets | NGsolve boundary names | geometric selection, Abaqus `*Nset`/`*Surface` (section 10), surface patches (section 6.2) |
-| M, K | `ImportMeshFromNGsolve` | `ComputeMassAndStiffnessMatrices` |
-| eigenmodes, HCB | NGsolve variants (faster) | the SciPy path; section 8 |
-| postprocessing modes | `ComputePostProcessingModesNGsolve` | Python, C++ (section 6.1) |
-
-NGsolve stays the fast path for those who have it; tests run both paths on the same mesh where NGsolve is installed.
-`NGsolveCMStutorial.py` and `CMSexampleCourse.py` get a sister example without NGsolve.
-
-## 8. The factorization (D7)
-
-pypardiso would serve one purpose: a faster sparse factorization of K_ii for the static modes and the shift-invert
-eigen solve of large meshes (10^5-10^6 coordinates), where SciPy's SuperLU fills in; it brings the `mkl` package
-(several hundred MB) as a dependency. Exudyn already loads MKL PARDISO at run time when the user has installed MKL
-(`src/Linalg/PardisoMKL.cpp`, `exu.special.solver.PardisoInfo()`, internals/sparseSolvers.md section 3), and has
-Eigen's SparseLU. **Recommendation:** no pypardiso; first a timing table (SuperLU, NGsolve, Exudyn's sparse solvers on
-50k, 200k, 500k coordinates); if the factorization dominates, a small factorization class of Exudyn's sparse solvers
-exposed to Python (`Factorize(K)`, `Solve(B)` for many right-hand sides), used for the static modes and as `OPinv` of
-`eigsh`, with revision1.15 step RG5.9.
-
-## 9. Unification of the interface
-
-New functions follow these conventions at once; old names get an alias with a deprecation only where the gain is clear:
+New functions follow these at once; old names get an alias with a deprecation only where the gain is clear.
 
 | topic | today | convention |
 |---|---|---|
 | capitalization | `ComputeEigenmodes`, `ComputeEigenModesWithBoundaryNodes`, `InternalComputePostprocessingMode` | "Eigenmodes", "PostProcessing" |
 | geometric names | `GetNodesInCube(pMin, pMax)` takes a box | `GetNodesInBox`, the old name kept |
-| materials | `youngsModulus, poissonsRatio, density`, `materials` dicts, `KirchhoffMaterial` | `material=` everywhere (section 5) |
-| reference frame | `positionRef`, `rotationMatrixRef`, `referencePosition` | `referencePosition`, `referenceRotationMatrix`, `initialVelocity`, `initialAngularVelocity` as the `mbs.Create...` functions |
-| node lists | `boundaryNodesList` and `boundaryNodesWeights` in parallel | the interface dicts of `GetInterface` |
+| materials | `youngsModulus, poissonsRatio, density`, `materials` dicts, `KirchhoffMaterial` | `material=` (an item, its dict, or `{elementSetName: material}`) |
+| reference frame | `positionRef`, `rotationMatrixRef`, `referencePosition` | `referencePosition`, `referenceRotationMatrix`, `initialVelocity`, `initialAngularVelocity`, as in the `mbs.Create...` functions |
+| interfaces | `boundaryNodesList` and `boundaryNodesWeights` in parallel | the interface dicts of `GetInterface` (L1) |
 | results | stored in the object, returned by some functions | stored and returned |
+| backend | separate `...NGsolve` functions | `backend='scipy'` (default) or `'ngsolve'` (L7) |
 | verbose | `verbose`, `verboseMode`, `timerTreshold` | `verbose` only |
 | errors | differently formatted `ValueError`s | `"FEMinterface.Method: ..."` |
 
-## 10. Imports and exports (D7, D10)
+### 1.5 Decisions already taken
 
-| source | works | missing |
-|---|---|---|
-| Abaqus `.inp` (`ImportFromAbaqusInputFile`) | nodes and **one** `*Element` block of C3D4, C3D10 (+H, MH, HS), C3D8(R), C3D20(R) of one part; surface triangles | several blocks and types; `*Nset`, `*Elset` (with `generate`), `*Surface`; several instances with `*Assembly` transformations; `*Include`; C3D6/C3D15; `*Material`/`*Elastic`/`*Density` as material items |
-| Abaqus matrices | `*MATRIX OUTPUT, FORMAT=COORDINATE` | the DOF mapping with constrained nodes or rotational DOFs |
-| Ansys (text exports, MMF) | nodes, elements, matrices with DOF mapping | `.cdb` archive; named selections as node sets |
-| NGsolve | nodes, TET4/TET10, sets per material, boundary node sets, matrices | - |
+These are in internals/femPackage.md:
+- **D5:** `KirchhoffMaterial` keeps its name; every function takes material items.
+- **D7:** no added dependency. No `meshio`, `gmsh` or `pypardiso`; the importers are parsers of the package.
+- **D8:** no `rotordynamics.py`; the gyroscopic matrix and the Campbell diagram are in CMS.py.
+- **D10:** a VTU export is an option, not planned.
+- **D12:** SciPy is required by `exudyn.FEM`.
 
-Proposal: parsers of the package, no package added (D7): the Abaqus parser completed (blocks, sets, surfaces, assembly
-transformations, `*Include`, materials as material items per element set); the Ansys `.cdb` blocks `NBLOCK`/`EBLOCK`
-and the components; gmsh `.msh` version 4 ASCII (nodes, tetrahedra, physical groups as sets) and Matrix Market through
-`scipy.io.mmread`. Each format is then a parser of its own to maintain; formats beyond these (Nastran bulk, MED, binary
-formats) are left to the user's own conversion, e.g. to Abaqus `.inp`.
+---
 
-**VTU export** (D10): an option, not planned. It first needs the decision what is exported: only the `FEMinterface`
-(mesh, sets, modes, stress modes), or simulation results of `ObjectFFRFreducedOrder`/`ObjectSolidFEM` from the solution
-- a question of Exudyn's results, not of the FEM package.
+## 2. Tier 1: the linear CMS chain
 
-## 11. Ties
+### L1. Hurty-Craig-Bampton on interface dicts, sparse, one factorization
 
-1. **Merge coincident nodes** (`fem.MergeCoincidentNodes(tolerance)`, merging two `FEMinterface` meshes): parts meshed
-   separately with matching faces become one mesh.
-2. **Surface tie of non-matching meshes** (as Abaqus `*TIE`): each node of the slave surface projected onto the master
-   faces, u_s = sum_k N_k(xi_s, eta_s) u_{m,k}; on the matrices before the reduction by u = T u~, K~ = T^T K T, or on
-   `ObjectSolidFEM` with existing items (`MarkerSuperElementPosition` with the weights N_k, a spherical joint or a
-   spring-damper per node), a C++ connector only when measured necessary.
+**Today:**
+- The static modes of all computation modes come from the saddle-point system $[[\mathbf{K}, \mathbf{C}^\mathrm{T}],
+  [\mathbf{C}, \mathbf{0}]]$ with `factorized`, but the constraint matrix $\mathbf{C}$ is built dense.
+- The eigenmodes take the null space of the constraints by a dense SVD per interface.
+- `eigsh` (shift-invert) factorizes again, without a start vector.
+- The function is about 400 lines.
+- `GetInterface` is called inside it and stored in `fem.interfaces`, but the input is still `boundaryNodesList` plus
+  `boundaryNodesWeights`.
 
-## 12. Further extensions
+**Method:**
+- **Constraint rows:** each interface gives sparse rows $\mathbf{C}_k$:
+  - 6 for RBE2/RBE3: the weighted mean translation and rotation;
+  - 6 plus the field amplitudes for FlexibleIE/PolynomialIE.
+- **Static modes:** from the saddle-point system with one sparse LU.
+- **Fixed-interface eigenmodes:** from the same system with the interface conditions as constraints. No null-space SVD
+  is needed: shift-invert with the saddle-point factorization as `OPinv` (projected by the constraints).
+- **One factorization** serves both. The start vector `v0` is fixed, so results repeat.
+- The basis is assembled and mass-orthonormalized as today.
 
-| extension | content | file |
-|---|---|---|
-| modal tools | MAC, effective modal mass and participation factors, mass-orthogonality check, static check of a reduced model against the full matrices | CMS.py |
-| modal damping | reduced damping from damping ratios per mode | CMS.py |
-| fixed-base reduced superelements | CMS without floating frame for foundations and housings | CMS.py |
-| interface reduction | for large or many interfaces | CMS.py |
-| structured meshes | cylinder/tube, extrusion and revolution of a triangulation, TET4 to TET10, refinement | mesh.py |
-| mesh checks | inverted and degenerate elements, unused and duplicate nodes, connected components, as a check function returning True/False with `verbose` | mesh.py |
-| hexahedra, wedges | import and surface; elements when `ObjectSolidHexahedron` exists | mesh.py, nonlinear.py |
-| thermal | thermal load cases of reduced bodies; temperature fields once the heat equation exists (materials.md) | CMS.py, nonlinear.py |
-| units | `fem.ScaleGeometry(factor)` for mm-t-s meshes | FEMcore.py |
-| load distribution | nodal loads from a pressure on a surface set, modal loads | mesh.py, CMS.py |
-| rotordynamics | the reduced Campbell diagram (section 3), stress stiffening (nonlinearFFRF.md, part B) | CMS.py |
+**Interface:**
 
-## 13. Free-interface reduction: inertia relief, Herting, Rubin, the mean-axis frame
+```python
+fem.ComputeHurtyCraigBamptonModes(interfaces=None, nEigenModes=8,
+    computationMode=HCBstaticModeSelection.RBE2, excludeRigidBodyMotion=True,
+    useSparseSolver=True, backend='scipy', verbose=False,
+    #kept as aliases: boundaryNodesList, boundaryNodesWeights, interfaceFields, verboseMode, timerTreshold
+    ) -> modeBasis   #stored in fem.modeBasis, fem.eigenValues, fem.interfaces
+```
 
-Users name these as the component mode synthesis features of commercial codes that Exudyn lacks (maintainer
-2026-11-30). Today `ComputeHurtyCraigBamptonModes` gives fixed-interface modes with RBE2/RBE3/FlexibleIE/PolynomialIE
-static modes, the frame attached to interface 0 (`excludeRigidBodyMotion=True`), and `ComputeEigenmodes` gives
-free-free modes. Not considered: the **global boundary coordinate formulation** (GBCF) - its coordinates are the global
-poses of the interfaces, the frame is built from them, so it is a new C++ superelement with its own kinematics and
-Jacobians, beside `ObjectFFRFreducedOrder`; far from the present code and from the plan.
+- `interfaces` is a list of the dicts of `GetInterface(nodeList, weights, fields)`, or of plain node lists, which are
+  converted.
+- A dict may carry its own `'type'` (RBE2, RBE3, FlexibleIE, ...) to mix interface types in one basis (decision P2).
 
-### 13.1 What changes where
+**Internal helpers** (the 400 lines split):
+- `_InterfaceConstraintRows(interface)`
+- `_StaticModes(factorization, C)`
+- `_FixedInterfaceModes(factorization, C, nEigenModes)`
+- `_AssembleBasis(...)`
+
+**Tests:**
+- The present HCB tests unchanged to rounding.
+- An interface of 5000 nodes: time and memory against the dense code.
+- The same results twice in one run.
+
+### L2. Node selection and weights, vectorized
+
+`GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInCube`, `GetNodesOnCylinder`, `GetNodesOnCircle`: each one numpy
+expression on the node array, same signatures and results. `GetNodesInBox` is added and `GetNodesInCube` kept.
+`GetNodeWeightsFromSurfaceAreas` is vectorized with `np.add.at` over the triangles. Test: the present results and a
+timing on 10^6 nodes.
+
+### L3. Postprocessing (stress and strain) modes in C++
+
+**Today:**
+- Tet4: a Python loop over elements and modes with a multiprocessing pool.
+- Tet10: vectorized in numpy (all ten nodes).
+- NGsolve: a variant of its own.
+- `ObjectSolidFEM` computes `StressLocal`/`StrainLocal` at the nodes, averaged over the elements of a node, but only
+  for the state of the system.
+
+**Method:** a stateless function on the element kernel, for a matrix of displacement fields, parallel over modes.
+
+```python
+out = exudyn.cUtilities.SolidMeshNodalOutputs(positions, elements, displacementFields, material,
+                                              outputVariableType=exu.OutputVariableType.StressLocal,
+                                              numberOfThreads=0)
+# positions n x 3, elements e x 4 or e x 10 (C3D4/C3D10 order), displacementFields 3n x m
+# returns n x 6m, the layout of fem.postProcessingModes['matrix']
+fem.ComputePostProcessingModes(material=None, outputVariableType=..., backend='cpp')   #'ngsolve' as L7
+```
+
+- `material=None` takes the material per element set from `fem.metaData` (L5).
+- This replaces `_Tet4`, the pool and the numpy Tet10 code.
+- Test: against `ComputePostProcessingModesNGsolve` (TET4 exact, TET10 at the corners) and against
+  `ObjectSolidFEM.StressLocal` at the state of one mode.
+
+### L4. Surface extraction and node weights in C++
+
+```python
+surf = exudyn.cUtilities.SolidMeshSurface(elements)   #faces of one element only, by hashing the sorted corners
+# returns dict: 'trigs' (outward), 'trigs6' (TET10), 'elementFaces' ([element, face] rows), 'patches' (connected sets)
+weights = exudyn.cUtilities.SurfaceNodeWeights(positions, trigs, nodeList)   #internals/femPackage.md section 3
+```
+
+- One implementation for `VolumeToSurfaceElements` and `_SolidElementsSurface`. Today these are two Python codes;
+  `VolumeToSurfaceElements` is linear in time since #3753.
+- The connected patches are candidates for interfaces, e.g. cylindrical bores.
+- Measure first: if `VolumeToSurfaceElements` is fast enough, L4 is only the merge of the two Python codes plus the
+  patches. C++ only when the timing asks for it.
+
+### L5. The data of the `FEMinterface`
+
+- `nodes` has exactly one `'Position'` set. This is documented and checked where the mesh is set, not in every
+  function.
+- `surfaceSets`: faces as `[element, face]` rows, the form of `GetSolidElementFaces` and of `pressureFaces` of
+  `ObjectSolidFEM`. Used for pressures, ties and interfaces.
+- `GetNodeSet(name)`, `GetElementSet(name)`, and set operations (union, intersection, difference).
+- `metaData`: units (SI), the source file, the material per element set. The importers (S1) and `CreateSolidFEM`
+  fill and read it.
+- `interfaces` and `metaData` are written by `GetDictionary`/`SaveToFile` (defect, section 0). One file holds a
+  reduced body: mesh, sets, modes, reduced matrices, stress modes, interfaces.
+- `CreateLinearFEMObjectGenericODE2` stays. Its relation to `ObjectSolidFEM` with `linearKinematics` (constant
+  element stiffness since #3857) is documented.
+- `CMSObjectComputeNorm` is extended to `ObjectSolidFEM`.
+
+### L6. One function for the reduced body
+
+`mbs.CreateFFRFReducedOrderObject(...)` is the function. `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`
+calls the same code with the same argument names; `positionRef` and `rotationMatrixRef` stay as deprecated aliases.
+The interface class keeps the data (the reduced matrices, the invariants) for the user-function path (D6).
+
+### L7. NGsolve as a backend
+
+- `ImportMeshFromNGsolve` stores the NGsolve objects (`fes`, the forms) privately in the `FEMinterface`.
+- `ComputeEigenmodes(..., backend='ngsolve')`, `ComputeHurtyCraigBamptonModes(..., backend='ngsolve')` and
+  `ComputePostProcessingModes(..., backend='ngsolve')` use them. They raise a clear error when the mesh was not
+  imported from NGsolve or NGsolve is missing.
+- In the HCB modes NGsolve provides the factorization and the eigensolver; the interfaces are those of L1. All
+  interface types then work with NGsolve.
+- The `...NGsolve` functions call these.
+
+### L8. A factorization of Exudyn's sparse solvers, measured first
+
+pypardiso is not taken (D7). Exudyn loads MKL PARDISO at run time when MKL is installed
+(`exu.special.solver.PardisoInfo()`, internals/sparseSolvers.md) and has Eigen's SparseLU.
+
+1. **Timing first:** SuperLU, NGsolve, EigenSparse and PARDISO on 50k, 200k and 500k coordinates, for the static
+   modes and the shift-invert eigensolve.
+2. **If the factorization dominates:**
+
+```python
+F = exudyn.solver.SparseFactorization(K, solverType=exu.LinearSolverType.EigenSparse)   #name: decision P4
+X = F.Solve(B)     #many right-hand sides; used in L1 and as OPinv of eigsh
+```
+
+This goes with revision1.15 step RG5.9. The static modes need $6 n_\mathrm{interfaces}$ solves, the modal
+derivatives of N1 many more, so the factorization is the central cost and is reused.
+
+### L9. Modal tools and a tested Campbell diagram
+
+- **MAC** between two bases (optionally mass-weighted). **Effective modal mass** and participation factors.
+  **Check of mass orthogonality.** **Static check** of a reduced model against the full matrices: the static
+  response to interface loads.
+- **Modal damping:** `fem.ComputeModalDampingMatrix(dampingRatios)` gives `dampingMatrixReduced` from damping
+  ratios per eigenmode of the reduced system (today Rayleigh only).
+- **Campbell diagram:**
+  - `ComputeCampbellDiagram` has a dense and a sparse (`eigs`) branch and no test.
+  - Add a test against the analytic splitting of a disk rotor, and mode tracking by MAC between speeds.
+  - `GetGyroscopicMatrix` uses `np.dot` on a sparse matrix; replace it by `@`.
+  - The reduced version is R5.
+
+All in CMS.py, as functions taking matrices and as `FEMinterface` methods.
+
+### L10. Conventions and aliases
+
+The table of section 1.4 applied to the existing functions, with aliases:
+- `ComputeEigenModesWithBoundaryNodes` becomes `ComputeEigenmodesWithBoundaryNodes`;
+- `GetNodesInBox` is added;
+- `verbose` replaces `verboseMode`;
+- `material=` everywhere.
+
+### L11. The deprecation of `KirchhoffMaterial`
+
+D5: the name stays, the class is deprecated in 1.14.x. The warning with the expiry year (2031) is not yet in
+`ngsolveInterface.py`. It comes once the material items cover all its uses, in particular the several regions of the
+NGsolve import.
+
+---
+
+## 3. Tier 2: mesh sources, substructures, free interfaces
+
+### S1. The Abaqus parser completed
+
+**Today:** `ImportFromAbaqusInputFile` reads the nodes and **one** `*Element` block (C3D4, C3D10 (+H, MH, HS),
+C3D8(R), C3D20(R)) of one part, and the surface triangles.
+
+**Missing:**
+- several blocks and types;
+- `*Nset`, `*Elset` (with `generate`), `*Surface` into `surfaceSets` (L5);
+- several instances with `*Assembly` transformations;
+- `*Include`;
+- C3D6/C3D15;
+- `*Material`/`*Elastic`/`*Density` as material items per element set in `metaData`.
+
+`*MATRIX OUTPUT` with constrained nodes or rotational DOFs needs the DOF mapping.
+
+### S2. gmsh, Ansys `.cdb`, Matrix Market
+
+- **gmsh `.msh` version 4 ASCII:** nodes, tetrahedra, and physical groups as sets.
+- **Ansys `.cdb`:** `NBLOCK`/`EBLOCK`, and the components as sets.
+- **Matrix Market:** through `scipy.io.mmread`.
+- Each is a parser of the package (D7). Further formats (Nastran bulk, MED, binary) are left to the user's
+  conversion, e.g. to Abaqus `.inp`.
+
+```python
+fem.ImportFromGmsh(fileName, verbose=False)        #fills nodes, elements, nodeSets/elementSets from physical groups
+fem.ImportFromAnsysArchive(fileName, verbose=False)
+```
+
+### S3. NGsolve-free sister examples
+
+`NGsolveCMStutorial.py` and `CMSexampleCourse.py` each get a sister without NGsolve:
+`CreateTetrahedralBlockMesh` or an Abaqus/gmsh file, `ComputeMassAndStiffnessMatrices`, the same modes. The demos
+`flexBodyDemoSlidingRails.py` and `flexBodyDemoTiedBodies.py` already run without NGsolve.
+
+### S4. Merged meshes and ties
+
+- **Today:** two reduced or solid bodies are joined at interfaces by `ObjectJointInterface` (Lagrange multipliers,
+  poses and field amplitudes) and `ObjectConnectorInterfaceSpringDamper` (an elastic layer integrated over the
+  interface) - internals/interfaceElements.md. This covers ties between bodies in the multibody model.
+- **Missing, on the level of the mesh before the reduction:**
+  1. `fem.MergeCoincidentNodes(tolerance)`, and `fem.Merge(otherFem, tolerance)`: parts meshed separately with matching
+     faces become one mesh.
+  2. A surface tie of non-matching meshes (as Abaqus `*TIE`). Each node of the slave surface is projected onto the
+     master faces, $\mathbf{u}_s = \sum_k N_k(\xi_s, \eta_s)\,\mathbf{u}_{m,k}$. The tie acts on the matrices by
+     $\mathbf{u} = \mathbf{T}\tilde{\mathbf{u}}$, $\tilde{\mathbf{K}} = \mathbf{T}^\mathrm{T}\mathbf{K}\mathbf{T}$,
+     so that one reduced body is built from several parts:
+
+```python
+fem.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)   #eliminates the slave nodes from M, K
+```
+
+### S5. Free-interface bases and the mean-axis frame
+
+Users name inertia relief, Herting, Rubin and the mean-axis frame as the component mode synthesis features of
+commercial codes that Exudyn lacks (maintainer 2026-11-30).
+
+**Today:**
+- `ComputeHurtyCraigBamptonModes` gives fixed-interface modes with the frame at interface 0
+  (`excludeRigidBodyMotion=True`).
+- `ComputeEigenmodes` gives free-free modes.
+
+**Not considered:** the global boundary coordinate formulation (GBCF). Its coordinates are the global poses of the
+interfaces and the frame is built from them, so it is a new C++ superelement beside `ObjectFFRFreducedOrder`.
+
+#### What changes where
 
 `ObjectFFRFreducedOrder` computes the full FFRF mass matrix and quadratic velocity vector of any basis
-$\boldsymbol{\Psi}$ (the terms with $\mathbf{M}_{\Phi_t\Psi}$, $\mathbf{M}_{\tilde x\Psi}$, ... of its page), and
-`CreateFFRFReducedOrderObject` projects them in Python. The only requirement on the basis is that it contains no rigid
-body motion (the mass matrix would be singular). Therefore:
+$\boldsymbol{\Psi}$, and `CreateFFRFReducedOrderObject` projects them. The only requirement on the basis is that it
+contains no rigid body motion, otherwise the mass matrix would be singular. Therefore:
 
-- **inertia relief, Herting and Rubin are a mode computation only** - `CMS.py`, no change of the C++ object;
-- **the mean-axis frame is a property of the basis**, not of the object: the linearized Tisserand (Buckens) conditions
-  $\boldsymbol{\Phi}_r^T\mathbf{M}\boldsymbol{\Psi} = \mathbf{0}$ are linear in the modal coordinates, so a basis that
-  fulfills them keeps them for every $\boldsymbol{\zeta}$, and the object needs nothing else. The span of the six rigid
-  body modes does not depend on the point they rotate about, so the condition does not depend on the origin of the
-  frame either; with the origin at the centre of mass ($\boldsymbol{\chi}_u = \mathbf{0}$) the translation decouples
-  from the rotation in addition. With such a basis $\mathbf{M}_{\Phi_t\Psi} = \mathbf{0}$ and the constant part of
-  $\mathbf{M}_{rf}$ vanishes - the coupling is small, as the user remark says; the object computes these zeros as it
-  computes every term (skipping them is an optimization, not needed). Only the exact (nonlinear) Tisserand frame, whose
-  angular momentum condition has a part quadratic in $\boldsymbol{\zeta}$, would need constraints in the object; it is
-  not proposed.
-- **the frame is no longer at an interface**: no point of the body is fixed in the mean-axis frame, so joints act on
-  `MarkerSuperElementRigid` (RBE3-like weights, exists) at the interfaces, not on the reference node. The examples
-  with `excludeRigidBodyMotion=True` attach joints to the frame node; a free-interface example shows the difference.
+- **Inertia relief, Herting and Rubin are a mode computation only:** they live in CMS.py, with no change of the C++
+  object.
+- **The mean-axis frame is a property of the basis**, not of the object.
+  - The linearized Tisserand (Buckens) conditions $\boldsymbol{\Phi}_r^\mathrm{T}\mathbf{M}\boldsymbol{\Psi} = \mathbf{0}$
+    are linear in the modal coordinates. A basis that fulfills them keeps them for every $\boldsymbol{\zeta}$.
+  - The span of the six rigid body modes does not depend on the point they rotate about, so the conditions do not
+    depend on the origin of the frame. With the origin at the centre of mass, the translation also decouples from the
+    rotation.
+  - Such a basis gives $\mathbf{M}_{\Phi_t\Psi} = \mathbf{0}$, and the constant part of $\mathbf{M}_{rf}$ vanishes.
+  - Only the exact (nonlinear) Tisserand frame would need constraints in the object; it is not proposed.
+- **The frame is no longer at an interface:** joints act on `MarkerSuperElementRigid` or
+  `MarkerSuperElementInterface` at the interfaces, not on the reference node. A free-interface example shows the
+  difference.
 
-### 13.2 The modes
+#### The modes
 
-With the rigid body modes $\boldsymbol{\Phi}_r$ ($n \times 6$, from the node positions; or from `ComputeEigenmodes`)
-the mass-orthogonal projector $\mathbf{P} = \mathbf{I} - \mathbf{M}\boldsymbol{\Phi}_r(\boldsymbol{\Phi}_r^T\mathbf{M}
-\boldsymbol{\Phi}_r)^{-1}\boldsymbol{\Phi}_r^T$ removes from a load the part balanced by the rigid body inertia, and
-$\mathbf{P}^T$ removes the rigid motion from a displacement ($\boldsymbol{\Phi}_r^T\mathbf{M}\mathbf{P}^T = \mathbf{0}$).
-$\mathbf{G}_e$ is the flexibility of the body with a statically determinate support; the result does not depend on
-the choice of the support, so interface 0 clamped - the support the HCB code already builds, RBE2 or RBE3 - serves.
+- $\boldsymbol{\Phi}_r$ ($n \times 6$) are the rigid body modes. The mass-orthogonal projector is
+  $\mathbf{P} = \mathbf{I} - \mathbf{M}\boldsymbol{\Phi}_r(\boldsymbol{\Phi}_r^\mathrm{T}\mathbf{M}\boldsymbol{\Phi}_r)^{-1}\boldsymbol{\Phi}_r^\mathrm{T}$.
+  - It removes from a load the part balanced by the rigid body inertia.
+  - $\mathbf{P}^\mathrm{T}$ removes the rigid motion from a displacement.
+- $\mathbf{G}_e$ is the flexibility with a statically determinate support. The result does not depend on the choice
+  of support, so interface 0 clamped serves.
 
 | basis | content | span |
 |---|---|---|
-| inertia relief | $\boldsymbol{\Psi}_{ir} = \mathbf{P}^T\mathbf{G}_e\mathbf{P}\mathbf{F}$ for load vectors $\mathbf{F}$ | static response of a free body |
-| Herting | free-interface modes $\boldsymbol{\Phi}_n$ plus $\boldsymbol{\Psi}_{ir}$ for the interface loads | $[\boldsymbol{\Phi}_n,\ \boldsymbol{\Psi}_{ir}]$ |
-| Rubin | $\boldsymbol{\Phi}_n$ plus residual attachment modes $\mathbf{G}_{res}\mathbf{F}_b$, $\mathbf{G}_{res} = \mathbf{P}^T\mathbf{G}_e\mathbf{P} - \boldsymbol{\Phi}_n\boldsymbol{\Lambda}_n^{-1}\boldsymbol{\Phi}_n^T$ | the same as Herting |
+| inertia relief | $\boldsymbol{\Psi}_{ir} = \mathbf{P}^\mathrm{T}\mathbf{G}_e\mathbf{P}\mathbf{F}$ for load vectors $\mathbf{F}$ | static response of a free body |
+| Herting | free-interface modes $\boldsymbol{\Phi}_n$ plus $\boldsymbol{\Psi}_{ir}$ of the interface loads | $[\boldsymbol{\Phi}_n,\ \boldsymbol{\Psi}_{ir}]$ |
+| Rubin | $\boldsymbol{\Phi}_n$ plus residual attachment modes $\mathbf{G}_{res}\mathbf{F}_b$, $\mathbf{G}_{res} = \mathbf{P}^\mathrm{T}\mathbf{G}_e\mathbf{P} - \boldsymbol{\Phi}_n\boldsymbol{\Lambda}_n^{-1}\boldsymbol{\Phi}_n^\mathrm{T}$ | the same as Herting |
 
-(The remark writes $\mathbf{P}\mathbf{G}_e\mathbf{P}^T$ for Rubin and $\mathbf{P}^T\mathbf{G}_e\mathbf{P}$ for inertia
-relief; with one definition of $\mathbf{P}$ both are $\mathbf{P}^T\mathbf{G}_e\mathbf{P}$, the elastic flexibility of
-the free body.)
+**Herting and Rubin give the same reduced model here.**
+- Their residual attachment modes differ by $\boldsymbol{\Phi}_n\boldsymbol{\Lambda}_n^{-1}\boldsymbol{\Phi}_n^\mathrm{T}\mathbf{F}_b$,
+  which lies in the span of $\boldsymbol{\Phi}_n$, so the two bases span the same space.
+- They differ only in their coordinates, and MacNeal's variant also neglects the residual inertia.
+- Exudyn projects the full $\mathbf{M}$, $\mathbf{K}$ and connects by markers, so one computation gives both.
+- Interface displacements as coordinates would matter only for assembling substructures by coordinates; Exudyn does
+  that by joints.
+- Every mode of the table is mass-orthogonal to $\boldsymbol{\Phi}_r$, so these bases give the mean-axis frame at
+  once.
 
-The two bases span the same space: the residual attachment modes differ from the inertia-relief attachment modes by
-$\boldsymbol{\Phi}_n\boldsymbol{\Lambda}_n^{-1}\boldsymbol{\Phi}_n^T\mathbf{F}_b$, which lies in the span of
-$\boldsymbol{\Phi}_n$. Herting and Rubin differ in their coordinates (the interface displacements $\mathbf{u}_b$ or
-modal amplitudes) and, for MacNeal, in neglecting the residual inertia in the reduced mass matrix. Exudyn projects the
-full $\mathbf{M}$ and $\mathbf{K}$ with the basis and connects at the interfaces by markers, not by $\mathbf{u}_b$ as
-coordinates, so **one computation gives both**: the reduced model of a span is the same, whatever its coordinates.
-MacNeal's approximation would only lose accuracy here. The transformation to $\mathbf{u}_b$ as coordinates matters for
-the assembly of substructures by coordinates, which Exudyn does by joints; it is not proposed.
+#### Interface
 
-Every mode of the table is mass-orthogonal to $\boldsymbol{\Phi}_r$ (the free modes by construction, the static ones
-by $\mathbf{P}^T$), so these bases give the mean-axis frame of 13.1 at once.
+```python
+fem.ComputeInertiaReliefModes(loadVectors, support=None, appendToBasis=True)
+#  loadVectors: 3n x k (unit nodal loads, gravity, a centrifugal field, interface wrenches); support: interface 0 by default
+fem.ComputeFreeInterfaceModes(interfaces, nEigenModes, computationMode=HCBstaticModeSelection.RBE3, backend='scipy')
+#  free-free modes without the six rigid ones + inertia-relief modes of the six unit wrenches (and fields) per interface,
+#  distributed by the weights of the interface dicts (L1); mass-orthonormalized; about 150 lines on the L1 machinery
+fem.CheckMeanAxisConditions(basis=None) -> float   #|Phi_r^T M Psi| relative to the norms; documents the frame of any basis
+mbs.CreateFFRFReducedOrderObject(..., frameOrigin='centerOfMass')   #shifts the reference position on request
+```
 
-### 13.3 Proposal
+**Tests:**
+- The free-free frequencies of a beam against the analytic values.
+- A body with two interfaces: frequencies with HCB and with the free-interface basis against the full model, both
+  free and with the interfaces in joints. The free-interface methods converge slower for interfaces held by joints,
+  the fixed-interface methods for free interfaces; this belongs in the documentation of the choice.
+- The linear momentum of the elastic part is zero in a simulation with the mean-axis frame.
 
-- `ComputeInertiaReliefModes(loadVectors, support=...)`: the static modes of given loads of a free body - unit loads at
-  nodes, interface wrenches, gravity, a centrifugal field (the static correction modes of nonlinearFFRF.md section 4.2,
-  the "inertia relief" remark there); appended to `modeBasis` or returned.
-- A computation mode `HCBstaticModeSelection.FreeInterface` (name open) of `ComputeHurtyCraigBamptonModes`, or a
-  function `ComputeFreeInterfaceModes(boundaryNodesList, nEigenModes, ...)`: the free-free modes
-  $\boldsymbol{\Phi}_n$ without the six rigid ones, plus the inertia-relief modes of the six unit wrenches of every
-  interface, distributed by the RBE2/RBE3/FlexibleIE weights of the interface (`GetInterface`), so that the interfaces
-  are the same objects as in the HCB modes; then mass-orthonormalized (an eigenproblem of the reduced matrices, as
-  for the HCB basis), which also sorts out a dependent mode. The sparse machinery of section 2 (constraint rows,
-  one factorization of the supported $\mathbf{K}$, `eigsh` with a shift) serves both; about 150 lines.
-- `CreateFFRFReducedOrderObject` with the frame origin at the centre of mass on request (shifting the reference
-  position), and a check `fem.CheckMeanAxisConditions()` ($\|\boldsymbol{\Phi}_r^T\mathbf{M}\boldsymbol{\Psi}\|$ relative
-  to the norms), which also documents the frame of any basis.
-- Tests: the free-free frequencies of a beam against the analytic values; a body with two interfaces, its frequencies
-  with HCB and with the free-interface basis against the full FEM model, free and with the interfaces in joints (the
-  free-interface methods converge slower for interfaces held by joints, the fixed-interface ones for free
-  interfaces - the documentation of the choice); the linear momentum of the elastic part zero in a simulation with
-  the mean-axis frame.
-- Documentation: the CMS theory section gets the frame (interface-attached or mean-axis) and the two families of
-  bases, and when to choose which.
+**Documentation:** the CMS theory section (theoryModal.md) gets the frame (interface-attached or mean-axis), the two
+families of bases, and when to choose which.
 
-Open for the decision: one function or a computation mode of the HCB function; the name; whether the inertia relief
-modes for given load vectors come first, as the smallest part with the most uses (gravity, centrifugal load).
+### S6. Mesh tools
 
-## 14. Summary for the later plan
+| tool | content | file |
+|---|---|---|
+| structured meshes | cylinder and tube; extrusion and revolution of a triangulation; TET4 to TET10; refinement | mesh.py |
+| mesh checks | inverted and degenerate elements, unused and duplicate nodes, connected components; returns True/False, with `verbose` | mesh.py |
+| units | `fem.ScaleGeometry(factor)` for mm-t-s meshes | FEMcore.py |
+| load distribution | nodal loads from a pressure on a surface set; modal loads | mesh.py, CMS.py |
+| fixed-base reduced bodies | CMS without a floating frame, for foundations and housings: `CreateLinearFEMObjectGenericODE2` with a mode basis, or `ObjectFFRFreducedOrder` on a fixed node | CMS.py |
+| hexahedra, wedges | import and surface; elements when `ObjectSolidHexahedron` exists | mesh.py |
+| thermal | thermal load cases of reduced bodies; temperature fields once the heat equation exists (revision1.15 step RG15.2) | CMS.py |
 
-C++ postprocessing modes (6.1) and surface (6.2); vectorized node selection and weights (1); sparse RBE3, one
-factorization, repeatable `eigsh`, the interface dicts as input (2); the factorization of Exudyn's solvers (8); the
-Abaqus, Ansys and gmsh parsers (10); ties (11); the extensions of 12; the unification of 9; the reduced Campbell
-diagram (3); `CreateFFRFReducedOrderObject` and the interface class, the data of the `FEMinterface` (4); the
-deprecation of `KirchhoffMaterial` (5); the NGsolve-free examples (7); the free-interface bases and the
-mean-axis frame, decision pending (13); nonlinearFFRF.md.
+---
+
+## 4. Background: the reduced FFRF body and where the nonlinearity enters
+
+This section is the basis of tiers 3 and 4.
+
+### 4.1 Kinematics and equations
+
+**Setup:**
+- The body frame has origin $\mathbf{r}$ and rotation $\mathbf{A}$.
+- The mesh nodes in the body frame are at $\mathbf{x} = \mathbf{X} + \mathbf{u}_f$.
+- The reduction is $\mathbf{u}_f = \boldsymbol{\Psi}\mathbf{q}$, with $\boldsymbol{\Psi}\in\mathbb{R}^{n_f\times m}$.
+
+The kinetic energy is
+
+$$
+T = \tfrac12 \int_V \rho\, \dot{\mathbf{p}}^\mathrm{T}\dot{\mathbf{p}}\, dV, \qquad
+\mathbf{p} = \mathbf{r} + \mathbf{A}\,(\mathbf{X} + \boldsymbol{\Psi}\mathbf{q}).
+$$
+
+It gives the mass matrix and the quadratic velocity vector of `ObjectFFRFreducedOrder` exactly, for *any* constant
+$\boldsymbol{\Psi}$ (Zwölfer and Gerstmayr 2021).
+
+The strain energy $U = U(\mathbf{X} + \boldsymbol{\Psi}\mathbf{q})$ is invariant under the rigid motion, so the
+elastic forces act only on the modal coordinates:
+
+$$
+\mathbf{Q}_\mathrm{el} = \begin{bmatrix} \mathbf{0} \\ \mathbf{0} \\ \mathbf{f}_r(\mathbf{q}) \end{bmatrix}, \qquad
+\mathbf{f}_r(\mathbf{q}) = \boldsymbol{\Psi}^\mathrm{T}\,\mathbf{f}_\mathrm{int}(\boldsymbol{\Psi}\mathbf{q}), \qquad
+\mathbf{K}_r(\mathbf{q}) = \boldsymbol{\Psi}^\mathrm{T}\,\mathbf{K}_T(\boldsymbol{\Psi}\mathbf{q})\,\boldsymbol{\Psi}.
+$$
+
+Here $\mathbf{f}_\mathrm{int}$ and $\mathbf{K}_T$ are the internal force and the tangent of the total-Lagrangian
+mesh. Today the object uses $\mathbf{f}_r = \mathbf{K}_r\mathbf{q}$ with a constant $\mathbf{K}_r$.
+
+**Key decision: with a linear basis the inertia terms stay exact, and only the elastic force becomes nonlinear.**
+- If the basis stays linear (but is *enriched* by nonlinear shapes), the mass matrix, the quadratic velocity vector,
+  the markers and the analytic Jacobian are unchanged.
+- The modelling error is then only in the span of $\boldsymbol{\Psi}$ and in the approximation of $\mathbf{f}_r$.
+- The gyroscopic coupling, the spin softening and the Coriolis terms are already in the quadratic velocity vector.
+- A quadratic manifold $\mathbf{u}_f = \boldsymbol{\Psi}\mathbf{q} + \tfrac12\boldsymbol{\Theta}(\mathbf{q},\mathbf{q})$
+  would change every inertia term (N6).
+
+### 4.2 The St. Venant-Kirchhoff case: an exact cubic polynomial
+
+With $\mathbf{S} = \mathbb{C}:\mathbf{E}$ and $\mathbf{H}$ linear in $\mathbf{q}$, the strain energy is quartic, and
+
+$$
+f_{r,i}(\mathbf{q}) = K^{(1)}_{ij}\,q_j + K^{(2)}_{ijk}\,q_j q_k + K^{(3)}_{ijkl}\,q_j q_k q_l .
+$$
+
+$\mathbf{K}^{(3)}$ is fully symmetric. The storage grows fast with $m$:
+
+| $m$ | $\mathbf{K}^{(2)}$ entries | $\mathbf{K}^{(3)}$ entries, fully symmetric | $\mathbf{K}^{(3)}$ entries, symmetric in $j,k,l$ only |
+|---|---|---|---|
+| 10 | 550 | 715 | 2 200 |
+| 30 | 13 950 | 40 920 | 148 800 |
+| 50 | 63 750 | 292 825 | 1.1 M |
+| 100 | 505 000 | 4.4 M | 17.2 M |
+
+**Cost:**
+- Online, a force evaluation costs $O(m^4)$.
+- The pre-computation costs $O(m^4)$ per integration point: $2.5\cdot 10^{12}$ operations for $10^5$ TET10 and
+  $m = 50$.
+- This cost is why the TUM group (Rixen, Tiso, Rutzmoser, Jain) moved to hyper-reduction.
+- For Neo-Hooke and Mooney-Rivlin the force is not polynomial, so a cubic fit would be an approximation of unknown
+  range.
+
+**Hence the recommendation: hyper-reduction (ECSW, N2/N3), with the tensors only as a reference (N5).**
+
+### 4.3 Frame, interfaces and what "small" means
+
+- **Frame:**
+  - With `excludeRigidBodyMotion=True` the frame is at interface 0. Nonlinear snapshots are then computed with
+    interface 0 clamped, consistent with the frame.
+  - The mean-axis frame (S5) is better without a natural reference interface, e.g. a free rotor disk. Every added
+    shape is then mass-orthogonalized against $\boldsymbol{\Phi}_r$.
+- **Rigid interface under finite rotation:**
+  - A linear rotation mode moves interface nodes by $\boldsymbol{\theta}\times\mathbf{r}$ instead of
+    $(\mathbf{R}(\boldsymbol{\theta})-\mathbf{I})\mathbf{r}$.
+  - With Green-Lagrange strain this gives a spurious interface strain of $\tfrac12\theta^2$, e.g. 0.5 % at
+    $\theta = 0.1$ rad.
+  - A nonlinear model must contain the second-order rigid interface motion: the snapshots of N1 contain it.
+- **Marker rotation:** `MarkerSuperElementRigid` has `rotationMode` BestFit, the polar decomposition of the weighted
+  interface nodes, with precomputed modal matrices; Alternative is the default, and Standard is deprecated (#3768).
+  Its range at large relative interface rotations of a nonlinearly deforming body is to be measured (N4).
+- **Validity limit:** a linear basis, even enriched, cannot represent large rotations *inside* the body. Enriched
+  bases reach moderate rotations, typically 15-30° between the interfaces of a slender part. Beyond that: several
+  reduced bodies, `ObjectSolidFEM`, or beams.
+
+---
+
+## 5. Tier 3: rotordynamics, stress stiffening
+
+Internal: the SolidFEM kernel (section 1.3). It extends the speed-dependent stiffness of Holzinger, Zwölfer, Trainotti
+et al. (2025) to an arbitrary angular velocity, exact tangents and Exudyn's own mesh.
+
+### 5.1 Physics and what the FFRF already contains
+
+For a body rotating with angular velocity $\boldsymbol{\omega}$, the linearized elastic equations in the rotating frame
+are
+
+$$
+\mathbf{M}\ddot{\mathbf{u}} + \left(\mathbf{D} + \mathbf{G}(\boldsymbol{\omega})\right)\dot{\mathbf{u}}
++ \left(\mathbf{K}_0 + \mathbf{K}_G(\boldsymbol{\sigma}_0) - \mathbf{K}_\mathrm{sp}(\boldsymbol{\omega}) + \mathbf{K}_\alpha(\dot{\boldsymbol{\omega}})\right)\mathbf{u}
+= \mathbf{f}_\mathrm{cf}(\boldsymbol{\omega}) + \ldots
+$$
+
+- **Already in the reduced FFRF body**, from the kinetic energy:
+  - the gyroscopic matrix $\mathbf{G}$;
+  - the spin softening $\mathbf{K}_\mathrm{sp}$;
+  - $\mathbf{K}_\alpha$;
+  - the centrifugal load $\mathbf{f}_\mathrm{cf}$.
+- **Missing:** the stress stiffening $\mathbf{K}_G(\boldsymbol{\sigma}_0)$ of the centrifugal prestress, which comes
+  from the strain energy at second order.
+  - Without it a rotating beam softens with $\Omega$ and becomes unstable (Kane, Ryan, Banerjee 1987).
+  - Spin softening must **not** be added a second time. That is a common error with reduced matrices from a
+    rotating-frame FE analysis.
+
+### R0. Mesh evaluator (the enabler of tiers 3 and 4)
+
+Stateless functions on the element kernel, without a time integration:
+
+```python
+ev = exudyn.FEM.nonlinear.MeshEvaluator(fem, material)     #or on an ObjectSolidFEM; C++ in exudyn.cUtilities
+f  = ev.InternalForces(u)                                   #3n
+K  = ev.TangentStiffness(u)                                 #sparse CSR
+dK = ev.TangentDirectionalDerivative(u, v)                  #d/de K_T(u + e v) at e=0, sparse
+KG = ev.GeometricStiffness(stress)                          #K_G of a given stress field (per integration point)
+G  = ev.ProjectedElementForces(Psi, Q)                      #per element e, snapshot s: Psi_e^T f_e(Psi_e q_s)  (N2)
+U  = ev.StrainEnergy(u)
+```
+
+- The kernel (`ElementForces`, `ReferenceData`, `StrainEnergy`) is already stateless and parallel per element task.
+- The directional derivative is exact by central differences of the element tangent for SVK, and $O(\varepsilon^2)$
+  otherwise.
+- $\mathbf{K}_{G,e} = \int (\nabla_X\mathbf{N})^\mathrm{T}\mathbf{S}\,\nabla_X\mathbf{N}\,dV\otimes\mathbf{I}_3$ is
+  already inside the analytic tangent; it only needs to be callable with an external $\mathbf{S}$ (initial stress uses
+  the same).
+- **Prototype:** through `ComputeLinearizedSystem` and the residual of a temporary system, before the C++ functions.
+- **Test:** against finite differences and against the system Jacobian.
+
+### R1. The tangent at a prestressed state
+
+`fem.ComputeMassAndStiffnessMatrices(material, ..., prestressState=None)`. `prestressState` is a displacement vector
+or the result of a static solve. The linearization happens at that state instead of with `linearKinematics=True`.
+
+**Test:**
+- the tangent at a static state against the system Jacobian;
+- the frequencies of a prestressed plate.
+
+### R2. Euler and Coriolis loads of a moving frame in `ObjectSolidFEM`
+
+**Today:** `LoadDistributed` with `DistributedLoadType.Centrifugal` and `Acceleration` (with Jacobian, #3600). There
+is no Euler or Coriolis force. (`frameAngularVelocityLocal` in the superelement markers is the velocity of the
+reference node, not a load.)
+
+**Proposal:**
+- `DistributedLoadType.FrameMotion`, or parameters `frameAngularVelocity` $\boldsymbol{\omega}$,
+  `frameAngularAcceleration` $\dot{\boldsymbol{\omega}}$ and `frameAcceleration` $\mathbf{a}$ of the load.
+- **Body force:** $-\rho(\mathbf{a}+\dot{\tilde{\boldsymbol{\omega}}}\mathbf{x}+\tilde{\boldsymbol{\omega}}\tilde{\boldsymbol{\omega}}\mathbf{x})$,
+  plus the Coriolis force $-2\rho\tilde{\boldsymbol{\omega}}\dot{\mathbf{x}}$.
+- **Jacobians:** nodal mass $\otimes(\tilde{\boldsymbol{\omega}}\tilde{\boldsymbol{\omega}}+\dot{\tilde{\boldsymbol{\omega}}})$
+  and $\otimes\,2\tilde{\boldsymbol{\omega}}$.
+- **Uses:**
+  - the centrifugal static solutions of R6;
+  - a full-order rotating reference model, whose Campbell diagram comes from
+    `ComputeODE2Eigenvalues(computeComplexEigenvalues=True)`.
+- **Test:** a rotating thin disk against the analytic stress; the Southwell relation.
+
+### R3. Geometric stiffening matrices
+
+**Method.** For a prestress that is linear in load parameters $p_k$, the stiffness is linear in them:
+
+$$
+\bar{\mathbf{K}}(\mathbf{p}) = \bar{\mathbf{K}}_0 + \sum_k p_k\,\bar{\mathbf{K}}_{G,k}, \qquad
+\bar{\mathbf{K}}_{G,k} = \boldsymbol{\Psi}^\mathrm{T}\mathbf{K}_G(\boldsymbol{\sigma}_k)\boldsymbol{\Psi}
+= \boldsymbol{\Psi}^\mathrm{T}\Big(\frac{\partial\mathbf{K}_T}{\partial\mathbf{u}}\cdot\mathbf{u}_k\Big)\boldsymbol{\Psi}.
+$$
+
+Here $\mathbf{u}_k$ is the linear static response to unit load case $k$, with the reference interface clamped or by
+inertia relief (S5). For a floating body the load cases are:
+
+| load parameters | number | body force density |
+|---|---|---|
+| $\omega_1^2,\ \omega_2^2,\ \omega_3^2,\ \omega_1\omega_2,\ \omega_2\omega_3,\ \omega_1\omega_3$ | 6 | $-\rho\,\tilde{\boldsymbol{\omega}}\tilde{\boldsymbol{\omega}}\mathbf{x}$ |
+| angular acceleration $\dot{\omega}_i$ | 3 | $-\rho\,\dot{\tilde{\boldsymbol{\omega}}}\mathbf{x}$ |
+| translational acceleration of the frame incl. gravity $a_i$ | 3 | $-\rho\,\mathbf{a}$ |
+| optional: interface wrenches of interface $j$ | 6 per interface | nodal loads by the interface weights |
+
+These are the "geometric stiffening" terms of Wallrapp and Schwertassek (1991), stored in the Standard Input Data
+(SID) and used by SIMPACK; Banerjee and Dickens (1990) give the equivalent "motion stiffness".
+
+**Properties:**
+- cheap: 12 matrices of size $m\times m$;
+- exact to first order in the prestress;
+- the energy is not exactly conserved for varying speed, which is accepted in practice.
+
+The basis should contain the static shapes $\mathbf{u}_k$ of the dominant cases. Otherwise the centrifugal
+deformation itself is missing; `ComputeInertiaReliefModes` (S5) gives them.
+
+```python
+fem.ComputeGeometricStiffeningMatrices(material, loadCases=['omegaSquared', 'angularAcceleration', 'acceleration'],
+                                       interfaces=None, appendStaticShapes=True)
+# returns and stores fem.geometricStiffening = {'loadCases': [...], 'matrices': [m x m, ...]}
+```
+
+### R4. The stiffening in the reduced body
+
+**Method:**
+- The elastic force becomes $\bar{\mathbf{K}}(\mathbf{p})\mathbf{q}$, with $\mathbf{p}$ from the rigid body node:
+  $\omega_i\omega_j$ exactly.
+- Its Jacobian is taken with respect to $\mathbf{q}$ and the angular velocity.
+- The accelerations $\dot{\boldsymbol{\omega}}$ and $\mathbf{a}$ couple into the mass matrix. They are either implicit
+  (a Jacobian with respect to the accelerations) or lagged from the previous step. Decision P9: only
+  $\boldsymbol{\omega}$ in the first version.
+- **Prototype:** through `forceUserFunction` of `ObjectFFRFreducedOrder`.
+
+```python
+ObjectFFRFreducedOrder(..., geometricStiffnessMatrices=[...], geometricStiffnessLoadCases=[...])   #decision P6
+mbs.CreateFFRFReducedOrderObject(..., geometricStiffening=True)   #takes fem.geometricStiffening
+```
+
+**Tests:**
+1. **Spin-up beam** (Kane, Ryan, Banerjee 1987): a cantilever on a hub spun up to $\Omega = 6$ rad/s in 15 s.
+   Linear FFRF diverges; R4 is compared with `ObjectBeamGeometricallyExact`, ANCF and the full `ObjectSolidFEM`.
+2. **Rotating blade:** eigenfrequency against $\Omega$ (Southwell, $\omega^2 = \omega_0^2 + S\,\Omega^2$), against
+   the prestressed full mesh (R2).
+3. **Rotor with disk on bearings:** Campbell diagram with and without stiffening, and the unbalance response. The
+   three examples of Holzinger et al. are reproduced.
+4. **No double counting:** with $\bar{\mathbf{K}}_G = \mathbf{0}$ the present results are reproduced exactly.
+
+### R5. Reduced Campbell diagram
+
+- **Method:**
+  - projection on the reduced basis;
+  - a dense first-order eigenproblem of size $2m$ per speed, with $\bar{\mathbf{K}}(\Omega)$ of R3;
+  - mode tracking by MAC (L9).
+- **Interface:** `fem.ComputeCampbellDiagram(..., reduced=True, geometricStiffening=True)`. An alternative is
+  `ComputeODE2Eigenvalues` of the rotating reduced system at several speeds.
+- **Test:** against the full-mesh diagram (L9) and the prestressed full mesh (R2).
+
+### R6. Prestressed and parametric reduced models
+
+Used for large prestress (soft or thin-walled disks, blades) or for mode shapes that change with speed.
+
+**Method:**
+1. Solve the nonlinear static centrifugal solution $\mathbf{u}_0(\Omega_s)$ for speeds $s = 1\ldots S$, using R2.
+2. Take the tangents $\mathbf{K}_s = \mathbf{K}_T(\mathbf{u}_0(\Omega_s))$ *without* spin softening (R1, with
+   $\boldsymbol{\omega} = 0$ after the static solve).
+3. Compute the CB modes per speed, and a global basis by SVD together with $\mathbf{u}_0(\Omega_s)$.
+4. Fit the reduced stiffness $\bar{\mathbf{K}}(\Omega) = \bar{\mathbf{K}}_0 + \Omega^2\bar{\mathbf{K}}_1 + \Omega^4\bar{\mathbf{K}}_2$.
+   The size of $\bar{\mathbf{K}}_2$ measures the nonlinearity; a linear prestress gives $\bar{\mathbf{K}}_2 = \mathbf{0}$.
+
+The reference stays the undeformed mesh, with $\mathbf{u}_0$ as a basis vector. R6 reduces to R3 for small prestress.
+
+**Relation to Holzinger et al.**
+- Their $\mathbf{K}_g = (\mathbf{K}_T(\omega_0)-\mathbf{K})/\omega_0^2$ is the secant version at one speed. R3 is the
+  exact derivative.
+- Both can be offered: the exact derivative as the default, the secant as R6 with one speed.
+
+**Beyond R6:** with the nonlinear force of tier 4 and the centrifugal shapes in the basis, the stiffening (and its
+nonlinearity in $\Omega$) appears without interpolation.
+
+---
+
+## 6. Tier 4: geometric nonlinearity of reduced bodies
+
+Internal: the SolidFEM kernel (section 1.3).
+
+**Two questions, kept apart:**
+1. Which subspace or manifold?
+2. How is the reduced force evaluated?
+
+**Recommendation:**
+- a linear basis enriched by nonlinear shapes (N1);
+- an ECSW force (N2, N3);
+- the exact SVK tensors as a reference for small $m$ (N5).
+
+This keeps the FFRF inertia machinery and supports every material of the kernel. A reduced FFRF body with ECSW
+forces on its own tetrahedra would be a distinctive feature: commercial codes use linear-in-load stiffening (SID),
+snapshot-based nonlinear flexible bodies, or full nonlinear FE inside the multibody code.
+
+### 6.1 Method families
+
+| family | subspace | reduced force | pre-processing | run time | notes for Exudyn |
+|---|---|---|---|---|---|
+| polynomial tensors | linear $\boldsymbol{\Psi}$ | $\mathbf{K}^{(1)}, \mathbf{K}^{(2)}, \mathbf{K}^{(3)}$ | $O(n_\mathrm{ip} m^4)$ | $O(m^4)$ | exact for SVK only; reference for $m\le 30$ (N5) |
+| STEP (Muravyov-Rizzi), ICE (Hollkamp-Gordon), enforced displacement (Kuether, Allen, Mignolet) | linear (+ dual modes) | cubic fit from prescribed displacements or loads | many full evaluations or static solves | $O(m^4)$ | non-intrusive, made for closed codes; no advantage with an own kernel |
+| modal derivatives (Idelsohn-Cardona; Wu-Tiso for FFRF) | $\boldsymbol{\Psi}$ + $\boldsymbol{\theta}_{ij}$ | any | one solve per pair | depends | needs $\mathbf{K}^{-1}$ and $\partial\mathbf{K}/\partial\mathbf{u}$: R0, L8 |
+| POD of nonlinear snapshots | linear, problem-specific | any | full static or dynamic runs | depends | `ObjectSolidFEM` produces the snapshots |
+| ECSW (Farhat et al.), DEIM | - | element forces on sampled elements | NNLS training | $O(\lvert\tilde{E}\rvert m)$ force, $O(\lvert\tilde{E}\rvert m^2)$ tangent | **recommended**: the kernel, any material, energy conserving |
+| quadratic manifold (Jain, Tiso, Rutzmoser, Rixen) | $\boldsymbol{\Psi}\mathbf{q}+\tfrac12\boldsymbol{\Theta}(\mathbf{q},\mathbf{q})$ | ECSW or tensors | modal derivatives | small $m$, configuration-dependent inertia | changes all FFRF inertia terms (N6) |
+| spectral submanifolds, direct parametrisation (Haller, Jain; Touzé, Vizzaccaro, Opreni) | invariant manifold | polynomial | high-order parametrisation | very small | coupling to large rigid motion not established; offline validation only |
+
+### N1. Enriched basis: modal derivatives and snapshots
+
+**Modal derivatives** of the shapes $\boldsymbol{\psi}_i$, $\boldsymbol{\psi}_j$ (interface clamped):
+
+$$
+\mathbf{K}_0\,\boldsymbol{\theta}_{ij} = -\,\frac{d}{d\varepsilon}\mathbf{K}_T(\varepsilon\boldsymbol{\psi}_j)\Big\vert_{\varepsilon=0}\boldsymbol{\psi}_i , \qquad \boldsymbol{\theta}_{ij}=\boldsymbol{\theta}_{ji}.
+$$
+
+- **Cost:** one directional derivative (R0) and one back-substitution (L8) per pair. There are $m(m+1)/2$ candidates,
+  of which a few are kept, chosen by the expected amplitudes, by frequency, or by a POD scaled by
+  $q_i^\mathrm{max}q_j^\mathrm{max}$.
+- **Not optional for solid meshes.** Bending couples to many thickness modes; a cubic fit on bending modes alone
+  converges slowly and depends on Poisson's ratio (Vizzaccaro et al. 2020).
+
+**Snapshots** (the basis proposed in the external draft): Craig-Bampton with RBE2/RBE3 interfaces, the 6 linear
+relative interface modes, and nonlinear static solutions with the interface displacements applied, compressed by SVD.
+The approach is sound and close to POD and enforced displacement. It contains the diagonal modal derivatives, the
+higher-order content at the amplitude used, and the exact second-order rigid interface motion (section 4.3); the last
+is an advantage over textbook modal derivatives.
+
+It needs four additions:
+1. **Remove the linear part before the SVD:**
+   $\mathbf{r} = \mathbf{u} - \boldsymbol{\Psi}_\mathrm{lin}(\boldsymbol{\Psi}_\mathrm{lin}^\mathrm{T}\mathbf{M}\boldsymbol{\Psi}_\mathrm{lin})^{-1}\boldsymbol{\Psi}_\mathrm{lin}^\mathrm{T}\mathbf{M}\mathbf{u}$.
+   Scale each by $1/a^2$, then do a mass-weighted SVD with a relative tolerance of $10^{-3}\ldots10^{-4}$.
+2. **Both signs and pairs of directions:** use $\pm a$. The coupling needs the 15 pairs, or the cheaper
+   $\boldsymbol{\theta}_{ij}$. For two interfaces that is about 84 nonlinear static solves, minutes for $10^5$
+   coordinates.
+3. **Other load paths:** add the inertial unit loads (R3), the modal derivatives of the dominant eigenmodes, and
+   optionally POD of a full `ObjectSolidFEM` run.
+4. **Amplitude:** the largest expected deformation and a fraction of it; or load control for interfaces whose motion
+   is not known.
+
+**Prescribing the nonlinear RBE2 motion:**
+- Interface 0 is fixed.
+- The nodes of interface 1 are set to
+  $\mathbf{u}_i = \mathbf{t} + (\mathbf{R}(\boldsymbol{\theta})-\mathbf{I})(\mathbf{X}_i-\mathbf{X}_c)$ by coordinate
+  constraints with offsets, ramped by the load steps of the static solver.
+- RBE3 uses `MarkerSuperElementRigid` (BestFit) and a joint with a prescribed offset.
+
+```python
+fem.ComputeModalDerivatives(modeIndices=None, selection='amplitude', tolerance=1e-3) -> Theta
+fem.ComputeNonlinearSnapshots(material, interfaces, amplitudes, pairs=True, loadCases=None) -> U   #3n x Ns
+fem.EnrichBasis(shapes, tolerance=1e-3, massWeighted=True)   #projection, scaling, SVD; appends to fem.modeBasis
+```
+
+The enriched basis alone changes nothing while the force stays $\mathbf{K}_r\mathbf{q}$. The force of N2/N3 is the
+essential part.
+
+### N2. ECSW training
+
+The reduced force is approximated by a weighted sum over sampled elements:
+
+$$
+\mathbf{f}_r(\mathbf{q}) \approx \sum_{e\in\tilde{E}} \xi_e\,\boldsymbol{\Psi}_e^\mathrm{T}\,\mathbf{f}_e(\boldsymbol{\Psi}_e\mathbf{q}),
+\qquad \xi_e > 0.
+$$
+
+**Training:**
+- The columns of $\mathbf{G}$ are $\mathbf{G}_{(s),e} = \boldsymbol{\Psi}_e^\mathrm{T}\mathbf{f}_e(\boldsymbol{\Psi}_e\mathbf{q}_s)$
+  (R0 `ProjectedElementForces`), and the target is $\mathbf{b} = \mathbf{G}\mathbf{1}$.
+- The weights solve $\min \lVert\boldsymbol{\xi}\rVert_0$ subject to
+  $\lVert\mathbf{G}\boldsymbol{\xi}-\mathbf{b}\rVert \le \tau\lVert\mathbf{b}\rVert$, by the Lawson-Hanson NNLS
+  stopped at $\tau = 10^{-2}\ldots10^{-4}$.
+- Typically a few hundred elements for $m = 20\ldots50$.
+
+**Properties:**
+- the tangent is symmetric and positive wherever the element tangents are;
+- Lagrangian, so energy conserving;
+- any material of the kernel, with history only at the sampled elements.
+
+**Memory:** $\mathbf{G}$ needs $N_s m\, n_e$ doubles (2.4 GB for $100\cdot 30\cdot 10^5$). Train on a candidate
+subset, or build the columns on demand.
+
+```python
+ecsw = fem.TrainECSW(material, snapshotCoordinates, tolerance=1e-3, candidateElements=None)
+# returns dict: 'elements', 'weights', 'error'
+```
+
+### N3. The item of the hyper-reduced force
+
+**Recommendation (decision P5):** a separate object on the `NodeGenericODE2` of the reduced body. Objects can share
+nodes, as `ObjectSolidFEM` does. Name decision P11, e.g. `ObjectReducedSolidForces`.
+
+**Parameters:**
+- the modal node;
+- the sampled elements (connectivity, reference positions);
+- the weights;
+- the element rows $\boldsymbol{\Psi}_e$;
+- the material;
+- `subtractLinearPart=True`.
+
+**Linear part:** `stiffnessMatrixReduced` keeps the exact linear part, and the item adds only the nonlinear
+remainder. The ECSW error then vanishes for small deformation (decision P8).
+
+**Further:**
+- The item is also usable without a frame, for fixed-base nonlinear bodies.
+- It has an analytic Jacobian.
+- The stiffening of R4 can optionally be included.
+- The online cost for 300 elements and $m = 30$ is about 1 M flops per force and 16 M per tangent.
+- **Prototype** through `forceUserFunction` with `scipy.optimize.nnls`, on a small mesh, to fix the basis and the
+  training on measured errors before the C++ item.
+
+**Tests:**
+1. **Large-deflection cantilever** (TET10 block): linear, with modal derivatives and with snapshots; each with tensors
+   (SVK) and ECSW; against the full `ObjectSolidFEM` and `ObjectBeamGeometricallyExact`. Error against tip deflection,
+   and CPU time.
+2. **Two-interface link** in a mechanism, e.g. the connecting rod of a slider-crank, against the full mesh with the
+   same joints.
+3. **Energy drift** of undamped free vibration: ECSW against the tensors.
+4. **Analytic against numerical Jacobian.**
+5. **Neo-Hooke with ECSW** against the full model.
+
+### N4. The range of BestFit
+
+Measure how far `rotationMode` BestFit reaches at large relative interface rotations of a nonlinear reduced body,
+once the link tests of N3 reach them.
+
+### N5. Exact SVK tensors as a reference
+
+For SVK and $m\le 30$:
+- $\mathbf{K}^{(2)}$ from $m$ directional derivatives (R0);
+- $\mathbf{K}^{(3)}$ from second differences, or per integration point in C++.
+
+This separates the ECSW error from the basis error. It is not a production path.
+
+### N6. Quadratic manifold (research)
+
+- $\mathbf{u}_f = \boldsymbol{\Psi}\mathbf{q} + \tfrac12\boldsymbol{\Theta}(\mathbf{q},\mathbf{q})$ keeps $m$
+  coordinates and removes the stiff membrane coordinates.
+- But $\partial\mathbf{u}_f/\partial\mathbf{q} = \boldsymbol{\Psi}+\boldsymbol{\Theta}\mathbf{q}$ makes every inertia
+  term configuration dependent:
+  - the new invariants $\boldsymbol{\Phi}_t^\mathrm{T}\mathbf{M}\boldsymbol{\Theta}$, ... ($m^3$) and
+    $\boldsymbol{\Theta}^\mathrm{T}\mathbf{M}\boldsymbol{\Theta}$ ($m^4$);
+  - convective terms.
+- It would be a new object, considered only after N1-N3 are evaluated.
+
+---
+
+## 7. Work packages
+
+Effort: S is under a day of agent work, M a few days, L a week or more. Each includes its test model and
+documentation.
+
+| WP | content | depends on | effort |
+|---|---|---|---|
+| **L1** | HCB on interface dicts, constraint rows, one factorization, `v0`, helpers; the `onlyEigenModes` defect | - | M |
+| **L2** | vectorized node selection and weights, `GetNodesInBox` | - | S |
+| **L3** | `SolidMeshNodalOutputs` in C++, `ComputePostProcessingModes(backend=...)` | L5 (material per set) | S-M |
+| L4 | one surface extraction, patches; C++ if the timing asks | - | S |
+| **L5** | `surfaceSets`, set functions, `metaData`, `interfaces` saved, the Position check | - | S |
+| **L6** | `AddObjectFFRFreducedOrder` through `CreateFFRFReducedOrderObject` | - | S |
+| **L7** | NGsolve as a backend; the `...NGsolve` functions as wrappers | L1, L3 | M |
+| L8 | timing table; `SparseFactorization` if needed (RG5.9) | L1 | M |
+| **L9** | MAC, effective mass, static check, modal damping; Campbell test, sparse `GetGyroscopicMatrix` | - | S-M |
+| L10 | aliases of the conventions | L1-L9 | S |
+| L11 | `KirchhoffMaterial` deprecation warning | material items cover the NGsolve regions | S |
+| S1 | Abaqus parser completed | L5 | M |
+| S2 | gmsh, Ansys `.cdb`, Matrix Market | L5 | S-M |
+| S3 | NGsolve-free sister examples | S1 or S2 | S |
+| S4 | `MergeCoincidentNodes`, `Merge`, `TieSurfaces` | L4, L5 | M |
+| **S5** | `ComputeInertiaReliefModes`, `ComputeFreeInterfaceModes`, `CheckMeanAxisConditions`, `frameOrigin` | L1 | M |
+| S6 | mesh tools | L5 | S each |
+| R0 | mesh evaluator (prototype, then C++) | - | M |
+| R1 | `prestressState` | R0 or the system Jacobian | S |
+| R2 | Euler and Coriolis frame loads in `ObjectSolidFEM` | - | S-M |
+| R3 | `ComputeGeometricStiffeningMatrices` | R0, S5 | M |
+| R4 | stiffening in `ObjectFFRFreducedOrder` (prototype, then C++) | R3 | M-L |
+| R5 | reduced Campbell diagram | R3, L9 | S |
+| R6 | parametric prestressed model | R1, R2, R3 | M |
+| N1 | modal derivatives, snapshots, enrichment | R0, L8 | M |
+| N2 | ECSW training | R0, N1 | M |
+| N3 | the item of the hyper-reduced force | N2 | L |
+| N4 | the range of BestFit | N3 | S |
+| N5 | SVK tensors | R0 | M |
+| N6 | quadratic manifold | N1-N3 evaluated | L+ |
+
+**Sequence:**
+1. L5, L2, L6, L1, L3, L9, L7, then L10; L4, L8 and L11 when measured or ready.
+2. S5, S1/S2, S3, S4, S6.
+3. R2, R0, R1, R3, R4 - the first visible result: the spin-up beam and the rotor stiffening - then R5 and R6.
+4. N1, N2, a Python prototype, N3, then N4 and N5.
+
+---
+
+## 8. Decisions
+
+**Taken by the maintainer (2026-12-05):**
+- the linear CMS chain first;
+- the matrices as the seam between the paths, with NGsolve as a backend;
+- the analysis of nonlinear dynamics in its own note;
+- tiers by dependency and value.
+
+**Proposed, for the maintainer's decision:**
+
+| # | question | recommendation |
+|---|---|---|
+| P1 | NGsolve: `backend='ngsolve'` on the common functions, or keep separate `...NGsolve` functions with aligned arguments | backend (L7); the old functions as wrappers |
+| P2 | interface type per interface (`'type'` in the interface dict) to mix RBE2, RBE3 and FlexibleIE in one basis | yes, after L1; `computationMode` stays the default |
+| P3 | the old HCB arguments (`boundaryNodesList`, `boundaryNodesWeights`, `verboseMode`, `timerTreshold`) | kept as aliases, no deprecation warning until a later cleanup |
+| P4 | name and place of the factorization class (L8) | `exudyn.solver.SparseFactorization`, only after the timing |
+| P5 | free-interface reduction: a function `ComputeFreeInterfaceModes` or a computation mode of the HCB function; inertia relief first | a function of its own, beside the HCB function; `ComputeInertiaReliefModes` first (smallest, most uses: gravity, centrifugal shapes for R3) |
+| P6 | geometric stiffening: parameters of `ObjectFFRFreducedOrder` or a separate item | parameters of `ObjectFFRFreducedOrder` - it needs the angular velocity of the rigid body node, which the object has |
+| P7 | the frame of nonlinear models | the interface-attached frame as default; the mean-axis frame of S5 for free rotors and disks |
+| P8 | the linear part of the nonlinear force | exact in `stiffnessMatrixReduced`, only the remainder hyper-reduced |
+| P9 | accelerations in the stiffening (R4) | only $\omega_i\omega_j$ in the first version; the accelerations lagged later if a test needs them |
+| P10 | materials of the hyper-reduced force | SVK and the hyperelastic laws first; history materials later |
+| P11 | names | `ObjectReducedSolidForces` for N3; `MeshEvaluator`, `ComputeGeometricStiffeningMatrices`, `TrainECSW` as above |
+
+---
+
+## 9. References
+
+Marked * : bibliographic data seen only in search results (not on a fetched page) - check before citing.
+
+**Rotordynamics and the FFRF**
+- Holzinger S., Zwölfer A., Trainotti F., ..., Gerstmayr J.: The floating frame of reference formulation for rotordynamics applications: limitations and practical solutions. Multibody System Dynamics 68 (2026) 223-247. doi:10.1007/s11044-025-10126-5
+- Trainotti F., Zwölfer A., Westphal J., Rixen D.J.: Rotordynamics continuum finite element formulations from a structural and multibody dynamics perspective. IMAC-XLII (2024), Springer, 95-107. doi:10.1007/978-3-031-68901-7_13
+- Zwölfer A., Gerstmayr J.: The nodal-based floating frame of reference formulation with modal reduction. Acta Mechanica (2021). doi:10.1007/s00707-020-02886-2
+- Zwölfer A., Gerstmayr J.: A concise nodal-based derivation of the floating frame of reference formulation for displacement-based solid finite elements. Multibody System Dynamics 49 (2020) 291-313. doi:10.1007/s11044-019-09716-x
+- Zwölfer A., Gerstmayr J.: A unified framework for corotational flexible multibody system dynamics formulations. Journal of Structural Dynamics (2023). doi:10.25518/2684-6500.145
+- Genta G., Silvagni M.: Three-dimensional FEM rotordynamics and the so-called centrifugal softening of rotors. Memorie Accad. Sci. Torino 36 (2012) 3-25.
+
+**Geometric stiffening**
+- Wallrapp O., Schwertassek R.: Representation of geometric stiffening in multibody system simulation. IJNME 32 (1991) 1833-1850. doi:10.1002/nme.1620320818
+- Wallrapp O.: Standardization of flexible body modeling in multibody system codes, Part I: Definition of standard input data. Mech. Struct. Mach. 22 (1994). doi:10.1080/08905459408905214
+- Banerjee A.K., Dickens J.M.: Dynamics of an arbitrary flexible body in large rotation and translation. J. Guid. Control Dyn. 13 (1990) 221-227. doi:10.2514/3.20540
+- Kane T.R., Ryan R.R., Banerjee A.K.: Dynamics of a cantilever beam attached to a moving base. J. Guid. Control Dyn. 10 (1987) 139-151. *
+- Mayo J., Domínguez J., Shabana A.A.: Geometrically nonlinear formulations of beams in flexible multibody dynamics. J. Vib. Acoust. 117 (1995) 501-509. *
+- Kurstak E., Wilber R., D'Souza K.: Parametric reduced order models for bladed disks with mistuning and varying operational speed. J. Eng. Gas Turbines Power (2019). doi:10.1115/1.4041204
+- Sternchüss A., Balmès E.: Reduction of multistage disk models: application to an industrial rotor. J. Eng. Gas Turbines Power (2009). *
+- Amsallem D., Farhat C.: Interpolation method for adapting reduced-order models and application to aeroelasticity. AIAA J. 46 (2008) 1803-1813. doi:10.2514/1.35374
+
+**Modal derivatives, quadratic manifold, hyper-reduction**
+- Idelsohn S.R., Cardona A.: A load-dependent basis for reduced nonlinear structural dynamics. Comput. Struct. 20 (1985) 203-210. doi:10.1016/0045-7949(85)90069-0
+- Slaats P.M.A., de Jongh J., Sauren A.A.H.J.: Model reduction tools for nonlinear structural dynamics. Comput. Struct. 54 (1995) 1155-1171. *
+- Wu L., Tiso P.: Nonlinear model order reduction for flexible multibody dynamics: a modal derivatives approach. Multibody System Dynamics 36 (2016) 405-425. doi:10.1007/s11044-015-9476-5
+- Wu L., Tiso P., Tatsis K., Chatzi E., van Keulen F.: A modal derivatives enhanced Rubin substructuring method for geometrically nonlinear multibody systems. Multibody System Dynamics 45 (2019) 57-85. doi:10.1007/s11044-018-09644-2
+- Wenneker F., Tiso P.: A substructuring method for geometrically nonlinear structures. IMAC-XXXII (2014), Dynamics of Coupled Structures Vol. 1. *
+- Jain S., Tiso P., Rutzmoser J.B., Rixen D.J.: A quadratic manifold for model order reduction of nonlinear structural dynamics. Comput. Struct. 188 (2017) 80-94. doi:10.1016/j.compstruc.2017.04.005
+- Rutzmoser J.B., Rixen D.J., Tiso P., Jain S.: Generalization of quadratic manifolds for reduced order modeling of nonlinear structural dynamics. Comput. Struct. 192 (2017) 196-209. doi:10.1016/j.compstruc.2017.06.003
+- Rutzmoser J.B.: Model order reduction for nonlinear structural dynamics - simulation-free approaches. PhD thesis, TU München (2018). *
+- Farhat C., Avery P., Chapman T., Cortial J.: Dimensional reduction of nonlinear finite element dynamic models with finite rotations and energy-based mesh sampling and weighting for computational efficiency. IJNME 98 (2014) 625-662. *
+- Farhat C., Chapman T., Avery P.: Structure-preserving, stability, and accuracy properties of the energy-conserving sampling and weighting method for the hyper reduction of nonlinear finite element dynamic models. IJNME 102 (2015). *
+- Jain S., Tiso P.: Hyper-reduction over nonlinear manifolds for large nonlinear mechanical systems. J. Comput. Nonlinear Dyn. (2019). doi:10.1115/1.4043450
+- Tiso P., Rixen D.J.: Discrete empirical interpolation method for finite element structural dynamics. IMAC-XXXI (2013) 203-212. doi:10.1007/978-1-4614-6570-6_18
+- Lerch C., Meyer C., Rixen D.J., Lohmann B.: Simulation-free model reduction approaches for geometric-nonlinear and linear-visco-elastic mechanical systems. LNACM 102 (2024) 189-208. doi:10.1007/978-3-031-36143-2_10
+
+**Non-intrusive methods**
+- Mignolet M.P., Przekop A., Rizzi S.A., Spottswood S.M.: A review of indirect/non-intrusive reduced order modeling of nonlinear geometric structures. J. Sound Vib. 332 (2013) 2437-2460. doi:10.1016/j.jsv.2012.10.017
+- Muravyov A.A., Rizzi S.A.: Determination of nonlinear stiffness with application to random vibration of geometrically nonlinear structures. Comput. Struct. 81 (2003) 1513-1523. doi:10.1016/S0045-7949(03)00145-7
+- Hollkamp J.J., Gordon R.W.: Reduced-order models for nonlinear response prediction: implicit condensation and expansion. J. Sound Vib. 318 (2008) 1139-1153. doi:10.1016/j.jsv.2008.04.035
+- Kuether R.J., Deaner B.J., Hollkamp J.J., Allen M.S.: Evaluation of geometrically nonlinear reduced-order models with nonlinear normal modes. AIAA J. 53 (2015). doi:10.2514/1.J053838
+- Kim K., Radu A.G., Wang X.Q., Mignolet M.P.: Nonlinear reduced order modeling of isotropic and functionally graded plates. Int. J. Non-Linear Mech. 49 (2013) 100-110. doi:10.1016/j.ijnonlinmec.2012.07.008
+- Vizzaccaro A., Givois A., Longobardi P., Shen Y., Deü J.-F., Salles L., Touzé C., Thomas O.: Non-intrusive reduced order modelling for the dynamics of geometrically nonlinear flat structures using three-dimensional finite elements. Comput. Mech. 66 (2020) 1293-1319. doi:10.1007/s00466-020-01902-5
+- Karamooz Mahdiabadi M., Tiso P., Brandt A., Rixen D.J.: A non-intrusive model-order reduction of geometrically nonlinear structural dynamics using modal derivatives. Mech. Syst. Signal Process. 147 (2021) 107126. doi:10.1016/j.ymssp.2020.107126
+
+**Invariant manifolds**
+- Jain S., Haller G.: How to compute invariant manifolds and their reduced dynamics in high-dimensional finite-element models. Nonlinear Dyn. (2022). doi:10.1007/s11071-021-06957-4
+- Opreni A., Vizzaccaro A., Touzé C., Frangi A.: High-order direct parametrisation of invariant manifolds for model order reduction of finite element structures. Nonlinear Dyn. 111 (2023) 5401-5447. doi:10.1007/s11071-022-07978-3
+- Martin A., Opreni A., Vizzaccaro A., Debeurre M., Salles L., Frangi A., Thomas O., Touzé C.: Reduced-order modeling of geometrically nonlinear rotating structures using the direct parametrisation of invariant manifolds. JTCAM (2023). doi:10.46298/jtcam.10430
+- Touzé C., Vizzaccaro A., Thomas O.: Model order reduction methods for geometrically nonlinear structures: a review of nonlinear techniques. Nonlinear Dyn. (2021). doi:10.1007/s11071-021-06693-9
+
+**Superelements and nonlinear flexible bodies**
+- Cardona A.: Superelements modelling in flexible multibody dynamics. Multibody System Dynamics 4 (2000) 245-266. doi:10.1023/A:1009875930232
+- Brüls O., Duysinx P., Golinval J.-C.: The global modal parameterization for non-linear model-order reduction in flexible multibody dynamics. IJNME 69 (2007) 948-977. doi:10.1002/nme.1795
+- Géradin M.: Dynamics of a flexible body: a two-field formulation. Multibody System Dynamics 54 (2022) 1-29. doi:10.1007/s11044-021-09801-0
+- Antunes A.M., Zwölfer A., Verelst D.R., Riva R., Haselbach P.U., Kim T.: Load application in wind turbine blades modelled as reduced-order multibody structures in the floating frame of reference formulation. Wind Energy Science 11 (2026) 3193-3212. doi:10.5194/wes-11-3193-2026
+- Gözcü O., Barlas E., Dou S.: A correction method for large deflections of cantilever beams with a modal approach. Wind Energy Science 8 (2023) 109-124. doi:10.5194/wes-8-109-2023

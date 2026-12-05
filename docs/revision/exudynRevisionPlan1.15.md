@@ -78,8 +78,8 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **The free-interface bases and the mean-axis frame** (FEMredesign.md, section 13; RG15.3): the decision of the
-   maintainer, before steps or issues.
+1. **The proposed decisions of the FEM design** (FEMredesign.md, section 8; RG15.3): P1-P11 of the merged note, then
+   the sub-steps of tier 1, the linear CMS chain.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 3. **Smaller open steps**: the heat equation of the solid (RG15.2).
@@ -136,7 +136,7 @@ when there is more time; RG14 is done by someone else.
   - RG15.2 thermalConduction and thermalCapacity with the heat equation of the solid
   - RG15.3 The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
-  - RG16.14 The open decisions of docs/dev/design/nonlinearFFRF.md (section 7) taken by the maintainer
+  - RG16.14 The open decisions of docs/dev/design/FEMredesign.md (section 8, P5-P11) taken by the maintainer
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
   - RG16.17 Part C: the geometric nonlinearity of the reduced body by an enriched basis and a hyper-reduced force
@@ -986,7 +986,7 @@ Moved from revision2026c step RG22.3.2: the laws of the groups when the temperat
 
 ### **OPEN_RG15.3** The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
 
-FEMredesign.md section 14: the C++ postprocessing modes and the surface (6.1, 6.2); the vectorized node selection and weights (1); the sparse RBE3, one factorization, a repeatable eigsh, the interface dicts as input (2); the factorization of Exudyn's solvers (8); the Abaqus, Ansys and gmsh parsers (10); ties (11); the extensions of 12; the unification of 9; the reduced Campbell diagram (3); CreateFFRFReducedOrderObject and the data of the FEMinterface (4); the deprecation of KirchhoffMaterial (5); the NGsolve-free examples (7); the free-interface bases (inertia relief, Herting, Rubin) and the mean-axis frame from user remarks of 2026-11-30, no step or issue before the decision (13). Sub-steps after the decision.
+FEMredesign.md, tiers 1 and 2 (sections 2 and 3, work packages L1-L11 and S1-S6): the linear CMS chain first (maintainer 2026-12-05), then the mesh sources, ties and the free-interface bases with the mean-axis frame (S5). The matrices are the seam of the three paths, NGsolve a backend (section 1). 2026-12-05: nonlinearFFRF.md merged into FEMredesign.md, checked against the code, with a triage and the proposed decisions P1-P11 (section 8). Sub-steps after the decisions.
 
 ### **CLOSED_RG15.4** Craig-Bampton modes and MarkerSuperElementRigid: interface nodes on a line, one node, or in two interfaces raise errors naming the interface
 
@@ -1014,23 +1014,23 @@ Done 2026-12-03: no flag - a material without history and user law takes the con
 
 ## **OPEN_RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
 
-Nonlinear reduced FFRF bodies and rotors (docs/dev/design/nonlinearFFRF.md): the reduced FFRF data from Exudyn's own tetrahedra (A), speed-dependent stiffening (B), the geometric nonlinearity of the reduced body (C); its open decisions (section 7) first.
+Nonlinear reduced FFRF bodies and rotors (docs/dev/design/FEMredesign.md, tiers 3 and 4): the reduced FFRF data from Exudyn's own tetrahedra (now in tier 1 and R0/R1), speed-dependent stiffening (R), the geometric nonlinearity of the reduced body (N); its open decisions (section 8, P5-P11) first.
 
-### **OPEN_RG16.14** The open decisions of docs/dev/design/nonlinearFFRF.md (section 7) taken by the maintainer
+### **OPEN_RG16.14** The open decisions of docs/dev/design/FEMredesign.md (section 8, P5-P11) taken by the maintainer
 
 The item of the nonlinear reduced force, the frame, the linear part, the accelerations in the geometric stiffening, the materials, the names; the work packages of section 6 follow from them.
 
 ### **OPEN_RG16.15** Part A: the reduced FFRF data from Exudyn's own tetrahedra
 
-nonlinearFFRF.md section 3, work packages A1-A5.
+FEMredesign.md: A1 is R1, A2 is L8, A3 is L3, A4 is S2, A5 is R0 (the former work packages A1-A5).
 
 ### **OPEN_RG16.16** Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
 
-nonlinearFFRF.md section 4, work packages B-a, B1, B2.
+FEMredesign.md section 5, work packages R0-R6.
 
 ### **OPEN_RG16.17** Part C: the geometric nonlinearity of the reduced body by an enriched basis and a hyper-reduced force
 
-nonlinearFFRF.md section 5, work packages C0-C5.
+FEMredesign.md section 6, work packages N1-N6.
 
 ## **CLOSED_RG17** Surfaces and curves: the markers and contacts of 3D curves and surfaces
 
