@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN test file
 #
-# Details:  The parameter IDs of the material types (docs/dev/design/itemHandles.md, section 2): the generated table
+# Details:  The parameter IDs of the material types (docs/dev/internals/itemHandles.md, section 2): the generated table
 #           of each type against the switch of MainMaterial, written by hand - every path of every material type
 #           ('youngsModulus', 'damping', 'damping.beta') gives the same by its name and by its ID,
 #           MaterialSolidBasic.parameterIDs.damping.beta, in GetMaterialParameter and SetMaterialParameter; the paths of

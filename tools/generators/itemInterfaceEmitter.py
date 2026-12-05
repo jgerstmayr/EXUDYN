@@ -201,7 +201,7 @@ def ItemDocstrings(definition):
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def ParameterIDsClass(definition, sIndent):
     """the class parameterIDs inside the item class: an int per parameter name, the ID of Get/SetObjectParameter
-    (docs/dev/design/itemHandles.md, section 2.2)"""
+    (docs/dev/internals/itemHandles.md, section 2)"""
     (names, deprecated) = im.ParameterIDNames(definition)
     first = im.parameterIDFactor * im.ParameterTypeNumbers()[definition['className']]
     lines = ['']

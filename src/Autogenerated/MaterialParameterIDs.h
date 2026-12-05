@@ -1,5 +1,5 @@
 //AUTO: do not modify; written by tools/generators/itemHeaderEmitter.py
-//the parameter IDs of the material types (docs/dev/design/itemHandles.md, section 2.1): the paths sorted, with their numbers; ID = 1024*typeNumber + number
+//the parameter IDs of the material types (docs/dev/internals/itemHandles.md, section 2): the paths sorted, with their numbers; ID = 1024*typeNumber + number
 #ifndef MATERIALPARAMETERIDS__H
 #define MATERIALPARAMETERIDS__H
 

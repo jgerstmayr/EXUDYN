@@ -129,7 +129,7 @@ def _NamesAssignedToRange(names, first, indent):
 
 def ParameterIDsClass(definition):
     """the class parameterIDs inside the class of a material type: an int per parameter, a class per group with the
-    ID of the whole group, group, and those of the parameters of its laws (docs/dev/design/itemHandles.md, section 2.2)"""
+    ID of the whole group, group, and those of the parameters of its laws (docs/dev/internals/itemHandles.md, section 2)"""
     (names, groups) = im.MaterialParameterIDNames(definition)
     first = im.parameterIDFactor * im.ParameterTypeNumbers()[definition['className']]
     s = (space4 + 'class parameterIDs: #the IDs of the parameters, for Get/SetMaterialParameter; a class per group with '
@@ -154,7 +154,7 @@ def MaterialParameterIDsHeader():
     """the header MaterialParameterIDs.h: the table of the parameter IDs of each material type, the paths sorted with
     their numbers; MainMaterial switches on the numbers, written by hand"""
     s = '//AUTO: do not modify; written by tools/generators/itemHeaderEmitter.py\n'
-    s += ('//the parameter IDs of the material types (docs/dev/design/itemHandles.md, section 2.1): the paths sorted, with '
+    s += ('//the parameter IDs of the material types (docs/dev/internals/itemHandles.md, section 2): the paths sorted, with '
           + 'their numbers; ID = ' + str(im.parameterIDFactor) + '*typeNumber + number\n')
     s += '#ifndef MATERIALPARAMETERIDS__H\n#define MATERIALPARAMETERIDS__H\n\n'
     s += '#include "System/ItemParameterIDs.h"\n\n'

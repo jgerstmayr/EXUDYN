@@ -574,7 +574,7 @@ PYBIND11_MODULE(exudynCPP, m) {
 		}, "return the string representation of the index, which can be, e.g., printed")
 		;
 
-	InitItemHandles(m); //the indices of the system as handles of their items (docs/dev/design/itemHandles.md)
+	InitItemHandles(m); //the indices of the system as handles of their items (docs/dev/internals/itemHandles.md)
         
 	////++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//NOT needed, should always convert to std::vector<NodeIndex>

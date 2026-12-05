@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN test file
 #
-# Details:  The parameter IDs of the items (docs/dev/design/itemHandles.md, section 2): every parameter of every
+# Details:  The parameter IDs of the items (docs/dev/internals/itemHandles.md, section 2): every parameter of every
 #           item type gives the same by its name and by its ID, ObjectMassPoint.parameterIDs.mass, in
 #           Get{Kind}Parameter and Set{Kind}Parameter; the names of parameterIDs are those of the C++ table; the IDs
 #           are unique over all item types; an ID of another item type is refused, naming both types.

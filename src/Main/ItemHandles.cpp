@@ -1,7 +1,7 @@
 /** ***********************************************************************************************
 * @brief		The item handles: the attributes of the bound index classes
 * @details		Details:
-				- docs/dev/design/itemHandles.md, section 3
+				- docs/dev/internals/itemHandles.md, section 3
 				- here: the parameters as attributes (__getattr__, __setattr__), mainSystem, typeName, ==, hash;
 				  the functions of the handles that call MainSystem (GetItemDict, GetOutput, ...) are in
 				  python/exudyn/misc/itemHandles.py
@@ -180,7 +180,7 @@ namespace
 }
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//the material handles (docs/dev/design/itemHandles.md, section 3.4): the parameters of the material as attributes,
+//the material handles (docs/dev/internals/itemHandles.md, section 3.3): the parameters of the material as attributes,
 //a group as an attribute object, MaterialGroup of exudyn.misc.materialHandles, which reads and writes the paths of
 //the group by their IDs; the functions GetItemDict and __iter__ are in that module as well
 namespace

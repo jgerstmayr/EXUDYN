@@ -580,7 +580,7 @@ def OutputVariableNames(definition):
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#parameter IDs (docs/dev/design/itemHandles.md, section 2.1): id = parameterIDFactor*t + i, t the number of the item
+#parameter IDs (docs/dev/internals/itemHandles.md, section 2): id = parameterIDFactor*t + i, t the number of the item
 #type, i the number of the parameter in the item
 parameterIDFactor = 1024
 #the attributes and functions of the item handles: no parameter may have their names; 'name' is a parameter of every

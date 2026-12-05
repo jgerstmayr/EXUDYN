@@ -27,7 +27,7 @@
 class MainSystem;
 
 //! the token of the item handles of a system: a handle keeps a weak_ptr to it, which expires when the system is reset
-//! or deleted; a copy of a system gets a token of its own (docs/dev/design/itemHandles.md, section 3.1)
+//! or deleted; a copy of a system gets a token of its own (docs/dev/internals/itemHandles.md, section 3.1)
 class ItemHandleToken
 {
 	std::shared_ptr<char> token = std::make_shared<char>(0);
