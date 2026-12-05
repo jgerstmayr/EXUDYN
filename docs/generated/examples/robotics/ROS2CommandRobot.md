@@ -62,8 +62,8 @@ mbs = SC.AddSystem()
 mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0.5 if runRobot and runPlanner else 0, 0, 0], size=3, nTiles=12)])
 
 def CreateUR5(x, color):
-    """a UR5 with its base at [x, 0, 0] in the color color, created as kinematic tree; returns the robot and the
-    kinematic chain for the compensation of gravity"""
+    """a UR5 with its base at [x, 0, 0] in the color color, created as kinematic tree; the interface compensates its
+    gravity at the commanded joint coordinates, as the controller of the robot does"""
     base = graphics.Cylinder(pAxis=[0, 0, -0.05], vAxis=[0, 0, 0.05], radius=0.08, color=graphics.color.darkgrey, nTiles=32)
     robot = LinkDict2Robot(ManipulatorUR5(), robotClass=Robot(gravity=[0, 0, -9.81],
                            base=RobotBase(HT=exu.HT(translation=[x, 0, 0.05]), visualization=VRobotBase(graphicsData=[base]))))
@@ -71,18 +71,12 @@ def CreateUR5(x, color):
         link.visualization = VRobotLink(jointRadius=0.055, jointWidth=0.12, linkWidth=0.1, linkColor=color, showCOM=False, showMBSjoint=True)
     robot.q0 = qUpright
     robot.CreateKinematicTree(mbs)
-    return (robot, robot.GetKinematicChain())
-
-def CompensateGravity(robot, chain):
-    """the joint torques that hold the robot against gravity at its commanded joint coordinates, as a robot controller adds them"""
-    oKT = robot.modelData['objectKinematicTree']
-    q = mbs.GetObjectParameter(oKT, 'jointPositionOffsetVector')
-    mbs.SetObjectParameter(oKT, 'jointForceVector', list(-chain.StaticTorques(q)))
+    return robot
 
 interfaces = []
 #%%+++ the robot: a UR5 whose joint trajectory controller takes the trajectory and which publishes its joint states
 if runRobot:
-    (robot, robotChain) = CreateUR5(0., graphics.color.lightgrey)
+    robot = CreateUR5(0., graphics.color.lightgrey)
     robotSide = ROSInterface(nodeName='ur5_robot')
     robotSide.AddJointTrajectorySubscriber(robot, jointNames)
     robotSide.AddJointStatePublisher(robot, jointNames, period=0.02)
@@ -93,7 +87,7 @@ if runRobot:
 
 #%%+++ the planner and the digital twin
 if runPlanner:
-    (twin, twinChain) = CreateUR5(1. if runRobot else 0., [1., 0.55, 0.1, 1.])
+    twin = CreateUR5(1. if runRobot else 0., [1., 0.55, 0.1, 1.])
     plannerSide = ROSInterface(nodeName='ur5_planner')
     command = plannerSide.AddJointTrajectoryPublisher(jointNames)
     states = plannerSide.AddJointStateSubscriber(jointNames=jointNames, robot=twin) #the twin follows the joint states
@@ -120,10 +114,7 @@ if runPlanner:
 def PreStepUserFunction(mbs, t):
     for ros in interfaces:
         ros.SpinOnce(mbs, t)
-    if runRobot:
-        CompensateGravity(robot, robotChain)
     if runPlanner:
-        CompensateGravity(twin, twinChain)
         Plan(t)
     return True
 mbs.SetPreStepUserFunction(PreStepUserFunction)

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.141.dev1
+- Exudyn version = 1.14.142.dev1
 - last change = 2026-12-05
 - Number of issues = 3917
-- Number of resolved issues = 3894 (141 in current version)
+- Number of resolved issues = 3895 (142 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12612,9 +12612,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` The heat equation of the solid: temperature as ODE1 coordinates of ObjectSolidFEM with the material groups thermalConduction and thermalCapacity (#3916)
   - description: Maintainer 2026-12-05: do revision1.15 step RG15.2 (docs/dev/design/materials.md section 2): the temperature of the solid becomes nodal unknowns, the heat equation rho c T\_t = div(k grad T) + Q in the reference configuration as ODE1 rows, coupled to the mechanics through thermalExpansion, with the groups thermalConduction and thermalCapacity of the materials.
-  - date raised: 2026-12-05
-- `EXTENSION` `LOW EFF` `raised by: Claude-JG` rosInterface: the joint trajectory controller of a robot in Exudyn compensates gravity (#3915)
-  - description: Maintainer 2026-12-05, from ROS2CommandRobot.py, which adds the static joint torques in its PreStepUserFunction: a robot controlled through AddJointTrajectorySubscriber (and the joint command subscriber) compensates gravity at its commanded joint coordinates as a robot controller does, switched by an argument, so that the examples need no compensation of their own.
   - date raised: 2026-12-05
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)

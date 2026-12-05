@@ -83,8 +83,7 @@ that they are cleaned up.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 3. **Smaller open steps**: the heat equation of the solid (RG15.2).
-4. **Gravity compensation by the ROS 2 interface** (RG11.20, maintainer 2026-12-05); #3909, a tracking camera on a
-   body without graphics, not yet in the plan.
+4. **A tracking camera on a body without graphics** (#3909, found by RG11.15): not yet in the plan.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
 when there is more time; RG14 is done by someone else.
@@ -116,8 +115,6 @@ when there is more time; RG14 is done by someone else.
   - RG8.8 Generate a plugin skeleton from a user's definition file
   - RG8.9 Document what a plugin may and must do
   - RG8.10 Let an item take a user function compiled in C++
-- **RG11** Misc
-  - RG11.20 The ROS 2 interface compensates gravity for a robot controlled through it
 - **RG12** Symbolic
   - RG12.71 Evaluate one source for the C++ items, the symbolic user items and their documentation (3 open sub-steps)
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
@@ -157,7 +154,7 @@ when there is more time; RG14 is done by someone else.
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
-| RG11 | OPEN | 1 | Misc |
+| RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
@@ -908,7 +905,7 @@ Done 2026-12-05 (agent): Examples/robotics/serialRobotBacklashFriction.py; joint
 
 #3911, found by three agents of 2026-12-05; Maintainer 2026-12-05: do it. Done 2026-12-05. [log](exudynRevisionLog1.15.md#rg10-30)
 
-## **OPEN_RG11** Misc
+## **CLOSED_RG11** Misc
 
 What belongs to no group, including what was left of revision2026b groups 12 to 18. Put off, by decision of
 the maintainer: MiniExamples of the FFRF objects (#2732, with tetrahedral elements), the $\partial(\Cm_\qv\tp\lambdav)/
@@ -985,9 +982,11 @@ Done 2026-12-03: hydraulicTipper.py, marbleSpiral.py, robotsDrawing.py, ballOnRu
 
 #3891. Found by the demos (RG11.18, robotsDrawing.py, which carries a URDF copy with STL meshes); maintainer 2026-12-04: a step. The triangles of a Collada file read with the standard library and numpy. Done 2026-12-04: by ReadColladaMesh, with the colors of the materials; robotsDrawing.py without the workaround. [log](exudynRevisionLog1.15.md#rg11-19)
 
-### **OPEN_RG11.20** The ROS 2 interface compensates gravity for a robot controlled through it
+### **CLOSED_RG11.20** The ROS 2 interface compensates gravity for a robot controlled through it
 
 #3915. Maintainer 2026-12-05, from ROS2CommandRobot.py (RG11.15): yes, the interface compensates gravity.
+
+Done 2026-12-05 (agent): `gravityCompensation=True` of the functions of rosInterface that command a robot, -StaticTorques at the commanded coordinates added to the joint forces of the model in jointForceVector; ROS2CommandRobot.py without its own compensation (results identical), ROS2MobileManipulator.py now at its commanded arm pose; test_rosInterface.py +2; run with real ROS 2 (venvROS2). [log](exudynRevisionLog1.15.md#rg11-20)
 
 ## **OPEN_RG12** Symbolic
 

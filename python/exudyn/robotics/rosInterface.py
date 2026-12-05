@@ -288,7 +288,9 @@ class OdometryReceiver(ROSTopic):
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class _RobotModel:
     """the model of a Robot created by CreateKinematicTree, its joint names and its commanded joint coordinates: the
-    commands of all subscriptions of a robot are collected here and written as the offsets of its PD control"""
+    commands of all subscriptions of a robot are collected here and written as the offsets of its PD control; with
+    gravity compensation, jointForceVector is the joint forces of the model plus the static torques at the commanded
+    coordinates"""
     def __init__(self, robot, jointNames):
         data = getattr(robot, 'modelData', None)
         if data is None or data['modelType'] != 'kinematicTree':
@@ -311,6 +313,12 @@ class _RobotModel:
         self.commanded = False   #True once a subscription commands the robot: then the offsets are written in each step
         self.base = None         #the mobile base of AddMobileBase
         self.lastTime = None
+        self.gravityCompensation = None #True or False, as the functions that command the robot give it
+        self.chain = None        #the KinematicChain of the robot, for its static torques
+        self.qCompensated = None #the commanded coordinates of the last compensation
+        self.compensation = None #the joint torques that hold the robot against gravity at qCompensated
+        self.modelForce = None   #the joint forces of the model, to which the compensation is added
+        self.writtenForce = None #jointForceVector as last written here
 
     def SetJointNames(self, jointNames):
         """the names of the joints, one per link"""
@@ -327,12 +335,46 @@ class _RobotModel:
             raise ValueError('ROSInterface: unknown joint names ' + str(unknown) + '; the robot has ' + str(self.jointNames))
         return [self.jointNames.index(name) for name in jointNames]
 
-    def StartCommands(self):
-        """from now on, the offsets of the PD control are written in each step"""
+    def StartCommands(self, gravityCompensation):
+        """from now on, the offsets of the PD control are written in each step, with gravityCompensation also the
+        compensation of gravity at the commanded coordinates"""
         n = len(self.jointNames)
         if len(self.Get(self.oKT, 'jointPControlVector')) != n:
             raise ValueError('ROSInterface: the commands of a robot act by the PD control of its joints; give each RobotLink PDcontrol')
+        if self.gravityCompensation is not None and self.gravityCompensation != bool(gravityCompensation):
+            raise ValueError('ROSInterface: the robot has gravityCompensation=' + str(self.gravityCompensation) + ' already; give '
+                             'the same value to all functions that command it')
+        self.gravityCompensation = bool(gravityCompensation)
+        if self.gravityCompensation and self.chain is None:
+            if self.robot.modelData.get('objectBase') is not None:
+                raise ValueError('ROSInterface: gravityCompensation holds a robot whose base is fixed at base.HT; give '
+                                 'gravityCompensation=False for a robot on a floating base')
+            self.chain = self.robot.GetKinematicChain()
+            self.CompensateGravity() #from the start, so that the initial accelerations of the solver see it
         self.commanded = True
+
+    def CompensateGravity(self):
+        """jointForceVector = the joint forces of the model + the joint torques that hold the robot against gravity at the
+        commanded coordinates q, as the controller of a real robot adds them; the joint forces of the model are what
+        jointForceVector holds when it differs from what was written here, i.e. what the model wrote; written only when
+        the compensation or the forces of the model change"""
+        changed = False
+        force = self.Get(self.oKT, 'jointForceVector')
+        if self.writtenForce is None or not np.array_equal(force, self.writtenForce):
+            self.modelForce = np.array(force, dtype=float) if len(force) != 0 else np.zeros(len(self.q))
+            changed = True
+        if self.qCompensated is None or not np.array_equal(self.q, self.qCompensated):
+            compensation = -self.chain.StaticTorques(self.q)
+            if self.qCompensated is None:
+                self.qCompensated = self.q.copy()
+            else:
+                np.copyto(self.qCompensated, self.q)
+            if self.compensation is None or not np.array_equal(compensation, self.compensation):
+                self.compensation = compensation
+                changed = True
+        if changed:
+            self.writtenForce = self.modelForce + self.compensation
+            self.Set(self.oKT, 'jointForceVector', self.writtenForce)
 
     def JointCoordinates(self):
         """the joint coordinates, velocities and the forces of the PD control and jointForceVector, of the current state"""
@@ -375,6 +417,8 @@ class _RobotModel:
             self.base.Integrate(self, t, h)
         self.Set(self.oKT, 'jointPositionOffsetVector', self.q.tolist())
         self.Set(self.oKT, 'jointVelocityOffsetVector', self.q_t.tolist())
+        if self.gravityCompensation:
+            self.CompensateGravity()
 
 
 class _MobileBase:
@@ -430,6 +474,14 @@ class ROSInterface:
     SpinOnce(mbs, t) in it. The messages are stamped with the simulation time; publishClock publishes it on /clock, for
     the nodes with use_sim_time. Topics given by relative names go into the namespace. A real robot (case C) has the
     topics of the simulated one: the commands of case B reach either.
+
+    A robot commanded by the interface follows its commanded joint coordinates by the PD control of its links, and with
+    gravityCompensation=True (the default of the functions that command it) the interface adds the joint torques that
+    hold it against gravity there, -KinematicChain.StaticTorques of the commanded coordinates with Robot.gravity, as the
+    controller of a real robot does: it holds its pose instead of sagging by the static torque over the P gain. They go
+    into jointForceVector of the KinematicTree, added to the joint forces of the model: what the model writes into
+    jointForceVector, before the simulation or in its PreStepUserFunction before SpinOnce, is kept and the compensation
+    added to it; jointForceVector is written only when the compensation or these forces change.
 
     Example:
         ros = ROSInterface(nodeName='exudyn', namespace='robot1')
@@ -595,22 +647,25 @@ class ROSInterface:
             return message
         return self.AddPublisher(PoseStamped, topic, period=period, function=Pose)
 
-    def AddJointTrajectorySubscriber(self, robot, jointNames=None, topic=standardTopics['jointTrajectory']):
+    def AddJointTrajectorySubscriber(self, robot, jointNames=None, topic=standardTopics['jointTrajectory'], gravityCompensation=True):
         """command the joints of a robot by trajectory_msgs/JointTrajectory, as the joint_trajectory_controller of
         ros2_control: a new trajectory replaces the motion of its joints, starting from their commanded coordinates at the
         stamp of its header (or at once, with a zero stamp); between its points the joints move linearly, or cubically
-        if the points have velocities; the joints follow by the PD control of the robot
+        if the points have velocities; the joints follow by the PD control of the robot, with gravityCompensation held
+        against gravity at the commanded coordinates
 
         Args:
             robot: a Robot whose model was created by CreateKinematicTree, with PDcontrol at each link
             jointNames: the names of the joints, given once per robot
             topic: the topic
+            gravityCompensation: True: the robot compensates gravity at its commanded joint coordinates, as the
+                controller of a real robot does (see ROSInterface); the same value for all functions that command a robot
 
         Returns:
             the ROSTopic
         """
         model = self._RobotModel(robot, jointNames)
-        model.StartCommands()
+        model.StartCommands(gravityCompensation)
         def Callback(message):
             if len(message.points) == 0:
                 return
@@ -629,7 +684,8 @@ class ROSInterface:
             model.SetMotion(indices, times, positions, velocities)
         return self.AddSubscriber(_Message('trajectory_msgs/JointTrajectory'), topic, callback=Callback)
 
-    def AddJointCommandSubscriber(self, robot, jointNames, topic='forward_position_controller/commands', duration=0.):
+    def AddJointCommandSubscriber(self, robot, jointNames, topic='forward_position_controller/commands', duration=0.,
+                                  gravityCompensation=True):
         """command joints of a robot by std_msgs/Float64MultiArray, as the forward_command_controller of ros2_control,
         e.g. the fingers of a gripper on 'gripper_controller/commands': the values are the positions of jointNames
 
@@ -638,12 +694,14 @@ class ROSInterface:
             jointNames: the names of the commanded joints, in the order of the values; the robot must have them
             topic: the topic
             duration: 0: the commanded positions jump to the values; > 0: they move there linearly in duration seconds
+            gravityCompensation: True: the robot compensates gravity at its commanded joint coordinates, as the
+                controller of a real robot does (see ROSInterface); the same value for all functions that command a robot
 
         Returns:
             the ROSTopic
         """
         model = self._RobotModel(robot, None)
-        model.StartCommands()
+        model.StartCommands(gravityCompensation)
         indices = model.Indices(jointNames)
         def Callback(message):
             values = list(message.data)
@@ -656,7 +714,7 @@ class ROSInterface:
                 model.SetCoordinates(indices, values)
         return self.AddSubscriber(_Message('std_msgs/Float64MultiArray'), topic, callback=Callback)
 
-    def AddToolPoseSubscriber(self, robot, topic='target_pose', ikRobot=None, jointIndices=None, duration=2.):
+    def AddToolPoseSubscriber(self, robot, topic='target_pose', ikRobot=None, jointIndices=None, duration=2., gravityCompensation=True):
         """command the tool (TCP) of a robot by geometry_msgs/PoseStamped: the joints move linearly in duration seconds to
         the solution of the numerical inverse kinematics nearest to their commanded coordinates; the pose is in the frame
         of the global coordinates of ikRobot (its base frame, if base.HT is the identity)
@@ -668,12 +726,14 @@ class ROSInterface:
                 mobile manipulator with its base at the mount of the arm, whose joints are jointIndices of robot
             jointIndices: the indices of the joints of ikRobot in robot; None: all
             duration: the time of the motion, in seconds
+            gravityCompensation: True: the robot compensates gravity at its commanded joint coordinates, as the
+                controller of a real robot does (see ROSInterface); the same value for all functions that command a robot
 
         Returns:
             the ROSTopic
         """
         model = self._RobotModel(robot, None)
-        model.StartCommands()
+        model.StartCommands(gravityCompensation)
         chain = (robot if ikRobot is None else ikRobot).GetKinematicChain()
         indices = list(range(len(model.jointNames))) if jointIndices is None else list(jointIndices)
         def Callback(message):
@@ -690,7 +750,7 @@ class ROSInterface:
 
     def AddMobileBase(self, robot, poseJoints=(0, 1, 2), wheelJoints=None, wheelRadius=0.1, track=0.5, holonomic=False,
                       cmdVelTopic=standardTopics['cmdVel'], odomTopic=standardTopics['odom'], odomFrameId='odom',
-                      baseFrameId='base_link', period=0.02, publishTF=True, timeout=0.5):
+                      baseFrameId='base_link', period=0.02, publishTF=True, timeout=0.5, gravityCompensation=True):
         """a mobile base by the joints x, y and heading of a robot (prismatic, prismatic, revolute about z, as in a planar
         model of a mobile robot): commanded by geometry_msgs/Twist on cmd_vel - the commanded pose is the integral of the
         commanded velocity, followed by the PD control -, the pose and the velocity of the model published as
@@ -709,12 +769,14 @@ class ROSInterface:
             period: the interval of odometry in simulation time
             publishTF: True: publish the frame of the base on tf
             timeout: the base stops if no command came for timeout seconds; 0: it keeps the last command
+            gravityCompensation: True: the robot compensates gravity at its commanded joint coordinates, as the
+                controller of a real robot does (see ROSInterface); the same value for all functions that command a robot
 
         Returns:
             the ROSTopic of the subscription of cmd_vel and the ROSTopic of odometry
         """
         model = self._RobotModel(robot, None)
-        model.StartCommands()
+        model.StartCommands(gravityCompensation)
         model.base = _MobileBase(list(poseJoints), None if wheelJoints is None else list(wheelJoints), wheelRadius, track,
                                  holonomic, timeout)
         cmdVel = self.AddSubscriber(_Message('geometry_msgs/Twist'), cmdVelTopic,
@@ -821,7 +883,6 @@ class ROSInterface:
                 view.scene.drawWorldBasis = False
                 view.scene.drawCoordinateSystem = 0
                 view.camera.modelCentricView = True
-                SC.renderer.SetState({}, viewID=0) #the first call of an inactive renderer initializes all views, disabling them
                 SC.renderer.EnableView(viewID, createWindow=False)
                 SC.renderer.ZoomAll(viewID=viewID) #the size of the scene, for the angle of view
                 SC.renderer.RedrawAndGetImage(useRaytracer=True, viewID=viewID)
@@ -861,7 +922,7 @@ class ROSInterface:
         command.jointNames = list(jointNames)
         return command
 
-    def AddJointStateSubscriber(self, topic=standardTopics['jointStates'], jointNames=None, robot=None):
+    def AddJointStateSubscriber(self, topic=standardTopics['jointStates'], jointNames=None, robot=None, gravityCompensation=True):
         """a subscription of sensor_msgs/JointState of a robot reached by ROS 2; with robot, a digital twin: the joints of
         the model of robot follow the received positions and velocities by its PD control
 
@@ -869,6 +930,8 @@ class ROSInterface:
             topic: the topic
             jointNames: the names of the joints; None: those of the messages (or, with robot, those of the robot)
             robot: None, or a Robot whose model was created by CreateKinematicTree, with PDcontrol at each link
+            gravityCompensation: with robot, True: the model compensates gravity at the received joint coordinates (see
+                ROSInterface); the same value for all functions that command the robot
 
         Returns:
             the JointStateReceiver, with Positions and Velocities
@@ -877,7 +940,7 @@ class ROSInterface:
         receiver.jointNames = None if jointNames is None else list(jointNames)
         if robot is not None:
             model = self._RobotModel(robot, jointNames)
-            model.StartCommands()
+            model.StartCommands(gravityCompensation)
             def Callback(message):
                 names = [name for name in message.name if name in model.jointNames]
                 q = receiver.Positions(names)

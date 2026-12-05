@@ -2604,6 +2604,49 @@ RG4.60 to RG4.69.
   from another environment). Open for the maintainer: gravity compensation in the interface (ROS2CommandRobot.py does
   it in the script); ROS 2 in a container for CI (would touch .github/workflows); turtlesim not tried.
 
+<a id="rg11-20"></a>
+### RG11.20 — The ROS 2 interface compensates gravity for a robot controlled through it (2026-12-05, sub-agent, #3915)
+
+- Maintainer 2026-12-05: "gravity compensation in ROS2 interface: yes".
+- `python/exudyn/robotics/rosInterface.py`: the functions that command a robot - `AddJointTrajectorySubscriber`,
+  `AddJointCommandSubscriber`, `AddToolPoseSubscriber`, `AddMobileBase` and `AddJointStateSubscriber(robot=...)` - take
+  `gravityCompensation=True`: the robot model of the interface adds `-KinematicChain.StaticTorques(q)` at the commanded
+  coordinates (Robot.gravity, the chain of `robot.GetKinematicChain()`, created once) to `jointForceVector`. Default
+  True, as the controller of a real robot (UR, KUKA, ros2_control hardware with a position interface) holds the
+  commanded pose; without it the robot sags by the static torque over the P gain. One value per robot: a different
+  value for a second function of the same robot is a ValueError, as is the compensation of a robot on a floating base
+  (the chain assumes the base at base.HT). Written from `StartCommands` on, so that the initial accelerations of the
+  solver see it (as `Robot._StartControl`, #3842). The name follows the ROS usage; `Robot.SetControl` has
+  `compensation=None/'static'/'dynamic'` - a dynamic feed-forward from the trajectory segments was not added.
+- Ownership of `jointForceVector`: the interface keeps what it wrote; a value found there that differs (written by the
+  model before the simulation, or in its PreStepUserFunction before `SpinOnce`) becomes the joint forces of the model,
+  and the compensation is added to them; a model writing after `SpinOnce` overwrites it (documented). Per step: one Get
+  of `jointForceVector`, `StaticTorques` only when the commanded q changed, the Set only when the sum changed.
+- Allocation warning (#3910): not caused by the compensation, but it adds about two allocations per step while the
+  commanded q moves (ROS2DifferentialDrive 214950 against 184953 allocations counted, the torques there all zero, so
+  nothing is written); the warning fired before in ROS2DifferentialDrive and ROS2MobileManipulator and still does,
+  ROS2CommandRobot shows it in neither version.
+- Examples: ROS2CommandRobot.py without its own `CompensateGravity`; ROS2MobileManipulator.py and
+  ROS2DifferentialDrive.py unchanged. With the emulation, old against new interface (final ODE2 coordinates):
+  ROS2CommandRobot identical (max difference 7e-41, the printed deviation 0.0035 rad), ROS2DifferentialDrive identical
+  (0.0), ROS2MobileManipulator now compensated - the UR5 at its commanded coordinates (joint 4 at -1.87 instead of
+  -1.856, tool z 0.607 instead of 0.605; the 0.61 of ROS2tests.md holds).
+- Tests: test_rosInterface.py +2 (14 and one skipped without rosbags): a two-link arm in the vertical plane held by a
+  joint trajectory at (0.3, -0.5) under gravity - with compensation 8e-11 rad from the command and `jointForceVector`
+  equal to `-StaticTorques` to 1e-12, without it a sag of 0.019 rad, with a joint force of the model (2, -1) kept and
+  added; the same value for all functions of a robot and the floating base refused.
+- Level C, real ROS 2 (venvROS2, RoboStack Lyrical, rclpy, exudyn 1.14.120 installed there, the worktree's
+  rosInterface.py loaded from the file - no install, no network): the three examples unattended. ROS2CommandRobot and
+  ROS2MobileManipulator give the results of the emulation exactly; ROS2DifferentialDrive differs from the emulation in
+  venvP311 by 0.015 m, with the old interface as well (old and new bitwise the same under rclpy) - the other exudyn
+  binary, not the interface.
+- Gates (venvP311, cp311 wheel installed by hand, #3911): build ok; `pytest python/testing` all but three passed, the three unrelated to
+  the interface and of the environment (Python 3.11): test_exceptions (the traceback of the chained cause),
+  test_graphicsRegression.testTheMostUsedSettings (NameError SC in the test), interfaceGenericODE2Test.py 4e-13 above
+  its tolerance 5e-14; `runTestSuite.py --parallel` 503 of 504 test models (the same interfaceGenericODE2Test.py) and
+  130 mini examples successful; regeneration: only robotics.rosInterface.md and examples/robotics/ROS2CommandRobot.md
+  changed. To check by the main session in venvExuP313.
+
 <a id="rg10-30"></a>
 ### RG10.30 — exudev build --no-conda for the running interpreter (2026-12-05, #3911)
 

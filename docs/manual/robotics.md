@@ -226,7 +226,13 @@ ros.Shutdown()
 ```
 
 The robot is a `Robot` created by `CreateKinematicTree`, with `PDcontrol` at each link: the commands of all
-subscriptions of a robot are written as the offsets of its PD control, the measured state is published. The stamps of
+subscriptions of a robot are written as the offsets of its PD control, the measured state is published. As the
+controller of a real robot, the interface compensates gravity at the commanded joint coordinates: it adds the static
+joint torques of `Robot(gravity=...)`, `-KinematicChain.StaticTorques(q)`, to `jointForceVector`, so that the robot
+holds its pose rather than sagging by the static torque over the P gain. Joint forces the model writes into
+`jointForceVector` (before the simulation, or in its PreStepUserFunction before `SpinOnce`) are kept, the compensation
+is added to them; `gravityCompensation=False`, given to all functions that command the robot, switches it off. A robot
+on a floating base is commanded with `gravityCompensation=False`. The stamps of
 the messages are the simulation time; with `publishClock=True` the interface publishes `/clock`, and the nodes run with
 `use_sim_time`. Each topic has the namespace of the interface (`namespace='robot1'` gives `/robot1/joint_states`); a
 topic beginning with `/` is absolute.

@@ -2,11 +2,15 @@
   "number": 3915,
   "title": "rosInterface: the joint trajectory controller of a robot in Exudyn compensates gravity",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "LOW",
   "description": "Maintainer 2026-12-05, from ROS2CommandRobot.py, which adds the static joint torques in its PreStepUserFunction: a robot controlled through AddJointTrajectorySubscriber (and the joint command subscriber) compensates gravity at its commanded joint coordinates as a robot controller does, switched by an argument, so that the examples need no compensation of their own.",
   "dateRaised": "2026-12-05",
   "deadline": "2027-06-03",
-  "file": "python/exudyn/robotics/rosInterface.py"
+  "dateResolved": "2026-12-05 10:50",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/robotics/rosInterface.py",
+  "releaseNotes": "A robot commanded through the ROS 2 interface (joint trajectories, joint commands, tool poses, cmd_vel, the joint states of a digital twin) is held against gravity at its commanded joint coordinates, as by the controller of a real robot: the static joint torques are added to the joint forces of the model in jointForceVector; gravityCompensation=False switches it off.",
+  "resolvedInVersion": "1.14.142"
 }

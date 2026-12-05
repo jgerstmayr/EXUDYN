@@ -4,7 +4,8 @@
 # Details:  The ROS 2 interface exudyn.robotics.rosInterface against an emulation of rclpy
 #           (rclpyEmulation.py, level A of docs/dev/design/ROS2tests.md): a robot in Exudyn
 #           publishing its joint states and its tool and commanded by joint trajectories, joint
-#           commands and tool poses (case A); a differential drive by cmd_vel with odometry and tf;
+#           commands and tool poses (case A), held against gravity by the compensation of the interface;
+#           a differential drive by cmd_vel with odometry and tf;
 #           a laser scan by the general contact; a camera image by the raytracer; Exudyn commanding a
 #           robot and following it as digital twin (case B); the clock, the namespace and the
 #           ImportError without rclpy. Level B: the fields of the emulated messages against the
@@ -52,9 +53,9 @@ def Solve(mbs, endTime, h=1e-3):
     mbs.SolveDynamic(simulationSettings)
 
 
-def TwoLinkRobot(gripper=False):
+def TwoLinkRobot(gripper=False, gravity=[0, 0, 0]):
     """a planar arm of two links about z, links of 0.5 m along x, under PD control; with gripper a prismatic finger"""
-    robot = Robot(gravity=[0, 0, 0])
+    robot = Robot(gravity=gravity)
     inertia = 0.01*np.eye(3)
     (P, D) = (500., 50.)
     robot.AddLink(RobotLink(mass=1, COM=[0.25, 0, 0], inertia=inertia, jointType='Rz', preHT=exu.HT(), PDcontrol=(P, D)))
@@ -142,6 +143,65 @@ def testJointCommandsAndToolPose(bus):
     Solve(mbs, 1.)
     q = mbs.GetObjectOutputBody(robot.modelData['objectKinematicTree'], exu.OutputVariableType.Coordinates)
     assert np.allclose(q, qTarget + [0.03], atol=1e-3)
+
+
+def HoldUnderGravity(gravityCompensation, modelForce=None):
+    """the two link arm in the vertical plane x-y, gravity along -y, commanded by a joint trajectory to qHold and held
+    there; returns (q at the end, jointForceVector, robot, qHold)"""
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    robot = TwoLinkRobot(gravity=[0, -9.81, 0])
+    tree = robot.CreateKinematicTree(mbs)
+    oKT = tree['objectKinematicTree']
+    ros = rosInterface.ROSInterface()
+    ros.AddJointTrajectorySubscriber(robot, gravityCompensation=gravityCompensation)
+    ros.AddToSystem(mbs)
+    if modelForce is not None: #a joint force of the model, to which the compensation is added
+        mbs.SetObjectParameter(oKT, 'jointForceVector', modelForce)
+    qHold = [0.3, -0.5]
+    planner = rosInterface.ROSInterface(nodeName='planner')
+    planner.AddJointTrajectoryPublisher(['joint1', 'joint2']).Send([0.5], [qHold])
+    Solve(mbs, 2.)
+    q = mbs.GetObjectOutputBody(oKT, exu.OutputVariableType.Coordinates)
+    return (np.array(q), np.array(mbs.GetObjectParameter(oKT, 'jointForceVector')), robot, qHold)
+
+
+def testGravityCompensation(bus):
+    """a robot held by the trajectory controller under gravity: at the commanded coordinates with the compensation,
+    sagging by about the static torque over the P gain without it; a joint force of the model is kept"""
+    (q, force, robot, qHold) = HoldUnderGravity(True)
+    staticTorques = robot.GetKinematicChain().StaticTorques(qHold)
+    assert np.allclose(force, -staticTorques, rtol=0, atol=1e-12)
+    assert np.max(np.abs(q - qHold)) < 1e-8, q - qHold #1e-10; without the compensation 2e-2
+    assert abs(staticTorques[0]) > 5 #about 9.81*(0.25 + 0.75)*cos(0.3)
+
+    (q, force, robot, qHold) = HoldUnderGravity(False)
+    assert np.all(force == 0) #not written
+    assert np.max(np.abs(q - qHold)) > 1e-2, q - qHold #sags by 0.019 rad at P = 500
+    assert q[0] < qHold[0] #downwards
+
+    modelForce = [2., -1.]
+    (q, force, robot, qHold) = HoldUnderGravity(True, modelForce)
+    assert np.allclose(force, np.array(modelForce) - robot.GetKinematicChain().StaticTorques(qHold), rtol=0, atol=1e-12)
+    assert q[0] > qHold[0] #the positive joint force of the model moves the first joint up
+
+
+def testGravityCompensationSameForARobot(bus):
+    """the functions that command a robot take the same gravityCompensation; a floating base is refused"""
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    robot = TwoLinkRobot(gripper=True, gravity=[0, -9.81, 0])
+    robot.CreateKinematicTree(mbs)
+    ros = rosInterface.ROSInterface()
+    ros.AddJointTrajectorySubscriber(robot, gravityCompensation=False)
+    with pytest.raises(ValueError, match='gravityCompensation=False already'):
+        ros.AddJointCommandSubscriber(robot, ['joint3'])
+    ros.AddJointCommandSubscriber(robot, ['joint3'], gravityCompensation=False)
+
+    floating = TwoLinkRobot(gravity=[0, -9.81, 0])
+    floating.CreateKinematicTree(mbs, floatingBase=RigidBodyInertia(mass=10, inertiaTensor=np.eye(3)))
+    with pytest.raises(ValueError, match='floating base'):
+        ros.AddJointTrajectorySubscriber(floating)
 
 
 def testMobileBase(bus):
