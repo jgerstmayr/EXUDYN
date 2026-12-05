@@ -859,15 +859,19 @@ void CSystem::ComputeODE2SingleLoad(Index loadIndex, TemporaryComputationData& t
 }
 
 
-//! the generalized force on the coordinates of a body from the selected sources
+//! the generalized force on the coordinates of a body from the selected sources; the items acting on the body are
+//! collected at the first call after the LTG lists were built, the work data are members (#3900)
 void CSystem::ComputeBodyGeneralizedForce(Index bodyNumber, Index sources, Vector& generalizedForce)
 {
 	const ArrayIndex& ltgBody = cSystemData.GetLocalToGlobalODE2()[bodyNumber];
 	generalizedForce.SetNumberOfItems(ltgBody.NumberOfItems());
 	generalizedForce.SetAll(0.);
 	if (ltgBody.NumberOfItems() == 0) { return; }
-	TemporaryComputationData temp;
-	Vector local;
+	auto ActsOnBody = [&](const ArrayIndex& ltg)
+	{
+		for (Index c : ltg) { if (ltgBody.GetIndexOfItem(c) != EXUstd::InvalidIndex) { return true; } }
+		return false;
+	};
 	auto AddLocal = [&](const ArrayIndex& ltg, const Vector& values, Real factor)
 	{
 		for (Index k = 0; k < ltg.NumberOfItems(); k++)
@@ -876,58 +880,72 @@ void CSystem::ComputeBodyGeneralizedForce(Index bodyNumber, Index sources, Vecto
 			if (i != EXUstd::InvalidIndex) { generalizedForce[i] += factor * values[k]; }
 		}
 	};
-	auto ActsOnBody = [&](const ArrayIndex& ltg)
+
+	//the connectors and loads acting on the body: collected once
+	BodyForceItems* items = nullptr;
+	for (BodyForceItems& item : bodyForceItems) { if (item.bodyNumber == bodyNumber) { items = &item; break; } }
+	if (items == nullptr)
 	{
-		for (Index c : ltg) { if (ltgBody.GetIndexOfItem(c) != EXUstd::InvalidIndex) { return true; } }
-		return false;
-	};
+		bodyForceItems.push_back(BodyForceItems());
+		items = &bodyForceItems.back();
+		items->bodyNumber = bodyNumber;
+		for (Index j = 0; j < cSystemData.GetCObjects().NumberOfItems(); j++)
+		{
+			if (j != bodyNumber && EXUstd::IsOfType(cSystemData.GetCObjects()[j]->GetType(), CObjectType::Connector)
+				&& ActsOnBody(cSystemData.GetLocalToGlobalODE2()[j])) { items->objects.Append(j); }
+		}
+		for (Index j = 0; j < cSystemData.GetCLoads().NumberOfItems(); j++)
+		{
+			ComputeODE2SingleLoadLTG(j, bodyForceLTG[0], bodyForceLTG[1], bodyForceLTG[2]);
+			if (ActsOnBody(bodyForceLTG[0])) { items->loads.Append(j); }
+		}
+	}
+
 	//the connectors by their ODE2 left-hand side, the constraints by their reaction forces C_q^T lambda, both moved to
 	//the right-hand side: the force on the body
-	for (Index j = 0; j < cSystemData.GetCObjects().NumberOfItems(); j++)
+	for (Index j : items->objects)
 	{
 		CObject* object = cSystemData.GetCObjects()[j];
-		if (j == bodyNumber || !object->IsActive() || !EXUstd::IsOfType(object->GetType(), CObjectType::Connector)) { continue; }
+		if (!object->IsActive()) { continue; }
 		const ArrayIndex& ltg = cSystemData.GetLocalToGlobalODE2()[j];
-		if (!ActsOnBody(ltg)) { continue; }
 		if (EXUstd::IsOfType(object->GetType(), CObjectType::Constraint))
 		{
 			if (!(sources & 2)) { continue; }
-			ComputeObjectReactionForces(temp, j, local);
+			ComputeObjectReactionForces(bodyForceTemp, j, bodyForceLocal);
 		}
 		else
 		{
 			if (!(sources & 1)) { continue; }
-			ComputeObjectODE2LHS(temp, object, local);
+			ComputeObjectODE2LHS(bodyForceTemp, object, bodyForceLocal);
 		}
-		AddLocal(ltg, local, -1.);
+		AddLocal(ltg, bodyForceLocal, -1.);
 	}
-	//the loads on markers of the body or its nodes, with the load factor of the static solver
+	//the loads on markers of the body or its nodes, with the load factor of the static solver, each on its own
+	//coordinates (the equations of ComputeODE2SingleLoadLTG)
 	if (sources & 4)
 	{
-		Vector loads(cSystemData.GetNumberOfCoordinatesODE2());
-		loads.SetAll(0.);
-		ArrayIndex ltgEquations, ltgODE2, ltgODE1;
 		const Real time = cSystemData.GetCData().currentState.time;
-		for (Index j = 0; j < cSystemData.GetCLoads().NumberOfItems(); j++)
+		for (Index j : items->loads)
 		{
-			ComputeODE2SingleLoadLTG(j, ltgEquations, ltgODE2, ltgODE1);
-			if (ActsOnBody(ltgEquations)) { ComputeODE2SingleLoad(j, temp, time, loads, false); }
+			ComputeODE2SingleLoadLTG(j, bodyForceLTG[0], bodyForceLTG[1], bodyForceLTG[2]);
+			bodyForceLocal.SetNumberOfItems(bodyForceLTG[0].NumberOfItems());
+			ComputeODE2SingleLoad(j, bodyForceTemp, time, bodyForceLocal, false, true);
+			AddLocal(bodyForceLTG[0], bodyForceLocal, 1.);
 		}
-		for (Index i = 0; i < ltgBody.NumberOfItems(); i++) { generalizedForce[i] += loads[ltgBody[i]]; }
 	}
 	//the contacts of a GeneralContact, evaluated once more at the current state, with the active sets of its last
 	//post Newton step as in the solver
 	if (sources & 8)
 	{
-		Vector contactForces(cSystemData.GetNumberOfCoordinatesODE2());
+		bodyForceSystemVector.SetNumberOfItems(cSystemData.GetNumberOfCoordinatesODE2());
 		TemporaryComputationDataArray tempArray;
 		tempArray.SetNumberOfItems(EXUstd::Maximum((Index)1, (Index)ExuThreading::TaskManager::GetNumThreads()));
 		for (GeneralContact* gc : generalContacts)
 		{
 			if (!gc->isActive || !gc->contactIsFinalized) { continue; }
-			contactForces.SetAll(0.);
-			gc->ComputeODE2RHS(*this, tempArray, contactForces); //the right-hand side: the forces on the coordinates
-			for (Index i = 0; i < ltgBody.NumberOfItems(); i++) { generalizedForce[i] += contactForces[ltgBody[i]]; }
+			bodyForceSystemVector.SetAll(0.);
+			gc->ComputeODE2RHS(*this, tempArray, bodyForceSystemVector); //the right-hand side: the forces on the coordinates
+			for (Index i = 0; i < ltgBody.NumberOfItems(); i++) { generalizedForce[i] += bodyForceSystemVector[ltgBody[i]]; }
 		}
 	}
 }
@@ -1326,21 +1344,6 @@ Real CSystem::PostNewtonStep(TemporaryComputationDataArray& tempArray, Real& rec
 
 
 	return PNerror;
-}
-
-//! function called after discontinuous iterations have been completed for one step (e.g. to finalize history variables and set initial values for next step)
-void CSystem::PostDiscontinuousIterationStep()
-{
-	//for (CObject* object : cSystemData.GetCObjects())
-	for (Index i : cSystemData.listDiscontinuousIteration)
-	{
-		CObjectConnector* connector = (CObjectConnector*)(cSystemData.GetCObjects()[i]);
-
-		if (connector->IsActive()) //usually is active ...
-		{
-			connector->PostDiscontinuousIterationStep();
-		}
-	}
 }
 
 Index TSreactionForces1;

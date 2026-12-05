@@ -666,10 +666,6 @@ objectFunctions = [
         type=Tvoid, destination=DestComp,
         description='operations done after Assemble()'),
 
-    ItemFunctionLib(classType='Object', pythonName='PostDiscontinuousIterationStep',
-        type=Tvoid, destination=DestComp,
-        description='function called after discontinuous iterations have been completed for one step (e.g. to finalize history variables and set initial values for next step)'),
-
     ItemFunctionLib(classType='Object', pythonName='PostNewtonStep',
         type=TReal, destination=DestComp,
         args='const MarkerDataStructure& markerDataCurrent, PostNewtonFlags::Type& flags, Real& recommendedStepSize',

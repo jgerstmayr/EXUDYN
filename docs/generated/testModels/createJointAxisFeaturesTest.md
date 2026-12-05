@@ -176,6 +176,12 @@ Check(np.min(axisData[:, 1]) > -0.32 and np.max(axisData[:, 1]) < 0.26, 'the lim
 (q, axisData, n) = BuildAndSolve(*cases[-1][0:2], False, True)
 Check(np.max(axisData[:, 1]) < 0.11 and np.min(axisData[:, 1]) < -0.2, 'the limit on one side holds only that side')
 
+#a viscous friction alone acts as the damping
+(q, axisViscous, n) = BuildAndSolve('revolute', dict(viscousFriction=2), False, True)
+(q, axisDamping, n) = BuildAndSolve('revolute', dict(damping=2), False, True)
+Check(np.max(np.abs(axisViscous - axisDamping)) < 1e-12 and abs(axisViscous[-1, 1]) > 0.1, 'viscousFriction alone is a damping')
+testResult += axisViscous[-1, 1]
+
 #a universal joint: the first free angle turns with body 0, the second with body 1; both are the rotation of the joint
 def UniversalJoint(useAxisFeatures):
     SC = exu.SystemContainer()
@@ -238,7 +244,6 @@ refusals = [('servoOffsetUserFunction', lambda: JointAxisFeatures(servoOffsetUse
             ('limitsStiffness', lambda: JointAxisFeatures(limitsUpper=1)),
             ('backlashStiffness', lambda: JointAxisFeatures(backlash=0.1)),
             ('stickingStiffness', lambda: JointAxisFeatures(dynamicFriction=1)),
-            ('viscousFriction', lambda: JointAxisFeatures(viscousFriction=2)),
             ('impactModel', lambda: JointAxisFeatures(impactModel=3)),
             ('axisFeatures', lambda: mbs.CreateRevoluteJoint(itemNumbers=[oGround, oBody], position=[0, 0, 0], axis=[0, 0, 1],
                                                             axisFeatures={5: JointAxisFeatures()})),

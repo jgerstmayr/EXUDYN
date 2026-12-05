@@ -34,7 +34,7 @@ The parameters of the item; in a dictionary, its type is 'ConnectorCoordinateSpr
 | **stickingStiffness** | UReal |  | 0. | (symbol: $k_\mu$) stiffness of bristles in sticking case [SI:N/m] |
 | **stickingDamping** | UReal |  | 0. | (symbol: $d_\mu$) damping of bristles in sticking case [SI:N/(m/s)] |
 | **exponentialDecayStatic** | PReal |  | 0.001 | (symbol: $v_\mathrm{exp}$) relative velocity for exponential decay of static friction offset force [SI:m/s] against relative velocity; at $\Delta v = v_\mathrm{exp}$, the static friction offset force is reduced to 36.8% |
-| **viscousFrictionFactor** | Real |  | 0. | (symbol: $f_{\mu,\mathrm{v}}$) viscous friction factor [SI:N s/m]: the friction force part proportional to the relative velocity, acting against it in the sliding case |
+| **viscousFrictionFactor** | Real |  | 0. | (symbol: $f_{\mu,\mathrm{v}}$) viscous friction factor [SI:N s/m]: the friction force part proportional to the relative velocity, acting against it in the sliding case; without dry friction and with frictionProportionalZone = 0, a damping on the relative velocity |
 | **frictionProportionalZone** | UReal |  | 0. | (symbol: $v_\mathrm{reg}$) if non-zero, a regularized Stribeck model is used, regularizing friction force around zero velocity - leading to zero friction force in case of zero velocity; this does not require a data node at all; if zero, the bristle model is used, which requires a data node which contains previous friction state and last sticking position |
 | **limitStopsUpper** | Real |  | 0. | (symbol: $s_\mathrm{upper}$) upper (maximum) value [SI:m] of coordinate before limit is activated; defined relative to the two marker coordinates |
 | **limitStopsLower** | Real |  | 0. | (symbol: $s_\mathrm{lower}$) lower (minimum) value [SI:m] of coordinate before limit is activated; defined relative to the two marker coordinates |
@@ -138,6 +138,10 @@ but may be problematic in implicit integration).
 - CASE 2: `frictionProportionalZone == 0` ($v_\mathrm{reg} = 0$):
 
 This case is perfectly suited for implicit integration, as it includes special switching variables that help to avoid numerical problems due to switching (e.g., between stick and slip) during a Newton iteration. In this case, a so-called bristle model is used, which requires the nodeNumber (data node) to be defined by a NodeGenericData. In case of sticking, the sticking force results from a spring-damper model with the parameters $k_\mu$ (`stickingStiffness`) and $d_\mu$ (`stickingDamping`), which resolves sticking very well. The last sticking position is tracked, which allows to change between stick and slip; however, transition means a reduction of accuracy and requires additional computation of system Jacobians and Newton or discontinuous iterations. This case includes a PostNewton iteration to switch between stick and slip.
+
+- CASE 3: `frictionProportionalZone == 0` without dry friction ($f_{\mu,\mathrm{d}} = f_{\mu,\mathrm{so}} = 0$):
+the viscous friction alone acts as a damping, $f_\mathrm{friction} = f_{\mu,\mathrm{v}}\, v$, without data node
+and without switching.
 
 ### Data coordinates
 

@@ -117,6 +117,20 @@ protected:
 	Index threadsOfUserFunctions = 0;		//!< the threads the symbolic user functions have copies for since then (#2978)
 	ResizableArray<GeneralContact*> generalContacts;	//!< array of general contacts, that are not objects
 
+	//! the connectors and loads acting on the coordinates of a body, collected at its first force evaluation after the
+	//! LTG lists were built, and the work data of that evaluation, so that a SensorBody allocates nothing (#3900)
+	struct BodyForceItems
+	{
+		Index bodyNumber;
+		ArrayIndex objects;	//!< the connectors and constraints whose coordinates include some of the body
+		ArrayIndex loads;	//!< the loads acting on some of the coordinates of the body
+	};
+	std::vector<BodyForceItems> bodyForceItems;
+	TemporaryComputationData bodyForceTemp;
+	Vector bodyForceLocal;			//!< the forces of one item on its own coordinates
+	Vector bodyForceSystemVector;	//!< the forces of a GeneralContact on all coordinates
+	ArrayIndex bodyForceLTG[3];		//!< the coordinates of a load: equations, ODE2, ODE1
+
 public:
 	CSystem() { cSystemData.loadFactorSource = &solverData.loadFactor; } //the objects read the load factor (#3559)
 	~CSystem() 
@@ -374,9 +388,6 @@ public:
 	//! PostNewtonStep: do this for every object (connector), which has a PostNewtonStep ->discontinuous iteration e.g. to resolve contact, friction or plasticity; returns an error (residual)
 	//! recommended step size \f$h_{recom}\f$ after PostNewton(...): \f$h_{recom} < 0\f$: no recommendation, \f$h_{recom}==0\f$: use minimum step size, \f$h_{recom}>0\f$: use specific step size, if no smaller size requested by other reason
 	Real PostNewtonStep(TemporaryComputationDataArray& tempArray, Real& recommendedStepSize, bool* jacobianUpdate = nullptr);
-
-	//! function called after discontinuous iterations have been completed for one step (e.g. to finalize history variables and set initial values for next step)
-	void PostDiscontinuousIterationStep();
 
 	//! compute system right-hand-side (RHS) of algebraic equations (AE) to vector 'AERhs'
 	void ComputeAlgebraicEquations(TemporaryComputationDataArray& tempArray, Vector& algebraicEquations, bool velocityLevel = false);

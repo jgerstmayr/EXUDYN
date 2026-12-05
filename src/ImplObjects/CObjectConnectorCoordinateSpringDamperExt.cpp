@@ -259,6 +259,10 @@ void CObjectConnectorCoordinateSpringDamperExt::ComputeSpringForceRelative(Real 
                     currentStateLastStick, currentStateFriction, parameters, false,
                     newStateFriction, newStickPos, forceError); //these values are updated, only frictionForce used
             }
+            else //no dry friction: the viscous friction alone is a damping (#3897)
+            {
+                force += parameters.viscousFrictionFactor * relVel;
+            }
 
             //limit stops and backlash, with the frozen states of the data coordinates 2 and 3:
             if (parameters.useLimitStops || parameters.backlash != 0)

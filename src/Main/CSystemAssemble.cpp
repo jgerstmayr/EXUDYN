@@ -762,6 +762,7 @@ void CSystem::AssembleCoordinates(const MainSystem& mainSystem)
 //! and store special object lists (body, connector, constraint, ...)
 void CSystem::AssembleLTGLists(const MainSystem& mainSystem)
 {
+	bodyForceItems.clear(); //the items acting on a body follow the new lists (#3900)
 	//pout << "Assemble LTG Lists\n";
 
 	//build system-wide local to global lists for objects:

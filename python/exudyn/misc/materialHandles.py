@@ -48,8 +48,9 @@ class MaterialGroup:
     """A group of a material handle (mSteel.damping) with the parameters of its law as attributes: mSteel.damping.beta
     is the path 'damping.beta' of mbs.GetMaterialParameter and mbs.SetMaterialParameter; typeName is the class name of
     the law, 'LawDampingRayleigh'; dict(mSteel.damping) gives the attributes. An unknown name raises AttributeError
-    with the parameters of the group."""
-    __slots__ = ('_handle', '_name', '_ids', '_get', '_set')
+    with the parameters of the group. The group reaches the system through its handle at every access, so that it
+    raises after mbs.Reset() or the deletion of the system, as the handle does."""
+    __slots__ = ('_handle', '_name', '_ids')
 
     def __init__(self, handle, name, groupID=None):
         """made by the handle, mSteel.damping; groupID: the ID of the group, which identifies its class of
@@ -58,12 +59,15 @@ class MaterialGroup:
         if ids is None:
             ids = getattr(getattr(_itemInterface, handle.typeName).parameterIDs, name)
             _groupIDs[ids.group] = ids
-        mbs = handle.mainSystem
         object.__setattr__(self, '_handle', handle)
         object.__setattr__(self, '_name', name)
         object.__setattr__(self, '_ids', ids)
-        object.__setattr__(self, '_get', mbs.GetMaterialParameter)
-        object.__setattr__(self, '_set', mbs.SetMaterialParameter)
+
+    def _get(self, handle, parameterID):
+        return handle.mainSystem.GetMaterialParameter(handle, parameterID) #mainSystem raises after a reset (#3893)
+
+    def _set(self, handle, parameterID, value):
+        handle.mainSystem.SetMaterialParameter(handle, parameterID, value)
 
     def _Names(self):
         return [name for name in vars(self._ids) if not name.startswith('_') and name != 'group']

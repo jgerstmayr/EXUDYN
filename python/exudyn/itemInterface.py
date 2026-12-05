@@ -7128,7 +7128,7 @@ class ObjectConnectorCoordinateSpringDamperExt:
 
         exponentialDecayStatic: relative velocity for exponential decay of static friction offset force [SI:m/s] against relative velocity; at :math:`\Delta v = v_\mathrm{exp}`, the static friction offset force is reduced to 36.8%; type: float
 
-        viscousFrictionFactor: viscous friction factor [SI:N s/m]: the friction force part proportional to the relative velocity, acting against it in the sliding case; type: float
+        viscousFrictionFactor: viscous friction factor [SI:N s/m]: the friction force part proportional to the relative velocity, acting against it in the sliding case; without dry friction and with frictionProportionalZone = 0, a damping on the relative velocity; type: float
 
         frictionProportionalZone: if non-zero, a regularized Stribeck model is used, regularizing friction force around zero velocity - leading to zero friction force in case of zero velocity; this does not require a data node at all; if zero, the bristle model is used, which requires a data node which contains previous friction state and last sticking position; type: float
 

@@ -1289,7 +1289,7 @@ class JointAxisFeatures:
             minimumImpactVelocity: the lower bound of the impact velocity of the impact models (connector: minimumImpactVelocity)
             dynamicFriction: the dry friction force or torque when sliding (connector: dynamicFrictionForce)
             staticFriction: the static friction offset, added to dynamicFriction at rest (connector: staticFrictionOffsetForce)
-            viscousFriction: the viscous friction factor when sliding, with dynamicFriction, staticFriction or frictionProportionalZone; alone it is the damping (connector: viscousFrictionFactor)
+            viscousFriction: the viscous friction factor when sliding; without dry friction and with frictionProportionalZone=0 a damping on the joint velocity (connector: viscousFrictionFactor)
             exponentialDecayStatic: the velocity of the exponential decay of staticFriction (connector: exponentialDecayStatic)
             frictionProportionalZone: 0 for the bristle model with stickingStiffness (for implicit solvers), else the regularized friction of this velocity zone (connector: frictionProportionalZone)
             stickingStiffness: the stiffness of the bristle model when sticking, larger than 0 with dry friction and frictionProportionalZone=0 (connector: stickingStiffness)
@@ -1370,9 +1370,6 @@ class JointAxisFeatures:
         if dryFriction and self.frictionProportionalZone == 0 and self.stickingStiffness == 0:
             raise ValueError('ERROR in ' + where + ' in argument stickingStiffness: the bristle friction model (frictionProportionalZone=0) '
                              'needs stickingStiffness larger than 0')
-        if self.viscousFriction != 0 and not dryFriction and self.frictionProportionalZone == 0:
-            raise ValueError('ERROR in ' + where + ' in argument viscousFriction: the viscous friction acts together with the dry friction '
-                             '(dynamicFriction or staticFriction) or with frictionProportionalZone larger than 0; a viscous friction alone is the damping')
 
     def HasLimits(self):
         """True, if the axis has a limit on one side or on both"""

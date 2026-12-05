@@ -708,7 +708,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidBodyAs
 (sec-rigidbodyutilities-strnodetype2nodetype)=
 ## Function: StrNodeType2NodeType
 
-[`StrNodeType2NodeType(sNodeType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1423)
+[`StrNodeType2NodeType(sNodeType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1420)
 
 - **function description**: convert string into exudyn.NodeType; call e.g. with 'NodeType.RotationEulerParameters' or 'RotationEulerParameters'
 - **notes**: function is not very fast, so should be avoided in time-critical situations
@@ -717,7 +717,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidBodyAs
 (sec-rigidbodyutilities-getrigidbodynode)=
 ## Function: GetRigidBodyNode
 
-[`GetRigidBodyNode(nodeType, position = [0,0,0], velocity = [0,0,0], rotationMatrix = [], rotationParameters = [], angularVelocity = [0,0,0])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1441)
+[`GetRigidBodyNode(nodeType, position = [0,0,0], velocity = [0,0,0], rotationMatrix = [], rotationParameters = [], angularVelocity = [0,0,0])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1438)
 
 - **function description**: get node item interface according to nodeType, using initialization with position, velocity, angularVelocity and rotationMatrix
 - **input**:
@@ -733,7 +733,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidBodyAs
 (sec-rigidbodyutilities-addrigidbody)=
 ## Function: AddRigidBody
 
-[`AddRigidBody(mainSys, inertia, nodeType = exu.NodeType.RotationEulerParameters, position = [0,0,0], velocity = [0,0,0], rotationMatrix = [], rotationParameters = [], angularVelocity = [0,0,0], gravity = [0,0,0], graphicsDataList = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1535)
+[`AddRigidBody(mainSys, inertia, nodeType = exu.NodeType.RotationEulerParameters, position = [0,0,0], velocity = [0,0,0], rotationMatrix = [], rotationParameters = [], angularVelocity = [0,0,0], gravity = [0,0,0], graphicsDataList = [])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1532)
 
 - **DEPRECATED** (since 1.11.0, removed in 2029): use mbs.CreateRigidBody
 - **function description**: adds a node (with str(exu.NodeType. ...)) and body for a given rigid body; all quantities (esp. velocity and angular velocity) are given in global coordinates!
@@ -754,7 +754,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidBodyAs
 (sec-rigidbodyutilities-addrevolutejoint)=
 ## Function: AddRevoluteJoint
 
-[`AddRevoluteJoint(mbs, body0, body1, point, axis, useGlobalFrame = True, showJoint = True, axisRadius = 0.1, axisLength = 0.4)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1646)
+[`AddRevoluteJoint(mbs, body0, body1, point, axis, useGlobalFrame = True, showJoint = True, axisRadius = 0.1, axisLength = 0.4)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1643)
 
 - **DEPRECATED** (since 1.11.0, removed in 2029): use mbs.CreateRevoluteJoint
 - **function description**: DEPRECATED (use MainSystem function instead): add revolute joint between two bodies; definition of joint position and axis in global coordinates (alternatively in body0 local coordinates) for reference configuration of bodies; all markers, markerRotation and other quantities are automatically computed
@@ -772,7 +772,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidBodyAs
 (sec-rigidbodyutilities-addprismaticjoint)=
 ## Function: AddPrismaticJoint
 
-[`AddPrismaticJoint(mbs, body0, body1, point, axis, useGlobalFrame = True, showJoint = True, axisRadius = 0.1, axisLength = 0.4)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1734)
+[`AddPrismaticJoint(mbs, body0, body1, point, axis, useGlobalFrame = True, showJoint = True, axisRadius = 0.1, axisLength = 0.4)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1731)
 
 - **DEPRECATED** (since 1.11.0, removed in 2029): use mbs.CreatePrismaticJoint
 - **function description**: DEPRECATED (use MainSystem function instead): add prismatic joint between two bodies; definition of joint position and axis in global coordinates (alternatively in body0 local coordinates) for reference configuration of bodies; all markers, markerRotation and other quantities are automatically computed
@@ -1139,7 +1139,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollower
   - `minimumImpactVelocity`: the lower bound of the impact velocity of the impact models (connector: minimumImpactVelocity)
   - `dynamicFriction`: the dry friction force or torque when sliding (connector: dynamicFrictionForce)
   - `staticFriction`: the static friction offset, added to dynamicFriction at rest (connector: staticFrictionOffsetForce)
-  - `viscousFriction`: the viscous friction factor when sliding, with dynamicFriction, staticFriction or frictionProportionalZone; alone it is the damping (connector: viscousFrictionFactor)
+  - `viscousFriction`: the viscous friction factor when sliding; without dry friction and with frictionProportionalZone=0 a damping on the joint velocity (connector: viscousFrictionFactor)
   - `exponentialDecayStatic`: the velocity of the exponential decay of staticFriction (connector: exponentialDecayStatic)
   - `frictionProportionalZone`: 0 for the bristle model with stickingStiffness (for implicit solvers), else the regularized friction of this velocity zone (connector: frictionProportionalZone)
   - `stickingStiffness`: the stiffness of the bristle model when sticking, larger than 0 with dry friction and frictionProportionalZone=0 (connector: stickingStiffness)
@@ -1159,7 +1159,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollower
 (sec-rigidbodyutilities-jointaxisfeatures-haslimits)=
 ### Class function: HasLimits
 
-[`HasLimits(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1377)
+[`HasLimits(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1374)
 
 - **class function description**: True, if the axis has a limit on one side or on both
 
@@ -1167,7 +1167,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollower
 (sec-rigidbodyutilities-jointaxisfeatures-hasservo)=
 ### Class function: HasServo
 
-[`HasServo(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1381)
+[`HasServo(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1378)
 
 - **class function description**: True, if the axis has a servo constraint, by servoOffsetUserFunction
 
@@ -1175,7 +1175,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollower
 (sec-rigidbodyutilities-jointaxisfeatures-hasconnector)=
 ### Class function: HasConnector
 
-[`HasConnector(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1385)
+[`HasConnector(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1382)
 
 - **class function description**: True, if the axis needs the ObjectConnectorCoordinateSpringDamperExt: a spring-damper, limits, backlash or friction
 
@@ -1183,7 +1183,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollower
 (sec-rigidbodyutilities-jointaxisfeatures-numberofdatacoordinates)=
 ### Class function: NumberOfDataCoordinates
 
-[`NumberOfDataCoordinates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1391)
+[`NumberOfDataCoordinates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1388)
 
 - **class function description**: the size of the data node of the connector, 0 if it needs none: 3 for the bristle friction or the limits, 4 with backlash, 6 with an impact model of the limits or the backlash
 
@@ -1191,7 +1191,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollower
 (sec-rigidbodyutilities-jointaxisfeatures-connectorparameters)=
 ### Class function: ConnectorParameters
 
-[`ConnectorParameters(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1402)
+[`ConnectorParameters(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L1399)
 
 - **class function description**: the parameters of the ObjectConnectorCoordinateSpringDamperExt of the axis, as a dict, without its markers and data node: the one place of the mapping of the fields to the item
 

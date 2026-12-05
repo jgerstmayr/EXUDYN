@@ -879,8 +879,8 @@ class Robot:
     def _AddJointConnectors(self, mbs, i, groundMarker, marker, coordinateOffset):
         """the CoordinateSpringDamperExt of link i, with its friction and its end stops, between the coordinate marker of
         its joint and a ground coordinate marker, mapped by erb.JointAxisFeatures as in the Create functions of the
-        joints; returns (friction, endStop), the connector where the link has friction or end stops, else None;
-        coordinateOffset is the value of the marker at the joint coordinate zero"""
+        joints; returns the connector; called only where the link has friction or end stops; coordinateOffset is the
+        value of the marker at the joint coordinate zero"""
         link = self.links[i]
         hasFriction = link.viscousFriction != 0 or link.coulombFriction != 0 #regularized, as the robot is often solved explicitly
         hasEndStops = self.enableEndStops and link.jointLimits is not None
@@ -896,7 +896,7 @@ class Robot:
             parameters['nodeNumber'] = mbs.AddNode(eii.NodeGenericData(numberOfDataCoordinates=nData, initialCoordinates=[0.]*nData))
         connector = mbs.AddObject(eii.CoordinateSpringDamperExt(markerNumbers=[groundMarker, marker], **parameters,
                                                                 visualization=eii.VCoordinateSpringDamperExt(show=False)))
-        return (connector if hasFriction else None, connector if hasEndStops else None)
+        return connector
 
     def GetKinematicChain(self):
         """the kinematics of the robot in C++, an exudyn.cUtilities.KinematicChain of its links, base, tool and gravity
@@ -1375,7 +1375,7 @@ class Robot:
                 and AddSensors act on it as on ObjectKinematicTree
 
         Returns:
-            the function returns a dictionary containing 'nodeBase' and 'objectBase' with a floating base (else None), 'nodeGeneric': generic ODE2 node number ,'objectKinematicTree': the kinematic tree object, 'baseObject': the base object if created, otherwise None, 'jointFrictionList' and 'jointEndStopList': per link the CoordinateSpringDamperExt of the joint, which has its friction and its end stops, where the link has friction, respectively end stops, else None
+            the function returns a dictionary containing 'nodeBase' and 'objectBase' with a floating base (else None), 'nodeGeneric': generic ODE2 node number ,'objectKinematicTree': the kinematic tree object, 'baseObject': the base object if created, otherwise None, 'jointConnectorList': per link the CoordinateSpringDamperExt of the joint, which has its friction and its end stops, where the link has friction or end stops, else None
 
         Note:
             the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate (#3270); PreStepControl and AddSensors act on this model until another one is created
@@ -1556,19 +1556,18 @@ class Robot:
                                           visualization=eii.VObjectKinematicTree(graphicsDataList = graphicsDataList)))
 
         #friction and end stops on the node coordinates, which are relative to the reference configuration (#3270)
-        jointFrictionList = [None]*nLinks
-        jointEndStopList = [None]*nLinks
+        jointConnectorList = [None]*nLinks
         groundMarker = None
         for i in range(nLinks):
             if self._HasJointConnector(i):
                 if groundMarker is None:
                     groundMarker = mbs.AddMarker(eii.MarkerNodeCoordinate(nodeNumber=mbs.AddNode(eii.NodePointGround()), coordinate=0))
                 mCoordinate = mbs.AddMarker(eii.MarkerNodeCoordinate(nodeNumber=nGeneric, coordinate=i))
-                (jointFrictionList[i], jointEndStopList[i]) = self._AddJointConnectors(mbs, i, groundMarker, mCoordinate, -qRef[i])
+                jointConnectorList[i] = self._AddJointConnectors(mbs, i, groundMarker, mCoordinate, -qRef[i])
 
         #return some needed variables for further use
         d = {'nodeGeneric': nGeneric, 'objectKinematicTree': oKT, 'baseObject': baseObject, 'nodeBase': nBase, 'objectBase': None if nBase is None else baseObject,
-             'jointFrictionList': jointFrictionList, 'jointEndStopList': jointEndStopList,
+             'jointConnectorList': jointConnectorList,
              }
         self.modelData = dict(d, modelType='kinematicTree', userItemCreator=userItemCreator, mbs=mbs) #for PreStepControl and AddSensors (#3262, #3270, #3519)
         self._StartControl()
@@ -1594,7 +1593,7 @@ class Robot:
             rigidBodyNodeType: specify node type of rigid body node, e.g., exudyn.NodeType.RotationEulerParameters, etc.
 
         Returns:
-            the function returns a dictionary containing per link nodes and object (body) numbers, 'nodeList', 'bodyList', the object numbers for joints, 'jointList'; unit torque vectors in local coordinates of the bodies to which the torques are applied (unitTorque0List, unitTorque1List); springDamperList contains the spring dampers if defined by PDcontrol of links; 'jointCoordinateMarkerList': per joint the marker of its coordinate (MarkerBodiesRelativeRotationCoordinate or MarkerBodiesRelativeTranslationCoordinate, the absolute joint coordinate), 'jointFrictionList' and 'jointEndStopList': per link the CoordinateSpringDamperExt of the joint, which has its friction and its end stops, where the link has friction, respectively end stops, else None
+            the function returns a dictionary containing per link nodes and object (body) numbers, 'nodeList', 'bodyList', the object numbers for joints, 'jointList'; unit torque vectors in local coordinates of the bodies to which the torques are applied (unitTorque0List, unitTorque1List); springDamperList contains the spring dampers if defined by PDcontrol of links; 'jointCoordinateMarkerList': per joint the marker of its coordinate (MarkerBodiesRelativeRotationCoordinate or MarkerBodiesRelativeTranslationCoordinate, the absolute joint coordinate), 'jointConnectorList': per link the CoordinateSpringDamperExt of the joint, which has its friction and its end stops, where the link has friction or end stops, else None
 
         Note:
             the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate marker (#3270), which needs a baseMarker on a body (e.g. MarkerBodyRigid of the ground); PreStepControl and AddSensors act on this model until another one is created
@@ -1604,8 +1603,7 @@ class Robot:
         bodyList = []           #body number or rigid body for link
         jointList = []          #joint which links to previous link or base
         jointCoordinateMarkerList = [] #the marker of each joint coordinate (#3270)
-        jointFrictionList = [] #the CoordinateSpringDamperExt of the friction of each joint, or None
-        jointEndStopList = [] #the CoordinateSpringDamperExt of the end stops of each joint, or None
+        jointConnectorList = [] #the CoordinateSpringDamperExt of each joint (friction and end stops), or None
         markerList0 = []        #contains n marker numbers per link (=body) which connect to previous/left link
         markerList1 = []        #contains n marker numbers per link (=body) which connect to next/right link
         unitTorque0List = []    #contains unit torque0 (previous/left link) for joint i, should be multiplied with according factor to represent joint torque
@@ -1829,13 +1827,12 @@ class Robot:
             else:
                 mCoordinate = mbs.AddMarker(eii.MarkerBodiesRelativeTranslationCoordinate(**coordinateArgs, axis0=localRotation0 @ jointAxis))
             jointCoordinateMarkerList += [mCoordinate]
-            connectors = (None, None)
+            connector = None
             if self._HasJointConnector(i):
                 if groundMarker is None:
                     groundMarker = mbs.AddMarker(eii.MarkerNodeCoordinate(nodeNumber=mbs.AddNode(eii.NodePointGround()), coordinate=0))
-                connectors = self._AddJointConnectors(mbs, i, groundMarker, mCoordinate, 0.)
-            jointFrictionList += [connectors[0]]
-            jointEndStopList += [connectors[1]]
+                connector = self._AddJointConnectors(mbs, i, groundMarker, mCoordinate, 0.)
+            jointConnectorList += [connector]
 
             
             #end loop over links
@@ -1849,7 +1846,7 @@ class Robot:
              'unitTorque0List': unitTorque0List,
              'unitTorque1List': unitTorque1List,
              'jointCoordinateMarkerList': jointCoordinateMarkerList,
-             'jointFrictionList': jointFrictionList, 'jointEndStopList': jointEndStopList,
+             'jointConnectorList': jointConnectorList,
              'baseObject':baseObject}
         self.modelData = dict(d, modelType='redundant', mbs=mbs) #for PreStepControl and AddSensors (#3270)
         self._StartControl()

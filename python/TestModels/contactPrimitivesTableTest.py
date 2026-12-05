@@ -184,6 +184,27 @@ if not testIsActive:
     SC.visualizationSettings.openGL.light0.shadow = 0.3
     mbs.SolutionViewer()
 
+#the impact model GonthierCarvalhoMartins divides by the coefficient of restitution: 0 is refused when the item is
+#created, and at Assemble also without the range checks of the parameters
+rangeChecks = exu.special.exceptions.parameterRangeChecks
+exu.special.exceptions.parameterRangeChecks = False
+SC2 = exu.SystemContainer()
+mbs2 = SC2.AddSystem()
+nPoint = mbs2.AddNode(NodePoint(referenceCoordinates=[0, 0, 0]))
+mGround = mbs2.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs2.AddNode(NodePointGround()), coordinate=0))
+mPoint = mbs2.AddMarker(MarkerNodeCoordinate(nodeNumber=nPoint, coordinate=0))
+nData = mbs2.AddNode(NodeGenericData(numberOfDataCoordinates=2, initialCoordinates=[0, 0]))
+mbs2.AddObject(ObjectContactCoordinate(markerNumbers=[mGround, mPoint], nodeNumber=nData, contactStiffness=1e4,
+                                       impactModel=exu.ContactImpactModel.GonthierCarvalhoMartins, restitutionCoefficient=0))
+try:
+    mbs2.Assemble()
+    refused = False
+except Exception as e:
+    refused = 'restitutionCoefficient must be larger than 0' in str(e)
+exu.special.exceptions.parameterRangeChecks = rangeChecks
+exu.Print('restitutionCoefficient=0 with GonthierCarvalhoMartins refused:', refused)
+checks += [refused]
+
 u = sum(checks) + sum(mbs.GetObjectOutputBody(b, exu.OutputVariableType.Position)[2] for b in bodies)
 exu.Print('checks:', checks)
 exu.Print('solution of contactPrimitivesTableTest=', u)

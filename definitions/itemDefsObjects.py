@@ -10148,6 +10148,10 @@ definitions.append(ItemDefinition(
 
       This case is perfectly suited for implicit integration, as it includes special switching variables that help to avoid numerical problems due to switching (e.g., between stick and slip) during a Newton iteration. In this case, a so-called bristle model is used, which requires the nodeNumber (data node) to be defined by a NodeGenericData. In case of sticking, the sticking force results from a spring-damper model with the parameters $k_\mu$ (`stickingStiffness`) and $d_\mu$ (`stickingDamping`), which resolves sticking very well. The last sticking position is tracked, which allows to change between stick and slip; however, transition means a reduction of accuracy and requires additional computation of system Jacobians and Newton or discontinuous iterations. This case includes a PostNewton iteration to switch between stick and slip.
 
+    - CASE 3: `frictionProportionalZone == 0` without dry friction ($f_{\mu,\mathrm{d}} = f_{\mu,\mathrm{so}} = 0$):
+      the viscous friction alone acts as a damping, $f_\mathrm{friction} = f_{\mu,\mathrm{v}}\, v$, without data node
+      and without switching.
+
     #### Data coordinates
 
     The bristle friction, the limit stops and the backlash keep their switching states in the data node, a
@@ -10402,7 +10406,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TReal, destination=DestComp+DestParam,
             pythonName='viscousFrictionFactor',
             defaultValue=0.,
-            description=r"""$f_{\mu,\mathrm{v}}$viscous friction factor [SI:N s/m]: the friction force part proportional to the relative velocity, acting against it in the sliding case"""),
+            description=r"""$f_{\mu,\mathrm{v}}$viscous friction factor [SI:N s/m]: the friction force part proportional to the relative velocity, acting against it in the sliding case; without dry friction and with frictionProportionalZone = 0, a damping on the relative velocity"""),
         ItemParameter(type=TReal, destination=DestComp+DestParam,
             pythonName='fViscousFriction',
             deprecated=Deprecated('1.12.258', 2031),

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  07:47:57 (last modified)
+* @date         2026-12-05  02:15:16 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -44,7 +44,7 @@ public: // AUTO:
     Real stickingStiffness;                       //!< AUTO: must be >= 0; stiffness of bristles in sticking case  [SI:N/m]
     Real stickingDamping;                         //!< AUTO: must be >= 0; damping of bristles in sticking case  [SI:N/(m/s)]
     Real exponentialDecayStatic;                  //!< AUTO: must be > 0; relative velocity for exponential decay of static friction offset force [SI:m/s] against relative velocity; at \f$\Delta v = v_\mathrm{exp}\f$, the static friction offset force is reduced to 36.8\%
-    Real viscousFrictionFactor;                   //!< AUTO: viscous friction factor [SI:N s/m]: the friction force part proportional to the relative velocity, acting against it in the sliding case
+    Real viscousFrictionFactor;                   //!< AUTO: viscous friction factor [SI:N s/m]: the friction force part proportional to the relative velocity, acting against it in the sliding case; without dry friction and with frictionProportionalZone = 0, a damping on the relative velocity
     Real frictionProportionalZone;                //!< AUTO: must be >= 0; if non-zero, a regularized Stribeck model is used, regularizing friction force around zero velocity - leading to zero friction force in case of zero velocity; this does not require a data node at all; if zero, the bristle model is used, which requires a data node which contains previous friction state and last sticking position
     Real limitStopsUpper;                         //!< AUTO: upper (maximum) value [SI:m] of coordinate before limit is activated; defined relative to the two marker coordinates
     Real limitStopsLower;                         //!< AUTO: lower (minimum) value [SI:m] of coordinate before limit is activated; defined relative to the two marker coordinates

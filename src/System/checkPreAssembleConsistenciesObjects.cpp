@@ -296,6 +296,18 @@ bool MainObjectConnectorLinearSpringDamper::CheckPreAssembleConsistency(const Ma
     return true;
 }
 
+//! the impact model GonthierCarvalhoMartins divides by the coefficient of restitution: refused at 0 (#3898)
+template<class TParameters>
+bool CheckRestitutionOfImpactModel(const TParameters& parameters, const STDstring& itemName, STDstring& errorString)
+{
+	if (parameters.restitutionCoefficient <= 0. && parameters.impactModel == ContactImpactModel::GonthierCarvalhoMartins)
+	{
+		errorString = itemName + ": restitutionCoefficient must be larger than 0 for the impactModel GonthierCarvalhoMartins, which divides by it";
+		return false;
+	}
+	return true;
+}
+
 bool MainObjectConnectorCoordinateSpringDamperExt::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
     CObjectConnectorCoordinateSpringDamperExt* cObject = (CObjectConnectorCoordinateSpringDamperExt*)GetCObject();
@@ -364,11 +376,7 @@ bool MainObjectConnectorCoordinateSpringDamperExt::CheckPreAssembleConsistency(c
     }
 
     if (!IsInRange(errorString, parameters.restitutionCoefficient, 0., 1., "ObjectConnectorCoordinateSpringDamperExt: ", "restitutionCoefficient")) { return false; }
-    if (parameters.restitutionCoefficient == 0. && parameters.impactModel == ContactImpactModel::GonthierCarvalhoMartins)
-    {
-        errorString = "ObjectConnectorCoordinateSpringDamperExt: restitutionCoefficient must be larger than 0 for the impactModel GonthierCarvalhoMartins";
-        return false;
-    }
+    if (!CheckRestitutionOfImpactModel(parameters, "ObjectConnectorCoordinateSpringDamperExt", errorString)) { return false; }
     if (!IsInRange(errorString, (Index)parameters.impactModel, 0, 2, "ObjectConnectorCoordinateSpringDamperExt: ", "impactModel")) { return false; }
 
     if (parameters.useLimitStops && parameters.limitStopsLower > parameters.limitStopsUpper)
@@ -706,6 +714,7 @@ bool MainObjectContactConvexRoll::CheckPreAssembleConsistency(const MainSystem& 
 
 bool MainObjectContactCoordinate::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactCoordinate*)GetCObject())->GetParameters(), "ObjectContactCoordinate", errorString)) { return false; }
 	//check for valid node number already done prior to this function
 	CObjectContactCoordinate* cObject = (CObjectContactCoordinate*)GetCObject();
 	Index node = cObject->GetNodeNumber(0);
@@ -778,6 +787,7 @@ bool MainObjectContactFrictionCircleCable2D::CheckPreAssembleConsistency(const M
 
 bool MainObjectContactSphereSphere::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactSphereSphere*)GetCObject())->GetParameters(), "ObjectContactSphereSphere", errorString)) { return false; }
 	CObjectContactSphereSphere* cObject = (CObjectContactSphereSphere*)GetCObject();
 	Index node = cObject->GetNodeNumber(0);
 
@@ -846,6 +856,7 @@ bool MainObjectContactSphereSphere::CheckPreAssembleConsistency(const MainSystem
 
 bool MainObjectContactSphereTorus::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactSphereTorus*)GetCObject())->GetParameters(), "ObjectContactSphereTorus", errorString)) { return false; }
 	CObjectContactSphereTorus* cObject = (CObjectContactSphereTorus*)GetCObject();
 	Index node = cObject->GetNodeNumber(0);
 
@@ -932,6 +943,7 @@ bool MainObjectContactSphereTorus::CheckPreAssembleConsistency(const MainSystem&
 
 bool MainObjectContactSphereTriangle::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactSphereTriangle*)GetCObject())->GetParameters(), "ObjectContactSphereTriangle", errorString)) { return false; }
 	CObjectContactSphereTriangle* cObject = (CObjectContactSphereTriangle*)GetCObject();
 	Index node = cObject->GetNodeNumber(0);
 
@@ -1010,6 +1022,7 @@ bool MainObjectContactSphereTriangle::CheckPreAssembleConsistency(const MainSyst
 
 bool MainObjectContactSphereCylinder::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactSphereCylinder*)GetCObject())->GetParameters(), "ObjectContactSphereCylinder", errorString)) { return false; }
 	CObjectContactSphereCylinder* cObject = (CObjectContactSphereCylinder*)GetCObject();
 	Index node = cObject->GetNodeNumber(0);
 
@@ -1109,6 +1122,7 @@ bool CheckPreAssembleContactCylinder(const MainSystem& mainSystem, const TCObjec
 
 bool MainObjectContactCylinderCylinder::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactCylinderCylinder*)GetCObject())->GetParameters(), "ObjectContactCylinderCylinder", errorString)) { return false; }
 	const CObjectContactCylinderCylinder* cObject = (const CObjectContactCylinderCylinder*)GetCObject();
 	const auto& parameters = cObject->GetParameters();
 	for (Index i = 0; i < 2; i++)
@@ -1147,6 +1161,7 @@ bool MainObjectContactCylinderCylinder::CheckPreAssembleConsistency(const MainSy
 
 bool MainObjectContactCylinderTriangle::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactCylinderTriangle*)GetCObject())->GetParameters(), "ObjectContactCylinderTriangle", errorString)) { return false; }
 	const CObjectContactCylinderTriangle* cObject = (const CObjectContactCylinderTriangle*)GetCObject();
 	const auto& points = cObject->GetParameters().trianglePoints;
 	if (points.NumberOfItems() != 3)
@@ -1234,6 +1249,7 @@ bool CheckConvexShape(const Matrix& points, const MatrixI& triangles, const STDs
 
 bool MainObjectContactConvexConvex::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactConvexConvex*)GetCObject())->GetParameters(), "ObjectContactConvexConvex", errorString)) { return false; }
 	const CObjectContactConvexConvex* cObject = (const CObjectContactConvexConvex*)GetCObject();
 	const auto& parameters = cObject->GetParameters();
 	if (!CheckConvexShape(parameters.points0, parameters.triangles0, "0", errorString)) { return false; }
@@ -1254,6 +1270,7 @@ bool MainObjectContactConvexConvex::CheckPreAssembleConsistency(const MainSystem
 
 bool MainObjectContactPrimitiveConvex::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactPrimitiveConvex*)GetCObject())->GetParameters(), "ObjectContactPrimitiveConvex", errorString)) { return false; }
 	const CObjectContactPrimitiveConvex* cObject = (const CObjectContactPrimitiveConvex*)GetCObject();
 	const auto& parameters = cObject->GetParameters();
 	STDstring itemName = "ObjectContactPrimitiveConvex: ";
@@ -1286,6 +1303,7 @@ bool CheckConeShape(const Vector2D& radii, Real length, const STDstring& itemNam
 
 bool MainObjectContactConeCone::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactConeCone*)GetCObject())->GetParameters(), "ObjectContactConeCone", errorString)) { return false; }
 	const CObjectContactConeCone* cObject = (const CObjectContactConeCone*)GetCObject();
 	const auto& parameters = cObject->GetParameters();
 	if (!CheckConeShape(parameters.conesRadii0, parameters.conesLengths[0], "ObjectContactConeCone", "cone 0", errorString)) { return false; }
@@ -1301,6 +1319,7 @@ bool MainObjectContactConeCone::CheckPreAssembleConsistency(const MainSystem& ma
 
 bool MainObjectContactConeTriangle::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactConeTriangle*)GetCObject())->GetParameters(), "ObjectContactConeTriangle", errorString)) { return false; }
 	const CObjectContactConeTriangle* cObject = (const CObjectContactConeTriangle*)GetCObject();
 	const auto& parameters = cObject->GetParameters();
 	if (!CheckConeShape(parameters.coneRadii, parameters.coneLength, "ObjectContactConeTriangle", "the cone", errorString)) { return false; }
@@ -2373,6 +2392,7 @@ bool MainObjectJointCurve2D::CheckPreAssembleConsistency(const MainSystem& mainS
 
 bool MainObjectContactSphereSurface::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactSphereSurface*)GetCObject())->GetParameters(), "ObjectContactSphereSurface", errorString)) { return false; }
 	CObjectContactSphereSurface* cObject = (CObjectContactSphereSurface*)GetCObject();
 	const CSystemData& data = mainSystem.GetCSystem().GetSystemData();
 	Index dataNodeNumber = cObject->GetNodeNumber(0);
@@ -2418,6 +2438,7 @@ bool MainObjectContactSphereSurface::CheckPreAssembleConsistency(const MainSyste
 
 bool MainObjectContactSphereCurve::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactSphereCurve*)GetCObject())->GetParameters(), "ObjectContactSphereCurve", errorString)) { return false; }
 	CObjectContactSphereCurve* cObject = (CObjectContactSphereCurve*)GetCObject();
 	const CSystemData& data = mainSystem.GetCSystem().GetSystemData();
 	Index dataNodeNumber = cObject->GetNodeNumber(0);
@@ -2462,6 +2483,7 @@ bool MainObjectContactSphereCurve::CheckPreAssembleConsistency(const MainSystem&
 
 bool MainObjectContactCurveTriangle::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactCurveTriangle*)GetCObject())->GetParameters(), "ObjectContactCurveTriangle", errorString)) { return false; }
 	CObjectContactCurveTriangle* cObject = (CObjectContactCurveTriangle*)GetCObject();
 	const CSystemData& data = mainSystem.GetCSystem().GetSystemData();
 	const ArrayIndex& markers = cObject->GetMarkerNumbers();
@@ -2528,6 +2550,7 @@ static bool CheckSurfacePointsDataNode(const MainSystem& mainSystem, Index dataN
 
 bool MainObjectContactCurveSurface::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactCurveSurface*)GetCObject())->GetParameters(), "ObjectContactCurveSurface", errorString)) { return false; }
 	CObjectContactCurveSurface* cObject = (CObjectContactCurveSurface*)GetCObject();
 	const CSystemData& data = mainSystem.GetCSystem().GetSystemData();
 	const ArrayIndex& markers = cObject->GetMarkerNumbers();
@@ -2551,6 +2574,7 @@ bool MainObjectContactCurveSurface::CheckPreAssembleConsistency(const MainSystem
 
 bool MainObjectContactSurfaceSurface::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactSurfaceSurface*)GetCObject())->GetParameters(), "ObjectContactSurfaceSurface", errorString)) { return false; }
 	CObjectContactSurfaceSurface* cObject = (CObjectContactSurfaceSurface*)GetCObject();
 	const CSystemData& data = mainSystem.GetCSystem().GetSystemData();
 	const ArrayIndex& markers = cObject->GetMarkerNumbers();
@@ -2577,6 +2601,7 @@ bool MainObjectContactSurfaceSurface::CheckPreAssembleConsistency(const MainSyst
 
 bool MainObjectContactCircleCurve::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactCircleCurve*)GetCObject())->GetParameters(), "ObjectContactCircleCurve", errorString)) { return false; }
 	CObjectContactCircleCurve* cObject = (CObjectContactCircleCurve*)GetCObject();
 	const CSystemData& data = mainSystem.GetCSystem().GetSystemData();
 	Index dataNodeNumber = cObject->GetNodeNumber(0);
@@ -2623,6 +2648,7 @@ bool MainObjectContactCircleCurve::CheckPreAssembleConsistency(const MainSystem&
 
 bool MainObjectContactCurveCurve::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
+	if (!CheckRestitutionOfImpactModel(((const CObjectContactCurveCurve*)GetCObject())->GetParameters(), "ObjectContactCurveCurve", errorString)) { return false; }
 	CObjectContactCurveCurve* cObject = (CObjectContactCurveCurve*)GetCObject();
 	const CSystemData& data = mainSystem.GetCSystem().GetSystemData();
 	const CObjectContactCurveCurveParameters& parameters = cObject->GetParameters();

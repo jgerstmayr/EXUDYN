@@ -154,9 +154,16 @@ deflection2 = mbs.GetNodeOutput(nTip, exu.OutputVariableType.Displacement)[2]
 exu.Print('materialHandlesTest: deflections', deflection1, deflection2)
 Check(deflection1 < 0 and abs(deflection2/deflection1 - 0.5) < 1e-3, 'twice the stiffness, half the deflection')
 
-#a handle of a reset system
+#a handle of a reset system, and a group kept over the reset; the new material with the same number stays unchanged
+steelDamping = mSteel.damping
 mbs.Reset()
 Check(Refused(lambda: mSteel.density, exu.ExudynValueError), 'a handle of a reset system')
+mNew = mbs.AddMaterial(MaterialSolidBasic(youngsModulus=1e9, density=1000, damping=LawDampingRayleigh(beta=1e-3)))
+Check(int(mNew) == int(mSteel), 'the new material has the number of the old one')
+Check(Refused(lambda: steelDamping.beta, exu.ExudynValueError), 'a group of a reset system, read')
+def SetBeta(): steelDamping.beta = 5.
+Check(Refused(SetBeta, exu.ExudynValueError), 'a group of a reset system, written')
+Check(mNew.damping.beta == 1e-3, 'the new material is not changed by the old group')
 
 exu.Print('materialHandlesTest: failed checks', errors)
 exu.sys['testResult'] = deflection1 + deflection2 + errors

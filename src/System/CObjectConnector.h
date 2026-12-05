@@ -241,9 +241,6 @@ public:
 	virtual Real PostNewtonStep(const MarkerDataStructure& markerDataCurrent, PostNewtonFlags::Type& flags, Real& recommendedStepSize) { return 0; };
 	//virtual Real PostNewtonStep(const MarkerDataStructure& markerDataStartOfStep, const MarkerDataStructure& markerDataCurrent) { return 0; };
 
-	//! function called after discontinuous iterations have been completed for one step (e.g. to finalize history variables and set initial values for next step)
-	virtual void PostDiscontinuousIterationStep() {};
-
 	//! the segment of the curve marker localMarker that the connector uses, which selects its coordinates; invalid: all
 	virtual Index GetCurveSegment(Index localMarker) const { return EXUstd::InvalidIndex; }
 
