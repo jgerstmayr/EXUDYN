@@ -88,3 +88,6 @@ mbs.SolveDynamic()
 #the body is held 0.3 along x of the ground
 exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)[0] #0.3
 ```
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointAxisFeaturesMarkersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointAxisFeaturesMarkersTest.py) (TM)

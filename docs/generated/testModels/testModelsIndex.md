@@ -359,7 +359,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`sensorBodyForceFFRFTest.py <sensorBodyForceFFRFTest>` | The forces on an FFRF body and on a superelement by SensorBody: Force and Torque of the reference frame, and ... |
 | {doc}`sensorBodyForceMassPointTest.py <sensorBodyForceMassPointTest>` | The force on a mass point by SensorBody with the output Force: the items acting on its coordinates, selected by ... |
 | {doc}`sensorBodyForceRigidBodyTest.py <sensorBodyForceRigidBodyTest>` | The force and the torque on a rigid body by SensorBody with the outputs Force, Torque, ForceLocal and TorqueLocal: the ... |
-| {doc}`sensorContinuousRotationTest.py <sensorContinuousRotationTest>` | The rotation of bodies and joints over several turns, measured by sensors with the output RotationVector: (a) a disc on ... |
+| {doc}`sensorRotationVectorTest.py <sensorRotationVectorTest>` | The rotation of bodies and joints over several turns, measured by sensors with the output RotationVector: (a) a disc on ... |
 | {doc}`sensorUserFunctionItemsTest.py <sensorUserFunctionItemsTest>` | SensorUserFunction with itemNumbers (#2977): the user function gets the item numbers instead of sensor numbers and ... |
 | {doc}`sensorUserFunctionTest.py <sensorUserFunctionTest>` | Test sensor with user function |
 | {doc}`serialRobotMultiTurnTest.py <serialRobotMultiTurnTest>` | Two UR5 robots in redundant coordinates whose first axis turns twice and whose last axis three times, a shorter run of ... |

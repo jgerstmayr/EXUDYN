@@ -2,10 +2,14 @@
   "number": 3902,
   "title": "SensorIndex.SetStoredData, the counterpart of GetStoredData",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "LOW",
   "description": "mbs.SetSensorStoredData is reached through the sensor index as well, as GetValues and GetStoredData are.",
   "dateRaised": "2026-12-05",
-  "deadline": "2027-06-03"
+  "deadline": "2027-06-03",
+  "dateResolved": "2026-12-05 03:06",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "sensor.SetStoredData(index, row) sets or appends a row of the stored data of a sensor, as mbs.SetSensorStoredData.",
+  "resolvedInVersion": "1.14.131"
 }

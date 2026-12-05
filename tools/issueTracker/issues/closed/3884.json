@@ -11,6 +11,6 @@
   "dateResolved": "2026-12-04 17:10",
   "resolvedAuthor": "Claude-JG",
   "file": "python/exudyn/robotics/roboticsCore.py",
-  "releaseNotes": "Robots: the friction and the end stops of a joint are one ObjectConnectorCoordinateSpringDamperExt, its parameters mapped by JointAxisFeatures as in the Create functions of the joints; jointFrictionList and jointEndStopList hold it.",
+  "releaseNotes": "Robots: the friction and the end stops of a joint are one ObjectConnectorCoordinateSpringDamperExt, its parameters mapped by JointAxisFeatures as in the Create functions of the joints; jointConnectorList of the robot model holds it (#3899).",
   "resolvedInVersion": "1.14.113"
 }

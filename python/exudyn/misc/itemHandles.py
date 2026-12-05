@@ -24,7 +24,7 @@ from exudyn.misc.extensionRegistry import extends
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
     'ItemVisualization', 'CreateInfo', 'StoreCreateInfo', 'HandleGetItemDict', 'HandleGetOutput', 'HandleGetOutputBody', 'HandleGetValues',
-    'HandleGetStoredData', 'HandleInspect', 'HandleComputeItem',
+    'HandleGetStoredData', 'HandleSetStoredData', 'HandleInspect', 'HandleComputeItem',
     ]
 
 #the kind of each index class: the word of the MainSystem functions
@@ -36,15 +36,19 @@ class ItemVisualization:
     """The visualization parameters of an item handle as attributes: oBody.visualization.show is the parameter
     'Vshow' of mbs.GetObjectParameter; an unknown name raises AttributeError with the names of the item;
     dict(oBody.visualization) gives the visualization parameters without their prefix V."""
-    __slots__ = ('_handle', '_ids', '_get', '_set')
+    __slots__ = ('_handle', '_ids', '_kind')
 
     def __init__(self, handle):
-        kind = _kinds[type(handle)]
-        mbs = handle.mainSystem
         object.__setattr__(self, '_handle', handle)
         object.__setattr__(self, '_ids', getattr(_itemInterface, handle.typeName).parameterIDs)
-        object.__setattr__(self, '_get', getattr(mbs, 'Get' + kind + 'Parameter'))
-        object.__setattr__(self, '_set', getattr(mbs, 'Set' + kind + 'Parameter'))
+        object.__setattr__(self, '_kind', _kinds[type(handle)])
+
+    def _get(self, handle, parameterID):
+        #the system through the handle at every access, which raises after a reset
+        return getattr(handle.mainSystem, 'Get' + self._kind + 'Parameter')(handle, parameterID)
+
+    def _set(self, handle, parameterID, value):
+        getattr(handle.mainSystem, 'Set' + self._kind + 'Parameter')(handle, parameterID, value)
 
     def _Names(self):
         return [name[1:] for name in vars(self._ids) if name.startswith('V')]
@@ -219,6 +223,22 @@ def HandleGetStoredData(self) -> Any:
         :Any: a numpy array, the time in the first column and the values in the others
     """
     return self.mainSystem.GetSensorStoredData(self)
+
+
+@extends(exu.SensorIndex, 'SetStoredData')
+def HandleSetStoredData(self, index, row) -> None:
+    """set a row of the data the sensor stores internally (storeInternal=True), as mbs.SetSensorStoredData(sensor,
+    index, row)
+
+    Args:
+        index: the row, counted as for a Python list; -1 is the last row; an index at or beyond the end (or -1 without
+            rows) appends the row
+        row: [time, value0, value1, ...], as GetStoredData() returns the rows
+
+    Returns:
+        :None: nothing
+    """
+    self.mainSystem.SetSensorStoredData(self, index, row)
 
 
 @extends(exu.NodeIndex, 'Inspect')

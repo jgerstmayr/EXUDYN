@@ -73,7 +73,7 @@ pb.AddDocu(r"""| attribute or function | gives |
 | `GetItemDict()` | the dict of the item, as `mbs.GetObject(o)`, `mbs.GetNode(n)`, ...; for an object `GetItemDict(addGraphicsData=True)` adds the graphics data |
 | `dict(o)` | the attributes of the handle: `typeName`, the parameters, `visualization` as a dict of the visualization parameters without `V`, and `createInfo`; `dict(o.visualization)` the visualization parameters alone |
 | `GetOutput(variableType)`, `GetOutputBody(variableType, localPosition)` | the output of a node, an object or a marker; `GetOutputBody` for a body |
-| `GetValues()`, `GetStoredData()` | the values of a sensor or a load; the data a sensor stored with `storeInternal=True` |
+| `GetValues()`, `GetStoredData()`, `SetStoredData(index, row)` | the values of a sensor or a load; the data a sensor stored with `storeInternal=True`, and a row of it set, as `mbs.SetSensorStoredData` |
 | `Inspect(what)`, `ComputeItem(what)` | as `mbs.Inspect(o, what)` and `mbs.ComputeItem(o, what)` |""")
 
 pb.AddDocu(r"""A handle is iterable over its attributes, which `dict(o)` uses; so `hasattr(o, '__iter__')` is true for an index,
@@ -91,8 +91,8 @@ handle of the material. Its parameters are attributes, and each group (`damping`
 `viscoelasticity`) is an attribute object with the parameters of its law. Reading and writing go through
 `mbs.GetMaterialParameter` and `mbs.SetMaterialParameter`, so a change acts in the next evaluation, also during a
 simulation. A group is not assigned as a whole: set its parameters, or give its dict to
-`mbs.SetMaterialParameter(m, 'damping', {...})` or `mbs.ModifyMaterial`. A group object, `mSteel.damping`, is used at
-once: kept over `mbs.Reset()` it is not checked, the material handle is. `dict(mSteel)` and `dict(mSteel.damping)` give
+`mbs.SetMaterialParameter(m, 'damping', {...})` or `mbs.ModifyMaterial`. A group object, `mSteel.damping`, reaches
+the system through its material handle, so that one kept over `mbs.Reset()` raises as the handle does. `dict(mSteel)` and `dict(mSteel.damping)` give
 the attributes with `typeName`; `mSteel.GetItemDict()` gives the dict of `mbs.GetMaterial`. The parameter IDs have a
 nested class per group, and `group` is the ID of the whole group.""",
            section='Material handles', sectionLevel=2, sectionLabel='sec:materialHandles')

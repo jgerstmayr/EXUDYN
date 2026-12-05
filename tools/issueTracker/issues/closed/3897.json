@@ -2,10 +2,14 @@
   "number": 3897,
   "title": "ObjectConnectorCoordinateSpringDamperExt: viscousFrictionFactor acts also without dry friction",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "FIX",
   "effort": "LOW",
   "description": "The viscous friction of the connector was computed only inside the dry friction law, so viscousFrictionFactor alone (without dynamic friction and with frictionProportionalZone=0) had no effect; it acts now as a force proportional to the velocity, and JointAxisFeatures no longer refuses viscousFriction alone.",
   "dateRaised": "2026-12-05",
-  "deadline": "2027-06-03"
+  "deadline": "2027-06-03",
+  "dateResolved": "2026-12-05 03:06",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "viscousFrictionFactor of ObjectConnectorCoordinateSpringDamperExt acts without dry friction as a damping on the relative velocity (before, it gave no force then); JointAxisFeatures(viscousFriction=...) alone is accepted.",
+  "resolvedInVersion": "1.14.126"
 }

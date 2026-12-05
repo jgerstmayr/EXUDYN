@@ -10,6 +10,6 @@
   "deadline": "2027-05-29",
   "dateResolved": "2026-11-30 07:49",
   "resolvedAuthor": "Claude-JG",
-  "releaseNotes": "SensorNode, SensorObject, SensorBody, SensorKinematicTree and SensorMarker with outputVariableType Rotation and continuousRotation=True continue each component beyond +-pi from the value of their last write; mbs.SetSensorContinuousReference sets the value to continue from; the item must turn less than pi between two writes, a larger change gives a warning.",
+  "releaseNotes": "Replaced before a release by the output variable RotationVector of the sensors (#3824); the sensor option continuousRotation and mbs.SetSensorContinuousReference do not exist.",
   "resolvedInVersion": "1.14.38"
 }

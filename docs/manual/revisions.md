@@ -135,6 +135,13 @@ The development versions after 1.14.6, which lead to 1.15.
   inconsistent ones, and `projectInitialVelocities` moves the velocities to the offset velocity instead of to zero.
 - **The values of `OutputVariableType.UserType0` to `UserType3`** are the bits 43 to 46 (#3824), the last ones of
   the enum, after the new `RotationVector`; their names and the names a script gives them are unchanged.
+- **The robot models give `jointConnectorList`** (#3899): `Robot.CreateKinematicTree` and
+  `Robot.CreateRedundantCoordinateMBS` return per link the one `ObjectConnectorCoordinateSpringDamperExt` with the
+  friction and the end stops of the joint, or None; the keys `jointFrictionList` and `jointEndStopList`, which held the
+  same connector twice, are removed.
+- **`viscousFrictionFactor` of `ObjectConnectorCoordinateSpringDamperExt` acts without dry friction** (#3897): with
+  `frictionProportionalZone=0` and no dry friction it is a damping on the relative velocity; before, it gave no force
+  then. `JointAxisFeatures(viscousFriction=...)` alone is accepted.
 - **The contact drawing settings are in `visualizationSettings.contact.show` and `contact.color`** (#3852): the
   switches `showContactForces`, `showContactForcesValues`, `showSurfaceNormals`, `showSearchTree`,
   `showSearchTreeCells` and `showBoundingBoxes` of `contact` are `contact.show.forces`, `forceValues`,
@@ -209,10 +216,11 @@ The development versions after 1.14.6, which lead to 1.15.
   relative to J0), `SensorBody`, `SensorKinematicTree` and `SensorMarker` is the rotation vector of the item,
   continued from the last stored row, so that a joint or a body is followed over several turns; it needs
   `storeInternal=True`, and the item must turn less than half a turn between two writes. `mbs.SetSensorStoredData`
-  sets or appends a row of the stored data, e.g. the start of a joint after two turns. How to measure, drive and
+  sets or appends a row of the stored data, e.g. the start of a joint after two turns, also through the sensor index,
+  `sensor.SetStoredData(index, row)` (#3902). How to measure, drive and
   control the rotation of a joint over several turns, with `MarkerBodiesRelativeRotationCoordinate` and
   `ObjectConnectorTorsionalSpringDamper` with a data node: {ref}`sec-joint-rotations`
-  ([sensorContinuousRotationTest.py](../../python/TestModels/sensorContinuousRotationTest.py)).
+  ([sensorRotationVectorTest.py](../../python/TestModels/sensorRotationVectorTest.py)).
 - **The eigenvalues of a steady motion** (#3811): `mbs.ComputeLinearizedMotion` linearizes about the motion of the
   initial state, e.g. a vehicle or a bicycle at constant speed, also with constraints on velocity level, and leaves
   out the cyclic coordinates and the neighbouring steady motions, see {ref}`sec-solver-linearizedmotion`
@@ -341,14 +349,16 @@ The development versions after 1.14.6, which lead to 1.15.
   `AddJointAxisFeatures` of `exudyn.misc.mainSystemExtensions` adds them to a joint built otherwise (#3886).
   `Examples/jointAxisFeatures.py`: a door against a stop on one side, an arm on a PD servo with backlash and friction,
   a pendulum on a universal joint. A joint given by rigid markers in `itemNumbers` takes `axisFeatures` too, also on a
-  marker of a superelement or of a node (#3887).
+  marker of a superelement or of a node (#3887). `Examples/robotics/serialRobotBacklashFriction.py`: a four-axis robot
+  with backlash, dry friction and PD servos through `JointAxisFeatures` on a blended trajectory, the desired and the
+  real joint angles and velocities and the tracking errors in the renderer scopes (#3903).
 - **`MarkerRelativeRotationCoordinate` and `MarkerRelativeTranslationCoordinate`** (#3887): the rotation and the
   translation of one rigid marker relative to another as a coordinate marker, as `MarkerBodiesRelativeRotationCoordinate`
   and `MarkerBodiesRelativeTranslationCoordinate` give them between two bodies; on any rigid marker - of a body, a
   node, a superelement, a kinematic tree
   ([jointAxisFeaturesMarkersTest.py](../../python/TestModels/jointAxisFeaturesMarkersTest.py)).
 - **Robots**: the friction and the end stops of a joint are one `ObjectConnectorCoordinateSpringDamperExt` (#3884),
-  in `jointFrictionList` and `jointEndStopList` of the model, mapped as `JointAxisFeatures`.
+  in `jointConnectorList` of the model, mapped as `JointAxisFeatures`.
 - **The explicit solvers** allocate no memory per step with rigid bodies on Euler parameters, the default node of
   `CreateRigidBody`; long runs no longer warn of memory allocations (#3890).
 - **Surface contacts**: a ball crossing the seam of a sphere patch close to its pole no longer falls through the
@@ -360,6 +370,9 @@ The development versions after 1.14.6, which lead to 1.15.
 
 ### Errors that say more
 
+- **A restitution coefficient of zero** with the impact model `GonthierCarvalhoMartins` (in
+  `ObjectConnectorCoordinateSpringDamperExt` and the contact items) is refused at `Assemble` also with
+  `exu.special.exceptions.parameterRangeChecks=False`; the damping divides by it (#3898).
 - **The explicit solvers stop at coordinates that are not finite** (#3849): a step that gives nan or infinite
   coordinates or velocities - a nan of a load or a user function, a step beyond the stability limit at the minimum step
   size of DOPRI5 - stops `SolveDynamic` with a `SolverError`, as the implicit solvers do; before, the fixed-step solvers

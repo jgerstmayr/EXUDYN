@@ -2,10 +2,14 @@
   "number": 3893,
   "title": "Item indices and material groups refuse access after mbs.Reset or the deletion of the system",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "FIX",
   "effort": "MEDIUM",
   "description": "A material group (and an item index with its attribute access) kept over mbs.Reset() reads and writes the item or material that has its number now, silently. The handles carry the system and a reset counter; after Reset or after the system is deleted, an attribute access raises with a message that the system was reset; the number itself (int) stays usable. Safety first (maintainer 2026-12-05): the dicts of mbs.GetObject are copies and cannot do this.",
   "dateRaised": "2026-12-05",
-  "deadline": "2027-06-03"
+  "deadline": "2027-06-03",
+  "dateResolved": "2026-12-05 03:06",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "A material group (mSteel.damping) and the visualization of an item handle (oMass.visualization) kept over mbs.Reset() raise, as the handles do; before, they read and wrote the item that has their number in the new model.",
+  "resolvedInVersion": "1.14.122"
 }

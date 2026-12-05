@@ -2,10 +2,14 @@
   "number": 3903,
   "title": "A robot with backlash and friction following a blended trajectory, the desired and real motion in scopes",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXAMPLE",
   "effort": "MEDIUM",
   "description": "An example of a serial robot whose joints have JointAxisFeatures with backlash and friction, driven along a trajectory with blending; the desired and the real joint positions and velocities shown in the scopes of the renderer. One test and this example show how sensors of the joint rotation continued over several turns (RotationVector of the relative rotation marker) are added with JointAxisFeatures.",
   "dateRaised": "2026-12-05",
-  "deadline": "2027-06-03"
+  "deadline": "2027-06-03",
+  "dateResolved": "2026-12-05 03:06",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Example robotics/serialRobotBacklashFriction.py: a four-axis robot with backlash, dry friction and PD servos through JointAxisFeatures on a blended trajectory, the desired and real joint angles and velocities and the tracking errors in the renderer scopes.",
+  "resolvedInVersion": "1.14.132"
 }

@@ -6,9 +6,10 @@
 #           and a slider on a prismatic joint, each built with the bodies and with markers (a MarkerBodyRigid turned
 #           against the joint frame, a MarkerNodeRigid), give the same motion; a reduced flexible rotor
 #           (ObjectFFRFreducedOrder) on a revolute joint at a MarkerSuperElementRigid, with a spring, a limit and a
-#           torque, whose joint coordinate follows the rotation of its marker; a disc on a revolute joint with
-#           axisFeatures turns twice, measured over the turns by SensorMarker with Coordinates on the joint
-#           coordinate marker and by SensorObject with RotationVector on the joint.
+#           torque, whose joint coordinate follows the rotation of its marker. The relative coordinate markers between
+#           the MarkerKinematicTreeRigid of a kinematic tree are its joint coordinates, and springs on them act on its
+#           joints. A disc on a revolute joint with axisFeatures turns twice, measured over the turns by SensorMarker
+#           with Coordinates on the joint coordinate marker and by SensorObject with RotationVector on the joint.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-04
@@ -126,7 +127,53 @@ Check(np.abs(angle - rotationZ).max() < 1e-6, 'the joint coordinate of the rotor
 Check(0.5 < angle.max() < 0.55, 'the rotor stops at the limit')
 testResult += float(np.abs(angle).sum())*1e-3
 
-#3) the refusals: a position marker, and a marker added after the relative coordinate marker
+#3) the markers of a kinematic tree: a revolute link about z and a prismatic link along x on the ground; the relative
+#   coordinate markers between the ground and link 0 and between the links are the two joint coordinates, and springs
+#   on them move the tree as springs on its coordinates
+def TreeModel(springsOnMarkers):
+    """a kinematic tree of a revolute and a prismatic link with a spring on each joint; returns the joint coordinates and the
+    values of the relative coordinate markers over time"""
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    oGround = mbs.CreateGround()
+    L = 0.6
+    nTree = mbs.AddNode(NodeGenericODE2(referenceCoordinates=[0, 0], initialCoordinates=[0.2, 0.1],
+                                        initialCoordinates_t=[2, -0.5], numberOfODE2Coordinates=2))
+    oTree = mbs.AddObject(ObjectKinematicTree(nodeNumber=nTree, jointTypes=[exu.JointType.RevoluteZ, exu.JointType.PrismaticX],
+                          linkParents=[-1, 0], jointTransformations=exu.Matrix3DList([np.eye(3)]*2),
+                          jointOffsets=exu.Vector3DList([[0, 0, 0], [L, 0, 0]]),
+                          linkInertiasCOM=exu.Matrix3DList([inertia.InertiaCOM()]*2), linkCOMs=exu.Vector3DList([[L/2, 0, 0]]*2),
+                          linkMasses=[inertia.Mass()]*2, gravity=[0, -9.81, 0]))
+    mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=oGround))
+    mLink0 = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oTree, linkNumber=0))
+    mLink0End = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oTree, linkNumber=0, localHT=exu.HT(translation=[L, 0, 0])))
+    mLink1 = mbs.AddMarker(MarkerKinematicTreeRigid(objectNumber=oTree, linkNumber=1))
+    mAngle = mbs.AddMarker(MarkerRelativeRotationCoordinate(markerNumbers=[mGround, mLink0], axis0=[0, 0, 1]))
+    mSlide = mbs.AddMarker(MarkerRelativeTranslationCoordinate(markerNumbers=[mLink0End, mLink1], axis0=[1, 0, 0]))
+    if springsOnMarkers:
+        springMarkers = [mAngle, mSlide]
+    else:
+        springMarkers = [mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nTree, coordinate=i)) for i in range(2)]
+    mFixed = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
+    for (m, k) in zip(springMarkers, [200, 500]):
+        mbs.AddObject(CoordinateSpringDamper(markerNumbers=[mFixed, m], stiffness=k, damping=2))
+    sensors = [mbs.AddSensor(SensorMarker(markerNumber=m, storeInternal=True, outputVariableType=exu.OutputVariableType.Coordinates))
+               for m in [mAngle, mSlide]]
+    sNode = mbs.AddSensor(SensorNode(nodeNumber=nTree, storeInternal=True, outputVariableType=exu.OutputVariableType.Coordinates))
+    mbs.Assemble()
+    mbs.SolveDynamic(Settings(0.5, 1e-3))
+    return (mbs.GetSensorStoredData(sNode)[:, 1:3], np.array([mbs.GetSensorStoredData(s)[:, 1] for s in sensors]).T)
+
+(treeNode, treeMarkers) = TreeModel(False)
+(treeNodeM, treeMarkersM) = TreeModel(True)
+exu.Print('kinematic tree: markers against the joint coordinates', np.abs(treeMarkers - treeNode).max(),
+          ', springs on markers against springs on coordinates', np.abs(treeNodeM - treeNode).max())
+Check(np.abs(treeMarkers - treeNode).max() < 1e-12, 'the relative coordinate markers of a kinematic tree are its joint coordinates')
+Check(np.abs(treeNodeM - treeNode).max() < 1e-10, 'springs on the relative coordinate markers of a kinematic tree act on its joints')
+Check(np.abs(treeNode[:, 0]).max() > 0.2, 'the tree moves')
+testResult += float(np.abs(treeNodeM).sum())*1e-3
+
+#4) the refusals: a position marker, and a marker added after the relative coordinate marker
 mPosition = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround))
 try:
     AddJointAxisFeatures(mbs, 'refused', [oGround, mPosition], [0,0,0], [0,0,0], np.eye(3), np.eye(3), 5, JointAxisFeatures(damping=1))
@@ -143,7 +190,7 @@ try:
 except exu.ExudynError as e:
     Check('added before' in str(e), 'the error says the order: ' + str(e))
 
-#4) the rotation over several turns: a disc on a revolute joint with axisFeatures, built with the bodies and with a
+#5) the rotation over several turns: a disc on a revolute joint with axisFeatures, built with the bodies and with a
 #   marker of the disc, accelerated by a torque through two turns; the joint coordinate (SensorMarker with Coordinates on
 #   createInfo.axisMarkerNumber, continued by the data node of the marker) and the rotation of the joint (SensorObject
 #   with RotationVector, continued from the last stored row) follow the angle beyond +-pi, against the closed form

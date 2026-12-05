@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 119 | 1.14.120 |
+| 1.14 | Parker | 131 | 1.14.132 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,54 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.132** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A robot with backlash and friction following a blended trajectory, the desired and real motion in scopes (#3903)
+  - description: An example of a serial robot whose joints have JointAxisFeatures with backlash and friction, driven along a trajectory with blending; the desired and the real joint positions and velocities shown in the scopes of the renderer. One test and this example show how sensors of the joint rotation continued over several turns (RotationVector of the relative rotation marker) are added with JointAxisFeatures.
+  - **notes:** Example robotics/serialRobotBacklashFriction.py: a four-axis robot with backlash, dry friction and PD servos through JointAxisFeatures on a blended trajectory, the desired and real joint angles and velocities and the tracking errors in the renderer scopes.
+  - date resolved: **2026-12-05 03:06**, date raised: 2026-12-05
+- **1.14.131** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` SensorIndex.SetStoredData, the counterpart of GetStoredData (#3902)
+  - description: mbs.SetSensorStoredData is reached through the sensor index as well, as GetValues and GetStoredData are.
+  - **notes:** sensor.SetStoredData(index, row) sets or appends a row of the stored data of a sensor, as mbs.SetSensorStoredData.
+  - date resolved: **2026-12-05 03:06**, date raised: 2026-12-05
+- **1.14.130** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Tests of MarkerKinematicTreeRigid in the relative coordinate markers and of createInfo after a deletion (#3901)
+  - description: Gaps found by the cleanup review of RG9: the relative coordinate markers between rigid markers of a kinematic tree, and the createInfo of a Create function after one of its items was deleted.
+  - **notes:** Tests of the relative coordinate markers between the markers of a kinematic tree and of createInfo after the deletion of an item.
+  - date resolved: **2026-12-05 03:06**, date raised: 2026-12-05
+- **1.14.129** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` SensorBody evaluates only the items acting on its body (#3900)
+  - description: SensorBody evaluated all objects, loads and GeneralContacts with two vectors of the system size per sensor and evaluation, slow with many sensors in a large model. The items acting on the coordinates of the body are collected at Assemble; the evaluation takes only these, without allocations.
+  - **notes:** SensorBody collects the connectors and loads acting on its body once after Assemble and allocates no vectors of the system size per evaluation, except for a GeneralContact.
+  - date resolved: **2026-12-05 03:06**, date raised: 2026-12-05
+- **1.14.128** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Robot: jointConnectorList replaces jointFrictionList and jointEndStopList (#3899)
+  - description: Since one CoordinateSpringDamperExt per joint carries spring, limit stops and friction (JointAxisFeatures), CreateKinematicTree and CreateRedundantCoordinateMBS returned the same connector under the two keys jointFrictionList and jointEndStopList. One key jointConnectorList; the two old keys removed (maintainer 2026-12-05: aliases would mislead), revisions.md names the replacement.
+  - **notes:** Robot.CreateKinematicTree and CreateRedundantCoordinateMBS return jointConnectorList, per link the connector of its friction and end stops or None; the keys jointFrictionList and jointEndStopList are removed.
+  - date resolved: **2026-12-05 03:06**, date raised: 2026-12-05
+- **1.14.127** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Contact items refuse restitutionCoefficient=0 with the GonthierCarvalhoMartins model (#3898)
+  - description: The damping of the GonthierCarvalhoMartins impact model divides by the coefficient of restitution; the contact items accepted 0 and failed at the first contact (or gave inf). They refuse it at Assemble, as ObjectConnectorCoordinateSpringDamperExt does.
+  - **notes:** A restitution coefficient of zero with the impact model GonthierCarvalhoMartins is refused at Assemble also without the parameter range checks, in ObjectConnectorCoordinateSpringDamperExt and the contact items.
+  - date resolved: **2026-12-05 03:06**, date raised: 2026-12-05
+- **1.14.126** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectConnectorCoordinateSpringDamperExt: viscousFrictionFactor acts also without dry friction (#3897)
+  - description: The viscous friction of the connector was computed only inside the dry friction law, so viscousFrictionFactor alone (without dynamic friction and with frictionProportionalZone=0) had no effect; it acts now as a force proportional to the velocity, and JointAxisFeatures no longer refuses viscousFriction alone.
+  - **notes:** viscousFrictionFactor of ObjectConnectorCoordinateSpringDamperExt acts without dry friction as a damping on the relative velocity (before, it gave no force then); JointAxisFeatures(viscousFriction=...) alone is accepted.
+  - date resolved: **2026-12-05 03:06**, date raised: 2026-12-05
+- **1.14.125** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` One shared implementation of the relative coordinate markers (#3896)
+  - description: MarkerBodiesRelativeRotationCoordinate, MarkerBodiesRelativeTranslationCoordinate, MarkerRelativeRotationCoordinate and MarkerRelativeTranslationCoordinate repeat the angle with its continuation and PostNewtonStep, the Jacobian projected on the axis and the drawing of the two points (about 60 lines twice); one shared header.
+  - **notes:** The four relative coordinate markers share one implementation of the projected Jacobian, the continued angle and the drawing (internal).
+  - date resolved: **2026-12-05 03:06**, date raised: 2026-12-05
+- **1.14.124** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` sensorContinuousRotationTest.py renamed to sensorRotationVectorTest.py (#3895)
+  - description: The test checks the output variable RotationVector and SetSensorStoredData; continuousRotation of the sensors no longer exists. Renamed with its reference values and documentation.
+  - **notes:** The test of the RotationVector sensors is sensorRotationVectorTest.py.
+  - date resolved: **2026-12-05 03:06**, date raised: 2026-12-05
+- **1.14.123** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The unused remainder of PostDiscontinuousIterationStep removed (#3894)
+  - description: CSystem::PostDiscontinuousIterationStep, the virtual function of CObjectConnector and its entry in itemFunctions.py are called by nothing since the empty overrides were removed (RG9.25); removed.
+  - **notes:** The unused PostDiscontinuousIterationStep of the system and of the connectors removed (internal).
+  - date resolved: **2026-12-05 03:06**, date raised: 2026-12-05
+- **1.14.122** `FIX` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Item indices and material groups refuse access after mbs.Reset or the deletion of the system (#3893)
+  - description: A material group (and an item index with its attribute access) kept over mbs.Reset() reads and writes the item or material that has its number now, silently. The handles carry the system and a reset counter; after Reset or after the system is deleted, an attribute access raises with a message that the system was reset; the number itself (int) stays usable. Safety first (maintainer 2026-12-05): the dicts of mbs.GetObject are copies and cannot do this.
+  - **notes:** A material group (mSteel.damping) and the visualization of an item handle (oMass.visualization) kept over mbs.Reset() raise, as the handles do; before, they read and wrote the item that has their number in the new model.
+  - date resolved: **2026-12-05 03:06**, date raised: 2026-12-05
+- **1.14.121** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Served design notes moved into internals or removed (#3892)
+  - description: The cleanup review of RG9 found design notes whose content is built: itemHandles.md into docs/dev/internals/itemHandles.md and connectorBacklash.md into docs/dev/internals/jointAxisFeatures.md, their stale claims corrected (an attribute cache and mbs.objects\[i\] that do not exist; sections 8.1 and 8.3 against 8.5); continuousRotation.md removed (its ObjectJointGenericExt not pursued now); the open options of surfaceMarkers.md into internals/surfaces.md; systemContainerParallel.md and coupledSystems.md removed as abandoned (kept by the maintainer outside the repository).
+  - **notes:** The developer pages docs/dev/internals/itemHandles.md and jointAxisFeatures.md describe the item handles and the joint axis features as built; the served design notes removed.
+  - date resolved: **2026-12-05 03:06**, date raised: 2026-12-05
 - **1.14.120** `EXTENSION` `LOW` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` JointAxisFeatures with markers in itemNumbers (#3887)
   - description: the joint coordinate by a relative coordinate marker of two markers instead of two bodies (rotation and translation), so that a rigid marker, also of a superelement, can carry the axis features
   - **notes:** JointAxisFeatures of a joint given by rigid markers in itemNumbers: the joint coordinate between the two markers by the new MarkerRelativeRotationCoordinate and MarkerRelativeTranslationCoordinate, which take any two rigid markers (of a body, a node, a superelement or a kinematic tree) and act on the coordinates of both, so that e.g. a revolute joint on a marker of an ObjectFFRFreducedOrder gets a spring, limits, friction or a servo; a joint between two bodies keeps its markers of bodies. AddJointAxisFeatures takes itemNumbers instead of bodyNumbers.
@@ -356,7 +404,7 @@ Since newer macOS versions, switching between apps is \*\*cooperative\*\*: the a
   - date resolved: **2026-11-30 14:34**, date raised: 2024-02-07
 - **1.14.38** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Sensors of the output Rotation continue it beyond +-pi (#3810)
   - description: A sensor with continuousRotation=True shifts each component of its output Rotation by the multiple of 2 pi closest to the value of its last write, so that a joint or a body that turns several times is measured continuously; the reference is reset at the start of a simulation unless sensors.append is set, and mbs.SetSensorContinuousReference sets it, e.g. for a joint that starts after two turns. The joint must turn less than pi between two writes of the sensor; a larger change is reported as a warning. Decision of the maintainer 2026-11-30 (option B of the continuous joint angle).
-  - **notes:** SensorNode, SensorObject, SensorBody, SensorKinematicTree and SensorMarker with outputVariableType Rotation and continuousRotation=True continue each component beyond +-pi from the value of their last write; mbs.SetSensorContinuousReference sets the value to continue from; the item must turn less than pi between two writes, a larger change gives a warning.
+  - **notes:** Replaced before a release by the output variable RotationVector of the sensors (\#3824); the sensor option continuousRotation and mbs.SetSensorContinuousReference do not exist.
   - date resolved: **2026-11-30 07:49**, date raised: 2026-11-30
 - **1.14.37** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Linearization about a steady motion, also with nonholonomic constraints: the eigenvalues of a bicycle over its forward speed (#3807)
   - description: ComputeLinearizedSystem and ComputeODE2Eigenvalues linearize at a state with zero velocities (the initial state or a static equilibrium). A steady motion - a bicycle rolling straight at a constant speed, a rotor at a constant spin - is not an equilibrium: the velocities are not zero, the coordinates that grow with time (the position, the wheel angles) are cyclic, and the nonholonomic constraints of the rolling contacts depend on the velocities. The linearization takes the state with its velocities (set by the initial values), the Jacobians of the residual with respect to the coordinates and the velocities, and the Jacobians of the velocity-level constraints; the cyclic coordinates, which no force depends on, are left out of the state, and the constraints are eliminated by their null space. Checked with the benchmark bicycle of Meijaard et al. 2007 (weave and capsize eigenvalues over the forward speed).

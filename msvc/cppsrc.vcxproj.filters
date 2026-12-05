@@ -713,6 +713,9 @@
     <ClInclude Include="..\src\ImplMarkers\DeformableSurface.h">
       <Filter>Headerdateien</Filter>
     </ClInclude>
+    <ClInclude Include="..\src\ImplMarkers\RelativeCoordinateMarkers.h">
+      <Filter>Headerdateien</Filter>
+    </ClInclude>
     <ClInclude Include="..\src\ImplObjects\ContactPrimitiveForce.h">
       <Filter>Headerdateien</Filter>
     </ClInclude>

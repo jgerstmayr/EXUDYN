@@ -117,20 +117,6 @@ when there is more time; RG14 is done by someone else.
   - RG8.8 Generate a plugin skeleton from a user's definition file
   - RG8.9 Document what a plugin may and must do
   - RG8.10 Let an item take a user function compiled in C++
-- **RG9** Structural core improvements
-  - RG9.31 Served design notes: itemHandles.md and connectorBacklash.md into internals, continuousRotation.md, systemContainerParallel.md and coupledSystems.md removed, surfaceMarkers.md into internals/surfaces.md
-  - RG9.32 Item indices and material groups refuse access after mbs.Reset or the deletion of the system
-  - RG9.33 The unused remainder of PostDiscontinuousIterationStep removed
-  - RG9.34 The release notes of #3810 no longer announce continuousRotation, replaced by #3824 before the release
-  - RG9.35 sensorContinuousRotationTest.py renamed to sensorRotationVectorTest.py
-  - RG9.36 One shared implementation of the four relative coordinate markers
-  - RG9.37 ObjectConnectorCoordinateSpringDamperExt: viscousFrictionFactor acts also without dry friction
-  - RG9.38 Contact items refuse restitutionCoefficient=0 with the GonthierCarvalhoMartins model
-  - RG9.39 Robot: jointConnectorList replaces jointFrictionList and jointEndStopList
-  - RG9.40 SensorBody evaluates only the items acting on its body
-  - RG9.41 Tests: MarkerKinematicTreeRigid in the relative coordinate markers, createInfo after a deletion
-  - RG9.42 SensorIndex.SetStoredData
-  - RG9.43 A robot with backlash and friction on a blended trajectory, desired and real motion in scopes; RotationVector sensors with JointAxisFeatures
 - **RG11** Misc
   - RG11.15 The ROS examples, last tested in 2023: ported to ROS2 or marked as historical (4 open sub-steps)
 - **RG12** Symbolic
@@ -170,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 | RG5 | OPEN | 4 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 13 | Structural core improvements |
+| RG9 | CLOSED | 0 | Structural core improvements |
 | RG11 | OPEN | 5 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
@@ -487,7 +473,7 @@ Done 2026-12-03: not Eigen - the saddle point matrix of the static solver mixes 
 
 Maintainer 2026-11-11: the pre-analysis of what the systems share now.
 
-Maintainer 2026-11-11, on the concept given in the chat: RG5.10 needs a design file and is bigger than thought, still good to continue; more general than a SolveDynamicParallel - the main gain is a parallel solve of loosely coupled systems (several machines or robots in a factory handling common objects); a common mapping of the results for the solution file and the SolutionViewer; two starting points to compare, several systems of one SystemContainer and decoupled parts of one system solved in parallel; for several systems, a super-system that receives the coordinates of the subsystems after each synchronization step and is the one drawn and written; a solver of its own for each subsystem, so that implicit-explicit coupling works at once. The revised concept: docs/dev/design/coupledSystems.md, to be evaluated by the maintainer.
+Maintainer 2026-11-11, on the concept given in the chat: RG5.10 needs a design file and is bigger than thought, still good to continue; more general than a SolveDynamicParallel - the main gain is a parallel solve of loosely coupled systems (several machines or robots in a factory handling common objects); a common mapping of the results for the solution file and the SolutionViewer; two starting points to compare, several systems of one SystemContainer and decoupled parts of one system solved in parallel; for several systems, a super-system that receives the coordinates of the subsystems after each synchronization step and is the one drawn and written; a solver of its own for each subsystem, so that implicit-explicit coupling works at once. The revised concept: docs/dev/design/coupledSystems.md (removed 2026-12-05 with RG9.31, not to be done), to be evaluated by the maintainer.
 
 HALTED 2026-11-12 (maintainer): unclear whether it is continued. Python user functions, PreStepUserFunctions and the like are only one problem of the approach; fully decoupled systems can already be solved with Python's multiprocessing library, independent Python processes without any synchronization problem - with only the results to be joined at the end, while a finer synchronization would be comparatively hard. The design note coupledSystems.md stays as the record of the concept.
 
@@ -655,7 +641,7 @@ Maintainer 2026-11-26: the old issues of this step are closed as moved to new is
 
 Maintainer 2026-11-26: the old issues of this step are closed as moved to new issues; the step is defined, with new issues, when RG8 starts.
 
-## **OPEN_RG9** Structural core improvements
+## **CLOSED_RG9** Structural core improvements
 
 The architecture of the core, where one change touches every item; the HUGE issues are its backlog (#354 automatic
 differentiation, #1104 the generic object, #1722 `exudyn.Parameter`, #88 data dependencies, #1821 kinematics and #1822
@@ -746,7 +732,7 @@ Maintainer 2026-11-30: not in the desired form - no new parameter of the sensors
 
 ### **CLOSED_RG9.23** The output variable RotationVector, only in sensors with storeInternal, continued beyond pi from the last stored row, and mbs.SetSensorStoredData, replacing continuousRotation of the sensors
 
-Maintainer 2026-11-30: RotationVector in the enum right after HomogeneousTransformationLocal; no new sensor parameter; the set function of the stored data appends for an index out of range, -1 is the last row as for lists; RotationVector or RotationVectorLocal to be decided; the theory of the Tait-Bryan angles and the output variable types state the range of Rotation (Rxyz) and that RotationVector gives rotations of any size, with its limitations. The specification of the interfaces and the open decisions: [continuousRotation.md](../dev/design/continuousRotation.md), sections 2 and 5. The issue is raised with the decision.
+Maintainer 2026-11-30: RotationVector in the enum right after HomogeneousTransformationLocal; no new sensor parameter; the set function of the stored data appends for an index out of range, -1 is the last row as for lists; RotationVector or RotationVectorLocal to be decided; the theory of the Tait-Bryan angles and the output variable types state the range of Rotation (Rxyz) and that RotationVector gives rotations of any size, with its limitations. The specification of the interfaces and the open decisions: continuousRotation.md (removed; [jointAxisFeatures.md](../dev/internals/jointAxisFeatures.md) section 8), sections 2 and 5. The issue is raised with the decision.
 
 Maintainer 2026-11-30 (second): the name RotationVector; storeInternal required, the continuation from the last stored row; SetSensorStoredData with the time in the row and only with storeInternal; no warning of Rotation near 90 degrees; UserType0 to UserType3 stay the last bits of the enum. The start waits: the maintainer weighs a more general solution, for example RotationVector only in sensors with storeInternal, not in mbs.GetObjectOutput; the dependencies and the alternatives A1 to A3 are in section 6.
 
@@ -756,7 +742,7 @@ Maintainer 2026-12-01: option A1 (RotationVector only in sensors), the others ab
 
 ### **CLOSED_RG9.24** An example of a serial robot as rigid bodies whose first and last axes turn more than 720 degrees: the RotationVector sensors, the relative rotation marker and the torsional spring-damper for the control
 
-Maintainer 2026-11-30, after RG9.23: a redundant-coordinate serial robot with two axes (as the first and the last) doing more than 720 degrees; the trajectories by user functions; the control by coordinate spring-dampers on MarkerBodiesRelativeRotationCoordinate or, as alternative, by ObjectConnectorTorsionalSpringDamper; the joint angles measured by RotationVector sensors - so that a user sees how the approaches combine. Specification: [continuousRotation.md](../dev/design/continuousRotation.md), section 3.
+Maintainer 2026-11-30, after RG9.23: a redundant-coordinate serial robot with two axes (as the first and the last) doing more than 720 degrees; the trajectories by user functions; the control by coordinate spring-dampers on MarkerBodiesRelativeRotationCoordinate or, as alternative, by ObjectConnectorTorsionalSpringDamper; the joint angles measured by RotationVector sensors - so that a user sees how the approaches combine. Specification: continuousRotation.md (removed; [jointAxisFeatures.md](../dev/internals/jointAxisFeatures.md) section 8), section 3.
 
 Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built like serialRobotTSD.
 
@@ -768,7 +754,7 @@ Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built li
 
 ### **CLOSED_RG9.26** Item handles with parameter IDs
 
-#3878. The concept: [itemHandles.md](../dev/design/itemHandles.md). Maintainer 2026-12-04: its decisions 1 to 6 taken (IDs per item type, accepted as int and str; the index classes extended with the token; attributes without a namespace, `.visualization` for the visualization; a name other than `.create` for what the Create functions made; the joint axes a step of their own, RG9.29), the note revised to carry the decisions; MaterialIndex to fit in. 2026-12-04: the note revised with the decisions; four questions in its section 6 (handles after a deletion, the return of a Create function with several main items, returnDict in the long run, material groups as attribute objects), then the implementation steps. Maintainer 2026-12-04: the proposals of section 6 taken; a Create function returns the index of its main item, the table of all Create functions first (RG9.26.2); the materials with a hierarchical dict interface like the items, their groups reached by path (RG9.26.3); the parameter IDs and the handles of the items in this step, the Create functions and the materials in the sub-steps. Done 2026-12-04: the parameter IDs and the handles of nodes, objects, markers, loads and sensors; the table of the Create functions in Appendix A and the material proposal in section 3.4 of the note; open: .2, .3. [log](exudynRevisionLog1.15.md#rg9-26) Done with .2, .3 and .4 2026-12-04.
+#3878. The concept: [itemHandles.md](../dev/internals/itemHandles.md). Maintainer 2026-12-04: its decisions 1 to 6 taken (IDs per item type, accepted as int and str; the index classes extended with the token; attributes without a namespace, `.visualization` for the visualization; a name other than `.create` for what the Create functions made; the joint axes a step of their own, RG9.29), the note revised to carry the decisions; MaterialIndex to fit in. 2026-12-04: the note revised with the decisions; four questions in its section 6 (handles after a deletion, the return of a Create function with several main items, returnDict in the long run, material groups as attribute objects), then the implementation steps. Maintainer 2026-12-04: the proposals of section 6 taken; a Create function returns the index of its main item, the table of all Create functions first (RG9.26.2); the materials with a hierarchical dict interface like the items, their groups reached by path (RG9.26.3); the parameter IDs and the handles of the items in this step, the Create functions and the materials in the sub-steps. Done 2026-12-04: the parameter IDs and the handles of nodes, objects, markers, loads and sensors; the table of the Create functions in Appendix A and the material proposal in section 3.4 of the note; open: .2, .3. [log](exudynRevisionLog1.15.md#rg9-26) Done with .2, .3 and .4 2026-12-04.
 
 #### **CLOSED_RG9.26.1** CreateRigidBody: the docstring names the key objectNumber of returnDict, which is bodyNumber
 
@@ -788,7 +774,7 @@ Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built li
 
 ### **CLOSED_RG9.27** ObjectConnectorCoordinateSpringDamperExt: backlash
 
-#3872. The concept: [connectorBacklash.md](../dev/design/connectorBacklash.md). Maintainer 2026-12-04: variant V2 - `backlash`, `backlashStiffness`, `backlashDamping`, added at the contact of the flanks as the limit stops, `stiffness` and `damping` the remaining stiffness and damping inside the play (many applications have a softening rather than free play); a 4th data coordinate only with backlash, checked first against the symbolic user functions (decisive); a step of its own, as item handles (RG9.26) and the joint axes (RG9.29). Done 2026-12-04: the check found no dependency on the count of the data coordinates; gearBacklash.py. [log](exudynRevisionLog1.15.md#rg9-27)
+#3872. The concept: [connectorBacklash.md, now internals/jointAxisFeatures.md](../dev/internals/jointAxisFeatures.md). Maintainer 2026-12-04: variant V2 - `backlash`, `backlashStiffness`, `backlashDamping`, added at the contact of the flanks as the limit stops, `stiffness` and `damping` the remaining stiffness and damping inside the play (many applications have a softening rather than free play); a 4th data coordinate only with backlash, checked first against the symbolic user functions (decisive); a step of its own, as item handles (RG9.26) and the joint axes (RG9.29). Done 2026-12-04: the check found no dependency on the count of the data coordinates; gearBacklash.py. [log](exudynRevisionLog1.15.md#rg9-27)
 
 #### **CLOSED_RG9.27.1** The limit stops do not pull
 
@@ -808,7 +794,7 @@ Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built li
 
 ### **CLOSED_RG9.29** JointAxisFeatures: drives, limits, friction and backlash of a joint axis in the Create functions
 
-#3877. The concept: [connectorBacklash.md](../dev/design/connectorBacklash.md), moved there from itemHandles.md. Maintainer 2026-12-04: a structure of exudyn.utilities (no module exudyn.joints), named like `JointAxisFeatures`; stiffness and damping as two parameters as in most items; limits, friction and servo with unique names or as arguments without sub-structures, as ObjectConnectorCoordinateSpringDamperExt. After RG9.27. Maintainer 2026-12-04: to be done now, by the proposals of section 8.4: the shorter names of the fields; the Create function returns the joint, the added items named after it until createInfo (RG9.26.2); one ground coordinate marker per system; the PD servo set by the user; the robots after it (RG9.29.1). Done 2026-12-04: `axisFeatures` of CreateRevoluteJoint, CreatePrismaticJoint and CreateGenericJoint; .1, .2 and .3 done. [log](exudynRevisionLog1.15.md#rg9-29)
+#3877. The concept: [connectorBacklash.md, now internals/jointAxisFeatures.md](../dev/internals/jointAxisFeatures.md), moved there from itemHandles.md. Maintainer 2026-12-04: a structure of exudyn.utilities (no module exudyn.joints), named like `JointAxisFeatures`; stiffness and damping as two parameters as in most items; limits, friction and servo with unique names or as arguments without sub-structures, as ObjectConnectorCoordinateSpringDamperExt. After RG9.27. Maintainer 2026-12-04: to be done now, by the proposals of section 8.4: the shorter names of the fields; the Create function returns the joint, the added items named after it until createInfo (RG9.26.2); one ground coordinate marker per system; the PD servo set by the user; the robots after it (RG9.29.1). Done 2026-12-04: `axisFeatures` of CreateRevoluteJoint, CreatePrismaticJoint and CreateGenericJoint; .1, .2 and .3 done. [log](exudynRevisionLog1.15.md#rg9-29)
 
 #### **CLOSED_RG9.29.1** The joints of the robots built by the function of JointAxisFeatures
 
@@ -820,63 +806,89 @@ Maintainer 2026-11-30 (second): with the UR5 as the other UR5 examples, built li
 
 #### **CLOSED_RG9.29.3** JointAxisFeatures with markers in itemNumbers - low priority
 
-#3887. Maintainer 2026-12-04: the joint coordinate by a relative coordinate marker of two markers (translation and rotation) instead of MarkerBodiesRelativeTranslationCoordinate and MarkerBodiesRelativeRotationCoordinate of two bodies, so that a rigid marker, also of a superelement, carries the axis features; the way proposed in the step first. Proposed 2026-12-04: [connectorBacklash.md](../dev/design/connectorBacklash.md) section 8.5 - MarkerRelativeRotationCoordinate and MarkerRelativeTranslationCoordinate of two rigid markers, their coordinates the subset of the two markers (no change of the system). Maintainer 2026-12-04: the names as proposed, the pair of two bodies kept on the markers of bodies, MarkerNodeRigid included. Done 2026-12-04. [log](exudynRevisionLog1.15.md#rg9-29-3)
+#3887. Maintainer 2026-12-04: the joint coordinate by a relative coordinate marker of two markers (translation and rotation) instead of MarkerBodiesRelativeTranslationCoordinate and MarkerBodiesRelativeRotationCoordinate of two bodies, so that a rigid marker, also of a superelement, carries the axis features; the way proposed in the step first. Proposed 2026-12-04: [connectorBacklash.md, now internals/jointAxisFeatures.md](../dev/internals/jointAxisFeatures.md) section 8.5 - MarkerRelativeRotationCoordinate and MarkerRelativeTranslationCoordinate of two rigid markers, their coordinates the subset of the two markers (no change of the system). Maintainer 2026-12-04: the names as proposed, the pair of two bodies kept on the markers of bodies, MarkerNodeRigid included. Done 2026-12-04. [log](exudynRevisionLog1.15.md#rg9-29-3)
 
 ### **CLOSED_RG9.30** Marbles fall through the bowl at its vertical pole
 
 #3889. Found by the demos (RG11.18, marbleSpiral.py); maintainer 2026-12-04: a step. Two colliding marbles cross the bottom pole of the bowl 1.4 mm beside it at 2.1 m/s and fall through the surface, Newton fails at 7.65 s; a single ball stays. The demo keeps the poles horizontal. Done 2026-12-04: the seam of the patch, not the pole; the walk to the neighbour starts at the point of its edge; the demo with vertical poles. [log](exudynRevisionLog1.15.md#rg9-30)
 
-### **OPEN_RG9.31** Served design notes: itemHandles.md and connectorBacklash.md into internals, continuousRotation.md, systemContainerParallel.md and coupledSystems.md removed, surfaceMarkers.md into internals/surfaces.md
+### **CLOSED_RG9.31** Served design notes: itemHandles.md and connectorBacklash.md into internals, continuousRotation.md, systemContainerParallel.md and coupledSystems.md removed, surfaceMarkers.md into internals/surfaces.md
 
 #3892. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): move and correct the two notes, remove continuousRotation.md (its ObjectJointGenericExt not needed now); systemContainerParallel.md and coupledSystems.md will not be done, kept by the maintainer outside the repository; the RG steps of connectorBacklash.md, itemHandles.md and surfaceMarkers.md checked as done first.
 
-### **OPEN_RG9.32** Item indices and material groups refuse access after mbs.Reset or the deletion of the system
+Done 2026-12-05 (agent): docs/dev/internals/itemHandles.md and jointAxisFeatures.md, corrected against the code; continuousRotation.md, surfaceMarkers.md (its options in internals/surfaces.md section 9), systemContainerParallel.md and coupledSystems.md removed; found: the visualization of a handle kept over Reset (done in RG9.32). [log](exudynRevisionLog1.15.md#rg9-31)
+
+### **CLOSED_RG9.32** Item indices and material groups refuse access after mbs.Reset or the deletion of the system
 
 #3893. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): safety first; decouple the handles from a system that was reset (reverses decision 8 of itemHandles.md); the dicts of mbs.GetObject stay copies.
 
-### **OPEN_RG9.33** The unused remainder of PostDiscontinuousIterationStep removed
+Done 2026-12-05: MaterialGroup and ItemVisualization reach the system through the handle at every access and raise after a reset; materialHandlesTest and itemHandlesTest check it. [log](exudynRevisionLog1.15.md#rg9-32)
+
+### **CLOSED_RG9.33** The unused remainder of PostDiscontinuousIterationStep removed
 
 #3894. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): remove.
 
-### **OPEN_RG9.34** The release notes of #3810 no longer announce continuousRotation, replaced by #3824 before the release
+Done 2026-12-05: removed from CSystem, CObjectConnector and itemFunctions.py. [log](exudynRevisionLog1.15.md#rg9-33)
+
+### **CLOSED_RG9.34** The release notes of #3810 no longer announce continuousRotation, replaced by #3824 before the release
 
 Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): the generated CHANGELOG.md publishes the releaseNotes of #3810 (continuousRotation=True, SetSensorContinuousReference), which #3824 replaced before any release; the release notes of #3810 corrected through the tracker.
 
-### **OPEN_RG9.35** sensorContinuousRotationTest.py renamed to sensorRotationVectorTest.py
+Done 2026-12-05: the releaseNotes of #3810 (replaced by #3824 before a release) and of #3884 (jointConnectorList) corrected by exudev issue modify --force. [log](exudynRevisionLog1.15.md#rg9-34)
+
+### **CLOSED_RG9.35** sensorContinuousRotationTest.py renamed to sensorRotationVectorTest.py
 
 #3895. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): ok.
 
-### **OPEN_RG9.36** One shared implementation of the four relative coordinate markers
+Done 2026-12-05. [log](exudynRevisionLog1.15.md#rg9-35)
+
+### **CLOSED_RG9.36** One shared implementation of the four relative coordinate markers
 
 #3896. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): ok.
 
-### **OPEN_RG9.37** ObjectConnectorCoordinateSpringDamperExt: viscousFrictionFactor acts also without dry friction
+Done 2026-12-05: src/ImplMarkers/RelativeCoordinateMarkers.h - the projected Jacobian, the angle and its continuation, the drawing. [log](exudynRevisionLog1.15.md#rg9-36)
+
+### **CLOSED_RG9.37** ObjectConnectorCoordinateSpringDamperExt: viscousFrictionFactor acts also without dry friction
 
 #3897. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): proposed: the viscous friction always acts as a force proportional to the velocity, JointAxisFeatures no longer refuses it alone; implement.
 
-### **OPEN_RG9.38** Contact items refuse restitutionCoefficient=0 with the GonthierCarvalhoMartins model
+Done 2026-12-05: the viscous term without dry friction in ComputeSpringForceRelative; JointAxisFeatures takes viscousFriction alone. [log](exudynRevisionLog1.15.md#rg9-37)
+
+### **CLOSED_RG9.38** Contact items refuse restitutionCoefficient=0 with the GonthierCarvalhoMartins model
 
 #3898. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): proposed: refused at Assemble by every contact item with this model, as the connector; implement.
 
-### **OPEN_RG9.39** Robot: jointConnectorList replaces jointFrictionList and jointEndStopList
+Done 2026-12-05: CheckRestitutionOfImpactModel at Assemble for the connector and the 18 contact items (a backstop: their parameters refuse e=0 already). [log](exudynRevisionLog1.15.md#rg9-38)
+
+### **CLOSED_RG9.39** Robot: jointConnectorList replaces jointFrictionList and jointEndStopList
 
 #3899. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): the robots returned the one connector of a joint under two keys; one key jointConnectorList, the old keys removed, not aliased (they would mislead), a note in revisions.md.
 
-### **OPEN_RG9.40** SensorBody evaluates only the items acting on its body
+Done 2026-12-05: jointConnectorList; the old keys removed, noted in revisions.md. [log](exudynRevisionLog1.15.md#rg9-39)
+
+### **CLOSED_RG9.40** SensorBody evaluates only the items acting on its body
 
 #3900. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): proposed: the acting items collected at Assemble, no allocations per evaluation; implement.
 
-### **OPEN_RG9.41** Tests: MarkerKinematicTreeRigid in the relative coordinate markers, createInfo after a deletion
+Done 2026-12-05: the acting items collected once per body, the work data members of CSystem. [log](exudynRevisionLog1.15.md#rg9-40)
+
+### **CLOSED_RG9.41** Tests: MarkerKinematicTreeRigid in the relative coordinate markers, createInfo after a deletion
 
 #3901. Maintainer 2026-12-05, from the cleanup review of RG9 ([log](exudynRevisionLog1.15.md#rg9-cleanup)): ok.
 
-### **OPEN_RG9.42** SensorIndex.SetStoredData
+Done 2026-12-05: jointAxisFeaturesMarkersTest part 3 (a kinematic tree), itemHandlesTest (createInfo after each delete function). [log](exudynRevisionLog1.15.md#rg9-41)
+
+### **CLOSED_RG9.42** SensorIndex.SetStoredData
 
 #3902. Maintainer 2026-12-05: mbs.Set/GetSensorStoredData through the sensor index.
 
-### **OPEN_RG9.43** A robot with backlash and friction on a blended trajectory, desired and real motion in scopes; RotationVector sensors with JointAxisFeatures
+Done 2026-12-05: sensor.SetStoredData(index, row). [log](exudynRevisionLog1.15.md#rg9-42)
+
+### **CLOSED_RG9.43** A robot with backlash and friction on a blended trajectory, desired and real motion in scopes; RotationVector sensors with JointAxisFeatures
 
 #3903. Maintainer 2026-12-05, on connectorBacklash.md: a robot demo with a trajectory with blending, backlash and friction, the desired and real trajectory on position and velocity level in scopes; one test and one example show how the continued rotation sensors are added with JointAxisFeatures (on the relative rotation marker).
+
+Done 2026-12-05 (agent): Examples/robotics/serialRobotBacklashFriction.py; jointAxisFeaturesMarkersTest part 5, a disc over two turns measured by Coordinates of the axis marker and RotationVector of the joint. [log](exudynRevisionLog1.15.md#rg9-43)
 
 ## **OPEN_RG11** Misc
 
@@ -1186,7 +1198,7 @@ body, positions at varying local coordinates and their Jacobians (docs/dev/inter
 
 #3827, maintainer 2026-12-01: start RG17 with the evaluation; surfaceMarkers.md revised to show how each open step is done (the interfaces of the geometry, the markers and the users), with options and recommendations; MarkerSuperElementInterface made to work at least on ObjectGenericODE2.
 
-2026-12-01: done - the evaluation and the proposed order in [surfaceMarkers.md](../dev/design/surfaceMarkers.md), sections 1 and 7; ObjectGenericODE2 accepted with rotationMode BestFit (interfaceGenericODE2Test), ObjectFFRF stays refused (section 5.2), see [log](exudynRevisionLog1.15.md#rg17-10).
+2026-12-01: done - the evaluation and the proposed order in surfaceMarkers.md ([its open options in surfaces.md](../dev/internals/surfaces.md), section 9), sections 1 and 7; ObjectGenericODE2 accepted with rotationMode BestFit (interfaceGenericODE2Test), ObjectFFRF stays refused (section 5.2), see [log](exudynRevisionLog1.15.md#rg17-10).
 
 ### **CLOSED_RG17.11** The closest point of the surface contacts continues across an edge during the Newton iteration
 

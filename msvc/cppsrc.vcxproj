@@ -684,6 +684,7 @@
     <ClInclude Include="..\src\Linalg\GeometryCurve.h" />
     <ClInclude Include="..\src\Linalg\GeometrySurface.h" />
     <ClInclude Include="..\src\ImplMarkers\DeformableSurface.h" />
+    <ClInclude Include="..\src\ImplMarkers\RelativeCoordinateMarkers.h" />
     <ClInclude Include="..\src\ImplObjects\ContactPrimitiveForce.h" />
     <ClInclude Include="..\src\ImplObjects\SurfaceContact.h" />
     <ClInclude Include="..\src\ImplObjects\SurfacePointsContact.h" />

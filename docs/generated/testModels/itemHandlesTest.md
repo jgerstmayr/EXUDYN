@@ -14,9 +14,10 @@ You can view and download this file on Github: [itemHandlesTest.py](https://gith
 #           The parameters of the item are its attributes (oMass.mass, oMass.name = ...), the visualization
 #           parameters those of oMass.visualization, and the functions of the system are those of the handle
 #           (GetItemDict, GetOutput, GetValues, GetStoredData); an index in a parameter is a handle as well; dict(oMass)
-#           gives the attributes; createInfo the items that a Create function added besides its main item. The
-#           parameter IDs of itemInterface (ObjectMassPoint.parameterIDs.mass) read and write a parameter like its name.
-#           A plain index, an unknown name and a handle of a reset system are refused with clear errors.
+#           gives the attributes; createInfo the items that a Create function added besides its main item, empty after
+#           a deletion of any item. The parameter IDs of itemInterface (ObjectMassPoint.parameterIDs.mass) read and write a parameter like its name.
+#           A plain index, an unknown name and a handle of a reset system, also its visualization, are refused with
+#           clear errors.
 #           A mass on a spring is simulated, its mass set through the handle; the result is the sum of the coordinates of the mass
 #           at the end plus the number of failed checks.
 #
@@ -144,9 +145,26 @@ Check(np.allclose(sPosition.GetValues(), position), 'the values of the sensor')
 Check(sPosition.GetStoredData().shape == (51, 4), 'the stored data of the sensor, every 0.01 s')
 exu.Print('itemHandlesTest: position', position)
 
-#a handle of a reset system
+#createInfo after a deletion: each delete function forgets what the Create functions added, since the numbers move
+mbs3 = SC.AddSystem()
+oGround3 = mbs3.CreateGround()
+for (kind, Add) in [('Node', lambda: mbs3.AddNode(NodePointGround())), ('Object', lambda: mbs3.AddObject(ObjectGround())),
+                    ('Marker', lambda: mbs3.AddMarker(MarkerBodyPosition(bodyNumber=oGround3))),
+                    ('Load', lambda: mbs3.AddLoad(LoadForceVector(markerNumber=mbs3.AddMarker(MarkerBodyPosition(bodyNumber=oGround3))))),
+                    ('Sensor', lambda: mbs3.AddSensor(SensorBody(bodyNumber=oGround3, storeInternal=True)))]:
+    oPoint = mbs3.CreateMassPoint(referencePosition=[0, 0, 0], mass=1, gravity=[0, -9.81, 0])
+    item = Add()
+    hadInfo = len(oPoint.createInfo) > 0
+    getattr(mbs3, 'Delete' + kind)(item)
+    Check(hadInfo and oPoint.createInfo == {} and 'createInfo' not in mbs3.sys, 'createInfo empty after Delete' + kind)
+
+#a handle of a reset system, and its visualization kept over the reset
+massVisualization = oMass.visualization
 mbs.Reset()
 Check(Refused(lambda: oMass.mass, exu.ExudynValueError), 'a handle of a reset system')
+Check(Refused(lambda: massVisualization.show, exu.ExudynValueError), 'the visualization of a reset system, read')
+def SetShow(): massVisualization.show = False
+Check(Refused(SetShow, exu.ExudynValueError), 'the visualization of a reset system, written')
 
 exu.Print('itemHandlesTest: failed checks', errors)
 exu.sys['testResult'] = float(np.sum(position)) + errors

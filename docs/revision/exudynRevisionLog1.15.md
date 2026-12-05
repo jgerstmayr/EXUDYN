@@ -755,7 +755,7 @@ RG4.60 to RG4.69.
 <a id="rg9-23"></a>
 ### RG9.23 — The output RotationVector, only in sensors (2026-12-01, #3824)
 
-- The maintainer chose A1 of [continuousRotation.md](../dev/design/continuousRotation.md), section 6: `RotationVector`
+- The maintainer chose A1 of continuousRotation.md (removed; [jointAxisFeatures.md](../dev/internals/jointAxisFeatures.md) section 8), section 6: `RotationVector`
   only in sensors with `storeInternal`, continued at the writes from the last stored row; A2 and A3 abandoned. The
   sensor parameter `continuousRotation`, `GetContinuousRotationFlag`, `SetSensorContinuousReference` and their checks
   of RG9.22 are removed (never released).
@@ -2365,3 +2365,182 @@ RG4.60 to RG4.69.
   8. SensorBody evaluates all objects, loads and GeneralContacts with two vectors of the system size per sensor and
      evaluation (the list of the acting items at Assemble, as RG9.20 planned); tests of MarkerKinematicTreeRigid in
      the relative coordinate markers and of createInfo after a deletion.
+
+<a id="rg9-31"></a>
+### RG9.31 — The served design notes of RG9 into the internals, the abandoned ones removed (2026-12-05, #3892)
+
+- Maintainer 2026-12-05: move and correct itemHandles.md and connectorBacklash.md, remove continuousRotation.md (its
+  ObjectJointGenericExt not pursued), the open options of surfaceMarkers.md into internals/surfaces.md,
+  systemContainerParallel.md and coupledSystems.md removed (copies in ExudynInternals/Store/abandoned, checked equal up
+  to the line endings).
+- `docs/dev/internals/itemHandles.md` (419 to 194 lines, by `git mv`): the files, the parameter IDs, the layout of the
+  handles and the token, the attributes, the material handles, `createInfo`, the decisions, an open section of what is decided
+  and not built (`symbolic.ItemParameter`, the deprecation of `returnDict`); the material group as built by RG9.32 (it
+  reaches the system through its handle at every access, so one kept over `mbs.Reset()` raises). Checked against the code and corrected:
+  the note claimed a cache of the attribute names per (type, name) - `HandleGetAttribute` searches the sorted table at
+  every access; it named `mbs.ObjectIndex(i)` / `mbs.objects[i]` for a handle of a loop index - no such function, a
+  handle comes from Add or Get...Number, `_WithSystem` is internal; the string compare chains and the measurement
+  before the IDs (IDs "10-20 % faster") replaced by a measurement of the build 1.14.120 in venvP311 (name and ID alike, about
+  0.65 us; the attribute at most as costly as `Get...Parameter`; `mSteel.damping.beta` about 3.6 us, as it makes the
+  group object - the figures of RG9.26, 349 against 717 ns and 2.45 us, were not reproduced on the loaded machine and
+  are no longer given as numbers); the steps, the survey of the Create functions (Appendix A, with proposals not built such as
+  `createInfo` of the robots) and decision 8 (a material group over Reset unchecked, reversed by RG9.32) out.
+- `docs/dev/internals/jointAxisFeatures.md` (from connectorBacklash.md, 279 to 260 lines, with the continuation of
+  RotationVector): the connector (force, the table of the data coordinates, the check), stops and flanks with the
+  impact models, the relative coordinate markers, `JointAxisFeatures` and `AddJointAxisFeatures`, the robots, the
+  decisions, the tests. Corrected: 8.1 and 8.3 said the joint coordinate is always a marker of two bodies and given
+  markers are refused - since RG9.29.3 rigid markers are taken (`_JointAxisItemIsRigid`, `AxisBodyMarker<i>`); the
+  Create functions "will carry" the items as createInfo - built; the end-stop connector of `Robot._AddJointConnectors` "with a node
+  of 3, no backlash" (section 2) - one connector per joint; the refusals of the RG9 cleanup added; `ObjectJointGenericExt`
+  dropped. Described as built after RG9.37 and RG9.39 (rebased onto 6f15c1482): `viscousFrictionFactor` is part of the
+  regularized and the bristle law and acts alone as a damping without dry friction, so `JointAxisFeatures` takes
+  `viscousFriction` alone; the robots return `jointConnectorList`.
+- continuousRotation.md removed; its specification is in the general sensor and joint pages
+  (itemKindDefinitions.py); what was only there - `SensorRotationVector`, `ContinueRotationVector` with the warning
+  at $\pi/2$ (the note's 2.2 still said $0.9\pi$), `StartContinuation`, the options A2/A3 not taken - is section 8 of
+  jointAxisFeatures.md.
+- surfaceMarkers.md removed, its four options (ObjectJointSurface, friction and gap of the interface spring-damper,
+  MarkerSuperElementInterface on ObjectFFRF, many pairs) as section 9 of internals/surfaces.md, "options, not planned".
+- References: 14 source comments (src/, tools/generators, python/testing) point to internals/itemHandles.md with the
+  new section numbers, MaterialParameterIDs.h regenerated; design/curveMarkers.md points to surfaces.md section 9;
+  internals/README.md lists the two pages. The plan and the logs keep their references (fixed by the main session).
+- Gates: `regenerate.py` clean for this step (its only output of the step, MaterialParameterIDs.h, committed; the
+  docs/generated changes it wrote come from the uncommitted regeneration of 6f15c1482 and were reverted); `exudev docs`
+  strict (-W) ok in 90 s; build 1.14.120 into venvP311 for the measurements (C++ changes: comments only).
+- Found: `ItemVisualization` (`o.visualization`) keeps the bound `Get/Set...Parameter` of its system, so one kept over
+  `mbs.Reset()` reads the item with its number in the new model instead of raising - as `MaterialGroup` did before
+  RG9.32; described in internals/itemHandles.md 3.2, fixed in RG9.32.
+
+<a id="rg9-32"></a>
+### RG9.32 — A material group and the visualization of a handle kept over mbs.Reset() raise (2026-12-05, #3893)
+
+- Maintainer 2026-12-05: safety first, the groups lose their access as soon as the system is reset.
+- The item handles raised already (their token); `MaterialGroup` (`mSteel.damping`) bound `Get/SetMaterialParameter`
+  of the system when it was made and wrote into the material with its number after a reset. It reaches the system
+  through its material handle at every access now (`handle.mainSystem`, which raises after a reset).
+- Found by RG9.31 and done here, the same defect: `ItemVisualization` (`oMass.visualization`) bound the functions of
+  its system as well; it goes through the handle too.
+- materialHandlesTest: a group kept over Reset refused for read and write, the new material with the same number
+  unchanged (result unchanged); itemHandlesTest: the visualization of a reset system refused for read and write.
+  The page of the indices (pybindItemIndices.py) says so.
+
+<a id="rg9-33"></a>
+### RG9.33 — The rest of PostDiscontinuousIterationStep removed (2026-12-05, #3894)
+
+- CSystem::PostDiscontinuousIterationStep, the virtual of CObjectConnector and its entry of itemFunctions.py, which
+  nothing called since RG9.25.
+
+<a id="rg9-34"></a>
+### RG9.34 — The release notes of #3810 and #3884 corrected (2026-12-05)
+
+- `exudev issue modify --force`: #3810 says it was replaced before a release by RotationVector (#3824) and that
+  continuousRotation and SetSensorContinuousReference do not exist; #3884 names `jointConnectorList` (#3899) instead
+  of the removed keys. CHANGELOG.md regenerated.
+
+<a id="rg9-35"></a>
+### RG9.35 — sensorContinuousRotationTest.py renamed to sensorRotationVectorTest.py (2026-12-05, #3895)
+
+- `git mv`, the references of runTestSuiteRefSol.py and revisions.md; the generated page regenerated. The test sets a
+  row through the sensor index as well (RG9.42).
+
+<a id="rg9-36"></a>
+### RG9.36 — One header of the four relative coordinate markers (2026-12-05, #3896)
+
+- src/ImplMarkers/RelativeCoordinateMarkers.h: `SetProjectedJacobian` (a Jacobian of a side projected on the axis,
+  with its sign and column offset), `RelativeAngle`, `ContinuedAngle` and `PostNewtonStepAngle` (the continuation in
+  the data node), `DrawMarker` (the two points and the axis). The four markers use it: 193 lines out, 111 in with the
+  header. The markers of bodies keep the number of columns of the body (a ground has none). The include goes
+  before the Visu header, which needs VisualizationItemHelpers.h.
+- jointAxisFeaturesMarkersTest, createJointAxisFeaturesTest, sensorRotationVectorTest, robotModelsTest unchanged.
+
+<a id="rg9-37"></a>
+### RG9.37 — viscousFrictionFactor acts alone as a damping (2026-12-05, #3897)
+
+- Maintainer 2026-12-05: propose a fix - the connector term, not a refusal.
+- `ComputeSpringForceRelative` of ObjectConnectorCoordinateSpringDamperExt: without dry friction (and
+  frictionProportionalZone=0) `viscousFrictionFactor * relVel`; CASE 3 in the item text. JointAxisFeatures no longer
+  refuses `viscousFriction` alone; createJointAxisFeaturesTest checks that viscousFriction=2 alone equals damping=2,
+  18.718413210981804 to 16.7814048638858 (one refusal less, the axis velocity added). revisions.md: what can break.
+
+<a id="rg9-38"></a>
+### RG9.38 — restitutionCoefficient=0 with GonthierCarvalhoMartins refused at Assemble (2026-12-05, #3898)
+
+- `CheckRestitutionOfImpactModel` in checkPreAssembleConsistenciesObjects.cpp, for the connector and the 18 contact
+  items. Found: all of them refuse e <= 0 at creation already (TReal greaterThan=0); the Assemble check is the
+  backstop with `parameterRangeChecks=False`. contactPrimitivesTableTest checks it (+1 to its result).
+
+<a id="rg9-39"></a>
+### RG9.39 — Robot: jointConnectorList (2026-12-05, #3899)
+
+- Maintainer 2026-12-05: implement, the two old keys removed (aliases would mislead), a note in revisions.md.
+- `Robot.CreateKinematicTree` and `CreateRedundantCoordinateMBS` return `jointConnectorList`, per link the connector
+  or None; `_AddJointConnectors` returns the connector. robotModelsTest uses it (result unchanged). revisions.md: what
+  can break; the release notes of #3884 corrected (RG9.34).
+
+<a id="rg9-40"></a>
+### RG9.40 — SensorBody collects the acting items once (2026-12-05, #3900)
+
+- `CSystem::ComputeBodyGeneralizedForce`: the connectors and loads acting on the body collected at the first
+  evaluation after the LTG lists were built (`bodyForceItems`, cleared in AssembleLTGLists); the loads evaluated on
+  their own coordinates (`ComputeODE2SingleLoad` with the local vector); the work data members of CSystem, so that
+  only a GeneralContact still takes a vector of the system size. The three sensorBodyForce tests identical.
+
+<a id="rg9-41"></a>
+### RG9.41 — Tests: the relative coordinate markers of a kinematic tree, createInfo after a deletion (2026-12-05, #3901)
+
+- jointAxisFeaturesMarkersTest part 3: a tree of a revolute and a prismatic link on the ground; the
+  MarkerRelativeRotationCoordinate between a ground marker and link 0 and the MarkerRelativeTranslationCoordinate
+  between the end of link 0 and link 1 are the joint coordinates (1.7e-16); springs on them move the tree as springs
+  on its coordinates (8.9e-16), so the Jacobians through MarkerKinematicTreeRigid hold.
+- itemHandlesTest: each of DeleteNode, DeleteObject, DeleteMarker, DeleteLoad, DeleteSensor empties createInfo
+  (result unchanged).
+
+<a id="rg9-42"></a>
+### RG9.42 — sensor.SetStoredData(index, row) (2026-12-05, #3902)
+
+- `HandleSetStoredData` of exu.SensorIndex beside GetStoredData (python/exudyn/misc/itemHandles.py), calling
+  `mbs.SetSensorStoredData`; the table of pybindItemIndices.py; sensorRotationVectorTest uses it.
+
+<a id="rg9-43"></a>
+### RG9.43 — A robot with backlash and friction on a blended trajectory, the desired and real motion in scopes; RotationVector sensors with JointAxisFeatures (2026-12-05, #3903)
+
+- Maintainer 2026-12-05: a robot demo with a blended trajectory, backlash and friction, the desired and the real
+  trajectory on position and velocity level in scopes; one test and one example show how the continued rotation
+  sensors are added with JointAxisFeatures.
+- Examples/robotics/serialRobotBacklashFriction.py: a four-axis arm (turret about z, shoulder, elbow, wrist about y) of
+  rigid bodies and CreateRevoluteJoint with `axisFeatures`; each axis a PD servo through a gear with a play of
+  0.01 rad (stiffness 0, P = backlashStiffness 2e3-4e4 Nm/rad, D = damping against the desired velocity), dry friction
+  1-10 Nm with the bristle model (stickingStiffness 50 P); the set values written into
+  `createInfo.axisConnectorNumber` in a PreStepUserFunction. The trajectory is `Trajectory.FromWaypoints` through five
+  waypoints with `blend='auto'` - the library has the blending, nothing added; the turret turns 1.25 times (7.854
+  rad). Scopes: desired and real angle and velocity of turret and shoulder (SensorUserFunction of the trajectory,
+  SensorMarker Coordinates / Coordinates_t on `createInfo.axisMarkerNumber`), and the tracking errors of all four
+  joints with the half play as lines of `SC.renderer.scopes.SetGraphics`. The errors sit at about half the play plus
+  the deflection under gravity and friction (largest 6.0, 7.6, 6.7, 6.6 mrad); the wrist crosses its play where the
+  gravity torque changes sign. A SensorObject with RotationVector on the turret joint: 7.85355 at the end, the same as
+  the joint coordinate (desired 7.85398). 4478 steps, 0.3-0.6 s without a window; realtime with a window.
+  Raytraced images at the start, the middle and the end, the scopes drawn.
+- The relative rotation coordinate marker gives Coordinates and Coordinates_t only; a SensorMarker with RotationVector
+  on it is refused at Assemble with the list of its outputs - the continued angle of a JointAxisFeatures joint is the
+  Coordinates of `axisMarkerNumber` (continued by its data node at every step), or RotationVector of the joint
+  object. Said in the section *The rotation of a joint over several turns* (itemKindDefinitions.py), with the example.
+- jointAxisFeaturesMarkersTest.py, part 5 (part 4 before the merge with RG9.41): a disc on a revolute joint with `axisFeatures` (only the joint coordinate),
+  built with the bodies and with a MarkerNodeRigid, accelerated by a torque through 2.03 turns: SensorMarker
+  Coordinates on `axisMarkerNumber` and SensorObject RotationVector on the joint agree to 2.4e-12 and follow
+  phi = omega0 t + alpha t^2/2 to 4.2e-5 (the integrator, h = 1e-3); the refusal of RotationVector on the marker.
+  Result 1.5995617822174464, before 1.5484633572393685 (with RG9.41 1.797523939641772).
+- Rebased onto v2-dev 6f15c1482 (viscousFriction alone a damping, RG9.37; jointConnectorList, RG9.39): the example and
+  the test give the same numbers. Gates in venvP314: build ok; runTestSuite.py --parallel 501 of 504, the failures
+  createJointAxisFeaturesTest and contactPrimitivesTableTest (references under update in the main session) and
+  interfaceGenericODE2Test (3.98e-13 against 5e-14, also before the rebase and standalone - venvP314 only); 130 mini
+  examples ok; runTestExamples.py --parallel: the new example ok, testHDF5loadSave fails (no h5py in venvP314);
+  regenerate.py clean for the files of the step.
+
+<a id="rg9-gates-2026-12-05"></a>
+### RG9.31 to RG9.43 — the gates (2026-12-05)
+
+- Build; regeneration; the full serial suite: 504 models and 130 mini examples, the three expected new results
+  recorded (createJointAxisFeaturesTest 16.7814048638858, jointAxisFeaturesMarkersTest 1.797523939641772,
+  contactPrimitivesTableTest 11.52235739134898); pytest (the return annotation of SensorIndex.SetStoredData and a
+  deprecated `physicsMass` of the new test fixed); docs; the fast module: suite with the AVX2 references recorded
+  again (the three, and the renamed sensorRotationVectorTest); the performance tests with both modules.

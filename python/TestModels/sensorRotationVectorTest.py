@@ -180,7 +180,7 @@ mbs.SetSensorStoredData(sEmpty, -1, [0, 1, 2, 3])
 checks += [mbs.GetSensorStoredData(sEmpty).shape == (1, 4)]
 nRows = len(mbs.GetSensorStoredData(sSpin[0]))
 mbs.SetSensorStoredData(sSpin[0], 0, [0, 1, 2, 3])
-mbs.SetSensorStoredData(sSpin[0], -1, [9, 4, 5, 6])
+sSpin[0].SetStoredData(-1, [9, 4, 5, 6]) #the same through the sensor index
 mbs.SetSensorStoredData(sSpin[0], nRows + 5, [10, 7, 8, 9])
 data = mbs.GetSensorStoredData(sSpin[0])
 checks += [len(data) == nRows + 1, list(data[0]) == [0, 1, 2, 3], list(data[-2]) == [9, 4, 5, 6], list(data[-1]) == [10, 7, 8, 9]]
@@ -204,7 +204,7 @@ except exu.ModelError:
 
 u = sum(checks) + dataBody3[-1,3] + dataDriven[-1,3]
 exu.Print('checks:', checks)
-exu.Print('solution of sensorContinuousRotationTest=', u)
+exu.Print('solution of sensorRotationVectorTest=', u)
 exu.sys['testResult'] = u
 
 if not testIsActive:

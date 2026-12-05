@@ -109,3 +109,6 @@ mbs.SolveDynamic()
 #the constraint holds the relative rotation about z against the torque: its force is the reaction torque
 exu.sys['testResult'] = mbs.GetObjectOutput(oHold, exu.OutputVariableType.Force) #2
 ```
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointAxisFeaturesMarkersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointAxisFeaturesMarkersTest.py) (TM)

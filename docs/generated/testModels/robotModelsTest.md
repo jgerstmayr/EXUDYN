@@ -74,7 +74,7 @@ checks += [abs(puma.links[0].viscousFriction - 1.48e-3*62.6111**2) < 1e-12 and a
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 tree = puma.CreateKinematicTree(mbs)
-checks += [all(d is not None for d in tree['jointFrictionList'])]
+checks += [all(d is not None for d in tree['jointConnectorList'])]
 trajectory = Trajectory(puma.q0)
 trajectory.Add(ProfileConstantAcceleration(puma.q0, 0.5))
 puma.SetControl(trajectory, compensation='static')
