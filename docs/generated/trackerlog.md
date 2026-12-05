@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.137.dev1
+- Exudyn version = 1.14.141.dev1
 - last change = 2026-12-05
 - Number of issues = 3917
-- Number of resolved issues = 3890 (137 in current version)
+- Number of resolved issues = 3894 (141 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12616,12 +12616,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` rosInterface: the joint trajectory controller of a robot in Exudyn compensates gravity (#3915)
   - description: Maintainer 2026-12-05, from ROS2CommandRobot.py, which adds the static joint torques in its PreStepUserFunction: a robot controlled through AddJointTrajectorySubscriber (and the joint command subscriber) compensates gravity at its commanded joint coordinates as a robot controller does, switched by an argument, so that the examples need no compensation of their own.
   - date raised: 2026-12-05
-- `TESTING` `LOW EFF` `raised by: Claude-JG` interfaceGenericODE2Test differs by 4e-13 in venvP314 (#3912)
-  - description: Found by the agent of RG9.43: interfaceGenericODE2Test gives a result 3.98e-13 from its reference in venvP314 (tolerance 5e-14), also run alone; the other environments pass. To check the numpy/scipy versions of venvP314 and whether the result is sensitive by design (a larger tolerance or a better conditioned check).
-  - date raised: 2026-12-05
-- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` The memory allocation warning of the solvers fires for a PreStepUserFunction that writes the offsets of connectors (#3910)
-  - description: Found by the ROS 2 interface (RG11.15): a PreStepUserFunction that sets offset vectors of connectors with mbs.SetObjectParameter in every step (the PD control of a robot) triggers the solver.memoryAllocations warning, although the model does what the documentation recommends; the allocation of the parameter set, not of the solver, to be found and avoided, or the warning to name it.
-  - date raised: 2026-12-05
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
   - date raised: 2026-12-03
@@ -12693,12 +12687,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ComputeHurtyCraigBamptonModes with computationMode noStaticModes fails: it compares against HCBstaticModeSelection.onlyEigenModes, which does not exist (#3913)
   - description: Found while checking FEMredesign.md (2026-12-05): the branch of the eigen modes only tests HCBstaticModeSelection.onlyEigenModes, but the enum has noStaticModes, so the mode raises an AttributeError; the branch also refuses nEigenModes != 0 where it needs nEigenModes \> 0, and uses eigVecs that it does not compute. No test covers the mode.
   - date raised: 2026-12-05
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` exudev build run from another environment labels the build P313 and does not install the wheel (#3911)
-  - description: Found by three agents of 2026-12-05: python tools/exudev --no-conda build run with venvP311, venvP312 or venvP314 builds a wheel of that Python but names the step venvP313 and skips the install ("no wheel for P313"); the wheel was installed by hand. --no-conda should take the running interpreter for the label and the install.
-  - date raised: 2026-12-05
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Renderer: a camera following a marker (trackMarker) on a body without graphics draws a blank image (#3909)
   - description: Found by the ROS 2 interface (RG11.15): a view whose camera tracks a marker of a body that has no graphics gives an empty image in RedrawAndGetImage; with graphics on the body the image is right.
-  - date raised: 2026-12-05
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Renderer: EnableView before the first use of an inactive renderer is lost, DisableView enables the view (#3908)
-  - description: Found by the ROS 2 interface (RG11.15): with the renderer inactive (no window), SC.renderer.EnableView(1) before the first SetState or redraw is lost, since that first use initializes all views and disables them; the workaround in rosInterface is SetState({}, viewID=0) first. DisableView sets viewEnabled=true when the renderer is inactive (MainSystemContainer.cpp, around line 1002).
   - date raised: 2026-12-05

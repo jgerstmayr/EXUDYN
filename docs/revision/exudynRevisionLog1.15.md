@@ -2603,3 +2603,43 @@ RG4.60 to RG4.69.
   body without graphics), #3910 (allocation warning for a PreStepUserFunction writing offsets), #3911 (exudev build
   from another environment). Open for the maintainer: gravity compensation in the interface (ROS2CommandRobot.py does
   it in the script); ROS 2 in a container for CI (would touch .github/workflows); turtlesim not tried.
+
+<a id="rg10-30"></a>
+### RG10.30 — exudev build --no-conda for the running interpreter (2026-12-05, #3911)
+
+- `commands.RunningTarget`: with `--no-conda` the commands work on the version and the environment of the interpreter
+  running the driver (`TargetEnvironments`, `Build`); a `--py` of another version is refused, `env` no longer adds
+  venvExuP313 then. Checked: `venvP314/python.exe tools/exudev --no-conda build` labels, builds and installs the cp314
+  wheel into venvP314. test_exudev.py: testNoCondaBuildsAndInstallsForTheRunningInterpreter; README of exudev corrected
+  (`build` takes `--env` since #2518).
+
+<a id="rg6-43"></a>
+### RG6.43 — EnableView and DisableView without a window (2026-12-05, #3908)
+
+- `MainRenderer::EnableView` initializes the render states of an inactive renderer before it enables the view (the
+  first use initializes all views and disables them); `DisableView` without a renderer sets `viewEnabled=false` (it
+  set true). test_rendererState.py: testEnableAndDisableViewWithoutAWindow. The workaround in rosInterface.py
+  (`SetState({}, viewID=0)` first) is no longer needed.
+
+<a id="rg9-44"></a>
+### RG9.44 — No allocation per step for a control in a PreStepUserFunction (2026-12-05, #3910)
+
+- Evaluated with InfoStat per call: `SetObjectParameter` of a vector parameter allocated one Vector (`FromPython` of
+  `VectorBase` converted through a temporary `VectorBase(std::vector)`), `KinematicChain.StaticTorques` 3 arrays and 3
+  vectors (coordinates, frames, sums), `GetNodeOutput` one vector (the returned value); scalar parameters and
+  `GetObjectParameter` none. The warning needs more than 100000 allocations and at least one per Newton step, so a
+  robot control over 10000 steps triggers it.
+- Done: `FromPython` copies into the existing vector (no allocation while the size stays); KinematicChain keeps the
+  work memory of StaticTorques and InverseDynamics as mutable members; `exudyn.solver.solverCheckMemoryAllocations`,
+  which existed but was not read, switches the check off, and the warning says so. No flag in exudyn.special: the
+  solver module has the switch. Not changed: the outputs returned to Python (`GetNodeOutput`, sensors) allocate their
+  value. test_kinematicTreeAllocations.py: testAControlInThePreStepUserFunctionDoesNotAllocatePerStep (UR5, offsets and
+  StaticTorques per step, the counts equal for 100 and 400 steps).
+
+<a id="rg2-13-5"></a>
+### RG2.13.5 — interfaceGenericODE2Test in venvP314 (2026-12-05, #3912)
+
+- venvP314 has numpy 2.3.4 and scipy 1.16.2 (the others numpy 2.5.5, scipy 1.18.1). Mesh, stiffness matrices, weights,
+  fields and axes are identical; the coefficients of the interface fields (`np.linalg.lstsq` in CMS.py) differ by
+  1.4e-14, the result by 4e-13 through the stiff clamping springs (1e4 E h). A round-off of numpy's linear algebra: the
+  tolerance factor 100 of TestExamplesToleranceFactors, as for the other models of this kind.

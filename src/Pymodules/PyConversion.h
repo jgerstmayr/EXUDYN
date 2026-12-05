@@ -508,7 +508,10 @@ namespace EPyUtils {
 			PyError(STDstring("parameter ") + context + " expects a list or array, but received " + EXUstd::ToString(value), PyErrorType::typeError);
 		}
 		std::vector<T> stdlist = Conversion::CastOrRaise<std::vector<T>>(value, "a list of numbers", context);
-		destination = stdlist;
+		//copied in place: a parameter set in every step of a user function, an offset or a force vector, allocates
+		//nothing while its size stays (#3910)
+		destination.SetNumberOfItems((Index)stdlist.size());
+		for (Index i = 0; i < (Index)stdlist.size(); i++) { destination[i] = stdlist[i]; }
 	}
 
 	//! a list or numpy array of exactly size integers (Index2, ...)

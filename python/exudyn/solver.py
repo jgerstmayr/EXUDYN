@@ -27,8 +27,8 @@ __all__ = [
     'CheckSolverInfoStatistics',
     ]
 
-solverCheckMemoryAllocations = True
-solverCheckMemoryAllocationsThreshold = 100000 #treshold for warning on too many news during solving
+solverCheckMemoryAllocations = True #False: no warning solver.memoryAllocations after SolveDynamic
+solverCheckMemoryAllocationsThreshold = 100000 #threshold for the warning on too many allocations during solving
 
 def SolverErrorMessage(solver, mbs, isStatic=False, 
                        showCausingObjects=True, showCausingNodes=True, showHints=True):
@@ -1280,17 +1280,20 @@ def ComputeSystemDegreeOfFreedom(mbs,
     
 def CheckSolverInfoStatistics(solverName, infoStat, numberOfEvaluations):
     """helper function for solvers to check e.g. if high number of memory allocations happened during simulation
-    This can happen, if large amount of sensors are attached and output is written in every time step
+    This can happen, if large amount of sensors are attached and output is written in every time step; nothing is
+    checked if solverCheckMemoryAllocations is False
 
     Args:
         stat=exudyn.special.InfoStat() from previous step, numberOfEvaluations is a counter which is proportional to number of RHS evaluations in method
     """
+    if not solverCheckMemoryAllocations:
+        return
     stat = np.array(exudyn.special.InfoStat(False)) - np.array(infoStat)
 
     newCnt = max(stat[0],stat[2],stat[4]) #array, vector, matrix new counts
 
     if newCnt > solverCheckMemoryAllocationsThreshold and newCnt >= numberOfEvaluations:
-        exudyn.diagnostics.Warn('solver.memoryAllocations', solverName+" detected large amount ("+str(newCnt)+") of memory allocations, which seem to occur in every time step; this may be due to user functions; solver may be slow")
+        exudyn.diagnostics.Warn('solver.memoryAllocations', solverName+" detected large amount ("+str(newCnt)+") of memory allocations, which seem to occur in every time step; this may be due to user functions; solver may be slow; exudyn.solver.solverCheckMemoryAllocations = False switches this check off")
 
 
 #%%+++++++++++++++++++

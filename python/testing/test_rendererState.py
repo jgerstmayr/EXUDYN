@@ -127,3 +127,15 @@ def testSettingTheWindowPositionAlsoSetsTheSetting():
     assert list(SC.renderer.GetState()['currentWindowPosition']) == [321, 654]
     assert list(SC.visualizationSettings.view0.window.renderWindowPosition) == [321, 654]
     assert list(SC.visualizationSettings.view0.window.renderWindowSize) == [800, 600]
+
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#THE VIEWS OF A RENDERER WITHOUT A WINDOW (#3908): the first use of an inactive renderer initializes
+#all views and disables them; EnableView as the first call was lost, and DisableView enabled the view
+def testEnableAndDisableViewWithoutAWindow():
+    SC = exudyn.SystemContainer()
+    SC.renderer.EnableView(1, createWindow=False)
+    assert 'zoom' in SC.renderer.GetState(viewID=1)
+    SC.renderer.DisableView(1)
+    with pytest.raises(exudyn.ModelError):
+        SC.renderer.GetState(viewID=1)

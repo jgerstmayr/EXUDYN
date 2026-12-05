@@ -676,6 +676,9 @@ def TestExamplesToleranceFactors():
         'interfaceSharedNodesTest.py': 100,
         'interfaceNodesOnLineTest.py': 100,
         'solidFEMInterfaceWeightsTest.py': 100,
+        #the least squares of the interface coefficients (FEM GetInterface) differ by 1e-14 between numpy 2.3.4 (venvP314)
+        #and 2.5.5, the result by 4e-13 through the stiff clamping springs (#3912)
+        'interfaceGenericODE2Test.py': 100,
         }
 
     return tolFact

@@ -68,14 +68,14 @@ the incomplete SDK in the Visual Studio Installer makes the default work again.
 ## How the environment is chosen
 
 `--py 313` / `P313` / `3.13` / `all` / `311,313` selects the `venvP3xx` environments;
-`--env NAME` names one directly (not for `build`, which needs to know which `cp3xx` wheel belongs
-to it). Generation and documentation default to `venvExuP313`; `generate`, `docs`, `scripts`, `notebooks` and
+`--env NAME` names one directly (`build` asks its interpreter which `cp3xx` wheel belongs to it). Generation and documentation default to `venvExuP313`; `generate`, `docs`, `scripts`, `notebooks` and
 `figures` run one tool in one environment and take `--env` only - a `--py` there is an error.
 
 Dispatch is `conda run -n <env> --no-capture-output …` — one process, the exit code propagated, no
 activate/deactivate dance and no way to leave the shell in the wrong environment. The conda base is
-found through `EXUDYN_CONDA_ROOT`, then `CONDA_EXE`, then `PATH`; `--no-conda` runs everything in the
-current environment instead, which is what you want inside WSL.
+found through `EXUDYN_CONDA_ROOT`, then `CONDA_EXE`, then `PATH`; `--no-conda` runs everything with the
+interpreter running the driver instead, which is what you want inside WSL: the commands then work on its Python
+version and environment (`build` labels, builds and installs for it), and a `--py` of another version is an error.
 
 ## Passing something through
 

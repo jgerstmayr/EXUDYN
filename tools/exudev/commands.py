@@ -44,11 +44,28 @@ def SelectedVersions(options, default):
 
 
 #%%******************************************************************************************************
+def RunningTarget(options):
+    """The (pythonTag, environment) of the interpreter running the driver, which every command runs
+    with --no-conda: its version and environment, not the default of the command (#3911). A --py of
+    another version is refused, since only conda can run it."""
+    tag = 'P' + str(sys.version_info[0]) + str(sys.version_info[1])
+    if getattr(options, 'py', None) and runner.NormalizePythonVersions(options.py) != [tag]:
+        raise SystemExit('exudev: --no-conda runs the current interpreter (' + sys.executable + ', '
+                         + tag + '); --py ' + options.py + ' needs conda: leave --no-conda out')
+
+    return (tag, os.path.basename(sys.prefix))
+
+
+#%%******************************************************************************************************
 def TargetEnvironments(options, default):
     """The (pythonTag, environment) pairs a command works on. '--env NAME' names one environment
-    directly - for a test run that is all that is needed, and the tag is then unknown (None)."""
+    directly - for a test run that is all that is needed, and the tag is then unknown (None).
+    With --no-conda it is the running interpreter."""
     if getattr(options, 'env', None):
         return [(None, options.env)]
+
+    if getattr(options, 'noConda', False):
+        return [RunningTarget(options)]
 
     return [(tag, runner.EnvironmentName(tag)) for tag in SelectedVersions(options, default)]
 
@@ -446,6 +463,8 @@ def Build(options):
     if getattr(options, 'env', None):
         tag = None if options.dryRun else runner.PythonTagOfEnvironment(options.env, options)
         targets = [(tag, options.env)]
+    elif options.noConda:
+        targets = [RunningTarget(options)]
     else:
         targets = [(tag, runner.EnvironmentName(tag))
                    for tag in SelectedVersions(options, 'P313')]
@@ -1473,7 +1492,7 @@ def Environments(options):
     environments = [environment for (tag, environment) in TargetEnvironments(options, 'all')]
 
     #the generator environment is part of the picture unless one environment was named explicitly
-    if not getattr(options, 'env', None) and runner.generatorEnvironment not in environments:
+    if not getattr(options, 'env', None) and not options.noConda and runner.generatorEnvironment not in environments:
         environments += [runner.generatorEnvironment]
 
     #without --py or --env, the environments of the version matrix that do not exist are named, not

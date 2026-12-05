@@ -83,10 +83,8 @@ that they are cleaned up.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 3. **Smaller open steps**: the heat equation of the solid (RG15.2).
-4. **The findings of the night 2026-12-05** (maintainer 2026-12-05): exudev build in another environment (RG10.30),
-   the renderer views without a window (RG6.43), the allocation warning of a PreStepUserFunction (RG9.44, evaluated
-   first), a result of venvP314 (RG2.13.5), gravity compensation by the ROS 2 interface (RG11.20); #3909, a tracking
-   camera on a body without graphics, not yet in the plan.
+4. **Gravity compensation by the ROS 2 interface** (RG11.20, maintainer 2026-12-05); #3909, a tracking camera on a
+   body without graphics, not yet in the plan.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
 when there is more time; RG14 is done by someone else.
@@ -101,14 +99,12 @@ when there is more time; RG14 is done by someone else.
   - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG2** Testing and verification
-  - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments (2 open sub-steps)
+  - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments (1 open sub-step)
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
   - RG5.20 A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
-- **RG6** Graphics and rendering
-  - RG6.43 EnableView and DisableView of a renderer without a window
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -120,10 +116,6 @@ when there is more time; RG14 is done by someone else.
   - RG8.8 Generate a plugin skeleton from a user's definition file
   - RG8.9 Document what a plugin may and must do
   - RG8.10 Let an item take a user function compiled in C++
-- **RG9** Structural core improvements
-  - RG9.44 The memory allocation warning and a PreStepUserFunction that writes the offsets of connectors
-- **RG10** Tooling and process
-  - RG10.30 exudev build --no-conda labels, tests and installs for the running interpreter
 - **RG11** Misc
   - RG11.20 The ROS 2 interface compensates gravity for a robot controlled through it
 - **RG12** Symbolic
@@ -158,13 +150,13 @@ when there is more time; RG14 is done by someone else.
 | group | status | open steps | title |
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
-| RG2 | OPEN | 3 | Testing and verification |
+| RG2 | OPEN | 2 | Testing and verification |
 | RG4 | CLOSED | 0 | Implementation problems and bugs |
 | RG5 | OPEN | 4 | Performance |
-| RG6 | OPEN | 1 | Graphics and rendering |
+| RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
-| RG9 | OPEN | 1 | Structural core improvements |
-| RG10 | OPEN | 1 | Tooling and process |
+| RG9 | CLOSED | 0 | Structural core improvements |
+| RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | OPEN | 1 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
@@ -290,9 +282,9 @@ What the test suite, the examples and pytest do not cover.
 
 2026-11-29: done - exudev linux passes the tags of --py to manylinuxBuild.sh; generate, docs, scripts, notebooks and figures take --env only, a --py there is an error instead of being ignored; test_exudev.py checks that every command that declares --py reads it, see [log](exudynRevisionLog1.15.md#rg2-13-4).
 
-#### **OPEN_RG2.13.5** interfaceGenericODE2Test differs by 4e-13 in venvP314
+#### **CLOSED_RG2.13.5** interfaceGenericODE2Test differs by 4e-13 in venvP314
 
-#3912, found by the agent of RG9.43; Maintainer 2026-12-05: do it.
+#3912, found by the agent of RG9.43; Maintainer 2026-12-05: do it. Done 2026-12-05: numpy 2.3.4 of venvP314 gives interface coefficients 1.4e-14 apart, the result 4e-13; tolerance factor 100. [log](exudynRevisionLog1.15.md#rg2-13-5)
 
 ### **CLOSED_RG2.14** The test suite below a minute serially: the models above 0.5 s reduced in steps, bodies or cases, with the same coverage
 
@@ -543,7 +535,7 @@ Done 2026-12-02. [log](exudynRevisionLog1.15.md#rg5-20-2)
 
 #3890. Found by the demos (RG11.18, hydraulicTipper.py); maintainer 2026-12-04: a step. From about 4.5 s the explicit solver warns of memory allocations in every step, from the convex contacts. Done 2026-12-04: not the contacts - the Euler-parameter term of the explicit solvers allocated in every evaluation; members of the solver now. [log](exudynRevisionLog1.15.md#rg5-26)
 
-## **OPEN_RG6** Graphics and rendering
+## **CLOSED_RG6** Graphics and rendering
 
 The renderer, the settings dialogs, and the rendering revision they are heading for. Not planned, by decision: a
 raytracer for curved geometry and curved Hex20 faces (#2709).
@@ -594,9 +586,9 @@ raytracer for curved geometry and curved Hex20 faces (#2709).
 
 #3880. Found by RG6.41; maintainer 2026-12-04: yes, raise and resolve. Done 2026-12-04: both cable contacts draw their segments only with show.curves. [log](exudynRevisionLog1.15.md#rg6-42)
 
-### **OPEN_RG6.43** EnableView and DisableView of a renderer without a window
+### **CLOSED_RG6.43** EnableView and DisableView of a renderer without a window
 
-#3908, found by the ROS 2 interface (RG11.15); Maintainer 2026-12-05: do it. EnableView before the first use of an inactive renderer is lost, DisableView enables the view.
+#3908, found by the ROS 2 interface (RG11.15); Maintainer 2026-12-05: do it. EnableView before the first use of an inactive renderer is lost, DisableView enables the view. Done 2026-12-05: both fixed, tested in test_rendererState.py. [log](exudynRevisionLog1.15.md#rg6-43)
 
 ## **OPEN_RG8** Compiled C++ user items
 
@@ -657,7 +649,7 @@ Maintainer 2026-11-26: the old issues of this step are closed as moved to new is
 
 Maintainer 2026-11-26: the old issues of this step are closed as moved to new issues; the step is defined, with new issues, when RG8 starts.
 
-## **OPEN_RG9** Structural core improvements
+## **CLOSED_RG9** Structural core improvements
 
 The architecture of the core, where one change touches every item; the HUGE issues are its backlog (#354 automatic
 differentiation, #1104 the generic object, #1722 `exudyn.Parameter`, #88 data dependencies, #1821 kinematics and #1822
@@ -906,15 +898,15 @@ Done 2026-12-05: sensor.SetStoredData(index, row). [log](exudynRevisionLog1.15.m
 
 Done 2026-12-05 (agent): Examples/robotics/serialRobotBacklashFriction.py; jointAxisFeaturesMarkersTest part 5, a disc over two turns measured by Coordinates of the axis marker and RotationVector of the joint. [log](exudynRevisionLog1.15.md#rg9-43)
 
-### **OPEN_RG9.44** The memory allocation warning and a PreStepUserFunction that writes the offsets of connectors
+### **CLOSED_RG9.44** The memory allocation warning and a PreStepUserFunction that writes the offsets of connectors
 
-#3910, found by the ROS 2 interface (RG11.15). Maintainer 2026-12-05: evaluate first; a general way to stop counting the allocations of a PreStepUserFunction by a flag of exudyn.special may be considered; for the specific cases such as the offsets of connectors, possibly a way without allocation, e.g. the vectors with a limited local memory, which would be more efficient anyway.
+#3910, found by the ROS 2 interface (RG11.15). Maintainer 2026-12-05: evaluate first; a general way to stop counting the allocations of a PreStepUserFunction by a flag of exudyn.special may be considered; for the specific cases such as the offsets of connectors, possibly a way without allocation, e.g. the vectors with a limited local memory, which would be more efficient anyway. Done 2026-12-05: the vector parameters are copied in place, KinematicChain keeps the work memory of StaticTorques and InverseDynamics, the existing exudyn.solver.solverCheckMemoryAllocations is read and switches the check off. [log](exudynRevisionLog1.15.md#rg9-44)
 
-## **OPEN_RG10** Tooling and process
+## **CLOSED_RG10** Tooling and process
 
-### **OPEN_RG10.30** exudev build --no-conda labels, tests and installs for the running interpreter
+### **CLOSED_RG10.30** exudev build --no-conda labels, tests and installs for the running interpreter
 
-#3911, found by three agents of 2026-12-05; Maintainer 2026-12-05: do it.
+#3911, found by three agents of 2026-12-05; Maintainer 2026-12-05: do it. Done 2026-12-05. [log](exudynRevisionLog1.15.md#rg10-30)
 
 ## **OPEN_RG11** Misc
 

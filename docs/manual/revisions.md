@@ -370,6 +370,12 @@ The development versions after 1.14.6, which lead to 1.15.
   in `jointConnectorList` of the model, mapped as `JointAxisFeatures`.
 - **The explicit solvers** allocate no memory per step with rigid bodies on Euler parameters, the default node of
   `CreateRigidBody`; long runs no longer warn of memory allocations (#3890).
+- **A control in a `PreStepUserFunction`** allocates no memory per step when it sets vector parameters of the items, the
+  offsets and forces of an `ObjectKinematicTree` or of connectors, and `KinematicChain.StaticTorques` and
+  `InverseDynamics` keep their work memory; robot controls no longer warn of memory allocations, and
+  `exudyn.solver.solverCheckMemoryAllocations = False` switches that check off (#3910).
+- **`renderer.EnableView` and `DisableView` without a window** (#3908): a view enabled as the first call of a renderer
+  that has not been started stays enabled, e.g. for a camera image by the raytracer; `DisableView` disables it.
 - **Surface contacts**: a ball crossing the seam of a sphere patch close to its pole no longer falls through the
   surface; a bowl may have its pole at the bottom, as `Examples/demos/marbleSpiral.py` has now (#3889).
 - **`AddURDFgraphics`** (`exudyn.robotics.urdfImport`) reads Collada (.dae) visual meshes with the colors of their

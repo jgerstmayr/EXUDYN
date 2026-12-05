@@ -2,10 +2,14 @@
   "number": 3910,
   "title": "The memory allocation warning of the solvers fires for a PreStepUserFunction that writes the offsets of connectors",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "LOW",
   "description": "Found by the ROS 2 interface (RG11.15): a PreStepUserFunction that sets offset vectors of connectors with mbs.SetObjectParameter in every step (the PD control of a robot) triggers the solver.memoryAllocations warning, although the model does what the documentation recommends; the allocation of the parameter set, not of the solver, to be found and avoided, or the warning to name it.",
   "dateRaised": "2026-12-05",
-  "deadline": "2027-06-03"
+  "deadline": "2027-06-03",
+  "dateResolved": "2026-12-05 10:39",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "A PreStepUserFunction that sets vector parameters of items (offsets and forces of ObjectKinematicTree or connectors) allocates no memory per step, and KinematicChain.StaticTorques and InverseDynamics keep their work memory, so that a robot control no longer triggers the warning solver.memoryAllocations; exudyn.solver.solverCheckMemoryAllocations = False switches the check off.",
+  "resolvedInVersion": "1.14.139"
 }

@@ -970,6 +970,8 @@ void MainRenderer::EnableView(Index viewID, bool createWindow)
 	}
 
 	VisualizationSystemContainer& VSC = mainSystemContainer->GetVisualizationSystemContainer();
+	//the first use of an inactive renderer initializes all views and disables them, so it must come before (#3908)
+	if (!IsActive()) { VSC.InitializeRenderState(true, true); }
 	RenderViewDataVSC& RVD = VSC.GetRenderViewData(viewID);
 
 	RVD.renderState.viewEnabled = true;
@@ -999,7 +1001,7 @@ void MainRenderer::DisableView(Index viewID)
 	}
 	else
 	{
-		RVD.renderState.viewEnabled = true; //without renderer
+		RVD.renderState.viewEnabled = false; //without renderer
 	}
 
 }

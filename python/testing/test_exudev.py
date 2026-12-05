@@ -231,6 +231,27 @@ def testLinuxBuildsOnlyTheVersionsOfPy(onPlatform):
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def testNoCondaBuildsAndInstallsForTheRunningInterpreter():
+    """#3911: build --no-conda from venvP312 named the step venvP313 and looked for no cp313 wheel to install"""
+    tag = 'P' + str(sys.version_info[0]) + str(sys.version_info[1])
+    environment = os.path.basename(sys.prefix)
+    spec = importlib.util.spec_from_file_location('exudevMain', os.path.join(driverDirectory, '__main__.py'))
+    main = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(main)
+    options = main.BuildParsers().parse_args(['build', '-n'])
+    (options.noConda, options.dryRun) = (True, True)
+    labels = [step.label for step in commands.Build(options)]
+    assert 'build the wheel of Exudyn ' + runner.RepositoryVersion() + ' for ' + environment in labels
+    assert 'install the wheel into ' + environment in labels
+    assert commands.TargetEnvironments(options, 'P313') == [(tag, environment)]
+    options.py = tag[1:]                 #the version of the running interpreter is accepted
+    assert commands.TargetEnvironments(options, 'P313') == [(tag, environment)]
+    options.py = '310' if tag != 'P310' else '311'
+    with pytest.raises(SystemExit):
+        commands.Build(options)
+
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def testEnvListsOnlyTheEnvironmentsThatExist(monkeypatch):
     """#2833: 'exudev env' stopped at the first environment of the version matrix that a developer does not
     have; the matrix is needed only for 'build --complete', so the missing ones are named and skipped"""

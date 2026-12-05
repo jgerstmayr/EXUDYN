@@ -39,6 +39,12 @@ class PyKinematicChain
 	HomogeneousTransformation toolHT;
 	Vector3D gravity;
 
+	//! the work memory of StaticTorques and InverseDynamics, which a control calls in every step: kept between the calls,
+	//! so that they allocate nothing once it has its size (#3910)
+	mutable Vector qWork, qWork_t, qWork_tt, massSumWork;
+	mutable ResizableArray<HomogeneousTransformation> jointFramesWork, linkFramesWork;
+	mutable Vector3DList momentSumWork, omegaWork, alphaWork, accelerationOriginWork, forceWork, momentWork;
+
 	//! the HT of the joint motion q about or along the joint axis
 	static HomogeneousTransformation JointMotion(Index jointType, Real q)
 	{
@@ -55,7 +61,7 @@ class PyKinematicChain
 		return H;
 	}
 
-	Vector GetCoordinates(const py::object& q, const char* functionName) const
+	void GetCoordinates(const py::object& q, const char* functionName, Vector& v) const
 	{
 		PyCUtilities::ArrayReal array = PyCUtilities::ToArray(q, functionName, "q");
 		if (array.ndim() != 1 || array.size() != numberOfLinks)
@@ -63,8 +69,14 @@ class PyKinematicChain
 			PyError(STDstring(functionName) + ": q must have " + EXUstd::ToString(numberOfLinks) + " components, one per link; received shape "
 				+ PyCUtilities::ShapeString(array), PyErrorType::valueError);
 		}
-		Vector v(numberOfLinks);
+		v.SetNumberOfItems(numberOfLinks);
 		for (Index i = 0; i < numberOfLinks; i++) { v[i] = array.data()[i]; }
+	}
+
+	Vector GetCoordinates(const py::object& q, const char* functionName) const
+	{
+		Vector v;
+		GetCoordinates(q, functionName, v);
 		return v;
 	}
 
@@ -248,10 +260,13 @@ public:
 	//! joint, then tau_i = axis . ((S_i - M_i o_i) x g) for a revolute joint at o_i, axis . (M_i g) for a prismatic one
 	py::array_t<Real> StaticTorques(const py::object& q) const
 	{
-		ResizableArray<HomogeneousTransformation> jointFrames, linkFrames;
-		ComputeFrames(GetCoordinates(q, "KinematicChain.StaticTorques"), jointFrames, linkFrames);
-		Vector massSum(numberOfLinks);
-		Vector3DList momentSum;
+		GetCoordinates(q, "KinematicChain.StaticTorques", qWork);
+		ResizableArray<HomogeneousTransformation>& jointFrames = jointFramesWork;
+		ResizableArray<HomogeneousTransformation>& linkFrames = linkFramesWork;
+		ComputeFrames(qWork, jointFrames, linkFrames);
+		Vector& massSum = massSumWork;
+		massSum.SetNumberOfItems(numberOfLinks);
+		Vector3DList& momentSum = momentSumWork;
 		momentSum.SetNumberOfItems(numberOfLinks);
 		for (Index i = 0; i < numberOfLinks; i++)
 		{
@@ -289,12 +304,20 @@ public:
 	//! tau_i their projection on the joint axis
 	py::array_t<Real> InverseDynamics(const py::object& q, const py::object& q_t, const py::object& q_tt) const
 	{
-		Vector qv = GetCoordinates(q, "KinematicChain.InverseDynamics");
-		Vector qv_t = GetCoordinates(q_t, "KinematicChain.InverseDynamics");
-		Vector qv_tt = GetCoordinates(q_tt, "KinematicChain.InverseDynamics");
-		ResizableArray<HomogeneousTransformation> jointFrames, linkFrames;
+		const Vector& qv = qWork;
+		const Vector& qv_t = qWork_t;
+		const Vector& qv_tt = qWork_tt;
+		GetCoordinates(q, "KinematicChain.InverseDynamics", qWork);
+		GetCoordinates(q_t, "KinematicChain.InverseDynamics", qWork_t);
+		GetCoordinates(q_tt, "KinematicChain.InverseDynamics", qWork_tt);
+		ResizableArray<HomogeneousTransformation>& jointFrames = jointFramesWork;
+		ResizableArray<HomogeneousTransformation>& linkFrames = linkFramesWork;
 		ComputeFrames(qv, jointFrames, linkFrames);
-		Vector3DList omega, alpha, accelerationOrigin, force, moment;
+		Vector3DList& omega = omegaWork;
+		Vector3DList& alpha = alphaWork;
+		Vector3DList& accelerationOrigin = accelerationOriginWork;
+		Vector3DList& force = forceWork;
+		Vector3DList& moment = momentWork;
 		for (Vector3DList* list : { &omega, &alpha, &accelerationOrigin, &force, &moment }) { list->SetNumberOfItems(numberOfLinks); }
 		for (Index i = 0; i < numberOfLinks; i++)
 		{

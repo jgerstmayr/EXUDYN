@@ -2,11 +2,15 @@
   "number": 3908,
   "title": "Renderer: EnableView before the first use of an inactive renderer is lost, DisableView enables the view",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "Found by the ROS 2 interface (RG11.15): with the renderer inactive (no window), SC.renderer.EnableView(1) before the first SetState or redraw is lost, since that first use initializes all views and disables them; the workaround in rosInterface is SetState({}, viewID=0) first. DisableView sets viewEnabled=true when the renderer is inactive (MainSystemContainer.cpp, around line 1002).",
   "dateRaised": "2026-12-05",
   "deadline": "2027-06-03",
-  "file": "src/Graphics/MainSystemContainer.cpp"
+  "dateResolved": "2026-12-05 10:39",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/MainSystemContainer.cpp",
+  "releaseNotes": "renderer.EnableView as the first call of a renderer without a window keeps the view enabled (before, the first use of the renderer disabled it again), and DisableView without a window disables the view (it enabled it).",
+  "resolvedInVersion": "1.14.138"
 }

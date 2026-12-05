@@ -2,11 +2,15 @@
   "number": 3912,
   "title": "interfaceGenericODE2Test differs by 4e-13 in venvP314",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "TESTING",
   "effort": "LOW",
   "description": "Found by the agent of RG9.43: interfaceGenericODE2Test gives a result 3.98e-13 from its reference in venvP314 (tolerance 5e-14), also run alone; the other environments pass. To check the numpy/scipy versions of venvP314 and whether the result is sensitive by design (a larger tolerance or a better conditioned check).",
   "dateRaised": "2026-12-05",
   "deadline": "2027-06-03",
-  "file": "python/TestModels/interfaceGenericODE2Test.py"
+  "dateResolved": "2026-12-05 10:39",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/TestModels/interfaceGenericODE2Test.py",
+  "releaseNotes": "interfaceGenericODE2Test has a tolerance factor of 100 for the round-off of numpy's least squares between numpy versions (internal).",
+  "resolvedInVersion": "1.14.141"
 }

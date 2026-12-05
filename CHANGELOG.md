@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 136 | 1.14.137 |
+| 1.14 | Parker | 140 | 1.14.141 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.141** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` interfaceGenericODE2Test differs by 4e-13 in venvP314 (#3912)
+  - description: Found by the agent of RG9.43: interfaceGenericODE2Test gives a result 3.98e-13 from its reference in venvP314 (tolerance 5e-14), also run alone; the other environments pass. To check the numpy/scipy versions of venvP314 and whether the result is sensitive by design (a larger tolerance or a better conditioned check).
+  - **notes:** interfaceGenericODE2Test has a tolerance factor of 100 for the round-off of numpy's least squares between numpy versions (internal).
+  - date resolved: **2026-12-05 10:39**, date raised: 2026-12-05
+- **1.14.140** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudev build run from another environment labels the build P313 and does not install the wheel (#3911)
+  - description: Found by three agents of 2026-12-05: python tools/exudev --no-conda build run with venvP311, venvP312 or venvP314 builds a wheel of that Python but names the step venvP313 and skips the install ("no wheel for P313"); the wheel was installed by hand. --no-conda should take the running interpreter for the label and the install.
+  - **notes:** exudev --no-conda works on the Python version and environment of the running interpreter: build labels, builds and installs its wheel; a --py of another version is refused (internal).
+  - date resolved: **2026-12-05 10:39**, date raised: 2026-12-05
+- **1.14.139** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The memory allocation warning of the solvers fires for a PreStepUserFunction that writes the offsets of connectors (#3910)
+  - description: Found by the ROS 2 interface (RG11.15): a PreStepUserFunction that sets offset vectors of connectors with mbs.SetObjectParameter in every step (the PD control of a robot) triggers the solver.memoryAllocations warning, although the model does what the documentation recommends; the allocation of the parameter set, not of the solver, to be found and avoided, or the warning to name it.
+  - **notes:** A PreStepUserFunction that sets vector parameters of items (offsets and forces of ObjectKinematicTree or connectors) allocates no memory per step, and KinematicChain.StaticTorques and InverseDynamics keep their work memory, so that a robot control no longer triggers the warning solver.memoryAllocations; exudyn.solver.solverCheckMemoryAllocations = False switches the check off.
+  - date resolved: **2026-12-05 10:39**, date raised: 2026-12-05
+- **1.14.138** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Renderer: EnableView before the first use of an inactive renderer is lost, DisableView enables the view (#3908)
+  - description: Found by the ROS 2 interface (RG11.15): with the renderer inactive (no window), SC.renderer.EnableView(1) before the first SetState or redraw is lost, since that first use initializes all views and disables them; the workaround in rosInterface is SetState({}, viewID=0) first. DisableView sets viewEnabled=true when the renderer is inactive (MainSystemContainer.cpp, around line 1002).
+  - **notes:** renderer.EnableView as the first call of a renderer without a window keeps the view enabled (before, the first use of the renderer disabled it again), and DisableView without a window disables the view (it enabled it).
+  - date resolved: **2026-12-05 10:39**, date raised: 2026-12-05
 - **1.14.137** `TESTING` `LOW` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` the ROS examples were last tested in 2023 and nobody can run them (#2511)
   - description: ROSMassPoint.py; ROSTurtle.py and ROSMobileManipulator.py were written and tested in 2023 against ROS1 noetic. They have not been run since: the maintainer has no ROS installation; and ExampleSkipReason() skips anything importing rospy; so the automated example run never touches them either. Their supplementary files - the ROS nodes; the launch file and the STL geometry - had been in an Examples/supplementary folder that no longer exists; the headers still pointed at it until revision2026 step R5.18.4 moved them to python/Examples/testData/ROS/ and said so. Each file now carries a STATUS note: it is a working illustration of how the coupling is put together; not something that runs unchanged - topic names; message types and the node layout have to be adapted to the installation and the ROS version. ROS1 noetic reached end of life in May 2025; so the open question is whether these should be ported to ROS2 or marked historical. Needs somebody with a ROS installation.
   - **notes:** The ROS examples are ported to ROS 2 (robotics/ROS2DifferentialDrive.py, ROS2MobileManipulator.py, ROS2CommandRobot.py) and tested with RoboStack; the ROS 1 examples are removed.
