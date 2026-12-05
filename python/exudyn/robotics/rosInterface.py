@@ -26,10 +26,10 @@ import exudyn
 import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform
 from exudyn.rigidBodyUtilities import RotationMatrix2EulerParameters, EulerParameters2RotationMatrix, RotationMatrix2RotationVector
 
-#public API of this module; kept complete by tools/checkAll.py
+#public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'ROSInterface', 'ROSTopic', 'JointTrajectoryCommand', 'VelocityCommand', 'JointStateReceiver', 'OdometryReceiver',
-    'TimeToStamp', 'StampToTime',
+    'standardTopics', 'TimeToStamp', 'StampToTime', 'ROSTopic', 'JointTrajectoryCommand',
+    'VelocityCommand', 'JointStateReceiver', 'OdometryReceiver', 'ROSInterface',
     ]
 
 #the standard topics of ROS 2, relative names: they go into the namespace of the node

@@ -15,7 +15,7 @@
 import numpy as np
 import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform
 
-#public API of this module; kept complete by tools/checkAll.py
+#public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
     'SurfaceMatrix', 'PlanePatch', 'CylinderPatch', 'EllipsoidPatch', 'SpherePatch', 'BezierPatch',
     'GregoryTrianglePatch', 'TriangleMeshNormals', 'SmoothTriangleMesh',
