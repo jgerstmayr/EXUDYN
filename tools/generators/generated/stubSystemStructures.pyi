@@ -329,7 +329,7 @@ class StaticSolverSettings:
     computeLoadsJacobian: bool
     """True: compute (currently numerical) Jacobian for loads, causing additional computational costs; this is advantageous in cases where loads are related nonlinearly to coordinates; False: jacobian of loads not considered (may lead to slow convergence or Newton failure); note that computeLoadsJacobian has no effect in case of doSystemWideDifferentiation, as this anyway includes all load dependencies."""
     constrainODE1Coordinates: bool
-    """True: ODE1coordinates are constrained to initial values; False: undefined behavior, currently not supported."""
+    r"""True: the ODE1 coordinates are held at their initial values; False: the ODE1 coordinates are solved for the steady state of their equations, :math:`\dot \mathbf{y} = \mathbf{0}`, as the temperatures of the heat equation; this needs ODE1 equations that depend on their coordinates, otherwise the Jacobian is singular."""
     loadStepDuration: float
     """quasi-time for all load steps (added to current time in load steps)."""
     loadStepGeometric: bool

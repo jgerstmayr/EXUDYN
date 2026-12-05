@@ -372,12 +372,6 @@ bool CSolverBase::InitializeSolverPreChecks(CSystem& computationalSystem, const 
 	data.startAE = data.nODE2 + data.nODE1;
 	if (data.startAE == data.nODE2 + data.nODE1 + data.nAE) { data.startAE = 0; } //data.startAE == data.nSys would lead to invalid pointer in LinkedDataVector; can only happen, if data.nAE==0
 
-	//check for static solver, dynamic solver checked in solver specific implementation!
-	if (IsStaticSolver() && data.nODE1 != 0) 
-    { 
-        PyWarning("solver.staticSolverODE1", "StaticSolver: system contains ODE1 equations, which is untested", file.solverFile);
-    }
-
 	//a system without coordinates (nSys = 0) is solved as well: time, user functions and sensors advance; the linear
 	//solver is then dense, see InitializeSolverData (#2790)
 

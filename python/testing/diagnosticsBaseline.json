@@ -168,7 +168,6 @@
   "warnings.solver.constraintDrift": 7,
   "warnings.solver.constraintDriftMaximum": 7,
   "warnings.solver.initialConstraintsNotChecked": 3,
-  "warnings.solver.memoryAllocations": 2,
-  "warnings.solver.staticSolverODE1": 1
+  "warnings.solver.memoryAllocations": 2
  }
 }

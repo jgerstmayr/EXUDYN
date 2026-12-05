@@ -392,7 +392,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-module-fem-class-hcbstaticmodeselection(enum))=
 ## CLASS HCBstaticModeSelection(Enum) (in module FEM)
 
-**class description**: helper calss for function ComputeHurtyCraigBamptonModes, declaring some computation options. It offers the following options: - allBoundaryNodes:     compute a single static mode for every boundary coordinate - RBE2:                 static modes only for rigid body motion at boundary nodes; using rigid boundary surfaces (additional stiffening) - RBE3:                 static modes only for rigid body motion at boundary nodes; averaged rigid body motion at boundary surfaces (leads to deformation at boundaries) - noStaticModes:        do not compute static modes, only eigen modes (not recommended; usually only for tests) - FlexibleIE:           the flexible interface element: RBE3 plus the polynomial fields of the interface (interfaceFields), each as a weighted projection of the interface displacements, the interface otherwise free; without fields RBE3 - PolynomialIE:         the polynomial interface element: the interface nodes follow exactly the rigid motion plus the polynomial fields (interfaceFields); without fields RBE2
+**class description**: helper calss for function ComputeHurtyCraigBamptonModes, declaring some computation options. It offers the following options: - allBoundaryNodes:     compute a single static mode for every boundary coordinate - RBE2:                 static modes only for rigid body motion at boundary nodes; using rigid boundary surfaces (additional stiffening) - RBE3:                 static modes only for rigid body motion at boundary nodes; averaged rigid body motion at boundary surfaces (leads to deformation at boundaries) - noStaticModes:        no static modes, only the eigen modes of the inner nodes with the boundary nodes fixed (usually only for tests) - FlexibleIE:           the flexible interface element: RBE3 plus the polynomial fields of the interface (interfaceFields), each as a weighted projection of the interface displacements, the interface otherwise free; without fields RBE3 - PolynomialIE:         the polynomial interface element: the interface nodes follow exactly the rigid motion plus the polynomial fields (interfaceFields); without fields RBE2
 
 
 (sec-module-fem-class-objectffrfinterface)=
@@ -482,6 +482,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
   eigenvalues related to eigenvectors in mode basis:
   fem.eigenValues = []           # np.array([ev0, ev1, ...])
   fem.postProcessingModes = {}   # {'matrix':<matrix (np.array) containing stress components (xx,yy,zz,yz,xz,xy) in each column, rows are for every mesh node>,'outputVariableType':exudyn.OutputVariableType.StressLocal}
+  the interfaces of the Craig-Bampton modes of FlexibleIE and PolynomialIE, as returned by GetInterface:
+  fem.interfaces = []            # [{'nodes':..., 'weights':..., 'projector':..., ...}, ...]
 ```
 
 
@@ -489,7 +491,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-getdictionary)=
 ### Class function: GetDictionary
 
-[`GetDictionary(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L103)
+[`GetDictionary(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L106)
 
 - **class function description**: get dictionary containing current data of FEMinterface
 
@@ -497,7 +499,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-setwithdictionary)=
 ### Class function: SetWithDictionary
 
-[`SetWithDictionary(self, dictData, warn = True, fromNPZ = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L121)
+[`SetWithDictionary(self, dictData, warn = True, fromNPZ = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L125)
 
 - **class function description**: set dictionary containing current data for FEMinterface; used internally
 
@@ -505,7 +507,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-savetofile)=
 ### Class function: SaveToFile
 
-[`SaveToFile(self, fileName, fileVersion = 4, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L162)
+[`SaveToFile(self, fileName, fileVersion = 4, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L167)
 
 - **class function description**: save all data (nodes, elements, ...) to a data filename; this function is much faster than the text-based import functions; note that HDF5 and PKL formats lead to smaller files
 - **input**:
@@ -519,7 +521,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-loadfromfile)=
 ### Class function: LoadFromFile
 
-[`LoadFromFile(self, fileName, forceVersion = None, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L199)
+[`LoadFromFile(self, fileName, forceVersion = None, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L204)
 
 - **class function description**: load all data (nodes, elements, ...) from a data filename previously stored with SaveToFile(...). this function is much faster than the text-based import functions
 - **input**:
@@ -532,7 +534,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-getmassmatrix)=
 ### Class function: GetMassMatrix
 
-[`GetMassMatrix(self, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L245)
+[`GetMassMatrix(self, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L250)
 
 - **class function description**: get sparse mass matrix in according format
 
@@ -540,7 +542,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-getstiffnessmatrix)=
 ### Class function: GetStiffnessMatrix
 
-[`GetStiffnessMatrix(self, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L253)
+[`GetStiffnessMatrix(self, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L258)
 
 - **class function description**: get sparse stiffness matrix in according format
 
@@ -548,7 +550,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-numberofnodes)=
 ### Class function: NumberOfNodes
 
-[`NumberOfNodes(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L261)
+[`NumberOfNodes(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L266)
 
 - **class function description**: get total number of nodes
 
@@ -556,7 +558,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-getnodepositionsasarray)=
 ### Class function: GetNodePositionsAsArray
 
-[`GetNodePositionsAsArray(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L269)
+[`GetNodePositionsAsArray(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L274)
 
 - **class function description**: get node points as array; only possible, if there exists only one type of Position nodes
 - **notes**: in order to obtain a list of certain node positions, see example
@@ -574,7 +576,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-getnodepositionsmean)=
 ### Class function: GetNodePositionsMean
 
-[`GetNodePositionsMean(self, nodeNumberList)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L286)
+[`GetNodePositionsMean(self, nodeNumberList)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L291)
 
 - **class function description**: get mean (average) position of nodes defined by list of node numbers
 
@@ -582,7 +584,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-numberofcoordinates)=
 ### Class function: NumberOfCoordinates
 
-[`NumberOfCoordinates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L294)
+[`NumberOfCoordinates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L299)
 
 - **class function description**: get number of total nodal coordinates
 
@@ -590,7 +592,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-getrigidbodyinertia)=
 ### Class function: GetRigidBodyInertia
 
-[`GetRigidBodyInertia(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L303)
+[`GetRigidBodyInertia(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L308)
 
 - **class function description**: get rigid body inertia parameters according to Exudyn's internal RigidBodyInertia class, to be used e.g. for CreateRigidBody
 
@@ -598,7 +600,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-scalemassmatrix)=
 ### Class function: ScaleMassMatrix
 
-[`ScaleMassMatrix(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L327)
+[`ScaleMassMatrix(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L332)
 
 - **class function description**: scale (=multiply) mass matrix with factor
 
@@ -606,7 +608,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-scalestiffnessmatrix)=
 ### Class function: ScaleStiffnessMatrix
 
-[`ScaleStiffnessMatrix(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L333)
+[`ScaleStiffnessMatrix(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L338)
 
 - **class function description**: scale (=multiply) stiffness matrix with factor
 
@@ -614,7 +616,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-addelasticsupportatnode)=
 ### Class function: AddElasticSupportAtNode
 
-[`AddElasticSupportAtNode(self, nodeNumber, springStiffness = (1e8,1e8,1e8))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L339)
+[`AddElasticSupportAtNode(self, nodeNumber, springStiffness = (1e8,1e8,1e8))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L344)
 
 - **class function description**: modify stiffness matrix to add elastic support (joint, etc.) to a node; nodeNumber zero based (as everywhere in the code...) springStiffness must have length according to the node size
 
@@ -622,7 +624,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-addnodemass)=
 ### Class function: AddNodeMass
 
-[`AddNodeMass(self, nodeNumber, addedMass)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L355)
+[`AddNodeMass(self, nodeNumber, addedMass)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L360)
 
 - **class function description**: modify mass matrix by adding a mass to a certain node, modifying directly the mass matrix
 
@@ -630,7 +632,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-feminterface-createlinearfemobjectgenericode2)=
 ### Class function: CreateLinearFEMObjectGenericODE2
 
-[`CreateLinearFEMObjectGenericODE2(self, mbs, color = (0.9,0.4,0.4,1.))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L371)
+[`CreateLinearFEMObjectGenericODE2(self, mbs, color = (0.9,0.4,0.4,1.))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L376)
 
 - **class function description**: create GenericODE2 object out of (linear) FEM model; uses always the sparse matrix mode, independent of the solver settings; this model can be directly used inside the multibody system as a static or dynamic FEM subsystem undergoing small deformations; computation is several magnitudes slower than ObjectFFRFreducedOrder
 - **input**:

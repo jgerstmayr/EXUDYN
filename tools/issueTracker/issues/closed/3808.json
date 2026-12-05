@@ -2,13 +2,16 @@
   "number": 3808,
   "title": "objectFFRFreducedOrderTest failed once under the fast module on Windows in a parallel run",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHECK",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "In three runs of the suite with the fast module on Windows (Python 3.13, --parallel, 2026-11-29) objectFFRFreducedOrderTest failed once and passed twice with the same build; its value in the passing runs agrees with the reference to 3e-16. The failing run wrote no log (an existing log is kept without --overwrite-log), so its value is not known. To find: the value of a failing run (repeated runs of the model under the fast module, alone and in parallel), and whether the eigenmodes of the reduction or the threads of the linear algebra make it vary.",
   "dateRaised": "2026-11-29",
   "deadline": "2027-05-28",
+  "dateResolved": "2026-12-05 15:22",
+  "resolvedAuthor": "Claude-JG",
   "file": "python/TestModels/objectFFRFreducedOrderTest.py",
-  "workingRemarks": "2026-11-29: 20 runs alone under the fast module: 18 different values within 0.005355233268058994 to ...059224 (2.3e-16), all passing; the sparse eigensolver (useSparseSolver=True) starts from a random vector. The failure was not reproduced."
+  "releaseNotes": "The sparse eigensolvers of exudyn.FEM and ComputeODE2Eigenvalues start from a fixed vector instead of a random one: the eigen modes of close eigenvalues, and the reduced models built from them, are the same in every run; objectFFRFreducedOrderTest varied by this start.",
+  "resolvedInVersion": "1.14.144"
 }

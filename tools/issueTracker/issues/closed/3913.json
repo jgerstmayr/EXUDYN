@@ -2,12 +2,16 @@
   "number": 3913,
   "title": "ComputeHurtyCraigBamptonModes with computationMode noStaticModes fails: it compares against HCBstaticModeSelection.onlyEigenModes, which does not exist",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "Found while checking FEMredesign.md (2026-12-05): the branch of the eigen modes only tests HCBstaticModeSelection.onlyEigenModes, but the enum has noStaticModes, so the mode raises an AttributeError; the branch also refuses nEigenModes != 0 where it needs nEigenModes > 0, and uses eigVecs that it does not compute. No test covers the mode.",
   "dateRaised": "2026-12-05",
   "deadline": "2027-06-03",
+  "dateResolved": "2026-12-05 15:22",
+  "resolvedAuthor": "Claude-JG",
   "file": "python/exudyn/FEM/CMS.py",
-  "line": "1405"
+  "line": "1405",
+  "releaseNotes": "ComputeHurtyCraigBamptonModes with computationMode noStaticModes gives the eigen modes of the inner nodes with the boundary nodes fixed; it raised an AttributeError; nEigenModes must be > 0.",
+  "resolvedInVersion": "1.14.145"
 }

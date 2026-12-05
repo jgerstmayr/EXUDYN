@@ -2727,3 +2727,52 @@ RG4.60 to RG4.69.
 - Gates: build clean (venvP312, wheel installed by hand); regenerate.py twice, the second a no-op; `runTestSuite.py
   --parallel` 505 test models and 130 mini examples successful, no existing result changed (P3.12); pytest
   python/testing passed (parameterConversionReference.txt recorded for the five new parameters).
+
+<a id="rg15-2-1"></a>
+### RG15.2.1 — SolveStatic with ODE1 coordinates (2026-12-05, #3917)
+
+- Found: with `constrainODE1Coordinates=True`, the default, `CSolverStatic::ComputeNewtonResidual` set the residual of
+  the ODE1 rows to y - y0 and then called `ComputeSystemODE1RHS`, which zeroes its vector and writes the right-hand
+  side; with the unit Jacobian of these rows the Newton iteration failed for ODE1 equations with a right-hand side
+  (a probe with ObjectGenericODE1: "reduction of step size reached minimum step size"). Only models whose ODE1
+  right-hand side vanishes at the start passed.
+- Done: the constrained rows are y - y0; `False` solves the steady state, as for the heat equation of RG15.2. The
+  warning `solver.staticSolverODE1` removed (CSolverBase), the description of the setting says both modes and that
+  the steady state needs ODE1 equations that depend on their coordinates; diagnosticsBaseline.json without the event.
+  staticSolverODE1Test.py: ObjectGenericODE1 ydot = A y + f next to a spring with a load, both modes exact.
+
+<a id="rg15-3-1"></a>
+### RG15.3.1, RG15.3.2 — noStaticModes; fem.interfaces saved and loaded (2026-12-05, #3913, #3914)
+
+- `ComputeHurtyCraigBamptonModes(computationMode=noStaticModes)` compared with the non-existent `onlyEigenModes`; it
+  now uses the eigen modes of Kii, Mii that the function computes anyway (the boundary fixed) and refuses
+  nEigenModes <= 0 (the old check refused nEigenModes != 0).
+- `FEMinterface` has `interfaces` from its constructor, in `GetDictionary`, `SetWithDictionary` (a list, optional as
+  `metaData`, so the files of older versions load without a warning) and therefore in SaveToFile/LoadFromFile.
+- hurtyCraigBamptonModesTest.py: noStaticModes against `scipy.linalg.eigh` of Kii, Mii (rtol 1e-10), the boundary rows
+  zero, nEigenModes=0 refused; FlexibleIE with 'stretch' saved and loaded in NPZ, PKL and HDF5, the interfaces and
+  modes the same bits; a dictionary without interfaces.
+
+<a id="rg2-13-3"></a>
+### RG2.13.3 — objectFFRFreducedOrderTest under the fast module (2026-12-05, #3808)
+
+- The rotor of the test has nearly double eigenvalues (104.38/104.62 Hz, 284.03/284.17 Hz). `eigsh` (ARPACK, shift
+  and invert) starts from a random vector: six runs gave modes up to 1e-10 apart, once 0.57 (another basis of a pair),
+  the projector on the span within 2.5e-13. The logs of the fast module show errors of the test from 3.8e-16 to
+  3.7e-15 against the tolerance 5e-14; the one failure was most likely such a draw.
+- Done: `advancedUtilities._ArpackStartVector(n)`, a fixed uniform vector (numpy default_rng(0)), as `v0` of every
+  `eigsh`/`eigs` of exudyn.FEM (ComputeEigenmodes, ComputeHurtyCraigBamptonModes, the Campbell diagram) and of
+  `ComputeODE2Eigenvalues`; with it the modes are the same bits in every run, objectFFRFreducedOrderTest gives
+  0.005355233268059161 each time (error 3.9e-16).
+- Also: venvP314 upgraded to numpy 2.5.5 and scipy 1.18.1 from pip (`pip check` clean, ngsolve 6.2.2608 imports);
+  interfaceGenericODE2Test there gives the reference exactly; its tolerance factor stays for other numpy versions.
+
+<a id="rg6-44-cause"></a>
+### RG6.44 — the cause of #3909 (2026-12-05)
+
+- Reproduced with the camera test of test_rosInterface: without graphics on the camera body the image is one colour
+  (the body colour or black, not the background); switching off `bodies.show` gives the background. The body is not
+  without graphics: `mbs.CreateRigidBody` with an empty `graphicsDataList` draws the box of its inertia
+  (`inertia.GetGraphics`), and the camera at the marker is inside it. Ruled out: the scene size and the tracking -
+  extra geometry around the camera, the render state and the tracked position are the same in both cases. Proposed in
+  the plan step.

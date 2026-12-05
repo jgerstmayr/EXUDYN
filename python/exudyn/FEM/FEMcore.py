@@ -58,6 +58,8 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
             eigenvalues related to eigenvectors in mode basis:
             fem.eigenValues = []           # np.array([ev0, ev1, ...])
             fem.postProcessingModes = {}   # {'matrix':<matrix (np.array) containing stress components (xx,yy,zz,yz,xz,xy) in each column, rows are for every mesh node>,'outputVariableType':exudyn.OutputVariableType.StressLocal}
+            the interfaces of the Craig-Bampton modes of FlexibleIE and PolynomialIE, as returned by GetInterface:
+            fem.interfaces = []            # [{'nodes':..., 'weights':..., 'projector':..., ...}, ...]
         """
         self.metaData = {'source':'unknown'} # a dictionary with metaData that is used in load/save and can be used by the user for adding additional information (textual description, mesh, geometry, etc.); source contains information on where the mesh has been generated
         self.nodes = {}                 # {'Position':np.array([[x0,y0,z0],...]), 'RigidBodyRxyz':np.array([[x0,y0,z0,alpha0,beta0,gamma0],...]),  },...]                     #dictionary of different node lists
@@ -73,6 +75,7 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
         self.modeBasis = {}             # {'matrix':np.array([[Psi_00,Psi_01, ..., Psi_0m],...,[Psi_n0,Psi_n1, ..., Psi_nm]]),'type':'NormalModes'}
         self.eigenValues = []           # np.array([ev0, ev1, ...])                                                                             #eigenvalues according to eigenvectors in mode basis
         self.postProcessingModes = {}   # {'matrix':<matrix (np.array) containing stress components (xx,yy,zz,yz,xz,xy) in each column, rows are for every mesh node>,'outputVariableType':exudyn.OutputVariableType.StressLocal}
+        self.interfaces = []            # the interfaces of GetInterface used by ComputeHurtyCraigBamptonModes (FlexibleIE, PolynomialIE)
 
         #some additional information, needed for checks and easier operation
         self.coordinatesPerNodeType = {'Position':3, 'Position2D':2, 'RigidBodyRxyz':6, 'RigidBodyEP':7} #number of coordinates for a certain node type
@@ -115,6 +118,7 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
                 'modeBasis':self.modeBasis,
                 'eigenValues':self.eigenValues,
                 'postProcessingModes':self.postProcessingModes,
+                'interfaces':self.interfaces,
                 }
         return data
 
@@ -136,8 +140,9 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
 
         attrlist = ['metaData', 'nodes', 'elements', 'massMatrix', 'stiffnessMatrix',
                     'surface', 'nodeSets', 'elementSets', 'modeBasis',
-                    'eigenValues', 'postProcessingModes']
-        listTypes = ['elements', 'surface', 'nodeSets', 'elementSets']
+                    'eigenValues', 'postProcessingModes', 'interfaces']
+        optionalItems = ['metaData', 'interfaces'] #not in the files of older versions
+        listTypes = ['elements', 'surface', 'nodeSets', 'elementSets', 'interfaces']
         itemTypes = ['metaData', 'nodes', 'massMatrix', 'stiffnessMatrix', 'modeBasis', 'postProcessingModes'] #can be converted with .item()
         
         for item in attrlist:
@@ -149,7 +154,7 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
                     if item in itemTypes:
                         data = data.item()
                 self.__setattr__(item, data)
-            elif warn and item != 'metaData':
+            elif warn and item not in optionalItems:
                 exu.diagnostics.Warn('FEM.dictionaryKey', 'FEMinterface.SetWithDictionary: key '+item+' not found in dictionary')
         
         #the file stores the outputVariableType by name since #2471; older files hold the enum

@@ -167,11 +167,10 @@ Real CSolverStatic::ComputeNewtonResidual(CSystem& computationalSystem, const Si
         {
             ode1Residual[i] = solutionODE1[i] - initialODE1[i];
         }
-        computationalSystem.ComputeSystemODE1RHS(data.tempCompData, ode1Residual);
     }
     else
     {
-        //unclear if this works:
+        //the steady state: ODE1 RHS = 0
         computationalSystem.ComputeSystemODE1RHS(data.tempCompData, ode1Residual);
         computationalSystem.ComputeODE1ProjectedReactionTerms(data.tempCompDataArray,
             computationalSystem.GetSystemData().GetCData().currentState.AECoords, ode1Residual, -1.); //-C_y^T lambda, as -C_q^T lambda in the ODE2 rows (#3143, #3552)
@@ -264,7 +263,7 @@ void CSolverStatic::ComputeNewtonJacobian(CSystem& computationalSystem, const Si
     }
     else
     {
-        //unclear if this works:
+        //the steady state: d(ODE1 RHS)/d(q,y)
         computationalSystem.JacobianODE1RHS(data.tempCompDataArray, newton.numericalDifferentiation,
             *(data.systemJacobian), 1., 0., 1., simulationSettings.staticSolver.computeLoadsJacobian);
     }

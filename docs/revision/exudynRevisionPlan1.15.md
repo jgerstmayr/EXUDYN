@@ -82,8 +82,8 @@ that they are cleaned up.
    the sub-steps of tier 1, the linear CMS chain.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
-3. **Smaller open steps**: the warning of SolveStatic with ODE1 coordinates (RG15.2.1).
-4. **A tracking camera on a body without graphics** (#3909, found with the ROS 2 interface): not yet in the plan.
+3. **RG6.44 - the camera of a raytraced view inside the graphics of its own body** (#3909): what the image shows when
+   the tracked marker lies inside a body, small.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
 when there is more time; RG14 is done by someone else.
@@ -98,12 +98,14 @@ when there is more time; RG14 is done by someone else.
   - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG2** Testing and verification
-  - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments (1 open sub-step)
+  - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
   - RG5.20 A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
+- **RG6** Graphics and rendering
+  - RG6.44 The camera of a raytraced view inside the graphics of its own body
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -129,8 +131,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.2 thermalConduction and thermalCapacity with the heat equation of the solid (1 open sub-step)
-  - RG15.3 The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order (2 open sub-steps)
+  - RG15.3 The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.14 The open decisions of docs/dev/design/FEMredesign.md (section 8, P5-P11) taken by the maintainer
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
@@ -147,10 +148,10 @@ when there is more time; RG14 is done by someone else.
 | group | status | open steps | title |
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
-| RG2 | OPEN | 2 | Testing and verification |
+| RG2 | OPEN | 1 | Testing and verification |
 | RG4 | CLOSED | 0 | Implementation problems and bugs |
 | RG5 | OPEN | 4 | Performance |
-| RG6 | CLOSED | 0 | Graphics and rendering |
+| RG6 | OPEN | 1 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
 | RG10 | CLOSED | 0 | Tooling and process |
@@ -158,7 +159,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 5 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 1 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -257,6 +258,8 @@ What the test suite, the examples and pytest do not cover.
 
 2026-12-03: the AVX2 references after RG17.14, RG5.9.16 and RG4.74 recorded; rigidBody2DcenterOfMassTest checks its refusals only without the fast module; see [log](exudynRevisionLog1.15.md#rg2-13-f).
 
+2026-12-05: all sub-steps done; numpy 2.5.5 and scipy 1.18.1 also in venvP314. To close with group RG2 (its cleanup review).
+
 #### **CLOSED_RG2.13.1** A newer scipy for the tests: the eigensolver with scipy 1.18 and later, so that the pins of scipy and numpy can go
 
 #3802, maintainer 2026-11-29 (from the numpy of pip in the local environments).
@@ -269,9 +272,11 @@ What the test suite, the examples and pytest do not cover.
 
 2026-11-29: done - gettingStartedInstall.md names the combinations of the local environments and the Linux matrix (scipy 1.17.1 on Python 3.11, the newest there) and NGsolve 6.2.2608, see [log](exudynRevisionLog1.15.md#rg2-13-2).
 
-#### **OPEN_RG2.13.3** objectFFRFreducedOrderTest failed once under the fast module on Windows in a parallel run
+#### **CLOSED_RG2.13.3** objectFFRFreducedOrderTest failed once under the fast module on Windows in a parallel run
 
 #3808: not reproduced in 20 runs alone (values within 2.3e-16, the random start of the sparse eigensolver).
+
+Done 2026-12-05: the random start vector of ARPACK gave modes up to 1e-10 apart, once another basis of a nearly double eigenvalue (104.38/104.62 Hz), and errors up to 3.7e-15 in the logs; the sparse eigensolvers of exudyn.FEM and ComputeODE2Eigenvalues start from a fixed vector, the modes are the same bits in every run. [log](exudynRevisionLog1.15.md#rg2-13-3)
 
 #### **CLOSED_RG2.13.4** exudev linux builds only the Python versions of --py
 
@@ -532,7 +537,7 @@ Done 2026-12-02. [log](exudynRevisionLog1.15.md#rg5-20-2)
 
 #3890. Found by the demos (RG11.18, hydraulicTipper.py); maintainer 2026-12-04: a step. From about 4.5 s the explicit solver warns of memory allocations in every step, from the convex contacts. Done 2026-12-04: not the contacts - the Euler-parameter term of the explicit solvers allocated in every evaluation; members of the solver now. [log](exudynRevisionLog1.15.md#rg5-26)
 
-## **CLOSED_RG6** Graphics and rendering
+## **OPEN_RG6** Graphics and rendering
 
 The renderer, the settings dialogs, and the rendering revision they are heading for. Not planned, by decision: a
 raytracer for curved geometry and curved Hex20 faces (#2709).
@@ -586,6 +591,10 @@ raytracer for curved geometry and curved Hex20 faces (#2709).
 ### **CLOSED_RG6.43** EnableView and DisableView of a renderer without a window
 
 #3908, found by the ROS 2 interface (RG11.15); Maintainer 2026-12-05: do it. EnableView before the first use of an inactive renderer is lost, DisableView enables the view. Done 2026-12-05: both fixed, tested in test_rendererState.py. [log](exudynRevisionLog1.15.md#rg6-43)
+
+### **OPEN_RG6.44** The camera of a raytraced view inside the graphics of its own body
+
+#3909, found by the ROS 2 interface (RG11.15); Maintainer 2026-12-05: add a step. Cause, found 2026-12-05: the body is not without graphics - mbs.CreateRigidBody with an empty graphicsDataList draws the box of its inertia, and the camera at the marker sits inside it; the raytracer hits the inside of the box from every pixel, a single colour (the OpenGL view looks out through the back faces). Proposed: a near distance of the raytraced camera, as the near plane of OpenGL - the rays start at a small distance from the eye (a setting in raytracing, with a default from the scene size); AddCameraPublisher and the docstring of camera.trackMarker say that the graphics of the body around the camera hide the view; a test with the camera in the inertia box of its body. [log](exudynRevisionLog1.15.md#rg6-44-cause)
 
 ## **OPEN_RG8** Compiled C++ user items
 
@@ -910,7 +919,8 @@ Done 2026-12-05 (agent): Examples/robotics/serialRobotBacklashFriction.py; joint
 What belongs to no group, including what was left of revision2026b groups 12 to 18. Put off, by decision of
 the maintainer: MiniExamples of the FFRF objects (#2732, with tetrahedral elements), the $\partial(\Cm_\qv\tp\lambdav)/
 \partial\qv$ term of the joints and `GeneralContact` on the marker interface (#2745), a translation in the `localHT`
-of `MarkerNodeRigid`, and `GetPosition2D` of a planar frame (#2809).
+of `MarkerNodeRigid`, and `GetPosition2D` of a planar frame (#2809). Not done: ROS 2 in a container of the CI - ROS 2 is
+checked by hand (maintainer 2026-12-05).
 
 ### **CLOSED_RG11.15** The ROS examples, last tested in 2023: ported to ROS2 or marked as historical
 
@@ -1105,7 +1115,7 @@ residuals.
 
 From revision2026c group RG22 and revision2026c group RG25: what remains of the solid elements, the materials and the general parts of exudyn.FEM (docs/dev/design/FEMredesign.md, materials.md).
 
-### **OPEN_RG15.2** thermalConduction and thermalCapacity with the heat equation of the solid
+### **CLOSED_RG15.2** thermalConduction and thermalCapacity with the heat equation of the solid
 
 #3916. Formerly revision2026c step RG22.3.8. The materials of revision2026c step RG22.3 are built; this is what is open of them (docs/dev/design/materials.md).
 
@@ -1115,21 +1125,27 @@ Maintainer 2026-12-05: do it.
 
 Done 2026-12-05 (agent): the temperatures of ObjectSolidFEM as a NodeGenericODE1 (temperatureNodeNumber), conduction, heat source, convection faces, lumped capacity, the coupling by thermalExpansion, analytic sparse Jacobians, one monolithic system; the groups thermalConduction and thermalCapacity with the standard materials; solidHeatEquationTest.py. Open: thermoelastic heating and plastic dissipation, ObjectSolidTetrahedron, radiation (docs/dev/design/materials.md section 1). [log](exudynRevisionLog1.15.md#rg15-2)
 
-#### **OPEN_RG15.2.1** SolveStatic with ODE1 coordinates: the warning of untested ODE1 equations revised
+#### **CLOSED_RG15.2.1** SolveStatic with ODE1 coordinates: the warning of untested ODE1 equations revised
 
 #3917, found by RG15.2: the steady state of the heat equation is exact, the warning solver.staticSolverODE1 says it is untested.
+
+Done 2026-12-05: the default, constrainODE1Coordinates=True, failed on ODE1 equations with a right-hand side (its residual y - y0 was overwritten by the ODE1 RHS) and now holds the coordinates; False solves the steady state; the warning removed, the setting describes both; staticSolverODE1Test.py. [log](exudynRevisionLog1.15.md#rg15-2-1)
 
 ### **OPEN_RG15.3** The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
 
 FEMredesign.md, tiers 1 and 2 (sections 2 and 3, work packages L1-L11 and S1-S6): the linear CMS chain first (maintainer 2026-12-05), then the mesh sources, ties and the free-interface bases with the mean-axis frame (S5). The matrices are the seam of the three paths, NGsolve a backend (section 1). 2026-12-05: nonlinearFFRF.md merged into FEMredesign.md, checked against the code, with a triage and the proposed decisions P1-P11 (section 8). Sub-steps after the decisions.
 
-#### **OPEN_RG15.3.1** ComputeHurtyCraigBamptonModes with noStaticModes
+#### **CLOSED_RG15.3.1** ComputeHurtyCraigBamptonModes with noStaticModes
 
 #3913, found while checking FEMredesign.md (section 0); Maintainer 2026-12-05: raise it.
 
-#### **OPEN_RG15.3.2** fem.interfaces saved and loaded with the FEMinterface
+Done 2026-12-05: noStaticModes gives the eigen modes of the inner nodes with the boundary fixed, nEigenModes > 0 required; hurtyCraigBamptonModesTest.py. [log](exudynRevisionLog1.15.md#rg15-3-1)
+
+#### **CLOSED_RG15.3.2** fem.interfaces saved and loaded with the FEMinterface
 
 #3914, found while checking FEMredesign.md (section 0); Maintainer 2026-12-05: raise it.
+
+Done 2026-12-05: fem.interfaces in GetDictionary, SaveToFile and LoadFromFile (NPZ, PKL, HDF5), optional for the files of older versions; hurtyCraigBamptonModesTest.py. [log](exudynRevisionLog1.15.md#rg15-3-1)
 
 ### **CLOSED_RG15.4** Craig-Bampton modes and MarkerSuperElementRigid: interface nodes on a line, one node, or in two interfaces raise errors naming the interface
 

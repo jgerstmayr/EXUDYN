@@ -913,14 +913,15 @@ def ComputeODE2Eigenvalues(mbs,
     
             #use "LM" (largest magnitude), but shift-inverted mode with sigma=0, to find the zero-eigenvalues:
             #see https://docs.scipy.org/doc/scipy/reference/tutorial/arpack.html
+            from exudyn.advancedUtilities import _ArpackStartVector # noqa: PLC0415
             try:
                 if _IsSymmetric(Kcsr):
-                    [eigenValues, eigenVectors] = eigsh(A=Kcsr, k=numberOfEigenvalues, M=Mcsr,
+                    [eigenValues, eigenVectors] = eigsh(A=Kcsr, k=numberOfEigenvalues, M=Mcsr, v0=_ArpackStartVector(Kcsr.shape[0]),
                                                         which='LM', sigma=0, mode='normal')
                 else: #a non-symmetric stiffness matrix (#3788)
                     from scipy.sparse.linalg import eigs #noqa: PLC0415
                     _WarnNonsymmetricStiffness('ComputeODE2Eigenvalues', 'scipy.sparse.linalg.eigs')
-                    [eigenValues, eigenVectors] = _RealIfReal(*eigs(A=Kcsr, k=min(numberOfEigenvalues, nODE2-2), M=Mcsr,
+                    [eigenValues, eigenVectors] = _RealIfReal(*eigs(A=Kcsr, k=min(numberOfEigenvalues, nODE2-2), M=Mcsr, v0=_ArpackStartVector(Kcsr.shape[0]),
                                                                     which='LM', sigma=0))
             except (RuntimeError, ValueError) as error: #ARPACK or the factorization: a mass matrix without mass (#3790)
                 if (np.asarray(Mcsr.diagonal()) > 0).all():

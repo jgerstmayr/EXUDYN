@@ -15,7 +15,7 @@ from exudyn.misc.deprecation import DeprecatedArgument
 import exudyn as exu
 from exudyn.basicUtilities import CreateDirectoryForFile
 import exudyn.itemInterface as eii
-from exudyn.advancedUtilities import IsListOrArray, PlotLineCode, RoundMatrix
+from exudyn.advancedUtilities import IsListOrArray, PlotLineCode, RoundMatrix, _ArpackStartVector
 import exudyn.cMath as cMath
 from exudyn.rigidBodyUtilities import AngularVelocity2EulerParameters_t, ComputeSkewMatrix, GetRigidBodyNode, Skew, StrNodeType2NodeType
 import numpy as np
@@ -627,7 +627,7 @@ class HCBstaticModeSelection(Enum):
     - allBoundaryNodes:     compute a single static mode for every boundary coordinate
     - RBE2:                 static modes only for rigid body motion at boundary nodes; using rigid boundary surfaces (additional stiffening)
     - RBE3:                 static modes only for rigid body motion at boundary nodes; averaged rigid body motion at boundary surfaces (leads to deformation at boundaries)
-    - noStaticModes:        do not compute static modes, only eigen modes (not recommended; usually only for tests)
+    - noStaticModes:        no static modes, only the eigen modes of the inner nodes with the boundary nodes fixed (usually only for tests)
     - FlexibleIE:           the flexible interface element: RBE3 plus the polynomial fields of the interface (interfaceFields), each
                             as a weighted projection of the interface displacements, the interface otherwise free; without fields RBE3
     - PolynomialIE:         the polynomial interface element: the interface nodes follow exactly the rigid motion plus the polynomial
@@ -636,7 +636,7 @@ class HCBstaticModeSelection(Enum):
     allBoundaryNodes = 1    #compute a single static mode for every boundary coordinate; if this is used, 6 constraints need to be added to the ObjectFFRFreducedOrder, otherwise there is additional rigid body motion!
     RBE2 = 2                #static modes which include (exact / constrained) rigid body motion (3x translation, 3x rotation) at boundary / interface; recommended as basic / simpler method, however, leads to additional stiffening and stress concentration at boundary
     RBE3 = 3                #static modes which include averaged rigid body motion (3x translation, 3x rotation) at boundary / interface; recommended as advanced method; may lead to overly large deformation at boundary
-    noStaticModes = 4       #do not compute static modes, only eigen modes (not really recommended; usually only for tests)
+    noStaticModes = 4       #no static modes, only the eigen modes with the boundary nodes fixed (usually only for tests)
     FlexibleIE = 5          #RBE3 plus the weighted projections on the polynomial fields of each interface: one static mode per field
     PolynomialIE = 6        #RBE2 plus the polynomial fields of each interface: one static mode per field
 
@@ -945,7 +945,7 @@ class _CMSMixin:
 
             #use "LM" (largest magnitude), but shift-inverted mode with sigma=0, to find the zero-eigenvalues:
             #see https://docs.scipy.org/doc/scipy/reference/tutorial/arpack.html
-            [eigVals, eigVecs] = eigsh(A=K, k=nModes+excludeRigidBodyModes, M=M, 
+            [eigVals, eigVecs] = eigsh(A=K, k=nModes+excludeRigidBodyModes, M=M, v0=_ArpackStartVector(K.shape[0]),
                                        which='LM', sigma=0, mode='normal') #try modes 'normal','buckling' and 'cayley'
             
             #[eigVals, eigVecs] = eigsh(A=K, k=nModes+excludeRigidBodyModes, M=M, which='SM') #this gives omega^2 ... squared eigen frequencies (rad/s)
@@ -1219,7 +1219,7 @@ class _CMSMixin:
                 if verboseTimer: exu.Print("compute eigenvalues and eigenvectors... "); start_time = time.time()
                 if useSparseSolver: 
                     #for details on solver settings, see selfComputeEigenmodes(...)
-                    [eigVals, eigVecs] = eigsh(A=Kii, k=nEigenModes, M=Mii, 
+                    [eigVals, eigVecs] = eigsh(A=Kii, k=nEigenModes, M=Mii, v0=_ArpackStartVector(Kii.shape[0]),
                                                which='LM', sigma=0, mode='normal') #try modes 'normal','buckling' and 'cayley'
                 else:
                     [eigVals, eigVecs] = eigh(Kii,Mii) #this gives omega^2 ... squared eigen frequencies (rad/s)
@@ -1392,7 +1392,7 @@ class _CMSMixin:
                     Knew = sparse.bmat([[KbbV,KbiV],[KibV, Kii]])
                     Mnew = sparse.bmat([[MbbV,MbiV],[MibV, Mii]])
 
-                    [eigVals, eigVecs] = eigsh(A=Knew, k=nEigenModes, M=Mnew,
+                    [eigVals, eigVecs] = eigsh(A=Knew, k=nEigenModes, M=Mnew, v0=_ArpackStartVector(Knew.shape[0]),
                                                which='LM', sigma=0, mode='normal') #try modes 'normal','buckling' and 'cayley'
                     eigVecsB = V1.T @ eigVecs[0:nbReduced,:] #project into original unconstrained space ...
                     eigVecs = np.vstack((eigVecsB, eigVecs[nbReduced:,:]))
@@ -1402,9 +1402,9 @@ class _CMSMixin:
 
             #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     
-            elif computationMode == HCBstaticModeSelection.onlyEigenModes: #only eigen modes, e.g., for testing
-                if nEigenModes != 0:
-                    raise ValueError('ComputeHurtyCraigBamptonModes: in computationMode onlyEigenModes, nEigenModes must be != 0')
+            elif computationMode == HCBstaticModeSelection.noStaticModes: #only the eigen modes with fixed boundary, e.g., for testing
+                if nEigenModes <= 0:
+                    raise ValueError('ComputeHurtyCraigBamptonModes: computationMode noStaticModes needs nEigenModes > 0')
     
                 modeBasis = np.zeros((n, nEigenModes))
                 DOFeig = np.arange(nEigenModes) #for final mapping of eigenmode coordinates
@@ -1421,7 +1421,7 @@ class _CMSMixin:
     
         else:
             if useSparseSolver:
-                [eigVals, eigVecs] = eigsh(A=K, k=nEigenModes, M=M, 
+                [eigVals, eigVecs] = eigsh(A=K, k=nEigenModes, M=M, v0=_ArpackStartVector(K.shape[0]),
                                            which='LM', sigma=0, mode='normal') 
             else:
                 [eigVals, eigVecs] = eigh(K,M) #this gives omega^2 ... squared eigen frequencies (rad/s)
@@ -1762,7 +1762,7 @@ class _CMSMixin:
                 #                           which='LM', sigma=0)
                 A = sparse.bmat([[None , M        ],
                                   [-K, -(factorGyro*omega)*G]]) #in fact negative sign included in MinvK and MinvG!!!
-                [eigVals, eigVecs] = eigs(A=A, k=2*(nEigenfrequencies+1), M=M2, #Minv=M2inv,
+                [eigVals, eigVecs] = eigs(A=A, k=2*(nEigenfrequencies+1), M=M2, v0=_ArpackStartVector(A.shape[0]),
                                           which='LM', sigma=0)
             
                 ev = np.sort(eigVals)

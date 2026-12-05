@@ -987,7 +987,7 @@ definitions.append(StructureDefinition(
         StructureParameter(type=Tbool,
             pythonName='constrainODE1Coordinates',
             defaultValue=True,
-            description=r'True: ODE1coordinates are constrained to initial values; False: undefined behavior, currently not supported'),
+            description=r'True: the ODE1 coordinates are held at their initial values; False: the ODE1 coordinates are solved for the steady state of their equations, $\dot \mathbf{y} = \mathbf{0}$, as the temperatures of the heat equation; this needs ODE1 equations that depend on their coordinates, otherwise the Jacobian is singular'),
         StructureParameter(type=TIndex(minimum=0),
             pythonName='verboseMode',
             defaultValue=1,

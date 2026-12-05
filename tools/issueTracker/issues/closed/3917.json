@@ -2,11 +2,15 @@
   "number": 3917,
   "title": "SolveStatic with ODE1 coordinates warns that it is untested, also for the steady state of the heat equation of ObjectSolidFEM",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHECK",
   "effort": "LOW",
   "description": "Found by RG15.2 (2026-12-05): SolveStatic with staticSolver.constrainODE1Coordinates=False gives the steady state of the heat equation exactly (3e-12 against the linear profile in solidHeatEquationTest), but warns solver.staticSolverODE1 that ODE1 equations are untested; the warning to be revised now that a test covers the case.",
   "dateRaised": "2026-12-05",
   "deadline": "2027-06-03",
-  "file": "python/exudyn/solver.py"
+  "dateResolved": "2026-12-05 15:22",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/solver.py",
+  "releaseNotes": "SolveStatic with ODE1 coordinates: with staticSolver.constrainODE1Coordinates=True (default) the ODE1 coordinates keep their initial values also when their equations have a right-hand side, where the solver failed; with False they are solved for the steady state; the warning that ODE1 equations are untested is removed.",
+  "resolvedInVersion": "1.14.147"
 }

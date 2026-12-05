@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 142 | 1.14.143 |
+| 1.14 | Parker | 146 | 1.14.147 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.147** `CHECK` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` SolveStatic with ODE1 coordinates warns that it is untested, also for the steady state of the heat equation of ObjectSolidFEM (#3917)
+  - description: Found by RG15.2 (2026-12-05): SolveStatic with staticSolver.constrainODE1Coordinates=False gives the steady state of the heat equation exactly (3e-12 against the linear profile in solidHeatEquationTest), but warns solver.staticSolverODE1 that ODE1 equations are untested; the warning to be revised now that a test covers the case.
+  - **notes:** SolveStatic with ODE1 coordinates: with staticSolver.constrainODE1Coordinates=True (default) the ODE1 coordinates keep their initial values also when their equations have a right-hand side, where the solver failed; with False they are solved for the steady state; the warning that ODE1 equations are untested is removed.
+  - date resolved: **2026-12-05 15:22**, date raised: 2026-12-05
+- **1.14.146** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMinterface: fem.interfaces, set by ComputeHurtyCraigBamptonModes, is not written by GetDictionary and SaveToFile (#3914)
+  - description: Found while checking FEMredesign.md (2026-12-05): the interfaces of the Craig-Bampton modes (self.interfaces, the rows of the static modes per interface) are lost after SaveToFile and LoadFromFile, so that a loaded FEMinterface cannot give the interface of a marker by its name.
+  - **notes:** FEMinterface saves and loads fem.interfaces, the interfaces of the Craig-Bampton modes of FlexibleIE and PolynomialIE, in all file formats; files without them still load.
+  - date resolved: **2026-12-05 15:22**, date raised: 2026-12-05
+- **1.14.145** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeHurtyCraigBamptonModes with computationMode noStaticModes fails: it compares against HCBstaticModeSelection.onlyEigenModes, which does not exist (#3913)
+  - description: Found while checking FEMredesign.md (2026-12-05): the branch of the eigen modes only tests HCBstaticModeSelection.onlyEigenModes, but the enum has noStaticModes, so the mode raises an AttributeError; the branch also refuses nEigenModes != 0 where it needs nEigenModes \> 0, and uses eigVecs that it does not compute. No test covers the mode.
+  - **notes:** ComputeHurtyCraigBamptonModes with computationMode noStaticModes gives the eigen modes of the inner nodes with the boundary nodes fixed; it raised an AttributeError; nEigenModes must be \> 0.
+  - date resolved: **2026-12-05 15:22**, date raised: 2026-12-05
+- **1.14.144** `CHECK` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` objectFFRFreducedOrderTest failed once under the fast module on Windows in a parallel run (#3808)
+  - description: In three runs of the suite with the fast module on Windows (Python 3.13, --parallel, 2026-11-29) objectFFRFreducedOrderTest failed once and passed twice with the same build; its value in the passing runs agrees with the reference to 3e-16. The failing run wrote no log (an existing log is kept without --overwrite-log), so its value is not known. To find: the value of a failing run (repeated runs of the model under the fast module, alone and in parallel), and whether the eigenmodes of the reduction or the threads of the linear algebra make it vary.
+  - **notes:** The sparse eigensolvers of exudyn.FEM and ComputeODE2Eigenvalues start from a fixed vector instead of a random one: the eigen modes of close eigenvalues, and the reduced models built from them, are the same in every run; objectFFRFreducedOrderTest varied by this start.
+  - date resolved: **2026-12-05 15:22**, date raised: 2026-11-29
 - **1.14.143** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The heat equation of the solid: temperature as ODE1 coordinates of ObjectSolidFEM with the material groups thermalConduction and thermalCapacity (#3916)
   - description: Maintainer 2026-12-05: do revision1.15 step RG15.2 (docs/dev/design/materials.md section 2): the temperature of the solid becomes nodal unknowns, the heat equation rho c T\_t = div(k grad T) + Q in the reference configuration as ODE1 rows, coupled to the mechanics through thermalExpansion, with the groups thermalConduction and thermalCapacity of the materials.
   - **notes:** ObjectSolidFEM solves the heat equation: with temperatureNodeNumber (a NodeGenericODE1 with one coordinate per mesh node, added by CreateSolidFEM(..., initialTemperature=...)) the nodal temperatures are computed together with the motion - conduction, a heat source, convection on faces, a lumped heat capacity - and drive the thermal expansion, with analytic Jacobians; the material groups thermalConduction (LawThermalConduction) and thermalCapacity (LawThermalCapacity) hold the conductivity and the specific heat, and the standard materials carry the thermal data; SolveStatic with staticSolver.constrainODE1Coordinates=False gives the steady state.

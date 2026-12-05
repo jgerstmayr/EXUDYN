@@ -2,12 +2,16 @@
   "number": 3914,
   "title": "FEMinterface: fem.interfaces, set by ComputeHurtyCraigBamptonModes, is not written by GetDictionary and SaveToFile",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "Found while checking FEMredesign.md (2026-12-05): the interfaces of the Craig-Bampton modes (self.interfaces, the rows of the static modes per interface) are lost after SaveToFile and LoadFromFile, so that a loaded FEMinterface cannot give the interface of a marker by its name.",
   "dateRaised": "2026-12-05",
   "deadline": "2027-06-03",
+  "dateResolved": "2026-12-05 15:22",
+  "resolvedAuthor": "Claude-JG",
   "file": "python/exudyn/FEM/CMS.py",
-  "line": "283"
+  "line": "283",
+  "releaseNotes": "FEMinterface saves and loads fem.interfaces, the interfaces of the Craig-Bampton modes of FlexibleIE and PolynomialIE, in all file formats; files without them still load.",
+  "resolvedInVersion": "1.14.146"
 }

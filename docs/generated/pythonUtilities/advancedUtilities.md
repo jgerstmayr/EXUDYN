@@ -231,7 +231,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFT
 (sec-advancedutilities-sweepsin)=
 ## Function: SweepSin
 
-[`SweepSin(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L358)
+[`SweepSin(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L363)
 
 - **function description**: compute sin sweep at given time t
 - **input**:
@@ -248,7 +248,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectGener
 (sec-advancedutilities-sweepcos)=
 ## Function: SweepCos
 
-[`SweepCos(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L373)
+[`SweepCos(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L378)
 
 - **function description**: compute cos sweep at given time t
 - **input**:
@@ -265,7 +265,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidRotor3
 (sec-advancedutilities-frequencysweep)=
 ## Function: FrequencySweep
 
-[`FrequencySweep(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L388)
+[`FrequencySweep(t, t1, f0, f1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L393)
 
 - **function description**: frequency according to given sweep functions SweepSin, SweepCos
 - **input**:
@@ -282,7 +282,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectGener
 (sec-advancedutilities-smoothstep)=
 ## Function: SmoothStep
 
-[`SmoothStep(x, x0, x1, value0, value1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L402)
+[`SmoothStep(x, x0, x1, value0, value1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L407)
 
 - **function description**: step function with smooth transition from value0 to value1; transition is computed with cos function
 - **input**:
@@ -300,7 +300,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-advancedutilities-smoothstepderivative)=
 ## Function: SmoothStepDerivative
 
-[`SmoothStepDerivative(x, x0, x1, value0, value1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L425)
+[`SmoothStepDerivative(x, x0, x1, value0, value1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L430)
 
 - **function description**: derivative of SmoothStep using same arguments
 - **input**:
@@ -318,7 +318,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-advancedutilities-indexfromvalue)=
 ## Function: IndexFromValue
 
-[`IndexFromValue(data, value, tolerance = 1e-7, assumeConstantSampleRate = False, rangeWarning = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L445)
+[`IndexFromValue(data, value, tolerance = 1e-7, assumeConstantSampleRate = False, rangeWarning = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L450)
 
 - **function description**: get index from value in given data vector (numpy array); usually used to get specific index of time vector; this function is slow (linear search), if sampling rate is non-constant; otherwise set assumeConstantSampleRate=True!
 - **input**:
@@ -333,7 +333,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-advancedutilities-roundmatrix)=
 ## Function: RoundMatrix
 
-[`RoundMatrix(matrix, treshold = 1e-14)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L488)
+[`RoundMatrix(matrix, treshold = 1e-14)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L493)
 
 - **function description**: set all entries in matrix to zero which are smaller than given treshold; operates directly on matrix
 - **input**: matrix as np.array, treshold as positive value
@@ -343,7 +343,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-advancedutilities-convertscipysparsetodict)=
 ## Function: ConvertScipySparseToDict
 
-[`ConvertScipySparseToDict(sparseMatrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L505)
+[`ConvertScipySparseToDict(sparseMatrix)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L510)
 
 - **function description**: Function to convert a scipy sparse matrix to a dictionary
 
@@ -351,7 +351,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-advancedutilities-convertdicttoscipysparse)=
 ## Function: ConvertDictToScipySparse
 
-[`ConvertDictToScipySparse(sparseDict)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L520)
+[`ConvertDictToScipySparse(sparseDict)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L525)
 
 - **function description**: Function to convert a dictionary back to a scipy sparse matrix
 
@@ -359,7 +359,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-advancedutilities-savedicttohdf5)=
 ## Function: SaveDictToHDF5
 
-[`SaveDictToHDF5(fileName, dataDict, compression = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L566)
+[`SaveDictToHDF5(fileName, dataDict, compression = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L571)
 
 - **function description**: recursively saves a hierarchical dictionary dataDict to a HDF5 file with given fileName; limitations for certain types and Python or symbolic user functions
 - **input**:
@@ -375,7 +375,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolvePist
 (sec-advancedutilities-loaddictfromhdf5)=
 ## Function: LoadDictFromHDF5
 
-[`LoadDictFromHDF5(fileName, callerGlobals = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L696)
+[`LoadDictFromHDF5(fileName, callerGlobals = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L701)
 
 - **function description**: recursively loads a hierarchical dictionary from a HDF5 file with given fileName
 - **input**:
@@ -390,7 +390,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`testHDF5loa
 (sec-advancedutilities-convertfunctiontosymbolic)=
 ## Function: ConvertFunctionToSymbolic
 
-[`ConvertFunctionToSymbolic(mbs, function, userFunctionName, itemIndex = None, itemTypeName = None, verbose = 0, optimize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L955)
+[`ConvertFunctionToSymbolic(mbs, function, userFunctionName, itemIndex = None, itemTypeName = None, verbose = 0, optimize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L960)
 
 - **function description**: Internal function to convert a Python user function into a dictionary containing the symbolic representation
 - **input**:
@@ -408,7 +408,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`testHDF5loa
 (sec-advancedutilities-createsymbolicuserfunction)=
 ## Function: CreateSymbolicUserFunction
 
-[`CreateSymbolicUserFunction(mbs, function, userFunctionName, itemIndex = None, itemTypeName = None, verbose = 0, optimize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1192)
+[`CreateSymbolicUserFunction(mbs, function, userFunctionName, itemIndex = None, itemTypeName = None, verbose = 0, optimize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1197)
 
 - **function description**: Helper function to convert a Python user function into a symbolic user function
 - **input**:
@@ -447,7 +447,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cartesianSp
 (sec-advancedutilities-createtcpipconnection)=
 ## Function: CreateTCPIPconnection
 
-[`CreateTCPIPconnection(sendSize, receiveSize, IPaddress = '127.0.0.1', port = 52421, bigEndian = False, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1338)
+[`CreateTCPIPconnection(sendSize, receiveSize, IPaddress = '127.0.0.1', port = 52421, bigEndian = False, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1343)
 
 - **function description**: function which has to be called before simulation to setup TCP/IP socket (server) for sending and receiving data; can be used to communicate with other Python interpreters or for communication with MATLAB/Simulink
 - **input**:
@@ -503,7 +503,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-advancedutilities-tcpipsendreceive)=
 ## Function: TCPIPsendReceive
 
-[`TCPIPsendReceive(TCPIPobject, sendData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1409)
+[`TCPIPsendReceive(TCPIPobject, sendData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1414)
 
 - **function description**: call this function at every simulation step at which you intend to communicate with other programs via TCPIP; e.g., call this function in preStepUserFunction of a mbs model
 - **input**:
@@ -527,7 +527,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-advancedutilities-closetcpipconnection)=
 ## Function: CloseTCPIPconnection
 
-[`CloseTCPIPconnection(TCPIPobject)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1437)
+[`CloseTCPIPconnection(TCPIPobject)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1442)
 
 - **function description**: close a previously created TCPIP connection
 
@@ -563,7 +563,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-advancedutilities-parameterlayout-size)=
 ### Class function: Size
 
-[`Size(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1266)
+[`Size(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1271)
 
 - **class function description**: The length of the parameter vector.
 - **output**: the sum of the sizes of the entries
@@ -572,7 +572,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-advancedutilities-parameterlayout-tovector)=
 ### Class function: ToVector
 
-[`ToVector(self, values)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1274)
+[`ToVector(self, values)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1279)
 
 - **class function description**: The parameter vector of named quantities.
 - **input**:
@@ -583,7 +583,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-advancedutilities-parameterlayout-todict)=
 ### Class function: ToDict
 
-[`ToDict(self, parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1298)
+[`ToDict(self, parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/advancedUtilities.py#L1303)
 
 - **class function description**: The named quantities of a parameter vector.
 - **input**:

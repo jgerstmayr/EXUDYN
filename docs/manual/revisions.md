@@ -392,6 +392,17 @@ The development versions after 1.14.6, which lead to 1.15.
   conductivity and the specific heat; `StandardMaterial` selects them with the group `'thermal'` and sets them, with
   the thermal expansion, by default ({ref}`sec-theory-solids-heat`,
   [solidHeatEquationTest.py](../../python/TestModels/solidHeatEquationTest.py)).
+- **`SolveStatic` with ODE1 coordinates** (#3917): with `staticSolver.constrainODE1Coordinates=True`, the default, the
+  ODE1 coordinates keep their initial values also when their equations have a right-hand side, where the solver failed
+  before; with `False` they are solved for the steady state. The warning that ODE1 equations are untested is gone
+  ([staticSolverODE1Test.py](../../python/TestModels/staticSolverODE1Test.py)).
+- **`ComputeHurtyCraigBamptonModes`**: `computationMode=HCBstaticModeSelection.noStaticModes` gives the eigen modes
+  with the boundary nodes fixed, which raised an error (#3913); the interfaces of `FlexibleIE` and `PolynomialIE`,
+  `fem.interfaces`, are saved and loaded with the `FEMinterface` (#3914)
+  ([hurtyCraigBamptonModesTest.py](../../python/TestModels/hurtyCraigBamptonModesTest.py)).
+- **Repeatable eigen modes** (#3808): the sparse eigensolvers of `exudyn.FEM` and `ComputeODE2Eigenvalues` start from
+  a fixed vector instead of a random one, so that the modes of close eigenvalues, and the reduced models built from
+  them, are the same in every run.
 
 ### Errors that say more
 

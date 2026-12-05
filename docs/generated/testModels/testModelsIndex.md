@@ -202,6 +202,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`homogeneousTransformationInterfaceTest.py <homogeneousTransformationInterfaceTest>` | exudyn.HT as the place for rigid body transformations (#2810): the rotation from and to Euler parameters, Tait-Bryan ... |
 | {doc}`homogeneousTransformationParameterTest.py <homogeneousTransformationParameterTest>` | The HT parameters of the items (#2793): ObjectGround takes its frame as referencePosition and referenceRotation or at ... |
 | {doc}`homogeneousTransformationTest.py <homogeneousTransformationTest>` | exudyn.HT, the homogeneous transformation of Exudyn's C++ core (#2780), against the 4x4 numpy matrices of ... |
+| {doc}`hurtyCraigBamptonModesTest.py <hurtyCraigBamptonModesTest>` | FEMinterface.ComputeHurtyCraigBamptonModes on a block: (1) computationMode noStaticModes gives only the eigen modes of ... |
 | {doc}`hydraulicActuatorSimpleTest.py <hydraulicActuatorSimpleTest>` | A one arm mechanism is actuated by the HydraulicActuatorSimple |
 | {doc}`imagesToVideoTest.py <imagesToVideoTest>` | The images of a run to a video (#3403): ExportedImagesLocation gives the directory and the pattern of the images the ... |
 | {doc}`implicitRungeKuttaErrorEstimateTest.py <implicitRungeKuttaErrorEstimateTest>` | timeIntegration.errorEstimate of the implicit Runge-Kutta solvers (#3287): the automatic step size of LobattoIIIA4 and ... |
@@ -409,6 +410,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`springDamperUserFunctionTest.py <springDamperUserFunctionTest>` | Test with user-defined load function and user-defined spring-damper function (Duffing oscillator) |
 | {doc}`springDamperVelocityOffsetTest.py <springDamperVelocityOffsetTest>` | The velocityOffset of CoordinateSpringDamper, CartesianSpringDamper and RigidBodySpringDamper (#829, #1631): a damper ... |
 | {doc}`standardMaterialsTest.py <standardMaterialsTest>` | The standard materials of exudyn.materials: StandardMaterial for every MaterialName gives a MaterialSolidBasic with the ... |
+| {doc}`staticSolverODE1Test.py <staticSolverODE1Test>` | SolveStatic with ODE1 coordinates, next to a spring-mass system of ODE2 coordinates: with ... |
 | {doc}`stiffFlyballGovernor.py <stiffFlyballGovernor>` | Stiff flyball governor (iftomm benchmark problem) Ref.: ... |
 | {doc}`stlFileImportTest.py <stlFileImportTest>` | graphics.FromSTLfile without numpy-stl (#3264): a brick written as a binary and as a text STL file, read with scale, ... |
 | {doc}`superElementRigidJointTest.py <superElementRigidJointTest>` | Test for ObjectFFRFreducedOrder with python user function for reduced order equations of motion |

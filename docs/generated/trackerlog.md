@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.143.dev1
+- Exudyn version = 1.14.147.dev1
 - last change = 2026-12-05
 - Number of issues = 3918
-- Number of resolved issues = 3896 (143 in current version)
+- Number of resolved issues = 3900 (147 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `CHECK` `LOW EFF` `raised by: Claude-JG` SolveStatic with ODE1 coordinates warns that it is untested, also for the steady state of the heat equation of ObjectSolidFEM (#3917)
-  - description: Found by RG15.2 (2026-12-05): SolveStatic with staticSolver.constrainODE1Coordinates=False gives the steady state of the heat equation exactly (3e-12 against the linear profile in solidHeatEquationTest), but warns solver.staticSolverODE1 that ODE1 equations are untested; the warning to be revised now that a test covers the case.
-  - date raised: 2026-12-05
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
   - date raised: 2026-12-03
@@ -12622,10 +12619,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXTENSION` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: SW` MacOS fast module (#3813)
   - description: Enable fast module on MacOS without range checks; add special optimizations when compiled with --fast flag on MacOS; experimental since bit-identical test results may not be guaranteed by this anymore (proposed 2026-11-30 by SW)
   - date raised: 2026-12-01
-- `CHECK` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` objectFFRFreducedOrderTest failed once under the fast module on Windows in a parallel run (#3808)
-  - description: In three runs of the suite with the fast module on Windows (Python 3.13, --parallel, 2026-11-29) objectFFRFreducedOrderTest failed once and passed twice with the same build; its value in the passing runs agrees with the reference to 3e-16. The failing run wrote no log (an existing log is kept without --overwrite-log), so its value is not known. To find: the value of a failing run (repeated runs of the model under the fast module, alone and in parallel), and whether the eigenmodes of the reduction or the threads of the linear algebra make it vary.
-  - **remarks:** 2026-11-29: 20 runs alone under the fast module: 18 different values within 0.005355233268058994 to ...059224 (2.3e-16), all passing; the sparse eigensolver (useSparseSolver=True) starts from a random vector. The failure was not reproduced.
-  - date raised: 2026-11-29
 - `IMPROVEMENT` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` EigenSparse: the parallel substitution chosen by the size and by the number of solves per factorization (#3632)
   - description: The substitution of EigenSparse by the rows of the factors is serial. With the COLAMD ordering of SparseLU the triangular factors are chains of 1000-4500 levels, too long for a substitution by levels on the threads; exudyn.special.solver.parallelSubstitution (a nested-dissection ordering) solves 1.8-4.4 times faster on 8 threads but factorizes more slowly, so it pays only for large systems with many solves per factorization (modified Newton, a constant step size), and it is off by default. To be measured: the size and the ratio of solves to factorizations, known only at run time, above which the solver switches to the parallel substitution by itself (after the first steps of a simulation), and whether a substitution by levels on the COLAMD factors gains anything above some size.
   - date raised: 2026-11-21
@@ -12678,12 +12671,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` FEMinterface: fem.interfaces, set by ComputeHurtyCraigBamptonModes, is not written by GetDictionary and SaveToFile (#3914)
-  - description: Found while checking FEMredesign.md (2026-12-05): the interfaces of the Craig-Bampton modes (self.interfaces, the rows of the static modes per interface) are lost after SaveToFile and LoadFromFile, so that a loaded FEMinterface cannot give the interface of a marker by its name.
-  - date raised: 2026-12-05
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ComputeHurtyCraigBamptonModes with computationMode noStaticModes fails: it compares against HCBstaticModeSelection.onlyEigenModes, which does not exist (#3913)
-  - description: Found while checking FEMredesign.md (2026-12-05): the branch of the eigen modes only tests HCBstaticModeSelection.onlyEigenModes, but the enum has noStaticModes, so the mode raises an AttributeError; the branch also refuses nEigenModes != 0 where it needs nEigenModes \> 0, and uses eigVecs that it does not compute. No test covers the mode.
-  - date raised: 2026-12-05
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Renderer: a camera following a marker (trackMarker) on a body without graphics draws a blank image (#3909)
   - description: Found by the ROS 2 interface (RG11.15): a view whose camera tracks a marker of a body that has no graphics gives an empty image in RedrawAndGetImage; with graphics on the body the image is right.
   - date raised: 2026-12-05

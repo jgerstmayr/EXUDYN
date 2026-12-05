@@ -355,6 +355,11 @@ def FillInSubMatrix(subMatrix, destinationMatrix, destRow, destColumn):
 
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#the start vector of the ARPACK eigensolvers (scipy.sparse.linalg.eigsh, eigs): their default is a random vector, so
+#that the eigenvectors of close eigenvalues, and the results that depend on them, differ from run to run
+def _ArpackStartVector(n):
+    return np.random.default_rng(0).uniform(-1., 1., n)
+
 def SweepSin(t, t1, f0, f1):
     """compute sin sweep at given time t
 
