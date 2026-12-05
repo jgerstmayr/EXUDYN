@@ -520,6 +520,7 @@ optionalPackageDistributions = {
     'gymnasium':         'gymnasium',
     'gym':               'gym',
     'tensorboard':       'tensorboard',
+    'rclpy':             'ROS 2 (rclpy, by a ROS 2 installation or RoboStack)',
     }
 
 availablePackages = None            #filled once by AvailablePackages()
@@ -612,6 +613,7 @@ def MissingPackagesOfSource(fileString):
 #in venvExuP313, which does not.
 indirectPackageNeeds = {
     'pymeshlabFileImport': 'pymeshlab',     #graphics.FromPyMeshlabFile()
+    'robotics/ROS2':       'rclpy',         #robotics.rosInterface
     }
 
 
@@ -668,6 +670,7 @@ def ExampleSkipReason(exampleFileName, fileString):
     """
     byName = {
         'nMassOscillatorEigenmodes': 'interactive',
+        'testData/ROS2/': 'a ROS 2 node, which runs until it is stopped',
         'multiprocessingTest': 'uses multiprocessing directly, incompatible with exec(...)',
         'netgenSTLtest': 'netgen specific error under exec(...), not when run directly',
         'massSpringFrictionInteractive': 'interactive dialog',
@@ -696,10 +699,9 @@ def ExampleSkipReason(exampleFileName, fileString):
             return 'needs articulatedDummy.h5 of the repository CommonData_git'
 
     #NOT availability questions, so these stay unconditional: the first would start a training run
-    #even where stable-baselines3 is installed, and the other two need something no package provides
+    #even where stable-baselines3 is installed, and the other needs something no package provides
     byContent = {
         'stable_baselines3': 'needs stable-baselines3 and a training run',
-        'rospy': 'needs a ROS installation',
         'TCPIP': 'needs a MATLAB client on the other end',
         }
     for key, reason in byContent.items():

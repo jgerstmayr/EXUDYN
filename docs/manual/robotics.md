@@ -3,7 +3,7 @@
 
 `exudyn.robotics` builds robots as multibody systems: serial and tree-like manipulators with their kinematics,
 inverse kinematics and dynamics, trajectories, joint control and sensors, robots read from URDF files, mobile robots
-with mecanum wheels, and an interface to ROS. A robot is described once, as a `Robot`, and then computed in two ways:
+with mecanum wheels, and an interface to ROS 2. A robot is described once, as a `Robot`, and then computed in two ways:
 without a model, by the kinematic chain in C++, for planning and control; and as a model of Exudyn, which simulates its
 dynamics together with everything else in the system - flexible links, contact, a moving base, a workpiece.
 
@@ -27,7 +27,7 @@ without and with blending at the corners; raytraced, from the example staubliTX2
 | `exudyn.robotics.special` | manipulability measures: velocity, force, stiffness and dynamic manipulability |
 | `exudyn.robotics.mobile` | mobile robots on mecanum wheels and their kinematics |
 | `exudyn.robotics.utilities` | `AddLidar`: a lidar of rays measured by general contact |
-| `exudyn.robotics.rosInterface` | the communication with ROS 1, see {ref}`sec-robotics-ros` |
+| `exudyn.robotics.rosInterface` | the connection to ROS 2, see {ref}`sec-robotics-ros` |
 
 The functions are listed in the reference manual under the Exudyn Python modules.
 
@@ -211,11 +211,69 @@ The notebook {doc}`tutorialPathPlanning </docs/generated/notebooks/tutorialPathP
 (sec-robotics-ros)=
 ## ROS
 
-`exudyn.robotics.rosInterface` exchanges data with ROS 1 (noetic) by rospy: it publishes the state of a simulation
-and receives commands, e.g. velocities for a mobile robot. The examples ROSMassPoint.py, ROSTurtle.py and
-ROSMobileManipulator.py (with the ROS node in `python/Examples/testData/ROS`) show it. These features and examples are
-currently untested: they need a ROS installation, which the tests of Exudyn do not have. Make sure to use Python 3, as
-there is no Python 2 support for Exudyn.
+`exudyn.robotics.rosInterface` connects a simulation to ROS 2 by rclpy, with the standard topics and messages, so
+that the same nodes talk to the simulated robot and to a real one. A `ROSInterface` is one ROS 2 node; its
+publishers and subscriptions are added for a model, and the node is spun in each step of the simulation:
+
+```python
+from exudyn.robotics.rosInterface import ROSInterface
+ros = ROSInterface(nodeName='exudyn', namespace='', publishClock=True)
+ros.AddJointStatePublisher(robot, jointNames)          #sensor_msgs/JointState on /joint_states
+ros.AddJointTrajectorySubscriber(robot, jointNames)    #trajectory_msgs/JointTrajectory, as ros2_control
+ros.AddToSystem(mbs)                                   #or ros.SpinOnce(mbs, t) in a PreStepUserFunction
+mbs.SolveDynamic(simulationSettings)
+ros.Shutdown()
+```
+
+The robot is a `Robot` created by `CreateKinematicTree`, with `PDcontrol` at each link: the commands of all
+subscriptions of a robot are written as the offsets of its PD control, the measured state is published. The stamps of
+the messages are the simulation time; with `publishClock=True` the interface publishes `/clock`, and the nodes run with
+`use_sim_time`. Each topic has the namespace of the interface (`namespace='robot1'` gives `/robot1/joint_states`); a
+topic beginning with `/` is absolute.
+
+| function | message, default topic | what it does |
+|---|---|---|
+| `AddJointStatePublisher` | `sensor_msgs/JointState`, `joint_states` | joint positions, velocities and efforts of a robot |
+| `AddPosePublisher` | `geometry_msgs/PoseStamped`, `tool_pose`, and `/tf` | the frame of a marker, e.g. the tool |
+| `AddJointTrajectorySubscriber` | `trajectory_msgs/JointTrajectory`, `joint_trajectory_controller/joint_trajectory` | the joints follow the points, linearly or cubically with velocities |
+| `AddJointCommandSubscriber` | `std_msgs/Float64MultiArray`, `forward_position_controller/commands` | positions of some joints, e.g. a gripper |
+| `AddToolPoseSubscriber` | `geometry_msgs/PoseStamped`, `target_pose` | a pose of the tool, by the inverse kinematics |
+| `AddMobileBase` | `geometry_msgs/Twist` on `cmd_vel`, `nav_msgs/Odometry` on `odom`, `/tf` | a differential drive or holonomic base of the joints x, y, heading |
+| `AddLaserScanPublisher` | `sensor_msgs/LaserScan`, `scan` | distances by the general contact, see `CreateDistanceSensorGeometry` |
+| `AddCameraPublisher` | `sensor_msgs/Image`, `camera/image_raw` | the image of a camera at a marker, raytraced without a window |
+| `AddJointTrajectoryPublisher`, `AddJointStateSubscriber` | as above | command a robot reached by ROS 2 and receive its joint states; with `robot`, a model follows them as digital twin |
+| `AddVelocityPublisher`, `AddOdometrySubscriber` | as above | command a mobile robot reached by ROS 2 |
+| `AddPublisher`, `AddSubscriber`, `PublishTransforms` | any | other messages |
+
+Three ways to use it:
+
+- **A robot in Exudyn**: the simulation is the robot; ROS 2 nodes command it and receive its state, its laser scan and
+  its camera image - ROS2DifferentialDrive.py and ROS2MobileManipulator.py.
+- **Exudyn as planner or digital twin** of a robot reached by ROS 2: Exudyn sends the trajectory and follows the joint
+  states - ROS2CommandRobot.py, in which the robot is another Exudyn process.
+- **A real robot with the same interface**: the nodes of the examples (`python/Examples/testData/ROS2`) use only the
+  standard topics and run unchanged with a robot that has them, e.g. a TurtleBot or a mobile manipulator with
+  ros2_control.
+
+**Installation.** rclpy comes with ROS 2, not from PyPI: either a ROS 2 installation with its setup script sourced, or a
+conda environment by RoboStack, also on Windows, with exudyn installed into it:
+
+```
+conda create -n venvROS2 --override-channels -c robostack-lyrical -c conda-forge python=3.14 ros-lyrical-ros-base ros-lyrical-turtlesim ros-lyrical-sensor-msgs ros-lyrical-nav-msgs ros-lyrical-trajectory-msgs ros-lyrical-tf2-msgs ros-lyrical-rosgraph-msgs numpy pip
+conda activate venvROS2
+pip install exudyn
+```
+
+Where PyPI has no wheel of exudyn for the Python of the environment, a wheel built from the sources is installed instead.
+
+The module imports without ROS 2; `ROSInterface()` raises an ImportError saying how to get it.
+
+**Running the examples.** Each example starts without arguments in two terminals of the ROS 2 environment, the
+model in the first and the node of `testData/ROS2` in the second, as the header of the example says; with
+`ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` the nodes stay on the computer. Without windows, the examples run alone: a
+second node in the same process sends the commands over the same topics. They are tested with ROS 2 Lyrical Luth by
+RoboStack on Windows. The interface itself is tested in the test suite without ROS 2, by an emulation of rclpy
+(`python/testing/rclpyEmulation.py`, `test_rosInterface.py`).
 
 ## Examples
 
@@ -234,3 +292,6 @@ there is no Python 2 support for Exudyn.
 | pathPlanningUR5.py | the UR5 in three scenes (wall, shelf, window), and a second UR5 picking from a pocket and placing on a column beneath a plate, among obstacles of all convex shapes: collision check, RRT-Connect, a blended trajectory and its simulation, with the planned paths and the sensor traces drawn |
 | mobileRobotsNavigation.py | a mecanum-wheeled robot and a differential drive through a room, by A\* and pure pursuit, with the distance map and the planned paths in the renderer and in matplotlib |
 | quadrupedsFloatingBase.py | ANYmal and Spot on floating bases, standing on contact spheres |
+| ROS2DifferentialDrive.py | ROS 2: a differential drive in a room, driven on /cmd_vel by its laser scan, with odometry, /tf and /clock |
+| ROS2MobileManipulator.py | ROS 2: a platform with a UR5 and a gripper - drive, joint trajectory, target pose of the tool, gripper, laser scan and camera image |
+| ROS2CommandRobot.py | ROS 2: Exudyn as planner and digital twin, sending a joint trajectory to a robot and following its joint states |

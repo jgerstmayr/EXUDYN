@@ -84,6 +84,9 @@ in `venvExuP313`: the numpy of conda (MKL) sums in another order, and the test m
 the last digits. `venvP314` has the current NGsolve, so that the matrix runs the comparisons of the test models with
 NGsolve with it; the results of the test models do not depend on the version of NGsolve.
 
+`venvROS2`, outside the matrix, holds ROS 2 by RoboStack (conda-forge) with an Exudyn build, for the manual test of
+the ROS 2 interface and its examples; how to create it is in docs/dev/design/ROS2tests.md.
+
 ### Documentation toolchain only
 
 If an existing environment only needs the docs tools, `pip install --group docs` from the repository root adds them;

@@ -3,144 +3,414 @@
 (sec-module-robotics.rosinterface)=
 # Module: robotics.rosInterface
 
-This interface collects interfaces and functionality for ROS comunication
-This library is under construction (2023-05);
-To make use of this libraries, you need to
-install ROS (ROS1 noetic) including rospy
-Please consider following workflow:
-make sure to have a working ROS1-NOETIC installation, ROS2 is not supported yet
-tested only with ROS1-NOETIC, ubuntu 20.04, and Python 3.8.10
-you find all ROS1 installation steps on:
-http://wiki.ros.org/noetic/Installation/Ubuntu
-Step 1.4 we recommend to install: (sudo apt install ros-noetic-desktop)
-Check the installation of the turtlesim package (rosrun turtlesim turtlesim_node )
-if not installed: sudo apt install ros-noetic-turtlesim
-use a catkin workspace and build a ROS1 Package
-Follow instructions on:
-http://wiki.ros.org/ROS/Tutorials (recommend go trough step 1 to 6)
-Minimal example to use:
-create catkin workspace:
-mkdir -p ~/catkin_ws/src
-cd ~/catkin_ws
-catkin_make
-source devel/setup.bash
-build ROS package:
-cd ~/catkin_ws/src
-catkin_create_pkg my_pkg_name rospy roscpp std_msgs geometry_msgs sensor_msgs
-build catkin workspace and sourcing setup file
-cd ~/catkin_ws
-cakin_make
-source ~/catkin_ws/devel/setup.bash
-for more functionality see also: ROSExampleMassPoint.py, ROSExampleBringup.launch, ROSExampleControlVelocity.py
+The interface between Exudyn and ROS 2, by rclpy: one ROS 2 node per ROSInterface, with publishers and
+subscriptions on the standard topics of ROS 2 - joint states, joint trajectories, the pose of a tool, cmd_vel
+and odometry of a mobile base, a laser scan by the general contact, a camera image by the raytracer, tf and
+the clock. Three cases share these topics: a robot simulated in Exudyn, published and commanded by ROS 2 (A);
+Exudyn as planner or digital twin, commanding a robot reached by ROS 2 (B); a real robot in place of the
+simulated one, with the same topics (C). The messages are stamped with the simulation time. rclpy is not on
+PyPI: it comes with an installation of ROS 2, on the system or in a conda environment by RoboStack, see the
+section ROS of the robotics manual.
+An earlier version of this module, for ROS 1 by rospy, was written by Martin Sereinig and Peter Manzl (2023).
 
-- **Author**: Martin Sereinig, Peter Manzl
-- **Date**: 2023-05-31 (created)
+- **Author**: Johannes Gerstmayr
+- **Date**: 2026-12-05
+
+(sec-rosinterface-timetostamp)=
+## Function: TimeToStamp
+
+[`TimeToStamp(t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L70)
+
+- **function description**: the simulation time t in seconds as builtin_interfaces/Time, the stamp of a header
+- **input**:
+  - `t`: the time in seconds, >= 0
+- **output**: a builtin_interfaces.msg.Time
+
+
+(sec-rosinterface-stamptotime)=
+## Function: StampToTime
+
+[`StampToTime(stamp)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L83)
+
+- **function description**: the time in seconds of a builtin_interfaces/Time or Duration
+
+
+(sec-module-robotics.rosinterface-class-rostopic)=
+## CLASS ROSTopic (in module robotics.rosInterface)
+
+**class description**: a publisher or a subscription of a ROSInterface, as its Add... functions return it; the last message published or received is message, at the simulation time time, and count counts them
+
+
+(sec-rosinterface-rostopic-publish)=
+### Class function: Publish
+
+[`Publish(self, message)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L171)
+
+- **class function description**: publish message on the topic now
+
+
+(sec-module-robotics.rosinterface-class-jointtrajectorycommand(rostopic))=
+## CLASS JointTrajectoryCommand(ROSTopic) (in module robotics.rosInterface)
+
+**class description**: a publisher of trajectory_msgs/JointTrajectory, as AddJointTrajectoryPublisher returns it
+
+
+(sec-rosinterface-jointtrajectorycommand(rostopic)-send)=
+### Class function: Send
+
+[`Send(self, times, positions, velocities = None, startTime = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L192)
+
+- **class function description**: send a joint trajectory: the joints of jointNames move through positions[i] at times[i] after its start
+- **input**:
+  - `times`: the times of the points after the start, in seconds, increasing and > 0
+  - `positions`: per point the positions of the joints, a list of lists or a 2D array
+  - `velocities`: None, or per point the velocities of the joints; the receiver interpolates cubically with them
+  - `startTime`: None to start when it is received, else the start in the time of the receiver (with the clock of ROSInterface, the simulation time)
+
+
+(sec-rosinterface-jointtrajectorycommand(rostopic)-sendtrajectory)=
+### Class function: SendTrajectory
+
+[`SendTrajectory(self, trajectory, sampleTime = 0.1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L217)
+
+- **class function description**: send an exudyn.robotics.motion.Trajectory, sampled with its velocities every sampleTime seconds
+- **input**:
+  - `trajectory`: the Trajectory (or an object with Evaluate(t) returning [q, q_t, q_tt] and GetTimes())
+  - `sampleTime`: the interval of the points
+
+
+(sec-module-robotics.rosinterface-class-velocitycommand(rostopic))=
+## CLASS VelocityCommand(ROSTopic) (in module robotics.rosInterface)
+
+**class description**: a publisher of geometry_msgs/Twist on cmd_vel, as AddVelocityPublisher returns it
+
+
+(sec-rosinterface-velocitycommand(rostopic)-send)=
+### Class function: Send
+
+[`Send(self, forward, turnRate, sideways = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L232)
+
+- **class function description**: send the velocity of a mobile base, in the frame of the base
+- **input**:
+  - `forward`: the velocity along x, in m/s
+  - `turnRate`: the angular velocity about z, in rad/s
+  - `sideways`: the velocity along y, of a holonomic base, in m/s
+
+
+(sec-module-robotics.rosinterface-class-jointstatereceiver(rostopic))=
+## CLASS JointStateReceiver(ROSTopic) (in module robotics.rosInterface)
+
+**class description**: a subscription of sensor_msgs/JointState, as AddJointStateSubscriber returns it
+
+
+(sec-rosinterface-jointstatereceiver(rostopic)-positions)=
+### Class function: Positions
+
+[`Positions(self, jointNames = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L251)
+
+- **class function description**: the last received positions of jointNames (default: those of AddJointStateSubscriber, else all received), a numpy array; None before the first message
+
+
+(sec-rosinterface-jointstatereceiver(rostopic)-velocities)=
+### Class function: Velocities
+
+[`Velocities(self, jointNames = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L256)
+
+- **class function description**: the last received velocities, as Positions
+
+
+(sec-module-robotics.rosinterface-class-odometryreceiver(rostopic))=
+## CLASS OdometryReceiver(ROSTopic) (in module robotics.rosInterface)
+
+**class description**: a subscription of nav_msgs/Odometry, as AddOdometrySubscriber returns it
+
+
+(sec-rosinterface-odometryreceiver(rostopic)-pose)=
+### Class function: Pose
+
+[`Pose(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L271)
+
+- **class function description**: the last received planar pose [x, y, heading], a numpy array; None before the first message
+
+
+(sec-rosinterface-odometryreceiver(rostopic)-velocity)=
+### Class function: Velocity
+
+[`Velocity(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L279)
+
+- **class function description**: the last received velocity [forward, sideways, turn rate] in the frame of the base; None before the first message
+
 
 (sec-module-robotics.rosinterface-class-rosinterface)=
 ## CLASS ROSInterface (in module robotics.rosInterface)
 
-**class description**: interface super class to establish a ROS Exudyn interface see specific class functions which can be used and extended by inheritance with class MyClass(ROSInterface)
+**class description**: a ROS 2 node for a simulation in Exudyn, with publishers and subscriptions on the standard topics of ROS 2: - a robot in Exudyn (case A): AddJointStatePublisher, AddPosePublisher (the tool), AddJointTrajectorySubscriber, AddJointCommandSubscriber (e.g. a gripper), AddToolPoseSubscriber, AddMobileBase (cmd_vel, odom, tf), AddLaserScanPublisher, AddCameraPublisher; - Exudyn commanding a robot reached by ROS 2 (case B): AddJointTrajectoryPublisher, AddJointStateSubscriber (also as the digital twin of the robot), AddVelocityPublisher, AddOdometrySubscriber; - any other message: AddPublisher, AddSubscriber. AddToSystem(mbs) lets the solver call SpinOnce in each step, which receives the messages, applies the commands to the model and publishes at the periods of the publishers; with a PreStepUserFunction of its own, the model calls SpinOnce(mbs, t) in it. The messages are stamped with the simulation time; publishClock publishes it on /clock, for the nodes with use_sim_time. Topics given by relative names go into the namespace. A real robot (case C) has the topics of the simulated one: the commands of case B reach either.
 
-- **author**: Martin Sereinig, Peter Manzl
-- **notes**: some inspiration can be taken from
-
-(sec-rosinterface-rosinterface-initpublisher)=
-### Class function: InitPublisher
-
-[`InitPublisher(self, pubTopicName = '', pubType = Empty, queueSize = 10)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L117)
-
-- **class function description**: function to create a publisher
-- **input**:
-  - `pubTopicName`: topic name to publish, actual topic will be /exudyn/pubTopicName
-  - `pubType`: data type used in topic
-  - `queSize`: length of queue to hold messages, should be as small as sending frequency (= simulation sample time)
-- **author**: Martin Sereinig
-- **notes**: find msgs types here http://docs.ros.org/en/melodic/api/std_msgs/html/index-msg.html
 
 *example*:
 
 ```python
-  publisher for poses, pubType = PoseStamped,
-  publisher for system data, pubType = Float64MultiArray,
-  publisher for filtered force, pubType = WrenchStamped,
-  publisher for velocities, pubType = Twist,
+  ros = ROSInterface(nodeName='exudyn', namespace='robot1')
+  ros.AddJointStatePublisher(robot, jointNames=names, period=0.02)
+  ros.AddJointTrajectorySubscriber(robot)
+  ros.AddToSystem(mbs)
+  mbs.SolveDynamic(simulationSettings)
+  ros.Shutdown()
 ```
 
 
+(sec-rosinterface-rosinterface---init--)=
+### Class function: __init__
 
-(sec-rosinterface-rosinterface-exucallbackgeneric)=
-### Class function: ExuCallbackGeneric
+[`__init__(self, nodeName = 'exudyn', namespace = '', publishClock = False, clockPeriod = 0.01, qosDepth = 10)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L441)
 
-[`ExuCallbackGeneric(self, subTopicName, data)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L140)
-
-- **class function description**: function to create a generic callback function for a subscriber
+- **class function description**: create the ROS 2 node; rclpy.init() if it was not called before
 - **input**:
-  - `topic`: topic name generated by init Subscriber
-  - `data`: data structure for regarding individual topic
-- **author**: Peter Manzl
+  - `nodeName`: the name of the node
+  - `namespace`: the namespace of the node and its relative topics, e.g. 'robot1'; '' for none
+  - `publishClock`: True: publish the simulation time on /clock (rosgraph_msgs/Clock), for nodes run with use_sim_time
+  - `clockPeriod`: the interval of /clock in simulation time
+  - `qosDepth`: the depth of the history of the publishers and subscriptions (reliable, volatile)
 
 
-(sec-rosinterface-rosinterface-initsubscriber)=
-### Class function: InitSubscriber
+(sec-rosinterface-rosinterface-addpublisher)=
+### Class function: AddPublisher
 
-[`InitSubscriber(self, subTopicNameSpace, subTopicName, subType)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L151)
+[`AddPublisher(self, messageType, topic, period = None, function = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L473)
 
-- **class function description**: function to create a subscriber
+- **class function description**: a publisher of any message type: published by Publish(message) of the returned ROSTopic, or periodically
 - **input**:
-  - `subTopicNameSpace`: topic namespace: 'exudyn/'
-  - `subTopicName`: topic name to subscribe
-  - `subType`: data type for topic to subscribe
-- **author**: Peter Manzl
-- **notes**: callback function will be automatic generated for each subscriber, depending on subTopicName. Data will be found under self.subTopicName
+  - `messageType`: the message class, or its name as 'package/Name', e.g. 'std_msgs/String'
+  - `topic`: the topic, relative to the namespace unless it starts with '/'
+  - `period`: None, or the interval of publishing in simulation time (0: in each step)
+  - `function`: with period, function(mbs, t) returning the message to publish (or None for none)
+- **output**: the ROSTopic
 
 
-(sec-rosinterface-rosinterface-checkrosversion)=
-### Class function: CheckROSversion
+(sec-rosinterface-rosinterface-addsubscriber)=
+### Class function: AddSubscriber
 
-[`CheckROSversion(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L168)
+[`AddSubscriber(self, messageType, topic, callback = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L491)
 
-- **class function description**: check the current used ROS version
-- **author**: Martin Sereinig
-- **notes**: just supports ROS1, ROS2 support will be given in future releases
-
-
-(sec-rosinterface-rosinterface-publishposeupdate)=
-### Class function: PublishPoseUpdate
-
-[`PublishPoseUpdate(self, mbs, tExu, getData = 'node')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L184)
-
-- **class function description**: Example method to be called once per frame/control cycle in Exudyn PreStepUserFunction
+- **class function description**: a subscription of any message type: the last message is in message of the returned ROSTopic
 - **input**:
-  - `mbs`: mbs (exudyn.exudynCPP.MainSystem), multi-body simulation system from exudyn
-  - `tExu`: tExu (float), elapsed time since simulation start
-  - `getData`: getData (string), get pose information from 'node' or from 'sensor'
-- **author**: Martin Sereinig
-- **notes**: reads sensor values, creates message, publish and subscribe to ROS publishing each and every step is too much, this would slow down the connection thus: publish every few seconds, only furthermore, as vrInterface is only updating the graphics with f=60Hz, we don't have to update system state every 1ms, so with f=1000Hz. Instead f=60Hz equivalents to update every 1/60=17ms timing variable to know when to send new command to robot or when to publish new mbs system state update
+  - `messageType`: the message class, or its name as 'package/Name'
+  - `topic`: the topic, relative to the namespace unless it starts with '/'
+  - `callback`: None, or callback(message), called in SpinOnce for each received message
+- **output**: the ROSTopic
 
 
-(sec-rosinterface-rosinterface-publishtwistupdate)=
-### Class function: PublishTwistUpdate
+(sec-rosinterface-rosinterface-publishtransforms)=
+### Class function: PublishTransforms
 
-[`PublishTwistUpdate(self, mbs, tExu, getData = 'node')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L247)
+[`PublishTransforms(self, transforms, t = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L513)
 
-- **class function description**: Example method to be called once per frame/control cycle in Exudyn PreStepUserFunction
+- **class function description**: publish frames on tf (tf2_msgs/TFMessage)
 - **input**:
-  - `mbs`: mbs (exudyn.exudynCPP.MainSystem), multi-body simulation system from exudyn
-  - `tExu`: tExu (float), elapsed time since simulation start
-  - `getData`: getData (string), get pose information from 'node' or from 'sensor'
-- **author**: Martin Sereinig
-- **notes**: reads sensor values, creates message, publish and subscribe to ROS
+  - `transforms`: a list of (parentFrameId, childFrameId, position, rotationMatrix), the child frame in the parent frame
+  - `t`: the time of the stamp; None: the time of the last SpinOnce
 
 
-(sec-rosinterface-rosinterface-publishsystemstateupdate)=
-### Class function: PublishSystemStateUpdate
+(sec-rosinterface-rosinterface-addjointstatepublisher)=
+### Class function: AddJointStatePublisher
 
-[`PublishSystemStateUpdate(self, mbs, tExu)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L291)
+[`AddJointStatePublisher(self, robot, jointNames = None, topic = standardTopics['jointStates'], period = 0.02)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L544)
 
-- **class function description**: method to be send system state data once per frame/control cycle in Exudyn PreStepUserFunction
+- **class function description**: publish the joints of a robot as sensor_msgs/JointState: positions, velocities and as effort the joint forces of the PD control and of jointForceVector
 - **input**:
-  - `mbs`: mbs (exudyn.exudynCPP.MainSystem), multi-body simulation system from exudyn
-  - `tExu`: tExu (float),  simulation time
-  - `systemStateData`: systemStateData (list), full Exudyn SystemState
-- **author**: Martin Sereinig
-- **notes**: collects important exudyn system data and send it to ros-topic
+  - `robot`: a Robot whose model was created by CreateKinematicTree
+  - `jointNames`: the names of the joints, one per link; None: 'joint1', 'joint2', ... until names are given; the names of a robot are given once, before the first function that refers to joints by name
+  - `topic`: the topic
+  - `period`: the interval in simulation time
+- **output**: the ROSTopic
+
+
+(sec-rosinterface-rosinterface-addposepublisher)=
+### Class function: AddPosePublisher
+
+[`AddPosePublisher(self, mbs, marker, topic = 'tool_pose', frameId = 'world', childFrameId = 'tool0', localHT = None, period = 0.02, publishTF = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L567)
+
+- **class function description**: publish the frame of a rigid marker, e.g. the tool (TCP) of a robot, as geometry_msgs/PoseStamped and on tf
+- **input**:
+  - `mbs`: the MainSystem of the marker
+  - `marker`: a rigid marker, e.g. MarkerKinematicTreeRigid at the last link of a robot
+  - `topic`: the topic of the pose
+  - `frameId`: the frame of the global coordinates of Exudyn in ROS
+  - `childFrameId`: the name of the frame of the marker on tf
+  - `localHT`: None, or the frame relative to the marker as HT (e.g. the tool of a Robot, robot.tool.HT)
+  - `period`: the interval in simulation time
+  - `publishTF`: True: also publish the frame on tf
+- **output**: the ROSTopic
+
+
+(sec-rosinterface-rosinterface-addjointtrajectorysubscriber)=
+### Class function: AddJointTrajectorySubscriber
+
+[`AddJointTrajectorySubscriber(self, robot, jointNames = None, topic = standardTopics['jointTrajectory'])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L597)
+
+- **class function description**: command the joints of a robot by trajectory_msgs/JointTrajectory, as the joint_trajectory_controller of ros2_control: a new trajectory replaces the motion of its joints, starting from their commanded coordinates at the stamp of its header (or at once, with a zero stamp); between its points the joints move linearly, or cubically if the points have velocities; the joints follow by the PD control of the robot
+- **input**:
+  - `robot`: a Robot whose model was created by CreateKinematicTree, with PDcontrol at each link
+  - `jointNames`: the names of the joints, given once per robot
+  - `topic`: the topic
+- **output**: the ROSTopic
+
+
+(sec-rosinterface-rosinterface-addjointcommandsubscriber)=
+### Class function: AddJointCommandSubscriber
+
+[`AddJointCommandSubscriber(self, robot, jointNames, topic = 'forward_position_controller/commands', duration = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L631)
+
+- **class function description**: command joints of a robot by std_msgs/Float64MultiArray, as the forward_command_controller of ros2_control, e.g. the fingers of a gripper on 'gripper_controller/commands': the values are the positions of jointNames
+- **input**:
+  - `robot`: a Robot whose model was created by CreateKinematicTree, with PDcontrol at each link
+  - `jointNames`: the names of the commanded joints, in the order of the values; the robot must have them
+  - `topic`: the topic
+  - `duration`: 0: the commanded positions jump to the values; > 0: they move there linearly in duration seconds
+- **output**: the ROSTopic
+
+
+(sec-rosinterface-rosinterface-addtoolposesubscriber)=
+### Class function: AddToolPoseSubscriber
+
+[`AddToolPoseSubscriber(self, robot, topic = 'target_pose', ikRobot = None, jointIndices = None, duration = 2.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L658)
+
+- **class function description**: command the tool (TCP) of a robot by geometry_msgs/PoseStamped: the joints move linearly in duration seconds to the solution of the numerical inverse kinematics nearest to their commanded coordinates; the pose is in the frame of the global coordinates of ikRobot (its base frame, if base.HT is the identity)
+- **input**:
+  - `robot`: a Robot whose model was created by CreateKinematicTree, with PDcontrol at each link
+  - `topic`: the topic
+  - `ikRobot`: None: robot, which must be serial; else a serial Robot for the inverse kinematics, e.g. the arm of a mobile manipulator with its base at the mount of the arm, whose joints are jointIndices of robot
+  - `jointIndices`: the indices of the joints of ikRobot in robot; None: all
+  - `duration`: the time of the motion, in seconds
+- **output**: the ROSTopic
+
+
+(sec-rosinterface-rosinterface-addmobilebase)=
+### Class function: AddMobileBase
+
+[`AddMobileBase(self, robot, poseJoints = (0, 1, 2), wheelJoints = None, wheelRadius = 0.1, track = 0.5, holonomic = False, cmdVelTopic = standardTopics['cmdVel'], odomTopic = standardTopics['odom'], odomFrameId = 'odom', baseFrameId = 'base_link', period = 0.02, publishTF = True, timeout = 0.5)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L690)
+
+- **class function description**: a mobile base by the joints x, y and heading of a robot (prismatic, prismatic, revolute about z, as in a planar model of a mobile robot): commanded by geometry_msgs/Twist on cmd_vel - the commanded pose is the integral of the commanded velocity, followed by the PD control -, the pose and the velocity of the model published as nav_msgs/Odometry on odom and as the frame odom - base_link on tf
+- **input**:
+  - `robot`: a Robot whose model was created by CreateKinematicTree, with PDcontrol at each link
+  - `poseJoints`: the indices of the joints x, y and heading
+  - `wheelJoints`: None, or the indices of the joints of the left and right wheel of a differential drive, which turn with the commanded velocity
+  - `wheelRadius`: the radius of the wheels
+  - `track`: the distance of the wheels
+  - `holonomic`: True: the base also moves sideways, by linear.y of cmd_vel (e.g. on mecanum wheels) cmdVelTopic, odomTopic: the topics odomFrameId, baseFrameId: the frames of odometry and tf
+  - `period`: the interval of odometry in simulation time
+  - `publishTF`: True: publish the frame of the base on tf
+  - `timeout`: the base stops if no command came for timeout seconds; 0: it keeps the last command
+- **output**: the ROSTopic of the subscription of cmd_vel and the ROSTopic of odometry
+
+
+(sec-rosinterface-rosinterface-addlaserscanpublisher)=
+### Class function: AddLaserScanPublisher
+
+[`AddLaserScanPublisher(self, mbs, generalContactIndex, marker, topic = standardTopics['scan'], frameId = 'laser', angleMin = -0.75*np.pi, angleMax = 0.75*np.pi, numberOfRays = 271, rangeMin = 0.05, rangeMax = 10., period = 0.1, worldFrameId = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L742)
+
+- **class function description**: a laser scanner (lidar) at a rigid marker, publishing sensor_msgs/LaserScan: the rays lie in the x-y plane of the marker, at angles about its z axis from its x axis, and measure the distance to the geometry of a GeneralContact (e.g. of CreateDistanceSensorGeometry) by ShortestDistanceAlongLine; no return within rangeMax is inf, as ROS 2 has it
+- **input**:
+  - `mbs`: the MainSystem
+  - `generalContactIndex`: the number of the GeneralContact with the geometry
+  - `marker`: the rigid marker of the scanner
+  - `topic`: the topic
+  - `frameId`: the frame of the scan angleMin, angleMax: the angles of the first and the last ray, in radians
+  - `numberOfRays`: the number of rays, > 1 rangeMin, rangeMax: the range of the scanner, in m
+  - `period`: the interval in simulation time, also the scan_time of the message
+  - `worldFrameId`: None, or the frame of the global coordinates, in which the frame of the scanner is published on tf
+- **output**: the ROSTopic
+
+
+(sec-rosinterface-rosinterface-addcamerapublisher)=
+### Class function: AddCameraPublisher
+
+[`AddCameraPublisher(self, SC, marker, topic = standardTopics['image'], frameId = 'camera', viewID = 1, size = (320, 240), fieldOfView = 60., period = 0.5, mbsNumber = 0, worldFrameId = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L786)
+
+- **class function description**: a camera at a rigid marker, publishing sensor_msgs/Image (rgb8): the view along the x axis of the marker, with its z axis up, rendered by the raytracer without a window, in the view viewID of the renderer, which the camera takes over (its window size, camera settings and model view); view 0, the main view, stays as it is
+- **input**:
+  - `SC`: the SystemContainer
+  - `marker`: the rigid marker of the camera
+  - `topic`: the topic
+  - `frameId`: the frame of the image
+  - `viewID`: the view of the renderer for the camera, 1, 2 or 3
+  - `size`: [width, height] of the image in pixels
+  - `fieldOfView`: the vertical angle of view, in degrees
+  - `period`: the interval in simulation time
+  - `mbsNumber`: the number of the MainSystem of the marker in SC
+  - `worldFrameId`: None, or the frame of the global coordinates, in which the frame of the camera is published on tf
+- **output**: the ROSTopic
+
+
+(sec-rosinterface-rosinterface-addjointtrajectorypublisher)=
+### Class function: AddJointTrajectoryPublisher
+
+[`AddJointTrajectoryPublisher(self, jointNames, topic = standardTopics['jointTrajectory'])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L849)
+
+- **class function description**: a publisher of trajectory_msgs/JointTrajectory for the joints jointNames of a robot reached by ROS 2
+- **input**:
+  - `jointNames`: the names of the joints of the robot
+  - `topic`: the topic of its joint trajectory controller
+- **output**: the JointTrajectoryCommand, with Send and SendTrajectory
+
+
+(sec-rosinterface-rosinterface-addjointstatesubscriber)=
+### Class function: AddJointStateSubscriber
+
+[`AddJointStateSubscriber(self, topic = standardTopics['jointStates'], jointNames = None, robot = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L863)
+
+- **class function description**: a subscription of sensor_msgs/JointState of a robot reached by ROS 2; with robot, a digital twin: the joints of the model of robot follow the received positions and velocities by its PD control
+- **input**:
+  - `topic`: the topic
+  - `jointNames`: the names of the joints; None: those of the messages (or, with robot, those of the robot)
+  - `robot`: None, or a Robot whose model was created by CreateKinematicTree, with PDcontrol at each link
+- **output**: the JointStateReceiver, with Positions and Velocities
+
+
+(sec-rosinterface-rosinterface-addvelocitypublisher)=
+### Class function: AddVelocityPublisher
+
+[`AddVelocityPublisher(self, topic = standardTopics['cmdVel'])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L888)
+
+- **class function description**: a publisher of geometry_msgs/Twist for the cmd_vel of a mobile base reached by ROS 2
+- **output**: the VelocityCommand, with Send
+
+
+(sec-rosinterface-rosinterface-addodometrysubscriber)=
+### Class function: AddOdometrySubscriber
+
+[`AddOdometrySubscriber(self, topic = standardTopics['odom'])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L896)
+
+- **class function description**: a subscription of nav_msgs/Odometry of a mobile base reached by ROS 2
+- **output**: the OdometryReceiver, with Pose and Velocity
+
+
+(sec-rosinterface-rosinterface-spinonce)=
+### Class function: SpinOnce
+
+[`SpinOnce(self, mbs = None, t = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L905)
+
+- **class function description**: receive the messages, apply the commands to the models of the robots and publish what is due at time t; called in each step by AddToSystem, or by the PreStepUserFunction of the model
+- **input**:
+  - `mbs`: the MainSystem; None: only receive, and publish the clock
+  - `t`: the simulation time; None: the time of the last call
+- **output**: True
+
+
+(sec-rosinterface-rosinterface-addtosystem)=
+### Class function: AddToSystem
+
+[`AddToSystem(self, mbs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L932)
+
+- **class function description**: set the PreStepUserFunction of mbs to SpinOnce; a model with a PreStepUserFunction of its own calls SpinOnce(mbs, t) in it instead
+
+
+(sec-rosinterface-rosinterface-shutdown)=
+### Class function: Shutdown
+
+[`Shutdown(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L937)
+
+- **class function description**: destroy the node; rclpy.shutdown() if this interface called rclpy.init()
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/ROS2CommandRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROS2CommandRobot.py) (Ex), [`robotics/ROS2DifferentialDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROS2DifferentialDrive.py) (Ex), [`robotics/ROS2MobileManipulator.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROS2MobileManipulator.py) (Ex)
