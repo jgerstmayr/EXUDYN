@@ -19,7 +19,7 @@ import exudyn.cMath as cMath #the math functions of the C++ code, the same bits 
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'FilterSensorOutput', 'FilterSignal', 'ComputeFFT', 'GetInterpolatedSignalValue',
+    'FilterSensorOutput', 'FilterSignal', 'ComputeFFT', 'ZeroOneTestForChaos', 'GetInterpolatedSignalValue',
     ]
 
 def FilterSensorOutput(signal, filterWindow=5, polyOrder=3, derivative=0, centralDifferentiate=True):
@@ -165,6 +165,49 @@ def ComputeFFT(time, data):
     
     return [frequency, magnitude, phase]      
 
+
+
+@docmeta(author='Johannes Gerstmayr', date='2026-12-05')
+def ZeroOneTestForChaos(signal, numberOfC=100, seed=0):
+    """the 0-1 test for chaos of Gottwald and Melbourne on one signal, sampled at equal time steps: a value K near 1
+    for a chaotic signal and near 0 for a regular (periodic or quasi-periodic) one
+
+    For each of numberOfC random frequencies c in (pi/5, 4 pi/5) the signal phi_j drives the translation variables
+    p(n) = sum_{j<=n} phi_j cos(j c), q(n) = sum_{j<=n} phi_j sin(j c); K_c is the correlation of their modified
+    mean square displacement with n, for n up to a tenth of the samples, which grows linearly for chaos and stays
+    bounded otherwise; K is the median of K_c (the correlation method of Gottwald and Melbourne 2009).
+
+    Args:
+        signal: the values of one sensor component at equal time steps after the transient, e.g. a column of
+            mbs.GetSensorStoredData; some thousand values; an oversampled signal - many samples per oscillation -
+            looks regular, so take every k-th sample, at about a quarter to a half of the shortest period
+        numberOfC: the number of random frequencies c
+        seed: the seed of the random frequencies, for repeatable results
+
+    Returns:
+        :float: K, the median of the K_c
+
+    Example:
+        data = mbs.GetSensorStoredData(sensorNumber)
+        K = ZeroOneTestForChaos(data[1000::10, 1]) #after the transient, every 10th sample
+    """
+    phi = np.array(signal, dtype=float).flatten()
+    N = len(phi)
+    if N < 100:
+        raise ValueError('ZeroOneTestForChaos: the signal needs at least 100 values, it has ' + str(N))
+    nCut = N//10
+    n = np.arange(1, nCut + 1)
+    j = np.arange(1, N + 1)
+    mean2 = np.mean(phi)**2
+    values = np.random.default_rng(seed).uniform(0.2*np.pi, 0.8*np.pi, numberOfC)
+    K = np.zeros(numberOfC)
+    for (i, c) in enumerate(values):
+        p = np.cumsum(phi*cMath.cos(j*c))
+        q = np.cumsum(phi*cMath.sin(j*c))
+        M = np.array([np.mean((p[k:] - p[:-k])**2 + (q[k:] - q[:-k])**2) for k in n])
+        D = M - mean2*(1. - cMath.cos(n*c))/(1. - cMath.cos(c)) #without the oscillating term of the mean
+        K[i] = np.corrcoef(n, D)[0, 1]
+    return float(np.median(K))
 
 
 

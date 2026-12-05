@@ -48,12 +48,13 @@ Python parts, see {numref}`fig-exudyn-candpython`.
   - `exudyn.FEM`: everything related to finite element import and creation of model order reduction flexible bodies
   - `exudyn.lieGroupBasics`: a collection of Python functions for Lie group methods (SO3, SE3, log, exp, Texp, ...)
   - `exudyn.misc.mainSystemExtensions`: mapping of some functions to MainSystem (mbs)
+  - `exudyn.nonlinearDynamics`: the analysis of nonlinear dynamics by simulation - bifurcation diagrams over a parameter, the largest Lyapunov exponent
   - `exudyn.physics`: containing helper functions, which are physics related such as friction
   - `exudyn.plot`: contains PlotSensor(...), a very versatile interface to matplotlib and other valuable helper functions
   - `exudyn.processing`: methods for optimization, parameter variation, sensitivity analysis, etc.
   - `exudyn.rigidBodyUtilities`: contains important helper classes for creation of rigid body inertia, rigid bodies, and rigid body joints; includes helper functions for rotation parameterization, rotation matrices, homogeneous transformations, etc.
   - `exudyn.robotics`: submodule containing several helper modules related to manipulators (`robotics`, `robotics.models`), mobile robots (`robotics.mobile`), trajectory generation (`robotics.motion`), etc.
-  - `exudyn.signalProcessing`: filters, FFT, etc.; interfaces to scipy and numpy methods
+  - `exudyn.signalProcessing`: filters, FFT, the 0-1 test for chaos, etc.; interfaces to scipy and numpy methods
   - `exudyn.solver`: functions imported when loading `exudyn`, containing main solvers
   - `exudyn.symbolics.kinematics`: rotation matrices, G matrices and their conversions for symbolic user functions, the same functions as `exudyn.cUtilities` with an argument `functions` (`exudyn.symbolic`, `numpy`, `math` or `exudyn.cMath`)
   - `exudyn.utilities`: constains helper classes in Python and includes Exudyn main modules `basicUtilities`, `rigidBodyUtilities`, `graphics`, and `itemInterface`, which is recommended to be loaded at beginning of your model file in order to have most necessary functionality at hand

@@ -2789,3 +2789,38 @@ RG4.60 to RG4.69.
   camera-centric view at the marker hide it, also the inertia box of `CreateRigidBody` without graphicsDataList.
   testCameraInsideItsBody (test_rosInterface.py): one colour without, the red box in the middle with nearDistance=0.15.
 - RG6.44 stays OPEN: it is the only open step of group RG6, which closes with its cleanup review.
+
+<a id="rg13-17-1"></a>
+### RG13.17.1 — bifurcation diagrams by simulation (2026-12-05, #3918)
+
+- `exudyn.nonlinearDynamics.BifurcationDiagram(mbs, SetParameter, values, sensorNumber, tTransient, tRecord,
+  stepSize, ...)`: per value SetParameter, a simulation over transient and record (SolveDynamic with
+  updateInitialValues, the time settings set back), the section from the stored sensor data - stroboscopic at the
+  multiples of sectionPeriod in absolute time (the step made a divisor of the period, np.interp on the steps), the
+  upward crossings of crossingComponent (linear interpolation), or the local maxima (refined by a parabola).
+  carryState continues from the end state and time; otherwise each value from the initial values at t=0, which are
+  set back at the end. Parallel: ParameterVariation with a function that builds the model and calls it with one value
+  (docstring), as the decision for the module in Python left it.
+- bifurcationDiagramTest.py: the Duffing oscillator in the double well (delta 0.3, omega 1.2), RK44 with T/60:
+  1, 2, 4, 5 distinct points at F = 0.2, 0.28, 0.29, 0.37 and 31 of 32 at 0.5, as Guckenheimer and Holmes; maxima and
+  the zero crossings of the velocity of the period-2 motion; carryState over 0.2, 0.28, 0.29. Result: failed checks,
+  as the chaotic points are not the same bits on every platform. 0.25 s per five values.
+
+<a id="rg13-17-2"></a>
+### RG13.17.2 — the largest Lyapunov exponent and the 0-1 test for chaos (2026-12-05, #3918)
+
+- `exudyn.nonlinearDynamics.LargestLyapunovExponent(CreateModel, tEnd, interval, stepSize, ...)`: Benettin with the
+  model built twice by CreateModel, two MainSystems of one SystemContainer (maintainer's decision); the state
+  [ODE2, ODE2_t, ODE1], a fixed random start direction (default_rng(0)), weights per coordinate; returns the exponent
+  and the running estimates. The neighbour of a constrained model violates the constraints by the order of delta0:
+  `generalizedAlpha.checkInitialConstraints` is switched off during the run and set back (otherwise a warning in every
+  interval). Default solver RK44 (no numerical damping); the constrained double pendulum needs GeneralizedAlpha with a
+  spectral radius below 1 - with 1 it failed from phi0 = 2.5 (minimum step size).
+- `exudyn.signalProcessing.ZeroOneTestForChaos(signal, numberOfC=100, seed=0)`: Gottwald and Melbourne 2009, the
+  modified mean square displacement and the correlation method; oversampling makes a chaotic signal look regular
+  (Lorenz sampled every 0.05 s: K 0.81, every 0.1 s and more: 0.997), said in the docstring.
+- lyapunovExponentTest.py: Lorenz to t=210, 0.8947 (0.8978 to t=510, 0.913 with half the step; literature 0.906);
+  a damped oscillator -0.9989 against -d/(2m) = -1 with the positions weighted by the natural frequency (-0.92
+  without, the norm oscillating within a period); the double pendulum of two mass points on distance constraints
+  -0.0008 at phi0 = 0.1 and 1.31 at 2.5; K 0.997 for Lorenz, 0.013 for the pendulum at small swings. Failed checks as
+  the result. 1.9 s.

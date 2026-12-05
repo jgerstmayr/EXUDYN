@@ -46,6 +46,7 @@ lieGroupBasics
 machines
 materials
 misc.mainSystemExtensions
+nonlinearDynamics
 particles
 physics
 plot

@@ -403,6 +403,13 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Repeatable eigen modes** (#3808): the sparse eigensolvers of `exudyn.FEM` and `ComputeODE2Eigenvalues` start from
   a fixed vector instead of a random one, so that the modes of close eigenvalues, and the reduced models built from
   them, are the same in every run.
+- **`exudyn.nonlinearDynamics`** (#3918), a new module for the analysis of nonlinear dynamics by simulation:
+  `BifurcationDiagram` simulates a model over the values of a parameter and collects a sensor in a Poincare section -
+  stroboscopic at a period, at the upward crossings of a component, or at the maxima -, optionally following a branch
+  from one value to the next; `LargestLyapunovExponent` measures the divergence of two neighbouring copies of a model,
+  also with constraints. `exudyn.signalProcessing.ZeroOneTestForChaos` tells chaotic from regular motion by one
+  signal ([bifurcationDiagramTest.py](../../python/TestModels/bifurcationDiagramTest.py),
+  [lyapunovExponentTest.py](../../python/TestModels/lyapunovExponentTest.py)).
 
 ### Errors that say more
 

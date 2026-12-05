@@ -47,6 +47,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`beamSectionOutputDrawingTest.py <beamSectionOutputDrawingTest>` | The section quantities of the 3D beams and their drawing: (a) the output variables StrainLocal, CurvatureLocal, ... |
 | {doc}`beamSectionTubeTest.py <beamSectionTubeTest>` | The drawn cross-sections of beams, BeamSectionGeometry: a Tube (crossSectionType Tube, the outer radius ... |
 | {doc}`bicycleLinearizationTest.py <bicycleLinearizationTest>` | mbs.ComputeLinearizedMotion, the linearization about a steady motion with nonholonomic constraints: the Whipple bicycle ... |
+| {doc}`bifurcationDiagramTest.py <bifurcationDiagramTest>` | exudyn.nonlinearDynamics.BifurcationDiagram with the Duffing oscillator in a double well, xddot + delta xdot - x + x^3 ... |
 | {doc}`binarySolutionFileTest.py <binarySolutionFileTest>` | The binary solution file stores its numbers as float or as double, as simulationSettings.solution.precision says (&lt; 8: ... |
 | {doc}`bricardMechanism.py <bricardMechanism>` | Test models for mainSystemExtensions |
 | {doc}`capsulePrimitiveContactTest.py <capsulePrimitiveContactTest>` | Capsules in CreateCylinderCylinderContact (isCapsule0, isCapsule1, #3365) and CreatePrimitiveConvexContact ... |
@@ -252,6 +253,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`loadDistributedTest.py <loadDistributedTest>` | LoadDistributed (#3600), a field of force density of the position and the velocity |
 | {doc}`loadUserFunctionTest.py <loadUserFunctionTest>` | Test sensor with user function |
 | {doc}`LShapeGeomExactBeam2D.py <LShapeGeomExactBeam2D>` | Test model for GeometricallyExactBeam2D, evaluating behavior of rotated beam |
+| {doc}`lyapunovExponentTest.py <lyapunovExponentTest>` | exudyn.nonlinearDynamics.LargestLyapunovExponent and exudyn.signalProcessing.ZeroOneTestForChaos: the Lorenz system ... |
 | {doc}`mainSystemExtensionsTests.py <mainSystemExtensionsTests>` | Test models for mainSystemExtensions |
 | {doc}`mainSystemUserFunctionsTest.py <mainSystemUserFunctionsTest>` | Test of 2 mass-spring-dampers with system-level user functions |
 | {doc}`manualExplicitIntegrator.py <manualExplicitIntegrator>` | ANCF Cable2D cantilever bent with manual explicit integrator |

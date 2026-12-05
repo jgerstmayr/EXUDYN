@@ -60,10 +60,36 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFr
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`nMassOscillatorEigenmodes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorEigenmodes.py) (Ex)
 
 
+(sec-signalprocessing-zeroonetestforchaos)=
+## Function: ZeroOneTestForChaos
+
+[`ZeroOneTestForChaos(signal, numberOfC = 100, seed = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/signalProcessing.py#L171)
+
+- **function description**: the 0-1 test for chaos of Gottwald and Melbourne on one signal, sampled at equal time steps: a value K near 1 for a chaotic signal and near 0 for a regular (periodic or quasi-periodic) one For each of numberOfC random frequencies c in (pi/5, 4 pi/5) the signal phi_j drives the translation variables p(n) = sum_{j<=n} phi_j cos(j c), q(n) = sum_{j<=n} phi_j sin(j c); K_c is the correlation of their modified mean square displacement with n, for n up to a tenth of the samples, which grows linearly for chaos and stays bounded otherwise; K is the median of K_c (the correlation method of Gottwald and Melbourne 2009).
+- **input**:
+  - `signal`: the values of one sensor component at equal time steps after the transient, e.g. a column of mbs.GetSensorStoredData; some thousand values; an oversampled signal - many samples per oscillation - looks regular, so take every k-th sample, at about a quarter to a half of the shortest period
+  - `numberOfC`: the number of random frequencies c
+  - `seed`: the seed of the random frequencies, for repeatable results
+- **output**: (type: float) K, the median of the K_c
+- **author**: Johannes Gerstmayr
+- **date**: 2026-12-05
+
+*example*:
+
+```python
+  data = mbs.GetSensorStoredData(sensorNumber)
+  K = ZeroOneTestForChaos(data[1000::10, 1]) #after the transient, every 10th sample
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`lyapunovExponentTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/lyapunovExponentTest.py) (TM)
+
+
 (sec-signalprocessing-getinterpolatedsignalvalue)=
 ## Function: GetInterpolatedSignalValue
 
-[`GetInterpolatedSignalValue(time, dataArray, timeArray = [], dataArrayIndex = -1, timeArrayIndex = -1, rangeWarning = True, tolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/signalProcessing.py#L171)
+[`GetInterpolatedSignalValue(time, dataArray, timeArray = [], dataArrayIndex = -1, timeArrayIndex = -1, rangeWarning = True, tolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/signalProcessing.py#L214)
 
 - **function description**: Interpolate signal having time values with constant sampling rate in timeArray and according data in dataArray
 - **input**:

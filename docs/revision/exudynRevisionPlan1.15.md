@@ -123,7 +123,7 @@ when there is more time; RG14 is done by someone else.
   - RG13.13 A kinematic solver for constrained systems, evaluated
   - RG13.14 Inverse dynamics of constrained systems, evaluated
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
-  - RG13.17 Nonlinear dynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions (7 open sub-steps)
+  - RG13.17 Nonlinear dynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions (5 open sub-steps)
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
@@ -156,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 13 | Advanced solvers |
+| RG13 | OPEN | 11 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 1 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1083,13 +1083,17 @@ Maintainer 2026-11-30: accepted. 2026-11-30: done in solver.py, with a section i
 
 #3918. Design docs/dev/design/nonlinearDynamicsTools.md. Maintainer 2026-12-05: do it, all of A to E; the module `exudyn.nonlinearDynamics` (optional, numpy, scipy where there); the neighbour of the Lyapunov exponent a second mbs in the same SystemContainer; shooting (D) before harmonic balance (E), the simpler method first; the AFT evaluation of E in Python for now; a realistic example beside the Duffing oscillator, and the use of the symbolic system, each in a sub-step of its own. Each sub-step with its test model.
 
-#### **OPEN_RG13.17.1** Bifurcation diagrams by simulation
+#### **CLOSED_RG13.17.1** Bifurcation diagrams by simulation
 
 Design section 3 A: `BifurcationDiagram`, on ParameterVariation and sensors, the Poincare section or the maxima, optionally carrying the state from one parameter value to the next; the Duffing oscillator.
 
-#### **OPEN_RG13.17.2** The largest Lyapunov exponent and the 0-1 test for chaos
+Done 2026-12-05: exudyn.nonlinearDynamics.BifurcationDiagram - stroboscopic, crossing or maxima section, carryState; parallel by ParameterVariation with one value per call (docstring). bifurcationDiagramTest.py: the Duffing oscillator of Guckenheimer and Holmes, periods 1, 2, 4, 5 and chaos. [log](exudynRevisionLog1.15.md#rg13-17-1)
+
+#### **CLOSED_RG13.17.2** The largest Lyapunov exponent and the 0-1 test for chaos
 
 Design section 3 B: Benettin with the neighbour as a second mbs in the same SystemContainer; the 0-1 test in exudyn.signalProcessing; the Lorenz system, the double pendulum.
+
+Done 2026-12-05: exudyn.nonlinearDynamics.LargestLyapunovExponent (the model built twice by CreateModel, weights per state coordinate), exudyn.signalProcessing.ZeroOneTestForChaos. lyapunovExponentTest.py: Lorenz 0.89 (0.906), a damped oscillator -d/(2m) to 1e-3, a double pendulum on distance constraints, 0-1 test K 0.997 and 0.013. [log](exudynRevisionLog1.15.md#rg13-17-2)
 
 #### **OPEN_RG13.17.3** Continuation of equilibria by pseudo arc length
 
