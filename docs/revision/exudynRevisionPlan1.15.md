@@ -120,7 +120,7 @@ when there is more time; RG14 is done by someone else.
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
 - **RG13** Advanced solvers
   - RG13.11 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
-  - RG13.13 A kinematic solver for constrained systems, evaluated (4 open sub-steps)
+  - RG13.13 A kinematic solver for constrained systems, evaluated (5 open sub-steps)
   - RG13.14 Inverse dynamics of constrained systems, evaluated (2 open sub-steps)
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
   - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (4 open sub-steps)
@@ -156,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 16 | Advanced solvers |
+| RG13 | OPEN | 17 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 1 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1069,7 +1069,7 @@ Maintainer 2026-11-30: accepted. 2026-11-30: done in solver.py, with a section i
 
 #1821 (triage 2026-11-26): an idea; the inverse kinematics of exudyn.robotics covers the robots.
 
-2026-12-06: evaluated in the design note [kinematicsInverseDynamics.md](../dev/design/kinematicsInverseDynamics.md), with a probe: for degree of freedom 0 the static solver and the initial-acceleration solve of the implicit solver give positions, velocities, accelerations and the multipliers to 1e-10. Revised after the first review: options with their C++ changes and recommendations; recommended the kinematic option of the static solver (residualMode 1, the velocity projection and the acceleration solve moved to CSolverBase and called per step, so that solution file and sensors see the full kinematics) with mbs.SolveKinematic on top and markers as outputs; three sub-steps once decided; decisions 1 to 8 of its section 8 wait for the maintainer. Maintainer 2026-12-06 (section 8.1): L3 with switchable accelerations, P1, V3 (a solver class with its own settings), flexible components allowed (quasi-static, rigid-body degrees of freedom refused), I1, O1-O5 with O4 a sub-step and O5 low priority; open: decision 4 with V3 (mbs.SolveKinematic on the new solver) to be confirmed, decision 6 after the explanation of section 8.2; then the interface section and the sub-steps. Maintainer 2026-12-06: decision 4 A2 on A3 (mbs.SolveKinematic on MainSolverKinematic), decision 6 D1. The interface is section 9 of the design note: settings simulationSettings.kinematicSolver, CSolverKinematic derived from CSolverStatic, velocities, accelerations and multipliers by back-substitutions with the factorized static Jacobian (one method for degree of freedom 0 and flexible components); the sub-steps of its section 10. Order: 1, 2, RG13.14.1, 3, RG13.14.2, 4.
+2026-12-06: evaluated in the design note [kinematicsInverseDynamics.md](../dev/design/kinematicsInverseDynamics.md), with a probe: for degree of freedom 0 the static solver and the initial-acceleration solve of the implicit solver give positions, velocities, accelerations and the multipliers to 1e-10. Revised after the first review: options with their C++ changes and recommendations; recommended the kinematic option of the static solver (residualMode 1, the velocity projection and the acceleration solve moved to CSolverBase and called per step, so that solution file and sensors see the full kinematics) with mbs.SolveKinematic on top and markers as outputs; three sub-steps once decided; decisions 1 to 8 of its section 8 wait for the maintainer. Maintainer 2026-12-06 (section 8.1): L3 with switchable accelerations, P1, V3 (a solver class with its own settings), flexible components allowed (quasi-static, rigid-body degrees of freedom refused), I1, O1-O5 with O4 a sub-step and O5 low priority; open: decision 4 with V3 (mbs.SolveKinematic on the new solver) to be confirmed, decision 6 after the explanation of section 8.2; then the interface section and the sub-steps. Maintainer 2026-12-06: decision 4 A2 on A3 (mbs.SolveKinematic on MainSolverKinematic), decision 6 D1. The interface is section 9 of the design note: settings simulationSettings.kinematicSolver, CSolverKinematic derived from CSolverStatic, velocities, accelerations and multipliers by back-substitutions with the factorized static Jacobian (one method for degree of freedom 0 and flexible components); the sub-steps of its section 10. Order: 1, 2, RG13.14.1, 5, 3, RG13.14.2, 4. Maintainer 2026-12-06: two representative examples (sub-step 5), and the test models with graphics where possible, so that the maintainer can validate them visually.
 
 #### **OPEN_RG13.13.1** The kinematic solver: KinematicSolverSettings, CSolverKinematic, MainSolverKinematic
 
@@ -1086,6 +1086,10 @@ Design note section 9.6 (O4): in CMarker::GetOutputVariable from GetVelocity_q, 
 #### **OPEN_RG13.13.4** Transmission ratios of SolveKinematic (low priority)
 
 Design note section 9.4 (O5): the argument drives of SolveKinematic, the ratios from the static Jacobian and the velocity outputs at unit drive rates; result transmissionRatios, driveNames. Test kinematicSolverTransmissionTest. Low priority (maintainer 2026-12-06). Needs an issue when it starts.
+
+#### **OPEN_RG13.13.5** Two examples of the kinematic solver with scopes and sliders
+
+#1821. After sub-step 2 and RG13.14.1. Maintainer 2026-12-06: python/Examples/kinematicSolverRigidMechanism.py, a simple rigid-body mechanism (a four-bar or slider-crank driven at the crank), and python/Examples/kinematicSolverFlexibleMechanism.py, a more complicated mechanism with flexible components (a compliant link or a spring-held member, quasi-static), both with renderer scopes (positions, velocities, accelerations, drive forces over time) and WindowControls sliders (drive speed, a geometric or stiffness parameter), so that a user can try the solver; graphics also in the test models of sub-steps 2 and RG13.14.1/2 where possible, so that they can be validated in the renderer. Raytraced images checked at the start and the end.
 
 ### **OPEN_RG13.14** Inverse dynamics of constrained systems, evaluated
 

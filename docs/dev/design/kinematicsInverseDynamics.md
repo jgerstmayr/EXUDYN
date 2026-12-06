@@ -521,6 +521,18 @@ implicit solvers; the explicit solvers hold the accelerations of the last stage)
 | `kinematicSolverTransmissionTest.py` | RG13.13.4 | slider-crank: the ratio slider velocity / crank speed against the closed form |
 | `actuatorLoadsCraneTest.py` | RG13.14.2 | overhead crane, the load position prescribed (servo constraint), the trolley force as actuator: against the analytic force; a forward `SolveDynamic` with it follows the path |
 
+The test models get graphics where possible (bodies, joints, the prescribed path), so that they can be validated in
+the renderer; the run of the suite does not show them.
+
+**Examples** (python/Examples/, RG13.13.5), for users to try the solver, each with renderer scopes of the positions,
+velocities, accelerations and drive forces over time and `WindowControls` sliders:
+
+- `kinematicSolverRigidMechanism.py`: a rigid-body mechanism (four-bar or slider-crank) driven at the crank; sliders
+  for the drive speed and a link length.
+- `kinematicSolverFlexibleMechanism.py`: a mechanism with flexible components (a spring-held member or a compliant
+  link) on the quasi-static path; sliders for the drive speed and the stiffness.
+- RG13.14.2: an example of a parallel mechanism with actuators away from the prescribed motion.
+
 ## 10. Steps (sub-steps of RG13.13 and RG13.14)
 
 | step | content | C++ | effort |
@@ -530,6 +542,7 @@ implicit solvers; the explicit solvers hold the accelerations of the last stage)
 | RG13.13.3 | marker accelerations (O4, 9.6) | yes, about 60 lines | half a day |
 | RG13.13.4 | transmission ratios (O5, 9.4), low priority | no | half a day |
 | RG13.14.1 | inverse dynamics of collocated drives: the sign documented, tests slider-crank torque with forward check, robot against Newton-Euler | no | half a day |
+| RG13.13.5 | two examples with scopes and sliders (9.8) | no | a day |
 | RG13.14.2 | actuator loads (N1, 9.5) in `ComputeActuatorLoads` and `SolveKinematic`; test overhead crane; an example of a parallel mechanism; #1822 closed | no | a day |
 
-Order: RG13.13.1, RG13.13.2, RG13.14.1; then RG13.13.3, RG13.14.2; RG13.13.4 last.
+Order: RG13.13.1, RG13.13.2, RG13.14.1, RG13.13.5; then RG13.13.3, RG13.14.2; RG13.13.4 last.
