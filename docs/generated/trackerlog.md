@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.148.dev1
-- last change = 2026-12-05
-- Number of issues = 3919
-- Number of resolved issues = 3901 (148 in current version)
+- Exudyn version = 1.14.149.dev1
+- last change = 2026-12-06
+- Number of issues = 3920
+- Number of resolved issues = 3902 (149 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` exudyn.nonlinearDynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions by shooting and harmonic balance (#3918)
-  - description: A new optional module exudyn.nonlinearDynamics (numpy, scipy where available) for the analysis of nonlinear dynamics of multibody models: bifurcation diagrams by simulation, the largest Lyapunov exponent and the 0-1 test for chaos, the continuation of equilibria by pseudo arc length, periodic solutions by shooting with Floquet multipliers and by harmonic balance with alternating frequency-time evaluation, frequency response curves; a realistic example and the use of symbolic system models for exact derivatives. Design: docs/dev/design/nonlinearDynamicsTools.md.
-  - date raised: 2026-12-05
+- `EXTENSION` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` SymbolicSystem with composeSystem=True for user functions that read mbs.symbolicVariables (#3919)
+  - description: The recordings of a symbolic user function that reads a named variable of mbs.symbolicVariables (esym.Real(name, value, scope=mbs)) are now called by SymbolicSystem with mbs, so that Equations() and SymbolicSystem(mbs, composeSystem=False) contain the variable (\#3918, FirstLyapunovCoefficient). The composed system of the default composeSystem=True still refuses such a model: esym.Function of \_Compose raises 'the result depends on the variable mu, which is no input'. The variables of mbs.symbolicVariables could become inputs of the composed functions, as the parameters p of the parameter bindings are.
+  - date raised: 2026-12-06
 - `FIX` `LOW EFF` `raised by: SW` macOS: SC.renderer.Start() fails with an unknown exception if a matplotlib window is open (#3851)
   - description: If a matplotlib window of the macosx backend (the default on macOS, e.g. in VS Code) is open, SC.renderer.Start() raises 'RuntimeError: Caught an unknown exception!' and the renderer does not start. This happens already with version 1.14.6 and is therefore unrelated to \#3829. (proposed 2026-12-02 by SW)
   - date raised: 2026-12-03

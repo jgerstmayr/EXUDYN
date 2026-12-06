@@ -198,6 +198,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`graphicsDataErrorsTest.py <graphicsDataErrorsTest>` | What graphics data refuses, and how the message says where (#2304, #2305): an error names the item - AddObject, ... |
 | {doc}`GraphicsDataTest.py <GraphicsDataTest>` | Builds an ObjectGround carrying graphics data - a textured background and a rigid body assembled from primitives - ... |
 | {doc}`gridGeomExactBeam2D.py <gridGeomExactBeam2D>` | Test model for GeometricallyExactBeam2D, evaluating a grid of beams |
+| {doc}`harmonicBalanceTest.py <harmonicBalanceTest>` | exudyn.nonlinearDynamics.HarmonicBalance and ContinuationOfHarmonicBalance: the linear oscillator against its analytic ... |
 | {doc}`hdf5ExudynTypesTest.py <hdf5ExudynTypesTest>` | SaveDictToHDF5 and LoadDictFromHDF5 with the exudyn types (#1892): Vector2DList, Vector3DList, Vector6DList, ... |
 | {doc}`heavyTop.py <heavyTop>` | Heavy top example Refs.:  Terze, Z., Müller, A., Zlatar, D.: Singularity-free time integration of rotational ... |
 | {doc}`helicalJointTest.py <helicalJointTest>` | ObjectJointHelicalZ (#3421, #3422), the helical (screw) joint: (1) a rigid body on a screw about the x-axis of the ... |
@@ -205,6 +206,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`homogeneousTransformationInterfaceTest.py <homogeneousTransformationInterfaceTest>` | exudyn.HT as the place for rigid body transformations (#2810): the rotation from and to Euler parameters, Tait-Bryan ... |
 | {doc}`homogeneousTransformationParameterTest.py <homogeneousTransformationParameterTest>` | The HT parameters of the items (#2793): ObjectGround takes its frame as referencePosition and referenceRotation or at ... |
 | {doc}`homogeneousTransformationTest.py <homogeneousTransformationTest>` | exudyn.HT, the homogeneous transformation of Exudyn's C++ core (#2780), against the 4x4 numpy matrices of ... |
+| {doc}`hopfBifurcationTest.py <hopfBifurcationTest>` | Hopf points of exudyn.nonlinearDynamics.ContinuationOfEquilibria with dynamicStability, and the first Lyapunov ... |
 | {doc}`hurtyCraigBamptonModesTest.py <hurtyCraigBamptonModesTest>` | FEMinterface.ComputeHurtyCraigBamptonModes on a block: (1) computationMode noStaticModes gives only the eigen modes of ... |
 | {doc}`hydraulicActuatorSimpleTest.py <hydraulicActuatorSimpleTest>` | A one arm mechanism is actuated by the HydraulicActuatorSimple |
 | {doc}`imagesToVideoTest.py <imagesToVideoTest>` | The images of a run to a video (#3403): ExportedImagesLocation gives the directory and the pattern of the images the ... |

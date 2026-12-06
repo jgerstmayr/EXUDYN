@@ -2904,3 +2904,61 @@ RG4.60 to RG4.69.
   one unstable direction between them, the product of the multipliers against exp(-2 zeta T) to 2e-7 (RK44 with 200
   steps); beta = 0 against the analytic x0 to 2e-7. Mathieu (zeta = 0.05, Omega = 2): x = 0 gets unstable by period
   doubling at epsilon = 0.2001 (first order 4 zeta), |mu + 1| 5e-14. 1.5 s.
+
+<a id="rg13-17-7"></a>
+### RG13.17.7 — Hopf points and the first Lyapunov coefficient from the symbolic system (2026-12-06, #3918)
+
+- Redefined with the maintainer: the first derivatives of the symbolic system are no gain here (the static Jacobian is
+  exact, the monodromy matrix by central differences 1e-9); used where finite differences fail, the third
+  derivatives. Branch switching, two-parameter continuation of folds and Hopf points, the Lyapunov spectrum: later,
+  in the design note.
+- `ContinuationOfEquilibria(..., dynamicStability=False, lyapunovCoefficient=True)`: with dynamicStability the
+  eigenvalues of [0 I; -M^-1 K, -M^-1 D] (M by ComputeMassMatrix, D by ComputeJacobianODE2RHS(0, -1, 0), K the static
+  Jacobian; projected into the null space of C_q), the count of Re > 0, the indicator -Re sorted; a count change by a
+  complex pair is 'hopf' with 'frequency', 'eigenvalueSlope' (central difference along the branch at +-1e-3 of the
+  step), 'firstLyapunovCoefficient', 'cycleAmplitude' 2|q_i| sqrt(|sigma/(l1 omega)|) and 'cycleSide'. Set now zeroes
+  the velocities (the equilibrium at rest). SpecialType returns (type, info), with a Nearby(sign) of the corrector.
+- `FirstLyapunovCoefficient(mbs, coordinates=None)`: SymbolicSystem(mbs, composeSystem=False).Equations with
+  q, q_t = x0 + s0 U0 + s1 U1 + s2 U2 (s named Reals, U named Vectors of a local VariableSet), the third derivative
+  by three esym.Jacobian by s, one esym.Function per order with the variables of mbs.symbolicVariables as inputs;
+  complex directions by their real and imaginary parts (8 evaluations for C(q, q, conj q)); Kuznetsov's eq. 3.20 with
+  |q| = 1, <p, q> = 1. Refused: constraints, ODE1 coordinates, a mass matrix depending on q.
+- SymbolicSystem called the recordings of the user functions with mbs = None, so a function reading
+  mbs.symbolicVariables raised an AttributeError; `_Caller(format, mbs)` passes the system's mbs. The composed system
+  (composeSystem=True) still refuses such variables, as they are no inputs of its esym.Function: #3919.
+- hopfBifurcationTest.py: x_tt - (mu + beta x^2 - x^4) x_t + x = 0 over mu: one Hopf point at 1e-7 (the numerical
+  damping matrix), frequency 1, slope 0.5, l1 = beta/4 to 1e-15 for beta = -1 and 1, cycleAmplitude 2, the side;
+  the cycle at |mu| = 1e-3 by shooting against the prediction to 0.1%. A block on a belt (m = k = 1, c = 1) with
+  F(v) = 0.5 + 0.5 exp(-(v/0.1)^2) + 0.1 v: Hopf points at the belt speeds 0.011137 and 0.164462 where c + F' = 0, to
+  1e-7; l1 there -81.8 (supercritical) and 66.3 (subcritical), against -F'''/8 to 1e-4 at the points found and to
+  1e-15 at the analytic points (the strongly curved friction curve: 1e-7 in the speed changes l1 by 1e-4); the cycles
+  1e-5 beyond the points against shooting to 1.3% and 0.5%. 0.8 s.
+
+<a id="rg13-17-5"></a>
+### RG13.17.5 — periodic solutions and frequency responses by harmonic balance (2026-12-06, #3918)
+
+- `HarmonicBalance(mbs, frequency, numberOfHarmonics=5, numberOfSamples=None, autonomous=False, phaseCoordinate=0,
+  ...)` and `ContinuationOfHarmonicBalance(mbs, SetParameter, ..., frequency, ...)`: the unknowns Y ((2H+1) x
+  (nODE2 + nAE), rows a0, a1, b1, ...), the Lagrange multipliers expanded like the coordinates. At N = 4H + 1 samples
+  (no aliasing for cubic terms) the state, the time t = theta/omega (SetTime) and the residual of MainSolverStatic
+  (-f + C_q^T lambda and the constraints) plus M a; projected by Gamma^T/N. Jacobian sum_j Gamma_j^T (Jq_j Gamma_j +
+  omega Jv_j Gamma'_j + omega^2 M_j Gamma''_j) by einsum; Jq the static Newton Jacobian, Jv by
+  ComputeJacobianODE2RHS(0, -1, 0) and ComputeJacobianAE(0, 1, 0) (velocity constraints); dM/dq left out; d/domega
+  and d/dp by central differences. Checked against finite differences of the residual to 8e-8.
+- The static Jacobian lacks d(C_q^T lambda)/dq unless numericalDifferentiation.constraintReactionDerivative: set
+  for harmonic balance and now also for ContinuationOfEquilibria (one `_StaticSettings`), whose stability with
+  nonlinear constraints missed the geometric stiffness of the multipliers.
+- Initial guess: a0 by Newton on the static residual at t = 0, else the initial values; for autonomous a1 the initial
+  coordinates minus a0. `_Newton` takes the least-squares step where the Jacobian is singular: the pendulum hanging
+  without tension has no stiffness in x, singular for the static Newton and for the a0 of harmonic balance.
+- Stability: the multipliers by `_ShootingSystem` from [q(0), q_t(0)] of the series, over one period with
+  numberOfSteps; not for constraints (shooting refuses them), then `_ArcLength` finds the limit points by the turn of
+  the parameter alone (new: without stability the sign change of dp/ds).
+- harmonicBalanceTest.py: the linear oscillator with H = 1 to 1e-15; Duffing (zeta = 0.05, F = 0.1) H = 5, 48 points,
+  folds 1.2287354907 and 1.1579517117 against shooting 5e-10, the even harmonics 0, the fifth 1.7e-4, the counts
+  0/1/0; x(0) at Omega = 1 with H = 7 against shooting 4e-10. The pendulum (mass point on a distance constraint, damper
+  0.1, force 0.2 cos(Omega t)) with H = 9 against shooting on phi_tt + 0.1 phi_t + sin(phi) = 0.2 cos(phi)
+  cos(Omega t): the position at t = 0 to 1e-9 at Omega = 0.6, the folds of the softening response 0.877053 and
+  0.833887 to 3e-8. van der Pol autonomous: the period error 9.5e-5, 9.5e-9 and 1e-14 with 5, 10, 20 harmonics. 4.7 s.
+- Not done: the backbone curve (a conservative family is parametrized by its amplitude, not by a parameter),
+  rotating coordinates, the solution file of the design.

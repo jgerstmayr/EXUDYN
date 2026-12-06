@@ -123,7 +123,6 @@ when there is more time; RG14 is done by someone else.
   - RG13.13 A kinematic solver for constrained systems, evaluated
   - RG13.14 Inverse dynamics of constrained systems, evaluated
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
-  - RG13.17 Nonlinear dynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions (2 open sub-steps)
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
@@ -156,7 +155,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 8 | Advanced solvers |
+| RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 1 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1079,9 +1078,11 @@ Maintainer 2026-11-30: accepted. 2026-11-30: done in solver.py, with a section i
 
 #3888. Found by the demos (RG11.18, hydraulicTipper.py); maintainer 2026-12-04: a step. CreateConvexConvexContact with friction: the implicit solver fails at t = 5.61 s, where the crates tip over the rear edge of the bed, also without the crate-crate contacts; the demo uses RK44. 2026-12-04, analysis: not the contact (smooth there) - a switching contact point drives the step to `minimumStepSize` (1e-8), where Newton stalls on the round-off of the hydraulic pressure equations; passes with `minimumStepSize = 1e-6` (16 to 21 s against 23 to 29 s of RK44). Maintainer 2026-12-04: the demo implicit with that setting and the revolute joint, the explicit solver as an option. Done 2026-12-04: `useExplicitSolver` in hydraulicTipper.py. [log](exudynRevisionLog1.15.md#rg13-16)
 
-### **OPEN_RG13.17** Nonlinear dynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions
+### **CLOSED_RG13.17** Nonlinear dynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions
 
 #3918. Design docs/dev/design/nonlinearDynamicsTools.md. Maintainer 2026-12-05: do it, all of A to E; the module `exudyn.nonlinearDynamics` (optional, numpy, scipy where there); the neighbour of the Lyapunov exponent a second mbs in the same SystemContainer; shooting (D) before harmonic balance (E), the simpler method first; the AFT evaluation of E in Python for now; a realistic example beside the Duffing oscillator, and the use of the symbolic system, each in a sub-step of its own. Each sub-step with its test model.
+
+2026-12-06: done with RG13.17.1 to RG13.17.7 - exudyn.nonlinearDynamics with bifurcation diagrams, the largest Lyapunov exponent, the continuation of equilibria with limit, branch and Hopf points and the first Lyapunov coefficient, periodic solutions by shooting and by harmonic balance with their continuation and Floquet multipliers; the friction belt example.
 
 #### **CLOSED_RG13.17.1** Bifurcation diagrams by simulation
 
@@ -1107,9 +1108,11 @@ Design section 3 D: the monodromy matrix by finite differences, the multipliers 
 
 Done 2026-12-06: exudyn.nonlinearDynamics.PeriodicSolution and ContinuationOfPeriodicSolutions - Newton on Phi_T(x0) - x0 with constant steps, the monodromy matrix by central differences, the period an unknown with a phase condition for autonomous systems; the arc length of RG13.17.3 shared (one _ArcLength for both systems); special points limit, branch, periodDoubling, NeimarkSacker. Models without constraints. periodicSolutionsTest.py: van der Pol period to 2e-9 and its multiplier against the divergence integral to 1e-9, the Duffing frequency response through two folds (multiplier 1 to 1e-9, Liouville), the linear oscillator to 2e-7, the Mathieu period doubling at 0.2001 (4 zeta = 0.2). [log](exudynRevisionLog1.15.md#rg13-17-4)
 
-#### **OPEN_RG13.17.5** Periodic solutions and frequency responses by harmonic balance
+#### **CLOSED_RG13.17.5** Periodic solutions and frequency responses by harmonic balance
 
 Design section 3 E: AFT in Python on the solver functions, the Jacobian from the time-domain tangents, continuation through the folds, the backbone curve, stability by the Floquet multipliers of RG13.17.4; the Duffing oscillator against shooting, a constrained model.
+
+Done 2026-12-06: exudyn.nonlinearDynamics.HarmonicBalance and ContinuationOfHarmonicBalance - the ODE2 coordinates and the Lagrange multipliers as Fourier series, the residual of the static solver plus M q_tt at 4H+1 samples, the Jacobian from the sample Jacobians (K, D, M) by einsum, autonomous with omega unknown and b1 = 0; stability by shooting from the state of the series (not with constraints: the folds then by the turn of the parameter); the initial a0 from the static equilibrium. harmonicBalanceTest.py: the linear oscillator exact to 1e-15, the Duffing folds against shooting to 5e-10, the constrained pendulum against shooting in its angle to 3e-8 at its folds, the van der Pol period to 1e-14 with 20 harmonics. Not done: the backbone curve (a conservative family needs another parametrization), rotating coordinates, the solution file. [log](exudynRevisionLog1.15.md#rg13-17-5)
 
 #### **CLOSED_RG13.17.6** A realistic example of the nonlinear analysis
 
@@ -1117,9 +1120,11 @@ Design section 5: a model of engineering size beside the Duffing oscillator - pr
 
 Done 2026-12-05: the friction oscillator on a belt, LuGre friction with a Stribeck curve, harmonically excited; ObjectGenericODE1 with a symbolic right-hand side (0.3 s per 150 periods). Examples/frictionBeltChaos.py: the bifurcation diagram over the excitation frequency and the Lyapunov exponents, chaos at Omega 0.9 to 1.3; frictionBeltChaosTest.py: period 1, period 2 and chaos by the three tools. The rotor with clearance waits for shooting and harmonic balance (RG13.17.4, RG13.17.5). [log](exudynRevisionLog1.15.md#rg13-17-6)
 
-#### **OPEN_RG13.17.7** Nonlinear analysis on symbolic system models
+#### **CLOSED_RG13.17.7** Hopf points and the first Lyapunov coefficient from the symbolic system
 
-Design section 3 F: a model given as a symbolic system has its equations and their exact derivatives - the static Jacobian and the derivative by the parameter for the continuation, the variational equations for the monodromy matrix without finite differences, the tangents of harmonic balance, polynomial nonlinearities balanced analytically; the methods of RG13.17.1 to RG13.17.5 take them when the model offers them.
+Design section 3 F, redefined by the maintainer 2026-12-06: the symbolic system only where it goes beyond finite differences - ContinuationOfEquilibria with the eigenvalues of the linearized motion finds Hopf points, and there the first Lyapunov coefficient from the exact third derivatives of a symbolic system tells super- from subcritical, with the amplitude of the cycle; a function if general enough, at least an example. Branch switching, two-parameter continuation and the Lyapunov spectrum later, not planned.
+
+Done 2026-12-06: ContinuationOfEquilibria(dynamicStability=True) - the eigenvalues of [0 I; -M^-1 K, -M^-1 D] in the null space of the constraints, special points 'hopf' with frequency, eigenvalue slope, firstLyapunovCoefficient, cycleAmplitude and cycleSide; exudyn.nonlinearDynamics.FirstLyapunovCoefficient by Kuznetsov's formula on SymbolicSystem(mbs, composeSystem=False) with f(q0 + s0 U0 + s1 U1 + s2 U2) and three esym.Jacobian by s. SymbolicSystem calls the recordings with mbs, so that user functions that read mbs.symbolicVariables work (#3919 for the composed system). hopfBifurcationTest.py: Rayleigh-van der Pol l1 = beta/4 to 1e-15, super- and subcritical, the cycle amplitude against shooting to 1%; a block on a belt with Stribeck friction, two Hopf points over the belt speed, l1 = -F'''/8 to 1e-15 at the analytic points, the cycles against shooting to 1.3%. [log](exudynRevisionLog1.15.md#rg13-17-7)
 
 ## **OPEN_RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
 

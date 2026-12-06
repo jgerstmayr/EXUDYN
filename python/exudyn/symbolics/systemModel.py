@@ -1153,7 +1153,7 @@ class SymbolicSystem(SymbolicSystemBase):
             x = variables.Add('x', np.zeros(len(dae['ltgData']))) #the data coordinates, constant in a step (#3196)
             t = variables.Add('t', 0.)
             backend = self._ParameterBackend(variables)
-            c = _Caller('symbolic')(kind.recordings['constraintUserFunction'], t, objectNumber, q, q_t, y, z, x, 0.,
+            c = _Caller('symbolic', self.mbs)(kind.recordings['constraintUserFunction'], t, objectNumber, q, q_t, y, z, x, 0.,
                                     self._ParameterVector(backend, objectNumber, dae['parameters']))
             c = backend.Vector([c[k] for k in range(len(dae['ltgAE']))])
             result = [c[k] for k in range(len(dae['ltgAE']))]
@@ -1883,7 +1883,7 @@ class SymbolicSystem(SymbolicSystemBase):
         z = variables.Add('z', np.zeros(nConstraints)) if joint else None
         x = variables.Add('x', np.zeros(len(item['ltgData']))) if not joint else None #the data coordinates (#3196)
         t = variables.Add('t', 0.)
-        (backend, Call, local) = (self._ParameterBackend(variables), _Caller('symbolic'), np.arange(n))
+        (backend, Call, local) = (self._ParameterBackend(variables), _Caller('symbolic', self.mbs), np.arange(n))
         (states, jacobians) = self._MarkerStateExpressions(item, local, backend, Call, t, qs, q_ts)
         parameters = self._ParameterVector(backend, objectNumber, item['parameters'])
         f = [0]*n
@@ -2071,7 +2071,7 @@ class SymbolicSystem(SymbolicSystemBase):
         bodyKinds = self._BodyKinds()
         blocks = [(kind.ltg, []) for kind in bodyKinds]
         blocksOfKind = {id(kind): blocks[k][1] for (k, kind) in enumerate(bodyKinds)}
-        Call = _Caller(format)
+        Call = _Caller(format, self.mbs)
 
         def Add(target, ltg, values):
             for (i, value) in zip(ltg, values):
@@ -2233,7 +2233,7 @@ class SymbolicSystem(SymbolicSystemBase):
         (qs, q_ts, zs) = ([q[i] for i in range(self.nODE2)], [q_t[i] for i in range(self.nODE2)], [z[i] for i in range(self.nAE)])
         ys = None if y is None else [y[i] for i in range(self.nODE1)]
         xs = _DataComponents(x, self)
-        Call = _Caller(backend.format)
+        Call = _Caller(backend.format, self.mbs)
         for kind in self.daeKinds:
             for (index, dae) in enumerate(kind.parameters):
                 zLocal = [zs[k] for k in dae['ltgAE']]
@@ -2254,7 +2254,7 @@ class SymbolicSystem(SymbolicSystemBase):
         """the right-hand side of the ODE1 equations as list of expressions of the ODE1 coordinates y - and q, q_t for an
         ObjectGenericDAE -, as ODE1RHS: per ObjectGenericODE1 A y + f and its recorded rhsUserFunction, per
         ObjectGenericDAE A y + B q + B_t q_t + g + g_u (#3190), and the LoadCoordinate on ODE1 coordinates (#3162)"""
-        Call = _Caller(backend.format)
+        Call = _Caller(backend.format, self.mbs)
         ys = [y[i] for i in range(self.nODE1)]
         xs = _DataComponents(x, self)
         g = [0]*self.nODE1
@@ -2384,7 +2384,7 @@ class SymbolicSystem(SymbolicSystemBase):
     def _PostNewtonEquations(self, backend, q, q_t, y, z, x, x0, t):
         """the results [error, recommendedStepSize, data] of the recorded post-Newton functions as expressions, item after
         item in the order of PostNewton (#3196)"""
-        Call = _Caller(backend.format)
+        Call = _Caller(backend.format, self.mbs)
         n = self.nODE2
         (qs, q_ts) = ([q[i] for i in range(n)], [q_t[i] for i in range(n)])
         (ys, zs, xs, x0s) = ([y[i] for i in range(self.nODE1)], [z[i] for i in range(self.nAE)], _DataComponents(x, self),
@@ -2523,7 +2523,7 @@ class SystemVariables:
         self.z = self.variables.Add('z', np.zeros(system.nAE))
         self.t = self.variables.Add('t', 0.)
         self._backend = _Backend('symbolic')
-        self._Call = _Caller('symbolic')
+        self._Call = _Caller('symbolic', getattr(system, 'mbs', None))
         (self._qs, self._q_ts) = ([x[i] for i in range(system.nODE2)] for x in [self.q, self.q_t])
 
     def _MarkerState(self, markerNumber, orientation, where):
@@ -2586,15 +2586,16 @@ def _MatrixTimes(matrix, components, factor=1.):
             for i in range(matrix.shape[0])]
 
 
-def _Caller(format):
+def _Caller(format, mbs=None):
     """the function that calls a recording with arguments of the format, by its code of exudyn.symbolics.codeExport,
-    written once per recording"""
+    written once per recording; mbs is passed to the code, which reads the named variables of mbs.symbolicVariables
+    from it"""
     functions = {}
 
     def Call(recording, *arguments):
         if id(recording) not in functions:
             functions[id(recording)] = ToFunction(recording.GetFlatProgramData(), format)
-        return functions[id(recording)](None, *arguments)
+        return functions[id(recording)](mbs, *arguments)
     return Call
 
 

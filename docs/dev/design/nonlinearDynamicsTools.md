@@ -155,19 +155,20 @@ nonlinear bearing, and a constrained model (a crank mechanism with a nonlinear s
 
 ### F. Models given as a symbolic system
 
-A model written with the symbolic system has its equations as expressions, and their exact derivatives come from
-`esym.Jacobian` as programs (docs/dev/internals/symbolicSystem.md). The methods above use them where a model offers
-them, and fall back to the general path otherwise:
-- C: the static Jacobian $R_q$ and the derivative by the parameter $R_\lambda$ exactly, the parameter a symbolic
-  variable instead of a finite difference;
-- D: the monodromy matrix from the variational equations $\dot{\Phi} = J(x(t))\,\Phi$, integrated with the
-  periodic solution, instead of one simulation per state; the full Lyapunov spectrum then becomes cheap;
-- E: the tangents of every sample exactly, and polynomial nonlinearities (Duffing-type springs, geometric stiffening)
-  balanced analytically, without the sampling and its aliasing;
-- the equations themselves printable, so that the user, or an AI tool, sees what is analysed.
-
-This is the simpler way for small models written as equations - the textbook oscillators, reduced models of
-rotors and vehicles -, while the general path covers every item.
+A model written with the symbolic system has its equations as expressions, and their exact derivatives of any order
+come from `esym.Jacobian` (docs/dev/internals/symbolicSystem.md). The first derivatives are no gain for the small
+models of these tools: the static Jacobian is exact already, and central differences give the monodromy matrix to
+1e-9. The symbolic system is used where finite differences fail - for the second and third derivatives:
+- **Hopf points and the first Lyapunov coefficient** (RG13.17.7): `ContinuationOfEquilibria` with the eigenvalues of
+  the linearized motion (damping included) finds where a complex pair crosses the imaginary axis; there the
+  coefficient of Kuznetsov from the third derivatives along the critical eigenvector tells whether the self-excited
+  oscillation starts gently (supercritical, a stable cycle growing with the square root of the distance) or jumps
+  (subcritical, hysteresis) - flutter, shimmy, friction-induced vibration - with the amplitude of the cycle near the
+  point;
+- later, not planned yet: the switch to the branch that starts at a branch point or a period doubling (second
+  derivatives along the null vector); the continuation of folds and Hopf points in two parameters, the stability
+  boundary (the extended systems need second derivatives); the full Lyapunov spectrum by the variational equations;
+  polynomial nonlinearities balanced analytically in E; normal forms and backbone curves of nonlinear modes.
 
 ## 4. What is not proposed
 
@@ -204,3 +205,5 @@ python/Examples, with a test model.
    multipliers of D, Hill's method later if a large model needs it.
 5. The AFT evaluation of E stays in Python for now.
 6. A realistic example beside the Duffing oscillator, and the use of the symbolic system, each in a sub-step of its own.
+7. (2026-12-06) The symbolic system only where it goes beyond finite differences: RG13.17.7 is the Hopf points with
+   the first Lyapunov coefficient, as a function if it can be general enough, at least as an example (section 3 F).

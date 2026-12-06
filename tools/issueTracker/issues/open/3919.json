@@ -1,0 +1,13 @@
+{
+  "number": 3919,
+  "title": "SymbolicSystem with composeSystem=True for user functions that read mbs.symbolicVariables",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "priority": "LOW",
+  "effort": "LOW",
+  "description": "The recordings of a symbolic user function that reads a named variable of mbs.symbolicVariables (esym.Real(name, value, scope=mbs)) are now called by SymbolicSystem with mbs, so that Equations() and SymbolicSystem(mbs, composeSystem=False) contain the variable (#3918, FirstLyapunovCoefficient). The composed system of the default composeSystem=True still refuses such a model: esym.Function of _Compose raises 'the result depends on the variable mu, which is no input'. The variables of mbs.symbolicVariables could become inputs of the composed functions, as the parameters p of the parameter bindings are.",
+  "dateRaised": "2026-12-06",
+  "deadline": "2027-06-04",
+  "file": "python/exudyn/symbolics/systemModel.py"
+}

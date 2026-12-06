@@ -2,9 +2,10 @@
 # This is an EXUDYN python utility library
 #
 # Details:  The analysis of nonlinear dynamics: bifurcation diagrams over a parameter by simulation, the largest
-#           Lyapunov exponent of a model, the continuation of static equilibria by the pseudo arc length, periodic
-#           solutions by shooting with their Floquet multipliers and their continuation; the 0-1 test for chaos on one
-#           signal is in exudyn.signalProcessing.
+#           Lyapunov exponent of a model, the continuation of static equilibria by the pseudo arc length with their
+#           limit, branch and Hopf points and the first Lyapunov coefficient of a symbolic system, periodic solutions
+#           by shooting and by harmonic balance with their Floquet multipliers and their continuation; the 0-1 test for
+#           chaos on one signal is in exudyn.signalProcessing.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-05
@@ -20,8 +21,8 @@ import exudyn.cMath as cMath #the math functions of the C++ code, the same bits 
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'BifurcationDiagram', 'LargestLyapunovExponent', 'ContinuationOfEquilibria', 'PeriodicSolution',
-    'ContinuationOfPeriodicSolutions',
+    'BifurcationDiagram', 'LargestLyapunovExponent', 'ContinuationOfEquilibria', 'FirstLyapunovCoefficient',
+    'PeriodicSolution', 'ContinuationOfPeriodicSolutions', 'HarmonicBalance', 'ContinuationOfHarmonicBalance',
     ]
 
 
@@ -321,8 +322,11 @@ class _StaticSystem:
     interface of a system for _ArcLength"""
     name = 'ContinuationOfEquilibria'
 
-    def __init__(self, mbs, SetParameter, simulationSettings, sensorNumbers):
+    def __init__(self, mbs, SetParameter, simulationSettings, sensorNumbers, dynamicStability=False,
+                 lyapunovCoefficient=True):
         self.mbs = mbs
+        self.dynamic = dynamicStability
+        self.lyapunov = lyapunovCoefficient
         self.SetParameter = SetParameter
         self.settings = simulationSettings
         self.sensorNumbers = sensorNumbers
@@ -333,6 +337,8 @@ class _StaticSystem:
         self.n1 = self.solver.GetODE1size()
         self.nAE = self.solver.GetAEsize()
         self.metric = np.r_[np.ones(self.n2 + self.n1), np.zeros(self.nAE)] #the unknowns in the arc length
+        if dynamicStability and self.n1 > 0:
+            raise ValueError('ContinuationOfEquilibria: dynamicStability=True needs a model without ODE1 coordinates')
 
     def InitialGuess(self):
         initial = self.mbs.systemData.GetSystemState(exudyn.ConfigurationType.Initial)
@@ -343,6 +349,7 @@ class _StaticSystem:
         self.SetParameter(self.mbs, parameter)
         current = exudyn.ConfigurationType.Current
         self.mbs.systemData.SetODE2Coordinates(list(x[:n2]), configuration=current)
+        self.mbs.systemData.SetODE2Coordinates_t([0.]*n2, configuration=current) #at rest
         if n1 > 0:
             self.mbs.systemData.SetODE1Coordinates(list(x[n2:n2 + n1]), configuration=current)
         if self.nAE > 0:
@@ -362,23 +369,76 @@ class _StaticSystem:
         Rp = (self.Residual(x, parameter + h) - self.Residual(x, parameter - h))/(2*h)
         return (J, Rp)
 
-    def Stability(self, J):
-        """the number of eigenvalues with negative real part of the stiffness matrix, in the null space of the
-        constraint Jacobian, and the eigenvalues sorted by their real parts"""
-        (n2, n1) = (self.n2, self.n1)
+    def NullSpace(self, J):
+        """the basis of the null space of the constraint Jacobian, None without constraints"""
+        if self.nAE == 0:
+            return None
+        C = J[self.n2 + self.n1:, :self.n2]
+        (U, S, Vt) = np.linalg.svd(C)
+        rank = int(np.sum(S > 1e-12*max(1., S[0]))) if len(S) else 0
+        return Vt[rank:].T
+
+    def DynamicEigenvalues(self, J):
+        """the eigenvalues of the motion linearized at the state of the last Jacobian J, M q_tt + D q_t + K q = 0 in
+        the null space of the constraint Jacobian, as a first-order system"""
+        n2 = self.n2
+        self.solver.ComputeMassMatrix(self.mbs)
+        M = np.array(self.solver.GetSystemMassMatrix())[:n2, :n2]
+        self.solver.ComputeJacobianODE2RHS(self.mbs, 0., -1., 0.) #the damping matrix -df/dq_t
+        D = np.array(self.solver.GetSystemJacobian())[:n2, :n2]
         K = J[:n2, :n2]
-        if self.nAE > 0:
-            C = J[n2 + n1:, :n2]
-            (U, S, Vt) = np.linalg.svd(C)
-            rank = int(np.sum(S > 1e-12*max(1., S[0]))) if len(S) else 0
-            N = Vt[rank:].T
+        N = self.NullSpace(J)
+        if N is not None:
+            (M, D, K) = (N.T @ M @ N, N.T @ D @ N, N.T @ K @ N)
+        m = len(M)
+        A = np.block([[np.zeros((m, m)), np.eye(m)], [-np.linalg.solve(M, K), -np.linalg.solve(M, D)]])
+        return np.linalg.eigvals(A)
+
+    def Stability(self, J):
+        """static: the number of negative eigenvalues of the stiffness matrix, in the null space of the constraint
+        Jacobian, and the eigenvalues sorted; dynamic: the number of eigenvalues of the linearized motion with positive
+        real part, and minus their real parts sorted"""
+        if self.dynamic:
+            values = np.sort(-self.DynamicEigenvalues(J).real)
+            return (int(np.sum(values < -1e-12*max(1., np.max(abs(values))))), values)
+        K = J[:self.n2, :self.n2]
+        N = self.NullSpace(J)
+        if N is not None:
             K = N.T @ K @ N
-        values = np.linalg.eigvals(K)
-        values = np.sort(values.real)
+        values = np.sort(np.linalg.eigvals(K).real)
         return (int(np.sum(values < 0.)), values)
 
-    def SpecialType(self, kind, z):
-        return kind
+    def SpecialType(self, kind, z, Nearby):
+        """a branch point of the dynamic stability where a complex pair crosses the imaginary axis is a Hopf point,
+        with its frequency, the derivative of the real part of the pair by the parameter and the first Lyapunov
+        coefficient"""
+        if not self.dynamic or kind == 'limit':
+            return (kind, {})
+        def Critical(z, near):
+            (J, Rp) = self.Jacobian(z[:-1], z[-1])
+            values = self.DynamicEigenvalues(J)
+            return values[np.argmin(abs(values - near))]
+        critical = Critical(z, 0.)
+        if abs(critical.imag) <= 1e-8*max(1., abs(critical)):
+            return (kind, {})
+        critical = complex(critical.real, abs(critical.imag))
+        info = {'frequency': critical.imag, 'eigenvalueSlope': None, 'firstLyapunovCoefficient': None,
+                'cycleAmplitude': None, 'cycleSide': None}
+        (zPlus, zMinus) = (Nearby(1.), Nearby(-1.))
+        if zPlus is not None and zMinus is not None and zPlus[-1] != zMinus[-1]:
+            info['eigenvalueSlope'] = (Critical(zPlus, critical).real - Critical(zMinus, critical).real)/(zPlus[-1] - zMinus[-1])
+        if self.lyapunov:
+            self.Set(z[:-1], z[-1])
+            hopf = _FirstLyapunovCoefficient(self.mbs, z[:self.n2], self.name)
+            if hopf is not None:
+                l1 = hopf['coefficient']
+                info['firstLyapunovCoefficient'] = l1
+                slope = info['eigenvalueSlope']
+                if slope is not None and l1 != 0 and slope != 0:
+                    factor = 2*np.sqrt(abs(slope/(l1*hopf['frequency'])))
+                    info['cycleAmplitude'] = factor*abs(hopf['eigenvector'][:self.n2])
+                    info['cycleSide'] = 1 if -slope/l1 > 0 else -1
+        return ('hopf', info)
 
     def PointAccepted(self, z):
         self.Set(z[:-1], z[-1])
@@ -389,7 +449,8 @@ class _StaticSystem:
 @docmeta(author='Johannes Gerstmayr', date='2026-12-05')
 def ContinuationOfEquilibria(mbs, SetParameter, parameterStart, parameterEnd, stepSize, maxSteps=1000,
                              minStepSize=None, maxStepSize=None, coordinateScale=None, tolerance=1e-10,
-                             maxIterations=12, computeStability=True, sensorNumbers=[], simulationSettings=None):
+                             maxIterations=12, computeStability=True, dynamicStability=False, lyapunovCoefficient=True,
+                             sensorNumbers=[], simulationSettings=None):
     """the branch of static equilibria R(q, p) = 0 of a model over a parameter p, followed by the pseudo arc length
     method, also around limit points (folds), where the load passes a maximum and the branch turns back, as in a
     snap-through; along the branch the stability, and the limit and branch points where it changes
@@ -402,7 +463,9 @@ def ContinuationOfEquilibria(mbs, SetParameter, parameterStart, parameterEnd, st
     eigenvalues of the tangent stiffness in the null space of the constraint Jacobian, which is the number of unstable
     directions of a conservative system; a limit point is where it changes and the parameter turns back, a branch
     point (a bifurcation, e.g. buckling) where it changes and the parameter goes on. Both are located on the branch
-    between two steps, a limit point where dp/ds and a branch point where the eigenvalue passes zero. The matrices are dense: for models up to some hundred coordinates. The branch that starts at a branch point is not
+    between two steps, a limit point where dp/ds and a branch point where the eigenvalue passes zero. With
+    dynamicStability, the eigenvalues of the linearized motion decide, and a Hopf point is where a complex pair passes
+    the imaginary axis. The matrices are dense: for models up to some hundred coordinates. The branch that starts at a branch point is not
     followed; an imperfection, e.g. a small transverse load, turns the branch point into a limit point or a smooth
     branch.
 
@@ -426,17 +489,34 @@ def ContinuationOfEquilibria(mbs, SetParameter, parameterStart, parameterEnd, st
         maxIterations: the most Newton iterations of a step before it is halved
         computeStability: if True, the eigenvalues of the reduced tangent stiffness at every point (dense), giving the
             unstable directions and the limit and branch points
+        dynamicStability: if True, the stability of the motion instead of the static one: the eigenvalues of the
+            motion linearized at the equilibrium, M q_tt + D q_t + K q = 0 with the damping matrix D, in the null space
+            of the constraints; the unstable directions are the eigenvalues with positive real part, and where a
+            complex pair crosses the imaginary axis, a self-excited oscillation starts: a Hopf point; for models with
+            damping or with forces that depend on the velocities (friction, flow), without ODE1 coordinates; the
+            damping matrix comes from the numerical differentiation of the solver, which places a Hopf point to
+            about 1e-7
+        lyapunovCoefficient: if True, the first Lyapunov coefficient at every Hopf point, see
+            FirstLyapunovCoefficient; it needs a model that exudyn.symbolics.SymbolicSystem can write as equations,
+            otherwise it is None and a warning says why
         sensorNumbers: sensors that are evaluated at every point (in the current configuration)
         simulationSettings: exu.SimulationSettings for the static solver (Newton numerical differentiation, the loads
-            Jacobian); staticSolver.useLoadFactor, stabilizerODE2term and linearSolver.scaleConstraints are set here
-            and set back; None: default settings
+            Jacobian); staticSolver.useLoadFactor, stabilizerODE2term, linearSolver.scaleConstraints and
+            newton.numericalDifferentiation.constraintReactionDerivative (the derivative of the reaction forces of
+            nonlinear constraints) are set here and set back; None: default settings
 
     Returns:
         :dict: 'parameter': the parameter at the points (numpy array); 'coordinates': the ODE2 coordinates (one row per
             point); 'algebraicCoordinates': the Lagrange multipliers; 'sensorValues': for each sensor of
             sensorNumbers an array with a row per point; 'unstableDirections': the number per point (-1 without
-            computeStability); 'specialPoints': a list of dicts with 'type' ('limit' or 'branch'), 'parameter',
-            'coordinates' and 'index' (the point after it); 'arcLength': the arc length at the points
+            computeStability); 'specialPoints': a list of dicts with 'type' ('limit', 'branch' or 'hopf'),
+            'parameter', 'coordinates' and 'index' (the point after it), a Hopf point also with 'frequency' (the
+            angular frequency of the oscillation that starts), 'eigenvalueSlope' (the derivative of the real part of
+            the critical eigenvalues by the parameter), 'firstLyapunovCoefficient', 'cycleAmplitude' (the amplitudes of
+            the ODE2 coordinates on the limit cycle near the Hopf point, divided by sqrt(abs(parameter - the parameter
+            of the Hopf point))) and 'cycleSide' (+1 or -1: the side of the parameter where the cycle is; it is stable
+            where the equilibrium is unstable if the coefficient is negative); 'arcLength': the arc length at the
+            points
 
     Example:
         #a load F on the apex of a shallow truss, by mbs.SetLoadParameter
@@ -446,8 +526,6 @@ def ContinuationOfEquilibria(mbs, SetParameter, parameterStart, parameterEnd, st
         print(result['specialPoints'])  #the limit points of the snap-through
         plt.plot(-result['coordinates'][:, 1], result['parameter'])
     """
-    if simulationSettings is None:
-        simulationSettings = exudyn.SimulationSettings()
     if stepSize <= 0:
         raise ValueError('ContinuationOfEquilibria: stepSize must be positive')
     if minStepSize is None:
@@ -457,42 +535,155 @@ def ContinuationOfEquilibria(mbs, SetParameter, parameterStart, parameterEnd, st
     if not mbs.systemIsConsistent:
         raise ValueError('ContinuationOfEquilibria: mbs is not assembled; call mbs.Assemble() first')
 
-    stored = (simulationSettings.staticSolver.useLoadFactor, simulationSettings.staticSolver.stabilizerODE2term,
-              simulationSettings.linearSolver.scaleConstraints, simulationSettings.staticSolver.verboseMode,
-              simulationSettings.solution.file.write, simulationSettings.solution.sensors.active)
-    simulationSettings.staticSolver.useLoadFactor = False #the parameter is the load
-    simulationSettings.staticSolver.stabilizerODE2term = 0.
-    simulationSettings.linearSolver.scaleConstraints = False #the AE rows of the Jacobian as those of the residual
-    simulationSettings.staticSolver.verboseMode = 0
-    simulationSettings.solution.file.write = False
-    simulationSettings.solution.sensors.active = False
+    (simulationSettings, Restore) = _StaticSettings(simulationSettings)
     try:
-        system = _StaticSystem(mbs, SetParameter, simulationSettings, sensorNumbers)
+        system = _StaticSystem(mbs, SetParameter, simulationSettings, sensorNumbers, dynamicStability,
+                               lyapunovCoefficient)
         branch = _ArcLength(system, parameterStart, parameterEnd, stepSize, maxSteps, minStepSize, maxStepSize,
                             coordinateScale, tolerance, maxIterations, computeStability)
     finally:
-        (simulationSettings.staticSolver.useLoadFactor, simulationSettings.staticSolver.stabilizerODE2term,
-         simulationSettings.linearSolver.scaleConstraints, simulationSettings.staticSolver.verboseMode,
-         simulationSettings.solution.file.write, simulationSettings.solution.sensors.active) = stored
+        Restore()
         SetParameter(mbs, parameterStart)
     (points, n2, nq) = (branch['points'], system.n2, system.n2 + system.n1)
     return {'parameter': points[:, -1], 'coordinates': points[:, :n2], 'algebraicCoordinates': points[:, nq:-1],
             'sensorValues': [np.array(v) for v in zip(*system.sensorValues)] if sensorNumbers else [],
             'unstableDirections': branch['unstableDirections'], 'arcLength': branch['arcLength'],
-            'specialPoints': [{'type': p['type'], 'parameter': p['z'][-1], 'coordinates': p['z'][:n2],
-                               'index': p['index']} for p in branch['specialPoints']]}
+            'specialPoints': [dict({'type': p['type'], 'parameter': p['z'][-1], 'coordinates': p['z'][:n2],
+                                    'index': p['index']}, **p['info']) for p in branch['specialPoints']]}
+
+
+def _FirstLyapunovCoefficient(mbs, coordinates, caller):
+    """FirstLyapunovCoefficient for ContinuationOfEquilibria: None with a warning if the model is no symbolic system"""
+    from exudyn.symbolics.systemModel import SymbolicSystem
+    try:
+        system = SymbolicSystem(mbs, composeSystem=False)
+    except (ValueError, TypeError) as error:
+        exudyn.diagnostics.Warn('nonlinearDynamics.lyapunovCoefficient', caller + ': no first Lyapunov coefficient, '
+                                'as exudyn.symbolics.SymbolicSystem cannot write the model as equations: ' + str(error))
+        return None
+    return _HopfNormalForm(system, mbs, coordinates)
+
+
+def _HopfNormalForm(system, mbs, coordinates):
+    """the first Lyapunov coefficient of the SymbolicSystem system at the ODE2 coordinates of an equilibrium, by the
+    formula of Kuznetsov with the exact second and third derivatives of the first-order system"""
+    esym = exudyn.symbolic
+    if system.nAE > 0 or system.nODE1 > 0:
+        raise ValueError('FirstLyapunovCoefficient: the model has algebraic equations or ODE1 coordinates, which are not '
+                         'supported; a model in minimal coordinates')
+    if not system.IsMassMatrixConstant():
+        raise ValueError('FirstLyapunovCoefficient: the mass matrix of the model depends on the coordinates, which is '
+                         'not supported')
+    n = system.nODE2
+    q0 = np.array(coordinates, dtype=float)
+    M = np.array(system.MassMatrix(q0, np.zeros(n)), dtype=float)
+
+    #the forces f(q0 + s0 U0 + s1 U1 + s2 U2) as expressions; derivatives by s0, s1, s2 are the directional ones
+    scope = esym.VariableSet()
+    s = [scope.Add('s' + str(i), 0.) for i in range(3)]
+    U = [scope.Add('U' + str(i), np.zeros(2*n)) for i in range(3)]
+    t = scope.Add('t', 0.)
+    x = esym.Vector(list(np.r_[q0, np.zeros(n)])) + s[0]*U[0] + s[1]*U[1] + s[2]*U[2]
+    f = system.Equations(variables=(esym.Vector([x[i] for i in range(n)]), esym.Vector([x[n + i] for i in range(n)]),
+                                    t), massMatrix=False)['ODE2RHS']
+    names = mbs.symbolicVariables.GetNames()
+    inputs = s + U + [t] + [mbs.symbolicVariables.Get(name) for name in names]
+    values = [mbs.symbolicVariables.Get(name).Evaluate() for name in names] #the parameters at their present values
+    derivatives = [esym.Jacobian(f, s[0])]
+    derivatives += [esym.Jacobian(derivatives[0], s[1])]
+    derivatives += [esym.Jacobian(derivatives[1], s[2])]
+    functions = [esym.Function(d, inputs) for d in derivatives]
+
+    def Real(*directions):
+        """the derivative of the first-order system x_t = [q_t, M^-1 f] along real directions, of the order of their
+        number"""
+        order = len(directions)
+        padded = list(directions) + [np.zeros(2*n)]*(3 - order)
+        df = np.array(functions[order - 1].Evaluate(0., 0., 0., *padded, 0., *values), dtype=float).flatten()
+        dx = np.r_[directions[0][n:] if order == 1 else np.zeros(n), np.linalg.solve(M, df)]
+        return dx
+
+    def Complex(*directions):
+        """the multilinear derivative along complex directions, by the real and imaginary parts"""
+        result = 0j
+        for parts in np.ndindex(*([2]*len(directions))):
+            factor = np.prod([1j if part else 1. for part in parts])
+            result = result + factor*Real(*[d.imag if part else d.real for (d, part) in zip(directions, parts)])
+        return result
+
+    A = np.array([Real(e) for e in np.eye(2*n)]).T
+    (eigenvalues, vectors) = np.linalg.eig(A)
+    index = np.argmin(abs(eigenvalues.real) + 1e10*(eigenvalues.imag <= 0)) #the critical one, positive imaginary part
+    (eigenvalue, q) = (eigenvalues[index], vectors[:, index])
+    omega = eigenvalue.imag
+    if not omega > 0:
+        raise ValueError('FirstLyapunovCoefficient: the linearized system has no pair of imaginary eigenvalues')
+    q = q/cMath.norm(abs(q))
+    (valuesT, vectorsT) = np.linalg.eig(A.T)
+    p = vectorsT[:, np.argmin(abs(valuesT - np.conj(eigenvalue)))]
+    p = p/np.conj(np.vdot(p, q)) #<p, q> = 1
+    h11 = -np.linalg.solve(A, Complex(q, np.conj(q)))
+    h20 = np.linalg.solve(2j*omega*np.eye(2*n) - A, Complex(q, q))
+    l1 = (np.vdot(p, Complex(q, q, np.conj(q))) + 2*np.vdot(p, Complex(q, h11))
+          + np.vdot(p, Complex(np.conj(q), h20))).real/(2*omega)
+    return {'coefficient': l1, 'frequency': omega, 'eigenvalue': eigenvalue, 'eigenvector': q,
+            'type': 'supercritical' if l1 < 0 else 'subcritical'}
+
+
+@docmeta(author='Johannes Gerstmayr', date='2026-12-06')
+def FirstLyapunovCoefficient(mbs, coordinates=None):
+    """the first Lyapunov coefficient at a Hopf point of a model: at an equilibrium whose linearized motion has a pair
+    of eigenvalues on the imaginary axis, +-i omega, the coefficient l1 tells how the self-excited oscillation starts
+    when the pair crosses the axis: l1 < 0, supercritical, a stable limit cycle grows from the equilibrium, with an
+    amplitude proportional to the square root of the distance of the parameter; l1 > 0, subcritical, the limit cycle is
+    unstable and lies on the stable side, so that the motion jumps to a large oscillation and comes back only at
+    another parameter (hysteresis)
+
+    The coefficient is computed by the formula of Kuznetsov (Elements of Applied Bifurcation Theory, 2004, eq. 3.20)
+    with the second and third derivatives of the equations of motion along the eigenvectors, which are exact: the model
+    is written as equations by exudyn.symbolics.SymbolicSystem (the items with symbolic user functions it supports) and
+    the derivatives are expressions of exudyn.symbolic.Jacobian - the third derivatives that finite differences
+    cannot give accurately. The model must have a constant mass matrix and no constraints or ODE1 coordinates; the
+    parameters of the model are the present values of its named variables. ContinuationOfEquilibria with
+    dynamicStability=True finds the Hopf points and calls this function there.
+
+    Args:
+        mbs: the assembled MainSystem, whose items are written as equations by SymbolicSystem
+        coordinates: the ODE2 coordinates of the equilibrium, as Exudyn's (relative to the reference); None: the
+            initial values
+
+    Returns:
+        :dict: 'coefficient': l1, in the normalization of Kuznetsov, x = x0 + 2 Re(z q) + ..., |q| = 1; 'type':
+            'supercritical' or 'subcritical'; 'frequency': omega; 'eigenvalue': the critical eigenvalue; 'eigenvector':
+            q, of the state [ODE2, ODE2_t]; near the Hopf point the limit cycle has the amplitudes
+            2 abs(q) sqrt(-sigma (p - p0)/(l1 omega)) of the state, with sigma the derivative of the real part of the
+            eigenvalue by the parameter p
+
+    Example:
+        #x_tt - (mu + beta x^2) x_t + x = 0 at mu = 0: l1 = beta/4
+        result = exudyn.nonlinearDynamics.FirstLyapunovCoefficient(mbs)
+        print(result['type'], result['coefficient'])
+    """
+    from exudyn.symbolics.systemModel import SymbolicSystem
+    if not mbs.systemIsConsistent:
+        raise ValueError('FirstLyapunovCoefficient: mbs is not assembled; call mbs.Assemble() first')
+    if coordinates is None:
+        coordinates = mbs.systemData.GetSystemState(exudyn.ConfigurationType.Initial)[0]
+    return _HopfNormalForm(SymbolicSystem(mbs, composeSystem=False), mbs, coordinates)
 
 
 def _Newton(system, x, p, tolerance, maxIterations):
-    """Newton at the fixed parameter p from x; (x, iterations), or (None, maxIterations) without convergence"""
+    """Newton at the fixed parameter p from x, with the least-squares step where the Jacobian is singular; (x,
+    iterations), or (None, maxIterations) without convergence"""
     x = np.array(x, dtype=float)
     mask = system.metric > 0
     for i in range(maxIterations):
         (J, Rp) = system.Jacobian(x, p)
+        residual = system.Residual(x, p)
         try:
-            dx = np.linalg.solve(J, system.Residual(x, p))
-        except np.linalg.LinAlgError:
-            break
+            dx = np.linalg.solve(J, residual)
+        except np.linalg.LinAlgError: #e.g. a constraint without load at the start: the least step
+            dx = np.linalg.lstsq(J, residual, rcond=None)[0]
         x -= dx
         if cMath.norm(dx[mask]) <= tolerance*max(1., cMath.norm(x[mask])):
             return (x, i + 1)
@@ -576,11 +767,12 @@ def _ArcLength(system, parameterStart, parameterEnd, stepSize, maxSteps, minStep
     #the limit and branch points, where the count of unstable directions changes, by the regula falsi on the arc length
     #from the point before: for a limit point the zero of dp/ds, for a branch point that of the eigenvalue that changes
     special = []
-    for k in range(1, len(points) if computeStability else 0):
+    for k in range(1, len(points)):
         (a, b) = (counts[k-1], counts[k])
-        if a == b:
-            continue
-        kind = 'limit' if tangents[k-1][-1]*tangents[k][-1] < 0 else 'branch'
+        turns = tangents[k-1][-1]*tangents[k][-1] < 0
+        if (computeStability and a == b) or (not computeStability and not turns):
+            continue #without stability, the limit points where the parameter turns back
+        kind = 'limit' if turns else 'branch'
         def Indicator(t, values):
             return t[-1] if kind == 'limit' else values[min(a, b)]
         (s0, s1) = (0., arcLengths[k] - arcLengths[k-1])
@@ -607,7 +799,11 @@ def _ArcLength(system, parameterStart, parameterEnd, stepSize, maxSteps, minStep
                 side = 1
             if s1 - s0 <= 1e-10*(arcLengths[k] - arcLengths[k-1]) or g == 0.:
                 break
-        special.append({'type': system.SpecialType(kind, zs), 'z': zs, 'index': k})
+        (s0, t0, d) = (s, tangents[k-1], 1e-3*(arcLengths[k] - arcLengths[k-1]))
+        def Nearby(sign):
+            return Corrector(points[k-1], t0, s0 + sign*d)[0]
+        (kind, info) = system.SpecialType(kind, zs, Nearby)
+        special.append({'type': kind, 'z': zs, 'index': k, 'info': info})
 
     return {'points': np.array(points), 'unstableDirections': np.array(counts), 'arcLength': np.array(arcLengths),
             'specialPoints': special}
@@ -715,16 +911,16 @@ class _ShootingSystem:
         values = np.sort(1. - abs(self.Nontrivial(self.lastPoint[2])))
         return (int(np.sum(values < 0.)), values)
 
-    def SpecialType(self, kind, z):
+    def SpecialType(self, kind, z, Nearby):
         """limit: a multiplier through +1 where the parameter turns back; otherwise by the multiplier on the unit
         circle: branch at +1, periodDoubling at -1, NeimarkSacker for a complex pair"""
         if kind == 'limit':
-            return kind
+            return (kind, {})
         multipliers = self.Nontrivial(self.Multipliers(z)[0])
         angle = abs(np.angle(multipliers[np.argmin(abs(abs(multipliers) - 1.))]))
         if angle < 0.1:
-            return 'branch'
-        return 'periodDoubling' if angle > np.pi - 0.1 else 'NeimarkSacker'
+            return ('branch', {})
+        return ('periodDoubling' if angle > np.pi - 0.1 else 'NeimarkSacker', {})
 
     def PointAccepted(self, z):
         (multipliers, sensorData) = self.Multipliers(z)
@@ -910,3 +1106,408 @@ def ContinuationOfPeriodicSolutions(mbs, SetParameter, parameterStart, parameter
             'unstableDirections': branch['unstableDirections'], 'specialPoints': special,
             'arcLength': branch['arcLength'],
             'sensorValues': [[p[3][k] for p in system.points] for k in range(len(sensorNumbers))]}
+
+
+def _StaticSettings(simulationSettings):
+    """the settings of the static solver for the residuals of the continuation and of harmonic balance: the load
+    factor 1, no stabilizer, the constraints not scaled, the derivative of the reaction forces in the Jacobian; and the
+    function that sets them back"""
+    if simulationSettings is None:
+        simulationSettings = exudyn.SimulationSettings()
+    (static, solution) = (simulationSettings.staticSolver, simulationSettings.solution)
+    differentiation = static.newton.numericalDifferentiation
+    stored = (static.useLoadFactor, static.stabilizerODE2term, simulationSettings.linearSolver.scaleConstraints,
+              static.verboseMode, solution.file.write, solution.sensors.active, differentiation.constraintReactionDerivative)
+    static.useLoadFactor = False #the parameter is the load
+    static.stabilizerODE2term = 0.
+    simulationSettings.linearSolver.scaleConstraints = False #the AE rows of the Jacobian as those of the residual
+    static.verboseMode = 0
+    solution.file.write = False
+    solution.sensors.active = False
+    differentiation.constraintReactionDerivative = True #C_q^T lambda by q, for nonlinear constraints
+    def Restore():
+        (static.useLoadFactor, static.stabilizerODE2term, simulationSettings.linearSolver.scaleConstraints,
+         static.verboseMode, solution.file.write, solution.sensors.active,
+         differentiation.constraintReactionDerivative) = stored
+    return (simulationSettings, Restore)
+
+
+class _HarmonicSystem:
+    """harmonic balance of an assembled mbs: the ODE2 coordinates and the algebraic coordinates as Fourier series of H
+    harmonics of the angular frequency omega, the coefficients Y ((2H+1) x m, the rows a0, a1, b1, a2, b2, ...);
+    the residual of the equations of motion M q_tt - f + C_q^T lambda and of the algebraic equations at N samples of
+    the period (alternating frequency-time), projected onto the harmonics; for an autonomous system omega is an
+    unknown and the coefficient b1 of the coordinate phaseCoordinate is 0; the interface of a system for _ArcLength"""
+    def __init__(self, name, mbs, SetParameter, frequency, numberOfHarmonics, numberOfSamples, autonomous,
+                 phaseCoordinate, simulationSettings, computeStability, numberOfSteps, solverType, shootingSettings):
+        self.name = name
+        self.mbs = mbs
+        self.SetParameter = SetParameter
+        self.frequency = frequency
+        self.autonomous = autonomous
+        self.phaseCoordinate = phaseCoordinate
+        self.settings = simulationSettings
+        self.solver = exudyn.MainSolverStatic()
+        self.solver.InitializeSolver(mbs, simulationSettings)
+        (self.n2, self.n1, self.nAE) = (self.solver.GetODE2size(), self.solver.GetODE1size(), self.solver.GetAEsize())
+        if self.n1 > 0:
+            raise ValueError(name + ': the model has ODE1 coordinates, which harmonic balance does not support')
+        if self.n2 == 0:
+            raise ValueError(name + ': the model has no ODE2 coordinates')
+        if autonomous and not 0 <= phaseCoordinate < self.n2:
+            raise ValueError(name + ': phaseCoordinate must be in the range 0 to ' + str(self.n2 - 1))
+        self.m = self.n2 + self.nAE
+        H = numberOfHarmonics
+        self.H = H
+        N = numberOfSamples
+        if N < 2*H + 1:
+            raise ValueError(name + ': numberOfSamples must be at least 2*numberOfHarmonics + 1')
+        theta = 2*np.pi*np.arange(N)/N
+        k = np.arange(1, H + 1)
+        (c, s) = (cMath.cos(np.outer(theta, k)), cMath.sin(np.outer(theta, k)))
+        self.theta = theta
+        self.Gamma = np.zeros((N, 2*H + 1))
+        self.Gamma1 = np.zeros((N, 2*H + 1)) #d/dtheta
+        self.Gamma2 = np.zeros((N, 2*H + 1)) #d^2/dtheta^2
+        self.Gamma[:, 0] = 1.
+        (self.Gamma[:, 1::2], self.Gamma[:, 2::2]) = (c, s)
+        (self.Gamma1[:, 1::2], self.Gamma1[:, 2::2]) = (-k*s, k*c)
+        (self.Gamma2[:, 1::2], self.Gamma2[:, 2::2]) = (-k**2*c, -k**2*s)
+        nY = (2*H + 1)*self.m
+        self.metric = np.r_[np.ones(nY), [1.]*int(autonomous)]
+        self.metric[[(row*self.m + i) for row in range(2*H + 1) for i in range(self.n2, self.m)]] = 0. #not lambda
+        initial = mbs.systemData.GetSystemState(exudyn.ConfigurationType.Initial)
+        self.initial = initial
+        self.computeStability = computeStability and self.nAE == 0
+        self.shooting = None
+        if self.computeStability:
+            self.shooting = _ShootingSystem(name, mbs, SetParameter, 1., False, None, numberOfSteps, shootingSettings,
+                                            solverType, [])
+        self.lastPoint = None
+        self.parameter0 = 0. #the parameter of the initial guess
+        self.points = [] #per accepted point: (Y, omega, multipliers)
+
+    def InitialGuess(self):
+        """a0 the static equilibrium at t = 0 (coordinates and multipliers) if Newton finds it from the initial values,
+        else the initial values; for an autonomous system a1 the initial coordinates minus the equilibrium"""
+        Y = np.zeros((2*self.H + 1, self.m))
+        Y[0] = np.r_[self.initial[0], self.initial[3]]
+        self.mbs.systemData.SetTime(0., exudyn.ConfigurationType.Current)
+        static = _StaticSystem(self.mbs, self.SetParameter, self.settings, [])
+        (x, iterations) = _Newton(static, static.InitialGuess(), self.parameter0, 1e-10, 20)
+        if x is not None: #a0 balanced at the start, so that e.g. a constraint carries its static load
+            Y[0] = x
+        if self.autonomous:
+            Y[1, :self.n2] = self.initial[0] - Y[0, :self.n2]
+        y = Y.flatten()
+        return np.r_[y, self.frequency] if self.autonomous else y
+
+    def Split(self, y, p):
+        """the coefficients Y and omega of the unknowns y"""
+        if self.autonomous:
+            return (y[:-1].reshape(2*self.H + 1, self.m), y[-1])
+        return (y.reshape(2*self.H + 1, self.m), self.frequency(p) if callable(self.frequency) else self.frequency)
+
+    def Samples(self, Y, omega, p, jacobian=False):
+        """the residuals at the samples (N x m), and with jacobian the Jacobians by the coordinates and multipliers, by
+        the velocities and the mass matrices (N x m x m each)"""
+        if not omega > 0:
+            raise ValueError(self.name + ': the frequency became ' + str(omega) + '; a better initial guess of it')
+        (n2, m) = (self.n2, self.m)
+        self.SetParameter(self.mbs, p)
+        (Q, V, A) = (self.Gamma @ Y, omega*(self.Gamma1 @ Y), omega**2*(self.Gamma2 @ Y))
+        current = exudyn.ConfigurationType.Current
+        N = len(self.theta)
+        R = np.zeros((N, m))
+        (Jq, Jv, Ms) = (np.zeros((N, m, m)), np.zeros((N, m, m)), np.zeros((N, m, m))) if jacobian else (None,)*3
+        for j in range(N):
+            data = self.mbs.systemData
+            data.SetODE2Coordinates(list(Q[j, :n2]), configuration=current)
+            data.SetODE2Coordinates_t(list(V[j, :n2]), configuration=current)
+            if self.nAE > 0:
+                data.SetAECoordinates(list(Q[j, n2:]), configuration=current)
+            data.SetTime(self.theta[j]/omega, current)
+            self.solver.ComputeNewtonResidual(self.mbs, self.settings)
+            self.solver.ComputeMassMatrix(self.mbs)
+            M = np.array(self.solver.GetSystemMassMatrix())[:n2, :n2]
+            R[j] = self.solver.GetSystemResidual()
+            R[j, :n2] += M @ A[j, :n2]
+            if jacobian:
+                self.solver.ComputeNewtonJacobian(self.mbs, self.settings)
+                Jq[j] = self.solver.GetSystemJacobian()
+                self.solver.ComputeJacobianODE2RHS(self.mbs, 0., -1., 0.) #-df/dq_t
+                self.solver.ComputeJacobianAE(self.mbs, 0., 1., 0.) #velocity-level constraints
+                Jv[j, :, :n2] = np.array(self.solver.GetSystemJacobian())[:, :n2]
+                Ms[j, :n2, :n2] = M
+        return (R, Jq, Jv, Ms)
+
+    def Residual(self, y, p):
+        (Y, omega) = self.Split(y, p)
+        R = self.Gamma.T @ self.Samples(Y, omega, p)[0]/len(self.theta)
+        if self.autonomous:
+            return np.r_[R.flatten(), Y[2, self.phaseCoordinate]]
+        return R.flatten()
+
+    def Jacobian(self, y, p):
+        """the Jacobian by the coefficients from the Jacobians at the samples; by omega and the parameter by central
+        differences"""
+        (Y, omega) = self.Split(y, p)
+        (R, Jq, Jv, Ms) = self.Samples(Y, omega, p, jacobian=True)
+        (G, G1, G2) = (self.Gamma, self.Gamma1, self.Gamma2)
+        J = (np.einsum('jc,jab,jd->cadb', G, Jq, G) + omega*np.einsum('jc,jab,jd->cadb', G, Jv, G1)
+             + omega**2*np.einsum('jc,jab,jd->cadb', G, Ms, G2))/len(self.theta)
+        size = (2*self.H + 1)*self.m
+        J = J.reshape(size, size)
+        if self.autonomous:
+            h = 1e-7*omega
+            (yPlus, yMinus) = (y.copy(), y.copy())
+            yPlus[-1] += h
+            yMinus[-1] -= h
+            column = (self.Residual(yPlus, p) - self.Residual(yMinus, p))[:-1]/(2*h)
+            phase = np.zeros(size + 1)
+            phase[2*self.m + self.phaseCoordinate] = 1.
+            J = np.r_[np.c_[J, column], [phase]]
+        h = 1e-7*max(1., abs(p))
+        Rp = (self.Residual(y, p + h) - self.Residual(y, p - h))/(2*h)
+        self.lastPoint = (np.array(y), p, None)
+        return (J, Rp)
+
+    def Multipliers(self, z):
+        """the Floquet multipliers of the point z = [y, p] by shooting from the state at t = 0, without the one at 1
+        of an autonomous system; None without computeStability"""
+        if not self.computeStability:
+            return None
+        if self.lastPoint is not None and self.lastPoint[2] is not None and np.array_equal(self.lastPoint[0], z[:-1]) \
+           and self.lastPoint[1] == z[-1]:
+            return self.lastPoint[2]
+        (Y, omega) = self.Split(z[:-1], z[-1])
+        self.shooting.period = 2*np.pi/omega
+        x0 = np.r_[self.Gamma[0] @ Y[:, :self.n2], omega*(self.Gamma1[0] @ Y[:, :self.n2])]
+        self.shooting.Jacobian(x0, z[-1])
+        multipliers = self.shooting.lastPoint[2]
+        if self.autonomous:
+            multipliers = np.delete(multipliers, np.argmin(abs(multipliers - 1.)))
+        self.lastPoint = (np.array(z[:-1]), z[-1], multipliers)
+        return multipliers
+
+    def Stability(self, J):
+        """the number of Floquet multipliers outside the unit circle, and 1 - |multiplier| sorted"""
+        (y, p) = self.lastPoint[:2]
+        values = np.sort(1. - abs(self.Multipliers(np.r_[y, p])))
+        return (int(np.sum(values < 0.)), values)
+
+    def SpecialType(self, kind, z, Nearby):
+        if kind == 'limit':
+            return (kind, {})
+        multipliers = self.Multipliers(z)
+        angle = abs(np.angle(multipliers[np.argmin(abs(abs(multipliers) - 1.))]))
+        if angle < 0.1:
+            return ('branch', {})
+        return ('periodDoubling' if angle > np.pi - 0.1 else 'NeimarkSacker', {})
+
+    def PointAccepted(self, z):
+        (Y, omega) = self.Split(z[:-1], z[-1])
+        self.points.append((Y.copy(), omega, self.Multipliers(z)))
+
+    def Result(self, z):
+        (Y, omega) = self.Split(z[:-1], z[-1])
+        return {'parameter': z[-1], 'frequency': omega, 'coefficients': Y[:, :self.n2].copy(),
+                'algebraicCoefficients': Y[:, self.n2:].copy(), 'multipliers': self.Multipliers(z)}
+
+
+def _HarmonicArguments(name, mbs, numberOfHarmonics, numberOfSamples):
+    if not mbs.systemIsConsistent:
+        raise ValueError(name + ': mbs is not assembled; call mbs.Assemble() first')
+    if numberOfHarmonics < 1:
+        raise ValueError(name + ': numberOfHarmonics must be at least 1')
+    return 4*numberOfHarmonics + 1 if numberOfSamples is None else numberOfSamples
+
+
+def _Amplitudes(Y):
+    """the amplitude of each harmonic of the coefficients Y: |a0|, sqrt(a_k^2 + b_k^2)"""
+    return np.r_[[abs(Y[0])], np.sqrt(Y[1::2]**2 + Y[2::2]**2)]
+
+
+@docmeta(author='Johannes Gerstmayr', date='2026-12-06')
+def HarmonicBalance(mbs, frequency, numberOfHarmonics=5, numberOfSamples=None, autonomous=False, phaseCoordinate=0,
+                    initialCoefficients=None, tolerance=1e-10, maxIterations=20, computeStability=True,
+                    numberOfSteps=200, simulationSettings=None, solverType=exudyn.DynamicSolverType.RK44):
+    """a periodic solution of a model by harmonic balance: the ODE2 coordinates and the Lagrange multipliers as
+    Fourier series q(t) = a0 + sum_k (a_k cos(k omega t) + b_k sin(k omega t)) with numberOfHarmonics harmonics, the
+    coefficients found by Newton on the residual of the equations of motion and of the constraints, projected onto
+    the harmonics; there is no transient and no time integration; the stability by the Floquet multipliers of a
+    simulation of one period from the state of the series (as in PeriodicSolution)
+
+    The residual is computed at numberOfSamples equidistant times of the period by the functions of Exudyn's static
+    solver and the mass matrix (alternating frequency-time), so every item works, also with user functions and
+    constraints, which are balanced like the equations of motion; the excitation is a load or a user function of the
+    time t, which starts at t = 0. The Jacobian by the coefficients comes from the Jacobians at the samples (the
+    stiffness, damping and mass matrices; the derivative of the mass matrix by the coordinates is left out). For an
+    autonomous system (a self-excited oscillation) omega is an unknown, and the phase is fixed by b1 = 0 of the
+    coordinate phaseCoordinate. Harmonic balance suits smooth, weakly to moderately nonlinear systems; impacts and
+    friction with sticking need many harmonics, for which shooting is the better method. The coordinates of a
+    rotating body, which grow over the period, are not supported. Models with ODE1 coordinates are not supported.
+
+    Args:
+        mbs: the assembled MainSystem; its initial values give the initial guess, see initialCoefficients; they are
+            not changed
+        frequency: the angular frequency omega of the solution (2*pi/period, e.g. that of the excitation, or a
+            fraction of it for a subharmonic); for autonomous=True its initial guess
+        numberOfHarmonics: H, the number of harmonics; check the result by comparing H and 2H, or by the amplitudes of
+            the highest harmonics
+        numberOfSamples: the samples of a period, at least 2H + 1; None: 4H + 1, without aliasing for cubic
+            nonlinearities
+        autonomous: True for a system without excitation in time: omega is an unknown
+        phaseCoordinate: for autonomous=True, the ODE2 coordinate whose coefficient b1 is 0
+        initialCoefficients: None, or the coefficients ((2H+1) x nODE2, rows a0, a1, b1, a2, ...) of the initial guess;
+            None: a0 the static equilibrium at t = 0, found by Newton from the initial values (else the initial
+            values), for autonomous=True a1 the initial coordinates minus a0 (the initial coordinates are the start of a
+            cosine), the others 0
+        tolerance: Newton converged if its step is below tolerance times the norm of the coefficients (1 at least)
+        maxIterations: the most Newton iterations
+        computeStability: if True, the Floquet multipliers by shooting over one period; not for models with
+            constraints, which shooting does not support
+        numberOfSteps: the steps of the simulation of one period for the multipliers
+        simulationSettings: exu.SimulationSettings for the static solver functions (numerical differentiation) and the
+            simulation of the multipliers; the settings that are changed are set back; None: default settings
+        solverType: an exudyn.DynamicSolverType for the multipliers
+
+    Returns:
+        :dict: 'frequency': omega; 'coefficients': (2H+1) x nODE2, the rows a0, a1, b1, a2, b2, ...;
+            'algebraicCoefficients': those of the Lagrange multipliers; 'amplitudes': (H+1) x nODE2, |a0| and
+            sqrt(a_k^2 + b_k^2); 'multipliers': the Floquet multipliers, None without computeStability; 'stable';
+            'iterations'; 'TimeHistory': a function TimeHistory(t) of a time or an array of times that gives the ODE2
+            coordinates, one row per time
+
+    Example:
+        #the Duffing oscillator at the excitation frequency 1.2, 5 harmonics
+        result = exudyn.nonlinearDynamics.HarmonicBalance(mbs, frequency=1.2)
+        print(result['amplitudes'][1])  #the amplitude of the first harmonic
+    """
+    name = 'HarmonicBalance'
+    numberOfSamples = _HarmonicArguments(name, mbs, numberOfHarmonics, numberOfSamples)
+    (simulationSettings, RestoreStatic) = _StaticSettings(simulationSettings)
+    (shootingSettings, RestoreShooting) = _ShootingSettings(None)
+    initial = mbs.systemData.GetSystemState(exudyn.ConfigurationType.Initial)
+    try:
+        system = _HarmonicSystem(name, mbs, lambda mbs, p: None, frequency, numberOfHarmonics, numberOfSamples,
+                                 autonomous, phaseCoordinate, simulationSettings, computeStability, numberOfSteps,
+                                 solverType, shootingSettings)
+        y = system.InitialGuess()
+        if initialCoefficients is not None:
+            Y = system.Split(y, 0.)[0]
+            Y[:, :system.n2] = np.array(initialCoefficients, dtype=float).reshape(2*numberOfHarmonics + 1, system.n2)
+            y[:Y.size] = Y.flatten()
+        (y, iterations) = _Newton(system, y, 0., tolerance, maxIterations)
+        if y is None:
+            raise ValueError(name + ': Newton did not converge in ' + str(maxIterations) + ' iterations; a better '
+                             'initial guess (initialCoefficients, the initial values) or of the frequency')
+        result = system.Result(np.r_[y, 0.])
+    finally:
+        RestoreShooting()
+        RestoreStatic()
+        mbs.systemData.SetSystemState(initial, exudyn.ConfigurationType.Initial)
+    result.pop('parameter')
+    result['amplitudes'] = _Amplitudes(result['coefficients'])
+    result['stable'] = None if result['multipliers'] is None else bool(np.all(abs(result['multipliers']) < 1.))
+    result['iterations'] = iterations
+    result['TimeHistory'] = _TimeHistory(result['coefficients'], result['frequency'])
+    return result
+
+
+def _TimeHistory(Y, omega):
+    """the function q(t) of the coefficients Y, one row per time"""
+    def TimeHistory(t):
+        theta = omega*np.atleast_1d(np.array(t, dtype=float))
+        k = np.arange(1, (len(Y) - 1)//2 + 1)
+        return Y[0] + cMath.cos(np.outer(theta, k)) @ Y[1::2] + cMath.sin(np.outer(theta, k)) @ Y[2::2]
+    return TimeHistory
+
+
+@docmeta(author='Johannes Gerstmayr', date='2026-12-06')
+def ContinuationOfHarmonicBalance(mbs, SetParameter, parameterStart, parameterEnd, stepSize, frequency,
+                                  numberOfHarmonics=5, numberOfSamples=None, autonomous=False, phaseCoordinate=0,
+                                  maxSteps=1000, minStepSize=None, maxStepSize=None, coordinateScale=None,
+                                  tolerance=1e-10, maxIterations=12, computeStability=True, numberOfSteps=200,
+                                  simulationSettings=None, solverType=exudyn.DynamicSolverType.RK44):
+    """the branch of periodic solutions of a model over a parameter by harmonic balance (see HarmonicBalance) and the
+    pseudo arc length (see ContinuationOfEquilibria): typically the frequency response of a nonlinear structure, rotor
+    or vehicle over the excitation frequency, through its fold points; along the branch the Floquet multipliers by
+    shooting and the special points where they cross the unit circle, as in ContinuationOfPeriodicSolutions
+
+    The unknowns are the Fourier coefficients of the ODE2 coordinates and of the Lagrange multipliers, for an
+    autonomous system also omega; the arc length counts the coefficients of the coordinates (and omega). Without
+    stability (computeStability=False, or a model with constraints) the fold points are found where the parameter
+    turns back, and no other special points. Each point costs a few Newton iterations of N samples of the residual
+    and its Jacobian, the stability two simulations of one period per state coordinate.
+
+    Args:
+        mbs: the assembled MainSystem; its initial values give the initial guess of the first point, as in
+            HarmonicBalance; they are not changed
+        SetParameter: a function SetParameter(mbs, value) that sets the parameter in the model, e.g. by
+            mbs.symbolicVariables.Set('Omega', value) or a value that a Python user function reads from mbs.variables
+        parameterStart: the parameter of the first point, a solution found by Newton from the initial guess
+        parameterEnd: the branch is followed until the parameter passes this value (at its side of parameterStart)
+        stepSize: the first step of the arc length, in units of the parameter
+        frequency: omega: a number, or a function frequency(parameter), e.g. lambda Omega: Omega when the parameter is
+            the excitation frequency; for autonomous=True the initial guess
+        numberOfHarmonics, numberOfSamples, autonomous, phaseCoordinate: as in HarmonicBalance
+        maxSteps, minStepSize, maxStepSize, coordinateScale, tolerance, maxIterations: as in ContinuationOfEquilibria
+        computeStability: if True, the Floquet multipliers at every point by shooting; not for models with
+            constraints
+        numberOfSteps, simulationSettings, solverType: as in HarmonicBalance
+
+    Returns:
+        :dict: 'parameter': the parameter at the points (numpy array); 'frequency': omega per point; 'coefficients':
+            one (2H+1) x nODE2 array per point; 'algebraicCoefficients': those of the Lagrange multipliers;
+            'amplitudes': one (H+1) x nODE2 array per point, see HarmonicBalance; 'multipliers': one row per point
+            (None without stability); 'unstableDirections': the number of multipliers outside the unit circle per
+            point (-1 without stability); 'specialPoints': a list of dicts with 'type' ('limit', 'branch',
+            'periodDoubling', 'NeimarkSacker'), 'parameter', 'frequency', 'coefficients', 'multipliers' and 'index' (the
+            point after it); 'arcLength': the arc length at the points
+
+    Example:
+        #the frequency response of a Duffing oscillator, the excitation frequency a symbolic variable 'Omega'
+        def SetOmega(mbs, value):
+            mbs.symbolicVariables.Set('Omega', value)
+        result = exudyn.nonlinearDynamics.ContinuationOfHarmonicBalance(mbs, SetOmega, 0.5, 2., stepSize=0.05,
+                                                                       frequency=lambda Omega: Omega)
+        plt.plot(result['parameter'], result['amplitudes'][:, 1, 0])  #the first harmonic of coordinate 0
+    """
+    name = 'ContinuationOfHarmonicBalance'
+    numberOfSamples = _HarmonicArguments(name, mbs, numberOfHarmonics, numberOfSamples)
+    if stepSize <= 0:
+        raise ValueError(name + ': stepSize must be positive')
+    if minStepSize is None:
+        minStepSize = 1e-4*stepSize
+    if maxStepSize is None:
+        maxStepSize = 10*stepSize
+    (simulationSettings, RestoreStatic) = _StaticSettings(simulationSettings)
+    (shootingSettings, RestoreShooting) = _ShootingSettings(None)
+    initial = mbs.systemData.GetSystemState(exudyn.ConfigurationType.Initial)
+    try:
+        system = _HarmonicSystem(name, mbs, SetParameter, frequency, numberOfHarmonics, numberOfSamples, autonomous,
+                                 phaseCoordinate, simulationSettings, computeStability, numberOfSteps, solverType,
+                                 shootingSettings)
+        system.parameter0 = parameterStart
+        branch = _ArcLength(system, parameterStart, parameterEnd, stepSize, maxSteps, minStepSize, maxStepSize,
+                            coordinateScale, tolerance, maxIterations, system.computeStability)
+        special = []
+        for p in branch['specialPoints']:
+            point = system.Result(p['z'])
+            point.update({'type': p['type'], 'index': p['index']})
+            special.append(point)
+    finally:
+        RestoreShooting()
+        RestoreStatic()
+        mbs.systemData.SetSystemState(initial, exudyn.ConfigurationType.Initial)
+        SetParameter(mbs, parameterStart)
+    n2 = system.n2
+    stable = system.computeStability
+    return {'parameter': branch['points'][:, -1], 'frequency': np.array([p[1] for p in system.points]),
+            'coefficients': np.array([p[0][:, :n2] for p in system.points]),
+            'algebraicCoefficients': np.array([p[0][:, n2:] for p in system.points]),
+            'amplitudes': np.array([_Amplitudes(p[0][:, :n2]) for p in system.points]),
+            'multipliers': np.array([p[2] for p in system.points]) if stable else None,
+            'unstableDirections': branch['unstableDirections'], 'specialPoints': special,
+            'arcLength': branch['arcLength']}

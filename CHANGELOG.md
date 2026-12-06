@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 147 | 1.14.148 |
+| 1.14 | Parker | 148 | 1.14.149 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.149** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.nonlinearDynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions by shooting and harmonic balance (#3918)
+  - description: A new optional module exudyn.nonlinearDynamics (numpy, scipy where available) for the analysis of nonlinear dynamics of multibody models: bifurcation diagrams by simulation, the largest Lyapunov exponent and the 0-1 test for chaos, the continuation of equilibria by pseudo arc length, periodic solutions by shooting with Floquet multipliers and by harmonic balance with alternating frequency-time evaluation, frequency response curves; a realistic example and the use of symbolic system models for exact derivatives. Design: docs/dev/design/nonlinearDynamicsTools.md.
+  - **notes:** New module exudyn.nonlinearDynamics for the analysis of nonlinear dynamics: BifurcationDiagram by simulation in a Poincare section; LargestLyapunovExponent, also for constrained models, and ZeroOneTestForChaos in exudyn.signalProcessing; ContinuationOfEquilibria by the pseudo arc length through limit points, with the static or the dynamic stability, limit, branch and Hopf points; FirstLyapunovCoefficient at Hopf points from the exact derivatives of a symbolic system; PeriodicSolution and ContinuationOfPeriodicSolutions by shooting, HarmonicBalance and ContinuationOfHarmonicBalance, also with constraints, with the Floquet multipliers and the fold, period-doubling and Neimark-Sacker points; the example frictionBeltChaos.py.
+  - date resolved: **2026-12-06 12:38**, date raised: 2026-12-05
 - **1.14.148** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Renderer: a camera following a marker (trackMarker) on a body without graphics draws a blank image (#3909)
   - description: Found by the ROS 2 interface (RG11.15): a view whose camera tracks a marker of a body that has no graphics gives an empty image in RedrawAndGetImage; with graphics on the body the image is right.
   - **notes:** The camera of a view that tracks a marker sits inside the graphics of its body - also the inertia box that CreateRigidBody draws without graphicsDataList - and sees only that; camera.nearFarPlaneOffset moves the near plane beyond them, ROSInterface.AddCameraPublisher sets it with nearDistance.

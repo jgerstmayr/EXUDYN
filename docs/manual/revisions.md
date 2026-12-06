@@ -412,11 +412,18 @@ The development versions after 1.14.6, which lead to 1.15.
   and branch points (buckling) along the branch; `PeriodicSolution` finds a periodic solution by shooting, also the
   limit cycle of an autonomous system with its period, with its Floquet multipliers, and
   `ContinuationOfPeriodicSolutions` follows it over a parameter, e.g. a frequency response through its folds, with the
-  fold, period-doubling and Neimark-Sacker points along it. `exudyn.signalProcessing.ZeroOneTestForChaos` tells chaotic from
+  fold, period-doubling and Neimark-Sacker points along it; `HarmonicBalance` and `ContinuationOfHarmonicBalance`
+  find periodic solutions and frequency responses as Fourier series, for every item and with constraints, whose
+  Lagrange multipliers are balanced with the motion; `ContinuationOfEquilibria` with `dynamicStability=True` judges an
+  equilibrium by the eigenvalues of the linearized motion and finds Hopf points, where a self-excited vibration
+  starts, and `FirstLyapunovCoefficient` tells from the exact third derivatives of a symbolic system whether it starts
+  gently or jumps, with the amplitude of the limit cycle. `exudyn.signalProcessing.ZeroOneTestForChaos` tells chaotic from
   regular motion by one signal ([bifurcationDiagramTest.py](../../python/TestModels/bifurcationDiagramTest.py),
   [lyapunovExponentTest.py](../../python/TestModels/lyapunovExponentTest.py),
   [continuationEquilibriaTest.py](../../python/TestModels/continuationEquilibriaTest.py),
-  [periodicSolutionsTest.py](../../python/TestModels/periodicSolutionsTest.py); the example
+  [periodicSolutionsTest.py](../../python/TestModels/periodicSolutionsTest.py),
+  [harmonicBalanceTest.py](../../python/TestModels/harmonicBalanceTest.py),
+  [hopfBifurcationTest.py](../../python/TestModels/hopfBifurcationTest.py); the example
   [frictionBeltChaos.py](../../python/Examples/frictionBeltChaos.py) analyses a friction oscillator on a belt).
 
 ### Errors that say more
