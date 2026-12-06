@@ -3,7 +3,9 @@
 A design note, proposed 2026-12-06, revised the same day after the first review of the maintainer: the evaluation and
 the concept of steps RG13.13 (a kinematic solver for constrained systems, #1821) and RG13.14 (the inverse dynamics of
 constrained systems, #1822) of the plan 1.15. Every topic lists its options with their consequences and what each
-changes in the C++ code; the recommendation comes last. Section 8 collects the decisions.
+changes in the C++ code; the recommendation comes last. Section 8 collects the decisions, section 9 specifies the
+interface that follows from them (decided 2026-12-06); where it differs from a recommendation of sections 3 to 5,
+section 9 holds.
 
 ## 1. The questions
 
@@ -286,10 +288,10 @@ forward run (a test, not a feature).
 |---|---|---|
 | 1 | **L3**, the accelerations switchable | why accelerations matter: 8.2 |
 | 2 | **P1** | whether `residualMode = 1` is the best convergence check is measured in the sub-step of the solver |
-| 3 | **V3**, a solver class of its own | its own settings structure, independent of `staticSolver`; the Newton of P1 reused from the static solver (e.g. a class derived from `CSolverStatic`), the velocity and acceleration solves moved to `CSolverBase` as in V2 |
-| 4 | **A2 on A1** | with V3, A1 becomes the new solver with its settings, and `mbs.SolveKinematic` the function on top of it (A2 on A3) - to be confirmed |
+| 3 | **V3**, a solver class of its own | its own settings structure, independent of `staticSolver`; the Newton of P1 reused from the static solver (a class derived from `CSolverStatic`); velocities, accelerations and multipliers by back-substitutions with the factorized static Jacobian (9.2), so no code of the implicit solver moves |
+| 4 | **A2 on A3** (confirmed) | `mbs.SolveKinematic` on the new solver `MainSolverKinematic` and its settings `simulationSettings.kinematicSolver` |
 | 5 | **flexible components allowed**: a free coordinate held by springs follows the quasi-static equilibrium (option (b) of 3.5); a free motion without stiffness (a rigid-body degree of freedom) is refused, as are redundant constraints | the velocities of the quasi-static path need the tangent of the equilibrium, not the least-kinetic-energy projection: 8.2 |
-| 6 | open | explanation in 8.2 |
+| 6 | **D1** | a fixed difference step, the setting `differenceTimeStep` (9.1); it acts on the accelerations and the multipliers only (8.2) |
 | 7 | **I1** only (`CoordinateConstraint`, `JointGeneric` with time functions) | no change of `ConnectorCoordinateVector` (it prescribes linear combinations of coordinates; no application that I1 does not cover) |
 | 8 | **O1-O5**; O4 (marker accelerations, C++) a sub-step of its own, refused with an error by markers where it would be a large implementation; O5 planned, low priority | O5 needs the output Jacobian - the marker Jacobians - so markers are the natural outputs; returned as arrays by `SolveKinematic` (recommended) rather than through a `NodeGenericData` and a sensor |
 | 9 | **N1** | - |
@@ -315,8 +317,8 @@ forward run (a test, not a feature).
 
   Their error is a truncation $(\omega h)^2/12$ plus a rounding $\varepsilon/h^2$. Probe 1 gives 9e-11 with
   $h = 10^{-3}$ and 7e-5 with $h = 10^{-6}$.
-- D1 fixes $h$ relative to a time scale. That keeps both errors small for drives slower than the time scale, and a
-  fast drive needs a smaller time scale. So the decision concerns the accelerations and the multipliers, not the
+- D1 fixes $h$ (the setting `differenceTimeStep`, 9.1). That keeps both errors small for drives slower than
+  $1/h$, and a fast drive needs a smaller step. So the decision concerns the accelerations and the multipliers, not the
   velocities.
 
 **Velocities with flexible components (decision 5).**
@@ -330,16 +332,204 @@ forward run (a test, not a feature).
 - The multipliers from $\Mm \ddot \qv$ are then kineto-static: the inertia of the flexible coordinates is not in the
   positions.
 
-## 9. Steps, proposed as sub-steps once decided (with the recommendations)
+## 9. Interface (decided 2026-12-06)
+
+The decisions of 8.1 down to the names, arguments, results and tests. Notation: $\mathbf{x} = [\qv;\ \tlambda]$ the ODE2
+coordinates and the AE coordinates, $\mathbf{R}(\mathbf{x}, t) = [\mathbf{r};\ \gv]$ the residual of the static solver
+(forces and constraints, all loads at full value), $\mathbf{J}_S = \partial \mathbf{R} / \partial \mathbf{x} =
+[\Km_T\ \Cm_q\tp;\ \Cm_q\ \Null]$ its Jacobian (signs as in the static solver). ODE1 coordinates are held at their
+initial values, as with `staticSolver.constrainODE1Coordinates = True`.
+
+### 9.1 Settings `simulationSettings.kinematicSolver`
+
+A structure `KinematicSolverSettings` in definitions/structureDefsSimulationSettings.py, beside `staticSolver` and
+`timeIntegration`; the kinematic solver reads only this structure, `linearSolver`, `parallel`, `solution` and the
+general members of `SimulationSettings`.
+
+| member | type | default | unit | meaning |
+|---|---|---|---|---|
+| `newton` | `NewtonSettings` | | | tolerances and iterations of the position Newton; `newton.residualMode` is not read - the convergence check is the one chosen in RG13.13.1 (decision 2; the candidate is the increment of the coordinates, mode 1) |
+| `discontinuous` | `DiscontinuousSettings` | | | as in the static solver (contact, friction of flexible components) |
+| `startTime` | float | 0 | s | the first time point; the solver solves the state at `startTime` first (the assembly of the initial configuration) |
+| `endTime` | float > `startTime` | 1 | s | the last time point |
+| `numberOfSteps` | int > 0 | 100 | - | the time points are $t_i = t_\mathrm{start} + i\,(t_\mathrm{end} - t_\mathrm{start}) / n$, $i = 0 \ldots n$; a fixed grid, no step reduction (a failing step stops the solver, 3.5) |
+| `computeAccelerations` | bool | True | - | True: accelerations, and multipliers with the inertia loads (9.2, steps 3 and 4); False: velocities only, the multipliers those of the static equilibrium |
+| `differenceTimeStep` | float > 0 | 1e-3 | s | the step $h$ of the differences in time and along the path (D1, 3.6); a drive of angular frequency $\omega$ gives a relative error of about $(\omega h)^2/12$ in the accelerations: for $\omega > 10$ rad/s set it to about $10^{-2}/\omega$ |
+| `verboseMode` | int ≥ 0 | 1 | - | as `staticSolver.verboseMode` |
+| `verboseModeFile` | int ≥ 0 | 0 | - | as `staticSolver.verboseModeFile` |
+| `stepInformation` | int ≥ 0 | 67 | - | as `staticSolver.stepInformation` |
+
+D1 with the step itself as the setting, rather than a time scale times $10^{-3}$: one number with a unit.
+
+### 9.2 The solver `CSolverKinematic`, `exudyn.MainSolverKinematic`
+
+`CSolverKinematic : public CSolverStatic` in src/Solver/CSolverKinematic.h/.cpp; `MainSolverKinematic` in
+definitions/structureDefsSolvers.py with the members and functions of `MainSolverStatic` (`timer`, `it`, `conv`,
+`output`, `newton`, `SolveSystem`, `InitializeSolver`, `SolveSteps`, `FinalizeSolver`, `GetSystemJacobian`, ...)
+except `loadStepGeometricFactor`. `GetSolverName()` returns `"kinematic solver"`, `ComputeLoadFactor` returns 1,
+`GetSimulationEndTime` returns `kinematicSolver.endTime`; the solver declares the position level for the check of the
+constraint levels, so velocity-level constraints raise `ConstraintLevelError` at the start (3.5).
+
+**Per time point $t_i$**, all with one factorization of $\mathbf{J}_S$:
+
+1. **Positions** (P1): the Newton of the static solver on $\mathbf{R}(\mathbf{x}, t_i) = \mathbf{0}$, from the state of the
+   previous time point, with the velocities of the state set to zero while it iterates (the quasi-static path is the
+   equilibrium of the forces at rest, as in `SolveStatic`). $\mathbf{J}_S$ is computed and factorized once more at the
+   converged state, including the Jacobian of the loads. A singular $\mathbf{J}_S$ stops the solver with the time and the
+   coordinate the factorization names (a dead point, a free coordinate without stiffness).
+2. **Velocities**: the tangent of the equilibrium, $\mathbf{J}_S \dot \mathbf{x} = -\mathbf{R}_t$. The constraint rows
+   $\gv_t$ come from the velocity level of the constraints at zero velocities (exact where the item has
+   `offsetUserFunction_t`); the force rows $\mathbf{r}_t$ by the central difference of fourth order with step $h$.
+   For degree of freedom 0 this is the projection $\Cm_q \dot \qv = -\gv_t$ (8.2).
+3. **Accelerations** (with `computeAccelerations`): the second derivative along the path,
+   $\mathbf{J}_S \ddot \mathbf{x} = -\left[\mathbf{R}(\mathbf{x} + h \dot \mathbf{x}, t + h) + \mathbf{R}(\mathbf{x} - h \dot \mathbf{x}, t - h)\right] / h^2$
+   (the residual at the center is zero); this contains $(\Cm_q \dot \qv)_q \dot \qv$, $\gv_{tt}$ and their mixed terms,
+   and for flexible components the change of $\Km_T$ along the path. Two residual evaluations and one back-substitution.
+4. **Multipliers with inertia** (with `computeAccelerations`): one Newton correction of the static equations with the
+   inertia loads, from the converged state:
+   $\mathbf{J}_S [\Delta \qv;\ \Delta \tlambda] = -[\mathbf{r}_\mathrm{dyn};\ \Null]$, $\mathbf{r}_\mathrm{dyn}$ the
+   force residual with the velocities $\dot \qv$ and the inertia loads $-\Mm \ddot \qv$ (and the quadratic velocity
+   terms of the bodies); $\tlambda \leftarrow \tlambda + \Delta \tlambda$, $\Delta \qv$ discarded. For degree of freedom
+   0, $\Cm_q \Delta \qv = \Null$ gives $\Delta \qv = \Null$ and the multipliers are exactly those of
+   $\Mm \ddot \qv - \fv + \Cm_q\tp \tlambda = \Null$, the inverse dynamics of 5.1; with flexible components they are
+   kineto-static, with the deflection under the inertia loads to first order.
+5. The state $\qv, \dot \qv, \ddot \qv, \tlambda$ is stored, then the `PostStepUserFunction` is called, then the
+   solution file, the sensors and the renderer are written (O1, O2).
+
+Cost per time point: the Newton iterations, one Jacobian, two (four with the force rows of $\mathbf{r}_t$) residual
+evaluations, the mass matrix with `computeAccelerations`, three back-substitutions.
+
+### 9.3 `mbs.SolveKinematic` (solver.py)
+
+```python
+def SolveKinematic(mbs, simulationSettings=None,
+                   outputs=None, drives=None,
+                   actuators=None, servoConstraints=None,
+                   checkDegreeOfFreedom=True,
+                   updateInitialValues=False, storeSolver=True,
+                   showHints=False, showCausingItems=True,
+                   autoAssemble=True) -> dict:
+    """the motion of mbs prescribed by its constraints with time functions, with the kinematic solver: positions,
+    velocities, accelerations and the forces of the constraints at the time points of simulationSettings.kinematicSolver"""
+```
+
+| argument | type | default | meaning |
+|---|---|---|---|
+| `simulationSettings` | SimulationSettings | `exu.SimulationSettings()` | its `kinematicSolver` sets the time points (9.1) |
+| `outputs` | list or None | None | the measured quantities (O3): sensor numbers or dicts with the keys of [analysisMethods.md](analysisMethods.md) 2.2 - `'sensor'`, or `'marker'` and `'variableType'`, and `'components'`, `'name'`; `'derivative'` is not accepted (use the variable type `Velocity`, `Acceleration`, ...) |
+| `drives` | list or None | None | O5: constraint numbers, or dicts `{'constraint': n, 'component': k}` (`k` the row among the AE coordinates of the constraint, default 0); with drives, the transmission ratios of the outputs are computed (9.4) |
+| `actuators` | list or None | None | RG13.14.2, N1: load numbers whose magnitudes are the unknown actuator loads; the load vector at the call gives direction and unit (as the inputs of analysisMethods.md 2.2) |
+| `servoConstraints` | list or None | None | RG13.14.2, N1: the constraint numbers whose motion is prescribed but whose multipliers are no forces of the model; needed with `actuators` |
+| `checkDegreeOfFreedom` | bool | True | `ComputeSystemDegreeOfFreedom` before the run (dense: set False for large models); redundant constraints raise `exudyn.ModelError` with their number; a degree of freedom > 0 is accepted (flexible components) and named in the error if the solver later stops at a singular Jacobian |
+| `updateInitialValues` | bool | False | as in `SolveStatic`: the state of the last time point becomes the initial state |
+| `storeSolver` | bool | True | `mbs.sys['kinematicSolver']` and `mbs.sys['simulationSettings']` |
+| `showHints`, `showCausingItems`, `autoAssemble` | bool | | as in `SolveStatic` |
+
+**What it does:** checks the arguments (`ValueError('SolveKinematic: ...')`), the degree of freedom, then runs
+`MainSolverKinematic().SolveSystem`. The outputs, transmission ratios and actuator loads are evaluated at each time
+point by a `PostStepUserFunction` that calls the user's own one first (keeping its return value) and is restored at the
+end, also after an error. A failing solve raises (`exudyn.SolverError` with the time), as in `SolveStatic`; the
+solution file and the sensors hold the time points up to the failure. No load vectors or settings remain changed.
+
+**Returns** dict:
+
+| key | shape | content |
+|---|---|---|
+| `'time'` | $(n+1,)$ | the time points |
+| `'outputs'` | $(n+1, n_\mathrm{out})$ | one column per output channel; absent without `outputs` |
+| `'outputNames'` | list of $n_\mathrm{out}$ | `'sensorTip.y'`, as in analysisMethods.md 2.2 |
+| `'transmissionRatios'` | $(n+1, n_\mathrm{out}, n_\mathrm{drives})$ | with `drives` (9.4); NaN for channels without a velocity variable type |
+| `'driveNames'` | list | with `drives` |
+| `'actuatorLoads'` | $(n+1, n_\mathrm{act})$ | with `actuators` (9.5) |
+| `'actuatorResidual'` | $(n+1,)$ | with `actuators`: the norm of the residual of the least-squares solve, 0 when the actuators produce the motion |
+
+The full state at each time point is in the solution file and the sensors; the result holds only what the arguments ask for.
+
+### 9.4 Transmission ratios (O5, RG13.13.4)
+
+The ratio of an output velocity to the rate $\dot s_k$ of the offset of drive $k$:
+$\partial \mathbf{v}_\mathrm{out} / \partial \dot s_k = \Jm_\mathrm{out}\, \dot \qv_k$ with
+$\mathbf{J}_S [\dot \qv_k;\ \dot \tlambda_k] = [\Null;\ \mathbf{e}_k]$, $\mathbf{e}_k$ the unit vector at the AE row of the
+drive (`mbs.systemData.GetObjectLTGAE`). In Python from the solver's `GetSystemJacobian` (dense: small and medium
+models). $\Jm_\mathrm{out}\, \dot \qv_k$ needs no marker Jacobian: the velocities of the state are set to $\dot \qv_k$, the
+output (marker or sensor) is evaluated, the velocities are restored - every velocity output is linear in the velocities.
+Velocity variable types: `Velocity`, `AngularVelocity`, `AngularVelocityLocal`, `Coordinates_t`, and sensors of these.
+
+### 9.5 Actuator loads (N1, RG13.14.2): `mbs.ComputeActuatorLoads` (solver.py)
+
+```python
+def ComputeActuatorLoads(mbs, actuators, servoConstraints,
+                         simulationSettings=None, autoAssemble=True) -> dict:
+    """the magnitudes of the actuator loads and the multipliers of the other constraints that produce the
+    accelerations of the current state, for servo constraints whose multipliers are no forces of the model"""
+```
+
+At the current state ($\qv, \dot \qv, \ddot \qv$ of the `Current` configuration, e.g. a time point of the kinematic
+solver; `SolveKinematic` calls it per time point):
+
+$$
+  [\Cm_{s,q}\tp\ \ -\Bm] \vp{\tlambda_s}{\uv} = \fv - \Mm \ddot \qv
+$$
+
+- $\Mm$, $\fv$ (with the actuator loads set to zero, restored afterwards), $\Cm_{s,q}$ (the rows of all constraints
+  except `servoConstraints`) from `ComputeMassMatrix`, `ComputeODE2RHS`, `ComputeJacobianAE` of a `MainSolverStatic`;
+- a column of $\Bm$: the change of `ComputeODE2RHS` when the load vector of the actuator goes from 0 to its value;
+- solved by `numpy.linalg.lstsq`: square and regular is the normal case, the residual and the rank tell whether the
+  actuators can produce the motion (redundant actuation gives the least-norm loads).
+
+| argument | type | meaning |
+|---|---|---|
+| `actuators` | list of load numbers | as in 9.3 |
+| `servoConstraints` | list of object numbers | as in 9.3 |
+| `simulationSettings` | SimulationSettings | for the solver functions |
+
+**Returns** dict: `'actuatorLoads'` $(n_\mathrm{act},)$, `'multipliers'` (the AE vector with $\tlambda_s$ in the rows of
+the structural constraints, zero in those of the servo constraints), `'residual'`, `'rank'`.
+
+**Limits:** dense; AE coordinates that are no multipliers (the sliding coordinate of `JointCurve`) raise `ValueError`.
+
+### 9.6 Marker accelerations (O4, RG13.13.3)
+
+`OutputVariableType.Acceleration` and `AngularAcceleration` in `CMarker::GetOutputVariable` and thus in
+`mbs.GetMarkerOutput` and `SensorMarker`: $\Jm \ddot \qv + (\Jm \dot \qv)_q \dot \qv$, the second term from
+`GetVelocity_q` (exists for the main markers) as $(\partial \mathbf{v} / \partial \qv)\, \dot \qv$. Implemented for
+the markers with `GetVelocity_q`: `MarkerBodyPosition`, `MarkerBodyRigid`, `MarkerNodePosition`, `MarkerNodeRigid`
+(the rigid-body and point nodes and bodies; the list fixed in the sub-step by what `GetVelocity_q` covers). Other
+markers keep their output variable types; asking them for an acceleration raises the existing error of an output
+variable type that the marker does not provide. Works in every solver whose state holds $\ddot \qv$ (kinematic and
+implicit solvers; the explicit solvers hold the accelerations of the last stage).
+
+### 9.7 Documentation
+
+- docs/manual/solver.md: a section *Kinematic solver* - what it solves (9.2, steps 1-4 in prose), the degree of freedom,
+  flexible components (quasi-static, kineto-static multipliers), dead points, the difference step, an example; the
+  inverse dynamics of collocated drives: the drive force is $-\lambda$ of the drive constraint (as in probe 1),
+  measured by the sensor `Force` of the drive; non-collocated actuators with `ComputeActuatorLoads`.
+- `KinematicSolverSettings` and `MainSolverKinematic`: generated from the definitions.
+- docs/manual/revisions.md: the new solver and functions.
+
+### 9.8 Tests (python/TestModels/)
+
+| test model | sub-step | checks |
+|---|---|---|
+| `kinematicSolverMassPointTest.py` | RG13.13.2 | probes 1 and 2: positions, velocities, accelerations, the drive force against the analytic solution, with and without mass; `computeAccelerations=False`; `differenceTimeStep` 1e-3 and 1e-2 against the error estimate of 3.6 |
+| `kinematicSolverSliderCrankTest.py` | RG13.13.2, RG13.14.1 | slider position, velocity, acceleration (body sensors and marker outputs) and the crank torque against the closed form; the torque applied as a load in a forward `SolveDynamic` reproduces the crank angle |
+| `kinematicSolverCompliantTest.py` | RG13.13.2 | a crank driving a mass on a spring (degree of freedom 1, held by the spring): the quasi-static path and its velocity against the analytic equilibrium; a free mass without spring stops at the first time point with the named coordinate |
+| `kinematicSolverRefusalsTest.py` | RG13.13.2 | a redundant constraint (`ModelError`), a rolling disc (`ConstraintLevelError`), a dead point of a slider-crank (`SolverError` with the time) |
+| `kinematicSolverRobotTest.py` | RG13.14.1 | a three-link robot by `CreateRedundantCoordinateMBS`, joint angles prescribed: the joint torques against robotics `InverseDynamics` |
+| `markerAccelerationTest.py` | RG13.13.3 | the marker accelerations of a rotating rigid body and a mass point against the body sensors and the analytic values, in the kinematic and the implicit solver |
+| `kinematicSolverTransmissionTest.py` | RG13.13.4 | slider-crank: the ratio slider velocity / crank speed against the closed form |
+| `actuatorLoadsCraneTest.py` | RG13.14.2 | overhead crane, the load position prescribed (servo constraint), the trolley force as actuator: against the analytic force; a forward `SolveDynamic` with it follows the path |
+
+## 10. Steps (sub-steps of RG13.13 and RG13.14)
 
 | step | content | C++ | effort |
 |---|---|---|---|
-| RG13.13.1 | the kinematic option of the static solver (V2): projection and accelerations moved to `CSolverBase`, called per step; the time-scale setting (D1); the position-level declaration (3.5) | yes, about 150 lines moved or new, two settings | a day |
-| RG13.13.2 | `mbs.SolveKinematic` (A2) with the checks of 3.5 and the marker outputs (O3); tests mass point, slider-crank, refusals; a section in solver.md | no | a day |
-| RG13.13.3 | optional: marker accelerations (O4) in `CMarker::GetOutputVariable` | yes, about 60 lines | half a day |
-| RG13.14.1 | inverse dynamics of collocated drives: documentation of the sign, tests slider-crank torque with forward check, serial robot against Newton-Euler | no | half a day |
-| RG13.14.2 | non-collocated actuators (N1), $\Bm$ from loads; test overhead crane; an example of a parallel mechanism | no | a day |
+| RG13.13.1 | the solver: `KinematicSolverSettings`, `CSolverKinematic`, `MainSolverKinematic` (9.1, 9.2); the convergence check measured (decision 2) | yes, about 300 lines, a settings structure | one to two days |
+| RG13.13.2 | `mbs.SolveKinematic` with outputs (9.3), tests mass point, slider-crank, compliant, refusals; the section in solver.md | no | a day |
+| RG13.13.3 | marker accelerations (O4, 9.6) | yes, about 60 lines | half a day |
+| RG13.13.4 | transmission ratios (O5, 9.4), low priority | no | half a day |
+| RG13.14.1 | inverse dynamics of collocated drives: the sign documented, tests slider-crank torque with forward check, robot against Newton-Euler | no | half a day |
+| RG13.14.2 | actuator loads (N1, 9.5) in `ComputeActuatorLoads` and `SolveKinematic`; test overhead crane; an example of a parallel mechanism; #1822 closed | no | a day |
 
-Once the decisions of section 8 are taken, this note gets an interface section as section 5 of
-[analysisMethods.md](analysisMethods.md): every new function and setting with its signature, its arguments with types,
-defaults and units, its results and its tests, so that names and parameters can be checked before the implementation.
+Order: RG13.13.1, RG13.13.2, RG13.14.1; then RG13.13.3, RG13.14.2; RG13.13.4 last.
