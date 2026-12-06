@@ -1500,7 +1500,10 @@ result = mbs.SolveKinematic(settings, outputs=[{'marker': mSlider, 'variableType
 #result['time'], result['outputs'], result['outputNames']
 ```
 
-Examples: [kinematicSolverMassPointTest.py](../../python/TestModels/kinematicSolverMassPointTest.py),
+Examples: [kinematicSolverRigidMechanism.py](../../python/Examples/kinematicSolverRigidMechanism.py), a four-bar
+linkage, and [kinematicSolverFlexibleMechanism.py](../../python/Examples/kinematicSolverFlexibleMechanism.py), a
+slider-crank with a flexible rod, both with sliders and scopes in the render window; the test models
+[kinematicSolverMassPointTest.py](../../python/TestModels/kinematicSolverMassPointTest.py),
 [kinematicSolverSliderCrankTest.py](../../python/TestModels/kinematicSolverSliderCrankTest.py) and
 [kinematicSolverCompliantTest.py](../../python/TestModels/kinematicSolverCompliantTest.py).
 

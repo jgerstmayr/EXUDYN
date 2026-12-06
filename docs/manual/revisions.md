@@ -433,7 +433,10 @@ The development versions after 1.14.6, which lead to 1.15.
   joints and the drives with the inertia loads (inverse dynamics). Coordinates held by springs or flexible bodies
   follow their static equilibrium. The results go to the sensors, the solution file and the renderer, and as arrays
   for a list of `outputs`; redundant constraints, constraints at velocity level and a degree of freedom without a drive
-  are refused with the reason ({ref}`sec-solver-kinematic`; the solver is `exudyn.MainSolverKinematic`).
+  are refused with the reason ({ref}`sec-solver-kinematic`; the solver is `exudyn.MainSolverKinematic`). The
+  examples [kinematicSolverRigidMechanism.py](../../python/Examples/kinematicSolverRigidMechanism.py) and
+  [kinematicSolverFlexibleMechanism.py](../../python/Examples/kinematicSolverFlexibleMechanism.py) (#3921) run it in
+  real time with sliders and scopes.
 
 ### Errors that say more
 

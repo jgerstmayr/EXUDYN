@@ -70,6 +70,8 @@ FurtherExamples/FurtherExamplesIndex
 | {doc}`HydraulicsUserFunction.py <HydraulicsUserFunction>` | A one arm mechanism is actuated by a hydraulics actuator |
 | {doc}`interactiveTutorial.py <interactiveTutorial>` | Example for interactive mode |
 | {doc}`jointAxisFeatures.py <jointAxisFeatures>` | Three joints with the features of their axes, given by JointAxisFeatures to the Create function of the joint: a door on ... |
+| {doc}`kinematicSolverFlexibleMechanism.py <kinematicSolverFlexibleMechanism>` | The kinematic solver on a mechanism with a flexible component: a planar slider-crank whose connecting rod is a slender ... |
+| {doc}`kinematicSolverRigidMechanism.py <kinematicSolverRigidMechanism>` | The kinematic solver on a planar four-bar linkage of rigid bodies, driven at its crank: mbs.SolveKinematic computes ... |
 | {doc}`kinematicTreeAndMBS.py <kinematicTreeAndMBS>` | Test for kinematicTree |
 | {doc}`kinematicTreePendulum.py <kinematicTreePendulum>` | test of MarkerKinematicTreeRigid in combination with loads and joint |
 | {doc}`lavalRotor2Dtest.py <lavalRotor2Dtest>` | Example with 2D laval rotor |

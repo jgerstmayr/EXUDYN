@@ -120,7 +120,7 @@ when there is more time; RG14 is done by someone else.
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
 - **RG13** Advanced solvers
   - RG13.11 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
-  - RG13.13 A kinematic solver for constrained systems, evaluated (3 open sub-steps)
+  - RG13.13 A kinematic solver for constrained systems, evaluated (2 open sub-steps)
   - RG13.14 Inverse dynamics of constrained systems, evaluated (1 open sub-step)
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
   - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (4 open sub-steps)
@@ -156,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 14 | Advanced solvers |
+| RG13 | OPEN | 13 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 1 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1091,9 +1091,11 @@ Design note section 9.6 (O4): in CMarker::GetOutputVariable from GetVelocity_q, 
 
 Design note section 9.4 (O5): the argument drives of SolveKinematic, the ratios from the static Jacobian and the velocity outputs at unit drive rates; result transmissionRatios, driveNames. Test kinematicSolverTransmissionTest. Low priority (maintainer 2026-12-06). Needs an issue when it starts.
 
-#### **OPEN_RG13.13.5** Two examples of the kinematic solver with scopes and sliders
+#### **CLOSED_RG13.13.5** Two examples of the kinematic solver with scopes and sliders
 
-#1821. After sub-step 2 and RG13.14.1. Maintainer 2026-12-06: python/Examples/kinematicSolverRigidMechanism.py, a simple rigid-body mechanism (a four-bar or slider-crank driven at the crank), and python/Examples/kinematicSolverFlexibleMechanism.py, a more complicated mechanism with flexible components (a compliant link or a spring-held member, quasi-static), both with renderer scopes (positions, velocities, accelerations, drive forces over time) and WindowControls sliders (drive speed, a geometric or stiffness parameter), so that a user can try the solver; graphics also in the test models of sub-steps 2 and RG13.14.1/2 where possible, so that they can be validated in the renderer. Raytraced images checked at the start and the end.
+#3921 (follow-up of #1821). After sub-step 2 and RG13.14.1. Maintainer 2026-12-06: python/Examples/kinematicSolverRigidMechanism.py, a simple rigid-body mechanism (a four-bar or slider-crank driven at the crank), and python/Examples/kinematicSolverFlexibleMechanism.py, a more complicated mechanism with flexible components (a compliant link or a spring-held member, quasi-static), both with renderer scopes (positions, velocities, accelerations, drive forces over time) and WindowControls sliders (drive speed, a geometric or stiffness parameter), so that a user can try the solver; graphics also in the test models of sub-steps 2 and RG13.14.1/2 where possible, so that they can be validated in the renderer. Raytraced images checked at the start and the end.
+
+Done 2026-12-07: python/Examples/kinematicSolverRigidMechanism.py, a four-bar crank-rocker of rigid bodies (sliders crank speed, coupler mass, rocker spring; scopes rocker velocity and acceleration, drive torque, coupler curve), and kinematicSolverFlexibleMechanism.py, a slider-crank with a rod of ANCF cable elements compressed by a spring (sliders crank speed, EI, spring; scopes slider against a rigid rod, drive torque, rod deflection), both in real time with the window; graphics in the five test models; raytraced images checked. [log](exudynRevisionLog1.15.md#rg13-13-5)
 
 ### **OPEN_RG13.14** Inverse dynamics of constrained systems, evaluated
 

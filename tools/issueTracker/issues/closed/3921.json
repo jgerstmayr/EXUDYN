@@ -1,0 +1,15 @@
+{
+  "number": 3921,
+  "title": "two examples of the kinematic solver with scopes and sliders",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXAMPLE",
+  "effort": "MEDIUM",
+  "description": "Follow-up of #1821: python/Examples/kinematicSolverRigidMechanism.py, a rigid-body mechanism driven at its crank, and python/Examples/kinematicSolverFlexibleMechanism.py, a mechanism with flexible components, both computed by mbs.SolveKinematic, with renderer scopes of positions, velocities, accelerations and drive forces, and sliders of the drive speed and a parameter, so that a user can try the solver interactively",
+  "dateRaised": "2026-12-07",
+  "deadline": "2027-06-05",
+  "dateResolved": "2026-12-07 00:22",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "two examples of the kinematic solver in real time with sliders and scopes: kinematicSolverRigidMechanism.py, a four-bar linkage with its drive torque and coupler curve, and kinematicSolverFlexibleMechanism.py, a slider-crank whose flexible rod is compressed by a spring, against a rigid rod",
+  "resolvedInVersion": "1.14.152"
+}

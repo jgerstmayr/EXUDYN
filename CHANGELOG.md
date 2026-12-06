@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 150 | 1.14.151 |
+| 1.14 | Parker | 151 | 1.14.152 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.152** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` two examples of the kinematic solver with scopes and sliders (#3921)
+  - description: Follow-up of \#1821: python/Examples/kinematicSolverRigidMechanism.py, a rigid-body mechanism driven at its crank, and python/Examples/kinematicSolverFlexibleMechanism.py, a mechanism with flexible components, both computed by mbs.SolveKinematic, with renderer scopes of positions, velocities, accelerations and drive forces, and sliders of the drive speed and a parameter, so that a user can try the solver interactively
+  - **notes:** two examples of the kinematic solver in real time with sliders and scopes: kinematicSolverRigidMechanism.py, a four-bar linkage with its drive torque and coupler curve, and kinematicSolverFlexibleMechanism.py, a slider-crank whose flexible rod is compressed by a spring, against a rigid rod
+  - date resolved: **2026-12-07 00:22**, date raised: 2026-12-07
 - **1.14.151** `EXTENSION` `HUGE EFF` `resolved by: Claude-JG` kinematics solver (#1821)
   - description: consider functionality of a kinematic solver; this could be based on a quasi-static solver which utilizes the velocity constraint level and computes unknown velocities for a given configuration; first attempt could be based on finite differences for prescribed incremental motion and resulting incremental coordinates; only possible for systems with DOF=0; alternatively, we could compute velocity coordinates only from the constrained system, which however would only work if all coordinates are constrained
   - **notes:** kinematic solver: mbs.SolveKinematic and exudyn.MainSolverKinematic compute the motion prescribed by drives (constraints with time functions) at the time points of simulationSettings.kinematicSolver - positions by Newton, velocities and accelerations from the time derivatives of the constraints, and the forces of joints and drives with the inertia loads (inverse dynamics); coordinates held by springs or flexible bodies follow their static equilibrium; outputs of sensors and markers as arrays; redundant constraints, velocity-level constraints and degrees of freedom without a drive are refused with the reason

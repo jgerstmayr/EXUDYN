@@ -3041,3 +3041,23 @@ RG4.60 to RG4.69.
 - Raytraced images of the five test models at the start, a third and the end (scratchpad, by a driver that replaces
   SolutionViewer): the slider on the axis with the crank at 120 deg, the mass point on its rod, the robot, the driven
   and the spring-held mass.
+
+<a id="rg13-13-5"></a>
+### RG13.13.5 — two examples of the kinematic solver with scopes and sliders (2026-12-07, #3921)
+
+- #3921 raised as the follow-up of the resolved #1821 for this sub-step.
+- kinematicSolverRigidMechanism.py: a planar crank-rocker four-bar (a, b, c, d = 0.15, 0.5, 0.35, 0.45) of
+  ObjectRigidBody2D bodies with RevoluteJoint2D and gravity, the crank rotation prescribed by a CoordinateConstraint
+  whose angle is integrated piecewise from the speed slider (no jump when the speed changes); sliders crank speed,
+  coupler mass, torsional spring at the rocker; scopes rocker omega and alpha, drive torque (a SensorUserFunction of
+  minus the drive force), coupler curve y over x, also as position trace. 2 Newton iterations per time point.
+- kinematicSolverFlexibleMechanism.py: a planar slider-crank, r = 0.2, the rod 8 ANCFCable2D elements of 0.8 m (EI 2,
+  massPerLength 1) under gravity, a spring pushing the slider towards the crank (compressing the rod); sliders crank
+  speed, EI of all elements, spring stiffness; scopes slider x against the closed form of a rigid rod, drive torque,
+  deflection of the middle node from the chord (-0.06 to -0.11 m). 2.9 Newton iterations per time point.
+- Real time with the window: a PostStepUserFunction sleeps until the wall clock reaches t (the static machinery has
+  no realtime setting); without a window (the test of the examples) 3 s and the slider functions called by SetState.
+- Raytraced images (scratchpad) with the scopes: the four-bar closed at its pins, the coupler point on its trace;
+  the rod pinned to crank and slider (positions checked to coincide), sagging, the slider on its guide. A first run of
+  the image driver without EXUDYN_SUPPRESS_UI_WINDOW_OPEN opened the render window of the rigid example for a few
+  minutes before it was stopped.
