@@ -1537,7 +1537,7 @@ py::object MainSystem::PyInspect(const py::object& itemIndex, const py::object& 
 				if (!object->PotentialEnergyAvailable()) { types &= ~(Index64)OutputVariableType::PotentialEnergy; }
 			}
 			else if (itemType == ItemType::Node) { types = (Index64)data.GetMainNodes()[number]->GetCNode()->GetOutputVariableTypes(); }
-			else { types = (Index64)data.GetMainMarkers()[number]->GetCMarker()->GetOutputVariableTypes(); }
+			else { types = (Index64)data.GetMainMarkers()[number]->GetCMarker()->GetOutputVariableTypes(GetCSystem().GetSystemData()); }
 			return InspectFlags<OutputVariableType>(types);
 		}
 		case InspectType::ObjectType: return InspectFlags<CObjectType>((Index64)object->GetType());

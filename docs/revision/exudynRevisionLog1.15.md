@@ -3061,3 +3061,24 @@ RG4.60 to RG4.69.
   the rod pinned to crank and slider (positions checked to coincide), sagging, the slider on its guide. A first run of
   the image driver without EXUDYN_SUPPRESS_UI_WINDOW_OPEN opened the render window of the rigid example for a few
   minutes before it was stopped.
+
+<a id="rg13-13-3"></a>
+### RG13.13.3 — marker accelerations (2026-12-07, #3922)
+
+- `CMarker::GetAcceleration`: Acceleration and AngularAcceleration of a marker. First design (J qDDot + (dv/dq) qDot
+  from GetVelocity_q for all) was 1e-9 to 1.5e-8 off central differences of the velocities on random states, while
+  the outputs of the rigid body and its node were 1e-11: GetVelocity_q of rigid body nodes is a forward difference. So
+  the body output at the local position (body markers) or the node output (node markers) is taken where it exists, the
+  Jacobian form only for the rest (ground, NodeRigid on a rotation-vector node, MarkerKinematicTreeRigid; current
+  configuration only).
+- Declaring the types statically for all position/orientation markers failed test_itemOutputVariables (declared but
+  not readable for markers on super elements and on bodies without the outputs) and the suite: the types now come
+  from `CMarker::GetOutputVariableTypes(cSystemData)`, used by Inspect and the SensorMarker check; the static
+  GetOutputVariableTypes() is unchanged.
+- markerAccelerationTest.py: a free spinning rigid body (EP, Rxyz, rotation vector) with MarkerBodyRigid and
+  MarkerNodeRigid against body outputs (exact; the sensor equals GetMarkerOutput); a 2D crank in the kinematic
+  solver against a_c + alpha x r - omega^2 r to 2.5e-10; the ground 0; a kinematic tree marker against central
+  differences to 1e-9; refused in the visualization configuration. inspectTest.py 49 -> 50 (the marker lists
+  Acceleration).
+- SensorMarker description and GetMarkerOutput docstring list the accelerations; solver.md names the Acceleration
+  of a point as an output of SolveKinematic.

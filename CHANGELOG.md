@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 151 | 1.14.152 |
+| 1.14 | Parker | 152 | 1.14.153 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.153** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` marker accelerations: Acceleration and AngularAcceleration in GetMarkerOutput and SensorMarker (#3922)
+  - description: The position and rigid markers give OutputVariableType.Acceleration and AngularAcceleration, J qDDot + (dv/dq) qDot from their Jacobians and GetVelocity\_q, in the current configuration - for the kinematic solver (the acceleration of a point of a mechanism) and the implicit solvers; markers whose bodies do not provide dv/dq (flexible bodies) refuse them with the reason
+  - **notes:** marker accelerations: mbs.GetMarkerOutput and SensorMarker give Acceleration and AngularAcceleration of position and rigid markers - the output of the body at the marker position or of the node, else from the Jacobian of the marker and the derivative of its velocity (kinematic trees); mbs.Inspect lists them where the marker provides them
+  - date resolved: **2026-12-07 00:45**, date raised: 2026-12-07
 - **1.14.152** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` two examples of the kinematic solver with scopes and sliders (#3921)
   - description: Follow-up of \#1821: python/Examples/kinematicSolverRigidMechanism.py, a rigid-body mechanism driven at its crank, and python/Examples/kinematicSolverFlexibleMechanism.py, a mechanism with flexible components, both computed by mbs.SolveKinematic, with renderer scopes of positions, velocities, accelerations and drive forces, and sliders of the drive speed and a parameter, so that a user can try the solver interactively
   - **notes:** two examples of the kinematic solver in real time with sliders and scopes: kinematicSolverRigidMechanism.py, a four-bar linkage with its drive torque and coupler curve, and kinematicSolverFlexibleMechanism.py, a slider-crank whose flexible rod is compressed by a spring, against a rigid rod

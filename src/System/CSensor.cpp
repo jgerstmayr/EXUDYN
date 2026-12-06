@@ -407,7 +407,7 @@ void CSensorMarker::GetSensorValues(const CSystemData& cSystemData, Vector& valu
 	else { success = cMarker.GetOutputVariable(cSystemData, parameters.outputVariableType, configuration, values); }
 	if (!success)
 	{
-		SysError("SensorMarker: Error with GetSensorValues; possible reasons: marker values for OutputVariableType::Coordinates / Coordinates_t are only available at current configuration or velocity level not available!");
+		SysError("SensorMarker: Error with GetSensorValues; possible reasons: marker values for OutputVariableType::Coordinates / Coordinates_t are only available at current configuration or velocity level not available; Acceleration and AngularAcceleration only for the markers on bodies and nodes that give them and on kinematic trees");
 	}
 }
 

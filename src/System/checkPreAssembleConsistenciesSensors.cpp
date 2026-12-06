@@ -253,11 +253,12 @@ bool MainSensorMarker::CheckPreAssembleConsistency(const MainSystem& mainSystem,
 	//if (!((EXUstd::IsOfType(cMarker.GetType(), Marker::Position) && (cSensor->GetOutputVariableType() == OutputVariableType::Position || cSensor->GetOutputVariableType() == OutputVariableType::Velocity)) ||
 	//	(EXUstd::IsOfType(cMarker.GetType(), Marker::Orientation) && (cSensor->GetOutputVariableType() == OutputVariableType::Rotation || cSensor->GetOutputVariableType() == OutputVariableType::AngularVelocityLocal)) ||
 	//	(EXUstd::IsOfType(cMarker.GetType(), Marker::Coordinate) && (cSensor->GetOutputVariableType() == OutputVariableType::Coordinates || cSensor->GetOutputVariableType() == OutputVariableType::Coordinates_t))))
-	if (!(EXUstd::IsOfTypeAndNotNone(cMarker.GetOutputVariableTypes(), ItemOutputVariable(cSensor->GetOutputVariableType())) ))
+	const OutputVariableType markerTypes = cMarker.GetOutputVariableTypes(mainSystem.GetCSystem().GetSystemData());
+	if (!(EXUstd::IsOfTypeAndNotNone(markerTypes, ItemOutputVariable(cSensor->GetOutputVariableType())) ))
 	{
 		errorString = STDstring("SensorMarker: OutputVariableType '") + GetOutputVariableTypeString(cSensor->GetOutputVariableType()) + 
 			"' is not available in marker with marker number " + EXUstd::ToString(n)
-			+ AvailableOutputVariables(cMarker.GetOutputVariableTypes());
+			+ AvailableOutputVariables(markerTypes);
 		return false;
 	}
 

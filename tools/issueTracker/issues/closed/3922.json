@@ -1,0 +1,15 @@
+{
+  "number": 3922,
+  "title": "marker accelerations: Acceleration and AngularAcceleration in GetMarkerOutput and SensorMarker",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The position and rigid markers give OutputVariableType.Acceleration and AngularAcceleration, J qDDot + (dv/dq) qDot from their Jacobians and GetVelocity_q, in the current configuration - for the kinematic solver (the acceleration of a point of a mechanism) and the implicit solvers; markers whose bodies do not provide dv/dq (flexible bodies) refuse them with the reason",
+  "dateRaised": "2026-12-07",
+  "deadline": "2027-06-05",
+  "dateResolved": "2026-12-07 00:45",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "marker accelerations: mbs.GetMarkerOutput and SensorMarker give Acceleration and AngularAcceleration of position and rigid markers - the output of the body at the marker position or of the node, else from the Jacobian of the marker and the derivative of its velocity (kinematic trees); mbs.Inspect lists them where the marker provides them",
+  "resolvedInVersion": "1.14.153"
+}

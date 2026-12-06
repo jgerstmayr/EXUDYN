@@ -47,6 +47,15 @@ py::object MainNode::GetOutputVariable(OutputVariableType variableType, Configur
 	}
 }
 
+//! what a marker needs for its accelerations, for the error of an output variable it cannot compute
+STDstring MarkerAccelerationNote(OutputVariableType variableType)
+{
+	if (variableType != OutputVariableType::Acceleration && variableType != OutputVariableType::AngularAcceleration) { return ""; }
+	return "; the accelerations of a marker are those of its body at its local position or of its node, where they give "
+		"them, else computed from the derivative of its velocity by the coordinates (e.g. MarkerKinematicTreeRigid), "
+		"which the other markers do not provide";
+}
+
 //! GetOutputVariable with type and return value; restricted to certain number of types
 py::object MainMarker::GetOutputVariable(const CSystemData& cSystemData, OutputVariableType variableType, ConfigurationType configuration) const
 {
@@ -58,7 +67,8 @@ py::object MainMarker::GetOutputVariable(const CSystemData& cSystemData, OutputV
 	else
 	{
 		PyError(STDstring("Invalid OutputVariableType in MainMarker::GetOutputVariable: '") + GetOutputVariableTypeString(variableType) + 
-			"'; the marker '" + GetName() + "' cannot compute the requested variable type" + OutputVariableOnlyInSensors(variableType), PyErrorType::valueError);
+			"'; the marker '" + GetName() + "' cannot compute the requested variable type" + OutputVariableOnlyInSensors(variableType) +
+			MarkerAccelerationNote(variableType), PyErrorType::valueError);
 		return py::int_(EXUstd::InvalidIndex);
 	}
 }
@@ -93,6 +103,11 @@ bool CMarker::GetOutputVariable(const CSystemData& cSystemData, OutputVariableTy
 			}
 		}
 		return isSuccess;
+	}
+
+	if (variableType == OutputVariableType::Acceleration || variableType == OutputVariableType::AngularAcceleration)
+	{
+		return GetAcceleration(cSystemData, variableType, configuration, value);
 	}
 
 	switch (variableType)
@@ -183,6 +198,103 @@ bool CMarker::GetOutputVariable(const CSystemData& cSystemData, OutputVariableTy
 	}
 
 	return isSuccess;
+}
+
+//! the acceleration or angular acceleration of the marker: the output of its body at its local position or of its
+//! node where they give it; otherwise J qDDot + (dv/dq) qDot from its Jacobian and GetVelocity_q, in the current
+//! configuration (e.g. a kinematic tree); false if neither is available
+bool CMarker::GetAcceleration(const CSystemData& cSystemData, OutputVariableType variableType, ConfigurationType configuration, Vector& value) const
+{
+	const bool translation = (variableType == OutputVariableType::Acceleration);
+	if (!ProvidesAcceleration(cSystemData, variableType)) { return false; }
+
+	Vector3D localPosition;
+	if (EXUstd::IsOfType(GetType(), Marker::Body) && GetLocalPosition(localPosition))
+	{
+		const CObject* object = cSystemData.GetCObjects()[GetObjectNumber()];
+		if (((Index64)object->GetOutputVariableTypes() & (Index64)variableType) != 0)
+		{
+			((const CObjectBody*)object)->GetOutputVariableBody(variableType, localPosition, configuration, value);
+			return true;
+		}
+	}
+	else if (EXUstd::IsOfType(GetType(), Marker::Node) && !EXUstd::IsOfType(GetType(), Marker::Object))
+	{
+		const CNode* node = cSystemData.GetCNodes()[GetNodeNumber()];
+		if (((Index64)node->GetOutputVariableTypes() & (Index64)variableType) != 0)
+		{
+			node->GetOutputVariable(variableType, configuration, value);
+			return true;
+		}
+	}
+	if (configuration != ConfigurationType::Current) { return false; }
+
+	Matrix velocity_q, angularVelocity_q;
+	if (!GetVelocity_q(cSystemData, velocity_q, angularVelocity_q)) { return false; }
+
+	Index markerNumber = EXUstd::InvalidIndex;
+	for (Index i = 0; i < cSystemData.GetCMarkers().NumberOfItems(); i++)
+	{
+		if (cSystemData.GetCMarkers()[i] == this) { markerNumber = i; break; }
+	}
+	if (markerNumber == EXUstd::InvalidIndex) { return false; }
+	ArrayIndex ltg;
+	cSystemData.ComputeMarkerODE2LTGarray(markerNumber, ltg);
+
+	const CSystemState& state = cSystemData.GetCData().currentState;
+	const Index n = ltg.NumberOfItems();
+	Vector3D result(0.);
+	if (n != 0)
+	{
+		if (state.ODE2Coords_t.NumberOfItems() != cSystemData.GetNumberOfCoordinatesODE2() ||
+			state.ODE2Coords_tt.NumberOfItems() != cSystemData.GetNumberOfCoordinatesODE2()) { return false; }
+		MarkerData markerData;
+		ComputeMarkerData(cSystemData, true, markerData);
+		const Matrix& jacobian = translation ? markerData.positionJacobian : markerData.rotationJacobian;
+		const Matrix& jacobian_q = translation ? velocity_q : angularVelocity_q;
+		if (jacobian.NumberOfColumns() != n || jacobian_q.NumberOfColumns() != n) { return false; }
+		for (Index j = 0; j < n; j++)
+		{
+			const Real qDot = state.ODE2Coords_t[ltg[j]];
+			const Real qDDot = state.ODE2Coords_tt[ltg[j]];
+			for (Index i = 0; i < 3; i++) { result[i] += jacobian(i, j)*qDDot + jacobian_q(i, j)*qDot; }
+		}
+	}
+	value.CopyFrom(result);
+	return true;
+}
+
+//! the output variable types with the accelerations, where the marker provides them for its body or node
+OutputVariableType CMarker::GetOutputVariableTypes(const CSystemData& cSystemData) const
+{
+	Index64 ovt = (Index64)GetOutputVariableTypes();
+	for (OutputVariableType type : { OutputVariableType::Acceleration, OutputVariableType::AngularAcceleration })
+	{
+		if (ProvidesAcceleration(cSystemData, type)) { ovt |= (Index64)type; }
+	}
+	return (OutputVariableType)ovt;
+}
+
+//! true if GetAcceleration gives the acceleration or angular acceleration: the body at the local position or the node
+//! gives it, or the marker computes it from GetVelocity_q (ground, rigid body nodes, kinematic trees)
+bool CMarker::ProvidesAcceleration(const CSystemData& cSystemData, OutputVariableType variableType) const
+{
+	const bool translation = (variableType == OutputVariableType::Acceleration);
+	if (!EXUstd::IsOfType(GetType(), translation ? Marker::Position : Marker::Orientation)) { return false; }
+	Vector3D localPosition;
+	if (EXUstd::IsOfType(GetType(), Marker::Body) && GetLocalPosition(localPosition))
+	{
+		const CObject* object = cSystemData.GetCObjects()[GetObjectNumber()];
+		return ((Index64)object->GetOutputVariableTypes() & (Index64)variableType) != 0 ||
+			((Index)object->GetType() & (Index)CObjectType::Ground) != 0;
+	}
+	if (EXUstd::IsOfType(GetType(), Marker::Node) && !EXUstd::IsOfType(GetType(), Marker::Object))
+	{
+		const CNode* node = cSystemData.GetCNodes()[GetNodeNumber()];
+		return ((Index64)node->GetOutputVariableTypes() & (Index64)variableType) != 0 ||
+			((Index)node->GetType() & (Index)Node::RigidBody) != 0;
+	}
+	return EXUstd::IsOfType(GetType(), Marker::KinematicTree);
 }
 
 OutputVariableType CMarker::GetOutputVariableTypes() const

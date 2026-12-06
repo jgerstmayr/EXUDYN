@@ -46,10 +46,14 @@ What the marker provides, which depends on its types; the coordinates only in th
 
 | the marker provides | `outputVariableType` can be |
 |---|---|
-| a position (`MarkerBodyPosition`, `MarkerNodePosition`, ...) | `Position`, `Displacement`, `Velocity` |
-| an orientation (`MarkerBodyRigid`, `MarkerNodeRigid`, ...) | in addition `RotationMatrix`, `Rotation`, `AngularVelocity`, `AngularVelocityLocal`, `HomogeneousTransformation` |
+| a position (`MarkerBodyPosition`, `MarkerNodePosition`, ...) | `Position`, `Displacement`, `Velocity`, `Acceleration` |
+| an orientation (`MarkerBodyRigid`, `MarkerNodeRigid`, ...) | in addition `RotationMatrix`, `Rotation`, `AngularVelocity`, `AngularVelocityLocal`, `AngularAcceleration`, `HomogeneousTransformation` |
 | coordinates (`MarkerNodeCoordinate`, `MarkerNodeCoordinates`, ...) | `Coordinates`, `Coordinates_t` |
 | a relative coordinate of two bodies | `Coordinates`, `Coordinates_t` |
+
+`Acceleration` and `AngularAcceleration` are those of the body at the local position of the marker or of its node,
+where the body or the node gives them; otherwise, e.g. for `MarkerKinematicTreeRigid`, they are computed from the
+Jacobian of the marker and the derivative of its velocity by the coordinates, in the current configuration.
 
 Markers have no output variables of their own, which is why this sensor lists them here.
 

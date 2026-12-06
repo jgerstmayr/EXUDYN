@@ -266,6 +266,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`mainSystemExtensionsTests.py <mainSystemExtensionsTests>` | Test models for mainSystemExtensions |
 | {doc}`mainSystemUserFunctionsTest.py <mainSystemUserFunctionsTest>` | Test of 2 mass-spring-dampers with system-level user functions |
 | {doc}`manualExplicitIntegrator.py <manualExplicitIntegrator>` | ANCF Cable2D cantilever bent with manual explicit integrator |
+| {doc}`markerAccelerationTest.py <markerAccelerationTest>` | The accelerations of markers, OutputVariableType.Acceleration and AngularAcceleration in mbs.GetMarkerOutput and ... |
 | {doc}`markerBeamCurveBeam2DTest.py <markerBeamCurveBeam2DTest>` | MarkerBeamCurve on ObjectBeamGeometricallyExact2D, the curve of the positions of its nodes in the plane: (a) nodes of ... |
 | {doc}`markerBeamCurveBeamsTest.py <markerBeamCurveBeamsTest>` | MarkerBeamCurve on ObjectANCFBeam with 2 and 3 nodes and on ObjectBeamGeometricallyExact: (a) nodes on a half circle, ... |
 | {doc}`markerBeamCurveElementShapeTest.py <markerBeamCurveElementShapeTest>` | MarkerBeamCurve with elementShape=True, the curve of the shapes of the elements: (a) a cable of 8 elements deformed to ... |

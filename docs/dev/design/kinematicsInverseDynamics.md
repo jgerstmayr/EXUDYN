@@ -509,6 +509,13 @@ markers keep their output variable types; asking them for an acceleration raises
 variable type that the marker does not provide. Works in every solver whose state holds $\ddot \qv$ (kinematic and
 implicit solvers; the explicit solvers hold the accelerations of the last stage).
 
+As implemented (RG13.13.3, #3922): a body marker with a local position takes the output of its body at that position
+and a node marker that of its node, where they give it (exact, any configuration); otherwise $\Jm \ddot \qv + (\partial
+\mathbf{v}/\partial \qv)\, \dot \qv$ in the current configuration - ground, rigid body nodes without
+`AngularAcceleration` (rotation vector), `MarkerKinematicTreeRigid` - where `GetVelocity_q` is a forward difference
+(about $10^{-9}$ relative). The declared types depend on the body or node: `CMarker::GetOutputVariableTypes(cSystemData)`
+for `mbs.Inspect` and the check of `SensorMarker`.
+
 ### 9.7 Documentation
 
 - docs/manual/solver.md: a section *Kinematic solver* - what it solves (9.2, steps 1-4 in prose), the degree of freedom,

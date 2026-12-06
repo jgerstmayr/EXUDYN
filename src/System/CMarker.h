@@ -334,6 +334,12 @@ public: //
 	virtual bool GetOutputVariable(const CSystemData& cSystemData, OutputVariableType variableType, ConfigurationType configuration, Vector& value) const;
 
 	virtual OutputVariableType GetOutputVariableTypes() const;
+	//! the output variable types with the accelerations, where the marker provides them for its body or node
+	OutputVariableType GetOutputVariableTypes(const CSystemData& cSystemData) const;
+	//! true if GetAcceleration gives the acceleration (or angular acceleration) of this marker
+	bool ProvidesAcceleration(const CSystemData& cSystemData, OutputVariableType variableType) const;
+	//! the acceleration or angular acceleration of the marker from its body or node, or from its Jacobian and GetVelocity_q; false if not available
+	bool GetAcceleration(const CSystemData& cSystemData, OutputVariableType variableType, ConfigurationType configuration, Vector& value) const;
 
 	//! dimension, which an according connector would have
 	virtual Index GetDimension(const CSystemData& cSystemData) const {

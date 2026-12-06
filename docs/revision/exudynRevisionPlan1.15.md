@@ -120,7 +120,7 @@ when there is more time; RG14 is done by someone else.
   - RG12.77 User items of GenericJoint, HydraulicActuatorSimple, ReevingSystemSprings and ObjectFFRFreducedOrder
 - **RG13** Advanced solvers
   - RG13.11 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
-  - RG13.13 A kinematic solver for constrained systems, evaluated (2 open sub-steps)
+  - RG13.13 A kinematic solver for constrained systems, evaluated (1 open sub-step)
   - RG13.14 Inverse dynamics of constrained systems, evaluated (1 open sub-step)
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
   - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (4 open sub-steps)
@@ -156,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 13 | Advanced solvers |
+| RG13 | OPEN | 12 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 1 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1083,9 +1083,11 @@ Done 2026-12-06: simulationSettings.kinematicSolver (KinematicSolverSettings; ne
 
 Done 2026-12-06: mbs.SolveKinematic with outputs (sensors, markers with variableType, components, names) and the degree-of-freedom check, the user's post-step function kept; velocity-level constraints refused by the solver; the four test models with graphics (failed checks 0); the section Kinematic solver of solver.md and the entry in revisions.md; #1821 resolved. [log](exudynRevisionLog1.15.md#rg13-13-2)
 
-#### **OPEN_RG13.13.3** Marker accelerations: Acceleration and AngularAcceleration in GetMarkerOutput and SensorMarker
+#### **CLOSED_RG13.13.3** Marker accelerations: Acceleration and AngularAcceleration in GetMarkerOutput and SensorMarker
 
-Design note section 9.6 (O4): in CMarker::GetOutputVariable from GetVelocity_q, for the markers that implement it; the other markers raise the error of an output variable type they do not provide. Test markerAccelerationTest. Needs an issue when it starts. C++, about 60 lines.
+Design note section 9.6 (O4): in CMarker::GetOutputVariable from GetVelocity_q, for the markers that implement it; the other markers raise the error of an output variable type they do not provide. Test markerAccelerationTest. #3922. C++, about 60 lines.
+
+Done 2026-12-07: Acceleration and AngularAcceleration of markers from the output of the body at the local position or of the node where they give it (exact), else from the Jacobian and GetVelocity_q (kinematic tree, ground, rotation-vector nodes); the types by CMarker::GetOutputVariableTypes(cSystemData) for Inspect and SensorMarker; markerAccelerationTest.py. [log](exudynRevisionLog1.15.md#rg13-13-3)
 
 #### **OPEN_RG13.13.4** Transmission ratios of SolveKinematic (low priority)
 

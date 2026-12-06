@@ -1488,8 +1488,8 @@ sensors, the solution file (with `solution.file.exportSettings.velocities`, `acc
 and the renderer; the sensors and the solution file write at the first time point after each multiple of their write
 period (`solution.sensors.writePeriod`, `solution.file.writePeriod`, default 0.01 s); the period 0 writes every time
 point. `SolveKinematic(mbs, simulationSettings, outputs=[...])` returns every time point and, for the
-`outputs` - sensor numbers, or dicts with `'marker'` and `'variableType'` of `mbs.GetMarkerOutput` - an array with one
-column per component:
+`outputs` - sensor numbers, or dicts with `'marker'` and `'variableType'` of `mbs.GetMarkerOutput`, e.g. the
+`Acceleration` of a point of a link - an array with one column per component:
 
 ```python
 settings = exu.SimulationSettings()
