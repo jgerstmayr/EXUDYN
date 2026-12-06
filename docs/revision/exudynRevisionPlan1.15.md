@@ -483,6 +483,8 @@ HALTED 2026-11-12 (maintainer): unclear whether it is continued. Python user fun
 
 Its closed sub-steps are in revision2026c step RG5.10.
 
+Maintainer 2026-12-06: paused, probably not before the release 1.15; #3433 deferred until 2027-06-01.
+
 ### **OPEN_RG5.18** Objects compute from the coordinates passed in, measured as a performance step
 
 #2746 (triage 2026-11-26): the measured performance step of revision2026c step RG11.7, with the numerical differentiation of the Jacobians; also what dv/dq of the superelement markers needs (#3215).
@@ -1066,9 +1068,13 @@ Maintainer 2026-11-30: accepted. 2026-11-30: done in solver.py, with a section i
 
 #1821 (triage 2026-11-26): an idea; the inverse kinematics of exudyn.robotics covers the robots.
 
+2026-12-06: evaluated in the design note [kinematicsInverseDynamics.md](../dev/design/kinematicsInverseDynamics.md), with a probe: for degree of freedom 0 the static solver and the initial-acceleration solve of the implicit solver give positions, velocities, accelerations and the multipliers to 1e-10; proposed mbs.SolveKinematic in Python on these calls, one sub-step once decided; decisions 1 to 4 of its section 6 wait for the maintainer.
+
 ### **OPEN_RG13.14** Inverse dynamics of constrained systems, evaluated
 
 #1822 (triage 2026-11-26): an idea; it needs the Lagrange multipliers apart from the AE coordinates.
+
+2026-12-06: evaluated in the same design note: the multipliers of the drive constraints are the actuator forces (collocated); non-collocated actuator loads from one linear solve with the structural constraints; the separation of multipliers and AE coordinates of #1822 is needed only for the forward simulation of servo constraints, not proposed; two sub-steps once decided (collocated drives, actuator loads); decisions 5 and 6 wait for the maintainer.
 
 ### **OPEN_RG13.15** An implicit solver in the local frame, evaluated beside the Lie group integrators
 
