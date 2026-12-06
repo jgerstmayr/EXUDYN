@@ -304,6 +304,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`pardisoSolverTest.py <pardisoSolverTest>` | LinearSolverType.PardisoMKL (#3431) and the workers that sleep during a factorization (#3428) |
 | {doc}`PARTS_ATEs_moving.py <PARTS_ATEs_moving>` | example to simulate moving ATEs of PARTS |
 | {doc}`pendulumFriction.py <pendulumFriction>` | Mathematical pendulum with friction |
+| {doc}`periodicSolutionsTest.py <periodicSolutionsTest>` | exudyn.nonlinearDynamics.PeriodicSolution and ContinuationOfPeriodicSolutions by shooting: the limit cycle of the van ... |
 | {doc}`persistentThreadsTest.py <persistentThreadsTest>` | Persistent threads (#3437): exu.special.solver.multithreading.StartPersistentThreads(4) starts 4 threads, which sleep ... |
 | {doc}`pickleCopyMbs.py <pickleCopyMbs>` | Two rigid bodies, where the first body moves on a straight rail (fixed on ground) and the second is mounted with a ... |
 | {doc}`plotSensorTest.py <plotSensorTest>` | Test model and example for exudyn.plot.PlotSensor, using several sensors and plotting results |

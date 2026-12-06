@@ -409,10 +409,14 @@ The development versions after 1.14.6, which lead to 1.15.
   from one value to the next; `LargestLyapunovExponent` measures the divergence of two neighbouring copies of a model,
   also with constraints and with every solver for them; `ContinuationOfEquilibria` follows the static equilibria over
   a parameter by the pseudo arc length, through limit points such as a snap-through, with the stability and the limit
-  and branch points (buckling) along the branch. `exudyn.signalProcessing.ZeroOneTestForChaos` tells chaotic from
+  and branch points (buckling) along the branch; `PeriodicSolution` finds a periodic solution by shooting, also the
+  limit cycle of an autonomous system with its period, with its Floquet multipliers, and
+  `ContinuationOfPeriodicSolutions` follows it over a parameter, e.g. a frequency response through its folds, with the
+  fold, period-doubling and Neimark-Sacker points along it. `exudyn.signalProcessing.ZeroOneTestForChaos` tells chaotic from
   regular motion by one signal ([bifurcationDiagramTest.py](../../python/TestModels/bifurcationDiagramTest.py),
   [lyapunovExponentTest.py](../../python/TestModels/lyapunovExponentTest.py),
-  [continuationEquilibriaTest.py](../../python/TestModels/continuationEquilibriaTest.py); the example
+  [continuationEquilibriaTest.py](../../python/TestModels/continuationEquilibriaTest.py),
+  [periodicSolutionsTest.py](../../python/TestModels/periodicSolutionsTest.py); the example
   [frictionBeltChaos.py](../../python/Examples/frictionBeltChaos.py) analyses a friction oscillator on a belt).
 
 ### Errors that say more

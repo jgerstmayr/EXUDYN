@@ -2877,3 +2877,30 @@ RG4.60 to RG4.69.
   (0.996) and 1.4 (-0.045), one figure with both (looked at); 28 s. frictionBeltChaosTest.py: Omega 2.3, 1.4, 1.1 -
   1 and 2 distinct points and 273 of 300, K -0.04, -0.05, 0.996, exponents -0.10, -0.19, 0.068; failed checks as the
   result; 3.6 s.
+
+<a id="rg13-17-4"></a>
+### RG13.17.4 — periodic solutions by shooting, Floquet multipliers, their continuation (2026-12-06, #3918)
+
+- `exudyn.nonlinearDynamics.PeriodicSolution(mbs, period, numberOfSteps=200, autonomous=False, phaseComponent=None,
+  ...)`: the unknowns x0 = [ODE2, ODE2_t, ODE1] at t = 0, Newton on Phi_T(x0) - x0 with Phi_T the simulation of
+  numberOfSteps constant steps (automaticStepSize off, so that Phi_T is a smooth map and the multipliers belong to the
+  discrete map); autonomous: T an unknown, the component phaseComponent held at its initial value (default the first
+  velocity). Monodromy matrix by central differences (h = 1e-6 max(1, |x_i|)): forward differences gave the small
+  multiplier of van der Pol (8.6e-4) 4e-4 off, central 1e-9. The sensors are recorded at every step during the runs
+  (`solution.sensors.writePeriod` = 0, set back), the data over the period is returned.
+- `ContinuationOfPeriodicSolutions(mbs, SetParameter, parameterStart, parameterEnd, stepSize, period, ...)`: period a
+  number, a function of the parameter (the excitation frequency) or the initial guess. The arc length of RG13.17.3 is
+  now one `_ArcLength` for a `_StaticSystem` and a `_ShootingSystem` (InitialGuess, metric, Residual, Jacobian,
+  Stability, SpecialType, PointAccepted); stability: the count of the multipliers outside the unit circle (the one at
+  1 of an autonomous system removed), indicator 1 - |mu|; a change is 'limit' where dp/ds turns, otherwise classified
+  by the angle of the multiplier on the circle: 'branch' (+1), 'periodDoubling' (-1), 'NeimarkSacker'.
+- Models with algebraic equations are refused with a message: the perturbed states of the finite differences leave
+  the constraints; shooting with constraints would perturb in the null space as the Lyapunov neighbour does, and
+  needs a consistent correction of x0 in Newton.
+- periodicSolutionsTest.py (all as ObjectGenericODE1 with a symbolic right-hand side): van der Pol mu = 1, 1000 steps -
+  T = 6.66328686106 against 6.66328685932, x max 2.0086198608, the second multiplier 8.59696e-4 against the exp of the
+  periodic trapezoidal integral of mu (1 - x^2), 5 iterations; over mu 1 to 2 the period rises, all stable. Duffing
+  (zeta = 0.05, F = 0.1, beta = 1) over Omega 0.5 to 2: 53 points, folds at 1.2287 and 1.1580 with |mu - 1| < 1e-9,
+  one unstable direction between them, the product of the multipliers against exp(-2 zeta T) to 2e-7 (RK44 with 200
+  steps); beta = 0 against the analytic x0 to 2e-7. Mathieu (zeta = 0.05, Omega = 2): x = 0 gets unstable by period
+  doubling at epsilon = 0.2001 (first order 4 zeta), |mu + 1| 5e-14. 1.5 s.

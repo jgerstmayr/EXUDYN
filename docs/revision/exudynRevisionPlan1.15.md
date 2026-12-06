@@ -123,7 +123,7 @@ when there is more time; RG14 is done by someone else.
   - RG13.13 A kinematic solver for constrained systems, evaluated
   - RG13.14 Inverse dynamics of constrained systems, evaluated
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
-  - RG13.17 Nonlinear dynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions (3 open sub-steps)
+  - RG13.17 Nonlinear dynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions (2 open sub-steps)
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
@@ -156,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 9 | Advanced solvers |
+| RG13 | OPEN | 8 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 1 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1101,9 +1101,11 @@ Design section 3 C: on the static solver, the stability and the limit and branch
 
 Done 2026-12-05: exudyn.nonlinearDynamics.ContinuationOfEquilibria - residual and Jacobian of MainSolverStatic, the derivative by the parameter by a central difference, step size by the Newton iterations, stability in the null space of the constraints, limit and branch points refined on the branch by the regula falsi. continuationEquilibriaTest.py: the shallow two-bar truss (von Mises truss, the discrete shallow arch) analytic to 1e-12 through both limit points, the Euler load of an ANCF column as branch point (2.5e-4 with 8 elements), the imperfect column against the elastica. [log](exudynRevisionLog1.15.md#rg13-17-3)
 
-#### **OPEN_RG13.17.4** Periodic solutions by shooting, Floquet multipliers, their continuation
+#### **CLOSED_RG13.17.4** Periodic solutions by shooting, Floquet multipliers, their continuation
 
 Design section 3 D: the monodromy matrix by finite differences, the multipliers and the bifurcations they show, continuation with the predictor of RG13.17.3; van der Pol, the forced Duffing oscillator.
+
+Done 2026-12-06: exudyn.nonlinearDynamics.PeriodicSolution and ContinuationOfPeriodicSolutions - Newton on Phi_T(x0) - x0 with constant steps, the monodromy matrix by central differences, the period an unknown with a phase condition for autonomous systems; the arc length of RG13.17.3 shared (one _ArcLength for both systems); special points limit, branch, periodDoubling, NeimarkSacker. Models without constraints. periodicSolutionsTest.py: van der Pol period to 2e-9 and its multiplier against the divergence integral to 1e-9, the Duffing frequency response through two folds (multiplier 1 to 1e-9, Liouville), the linear oscillator to 2e-7, the Mathieu period doubling at 0.2001 (4 zeta = 0.2). [log](exudynRevisionLog1.15.md#rg13-17-4)
 
 #### **OPEN_RG13.17.5** Periodic solutions and frequency responses by harmonic balance
 

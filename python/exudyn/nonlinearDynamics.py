@@ -2,8 +2,9 @@
 # This is an EXUDYN python utility library
 #
 # Details:  The analysis of nonlinear dynamics: bifurcation diagrams over a parameter by simulation, the largest
-#           Lyapunov exponent of a model, the continuation of static equilibria by the pseudo arc length; the 0-1 test
-#           for chaos on one signal is in exudyn.signalProcessing.
+#           Lyapunov exponent of a model, the continuation of static equilibria by the pseudo arc length, periodic
+#           solutions by shooting with their Floquet multipliers and their continuation; the 0-1 test for chaos on one
+#           signal is in exudyn.signalProcessing.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-05
@@ -19,7 +20,8 @@ import exudyn.cMath as cMath #the math functions of the C++ code, the same bits 
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'BifurcationDiagram', 'LargestLyapunovExponent', 'ContinuationOfEquilibria',
+    'BifurcationDiagram', 'LargestLyapunovExponent', 'ContinuationOfEquilibria', 'PeriodicSolution',
+    'ContinuationOfPeriodicSolutions',
     ]
 
 
@@ -315,16 +317,26 @@ def _BenettinIntervals(systems, tEnd, interval, stepSize, tTransient, delta0, we
 
 class _StaticSystem:
     """the static residual R(x, parameter) and its Jacobian of an assembled mbs, x = [ODE2, ODE1, AE] of the current
-    configuration, computed by a MainSolverStatic; the load factor is 1 and the constraints are not scaled"""
-    def __init__(self, mbs, SetParameter, simulationSettings):
+    configuration, computed by a MainSolverStatic; the load factor is 1 and the constraints are not scaled; the
+    interface of a system for _ArcLength"""
+    name = 'ContinuationOfEquilibria'
+
+    def __init__(self, mbs, SetParameter, simulationSettings, sensorNumbers):
         self.mbs = mbs
         self.SetParameter = SetParameter
         self.settings = simulationSettings
+        self.sensorNumbers = sensorNumbers
+        self.sensorValues = [] #per accepted point, a list of the values of the sensors
         self.solver = exudyn.MainSolverStatic()
         self.solver.InitializeSolver(mbs, simulationSettings)
         self.n2 = self.solver.GetODE2size()
         self.n1 = self.solver.GetODE1size()
         self.nAE = self.solver.GetAEsize()
+        self.metric = np.r_[np.ones(self.n2 + self.n1), np.zeros(self.nAE)] #the unknowns in the arc length
+
+    def InitialGuess(self):
+        initial = self.mbs.systemData.GetSystemState(exudyn.ConfigurationType.Initial)
+        return np.concatenate([initial[0], initial[2], initial[3]]).astype(float)
 
     def Set(self, x, parameter):
         (n2, n1) = (self.n2, self.n1)
@@ -350,7 +362,7 @@ class _StaticSystem:
         Rp = (self.Residual(x, parameter + h) - self.Residual(x, parameter - h))/(2*h)
         return (J, Rp)
 
-    def UnstableDirections(self, J):
+    def Stability(self, J):
         """the number of eigenvalues with negative real part of the stiffness matrix, in the null space of the
         constraint Jacobian, and the eigenvalues sorted by their real parts"""
         (n2, n1) = (self.n2, self.n1)
@@ -364,6 +376,14 @@ class _StaticSystem:
         values = np.linalg.eigvals(K)
         values = np.sort(values.real)
         return (int(np.sum(values < 0.)), values)
+
+    def SpecialType(self, kind, z):
+        return kind
+
+    def PointAccepted(self, z):
+        self.Set(z[:-1], z[-1])
+        self.sensorValues.append([np.array(self.mbs.GetSensorValues(s, configuration=exudyn.ConfigurationType.Current),
+                                           dtype=float).flatten() for s in self.sensorNumbers])
 
 
 @docmeta(author='Johannes Gerstmayr', date='2026-12-05')
@@ -447,44 +467,57 @@ def ContinuationOfEquilibria(mbs, SetParameter, parameterStart, parameterEnd, st
     simulationSettings.solution.file.write = False
     simulationSettings.solution.sensors.active = False
     try:
-        system = _StaticSystem(mbs, SetParameter, simulationSettings)
-        return _ArcLength(system, parameterStart, parameterEnd, stepSize, maxSteps, minStepSize, maxStepSize,
-                          coordinateScale, tolerance, maxIterations, computeStability, sensorNumbers)
+        system = _StaticSystem(mbs, SetParameter, simulationSettings, sensorNumbers)
+        branch = _ArcLength(system, parameterStart, parameterEnd, stepSize, maxSteps, minStepSize, maxStepSize,
+                            coordinateScale, tolerance, maxIterations, computeStability)
     finally:
         (simulationSettings.staticSolver.useLoadFactor, simulationSettings.staticSolver.stabilizerODE2term,
          simulationSettings.linearSolver.scaleConstraints, simulationSettings.staticSolver.verboseMode,
          simulationSettings.solution.file.write, simulationSettings.solution.sensors.active) = stored
         SetParameter(mbs, parameterStart)
+    (points, n2, nq) = (branch['points'], system.n2, system.n2 + system.n1)
+    return {'parameter': points[:, -1], 'coordinates': points[:, :n2], 'algebraicCoordinates': points[:, nq:-1],
+            'sensorValues': [np.array(v) for v in zip(*system.sensorValues)] if sensorNumbers else [],
+            'unstableDirections': branch['unstableDirections'], 'arcLength': branch['arcLength'],
+            'specialPoints': [{'type': p['type'], 'parameter': p['z'][-1], 'coordinates': p['z'][:n2],
+                               'index': p['index']} for p in branch['specialPoints']]}
+
+
+def _Newton(system, x, p, tolerance, maxIterations):
+    """Newton at the fixed parameter p from x; (x, iterations), or (None, maxIterations) without convergence"""
+    x = np.array(x, dtype=float)
+    mask = system.metric > 0
+    for i in range(maxIterations):
+        (J, Rp) = system.Jacobian(x, p)
+        try:
+            dx = np.linalg.solve(J, system.Residual(x, p))
+        except np.linalg.LinAlgError:
+            break
+        x -= dx
+        if cMath.norm(dx[mask]) <= tolerance*max(1., cMath.norm(x[mask])):
+            return (x, i + 1)
+    return (None, maxIterations)
 
 
 def _ArcLength(system, parameterStart, parameterEnd, stepSize, maxSteps, minStepSize, maxStepSize, coordinateScale,
-               tolerance, maxIterations, computeStability, sensorNumbers):
-    """the steps of ContinuationOfEquilibria"""
-    mbs = system.mbs
-    (n2, n1, nAE) = (system.n2, system.n1, system.nAE)
-    nq = n2 + n1
-    initial = mbs.systemData.GetSystemState(exudyn.ConfigurationType.Initial)
-    x = np.concatenate([initial[0], initial[2], initial[3]]).astype(float)
+               tolerance, maxIterations, computeStability):
+    """the pseudo arc-length continuation of the solutions x of system.Residual(x, p) = 0 over p, with the special
+    points where system.Stability changes its count; system is a _StaticSystem or a _ShootingSystem; returns the points
+    z = [x, p], the counts, the arc lengths and the special points with their z"""
     p = float(parameterStart)
     direction = 1. if parameterEnd >= parameterStart else -1.
-
-    #the first point: Newton at the fixed parameter
-    for i in range(maxIterations):
-        (J, Rp) = system.Jacobian(x, p)
-        dx = np.linalg.solve(J, system.Residual(x, p))
-        x -= dx
-        if cMath.norm(dx[:nq]) <= tolerance*max(1., cMath.norm(x[:nq])):
-            break
-    else:
-        raise ValueError('ContinuationOfEquilibria: no equilibrium at parameterStart = ' + str(p) + ' found by Newton '
-                         'from the initial values')
+    (x, iterations) = _Newton(system, system.InitialGuess(), p, tolerance, maxIterations)
+    if x is None:
+        raise ValueError(system.name + ': no solution at parameterStart = ' + str(p) + ' found by Newton from the '
+                         'initial values')
     (J, Rp) = system.Jacobian(x, p)
     dxdp = -np.linalg.solve(J, Rp)
+    mask = system.metric > 0
     if coordinateScale is None:
-        coordinateScale = cMath.norm(dxdp[:nq])
+        coordinateScale = cMath.norm(dxdp[mask])
         if not coordinateScale > 0:
             coordinateScale = 1.
-    weights = np.concatenate([np.ones(nq)/coordinateScale**2, np.zeros(nAE), [1.]]) #ds^2 = z^T W z, z = [x, p]
+    weights = np.r_[system.metric/coordinateScale**2, 1.] #ds^2 = z^T W z, z = [x, p]
 
     def Normalized(t):
         return t/np.sqrt(t @ (weights*t))
@@ -512,12 +545,13 @@ def _ArcLength(system, parameterStart, parameterEnd, stepSize, maxSteps, minStep
         A = np.block([[J, Rp[:, None]], [(weights*tPrevious)[None, :]]])
         b = np.zeros(len(z)); b[-1] = 1.
         t = Normalized(np.linalg.solve(A, b))
-        (count, values) = system.UnstableDirections(J) if computeStability else (-1, None)
+        (count, values) = system.Stability(J) if computeStability else (-1, None)
         return (t, count, values)
 
     z = np.concatenate([x, [p]])
     t = Normalized(direction*np.concatenate([dxdp, [1.]]))
     (t, count, values) = PointData(z, t)
+    system.PointAccepted(z)
     (points, tangents, arcLengths, counts, eigenvalues) = ([z], [t], [0.], [count], [values])
 
     h = stepSize
@@ -529,11 +563,12 @@ def _ArcLength(system, parameterStart, parameterEnd, stepSize, maxSteps, minStep
             h *= 0.5
             (zNew, iterations) = Corrector(z, t, h)
         if zNew is None:
-            exudyn.diagnostics.Warn('nonlinearDynamics.continuation', 'ContinuationOfEquilibria: Newton failed down to '
+            exudyn.diagnostics.Warn('nonlinearDynamics.continuation', system.name + ': Newton failed down to '
                                     'the step size minStepSize at parameter = ' + str(z[-1]) + '; the branch ends here')
             break
         (t, count, values) = PointData(zNew, t)
         z = zNew
+        system.PointAccepted(z)
         (points, tangents, arcLengths, counts, eigenvalues) = (points + [z], tangents + [t], arcLengths + [arcLengths[-1] + h],
                                                               counts + [count], eigenvalues + [values])
         h = min(maxStepSize, max(minStepSize, h*min(2., max(0.5, 4./iterations)))) #4 iterations as the aim
@@ -572,15 +607,306 @@ def _ArcLength(system, parameterStart, parameterEnd, stepSize, maxSteps, minStep
                 side = 1
             if s1 - s0 <= 1e-10*(arcLengths[k] - arcLengths[k-1]) or g == 0.:
                 break
-        special.append({'type': kind, 'parameter': zs[-1], 'coordinates': zs[:n2], 'index': k})
+        special.append({'type': system.SpecialType(kind, zs), 'z': zs, 'index': k})
 
-    sensorValues = [[] for s in sensorNumbers]
-    for z in points:
-        system.Set(z[:-1], z[-1])
-        for (k, s) in enumerate(sensorNumbers):
-            sensorValues[k].append(np.array(mbs.GetSensorValues(s, configuration=exudyn.ConfigurationType.Current),
-                                            dtype=float).flatten())
-    points = np.array(points)
-    return {'parameter': points[:, -1], 'coordinates': points[:, :n2], 'algebraicCoordinates': points[:, nq:-1],
-            'sensorValues': [np.array(v) for v in sensorValues], 'unstableDirections': np.array(counts),
-            'specialPoints': special, 'arcLength': np.array(arcLengths)}
+    return {'points': np.array(points), 'unstableDirections': np.array(counts), 'arcLength': np.array(arcLengths),
+            'specialPoints': special}
+
+
+class _ShootingSystem:
+    """the shooting residual Phi_T(x0) - x0 of an assembled mbs without constraints: x0 = [ODE2, ODE2_t, ODE1] the
+    state at t = 0, Phi_T the simulation over the period T in numberOfSteps constant steps; for an autonomous system T
+    is an unknown and the component phaseComponent of x0 is held at its initial value, so that the unknowns are
+    y = [x0 without that component, T]; the monodromy matrix dPhi_T/dx0 by central differences; the interface of a
+    system for _ArcLength"""
+    def __init__(self, name, mbs, SetParameter, period, autonomous, phaseComponent, numberOfSteps, simulationSettings,
+                 solverType, sensorNumbers):
+        self.name = name
+        self.mbs = mbs
+        self.SetParameter = SetParameter
+        self.period = period
+        self.autonomous = autonomous
+        self.numberOfSteps = numberOfSteps
+        self.settings = simulationSettings
+        self.solverType = solverType
+        self.sensorNumbers = sensorNumbers
+        self.state = mbs.systemData.GetSystemState(exudyn.ConfigurationType.Initial)
+        if len(self.state[3]) > 0:
+            raise ValueError(name + ': the model has algebraic equations (constraints), which shooting does not '
+                             'support; a model in minimal coordinates, e.g. by ObjectKinematicTree')
+        self.x0 = np.concatenate([self.state[0], self.state[1], self.state[2]]).astype(float)
+        n = len(self.x0)
+        if n == 0:
+            raise ValueError(name + ': the model has no ODE2 or ODE1 coordinates')
+        self.free = np.ones(n, dtype=bool)
+        if autonomous:
+            if phaseComponent is None:
+                phaseComponent = len(self.state[0]) if len(self.state[0]) > 0 else 0 #the first velocity
+            if not 0 <= phaseComponent < n:
+                raise ValueError(name + ': phaseComponent must be in the range 0 to ' + str(n - 1))
+            self.free[phaseComponent] = False
+        self.metric = np.ones(int(np.sum(self.free)) + int(autonomous))
+        self.lastPoint = None #the point (y, p) of the last Jacobian, with its monodromy matrix and sensor data
+        self.points = [] #per accepted point: (x0, T, multipliers, sensor data)
+
+    def InitialGuess(self):
+        y = self.x0[self.free]
+        return np.r_[y, self.period] if self.autonomous else y
+
+    def Split(self, y, p):
+        """the full state x0 and the period of the unknowns y"""
+        x = self.x0.copy()
+        if self.autonomous:
+            x[self.free] = y[:-1]
+            return (x, y[-1])
+        x[self.free] = y
+        return (x, self.period(p) if callable(self.period) else self.period)
+
+    def Flow(self, x, T, p, record=False):
+        """the state after the period T from x at t = 0"""
+        if not T > 0:
+            raise ValueError(self.name + ': the period became ' + str(T) + '; a better initial guess of it')
+        self.SetParameter(self.mbs, p)
+        _SetStateVector(self.mbs, x, self.state)
+        _Simulate(self.mbs, self.settings, self.solverType, 0., T, T/self.numberOfSteps)
+        if record:
+            self.sensorData = [np.array(self.mbs.GetSensorStoredData(s)) for s in self.sensorNumbers]
+        return _StateVector(self.mbs)[0]
+
+    def Residual(self, y, p):
+        (x, T) = self.Split(y, p)
+        return self.Flow(x, T, p) - x
+
+    def Jacobian(self, y, p):
+        (x, T) = self.Split(y, p)
+        end = self.Flow(x, T, p, record=True)
+        n = len(x)
+        M = np.zeros((n, n))
+        for i in range(n):
+            h = 1e-6*max(1., abs(x[i]))
+            (xPlus, xMinus) = (x.copy(), x.copy())
+            xPlus[i] += h
+            xMinus[i] -= h
+            M[:, i] = (self.Flow(xPlus, T, p) - self.Flow(xMinus, T, p))/(2*h)
+        J = (M - np.eye(n))[:, self.free]
+        if self.autonomous:
+            h = 1e-6*T
+            J = np.c_[J, (self.Flow(x, T + h, p) - self.Flow(x, T - h, p))/(2*h)]
+        h = 1e-7*max(1., abs(p))
+        Rp = (self.Residual(y, p + h) - (end - x))/h
+        multipliers = np.linalg.eigvals(M)
+        self.lastPoint = (np.array(y), p, multipliers, self.sensorData)
+        return (J, Rp)
+
+    def Multipliers(self, z):
+        """the Floquet multipliers and the sensor data of the point z = [y, p]"""
+        if self.lastPoint is None or not (np.array_equal(self.lastPoint[0], z[:-1]) and self.lastPoint[1] == z[-1]):
+            self.Jacobian(z[:-1], z[-1])
+        return self.lastPoint[2:]
+
+    def Nontrivial(self, multipliers):
+        """the multipliers without the one at 1 of an autonomous system, which belongs to the shift along the orbit"""
+        if not self.autonomous:
+            return multipliers
+        return np.delete(multipliers, np.argmin(abs(multipliers - 1.)))
+
+    def Stability(self, J):
+        """the number of multipliers outside the unit circle, and 1 - |multiplier| sorted"""
+        values = np.sort(1. - abs(self.Nontrivial(self.lastPoint[2])))
+        return (int(np.sum(values < 0.)), values)
+
+    def SpecialType(self, kind, z):
+        """limit: a multiplier through +1 where the parameter turns back; otherwise by the multiplier on the unit
+        circle: branch at +1, periodDoubling at -1, NeimarkSacker for a complex pair"""
+        if kind == 'limit':
+            return kind
+        multipliers = self.Nontrivial(self.Multipliers(z)[0])
+        angle = abs(np.angle(multipliers[np.argmin(abs(abs(multipliers) - 1.))]))
+        if angle < 0.1:
+            return 'branch'
+        return 'periodDoubling' if angle > np.pi - 0.1 else 'NeimarkSacker'
+
+    def PointAccepted(self, z):
+        (multipliers, sensorData) = self.Multipliers(z)
+        (x, T) = self.Split(z[:-1], z[-1])
+        self.points.append((x, T, multipliers, sensorData))
+
+    def Result(self, z):
+        """the dict of one point z = [y, p]"""
+        (multipliers, sensorData) = self.Multipliers(z)
+        (x, T) = self.Split(z[:-1], z[-1])
+        return {'parameter': z[-1], 'state': x, 'period': T, 'multipliers': multipliers}
+
+
+def _ShootingSettings(simulationSettings):
+    """the settings for the simulations of shooting, and the function that sets back the changed ones"""
+    if simulationSettings is None:
+        simulationSettings = exudyn.SimulationSettings()
+        simulationSettings.solution.file.write = False
+        simulationSettings.timeIntegration.verboseMode = 0
+    (it, solution) = (simulationSettings.timeIntegration, simulationSettings.solution)
+    stored = (it.automaticStepSize, solution.sensors.writePeriod)
+    it.automaticStepSize = False #a smooth map Phi_T: the same steps for every simulation
+    solution.sensors.writePeriod = 0. #the sensors at every step
+    def Restore():
+        (it.automaticStepSize, solution.sensors.writePeriod) = stored
+    return (simulationSettings, Restore)
+
+
+@docmeta(author='Johannes Gerstmayr', date='2026-12-06')
+def PeriodicSolution(mbs, period, numberOfSteps=200, autonomous=False, phaseComponent=None, tolerance=1e-10,
+                     maxIterations=20, sensorNumbers=[], simulationSettings=None,
+                     solverType=exudyn.DynamicSolverType.RK44):
+    """a periodic solution of a model by shooting, and its stability by the Floquet multipliers: the state x0 at t = 0
+    for which the simulation over one period T ends in x0 again, found by Newton on Phi_T(x0) - x0 = 0; Phi_T is the
+    simulation of numberOfSteps constant steps, its Jacobian by x0, the monodromy matrix, is computed by central
+    differences, two simulations per state coordinate
+
+    The state is [ODE2, ODE2_t, ODE1]; models with algebraic equations (constraints) are not supported. A periodically
+    excited model (the excitation in time starts at t = 0) has the period of its excitation, or a multiple of it for a
+    subharmonic solution. For an autonomous system (a self-excited oscillation, a limit cycle) the period is an
+    unknown, and the component phaseComponent of the state is held at its value in the initial values (the phase
+    condition), so that the orbit must pass this value, e.g. the velocity 0 at a maximum of the position. The Floquet
+    multipliers are the eigenvalues of the monodromy matrix: the solution is stable if all lie inside the unit circle;
+    an autonomous system has one multiplier at 1, which is not counted. The matrices are dense and every Newton step
+    costs two simulations per state coordinate: for models up to some tens of states. Nonsmooth models (impacts,
+    friction with sticking) give a monodromy matrix only with care at the switching points.
+
+    Args:
+        mbs: the assembled MainSystem; its initial values are the initial guess of x0; they are set back at the end
+        period: the period, or for autonomous=True its initial guess
+        numberOfSteps: the steps per period; Phi_T is a map of these steps, so the solution has the error of the
+            integrator with this step size
+        autonomous: True for a system without excitation in time: the period is an unknown
+        phaseComponent: for autonomous=True, the index of the state component held fixed; None: the first ODE2
+            velocity, or the first ODE1 coordinate without ODE2 coordinates
+        tolerance: Newton converged if its step is below tolerance times the norm of the unknowns (1 at least)
+        maxIterations: the most Newton iterations
+        sensorNumbers: sensors with storeInternal=True; their stored data over the period of the solution is returned
+        simulationSettings: exu.SimulationSettings for the solver; the start time, end time, number of steps,
+            automaticStepSize and solution.sensors.writePeriod (0, every step) are set here and set back afterwards;
+            None: default settings, no solution file
+        solverType: an exudyn.DynamicSolverType; default RK44, accurate for smooth models
+
+    Returns:
+        :dict: 'state': x0, the state [ODE2, ODE2_t, ODE1] at t = 0; 'period': T; 'multipliers': the Floquet
+            multipliers (complex numpy array); 'stable': True if all multipliers (without the one at 1 of an autonomous
+            system) lie inside the unit circle; 'iterations': the Newton iterations; 'sensorValues': for each sensor of
+            sensorNumbers its stored data over the period, rows [t, values...]
+
+    Example:
+        #the limit cycle of a van der Pol oscillator; the initial values near the cycle, with the velocity 0
+        result = exudyn.nonlinearDynamics.PeriodicSolution(mbs, period=6.5, numberOfSteps=500, autonomous=True)
+        print(result['period'], result['multipliers'])
+    """
+    if not mbs.systemIsConsistent:
+        raise ValueError('PeriodicSolution: mbs is not assembled; call mbs.Assemble() first')
+    (simulationSettings, Restore) = _ShootingSettings(simulationSettings)
+    initial = mbs.systemData.GetSystemState(exudyn.ConfigurationType.Initial)
+    try:
+        system = _ShootingSystem('PeriodicSolution', mbs, lambda mbs, p: None, period, autonomous, phaseComponent,
+                                 numberOfSteps, simulationSettings, solverType, sensorNumbers)
+        (y, iterations) = _Newton(system, system.InitialGuess(), 0., tolerance, maxIterations)
+        if y is None:
+            raise ValueError('PeriodicSolution: Newton did not converge in ' + str(maxIterations) + ' iterations; a '
+                             'better initial guess of the state (initial values) or of the period')
+        z = np.r_[y, 0.]
+        result = system.Result(z)
+        (multipliers, sensorData) = system.Multipliers(z)
+    finally:
+        Restore()
+        mbs.systemData.SetSystemState(initial, exudyn.ConfigurationType.Initial)
+    result.pop('parameter')
+    result['stable'] = bool(np.all(abs(system.Nontrivial(multipliers)) < 1.))
+    result['iterations'] = iterations
+    result['sensorValues'] = sensorData
+    return result
+
+
+@docmeta(author='Johannes Gerstmayr', date='2026-12-06')
+def ContinuationOfPeriodicSolutions(mbs, SetParameter, parameterStart, parameterEnd, stepSize, period,
+                                    numberOfSteps=200, autonomous=False, phaseComponent=None, maxSteps=1000,
+                                    minStepSize=None, maxStepSize=None, coordinateScale=None, tolerance=1e-10,
+                                    maxIterations=12, sensorNumbers=[], simulationSettings=None,
+                                    solverType=exudyn.DynamicSolverType.RK44):
+    """the branch of periodic solutions of a model over a parameter, by shooting (see PeriodicSolution) and the pseudo
+    arc length (see ContinuationOfEquilibria), e.g. the frequency response of a nonlinear oscillator through its fold
+    points; along the branch the Floquet multipliers, and the special points where one of them crosses the unit circle
+
+    The unknowns are the state x0 at t = 0, for an autonomous system also the period. The special points are located
+    between two points of the branch as in ContinuationOfEquilibria and are of the types: 'limit', a multiplier
+    through +1 where the parameter turns back (the jump of a frequency response); 'branch', a multiplier through +1
+    where it goes on (a symmetry breaking); 'periodDoubling', a multiplier through -1, where a solution of twice the
+    period branches off; 'NeimarkSacker', a complex pair through the unit circle, where a quasi-periodic motion starts.
+    The branches that start at these points are not followed.
+
+    Args:
+        mbs: the assembled MainSystem; its initial values are the initial guess of the first periodic solution; they
+            are set back at the end
+        SetParameter: a function SetParameter(mbs, value) that sets the parameter in the model, e.g. by
+            mbs.symbolicVariables.Set('Omega', value) for a symbolic user function, or a value that a Python user
+            function reads from mbs.variables
+        parameterStart: the parameter of the first point, a periodic solution found by Newton from the initial values
+        parameterEnd: the branch is followed until the parameter passes this value (at its side of parameterStart)
+        stepSize: the first step of the arc length, in units of the parameter
+        period: the period: a number, or a function period(parameter) if the parameter changes it, e.g.
+            lambda Omega: 2*np.pi/Omega for the excitation frequency; for autonomous=True the initial guess
+        numberOfSteps: the steps per period
+        autonomous: True for a system without excitation in time: the period is an unknown
+        phaseComponent: for autonomous=True, the index of the state component held at its initial value, see
+            PeriodicSolution
+        maxSteps, minStepSize, maxStepSize, coordinateScale, tolerance, maxIterations: as in ContinuationOfEquilibria;
+            the coordinates in the arc length are x0 and, for an autonomous system, the period
+        sensorNumbers: sensors with storeInternal=True; their stored data over the period at each point is returned
+        simulationSettings: exu.SimulationSettings for the solver; the start time, end time, number of steps,
+            automaticStepSize and solution.sensors.writePeriod (0, every step) are set here and set back afterwards;
+            None: default settings, no solution file
+        solverType: an exudyn.DynamicSolverType; default RK44
+
+    Returns:
+        :dict: 'parameter': the parameter at the points (numpy array); 'states': the state x0 [ODE2, ODE2_t, ODE1],
+            one row per point; 'period': the period per point; 'multipliers': the Floquet multipliers, one row per
+            point; 'unstableDirections': the number of multipliers outside the unit circle per point; 'specialPoints':
+            a list of dicts with 'type', 'parameter', 'state', 'period', 'multipliers' and 'index' (the point after
+            it); 'arcLength': the arc length at the points; 'sensorValues': for each sensor of sensorNumbers a list
+            with its stored data over the period per point, rows [t, values...]
+
+    Example:
+        #the frequency response of a Duffing oscillator, the excitation frequency a symbolic variable 'Omega'
+        def SetOmega(mbs, value):
+            mbs.symbolicVariables.Set('Omega', value)
+        result = exudyn.nonlinearDynamics.ContinuationOfPeriodicSolutions(mbs, SetOmega, 0.5, 2., stepSize=0.05,
+                                        period=lambda Omega: 2*np.pi/Omega, sensorNumbers=[sensor])
+        amplitude = [np.max(abs(data[:, 1])) for data in result['sensorValues'][0]]
+        plt.plot(result['parameter'], amplitude)
+    """
+    if stepSize <= 0:
+        raise ValueError('ContinuationOfPeriodicSolutions: stepSize must be positive')
+    if minStepSize is None:
+        minStepSize = 1e-4*stepSize
+    if maxStepSize is None:
+        maxStepSize = 10*stepSize
+    if not mbs.systemIsConsistent:
+        raise ValueError('ContinuationOfPeriodicSolutions: mbs is not assembled; call mbs.Assemble() first')
+    (simulationSettings, Restore) = _ShootingSettings(simulationSettings)
+    initial = mbs.systemData.GetSystemState(exudyn.ConfigurationType.Initial)
+    try:
+        system = _ShootingSystem('ContinuationOfPeriodicSolutions', mbs, SetParameter, period, autonomous,
+                                 phaseComponent, numberOfSteps, simulationSettings, solverType, sensorNumbers)
+        branch = _ArcLength(system, parameterStart, parameterEnd, stepSize, maxSteps, minStepSize, maxStepSize,
+                            coordinateScale, tolerance, maxIterations, True)
+        special = []
+        for p in branch['specialPoints']:
+            point = system.Result(p['z'])
+            point.update({'type': p['type'], 'index': p['index']})
+            special.append(point)
+    finally:
+        Restore()
+        mbs.systemData.SetSystemState(initial, exudyn.ConfigurationType.Initial)
+        SetParameter(mbs, parameterStart)
+    return {'parameter': branch['points'][:, -1], 'states': np.array([p[0] for p in system.points]),
+            'period': np.array([p[1] for p in system.points]),
+            'multipliers': np.array([p[2] for p in system.points]),
+            'unstableDirections': branch['unstableDirections'], 'specialPoints': special,
+            'arcLength': branch['arcLength'],
+            'sensorValues': [[p[3][k] for p in system.points] for k in range(len(sensorNumbers))]}
