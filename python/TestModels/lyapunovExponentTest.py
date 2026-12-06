@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  exudyn.nonlinearDynamics.LargestLyapunovExponent and exudyn.signalProcessing.ZeroOneTestForChaos:
+# Details:  exudyn.analysis.nonlinear.LargestLyapunovExponent and exudyn.signalProcessing.ZeroOneTestForChaos:
 #           the Lorenz system (ODE1, sigma=10, rho=28, b=8/3) with its exponent 0.906 and K near 1; a damped
 #           oscillator, whose exponent is -d/(2m), with the weights that scale positions and velocities; a double
 #           pendulum of two mass points on distance constraints, regular at small swings (exponent about 0, K near 0)
@@ -17,7 +17,7 @@
 
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
-from exudyn.nonlinearDynamics import LargestLyapunovExponent
+from exudyn.analysis import LargestLyapunovExponent
 from exudyn.signalProcessing import ZeroOneTestForChaos
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np

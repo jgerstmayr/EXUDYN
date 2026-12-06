@@ -7,7 +7,7 @@ checked before anything is implemented.
 
 | part | state | plan |
 |---|---|---|
-| section 3, `analysis.nonlinear` | exists as `exudyn.nonlinearDynamics`; its methods in [nonlinearDynamicsTools.md](nonlinearDynamicsTools.md) | RG13.18.1 renames it before the release 1.15 |
+| section 3, `analysis.nonlinear` | exists (RG13.17, renamed from `exudyn.nonlinearDynamics` by RG13.18.1); its methods in [nonlinearDynamicsTools.md](nonlinearDynamicsTools.md) | done |
 | section 4, `analysis.modal` | designed; taken over from FEMredesign.md L9 | with L9 (RG15.3) or with RG13.18.5, whichever comes first (decision 7) |
 | section 5, linear analysis | designed, **not planned**: started only when the maintainer decides | RG13.18.3 |
 | section 6, ride comfort | designed, **not planned**: started only when the maintainer decides | RG13.18.4 |
@@ -52,7 +52,7 @@ python/exudyn/analysis/
 ```
 
 - `from exudyn.analysis import HarmonicBalance` and `import exudyn.analysis.nonlinear as nl` both work.
-- `exudyn.utilities` does not import the package, as it does not import `nonlinearDynamics` today.
+- `exudyn.utilities` does not import the package, as it did not import `nonlinearDynamics`.
 - `__init__.py` imports every module, so importing the package must be cheap: scipy is imported at the point of use
   (CLAUDE.md rule 6), as in `nonlinear.py`.
 - The documentation has one page per module, generated through the file list of `tools/generators/utilityDocsModel.py`,
@@ -100,8 +100,7 @@ python/exudyn/analysis/
 
 ## 3. analysis.nonlinear (exists)
 
-Implemented in RG13.17, documented in `docs/generated/pythonUtilities/nonlinearDynamics.md` (after RG13.18.1 the
-page of `analysis.nonlinear`); the methods and their decisions are in
+Implemented in RG13.17, documented in `docs/generated/pythonUtilities/analysis.nonlinear.md`; the methods and their decisions are in
 [nonlinearDynamicsTools.md](nonlinearDynamicsTools.md).
 
 | function | result |
@@ -574,8 +573,8 @@ the first harmonic and the harmonic coefficients for `'harmonicBalance'`), `'out
 
 | # | question | options | recommendation |
 |---|---|---|---|
-| 1 | names of the new functions | (a) `Compute...`, as solver.py, signalProcessing and the names proposed so far; (b) nouns, as `nonlinear.py` (`FrequencyResponse`, `CampbellDiagram`); (c) (a) and `nonlinear.py` renamed to `Compute...` in RG13.18.1, while it is unreleased | **(a)**: the nonlinear names name what is found (a diagram, a solution) and stay |
-| 2 | results | (a) dicts with fixed keys; (b) lists, as `ComputeLinearizedSystem`; (c) (a), and the two tuples of `nonlinear.py` changed to dicts in RG13.18.1 | **(a)**, the tuples stay (unpacked in two names) |
+| 1 | names of the new functions | (a) `Compute...`, as solver.py, signalProcessing and the names proposed so far; (b) nouns, as `nonlinear.py` (`FrequencyResponse`, `CampbellDiagram`); (c) (a) and `nonlinear.py` renamed to `Compute...` before the release, while it is unreleased | **(a)**: the nonlinear names name what is found (a diagram, a solution) and stay |
+| 2 | results | (a) dicts with fixed keys; (b) lists, as `ComputeLinearizedSystem`; (c) (a), and the two tuples of `nonlinear.py` changed to dicts before the release | **(a)**, the tuples stay (unpacked in two names) |
 | 3 | units | (a) Hz for `frequencies`, rad/s for speeds and for $\omega$ of `nonlinear.py`, the unit in the name or docstring; (b) rad/s everywhere | **(a)**: spectra and Campbell diagrams are read in Hz, as `ComputeFFT` |
 | 4 | inputs and outputs | (a) list of dicts with a bare item number as shortcut (2.2); (b) parallel lists (`inputLoads`, `outputSensors`, `outputComponents`, `outputDerivative`) | **(a)**: one entry per channel, extensible by keys (prescribed motions later), no parallel lists |
 | 5 | place of `ComputeLinearStateSpace` | (a) `mbs.ComputeLinearStateSpace` in solver.py; (b) `analysis.linear` | **(a)**: the matrices of one state, beside `ComputeLinearizedSystem` |
@@ -590,8 +589,7 @@ the first harmonic and the harmonic coefficients for `'harmonicBalance'`), `'out
 
 ## 11. Steps
 
-- **RG13.18.1** - the rename, before the release 1.15. It is independent of the decisions; with decision 1(c) or
-  2(c) it also renames or changes the nonlinear functions.
+- **RG13.18.1** - the rename, done 2026-12-06.
 - **RG13.18.2** - this note; closed with the decisions of section 10.
 - **Modal tools** (section 4) - a sub-step of RG13.18.5, or of RG15.3 with L9 (decision 7).
 - **RG13.18.3, RG13.18.4** - designed here, not planned; started only when the maintainer decides.

@@ -1,6 +1,6 @@
 {
   "number": 3918,
-  "title": "exudyn.nonlinearDynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions by shooting and harmonic balance",
+  "title": "exudyn.analysis.nonlinear: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions by shooting and harmonic balance",
   "author": "Claude-JG",
   "status": "RESOLVED",
   "type": "EXTENSION",
@@ -10,6 +10,6 @@
   "deadline": "2027-06-03",
   "dateResolved": "2026-12-06 12:38",
   "resolvedAuthor": "Claude-JG",
-  "releaseNotes": "New module exudyn.nonlinearDynamics for the analysis of nonlinear dynamics: BifurcationDiagram by simulation in a Poincare section; LargestLyapunovExponent, also for constrained models, and ZeroOneTestForChaos in exudyn.signalProcessing; ContinuationOfEquilibria by the pseudo arc length through limit points, with the static or the dynamic stability, limit, branch and Hopf points; FirstLyapunovCoefficient at Hopf points from the exact derivatives of a symbolic system; PeriodicSolution and ContinuationOfPeriodicSolutions by shooting, HarmonicBalance and ContinuationOfHarmonicBalance, also with constraints, with the Floquet multipliers and the fold, period-doubling and Neimark-Sacker points; the example frictionBeltChaos.py.",
+  "releaseNotes": "New package exudyn.analysis of the analysis methods, with the module exudyn.analysis.nonlinear for the analysis of nonlinear dynamics: BifurcationDiagram by simulation in a Poincare section; LargestLyapunovExponent, also for constrained models, and ZeroOneTestForChaos in exudyn.signalProcessing; ContinuationOfEquilibria by the pseudo arc length through limit points, with the static or the dynamic stability, limit, branch and Hopf points; FirstLyapunovCoefficient at Hopf points from the exact derivatives of a symbolic system; PeriodicSolution and ContinuationOfPeriodicSolutions by shooting, HarmonicBalance and ContinuationOfHarmonicBalance, also with constraints, with the Floquet multipliers and the fold, period-doubling and Neimark-Sacker points; the example frictionBeltChaos.py.",
   "resolvedInVersion": "1.14.149"
 }

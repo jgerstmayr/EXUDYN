@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN python utility library
 #
-# Details:  The analysis of nonlinear dynamics: bifurcation diagrams over a parameter by simulation, the largest
+# Details:  The module nonlinear of exudyn.analysis, the analysis of nonlinear dynamics: bifurcation diagrams over a parameter by simulation, the largest
 #           Lyapunov exponent of a model, the continuation of static equilibria by the pseudo arc length with their
 #           limit, branch and Hopf points and the first Lyapunov coefficient of a symbolic system, periodic solutions
 #           by shooting and by harmonic balance with their Floquet multipliers and their continuation; the 0-1 test for
@@ -114,7 +114,7 @@ def BifurcationDiagram(mbs, SetParameter, values, sensorNumber, tTransient, tRec
         def SetForce(mbs, value):
             mbs.variables['F'] = value
         T = 2*np.pi/1.2 #the period of the excitation
-        (F, x) = exudyn.nonlinearDynamics.BifurcationDiagram(mbs, SetForce, np.linspace(0.2, 0.5, 31), sensorNumber,
+        (F, x) = exudyn.analysis.nonlinear.BifurcationDiagram(mbs, SetForce, np.linspace(0.2, 0.5, 31), sensorNumber,
                                                              tTransient=100*T, tRecord=30*T, stepSize=T/100,
                                                              sectionPeriod=T)
     """
@@ -249,7 +249,7 @@ def LargestLyapunovExponent(CreateModel, tEnd, interval, stepSize, tTransient=0.
     Example:
         def CreateModel(mbs):
             ...  #items of the model
-        (exponent, times, estimates) = exudyn.nonlinearDynamics.LargestLyapunovExponent(CreateModel, tEnd=200,
+        (exponent, times, estimates) = exudyn.analysis.nonlinear.LargestLyapunovExponent(CreateModel, tEnd=200,
                                                                         interval=0.5, stepSize=0.005, tTransient=10)
     """
     if simulationSettings is None:
@@ -522,7 +522,7 @@ def ContinuationOfEquilibria(mbs, SetParameter, parameterStart, parameterEnd, st
         #a load F on the apex of a shallow truss, by mbs.SetLoadParameter
         def SetForce(mbs, value):
             mbs.SetLoadParameter(load, 'loadVector', [0, -value, 0])
-        result = exudyn.nonlinearDynamics.ContinuationOfEquilibria(mbs, SetForce, 0., 2000., stepSize=50.)
+        result = exudyn.analysis.nonlinear.ContinuationOfEquilibria(mbs, SetForce, 0., 2000., stepSize=50.)
         print(result['specialPoints'])  #the limit points of the snap-through
         plt.plot(-result['coordinates'][:, 1], result['parameter'])
     """
@@ -558,7 +558,7 @@ def _FirstLyapunovCoefficient(mbs, coordinates, caller):
     try:
         system = SymbolicSystem(mbs, composeSystem=False)
     except (ValueError, TypeError) as error:
-        exudyn.diagnostics.Warn('nonlinearDynamics.lyapunovCoefficient', caller + ': no first Lyapunov coefficient, '
+        exudyn.diagnostics.Warn('analysis.lyapunovCoefficient', caller + ': no first Lyapunov coefficient, '
                                 'as exudyn.symbolics.SymbolicSystem cannot write the model as equations: ' + str(error))
         return None
     return _HopfNormalForm(system, mbs, coordinates)
@@ -661,7 +661,7 @@ def FirstLyapunovCoefficient(mbs, coordinates=None):
 
     Example:
         #x_tt - (mu + beta x^2) x_t + x = 0 at mu = 0: l1 = beta/4
-        result = exudyn.nonlinearDynamics.FirstLyapunovCoefficient(mbs)
+        result = exudyn.analysis.nonlinear.FirstLyapunovCoefficient(mbs)
         print(result['type'], result['coefficient'])
     """
     from exudyn.symbolics.systemModel import SymbolicSystem
@@ -754,7 +754,7 @@ def _ArcLength(system, parameterStart, parameterEnd, stepSize, maxSteps, minStep
             h *= 0.5
             (zNew, iterations) = Corrector(z, t, h)
         if zNew is None:
-            exudyn.diagnostics.Warn('nonlinearDynamics.continuation', system.name + ': Newton failed down to '
+            exudyn.diagnostics.Warn('analysis.continuation', system.name + ': Newton failed down to '
                                     'the step size minStepSize at parameter = ' + str(z[-1]) + '; the branch ends here')
             break
         (t, count, values) = PointData(zNew, t)
@@ -992,7 +992,7 @@ def PeriodicSolution(mbs, period, numberOfSteps=200, autonomous=False, phaseComp
 
     Example:
         #the limit cycle of a van der Pol oscillator; the initial values near the cycle, with the velocity 0
-        result = exudyn.nonlinearDynamics.PeriodicSolution(mbs, period=6.5, numberOfSteps=500, autonomous=True)
+        result = exudyn.analysis.nonlinear.PeriodicSolution(mbs, period=6.5, numberOfSteps=500, autonomous=True)
         print(result['period'], result['multipliers'])
     """
     if not mbs.systemIsConsistent:
@@ -1071,7 +1071,7 @@ def ContinuationOfPeriodicSolutions(mbs, SetParameter, parameterStart, parameter
         #the frequency response of a Duffing oscillator, the excitation frequency a symbolic variable 'Omega'
         def SetOmega(mbs, value):
             mbs.symbolicVariables.Set('Omega', value)
-        result = exudyn.nonlinearDynamics.ContinuationOfPeriodicSolutions(mbs, SetOmega, 0.5, 2., stepSize=0.05,
+        result = exudyn.analysis.nonlinear.ContinuationOfPeriodicSolutions(mbs, SetOmega, 0.5, 2., stepSize=0.05,
                                         period=lambda Omega: 2*np.pi/Omega, sensorNumbers=[sensor])
         amplitude = [np.max(abs(data[:, 1])) for data in result['sensorValues'][0]]
         plt.plot(result['parameter'], amplitude)
@@ -1381,7 +1381,7 @@ def HarmonicBalance(mbs, frequency, numberOfHarmonics=5, numberOfSamples=None, a
 
     Example:
         #the Duffing oscillator at the excitation frequency 1.2, 5 harmonics
-        result = exudyn.nonlinearDynamics.HarmonicBalance(mbs, frequency=1.2)
+        result = exudyn.analysis.nonlinear.HarmonicBalance(mbs, frequency=1.2)
         print(result['amplitudes'][1])  #the amplitude of the first harmonic
     """
     name = 'HarmonicBalance'
@@ -1470,7 +1470,7 @@ def ContinuationOfHarmonicBalance(mbs, SetParameter, parameterStart, parameterEn
         #the frequency response of a Duffing oscillator, the excitation frequency a symbolic variable 'Omega'
         def SetOmega(mbs, value):
             mbs.symbolicVariables.Set('Omega', value)
-        result = exudyn.nonlinearDynamics.ContinuationOfHarmonicBalance(mbs, SetOmega, 0.5, 2., stepSize=0.05,
+        result = exudyn.analysis.nonlinear.ContinuationOfHarmonicBalance(mbs, SetOmega, 0.5, 2., stepSize=0.05,
                                                                        frequency=lambda Omega: Omega)
         plt.plot(result['parameter'], result['amplitudes'][:, 1, 0])  #the first harmonic of coordinate 0
     """

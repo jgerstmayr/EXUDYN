@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  Hopf points of exudyn.nonlinearDynamics.ContinuationOfEquilibria with dynamicStability, and the first
+# Details:  Hopf points of exudyn.analysis.nonlinear.ContinuationOfEquilibria with dynamicStability, and the first
 #           Lyapunov coefficient from the exact third derivatives of the symbolic system (FirstLyapunovCoefficient):
 #           a Rayleigh-van der Pol oscillator with a supercritical and a subcritical Hopf point against the analytic
 #           coefficient beta/4, and a block on a moving belt with a Stribeck friction curve, whose falling part excites
@@ -18,7 +18,7 @@
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn.advancedUtilities import CreateSymbolicUserFunction
-from exudyn.nonlinearDynamics import ContinuationOfEquilibria, FirstLyapunovCoefficient, PeriodicSolution
+from exudyn.analysis import ContinuationOfEquilibria, FirstLyapunovCoefficient, PeriodicSolution
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
 esym = exu.symbolic

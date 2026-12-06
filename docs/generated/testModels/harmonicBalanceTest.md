@@ -10,7 +10,7 @@ You can view and download this file on Github: [harmonicBalanceTest.py](https://
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  exudyn.nonlinearDynamics.HarmonicBalance and ContinuationOfHarmonicBalance: the linear oscillator against
+# Details:  exudyn.analysis.nonlinear.HarmonicBalance and ContinuationOfHarmonicBalance: the linear oscillator against
 #           its analytic solution; the frequency response of the forced Duffing oscillator through its two folds
 #           against shooting, with the stability by the Floquet multipliers; a forced pendulum as a mass point on a
 #           distance constraint - the constraint and its Lagrange multiplier balanced with the motion - against
@@ -27,7 +27,7 @@ You can view and download this file on Github: [harmonicBalanceTest.py](https://
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn.advancedUtilities import CreateSymbolicUserFunction
-from exudyn.nonlinearDynamics import (HarmonicBalance, ContinuationOfHarmonicBalance, PeriodicSolution,
+from exudyn.analysis import (HarmonicBalance, ContinuationOfHarmonicBalance, PeriodicSolution,
                                       ContinuationOfPeriodicSolutions)
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np

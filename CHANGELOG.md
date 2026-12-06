@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 148 | 1.14.149 |
+| 1.14 | Parker | 149 | 1.14.150 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,9 +31,13 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
-- **1.14.149** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.nonlinearDynamics: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions by shooting and harmonic balance (#3918)
+- **1.14.150** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.analysis: a package for analysis methods, exudyn.nonlinearDynamics renamed to exudyn.analysis.nonlinear before the release (#3920)
+  - description: The methods that analyse what a model does in general - nonlinear dynamics, and later the linear state space, frequency response, PSD response, ISO 2631 comfort and rotordynamics - get one package exudyn.analysis with a module per kind of analysis, beside solver (the motion), processing (repeated runs) and signalProcessing (signals). exudyn.nonlinearDynamics, new in 1.15 and not yet released, becomes exudyn.analysis.nonlinear without a deprecated alias; the public functions are also importable from exudyn.analysis.
+  - **notes:** New package exudyn.analysis for the analysis methods of a model, one module per kind of analysis; the analysis of nonlinear dynamics is its module exudyn.analysis.nonlinear, and its functions are also importable from exudyn.analysis (from exudyn.analysis import HarmonicBalance).
+  - date resolved: **2026-12-06 22:01**, date raised: 2026-12-06
+- **1.14.149** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.analysis.nonlinear: bifurcation diagrams, the largest Lyapunov exponent, continuation, periodic solutions by shooting and harmonic balance (#3918)
   - description: A new optional module exudyn.nonlinearDynamics (numpy, scipy where available) for the analysis of nonlinear dynamics of multibody models: bifurcation diagrams by simulation, the largest Lyapunov exponent and the 0-1 test for chaos, the continuation of equilibria by pseudo arc length, periodic solutions by shooting with Floquet multipliers and by harmonic balance with alternating frequency-time evaluation, frequency response curves; a realistic example and the use of symbolic system models for exact derivatives. Design: docs/dev/design/nonlinearDynamicsTools.md.
-  - **notes:** New module exudyn.nonlinearDynamics for the analysis of nonlinear dynamics: BifurcationDiagram by simulation in a Poincare section; LargestLyapunovExponent, also for constrained models, and ZeroOneTestForChaos in exudyn.signalProcessing; ContinuationOfEquilibria by the pseudo arc length through limit points, with the static or the dynamic stability, limit, branch and Hopf points; FirstLyapunovCoefficient at Hopf points from the exact derivatives of a symbolic system; PeriodicSolution and ContinuationOfPeriodicSolutions by shooting, HarmonicBalance and ContinuationOfHarmonicBalance, also with constraints, with the Floquet multipliers and the fold, period-doubling and Neimark-Sacker points; the example frictionBeltChaos.py.
+  - **notes:** New package exudyn.analysis of the analysis methods, with the module exudyn.analysis.nonlinear for the analysis of nonlinear dynamics: BifurcationDiagram by simulation in a Poincare section; LargestLyapunovExponent, also for constrained models, and ZeroOneTestForChaos in exudyn.signalProcessing; ContinuationOfEquilibria by the pseudo arc length through limit points, with the static or the dynamic stability, limit, branch and Hopf points; FirstLyapunovCoefficient at Hopf points from the exact derivatives of a symbolic system; PeriodicSolution and ContinuationOfPeriodicSolutions by shooting, HarmonicBalance and ContinuationOfHarmonicBalance, also with constraints, with the Floquet multipliers and the fold, period-doubling and Neimark-Sacker points; the example frictionBeltChaos.py.
   - date resolved: **2026-12-06 12:38**, date raised: 2026-12-05
 - **1.14.148** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Renderer: a camera following a marker (trackMarker) on a body without graphics draws a blank image (#3909)
   - description: Found by the ROS 2 interface (RG11.15): a view whose camera tracks a marker of a body that has no graphics gives an empty image in RedrawAndGetImage; with graphics on the body the image is right.

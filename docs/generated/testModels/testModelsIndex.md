@@ -47,7 +47,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`beamSectionOutputDrawingTest.py <beamSectionOutputDrawingTest>` | The section quantities of the 3D beams and their drawing: (a) the output variables StrainLocal, CurvatureLocal, ... |
 | {doc}`beamSectionTubeTest.py <beamSectionTubeTest>` | The drawn cross-sections of beams, BeamSectionGeometry: a Tube (crossSectionType Tube, the outer radius ... |
 | {doc}`bicycleLinearizationTest.py <bicycleLinearizationTest>` | mbs.ComputeLinearizedMotion, the linearization about a steady motion with nonholonomic constraints: the Whipple bicycle ... |
-| {doc}`bifurcationDiagramTest.py <bifurcationDiagramTest>` | exudyn.nonlinearDynamics.BifurcationDiagram with the Duffing oscillator in a double well, xddot + delta xdot - x + x^3 ... |
+| {doc}`bifurcationDiagramTest.py <bifurcationDiagramTest>` | exudyn.analysis.nonlinear.BifurcationDiagram with the Duffing oscillator in a double well, xddot + delta xdot - x + x^3 ... |
 | {doc}`binarySolutionFileTest.py <binarySolutionFileTest>` | The binary solution file stores its numbers as float or as double, as simulationSettings.solution.precision says (&lt; 8: ... |
 | {doc}`bricardMechanism.py <bricardMechanism>` | Test models for mainSystemExtensions |
 | {doc}`capsulePrimitiveContactTest.py <capsulePrimitiveContactTest>` | Capsules in CreateCylinderCylinderContact (isCapsule0, isCapsule1, #3365) and CreatePrimitiveConvexContact ... |
@@ -98,7 +98,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`contactSphereTriangleRollingTest.py <contactSphereTriangleRollingTest>` | Rolling and drilling resistance and the bristle stiffness of ObjectContactSphereTriangle (#2131, #2097), a sphere on ... |
 | {doc}`contactSurfaceSurfaceTest.py <contactSurfaceSurfaceTest>` | ObjectContactSurfaceSurface (#3834), the Gauss points of the patches of one surface marker against another: (1) a rigid ... |
 | {doc}`contactUserFunctionTest.py <contactUserFunctionTest>` | The contactForceUserFunction of ObjectContactSphereCylinder and ObjectContactSphereTriangle (#3324): balls dropped with ... |
-| {doc}`continuationEquilibriaTest.py <continuationEquilibriaTest>` | exudyn.nonlinearDynamics.ContinuationOfEquilibria by the pseudo arc length: the snap-through of a shallow two-bar truss ... |
+| {doc}`continuationEquilibriaTest.py <continuationEquilibriaTest>` | exudyn.analysis.nonlinear.ContinuationOfEquilibria by the pseudo arc length: the snap-through of a shallow two-bar ... |
 | {doc}`contourColorInterpolationTest.py <contourColorInterpolationTest>` | Contour colors interpolated by value (#3539): a rigid body drawn as a quad from x=-1 to x=1 of two triangles, the ... |
 | {doc}`ConvexContactTest.py <ConvexContactTest>` | Test with ObjectContactConvexRoll, which models a roll of a mechanum wheel or any other roll which is described by a ... |
 | {doc}`convexConvexContactTest.py <convexConvexContactTest>` | ObjectContactConvexConvex (#3331): the Distance of a deactivated contact of two tilted boxes against ... |
@@ -198,7 +198,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`graphicsDataErrorsTest.py <graphicsDataErrorsTest>` | What graphics data refuses, and how the message says where (#2304, #2305): an error names the item - AddObject, ... |
 | {doc}`GraphicsDataTest.py <GraphicsDataTest>` | Builds an ObjectGround carrying graphics data - a textured background and a rigid body assembled from primitives - ... |
 | {doc}`gridGeomExactBeam2D.py <gridGeomExactBeam2D>` | Test model for GeometricallyExactBeam2D, evaluating a grid of beams |
-| {doc}`harmonicBalanceTest.py <harmonicBalanceTest>` | exudyn.nonlinearDynamics.HarmonicBalance and ContinuationOfHarmonicBalance: the linear oscillator against its analytic ... |
+| {doc}`harmonicBalanceTest.py <harmonicBalanceTest>` | exudyn.analysis.nonlinear.HarmonicBalance and ContinuationOfHarmonicBalance: the linear oscillator against its analytic ... |
 | {doc}`hdf5ExudynTypesTest.py <hdf5ExudynTypesTest>` | SaveDictToHDF5 and LoadDictFromHDF5 with the exudyn types (#1892): Vector2DList, Vector3DList, Vector6DList, ... |
 | {doc}`heavyTop.py <heavyTop>` | Heavy top example Refs.:  Terze, Z., Müller, A., Zlatar, D.: Singularity-free time integration of rotational ... |
 | {doc}`helicalJointTest.py <helicalJointTest>` | ObjectJointHelicalZ (#3421, #3422), the helical (screw) joint: (1) a rigid body on a screw about the x-axis of the ... |
@@ -206,7 +206,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`homogeneousTransformationInterfaceTest.py <homogeneousTransformationInterfaceTest>` | exudyn.HT as the place for rigid body transformations (#2810): the rotation from and to Euler parameters, Tait-Bryan ... |
 | {doc}`homogeneousTransformationParameterTest.py <homogeneousTransformationParameterTest>` | The HT parameters of the items (#2793): ObjectGround takes its frame as referencePosition and referenceRotation or at ... |
 | {doc}`homogeneousTransformationTest.py <homogeneousTransformationTest>` | exudyn.HT, the homogeneous transformation of Exudyn's C++ core (#2780), against the 4x4 numpy matrices of ... |
-| {doc}`hopfBifurcationTest.py <hopfBifurcationTest>` | Hopf points of exudyn.nonlinearDynamics.ContinuationOfEquilibria with dynamicStability, and the first Lyapunov ... |
+| {doc}`hopfBifurcationTest.py <hopfBifurcationTest>` | Hopf points of exudyn.analysis.nonlinear.ContinuationOfEquilibria with dynamicStability, and the first Lyapunov ... |
 | {doc}`hurtyCraigBamptonModesTest.py <hurtyCraigBamptonModesTest>` | FEMinterface.ComputeHurtyCraigBamptonModes on a block: (1) computationMode noStaticModes gives only the eigen modes of ... |
 | {doc}`hydraulicActuatorSimpleTest.py <hydraulicActuatorSimpleTest>` | A one arm mechanism is actuated by the HydraulicActuatorSimple |
 | {doc}`imagesToVideoTest.py <imagesToVideoTest>` | The images of a run to a video (#3403): ExportedImagesLocation gives the directory and the pattern of the images the ... |
@@ -257,7 +257,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`loadDistributedTest.py <loadDistributedTest>` | LoadDistributed (#3600), a field of force density of the position and the velocity |
 | {doc}`loadUserFunctionTest.py <loadUserFunctionTest>` | Test sensor with user function |
 | {doc}`LShapeGeomExactBeam2D.py <LShapeGeomExactBeam2D>` | Test model for GeometricallyExactBeam2D, evaluating behavior of rotated beam |
-| {doc}`lyapunovExponentTest.py <lyapunovExponentTest>` | exudyn.nonlinearDynamics.LargestLyapunovExponent and exudyn.signalProcessing.ZeroOneTestForChaos: the Lorenz system ... |
+| {doc}`lyapunovExponentTest.py <lyapunovExponentTest>` | exudyn.analysis.nonlinear.LargestLyapunovExponent and exudyn.signalProcessing.ZeroOneTestForChaos: the Lorenz system ... |
 | {doc}`mainSystemExtensionsTests.py <mainSystemExtensionsTests>` | Test models for mainSystemExtensions |
 | {doc}`mainSystemUserFunctionsTest.py <mainSystemUserFunctionsTest>` | Test of 2 mass-spring-dampers with system-level user functions |
 | {doc}`manualExplicitIntegrator.py <manualExplicitIntegrator>` | ANCF Cable2D cantilever bent with manual explicit integrator |
@@ -306,7 +306,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`pardisoSolverTest.py <pardisoSolverTest>` | LinearSolverType.PardisoMKL (#3431) and the workers that sleep during a factorization (#3428) |
 | {doc}`PARTS_ATEs_moving.py <PARTS_ATEs_moving>` | example to simulate moving ATEs of PARTS |
 | {doc}`pendulumFriction.py <pendulumFriction>` | Mathematical pendulum with friction |
-| {doc}`periodicSolutionsTest.py <periodicSolutionsTest>` | exudyn.nonlinearDynamics.PeriodicSolution and ContinuationOfPeriodicSolutions by shooting: the limit cycle of the van ... |
+| {doc}`periodicSolutionsTest.py <periodicSolutionsTest>` | exudyn.analysis.nonlinear.PeriodicSolution and ContinuationOfPeriodicSolutions by shooting: the limit cycle of the van ... |
 | {doc}`persistentThreadsTest.py <persistentThreadsTest>` | Persistent threads (#3437): exu.special.solver.multithreading.StartPersistentThreads(4) starts 4 threads, which sleep ... |
 | {doc}`pickleCopyMbs.py <pickleCopyMbs>` | Two rigid bodies, where the first body moves on a straight rail (fixed on ground) and the second is mounted with a ... |
 | {doc}`plotSensorTest.py <plotSensorTest>` | Test model and example for exudyn.plot.PlotSensor, using several sensors and plotting results |

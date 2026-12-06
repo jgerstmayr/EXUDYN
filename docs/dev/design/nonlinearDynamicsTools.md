@@ -50,7 +50,7 @@ direction) or at the local maxima. Optionally continue each simulation from the 
 (parallel when the states are not carried over) and on sensors; works with every item, also with nonsmooth friction
 and impacts, which is the usual case and where continuation methods have the most trouble.
 
-Function: `exudyn.nonlinearDynamics.BifurcationDiagram(mbs, SetParameter, values, sensor, tTransient, tRecord,
+Function: `exudyn.analysis.nonlinear.BifurcationDiagram(mbs, SetParameter, values, sensor, tTransient, tRecord,
 section=...)`, returning the points $(\lambda, y)$ and a plot. Checked with the Duffing oscillator
 $\ddot{x} + d\dot{x} + x + x^3 = F \cos \omega t$ (period doubling into chaos, known from the literature) and a
 LuGre belt oscillator.
@@ -82,7 +82,7 @@ $\det R_q$ and the eigenvalues of `ComputeODE2Eigenvalues` (stability), limit po
 passes zero, branch points where in addition $R_\lambda$ is in the range of $R_q$. Checked with the snap-through of
 a shallow arch of ANCF cable elements and the Euler buckling load $\pi^2 E I / (4 L^2)$ of a cantilever.
 
-Python first, in `exudyn.nonlinearDynamics`, on the existing static solver; an arc-length option of `SolveStatic` in
+Python first, in `exudyn.analysis.nonlinear`, on the existing static solver; an arc-length option of `SolveStatic` in
 C++ only if it is needed for large models.
 
 ### D. Periodic solutions: shooting, Floquet multipliers, continuation
@@ -149,7 +149,7 @@ cheaper per point. Both share the continuation of C and the Floquet multipliers 
 
 **Output.** The coefficients, the amplitude of every coordinate and harmonic over $\omega$, and the periodic solution
 as a time history of one period. It is written as a solution file, so that the sensors, the plots and the solution
-viewer show the periodic motion. Function: `exudyn.nonlinearDynamics.HarmonicBalance(mbs, SetParameter, omega,
+viewer show the periodic motion. Function: `exudyn.analysis.nonlinear.HarmonicBalance(mbs, SetParameter, omega,
 nHarmonics, ...)` for one point, and the continuation through `Continuation(...)` of C. Checked with the forced
 Duffing oscillator against shooting (D) and the time integration into the steady state, a Jeffcott rotor with a
 nonlinear bearing, and a constrained model (a crank mechanism with a nonlinear spring).
@@ -200,7 +200,7 @@ python/Examples, with a test model.
 ## 6. Decisions of the maintainer (2026-12-05)
 
 1. Done, all of A to E, as a step of RG13.
-2. The module is `exudyn.nonlinearDynamics` (optional: numpy, scipy where it is there).
+2. The module is `exudyn.analysis.nonlinear` (RG13.18.1; optional: numpy, scipy where it is there).
 3. For B, the neighbour is a second `mbs` in the same SystemContainer.
 4. The simpler method first: shooting (D) before harmonic balance (E); E takes its stability from the Floquet
    multipliers of D, Hill's method later if a large model needs it.

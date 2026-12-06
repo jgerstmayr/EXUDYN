@@ -10,7 +10,7 @@ You can view and download this file on Github: [periodicSolutionsTest.py](https:
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  exudyn.nonlinearDynamics.PeriodicSolution and ContinuationOfPeriodicSolutions by shooting: the limit cycle
+# Details:  exudyn.analysis.nonlinear.PeriodicSolution and ContinuationOfPeriodicSolutions by shooting: the limit cycle
 #           of the van der Pol oscillator with its period and its Floquet multiplier from the divergence along the
 #           orbit; the frequency response of the forced Duffing oscillator through its two fold points, the multipliers
 #           against Liouville's formula, the linear oscillator against its analytic solution; the trivial solution of
@@ -26,7 +26,7 @@ You can view and download this file on Github: [periodicSolutionsTest.py](https:
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn.advancedUtilities import CreateSymbolicUserFunction
-from exudyn.nonlinearDynamics import PeriodicSolution, ContinuationOfPeriodicSolutions
+from exudyn.analysis import PeriodicSolution, ContinuationOfPeriodicSolutions
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
 esym = exu.symbolic

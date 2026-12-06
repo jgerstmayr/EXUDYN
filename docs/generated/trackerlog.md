@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.149.dev1
+- Exudyn version = 1.14.150.dev1
 - last change = 2026-12-06
 - Number of issues = 3921
-- Number of resolved issues = 3902 (149 in current version)
+- Number of resolved issues = 3903 (150 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,10 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` exudyn.analysis: a package for analysis methods, exudyn.nonlinearDynamics renamed to exudyn.analysis.nonlinear before the release (#3920)
-  - description: The methods that analyse what a model does in general - nonlinear dynamics, and later the linear state space, frequency response, PSD response, ISO 2631 comfort and rotordynamics - get one package exudyn.analysis with a module per kind of analysis, beside solver (the motion), processing (repeated runs) and signalProcessing (signals). exudyn.nonlinearDynamics, new in 1.15 and not yet released, becomes exudyn.analysis.nonlinear without a deprecated alias; the public functions are also importable from exudyn.analysis.
-  - **remarks:** plan step RG13.18 (sub-step RG13.18.1 for the rename)
-  - date raised: 2026-12-06
 - `EXTENSION` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` SymbolicSystem with composeSystem=True for user functions that read mbs.symbolicVariables (#3919)
   - description: The recordings of a symbolic user function that reads a named variable of mbs.symbolicVariables (esym.Real(name, value, scope=mbs)) are now called by SymbolicSystem with mbs, so that Equations() and SymbolicSystem(mbs, composeSystem=False) contain the variable (\#3918, FirstLyapunovCoefficient). The composed system of the default composeSystem=True still refuses such a model: esym.Function of \_Compose raises 'the result depends on the variable mu, which is no input'. The variables of mbs.symbolicVariables could become inputs of the composed functions, as the parameters p of the parameter bindings are.
   - date raised: 2026-12-06

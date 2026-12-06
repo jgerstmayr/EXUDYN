@@ -17,7 +17,7 @@
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn.advancedUtilities import CreateSymbolicUserFunction
-from exudyn.nonlinearDynamics import BifurcationDiagram, LargestLyapunovExponent
+from exudyn.analysis import BifurcationDiagram, LargestLyapunovExponent
 from exudyn.signalProcessing import ZeroOneTestForChaos
 import numpy as np
 esym = exu.symbolic

@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  exudyn.nonlinearDynamics.BifurcationDiagram with the Duffing oscillator in a double well,
+# Details:  exudyn.analysis.nonlinear.BifurcationDiagram with the Duffing oscillator in a double well,
 #           xddot + delta xdot - x + x^3 = F cos(omega t), delta = 0.3, omega = 1.2: over the load amplitude F the
 #           period doubling into chaos of Guckenheimer and Holmes 1983 - period 1 at F = 0.2, 2 at 0.28, 4 at 0.29,
 #           5 at 0.37, chaos at 0.5 - in the stroboscopic section; the maxima and the crossing of the velocity
@@ -17,7 +17,7 @@
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
-from exudyn.nonlinearDynamics import BifurcationDiagram
+from exudyn.analysis import BifurcationDiagram
 import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)

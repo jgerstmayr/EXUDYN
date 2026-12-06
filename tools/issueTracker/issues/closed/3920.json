@@ -2,12 +2,15 @@
   "number": 3920,
   "title": "exudyn.analysis: a package for analysis methods, exudyn.nonlinearDynamics renamed to exudyn.analysis.nonlinear before the release",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "MEDIUM",
   "description": "The methods that analyse what a model does in general - nonlinear dynamics, and later the linear state space, frequency response, PSD response, ISO 2631 comfort and rotordynamics - get one package exudyn.analysis with a module per kind of analysis, beside solver (the motion), processing (repeated runs) and signalProcessing (signals). exudyn.nonlinearDynamics, new in 1.15 and not yet released, becomes exudyn.analysis.nonlinear without a deprecated alias; the public functions are also importable from exudyn.analysis.",
   "dateRaised": "2026-12-06",
   "deadline": "2027-06-04",
+  "dateResolved": "2026-12-06 22:01",
+  "resolvedAuthor": "Claude-JG",
   "file": "python/exudyn/nonlinearDynamics.py",
-  "workingRemarks": "plan step RG13.18 (sub-step RG13.18.1 for the rename)"
+  "releaseNotes": "New package exudyn.analysis for the analysis methods of a model, one module per kind of analysis; the analysis of nonlinear dynamics is its module exudyn.analysis.nonlinear, and its functions are also importable from exudyn.analysis (from exudyn.analysis import HarmonicBalance).",
+  "resolvedInVersion": "1.14.150"
 }

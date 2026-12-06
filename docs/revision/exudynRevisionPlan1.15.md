@@ -123,7 +123,7 @@ when there is more time; RG14 is done by someone else.
   - RG13.13 A kinematic solver for constrained systems, evaluated
   - RG13.14 Inverse dynamics of constrained systems, evaluated
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
-  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (5 open sub-steps)
+  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (4 open sub-steps)
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
@@ -156,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 11 | Advanced solvers |
+| RG13 | OPEN | 10 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 1 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1069,13 +1069,13 @@ Maintainer 2026-11-30: accepted. 2026-11-30: done in solver.py, with a section i
 
 #1821 (triage 2026-11-26): an idea; the inverse kinematics of exudyn.robotics covers the robots.
 
-2026-12-06: evaluated in the design note [kinematicsInverseDynamics.md](../dev/design/kinematicsInverseDynamics.md), with a probe: for degree of freedom 0 the static solver and the initial-acceleration solve of the implicit solver give positions, velocities, accelerations and the multipliers to 1e-10. Revised after the first review: options with their C++ changes and recommendations; recommended the kinematic option of the static solver (residualMode 1, the velocity projection and the acceleration solve moved to CSolverBase and called per step, so that solution file and sensors see the full kinematics) with mbs.SolveKinematic on top and markers as outputs; three sub-steps once decided; decisions 1 to 8 of its section 8 wait for the maintainer.
+2026-12-06: evaluated in the design note [kinematicsInverseDynamics.md](../dev/design/kinematicsInverseDynamics.md), with a probe: for degree of freedom 0 the static solver and the initial-acceleration solve of the implicit solver give positions, velocities, accelerations and the multipliers to 1e-10. Revised after the first review: options with their C++ changes and recommendations; recommended the kinematic option of the static solver (residualMode 1, the velocity projection and the acceleration solve moved to CSolverBase and called per step, so that solution file and sensors see the full kinematics) with mbs.SolveKinematic on top and markers as outputs; three sub-steps once decided; decisions 1 to 8 of its section 8 wait for the maintainer. Maintainer 2026-12-06 (section 8.1): L3 with switchable accelerations, P1, V3 (a solver class with its own settings), flexible components allowed (quasi-static, rigid-body degrees of freedom refused), I1, O1-O5 with O4 a sub-step and O5 low priority; open: decision 4 with V3 (mbs.SolveKinematic on the new solver) to be confirmed, decision 6 after the explanation of section 8.2; then the interface section and the sub-steps.
 
 ### **OPEN_RG13.14** Inverse dynamics of constrained systems, evaluated
 
 #1822 (triage 2026-11-26): an idea; it needs the Lagrange multipliers apart from the AE coordinates.
 
-2026-12-06: evaluated in the same design note: the multipliers of the drive constraints are the actuator forces (collocated); non-collocated actuator loads from one linear solve with the structural constraints; the separation of multipliers and AE coordinates of #1822 is needed only for the forward simulation of servo constraints, not proposed; two sub-steps once decided (collocated drives, actuator loads); decisions 9 and 10 wait for the maintainer.
+2026-12-06: evaluated in the same design note: the multipliers of the drive constraints are the actuator forces (collocated); non-collocated actuator loads from one linear solve with the structural constraints; the separation of multipliers and AE coordinates of #1822 is needed only for the forward simulation of servo constraints, not proposed; two sub-steps once decided (collocated drives, actuator loads); decisions 9 and 10 wait for the maintainer. Maintainer 2026-12-06: N1; #1822 is closed when this step is done, no new idea issue.
 
 ### **OPEN_RG13.15** An implicit solver in the local frame, evaluated beside the Lie group integrators
 
@@ -1135,11 +1135,13 @@ Done 2026-12-06: ContinuationOfEquilibria(dynamicStability=True) - the eigenvalu
 
 ### **OPEN_RG13.18** exudyn.analysis: one package for the analysis methods, nonlinear dynamics first
 
-#3920. Proposed 2026-12-06 by the maintainer: one package for the methods that analyse what a model does in general, rather than compute one motion - `exudyn.analysis`, beside `solver` (the motion), `processing` (repeated runs: ParameterVariation, GeneticOptimization, Minimize, ComputeSensitivities) and `signalProcessing` (a measured signal). A subpackage like `robotics/`, one module per kind of analysis, the public functions re-exported by `analysis/__init__.py` (`from exudyn.analysis import HarmonicBalance`). Functions that return the matrices of one system stay `mbs.Compute...` in solver.py (ComputeLinearizedSystem, ComputeODE2Eigenvalues, ComputeLinearizedMotion, later ComputeLinearStateSpace); the package holds the procedures on top of them (sweeps over a frequency or a parameter, continuation, comfort measures). Optional dependencies (scipy) stay imported at the point of use. Sub-step 1 before the release 1.15 (no deprecated alias while nonlinearDynamics is unreleased); the further modules after the design note of sub-step 2 is decided.
+#3920. Proposed 2026-12-06 by the maintainer: one package for the methods that analyse what a model does in general, rather than compute one motion - `exudyn.analysis`, beside `solver` (the motion), `processing` (repeated runs: ParameterVariation, GeneticOptimization, Minimize, ComputeSensitivities) and `signalProcessing` (a measured signal). A subpackage like `robotics/`, one module per kind of analysis, the public functions re-exported by `analysis/__init__.py` (`from exudyn.analysis import HarmonicBalance`). Functions that return the matrices of one system stay `mbs.Compute...` in solver.py (ComputeLinearizedSystem, ComputeODE2Eigenvalues, ComputeLinearizedMotion, later ComputeLinearStateSpace); the package holds the procedures on top of them (sweeps over a frequency or a parameter, continuation, comfort measures). Optional dependencies (scipy) stay imported at the point of use. Sub-step 1 before the release 1.15 (no deprecated alias while nonlinearDynamics is unreleased); the further modules after the design note of sub-step 2 is decided. 2026-12-06: #3920 resolved with sub-step 1 (1.14.150); the further modules get issues of their own when they start.
 
-#### **OPEN_RG13.18.1** exudyn.nonlinearDynamics renamed to exudyn.analysis.nonlinear before the release
+#### **CLOSED_RG13.18.1** exudyn.nonlinearDynamics renamed to exudyn.analysis.nonlinear before the release
 
 #3920. Before the release 1.15. `git mv python/exudyn/nonlinearDynamics.py python/exudyn/analysis/nonlinear.py` (asked before the move), `analysis/__init__.py` re-exporting `__all__` of nonlinear.py; the imports and the module docstring in nonlinear.py; the imports of the seven test models (bifurcationDiagramTest, continuationEquilibriaTest, frictionBeltChaosTest, harmonicBalanceTest, hopfBifurcationTest, lyapunovExponentTest, periodicSolutionsTest) and of python/Examples/frictionBeltChaos.py, the test results unchanged; the file list of tools/generators/utilityDocsModel.py (analysis/__init__.py and analysis/nonlinear.py, as robotics/); tools/checkAll.py passes (public API lists, checkPythonMath); docs/manual/introduction.md and revisions.md name exudyn.analysis; the release notes of #3918 by `exudev issue modify --force` (as RG9.34), CHANGELOG.md regenerated; docs regenerated (the page pythonUtilities/nonlinearDynamics.md replaced by the pages of the package, utilitiesIndex.md, the pages of the test models and the example); the design notes: nonlinearDynamicsTools.md names the module exudyn.analysis.nonlinear, FEMredesign.md keeps its link. The revision logs and the closed plan steps stay as written (history). Four gates.
+
+Done 2026-12-06: exudyn.analysis with the module nonlinear and the re-exports in __init__.py, setup.py lists the package; the test models, the example, the generated pages, the manual and #3918 name exudyn.analysis; log [RG13.18.1](exudynRevisionLog1.15.md#rg13-18-1).
 
 #### **OPEN_RG13.18.2** Design note of the package: scope, modules, inputs and outputs, decisions
 

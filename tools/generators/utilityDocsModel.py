@@ -97,6 +97,7 @@ addExampleReferences = True #costs lot of time
 fileDir = paths.pythonPackageDir
 filesParsed=[
              'advancedUtilities.py',
+             'analysis/nonlinear.py',
              'artificialIntelligence.py',
              'basicUtilities.py',
              'beams.py',
@@ -121,7 +122,6 @@ filesParsed=[
              'machines.py',
              'materials.py',
              'misc/mainSystemExtensions.py', 
-             'nonlinearDynamics.py',
              'particles.py',
              'physics.py',
              'plot.py',

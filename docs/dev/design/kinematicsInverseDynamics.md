@@ -280,6 +280,56 @@ forward run (a test, not a feature).
 | 9 | non-collocated actuators (5.2) | N1 Python with $\Bm$ from loads; N2 servo-constraint item; N3 #1822 system change | N1 |
 | 10 | #1822 | closed as superseded, the servo-constraint simulation a new idea issue without a plan step; or kept open narrowed to servo constraints | closed, new idea issue |
 
+### 8.1 Decided by the maintainer (2026-12-06)
+
+| # | decision | consequence, and what is still open |
+|---|---|---|
+| 1 | **L3**, the accelerations switchable | why accelerations matter: 8.2 |
+| 2 | **P1** | whether `residualMode = 1` is the best convergence check is measured in the sub-step of the solver |
+| 3 | **V3**, a solver class of its own | its own settings structure, independent of `staticSolver`; the Newton of P1 reused from the static solver (e.g. a class derived from `CSolverStatic`), the velocity and acceleration solves moved to `CSolverBase` as in V2 |
+| 4 | **A2 on A1** | with V3, A1 becomes the new solver with its settings, and `mbs.SolveKinematic` the function on top of it (A2 on A3) - to be confirmed |
+| 5 | **flexible components allowed**: a free coordinate held by springs follows the quasi-static equilibrium (option (b) of 3.5); a free motion without stiffness (a rigid-body degree of freedom) is refused, as are redundant constraints | the velocities of the quasi-static path need the tangent of the equilibrium, not the least-kinetic-energy projection: 8.2 |
+| 6 | open | explanation in 8.2 |
+| 7 | **I1** only (`CoordinateConstraint`, `JointGeneric` with time functions) | no change of `ConnectorCoordinateVector` (it prescribes linear combinations of coordinates; no application that I1 does not cover) |
+| 8 | **O1-O5**; O4 (marker accelerations, C++) a sub-step of its own, refused with an error by markers where it would be a large implementation; O5 planned, low priority | O5 needs the output Jacobian - the marker Jacobians - so markers are the natural outputs; returned as arrays by `SolveKinematic` (recommended) rather than through a `NodeGenericData` and a sensor |
+| 9 | **N1** | - |
+| 10 | **#1822 closed** when RG13.14 is done; no new idea issue | - |
+
+### 8.2 Explanations asked for
+
+**Why the acceleration level.**
+- The inverse dynamics needs it: the drive forces and joint reactions are $\Mm \ddot \qv$ minus the applied forces,
+  so without $\ddot \qv$ there are no multipliers (5.1) and no actuator loads (5.2).
+- It gives the inertia loads for the design of a mechanism: the bearing and joint forces of a fast cam or crank drive.
+- It gives acceleration outputs (comfort, the acceleration and jerk limits of a motion profile, the acceleration
+  sensors of a later forward run) without differentiating positions twice.
+- A model without masses gets accelerations and zero multipliers; switching it off saves one solve per step.
+
+**The difference step (3.6).**
+- At the **velocity level** the derivatives are exact or nearly so. $\Cm_q$ is the analytic Jacobian, and
+  $\gv_t$ comes from `offsetUserFunction_t` where the item has one. Otherwise it comes from a central difference
+  of fourth order in time, with an error of about $(\omega h)^4$, i.e. 1e-12 for $\omega h = 10^{-3}$.
+- At the **acceleration level** there are two difference terms, so the choice matters there:
+  - the quadratic velocity term $(\Cm_q \dot \qv)_q \dot \qv$, by central differences in the coordinates;
+  - $\gv_{tt}$, by central differences of second order in time.
+
+  Their error is a truncation $(\omega h)^2/12$ plus a rounding $\varepsilon/h^2$. Probe 1 gives 9e-11 with
+  $h = 10^{-3}$ and 7e-5 with $h = 10^{-6}$.
+- D1 fixes $h$ relative to a time scale. That keeps both errors small for drives slower than the time scale, and a
+  fast drive needs a smaller time scale. So the decision concerns the accelerations and the multipliers, not the
+  velocities.
+
+**Velocities with flexible components (decision 5).**
+- In the quasi-static equilibrium the residual $\mathbf{r}(\qv, \tlambda, t) = \mathbf{0}$ holds along the path. Its
+  time derivative gives the velocities with the Jacobian of the static Newton:
+  $[\Km_T\ \Cm_q\tp;\ \Cm_q\ \Null]\,[\dot \qv;\ \dot{\tlambda}] = -[\mathbf{r}_t;\ \gv_t]$.
+- The factorization exists at convergence, so this is one more solve per step. For degree of freedom 0 it gives the
+  same velocities as the projection.
+- The accelerations of the quasi-static path need the derivative of $\Km_T$ along the path, by a difference of the
+  velocities in time.
+- The multipliers from $\Mm \ddot \qv$ are then kineto-static: the inertia of the flexible coordinates is not in the
+  positions.
+
 ## 9. Steps, proposed as sub-steps once decided (with the recommendations)
 
 | step | content | C++ | effort |

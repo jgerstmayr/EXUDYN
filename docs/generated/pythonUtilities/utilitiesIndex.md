@@ -22,6 +22,7 @@ Functions have been implemented, if not otherwise mentioned, by Johannes Gerstma
 :maxdepth: 2
 
 advancedUtilities
+analysis.nonlinear
 artificialIntelligence
 basicUtilities
 beams
@@ -46,7 +47,6 @@ lieGroupBasics
 machines
 materials
 misc.mainSystemExtensions
-nonlinearDynamics
 particles
 physics
 plot

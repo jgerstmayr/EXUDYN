@@ -10,7 +10,7 @@ You can view and download this file on Github: [continuationEquilibriaTest.py](h
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  exudyn.nonlinearDynamics.ContinuationOfEquilibria by the pseudo arc length: the snap-through of a shallow
+# Details:  exudyn.analysis.nonlinear.ContinuationOfEquilibria by the pseudo arc length: the snap-through of a shallow
 #           two-bar truss (von Mises truss) with its analytic load-deflection curve through both limit points and
 #           the unstable part between them; the buckling of a clamped column of ANCF cable elements under an end load,
 #           the branch point at the Euler load pi^2 EI/(4 L^2), and with a small transverse load the smooth path
@@ -26,7 +26,7 @@ You can view and download this file on Github: [continuationEquilibriaTest.py](h
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn.beams import GenerateBeamElementsAlongLine
-from exudyn.nonlinearDynamics import ContinuationOfEquilibria
+from exudyn.analysis import ContinuationOfEquilibria
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
 

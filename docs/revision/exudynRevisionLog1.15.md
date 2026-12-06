@@ -2962,3 +2962,16 @@ RG4.60 to RG4.69.
   0.833887 to 3e-8. van der Pol autonomous: the period error 9.5e-5, 9.5e-9 and 1e-14 with 5, 10, 20 harmonics. 4.7 s.
 - Not done: the backbone curve (a conservative family is parametrized by its amplitude, not by a parameter),
   rotating coordinates, the solution file of the design.
+
+<a id="rg13-18-1"></a>
+### RG13.18.1 — exudyn.nonlinearDynamics renamed to exudyn.analysis.nonlinear (2026-12-06, #3920)
+
+- `git mv` to python/exudyn/analysis/nonlinear.py; analysis/__init__.py imports the module and re-exports its
+  `__all__` (`from exudyn.analysis import HarmonicBalance`), not checked by checkAll.py like the other package
+  initializations; `exudyn.analysis` added to the packages of setup.py (find_namespace_packages lists them).
+- The diagnostics events of the module are `analysis.continuation` and `analysis.lyapunovCoefficient`.
+- The seven test models and frictionBeltChaos.py import from `exudyn.analysis`; their results are unchanged.
+- The generated page nonlinearDynamics.md is replaced by analysis.nonlinear.md (removed by hand: the generator does not
+  delete pages of files that left its list).
+- #3918: title and release notes name exudyn.analysis (`exudev issue modify --force`, unreleased); its description,
+  the closed plan steps and the log entries of RG13.17 keep the old name.
