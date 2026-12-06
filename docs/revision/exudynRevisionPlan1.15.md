@@ -1068,13 +1068,13 @@ Maintainer 2026-11-30: accepted. 2026-11-30: done in solver.py, with a section i
 
 #1821 (triage 2026-11-26): an idea; the inverse kinematics of exudyn.robotics covers the robots.
 
-2026-12-06: evaluated in the design note [kinematicsInverseDynamics.md](../dev/design/kinematicsInverseDynamics.md), with a probe: for degree of freedom 0 the static solver and the initial-acceleration solve of the implicit solver give positions, velocities, accelerations and the multipliers to 1e-10; proposed mbs.SolveKinematic in Python on these calls, one sub-step once decided; decisions 1 to 4 of its section 6 wait for the maintainer.
+2026-12-06: evaluated in the design note [kinematicsInverseDynamics.md](../dev/design/kinematicsInverseDynamics.md), with a probe: for degree of freedom 0 the static solver and the initial-acceleration solve of the implicit solver give positions, velocities, accelerations and the multipliers to 1e-10. Revised after the first review: options with their C++ changes and recommendations; recommended the kinematic option of the static solver (residualMode 1, the velocity projection and the acceleration solve moved to CSolverBase and called per step, so that solution file and sensors see the full kinematics) with mbs.SolveKinematic on top and markers as outputs; three sub-steps once decided; decisions 1 to 8 of its section 8 wait for the maintainer.
 
 ### **OPEN_RG13.14** Inverse dynamics of constrained systems, evaluated
 
 #1822 (triage 2026-11-26): an idea; it needs the Lagrange multipliers apart from the AE coordinates.
 
-2026-12-06: evaluated in the same design note: the multipliers of the drive constraints are the actuator forces (collocated); non-collocated actuator loads from one linear solve with the structural constraints; the separation of multipliers and AE coordinates of #1822 is needed only for the forward simulation of servo constraints, not proposed; two sub-steps once decided (collocated drives, actuator loads); decisions 5 and 6 wait for the maintainer.
+2026-12-06: evaluated in the same design note: the multipliers of the drive constraints are the actuator forces (collocated); non-collocated actuator loads from one linear solve with the structural constraints; the separation of multipliers and AE coordinates of #1822 is needed only for the forward simulation of servo constraints, not proposed; two sub-steps once decided (collocated drives, actuator loads); decisions 9 and 10 wait for the maintainer.
 
 ### **OPEN_RG13.15** An implicit solver in the local frame, evaluated beside the Lie group integrators
 
