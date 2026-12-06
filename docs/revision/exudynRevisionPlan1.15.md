@@ -123,6 +123,7 @@ when there is more time; RG14 is done by someone else.
   - RG13.13 A kinematic solver for constrained systems, evaluated
   - RG13.14 Inverse dynamics of constrained systems, evaluated
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
+  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (5 open sub-steps)
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
@@ -155,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 5 | Advanced solvers |
+| RG13 | OPEN | 11 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 1 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1131,6 +1132,30 @@ Done 2026-12-05: the friction oscillator on a belt, LuGre friction with a Stribe
 Design section 3 F, redefined by the maintainer 2026-12-06: the symbolic system only where it goes beyond finite differences - ContinuationOfEquilibria with the eigenvalues of the linearized motion finds Hopf points, and there the first Lyapunov coefficient from the exact third derivatives of a symbolic system tells super- from subcritical, with the amplitude of the cycle; a function if general enough, at least an example. Branch switching, two-parameter continuation and the Lyapunov spectrum later, not planned.
 
 Done 2026-12-06: ContinuationOfEquilibria(dynamicStability=True) - the eigenvalues of [0 I; -M^-1 K, -M^-1 D] in the null space of the constraints, special points 'hopf' with frequency, eigenvalue slope, firstLyapunovCoefficient, cycleAmplitude and cycleSide; exudyn.nonlinearDynamics.FirstLyapunovCoefficient by Kuznetsov's formula on SymbolicSystem(mbs, composeSystem=False) with f(q0 + s0 U0 + s1 U1 + s2 U2) and three esym.Jacobian by s. SymbolicSystem calls the recordings with mbs, so that user functions that read mbs.symbolicVariables work (#3919 for the composed system). hopfBifurcationTest.py: Rayleigh-van der Pol l1 = beta/4 to 1e-15, super- and subcritical, the cycle amplitude against shooting to 1%; a block on a belt with Stribeck friction, two Hopf points over the belt speed, l1 = -F'''/8 to 1e-15 at the analytic points, the cycles against shooting to 1.3%. [log](exudynRevisionLog1.15.md#rg13-17-7)
+
+### **OPEN_RG13.18** exudyn.analysis: one package for the analysis methods, nonlinear dynamics first
+
+#3920. Proposed 2026-12-06 by the maintainer: one package for the methods that analyse what a model does in general, rather than compute one motion - `exudyn.analysis`, beside `solver` (the motion), `processing` (repeated runs: ParameterVariation, GeneticOptimization, Minimize, ComputeSensitivities) and `signalProcessing` (a measured signal). A subpackage like `robotics/`, one module per kind of analysis, the public functions re-exported by `analysis/__init__.py` (`from exudyn.analysis import HarmonicBalance`). Functions that return the matrices of one system stay `mbs.Compute...` in solver.py (ComputeLinearizedSystem, ComputeODE2Eigenvalues, ComputeLinearizedMotion, later ComputeLinearStateSpace); the package holds the procedures on top of them (sweeps over a frequency or a parameter, continuation, comfort measures). Optional dependencies (scipy) stay imported at the point of use. Sub-step 1 before the release 1.15 (no deprecated alias while nonlinearDynamics is unreleased); the further modules after the design note of sub-step 2 is decided.
+
+#### **OPEN_RG13.18.1** exudyn.nonlinearDynamics renamed to exudyn.analysis.nonlinear before the release
+
+#3920. Before the release 1.15. `git mv python/exudyn/nonlinearDynamics.py python/exudyn/analysis/nonlinear.py` (asked before the move), `analysis/__init__.py` re-exporting `__all__` of nonlinear.py; the imports and the module docstring in nonlinear.py; the imports of the seven test models (bifurcationDiagramTest, continuationEquilibriaTest, frictionBeltChaosTest, harmonicBalanceTest, hopfBifurcationTest, lyapunovExponentTest, periodicSolutionsTest) and of python/Examples/frictionBeltChaos.py, the test results unchanged; the file list of tools/generators/utilityDocsModel.py (analysis/__init__.py and analysis/nonlinear.py, as robotics/); tools/checkAll.py passes (public API lists, checkPythonMath); docs/manual/introduction.md and revisions.md name exudyn.analysis; the release notes of #3918 by `exudev issue modify --force` (as RG9.34), CHANGELOG.md regenerated; docs regenerated (the page pythonUtilities/nonlinearDynamics.md replaced by the pages of the package, utilitiesIndex.md, the pages of the test models and the example); the design notes: nonlinearDynamicsTools.md names the module exudyn.analysis.nonlinear, FEMredesign.md keeps its link. The revision logs and the closed plan steps stay as written (history). Four gates.
+
+#### **OPEN_RG13.18.2** Design note of the package: scope, modules, inputs and outputs, decisions
+
+A design note docs/dev/design/analysisMethods.md for the package: its scope and the line to solver.py (mbs.Compute... for the matrices of one system) and to processing and signalProcessing; the modules of sub-steps 3 to 5 with their functions, inputs (inputs and outputs as markers, loads and sensors, as in kinematicsInverseDynamics.md), results and tests; what already exists (ComputeLinearizedSystem, ComputeODE2Eigenvalues, ComputeLinearizedMotion, signalProcessing.ComputeFFT, FEMinterface.ComputeCampbellDiagram of FEM/CMS.py); the decisions with recommendations. nonlinearDynamicsTools.md stays the note of the nonlinear module and is linked from it. Waits for the maintainer before sub-steps 3 to 5.
+
+#### **OPEN_RG13.18.3** Linear analysis: ComputeLinearStateSpace, frequency response and Bode plot, PSD response
+
+After sub-step 2 is decided. `mbs.ComputeLinearStateSpace` (A, B, C, D from ComputeLinearizedSystem, constraints eliminated by the null space, inputs as loads or markers, outputs as markers or sensors) in solver.py; in `exudyn.analysis.linear`: ComputeFrequencyResponse (transfer functions over the frequency, with a Bode plot in exudyn.plot), ComputePSDResponse (the response PSD to an input PSD, the RMS values). Tests against an analytic oscillator and a constrained model.
+
+#### **OPEN_RG13.18.4** Ride comfort by ISO 2631
+
+After sub-step 2 is decided. `exudyn.analysis.comfort`: ComputeISO2631Comfort - the frequency weightings of ISO 2631-1 (Wk, Wd, Wf, ...) and the weighted RMS values, from a time signal (sensor) and from a PSD of sub-step 3; may become a part of linear.py if it stays small. Test against the tabulated weightings.
+
+#### **OPEN_RG13.18.5** Rotordynamics: Campbell diagram, critical speeds, stability threshold, unbalance response
+
+After sub-steps 2 and 3. `exudyn.analysis.rotordynamics` for any rotor modelled in an mbs (rigid bodies, beams, reduced FEM bodies): the Campbell diagram from ComputeLinearizedMotion over the speed, critical speeds as crossings with the order lines, the stability threshold as a Hopf point of the steady rotation (analysis.nonlinear), the unbalance response by the frequency response or by harmonic balance for nonlinear bearings. Rotor models (shafts, disks, bearings) are no analysis and stay outside. FEMinterface.ComputeCampbellDiagram (FEM/CMS.py) either calls it or stays as the shortcut of the FEM interface - decided with RG15. Tests: a Laval rotor against its analytic critical speed and threshold of internal damping.
 
 ## **OPEN_RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
 
