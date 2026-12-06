@@ -1236,6 +1236,62 @@ definitions.append(StructureDefinition(
     ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   KinematicSolverSettings   +++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(StructureDefinition(
+    className='KinematicSolverSettings',
+    writeFile='SimulationSettings.h',
+    addDictionaryAccess=False,
+    appendToFile=True,
+    classDescription=r"""Settings for the kinematic solver (MainSolverKinematic, mbs.SolveKinematic): the motion prescribed by the constraints with time functions at the time points $t_i = t_\mathrm{start} + i (t_\mathrm{end} - t_\mathrm{start}) / n$, $i = 0 \ldots n$ - the positions from the static equilibrium of all forces at rest, the velocities and accelerations as the time derivatives of this equilibrium, and the forces of the constraints with the inertia loads; the kinematic solver reads only these settings, linearSolver, parallel, solution and the general members of the simulation settings""",
+    typicalPaths='simulationSettings',
+    writePybindIncludes=True,
+    members=[
+        StructureParameter(type='NewtonSettings',
+            pythonName='newton',
+            defaultValue=NoDefaultValue,
+            memberDefaults={'residualMode': 1, 'adaptInitialResidual': False}, #the residual of a pure kinematic model is the violation of the constraints only (#1821)
+            description=r'parameters of the Newton method of the positions; the defaults here are residualMode 1, the increment of the coordinates, as the residual of a model without forces is the violation of the constraints alone, and adaptInitialResidual False, so that the increments converge to absoluteTolerance also after a poor prediction, e.g. beyond a dead point'),
+        StructureParameter(type='DiscontinuousSettings',
+            pythonName='discontinuous',
+            defaultValue=NoDefaultValue,
+            description=r'parameters for the treatment of discontinuities, as in the static solver'),
+        StructureParameter(type=TReal(minimum=0),
+            pythonName='startTime',
+            defaultValue=0,
+            description=r'the first time point (s); the solver solves the state at startTime first, which assembles the initial configuration'),
+        StructureParameter(type=TReal(greaterThan=0),
+            pythonName='endTime',
+            defaultValue=1,
+            description=r'the last time point (s); larger than startTime'),
+        StructureParameter(type=TIndex(greaterThan=0),
+            pythonName='numberOfSteps',
+            defaultValue=100,
+            description=r'the number $n$ of steps between startTime and endTime, on a fixed grid without step reduction: a step that has no solution (a dead point, a coordinate held by no constraint and no stiffness) stops the solver'),
+        StructureParameter(type=Tbool,
+            pythonName='computeAccelerations',
+            defaultValue=True,
+            description=r'True: the accelerations, and the Lagrange multipliers with the inertia loads (the inverse dynamics of the drives); False: the velocities only, and the Lagrange multipliers of the static equilibrium'),
+        StructureParameter(type=TReal(greaterThan=0),
+            pythonName='differenceTimeStep',
+            defaultValue=1e-3,
+            description=r'the step $h$ (s) of the differences of the residual in time and along the path, of fourth order; a drive of the angular frequency $\omega$ gives a relative error of the accelerations of about $(\omega h)^4/90$, the round-off about $10^{-16}/h^2$ relative to the forces of the model'),
+        StructureParameter(type=TIndex(minimum=0),
+            pythonName='verboseMode',
+            defaultValue=1,
+            description=r'0 ... no output, 1 ... show errors and steps, 2 ... show short Newton step information (error), 3 ... show also solution vector, 4 ... show also jacobian, 5 ... show also Jacobian inverse'),
+        StructureParameter(type=TIndex(minimum=0),
+            pythonName='verboseModeFile',
+            defaultValue=0,
+            description=r'same behaviour as verboseMode, but outputs all solver information to file'),
+        StructureParameter(type=TIndex(minimum=0),
+            pythonName='stepInformation',
+            defaultValue=67,
+            description=r'the binary flags of staticSolver.stepInformation'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   SimulationSettings   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(StructureDefinition(
@@ -1263,6 +1319,10 @@ definitions.append(StructureDefinition(
             pythonName='staticSolver',
             defaultValue=NoDefaultValue,
             description=r'static solver parameters'),
+        StructureParameter(type='KinematicSolverSettings',
+            pythonName='kinematicSolver',
+            defaultValue=NoDefaultValue,
+            description=r'kinematic solver parameters'),
         StructureParameter(type='TimeIntegrationSettings',
             pythonName='timeIntegration',
             defaultValue=NoDefaultValue,

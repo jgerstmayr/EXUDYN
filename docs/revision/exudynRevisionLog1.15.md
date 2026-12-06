@@ -2975,3 +2975,69 @@ RG4.60 to RG4.69.
   delete pages of files that left its list).
 - #3918: title and release notes name exudyn.analysis (`exudev issue modify --force`, unreleased); its description,
   the closed plan steps and the log entries of RG13.17 keep the old name.
+
+<a id="rg13-13-1"></a>
+### RG13.13.1 — the kinematic solver: KinematicSolverSettings, CSolverKinematic, MainSolverKinematic (2026-12-06, #1821)
+
+- `simulationSettings.kinematicSolver` (KinematicSolverSettings, after staticSolver): newton, discontinuous, startTime,
+  endTime, numberOfSteps, computeAccelerations, differenceTimeStep (1e-3), verboseMode, verboseModeFile,
+  stepInformation. The generator needed the class in ClassHasGetSetDictionary and simulationSettingsClasses of
+  tools/generators/structureModel.py; parameterConversionReference.txt re-recorded (+14 lines).
+- `CSolverKinematic : CSolverStatic`, `exudyn.MainSolverKinematic` (structureDefsSolvers.py, from MainSolverStatic
+  without the geometric load steps). SetSettings maps kinematicSolver onto staticSolver of a member copy of the
+  settings in every overridden entry point; IsStaticSolver stays true. CSolverBase gets StoresStateDerivatives()
+  (default !IsStaticSolver()), which replaces the six `!isStatic` conditions of the solution file export.
+- Per time point (FinishStep): the Jacobian at the converged state with constraintReactionDerivative switched on,
+  factorized with the scaling of the algebraic equations; velocities J xDot = -d/ds R(x + s xDot, t + s) and
+  accelerations J xDDot = -d2/ds2 R(x + s xDot + s^2/2 xDDot, t + s), each from zero with two iterations, by
+  differences of fourth order with h = differenceTimeStep; the multipliers by one Newton correction with the
+  residual at the velocities plus M qDDot, only on the rows of constraint equations (not the data rows of
+  ObjectJointCurve), Delta q discarded. Predictor q += h qDot + h^2/2 qDDot for the next time point. The first
+  time point (startTime) is solved as well.
+- Decision 2 measured: residualMode 0 leaves 6e-11 in the positions of the pure kinematic model, mode 1 1e-16; mode 1
+  is the default by memberDefaults, with adaptInitialResidual False (found in RG13.13.2: beyond a dead point the
+  prediction of 1e24 became the reference residual and the Newton accepted a violated constraint).
+- Probe 1 (mass point on a rod, x = 0.5 sin t): positions 1e-16, velocities 1e-13, accelerations 5e-10; the rod
+  multiplier is the tension, the drive multiplier -F. Flexible probe (driven x1, x2 on a cubic spring with damper):
+  v2 9e-13, a2 2e-10, the kineto-static drive force m1 a1 + k1 (x1 - x2) + k1 (m2 a2 + d v2)/Kt to 1.4e-7. Slider-crank
+  in 3D (Euler parameters dense, Rxyz sparse): positions 1e-16, 2 Newton iterations per time point. A free coordinate
+  makes the Newton Jacobian singular at the first time point.
+- The velocity with a numerical Jacobian was 2.7e-8 with one solve: the second iteration along the path gives 9e-13.
+
+<a id="rg13-13-2"></a>
+### RG13.13.2 — mbs.SolveKinematic, tests and the section in solver.md (2026-12-06, #1821)
+
+- `mbs.SolveKinematic(simulationSettings, outputs, checkDegreeOfFreedom, updateInitialValues, storeSolver, showHints,
+  showCausingItems, autoAssemble) -> dict` in solver.py: the degree of freedom checked first (redundant constraints
+  raise ModelError with their number), the user's PostStepUserFunction wrapped and restored, the outputs (sensor
+  numbers, or dicts with sensor | marker + variableType, components, name) collected per time point into
+  `outputs` with `outputNames` (`.x/.y/.z` for 3 components, else `.k`); a failure gets a note with the degree of
+  freedom. GetPostStepUserFunction returns a dict {'function', 'type'}: the wrapper calls its function and restores
+  the dict; a non-Python post-step function is refused.
+- CSolverKinematic::InitializeSolver refuses constraints with UsesVelocityLevel() (ModelError naming the object).
+- Tests kinematicSolverMassPointTest (22 checks), kinematicSolverSliderCrankTest (16), kinematicSolverCompliantTest
+  (11), kinematicSolverRefusalsTest (7), all with graphics and the SolutionViewer when run directly; references 0
+  (failed checks). The dead point x = 0.5 + t stops after t = 0.5 with "reduction of step size reached minimum step
+  size" (the message of the static machinery).
+- docs/manual/solver.md: section Kinematic solver (sec-solver-kinematic), with the four parts, the difference step,
+  inverse dynamics, flexible components, what it refuses, the outputs; revisions.md entry.
+
+<a id="rg13-14-1"></a>
+### RG13.14.1 — inverse dynamics of collocated drives (2026-12-06, #1822)
+
+- No code: the drive forces are the multipliers of step 4 of the kinematic solver. The sign: a sensor of a constraint
+  measures the force on its first marker; with the markers [ground, driven] the force on the driven coordinate or
+  body is minus the sensor (Force of a CoordinateConstraint, TorqueLocal of a GenericJoint in the frame of the ground
+  marker); documented in the section Kinematic solver of solver.md.
+- kinematicSolverRobotTest.py (new): the Puma 560 by CreateRedundantCoordinateMBS (PDcontrol 0), six
+  CoordinateConstraints on jointCoordinateMarkerList with sine motions; the joint torques (up to 40 Nm) against
+  Robot.InverseDynamics to 2.9e-9, the joint coordinates to 1.4e-15.
+- kinematicSolverSliderCrankTest.py: the crank torque on 720 time points; applied by linear interpolation as
+  LoadTorqueVector to the crank, whose drive leaves the rotation about z free, generalized-alpha with spectral radius
+  1 and 720 steps from the state of the kinematic solver at t = 0: the slider follows the closed form to 2.4e-6 over
+  one turn. Found: the sensors write at the first time point after each multiple of writePeriod (0.01 s), so with a
+  step of 2.9 ms the torque came every fourth point and the error was 6.6e-5 independent of the step of the forward
+  simulation; writePeriod 0 writes every point (noted in solver.md).
+- Raytraced images of the five test models at the start, a third and the end (scratchpad, by a driver that replaces
+  SolutionViewer): the slider on the axis with the crank at 120 deg, the mass point on its rod, the robot, the driven
+  and the spring-held mass.

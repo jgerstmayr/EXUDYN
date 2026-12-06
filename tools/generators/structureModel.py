@@ -98,6 +98,7 @@ def RemoveLatexCommands(s):
 def ClassHasGetSetDictionary(className):
     return (className.find('Solver') == -1 
         or className == 'StaticSolverSettings'
+        or className == 'KinematicSolverSettings'
         or className == 'LinearSolverSettings')
 
 #the structures of SimulationSettings, which link to it like those of VisualizationSettings, so that a deprecated
@@ -107,7 +108,7 @@ simulationSettingsClasses = ['SolutionFileExportSettings', 'SolutionFileSettings
                              'RealtimeSettings', 'LinearSolverSettingsDeprecated', 'ShowSettings',
                              'SolutionSettings', 'NumericalDifferentiationSettings', 'DiscontinuousSettings',
                              'NewtonSettings', 'GeneralizedAlphaSettings', 'ExplicitIntegrationSettings',
-                             'TimeIntegrationSettings', 'StaticSolverSettings', 'LinearSolverSettings', 'PardisoSettings', 'Parallel',
+                             'TimeIntegrationSettings', 'StaticSolverSettings', 'KinematicSolverSettings', 'LinearSolverSettings', 'PardisoSettings', 'Parallel',
                              'SimulationSettings']
 
 def ClassHasBackLink(className):

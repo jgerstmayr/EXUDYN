@@ -112,6 +112,9 @@ public:
 	//! +++++ TO BE IMPLEMENTED IN DERIVED CLASS +++++
 	virtual bool IsStaticSolver() const { CHECKandTHROWstring("CSolverBase::illegal call"); return false; }
 
+	//! true, if the state of the solver has velocities and accelerations, which the solution file then exports
+	virtual bool StoresStateDerivatives() const { return !IsStaticSolver(); }
+
 	//now it.endTime is available
 	////! get current simulation end time of solver (may be adapted during long simulations...)
 	//virtual Real GetEndTime(const SimulationSettings& simulationSettings) const 

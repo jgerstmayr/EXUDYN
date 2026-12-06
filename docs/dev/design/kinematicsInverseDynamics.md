@@ -348,13 +348,13 @@ general members of `SimulationSettings`.
 
 | member | type | default | unit | meaning |
 |---|---|---|---|---|
-| `newton` | `NewtonSettings` | | | tolerances and iterations of the position Newton; `newton.residualMode` is not read - the convergence check is the one chosen in RG13.13.1 (decision 2; the candidate is the increment of the coordinates, mode 1) |
+| `newton` | `NewtonSettings` | | | tolerances and iterations of the position Newton; defaults `residualMode = 1` (the increment of the coordinates; decision 2, measured in RG13.13.1: mode 0 leaves 6e-11 in the positions of a model without forces) and `adaptInitialResidual = False` (otherwise a poor prediction beyond a dead point sets a huge reference residual and the Newton "converges" to a violated constraint) |
 | `discontinuous` | `DiscontinuousSettings` | | | as in the static solver (contact, friction of flexible components) |
 | `startTime` | float | 0 | s | the first time point; the solver solves the state at `startTime` first (the assembly of the initial configuration) |
 | `endTime` | float > `startTime` | 1 | s | the last time point |
 | `numberOfSteps` | int > 0 | 100 | - | the time points are $t_i = t_\mathrm{start} + i\,(t_\mathrm{end} - t_\mathrm{start}) / n$, $i = 0 \ldots n$; a fixed grid, no step reduction (a failing step stops the solver, 3.5) |
 | `computeAccelerations` | bool | True | - | True: accelerations, and multipliers with the inertia loads (9.2, steps 3 and 4); False: velocities only, the multipliers those of the static equilibrium |
-| `differenceTimeStep` | float > 0 | 1e-3 | s | the step $h$ of the differences in time and along the path (D1, 3.6); a drive of angular frequency $\omega$ gives a relative error of about $(\omega h)^2/12$ in the accelerations: for $\omega > 10$ rad/s set it to about $10^{-2}/\omega$ |
+| `differenceTimeStep` | float > 0 | 1e-3 | s | the step $h$ of the differences in time and along the path (D1, 3.6); a drive of angular frequency $\omega$ gives a relative error of about $(\omega h)^4/90$ in the accelerations (differences of fourth order), the round-off about $10^{-16}/h^2$: for $\omega > 10$ rad/s set it to about $10^{-2}/\omega$ |
 | `verboseMode` | int ≥ 0 | 1 | - | as `staticSolver.verboseMode` |
 | `verboseModeFile` | int ≥ 0 | 0 | - | as `staticSolver.verboseModeFile` |
 | `stepInformation` | int ≥ 0 | 67 | - | as `staticSolver.stepInformation` |
@@ -366,9 +366,14 @@ D1 with the step itself as the setting, rather than a time scale times $10^{-3}$
 `CSolverKinematic : public CSolverStatic` in src/Solver/CSolverKinematic.h/.cpp; `MainSolverKinematic` in
 definitions/structureDefsSolvers.py with the members and functions of `MainSolverStatic` (`timer`, `it`, `conv`,
 `output`, `newton`, `SolveSystem`, `InitializeSolver`, `SolveSteps`, `FinalizeSolver`, `GetSystemJacobian`, ...)
-except `loadStepGeometricFactor`. `GetSolverName()` returns `"kinematic solver"`, `ComputeLoadFactor` returns 1,
-`GetSimulationEndTime` returns `kinematicSolver.endTime`; the solver declares the position level for the check of the
-constraint levels, so velocity-level constraints raise `ConstraintLevelError` at the start (3.5).
+except `loadStepGeometricFactor`. `GetSolverName()` returns `"kinematic solver"`, `GetSimulationEndTime` returns
+`kinematicSolver.endTime`. `SetSettings` maps `kinematicSolver` onto `staticSolver` of a copy of the settings
+(`useLoadFactor = False`, so that the load factor is only the progress of the time points, `adaptiveStep = False`,
+`computeLoadsJacobian = True`, `constrainODE1Coordinates = True`, no geometric steps, no stabilizer); the copy is
+made in each overridden entry point (`SolveSystem`, `InitializeSolver`, `SolveSteps`, `FinalizeSolver`).
+`IsStaticSolver()` stays true, so the static machinery (time = load step) is reused; `StoresStateDerivatives()`
+(new in `CSolverBase`, default `!IsStaticSolver()`) is true, so the solution file exports velocities and
+accelerations. `InitializeSolver` refuses constraints with `UsesVelocityLevel()` (`ModelError`, 3.5).
 
 **Per time point $t_i$**, all with one factorization of $\mathbf{J}_S$:
 
@@ -381,10 +386,15 @@ constraint levels, so velocity-level constraints raise `ConstraintLevelError` at
    $\gv_t$ come from the velocity level of the constraints at zero velocities (exact where the item has
    `offsetUserFunction_t`); the force rows $\mathbf{r}_t$ by the central difference of fourth order with step $h$.
    For degree of freedom 0 this is the projection $\Cm_q \dot \qv = -\gv_t$ (8.2).
+   As implemented: $\mathbf{J}_S \dot \mathbf{x} = -\frac{d}{ds}\mathbf{R}(\mathbf{x} + s \dot \mathbf{x}, t + s)$
+   from $\dot \mathbf{x} = \Null$ with two iterations, the derivative by the central difference of fourth order (points
+   $s = \pm h, \pm 2h$, weights $[1, -8, 8, -1]/12h$); the second iteration corrects a numerical $\mathbf{J}_S$ (the
+   velocity error of a numerical Jacobian went from 2.7e-8 to 9e-13).
 3. **Accelerations** (with `computeAccelerations`): the second derivative along the path,
-   $\mathbf{J}_S \ddot \mathbf{x} = -\left[\mathbf{R}(\mathbf{x} + h \dot \mathbf{x}, t + h) + \mathbf{R}(\mathbf{x} - h \dot \mathbf{x}, t - h)\right] / h^2$
-   (the residual at the center is zero); this contains $(\Cm_q \dot \qv)_q \dot \qv$, $\gv_{tt}$ and their mixed terms,
-   and for flexible components the change of $\Km_T$ along the path. Two residual evaluations and one back-substitution.
+   $\mathbf{J}_S \ddot \mathbf{x} = -\frac{d^2}{ds^2}\mathbf{R}(\mathbf{x} + s \dot \mathbf{x} + \tfrac{s^2}{2} \ddot \mathbf{x}, t + s)$,
+   from $\ddot \mathbf{x} = \Null$ with two iterations, fourth order (weights $[-1, 16, 16, -1]/12h^2$ against the
+   residual at the center); this contains $(\Cm_q \dot \qv)_q \dot \qv$, $\gv_{tt}$ and their mixed terms,
+   and for flexible components the change of $\Km_T$ along the path.
 4. **Multipliers with inertia** (with `computeAccelerations`): one Newton correction of the static equations with the
    inertia loads, from the converged state:
    $\mathbf{J}_S [\Delta \qv;\ \Delta \tlambda] = -[\mathbf{r}_\mathrm{dyn};\ \Null]$, $\mathbf{r}_\mathrm{dyn}$ the

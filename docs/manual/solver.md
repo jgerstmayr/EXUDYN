@@ -8,7 +8,9 @@ solvers that integrate them: the explicit and implicit dynamic solvers, the stat
 
 The user has a couple of basic solvers available in Exudyn , see {numref}`fig-available-solvers`:
 
-- `mbs.SolveStatic(...)`: compute static solution for given problem (may also be used to compute kinematic behavior by prescribing joint motion)
+- `mbs.SolveStatic(...)`: compute static solution for given problem
+- `mbs.SolveKinematic(...)`: the motion prescribed by drives, with positions, velocities, accelerations and the forces
+  of the constraints at each time point, see {ref}`sec-solver-kinematic`
 - `mbs.SolveDynamic(...)`: time integration of equations of motion, by one of the solvers of {ref}`sec-solver-overview`
 - `mbs.ComputeLinearizedSystem(...)`: computes the linearized system of equations at the initial state, or with `computeAtStaticEquilibrium=True` at the static equilibrium of the loads, and returns mass, stiffness, damping matrices
 - `mbs.ComputeODE2Eigenvalues(...)`: computes the eigenvalues of the linearized system of equations, at the same states; constraints by the projection into their nullspace; uses scipy to compute eigenvalues
@@ -1420,6 +1422,87 @@ Which solver to take, from the study above:
   coordinates (constraint forces) have to be accurate at small steps as well. They suit convergence studies and cases where
   the influence of the numerical errors of the dynamic solver is to be reduced. See the warning on the algebraic
   coordinates in {ref}`sec-solver-convergence`.
+
+(sec-solver-kinematic)=
+## Kinematic solver
+
+A mechanism whose motion is prescribed - a slider-crank driven at the crank, a parallel robot whose platform follows a
+path - is computed by `mbs.SolveKinematic(...)` without time integration: at each time point of
+`simulationSettings.kinematicSolver` (`startTime`, `endTime`, `numberOfSteps`) it computes the positions, the
+velocities, the accelerations and the forces of the constraints. The motion is prescribed by **drives**, constraints
+with a time function: `CoordinateConstraint` and `GenericJoint` with `offsetUserFunction`. The solver is
+`exudyn.MainSolverKinematic`; its settings are `simulationSettings.kinematicSolver`
+({ref}`sec-kinematicsolversettings`).
+
+With $\xv = [\qv;\ \tlambda]$ and the residual $\mathbf{R}(\xv, t)$ of the static solver - the forces of all items and
+loads, and the constraints - each time point is solved in four parts:
+
+1. **Positions**: the Newton iteration of the static solver on $\mathbf{R}(\xv, t) = \Null$, at rest (velocities zero),
+   from the positions of the previous time point extrapolated with its velocities and accelerations. The first time
+   point `startTime` is solved as well, which assembles the initial configuration.
+2. **Velocities**: $\mathbf{R}$ stays zero along the motion, so its time derivative vanishes,
+   $\mathbf{J}\, \dot \xv = -\mathbf{R}_t$ with the Jacobian $\mathbf{J}$ of $\mathbf{R}$ at the solution.
+3. **Accelerations** (`computeAccelerations`): the second time derivative of $\mathbf{R}$ along the motion vanishes as
+   well, which gives $\mathbf{J}\, \ddot \xv$.
+4. **Forces of the constraints** (`computeAccelerations`): the Lagrange multipliers with the inertia loads, from one
+   Newton correction of the equations of motion $\Mm \ddot \qv - \fv(\qv, \dot \qv) + \Cm_q\tp \tlambda = \Null$ at the
+   positions of step 1.
+
+The derivatives of $\mathbf{R}$ by time and along the motion are central differences of fourth order with the step
+`differenceTimeStep` (default $10^{-3}$ s): the error is about $(\omega h)^4/90$ for a drive of angular frequency
+$\omega$, and the round-off about $10^{-16}/h^2$ relative to the forces. For drives faster than about $10$ rad/s, set
+`differenceTimeStep` to about $10^{-2}/\omega$. The velocities are corrected once by the derivative along the motion,
+so that a Jacobian computed by numerical differentiation does not limit them.
+
+**Inverse dynamics.** With degree of freedom 0, the multipliers of step 4 are those of the equations of motion: the
+force of a drive is the force that produces the prescribed motion. A sensor of the drive measures it as for any
+constraint, as the force on its first marker; the force that the drive applies to the driven coordinate or body is
+the negative:
+- a `CoordinateConstraint` with the markers `[ground, joint coordinate]`: the joint torque or force is minus the
+  sensor `Force`, e.g. the joint torques of a robot by `Robot.CreateRedundantCoordinateMBS`, with the joint
+  coordinates prescribed on its `jointCoordinateMarkerList`, are those of `Robot.InverseDynamics`
+  ([kinematicSolverRobotTest.py](../../python/TestModels/kinematicSolverRobotTest.py));
+- a `GenericJoint` with the markers `[ground, crank]` and a prescribed rotation: the torque on the crank is minus
+  the sensor `TorqueLocal` (in the frame of the ground marker); applied as a load to the freely rotating crank, it
+  reproduces the motion ([kinematicSolverSliderCrankTest.py](../../python/TestModels/kinematicSolverSliderCrankTest.py)).
+
+The joints measure their reaction forces in the same way.
+
+**Flexible components.** A coordinate that no drive prescribes and that is held by a stiffness - a spring, a flexible
+body - follows the static equilibrium of the forces (quasi-static); its velocities and accelerations are the time
+derivatives of this equilibrium. The forces of step 4 are then kineto-static: they contain the inertia loads, and the
+deflection of the flexible coordinates under them to first order, which is not added to the positions.
+Velocity-dependent forces (dampers) act in step 4, not on the positions.
+
+**What it refuses.**
+- A coordinate held by neither a constraint nor a stiffness (a degree of freedom without a drive) makes $\mathbf{J}$
+  singular: the solver stops at the first time point with the coordinate; `SolveKinematic` names the degree of freedom.
+- Redundant constraints: `SolveKinematic` raises `exudyn.ModelError` with their number (`checkDegreeOfFreedom`, by
+  `mbs.ComputeSystemDegreeOfFreedom`, dense).
+- Constraints at velocity level (a rolling disc) do not determine positions; the solver raises at its start.
+- A dead point of the mechanism, or a drive beyond the reach of the mechanism: the solver stops with its time; the
+  solution file and the sensors hold the time points before. The time points form a fixed grid, without step reduction.
+
+**Outputs.** The state of each time point - coordinates, velocities, accelerations and the multipliers - goes to the
+sensors, the solution file (with `solution.file.exportSettings.velocities`, `accelerations`, `algebraicCoordinates`)
+and the renderer; the sensors and the solution file write at the first time point after each multiple of their write
+period (`solution.sensors.writePeriod`, `solution.file.writePeriod`, default 0.01 s); the period 0 writes every time
+point. `SolveKinematic(mbs, simulationSettings, outputs=[...])` returns every time point and, for the
+`outputs` - sensor numbers, or dicts with `'marker'` and `'variableType'` of `mbs.GetMarkerOutput` - an array with one
+column per component:
+
+```python
+settings = exu.SimulationSettings()
+settings.kinematicSolver.endTime = 2
+settings.kinematicSolver.numberOfSteps = 100
+result = mbs.SolveKinematic(settings, outputs=[{'marker': mSlider, 'variableType': exu.OutputVariableType.Position},
+                                               sDriveForce])
+#result['time'], result['outputs'], result['outputNames']
+```
+
+Examples: [kinematicSolverMassPointTest.py](../../python/TestModels/kinematicSolverMassPointTest.py),
+[kinematicSolverSliderCrankTest.py](../../python/TestModels/kinematicSolverSliderCrankTest.py) and
+[kinematicSolverCompliantTest.py](../../python/TestModels/kinematicSolverCompliantTest.py).
 
 (sec-solver-linearizedmotion)=
 ## Linearization about a steady motion

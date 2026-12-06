@@ -238,6 +238,11 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`jointForceBasicTest.py <jointForceBasicTest>` | The output Force of DistanceConstraint, SphericalJoint and RevoluteJoint2D (#3554): a body of mass m = 2 hangs under ... |
 | {doc}`journalBearingTest.py <journalBearingTest>` | ObjectJournalBearing (#3335): the film force of the short bearing at the closed-form equilibrium of Ocvirk - the ... |
 | {doc}`kinematicChainTest.py <kinematicChainTest>` | exudyn.cUtilities.KinematicChain, the kinematics of a robot in C++ (#3259), against the Python functions of ... |
+| {doc}`kinematicSolverCompliantTest.py <kinematicSolverCompliantTest>` | mbs.SolveKinematic with a flexible component: a coordinate x1 driven by x1 = sin(2t), a mass at x2 held by a spring to ... |
+| {doc}`kinematicSolverMassPointTest.py <kinematicSolverMassPointTest>` | mbs.SolveKinematic: a mass point on a rod of length 1 to the origin, its x-coordinate driven by a CoordinateConstraint ... |
+| {doc}`kinematicSolverRefusalsTest.py <kinematicSolverRefusalsTest>` | mbs.SolveKinematic refuses what it cannot solve, with the reason: redundant constraints (a slider-crank in 3D with ... |
+| {doc}`kinematicSolverRobotTest.py <kinematicSolverRobotTest>` | mbs.SolveKinematic as inverse dynamics of a robot: the Puma 560 as redundant coordinate model ... |
+| {doc}`kinematicSolverSliderCrankTest.py <kinematicSolverSliderCrankTest>` | mbs.SolveKinematic: a slider-crank of rigid bodies in 3D, the crank angle prescribed by a GenericJoint with ... |
 | {doc}`kinematicTreeAndMBStest.py <kinematicTreeAndMBStest>` | several tests for class Robot and kinematicTree |
 | {doc}`kinematicTreeConstraintTest.py <kinematicTreeConstraintTest>` | test of MarkerKinematicTreeRigid in combination with loads and joint |
 | {doc}`kinematicTreeFloatingBaseTest.py <kinematicTreeFloatingBaseTest>` | ObjectKinematicTree with a floating base (#1549): a free rigid body - ObjectRigidBody on the base node, with the mass ... |

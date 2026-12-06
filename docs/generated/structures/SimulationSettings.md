@@ -493,6 +493,33 @@ ShowSettings has the following items:
 
 
 
+(sec-kinematicsolversettings)=
+### KinematicSolverSettings
+
+Settings for the kinematic solver (MainSolverKinematic, mbs.SolveKinematic): the motion prescribed by the constraints with time functions at the time points $t_i = t_\mathrm{start} + i (t_\mathrm{end} - t_\mathrm{start}) / n$, $i = 0 \ldots n$ - the positions from the static equilibrium of all forces at rest, the velocities and accelerations as the time derivatives of this equilibrium, and the forces of the constraints with the inertia loads; the kinematic solver reads only these settings, linearSolver, parallel, solution and the general members of the simulation settings.
+
+Reached as `simulationSettings.kinematicSolverSettings`.
+
+KinematicSolverSettings has the following items:
+
+```{tabularcolumns} \Y{0.26}\Y{0.12}\Y{0.14}\Y{0.48}
+```
+
+| name | type | default | description |
+|---|---|---|---|
+| `discontinuous` | DiscontinuousSettings |  | parameters for the treatment of discontinuities, as in the static solver |
+| `newton` | NewtonSettings |  | parameters of the Newton method of the positions; the defaults here are residualMode 1, the increment of the coordinates, as the residual of a model without forces is the violation of the constraints alone, and adaptInitialResidual False, so that the increments converge to absoluteTolerance also after a poor prediction, e.g. beyond a dead point; starts from residualMode=1, adaptInitialResidual=False; every other value is the default of the type |
+| `computeAccelerations` | bool | True | True: the accelerations, and the Lagrange multipliers with the inertia loads (the inverse dynamics of the drives); False: the velocities only, and the Lagrange multipliers of the static equilibrium |
+| `differenceTimeStep` | PReal | 0.001 | the step $h$ (s) of the differences of the residual in time and along the path, of fourth order; a drive of the angular frequency $\omega$ gives a relative error of the accelerations of about $(\omega h)^4/90$, the round-off about $10^{-16}/h^2$ relative to the forces of the model |
+| `endTime` | PReal | 1 | the last time point (s); larger than startTime |
+| `numberOfSteps` | PInt | 100 | the number $n$ of steps between startTime and endTime, on a fixed grid without step reduction: a step that has no solution (a dead point, a coordinate held by no constraint and no stiffness) stops the solver |
+| `startTime` | UReal | 0 | the first time point (s); the solver solves the state at startTime first, which assembles the initial configuration |
+| `stepInformation` | UInt | 67 | the binary flags of staticSolver.stepInformation |
+| `verboseMode` | UInt | 1 | 0 ... no output, 1 ... show errors and steps, 2 ... show short Newton step information (error), 3 ... show also solution vector, 4 ... show also jacobian, 5 ... show also Jacobian inverse |
+| `verboseModeFile` | UInt | 0 | same behaviour as verboseMode, but outputs all solver information to file |
+
+
+
 (sec-simulationsettings)=
 ### SimulationSettings
 
@@ -507,6 +534,7 @@ SimulationSettings has the following items:
 
 | name | type | default | description |
 |---|---|---|---|
+| `kinematicSolver` | KinematicSolverSettings |  | kinematic solver parameters |
 | `linearSolver` | LinearSolverSettings |  | linear solver parameters (used for dense and sparse solvers) |
 | `parallel` | Parallel |  | parameters for vectorized and parallelized (multi-threaded) computations |
 | `show` | ShowSettings |  | what the solvers show in the console at the end of solving |

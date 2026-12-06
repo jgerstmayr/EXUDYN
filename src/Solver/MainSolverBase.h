@@ -49,6 +49,7 @@
 #include "Solver/CSolverImplicitSecondOrder.h"
 #include "Solver/CSolverExplicit.h"
 #include "Solver/CSolverStatic.h"
+#include "Solver/CSolverKinematic.h"
 
 
 class MainSolverBase // 

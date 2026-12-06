@@ -10,7 +10,7 @@ and hereafter you can access all data and functions via 'solver'.
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-10-12 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -99,7 +99,7 @@ and hereafter you can access all data and functions via 'solver'.
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-10-12 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -265,7 +265,7 @@ and hereafter you can access all data and functions via 'solver'.
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-10-12 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -320,6 +320,72 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const override
   {
     os << "MainSolverExplicit" << ":\n";
+    os << ":"; 
+    MainSolverBase::Print(os);
+    os << "  cSolver = " << cSolver << "\n";
+    os << "  initializedSystemSizes = " << initializedSystemSizes << "\n";
+    os << "  isInitialized = " << isInitialized << "\n";
+    os << "\n";
+  }
+
+};
+
+
+/** ***********************************************************************************************
+* @class        MainSolverKinematic
+* @brief        PyBind interface (trampoline) class for the kinematic solver: the motion prescribed by the constraints with time functions, with positions, velocities, accelerations and the forces of the constraints, at the time points of simulationSettings.kinematicSolver; usually called by mbs.SolveKinematic. As with MainSolverStatic, the functions except SolveSystem(...) are for experienced users. To access the solver in Python, write:
+
+
+ `solver = MainSolverKinematic()`
+
+
+and hereafter you can access all data and functions via 'solver'.
+*
+* @author       AUTO: Gerstmayr Johannes
+* @date         AUTO: 2019-07-01 (generated)
+* @date         AUTO: 2026-12-06 (last modfied)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: missing
+                
+************************************************************************************************ **/
+class MainSolverKinematic: public MainSolverBase // AUTO: 
+{
+public: // AUTO: 
+  CSolverKinematic cSolver;                       //!< AUTO: link to C++ CSolver, not accessible from Python
+  Index4 initializedSystemSizes;                  //!< AUTO: index-array contains 4 integers: nODE2, nODE1, nAE and nData of initialization: this guaranties, that no function is called with wrong system sizes; DO not change these variables: can easily lead to crash! 
+  bool isInitialized;                             //!< AUTO: variable is used to see, if system is initialized ==> avoid crashes; DO not change these variables: can easily lead to crash! 
+
+
+public: // AUTO: 
+
+  // AUTO: access functions
+  //! AUTO: const access to cSolver
+  virtual const CSolverBase& GetCSolver() const override {
+    return cSolver;
+  }
+
+  //! AUTO: reference access to cSolver
+  virtual CSolverBase& GetCSolver() override {
+    return cSolver;
+  }
+
+  //! AUTO: Set function (needed in pybind) for: index-array contains 4 integers: nODE2, nODE1, nAE and nData of initialization: this guaranties, that no function is called with wrong system sizes; DO not change these variables: can easily lead to crash! 
+  void PySetInitializedSystemSizes(const std::array<Index,4>& initializedSystemSizesInit) override { initializedSystemSizes = initializedSystemSizesInit; }
+  //! AUTO: Read (Copy) access to: index-array contains 4 integers: nODE2, nODE1, nAE and nData of initialization: this guaranties, that no function is called with wrong system sizes; DO not change these variables: can easily lead to crash! 
+  std::array<Index,4> PyGetInitializedSystemSizes() const override { return std::array<Index,4>(initializedSystemSizes); }
+
+  //! AUTO: constructor, in order to set valid state (settings not initialized at beginning)
+   MainSolverKinematic() {
+    isInitialized=false;
+  }
+
+  //! AUTO: print function used in ostream operator (print is virtual and can thus be overloaded)
+  virtual void Print(std::ostream& os) const override
+  {
+    os << "MainSolverKinematic" << ":\n";
     os << ":"; 
     MainSolverBase::Print(os);
     os << "  cSolver = " << cSolver << "\n";

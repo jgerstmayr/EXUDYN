@@ -21,7 +21,7 @@ from exudyn.misc.extensionRegistry import extends
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
     'solverCheckMemoryAllocations', 'solverCheckMemoryAllocationsThreshold', 'SolverErrorMessage',
-    'SolveStatic', 'SolveDynamic', 'SolverSuccess', 'DeactivateWritingOfSolvers',
+    'SolveStatic', 'SolveKinematic', 'SolveDynamic', 'SolverSuccess', 'DeactivateWritingOfSolvers',
     'RestoreSimulationSettings', 'UseSparseLinearSolver', 'ComputeLinearizedSystem',
     'ComputeODE2Eigenvalues', 'ComputeLinearizedMotion', 'ComputeSystemDegreeOfFreedom',
     'CheckSolverInfoStatistics',
@@ -225,6 +225,165 @@ def SolveStatic(mbs, simulationSettings = None,
 
 
     return success
+
+
+def _KinematicOutputChannels(mbs, outputs, functionName):
+    """(internal) the channels of the outputs of SolveKinematic: per output a function of the current state, the
+    selected components and their names"""
+    channels = []
+    for output in outputs:
+        if isinstance(output, (int, np.integer)) or type(output).__name__ == 'SensorIndex':
+            output = {'sensor': output}
+        if not isinstance(output, dict):
+            raise ValueError(functionName + ': an output is a sensor number or a dict, but received ' + str(output))
+        unknown = set(output) - {'sensor', 'marker', 'variableType', 'components', 'name'}
+        if unknown:
+            raise ValueError(functionName + ': unknown keys ' + str(sorted(unknown)) + ' in output ' + str(output) +
+                             "; the keys are 'sensor', or 'marker' and 'variableType', and 'components', 'name'")
+        if 'sensor' in output:
+            sensor = output['sensor']
+            Value = lambda sensor=sensor: mbs.GetSensorValues(sensor)
+            name = output.get('name', mbs.GetSensor(sensor)['name'])
+        elif 'marker' in output and 'variableType' in output:
+            marker, variableType = output['marker'], output['variableType']
+            Value = lambda marker=marker, variableType=variableType: mbs.GetMarkerOutput(marker, variableType)
+            name = output.get('name', mbs.GetMarker(marker)['name'] + '.' + str(variableType).split('.')[-1])
+        else:
+            raise ValueError(functionName + ": an output needs 'sensor', or 'marker' and 'variableType': " + str(output))
+        value = np.atleast_1d(np.array(Value(), dtype=float)).flatten()
+        components = output.get('components', list(range(len(value))))
+        for k in components:
+            if not 0 <= k < len(value):
+                raise ValueError(functionName + ': component ' + str(k) + ' of output ' + str(output) + ' does not exist; it has ' +
+                                 str(len(value)) + ' components')
+        if len(value) == 1:
+            names = [name]
+        else:
+            names = [name + '.' + ('xyz'[k] if len(value) == 3 else str(k)) for k in components]
+        channels.append((Value, list(components), names))
+    return channels
+
+
+@extends(exudyn.MainSystem)
+def SolveKinematic(mbs, simulationSettings=None,
+                   outputs=None,
+                   checkDegreeOfFreedom=True,
+                   updateInitialValues=False,
+                   storeSolver=True,
+                   showHints=False,
+                   showCausingItems=True,
+                   autoAssemble=True,
+                   ) -> dict:
+    """the motion of mbs prescribed by its constraints with time functions (drives), by the kinematic solver
+    MainSolverKinematic: at the time points of simulationSettings.kinematicSolver the positions, the velocities,
+    the accelerations and the forces of the constraints - in the state, so that sensors, the solution file and the
+    renderer show them, and for the outputs as arrays; see [Section](#sec:KinematicSolverSettings) and the section
+    kinematic solver of the manual (solver.md); coordinates that no drive prescribes follow the static equilibrium of
+    their springs (flexible components); a coordinate held by neither a constraint nor a stiffness stops the solver
+
+    Args:
+        mbs: the MainSystem; it is assembled if needed (autoAssemble)
+        simulationSettings: exu.SimulationSettings(); its kinematicSolver sets the time points (startTime, endTime, numberOfSteps), the accelerations (computeAccelerations), the Newton method and the difference step; its solution the files
+        outputs: None or a list of the measured quantities: sensor numbers, or dicts with 'sensor', or 'marker' and 'variableType' (an exu.OutputVariableType of mbs.GetMarkerOutput), and optionally 'components' (a list of the components) and 'name' (the name of the channel)
+        checkDegreeOfFreedom: if True, mbs.ComputeSystemDegreeOfFreedom checks the model before the run - redundant constraints raise exudyn.ModelError -, and a failed run names the degree of freedom; the check uses dense matrices: set False for large models
+        updateInitialValues: if True, the state of the last time point becomes the initial state of mbs
+        storeSolver: if True, the solver is stored in mbs.sys['kinematicSolver'] and the settings in mbs.sys['simulationSettings']
+        showHints: show additional hints, if the solver fails
+        showCausingItems: name the items of a singular Jacobian, if the solver fails
+        autoAssemble: if True and mbs.systemIsConsistent is False, mbs.Assemble() is called first
+
+    Returns:
+        :dict: 'time' (the time points, $n+1$ values), and with outputs 'outputs' (an array with one row per time point and one column per channel, a channel being one component of an output) and 'outputNames' (the names of the channels, e.g. 'slider.Position.x'); a failed run raises exudyn.SolverError with the time, the solution file and the sensors hold the time points before
+
+    Example:
+        import exudyn as exu
+        from exudyn.utilities import *
+        import numpy as np
+        SC = exu.SystemContainer()
+        mbs = SC.AddSystem()
+        #a mass point on a rod of length 1, its x-coordinate driven
+        oGround = mbs.AddObject(ObjectGround())
+        nPoint = mbs.AddNode(NodePoint2D(referenceCoordinates=[0, -1]))
+        mbs.AddObject(MassPoint2D(mass=1, nodeNumber=nPoint))
+        mGround = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround))
+        mPoint = mbs.AddMarker(MarkerNodePosition(nodeNumber=nPoint))
+        mbs.AddObject(DistanceConstraint(markerNumbers=[mGround, mPoint], distance=1))
+        nGround = mbs.AddNode(NodePointGround())
+        mbs.AddObject(CoordinateConstraint(markerNumbers=[mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0)),
+                                                          mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nPoint, coordinate=0))],
+                                           offsetUserFunction=lambda mbs, t, itemNumber, offset: 0.5*np.sin(t)))
+        mbs.Assemble()
+        simulationSettings = exu.SimulationSettings()
+        simulationSettings.kinematicSolver.endTime = 2
+        simulationSettings.kinematicSolver.numberOfSteps = 20
+        result = mbs.SolveKinematic(simulationSettings, outputs=[{'marker': mPoint, 'variableType': exu.OutputVariableType.Velocity}])
+        exu.Print(result['outputNames'], result['outputs'][-1])
+    """
+    functionName = 'SolveKinematic'
+    if simulationSettings is None: simulationSettings = exudyn.SimulationSettings()
+    if not mbs.systemIsConsistent and autoAssemble:
+        exudyn.diagnostics.Warn('solver.autoAssemble', 'SolveKinematic: mbs.systemIsConsistent=False, therefore calling mbs.Assemble() before solving; to avoid this, set autoAssemble=False')
+        mbs.Assemble()
+
+    channels = _KinematicOutputChannels(mbs, outputs if outputs is not None else [], functionName)
+
+    degreeOfFreedom = None
+    if checkDegreeOfFreedom:
+        dof = mbs.ComputeSystemDegreeOfFreedom(simulationSettings, autoAssemble=False)
+        degreeOfFreedom = int(dof['degreeOfFreedom'])
+        if dof['redundantConstraints'] > 0:
+            raise exudyn.ModelError(functionName + ': the model has ' + str(int(dof['redundantConstraints'])) +
+                                    ' redundant constraint(s), whose forces are not determined; remove them, or replace '
+                                    'joints by joints that constrain fewer axes (e.g. a spherical instead of a revolute joint)')
+
+    times = []
+    rows = []
+    previousPostStep = mbs.GetPostStepUserFunction() #0 or a dict with the function and its type
+    PreviousFunction = previousPostStep.get('function') if isinstance(previousPostStep, dict) else None
+    if PreviousFunction is not None and not callable(PreviousFunction):
+        raise exudyn.ModelError(functionName + ': the post-step user function of mbs is not a Python function; '
+                                'SolveKinematic calls it from Python at each time point')
+    def PostStep(mbs, t):
+        returnValue = True
+        if PreviousFunction is not None:
+            returnValue = PreviousFunction(mbs, t)
+        times.append(t)
+        if channels:
+            row = []
+            for Value, components, names in channels:
+                value = np.atleast_1d(np.array(Value(), dtype=float)).flatten()
+                row += [value[k] for k in components]
+            rows.append(row)
+        return returnValue
+
+    kinematicSolver = exudyn.MainSolverKinematic()
+    if storeSolver:
+        mbs.sys['kinematicSolver'] = kinematicSolver
+        mbs.sys['simulationSettings'] = simulationSettings
+    mbs.SetPostStepUserFunction(PostStep)
+    try:
+        success = kinematicSolver.SolveSystem(mbs, simulationSettings)
+    except BaseException as exception:
+        if degreeOfFreedom and hasattr(exception, 'add_note'):
+            exception.add_note(functionName + ': the model has the degree of freedom ' + str(degreeOfFreedom) +
+                               ': each coordinate that no drive prescribes needs a stiffness that holds it')
+        _SolverFailed(kinematicSolver, mbs, functionName, True, showCausingItems, showHints, exception)
+        raise
+    finally:
+        mbs.SetPostStepUserFunction(previousPostStep)
+    if not success:
+        _SolverFailed(kinematicSolver, mbs, functionName, True, showCausingItems, showHints)
+
+    if updateInitialValues:
+        currentState = mbs.systemData.GetSystemState()
+        mbs.systemData.SetSystemState(systemStateList=currentState, configuration=exudyn.ConfigurationType.Initial)
+
+    result = {'time': np.array(times)}
+    if channels:
+        result['outputs'] = np.array(rows)
+        result['outputNames'] = [name for channel in channels for name in channel[2]]
+    return result
+
 
 @extends(exudyn.MainSystem)
 def SolveDynamic(mbs,

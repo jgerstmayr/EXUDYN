@@ -4,7 +4,7 @@
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -82,7 +82,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -164,7 +164,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -229,7 +229,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -291,7 +291,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -368,7 +368,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -551,7 +551,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -642,7 +642,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -707,7 +707,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -815,7 +815,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -913,7 +913,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -975,7 +975,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1048,7 +1048,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1107,7 +1107,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1256,7 +1256,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1371,7 +1371,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1430,7 +1430,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1516,7 +1516,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1584,7 +1584,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1684,7 +1684,7 @@ public: // AUTO:
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1738,12 +1738,94 @@ public: // AUTO:
 
 
 /** ***********************************************************************************************
+* @class        KinematicSolverSettings
+* @brief        Settings for the kinematic solver (MainSolverKinematic, mbs.SolveKinematic): the motion prescribed by the constraints with time functions at the time points \f$t_i = t_\mathrm{start} + i (t_\mathrm{end} - t_\mathrm{start}) / n\f$, \f$i = 0 \ldots n\f$ - the positions from the static equilibrium of all forces at rest, the velocities and accelerations as the time derivatives of this equilibrium, and the forces of the constraints with the inertia loads; the kinematic solver reads only these settings, linearSolver, parallel, solution and the general members of the simulation settings
+*
+* @author       AUTO: Gerstmayr Johannes
+* @date         AUTO: 2019-07-01 (generated)
+* @date         AUTO: 2026-12-06 (last modfied)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+* @note         Bug reports, support and further information:
+                - email: johannes.gerstmayr@uibk.ac.at
+                - weblink: missing
+                
+************************************************************************************************ **/
+class KinematicSolverSettings // AUTO: 
+{
+public: // AUTO: 
+  DiscontinuousSettings discontinuous;            //!< AUTO: parameters for the treatment of discontinuities, as in the static solver
+  NewtonSettings newton;                          //!< AUTO: parameters of the Newton method of the positions; the defaults here are residualMode 1, the increment of the coordinates, as the residual of a model without forces is the violation of the constraints alone, and adaptInitialResidual False, so that the increments converge to absoluteTolerance also after a poor prediction, e.g. beyond a dead point
+  bool computeAccelerations;                      //!< AUTO: True: the accelerations, and the Lagrange multipliers with the inertia loads (the inverse dynamics of the drives); False: the velocities only, and the Lagrange multipliers of the static equilibrium
+  Real differenceTimeStep;                        //!< AUTO: must be > 0; the step \f$h\f$ (s) of the differences of the residual in time and along the path, of fourth order; a drive of the angular frequency \f$\omega\f$ gives a relative error of the accelerations of about \f$(\omega h)^4/90\f$, the round-off about \f$10^{-16}/h^2\f$ relative to the forces of the model
+  Real endTime;                                   //!< AUTO: must be > 0; the last time point (s); larger than startTime
+  Index numberOfSteps;                            //!< AUTO: must be > 0; the number \f$n\f$ of steps between startTime and endTime, on a fixed grid without step reduction: a step that has no solution (a dead point, a coordinate held by no constraint and no stiffness) stops the solver
+  Real startTime;                                 //!< AUTO: must be >= 0; the first time point (s); the solver solves the state at startTime first, which assembles the initial configuration
+  Index stepInformation;                          //!< AUTO: must be >= 0; the binary flags of staticSolver.stepInformation
+  Index verboseMode;                              //!< AUTO: must be >= 0; 0 ... no output, 1 ... show errors and steps, 2 ... show short Newton step information (error), 3 ... show also solution vector, 4 ... show also jacobian, 5 ... show also Jacobian inverse
+  Index verboseModeFile;                          //!< AUTO: must be >= 0; same behaviour as verboseMode, but outputs all solver information to file
+
+private: // AUTO: 
+  SimulationSettings* backlink; //!< AUTO: backlink for global access of structure
+
+
+public: // AUTO: 
+  //! AUTO: default constructor with parameter initialization
+  KinematicSolverSettings()
+  {
+    backlink=nullptr;
+    computeAccelerations = true;
+    differenceTimeStep = 0.001;
+    endTime = 1;
+    numberOfSteps = 100;
+    startTime = 0;
+    stepInformation = 67;
+    verboseMode = 1;
+    verboseModeFile = 0;
+    newton.residualMode = 1;
+    newton.adaptInitialResidual = false;
+  };
+  void Init(SimulationSettings* backlinkInit) //!< AUTO: called from parent structure
+  {
+    backlink = backlinkInit;
+    discontinuous.Init(backlinkInit);
+    newton.Init(backlinkInit);
+  }
+
+  // AUTO: access functions
+  //! AUTO: print function used in ostream operator (print is virtual and can thus be overloaded)
+  virtual void Print(std::ostream& os) const
+  {
+    os << "KinematicSolverSettings" << ":\n";
+    os << "  discontinuous = " << discontinuous << "\n";
+    os << "  newton = " << newton << "\n";
+    os << "  computeAccelerations = " << computeAccelerations << "\n";
+    os << "  differenceTimeStep = " << differenceTimeStep << "\n";
+    os << "  endTime = " << endTime << "\n";
+    os << "  numberOfSteps = " << numberOfSteps << "\n";
+    os << "  startTime = " << startTime << "\n";
+    os << "  stepInformation = " << stepInformation << "\n";
+    os << "  verboseMode = " << verboseMode << "\n";
+    os << "  verboseModeFile = " << verboseModeFile << "\n";
+    os << "\n";
+  }
+
+  friend std::ostream& operator<<(std::ostream& os, const KinematicSolverSettings& object)
+  {
+    object.Print(os);
+    return os;
+  }
+
+};
+
+
+/** ***********************************************************************************************
 * @class        SimulationSettings
 * @brief        General Settings for simulation; according settings for solution and solvers are given in subitems of this structure
 *
 * @author       AUTO: Gerstmayr Johannes
 * @date         AUTO: 2019-07-01 (generated)
-* @date         AUTO: 2026-12-05 (last modfied)
+* @date         AUTO: 2026-12-06 (last modfied)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -1754,6 +1836,7 @@ public: // AUTO:
 class SimulationSettings // AUTO: 
 {
 public: // AUTO: 
+  KinematicSolverSettings kinematicSolver;        //!< AUTO: kinematic solver parameters
   LinearSolverSettings linearSolver;              //!< AUTO: linear solver parameters (used for dense and sparse solvers)
   LinearSolverSettingsDeprecated linearSolverSettings;//!< AUTO: DEPRECATED; Instead use deprecated, use linearSolver
   Parallel parallel;                              //!< AUTO: parameters for vectorized and parallelized (multi-threaded) computations
@@ -1779,6 +1862,7 @@ public: // AUTO:
   //! AUTO: copy constructor: a copy links ITSELF, not the original (#2603)
   SimulationSettings(const SimulationSettings& other)
   {
+    kinematicSolver = other.kinematicSolver;
     linearSolver = other.linearSolver;
     linearSolverSettings = other.linearSolverSettings;
     parallel = other.parallel;
@@ -1797,6 +1881,7 @@ public: // AUTO:
   {
     if (this != &other)
     {
+      kinematicSolver = other.kinematicSolver;
       linearSolver = other.linearSolver;
       linearSolverSettings = other.linearSolverSettings;
       parallel = other.parallel;
@@ -1814,6 +1899,7 @@ public: // AUTO:
   }
   void Init(SimulationSettings* backlinkInit) //!< AUTO: called from parent structure
   {
+    kinematicSolver.Init(backlinkInit);
     linearSolver.Init(backlinkInit);
     linearSolverSettings.Init(backlinkInit);
     parallel.Init(backlinkInit);
@@ -1854,6 +1940,7 @@ public: // AUTO:
   virtual void Print(std::ostream& os) const
   {
     os << "SimulationSettings" << ":\n";
+    os << "  kinematicSolver = " << kinematicSolver << "\n";
     os << "  linearSolver = " << linearSolver << "\n";
     os << "  parallel = " << parallel << "\n";
     os << "  show = " << show << "\n";

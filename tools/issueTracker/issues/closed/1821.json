@@ -1,0 +1,15 @@
+{
+  "number": 1821,
+  "title": "kinematics solver",
+  "author": "JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HUGE",
+  "description": "consider functionality of a kinematic solver; this could be based on a quasi-static solver which utilizes the velocity constraint level and computes unknown velocities for a given configuration; first attempt could be based on finite differences for prescribed incremental motion and resulting incremental coordinates; only possible for systems with DOF=0; alternatively, we could compute velocity coordinates only from the constrained system, which however would only work if all coordinates are constrained",
+  "dateRaised": "2024-04-19",
+  "deadline": "2024-10-16",
+  "dateResolved": "2026-12-07 00:07",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "kinematic solver: mbs.SolveKinematic and exudyn.MainSolverKinematic compute the motion prescribed by drives (constraints with time functions) at the time points of simulationSettings.kinematicSolver - positions by Newton, velocities and accelerations from the time derivatives of the constraints, and the forces of joints and drives with the inertia loads (inverse dynamics); coordinates held by springs or flexible bodies follow their static equilibrium; outputs of sensors and markers as arrays; redundant constraints, velocity-level constraints and degrees of freedom without a drive are refused with the reason",
+  "resolvedInVersion": "1.14.151"
+}

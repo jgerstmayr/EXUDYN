@@ -427,6 +427,13 @@ The development versions after 1.14.6, which lead to 1.15.
   [harmonicBalanceTest.py](../../python/TestModels/harmonicBalanceTest.py),
   [hopfBifurcationTest.py](../../python/TestModels/hopfBifurcationTest.py); the example
   [frictionBeltChaos.py](../../python/Examples/frictionBeltChaos.py) analyses a friction oscillator on a belt).
+- **A kinematic solver** (#1821): `mbs.SolveKinematic` computes the motion that drives prescribe - constraints with a
+  time function - at the time points of `simulationSettings.kinematicSolver`, without time integration: the positions
+  by Newton, the velocities and the accelerations from the time derivatives of the constraints, and the forces of the
+  joints and the drives with the inertia loads (inverse dynamics). Coordinates held by springs or flexible bodies
+  follow their static equilibrium. The results go to the sensors, the solution file and the renderer, and as arrays
+  for a list of `outputs`; redundant constraints, constraints at velocity level and a degree of freedom without a drive
+  are refused with the reason ({ref}`sec-solver-kinematic`; the solver is `exudyn.MainSolverKinematic`).
 
 ### Errors that say more
 

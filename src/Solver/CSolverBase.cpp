@@ -2380,9 +2380,9 @@ void CSolverBase::WriteSolutionFileHeader(CSystem& computationalSystem, const Si
 	computationalSystem.GetSystemData().GetNumberOfComputationCoordinates(nODE2, nODE1, nAE, nData);
 	//Index nSys = nODE2 + nODE1 + nAE;
 
-	if (solution.file.exportSettings.velocities && !isStatic) { nVel2 = nODE2; }
-	if (solution.file.exportSettings.ODE1Velocities && !isStatic) { nVel1 = nODE1; } //as the rows are written
-	if (solution.file.exportSettings.accelerations && !isStatic) { nAcc2 = nODE2; }
+	if (solution.file.exportSettings.velocities && StoresStateDerivatives()) { nVel2 = nODE2; }
+	if (solution.file.exportSettings.ODE1Velocities && StoresStateDerivatives()) { nVel1 = nODE1; } //as the rows are written
+	if (solution.file.exportSettings.accelerations && StoresStateDerivatives()) { nAcc2 = nODE2; }
 	if (solution.file.exportSettings.algebraicCoordinates) { nAEexported = nAE; }
 	if (solution.file.exportSettings.dataCoordinates) { nDataExported = nData; }
 
@@ -2520,13 +2520,12 @@ void CSolverBase::WriteCoordinatesToFile(CSystem& computationalSystem, const Sim
 		output.lastSolutionWritten = EXUstd::Maximum(output.lastSolutionWritten, t); //never accept smaller values ==> for adaptive solver
 
 		//the exported vectors in the order of the row, nullptr if not exported; the same rule as the header
-		bool isStatic = IsStaticSolver();
 		const SolutionStorage::RowVectors vectors = {
 			&state.ODE2Coords,
-			exportSettings.velocities && !isStatic ? &state.ODE2Coords_t : nullptr,
-			exportSettings.accelerations && !isStatic ? &state.ODE2Coords_tt : nullptr,
+			exportSettings.velocities && StoresStateDerivatives() ? &state.ODE2Coords_t : nullptr,
+			exportSettings.accelerations && StoresStateDerivatives() ? &state.ODE2Coords_tt : nullptr,
 			&state.ODE1Coords,
-			exportSettings.ODE1Velocities && !isStatic ? &state.ODE1Coords_t : nullptr,
+			exportSettings.ODE1Velocities && StoresStateDerivatives() ? &state.ODE1Coords_t : nullptr,
 			exportSettings.algebraicCoordinates ? &state.AECoords : nullptr,
 			exportSettings.dataCoordinates ? &state.dataCoords : nullptr };
 

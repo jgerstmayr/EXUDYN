@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.150.dev1
-- last change = 2026-12-06
+- Exudyn version = 1.14.151.dev1
+- last change = 2026-12-07
 - Number of issues = 3921
-- Number of resolved issues = 3903 (150 in current version)
+- Number of resolved issues = 3904 (151 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12666,10 +12666,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2025-06-24
 - `EXTENSION` `HUGE EFF` inverse dynamics (#1822)
   - description: consider an inverse dynamics solver for constrained systems; this requires decouple constraints from Lagrange multipliers; add separate LTG list for Lagrange multipliers and objectLTGAE; separate CObject::GetAlgebraicEquationsSize from LagrangeMultiplier size; check markerDataStructure.GetLagrangeMultipliers; see CSystemData::ComputeMarkerDataStructure
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2024-04-19
-- `EXTENSION` `HUGE EFF` kinematics solver (#1821)
-  - description: consider functionality of a kinematic solver; this could be based on a quasi-static solver which utilizes the velocity constraint level and computes unknown velocities for a given configuration; first attempt could be based on finite differences for prescribed incremental motion and resulting incremental coordinates; only possible for systems with DOF=0; alternatively, we could compute velocity coordinates only from the constrained system, which however would only work if all coordinates are constrained
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2024-04-19
 

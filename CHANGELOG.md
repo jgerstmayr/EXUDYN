@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 149 | 1.14.150 |
+| 1.14 | Parker | 150 | 1.14.151 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.151** `EXTENSION` `HUGE EFF` `resolved by: Claude-JG` kinematics solver (#1821)
+  - description: consider functionality of a kinematic solver; this could be based on a quasi-static solver which utilizes the velocity constraint level and computes unknown velocities for a given configuration; first attempt could be based on finite differences for prescribed incremental motion and resulting incremental coordinates; only possible for systems with DOF=0; alternatively, we could compute velocity coordinates only from the constrained system, which however would only work if all coordinates are constrained
+  - **notes:** kinematic solver: mbs.SolveKinematic and exudyn.MainSolverKinematic compute the motion prescribed by drives (constraints with time functions) at the time points of simulationSettings.kinematicSolver - positions by Newton, velocities and accelerations from the time derivatives of the constraints, and the forces of joints and drives with the inertia loads (inverse dynamics); coordinates held by springs or flexible bodies follow their static equilibrium; outputs of sensors and markers as arrays; redundant constraints, velocity-level constraints and degrees of freedom without a drive are refused with the reason
+  - date resolved: **2026-12-07 00:07**, date raised: 2024-04-19
 - **1.14.150** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.analysis: a package for analysis methods, exudyn.nonlinearDynamics renamed to exudyn.analysis.nonlinear before the release (#3920)
   - description: The methods that analyse what a model does in general - nonlinear dynamics, and later the linear state space, frequency response, PSD response, ISO 2631 comfort and rotordynamics - get one package exudyn.analysis with a module per kind of analysis, beside solver (the motion), processing (repeated runs) and signalProcessing (signals). exudyn.nonlinearDynamics, new in 1.15 and not yet released, becomes exudyn.analysis.nonlinear without a deprecated alias; the public functions are also importable from exudyn.analysis.
   - **notes:** New package exudyn.analysis for the analysis methods of a model, one module per kind of analysis; the analysis of nonlinear dynamics is its module exudyn.analysis.nonlinear, and its functions are also importable from exudyn.analysis (from exudyn.analysis import HarmonicBalance).

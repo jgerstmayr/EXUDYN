@@ -300,6 +300,9 @@
     <ClCompile Include="..\src\Solver\CSolverStatic.cpp">
       <Filter>CPPsystemAndSolver</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\Solver\CSolverKinematic.cpp">
+      <Filter>CPPsystemAndSolver</Filter>
+    </ClCompile>
     <ClCompile Include="..\src\Solver\CSolverImplicitRungeKutta.cpp">
       <Filter>CPPsystemAndSolver</Filter>
     </ClCompile>
@@ -747,6 +750,9 @@
       <Filter>Headerdateien</Filter>
     </ClInclude>
     <ClInclude Include="..\src\Solver\CSolverStatic.h">
+      <Filter>Headerdateien</Filter>
+    </ClInclude>
+    <ClInclude Include="..\src\Solver\CSolverKinematic.h">
       <Filter>Headerdateien</Filter>
     </ClInclude>
     <ClInclude Include="..\src\Main\CSystemState.h">
