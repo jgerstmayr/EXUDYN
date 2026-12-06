@@ -816,7 +816,9 @@ with `exudev examples` for releases and large steps only.
 - The step status in `docs/revision/exudynRevisionPlan1.15.md` (`planManager.py update`), the entry in its log. A
   fact of a document that turned out wrong is corrected in that document rather than worked around.
 - **A design note lives while its step is open.** `docs/dev/design/` holds the analyses, options and decisions of the
-  steps being planned; it is not published. When the step closes, what it built goes where it is read: what a user
+  steps being planned; it is not published. A note of new functions or items specifies them down to the interface -
+  the signature, each argument with its type, default and unit, the results, the method and the tests - so that names
+  and parameters can be checked before the implementation. When the step closes, what it built goes where it is read: what a user
   does into the manual, how it works inside into `docs/dev/internals/` - the state as implemented, with the decisions
   and the measurements that support them, no plan, no earlier state, no open option -, the history stays in the log.
   Then the note leaves the repository; git keeps it. Its measurement scripts go to `tools/benchmarks/`.

@@ -289,3 +289,7 @@ forward run (a test, not a feature).
 | RG13.13.3 | optional: marker accelerations (O4) in `CMarker::GetOutputVariable` | yes, about 60 lines | half a day |
 | RG13.14.1 | inverse dynamics of collocated drives: documentation of the sign, tests slider-crank torque with forward check, serial robot against Newton-Euler | no | half a day |
 | RG13.14.2 | non-collocated actuators (N1), $\Bm$ from loads; test overhead crane; an example of a parallel mechanism | no | a day |
+
+Once the decisions of section 8 are taken, this note gets an interface section as section 5 of
+[analysisMethods.md](analysisMethods.md): every new function and setting with its signature, its arguments with types,
+defaults and units, its results and its tests, so that names and parameters can be checked before the implementation.

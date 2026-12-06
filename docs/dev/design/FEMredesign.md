@@ -13,7 +13,9 @@ what it builds on, its function interface, and a triage. What is built is descri
 - [internals/materials.md](../internals/materials.md): the material items.
 
 The analysis of nonlinear dynamics (bifurcation diagrams, Lyapunov exponents, continuation) is a separate note,
-[nonlinearDynamicsTools.md](nonlinearDynamicsTools.md). Checked against the code on 2026-12-05.
+[nonlinearDynamicsTools.md](nonlinearDynamicsTools.md). The modal tools on matrices (MAC, effective masses, modal
+damping, mode tracking) and the rotordynamics of any model are designed for `exudyn.analysis` in
+[analysisMethods.md](analysisMethods.md). Checked against the code on 2026-12-05.
 
 ---
 
@@ -113,7 +115,8 @@ New functions follow these at once; old names get an alias with a deprecation on
 These are in internals/femPackage.md:
 - **D5:** `KirchhoffMaterial` keeps its name; every function takes material items.
 - **D7:** no added dependency. No `meshio`, `gmsh` or `pypardiso`; the importers are parsers of the package.
-- **D8:** no `rotordynamics.py`; the gyroscopic matrix and the Campbell diagram are in CMS.py.
+- **D8:** no `rotordynamics.py`; the gyroscopic matrix and the Campbell diagram are in CMS.py. The rotordynamics of
+  any `mbs` in `exudyn.analysis` (analysisMethods.md, decision 8) does not change this for `exudyn.FEM`.
 - **D10:** a VTU export is an option, not planned.
 - **D12:** SciPy is required by `exudyn.FEM`.
 
@@ -263,18 +266,20 @@ derivatives of N1 many more, so the factorization is the central cost and is reu
 
 ### L9. Modal tools and a tested Campbell diagram
 
-- **MAC** between two bases (optionally mass-weighted). **Effective modal mass** and participation factors.
-  **Check of mass orthogonality.** **Static check** of a reduced model against the full matrices: the static
-  response to interface loads.
-- **Modal damping:** `fem.ComputeModalDampingMatrix(dampingRatios)` gives `dampingMatrixReduced` from damping
-  ratios per eigenmode of the reduced system (today Rayleigh only).
+- **Modal tools:** MAC, participation factors and effective masses, the check of mass orthogonality, the modal
+  damping matrix and the mode tracking are functions on matrices of `exudyn.analysis.modal`, designed in
+  [analysisMethods.md](analysisMethods.md) section 4. Here come the `FEMinterface` methods that call them with the
+  matrices of the mesh or of the reduced body, e.g. `fem.ComputeModalDampingMatrix(dampingRatios)`, which stores
+  `dampingMatrixReduced` (today Rayleigh only), and the rigid-body directions built from the node positions.
+- **Static check** of a reduced model against the full matrices: the static response to interface loads.
 - **Campbell diagram:**
   - `ComputeCampbellDiagram` has a dense and a sparse (`eigs`) branch and no test.
-  - Add a test against the analytic splitting of a disk rotor, and mode tracking by MAC between speeds.
+  - Add a test against the analytic splitting of a disk rotor, and mode tracking by MAC between speeds
+    (`TrackModes` of analysisMethods.md).
   - `GetGyroscopicMatrix` uses `np.dot` on a sparse matrix; replace it by `@`.
   - The reduced version is R5.
 
-All in CMS.py, as functions taking matrices and as `FEMinterface` methods.
+The FE parts in CMS.py, as `FEMinterface` methods.
 
 ### L10. Conventions and aliases
 
@@ -674,7 +679,7 @@ mbs.CreateFFRFReducedOrderObject(..., geometricStiffening=True)   #takes fem.geo
 - **Method:**
   - projection on the reduced basis;
   - a dense first-order eigenproblem of size $2m$ per speed, with $\bar{\mathbf{K}}(\Omega)$ of R3;
-  - mode tracking by MAC (L9).
+  - mode tracking by MAC (`TrackModes`, analysisMethods.md).
 - **Interface:** `fem.ComputeCampbellDiagram(..., reduced=True, geometricStiffening=True)`. An alternative is
   `ComputeODE2Eigenvalues` of the rotating reduced system at several speeds.
 - **Test:** against the full-mesh diagram (L9) and the prestressed full mesh (R2).
@@ -885,7 +890,7 @@ documentation.
 | **L6** | `AddObjectFFRFreducedOrder` through `CreateFFRFReducedOrderObject` | - | S |
 | **L7** | NGsolve as a backend; the `...NGsolve` functions as wrappers | L1, L3 | M |
 | L8 | timing table; `SparseFactorization` if needed (RG5.9) | L1 | M |
-| **L9** | MAC, effective mass, static check, modal damping; Campbell test, sparse `GetGyroscopicMatrix` | - | S-M |
+| **L9** | the `FEMinterface` methods of the modal tools (analysisMethods.md), static check; Campbell test, sparse `GetGyroscopicMatrix` | modal tools of analysisMethods.md | S-M |
 | L10 | aliases of the conventions | L1-L9 | S |
 | L11 | `KirchhoffMaterial` deprecation warning | material items cover the NGsolve regions | S |
 | S1 | Abaqus parser completed | L5 | M |
