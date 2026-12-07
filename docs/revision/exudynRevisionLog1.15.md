@@ -3305,3 +3305,47 @@ FEMredesign.md L2.
 - Test: femModelSetsTest.py compares the functions with the test of single nodes; the result is unchanged.
 - Gates: build; the suite (serial) all 524 test models and 130 mini examples successful, no reference changed;
   pytest ok.
+
+### RG15.7.3 — One code for the reduced body, checked (2026-12-07, #3933)
+
+FEMredesign.md L6.
+
+- Found done: `mbs.CreateFFRFReducedOrderObject` builds the body with `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`
+  (since it was written) and adds the markers of the boundary node sets; the user-function path calls the same helpers
+  `_AddNodes`, `_OutputVariableModeBasis`, `_MatrixContainers` (#3726). No code moved; the two keep their signatures and
+  defaults (the color differs: `graphics.color.defaultFFRF` against green of the class).
+- femModelSetsTest.py checks that both give the same object (all parameters but the matrix containers, which follow from
+  the same mode basis); the docstring of `AddObjectFFRFreducedOrder` no longer lists an argument `exu`.
+
+### RG15.7.4 — Hurty-Craig-Bampton modes on sparse interface constraints, FEM/linearAlgebra.py (2026-12-07, #3934, #3931)
+
+FEMredesign.md L1 and P4; P2 (the type per interface) follows as RG15.7.4.1.
+
+- `FEM/linearAlgebra.py` (private, `__all__ = []`): `_Factorize`, `_SaddlePointSolve`, `_SmallestEigenvalues`.
+- RBE2, PolynomialIE, allBoundaryNodes, noStaticModes (`_FixedBoundaryModes`): one SuperLU of Kii serves the static modes
+  and, as `OPinv`, the shift-invert of `eigsh`. scipy's `eigsh` factorizes a symmetric CSR matrix as its transpose in
+  CSC (`_fast_spmatrix_to_csc`); `_Factorize(symmetric=True)` does the same, so that the eigenmodes are those of before
+  to the bit. The static modes, before of `factorized(Kii.tocsc())`, move by 1e-14.
+- RBE3, FlexibleIE (`_ConstrainedInterfaceModes`): the constraint rows sparse (triplets). The eigenmodes come from
+  `eigsh` with `OPinv` the solve of [[K, C^T], [C, 0]] for [v; 0], an operator into the null space of C, M-symmetric,
+  start vector the operator applied to M times the fixed vector - no SVD per interface, no dense V1, no dense projected
+  matrices.
+  - First try: SuperLU of the whole saddle-point matrix. Eigenvalues 1e-10 off: the constraint rows (weights ~1/n) are
+    tiny against K (1e11). Scaled to max|diag K|/max|C|: 1e-12, as the dense reference in the null space; and the static
+    modes fulfill C x = unit to 1e-15 - the code of before (unscaled) only to 2.6e-8, so its static modes were the
+    inaccurate ones (5e-9 relative difference between before and now).
+  - Then: 139 s for an interface of 5041 nodes - the dense rows fill the LU (no SuperLU ordering helped: MMD_AT_PLUS_A
+    and SymmetricMode fail or lose accuracy). `_SaddlePointSolve`: LU of K + U U^T, U springs of size max|diag K| on the
+    coordinates of three nodes far apart, not on a line (`_AnchorCoordinates`); [C^T, -U] and [C; U^T] by the Schur
+    complement of their m + 9 columns; exact for K. 9.4 s for 5041 nodes, accuracy as above.
+  - Against the code of before (RBE3, 8 eigenmodes, two interfaces): 441 nodes 6.7 s / 1.04 GB peak → 0.3 s / 0.01 GB;
+    1681 nodes out of memory before (the eigsh factorization of the dense projected matrix) → 2.0 s; RBE2 with 5041
+    nodes 4.1 s.
+- #3931: `ComputeEigenmodesWithBoundaryNodes` on `_SmallestEigenvalues`, sparse and dense, no prints, the eigenvalues of
+  its modes, type 'NormalModes'.
+- Kept: the dense solver stores all eigenvalues in `ComputeEigenmodes` and the HCB modes - three test models index into
+  them; raised as #3935 for RG15.7.6.
+- Test: hurtyCraigBamptonModesTest.py (3) RBE3 and FlexibleIE eigenmodes fulfill the constraints, their eigenvalues
+  those of the dense problem in the null space, the static modes in equilibrium with constraint forces, the same modes in a
+  second call; (4) ComputeEigenmodesWithBoundaryNodes sparse and dense. Its result (failed checks) stays 0.
+- Gates: build; the suite (serial) all 524 test models and 130 mini examples successful, no reference changed; pytest ok.

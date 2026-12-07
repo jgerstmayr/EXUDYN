@@ -1,0 +1,16 @@
+{
+  "number": 3933,
+  "title": "AddObjectFFRFreducedOrder and CreateFFRFReducedOrderObject build the reduced body in one code; checked and tested",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHECK",
+  "effort": "LOW",
+  "description": "revision1.15 step RG15.7.3 (FEMredesign.md L6): mbs.CreateFFRFReducedOrderObject already builds the body with ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder and adds the markers of the boundary node sets; the two share one code. femModelSetsTest.py now checks that both give the same object; the docstring of AddObjectFFRFreducedOrder listed an argument exu, which it does not take.",
+  "dateRaised": "2026-12-07",
+  "deadline": "2027-06-05",
+  "dateResolved": "2026-12-07 17:37",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/CMS.py",
+  "releaseNotes": "mbs.CreateFFRFReducedOrderObject and ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder build the reduced body in one code, checked in femModelSetsTest.py; the docstring of AddObjectFFRFreducedOrder no longer lists an argument exu.",
+  "resolvedInVersion": "1.14.163"
+}

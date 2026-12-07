@@ -274,6 +274,13 @@ The development versions after 1.14.6, which lead to 1.15.
   `GetNodesOnCircle`, `GetNodeAtPoint` and `GetNodeWeightsFromSurfaceAreas` of a `FEMmodel` compute for all nodes at
   once - on 10^6 nodes a plane in 0.02 s instead of 1.5 s -, with the same nodes and weights;
   `GetNodesOnLine` takes its `tolerance`, which it ignored.
+- **Hurty-Craig-Bampton modes with large RBE3 and FlexibleIE interfaces** (#3934): the constraints of the interfaces
+  are sparse, and one solve of the stiffness with them gives the static modes and the eigenmodes, without the dense
+  null space of each interface - an interface of 441 nodes takes 0.3 s and 10 MB instead of 6.7 s and 1 GB, one of
+  5041 nodes 9.4 s, where the earlier code ran out of memory from about 1500 nodes. The eigenvalues are those of
+  before to 1e-12; the static modes fulfill their interface conditions to 1e-15 instead of 1e-8, which moves results
+  in about the 9th digit. RBE2 gives the same eigenmodes as before. `ComputeEigenmodesWithBoundaryNodes` takes
+  `useSparseSolver=True`, its default, which it refused, prints nothing and stores the eigenvalues of its modes (#3931).
 - **`FEMmodel.GetEmbeddedPoint(point)`** (#2980) gives the nodes of the tetrahedron that contains a point of the
   mesh and the shape functions there, as `meshNodeNumbers` and `weightingFactors` of `MarkerSuperElementPosition`: a
   sensor, a load or a joint at a point inside a flexible body.

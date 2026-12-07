@@ -5,7 +5,8 @@
 #           GetNodeSet, GetElementSet, GetSurfaceSet, CombineSets with union, intersection and difference), saved and
 #           loaded in the NPZ, PKL and HDF5 files; the material per element set (SetMaterial, GetMaterial), used by
 #           ComputeMassAndStiffnessMatrices and CreateSolidFEM without a material; one 'Position' node list checked
-#           at loading; the vectorized node selection against the test of single nodes; the markers of CreateFFRFReducedOrderObject for the boundary node sets only;
+#           at loading; the vectorized node selection against the test of single nodes; the markers of CreateFFRFReducedOrderObject for the boundary node sets only,
+#           its body the same as of ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder;
 #           CMSObjectComputeNorm of an ObjectSolidFEM. A block of two materials, clamped at x = 0, sags under gravity.
 #           The result is the sum of the first eigenfrequencies (kHz), the largest displacement (mm), the largest
 #           von Mises stress (MPa) and the number of failed checks.
@@ -19,7 +20,7 @@
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMmodel, CMSObjectComputeNorm
+from exudyn.FEM import FEMmodel, CMSObjectComputeNorm, ObjectFFRFreducedOrderInterface
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn.basicUtilities import OutputFilePath
 import numpy as np
@@ -143,6 +144,12 @@ mbs = SC.AddSystem()
 body = mbs.CreateFFRFReducedOrderObject(name='block', femInterface=fem)
 Check(sorted(k for k in body if k != 'FFRFReducedOrderObjectDict') == ['block:left', 'block:right'], 'two markers of the boundary sets')
 Check(list(mbs.GetMarker(body['block:left'])['meshNodeNumbers']) == sorted(left), 'the marker of the set left')
+mbs2 = exu.SystemContainer().AddSystem()
+items = ObjectFFRFreducedOrderInterface(fem).AddObjectFFRFreducedOrder(mbs2, name='block', color=exu.graphics.color.defaultFFRF)
+(object1, object2) = (mbs.GetObject(body['FFRFReducedOrderObjectDict']['oFFRFreducedOrder']), mbs2.GetObject(items['oFFRFreducedOrder']))
+Check(object1.keys() == object2.keys() and all(np.array_equal(np.asarray(object1[key], dtype=object), np.asarray(object2[key], dtype=object))
+                                               for key in object1 if key not in ('stiffnessMatrixReduced', 'massMatrixReduced', 'dampingMatrixReduced')),
+      'the body of CreateFFRFReducedOrderObject is that of AddObjectFFRFreducedOrder')
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the two materials as ObjectSolidFEM on shared nodes, clamped at x = 0, under gravity; CMSObjectComputeNorm

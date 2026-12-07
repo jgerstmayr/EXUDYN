@@ -4,8 +4,12 @@
 # Details:  FEMmodel.ComputeHurtyCraigBamptonModes on a block: (1) computationMode noStaticModes gives only the
 #           eigen modes of the inner nodes with the boundary nodes fixed, against the dense eigenvalues of Kii, Mii;
 #           nEigenModes=0 is refused; (2) the interfaces of FlexibleIE, fem.interfaces, are saved with the
-#           FEMmodel and loaded again, in the formats NPZ and PKL (and HDF5 if h5py is installed). The result is
-#           the number of failed checks.
+#           FEMmodel and loaded again, in the formats NPZ and PKL (and HDF5 if h5py is installed); (3) the eigenmodes
+#           of RBE3 and FlexibleIE, from the shift-invert of the saddle-point matrix of the stiffness and the
+#           interface constraints, fulfill the constraints and have the eigenvalues of the dense problem in the null
+#           space of the constraints, and the static modes their unit values; the same modes in a second call;
+#           (4) ComputeEigenmodesWithBoundaryNodes, sparse and dense, gives the eigenvalues of its nEigenModes.
+#           The result is the number of failed checks.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-05
@@ -87,6 +91,41 @@ del data['interfaces']
 fem3 = FEMmodel()
 fem3.SetWithDictionary(data)
 Check(fem3.interfaces == [], 'a dictionary without interfaces')
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(3) RBE3 and FlexibleIE: the constraints of the interfaces, the weighted mean displacement and rotation of each and
+#the weighted projections on its fields; the eigenmodes in their null space, the static modes with their unit values
+from scipy.linalg import null_space
+interfaces = [fem.GetInterface(face, fields=['stretch']) for face in faces]
+n = K.shape[0]
+for (mode, rows) in [(HCBstaticModeSelection.RBE3, 6), (HCBstaticModeSelection.FlexibleIE, 8)]:
+    fem.ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, computationMode=mode)
+    basis = fem.modeBasis['matrix']
+    C = np.zeros((2*rows, n)) #the projectors of GetInterface span the same rows as the constraints of the function
+    for (k, interface) in enumerate(interfaces):
+        columns = [3*node + i for node in interface['nodes'] for i in range(3)]
+        C[k*rows:(k+1)*rows, columns] = interface['projector'][:rows, :]
+    eigenModes = basis[:, -nEigenModes:]
+    Check(np.max(np.abs(C @ eigenModes)) < 1e-12*np.max(np.abs(eigenModes)), mode.name + ': the eigenmodes fulfill the constraints')
+    N = null_space(C)
+    reference = eigh(N.T @ K @ N, N.T @ M @ N, eigvals_only=True)[:nEigenModes]
+    Check(np.allclose(fem.eigenValues, reference, rtol=1e-10), mode.name + ': the eigenvalues in the null space of the constraints')
+    staticModes = basis[:, :-nEigenModes]
+    KX = K @ staticModes
+    Check(np.max(np.abs(N.T @ KX)) < 1e-10*np.max(np.abs(KX)), mode.name + ': the static modes are in equilibrium with the constraint forces')
+    fem.ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, computationMode=mode)
+    Check(np.array_equal(basis, fem.modeBasis['matrix']), mode.name + ': the same modes in a second call')
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(4) ComputeEigenmodesWithBoundaryNodes: the eigenvalues of its modes, sparse and dense
+for useSparseSolver in [True, False]:
+    fem.ComputeEigenmodesWithBoundaryNodes(faces[0], nEigenModes, useSparseSolver=useSparseSolver)
+    DOFfixed = [3*node + i for node in faces[0] for i in range(3)]
+    DOFfree = np.delete(np.arange(n), DOFfixed)
+    reference = eigh(K[np.ix_(DOFfree, DOFfree)], M[np.ix_(DOFfree, DOFfree)], eigvals_only=True)[:nEigenModes]
+    Check(len(fem.eigenValues) == nEigenModes and np.allclose(fem.eigenValues, reference, rtol=1e-10),
+          'ComputeEigenmodesWithBoundaryNodes, useSparseSolver=' + str(useSparseSolver))
+    Check(np.max(np.abs(fem.modeBasis['matrix'][DOFfixed, :])) == 0, 'the fixed nodes move, useSparseSolver=' + str(useSparseSolver))
 
 testResult = failed
 exu.Print('solution of hurtyCraigBamptonModesTest=', testResult)

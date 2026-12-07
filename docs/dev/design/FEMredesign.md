@@ -249,6 +249,19 @@ fem.ComputeHurtyCraigBamptonModes(interfaces=None, nEigenModes=8,
 - An interface of 5000 nodes: time and memory against the dense code.
 - The same results twice in one run.
 
+Built 2026-12-07 (#3934, #3931): `FEM/linearAlgebra.py` holds `_Factorize` (SuperLU; a symmetric CSR matrix factorized as
+its transpose, as `eigsh` does, so that the eigenvectors stay those of before to the bit), `_SaddlePointSolve` and
+`_SmallestEigenvalues` (shift-invert about 0 from the fixed start vector, optionally with the constraints of a
+saddle-point solve; dense `eigh` for small systems). A sparse LU of the whole saddle-point matrix fills in along the
+dense constraint rows of a large interface (139 s for 5041 nodes); `_SaddlePointSolve` factorizes K plus springs on
+three nodes, which hold the rigid motion, and takes the constraint rows and the springs by the Schur complement of
+their few columns (9.4 s). The constraint rows are scaled to the stiffness: unscaled, the LU loses digits, the
+eigenvalues were 1e-10 off and the static modes of before fulfilled their constraints only to 1e-8. RBE3 against the
+code of before: 441 interface nodes 0.3 s and 0.01 GB against 6.7 s and 1.0 GB, 1681 nodes 2.0 s against out of
+memory. RBE2: one factorization of Kii for the static modes and the eigenmodes. The function is split into
+`_InterfaceNodesAndWeights`, `_CheckInterfaceRotation`, `_RigidInterfaceMapping`, `_InterfaceConstraintRows`,
+`_FixedBoundaryModes` and `_ConstrainedInterfaceModes`. The dense solver keeps storing all eigenvalues (#3935).
+
 ### L2. Node selection and weights, vectorized
 
 `GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnCylinder`, `GetNodesOnCircle`: each one numpy
@@ -321,6 +334,9 @@ Built 2026-12-07 (#3930): `AddNodeSet(name, nodeNumbers, weights, boundary)`, `A
 signature, `positionRef` and `rotationMatrixRef` included. It is not deprecated: users who want the new names use the
 `mbs` function. The interface class keeps the data (the reduced matrices, the invariants) for the user-function path
 (D6). `ObjectFFRFreducedOrderInterface` and `ObjectFFRFinterface` are not deprecated.
+
+Checked 2026-12-07 (#3933): `CreateFFRFReducedOrderObject` builds the body with `AddObjectFFRFreducedOrder` and adds the
+markers; one code, tested in femModelSetsTest.py.
 
 ### L7. NGsolve as a backend
 
@@ -1011,15 +1027,15 @@ documentation.
 **The sub-steps of tiers 1 and 2, in this order** (decided 2026-12-07; the plan steps RG15.3.3 and RG15.7.x). The
 small steps that others build on come first; each is one commit with its test and documentation. `FEMmodel` came
 before all others: every later step is written for it only. The decisions each needs are those of section 8; P1, P2
-and P4 to P11 are decided; P5 is open (RG16.14).
+and P4 to P11 are decided.
 
 | step | sub-step | WP | needs | effort |
 |---|---|---|---|---|
 | RG15.3.3 | The class `FEMmodel`; `FEMinterface` its deprecated subclass with the old signatures; the conventions of section 1.4; the models, examples and manual migrated | L0, L10 | - | M (done 2026-12-07, #3929) |
 | RG15.7.1 | The data of the `FEMmodel`: `surfaceSets`, `GetNodeSet`/`GetElementSet` and set operations, the material per element set, the Position check | L5 | - | S (done 2026-12-07, #3930) |
 | RG15.7.2 | Node selection and surface weights vectorized, `GetNodesInBox` | L2 | - | S (done 2026-12-07, #3932) |
-| RG15.7.3 | `AddObjectFFRFreducedOrder` through the code of `CreateFFRFReducedOrderObject`, its signature kept | L6 | - | S |
-| RG15.7.4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization in `FEM/linearAlgebra.py` (P4), a fixed start vector, the 400 lines split | L1 | P2 | M |
+| RG15.7.3 | `AddObjectFFRFreducedOrder` through the code of `CreateFFRFReducedOrderObject`, its signature kept | L6 | - | S (done 2026-12-07, #3933: found one code already) |
+| RG15.7.4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization in `FEM/linearAlgebra.py` (P4), a fixed start vector, the 400 lines split | L1 | P2 | M (built 2026-12-07, #3934, #3931; P2 open in RG15.7.4.1) |
 | RG15.7.5 | Stress modes from the element kernel in C++, `ComputePostProcessingModes(backend=...)` | L3 | RG15.7.1 | S-M |
 | RG15.7.6 | The modal tools of `exudyn.analysis.modal` and their `FEMmodel` methods, the static check, a tested Campbell diagram, the sparse `GetGyroscopicMatrix` | L9 | analysisMethods.md decision 7 | S-M |
 | RG15.7.7 | NGsolve as a backend, the `...NGsolve` functions as wrappers | L7 | P1, RG15.7.4, RG15.7.5 | M |
@@ -1029,7 +1045,7 @@ and P4 to P11 are decided; P5 is open (RG16.14).
 | RG15.7.11 | NGsolve-free sister examples of the CMS tutorials | S3 | RG15.7.10 | S |
 | RG15.7.12 | Merged meshes and surface ties | S4 | RG15.7.1 | M |
 | RG15.7.13 | Mesh tools, one at a time | S6 | RG15.7.1 | S each |
-| RG15.7.14 | Inertia relief, free-interface bases, the mean-axis frame | S5 | RG15.7.4, P5 of RG16.14 | M |
+| RG15.7.14 | Inertia relief, free-interface bases, the mean-axis frame | S5 | RG15.7.4 | M |
 
 ---
 
@@ -1049,9 +1065,7 @@ and P4 to P11 are decided; P5 is open (RG16.14).
 - the order of the sub-steps 0-11 of section 7;
 - methods for larger systems require scipy right away; the dense path is the one of the tests, as its results repeat
   (analysisMethods.md 2.1);
-- P6, P7, P8, P9 and P11 as recommended; P10 with SVK and the hyperelastic laws, no history materials planned now.
-
-**Open:** P5.
+- P5, P6, P7, P8, P9 and P11 as recommended; P10 with SVK and the hyperelastic laws, no history materials planned now.
 
 **The questions, with the decision or the recommendation:**
 
@@ -1061,7 +1075,7 @@ and P4 to P11 are decided; P5 is open (RG16.14).
 | P2 | interface type per interface (`'type'` in the interface dict) to mix RBE2, RBE3 and FlexibleIE in one basis | **decided 2026-12-07**: yes, after L1; `computationMode` stays the default |
 | P3 | the old HCB arguments (`boundaryNodesList`, `boundaryNodesWeights`, `verboseMode`, `timerTreshold`) | **decided 2026-12-07** by L0: only in `FEMinterface` |
 | P4 | name and place of the factorization class (L8) | **decided 2026-12-07**: one place inside `exudyn.FEM` for the sparse factorization and the eigenvalue problems from L1 on (`FEM/linearAlgebra.py`, private functions: the factorization of a matrix or a saddle-point system, its solves with many right-hand sides, shift-invert `eigsh` with a fixed start vector, a dense path for small systems). L1, L7, L9 and S5 call it. `exudyn.solver.SparseFactorization` of L8 comes after the timing and plugs in there. |
-| P5 | free-interface reduction: a function `ComputeFreeInterfaceModes` or a computation mode of the HCB function; inertia relief first | a function of its own, beside the HCB function; `ComputeInertiaReliefModes` first (smallest, most uses: gravity, centrifugal shapes for R3) |
+| P5 | free-interface reduction: a function `ComputeFreeInterfaceModes` or a computation mode of the HCB function; inertia relief first | **decided 2026-12-07**: a function of its own, beside the HCB function; `ComputeInertiaReliefModes` first (smallest, most uses: gravity, centrifugal shapes for R3) |
 | P6 | geometric stiffening: parameters of `ObjectFFRFreducedOrder` or a separate item | **decided 2026-12-07**: parameters of `ObjectFFRFreducedOrder` - it needs the angular velocity of the rigid body node, which the object has |
 | P7 | the frame of nonlinear models | **decided 2026-12-07**: the interface-attached frame as default; the mean-axis frame of S5 for free rotors and disks |
 | P8 | the linear part of the nonlinear force | **decided 2026-12-07**: exact in `stiffnessMatrixReduced`, only the remainder hyper-reduced |

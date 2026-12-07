@@ -2,12 +2,16 @@
   "number": 3931,
   "title": "ComputeEigenmodesWithBoundaryNodes prints its steps always, keeps all eigenvalues and refuses its default useSparseSolver=True",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "FIX",
   "priority": "LOW",
   "effort": "LOW",
   "description": "Found by RG15.7.1 (femModelSetsTest.py): FEMmodel.ComputeEigenmodesWithBoundaryNodes prints n, nb, ni and its steps without verbose, stores all eigenvalues in eigenValues instead of the nEigenModes of modeBasis (GetEigenFrequenciesHz then gives hundreds), raises for its default useSparseSolver=True (only the dense mode exists), and names the basis 'NormalNodes' without boundary nodes. To be done with the sparse path of FEM/linearAlgebra.py.",
   "dateRaised": "2026-12-07",
   "deadline": "2027-06-05",
-  "file": "python/exudyn/FEM/CMS.py"
+  "dateResolved": "2026-12-07 17:37",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/CMS.py",
+  "releaseNotes": "ComputeEigenmodesWithBoundaryNodes takes its default useSparseSolver=True (shift-invert from a fixed start vector), prints nothing, stores the eigenvalues of its nEigenModes modes and names the basis 'NormalModes'; tested in hurtyCraigBamptonModesTest.py.",
+  "resolvedInVersion": "1.14.162"
 }
