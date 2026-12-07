@@ -1523,6 +1523,16 @@ result = mbs.SolveKinematic(settings, outputs=[{'marker': mSlider, 'variableType
 #result['time'], result['outputs'], result['outputNames']
 ```
 
+**Transmission ratios.** With `drives=[...]` - constraint numbers with an `offsetUserFunction` or a scalar `offset`,
+or dicts `{'constraint': n, 'component': k}` for the row $k$ of a constraint with several equations, e.g. the
+rotation about $z$ of a `GenericJoint` with $k = 5$ - `SolveKinematic` returns `'transmissionRatios'`, the velocity of
+each output channel per unit rate of the offset of each drive (time points $\times$ channels $\times$ drives), and
+`'driveNames'`. They follow from the Jacobian of the positions with a unit rate of one drive and the others at rest,
+also with flexible components; channels that are no velocity (`Velocity`, `AngularVelocity`, `AngularVelocityLocal`,
+`Coordinates_t` of markers or sensors) get NaN. For a slider-crank, the ratio of the slider velocity to the crank
+speed is $\mathrm{d}x/\mathrm{d}\varphi$; for a serial arm with its joint angles as drives, the ratios of the tip
+velocity are the columns of its Jacobian ([kinematicSolverTransmissionTest.py](../../python/TestModels/kinematicSolverTransmissionTest.py)).
+
 Examples: [kinematicSolverRigidMechanism.py](../../python/Examples/kinematicSolverRigidMechanism.py), a four-bar
 linkage, and [kinematicSolverFlexibleMechanism.py](../../python/Examples/kinematicSolverFlexibleMechanism.py), a
 slider-crank with a flexible rod, both with sliders and scopes in the render window; the test models

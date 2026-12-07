@@ -1,0 +1,17 @@
+{
+  "number": 3924,
+  "title": "Transmission ratios of the outputs of SolveKinematic to the rates of its drives",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "priority": "LOW",
+  "effort": "MEDIUM",
+  "description": "Follow-up of #1821: SolveKinematic gets the argument drives (constraint numbers, or dicts with 'constraint' and 'component'); at each time point the ratio of each velocity output (Velocity, AngularVelocity, AngularVelocityLocal, Coordinates_t of markers or sensors) to the rate of each drive is computed from the static Jacobian with a unit rate of the drive, and returned as transmissionRatios with driveNames; channels without a velocity get NaN",
+  "dateRaised": "2026-12-07",
+  "deadline": "2027-06-05",
+  "dateResolved": "2026-12-07 01:34",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/solver.py",
+  "releaseNotes": "SolveKinematic(..., drives=[...]) returns the transmission ratios: the velocity of each output per unit rate of each drive (transmissionRatios, driveNames), e.g. the columns of the Jacobian of a serial arm, also with flexible components",
+  "resolvedInVersion": "1.14.155"
+}

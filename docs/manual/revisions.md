@@ -442,6 +442,8 @@ The development versions after 1.14.6, which lead to 1.15.
   and `mbs.ComputeActuatorLoads` compute the magnitudes of the actuator loads that produce the motion
   ({ref}`sec-solver-kinematic`; the example
   [parallelMechanismActuatorLoads.py](../../python/Examples/parallelMechanismActuatorLoads.py)).
+- **Transmission ratios** (#3924): `SolveKinematic(..., drives=[...])` returns the velocity of each output per unit
+  rate of each drive, e.g. the columns of the Jacobian of a serial arm ({ref}`sec-solver-kinematic`).
 
 ### Errors that say more
 

@@ -468,6 +468,14 @@ models). $\Jm_\mathrm{out}\, \dot \qv_k$ needs no marker Jacobian: the velocitie
 output (marker or sensor) is evaluated, the velocities are restored - every velocity output is linear in the velocities.
 Velocity variable types: `Velocity`, `AngularVelocity`, `AngularVelocityLocal`, `Coordinates_t`, and sensors of these.
 
+As implemented (RG13.13.4, #3924): `_TransmissionRatios` in solver.py, evaluated in the post-step function of
+`SolveKinematic` with its own `MainSolverStatic`. Two findings: the static Jacobian has the constraint rows scaled by
+the stiffness (`scalingAE`, one factor), which the unit rates get too (the factor is the ratio of the norms of its
+constraint rows and those of `ComputeJacobianAE`); and the constraints write the offset with either sign
+(`CoordinateConstraint` g = q1 - q0 - s, the rotation of `GenericJoint` the opposite), so the right-hand side is
+-dg_k/ds_k, by a central difference of the algebraic equation with the offset user function (or the scalar `offset`)
+shifted by 1e-6 and restored. A drive needs an `offsetUserFunction` (Python) or a scalar `offset`.
+
 ### 9.5 Actuator loads (N1, RG13.14.2): `mbs.ComputeActuatorLoads` (solver.py)
 
 ```python

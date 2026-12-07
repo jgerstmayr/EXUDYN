@@ -230,7 +230,8 @@ def SolveStatic(mbs, simulationSettings = None,
 
 def _KinematicOutputChannels(mbs, outputs, functionName):
     """(internal) the channels of the outputs of SolveKinematic: per output a function of the current state, the
-    selected components and their names"""
+    selected components, their names and whether the output is a velocity (for the transmission ratios)"""
+    velocityTypes = ['Velocity', 'AngularVelocity', 'AngularVelocityLocal', 'Coordinates_t']
     channels = []
     for output in outputs:
         if isinstance(output, (int, np.integer)) or type(output).__name__ == 'SensorIndex':
@@ -245,6 +246,7 @@ def _KinematicOutputChannels(mbs, outputs, functionName):
             sensor = output['sensor']
             Value = lambda sensor=sensor: mbs.GetSensorValues(sensor)
             name = output.get('name', mbs.GetSensor(sensor)['name'])
+            variableType = mbs.GetSensor(sensor).get('outputVariableType', None)
         elif 'marker' in output and 'variableType' in output:
             marker, variableType = output['marker'], output['variableType']
             Value = lambda marker=marker, variableType=variableType: mbs.GetMarkerOutput(marker, variableType)
@@ -261,13 +263,15 @@ def _KinematicOutputChannels(mbs, outputs, functionName):
             names = [name]
         else:
             names = [name + '.' + ('xyz'[k] if len(value) == 3 else str(k)) for k in components]
-        channels.append((Value, list(components), names))
+        isVelocity = variableType is not None and str(variableType).split('.')[-1] in velocityTypes
+        channels.append((Value, list(components), names, isVelocity))
     return channels
 
 
 @extends(exudyn.MainSystem)
 def SolveKinematic(mbs, simulationSettings=None,
                    outputs=None,
+                   drives=None,
                    actuators=None, servoConstraints=None,
                    checkDegreeOfFreedom=True,
                    updateInitialValues=False,
@@ -287,6 +291,7 @@ def SolveKinematic(mbs, simulationSettings=None,
         mbs: the MainSystem; it is assembled if needed (autoAssemble)
         simulationSettings: exu.SimulationSettings(); its kinematicSolver sets the time points (startTime, endTime, numberOfSteps), the accelerations (computeAccelerations), the Newton method and the difference step; its solution the files
         outputs: None or a list of the measured quantities: sensor numbers, or dicts with 'sensor', or 'marker' and 'variableType' (an exu.OutputVariableType of mbs.GetMarkerOutput), and optionally 'components' (a list of the components) and 'name' (the name of the channel)
+        drives: None or a list of the drives for the transmission ratios: constraint numbers with a time function, or dicts with 'constraint' and 'component' (the row among the algebraic equations of the constraint, default 0)
         actuators: None or a list of load numbers whose magnitudes are computed at each time point, as in mbs.ComputeActuatorLoads; needs servoConstraints
         servoConstraints: None or a list of the constraint numbers whose motion is prescribed but whose forces are not applied (as in mbs.ComputeActuatorLoads); needs actuators
         checkDegreeOfFreedom: if True, mbs.ComputeSystemDegreeOfFreedom checks the model before the run - redundant constraints raise exudyn.ModelError -, and a failed run names the degree of freedom; the check uses dense matrices: set False for large models
@@ -297,7 +302,7 @@ def SolveKinematic(mbs, simulationSettings=None,
         autoAssemble: if True and mbs.systemIsConsistent is False, mbs.Assemble() is called first
 
     Returns:
-        :dict: 'time' (the time points, $n+1$ values), and with outputs 'outputs' (an array with one row per time point and one column per channel, a channel being one component of an output) and 'outputNames' (the names of the channels, e.g. 'slider.Position.x'), and with actuators 'actuatorLoads' (one row per time point, one column per actuator) and 'actuatorResidual' (per time point the residual of mbs.ComputeActuatorLoads; zero when the actuators produce the motion); during the run, mbs.sys['actuatorLoads'] holds the dict of mbs.ComputeActuatorLoads of the current time point, e.g. for a SensorUserFunction; a failed run raises exudyn.SolverError with the time, the solution file and the sensors hold the time points before
+        :dict: 'time' (the time points, $n+1$ values), and with outputs 'outputs' (an array with one row per time point and one column per channel, a channel being one component of an output) and 'outputNames' (the names of the channels, e.g. 'slider.Position.x'), with drives 'transmissionRatios' (an array of the time points x the channels x the drives: the velocity of a channel per unit rate of the offset of a drive, NaN for channels that are no velocity - Velocity, AngularVelocity, AngularVelocityLocal, Coordinates_t) and 'driveNames', and with actuators 'actuatorLoads' (one row per time point, one column per actuator) and 'actuatorResidual' (per time point the residual of mbs.ComputeActuatorLoads; zero when the actuators produce the motion); during the run, mbs.sys['actuatorLoads'] holds the dict of mbs.ComputeActuatorLoads of the current time point, e.g. for a SensorUserFunction; a failed run raises exudyn.SolverError with the time, the solution file and the sensors hold the time points before
 
     Example:
         import exudyn as exu
@@ -349,6 +354,10 @@ def SolveKinematic(mbs, simulationSettings=None,
     if PreviousFunction is not None and not callable(PreviousFunction):
         raise exudyn.ModelError(functionName + ': the post-step user function of mbs is not a Python function; '
                                 'SolveKinematic calls it from Python at each time point')
+    transmission = None
+    if drives is not None:
+        transmission = _TransmissionRatios(mbs, drives, channels, simulationSettings, functionName)
+    ratioRows = []
     actuatorLoads = None
     if actuators is not None or servoConstraints is not None:
         actuatorLoads = _ActuatorLoads(mbs, actuators, servoConstraints, simulationSettings, functionName)
@@ -360,12 +369,14 @@ def SolveKinematic(mbs, simulationSettings=None,
             mbs.sys['actuatorLoads'] = loads
             loadRows.append(loads['actuatorLoads'])
             residualRows.append(loads['residual'])
+        if transmission is not None:
+            ratioRows.append(transmission.Evaluate())
         if PreviousFunction is not None:
             returnValue = PreviousFunction(mbs, t)
         times.append(t)
         if channels:
             row = []
-            for Value, components, names in channels:
+            for Value, components, names, isVelocity in channels:
                 value = np.atleast_1d(np.array(Value(), dtype=float)).flatten()
                 row += [value[k] for k in components]
             rows.append(row)
@@ -397,10 +408,121 @@ def SolveKinematic(mbs, simulationSettings=None,
     if channels:
         result['outputs'] = np.array(rows)
         result['outputNames'] = [name for channel in channels for name in channel[2]]
+    if transmission is not None:
+        result['transmissionRatios'] = np.array(ratioRows).reshape(len(times), -1, len(transmission.rows))
+        result['driveNames'] = transmission.names
     if actuatorLoads is not None:
         result['actuatorLoads'] = np.array(loadRows).reshape(len(times), len(actuatorLoads.actuators))
         result['actuatorResidual'] = np.array(residualRows)
     return result
+
+
+def _EvaluationSolver(mbs, simulationSettings):
+    """(internal) a MainSolverStatic for evaluations (mass matrix, forces, Jacobians) at the current state, and its
+    settings: its initialization copies the initial state to the current one, so the current state, the time and the
+    accelerations are restored; it writes no files and no sensors (a solver with storeInternal clears the stored
+    solution)"""
+    settings = exudyn.SimulationSettings()
+    if simulationSettings is not None:
+        settings.parallel.numberOfThreads = simulationSettings.parallel.numberOfThreads
+    settings.solution.file.write = False
+    settings.solution.sensors.active = False
+    settings.staticSolver.verboseMode = 0
+    current = exudyn.ConfigurationType.Current
+    (state, time, accelerations) = (mbs.systemData.GetSystemState(current), mbs.systemData.GetTime(current),
+                                    mbs.systemData.GetODE2Coordinates_tt(current))
+    solver = exudyn.MainSolverStatic()
+    solver.InitializeSolver(mbs, settings)
+    mbs.systemData.SetSystemState(state, current)
+    mbs.systemData.SetTime(time, current)
+    mbs.systemData.SetODE2Coordinates_tt(accelerations, current)
+    return (solver, settings)
+
+
+class _TransmissionRatios:
+    """(internal) the transmission ratios of the velocity outputs to the rates of the drives at the current state:
+    J_S [qDot_k; lambdaDot_k] = [0; -c_k e_k] with the static Jacobian J_S, the unit vector e_k at the algebraic
+    equation g_k of drive k and c_k = dg_k/ds_k by the offset s_k of the drive (the constraints write it with either
+    sign), then the outputs at the velocities qDot_k, as every velocity output is linear in the velocities"""
+    def __init__(self, mbs, drives, channels, simulationSettings, functionName):
+        self.mbs = mbs
+        self.channels = channels
+        (self.rows, self.names, self.drives) = ([], [], [])
+        for drive in drives:
+            if isinstance(drive, dict):
+                if set(drive) - {'constraint', 'component'} or 'constraint' not in drive:
+                    raise ValueError(functionName + ": a drive is a constraint number or a dict with 'constraint' and optionally 'component', but received " + str(drive))
+                (constraint, component) = (drive['constraint'], drive.get('component', 0))
+            else:
+                (constraint, component) = (drive, 0)
+            ltgAE = mbs.systemData.GetObjectLTGAE(constraint)
+            if not 0 <= component < len(ltgAE):
+                raise ValueError(functionName + ': the drive ' + str(drive) + ' has no algebraic equation ' + str(component) +
+                                 '; the object has ' + str(len(ltgAE)))
+            uf = mbs.GetObjectParameter(constraint, 'offsetUserFunction') if 'offsetUserFunction' in mbs.GetObject(constraint) else 0
+            if isinstance(uf, dict) and uf.get('type') != 'Python':
+                raise ValueError(functionName + ': the drive ' + str(drive) + ' has a symbolic offsetUserFunction; the transmission ratios need a Python function')
+            if uf == 0 and not isinstance(mbs.GetObject(constraint).get('offset', None), float):
+                raise ValueError(functionName + ': the drive ' + str(drive) + ' has no offsetUserFunction and no scalar offset, whose rate the ratios refer to')
+            self.drives.append((constraint, component, uf))
+            self.rows.append(ltgAE[component])
+            name = mbs.GetObject(constraint)['name']
+            self.names.append(name if len(ltgAE) == 1 else name + '.' + str(component))
+        (self.solver, self.settings) = _EvaluationSolver(mbs, simulationSettings)
+        (self.n2, self.n1) = (self.solver.GetODE2size(), self.solver.GetODE1size())
+
+    def OffsetDerivative(self, k):
+        """dg_k/ds_k: the change of the algebraic equation of drive k with its offset, by a central difference"""
+        (mbs, (constraint, component, uf), h) = (self.mbs, self.drives[k], 1e-6)
+        residuals = []
+        try:
+            for delta in [h, -h]:
+                if uf == 0:
+                    mbs.SetObjectParameter(constraint, 'offset', mbs.GetObject(constraint)['offset'] + delta)
+                else:
+                    def Shifted(mbs, t, itemNumber, offset, F=uf['function'], delta=delta):
+                        value = np.array(F(mbs, t, itemNumber, offset), dtype=float)
+                        if value.ndim == 0:
+                            return float(value) + delta
+                        value[component] += delta
+                        return list(value)
+                    mbs.SetObjectParameter(constraint, 'offsetUserFunction', Shifted)
+                self.solver.ComputeAlgebraicEquations(mbs)
+                residuals.append(np.array(self.solver.GetSystemResidual())[self.n2 + self.n1 + self.rows[k]])
+                if uf == 0:
+                    mbs.SetObjectParameter(constraint, 'offset', mbs.GetObject(constraint)['offset'] - delta)
+        finally:
+            if uf != 0:
+                mbs.SetObjectParameter(constraint, 'offsetUserFunction', uf['function'])
+        return (residuals[0] - residuals[1])/(2*h)
+
+    def Evaluate(self):
+        """the ratios at the current state: one row per channel, one column per drive"""
+        (mbs, n2, n1) = (self.mbs, self.n2, self.n1)
+        self.solver.ComputeJacobianODE2RHS(mbs, 0., 0., 0.) #sets the Jacobian to zero
+        self.solver.ComputeJacobianAE(mbs, scalarFactor_ODE2=1., scalarFactor_ODE2_t=0., scalarFactor_ODE1=1.)
+        Cq = np.array(self.solver.GetSystemJacobian())[n2 + n1:, :n2]
+        self.solver.ComputeNewtonJacobian(mbs, self.settings)
+        J = np.array(self.solver.GetSystemJacobian())
+        #the static Jacobian has the constraints scaled by the stiffness (one factor for all), which the unit rates get too
+        scaling = cMath.norm(J[n2 + n1:, :n2].flatten())/cMath.norm(Cq.flatten())
+        unitRates = np.zeros((J.shape[0], len(self.rows)))
+        for k, row in enumerate(self.rows):
+            unitRates[n2 + n1 + row, k] = -scaling*self.OffsetDerivative(k)
+        x = np.linalg.solve(J, unitRates)
+        velocities = mbs.systemData.GetODE2Coordinates_t()
+        ratios = np.full((sum(len(channel[1]) for channel in self.channels), len(self.rows)), np.nan)
+        try:
+            for k in range(len(self.rows)):
+                mbs.systemData.SetODE2Coordinates_t(x[:n2, k])
+                i = 0
+                for (Value, components, names, isVelocity) in self.channels:
+                    if isVelocity:
+                        ratios[i:i + len(components), k] = np.atleast_1d(np.array(Value(), dtype=float)).flatten()[components]
+                    i += len(components)
+        finally:
+            mbs.systemData.SetODE2Coordinates_t(velocities)
+        return ratios
 
 
 class _ActuatorLoads:
@@ -437,20 +559,7 @@ class _ActuatorLoads:
                 raise ValueError(functionName + ': object ' + str(objectNumber) + ' (' + mbs.GetObject(objectNumber)['objectType'] +
                                  ') has algebraic coordinates that are no multipliers; actuator loads cannot be computed with it')
 
-        settings = exudyn.SimulationSettings()
-        if simulationSettings is not None:
-            settings.parallel.numberOfThreads = simulationSettings.parallel.numberOfThreads
-        settings.solution.file.write = False
-        settings.solution.sensors.active = False
-        settings.staticSolver.verboseMode = 0
-        current = exudyn.ConfigurationType.Current
-        (state, time, accelerations) = (mbs.systemData.GetSystemState(current), mbs.systemData.GetTime(current),
-                                        mbs.systemData.GetODE2Coordinates_tt(current))
-        self.solver = exudyn.MainSolverStatic()
-        self.solver.InitializeSolver(mbs, settings)
-        mbs.systemData.SetSystemState(state, current)
-        mbs.systemData.SetTime(time, current)
-        mbs.systemData.SetODE2Coordinates_tt(accelerations, current)
+        self.solver = _EvaluationSolver(mbs, simulationSettings)[0]
         (self.n2, self.n1, self.nAE) = (self.solver.GetODE2size(), self.solver.GetODE1size(), self.solver.GetAEsize())
         self.structuralRows = [i for i in range(self.nAE) if i not in set(servoRows)]
 

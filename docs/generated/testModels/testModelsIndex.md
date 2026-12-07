@@ -244,6 +244,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`kinematicSolverRefusalsTest.py <kinematicSolverRefusalsTest>` | mbs.SolveKinematic refuses what it cannot solve, with the reason: redundant constraints (a slider-crank in 3D with ... |
 | {doc}`kinematicSolverRobotTest.py <kinematicSolverRobotTest>` | mbs.SolveKinematic as inverse dynamics of a robot: the Puma 560 as redundant coordinate model ... |
 | {doc}`kinematicSolverSliderCrankTest.py <kinematicSolverSliderCrankTest>` | mbs.SolveKinematic: a slider-crank of rigid bodies in 3D, the crank angle prescribed by a GenericJoint with ... |
+| {doc}`kinematicSolverTransmissionTest.py <kinematicSolverTransmissionTest>` | The transmission ratios of mbs.SolveKinematic (argument drives): the velocity of an output per unit rate of a drive |
 | {doc}`kinematicTreeAndMBStest.py <kinematicTreeAndMBStest>` | several tests for class Robot and kinematicTree |
 | {doc}`kinematicTreeConstraintTest.py <kinematicTreeConstraintTest>` | test of MarkerKinematicTreeRigid in combination with loads and joint |
 | {doc}`kinematicTreeFloatingBaseTest.py <kinematicTreeFloatingBaseTest>` | ObjectKinematicTree with a floating base (#1549): a free rigid body - ObjectRigidBody on the base node, with the mass ... |

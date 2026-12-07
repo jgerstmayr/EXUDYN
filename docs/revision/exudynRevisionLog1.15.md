@@ -3113,3 +3113,21 @@ RG4.60 to RG4.69.
   of the render window (also exudyn.analysis.nonlinear): #3923.
 - solver.md (section Kinematic solver, paragraph Actuators away from the prescribed motion), revisions.md, the design
   note section 9.5 (as implemented) and 7/9.8/10 (the luffing crane and why).
+
+<a id="rg13-13-4"></a>
+### RG13.13.4 — transmission ratios of SolveKinematic (2026-12-07, #3924)
+
+- `SolveKinematic(..., drives=[...])`: per time point J_S [qDot_k; lambdaDot_k] = [0; -c_k e_k] with the static
+  Jacobian of a separate MainSolverStatic (`_EvaluationSolver`, shared with the actuator loads), then the velocity
+  outputs at qDot_k (the velocities of the state set and restored); results `transmissionRatios` (time x channel x
+  drive, NaN for non-velocity channels) and `driveNames`; the output channels carry a velocity flag.
+- First run: the GenericJoint drive came out -16 times the expected ratio. Two causes: the static Jacobian scales the
+  constraint rows by the stiffness (`scalingAE`, CSolverStatic.cpp), so the unit rate is scaled by the ratio of the
+  norms of its constraint rows to those of ComputeJacobianAE; and the GenericJoint writes the offset with the sign
+  opposite to the CoordinateConstraint, so c_k = dg_k/ds_k is taken by a central difference (h = 1e-6) with the
+  offset user function shifted and restored (or the scalar `offset`). Errors then 2e-11 to 6e-11 (the difference).
+- kinematicSolverTransmissionTest.py: slider-crank (marker output and sensor against dx/dphi, NaN for the position,
+  ratio times the crank speed equals the velocity output), two-link arm with two drives against the Jacobian of the
+  tip and the angular velocity of link 2, a GenericJoint drive (component 5) in 3D; a wrong component is refused.
+  Raytraced images of the slider-crank checked (start, a third, end).
+- solver.md paragraph Transmission ratios, revisions.md, design note 9.4 as implemented.

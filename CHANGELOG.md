@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 153 | 1.14.154 |
+| 1.14 | Parker | 154 | 1.14.155 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.155** `EXTENSION` `LOW` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Transmission ratios of the outputs of SolveKinematic to the rates of its drives (#3924)
+  - description: Follow-up of \#1821: SolveKinematic gets the argument drives (constraint numbers, or dicts with 'constraint' and 'component'); at each time point the ratio of each velocity output (Velocity, AngularVelocity, AngularVelocityLocal, Coordinates\_t of markers or sensors) to the rate of each drive is computed from the static Jacobian with a unit rate of the drive, and returned as transmissionRatios with driveNames; channels without a velocity get NaN
+  - **notes:** SolveKinematic(..., drives=\[...\]) returns the transmission ratios: the velocity of each output per unit rate of each drive (transmissionRatios, driveNames), e.g. the columns of the Jacobian of a serial arm, also with flexible components
+  - date resolved: **2026-12-07 01:34**, date raised: 2026-12-07
 - **1.14.154** `EXTENSION` `HUGE EFF` `resolved by: Claude-JG` inverse dynamics (#1822)
   - description: consider an inverse dynamics solver for constrained systems; this requires decouple constraints from Lagrange multipliers; add separate LTG list for Lagrange multipliers and objectLTGAE; separate CObject::GetAlgebraicEquationsSize from LagrangeMultiplier size; check markerDataStructure.GetLagrangeMultipliers; see CSystemData::ComputeMarkerDataStructure
   - **notes:** Inverse dynamics of constrained systems: the drive forces of prescribed motions from the kinematic solver (mbs.SolveKinematic), and, for actuators away from the prescribed motion (the cylinder of a crane boom, the legs of a parallel robot), mbs.ComputeActuatorLoads and SolveKinematic(actuators, servoConstraints), which compute the magnitudes of the actuator loads with the multipliers of the other constraints; example parallelMechanismActuatorLoads.py
