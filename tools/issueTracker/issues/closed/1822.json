@@ -1,0 +1,15 @@
+{
+  "number": 1822,
+  "title": "inverse dynamics",
+  "author": "JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HUGE",
+  "description": "consider an inverse dynamics solver for constrained systems; this requires decouple constraints from Lagrange multipliers; add separate LTG list for Lagrange multipliers and objectLTGAE; separate CObject::GetAlgebraicEquationsSize from LagrangeMultiplier size; check markerDataStructure.GetLagrangeMultipliers; see CSystemData::ComputeMarkerDataStructure",
+  "dateRaised": "2024-04-19",
+  "deadline": "2024-10-16",
+  "dateResolved": "2026-12-07 01:19",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Inverse dynamics of constrained systems: the drive forces of prescribed motions from the kinematic solver (mbs.SolveKinematic), and, for actuators away from the prescribed motion (the cylinder of a crane boom, the legs of a parallel robot), mbs.ComputeActuatorLoads and SolveKinematic(actuators, servoConstraints), which compute the magnitudes of the actuator loads with the multipliers of the other constraints; example parallelMechanismActuatorLoads.py",
+  "resolvedInVersion": "1.14.154"
+}

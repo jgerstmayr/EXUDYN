@@ -214,8 +214,8 @@ already sets them to zero.
 
 ### 5.2 Actuators that act elsewhere (non-collocated)
 
-The motion is prescribed for an output that the actuator does not act on directly (the load of a crane, the platform
-of a parallel robot driven by forces in its legs). The outputs are constraints for the kinematics, but their
+The motion is prescribed for an output that the actuator does not act on directly (the boom of a crane moved by a
+cylinder, the platform of a parallel robot driven by forces in its legs). The outputs are constraints for the kinematics, but their
 multipliers are no forces of the model; the actuators are loads $\Bm \uv$ with unknown magnitudes $\uv$:
 
 $$
@@ -263,8 +263,11 @@ forward run (a test, not a feature).
   torque applied in a forward `SolveDynamic` reproduces the crank angle.
 - **Serial robot** of three links built by `CreateRedundantCoordinateMBS`, the joint angles prescribed: the joint
   torques against robotics `InverseDynamics` (Newton-Euler).
-- **Overhead crane** (N1), a trolley with a pendulum load whose position is prescribed, the trolley force as actuator:
-  against the analytic expression; forward simulation with it.
+- **Luffing crane** (N1), the boom angle prescribed, the force of the hydraulic cylinder as actuator: against the
+  moment balance; forward simulation with it. An overhead crane whose load position is prescribed is not a case of N1:
+  with the trolley force as the only actuator, the angle of the rope is not determined by the kinematics (it follows
+  from the dynamics, the load position being a flat output), so the outputs and the structural constraints do not
+  determine all coordinates.
 - **Refusals**: degree of freedom 1, a redundant constraint, a rolling disc; a dead point stops with its time.
 
 ## 8. Decisions for the maintainer
@@ -496,7 +499,18 @@ $$
 **Returns** dict: `'actuatorLoads'` $(n_\mathrm{act},)$, `'multipliers'` (the AE vector with $\tlambda_s$ in the rows of
 the structural constraints, zero in those of the servo constraints), `'residual'`, `'rank'`.
 
-**Limits:** dense; AE coordinates that are no multipliers (the sliding coordinate of `JointCurve`) raise `ValueError`.
+**Limits:** dense; AE coordinates that are no multipliers (the sliding coordinates of `JointSliding2D`,
+`JointALEMoving2D`) raise `ValueError`.
+
+As implemented (RG13.14.2, #1822): `ComputeActuatorLoads(mbs, actuators, servoConstraints=None,
+simulationSettings=None, autoAssemble=True)`; `SolveKinematic` gets `actuators` and `servoConstraints` (both or none)
+and evaluates them in its post-step function before the one of the user, so that `mbs.sys['actuatorLoads']` holds the
+dict of the current time point for sensors and graphics (the sensors are written after the post-step function). The
+`MainSolverStatic` is initialized once, before the run: its initialization copies the initial state to the current
+one, so the current state (with time and accelerations) is saved and restored around it; its settings write no files
+and no sensors (a solver with `storeInternal` would clear the stored solution). The load vector is `'loadVector'`, or
+`'load'` of a `LoadCoordinate`; a zero vector is refused. The kinematic run applies the actuator loads with their load
+vectors as given - without effect on a fully prescribed motion, but flexible coordinates see them.
 
 ### 9.6 Marker accelerations (O4, RG13.13.3)
 
@@ -536,7 +550,7 @@ for `mbs.Inspect` and the check of `SensorMarker`.
 | `kinematicSolverRobotTest.py` | RG13.14.1 | a three-link robot by `CreateRedundantCoordinateMBS`, joint angles prescribed: the joint torques against robotics `InverseDynamics` |
 | `markerAccelerationTest.py` | RG13.13.3 | the marker accelerations of a rotating rigid body and a mass point against the body sensors and the analytic values, in the kinematic and the implicit solver |
 | `kinematicSolverTransmissionTest.py` | RG13.13.4 | slider-crank: the ratio slider velocity / crank speed against the closed form |
-| `actuatorLoadsCraneTest.py` | RG13.14.2 | overhead crane, the load position prescribed (servo constraint), the trolley force as actuator: against the analytic force; a forward `SolveDynamic` with it follows the path |
+| `actuatorLoadsCraneTest.py` | RG13.14.2 | luffing crane, the boom angle prescribed (servo constraint), the cylinder force along the current cylinder axis as actuator: against the moment balance, the payload joint against its inertia; a forward `SolveDynamic` with it follows the angle |
 
 The test models get graphics where possible (bodies, joints, the prescribed path), so that they can be validated in
 the renderer; the run of the suite does not show them.
@@ -560,6 +574,6 @@ velocities, accelerations and drive forces over time and `WindowControls` slider
 | RG13.13.4 | transmission ratios (O5, 9.4), low priority | no | half a day |
 | RG13.14.1 | inverse dynamics of collocated drives: the sign documented, tests slider-crank torque with forward check, robot against Newton-Euler | no | half a day |
 | RG13.13.5 | two examples with scopes and sliders (9.8) | no | a day |
-| RG13.14.2 | actuator loads (N1, 9.5) in `ComputeActuatorLoads` and `SolveKinematic`; test overhead crane; an example of a parallel mechanism; #1822 closed | no | a day |
+| RG13.14.2 | actuator loads (N1, 9.5) in `ComputeActuatorLoads` and `SolveKinematic`; test luffing crane; an example of a parallel mechanism; #1822 closed | no | a day |
 
 Order: RG13.13.1, RG13.13.2, RG13.14.1, RG13.13.5; then RG13.13.3, RG13.14.2; RG13.13.4 last.

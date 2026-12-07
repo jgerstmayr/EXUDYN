@@ -191,6 +191,7 @@ from exudyn.misc.mainSystemExtensions import CreateDistanceSensor as _CreateDist
 from exudyn.plot import PlotSensor as _PlotSensor
 from exudyn.solver import SolveStatic as _SolveStatic
 from exudyn.solver import SolveKinematic as _SolveKinematic
+from exudyn.solver import ComputeActuatorLoads as _ComputeActuatorLoads
 from exudyn.solver import SolveDynamic as _SolveDynamic
 from exudyn.solver import ComputeLinearizedSystem as _ComputeLinearizedSystem
 from exudyn.solver import ComputeODE2Eigenvalues as _ComputeODE2Eigenvalues
@@ -4825,6 +4826,7 @@ class MainSystem:
     PlotSensor = _PlotSensor
     SolveStatic = _SolveStatic
     SolveKinematic = _SolveKinematic
+    ComputeActuatorLoads = _ComputeActuatorLoads
     SolveDynamic = _SolveDynamic
     ComputeLinearizedSystem = _ComputeLinearizedSystem
     ComputeODE2Eigenvalues = _ComputeODE2Eigenvalues

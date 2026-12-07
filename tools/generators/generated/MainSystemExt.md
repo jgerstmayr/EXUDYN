@@ -32,7 +32,7 @@
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismaticJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py) (Ex), [`addRevoluteJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py) (Ex), [`ANCFcableCantilevered.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcableCantilevered.py) (Ex), [`ANCFrotatingCable2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFrotatingCable2D.py) (Ex), [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`ACFtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ACFtest.py) (TM), [`ANCFBeam3NodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeam3NodeTest.py) (TM), [`ANCFBeamGeometricallyExactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamGeometricallyExactComparisonTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismaticJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py) (Ex), [`addRevoluteJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py) (Ex), [`ANCFcableCantilevered.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcableCantilevered.py) (Ex), [`ANCFrotatingCable2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFrotatingCable2D.py) (Ex), [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`ACFtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ACFtest.py) (TM), [`actuatorLoadsCraneTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/actuatorLoadsCraneTest.py) (TM), [`ANCFBeam3NodeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeam3NodeTest.py) (TM), ...
 
 
 (sec-mainsystemextensions-plotsensor)=
@@ -118,7 +118,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFALEtest
 (sec-mainsystemextensions-solvestatic)=
 #### Function: SolveStatic
 
-[`SolveStatic(mbs, simulationSettings = None, updateInitialValues = False, storeSolver = True, showHints = False, showCausingItems = True, autoAssemble = True) -> bool`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L156)
+[`SolveStatic(mbs, simulationSettings = None, updateInitialValues = False, storeSolver = True, showHints = False, showCausingItems = True, autoAssemble = True) -> bool`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L157)
 
 - **function description**: solves the static mbs problem using simulationSettings; see MainSolverStatic, {ref}`sec-mainsolverstatic`, for further details of the static solver; mbs.SolveStatic(...) calls this function - NOTE that this function is added to MainSystem via Python function SolveStatic.
 - **input**:
@@ -164,20 +164,22 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`3SpringsDis
 (sec-mainsystemextensions-solvekinematic)=
 #### Function: SolveKinematic
 
-[`SolveKinematic(mbs, simulationSettings = None, outputs = None, checkDegreeOfFreedom = True, updateInitialValues = False, storeSolver = True, showHints = False, showCausingItems = True, autoAssemble = True) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L268)
+[`SolveKinematic(mbs, simulationSettings = None, outputs = None, actuators = None, servoConstraints = None, checkDegreeOfFreedom = True, updateInitialValues = False, storeSolver = True, showHints = False, showCausingItems = True, autoAssemble = True) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L269)
 
 - **function description**: the motion of mbs prescribed by its constraints with time functions (drives), by the kinematic solver MainSolverKinematic: at the time points of simulationSettings.kinematicSolver the positions, the velocities, the accelerations and the forces of the constraints - in the state, so that sensors, the solution file and the renderer show them, and for the outputs as arrays; see {ref}`sec-kinematicsolversettings` and the section kinematic solver of the manual (solver.md); coordinates that no drive prescribes follow the static equilibrium of their springs (flexible components); a coordinate held by neither a constraint nor a stiffness stops the solver - NOTE that this function is added to MainSystem via Python function SolveKinematic.
 - **input**:
   - `mbs`: the MainSystem; it is assembled if needed (autoAssemble)
   - `simulationSettings`: exu.SimulationSettings(); its kinematicSolver sets the time points (startTime, endTime, numberOfSteps), the accelerations (computeAccelerations), the Newton method and the difference step; its solution the files
   - `outputs`: None or a list of the measured quantities: sensor numbers, or dicts with 'sensor', or 'marker' and 'variableType' (an exu.OutputVariableType of mbs.GetMarkerOutput), and optionally 'components' (a list of the components) and 'name' (the name of the channel)
+  - `actuators`: None or a list of load numbers whose magnitudes are computed at each time point, as in mbs.ComputeActuatorLoads; needs servoConstraints
+  - `servoConstraints`: None or a list of the constraint numbers whose motion is prescribed but whose forces are not applied (as in mbs.ComputeActuatorLoads); needs actuators
   - `checkDegreeOfFreedom`: if True, mbs.ComputeSystemDegreeOfFreedom checks the model before the run - redundant constraints raise exudyn.ModelError -, and a failed run names the degree of freedom; the check uses dense matrices: set False for large models
   - `updateInitialValues`: if True, the state of the last time point becomes the initial state of mbs
   - `storeSolver`: if True, the solver is stored in mbs.sys['kinematicSolver'] and the settings in mbs.sys['simulationSettings']
   - `showHints`: show additional hints, if the solver fails
   - `showCausingItems`: name the items of a singular Jacobian, if the solver fails
   - `autoAssemble`: if True and mbs.systemIsConsistent is False, mbs.Assemble() is called first
-- **output**: (type: dict) 'time' (the time points, $n+1$ values), and with outputs 'outputs' (an array with one row per time point and one column per channel, a channel being one component of an output) and 'outputNames' (the names of the channels, e.g. 'slider.Position.x'); a failed run raises exudyn.SolverError with the time, the solution file and the sensors hold the time points before
+- **output**: (type: dict) 'time' (the time points, $n+1$ values), and with outputs 'outputs' (an array with one row per time point and one column per channel, a channel being one component of an output) and 'outputNames' (the names of the channels, e.g. 'slider.Position.x'), and with actuators 'actuatorLoads' (one row per time point, one column per actuator) and 'actuatorResidual' (per time point the residual of mbs.ComputeActuatorLoads; zero when the actuators produce the motion); during the run, mbs.sys['actuatorLoads'] holds the dict of mbs.ComputeActuatorLoads of the current time point, e.g. for a SensorUserFunction; a failed run raises exudyn.SolverError with the time, the solution file and the sensors hold the time points before
 
 *example*:
 
@@ -208,13 +210,58 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`3SpringsDis
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicSolverFlexibleMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicSolverFlexibleMechanism.py) (Ex), [`kinematicSolverRigidMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicSolverRigidMechanism.py) (Ex), [`kinematicSolverCompliantTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicSolverCompliantTest.py) (TM), [`kinematicSolverMassPointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicSolverMassPointTest.py) (TM), [`kinematicSolverRefusalsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicSolverRefusalsTest.py) (TM), [`kinematicSolverRobotTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicSolverRobotTest.py) (TM), [`kinematicSolverSliderCrankTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicSolverSliderCrankTest.py) (TM), [`markerAccelerationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/markerAccelerationTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicSolverFlexibleMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicSolverFlexibleMechanism.py) (Ex), [`kinematicSolverRigidMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicSolverRigidMechanism.py) (Ex), [`parallelMechanismActuatorLoads.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/parallelMechanismActuatorLoads.py) (Ex), [`actuatorLoadsCraneTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/actuatorLoadsCraneTest.py) (TM), [`kinematicSolverCompliantTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicSolverCompliantTest.py) (TM), [`kinematicSolverMassPointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicSolverMassPointTest.py) (TM), [`kinematicSolverRefusalsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicSolverRefusalsTest.py) (TM), [`kinematicSolverRobotTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicSolverRobotTest.py) (TM), ...
+
+
+(sec-mainsystemextensions-computeactuatorloads)=
+#### Function: ComputeActuatorLoads
+
+[`ComputeActuatorLoads(mbs, actuators, servoConstraints = None, simulationSettings = None, autoAssemble = True) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L495)
+
+- **function description**: the magnitudes of actuator loads that produce the motion of the current state (inverse dynamics with actuators that act elsewhere than the prescribed motion): the motion is prescribed by servo constraints - constraints with time functions, e.g. on the position of a crane load -, whose multipliers are no forces of the model; the actuators are loads whose magnitudes are unknown. The equations of motion M q_tt + C_s,q^T lambda_s = f + B u are solved by least squares for the actuator magnitudes u and the multipliers lambda_s of the other (structural) constraints, at the positions, velocities and accelerations of the current state, e.g. after mbs.SolveKinematic, which computes them at each time point with its arguments actuators and servoConstraints. The columns of B are the changes of the forces when the load vector of an actuator goes from zero to its value: a load user function must be linear in the load vector it receives (e.g. its first component times a direction); dense matrices, the ODE2 coordinates only; constraints whose algebraic coordinates are no multipliers (JointSliding2D, JointALEMoving2D) raise a ValueError - NOTE that this function is added to MainSystem via Python function ComputeActuatorLoads.
+- **input**:
+  - `mbs`: the MainSystem; it is assembled if needed (autoAssemble)
+  - `actuators`: a list of load numbers; the load vector ('loadVector', or 'load' of a LoadCoordinate) gives the direction and the unit of the actuator, whose magnitude is computed
+  - `servoConstraints`: a list of constraint numbers whose motion is prescribed but whose forces are not applied; their rows are left out
+  - `simulationSettings`: exu.SimulationSettings(); its parallel.numberOfThreads is used
+  - `autoAssemble`: if True and mbs.systemIsConsistent is False, mbs.Assemble() is called first
+- **output**: (type: dict) 'actuatorLoads' (the magnitudes, one per actuator, in units of its load vector), 'multipliers' (the vector of the algebraic coordinates with the multipliers of the structural constraints and zero in the rows of the servo constraints), 'residual' (the norm of the residual of the least-squares solve: zero if the actuators produce the motion), 'rank' (of the matrix [C_s,q^T, -B]; smaller than its number of columns for redundant actuators, which get the loads of least norm)
+
+*example*:
+
+```python
+  import exudyn as exu
+  from exudyn.utilities import *
+  SC = exu.SystemContainer()
+  mbs = SC.AddSystem()
+  #a mass point moved along x by a prescribed motion; a force in x is the actuator
+  nGround = mbs.AddNode(NodePointGround())
+  nPoint = mbs.AddNode(NodePoint(referenceCoordinates=[0, 0, 0]))
+  mbs.AddObject(MassPoint(mass=2, nodeNumber=nPoint))
+  mPoint = mbs.AddMarker(MarkerNodePosition(nodeNumber=nPoint))
+  lForce = mbs.AddLoad(LoadForceVector(markerNumber=mPoint, loadVector=[1, 0, 0]))
+  oServo = mbs.AddObject(CoordinateConstraint(markerNumbers=[mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0)),
+                                                             mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nPoint, coordinate=0))],
+                                              offsetUserFunction=lambda mbs, t, itemNumber, offset: t**2))
+  for k in [1, 2]:
+      mbs.AddObject(CoordinateConstraint(markerNumbers=[mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0)),
+                                                        mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nPoint, coordinate=k))]))
+  mbs.Assemble()
+  simulationSettings = exu.SimulationSettings()
+  simulationSettings.kinematicSolver.endTime = 1
+  result = mbs.SolveKinematic(simulationSettings, actuators=[lForce], servoConstraints=[oServo])
+  exu.Print(result['actuatorLoads'][-1]) #mass 2 times acceleration 2: 4
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`actuatorLoadsCraneTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/actuatorLoadsCraneTest.py) (TM)
 
 
 (sec-mainsystemextensions-solvedynamic)=
 #### Function: SolveDynamic
 
-[`SolveDynamic(mbs, simulationSettings = None, solverType = None, updateInitialValues = False, storeSolver = True, showHints = False, showCausingItems = True, autoAssemble = True, index2CheckConstraints = True) -> bool`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L389)
+[`SolveDynamic(mbs, simulationSettings = None, solverType = None, updateInitialValues = False, storeSolver = True, showHints = False, showCausingItems = True, autoAssemble = True, index2CheckConstraints = True) -> bool`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L549)
 
 - **function description**: solves the dynamic mbs problem using simulationSettings and solver type; see MainSolverImplicitSecondOrder, {ref}`sec-mainsolverimplicitsecondorder`, for further details of the dynamic solver; mbs.SolveDynamic(...) calls this function - NOTE that this function is added to MainSystem via Python function SolveDynamic.
 - **input**:
@@ -263,7 +310,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`3SpringsDis
 (sec-mainsystemextensions-computelinearizedsystem)=
 #### Function: ComputeLinearizedSystem
 
-[`ComputeLinearizedSystem(mbs, simulationSettings = None, projectIntoConstraintNullspace = False, singularValuesTolerance = 1e-12, returnConstraintJacobian = False, returnConstraintNullspace = False, autoAssemble = True, useSparseMatrices = False, computeAtStaticEquilibrium = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L657)
+[`ComputeLinearizedSystem(mbs, simulationSettings = None, projectIntoConstraintNullspace = False, singularValuesTolerance = 1e-12, returnConstraintJacobian = False, returnConstraintNullspace = False, autoAssemble = True, useSparseMatrices = False, computeAtStaticEquilibrium = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L817)
 
 - **function description**: compute the linearized equations M ddq + D dq_t + K dq = 0 of the ODE2 part of mbs; the constraints are included on request: returnConstraintJacobian gives C = C_q^T (nODE2 x nAE), returnConstraintNullspace the basis N (nDOF x nODE2) of the motions the constraints allow, q = N^T z, and projectIntoConstraintNullspace the reduced matrices N M N^T, N K N^T, N D N^T - the reduced coordinates z are not unique (any orthonormal basis of the null space), so they are meaningful only together with N; without these flags a system with constraints gives a warning; position-level constraints only, for velocity-level (nonholonomic) constraints see ComputeLinearizedMotion; for the eigenvalues see ComputeODE2Eigenvalues; the linearization is done at the initial state of the mbs, where the loads are not applied: with staticSolver.computeLoadsJacobian (default True) the matrices contain the Jacobian of the loads with a user function, the couplings they add - by the coordinates of their markers and those added by mbs.systemData.AddODE2LoadDependencies, e.g. a controller -, while constant loads such as gravity give no stiffness; with computeAtStaticEquilibrium=True, the static equilibrium of the loads is computed first (SolveStatic) and the linearization is done there, with the Jacobian of all loads and the derivative of the reaction forces of the constraints - at the initial state the reaction forces are those of the initial state, usually 0, so K lacks the stiffness of the reaction forces (e.g. of a pendulum); the initial state of mbs is not changed - NOTE that this function is added to MainSystem via Python function ComputeLinearizedSystem.
 - **input**:
@@ -314,7 +361,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFBeamEig
 (sec-mainsystemextensions-computeode2eigenvalues)=
 #### Function: ComputeODE2Eigenvalues
 
-[`ComputeODE2Eigenvalues(mbs, simulationSettings = None, useSparseSolver = False, numberOfEigenvalues = 0, constrainedCoordinates = [], convert2Frequencies = False, useAbsoluteValues = True, computeComplexEigenvalues = False, ignoreAlgebraicEquations = False, singularValuesTolerance = 1e-12, autoAssemble = True, computeAtStaticEquilibrium = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L888)
+[`ComputeODE2Eigenvalues(mbs, simulationSettings = None, useSparseSolver = False, numberOfEigenvalues = 0, constrainedCoordinates = [], convert2Frequencies = False, useAbsoluteValues = True, computeComplexEigenvalues = False, ignoreAlgebraicEquations = False, singularValuesTolerance = 1e-12, autoAssemble = True, computeAtStaticEquilibrium = False) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1048)
 
 - **function description**: compute eigenvalues for unconstrained ODE2 part of mbs, which represent the square of the eigenfrequencies (in radiant) of the undamped system; the computation may include constraints in case that ignoreAlgebraicEquations=False (however, this currently does not generally work with non-holonomic systems); for algebraic constraints, however, a dense singular value decomposition of the constraint jacobian is used for the nullspace projection; the computation is done for the initial values of the mbs, independently of previous computations. If you would like to use the current state for the eigenvalue computation, you need to copy the current state to the initial state (using GetSystemState, SetSystemState, see {ref}`sec-mbs-systemdata`); with useSparseSolver=True, mass and stiffness matrices are computed and exported as sparse matrices (unless computeComplexEigenvalues or the projection of algebraic equations needs them dense); the stiffness matrix contains the Jacobian of the loads with a user function as in ComputeLinearizedSystem, or with computeAtStaticEquilibrium=True the stiffness of all loads and of the reaction forces at the static equilibrium; a stiffness matrix that is not symmetric (a controller, a follower load) is solved by scipy.linalg.eig (scipy.sparse.linalg.eigs), with a warning, and may give complex eigenvalues; a mass matrix that is not positive definite raises an error naming the coordinates without mass - NOTE that this function is added to MainSystem via Python function ComputeODE2Eigenvalues.
 - **input**:
@@ -377,7 +424,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`nMassOscill
 (sec-mainsystemextensions-computelinearizedmotion)=
 #### Function: ComputeLinearizedMotion
 
-[`ComputeLinearizedMotion(mbs, simulationSettings = None, leaveOutCyclicCoordinates = True, leaveOutSteadyMotions = True, tolerance = 1e-8, differentiationStep = 1e-6, autoAssemble = True) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1170)
+[`ComputeLinearizedMotion(mbs, simulationSettings = None, leaveOutCyclicCoordinates = True, leaveOutSteadyMotions = True, tolerance = 1e-8, differentiationStep = 1e-6, autoAssemble = True) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1330)
 
 - **function description**: compute the eigenvalues of the motion given by the initial state of mbs, linearized about it - a steady motion, e.g. a vehicle, a bicycle or a rolling disc at constant speed, also with constraints on velocity level (nonholonomic, e.g. ObjectJointRollingDisc), which ComputeLinearizedSystem and ComputeODE2Eigenvalues cannot linearize; the motion must have constant coordinate velocities and no accelerations, so rotations are given by nodes with Tait-Bryan angles (RotationRxyz) or rotation vectors rather than Euler parameters; the linearized equations follow from central differences of the residuals the solver evaluates: M ddq + D dq_t + K dq + C^T dlambda = 0 with K = -dF/dq + d(C^T lambda0)/dq including the reaction forces lambda0 of the motion, D = -dF/dq_t (gyroscopic terms), and the constraints dg/dq dq + dg/dq_t dq_t = 0 of each constraint at its own level; the reaction forces lambda0 follow by least squares from F = C^T lambda0, and a warning is given if the initial state is not a steady motion (accelerations) or does not fulfill the constraints; dense matrices with 4n evaluations of the residuals and 2n of the constraint Jacobian for n ODE2 coordinates, for small systems; needs scipy; the initial state of mbs is not changed - NOTE that this function is added to MainSystem via Python function ComputeLinearizedMotion.
 - **input**:
@@ -415,7 +462,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bicycleLine
 (sec-mainsystemextensions-computesystemdegreeoffreedom)=
 #### Function: ComputeSystemDegreeOfFreedom
 
-[`ComputeSystemDegreeOfFreedom(mbs, simulationSettings = None, threshold = 1e-12, verbose = False, useSVD = False, autoAssemble = True) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1311)
+[`ComputeSystemDegreeOfFreedom(mbs, simulationSettings = None, threshold = 1e-12, verbose = False, useSVD = False, autoAssemble = True) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1471)
 
 - **function description**: compute system DOF numerically, considering Grübler-Kutzbach formula as well as redundant constraints; uses numpy matrix rank or singular value decomposition of scipy (useSVD=True) - NOTE that this function is added to MainSystem via Python function ComputeSystemDegreeOfFreedom.
 - **input**:

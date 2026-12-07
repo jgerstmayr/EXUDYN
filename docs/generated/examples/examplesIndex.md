@@ -109,6 +109,7 @@ FurtherExamples/FurtherExamplesIndex
 | {doc}`openAIgymNLinkAdvanced.py <openAIgymNLinkAdvanced>` | This file shows integration with OpenAI gym by testing a inverted quintuple pendulum example |
 | {doc}`openAIgymNLinkContinuous.py <openAIgymNLinkContinuous>` | This file shows integration with OpenAI gym by testing a inverted quadruple pendulum example |
 | {doc}`openAIgymTriplePendulum.py <openAIgymTriplePendulum>` | This file shows integration with OpenAI gym by testing a triple pendulum example |
+| {doc}`parallelMechanismActuatorLoads.py <parallelMechanismActuatorLoads>` | Inverse dynamics of a planar parallel mechanism (3-RPR) in the vertical plane: a triangular platform is held by three ... |
 | {doc}`parameterVariationExample.py <parameterVariationExample>` | This example performs a parameter variation of a simple mass-spring-damper system |
 | {doc}`particleClusters.py <particleClusters>` | test with clusters of spheres attached to rigid body |
 | {doc}`particlesSilo.py <particlesSilo>` | test with parallel computation and particles |

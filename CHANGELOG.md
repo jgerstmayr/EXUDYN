@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 152 | 1.14.153 |
+| 1.14 | Parker | 153 | 1.14.154 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.154** `EXTENSION` `HUGE EFF` `resolved by: Claude-JG` inverse dynamics (#1822)
+  - description: consider an inverse dynamics solver for constrained systems; this requires decouple constraints from Lagrange multipliers; add separate LTG list for Lagrange multipliers and objectLTGAE; separate CObject::GetAlgebraicEquationsSize from LagrangeMultiplier size; check markerDataStructure.GetLagrangeMultipliers; see CSystemData::ComputeMarkerDataStructure
+  - **notes:** Inverse dynamics of constrained systems: the drive forces of prescribed motions from the kinematic solver (mbs.SolveKinematic), and, for actuators away from the prescribed motion (the cylinder of a crane boom, the legs of a parallel robot), mbs.ComputeActuatorLoads and SolveKinematic(actuators, servoConstraints), which compute the magnitudes of the actuator loads with the multipliers of the other constraints; example parallelMechanismActuatorLoads.py
+  - date resolved: **2026-12-07 01:19**, date raised: 2024-04-19
 - **1.14.153** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` marker accelerations: Acceleration and AngularAcceleration in GetMarkerOutput and SensorMarker (#3922)
   - description: The position and rigid markers give OutputVariableType.Acceleration and AngularAcceleration, J qDDot + (dv/dq) qDot from their Jacobians and GetVelocity\_q, in the current configuration - for the kinematic solver (the acceleration of a point of a mechanism) and the implicit solvers; markers whose bodies do not provide dv/dq (flexible bodies) refuse them with the reason
   - **notes:** marker accelerations: mbs.GetMarkerOutput and SensorMarker give Acceleration and AngularAcceleration of position and rigid markers - the output of the body at the marker position or of the node, else from the Jacobian of the marker and the derivative of its velocity (kinematic trees); mbs.Inspect lists them where the marker provides them

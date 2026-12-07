@@ -8,6 +8,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 |---|---|
 | {doc}`abaqusImportTest.py <abaqusImportTest>` | Test for FEMinterface with different ABAQUS files |
 | {doc}`accessFunctionsTest.py <accessFunctionsTest>` | A body marker places a force, a torque or a connector at a local position of a body, and the body computes the ... |
+| {doc}`actuatorLoadsCraneTest.py <actuatorLoadsCraneTest>` | Inverse dynamics with an actuator away from the prescribed motion: a luffing boom crane in the vertical plane, the boom ... |
 | {doc}`allExudynModulesTest.py <allExudynModulesTest>` | Test for import of all exudyn modules, like utilities, etc |
 | {doc}`analyticInverseKinematicsTest.py <analyticInverseKinematicsTest>` | The analytic inverse kinematics of exudyn.robotics (#3260): KinematicChain.InverseKinematicsAnalytic in C++ against ... |
 | {doc}`ANCFBeam3NodeTest.py <ANCFBeam3NodeTest>` | ObjectANCFBeam with 3 nodes, a quadratic axis, against the 2-node element and the analytic solutions: (a) a cantilever ... |

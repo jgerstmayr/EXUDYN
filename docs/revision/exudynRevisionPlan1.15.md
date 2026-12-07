@@ -121,7 +121,7 @@ when there is more time; RG14 is done by someone else.
 - **RG13** Advanced solvers
   - RG13.11 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
   - RG13.13 A kinematic solver for constrained systems, evaluated (1 open sub-step)
-  - RG13.14 Inverse dynamics of constrained systems, evaluated (1 open sub-step)
+  - RG13.14 Inverse dynamics of constrained systems, evaluated
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
   - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (4 open sub-steps)
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
@@ -156,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 12 | Advanced solvers |
+| RG13 | OPEN | 11 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 1 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1111,9 +1111,11 @@ Done 2026-12-07: python/Examples/kinematicSolverRigidMechanism.py, a four-bar cr
 
 Done 2026-12-06: the drive force is minus the sensor of the drive (the force on its first marker), documented in the section Kinematic solver of solver.md; kinematicSolverRobotTest.py, the Puma 560 in redundant coordinates driven on its joint coordinate markers, against Robot.InverseDynamics to 2.9e-9 of 40 Nm; the crank torque of kinematicSolverSliderCrankTest.py moves the free crank in a forward simulation along the closed form to 2.4e-6. #1822 stays open for RG13.14.2. [log](exudynRevisionLog1.15.md#rg13-14-1)
 
-#### **OPEN_RG13.14.2** Actuator loads of non-collocated actuators: mbs.ComputeActuatorLoads and SolveKinematic(actuators, servoConstraints)
+#### **CLOSED_RG13.14.2** Actuator loads of non-collocated actuators: mbs.ComputeActuatorLoads and SolveKinematic(actuators, servoConstraints)
 
 #1822. After sub-step 1. Design note section 9.5 (N1): the actuator magnitudes and the structural multipliers by a least-squares solve with the columns of the actuator loads from ComputeODE2RHS; per time point in SolveKinematic (result actuatorLoads, actuatorResidual). Test actuatorLoadsCraneTest (overhead crane, forward check); an example of a parallel mechanism. #1822 closed when done (maintainer 2026-12-06: no new idea issue).
+
+Done 2026-12-07: mbs.ComputeActuatorLoads and SolveKinematic(actuators, servoConstraints) with the results actuatorLoads and actuatorResidual, and mbs.sys['actuatorLoads'] during the run; the test is a luffing crane (actuatorLoadsCraneTest.py: the cylinder force against the moment balance, a forward simulation), as the overhead crane with a prescribed load position is not determined by its kinematics; python/Examples/parallelMechanismActuatorLoads.py, a planar 3-RPR platform with sliders and scopes; raytraced images checked. Found #3923 (the message of an evaluation solver in the render window). [log](exudynRevisionLog1.15.md#rg13-14-2)
 
 ### **OPEN_RG13.15** An implicit solver in the local frame, evaluated beside the Lie group integrators
 

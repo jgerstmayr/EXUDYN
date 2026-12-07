@@ -437,6 +437,11 @@ The development versions after 1.14.6, which lead to 1.15.
   examples [kinematicSolverRigidMechanism.py](../../python/Examples/kinematicSolverRigidMechanism.py) and
   [kinematicSolverFlexibleMechanism.py](../../python/Examples/kinematicSolverFlexibleMechanism.py) (#3921) run it in
   real time with sliders and scopes.
+- **Actuator loads** (#1822): when the motion is prescribed where no actuator acts - the boom angle of a crane moved by
+  a cylinder, the platform of a parallel robot moved by its legs -, `SolveKinematic(..., actuators, servoConstraints)`
+  and `mbs.ComputeActuatorLoads` compute the magnitudes of the actuator loads that produce the motion
+  ({ref}`sec-solver-kinematic`; the example
+  [parallelMechanismActuatorLoads.py](../../python/Examples/parallelMechanismActuatorLoads.py)).
 
 ### Errors that say more
 

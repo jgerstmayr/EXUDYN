@@ -1468,6 +1468,29 @@ the negative:
 
 The joints measure their reaction forces in the same way.
 
+**Actuators away from the prescribed motion.** The motion may be prescribed where no actuator acts - the angle of a
+crane boom moved by a hydraulic cylinder, the pose of the platform of a parallel robot moved by its legs. Such
+constraints are **servo constraints**: they determine the motion, but their multipliers are no forces of the model.
+The actuators are loads whose load vector gives the direction and the unit, and whose magnitudes $\uv$ are unknown;
+with the structural constraints $\Cm_s$ (all others) the equations of motion
+
+$$
+  \Mm \ddot \qv - \fv + \Cm_{s,q}\tp \tlambda_s = \Bm \uv
+$$
+
+are solved by least squares for $\tlambda_s$ and $\uv$, at the state of each time point. A column of $\Bm$ is the
+change of the forces when the load vector of an actuator goes from zero to its value, so a load user function must be
+linear in the load vector it receives, e.g. its first component times the current direction of the cylinder.
+`SolveKinematic(..., actuators=[loads], servoConstraints=[constraints])` returns `'actuatorLoads'` (one row per time
+point) and `'actuatorResidual'`, zero when the actuators produce the motion; during the run, `mbs.sys['actuatorLoads']`
+holds the result of the current time point for sensors and graphics. `mbs.ComputeActuatorLoads(actuators,
+servoConstraints)` does the same for the current state. The kinematic run applies the actuator loads with their load
+vectors as given, which matters only for flexible components; dense matrices.
+Test: [actuatorLoadsCraneTest.py](../../python/TestModels/actuatorLoadsCraneTest.py), the cylinder force of a luffing
+crane against the moment balance and a forward simulation; example:
+[parallelMechanismActuatorLoads.py](../../python/Examples/parallelMechanismActuatorLoads.py), a planar parallel robot
+with three legs, with sliders and scopes.
+
 **Flexible components.** A coordinate that no drive prescribes and that is held by a stiffness - a spring, a flexible
 body - follows the static equilibrium of the forces (quasi-static); its velocities and accelerations are the time
 derivatives of this equilibrium. The forces of step 4 are then kineto-static: they contain the inertia loads, and the

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.153.dev1
+- Exudyn version = 1.14.154.dev1
 - last change = 2026-12-07
-- Number of issues = 3923
-- Number of resolved issues = 3906 (153 in current version)
+- Number of issues = 3924
+- Number of resolved issues = 3907 (154 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `FIX` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` A MainSolverStatic used for evaluations leaves its 'started' message in the render window (#3923)
+  - description: mbs.ComputeActuatorLoads, SolveKinematic with actuators and the analyses of exudyn.analysis.nonlinear initialize a MainSolverStatic only to evaluate the mass matrix, the forces and the Jacobians; InitializeSolver sets the solver message of the renderer to 'nonlinear static solver started' (CSolverBase.cpp, PreInitializeSolverSpecific), which then stays in the render window and in images after the actual solver has finished. An evaluation-only initialization should keep the message of the last solve.
+  - date raised: 2026-12-07
 - `EXTENSION` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` SymbolicSystem with composeSystem=True for user functions that read mbs.symbolicVariables (#3919)
   - description: The recordings of a symbolic user function that reads a named variable of mbs.symbolicVariables (esym.Real(name, value, scope=mbs)) are now called by SymbolicSystem with mbs, so that Equations() and SymbolicSystem(mbs, composeSystem=False) contain the variable (\#3918, FirstLyapunovCoefficient). The composed system of the default composeSystem=True still refuses such a model: esym.Function of \_Compose raises 'the result depends on the variable mu, which is no input'. The variables of mbs.symbolicVariables could become inputs of the composed functions, as the parameters p of the parameter bindings are.
   - date raised: 2026-12-06
@@ -12664,10 +12667,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - description: add flag for local frame implicit solver, computing jacobians in local frame and using specific step updates
   - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
   - date raised: 2025-06-24
-- `EXTENSION` `HUGE EFF` inverse dynamics (#1822)
-  - description: consider an inverse dynamics solver for constrained systems; this requires decouple constraints from Lagrange multipliers; add separate LTG list for Lagrange multipliers and objectLTGAE; separate CObject::GetAlgebraicEquationsSize from LagrangeMultiplier size; check markerDataStructure.GetLagrangeMultipliers; see CSystemData::ComputeMarkerDataStructure
-  - **remarks:** kept open as an idea, no plan step (triage 2026-10-07, revision2026b group RG18)
-  - date raised: 2024-04-19
 
 ## Known bugs
 

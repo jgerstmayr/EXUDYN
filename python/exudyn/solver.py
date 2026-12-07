@@ -16,13 +16,14 @@
 from exudyn.misc.docmeta import docmeta
 import numpy as np
 import exudyn
+import exudyn.cMath as cMath
 from exudyn.misc.extensionRegistry import extends
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
     'solverCheckMemoryAllocations', 'solverCheckMemoryAllocationsThreshold', 'SolverErrorMessage',
     'SolveStatic', 'SolveKinematic', 'SolveDynamic', 'SolverSuccess', 'DeactivateWritingOfSolvers',
-    'RestoreSimulationSettings', 'UseSparseLinearSolver', 'ComputeLinearizedSystem',
+    'RestoreSimulationSettings', 'UseSparseLinearSolver', 'ComputeActuatorLoads', 'ComputeLinearizedSystem',
     'ComputeODE2Eigenvalues', 'ComputeLinearizedMotion', 'ComputeSystemDegreeOfFreedom',
     'CheckSolverInfoStatistics',
     ]
@@ -267,6 +268,7 @@ def _KinematicOutputChannels(mbs, outputs, functionName):
 @extends(exudyn.MainSystem)
 def SolveKinematic(mbs, simulationSettings=None,
                    outputs=None,
+                   actuators=None, servoConstraints=None,
                    checkDegreeOfFreedom=True,
                    updateInitialValues=False,
                    storeSolver=True,
@@ -285,6 +287,8 @@ def SolveKinematic(mbs, simulationSettings=None,
         mbs: the MainSystem; it is assembled if needed (autoAssemble)
         simulationSettings: exu.SimulationSettings(); its kinematicSolver sets the time points (startTime, endTime, numberOfSteps), the accelerations (computeAccelerations), the Newton method and the difference step; its solution the files
         outputs: None or a list of the measured quantities: sensor numbers, or dicts with 'sensor', or 'marker' and 'variableType' (an exu.OutputVariableType of mbs.GetMarkerOutput), and optionally 'components' (a list of the components) and 'name' (the name of the channel)
+        actuators: None or a list of load numbers whose magnitudes are computed at each time point, as in mbs.ComputeActuatorLoads; needs servoConstraints
+        servoConstraints: None or a list of the constraint numbers whose motion is prescribed but whose forces are not applied (as in mbs.ComputeActuatorLoads); needs actuators
         checkDegreeOfFreedom: if True, mbs.ComputeSystemDegreeOfFreedom checks the model before the run - redundant constraints raise exudyn.ModelError -, and a failed run names the degree of freedom; the check uses dense matrices: set False for large models
         updateInitialValues: if True, the state of the last time point becomes the initial state of mbs
         storeSolver: if True, the solver is stored in mbs.sys['kinematicSolver'] and the settings in mbs.sys['simulationSettings']
@@ -293,7 +297,7 @@ def SolveKinematic(mbs, simulationSettings=None,
         autoAssemble: if True and mbs.systemIsConsistent is False, mbs.Assemble() is called first
 
     Returns:
-        :dict: 'time' (the time points, $n+1$ values), and with outputs 'outputs' (an array with one row per time point and one column per channel, a channel being one component of an output) and 'outputNames' (the names of the channels, e.g. 'slider.Position.x'); a failed run raises exudyn.SolverError with the time, the solution file and the sensors hold the time points before
+        :dict: 'time' (the time points, $n+1$ values), and with outputs 'outputs' (an array with one row per time point and one column per channel, a channel being one component of an output) and 'outputNames' (the names of the channels, e.g. 'slider.Position.x'), and with actuators 'actuatorLoads' (one row per time point, one column per actuator) and 'actuatorResidual' (per time point the residual of mbs.ComputeActuatorLoads; zero when the actuators produce the motion); during the run, mbs.sys['actuatorLoads'] holds the dict of mbs.ComputeActuatorLoads of the current time point, e.g. for a SensorUserFunction; a failed run raises exudyn.SolverError with the time, the solution file and the sensors hold the time points before
 
     Example:
         import exudyn as exu
@@ -326,6 +330,8 @@ def SolveKinematic(mbs, simulationSettings=None,
         mbs.Assemble()
 
     channels = _KinematicOutputChannels(mbs, outputs if outputs is not None else [], functionName)
+    if (actuators is None) != (servoConstraints is None):
+        raise ValueError(functionName + ': actuators and servoConstraints are given together')
 
     degreeOfFreedom = None
     if checkDegreeOfFreedom:
@@ -343,8 +349,17 @@ def SolveKinematic(mbs, simulationSettings=None,
     if PreviousFunction is not None and not callable(PreviousFunction):
         raise exudyn.ModelError(functionName + ': the post-step user function of mbs is not a Python function; '
                                 'SolveKinematic calls it from Python at each time point')
+    actuatorLoads = None
+    if actuators is not None or servoConstraints is not None:
+        actuatorLoads = _ActuatorLoads(mbs, actuators, servoConstraints, simulationSettings, functionName)
+    (loadRows, residualRows) = ([], [])
     def PostStep(mbs, t):
         returnValue = True
+        if actuatorLoads is not None:
+            loads = actuatorLoads.Evaluate()
+            mbs.sys['actuatorLoads'] = loads
+            loadRows.append(loads['actuatorLoads'])
+            residualRows.append(loads['residual'])
         if PreviousFunction is not None:
             returnValue = PreviousFunction(mbs, t)
         times.append(t)
@@ -382,7 +397,152 @@ def SolveKinematic(mbs, simulationSettings=None,
     if channels:
         result['outputs'] = np.array(rows)
         result['outputNames'] = [name for channel in channels for name in channel[2]]
+    if actuatorLoads is not None:
+        result['actuatorLoads'] = np.array(loadRows).reshape(len(times), len(actuatorLoads.actuators))
+        result['actuatorResidual'] = np.array(residualRows)
     return result
+
+
+class _ActuatorLoads:
+    """(internal) the actuator loads at the current state: M, f and the constraint Jacobian from a MainSolverStatic,
+    which is initialized once, here, as its initialization sets the current state to the initial state"""
+    notMultipliers = ['JointSliding2D', 'JointALEMoving2D'] #constraints with AE coordinates that are no multipliers
+
+    def __init__(self, mbs, actuators, servoConstraints, simulationSettings, functionName):
+        self.mbs = mbs
+        self.functionName = functionName
+        self.actuators = list(actuators) if actuators is not None else []
+        self.servoConstraints = list(servoConstraints) if servoConstraints is not None else []
+        if len(self.actuators) == 0:
+            raise ValueError(functionName + ': actuators needs at least one load number')
+        self.loadKeys = []
+        for load in self.actuators:
+            parameters = mbs.GetLoad(load)
+            key = 'loadVector' if 'loadVector' in parameters else ('load' if 'load' in parameters else None)
+            if key is None:
+                raise ValueError(functionName + ': the actuator ' + str(load) + ' of type ' + str(parameters['loadType']) +
+                                 " has no parameter 'loadVector' or 'load'")
+            if cMath.norm(np.atleast_1d(parameters[key])) == 0:
+                raise ValueError(functionName + ': the actuator ' + str(load) + ' has a zero ' + key +
+                                 '; its vector gives the direction and the unit of the actuator load')
+            self.loadKeys.append(key)
+        servoRows = []
+        for constraint in self.servoConstraints:
+            ltgAE = mbs.systemData.GetObjectLTGAE(constraint)
+            if len(ltgAE) == 0:
+                raise ValueError(functionName + ': the servo constraint ' + str(constraint) + ' is no constraint (it has no algebraic equations)')
+            servoRows += list(ltgAE)
+        for objectNumber in range(mbs.systemData.NumberOfObjects()):
+            if mbs.GetObject(objectNumber)['objectType'] in _ActuatorLoads.notMultipliers:
+                raise ValueError(functionName + ': object ' + str(objectNumber) + ' (' + mbs.GetObject(objectNumber)['objectType'] +
+                                 ') has algebraic coordinates that are no multipliers; actuator loads cannot be computed with it')
+
+        settings = exudyn.SimulationSettings()
+        if simulationSettings is not None:
+            settings.parallel.numberOfThreads = simulationSettings.parallel.numberOfThreads
+        settings.solution.file.write = False
+        settings.solution.sensors.active = False
+        settings.staticSolver.verboseMode = 0
+        current = exudyn.ConfigurationType.Current
+        (state, time, accelerations) = (mbs.systemData.GetSystemState(current), mbs.systemData.GetTime(current),
+                                        mbs.systemData.GetODE2Coordinates_tt(current))
+        self.solver = exudyn.MainSolverStatic()
+        self.solver.InitializeSolver(mbs, settings)
+        mbs.systemData.SetSystemState(state, current)
+        mbs.systemData.SetTime(time, current)
+        mbs.systemData.SetODE2Coordinates_tt(accelerations, current)
+        (self.n2, self.n1, self.nAE) = (self.solver.GetODE2size(), self.solver.GetODE1size(), self.solver.GetAEsize())
+        self.structuralRows = [i for i in range(self.nAE) if i not in set(servoRows)]
+
+    def RHS(self):
+        self.solver.ComputeODE2RHS(self.mbs)
+        return np.array(self.solver.GetSystemResidual())[:self.n2]
+
+    def Evaluate(self):
+        """the dict of ComputeActuatorLoads at the current state"""
+        (mbs, n2, n1) = (self.mbs, self.n2, self.n1)
+        values = [mbs.GetLoadParameter(load, key) for load, key in zip(self.actuators, self.loadKeys)]
+        try:
+            for load, key, value in zip(self.actuators, self.loadKeys, values):
+                mbs.SetLoadParameter(load, key, 0*np.array(value) if key == 'loadVector' else 0.)
+            f = self.RHS()
+            columns = []
+            for load, key, value in zip(self.actuators, self.loadKeys, values):
+                mbs.SetLoadParameter(load, key, value)
+                columns.append(self.RHS() - f)
+                mbs.SetLoadParameter(load, key, 0*np.array(value) if key == 'loadVector' else 0.)
+        finally:
+            for load, key, value in zip(self.actuators, self.loadKeys, values):
+                mbs.SetLoadParameter(load, key, value)
+        self.solver.ComputeMassMatrix(mbs)
+        M = np.array(self.solver.GetSystemMassMatrix())[:n2, :n2]
+        if self.nAE > 0:
+            self.solver.ComputeJacobianODE2RHS(mbs, 0., 0., 0.) #sets the Jacobian to zero
+            self.solver.ComputeJacobianAE(mbs, scalarFactor_ODE2=1., scalarFactor_ODE2_t=0., scalarFactor_ODE1=1.)
+            Cq = np.array(self.solver.GetSystemJacobian())[n2 + n1:, :n2][self.structuralRows]
+        else:
+            Cq = np.zeros((0, n2))
+        A = np.hstack([Cq.T, -np.array(columns).T])
+        rhs = f - M @ np.array(mbs.systemData.GetODE2Coordinates_tt())
+        (x, _, rank, _) = np.linalg.lstsq(A, rhs, rcond=None)
+        multipliers = np.zeros(self.nAE)
+        multipliers[self.structuralRows] = x[:len(self.structuralRows)]
+        return {'actuatorLoads': x[len(self.structuralRows):], 'multipliers': multipliers,
+                'residual': float(cMath.norm(A @ x - rhs)), 'rank': int(rank)}
+
+
+@extends(exudyn.MainSystem)
+def ComputeActuatorLoads(mbs, actuators, servoConstraints=None, simulationSettings=None, autoAssemble=True) -> dict:
+    """the magnitudes of actuator loads that produce the motion of the current state (inverse dynamics with actuators
+    that act elsewhere than the prescribed motion): the motion is prescribed by servo constraints - constraints with
+    time functions, e.g. on the position of a crane load -, whose multipliers are no forces of the model; the actuators
+    are loads whose magnitudes are unknown. The equations of motion
+    M q_tt + C_s,q^T lambda_s = f + B u
+    are solved by least squares for the actuator magnitudes u and the multipliers lambda_s of the other
+    (structural) constraints, at the positions, velocities and accelerations of the current state, e.g. after
+    mbs.SolveKinematic, which computes them at each time point with its arguments actuators and servoConstraints.
+    The columns of B are the changes of the forces when the load vector of an actuator goes from zero to its value:
+    a load user function must be linear in the load vector it receives (e.g. its first component times a direction);
+    dense matrices, the ODE2 coordinates only; constraints whose algebraic coordinates are no multipliers
+    (JointSliding2D, JointALEMoving2D) raise a ValueError
+
+    Args:
+        mbs: the MainSystem; it is assembled if needed (autoAssemble)
+        actuators: a list of load numbers; the load vector ('loadVector', or 'load' of a LoadCoordinate) gives the direction and the unit of the actuator, whose magnitude is computed
+        servoConstraints: a list of constraint numbers whose motion is prescribed but whose forces are not applied; their rows are left out
+        simulationSettings: exu.SimulationSettings(); its parallel.numberOfThreads is used
+        autoAssemble: if True and mbs.systemIsConsistent is False, mbs.Assemble() is called first
+
+    Returns:
+        :dict: 'actuatorLoads' (the magnitudes, one per actuator, in units of its load vector), 'multipliers' (the vector of the algebraic coordinates with the multipliers of the structural constraints and zero in the rows of the servo constraints), 'residual' (the norm of the residual of the least-squares solve: zero if the actuators produce the motion), 'rank' (of the matrix [C_s,q^T, -B]; smaller than its number of columns for redundant actuators, which get the loads of least norm)
+
+    Example:
+        import exudyn as exu
+        from exudyn.utilities import *
+        SC = exu.SystemContainer()
+        mbs = SC.AddSystem()
+        #a mass point moved along x by a prescribed motion; a force in x is the actuator
+        nGround = mbs.AddNode(NodePointGround())
+        nPoint = mbs.AddNode(NodePoint(referenceCoordinates=[0, 0, 0]))
+        mbs.AddObject(MassPoint(mass=2, nodeNumber=nPoint))
+        mPoint = mbs.AddMarker(MarkerNodePosition(nodeNumber=nPoint))
+        lForce = mbs.AddLoad(LoadForceVector(markerNumber=mPoint, loadVector=[1, 0, 0]))
+        oServo = mbs.AddObject(CoordinateConstraint(markerNumbers=[mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0)),
+                                                                   mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nPoint, coordinate=0))],
+                                                    offsetUserFunction=lambda mbs, t, itemNumber, offset: t**2))
+        for k in [1, 2]:
+            mbs.AddObject(CoordinateConstraint(markerNumbers=[mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0)),
+                                                              mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nPoint, coordinate=k))]))
+        mbs.Assemble()
+        simulationSettings = exu.SimulationSettings()
+        simulationSettings.kinematicSolver.endTime = 1
+        result = mbs.SolveKinematic(simulationSettings, actuators=[lForce], servoConstraints=[oServo])
+        exu.Print(result['actuatorLoads'][-1]) #mass 2 times acceleration 2: 4
+    """
+    if not mbs.systemIsConsistent and autoAssemble:
+        exudyn.diagnostics.Warn('solver.autoAssemble', 'ComputeActuatorLoads: mbs.systemIsConsistent=False, therefore calling mbs.Assemble(); to avoid this, set autoAssemble=False')
+        mbs.Assemble()
+    return _ActuatorLoads(mbs, actuators, servoConstraints, simulationSettings, 'ComputeActuatorLoads').Evaluate()
 
 
 @extends(exudyn.MainSystem)

@@ -3082,3 +3082,34 @@ RG4.60 to RG4.69.
   Acceleration).
 - SensorMarker description and GetMarkerOutput docstring list the accelerations; solver.md names the Acceleration
   of a point as an output of SolveKinematic.
+
+<a id="rg13-14-2"></a>
+### RG13.14.2 — actuator loads of non-collocated actuators (2026-12-07, #1822)
+
+- `mbs.ComputeActuatorLoads(actuators, servoConstraints)` and `SolveKinematic(..., actuators, servoConstraints)`
+  (solver.py, class `_ActuatorLoads`): M q_tt + C_s,q^T lambda_s = f + B u by lstsq at the current state; f with the
+  actuator loads at zero, a column of B the change of ComputeODE2RHS with one load at its vector (n_act + 1 RHS
+  evaluations), C_s,q the AE Jacobian without the rows of the servo constraints. Sign probe: with all constraints
+  structural, the multipliers equal those of the kinematic solver (10.65268 for a pendulum rod).
+- A MainSolverStatic for M, f, C_q: InitializeSolver copies the initial state to the current one, so the current state,
+  time and accelerations are saved and restored around it; initialized once per SolveKinematic, before the run. Its
+  settings write no files and no sensors: a solver initialized with `storeInternal` clears the stored solution (found
+  when the refusal check of the test ran the degree-of-freedom check with the settings of the run; the argument check
+  is now before it). The actuator loads are evaluated before the post-step function of the user and before the sensors
+  are written, so `mbs.sys['actuatorLoads']` serves SensorUserFunctions and graphics user functions.
+- The planned overhead crane is not a case of N1: with the load position prescribed and the trolley force as the only
+  actuator, the rope angle follows from the dynamics (flat output), not from the constraints. Replaced by a luffing
+  crane: actuatorLoadsCraneTest.py, the boom angle prescribed, the cylinder force along the current axis from the
+  bearing (a LoadForceVector whose user function is linear in loadVector[0]): against the moment balance to 3.9e-6 of
+  1.4e4 N, the payload joint multipliers against its inertia and weight to 8e-12, residual 1.6e-11; a forward
+  SolveDynamic without the servo constraint, driven by the interpolated force, follows the angle to 1.1e-5 rad (400
+  steps, linear interpolation of the force).
+- python/Examples/parallelMechanismActuatorLoads.py: a planar 3-RPR platform in the vertical plane, the pose
+  prescribed by three CoordinateConstraints, the three leg forces as actuators; sliders speed, amplitude, platform
+  mass; scopes leg forces and leg lengths; the legs drawn by a ground graphics user function, red in compression, blue
+  in tension. Residual 1.6e-12; the top leg carries the platform in tension. Raytraced images of the test (start,
+  a third, end) and of the example (start, end) checked: the cylinder ends at the boom, the legs at the corners.
+- Found: a MainSolverStatic initialized only for evaluations leaves "nonlinear static solver started" as the message
+  of the render window (also exudyn.analysis.nonlinear): #3923.
+- solver.md (section Kinematic solver, paragraph Actuators away from the prescribed motion), revisions.md, the design
+  note section 9.5 (as implemented) and 7/9.8/10 (the luffing crane and why).
