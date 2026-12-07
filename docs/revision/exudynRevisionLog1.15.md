@@ -3426,3 +3426,55 @@ FEMredesign.md L1, decision P2.
   1e-14 in its static modes and is fixed in all others, the eigenmodes fulfill the RBE3 constraints, the eigenvalues
   those of the dense problem with the RBE2 face fixed in the null space of the RBE3 rows to 1e-10, the static modes in
   equilibrium. A rigid flange with a FlexibleIE cut of degree 2 on a FFRF body simulated (26 modes).
+
+### RG15.7.5 — Stress and strain modes in C++ (2026-12-07, #3939)
+
+FEMredesign.md L3.
+
+- `exudyn.cUtilities.SolidMeshNodalOutputs(positions, elements, displacementFields, material=None,
+  outputVariableType=StressLocal, elementMaterials=None, numberOfThreads=0)`, header only
+  (`src/Pymodules/PySolidMeshOutputs.h`, no change of the compile list): the elements of each node by a counting sort,
+  per field and node the mean of `StrainOrStressAt(linear=true)` at the local node over its elements; the material from
+  its dict by `MainMaterial::SetWithDictionary` on a `CMaterial` of its own; a list of materials with the material
+  index per element. Fields on `std::thread`s with the GIL released; an exception of a thread is passed on.
+- `FEMmodel.ComputePostProcessingModes(material=None, outputVariableType=StressLocal, numberOfThreads=0)`: None (and
+  the earlier 0) takes the stored materials - one, or per element set, all elements covered; a KirchhoffMaterial or a
+  dict of values becomes MaterialSolidBasic (`_SolidMaterialOf`). `backend` waits for RG15.7.7, which brings the
+  second backend.
+- Removed: `_Tet4`, `_Tet10NodalStrainModes`, `_ComputePostProcessingMode` and the multiprocessing pool;
+  `FEMinterface.InternalComputePostprocessingMode` (deprecated) calls the C++ function for one mode.
+- Checked: against the Python code of before to 2e-15 (Tet4 and Tet10 blocks, 8 modes; 0.001 s against 0.078 s on
+  Tet4, 0.002 s against 0.008 s on Tet10). interfaceJointFFRFTest.py moved by 4e-13 relative (the sums of the stress modes in another order; reference
+  updated); abaqusImportTest.py within its tolerance. The C++ kernel refuses an inverted element; the meshes stored
+  from NETGEN before #3528 (NGsolveCMStest's file) have the corners negatively oriented, so ComputePostProcessingModes
+  swaps corners 1 and 2 of such an element (`_PositivelyOrientedTets`, mid nodes alike) - the nodal values do not
+  depend on the order; the test model checks it on both meshes.
+- Test model postProcessingModesTest.py: a uniform stretch exact at every node; the stress and strain modes of 4
+  eigenmodes against `ObjectSolidFEM` (linearKinematics) in the state of each mode to 1e-13, Tet4 and Tet10; two
+  materials per element set at the inner nodes of each set; the same bits on 1 and on all threads; a KirchhoffMaterial;
+  wrong shapes and node numbers refused. Not against NGsolve: NGsolve is not in the environment of the suite.
+
+### RG13.18.5.3 — The unbalance response by harmonic balance (2026-12-07, #3940)
+
+analysisMethods.md 7.4, decision 11.
+
+- `ComputeUnbalanceResponse(mbs, SetSpeed, speeds, unbalances, outputs, rotationAxis=2, numberOfHarmonics=3,
+  computeStability=True, maxSteps=1000, coordinateScale=None, simulationSettings=None)` in analysis.rotordynamics:
+  per unbalance a `LoadForceVector` with a user function, the force m e Omega^2 turning in the plane normal to the
+  axis at the speed of the continuation; `ContinuationOfHarmonicBalance` with frequency = speed, the smallest spacing
+  of `speeds` the first step, ten times it the largest; the output channels of `_KinematicOutputChannels` at 64
+  samples per harmonic of each point: the amplitude of the first harmonic and the peak. Afterwards the loads are
+  deleted (their markers kept: `deleteDependentMarkers=False`), mbs assembled again, the initial state and the speed of
+  `speeds[0]` restored.
+- Not the design's `method='linear'` and not a body-fixed load: harmonic balance needs coordinates periodic over a
+  turn, so the rotor is modelled without its angle (the disk a mass point or a body that does not spin) and the
+  unbalance is the rotating force; the linear response at a spinning model needs the state space of RG13.18.3 (not
+  planned).
+- The arc length: with the largest step equal to the spacing, the automatic coordinate scale (dq/dp at the first
+  speed, far below the resonance) made the steps at the peak so small that 1000 points ended at 203 rad/s; ten times
+  the spacing as the largest step gives the branch with its folds in about 100 points; `coordinateScale` is passed on.
+- Test model rotorUnbalanceTest.py (Jeffcott rotor, m = 10, k = 4e5, c = 40, m e = 1e-3): linear against the
+  analytic amplitude to 1e-8 (peaks to 2e-3, the sampling); an isotropic cubic bearing k3 = 4e9 (the whirl 25 rad/s
+  faster at the peak, half width 4 rad/s): all points on the analytic circular whirl to 1e-13, two folds at 208.73 and
+  230.99 rad/s, the middle branch unstable by the Floquet multipliers, the largest amplitude against `HarmonicBalance`
+  at its speed; the loads deleted, the markers kept. 10 s, mostly the stability.

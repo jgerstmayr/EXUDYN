@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 166 | 1.14.167 |
+| 1.14 | Parker | 168 | 1.14.169 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.169** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.analysis.ComputeUnbalanceResponse: the unbalance response of a rotor over the speed by harmonic balance, through the fold points of nonlinear bearings (#3940)
+  - description: ComputeUnbalanceResponse adds a rotating force m e Omega^2 per unbalance (a load user function), follows the branch of periodic solutions over the speed with ContinuationOfHarmonicBalance (frequency = speed, pseudo arc length through the folds), returns the amplitudes of the first harmonic and the peaks of output channels, the Floquet stability and the fold points, and removes the loads afterwards. Tested on a Jeffcott rotor, linear against the analytic amplitude and with an isotropic cubic bearing against the analytic circular whirl and HarmonicBalance (rotorUnbalanceTest.py).
+  - **notes:** exudyn.analysis.ComputeUnbalanceResponse gives the response of a rotor to its unbalances over the speed by harmonic balance: the unbalance a force turning with the speed, the branch of periodic solutions followed through the fold points of nonlinear bearings, with the amplitudes and peaks of output channels, their stability and the folds; the loads are removed afterwards.
+  - date resolved: **2026-12-07 22:55**, date raised: 2026-12-07
+- **1.14.168** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Stress and strain modes from the element kernel in C++: exudyn.cUtilities.SolidMeshNodalOutputs, FEMmodel.ComputePostProcessingModes on it with the material per element set (#3939)
+  - description: revision1.15 step RG15.7.5, FEMredesign.md L3: a stateless C++ function on the element formulas of ObjectSolidFEM (linear kinematics) for a matrix of displacement fields, parallel over the fields, averaged over the elements of a node; ComputePostProcessingModes calls it, replacing the Python loop over Tet4 elements with its multiprocessing pool and the numpy Tet10 code; material=None takes the materials stored per element set.
+  - **notes:** exudyn.cUtilities.SolidMeshNodalOutputs: the strains or stresses at the nodes of a tetrahedral mesh (Tet4, Tet10) for many displacement fields, with the element formulas of ObjectSolidFEM in linear kinematics, in C++ and parallel over the fields; FEMmodel.ComputePostProcessingModes computes on it, takes the materials stored per element set with material=None and all cores with numberOfThreads=0, without a multiprocessing pool; the results agree with the earlier Python code to 1e-15
+  - date resolved: **2026-12-07 22:38**, date raised: 2026-12-07
 - **1.14.167** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeHurtyCraigBamptonModes: the interface type per interface dict ('type'), RBE2, RBE3, FlexibleIE and PolynomialIE mixed in one basis (#3938)
   - description: revision1.15 step RG15.7.4.1, FEMredesign.md L1, decision P2: an interface dict may carry its own 'type' (a HCBstaticModeSelection or its name), which replaces computationMode for it; interfaces of one type take the code of that type unchanged; different types: the nodes of the rigid interfaces (RBE2, PolynomialIE) are prescribed, the averaging ones (RBE3, FlexibleIE) are constraint rows on the other coordinates, one saddle-point solve for the static modes and the eigenmodes; fem.interfaces holds all interfaces with their type.
   - **notes:** FEMmodel.ComputeHurtyCraigBamptonModes: an interface dict may carry its own 'type' (RBE2, RBE3, FlexibleIE, PolynomialIE or the HCBstaticModeSelection), which replaces computationMode for it; interfaces of different types share one basis: the nodes of the rigid interfaces are prescribed, the averaging interfaces are constraints on the other coordinates, in one sparse saddle-point solve; fem.interfaces then holds all interfaces with their type

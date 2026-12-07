@@ -1,0 +1,16 @@
+{
+  "number": 3940,
+  "title": "exudyn.analysis.ComputeUnbalanceResponse: the unbalance response of a rotor over the speed by harmonic balance, through the fold points of nonlinear bearings",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "ComputeUnbalanceResponse adds a rotating force m e Omega^2 per unbalance (a load user function), follows the branch of periodic solutions over the speed with ContinuationOfHarmonicBalance (frequency = speed, pseudo arc length through the folds), returns the amplitudes of the first harmonic and the peaks of output channels, the Floquet stability and the fold points, and removes the loads afterwards. Tested on a Jeffcott rotor, linear against the analytic amplitude and with an isotropic cubic bearing against the analytic circular whirl and HarmonicBalance (rotorUnbalanceTest.py).",
+  "dateRaised": "2026-12-07",
+  "deadline": "2027-06-05",
+  "dateResolved": "2026-12-07 22:55",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/analysis/rotordynamics.py",
+  "releaseNotes": "exudyn.analysis.ComputeUnbalanceResponse gives the response of a rotor to its unbalances over the speed by harmonic balance: the unbalance a force turning with the speed, the branch of periodic solutions followed through the fold points of nonlinear bearings, with the amplitudes and peaks of output channels, their stability and the folds; the loads are removed afterwards.",
+  "resolvedInVersion": "1.14.169"
+}

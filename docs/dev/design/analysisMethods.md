@@ -11,7 +11,7 @@ checked before anything is implemented.
 | section 4, `analysis.modal` | built 2026-12-07 (#3936); taken over from FEMredesign.md L9 | RG13.18.5.1, done; the `FEMmodel` methods with L9 (RG15.7.6) |
 | section 5, `analysis.linear` | designed, **not planned**: started only when the maintainer decides | RG13.18.3 |
 | section 6, `analysis.comfort` | designed, **not planned**: started only when the maintainer decides | RG13.18.4 |
-| section 7, rotordynamics | 7.1-7.3 built 2026-12-07 (#3936); 7.4 designed | RG13.18.5.2 done; RG13.18.5.3, RG13.18.5.4 |
+| section 7, rotordynamics | 7.1-7.3 built 2026-12-07 (#3936); 7.4 built 2026-12-07 by harmonic balance (#3940) | RG13.18.5.2, RG13.18.5.3 done; RG13.18.5.4 |
 
 Checked against the code on 2026-12-07 (1.14.155.dev1), after the kinematic solver (RG13.13, RG13.14): its outputs,
 its actuator loads and its evaluation solver are the parts that 5.1 reuses (section 8).
@@ -559,6 +559,12 @@ def ComputeUnbalanceResponse(mbs, SetSpeed, speeds, unbalances, outputs, method=
 - The unbalance is a `LoadForceVector` with `bodyFixed=True` and the magnitude $m e \Omega^2$, which turns with the
   disk. The function adds it for the run and removes it afterwards.
 - With `'harmonicBalance'` the frequency is the speed.
+
+**Built** 2026-12-07 (#3940) by harmonic balance only, without `method`: the coordinates must be periodic over a
+turn, so the rotor is modelled without its angle of rotation and the unbalance is a force turning with the speed (a
+load user function), not a body-fixed load; `rotationAxis` gives its plane, `coordinateScale` and `maxSteps` go to the
+continuation, and the result has `'peaks'`, `'stable'` and `'specialPoints'` (the folds) besides the amplitudes of the
+first harmonic. `'linear'` needs the state space of 5.1 (RG13.18.3, not planned).
 
 **Returns** dict: `'speeds'`, `'amplitudes'` $[n_S, n_\mathrm{out}]$ (complex for `'linear'`; the amplitude of
 the first harmonic and the harmonic coefficients for `'harmonicBalance'`), `'outputNames'`.

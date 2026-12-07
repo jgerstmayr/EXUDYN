@@ -253,5 +253,12 @@ module.DefPyFunctionAccess(cClass='', pyName='Distance', cName='PyCUtilities::Di
                            argList=['shape0', 'HT0', 'shape1', 'HT1', 'analytic'], defaultArgs=['', '', '', '', 'true'],
                            argTypes=['ConvexShape', 'HT', 'ConvexShape', 'HT', 'bool'], returnType='tuple[float, NDArray, NDArray, NDArray]')
 
+#the strains and stresses at the nodes of a tetrahedral mesh, e.g. the postprocessing modes of FEMmodel (#3939)
+module.DefPyFunctionAccess(cClass='', pyName='SolidMeshNodalOutputs', cName='PyCUtilities::SolidMeshNodalOutputs',
+                           description='the strains or stresses at the nodes of a mesh of tetrahedra for many displacement fields, with the element formulas of ObjectSolidFEM in linear kinematics, at each node averaged over its elements; positions: n x 3; elements: rows of 4 (Tet4) or 10 (Tet10) node numbers in the order of Abaqus C3D4/C3D10; displacementFields: 3n x m, the fields as columns, x, y, z per node; material: a material item, e.g. MaterialSolidBasic, or its dict (None for strains), or a list of them with elementMaterials, the index of the material of each element; outputVariableType: StrainLocal or StressLocal; numberOfThreads: the threads over the fields, 0 for all cores; returns n x 6m, the six Voigt components (xx, yy, zz, yz, xz, xy) of field j in the columns 6j to 6j+5, the layout of the postprocessing modes of FEMmodel',
+                           argList=['positions', 'elements', 'displacementFields', 'material', 'outputVariableType', 'elementMaterials', 'numberOfThreads'],
+                           defaultArgs=['', '', '', 'py::none()', 'exu.OutputVariableType::StressLocal', 'py::none()', '0'],
+                           argTypes=[vector, vector, vector, 'Any', 'OutputVariableType', vector, 'int'], returnType='NDArray')
+
 module.CppCode('        }\n        }\n')
 module.DefFinishTable()

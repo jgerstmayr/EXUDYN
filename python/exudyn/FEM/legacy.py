@@ -71,8 +71,16 @@ class FEMinterface(FEMmodel):
         return self.GetNodesInBox(pMin, pMax)
 
     def InternalComputePostprocessingMode(self, parameterList):
-        """the postprocessing mode of one mode, used internally by ComputePostProcessingModes"""
-        return self._ComputePostProcessingMode(parameterList)
+        """the postprocessing mode of one mode, [iMode, nodes, modes, elements, material, computeStrains] -> nodes x 6,
+        of Tet4 elements; computed as ComputePostProcessingModes does"""
+        import exudyn as exu
+        from exudyn.cUtilities import SolidMeshNodalOutputs
+        import numpy as np
+        from .CMS import _SolidMaterialOf, _PositivelyOrientedTets
+        [iMode, nodes, modes, elements, material, computeStrains] = parameterList
+        (nodes, elements) = (np.asarray(nodes, dtype=float), np.asarray(elements, dtype=int))
+        return SolidMeshNodalOutputs(nodes, _PositivelyOrientedTets(nodes, elements), modes[:, iMode], None if computeStrains else _SolidMaterialOf(material, 'FEMinterface'),
+                                     exu.OutputVariableType.StrainLocal if computeStrains else exu.OutputVariableType.StressLocal, None, 1)
 
     def ConvertElementsLists2Numpy(self):
         """the element lists of lists as numpy arrays, used internally"""

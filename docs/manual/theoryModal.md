@@ -38,7 +38,7 @@ A major advantage of the `FEMmodel` data is that it is widely independent of und
 A conventional way is to store computed body deformations and perform post processing in the original finite element code, which gives highest quality of stress, strain, and other quantities.
 A second way is, due to linearity of the small deformation assumptions, to use post-processing modes, such as modes to represent stress components.
 Post processing modes may be defined in the `FEMmodel` member `postProcessingModes`, which is a dictionary containing the modes stored in columns of the `matrix`, cyclic for every (stress / strain) component and for all modes, and an extra field `outputVariableType` which denotes the type of modes.
-The post processing modes may be directly computed in NGsolve with `ComputePostProcessingModesNGsolve`, using efficient and accurate internal functionality, or calculated with a much slower and very basic Python function `ComputePostProcessingModes`, which computes the stresses or strains of 4-noded (constant in the element) and 10-noded tetrahedral elements (from the quadratic shape functions at the ten nodes), averaged at the nodes.
+The post processing modes are computed by `ComputePostProcessingModes` with the element formulas of `ObjectSolidFEM` in C++, parallel over the modes: the stresses or strains of 4-noded (constant in the element) and 10-noded tetrahedral elements (from the quadratic shape functions at the ten nodes), averaged at the nodes, with the material of the mesh or of each element set; for NGsolve meshes also in NGsolve with `ComputePostProcessingModesNGsolve`.
 
 ## Eigenmodes
 
@@ -465,7 +465,7 @@ For more details, see the `FEM` module in {ref}`sec-fem-femmodel---init--`, eith
 
 In order to retrieve modes, we currently have three options:
 
-- Re-compute stress or strain quantities for given material parameters from nodal displacements for tetrahedral elements (Tet4, Tet10), using the function `ComputePostProcessingModes` within the `FEM` module. This function is implemented in Python and for Tet4 comparatively slow.
+- Re-compute stress or strain quantities for given material parameters from nodal displacements for tetrahedral elements (Tet4, Tet10), using the function `ComputePostProcessingModes` within the `FEM` module, which calls `exudyn.cUtilities.SolidMeshNodalOutputs`; `material=None` takes the materials stored per element set (`SetMaterial`).
 - For NGsolve models, you can use the `ComputePostProcessingModesNGsolve`, which takes the finite element space and material to compute post-processing modes directly in NGsolve, which is comparatively fast, if you do not have an excessive amount of modes and nodes.
 - You can compute the post-processing modes within your finite element tool, such as Ansys or Simulia(ABAQUS) and import them manually. There exists no functionality in Exudyn to do so.
 

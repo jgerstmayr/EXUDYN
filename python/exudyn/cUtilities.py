@@ -28,7 +28,7 @@ __all__ = [
     'RotXYZ2RotationMatrix', 'RotationMatrix2RotXYZ', 'RotXYZ2G', 'RotXYZ2G_t', 'RotXYZ2GLocal', 'RotXYZ2GLocal_t',
     'AngularVelocity2RotXYZ_t', 'RotXYZ2EulerParameters', 'RotationMatrix2RotZYZ', 'RotationMatrixX',
     'RotationMatrixY', 'RotationMatrixZ', 'RotationMatrix2D', 'PointVelocity', 'LocalTwist', 'RelativeTwist',
-    'KinematicChain', 'ConvexShape', 'CollisionModel', 'Distance', 'Curve', 'Surface',
+    'KinematicChain', 'ConvexShape', 'CollisionModel', 'Distance', 'Curve', 'Surface', 'SolidMeshNodalOutputs',
     ]
 
 _cUtilities = _compiledModule._cUtilities
@@ -72,3 +72,4 @@ CollisionModel = _cUtilities.CollisionModel #the collision check of a robot (#33
 Distance = _cUtilities.Distance
 Curve = _cUtilities.Curve #the curves of the curve markers (#3646)
 Surface = _cUtilities.Surface #the surfaces of the surface markers (#3745)
+SolidMeshNodalOutputs = _cUtilities.SolidMeshNodalOutputs #the postprocessing modes of FEMmodel (#3939)

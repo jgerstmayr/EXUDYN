@@ -4,7 +4,8 @@
 # Details:  The module rotordynamics of exudyn.analysis: the analyses of a rotor modelled in an mbs (rigid bodies, beams,
 #           reduced flexible bodies, on joints, bearings or spring-dampers) over its speed - the Campbell diagram with
 #           mode tracking and the whirl direction, the critical speeds where an eigenfrequency crosses an order line,
-#           and the stability threshold of the steady rotation; each speed is linearized about the steady rotation by
+#           the stability threshold of the steady rotation, and the unbalance response by harmonic balance, also of
+#           nonlinear rotors; for the first three each speed is linearized about the steady rotation by
 #           mbs.ComputeLinearizedMotion, so the rotations of the rotor are given by nodes with Tait-Bryan angles
 #           (RotationRxyz) or rotation vectors; the rotor models themselves are not part of the module.
 #
@@ -17,6 +18,7 @@
 
 import numpy as np
 import exudyn
+import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform
 try:
     import scipy.linalg                                                          # noqa: F401 - the check of the dependency
 except ImportError:
@@ -25,7 +27,7 @@ from exudyn.analysis.modal import ComputeMAC, TrackModes
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'ComputeCampbellDiagram', 'ComputeCriticalSpeeds', 'ComputeStabilityThreshold',
+    'ComputeCampbellDiagram', 'ComputeCriticalSpeeds', 'ComputeStabilityThreshold', 'ComputeUnbalanceResponse',
     ]
 
 
@@ -253,3 +255,134 @@ def ComputeStabilityThreshold(mbs, SetSpeed, speedStart, speedEnd, numberOfSteps
         mbs.systemData.SetSystemState(initialState, exudyn.ConfigurationType.Initial)
     result['scan'] = {'speeds': speeds[:len(maxRealPart)], 'maxRealPart': np.array(maxRealPart)}
     return result
+
+
+def ComputeUnbalanceResponse(mbs, SetSpeed, speeds, unbalances, outputs, rotationAxis=2, numberOfHarmonics=3,
+                             computeStability=True, maxSteps=1000, coordinateScale=None, simulationSettings=None):
+    """the response of a rotor to its unbalances over the speed by harmonic balance, also with nonlinear bearings,
+    stops or clearances: the branch of periodic solutions of the speed Omega, followed by the pseudo arc length through
+    its fold points (the jumps of a nonlinear rotor), by exudyn.analysis.nonlinear.ContinuationOfHarmonicBalance with the
+    frequency Omega
+
+    Each unbalance is a force of the size m e Omega^2 that turns with the rotor in the plane normal to rotationAxis,
+    F = m e Omega^2 (cos(Omega t + phase) e1 + sin(Omega t + phase) e2), (e1, e2, rotationAxis) right-handed; it is added
+    as a LoadForceVector for the run and deleted afterwards (mbs is assembled again). Harmonic balance needs coordinates
+    that are periodic over a turn: the rotor is modelled without its angle of rotation, e.g. the disks as mass points
+    or rigid bodies that do not spin, the gyroscopic and the speed-dependent terms by SetSpeed (e.g. in user functions
+    that read mbs.variables).
+
+    Args:
+        mbs: the assembled MainSystem of the rotor; its initial values give the initial guess at the first speed
+        SetSpeed: a function SetSpeed(mbs, speed) that sets the speed in rad/s in the model, as in ComputeCampbellDiagram
+        speeds: the speeds in rad/s from speeds[0] to speeds[-1]; their smallest spacing is the first step of the arc length and ten
+            times it the largest; the points of the branch are returned, not these speeds
+        unbalances: a list of dicts {'marker': m, 'massEccentricity': me, 'phase': 0.}: a marker with a position on
+            the rotor (e.g. on a disk), the product of unbalance mass and eccentricity in kg m, and the angle in the
+            plane normal to the axis
+        outputs: a list of sensor numbers or of dicts with 'sensor', or 'marker' and 'variableType', and optionally
+            'components' and 'name', as the outputs of mbs.SolveKinematic
+        rotationAxis: the axis of the rotor in global coordinates, 0, 1 or 2
+        numberOfHarmonics: the harmonics of the speed in the series of the coordinates, 3 or more for a nonlinear rotor
+        computeStability: if True, the Floquet multipliers along the branch (one simulation of a period per state
+            coordinate and point); not for models with constraints
+        maxSteps: the most points of the branch
+        coordinateScale: the norm of the coefficients that counts like 1 rad/s in the arc length, as in
+            ContinuationOfHarmonicBalance; None: from the slope at the first speed
+        simulationSettings: the settings for the static solver functions and the simulations; None: the default settings
+
+    Returns:
+        :dict: 'speeds' [nP], the speeds of the points of the branch; 'amplitudes' [nP, nC], the amplitude of the first
+            harmonic of each output channel; 'peaks' [nP, nC], the largest deviation of each channel from its mean over
+            a turn (sampled at 64 points per harmonic); 'outputNames' [nC]; 'stable' [nP] (None without computeStability); 'specialPoints': the fold
+            points and the other special points of ContinuationOfHarmonicBalance; 'branch': its full result
+
+    Example:
+        def SetSpeed(mbs, speed):
+            mbs.variables['speed'] = speed
+        result = ComputeUnbalanceResponse(mbs, SetSpeed, np.linspace(50, 300, 51),
+                                          unbalances=[{'marker': mDisk, 'massEccentricity': 1e-4}],
+                                          outputs=[{'marker': mDisk, 'variableType': exu.OutputVariableType.Displacement,
+                                                    'components': [0]}])
+        plt.plot(result['speeds'], result['amplitudes'][:, 0])
+    """
+    from exudyn.analysis.nonlinear import ContinuationOfHarmonicBalance
+    from exudyn.solver import _KinematicOutputChannels
+    from exudyn.itemInterface import LoadForceVector
+    name = 'ComputeUnbalanceResponse'
+    if not mbs.systemIsConsistent:
+        raise ValueError(name + ': mbs is not assembled; call mbs.Assemble() first')
+    if rotationAxis not in (0, 1, 2):
+        raise ValueError(name + ': rotationAxis must be 0, 1 or 2')
+    speeds = np.array(speeds, dtype=float).flatten()
+    if len(speeds) < 2 or np.any(np.diff(speeds) <= 0):
+        raise ValueError(name + ': speeds must be at least two increasing values')
+    if len(unbalances) == 0:
+        raise ValueError(name + ': no unbalances given')
+    (e1, e2) = (np.eye(3)[(rotationAxis + 1) % 3], np.eye(3)[(rotationAxis + 2) % 3])
+    state = {'speed': speeds[0]}
+
+    def UnbalanceForce(massEccentricity, phase):
+        def Force(mbs, t, load):
+            Omega = state['speed']
+            angle = Omega*t + phase
+            return list(massEccentricity*Omega**2*(cMath.cos(angle)*e1 + cMath.sin(angle)*e2))
+        return Force
+
+    def SetParameter(mbs, speed):
+        state['speed'] = speed
+        SetSpeed(mbs, speed)
+
+    initialState = mbs.systemData.GetSystemState(exudyn.ConfigurationType.Initial)
+    loads = []
+    try:
+        for unbalance in unbalances:
+            unknown = set(unbalance) - {'marker', 'massEccentricity', 'phase'}
+            if unknown or 'marker' not in unbalance or 'massEccentricity' not in unbalance:
+                raise ValueError(name + ": an unbalance is a dict with 'marker', 'massEccentricity' and optionally "
+                                 "'phase', but received " + str(unbalance))
+            loads.append(mbs.AddLoad(LoadForceVector(markerNumber=unbalance['marker'], loadVector=[0, 0, 0],
+                                                     loadVectorUserFunction=UnbalanceForce(float(unbalance['massEccentricity']),
+                                                                                           float(unbalance.get('phase', 0.))))))
+        mbs.Assemble()
+        mbs.systemData.SetSystemState(initialState, exudyn.ConfigurationType.Initial)
+        channels = _KinematicOutputChannels(mbs, outputs, name)
+        step = float(np.min(np.diff(speeds)))
+        branch = ContinuationOfHarmonicBalance(mbs, SetParameter, speeds[0], speeds[-1], stepSize=step,
+                                               frequency=lambda Omega: Omega, numberOfHarmonics=numberOfHarmonics,
+                                               maxSteps=maxSteps, maxStepSize=10*step, coordinateScale=coordinateScale, computeStability=computeStability,
+                                               simulationSettings=simulationSettings)
+
+        #the output channels over a turn of each point, from the series of the coordinates
+        nSamples = 64*numberOfHarmonics #the peaks to 1e-3 of a harmonic
+        theta = 2*np.pi*np.arange(nSamples)/nSamples
+        k = np.arange(1, numberOfHarmonics + 1)
+        (C, S) = (cMath.cos(np.outer(theta, k)), cMath.sin(np.outer(theta, k)))
+        current = exudyn.ConfigurationType.Current
+        q0 = mbs.systemData.GetODE2Coordinates(current)
+        amplitudes = []
+        peaks = []
+        try:
+            for Y in branch['coefficients']:
+                Q = Y[0] + C @ Y[1::2] + S @ Y[2::2] #the coordinates at the samples of a turn
+                values = []
+                for q in Q:
+                    mbs.systemData.SetODE2Coordinates(q, configuration=current)
+                    values.append(np.concatenate([np.atleast_1d(np.array(Value(), dtype=float)).flatten()[components]
+                                                  for (Value, components, _, _) in channels]))
+                values = np.array(values)
+                (a1, b1) = (2/nSamples*cMath.cos(theta) @ values, 2/nSamples*cMath.sin(theta) @ values)
+                amplitudes.append(np.sqrt(a1**2 + b1**2))
+                peaks.append(np.max(np.abs(values - np.mean(values, axis=0)), axis=0))
+        finally:
+            mbs.systemData.SetODE2Coordinates(q0, configuration=current)
+    finally:
+        for load in reversed(loads):
+            mbs.DeleteLoad(load, deleteDependentMarkers=False)
+        mbs.Assemble()
+        mbs.systemData.SetSystemState(initialState, exudyn.ConfigurationType.Initial)
+        SetSpeed(mbs, speeds[0])
+    unstable = branch['unstableDirections']
+    return {'speeds': branch['parameter'], 'amplitudes': np.array(amplitudes), 'peaks': np.array(peaks),
+            'outputNames': [n for (_, _, names, _) in channels for n in names],
+            'stable': None if not computeStability else np.array(unstable) == 0,
+            'specialPoints': branch['specialPoints'], 'branch': branch}

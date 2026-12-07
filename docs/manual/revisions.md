@@ -291,6 +291,16 @@ The development versions after 1.14.6, which lead to 1.15.
   before to 1e-12; the static modes fulfill their interface conditions to 1e-15 instead of 1e-8, which moves results
   in about the 9th digit. RBE2 gives the same eigenmodes as before. `ComputeEigenmodesWithBoundaryNodes` takes
   `useSparseSolver=True`, its default, which it refused, prints nothing and stores the eigenvalues of its modes (#3931).
+- **Stress and strain modes in C++** (#3939): `FEMmodel.ComputePostProcessingModes` computes with the element
+  formulas of `ObjectSolidFEM`, parallel over the modes, through `exudyn.cUtilities.SolidMeshNodalOutputs`, which gives
+  the nodal strains or stresses of any displacement fields of a tetrahedral mesh; `material=None` (the new default)
+  takes the materials stored per element set, and `numberOfThreads=0` (the new default) all cores, on threads instead
+  of a multiprocessing pool, so the `if __name__ == '__main__'` guard is no longer needed. The values agree with the
+  earlier Python code to 1e-15 ([postProcessingModesTest.py](../../python/TestModels/postProcessingModesTest.py)).
+- **Unbalance response of rotors** (#3940): `exudyn.analysis.ComputeUnbalanceResponse` follows the periodic response
+  of a rotor to its unbalances over the speed by harmonic balance, also with nonlinear bearings, through the fold
+  points where the amplitude jumps; it returns the amplitudes and peaks of output channels, their stability and the
+  folds ([rotorUnbalanceTest.py](../../python/TestModels/rotorUnbalanceTest.py)).
 - **Interface types mixed in one Hurty-Craig-Bampton basis** (#3938): an interface dict carries its own `'type'`
   (RBE2, RBE3, FlexibleIE or PolynomialIE), e.g. a rigid flange and an averaging cut of one body, see
   {ref}`sec-theory-cms-interfaceelements` ([hurtyCraigBamptonModesTest.py](../../python/TestModels/hurtyCraigBamptonModesTest.py)).

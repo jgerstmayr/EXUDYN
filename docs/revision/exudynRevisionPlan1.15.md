@@ -79,11 +79,11 @@ The title of each says what it does; the sentence after it, why it comes now. Th
 that they are cleaned up.
 
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
-   Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types are built; RG15.7.5 (stress modes in
-   C++) next, in the decided order.
+   Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types and the stress modes in C++ are built;
+   RG15.7.6 (the FEMmodel modal methods, #3935) next, in the decided order.
 2. **Rotordynamics** (analysisMethods.md, section 7; RG13.18.5): the modal tools, the Campbell diagram, critical speeds
-   and threshold are built, #3937 (ComputeLinearizedMotion of stiff systems) fixed; RG13.18.5.3 (the unbalance
-   response by harmonic balance) next.
+   and threshold and the unbalance response by harmonic balance are built, #3937 (ComputeLinearizedMotion of stiff
+   systems) fixed; RG13.18.5.4 (reduced flexible rotors in their steady deformed state) next.
 3. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 
@@ -122,14 +122,14 @@ when there is more time; RG14 is done by someone else.
 - **RG13** Advanced solvers
   - RG13.11 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
-  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (5 open sub-steps)
+  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (4 open sub-steps)
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (16 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (15 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
@@ -154,9 +154,9 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 9 | Advanced solvers |
+| RG13 | OPEN | 8 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 17 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 16 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1203,9 +1203,11 @@ analysisMethods.md section 4 (decision 7: with RG13.18.5, which came first). #39
 
 analysisMethods.md 7.1-7.3. #3936. Done 2026-12-07: analysis.rotordynamics on ComputeLinearizedMotion (computeEigenvectors added), test model rotordynamicsTest.py (Jeffcott rotor against analytic eigenvalues, critical speed and threshold). [log](exudynRevisionLog1.15.md#rg13-18-5-2)
 
-##### **OPEN_RG13.18.5.3** ComputeUnbalanceResponse by harmonic balance, a nonlinear bearing
+##### **CLOSED_RG13.18.5.3** ComputeUnbalanceResponse by harmonic balance, a nonlinear bearing
 
 analysisMethods.md 7.4 and decision 11: the unbalance as a body-fixed load over the speed by ContinuationOfHarmonicBalance; test: a cubic bearing spring against HarmonicBalance at single speeds. The linear unbalance response needs the state space of RG13.18.3 (not planned). S-M.
+
+#3940. Done 2026-12-07: the unbalance a force turning with the speed (the rotor without its angle, as harmonic balance needs periodic coordinates), the branch through the folds with amplitudes, peaks and stability, the loads removed afterwards; test model rotorUnbalanceTest.py (Jeffcott rotor, linear against the analytic amplitude, a cubic bearing against the analytic whirl, its folds and HarmonicBalance). [log](exudynRevisionLog1.15.md#rg13-18-5-3)
 
 ##### **OPEN_RG13.18.5.4** Reduced flexible rotors in the Campbell diagram: the steady deformed state, #3937
 
@@ -1346,9 +1348,11 @@ FEMredesign.md L1, decision P2 (yes, after L1; computationMode stays the default
 
 #3938. Done 2026-12-07: the nodes of the rigid interfaces prescribed (eliminated), the averaging ones constraint rows on the other coordinates, one saddle-point solve; one type for all takes its own code unchanged, and the mixed code reproduces each of the four to 1e-14; tested in hurtyCraigBamptonModesTest.py (5) and pytest test_femMixedInterfaces.py. [log](exudynRevisionLog1.15.md#rg15-7-4-1)
 
-#### **OPEN_RG15.7.5** Stress modes from the element kernel in C++: ComputePostProcessingModes(backend=...)
+#### **CLOSED_RG15.7.5** Stress modes from the element kernel in C++: ComputePostProcessingModes(backend=...)
 
 FEMredesign.md L3. Needs RG15.7.1 (material per element set); S-M.
+
+#3939. Done 2026-12-07: exudyn.cUtilities.SolidMeshNodalOutputs (PySolidMeshOutputs.h) on StrainOrStressAt, threads over the fields, materials per element; ComputePostProcessingModes on it (material=None the stored materials per set); the Python Tet4 loop, its pool and the numpy Tet10 code removed; negatively oriented elements (meshes stored from NETGEN) reordered; agrees with them to 1e-15 and with ObjectSolidFEM to 1e-13; backend with RG15.7.7. Test postProcessingModesTest.py. [log](exudynRevisionLog1.15.md#rg15-7-5)
 
 #### **OPEN_RG15.7.6** The modal tools of exudyn.analysis.modal with their FEMmodel methods, the static check, a tested Campbell diagram, the sparse GetGyroscopicMatrix
 

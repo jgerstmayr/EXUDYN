@@ -304,6 +304,17 @@ fem.ComputePostProcessingModes(material=None, outputVariableType=..., backend='c
 - Test: against `ComputePostProcessingModesNGsolve` (TET4 exact, TET10 at the corners) and against
   `ObjectSolidFEM.StressLocal` at the state of one mode.
 
+Built 2026-12-07 (#3939): `src/Pymodules/PySolidMeshOutputs.h`, header only, included by Pybind_manual_classes.cpp;
+`StrainOrStressAt` of SolidTetrahedronKernel.h with `linear=true`, the material from its item dict by a `MainMaterial`
+on the stack (SolidUser refused: its user function needs the object); a list of materials with `elementMaterials`, so
+that a node on the border of two element sets averages the stresses of both materials; threads of its own over the
+fields (the GIL released), as the raytracer. `ComputePostProcessingModes(material=None, outputVariableType,
+numberOfThreads=0)`; `backend` comes with L7, which adds the second one. Against the Python code of before 1e-15 (Tet4
+and Tet10; on a small block 0.001 s against 0.078 s for Tet4, 0.002 s against 0.008 s for Tet10); against `ObjectSolidFEM` StressLocal/StrainLocal in the state of each
+mode 1e-13, also per element set at the inner nodes of a set (test model postProcessingModesTest.py); the comparison
+with NGsolve was not made (NGsolve is not in the environment of the suite). `_Tet4`, `_Tet10NodalStrainModes` and the
+pool are removed; `FEMinterface.InternalComputePostprocessingMode` calls the C++ function.
+
 ### L4. Surface extraction and node weights in C++
 
 ```python
@@ -1044,7 +1055,7 @@ and P4 to P11 are decided.
 | RG15.7.2 | Node selection and surface weights vectorized, `GetNodesInBox` | L2 | - | S (done 2026-12-07, #3932) |
 | RG15.7.3 | `AddObjectFFRFreducedOrder` through the code of `CreateFFRFReducedOrderObject`, its signature kept | L6 | - | S (done 2026-12-07, #3933: found one code already) |
 | RG15.7.4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization in `FEM/linearAlgebra.py` (P4), a fixed start vector, the 400 lines split | L1 | P2 | M (built 2026-12-07, #3934, #3931; P2 #3938) |
-| RG15.7.5 | Stress modes from the element kernel in C++, `ComputePostProcessingModes(backend=...)` | L3 | RG15.7.1 | S-M |
+| RG15.7.5 | Stress modes from the element kernel in C++, `ComputePostProcessingModes(backend=...)` | L3 | RG15.7.1 | S-M (built 2026-12-07, #3939) |
 | RG15.7.6 | The modal tools of `exudyn.analysis.modal` and their `FEMmodel` methods, the static check, a tested Campbell diagram, the sparse `GetGyroscopicMatrix` | L9 | analysisMethods.md decision 7 | S-M |
 | RG15.7.7 | NGsolve as a backend, the `...NGsolve` functions as wrappers | L7 | P1, RG15.7.4, RG15.7.5 | M |
 | RG15.7.8 | the timings of L4 and L8, then L8 with RG5.9 | L4, L8 | P4, RG15.7.4 | S, M |

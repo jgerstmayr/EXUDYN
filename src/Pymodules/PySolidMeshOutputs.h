@@ -1,0 +1,204 @@
+/** ***********************************************************************************************
+* @brief		exudyn.cUtilities.SolidMeshNodalOutputs: the strains or stresses at the nodes of a tetrahedral mesh for
+*				many displacement fields, e.g. the postprocessing modes of a reduced body, with the element formulas of
+*				ObjectSolidFEM (SolidTetrahedronKernel.h), linear kinematics, averaged over the elements of a node
+* @details		Details:
+*				- stateless: positions, elements and fields in, the nodal values out; no MainSystem
+*				- parallel over the fields on threads of its own
+*				- bound in definitions/pybindCUtilities.py; FEMmodel.ComputePostProcessingModes calls it
+*
+* @author		Gerstmayr Johannes
+* @date			2026-12-07
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+*
+************************************************************************************************ */
+#ifndef PYSOLIDMESHOUTPUTS__H
+#define PYSOLIDMESHOUTPUTS__H
+
+#include "Pymodules/PyCUtilities.h"
+#include "System/MainMaterial.h"
+#include "ImplObjects/SolidTetrahedronKernel.h"
+#include <thread>
+#include <atomic>
+#include <mutex>
+#include <exception>
+#include <memory>
+
+namespace PyCUtilities {
+
+	//! the computational material of a material item or its dict, in cMaterial (owned by the caller); None: SolidBasic
+	//! with zero parameters, for the strains
+	inline void MaterialFromPython(const py::handle& item, CMaterial& cMaterial, MainMaterial& mainMaterial, const char* where)
+	{
+		if (item.is_none())
+		{
+			mainMaterial.SetCMaterial(&cMaterial, "SolidBasic");
+			return;
+		}
+		py::dict d;
+		if (py::isinstance<py::dict>(item)) { d = py::reinterpret_borrow<py::dict>(item); }
+		else
+		{
+			try { d = py::dict(py::reinterpret_borrow<py::object>(item)); }
+			catch (const std::exception&)
+			{
+				PyError(STDstring(where) + ": a material must be a material item, e.g. MaterialSolidBasic, or its dict, not '"
+					+ STDstring(py::str(item.get_type().attr("__name__"))) + "'", PyErrorType::typeError);
+			}
+		}
+		if (!d.contains("materialType")) { PyError(STDstring(where) + ": the material has no materialType", PyErrorType::valueError); }
+		const STDstring type = py::cast<STDstring>(d["materialType"]);
+		MainMaterial::SolidLaw(type); //refuses an unknown type
+		if (type == "SolidUser")
+		{
+			PyError(STDstring(where) + ": a SolidUser material needs the ObjectSolidFEM of its user function", PyErrorType::valueError);
+		}
+		mainMaterial.SetCMaterial(&cMaterial, type);
+		mainMaterial.SetWithDictionary(d);
+	}
+
+	//! the strains or stresses (StrainLocal, StressLocal; Voigt xx, yy, zz, yz, xz, xy) at the n nodes of a mesh of
+	//! Tet4 or Tet10 elements (rows of 4 or 10 node numbers, C3D4/C3D10 order) for the m displacement fields, columns
+	//! of 3n rows; linear kinematics, at each node averaged over the elements of the node; returns n x 6m, the six
+	//! values of field j in the columns 6j ... 6j+5
+	inline py::array_t<Real> SolidMeshNodalOutputs(const py::object& positions, const py::object& elements,
+		const py::object& displacementFields, const py::object& material, OutputVariableType outputVariableType,
+		const py::object& elementMaterials, Index numberOfThreads)
+	{
+		const char* where = "SolidMeshNodalOutputs";
+		using namespace SolidTetrahedron;
+		if (outputVariableType != OutputVariableType::StrainLocal && outputVariableType != OutputVariableType::StressLocal)
+		{
+			PyError(STDstring(where) + ": outputVariableType must be StrainLocal or StressLocal", PyErrorType::valueError);
+		}
+		ArrayReal X = ToArray(positions, where, "positions");
+		if (X.ndim() != 2 || X.shape(1) != 3) { PyError(STDstring(where) + ": positions must have 3 columns; received shape " + ShapeString(X), PyErrorType::valueError); }
+		const Index nMeshNodes = (Index)X.shape(0);
+		using ArrayIndex64 = py::array_t<int64_t, py::array::c_style | py::array::forcecast>;
+		ArrayIndex64 E = ArrayIndex64::ensure(elements);
+		if (!E || E.ndim() != 2 || (E.shape(1) != 4 && E.shape(1) != 10))
+		{
+			PyError(STDstring(where) + ": elements must be an array of 4 (Tet4) or 10 (Tet10) node numbers per row", PyErrorType::valueError);
+		}
+		const Index nNodes = (Index)E.shape(1);
+		const Index nElements = (Index)E.shape(0);
+		for (Index i = 0; i < nElements * nNodes; i++)
+		{
+			if (E.data()[i] < 0 || E.data()[i] >= nMeshNodes)
+			{
+				PyError(STDstring(where) + ": element " + EXUstd::ToString(i / nNodes) + " has the node " + EXUstd::ToString((Index)E.data()[i])
+					+ ", which is not one of the " + EXUstd::ToString(nMeshNodes) + " positions", PyErrorType::indexError);
+			}
+		}
+		ArrayReal U = ToArray(displacementFields, where, "displacementFields");
+		if (U.ndim() == 1) { U = U.reshape({ U.shape(0), (py::ssize_t)1 }); }
+		if (U.ndim() != 2 || U.shape(0) != 3 * nMeshNodes)
+		{
+			PyError(STDstring(where) + ": displacementFields must have 3 rows per node (" + EXUstd::ToString(3 * nMeshNodes) + "); received shape "
+				+ ShapeString(U), PyErrorType::valueError);
+		}
+		const Index nFields = (Index)U.shape(1);
+
+		//the materials: one, or a list with the index of the material of each element
+		std::vector<std::unique_ptr<CMaterial>> cMaterials;
+		std::vector<std::unique_ptr<MainMaterial>> mainMaterials;
+		std::vector<Index> materialOfElement(nElements, 0);
+		py::list materialItems;
+		if (py::isinstance<py::list>(material) || py::isinstance<py::tuple>(material)) { materialItems = py::list(material); }
+		else { materialItems.append(material); }
+		for (const py::handle item : materialItems)
+		{
+			cMaterials.emplace_back(new CMaterial());
+			mainMaterials.emplace_back(new MainMaterial());
+			MaterialFromPython(item, *cMaterials.back(), *mainMaterials.back(), where);
+		}
+		if (cMaterials.size() == 0) { PyError(STDstring(where) + ": the list of materials is empty", PyErrorType::valueError); }
+		if (!elementMaterials.is_none())
+		{
+			ArrayIndex64 M = ArrayIndex64::ensure(elementMaterials);
+			if (!M || M.size() != nElements) { PyError(STDstring(where) + ": elementMaterials must have one material index per element", PyErrorType::valueError); }
+			for (Index e = 0; e < nElements; e++)
+			{
+				if (M.data()[e] < 0 || M.data()[e] >= (int64_t)cMaterials.size())
+				{
+					PyError(STDstring(where) + ": elementMaterials of element " + EXUstd::ToString(e) + " is not an index of the materials", PyErrorType::indexError);
+				}
+				materialOfElement[e] = (Index)M.data()[e];
+			}
+		}
+		else if (cMaterials.size() != 1) { PyError(STDstring(where) + ": a list of materials needs elementMaterials", PyErrorType::valueError); }
+
+		//the elements of each node, as element*maxNodes + local node
+		std::vector<Index> count(nMeshNodes + 1, 0), nodeElements(nElements * nNodes);
+		for (Index i = 0; i < nElements * nNodes; i++) { count[E.data()[i] + 1]++; }
+		for (Index i = 0; i < nMeshNodes; i++) { count[i + 1] += count[i]; }
+		std::vector<Index> fill(count.begin(), count.end() - 1);
+		for (Index e = 0; e < nElements; e++)
+		{
+			for (Index k = 0; k < nNodes; k++) { nodeElements[fill[E.data()[e * nNodes + k]]++] = e * maxNodes + k; }
+		}
+
+		py::array_t<Real> result(std::vector<py::ssize_t>({ (py::ssize_t)nMeshNodes, (py::ssize_t)(6 * nFields) }));
+		Real* out = result.mutable_data();
+		const Real* x = X.data();
+		const Real* u = U.data();
+		const Index nPoints = NumberOfPoints(nNodes, 0);
+		auto Field = [&](Index j) //the nodal values of field j
+		{
+			ElementVector Xe, ue;
+			Xe.SetNumberOfItems(3 * nNodes);
+			ue.SetNumberOfItems(3 * nNodes);
+			for (Index node = 0; node < nMeshNodes; node++)
+			{
+				Vector6D sum(0.);
+				for (Index k = count[node]; k < count[node + 1]; k++)
+				{
+					const Index e = nodeElements[k] / maxNodes;
+					for (Index i = 0; i < nNodes; i++)
+					{
+						const Index meshNode = (Index)E.data()[e * nNodes + i];
+						for (Index a = 0; a < 3; a++)
+						{
+							Xe[3 * i + a] = x[3 * meshNode + a];
+							ue[3 * i + a] = u[(3 * meshNode + a) * nFields + j];
+						}
+					}
+					sum += StrainOrStressAt(outputVariableType, *cMaterials[materialOfElement[e]], nNodes, nPoints, true, Xe, ue,
+						NodeLocalPosition(nNodes, nodeElements[k] % maxNodes), nullptr, nullptr, nullptr);
+				}
+				if (count[node + 1] > count[node]) { sum *= 1. / (Real)(count[node + 1] - count[node]); }
+				for (Index I = 0; I < 6; I++) { out[node * 6 * nFields + 6 * j + I] = sum[I]; }
+			}
+		};
+
+		//the fields on threads of their own, taken one after the other as threads become free
+		if (numberOfThreads <= 0) { numberOfThreads = (Index)std::thread::hardware_concurrency(); }
+		numberOfThreads = EXUstd::Maximum((Index)1, EXUstd::Minimum(numberOfThreads, nFields));
+		{
+			py::gil_scoped_release release; //no Python object is touched by the threads
+			std::atomic<Index> next(0);
+			std::exception_ptr exception = nullptr;
+			std::mutex exceptionMutex;
+			auto Worker = [&]()
+			{
+				try { for (Index j = next++; j < nFields; j = next++) { Field(j); } }
+				catch (...)
+				{
+					std::lock_guard<std::mutex> lock(exceptionMutex);
+					if (!exception) { exception = std::current_exception(); }
+					next = nFields; //the other threads stop after their current field
+				}
+			};
+			std::vector<std::thread> threads;
+			for (Index i = 1; i < numberOfThreads; i++) { threads.emplace_back(Worker); }
+			Worker();
+			for (auto& thread : threads) { thread.join(); }
+			if (exception) { std::rethrow_exception(exception); }
+		}
+		return result;
+	}
+
+} //namespace PyCUtilities
+
+#endif

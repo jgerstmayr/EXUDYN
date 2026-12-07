@@ -22,7 +22,7 @@ import numpy as np
 from scipy.linalg import block_diag
 from enum import Enum
 from .misc import CompressedRowSparseToDenseMatrix, _FileNameToMode, _InterfaceSharedNodes, _SharedNodesText
-from .ngsolveInterface import KirchhoffMaterial, _KirchhoffMaterialOf
+from .ngsolveInterface import KirchhoffMaterial
 from .FFRF import _AddObjectFFRFreducedOrderWithUserFunctions, _UFmassFFRFreducedOrder, _UFforceFFRFreducedOrder
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
@@ -30,69 +30,8 @@ __all__ = [
     'CMSObjectComputeNorm', 'ObjectFFRFreducedOrderInterface', 'HCBstaticModeSelection', 'InterfaceQuadrature',
     ]
 
-#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
-class _Tet4:
-    """simplistic 4-noded tetrahedral interface to compute strain/stress at nodal points
-    """
-    def __init__(self, material):
-        self.material = material
-
-    #return (per node) linearized strain, linearized stress, reference B-matrix and deformation gradient
-    def ComputeMatrices(self, nodalReferenceCoordinates, nodalDisplacements):
-        #following routines implemented according to implementation in AMFE (TU-Munich):
-        [X1, Y1, Z1, X2, Y2, Z2, X3, Y3, Z3, X4, Y4, Z4] = nodalReferenceCoordinates
-        
-        Umat = nodalDisplacements.reshape(-1, 3)
-        #Xmat = nodalReferenceCoordinates.reshape(-1, 3)
-
-        det = (-X1*Y2*Z3 + X1*Y2*Z4 + X1*Y3*Z2 - X1*Y3*Z4 - X1*Y4*Z2 + X1*Y4*Z3 
-              + X2*Y1*Z3 - X2*Y1*Z4 - X2*Y3*Z1 + X2*Y3*Z4 + X2*Y4*Z1 - X2*Y4*Z3 
-              - X3*Y1*Z2 + X3*Y1*Z4 + X3*Y2*Z1 - X3*Y2*Z4 - X3*Y4*Z1 + X3*Y4*Z2 
-              + X4*Y1*Z2 - X4*Y1*Z3 - X4*Y2*Z1 + X4*Y2*Z3 + X4*Y3*Z1 - X4*Y3*Z2)
-
-        #compute B matrix for reference coordinates
-        B0 = 1/det*np.array([
-            [-Y2*Z3 + Y2*Z4 + Y3*Z2 - Y3*Z4 - Y4*Z2 + Y4*Z3,
-              X2*Z3 - X2*Z4 - X3*Z2 + X3*Z4 + X4*Z2 - X4*Z3,
-              -X2*Y3 + X2*Y4 + X3*Y2 - X3*Y4 - X4*Y2 + X4*Y3],
-            [ Y1*Z3 - Y1*Z4 - Y3*Z1 + Y3*Z4 + Y4*Z1 - Y4*Z3,
-              -X1*Z3 + X1*Z4 + X3*Z1 - X3*Z4 - X4*Z1 + X4*Z3,
-              X1*Y3 - X1*Y4 - X3*Y1 + X3*Y4 + X4*Y1 - X4*Y3],
-            [-Y1*Z2 + Y1*Z4 + Y2*Z1 - Y2*Z4 - Y4*Z1 + Y4*Z2,
-              X1*Z2 - X1*Z4 - X2*Z1 + X2*Z4 + X4*Z1 - X4*Z2,
-              -X1*Y2 + X1*Y4 + X2*Y1 - X2*Y4 - X4*Y1 + X4*Y2],
-            [ Y1*Z2 - Y1*Z3 - Y2*Z1 + Y2*Z3 + Y3*Z1 - Y3*Z2,
-              -X1*Z2 + X1*Z3 + X2*Z1 - X2*Z3 - X3*Z1 + X3*Z2,
-              X1*Y2 - X1*Y3 - X2*Y1 + X2*Y3 + X3*Y1 - X3*Y2]])
-
-        #displacement gradient:
-        grad = Umat.T @ B0
-        #deformation gradient:
-        #F = grad + np.eye(3)
-
-        #linearized strain:
-        linE = 0.5*(grad + grad.T)
-        strainVector = np.array([  linE[0,0],   linE[1,1],   linE[2,2],
-                                 2*linE[1,2], 2*linE[0,2], 2*linE[0,1]])
-        
-        stressVector = self.material.StrainVector2StressVector(strainVector)
-        
-        # strainVector4 = np.ones((4,1)) @ np.array([[linE[0,0],   linE[1,1],   linE[2,2],
-        #                                             2*linE[1,2], 2*linE[0,2], 2*linE[0,1]]])
-        strainVector4 = np.ones((4,1)) @ np.array([strainVector])
-
-        stressVector4 = np.ones((4,1)) @ np.array([stressVector])
-
-        #strainvector per node:
-        return [strainVector4, stressVector4, B0, grad]
-
-
-
-#the natural coordinates of the ten nodes of a Tet10 in the node order of Abaqus C3D10: the corners, then the middles
-#of the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3
+#the edges of a Tet10 in the node order of Abaqus C3D10, whose mid nodes follow the four corners
 _tet10Edges = [(0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3)]
-_tet10Corners = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]])
-_tet10NaturalNodes = np.vstack([_tet10Corners] + [0.5*(_tet10Corners[i] + _tet10Corners[j]) for (i, j) in _tet10Edges])
 
 def _Tet10ShapeDerivatives(xi):
     """the derivatives of the ten quadratic shape functions with respect to the natural coordinates xi, a 10x3 array"""
@@ -104,28 +43,6 @@ def _Tet10ShapeDerivatives(xi):
     for (k, (i, j)) in enumerate(_tet10Edges):
         dN[4 + k] = 4.*(L[j]*dL[i] + L[i]*dL[j])
     return dN
-
-def _Tet10NodalStrainModes(nodes, elements, modes, chunkSize=2000):
-    """the linearized strains (Voigt, engineering shear strains) of the modes at the mesh nodes of Tet10 elements,
-    evaluated at the ten nodes of each element from the quadratic shape functions and averaged over the elements of a
-    node; returns an array (nNodes, 6, nModes) and the number of elements per node"""
-    nNodes = len(nodes)
-    nModes = modes.shape[1]
-    U = modes.reshape(nNodes, 3, nModes)
-    dNnatural = np.array([_Tet10ShapeDerivatives(xi) for xi in _tet10NaturalNodes]) #(point p, shape node k, 3)
-    strains = np.zeros((nNodes, 6, nModes))
-    count = np.bincount(elements.ravel(), minlength=nNodes).astype(float)
-    for start in range(0, len(elements), chunkSize):
-        E = elements[start:start + chunkSize]
-        X = nodes[E]                                                     #(e, k, 3)
-        J = np.einsum('eka,pkb->epab', X, dNnatural)                     #dX_a/dxi_b at each point p
-        G = np.einsum('epba,pkb->epka', np.linalg.inv(J), dNnatural)     #dN_k/dX_a
-        H = np.einsum('ekam,epkb->epabm', U[E], G)                       #the displacement gradient
-        voigt = np.stack([H[:, :, 0, 0], H[:, :, 1, 1], H[:, :, 2, 2], H[:, :, 1, 2] + H[:, :, 2, 1],
-                          H[:, :, 0, 2] + H[:, :, 2, 0], H[:, :, 0, 1] + H[:, :, 1, 0]], axis=2) #(e, p, 6, m)
-        np.add.at(strains, E.ravel(), voigt.reshape(-1, 6, nModes))
-    strains /= np.maximum(count, 1.)[:, None, None]
-    return (strains, count)
 
 
 def CMSObjectComputeNorm(mbs, objectNumber, outputVariableType, norm='max', nodeNumberList=()):
@@ -630,6 +547,33 @@ class ObjectFFRFreducedOrderInterface:
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def _SolidMaterialOf(material, functionName):
+    """the material item dict of SolidMeshNodalOutputs: a material item or its dict as it is, a KirchhoffMaterial or a
+    dict of density, youngsModulus and poissonsRatio as MaterialSolidBasic"""
+    if isinstance(material, KirchhoffMaterial):
+        if material.useMaterials:
+            raise ValueError(functionName + ': a KirchhoffMaterial of NGsolve regions is not supported; store the materials '
+                             'per element set with SetMaterial and give material=None')
+        return dict(eii.MaterialSolidBasic(youngsModulus=material.youngsModulus, poissonsRatio=material.poissonsRatio,
+                                           density=material.density))
+    if isinstance(material, dict) and 'materialType' not in material:
+        return dict(eii.MaterialSolidBasic(**{key: material[key] for key in ['youngsModulus', 'poissonsRatio', 'density'] if key in material}))
+    return material
+
+def _PositivelyOrientedTets(nodes, elements):
+    """the Tet4 or Tet10 elements with the corners positively oriented, as SolidMeshNodalOutputs needs them: a negatively
+    oriented element (as NETGEN orders them, and the meshes stored from it) with its corners 1 and 2 swapped and its
+    mid nodes renumbered alike; the nodal values do not depend on the order"""
+    corners = nodes[elements[:, 0:4]]
+    volume6 = np.einsum('ij,ij->i', np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), corners[:, 3] - corners[:, 0])
+    negative = volume6 < 0
+    if not np.any(negative):
+        return elements
+    order = [0, 2, 1, 3] if elements.shape[1] == 4 else [0, 2, 1, 3, 6, 5, 4, 7, 9, 8]
+    elements = np.array(elements)
+    elements[negative] = elements[negative][:, order]
+    return elements
+
 class HCBstaticModeSelection(Enum):
     """helper calss for function ComputeHurtyCraigBamptonModes, declaring some computation options. It offers the following options:
     - allBoundaryNodes:     compute a single static mode for every boundary coordinate
@@ -1423,180 +1367,65 @@ class _CMSMixin:
         """
         return np.sqrt(self.eigenValues)/(2.*np.pi)
 
-    #internal function for ComputePostProcessingModes, do not call from outside FEM
-    def _ComputePostProcessingMode(self,parameterList):
-        #map list of parameters to internal variables (due to multiprocessing)
-        iMode = parameterList[0]
-        nodes = parameterList[1]
-        modes = parameterList[2]
-        elemList = parameterList[3]
-        material = parameterList[4]
-        computeStrains = parameterList[5]
-        
-        nNodes = len(nodes)
-        nodesPerTet = 4
-        elemRefCoords = np.zeros(nodesPerTet*3)
-        displacements = np.zeros(nodesPerTet*3)
-        stressModesCnt = np.zeros(nNodes) #store how many elements contribute to nodal stress (for averaging)
-
-        stressModesMatrix = np.zeros((nNodes, 6)) #add up nodal stresses in this 6 modes for sigma_xx, sigma_yy, etc.
-        for elem in elemList:
-            for cnt in range(len(elem)):
-                ind = elem[cnt]
-                elemRefCoords[cnt*3:cnt*3+3] = nodes[ind,:]
-                displacements[cnt*3:cnt*3+3] = modes[ind*3:ind*3+3,iMode]
-                
-            tet=_Tet4(material) #all material is the same ...
-            [Ev4, Sv4, B0, grad]=tet.ComputeMatrices(elemRefCoords, displacements)
-
-            #now write stresses into stress modes
-            for cnt in range(4): #number of nodes per element
-                ind = elem[cnt]  #node index
-                #if iMode == 0: #count how often nodes need to be averaged (count only for first mode)
-                stressModesCnt[ind] += 1
-                for j in range(6): #6 components
-                    if computeStrains:
-                        stressModesMatrix[ind,j] += Ev4[cnt, j]
-                    else:
-                        stressModesMatrix[ind,j] += Sv4[cnt, j]
-        for ind in range(nNodes):
-            elPerNode = stressModesCnt[ind]
-            if elPerNode == 0:
-                exu.diagnostics.Warn('FEM.nodeAveraging', 'Compute stress/strain modes: averaging of stress/strain at node ' + str(ind) + ' failed, because the node is not connected to elements; this function only works for linear elements!')
-                elPerNode = 1 #does not matter because no element attached, no stress computed
-            stressModesMatrix[ind,:] *= 1/elPerNode
-
-        return stressModesMatrix
-
-
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    def ComputePostProcessingModes(self, material=0, 
-                                   outputVariableType='OutputVariableType.StressLocal',
-                                   numberOfThreads=1):
-        """compute special stress or strain modes in order to enable visualization of stresses and strains in ObjectFFRFreducedOrder;
-        the linearized strains at the mesh nodes, averaged over the elements of a node: constant in a Tet4, from the quadratic
-        shape functions at the ten nodes of a Tet10;
+    def ComputePostProcessingModes(self, material=None,
+                                   outputVariableType=exu.OutputVariableType.StressLocal,
+                                   numberOfThreads=0):
+        """compute the stress or strain modes of the modes of modeBasis, for the stresses and strains of ObjectFFRFreducedOrder:
+        the linearized strains or stresses at the mesh nodes, each averaged over the elements of the node, with the element
+        formulas of ObjectSolidFEM in C++ (exudyn.cUtilities.SolidMeshNodalOutputs): constant in a Tet4, from the quadratic
+        shape functions at the ten nodes of a Tet10
 
         Args:
-            material: the material for the stresses: a MaterialSolidBasic item or its dict, or a KirchhoffMaterial; not needed for strains
-            outputVariableType: specify either exudyn.OutputVariableType.StressLocal or exudyn.OutputVariableType.StrainLocal as the desired output variables
-            numberOfThreads: for Tet4 only (Tet10 computes all modes at once); if numberOfThreads=1, it uses single threaded computation; if numberOfThreads>1, it uses the multiprocessing pools functionality, which requires that all code in your main file must be encapsulated within an if clause "if __name__ == '__main__':", see examples; if numberOfThreads==-1, it uses all threads/CPUs available
+            material: the material of the stresses: a MaterialSolidBasic item or its dict, or a KirchhoffMaterial; None: the
+                materials stored with SetMaterial (or ComputeMassAndStiffnessMatrices), per element set; not needed for strains
+            outputVariableType: exudyn.OutputVariableType.StressLocal or exudyn.OutputVariableType.StrainLocal
+            numberOfThreads: the threads over the modes, 0 (or -1) for all cores
 
         Returns:
-            post processing modes are stored in FEMmodel in local variable postProcessingModes as a dictionary, where 'matrix' represents the modes and 'outputVariableType' stores the type of mode as a OutputVariableType
+            the modes are stored in postProcessingModes, a dictionary with 'matrix' (the rows the mesh nodes, the six
+            Voigt components xx, yy, zz, yz, xz, xy of mode j in the columns 6j to 6j+5) and 'outputVariableType'
 
         Note:
-            This function is implemented in Python and rather slow for larger meshes; for NGsolve / Netgen meshes, see the according ComputePostProcessingModesNGsolve function, which is usually much faster
+            for NGsolve / Netgen meshes, see also ComputePostProcessingModesNGsolve
         """
-
-        if str(outputVariableType) == 'OutputVariableType.StressLocal':
-            computeStrains = False
-        elif str(outputVariableType) == 'OutputVariableType.StrainLocal':
-            computeStrains = True
-        else:
-            raise ValueError('ComputePostProcessingModes invoked with invalid outputVariableType')
-            
-        nodes = self.nodes['Position']
-        nNodes = len(nodes)
-        if len(self.elements) != 1:
-            raise ValueError('FEMmodel.ComputePostProcessingModes: only implemented for FEMmodel with one list of elements')
-        if 'Tet4' not in self.elements[0] and 'Tet10' not in self.elements[0]:
-            raise ValueError('FEMmodel.ComputePostProcessingModes: only implemented for Tet4 and Tet10 elements')
+        where = 'FEMmodel.ComputePostProcessingModes'
+        if str(outputVariableType) not in ('OutputVariableType.StressLocal', 'OutputVariableType.StrainLocal'):
+            raise ValueError(where + ': outputVariableType must be StressLocal or StrainLocal')
+        outputVariableType = getattr(exu.OutputVariableType, str(outputVariableType).replace('OutputVariableType.', ''))
         if 'matrix' not in self.modeBasis:
-            raise ValueError('FEMmodel.ComputePostProcessingModes: modeBasis needs to be computed in FEMmodel prior to calling ComputePostProcessingModes; use e.g. ComputeEigenmodes(...)')
-            
-        modes = self.modeBasis['matrix']
-        nModes = modes.shape[1]
-        stressModes = np.zeros((nNodes, 6*nModes)) #add up nodal stresses
-
-        if material == 0:
-            material=KirchhoffMaterial(1, 0, 1)
-            if not computeStrains:
-                raise ValueError('ComputePostProcessingModes: if material=0, outputVariableType must be StrainLocal')
-        material = _KirchhoffMaterialOf(material, 'ComputePostProcessingModes')
-
-        if 'Tet4' not in self.elements[0]: #Tet10: the quadratic shape functions at all ten nodes, all modes at once
-            (strains, count) = _Tet10NodalStrainModes(nodes, np.array(self.elements[0]['Tet10']), modes)
-            if np.any(count == 0):
-                exu.diagnostics.Warn('FEM.nodeAveraging', 'Compute stress/strain modes: ' + str(int(np.sum(count == 0)))
-                                     + ' nodes are not connected to elements; their stresses and strains are zero')
-            if not computeStrains:
-                strains = np.einsum('jk,nkm->njm', material.elasticityTensor, strains)
-            self.postProcessingModes = {'matrix': strains.transpose(0, 2, 1).reshape(nNodes, 6*nModes),
-                                        'outputVariableType': outputVariableType}
-            return
-
-        elemList = self.elements[0]['Tet4']
-
-        showProgress = False
-        if nModes*nNodes > 10000:
-            showProgress = True
-            #exu.Print("")
-
-        #create vectorized input data for ComputePostprocessingMode
-        vectorInput = [[]]*nModes
-        for i in range(nModes):
-            vectorInput[i] = [i,nodes, modes, elemList, material, computeStrains]
-            
-
-        useSingleThreading = True
-        #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-        if numberOfThreads > 1 or numberOfThreads == -1:
-            try:
-                from multiprocessing import Pool, cpu_count #parallelization of computation
-                if numberOfThreads == -1:
-                    numberOfThreads = cpu_count() #cpu_count in fact gives number of threads ...
-                useSingleThreading = False
-            except (ImportError, NotImplementedError):
-                pass
-            if not useSingleThreading:
-                vectorInput = np.array(vectorInput)
-                
-                useTQDM = False
-                if showProgress:
-                    try:
-                        import tqdm #progress bar
-                        try: #_instances only available after first run!
-                            tqdm.tqdm._instances.clear() #if open instances of tqdm, which leads to nasty newline
-                        except AttributeError:
-                            pass
-                        useTQDM = True
-                        exu.Print("useTQDM")
-                    except ImportError:
-                        pass
-                
-                if useTQDM:
-                    with Pool(processes=numberOfThreads) as p:
-                        values = list(tqdm.tqdm(p.imap(self._ComputePostProcessingMode, vectorInput), 
-                                                total=nModes))
-                    exu.Print("", flush=True) #newline after tqdm progress bar output....
-                else:
-                    # simpler approach without tqdm:
-                    with Pool(processes=numberOfThreads) as p:
-                        values = p.map(self._ComputePostProcessingMode, vectorInput)
-
-                for iMode in range(nModes):
-                    stressModes[:,6*iMode:6*iMode+6] = values[iMode]
-                
-            
-        #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-        if useSingleThreading:
-            for iMode in range(nModes):
-                stressModeMatrix = self._ComputePostProcessingMode(vectorInput[iMode])
-                stressModes[:,6*iMode:6*iMode+6] = stressModeMatrix
-                
-                if showProgress:
-                    exu.Print("\rComputePostProcessingModes: " + str(iMode/nModes*100) + str("%"),end='', flush=True)
-
-            if showProgress:
-                exu.Print("") #line break finally
-
-        #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-        self.postProcessingModes = {'matrix': stressModes, 
-                                    'outputVariableType': outputVariableType}
-        
-        #self.postProcessingModes = {}   # {'matrix':<matrix containing stress components (xx,yy,zz,yz,xz,xy) in each column, rows are for every mesh node>,'outputVariableType':exudyn.OutputVariableType.StressLocal}
+            raise ValueError(where + ': modeBasis needs to be computed in FEMmodel prior to calling ComputePostProcessingModes; use e.g. ComputeEigenmodes(...)')
+        elements = self.GetSolidElements()
+        elementMaterials = None
+        if isinstance(material, int) and material == 0: #the earlier value for no material
+            material = None
+        if material is None:
+            stored = self.metaData.get('materials', [])
+            if len(stored) == 0:
+                if outputVariableType == exu.OutputVariableType.StressLocal:
+                    raise ValueError(where + ': the stresses need a material, given or stored (SetMaterial)')
+            elif len(stored) == 1 and stored[0]['elementSet'] == '':
+                material = stored[0]['material']
+            else: #a material per element set; the elements of no set have none
+                material = [entry['material'] for entry in stored]
+                elementMaterials = np.full(len(elements), -1)
+                for (k, entry) in enumerate(stored):
+                    rows = np.arange(len(elements)) if entry['elementSet'] == '' else self.GetElementSet(entry['elementSet'])
+                    elementMaterials[rows] = k
+                if np.any(elementMaterials < 0):
+                    raise ValueError(where + ': ' + str(int(np.sum(elementMaterials < 0))) + ' elements are in no element set '
+                                     'with a stored material (SetMaterial)')
+        else:
+            material = _SolidMaterialOf(material, where)
+        nodes = self.GetNodePositionsAsArray()
+        count = np.bincount(elements.ravel(), minlength=len(nodes))
+        if np.any(count == 0):
+            exu.diagnostics.Warn('FEM.nodeAveraging', where + ': ' + str(int(np.sum(count == 0)))
+                                 + ' nodes are not connected to elements; their stresses and strains are zero')
+        from exudyn.cUtilities import SolidMeshNodalOutputs
+        matrix = SolidMeshNodalOutputs(nodes, _PositivelyOrientedTets(nodes, elements), self.modeBasis['matrix'], material, outputVariableType,
+                                       elementMaterials, max(int(numberOfThreads), 0))
+        self.postProcessingModes = {'matrix': matrix, 'outputVariableType': outputVariableType}
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies=10, frequencySteps=25, 

@@ -6,7 +6,8 @@
 The module rotordynamics of exudyn.analysis: the analyses of a rotor modelled in an mbs (rigid bodies, beams,
 reduced flexible bodies, on joints, bearings or spring-dampers) over its speed - the Campbell diagram with
 mode tracking and the whirl direction, the critical speeds where an eigenfrequency crosses an order line,
-and the stability threshold of the steady rotation; each speed is linearized about the steady rotation by
+the stability threshold of the steady rotation, and the unbalance response by harmonic balance, also of
+nonlinear rotors; for the first three each speed is linearized about the steady rotation by
 mbs.ComputeLinearizedMotion, so the rotations of the rotor are given by nodes with Tait-Bryan angles
 (RotationRxyz) or rotation vectors; the rotor models themselves are not part of the module.
 
@@ -16,7 +17,7 @@ mbs.ComputeLinearizedMotion, so the rotations of the rotor are given by nodes wi
 (sec-rotordynamics-computecampbelldiagram)=
 ## Function: ComputeCampbellDiagram
 
-[`ComputeCampbellDiagram(mbs, SetSpeed, speeds, numberOfModes = 10, trackModes = True, whirlOutput = None, rotationAxis = 2, simulationSettings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L71)
+[`ComputeCampbellDiagram(mbs, SetSpeed, speeds, numberOfModes = 10, trackModes = True, whirlOutput = None, rotationAxis = 2, simulationSettings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L73)
 
 - **function description**: the Campbell diagram of a rotor: the eigenfrequencies and damping ratios of the steadily rotating mbs over its speed, from mbs.ComputeLinearizedMotion at each speed (gyroscopic and circulatory terms included); the rotation angle of the rotor is a cyclic coordinate and left out, so the rotations are given by nodes with Tait-Bryan angles (RotationRxyz) or rotation vectors
 - **input**:
@@ -49,7 +50,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rotordynami
 (sec-rotordynamics-computecriticalspeeds)=
 ## Function: ComputeCriticalSpeeds
 
-[`ComputeCriticalSpeeds(campbellDiagram, orders = (1,), whirl = 'forward')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L154)
+[`ComputeCriticalSpeeds(campbellDiagram, orders = (1,), whirl = 'forward')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L156)
 
 - **function description**: the critical speeds of a Campbell diagram: the speeds at which an eigenfrequency crosses an order line f = order*speed/(2 pi), by linear interpolation between the speeds of the diagram
 - **input**:
@@ -65,7 +66,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rotordynami
 (sec-rotordynamics-computestabilitythreshold)=
 ## Function: ComputeStabilityThreshold
 
-[`ComputeStabilityThreshold(mbs, SetSpeed, speedStart, speedEnd, numberOfSteps = 20, tolerance = 1e-6, simulationSettings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L192)
+[`ComputeStabilityThreshold(mbs, SetSpeed, speedStart, speedEnd, numberOfSteps = 20, tolerance = 1e-6, simulationSettings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L194)
 
 - **function description**: the lowest speed between speedStart and speedEnd at which the steady rotation of a rotor becomes unstable, e.g. by internal (rotating) damping or by the cross-coupled stiffness of fluid bearings: the largest real part of the eigenvalues of mbs.ComputeLinearizedMotion is scanned over numberOfSteps speeds, and its first change of sign is refined by the secant method; there a complex pair crosses the imaginary axis (a Hopf bifurcation)
 - **input**:
@@ -88,3 +89,40 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rotordynami
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rotordynamicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rotordynamicsTest.py) (TM)
+
+
+(sec-rotordynamics-computeunbalanceresponse)=
+## Function: ComputeUnbalanceResponse
+
+[`ComputeUnbalanceResponse(mbs, SetSpeed, speeds, unbalances, outputs, rotationAxis = 2, numberOfHarmonics = 3, computeStability = True, maxSteps = 1000, coordinateScale = None, simulationSettings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L260)
+
+- **function description**: the response of a rotor to its unbalances over the speed by harmonic balance, also with nonlinear bearings, stops or clearances: the branch of periodic solutions of the speed Omega, followed by the pseudo arc length through its fold points (the jumps of a nonlinear rotor), by exudyn.analysis.nonlinear.ContinuationOfHarmonicBalance with the frequency Omega Each unbalance is a force of the size m e Omega^2 that turns with the rotor in the plane normal to rotationAxis, F = m e Omega^2 (cos(Omega t + phase) e1 + sin(Omega t + phase) e2), (e1, e2, rotationAxis) right-handed; it is added as a LoadForceVector for the run and deleted afterwards (mbs is assembled again). Harmonic balance needs coordinates that are periodic over a turn: the rotor is modelled without its angle of rotation, e.g. the disks as mass points or rigid bodies that do not spin, the gyroscopic and the speed-dependent terms by SetSpeed (e.g. in user functions that read mbs.variables).
+- **input**:
+  - `mbs`: the assembled MainSystem of the rotor; its initial values give the initial guess at the first speed
+  - `SetSpeed`: a function SetSpeed(mbs, speed) that sets the speed in rad/s in the model, as in ComputeCampbellDiagram
+  - `speeds`: the speeds in rad/s from speeds[0] to speeds[-1]; their smallest spacing is the first step of the arc length and ten times it the largest; the points of the branch are returned, not these speeds
+  - `unbalances`: a list of dicts {'marker': m, 'massEccentricity': me, 'phase': 0.}: a marker with a position on the rotor (e.g. on a disk), the product of unbalance mass and eccentricity in kg m, and the angle in the plane normal to the axis
+  - `outputs`: a list of sensor numbers or of dicts with 'sensor', or 'marker' and 'variableType', and optionally 'components' and 'name', as the outputs of mbs.SolveKinematic
+  - `rotationAxis`: the axis of the rotor in global coordinates, 0, 1 or 2
+  - `numberOfHarmonics`: the harmonics of the speed in the series of the coordinates, 3 or more for a nonlinear rotor
+  - `computeStability`: if True, the Floquet multipliers along the branch (one simulation of a period per state coordinate and point); not for models with constraints
+  - `maxSteps`: the most points of the branch
+  - `coordinateScale`: the norm of the coefficients that counts like 1 rad/s in the arc length, as in ContinuationOfHarmonicBalance; None: from the slope at the first speed
+  - `simulationSettings`: the settings for the static solver functions and the simulations; None: the default settings
+- **output**: (type: dict) 'speeds' [nP], the speeds of the points of the branch; 'amplitudes' [nP, nC], the amplitude of the first harmonic of each output channel; 'peaks' [nP, nC], the largest deviation of each channel from its mean over a turn (sampled at 64 points per harmonic); 'outputNames' [nC]; 'stable' [nP] (None without computeStability); 'specialPoints': the fold points and the other special points of ContinuationOfHarmonicBalance; 'branch': its full result
+
+*example*:
+
+```python
+  def SetSpeed(mbs, speed):
+      mbs.variables['speed'] = speed
+  result = ComputeUnbalanceResponse(mbs, SetSpeed, np.linspace(50, 300, 51),
+                                    unbalances=[{'marker': mDisk, 'massEccentricity': 1e-4}],
+                                    outputs=[{'marker': mDisk, 'variableType': exu.OutputVariableType.Displacement,
+                                              'components': [0]}])
+  plt.plot(result['speeds'], result['amplitudes'][:, 0])
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rotorUnbalanceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rotorUnbalanceTest.py) (TM)

@@ -20,7 +20,7 @@ from exudyn.analysis.nonlinear import *                                   # noqa
 #SciPy and stays cheap; their public names, as in their __all__ (checked by python/testing/test_analysisPackage.py)
 _scipyModules = {
     'modal': ['ComputeMAC', 'ComputeModalMasses', 'CheckMassOrthogonality', 'ComputeModalDampingMatrix', 'TrackModes'],
-    'rotordynamics': ['ComputeCampbellDiagram', 'ComputeCriticalSpeeds', 'ComputeStabilityThreshold'],
+    'rotordynamics': ['ComputeCampbellDiagram', 'ComputeCriticalSpeeds', 'ComputeStabilityThreshold', 'ComputeUnbalanceResponse'],
     }
 
 __all__ = list(nonlinear.__all__) + [name for names in _scipyModules.values() for name in names]

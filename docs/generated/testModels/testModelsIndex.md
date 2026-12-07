@@ -321,6 +321,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`pickleCopyMbs.py <pickleCopyMbs>` | Two rigid bodies, where the first body moves on a straight rail (fixed on ground) and the second is mounted with a ... |
 | {doc}`plotSensorTest.py <plotSensorTest>` | Test model and example for exudyn.plot.PlotSensor, using several sensors and plotting results |
 | {doc}`postNewtonStepContactTest.py <postNewtonStepContactTest>` | Test with postNewtonUserFunction and recommendedStepSize modeling a simplistic 1-mass- penalty contact problem |
+| {doc}`postProcessingModesTest.py <postProcessingModesTest>` | FEMmodel.ComputePostProcessingModes and exudyn.cUtilities.SolidMeshNodalOutputs, the stress and strain modes of a ... |
 | {doc}`preStageUserFunctionTest.py <preStageUserFunctionTest>` | mbs.SetPreStageUserFunction (#3535): a value set at the time of each stage keeps the order of the multi-stage solvers |
 | {doc}`processingOptimizationTest.py <processingOptimizationTest>` | The optimization functions of exudyn.processing, Minimize (scipy.optimize.minimize) and GeneticOptimization, on ... |
 | {doc}`pythonUserFunctionArgumentsTest.py <pythonUserFunctionArgumentsTest>` | The vector arguments of Python user functions (#3008): q and q_t of the forceUserFunction and the ... |
@@ -372,6 +373,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`rotatingTableTest.py <rotatingTableTest>` | RollindDisc test model with moving ground |
 | {doc}`rotationMarkerDeprecationTest.py <rotationMarkerDeprecationTest>` | The rotation of a joint or connector frame is given to its markers, as localHT (#2745): a body on a GenericJoint and a ... |
 | {doc}`rotordynamicsTest.py <rotordynamicsTest>` | The rotordynamics of exudyn.analysis on a Jeffcott (Laval) rotor: a rigid disk (NodeRigidBodyRxyz) on an elastic shaft, ... |
+| {doc}`rotorUnbalanceTest.py <rotorUnbalanceTest>` | The unbalance response of a Jeffcott (Laval) rotor by harmonic balance, exudyn.analysis.ComputeUnbalanceResponse: the ... |
 | {doc}`scissorPrismaticRevolute2D.py <scissorPrismaticRevolute2D>` | Create scissor-like chain of bodies and prismatic joints to test functionality |
 | {doc}`scopeTest.py <scopeTest>` | The scopes of the render window (#3237): visualizationSettings.view0.window.showScopes and scope0, scope1, scope2 with ... |
 | {doc}`screwGraphicsTest.py <screwGraphicsTest>` | The screw graphics (#3425): machines.MetricThread, the ISO metric coarse threads M2 to M60 with the sizes of the ... |
