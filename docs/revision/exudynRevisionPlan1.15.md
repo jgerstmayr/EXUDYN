@@ -99,7 +99,6 @@ when there is more time; RG14 is done by someone else.
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
-  - RG5.20 A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
 - **RG6** Graphics and rendering
   - RG6.44 The camera of a raytraced view inside the graphics of its own body
 - **RG8** Compiled C++ user items
@@ -145,7 +144,7 @@ when there is more time; RG14 is done by someone else.
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG4 | CLOSED | 0 | Implementation problems and bugs |
-| RG5 | OPEN | 4 | Performance |
+| RG5 | OPEN | 3 | Performance |
 | RG6 | OPEN | 1 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
@@ -478,11 +477,11 @@ Maintainer 2026-12-06: paused, probably not before the release 1.15; #3433 defer
 
 Done 2026-12-03: the analytic Jacobian (membrane, bending, Kelvin-Voigt damping), the AD path removed; 13 to 35 times faster, contactFlexiblePlate.py 15 s instead of 35 s; new ANCFThinPlateJacobianTest. [log](exudynRevisionLog1.15.md#rg5-19)
 
-### **OPEN_RG5.20** A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
+### **CLOSED_RG5.20** A fastmath build: all AVX instructions, the native math functions and fast floating point, results not reproducible
 
 #3845. Maintainer 2026-12-02, after measurements of the fast module on the Mac: one option of the build (exudev build --fastmath, a variable of setup.py) switches the flags and macros together; its own module name as the fast module; users check the results themselves; compared once with the regular and the fast module on a rigid body on a curve with contact, an ObjectSolidFEM model and one more contact model.
 
-Done 2026-12-02: exudynCPPfastmath, /fp:fast and the std math functions; GeneralContact 2x, ObjectSolidFEM 1.38x the regular module; NaN checks under /fp:fast not kept - open for the maintainer: keep /fp:fast or the safe /fp:precise /fp:contract. [log](exudynRevisionLog1.15.md#rg5-20)
+Done 2026-12-02: exudynCPPfastmath, /fp:fast and the std math functions; GeneralContact 2x, ObjectSolidFEM 1.38x the regular module. Maintainer 2026-12-07 (D19, #3928): /fp:fast stays - the module shows what is ultimately possible, built by the user only, checked by the user against the regular module; not in the test suite (--fastmath-module removed), one trial run: no crash, no NaN. [log](exudynRevisionLog1.15.md#rg5-20)
 
 #### **CLOSED_RG5.20.1** The nan checks of the solvers by the bits of the exponent, for the fastmath module
 

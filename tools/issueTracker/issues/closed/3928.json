@@ -1,0 +1,15 @@
+{
+  "number": 3928,
+  "title": "The fastmath module stays outside the test suite; the docstring of the fast module names its options",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "Maintainer 2026-12-07 (RG5.20): exudynCPPfastmath shows what is ultimately possible; the user checks its results against the regular module, which is the reference. It keeps /fp:fast, is built by the user only (as the fast module on macOS), and is not tested by the suite: runTestSuite.py --fastmath-module is removed, a single trial run of the suite with EXUDYN_MODULE=fastmath only checks that nothing crashes or goes wrong entirely. The release wheels carry the fast module (AVX2, no range checks). The docstring of exudynCPPfast says it uses /fp:fast; it is built with /fp:precise.",
+  "dateRaised": "2026-12-07",
+  "deadline": "2027-06-05",
+  "dateResolved": "2026-12-07 08:52",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The fastmath module (exudynCPPfastmath, /fp:fast) is built by the user only and checked by the user against the regular module, which is the reference; the test suite does not test it (runTestSuite.py --fastmath-module removed). The docstring of exudynCPPfast names its vector extensions instead of /fp:fast, which it is not built with.",
+  "resolvedInVersion": "1.14.157"
+}

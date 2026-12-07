@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 155 | 1.14.156 |
+| 1.14 | Parker | 156 | 1.14.157 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.157** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The fastmath module stays outside the test suite; the docstring of the fast module names its options (#3928)
+  - description: Maintainer 2026-12-07 (RG5.20): exudynCPPfastmath shows what is ultimately possible; the user checks its results against the regular module, which is the reference. It keeps /fp:fast, is built by the user only (as the fast module on macOS), and is not tested by the suite: runTestSuite.py --fastmath-module is removed, a single trial run of the suite with EXUDYN\_MODULE=fastmath only checks that nothing crashes or goes wrong entirely. The release wheels carry the fast module (AVX2, no range checks). The docstring of exudynCPPfast says it uses /fp:fast; it is built with /fp:precise.
+  - **notes:** The fastmath module (exudynCPPfastmath, /fp:fast) is built by the user only and checked by the user against the regular module, which is the reference; the test suite does not test it (runTestSuite.py --fastmath-module removed). The docstring of exudynCPPfast names its vector extensions instead of /fp:fast, which it is not built with.
+  - date resolved: **2026-12-07 08:52**, date raised: 2026-12-07
 - **1.14.156** `FIX` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A MainSolverStatic used for evaluations leaves its 'started' message in the render window (#3923)
   - description: mbs.ComputeActuatorLoads, SolveKinematic with actuators and the analyses of exudyn.analysis.nonlinear initialize a MainSolverStatic only to evaluate the mass matrix, the forces and the Jacobians; InitializeSolver sets the solver message of the renderer to 'nonlinear static solver started' (CSolverBase.cpp, PreInitializeSolverSpecific), which then stays in the render window and in images after the actual solver has finished. An evaluation-only initialization should keep the message of the last solve.
   - **notes:** A solver initialized only to evaluate the system - ComputeLinearizedSystem, ComputeODE2Eigenvalues, ComputeActuatorLoads, SolveKinematic with actuators or drives, the analyses of exudyn.analysis.nonlinear - keeps the solver message of the last solve in the render window and in images; the messages are set when the steps of a solve start.

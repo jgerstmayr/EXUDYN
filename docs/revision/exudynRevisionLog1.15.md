@@ -1278,6 +1278,23 @@ RG4.60 to RG4.69.
   SolverError (before: DOPRI5 and ExplicitEuler returned success). The message is that of the step reduction ("solution
   diverged").
 
+<a id="rg5-20-closed"></a>
+### RG5.20 closed — the fastmath module stays outside the test suite (2026-12-07, #3928)
+
+- Maintainer: the fastmath module shows what is ultimately possible; the user checks its results against the regular
+  module, which is checked and is the reference; it is built by the user only, as the fast module on macOS; the
+  releases carry the fast module (AVX2, no range checks). `/fp:fast` stays. Recorded as D19 in DECISIONS.md.
+- `runTestSuite.py --fastmath-module` removed; WORKFLOW.md says that a single trial run with `EXUDYN_MODULE=fastmath`
+  only shows that nothing crashes or goes entirely wrong. The docstring of `exudynCPPfast` said `/fp:fast`; it is built
+  with `/fp:precise` and now names the vector extensions.
+- The trial run (1.14.156, parallel, 69 s): no crash, no exception, no NaN; 87 of 520 test models and 4 of 130 mini
+  examples beyond their tolerance (2026-12-02: 83 of 482 and 5 of 128). 61 of the 91 below $10^{-10}$ relative; above
+  $10^{-5}$ only contact with friction (generalContactFrictionTests $10^{-3}$, roboticsMobileKinematicsTest,
+  contactPrimitivesTableTest, explicitSolversPostNewtonTest $10^{-4}$). Five models fail an inner check with a tight
+  tolerance; in contactSphereSurfaceTest (e) the gap at t = 0 is $+7 \cdot 10^{-17}$ instead of
+  $-3 \cdot 10^{-17}$, counted as the ball leaving the sphere - the motion agrees with the regular module to
+  $10^{-12}$.
+
 <a id="rg9-20-3"></a>
 ### RG9.20.3 — The generalized force of FFRF bodies and superelements (2026-12-02, #1989)
 

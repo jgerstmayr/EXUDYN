@@ -151,7 +151,7 @@ PYBIND11_MODULE(exudynCPPfastmath, m) {
 #pragma message("***** pybind: building exudynCPPfastmath module *****")
 #elif defined(__FAST_EXUDYN_LINALG)
 PYBIND11_MODULE(exudynCPPfast, m) {
-	m.doc() = "EXUDYN binding Python<->C++\n This is the 'fast' version without range/memory/whatsoever checks and uses /fp:fast compiler options!\n -> usage:\nSC=exu.SystemContainer()\nmbs=SC.AddSystem()\n see theDoc.pdf for tutorials, interface description and further information"; // module docstring
+	m.doc() = "EXUDYN binding Python<->C++\n This is the 'fast' version without range/memory/whatsoever checks, with the vector extensions (AVX2 on x86-64)!\n -> usage:\nSC=exu.SystemContainer()\nmbs=SC.AddSystem()\n see theDoc.pdf for tutorials, interface description and further information"; // module docstring
 #pragma message("***** pybind: building exudynCPPfast module *****")
 #else
 //NOTE: the third module exudynCPPnoAVX was dropped (#2466): the
