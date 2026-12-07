@@ -3349,3 +3349,43 @@ FEMredesign.md L1 and P4; P2 (the type per interface) follows as RG15.7.4.1.
   those of the dense problem in the null space, the static modes in equilibrium with constraint forces, the same modes in a
   second call; (4) ComputeEigenmodesWithBoundaryNodes sparse and dense. Its result (failed checks) stays 0.
 - Gates: build; the suite (serial) all 524 test models and 130 mini examples successful, no reference changed; pytest ok.
+
+### RG13.18.5.1 — analysis.modal (2026-12-07, #3936)
+
+analysisMethods.md section 4, decision 7 (the modal tools with whichever of L9 and RG13.18.5 comes first).
+
+- `exudyn/analysis/modal.py`: `ComputeMAC` (complex modes, mass-weighted, auto-MAC), `ComputeModalMasses`,
+  `CheckMassOrthogonality`, `ComputeModalDampingMatrix` (all dense modes by `scipy.linalg.eigh`, or given modes with
+  `eigenFrequenciesHz` or their Rayleigh quotients), `TrackModes` (greedy by the largest remaining MAC; unmatched below
+  `minimumMAC`). The argument `eigenFrequencies` of the design is `eigenFrequenciesHz` (decision 3).
+- `exudyn/analysis/__init__.py` imports `modal` and `rotordynamics` at the first use of one of their names (a module
+  `__getattr__`), so that the package imports without SciPy; the names are listed there and checked against the
+  `__all__` of the modules by the pytest.
+- Test: pytest `test_analysisModal.py` (6 tests). The test model with `ComputeLinearizedSystem` of 4.6 comes with the
+  `FEMmodel` methods in RG15.7.6.
+
+### RG13.18.5.2 — Campbell diagram, critical speeds, stability threshold (2026-12-07, #3936)
+
+analysisMethods.md 7.1-7.3.
+
+- `mbs.ComputeLinearizedMotion(computeEigenvectors=False)`: with True, `scipy.linalg.eig` with right vectors instead
+  of `eigvals`, and `data['eigenvectors']`, the ODE2 coordinates dq = T y of the states x = Q z, unit norm, in the order
+  of the eigenvalues. Without it the code path is that of before (the bicycle test unchanged).
+- `exudyn/analysis/rotordynamics.py`: `ComputeCampbellDiagram` (per speed `SetSpeed` and `ComputeLinearizedMotion`,
+  the eigenvalues with Im > 1e-10 |lambda|max, the lowest `numberOfModes`; tracking by `TrackModes` with minimumMAC 0;
+  the whirl from the orbit of a marker, its position derivatives by central differences), `ComputeCriticalSpeeds`
+  (linear interpolation of the crossings with the order lines, filtered by whirl), `ComputeStabilityThreshold` (scan of
+  the largest real part, then the Illinois variant of the secant method in the bracket). The initial state is set back.
+- `exudyn.plot.PlotCampbellDiagram`: forward solid, backward dashed, undecided dotted; the order lines; damping panel.
+- Test model rotordynamicsTest.py: a Jeffcott rotor, disk on `NodeRigidBodyRxyz`; the internal damping of the shaft by
+  the user function of a Cartesian spring-damper (ci (v - Omega e_z x u), so that the model needs no rotating frame);
+  the tilt damped by two dampers fixed in space on the axis - a damping of `RigidBodySpringDamper` turns with the disk
+  and acts as an internal damping of the tilt (the first try was 2e-3 off the analytic eigenvalues). Against the
+  analytic eigenvalues of z = x + i y and theta = phi_x + i phi_y to 1e-6 at 21 speeds; the critical speed 199.987 rad/s
+  (sqrt(k/m) = 200); the threshold 300.00000002 against 300 (finite differences of 1e-6 in the linearization). At speed
+  0 the modes are double, their eigenvectors any combination: whirl 0 and a MAC 0.5 to the next speed.
+- Checked for RG13.18.5.4: a reduced FFRF body with `RotationRxyz` linearizes at speed 0 with
+  `leaveOutSteadyMotions=False` (2063 Hz); with True `scipy.linalg.eig` gets a pencil of 17 x 23 (#3937); spinning, the
+  undeformed state is no steady motion (residual 9.5).
+- Raytraced images: none; the test model simulates no motion and draws no geometry.
+- Gates: build; the suite (serial) all 525 test models and 130 mini examples successful; pytest ok.

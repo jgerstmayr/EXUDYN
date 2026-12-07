@@ -371,6 +371,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`rollingDiscTangentialForces.py <rollingDiscTangentialForces>` | Test for tangential forces of rolling disc |
 | {doc}`rotatingTableTest.py <rotatingTableTest>` | RollindDisc test model with moving ground |
 | {doc}`rotationMarkerDeprecationTest.py <rotationMarkerDeprecationTest>` | The rotation of a joint or connector frame is given to its markers, as localHT (#2745): a body on a GenericJoint and a ... |
+| {doc}`rotordynamicsTest.py <rotordynamicsTest>` | The rotordynamics of exudyn.analysis on a Jeffcott (Laval) rotor: a rigid disk (NodeRigidBodyRxyz) on an elastic shaft, ... |
 | {doc}`scissorPrismaticRevolute2D.py <scissorPrismaticRevolute2D>` | Create scissor-like chain of bodies and prismatic joints to test functionality |
 | {doc}`scopeTest.py <scopeTest>` | The scopes of the render window (#3237): visualizationSettings.view0.window.showScopes and scope0, scope1, scope2 with ... |
 | {doc}`screwGraphicsTest.py <screwGraphicsTest>` | The screw graphics (#3425): machines.MetricThread, the ISO metric coarse threads M2 to M60 with the sizes of the ... |

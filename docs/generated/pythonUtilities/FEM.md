@@ -110,7 +110,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`netgenSTLte
 (sec-fem-interfacequadrature)=
 ## Function: InterfaceQuadrature
 
-[`InterfaceQuadrature(sectionGeometry, interface, order = 2, subdivisions = 1, normalize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1724)
+[`InterfaceQuadrature(sectionGeometry, interface, order = 2, subdivisions = 1, normalize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1723)
 
 - **function description**: the integration points and weights of a simplified section of an interface, for the layer of ObjectConnectorInterfaceSpringDamper: the section in the plane of the interface, its coordinates along the in-plane axes of the interface from its center; a polygon in triangles (ear clipping), each split into subdivisions^2 triangles, with the rule of the order on each; a circle, ellipse or tube with Gauss points along the radius and equally spaced points along the circumference
 - **input**:
@@ -1110,7 +1110,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getgyroscopicmatrix)=
 ### Class function: GetGyroscopicMatrix
 
-[`GetGyroscopicMatrix(self, rotationAxis = 2, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L905)
+[`GetGyroscopicMatrix(self, rotationAxis = 2, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L904)
 
 - **class function description**: get gyroscopic matrix in according format; rotationAxis=[0,1,2] = [x,y,z]
 
@@ -1118,7 +1118,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-curvesamples)=
 ### Class function: CurveSamples
 
-[`CurveSamples(self, segments, sampleParameters, numberOfNodes = 4)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L934)
+[`CurveSamples(self, segments, sampleParameters, numberOfNodes = 4)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L933)
 
 - **class function description**: the samples of a curve embedded in the mesh, for MarkerSuperElementCurve: each sample is the point of the curve at its parameter, as the weighted mean of the numberOfNodes mesh nodes nearest to it, with the affine weights of least norm that reproduce the point exactly (a single node where the point is a node); the curve and the mesh in the same coordinates, those of the mesh nodes (the body frame of an ObjectFFRFreducedOrder)
 - **input**:
@@ -1131,7 +1131,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getinterface)=
 ### Class function: GetInterface
 
-[`GetInterface(self, nodeList, weights = None, fields = ())`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L980)
+[`GetInterface(self, nodeList, weights = None, fields = ())`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L979)
 
 - **class function description**: the data of an interface of the mesh for the interface elements of ComputeHurtyCraigBamptonModes: its frame, the coordinates (u, v) of its nodes and the polynomial fields of FlexibleIE and PolynomialIE; the fields are displacement fields of the interface nodes, orthogonal to the rigid motions and to each other in the inner product weighted by the node weights, with the norm 1, so that their amplitudes in a displacement are its weighted projection on them
 - **input**:
@@ -1144,7 +1144,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-computemassandstiffnessmatrices)=
 ### Class function: ComputeMassAndStiffnessMatrices
 
-[`ComputeMassAndStiffnessMatrices(self, material = None, numberOfIntegrationPoints = 0, lumpedMass = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L1086)
+[`ComputeMassAndStiffnessMatrices(self, material = None, numberOfIntegrationPoints = 0, lumpedMass = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L1085)
 
 - **class function description**: the mass and stiffness matrices of the tetrahedral mesh from the elements of ObjectSolidFEM (linear kinematics, at the reference configuration), without NGsolve; stored in massMatrix and stiffnessMatrix, so that the eigenmodes, the Hurty-Craig-Bampton modes and the other computations of the FEMmodel follow; the rows are the coordinates x, y, z of the nodes in the order of nodes['Position']
 - **input**:
@@ -1167,7 +1167,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-computeeigenmodes)=
 ### Class function: ComputeEigenmodes
 
-[`ComputeEigenmodes(self, nEigenModes, excludeRigidBodyModes = 0, useSparseSolver = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L1135)
+[`ComputeEigenmodes(self, nEigenModes, excludeRigidBodyModes = 0, useSparseSolver = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L1134)
 
 - **class function description**: compute nEigenModes smallest eigenvalues and eigenmodes from mass and stiffnessMatrix; store mode vectors in modeBasis, but exclude a number of 'excludeRigidBodyModes' rigid body modes from modeBasis; uses scipy for solution of generalized eigenvalue problem
 - **input**:
@@ -1181,7 +1181,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-computeeigenmodeswithboundarynodes)=
 ### Class function: ComputeEigenmodesWithBoundaryNodes
 
-[`ComputeEigenmodesWithBoundaryNodes(self, boundaryNodes, nEigenModes, useSparseSolver = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L1158)
+[`ComputeEigenmodesWithBoundaryNodes(self, boundaryNodes, nEigenModes, useSparseSolver = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L1157)
 
 - **class function description**: compute eigenmodes, using a set of boundary nodes that are all fixed; very similar to ComputeEigenmodes, but with additional definition of (fixed) boundary nodes.
 - **input**:
@@ -1194,7 +1194,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-computehurtycraigbamptonmodes)=
 ### Class function: ComputeHurtyCraigBamptonModes
 
-[`ComputeHurtyCraigBamptonModes(self, interfaces, nEigenModes, useSparseSolver = True, computationMode = HCBstaticModeSelection.RBE2, excludeRigidBodyMotion = True, RBE3secondMomentOfAreaWeighting = True, numberOfRigidBodyModes = None, verbose = False, interfaceFields = ())`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L1184)
+[`ComputeHurtyCraigBamptonModes(self, interfaces, nEigenModes, useSparseSolver = True, computationMode = HCBstaticModeSelection.RBE2, excludeRigidBodyMotion = True, RBE3secondMomentOfAreaWeighting = True, numberOfRigidBodyModes = None, verbose = False, interfaceFields = ())`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L1183)
 
 - **class function description**: compute static  and eigen modes based on Hurty-Craig-Bampton, for details see theory part {ref}`sec-theory-cms`. Note that this function may need significant time, depending on your hardware, but 50.000 nodes will require approx. 1-2 minutes and more nodes typically raise time more than linearly.
 - **input**:
@@ -1225,7 +1225,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-geteigenfrequencieshz)=
 ### Class function: GetEigenFrequenciesHz
 
-[`GetEigenFrequenciesHz(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L1304)
+[`GetEigenFrequenciesHz(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L1303)
 
 - **class function description**: return list of eigenvalues in Hz of previously computed eigenmodes
 
@@ -1233,7 +1233,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-computepostprocessingmodes)=
 ### Class function: ComputePostProcessingModes
 
-[`ComputePostProcessingModes(self, material = 0, outputVariableType = 'OutputVariableType.StressLocal', numberOfThreads = 1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L1356)
+[`ComputePostProcessingModes(self, material = 0, outputVariableType = 'OutputVariableType.StressLocal', numberOfThreads = 1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L1355)
 
 - **class function description**: compute special stress or strain modes in order to enable visualization of stresses and strains in ObjectFFRFreducedOrder; the linearized strains at the mesh nodes, averaged over the elements of a node: constant in a Tet4, from the quadratic shape functions at the ten nodes of a Tet10;
 - **input**:
@@ -1247,7 +1247,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-computecampbelldiagram)=
 ### Class function: ComputeCampbellDiagram
 
-[`ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies = 10, frequencySteps = 25, rotationAxis = 2, plotDiagram = False, verbose = False, useCorotationalFrame = False, useSparseSolver = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L1485)
+[`ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies = 10, frequencySteps = 25, rotationAxis = 2, plotDiagram = False, verbose = False, useCorotationalFrame = False, useSparseSolver = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L1484)
 
 - **class function description**: compute Campbell diagram for given mechanical system create a first order system Axd + Bx = 0 with x= [q,qd]' and compute eigenvalues takes mass M, stiffness K and gyroscopic matrix G from FEMmodel currently only uses dense matrices, so it is limited to approx. 5000 unknowns!
 - **input**:

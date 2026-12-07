@@ -175,10 +175,27 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`nMassOscillatorEigenmodes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorEigenmodes.py) (Ex)
 
 
+(sec-plot-plotcampbelldiagram)=
+## Function: PlotCampbellDiagram
+
+[`PlotCampbellDiagram(campbellDiagram, orders = (1,), speedUnit = 'rpm', showDamping = False, figureName = '', fileName = '', closeAll = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L979)
+
+- **function description**: the Campbell diagram of ComputeCampbellDiagram of exudyn.analysis.rotordynamics: the eigenfrequencies over the speed, with the order lines f = order*speed/(2 pi); a forward whirl solid, a backward whirl dashed, an undecided one dotted
+- **input**:
+  - `campbellDiagram`: the dict of ComputeCampbellDiagram
+  - `orders`: the orders of the order lines, e.g. [1, 2]; [] for none
+  - `speedUnit`: the unit of the speed axis, 'rpm', 'Hz' or 'rad/s'
+  - `showDamping`: if True, a second panel below with the damping ratios
+  - `figureName`: the name of the figure; '' for a new one
+  - `fileName`: if not '', the plot is saved to this file
+  - `closeAll`: if True, all figures are closed first
+- **output**: the matplotlib.pyplot module (plt)
+
+
 (sec-plot-filestripspaces)=
 ## Function: FileStripSpaces
 
-[`FileStripSpaces(filename, outputFilename, fileCommentChar = '', removeDoubleChars = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L979)
+[`FileStripSpaces(filename, outputFilename, fileCommentChar = '', removeDoubleChars = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1037)
 
 - **function description**: strip spaces at beginning / end of lines; this may be sometimes necessary when reading solutions from files that are space-separated
 - **input**:
@@ -192,7 +209,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`nMassOscill
 (sec-plot-dataarrayfromsensorlist)=
 ## Function: DataArrayFromSensorList
 
-[`DataArrayFromSensorList(mbs, sensorNumbers, positionList = [], time = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1010)
+[`DataArrayFromSensorList(mbs, sensorNumbers, positionList = [], time = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1068)
 
 - **function description**: helper function to create data array from outputs defined by sensorNumbers list [+optional positionList which must have, e.g., local arc-length of beam according to sensor numbers]; if time=='', current sensor values will be used; if time!=[], evaluation will be based on loading values from file or sensor internal data and evaluate at that time
 - **input**:
@@ -209,7 +226,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-plot-plotimage)=
 ## Function: PlotImage
 
-[`PlotImage(imageData, HT = np.eye(4), axesEqual = True, plot3D = False, lineWidths = 1, lineStyles = '-', triangleEdgeColors = 'black', triangleEdgeWidths = 0.5, removeAxes = True, orthogonalProjection = True, title = '', figureName = '', fileName = '', fontSize = 16, closeAll = False, azim = 0., elev = 0., trianglesAsLines = True, circleSegments = 16)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1090)
+[`PlotImage(imageData, HT = np.eye(4), axesEqual = True, plot3D = False, lineWidths = 1, lineStyles = '-', triangleEdgeColors = 'black', triangleEdgeWidths = 0.5, removeAxes = True, orthogonalProjection = True, title = '', figureName = '', fileName = '', fontSize = 16, closeAll = False, azim = 0., elev = 0., trianglesAsLines = True, circleSegments = 16)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1148)
 
 - **function description**: plot the scene of a SystemContainer as 2D or 3D vector graphics using matplotlib, e.g. for a figure in a paper
 - **input**:

@@ -8,10 +8,10 @@ checked before anything is implemented.
 | part | state | plan |
 |---|---|---|
 | section 3, `analysis.nonlinear` | exists (RG13.17, renamed from `exudyn.nonlinearDynamics` by RG13.18.1); its methods in [nonlinearDynamicsTools.md](nonlinearDynamicsTools.md) | done |
-| section 4, `analysis.modal` | designed; taken over from FEMredesign.md L9 | with L9 (RG15.7.6) or with RG13.18.5, whichever comes first (decision 7) |
+| section 4, `analysis.modal` | built 2026-12-07 (#3936); taken over from FEMredesign.md L9 | RG13.18.5.1, done; the `FEMmodel` methods with L9 (RG15.7.6) |
 | section 5, `analysis.linear` | designed, **not planned**: started only when the maintainer decides | RG13.18.3 |
 | section 6, `analysis.comfort` | designed, **not planned**: started only when the maintainer decides | RG13.18.4 |
-| section 7, rotordynamics | designed | RG13.18.5 |
+| section 7, rotordynamics | 7.1-7.3 built 2026-12-07 (#3936); 7.4 designed | RG13.18.5.2 done; RG13.18.5.3, RG13.18.5.4 |
 
 Checked against the code on 2026-12-07 (1.14.155.dev1), after the kinematic solver (RG13.13, RG13.14): its outputs,
 its actuator loads and its evaluation solver are the parts that 5.1 reuses (section 8).
@@ -232,6 +232,11 @@ def TrackModes(previousModes, modes, massMatrix=None, minimumMAC=0.5):
 assigned pairs, `'unmatched'` (indices of `modes` not assigned).
 
 ### 4.6 Tests
+
+Built 2026-12-07 (#3936): the five functions in `exudyn/analysis/modal.py`, tested by pytest `test_analysisModal.py`
+(the 3-mass chain, the permuted and sign-flipped basis, the modal damping); `ComputeModalDampingMatrix` takes
+`eigenFrequenciesHz`, else the Rayleigh quotients of the given modes. The test model of a small model of
+`ComputeLinearizedSystem` comes with the `FEMmodel` methods (RG15.7.6).
 
 - `python/testing/` (pytest, these are helpers): an orthogonal basis (MAC = identity); a permuted and sign-flipped
   basis (`TrackModes` recovers the order); a 3-mass chain with analytic modes for the effective masses (sum = total
@@ -468,6 +473,13 @@ spring-dampers). Rotor models themselves (shafts, disks, bearings) are no analys
 - Whether a reduced FFRF body can use such a node is checked first in RG13.18.5. Otherwise `ComputeLinearizedSystem`
   of a model in a co-rotating frame is the way.
 
+Built 2026-12-07 (#3936), 7.1-7.3: `exudyn/analysis/rotordynamics.py` and `exudyn.plot.PlotCampbellDiagram`; the modes
+of each speed are the eigenvectors of `ComputeLinearizedMotion(computeEigenvectors=True)`, an argument added for this.
+The whirl is +1 when the orbit of `whirlOutput` turns positively about `rotationAxis` ($\mathrm{Im}(\bar{\hat{x}}\hat{y}) < 0$
+for $e^{\lambda t}$, $\mathrm{Im}\,\lambda > 0$); double modes (speed 0) give 0. The check of the reduced FFRF body found
+two things (RG13.18.5.4): its undeformed spinning state is no steady motion (centrifugal loads), and
+`ComputeLinearizedMotion` fails with `leaveOutSteadyMotions=True` for it on a `GenericJoint` (#3937).
+
 ### 7.1 `ComputeCampbellDiagram` and `PlotCampbellDiagram`
 
 ```python
@@ -621,4 +633,6 @@ Decided by the maintainer on 2026-12-07; the last column is the decision.
 - **RG13.18.2** - this note; closed with the decisions of section 10 (2026-12-07).
 - **Modal tools** (section 4) - RG15.7.6, with L9, unless RG13.18.5 comes first (decision 7).
 - **RG13.18.3, RG13.18.4** - designed here, not planned; started only when the maintainer decides.
-- **RG13.18.5** - rotordynamics, in the order of decision 11.
+- **RG13.18.5** - rotordynamics, in the order of decision 11: RG13.18.5.1 the modal tools and RG13.18.5.2 the
+  Campbell diagram, critical speeds and threshold done 2026-12-07; RG13.18.5.3 the unbalance response by harmonic
+  balance; RG13.18.5.4 reduced flexible rotors.

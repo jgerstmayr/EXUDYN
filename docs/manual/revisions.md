@@ -274,6 +274,14 @@ The development versions after 1.14.6, which lead to 1.15.
   `GetNodesOnCircle`, `GetNodeAtPoint` and `GetNodeWeightsFromSurfaceAreas` of a `FEMmodel` compute for all nodes at
   once - on 10^6 nodes a plane in 0.02 s instead of 1.5 s -, with the same nodes and weights;
   `GetNodesOnLine` takes its `tolerance`, which it ignored.
+- **Rotordynamics and modal tools in `exudyn.analysis`** (#3936): `ComputeCampbellDiagram` gives the eigenfrequencies,
+  damping ratios and whirl directions of a rotor modelled in an `mbs` over its speed, the modes tracked across
+  crossings; `ComputeCriticalSpeeds` finds where they cross the order lines and `ComputeStabilityThreshold` the speed
+  where the steady rotation becomes unstable, e.g. by internal damping; `exudyn.plot.PlotCampbellDiagram` draws the
+  diagram ([rotordynamicsTest.py](../../python/TestModels/rotordynamicsTest.py)). `exudyn.analysis.modal` has
+  `ComputeMAC`, `ComputeModalMasses` (participation factors, effective masses), `CheckMassOrthogonality`,
+  `ComputeModalDampingMatrix` and `TrackModes`. Both modules need SciPy. `mbs.ComputeLinearizedMotion` returns the
+  eigenvectors with `computeEigenvectors=True`.
 - **Hurty-Craig-Bampton modes with large RBE3 and FlexibleIE interfaces** (#3934): the constraints of the interfaces
   are sparse, and one solve of the stiffness with them gives the static modes and the eigenmodes, without the dense
   null space of each interface - an interface of 441 nodes takes 0.3 s and 10 MB instead of 6.7 s and 1 GB, one of

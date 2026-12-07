@@ -1,0 +1,16 @@
+{
+  "number": 3936,
+  "title": "exudyn.analysis.modal and exudyn.analysis.rotordynamics: MAC, effective masses, mass orthogonality, modal damping, mode tracking; Campbell diagram with whirl, critical speeds, stability threshold; PlotCampbellDiagram",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "revision1.15 steps RG13.18.5.1 and RG13.18.5.2 (analysisMethods.md sections 4 and 7.1-7.3, decisions 7 and 11): analysis.modal with ComputeMAC, ComputeModalMasses, CheckMassOrthogonality, ComputeModalDampingMatrix, TrackModes (pytest test_analysisModal.py); analysis.rotordynamics with ComputeCampbellDiagram (ComputeLinearizedMotion per speed, mode tracking by MAC, the whirl from the orbit of a marker on the axis), ComputeCriticalSpeeds, ComputeStabilityThreshold (scan and secant); exudyn.plot.PlotCampbellDiagram; mbs.ComputeLinearizedMotion(computeEigenvectors=True); both modules need scipy and are imported at the first use of their names. Test model rotordynamicsTest.py: a Jeffcott rotor with internal damping and gyroscopic tilt against the analytic eigenvalues, critical speed and threshold.",
+  "dateRaised": "2026-12-07",
+  "deadline": "2027-06-05",
+  "dateResolved": "2026-12-07 17:48",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/analysis/rotordynamics.py",
+  "releaseNotes": "exudyn.analysis.rotordynamics: ComputeCampbellDiagram (eigenfrequencies, damping ratios and whirl of a rotor in an mbs over its speed, modes tracked by MAC), ComputeCriticalSpeeds, ComputeStabilityThreshold; exudyn.plot.PlotCampbellDiagram; exudyn.analysis.modal: ComputeMAC, ComputeModalMasses, CheckMassOrthogonality, ComputeModalDampingMatrix, TrackModes; mbs.ComputeLinearizedMotion(computeEigenvectors=True). Both modules need SciPy.",
+  "resolvedInVersion": "1.14.165"
+}

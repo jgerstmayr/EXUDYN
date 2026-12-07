@@ -23,6 +23,8 @@ Functions have been implemented, if not otherwise mentioned, by Johannes Gerstma
 
 advancedUtilities
 analysis.nonlinear
+analysis.modal
+analysis.rotordynamics
 artificialIntelligence
 basicUtilities
 beams

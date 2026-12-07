@@ -1443,6 +1443,7 @@ def ComputeLinearizedMotion(mbs,
                             tolerance = 1e-8,
                             differentiationStep = 1e-6,
                             autoAssemble = True,
+                            computeEigenvectors = False,
                             ) -> list:
     r"""compute the eigenvalues of the motion given by the initial state of mbs, linearized about it - a steady motion, e.g. a vehicle, a bicycle or a rolling disc at constant speed, also with constraints on velocity level (nonholonomic, e.g. ObjectJointRollingDisc), which ComputeLinearizedSystem and ComputeODE2Eigenvalues cannot linearize; the motion must have constant coordinate velocities and no accelerations, so rotations are given by nodes with Tait-Bryan angles (RotationRxyz) or rotation vectors rather than Euler parameters; the linearized equations follow from central differences of the residuals the solver evaluates: M ddq + D dq_t + K dq + C^T dlambda = 0 with K = -dF/dq + d(C^T lambda0)/dq including the reaction forces lambda0 of the motion, D = -dF/dq_t (gyroscopic terms), and the constraints dg/dq dq + dg/dq_t dq_t = 0 of each constraint at its own level; the reaction forces lambda0 follow by least squares from F = C^T lambda0, and a warning is given if the initial state is not a steady motion (accelerations) or does not fulfill the constraints; dense matrices with 4n evaluations of the residuals and 2n of the constraint Jacobian for n ODE2 coordinates, for small systems; needs scipy; the initial state of mbs is not changed
 
@@ -1454,9 +1455,10 @@ def ComputeLinearizedMotion(mbs,
         tolerance: relative tolerance of the singular values that decide the cyclic coordinates; 1e-4*tolerance for the zero eigenvalues of the steady motions; an eigenvalue larger than norm(A)/(sqrt(tolerance) norm(E)) of the system matrices A, E is counted as infinite (those of the constraints, which the central differences only approximate) and left out
         differentiationStep: the step of the central differences, absolute, in the units of the coordinates and velocities
         autoAssemble: if True: if mbs.systemIsConsistent=False (system is not assembled), call mbs.Assemble() first
+        computeEigenvectors: if True, data also holds 'eigenvectors', the eigenvectors of the ODE2 coordinates (complex, one column of unit norm per eigenvalue, in its order), e.g. for the mode tracking and the whirl of a Campbell diagram
 
     Returns:
-        :[ArrayLike, dict]: [eigenvalues, data]: the eigenvalues, a complex numpy array sorted by real part, then by imaginary part, and a dictionary data of the mass matrix 'M', stiffness 'K', damping 'D', the transposed constraint Jacobian 'CT', the derivatives 'Gq', 'Gv' of the constraints by the coordinates and the velocities, the reaction forces 'lambda0', the largest residuals 'steadyResidual' (of F - C^T lambda0) and 'constraintResidual', and the cyclic directions 'cyclicDirections' (orthonormal columns)
+        :[ArrayLike, dict]: [eigenvalues, data]: the eigenvalues, a complex numpy array sorted by real part, then by imaginary part, and a dictionary data of the mass matrix 'M', stiffness 'K', damping 'D', the transposed constraint Jacobian 'CT', the derivatives 'Gq', 'Gv' of the constraints by the coordinates and the velocities, the reaction forces 'lambda0', the largest residuals 'steadyResidual' (of F - C^T lambda0) and 'constraintResidual', the cyclic directions 'cyclicDirections' (orthonormal columns), and 'eigenvectors' with computeEigenvectors
 
     Note:
         the eigenvalues of the benchmark bicycle of Meijaard et al. 2007 over its speed are computed in the test model bicycleLinearizationTest; the cyclic coordinates of a holonomic system are those of a mechanism without stiffness; with leaveOutCyclicCoordinates=False they remain as zero eigenvalues
@@ -1567,13 +1569,19 @@ def ComputeLinearizedMotion(mbs,
             Y0 = U[:, len(sv)-k:]
             Q = scipy.linalg.null_space(Y0.T @ E)
             W = scipy.linalg.null_space(Y0.T)
-    [alpha, beta] = scipy.linalg.eigvals(W.T @ A @ Q, W.T @ E @ Q, homogeneous_eigvals=True)
+    if computeEigenvectors:
+        [[alpha, beta], vectors] = scipy.linalg.eig(W.T @ A @ Q, W.T @ E @ Q, homogeneous_eigvals=True)
+    else:
+        [alpha, beta] = scipy.linalg.eigvals(W.T @ A @ Q, W.T @ E @ Q, homogeneous_eigvals=True)
     largest = np.linalg.norm(A, 2)/(np.sqrt(tolerance)*np.linalg.norm(E, 2))
     finite = np.abs(beta)*largest > np.abs(alpha)
     values = alpha[finite]/beta[finite]
     scale = max(np.max(np.abs(values), initial=0.), 1e-300) #the real parts of a complex pair differ in the last digits
-    values = values[np.lexsort((values.imag, np.round(values.real/scale, 8)))]
-    return [values, data]
+    order = np.lexsort((values.imag, np.round(values.real/scale, 8)))
+    if computeEigenvectors: #the coordinates dq = T y of the states x = (y, dv, dlambda) = Q z
+        modes = T @ (Q @ vectors[:, finite][:, order])[:nr]
+        data['eigenvectors'] = modes/np.maximum(np.linalg.norm(modes, axis=0), 1e-300)
+    return [values[order], data]
 
 
 @extends(exudyn.MainSystem)

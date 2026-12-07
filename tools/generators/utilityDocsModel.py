@@ -98,6 +98,8 @@ fileDir = paths.pythonPackageDir
 filesParsed=[
              'advancedUtilities.py',
              'analysis/nonlinear.py',
+             'analysis/modal.py',
+             'analysis/rotordynamics.py',
              'artificialIntelligence.py',
              'basicUtilities.py',
              'beams.py',

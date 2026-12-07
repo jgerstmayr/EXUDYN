@@ -25,7 +25,7 @@ import exudyn.cMath as cMath #the math functions of the C++ code, the same bits 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
     'StorePlotWindowGeometry', 'PlotWindowGeometries', 'listMarkerStyles', 'listMarkerStylesFilled',
-    'componentNorm', 'ParseOutputFileHeader', 'PlotSensorDefaults', 'PlotSensor', 'PlotFFT',
+    'componentNorm', 'ParseOutputFileHeader', 'PlotSensorDefaults', 'PlotSensor', 'PlotFFT', 'PlotCampbellDiagram',
     'FileStripSpaces', 'DataArrayFromSensorList', 'PlotImage',
     ]
 
@@ -974,6 +974,64 @@ def PlotFFT(frequency, data,
     if not UIWindowSuppressed('Plots', 'PlotFFT'):
         plt.show()
 
+    return plt
+
+def PlotCampbellDiagram(campbellDiagram, orders=(1,), speedUnit='rpm', showDamping=False, figureName='',
+                        fileName='', closeAll=False):
+    """the Campbell diagram of ComputeCampbellDiagram of exudyn.analysis.rotordynamics: the eigenfrequencies over the
+    speed, with the order lines f = order*speed/(2 pi); a forward whirl solid, a backward whirl dashed, an undecided one
+    dotted
+
+    Args:
+        campbellDiagram: the dict of ComputeCampbellDiagram
+        orders: the orders of the order lines, e.g. [1, 2]; [] for none
+        speedUnit: the unit of the speed axis, 'rpm', 'Hz' or 'rad/s'
+        showDamping: if True, a second panel below with the damping ratios
+        figureName: the name of the figure; '' for a new one
+        fileName: if not '', the plot is saved to this file
+        closeAll: if True, all figures are closed first
+
+    Returns:
+        the matplotlib.pyplot module (plt)
+    """
+    import matplotlib.pyplot as plt
+    factors = {'rpm': 60/(2*np.pi), 'Hz': 1/(2*np.pi), 'rad/s': 1.}
+    if speedUnit not in factors:
+        raise ValueError("PlotCampbellDiagram: speedUnit must be 'rpm', 'Hz' or 'rad/s'")
+    if closeAll:
+        plt.close('all')
+    speeds = np.asarray(campbellDiagram['speeds'])
+    x = speeds*factors[speedUnit]
+    frequencies = campbellDiagram['frequenciesHz']
+    whirl = campbellDiagram['whirl']
+    fig = plt.figure(figureName) if figureName else plt.figure()
+    axes = fig.subplots(2, 1, sharex=True) if showDamping else [fig.subplots(1, 1)]
+    for i in range(frequencies.shape[1]):
+        color = 'C' + str(i % 10)
+        for (sense, style) in [(1, '-'), (-1, '--'), (0, ':')]:
+            y = np.where(whirl[:, i] == sense, frequencies[:, i], np.nan)
+            if not np.all(np.isnan(y)):
+                axes[0].plot(x, y, style, color=color)
+        if showDamping:
+            axes[1].plot(x, campbellDiagram['dampingRatios'][:, i], color=color)
+    for (j, order) in enumerate(orders): #gray, one line style per order
+        axes[0].plot(x, order*speeds/(2*np.pi), ['-', '-.', ':', (0, (5, 5))][j % 4], color='0.4', linewidth=0.8,
+                     label=str(order) + 'x')
+    if len(orders):
+        axes[0].legend()
+    axes[0].set_ylabel('frequency (Hz)')
+    axes[0].set_ylim(bottom=0, top=1.1*max(np.nanmax(frequencies, initial=0.), 1e-300))
+    axes[0].grid(True)
+    if showDamping:
+        axes[1].set_ylabel('damping ratio')
+        axes[1].grid(True)
+    axes[-1].set_xlabel('speed (' + speedUnit + ')')
+    fig.tight_layout()
+    if fileName != '':
+        CreateDirectoryForFile(fileName)
+        fig.savefig(fileName)
+    if not UIWindowSuppressed('Plots', 'PlotCampbellDiagram'):
+        plt.show()
     return plt
 
 def FileStripSpaces(filename, outputFilename, fileCommentChar='', removeDoubleChars=''):

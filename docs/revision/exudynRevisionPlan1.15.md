@@ -81,8 +81,9 @@ that they are cleaned up.
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py are built; RG15.7.5 (stress modes in C++), RG15.7.4.1 (the
    interface type per interface) in the decided order.
-2. **Rotordynamics** (analysisMethods.md, sections 4 and 7; RG13.18.5): the Campbell diagram, critical speeds and
-   the stability threshold for any mbs, with the modal tools of analysis.modal - independent of the FEM sub-steps.
+2. **Rotordynamics** (analysisMethods.md, section 7; RG13.18.5): the modal tools, the Campbell diagram, critical speeds
+   and threshold are built; #3937 (ComputeLinearizedMotion with a reduced FFRF body) and RG13.18.5.3 (the unbalance
+   response by harmonic balance) next.
 3. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 
@@ -121,7 +122,7 @@ when there is more time; RG14 is done by someone else.
 - **RG13** Advanced solvers
   - RG13.11 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
-  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (3 open sub-steps)
+  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (5 open sub-steps)
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
@@ -153,7 +154,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 7 | Advanced solvers |
+| RG13 | OPEN | 9 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 19 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1194,6 +1195,22 @@ docs/dev/design/analysisMethods.md: scope and line to solver.py, processing and 
 
 `exudyn.analysis.rotordynamics` for any rotor modelled in an mbs (rigid bodies, beams, reduced FEM bodies): the Campbell diagram from ComputeLinearizedMotion over the speed, critical speeds as crossings with the order lines, the stability threshold as a Hopf point of the steady rotation (analysis.nonlinear), the unbalance response by the frequency response or by harmonic balance for nonlinear bearings. Rotor models (shafts, disks, bearings) are no analysis and stay outside. The Campbell diagram of a FEMmodel lives in analysis.rotordynamics too, called by FEMmodel.ComputeCampbellDiagram (decision 8, maintainer 2026-12-07). Tests: a Laval rotor against its analytic critical speed and threshold of internal damping. 2026-12-06: designed in analysisMethods.md section 7; the order of its decision 11 needs sub-step 3 only for the linear unbalance response.
 
+##### **CLOSED_RG13.18.5.1** analysis.modal: ComputeMAC, ComputeModalMasses, CheckMassOrthogonality, ComputeModalDampingMatrix, TrackModes
+
+analysisMethods.md section 4 (decision 7: with RG13.18.5, which came first). #3936. Done 2026-12-07: the five functions on dense or sparse matrices, pytest test_analysisModal.py. [log](exudynRevisionLog1.15.md#rg13-18-5-1)
+
+##### **CLOSED_RG13.18.5.2** Campbell diagram with mode tracking and whirl, critical speeds, stability threshold, PlotCampbellDiagram
+
+analysisMethods.md 7.1-7.3. #3936. Done 2026-12-07: analysis.rotordynamics on ComputeLinearizedMotion (computeEigenvectors added), test model rotordynamicsTest.py (Jeffcott rotor against analytic eigenvalues, critical speed and threshold). [log](exudynRevisionLog1.15.md#rg13-18-5-2)
+
+##### **OPEN_RG13.18.5.3** ComputeUnbalanceResponse by harmonic balance, a nonlinear bearing
+
+analysisMethods.md 7.4 and decision 11: the unbalance as a body-fixed load over the speed by ContinuationOfHarmonicBalance; test: a cubic bearing spring against HarmonicBalance at single speeds. The linear unbalance response needs the state space of RG13.18.3 (not planned). S-M.
+
+##### **OPEN_RG13.18.5.4** Reduced flexible rotors in the Campbell diagram: the steady deformed state, #3937
+
+A spinning reduced FFRF body is no steady motion in its undeformed state (centrifugal loads): the steady state first (a static solve in the co-rotating frame, or the stiffening of FEMredesign.md R3/R4); #3937: ComputeLinearizedMotion fails with leaveOutSteadyMotions for a reduced FFRF body on a GenericJoint. Then FEMmodel.ComputeCampbellDiagram calls ComputeCampbellDiagram (decision 8). M.
+
 ## **OPEN_RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
 
 The composed recordings of a symbolic system evaluated as a fixed sequence of uniform array operations - numpy on the
@@ -1333,7 +1350,7 @@ FEMredesign.md L3. Needs RG15.7.1 (material per element set); S-M.
 
 #### **OPEN_RG15.7.6** The modal tools of exudyn.analysis.modal with their FEMmodel methods, the static check, a tested Campbell diagram, the sparse GetGyroscopicMatrix
 
-FEMredesign.md L9 and analysisMethods.md section 4 (decision 7: with this step or with RG13.18.5, whichever comes first). Uses FEM/linearAlgebra.py of RG15.7.4; S-M.
+FEMredesign.md L9; the modal tools of analysisMethods.md section 4 came with RG13.18.5.1 (decision 7), this step adds the FEMmodel methods that call them. Uses FEM/linearAlgebra.py of RG15.7.4; S-M.
 
 #3935 (found by RG15.7.4): the dense solver stores all eigenvalues, the sparse one those of the modes - a transition, as test models index into the dense list.
 

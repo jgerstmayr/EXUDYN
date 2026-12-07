@@ -406,6 +406,7 @@ def TestExamplesReferenceSolution():
         'masslessBodiesTest.py':-2.982326245562915, #new 2026-12-01: a massless link between joints, a massless point between springs, the errors of the explicit solvers (#3820)
         'constraintScalingStiffTest.py':-0.01320236354810185, #new 2026-12-04: the constraints of a clamped steel block scaled by the stiffness, static, generalized-alpha and Radau5, EigenSparse and EXUdense, linearSolver.scaleConstraints on and off (#3867)
         'solidFEMLinearStiffnessTest.py':0.000262839773101084, #2026-12-04: the constraints scaled by the stiffness of the coordinates in the implicit solvers (#3867), before 0.00026283977315694207; new 2026-12-03: ObjectSolidFEM with linearKinematics and a linear material, the element matrices computed once, against single elements and numericalJacobian (#3857)
+        'rotordynamicsTest.py':19.236361005147117, #new 2026-12-07: Campbell diagram, critical speed and stability threshold of a Jeffcott rotor, exudyn.analysis.rotordynamics (#3936)
         'femModelSetsTest.py':3.461471624709381, #new 2026-12-07: named node, element and surface sets of the FEMmodel, the material per element set (#3930)
         'femInterfaceLegacyTest.py':58.58775788668843, #new 2026-12-07: the deprecated FEMinterface gives the results of FEMmodel with the earlier names and arguments, warns once and is counted (#3929)
         'libraryDeprecationTest.py':4, #new 2026-10-03: a deprecated function and argument of the Python library warn once per session at the user's line and are counted (#2807)
