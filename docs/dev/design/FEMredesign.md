@@ -15,8 +15,8 @@ what it builds on, its function interface, and a triage. What is built is descri
 The analysis of nonlinear dynamics (bifurcation diagrams, Lyapunov exponents, continuation) is a separate note,
 [nonlinearDynamicsTools.md](nonlinearDynamicsTools.md). The modal tools on matrices (MAC, effective masses, modal
 damping, mode tracking) and the rotordynamics of any model are designed for `exudyn.analysis` in
-[analysisMethods.md](analysisMethods.md). Checked against the code on 2026-12-07; the order of the sub-steps of
-RG15.3 is proposed in section 7.
+[analysisMethods.md](analysisMethods.md). Checked against the code on 2026-12-07; the sub-steps are those of
+RG15.7, in the order of section 7.
 
 The new functions live in the class `FEMmodel`, which takes the place of `FEMinterface`. `FEMinterface` becomes its
 deprecated subclass, with the old names and arguments (L0, maintainer 2026-12-07). The data and the files stay the
@@ -1003,29 +1003,28 @@ documentation.
 3. R2, R0, R1, R3, R4 - the first visible result: the spin-up beam and the rotor stiffening - then R5 and R6.
 4. N1, N2, a Python prototype, N3, then N4 and N5.
 
-**The sub-steps proposed for RG15.3 (tiers 1 and 2), in this order.** The small steps that others build on come
-first; each is one commit with its test and documentation. Sub-step 0 comes before all others: every later step is
-written for `FEMmodel` only. The decisions each needs are those of section 8; P1, P2 and P4 belong to RG15.3, P5-P11
-to RG16.14.
+**The sub-steps of tiers 1 and 2, in this order** (decided 2026-12-07; the plan steps RG15.3.3 and RG15.7.x). The
+small steps that others build on come first; each is one commit with its test and documentation. `FEMmodel` came
+before all others: every later step is written for it only. The decisions each needs are those of section 8; P1, P2
+and P4 are decided, P5-P11 belong to RG16.14.
 
-| # | sub-step | WP | needs | effort |
+| step | sub-step | WP | needs | effort |
 |---|---|---|---|---|
-| 0 | The class `FEMmodel`; `FEMinterface` its deprecated subclass with the old signatures; the conventions of section 1.4; the models, examples and manual migrated | L0, L10 | - | M (done 2026-12-07, #3929) |
-| 1 | The data of the `FEMmodel`: `surfaceSets`, `GetNodeSet`/`GetElementSet` and set operations, the material per element set, the Position check | L5 | - | S |
-| 2 | Node selection and surface weights vectorized, `GetNodesInBox` | L2 | - | S |
-| 3 | `AddObjectFFRFreducedOrder` through the code of `CreateFFRFReducedOrderObject`, its signature kept | L6 | - | S |
-| 4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization in `FEM/linearAlgebra.py` (P4), a fixed start vector, the 400 lines split | L1 | P2 | M |
-| 5 | Stress modes from the element kernel in C++, `ComputePostProcessingModes(backend=...)` | L3 | 1 | S-M |
-| 6 | The modal tools of `exudyn.analysis.modal` and their `FEMmodel` methods, the static check, a tested Campbell diagram, the sparse `GetGyroscopicMatrix` | L9 | analysisMethods.md decision 7 | S-M |
-| 7 | NGsolve as a backend, the `...NGsolve` functions as wrappers | L7 | P1, 4, 5 | M |
-| - | the timings of L4 and L8, then L8 with RG5.9 | L4, L8 | P4 | S, M |
-| - | the `KirchhoffMaterial` warning, when the material items cover the regions of the NGsolve import | L11 | - | S |
-| 8 | The Abaqus parser completed, gmsh, Ansys `.cdb` and Matrix Market | S1, S2 | 1 | M |
-| 9 | NGsolve-free sister examples of the CMS tutorials | S3 | 8 | S |
-| 10 | Merged meshes and surface ties | S4 | 1 | M |
-| 11 | Mesh tools, one at a time | S6 | 1 | S each |
-
-S5 (inertia relief, free-interface bases, the mean-axis frame) follows sub-step 4 once P5 is decided with RG16.14.
+| RG15.3.3 | The class `FEMmodel`; `FEMinterface` its deprecated subclass with the old signatures; the conventions of section 1.4; the models, examples and manual migrated | L0, L10 | - | M (done 2026-12-07, #3929) |
+| RG15.7.1 | The data of the `FEMmodel`: `surfaceSets`, `GetNodeSet`/`GetElementSet` and set operations, the material per element set, the Position check | L5 | - | S |
+| RG15.7.2 | Node selection and surface weights vectorized, `GetNodesInBox` | L2 | - | S |
+| RG15.7.3 | `AddObjectFFRFreducedOrder` through the code of `CreateFFRFReducedOrderObject`, its signature kept | L6 | - | S |
+| RG15.7.4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization in `FEM/linearAlgebra.py` (P4), a fixed start vector, the 400 lines split | L1 | P2 | M |
+| RG15.7.5 | Stress modes from the element kernel in C++, `ComputePostProcessingModes(backend=...)` | L3 | RG15.7.1 | S-M |
+| RG15.7.6 | The modal tools of `exudyn.analysis.modal` and their `FEMmodel` methods, the static check, a tested Campbell diagram, the sparse `GetGyroscopicMatrix` | L9 | analysisMethods.md decision 7 | S-M |
+| RG15.7.7 | NGsolve as a backend, the `...NGsolve` functions as wrappers | L7 | P1, RG15.7.4, RG15.7.5 | M |
+| RG15.7.8 | the timings of L4 and L8, then L8 with RG5.9 | L4, L8 | P4, RG15.7.4 | S, M |
+| RG15.7.9 | the `KirchhoffMaterial` warning, when the material items cover the regions of the NGsolve import | L11 | - | S |
+| RG15.7.10 | The Abaqus parser completed, gmsh, Ansys `.cdb` and Matrix Market | S1, S2 | RG15.7.1 | M |
+| RG15.7.11 | NGsolve-free sister examples of the CMS tutorials | S3 | RG15.7.10 | S |
+| RG15.7.12 | Merged meshes and surface ties | S4 | RG15.7.1 | M |
+| RG15.7.13 | Mesh tools, one at a time | S6 | RG15.7.1 | S each |
+| RG15.7.14 | Inertia relief, free-interface bases, the mean-axis frame | S5 | RG15.7.4, P5 of RG16.14 | M |
 
 ---
 

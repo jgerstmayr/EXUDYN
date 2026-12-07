@@ -78,9 +78,11 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.3): sub-step 0 (FEMmodel) is done;
-   then L5, L2, L6, L1 in the decided order.
-2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
+1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel is built;
+   RG15.7.1 (the data of the FEMmodel), RG15.7.2, RG15.7.3, RG15.7.4 in the decided order.
+2. **Rotordynamics** (analysisMethods.md, sections 4 and 7; RG13.18.5): the Campbell diagram, critical speeds and
+   the stability threshold for any mbs, with the modal tools of analysis.modal - independent of the FEM sub-steps.
+3. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
@@ -125,7 +127,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.3 The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (14 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.14 The open decisions of docs/dev/design/FEMredesign.md (section 8, P5-P11) taken by the maintainer
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
@@ -153,7 +155,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 7 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 1 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 15 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1245,9 +1247,11 @@ Done 2026-12-05 (agent): the temperatures of ObjectSolidFEM as a NodeGenericODE1
 
 Done 2026-12-05: the default, constrainODE1Coordinates=True, failed on ODE1 equations with a right-hand side (its residual y - y0 was overwritten by the ODE1 RHS) and now holds the coordinates; False solves the steady state; the warning removed, the setting describes both; staticSolverODE1Test.py. [log](exudynRevisionLog1.15.md#rg15-2-1)
 
-### **OPEN_RG15.3** The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
+### **CLOSED_RG15.3** The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
 
-FEMredesign.md, tiers 1 and 2 (sections 2 and 3, work packages L1-L11 and S1-S6): the linear CMS chain first (maintainer 2026-12-05), then the mesh sources, ties and the free-interface bases with the mean-axis frame (S5). The matrices are the seam of the three paths, NGsolve a backend (section 1). 2026-12-05: nonlinearFFRF.md merged into FEMredesign.md, checked against the code, with a triage and the proposed decisions P1-P11 (section 8). Sub-steps after the decisions. 2026-12-07: the order of twelve sub-steps of tiers 1 and 2 proposed (FEMredesign.md section 7, small foundations first: L5, L2, L6, L1, L3, L9, L7, L10, then S1/S2, S3, S4, S6; S5 after P5 of RG16.14); the note checked against the code again. Maintainer 2026-12-07: FEMinterface deprecated as a whole - the new class FEMmodel, FEMinterface its subclass with the old signatures in one file, removed in 2031 (L0, the new sub-step 0; L10 and P3 merged into it); deprecations last four years (D20). Maintainer 2026-12-07: P1-P4 decided (P4: one place for the sparse linear algebra of exudyn.FEM, FEM/linearAlgebra.py, from L1 on) and the order of the sub-steps 0-11; methods for larger systems require scipy, the dense path is that of the tests. Sub-step 0 done 2026-12-07 (RG15.3.3). Next: sub-step 1, L5 (the data of the FEMmodel).
+FEMredesign.md, tiers 1 and 2: checked against the code, nonlinearFFRF.md merged into it, triaged (2026-12-05); the order of the sub-steps proposed (section 7) and decided by the maintainer 2026-12-07 with P1-P4 (section 8), FEMinterface deprecated as a whole (L0, D20); RG15.3.1-RG15.3.3 done, FEMmodel built.
+
+Closed 2026-12-07 (maintainer): the sub-steps of the redesign continue as RG15.7.1-RG15.7.14.
 
 #### **CLOSED_RG15.3.1** ComputeHurtyCraigBamptonModes with noStaticModes
 
@@ -1261,7 +1265,7 @@ Done 2026-12-05: noStaticModes gives the eigen modes of the inner nodes with the
 
 Done 2026-12-05: fem.interfaces in GetDictionary, SaveToFile and LoadFromFile (NPZ, PKL, HDF5), optional for the files of older versions; hurtyCraigBamptonModesTest.py. [log](exudynRevisionLog1.15.md#rg15-3-1)
 
-#### **CLOSED_RG15.3.3** Sub-step 0: the class FEMmodel; FEMinterface its deprecated subclass with the earlier signatures
+#### **CLOSED_RG15.3.3** The class FEMmodel; FEMinterface its deprecated subclass with the earlier signatures
 
 #3929, FEMredesign.md L0 (maintainer 2026-12-07: B2, the name FEMmodel, four years; a deprecation is tested in a test model until it is removed).
 
@@ -1290,6 +1294,66 @@ Done 2026-12-03: no flag - a material without history and user law takes the con
 #### **CLOSED_RG15.6.1** contactFlexibleHalfPipe.py computes its half-pipe as ObjectSolidFEM with linearKinematics and shows its stresses
 
 #3864. Maintainer 2026-12-03: yes, use ObjectSolidFEM. Done 2026-12-03: the same results to 1e-13, 2.6 times faster, the von Mises stress as contour. [log](exudynRevisionLog1.15.md#rg15-6-1)
+
+### **OPEN_RG15.7** The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases
+
+docs/dev/design/FEMredesign.md, sections 2, 3 and 7; continues RG15.3, which checked the note, took the decisions P1-P4 (section 8) and built FEMmodel (RG15.3.3). The sub-steps in the order decided by the maintainer 2026-12-07, small foundations first; each one commit with its test model and documentation, written for FEMmodel only. P5-P11 belong to RG16.14.
+
+#### **OPEN_RG15.7.1** The data of the FEMmodel: surfaceSets, GetNodeSet and GetElementSet with set operations, the material per element set in metaData, the Position check
+
+FEMredesign.md L5. Needs nothing; S.
+
+#### **OPEN_RG15.7.2** Node selection and surface weights vectorized with numpy, GetNodesInBox included
+
+FEMredesign.md L2. Needs nothing; S.
+
+#### **OPEN_RG15.7.3** AddObjectFFRFreducedOrder through the code of CreateFFRFReducedOrderObject, its signature kept
+
+FEMredesign.md L6. Needs nothing; S.
+
+#### **OPEN_RG15.7.4** Hurty-Craig-Bampton modes on interface dicts: sparse constraint rows, one factorization in FEM/linearAlgebra.py, a fixed start vector, the function split
+
+FEMredesign.md L1, with P2 (the interface type per interface) and P4 (FEM/linearAlgebra.py). M.
+
+#### **OPEN_RG15.7.5** Stress modes from the element kernel in C++: ComputePostProcessingModes(backend=...)
+
+FEMredesign.md L3. Needs RG15.7.1 (material per element set); S-M.
+
+#### **OPEN_RG15.7.6** The modal tools of exudyn.analysis.modal with their FEMmodel methods, the static check, a tested Campbell diagram, the sparse GetGyroscopicMatrix
+
+FEMredesign.md L9 and analysisMethods.md section 4 (decision 7: with this step or with RG13.18.5, whichever comes first). Uses FEM/linearAlgebra.py of RG15.7.4; S-M.
+
+#### **OPEN_RG15.7.7** NGsolve as a backend of the FEMmodel functions (backend='ngsolve'), the ...NGsolve functions as wrappers
+
+FEMredesign.md L7 (P1). Needs RG15.7.4 and RG15.7.5; M.
+
+#### **OPEN_RG15.7.8** The surface extraction and the sparse factorization timed; a common SparseFactorization with RG5.9 if the timing asks
+
+FEMredesign.md L4 and L8. Needs RG15.7.4; S, M.
+
+#### **OPEN_RG15.7.9** KirchhoffMaterial deprecated once the material items cover the regions of the NGsolve import
+
+FEMredesign.md L11. S.
+
+#### **OPEN_RG15.7.10** Mesh import: the Abaqus parser completed, gmsh, Ansys .cdb and Matrix Market
+
+FEMredesign.md S1 and S2. Needs RG15.7.1; M.
+
+#### **OPEN_RG15.7.11** NGsolve-free sister examples of the CMS tutorials, from imported meshes
+
+FEMredesign.md S3. Needs RG15.7.10; S.
+
+#### **OPEN_RG15.7.12** Merged meshes and surface ties: MergeCoincidentNodes, Merge, TieSurfaces
+
+FEMredesign.md S4. Needs RG15.7.1; M.
+
+#### **OPEN_RG15.7.13** Mesh tools, one at a time
+
+FEMredesign.md S6. Needs RG15.7.1; S each.
+
+#### **OPEN_RG15.7.14** Inertia relief and free-interface modes with the mean-axis frame: ComputeInertiaReliefModes first, ComputeFreeInterfaceModes, CheckMeanAxisConditions
+
+FEMredesign.md S5. Needs RG15.7.4 and the decision P5 of RG16.14; M.
 
 ## **OPEN_RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
 

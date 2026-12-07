@@ -8,7 +8,7 @@ checked before anything is implemented.
 | part | state | plan |
 |---|---|---|
 | section 3, `analysis.nonlinear` | exists (RG13.17, renamed from `exudyn.nonlinearDynamics` by RG13.18.1); its methods in [nonlinearDynamicsTools.md](nonlinearDynamicsTools.md) | done |
-| section 4, `analysis.modal` | designed; taken over from FEMredesign.md L9 | with L9 (sub-step 6 of RG15.3) or with RG13.18.5, whichever comes first (decision 7) |
+| section 4, `analysis.modal` | designed; taken over from FEMredesign.md L9 | with L9 (RG15.7.6) or with RG13.18.5, whichever comes first (decision 7) |
 | section 5, `analysis.linear` | designed, **not planned**: started only when the maintainer decides | RG13.18.3 |
 | section 6, `analysis.comfort` | designed, **not planned**: started only when the maintainer decides | RG13.18.4 |
 | section 7, rotordynamics | designed | RG13.18.5 |
@@ -619,6 +619,6 @@ Decided by the maintainer on 2026-12-07; the last column is the decision.
 
 - **RG13.18.1** - the rename, done 2026-12-06.
 - **RG13.18.2** - this note; closed with the decisions of section 10 (2026-12-07).
-- **Modal tools** (section 4) - sub-step 6 of RG15.3, with L9, unless RG13.18.5 comes first (decision 7).
+- **Modal tools** (section 4) - RG15.7.6, with L9, unless RG13.18.5 comes first (decision 7).
 - **RG13.18.3, RG13.18.4** - designed here, not planned; started only when the maintainer decides.
 - **RG13.18.5** - rotordynamics, in the order of decision 11.
