@@ -1,0 +1,17 @@
+{
+  "number": 3932,
+  "title": "FEMmodel: node selection and surface weights computed for all nodes at once",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "FEMredesign.md L2: GetNodeAtPoint, GetNodesInPlane, GetNodesInBox, GetNodesOnCylinder, GetNodesOnLine, GetNodesOnCircle and GetNodeWeightsFromSurfaceAreas loop over every node or triangle in Python; computed with numpy for all nodes at once, with the same selected nodes and the same weights to the bit (the candidates near the tolerance checked by the test of the single node). GetNodesOnLine ignores its tolerance (it passes 1e-5).",
+  "dateRaised": "2026-12-07",
+  "deadline": "2027-06-05",
+  "dateResolved": "2026-12-07 16:08",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/mesh.py",
+  "releaseNotes": "GetNodeAtPoint, GetNodesInPlane, GetNodesInBox, GetNodesOnCylinder, GetNodesOnLine, GetNodesOnCircle and GetNodeWeightsFromSurfaceAreas of FEMmodel compute for all nodes at once with numpy and select the same nodes and weights to the bit; on 10^6 nodes a plane takes 0.02 s instead of 1.5 s. GetNodesOnLine takes its tolerance, which it ignored. Checked against the test of single nodes in femModelSetsTest.py. Resolved by revision1.15 step RG15.7.2.",
+  "resolvedInVersion": "1.14.161"
+}

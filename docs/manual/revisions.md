@@ -262,6 +262,18 @@ The development versions after 1.14.6, which lead to 1.15.
   on a smooth mesh with large steps has no force peaks at the edges, and the results with large steps change a little.
   The search over the patches after a step reaches twice the contact radius, and a rope over a meshed drum is about
   three times faster. `mbs.GetMarkerSurfaceOutput` returns the `neighbours` of a patch.
+- **Named sets and materials of a `FEMmodel`** (#3930): `AddNodeSet`, `AddElementSet` and `AddSurfaceSet` (element
+  faces as `[element, face]`, the form of `pressureFaces` of `ObjectSolidFEM`), `GetNodeSet`, `GetElementSet`,
+  `GetSurfaceSet`, and `CombineSets` for their union, intersection or difference; the surface sets are saved with the
+  file. `SetMaterial(material, elementSet)` stores the material of the mesh or of an element set in `metaData`, and
+  `ComputeMassAndStiffnessMatrices()` and `CreateSolidFEM(mbs, fem)` take it when they are given none.
+  `CMSObjectComputeNorm` also takes an `ObjectSolidFEM`. `mbs.CreateFFRFReducedOrderObject` adds markers for the
+  boundary node sets only, so that further node sets no longer mix up the names of its markers
+  ([femModelSetsTest.py](../../python/TestModels/femModelSetsTest.py)).
+- **Faster node selection** (#3932): `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnCylinder`, `GetNodesOnLine`,
+  `GetNodesOnCircle`, `GetNodeAtPoint` and `GetNodeWeightsFromSurfaceAreas` of a `FEMmodel` compute for all nodes at
+  once - on 10^6 nodes a plane in 0.02 s instead of 1.5 s -, with the same nodes and weights;
+  `GetNodesOnLine` takes its `tolerance`, which it ignored.
 - **`FEMmodel.GetEmbeddedPoint(point)`** (#2980) gives the nodes of the tetrahedron that contains a point of the
   mesh and the shape functions there, as `meshNodeNumbers` and `weightingFactors` of `MarkerSuperElementPosition`: a
   sensor, a load or a joint at a point inside a flexible body.

@@ -96,19 +96,28 @@ class _MeshMixin:
                             boundaryWeightsList += [nodeSet['NodeWeights']]
         return [boundaryNodesList, boundaryWeightsList]
 
+    def _NodePositions(self, caller):
+        """the node positions as an array of float, one row per node; the mesh has only Position nodes"""
+        if len(self.nodes) != 1 or 'Position' not in self.nodes:
+            raise ValueError('FEMmodel.' + caller + ': only Position type nodes allowed')
+        return np.asarray(self.nodes['Position'], dtype=float).reshape(-1, 3)
+
+    @staticmethod
+    def _Candidates(distance, tolerance, positions):
+        """the nodes whose distance, computed for all nodes at once, is within tolerance plus a margin of rounding; each
+        is then checked by the expression of the single node, so that the vectorized search selects the same nodes"""
+        margin = tolerance + 1e-12*(1. + np.max(np.abs(positions), initial=0.))
+        return np.nonzero(distance <= margin)[0]
+
     def GetNodeAtPoint(self, point, tolerance = 1e-5, raiseException = True):
         """get node number for node at given point, e.g. p=[0.1,0.5,-0.2], using a tolerance (+/-) if coordinates are available only with reduced accuracy
         if not found, it returns an invalid index
         """
-        cnt = 0
-        if len(self.nodes) != 1 or 'Position' not in self.nodes:
-            raise ValueError('FEMmodel.GetNodeAtPoint: only Position type nodes allowed')
-        for nodeTypeName in self.nodes:
-            for nodePoint in self.nodes[nodeTypeName]:
-                if abs(nodePoint - point).max() <= tolerance:
-                    return cnt #this holds the node number
-                cnt+=1
-        
+        positions = self._NodePositions('GetNodeAtPoint')
+        found = np.nonzero(np.max(np.abs(positions - np.asarray(point, dtype=float)), axis=1, initial=0.) <= tolerance)[0]
+        if len(found) != 0:
+            return int(found[0]) #the first node within the tolerance
+
         if raiseException:
             raise ValueError("ERROR: GetNodeAtPoint: node point not found!")
         return -1 #invalid index, only if no exception raised
@@ -117,16 +126,12 @@ class _MeshMixin:
         """get node numbers in plane defined by point p and (normalized) normal vector n using a tolerance for the distance to the plane
         if not found, it returns an empty list
         """
-        cnt = 0
-        nodeList=[]
-        if len(self.nodes) != 1 or 'Position' not in self.nodes:
-            raise ValueError('FEMmodel.GetNodesInPlane: only Position type nodes allowed')
-        for nodeTypeName in self.nodes:
-            for nodePoint in self.nodes[nodeTypeName]:
-                if abs(np.dot(nodePoint - point, normal)) <= tolerance:
-                    nodeList += [cnt]
-                cnt+=1
-        return nodeList
+        positions = self._NodePositions('GetNodesInPlane')
+        (point, normal) = (np.asarray(point, dtype=float), np.asarray(normal, dtype=float))
+        d = positions - point
+        distance = np.abs(d[:, 0]*normal[0] + d[:, 1]*normal[1] + d[:, 2]*normal[2])
+        return [int(i) for i in self._Candidates(distance, tolerance, positions)
+                if abs(np.dot(positions[i] - point, normal)) <= tolerance]
 
     def GetNodesInBox(self, pMin, pMax):
         """get node numbers in cube, given by pMin and pMax, containing the minimum and maximum x, y, and z coordinates
@@ -137,69 +142,58 @@ class _MeshMixin:
         Example:
             nList = GetNodesInBox([-1,-0.2,0],[1,0.5,0.5])
         """
-        cnt = 0
-        nodeList=[]
-        if len(self.nodes) != 1 or 'Position' not in self.nodes:
-            raise ValueError('FEMmodel.GetNodesInBox: only Position type nodes allowed')
-        for nodeTypeName in self.nodes:
-            for nodePoint in self.nodes[nodeTypeName]:
-                if (nodePoint[0] >= pMin[0] and nodePoint[0] <= pMax[0] and
-                    nodePoint[1] >= pMin[1] and nodePoint[1] <= pMax[1] and
-                    nodePoint[2] >= pMin[2] and nodePoint[2] <= pMax[2]):
-                    nodeList += [cnt]
-                cnt+=1
-        return nodeList
+        positions = self._NodePositions('GetNodesInBox')
+        inside = np.all((positions >= np.asarray(pMin, dtype=float)) & (positions <= np.asarray(pMax, dtype=float)), axis=1)
+        return [int(i) for i in np.nonzero(inside)[0]]
 
     def GetNodesOnLine(self, p1, p2, tolerance=1e-5):
         """get node numbers lying on line defined by points p1 and p2 and tolerance, which is accepted for points slightly outside the surface
         """
-        return self.GetNodesOnCylinder(p1, p2, radius=0, tolerance=1e-5)
+        return self.GetNodesOnCylinder(p1, p2, radius=0, tolerance=tolerance)
 
     def GetNodesOnCylinder(self, p1, p2, radius, tolerance=1e-5):
         """get node numbers lying on cylinder surface; cylinder defined by cylinder axes (points p1 and p2),
         cylinder radius and tolerance, which is accepted for points slightly outside the surface
         if not found, it returns an empty list
         """
-        cnt = 0
-        v0 = np.array(p2) - np.array(p1)
+        positions = self._NodePositions('GetNodesOnCylinder')
+        p1 = np.asarray(p1, dtype=float)
+        v0 = np.asarray(p2, dtype=float) - p1
         lAxis = cMath.norm(v0)
         if lAxis != 0:
             v0 = v0/lAxis
-            
-        nodeList=[]
-        if len(self.nodes) != 1 or 'Position' not in self.nodes:
-            raise ValueError('FEMmodel.GetNodesOnCylinder: only Position type nodes allowed')
 
-        for nodeTypeName in self.nodes:
-            for nodePoint in self.nodes[nodeTypeName]:
-                p = np.array(nodePoint)
-                v1 = p-p1
-                s = v0 @ v1
-                
-                if s <= lAxis+tolerance and s >= -tolerance:
-                    pp = p1 + s*v0 #projected point
-                    r = cMath.norm(p-pp) #shortest distance to axis
-                    if abs(r-radius) <= tolerance:
-                        nodeList += [cnt]
-                cnt+=1
-        return nodeList
+        def OnCylinder(p): #the test of one node
+            v1 = p-p1
+            s = v0 @ v1
+            if s <= lAxis+tolerance and s >= -tolerance:
+                pp = p1 + s*v0 #projected point
+                r = cMath.norm(p-pp) #shortest distance to axis
+                return abs(r-radius) <= tolerance
+            return False
+
+        d = positions - p1
+        s = d[:, 0]*v0[0] + d[:, 1]*v0[1] + d[:, 2]*v0[2]
+        q = d - s[:, None]*v0
+        distance = np.maximum(np.abs(np.sqrt(q[:, 0]**2 + q[:, 1]**2 + q[:, 2]**2) - radius),
+                              np.maximum(s - lAxis, -s))
+        return [int(i) for i in self._Candidates(distance, tolerance, positions) if OnCylinder(positions[i])]
 
     def GetNodesOnCircle(self, point, normal, r, tolerance = 1e-5):
         """get node numbers lying on a circle, by point p, (normalized) normal vector n (which is the axis of the circle) and radius r
         using a tolerance for the distance to the plane
         if not found, it returns an empty list
         """
-        cnt = 0
-        nodeList=[]
-        if len(self.nodes) != 1 or 'Position' not in self.nodes:
-            raise ValueError('FEMmodel.GetNodesOnCircle: only Position type nodes allowed')
-        for nodeTypeName in self.nodes:
-            for nodePoint in self.nodes[nodeTypeName]:
-                if abs(np.dot(nodePoint - point, normal)) <= tolerance:
-                    if abs(np.dot(nodePoint - point, nodePoint - point) - r**2) <= tolerance**2:
-                        nodeList += [cnt]
-                cnt+=1
-        return nodeList
+        positions = self._NodePositions('GetNodesOnCircle')
+        (point, normal) = (np.asarray(point, dtype=float), np.asarray(normal, dtype=float))
+        d = positions - point
+        distance = np.abs(d[:, 0]*normal[0] + d[:, 1]*normal[1] + d[:, 2]*normal[2])
+        squared = np.abs(d[:, 0]**2 + d[:, 1]**2 + d[:, 2]**2 - r**2)
+        candidates = np.intersect1d(self._Candidates(distance, tolerance, positions),
+                                    self._Candidates(squared, tolerance**2, positions))
+        return [int(i) for i in candidates
+                if abs(np.dot(positions[i] - point, normal)) <= tolerance
+                and abs(np.dot(positions[i] - point, positions[i] - point) - r**2) <= tolerance**2]
 
 
     def GetNodeWeightsFromSurfaceAreas(self, nodeList, normalizeWeights=True):
@@ -246,13 +240,14 @@ class _MeshMixin:
         localSurfaceAreas = []
         localSurfaceTrigs = []
         weights = np.zeros(len(nodeList))
-        for trig in trigList: #if all nodes are on surface, also trig is on surface ... (except rare events, which are not considered)
-            if all(globalToLocal[k] != -1 for k in trig): #-1: the node is not in nodeList
-                localSurfaceTrigs += [trig]
-                A = ComputeTriangleArea(femNodes[trig[0]], femNodes[trig[1]], femNodes[trig[2]]) #always positive
-                localSurfaceAreas += [A]
-                for (k, fraction) in zip(trig, nodeFractions):
-                    weights[globalToLocal[k]] += A*fraction
+        trigArray = np.asarray(trigList, dtype=int).reshape(-1, nodesPerTrig)
+        onSurface = np.all(globalToLocal[trigArray] != -1, axis=1) #-1: the node is not in nodeList
+        for trig in trigArray[onSurface]: #if all nodes are on surface, also trig is on surface ... (except rare events, which are not considered)
+            localSurfaceTrigs += [trig]
+            A = ComputeTriangleArea(femNodes[trig[0]], femNodes[trig[1]], femNodes[trig[2]]) #always positive
+            localSurfaceAreas += [A]
+            for (k, fraction) in zip(trig, nodeFractions):
+                weights[globalToLocal[k]] += A*fraction
                     
         
         totalArea = sum(localSurfaceAreas)

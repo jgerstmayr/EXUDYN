@@ -12,7 +12,7 @@ two ways to add a reduced body. For whoever adds a function to the package; the 
 | file | contents |
 |---|---|
 | `__init__.py` | the check of SciPy, the star imports of the topic files, `__all__` as a literal (for the type checkers), `nonlinear` as a submodule |
-| `FEMcore.py` | `FEMmodel(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin)`: `__init__` with all data members, `GetDictionary`/`SetWithDictionary`, `SaveToFile`/`LoadFromFile`, `GetMassMatrix`, `GetStiffnessMatrix`, the scaling, node masses and supports, `NumberOfNodes`, `GetNodePositions...`, `GetRigidBodyInertia`, `CreateLinearFEMObjectGenericODE2` |
+| `FEMcore.py` | `FEMmodel(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin)`: `__init__` with all data members, `GetDictionary`/`SetWithDictionary` (checks the one `Position` node list), `SaveToFile`/`LoadFromFile`, the named sets (`Add...Set`, `Get...Set`, `CombineSets`), the materials per element set in `metaData` (`SetMaterial`, `GetMaterial`), `GetMassMatrix`, `GetStiffnessMatrix`, the scaling, node masses and supports, `NumberOfNodes`, `GetNodePositions...`, `GetRigidBodyInertia`, `CreateLinearFEMObjectGenericODE2` |
 | `mesh.py` | `_MeshMixin`: node selection (`GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnLine`, `GetNodesOnCylinder`, `GetNodesOnCircle`), node weights, surfaces (`GetSurfaceTriangles`, `GetSurfaceTriangles6`, `VolumeToSurfaceElements`), `CreateTetrahedralBlockMesh`, `GetSolidElements`, `GetSolidElementFaces`; `_SolidElementsSurface`, `_ConvertHexToTrigs`, `_ConvertTetToTrigs` |
 | `misc.py` | `SparseTripletsToScipySparseCSR`, `CompressedRowSparseToDenseMatrix`, the private sparse and file-mode helpers; numpy, SciPy and exudyn only |
 | `importers.py` | `_ImportMixin` (Abaqus `.inp` and matrices, Ansys exports) and the low-level Ansys readers |
@@ -123,7 +123,7 @@ simple way to extend the reduced body, which the community uses - is the functio
 | D5 | `KirchhoffMaterial` keeps its name and lives in `ngsolveInterface.py`; every function also takes material items. |
 | D6 | The user-function path of the reduced-order FFRF and `CreateNonlinearFEMObjectGenericODE2NGsolve` are kept: the latter is the starting point of NGsolve-based implementations, `ObjectSolidFEM` the C++ way. |
 | D7 | No dependency added for the importers: the formats are read by parsers of the package; no `meshio`, `gmsh` or `pypardiso`. |
-| D8 | No `rotordynamics.py`: the gyroscopic matrix and the Campbell diagram stay in `CMS.py`. |
+| D8 | No `rotordynamics.py` in `exudyn.FEM`: the gyroscopic matrix stays in `CMS.py`; the Campbell diagram of a `FEMmodel` goes to `exudyn.analysis.rotordynamics`, which `FEMmodel.ComputeCampbellDiagram` calls (it is in `CMS.py` until then). |
 | D9 | No computational homogenization; the unification meant is that of the implementation and its interface. |
 | D10 | A VTU export is an option, not planned; it first needs the decision what is exported. |
 | D11 | NumPy 2 is the standard: no NPY file mode, NPZ only. |

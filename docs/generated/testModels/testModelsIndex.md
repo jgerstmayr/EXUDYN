@@ -159,6 +159,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`femEmbeddedPointTest.py <femEmbeddedPointTest>` | FEMmodel.GetEmbeddedPoint: a point inside a mesh as MarkerSuperElementPosition, with the nodes of the tetrahedron that ... |
 | {doc}`femInterfaceLegacyTest.py <femInterfaceLegacyTest>` | The deprecated exudyn.FEM.FEMinterface, the subclass of FEMmodel with the earlier names and arguments, gives the ... |
 | {doc}`FEMmaterialArgumentsTest.py <FEMmaterialArgumentsTest>` | The material arguments of exudyn.FEM: ImportMeshFromNGsolve, ComputePostProcessingModes, ... |
+| {doc}`femModelSetsTest.py <femModelSetsTest>` | The data of a FEMmodel: named node, element and surface sets (AddNodeSet, AddElementSet, AddSurfaceSet, GetNodeSet, ... |
 | {doc}`femVolumeToSurfaceTest.py <femVolumeToSurfaceTest>` | FEMmodel.VolumeToSurfaceElements: the surface triangles of blocks of Tet4, Tet10 and Hex8 elements - their number, on ... |
 | {doc}`fileHeaderThreadsTest.py <fileHeaderThreadsTest>` | The version line of the solution and sensor file headers names the number of threads of the computation (#1450): ... |
 | {doc}`flexiblePendulumBeamComparison.py <flexiblePendulumBeamComparison>` | A highly flexible pendulum, released from horizontal under gravity, modelled three times with 10 elements: ... |

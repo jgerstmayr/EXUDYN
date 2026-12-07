@@ -128,18 +128,24 @@ def _Tet10NodalStrainModes(nodes, elements, modes, chunkSize=2000):
 
 
 def CMSObjectComputeNorm(mbs, objectNumber, outputVariableType, norm='max', nodeNumberList=()):
-    """compute current (max, min, ...) value for chosen ObjectFFRFreducedOrder object (CMSobject) with exu.OutputVariableType. The function operates on nodal values. This is a helper function, which can be used to conveniently compute output quantities of the CMSobject efficiently and to use it in sensors
+    """compute current (max, min, ...) value for chosen ObjectFFRFreducedOrder object (CMSobject) or ObjectSolidFEM with exu.OutputVariableType. The function operates on nodal values. This is a helper function, which can be used to conveniently compute output quantities of the CMSobject efficiently and to use it in sensors
 
     Args:
         mbs: MainSystem of objectNumber
-        objectNumber: number of ObjectFFRFreducedOrder in mbs
-        outputVariableType: a exu.OutputVariableType out of [StressLocal, DisplacementLocal, VelocityLocal]
+        objectNumber: number of ObjectFFRFreducedOrder or ObjectSolidFEM in mbs
+        outputVariableType: a exu.OutputVariableType out of [StressLocal, DisplacementLocal, VelocityLocal]; for ObjectSolidFEM every output variable of its mesh nodes (GetObjectOutputSuperElement), e.g. StressLocal, Displacement, Velocity
         norm: string containing chosen norm to be computed, out of 'Mises', 'maxNorm', 'min', 'max'; 'max' will return maximum of all components (component wise), 'min' does same but for minimum; 'maxNorm' computes np.linalg.norm for every node and then takes maximum of all norms; Mises computes von-Mises stress for every node and then takes maximum of all nodes
-        nodeNumberList: list of mesh node numbers (from FEMmodel); if empty [], all nodes are used; otherwise, only given nodes are evaluated
+        nodeNumberList: list of mesh node numbers (from FEMmodel; for ObjectSolidFEM the nodes of the object, in the order of its nodeNumbers); if empty [], all nodes are used; otherwise, only given nodes are evaluated
 
     Returns:
         return value or list of values according to chosen norm as np.array
     """
+    if mbs.GetObject(objectNumber)['objectType'] == 'SolidFEM':
+        meshNodes = nodeNumberList if len(nodeNumberList) != 0 else range(len(mbs.GetObjectParameter(objectNumber, 'nodeNumbers')))
+        values = np.array([mbs.GetObjectOutputSuperElement(objectNumber, variableType=outputVariableType, meshNodeNumber=int(n))
+                           for n in meshNodes], dtype=float).reshape(len(meshNodes), -1)
+        return _NodalValuesNorm(values, outputVariableType, norm)
+
     #get generic node number containing current coordinates:
     nGeneric = mbs.GetObjectParameter(objectNumber,'nodeNumbers')[1]
     #problem with rigid body coordinates:
@@ -179,7 +185,10 @@ def CMSObjectComputeNorm(mbs, objectNumber, outputVariableType, norm='max', node
     #restrict evaluation to given nodes
     if len(nodeNumberList) != 0:
         values = values[nodeNumberList]
+    return _NodalValuesNorm(values, outputVariableType, norm)
 
+def _NodalValuesNorm(values, outputVariableType, norm):
+    """the norm of CMSObjectComputeNorm of the values of the nodes, one row per node"""
     if norm == 'max':
         return np.max(values, axis=0)
     elif norm == 'min':
@@ -188,12 +197,11 @@ def CMSObjectComputeNorm(mbs, objectNumber, outputVariableType, norm='max', node
         return np.max(np.linalg.norm(values,axis=1))
     elif norm == 'Mises':
         from exudyn.physics import VonMisesStress
-        if outputVariableType != exu.OutputVariableType.StressLocal:
-            raise ValueError("CMSObjectComputeMaximum: norm = 'Mises' only possible for outputVariableType == StressLocal")
+        if outputVariableType not in [exu.OutputVariableType.StressLocal, exu.OutputVariableType.Stress]:
+            raise ValueError("CMSObjectComputeNorm: norm = 'Mises' only possible for outputVariableType StressLocal or Stress")
         return np.max(VonMisesStress(values))
 
-    raise ValueError("CMSObjectComputeMaximum: unknown norm")
-    return 0
+    raise ValueError("CMSObjectComputeNorm: unknown norm")
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -863,7 +871,7 @@ class _CMSMixin:
                 'fields': fieldMatrix, 'coefficients': coefficients, 'projector': projector}
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    def ComputeMassAndStiffnessMatrices(self, material, numberOfIntegrationPoints=0, lumpedMass=False):
+    def ComputeMassAndStiffnessMatrices(self, material=None, numberOfIntegrationPoints=0, lumpedMass=False):
         """the mass and stiffness matrices of the tetrahedral mesh from the elements of ObjectSolidFEM (linear kinematics,
         at the reference configuration), without NGsolve; stored in massMatrix and stiffnessMatrix, so that the eigenmodes,
         the Hurty-Craig-Bampton modes and the other computations of the FEMmodel follow; the rows are the coordinates
@@ -871,8 +879,8 @@ class _CMSMixin:
 
         Args:
             material: a material item, e.g. MaterialSolidBasic(...), or its dict; or a dict {elementSet: material} with the
-                names or indices of the element sets (GetSolidElements) for several regions; the same material is then
-                given to CreateSolidFEM for the full model
+                names or indices of the element sets (GetSolidElements) for several regions; stored with SetMaterial, so
+                that CreateSolidFEM takes the same material without one; None: the materials stored (SetMaterial)
             numberOfIntegrationPoints: as in ObjectSolidFEM: 0 for the default, 1 for Tet4 and 4 for Tet10
             lumpedMass: as in ObjectSolidFEM: True for the lumped (HRZ) mass matrix
 
@@ -886,10 +894,18 @@ class _CMSMixin:
             fem.ComputeEigenmodes(nEigenModes=8, excludeRigidBodyModes=6)
         """
         from .nonlinear import CreateSolidFEM
-        if isinstance(material, dict) and 'materialType' not in material:
+        if material is None:
+            stored = self.metaData.get('materials', [])
+            if len(stored) == 0:
+                raise ValueError('FEMmodel.ComputeMassAndStiffnessMatrices: no material given and none stored (SetMaterial)')
+            regions = [(entry['elementSet'] if entry['elementSet'] != '' else None, entry['material']) for entry in stored]
+        elif isinstance(material, dict) and 'materialType' not in material:
             regions = list(material.items()) #{elementSet: material}
         else:
             regions = [(None, material)]
+        self.metaData['materials'] = []
+        for (elementSet, regionMaterial) in regions:
+            self.SetMaterial(regionMaterial, elementSet)
         SC = exu.SystemContainer()
         mbs = SC.AddSystem()
         nodeNumbers = None

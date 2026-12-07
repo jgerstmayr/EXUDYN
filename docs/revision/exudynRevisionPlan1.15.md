@@ -78,8 +78,8 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel is built;
-   RG15.7.1 (the data of the FEMmodel), RG15.7.2, RG15.7.3, RG15.7.4 in the decided order.
+1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel and its sets are built;
+   RG15.7.3 (one function for the reduced body), RG15.7.4 (Hurty-Craig-Bampton on FEM/linearAlgebra.py) in the decided order.
 2. **Rotordynamics** (analysisMethods.md, sections 4 and 7; RG13.18.5): the Campbell diagram, critical speeds and
    the stability threshold for any mbs, with the modal tools of analysis.modal - independent of the FEM sub-steps.
 3. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
@@ -127,7 +127,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (14 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (18 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.14 The open decisions of docs/dev/design/FEMredesign.md (section 8, P5-P11) taken by the maintainer
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
@@ -155,7 +155,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 7 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 15 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 19 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1192,7 +1192,7 @@ docs/dev/design/analysisMethods.md: scope and line to solver.py, processing and 
 
 #### **OPEN_RG13.18.5** Rotordynamics: Campbell diagram, critical speeds, stability threshold, unbalance response
 
-`exudyn.analysis.rotordynamics` for any rotor modelled in an mbs (rigid bodies, beams, reduced FEM bodies): the Campbell diagram from ComputeLinearizedMotion over the speed, critical speeds as crossings with the order lines, the stability threshold as a Hopf point of the steady rotation (analysis.nonlinear), the unbalance response by the frequency response or by harmonic balance for nonlinear bearings. Rotor models (shafts, disks, bearings) are no analysis and stay outside. Where the Campbell diagram of a FEMmodel lives is decided later; proposed: in analysis.rotordynamics, called by FEMmodel.ComputeCampbellDiagram (decision 8). Tests: a Laval rotor against its analytic critical speed and threshold of internal damping. 2026-12-06: designed in analysisMethods.md section 7; the order of its decision 11 needs sub-step 3 only for the linear unbalance response.
+`exudyn.analysis.rotordynamics` for any rotor modelled in an mbs (rigid bodies, beams, reduced FEM bodies): the Campbell diagram from ComputeLinearizedMotion over the speed, critical speeds as crossings with the order lines, the stability threshold as a Hopf point of the steady rotation (analysis.nonlinear), the unbalance response by the frequency response or by harmonic balance for nonlinear bearings. Rotor models (shafts, disks, bearings) are no analysis and stay outside. The Campbell diagram of a FEMmodel lives in analysis.rotordynamics too, called by FEMmodel.ComputeCampbellDiagram (decision 8, maintainer 2026-12-07). Tests: a Laval rotor against its analytic critical speed and threshold of internal damping. 2026-12-06: designed in analysisMethods.md section 7; the order of its decision 11 needs sub-step 3 only for the linear unbalance response.
 
 ## **OPEN_RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
 
@@ -1299,13 +1299,15 @@ Done 2026-12-03: no flag - a material without history and user law takes the con
 
 docs/dev/design/FEMredesign.md, sections 2, 3 and 7; continues RG15.3, which checked the note, took the decisions P1-P4 (section 8) and built FEMmodel (RG15.3.3). The sub-steps in the order decided by the maintainer 2026-12-07, small foundations first; each one commit with its test model and documentation, written for FEMmodel only. P5-P11 belong to RG16.14.
 
-#### **OPEN_RG15.7.1** The data of the FEMmodel: surfaceSets, GetNodeSet and GetElementSet with set operations, the material per element set in metaData, the Position check
+#### **CLOSED_RG15.7.1** The data of the FEMmodel: surfaceSets, GetNodeSet and GetElementSet with set operations, the material per element set in metaData, the Position check
 
-FEMredesign.md L5. Needs nothing; S.
+#3930, FEMredesign.md L5.
 
-#### **OPEN_RG15.7.2** Node selection and surface weights vectorized with numpy, GetNodesInBox included
+Done 2026-12-07: AddNodeSet/AddElementSet/AddSurfaceSet, Get...Set, CombineSets; SetMaterial/GetMaterial in metaData, used by ComputeMassAndStiffnessMatrices and CreateSolidFEM; the Position check at loading; CMSObjectComputeNorm for ObjectSolidFEM; the markers of CreateFFRFReducedOrderObject from the boundary node sets; femModelSetsTest.py. [log](exudynRevisionLog1.15.md#rg15-7-1)
 
-FEMredesign.md L2. Needs nothing; S.
+#### **CLOSED_RG15.7.2** Node selection and surface weights vectorized with numpy, GetNodesInBox included
+
+#3932, FEMredesign.md L2. Done 2026-12-07: one numpy expression per function, the candidates checked by the test of one node, the same nodes and weights to the bit; GetNodesOnLine takes its tolerance. [log](exudynRevisionLog1.15.md#rg15-7-2)
 
 #### **OPEN_RG15.7.3** AddObjectFFRFreducedOrder through the code of CreateFFRFReducedOrderObject, its signature kept
 
@@ -1314,6 +1316,8 @@ FEMredesign.md L6. Needs nothing; S.
 #### **OPEN_RG15.7.4** Hurty-Craig-Bampton modes on interface dicts: sparse constraint rows, one factorization in FEM/linearAlgebra.py, a fixed start vector, the function split
 
 FEMredesign.md L1, with P2 (the interface type per interface) and P4 (FEM/linearAlgebra.py). M.
+
+#3931 (found by RG15.7.1): ComputeEigenmodesWithBoundaryNodes prints always, keeps all eigenvalues and refuses its default sparse mode - done with the sparse path of FEM/linearAlgebra.py.
 
 #### **OPEN_RG15.7.5** Stress modes from the element kernel in C++: ComputePostProcessingModes(backend=...)
 
@@ -1337,7 +1341,31 @@ FEMredesign.md L11. S.
 
 #### **OPEN_RG15.7.10** Mesh import: the Abaqus parser completed, gmsh, Ansys .cdb and Matrix Market
 
-FEMredesign.md S1 and S2. Needs RG15.7.1; M.
+FEMredesign.md S1 and S2. Needs RG15.7.1; M. Maintainer 2026-12-07: one sub-step per format, each with its test model. Test files: small files of the repository, written for the test or exported by the maintainer; public sample files (e.g. Ansys or gmsh examples) only with a license that allows them in the repository, fetched after announcing it. Each import is checked against the same mesh from CreateTetrahedralBlockMesh (nodes, elements, sets, eigenfrequencies).
+
+##### **OPEN_RG15.7.10.1** Abaqus: several element blocks and types, *Nset, *Elset (generate) and *Surface into the sets of the FEMmodel
+
+FEMredesign.md S1.
+
+##### **OPEN_RG15.7.10.2** Abaqus: assemblies with the transformations of their instances, *Include, the wedges C3D6 and C3D15
+
+FEMredesign.md S1.
+
+##### **OPEN_RG15.7.10.3** Abaqus: *Material, *Elastic and *Density as material items per element set in metaData; *MATRIX OUTPUT with constrained nodes mapped to the coordinates
+
+FEMredesign.md S1.
+
+##### **OPEN_RG15.7.10.4** gmsh: ImportFromGmsh reads .msh version 4 ASCII - nodes, tetrahedra, the physical groups as sets
+
+FEMredesign.md S2; a parser of the package (D7).
+
+##### **OPEN_RG15.7.10.5** Ansys: ImportFromAnsysArchive reads .cdb - NBLOCK, EBLOCK, the components as sets
+
+FEMredesign.md S2; a parser of the package (D7).
+
+##### **OPEN_RG15.7.10.6** Matrix Market: mass and stiffness matrices read by scipy.io.mmread
+
+FEMredesign.md S2.
 
 #### **OPEN_RG15.7.11** NGsolve-free sister examples of the CMS tutorials, from imported meshes
 
@@ -1361,7 +1389,7 @@ Nonlinear reduced FFRF bodies and rotors (docs/dev/design/FEMredesign.md, tiers 
 
 ### **OPEN_RG16.14** The open decisions of docs/dev/design/FEMredesign.md (section 8, P5-P11) taken by the maintainer
 
-The item of the nonlinear reduced force, the frame, the linear part, the accelerations in the geometric stiffening, the materials, the names; the work packages of section 6 follow from them.
+The item of the nonlinear reduced force, the frame, the linear part, the accelerations in the geometric stiffening, the materials, the names; the work packages of section 6 follow from them. Maintainer 2026-12-07: P6, P7, P8, P9 and P11 as recommended (the item of the force a separate object, ObjectReducedSolidForces), P10 with SVK and the hyperelastic laws, no history materials planned now. Open: P5 (free-interface reduction; RG15.7.14 waits for it).
 
 ### **OPEN_RG16.15** Part A: the reduced FFRF data from Exudyn's own tetrahedra
 

@@ -30,7 +30,7 @@ def _SolidPointsPerElement(nodesPerElement, numberOfIntegrationPoints):
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-def CreateSolidFEM(mbs, fem, material, elementSet=None, nodeNumbers=None, color=(0.9,0.4,0.4,1.), initialTemperature=None,
+def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, color=(0.9,0.4,0.4,1.), initialTemperature=None,
                    **parameters):
     """add the tetrahedra of a mesh as an ObjectSolidFEM, a geometrically nonlinear mesh of TET4 or TET10 on NodePoint
     nodes with a material item; with its surface as triangleMesh, curved for TET10; further keyword arguments are
@@ -43,7 +43,8 @@ def CreateSolidFEM(mbs, fem, material, elementSet=None, nodeNumbers=None, color=
         mbs: the system to which the nodes and the object are added
         fem: the FEMmodel with the mesh
         material: the material: its number in mbs (of mbs.AddMaterial), or a material item or its dict, e.g.
-            MaterialSolidBasic(...), which is added to mbs
+            MaterialSolidBasic(...), which is added to mbs; None: the material stored in fem for elementSet
+            (FEMmodel.SetMaterial, ComputeMassAndStiffnessMatrices)
         elementSet: None for all elements, or the name or the index of an element set (FEMmodel.GetSolidElements);
             several element sets, e.g. of several materials, are several objects on the same nodes
         nodeNumbers: None: a NodePoint is added for every node of the mesh; or the node list a former call returned, so
@@ -64,6 +65,8 @@ def CreateSolidFEM(mbs, fem, material, elementSet=None, nodeNumbers=None, color=
         steel = mbs.AddMaterial(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
         [oMesh, nodes] = CreateSolidFEM(mbs, fem, steel)
     """
+    if material is None:
+        material = fem.GetMaterial(elementSet)
     materialNumber = material if isinstance(material, (int, exu.MaterialIndex)) else mbs.AddMaterial(material)
     if nodeNumbers is None:
         nodeNumbers = [mbs.AddNode(eii.NodePoint(referenceCoordinates=list(p))) for p in fem.GetNodePositionsAsArray()]

@@ -406,6 +406,7 @@ def TestExamplesReferenceSolution():
         'masslessBodiesTest.py':-2.982326245562915, #new 2026-12-01: a massless link between joints, a massless point between springs, the errors of the explicit solvers (#3820)
         'constraintScalingStiffTest.py':-0.01320236354810185, #new 2026-12-04: the constraints of a clamped steel block scaled by the stiffness, static, generalized-alpha and Radau5, EigenSparse and EXUdense, linearSolver.scaleConstraints on and off (#3867)
         'solidFEMLinearStiffnessTest.py':0.000262839773101084, #2026-12-04: the constraints scaled by the stiffness of the coordinates in the implicit solvers (#3867), before 0.00026283977315694207; new 2026-12-03: ObjectSolidFEM with linearKinematics and a linear material, the element matrices computed once, against single elements and numericalJacobian (#3857)
+        'femModelSetsTest.py':3.461471624709381, #new 2026-12-07: named node, element and surface sets of the FEMmodel, the material per element set (#3930)
         'femInterfaceLegacyTest.py':58.58775788668843, #new 2026-12-07: the deprecated FEMinterface gives the results of FEMmodel with the earlier names and arguments, warns once and is counted (#3929)
         'libraryDeprecationTest.py':4, #new 2026-10-03: a deprecated function and argument of the Python library warn once per session at the user's line and are counted (#2807)
         'modelLibraryTest.py':18.490979056824024, #2026-11-26: the Jacobian of the superelement markers along the Euler parameters (#3215), before 18.49097905679096; 2026-11-12: the initial angular velocity of its rotation vector nodes without np.dot (#3482), before 18.490979056790675; 2026-11-06: a restart of the modified Newton method takes the ODE1 derivatives of the start of the step (#3300), before 18.49098226089841; 2026-11-06: the ODE1 coordinates start from their derivatives at the initial state (#3258), before 18.491003336653357; 2026-11-06: the term of the initial velocities in the initial accelerations along the motion, with the part along the Euler parameters (#3289) and the stages of Lie group nodes in the implicit Runge-Kutta solvers by Runge-Kutta-Munthe-Kaas (#3290), before 18.49100303707696; 2026-11-06: the composition of rotation vectors without the quantization of small angles (#3288); before 18.4910098095576; new 2026-11-05: the models of modelLibrary.py, each with its step and half of it (#3257)
@@ -600,6 +601,7 @@ def SerialTests():
     return {
         'solidFEMMassStiffnessTest.py': 'the eigenfrequencies of the block mesh, through the linear algebra of numpy',
         'ANCFThinPlateSchwabPlateTest.py': 'the eigenfrequencies by scipy',
+        'femModelSetsTest.py': 'the dense eigenfrequencies of the block mesh, through the linear algebra of numpy',
         }
 
 

@@ -3253,3 +3253,55 @@ Sub-step 0 of FEMredesign.md (L0), as decided by the maintainer (B2, the name FE
   pydoclint baseline renamed for FEMmodel. Not from this change and left: checkAll (the order of `__all__` of
   solver.py), checkPython (analysis/__init__.py F403, solver.py E731, the stubs of the kinematic solver),
   checkDescriptions (36 fingerprints), pydoclint (analysis, itemHandles, materialHandles, rosInterface).
+
+### RG15.7.1 — The data of the FEMmodel: named sets, the material per element set (2026-12-07, #3930)
+
+FEMredesign.md L5, the first sub-step of the FEM redesign on FEMmodel.
+
+- **Named sets** in FEMcore.py: `AddNodeSet(name, nodeNumbers, weights=None, boundary=False)`, `AddElementSet`,
+  `AddSurfaceSet(name, faces)` and `GetNodeSet`, `GetElementSet`, `GetSurfaceSet`; `CombineSets(name, setNames,
+  operation, kind)` for union, intersection and difference (the weights of node sets are not combined). The numbers
+  are sorted and unique, the weights follow the sorted nodes; element numbers and faces are rows of
+  `GetSolidElements()` of all elements, the faces `[element, face]` as `GetSolidElementFaces` and `pressureFaces` of
+  `ObjectSolidFEM`. A name is unique per kind; an unknown name, a bad operation, a boundary set without weights raise.
+  `surfaceSets` are in `GetDictionary` and the files (optional for older files).
+- **Materials**: `SetMaterial(material, elementSet=None)`, `GetMaterial(elementSet=None)`, stored as
+  `metaData['materials'] = [{'elementSet': '' or name, 'material': dict}]` - a list, as HDF5 takes no empty or
+  non-string keys; the whole mesh replaces the sets and a set the whole mesh. `ComputeMassAndStiffnessMatrices`
+  stores what it is given and takes the stored materials without one; `CreateSolidFEM(mbs, fem, elementSet=...)`
+  takes the material of its set. `metaData['units'] = 'SI'` by default.
+- **The Position check** in `SetWithDictionary` (the place where data from outside enters); the meshing and import
+  functions write `nodes['Position']` themselves. The checks `len(self.nodes) != 1` of the single functions stay.
+- **CMSObjectComputeNorm** takes an `ObjectSolidFEM`: any output variable of its mesh nodes through
+  `GetObjectOutputSuperElement`, 'Mises' also for `Stress`; the norms in `_NodalValuesNorm`.
+- **Found and fixed**: `mbs.CreateFFRFReducedOrderObject` named its markers after all node sets but created them for
+  the boundary node sets only, so a further node set shifted the names; now both come from the boundary node sets.
+- **Found, raised**: #3931 - `ComputeEigenmodesWithBoundaryNodes` prints always, keeps all eigenvalues and refuses
+  its default `useSparseSolver=True`; into RG15.7.4.
+- femModelSetsTest.py: a block of steel and aluminium halves, the set operations, the errors, the matrices of the
+  stored materials equal to those of the explicit ones (1e-12, the regions added in another order), the mass, the
+  three file formats, the markers of the boundary sets beside other sets, two ObjectSolidFEM on shared nodes clamped
+  by coordinate constraints, `CMSObjectComputeNorm` of the displacement and the von Mises stress. Its dense
+  eigenfrequencies differ by 3e-13 in the parallel suite: in SerialTests().
+- Gates: build; the suite (serial) all 524 test models and 130 mini examples successful; pytest ok; docs ok;
+  checkDeprecations ok; checkPython and checkAll only the earlier findings.
+
+### RG15.7.2 — Node selection and surface weights vectorized (2026-12-07, #3932)
+
+FEMredesign.md L2.
+
+- `_NodePositions` (the one Position check of the selection functions) and `_Candidates`: one numpy expression per
+  function finds the nodes within the tolerance plus a margin of rounding (1e-12 of the size of the mesh), and each
+  candidate is checked by the expression of the single node as before - so the selected nodes are the same to the
+  bit, also at the tolerance. `GetNodesInBox` and `GetNodeAtPoint` (the first node within the tolerance) compare
+  exactly and need no second check.
+- `GetNodeWeightsFromSurfaceAreas`: the triangles of the interface by one mask; their areas and the sums of the
+  weights in the order of before - `np.add.at` was not taken, as its sums could differ in the last bit and move the
+  references of the Craig-Bampton tests.
+- Found and fixed: `GetNodesOnLine` passed 1e-5 instead of its `tolerance`.
+- Measured: a block mesh of 15000 nodes (TET10) 0.24 s → 0.03 s for the set of calls of the comparison; 10^6 random
+  nodes: a plane 0.02 s (loop 1.5 s), a box 0.01 s, a cylinder 0.05 s. The comparison of all functions on TET4 and
+  TET10 block meshes against the build before gave identical lists and weights.
+- Test: femModelSetsTest.py compares the functions with the test of single nodes; the result is unchanged.
+- Gates: build; the suite (serial) all 524 test models and 130 mini examples successful, no reference changed;
+  pytest ok.

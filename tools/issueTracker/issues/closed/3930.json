@@ -1,0 +1,16 @@
+{
+  "number": 3930,
+  "title": "FEMmodel: named node, element and surface sets with set operations, the material per element set, one Position node list",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "The data of the FEMmodel (FEMredesign.md L5): surfaceSets with faces as [element, face] rows (the form of GetSolidElementFaces and pressureFaces of ObjectSolidFEM), saved and loaded with the file; AddNodeSet, AddElementSet, AddSurfaceSet, GetNodeSet, GetElementSet, GetSurfaceSet and CombineSets (union, intersection, difference); the material per element set in metaData (SetMaterial, GetMaterial), filled by ComputeMassAndStiffnessMatrices and read by it and by CreateSolidFEM when no material is given; metaData with the units; the nodes checked to be one Position list where a file is loaded; CMSObjectComputeNorm also for ObjectSolidFEM; the relation of CreateLinearFEMObjectGenericODE2 to ObjectSolidFEM with linearKinematics documented.",
+  "dateRaised": "2026-12-07",
+  "deadline": "2027-06-05",
+  "dateResolved": "2026-12-07 16:00",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel holds named node, element and surface sets: AddNodeSet (with weights; boundary=True for the interfaces of mbs.CreateFFRFReducedOrderObject), AddElementSet, AddSurfaceSet (faces as [element, face], the form of pressureFaces of ObjectSolidFEM), GetNodeSet, GetElementSet, GetSurfaceSet and CombineSets for union, intersection and difference; surfaceSets are saved and loaded with the file. SetMaterial and GetMaterial store the material of the mesh or of an element set in metaData; ComputeMassAndStiffnessMatrices stores the materials it is given, and it and exudyn.FEM.nonlinear.CreateSolidFEM take the stored ones when given none. A loaded file must have one Position node list. CMSObjectComputeNorm also takes an ObjectSolidFEM. mbs.CreateFFRFReducedOrderObject creates its markers for the boundary node sets only, so that other node sets no longer shift the names of its markers. CreateLinearFEMObjectGenericODE2 names ObjectSolidFEM with linearKinematics as the linear model with elements. femModelSetsTest.py. Resolved by revision1.15 step RG15.7.1.",
+  "resolvedInVersion": "1.14.160"
+}

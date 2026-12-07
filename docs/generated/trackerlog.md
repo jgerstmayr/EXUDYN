@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.159.dev1
+- Exudyn version = 1.14.161.dev1
 - last change = 2026-12-07
-- Number of issues = 3930
-- Number of resolved issues = 3912 (159 in current version)
+- Number of issues = 3933
+- Number of resolved issues = 3914 (161 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `FIX` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` ComputeEigenmodesWithBoundaryNodes prints its steps always, keeps all eigenvalues and refuses its default useSparseSolver=True (#3931)
+  - description: Found by RG15.7.1 (femModelSetsTest.py): FEMmodel.ComputeEigenmodesWithBoundaryNodes prints n, nb, ni and its steps without verbose, stores all eigenvalues in eigenValues instead of the nEigenModes of modeBasis (GetEigenFrequenciesHz then gives hundreds), raises for its default useSparseSolver=True (only the dense mode exists), and names the basis 'NormalNodes' without boundary nodes. To be done with the sparse path of FEM/linearAlgebra.py.
+  - date raised: 2026-12-07
 - `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` One helper for the thread limits of the parallel child processes of the test runners (#3927)
   - description: RunModelsInParallel sets OMP, OPENBLAS and MKL threads to 1 by hand (\#3497), while the examples use ParallelProcessEnvironment, which divides the cores among the processes and covers NGsolve too (\#3019); one helper for both. Found by the cleanup review of group RG2.
   - date raised: 2026-12-07

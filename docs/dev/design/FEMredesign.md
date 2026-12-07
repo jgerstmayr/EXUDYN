@@ -130,8 +130,9 @@ Every function of `FEMmodel` follows these from L0 on, without aliases. The old 
 These are in internals/femPackage.md:
 - **D5:** `KirchhoffMaterial` keeps its name; every function takes material items.
 - **D7:** no added dependency. No `meshio`, `gmsh` or `pypardiso`; the importers are parsers of the package.
-- **D8:** no `rotordynamics.py`; the gyroscopic matrix and the Campbell diagram are in CMS.py. The rotordynamics of
-  any `mbs` in `exudyn.analysis` (analysisMethods.md, decision 8) does not change this for `exudyn.FEM`.
+- **D8:** no `rotordynamics.py` in `exudyn.FEM`; the gyroscopic matrix stays in CMS.py. The Campbell diagram of a
+  `FEMmodel` is computed by `exudyn.analysis.rotordynamics`, which `FEMmodel.ComputeCampbellDiagram` calls
+  (analysisMethods.md, decision 8; with L9).
 - **D10:** a VTU export is an option, not planned.
 - **D12:** SciPy is required by `exudyn.FEM`.
 
@@ -250,10 +251,12 @@ fem.ComputeHurtyCraigBamptonModes(interfaces=None, nEigenModes=8,
 
 ### L2. Node selection and weights, vectorized
 
-`GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInCube`, `GetNodesOnCylinder`, `GetNodesOnCircle`: each one numpy
-expression on the node array, same signatures and results. `GetNodesInBox` is added and `GetNodesInCube` kept.
+`GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnCylinder`, `GetNodesOnCircle`: each one numpy
+expression on the node array, same signatures and results. `GetNodesInCube` is the deprecated name of `GetNodesInBox` (FEMinterface).
 `GetNodeWeightsFromSurfaceAreas` is vectorized with `np.add.at` over the triangles. Test: the present results and a
 timing on 10^6 nodes.
+
+Built 2026-12-07 (#3932): one numpy expression per function selects the candidates within the tolerance plus a margin of rounding, and each candidate is checked by the expression of the single node, so that the nodes are the same to the bit; the weights take the triangles of the interface by one mask and add their areas in the order of before (no `np.add.at`, whose sums could differ in the last bit). On 10^6 nodes a plane takes 0.02 s against 1.5 s of the loop. `GetNodesOnLine` takes its tolerance.
 
 ### L3. Postprocessing (stress and strain) modes in C++
 
@@ -308,6 +311,8 @@ weights = exudyn.cUtilities.SurfaceNodeWeights(positions, trigs, nodeList)   #in
 - `CreateLinearFEMObjectGenericODE2` stays. Its relation to `ObjectSolidFEM` with `linearKinematics` (constant
   element stiffness since #3857) is documented.
 - `CMSObjectComputeNorm` is extended to `ObjectSolidFEM`.
+
+Built 2026-12-07 (#3930): `AddNodeSet(name, nodeNumbers, weights, boundary)`, `AddElementSet`, `AddSurfaceSet`, `GetNodeSet`, `GetElementSet`, `GetSurfaceSet`, `CombineSets(name, setNames, operation, kind)`; the numbers sorted and unique, the element numbers and faces relative to all elements; `SetMaterial(material, elementSet)` and `GetMaterial` with `metaData['materials']` as `[{'elementSet': '' or name, 'material': dict}]`, filled by `ComputeMassAndStiffnessMatrices` and read by it and by `CreateSolidFEM` without a material; `metaData['units']`; the `Position` check in `SetWithDictionary`. `CreateFFRFReducedOrderObject` names its markers after the boundary node sets only. The importers fill the sets with S1 and S2 (RG15.7.10).
 
 ### L6. One function for the reduced body
 
@@ -900,8 +905,8 @@ ecsw = fem.TrainECSW(material, snapshotCoordinates, tolerance=1e-3, candidateEle
 
 ### N3. The item of the hyper-reduced force
 
-**Recommendation (decision P5):** a separate object on the `NodeGenericODE2` of the reduced body. Objects can share
-nodes, as `ObjectSolidFEM` does. Name decision P11, e.g. `ObjectReducedSolidForces`.
+**Decided (P11):** a separate object, `ObjectReducedSolidForces`, on the `NodeGenericODE2` of the reduced body.
+Objects can share nodes, as `ObjectSolidFEM` does.
 
 **Parameters:**
 - the modal node;
@@ -1006,13 +1011,13 @@ documentation.
 **The sub-steps of tiers 1 and 2, in this order** (decided 2026-12-07; the plan steps RG15.3.3 and RG15.7.x). The
 small steps that others build on come first; each is one commit with its test and documentation. `FEMmodel` came
 before all others: every later step is written for it only. The decisions each needs are those of section 8; P1, P2
-and P4 are decided, P5-P11 belong to RG16.14.
+and P4 to P11 are decided; P5 is open (RG16.14).
 
 | step | sub-step | WP | needs | effort |
 |---|---|---|---|---|
 | RG15.3.3 | The class `FEMmodel`; `FEMinterface` its deprecated subclass with the old signatures; the conventions of section 1.4; the models, examples and manual migrated | L0, L10 | - | M (done 2026-12-07, #3929) |
-| RG15.7.1 | The data of the `FEMmodel`: `surfaceSets`, `GetNodeSet`/`GetElementSet` and set operations, the material per element set, the Position check | L5 | - | S |
-| RG15.7.2 | Node selection and surface weights vectorized, `GetNodesInBox` | L2 | - | S |
+| RG15.7.1 | The data of the `FEMmodel`: `surfaceSets`, `GetNodeSet`/`GetElementSet` and set operations, the material per element set, the Position check | L5 | - | S (done 2026-12-07, #3930) |
+| RG15.7.2 | Node selection and surface weights vectorized, `GetNodesInBox` | L2 | - | S (done 2026-12-07, #3932) |
 | RG15.7.3 | `AddObjectFFRFreducedOrder` through the code of `CreateFFRFReducedOrderObject`, its signature kept | L6 | - | S |
 | RG15.7.4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization in `FEM/linearAlgebra.py` (P4), a fixed start vector, the 400 lines split | L1 | P2 | M |
 | RG15.7.5 | Stress modes from the element kernel in C++, `ComputePostProcessingModes(backend=...)` | L3 | RG15.7.1 | S-M |
@@ -1020,7 +1025,7 @@ and P4 are decided, P5-P11 belong to RG16.14.
 | RG15.7.7 | NGsolve as a backend, the `...NGsolve` functions as wrappers | L7 | P1, RG15.7.4, RG15.7.5 | M |
 | RG15.7.8 | the timings of L4 and L8, then L8 with RG5.9 | L4, L8 | P4, RG15.7.4 | S, M |
 | RG15.7.9 | the `KirchhoffMaterial` warning, when the material items cover the regions of the NGsolve import | L11 | - | S |
-| RG15.7.10 | The Abaqus parser completed, gmsh, Ansys `.cdb` and Matrix Market | S1, S2 | RG15.7.1 | M |
+| RG15.7.10 | The Abaqus parser completed, gmsh, Ansys `.cdb` and Matrix Market; one sub-step and one test per format | S1, S2 | RG15.7.1 | M |
 | RG15.7.11 | NGsolve-free sister examples of the CMS tutorials | S3 | RG15.7.10 | S |
 | RG15.7.12 | Merged meshes and surface ties | S4 | RG15.7.1 | M |
 | RG15.7.13 | Mesh tools, one at a time | S6 | RG15.7.1 | S each |
@@ -1043,9 +1048,12 @@ and P4 are decided, P5-P11 belong to RG16.14.
 - P1, P2 and P3 as recommended, P4 with one place for the sparse linear algebra now (below);
 - the order of the sub-steps 0-11 of section 7;
 - methods for larger systems require scipy right away; the dense path is the one of the tests, as its results repeat
-  (analysisMethods.md 2.1).
+  (analysisMethods.md 2.1);
+- P6, P7, P8, P9 and P11 as recommended; P10 with SVK and the hyperelastic laws, no history materials planned now.
 
-**Proposed, for the maintainer's decision:**
+**Open:** P5.
+
+**The questions, with the decision or the recommendation:**
 
 | # | question | recommendation |
 |---|---|---|
@@ -1054,12 +1062,12 @@ and P4 are decided, P5-P11 belong to RG16.14.
 | P3 | the old HCB arguments (`boundaryNodesList`, `boundaryNodesWeights`, `verboseMode`, `timerTreshold`) | **decided 2026-12-07** by L0: only in `FEMinterface` |
 | P4 | name and place of the factorization class (L8) | **decided 2026-12-07**: one place inside `exudyn.FEM` for the sparse factorization and the eigenvalue problems from L1 on (`FEM/linearAlgebra.py`, private functions: the factorization of a matrix or a saddle-point system, its solves with many right-hand sides, shift-invert `eigsh` with a fixed start vector, a dense path for small systems). L1, L7, L9 and S5 call it. `exudyn.solver.SparseFactorization` of L8 comes after the timing and plugs in there. |
 | P5 | free-interface reduction: a function `ComputeFreeInterfaceModes` or a computation mode of the HCB function; inertia relief first | a function of its own, beside the HCB function; `ComputeInertiaReliefModes` first (smallest, most uses: gravity, centrifugal shapes for R3) |
-| P6 | geometric stiffening: parameters of `ObjectFFRFreducedOrder` or a separate item | parameters of `ObjectFFRFreducedOrder` - it needs the angular velocity of the rigid body node, which the object has |
-| P7 | the frame of nonlinear models | the interface-attached frame as default; the mean-axis frame of S5 for free rotors and disks |
-| P8 | the linear part of the nonlinear force | exact in `stiffnessMatrixReduced`, only the remainder hyper-reduced |
-| P9 | accelerations in the stiffening (R4) | only $\omega_i\omega_j$ in the first version; the accelerations lagged later if a test needs them |
-| P10 | materials of the hyper-reduced force | SVK and the hyperelastic laws first; history materials later |
-| P11 | names | `ObjectReducedSolidForces` for N3; `MeshEvaluator`, `ComputeGeometricStiffeningMatrices`, `TrainECSW` as above |
+| P6 | geometric stiffening: parameters of `ObjectFFRFreducedOrder` or a separate item | **decided 2026-12-07**: parameters of `ObjectFFRFreducedOrder` - it needs the angular velocity of the rigid body node, which the object has |
+| P7 | the frame of nonlinear models | **decided 2026-12-07**: the interface-attached frame as default; the mean-axis frame of S5 for free rotors and disks |
+| P8 | the linear part of the nonlinear force | **decided 2026-12-07**: exact in `stiffnessMatrixReduced`, only the remainder hyper-reduced |
+| P9 | accelerations in the stiffening (R4) | **decided 2026-12-07**: only $\omega_i\omega_j$ in the first version; the accelerations lagged later if a test needs them |
+| P10 | materials of the hyper-reduced force | **decided 2026-12-07**: SVK and the hyperelastic laws; history materials not planned |
+| P11 | names | **decided 2026-12-07**: `ObjectReducedSolidForces` for N3; `MeshEvaluator`, `ComputeGeometricStiffeningMatrices`, `TrainECSW` as above |
 
 ---
 

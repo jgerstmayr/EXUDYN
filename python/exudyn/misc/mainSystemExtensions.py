@@ -4115,15 +4115,17 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
         if femInterface.modeBasis == {}: # this would not be empty if free-free or HCB modes were computed
             raise ValueError(errStr + 'The given femInterface does not hold modes which are needed for component mode synthesis. Use e.g. "femInterface.ComputeHurtyCraigBamptonModes()" before creating an FFRF object.')
     # whether boundaries are present decides whether markers are created, so it is no check and is needed in the fast module as well
-    freeEigenmodes = (femInterface.nodeSets == [])
+    boundaryNodeSets = [nodeSet for nodeSet in femInterface.nodeSets
+                        if nodeSet.get('type', '') == 'boundary' and 'NodeNumbers' in nodeSet and 'NodeWeights' in nodeSet]
+    freeEigenmodes = (boundaryNodeSets == [])
     if freeEigenmodes and verbose:
         # make a print since no boundary conditions here is not very usual; warn the user
-        exu.diagnostics.Warn('mainSystem.freeEigenmodes', 'CreateFFRFReducedOrderObject: the given femInterface does not hold nodeSets: Free eigenmodes are used and no markers will be created.')
+        exu.diagnostics.Warn('mainSystem.freeEigenmodes', 'CreateFFRFReducedOrderObject: the given femInterface does not hold boundary nodeSets: Free eigenmodes are used and no markers will be created.')
     # before doing costly computations, initialize markerNameslist and check whether the marker names and offsets are valid
     # the order of marker names in markerNamesList follows the order in boundaryNamesList upon creating the femInterface
     markerNamesList = []
     if not freeEigenmodes:
-        for nodeSet in femInterface.nodeSets: # nodeSets is a list
+        for nodeSet in boundaryNodeSets: # the sets of GetBoundaryNodeSetsAsLists, in the same order
             if IsNone(name):
                 markerName = nodeSet['Name']
             else:

@@ -48,10 +48,15 @@ class FEMmodel(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
             surface sets with faces, usually for drawing:
             fem.surface = []               # [{'Name':'identifier', 'Trigs':np.array([[n0,n1,n2],...]), 'Quads':np.array([[n0,...,n3],...]),  },...]
                                            # a quadratic mesh adds 'Trigs6':np.array([[n0,n1,n2,m01,m12,m20],...]), the 6-node triangles drawn curved
-            node sets for boundary conditions, etc.
+            node sets for boundary conditions, etc. (AddNodeSet, GetNodeSet):
             fem.nodeSets = []              # [{'Name':'identifier', 'NodeNumbers':np.array([n_0,...,n_ns]), 'NodeWeights':np.array([w_0,...,w_ns])},...]
-            element sets, e.g., for different domains, etc.
+            element sets, e.g., for different domains, etc. (AddElementSet, GetElementSet); the rows of GetSolidElements():
             fem.elementSets = []           # [{'Name':'identifier', 'ElementNumbers':np.array([n_0,...,n_ns])},...]
+            surface sets of element faces, for pressures, ties and interfaces (AddSurfaceSet, GetSurfaceSet):
+            fem.surfaceSets = []           # [{'Name':'identifier', 'Faces':np.array([[element, face],...])},...]
+            the units, the source of the mesh and the materials (SetMaterial, GetMaterial):
+            fem.metaData = {}              # {'source':'NGsolve', 'units':'SI', 'materials':[{'elementSet':'' or name, 'material':dict}, ...]}
+            nodes holds exactly one node list, 'Position', of the 3D positions of the mesh nodes
             mode basis: 'NormalModes' are eigenmodes, 'HCBmodes' are Craig-Bampton modes including static modes:
             fem.modeBasis = {}             # {'matrix':np.array([[Psi_00,Psi_01, ..., Psi_0m],...,[Psi_n0,Psi_n1, ..., Psi_nm]]),'type':'NormalModes'}
             eigenvalues related to eigenvectors in mode basis:
@@ -60,7 +65,7 @@ class FEMmodel(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
             the interfaces of the Craig-Bampton modes of FlexibleIE and PolynomialIE, as returned by GetInterface:
             fem.interfaces = []            # [{'nodes':..., 'weights':..., 'projector':..., ...}, ...]
         """
-        self.metaData = {'source':'unknown'} # a dictionary with metaData that is used in load/save and can be used by the user for adding additional information (textual description, mesh, geometry, etc.); source contains information on where the mesh has been generated
+        self.metaData = {'source':'unknown', 'units':'SI'} # a dictionary with metaData that is used in load/save and can be used by the user for adding additional information (textual description, mesh, geometry, etc.); source contains information on where the mesh has been generated; materials those of SetMaterial
         self.nodes = {}                 # {'Position':np.array([[x0,y0,z0],...]), 'RigidBodyRxyz':np.array([[x0,y0,z0,alpha0,beta0,gamma0],...]),  },...]                     #dictionary of different node lists
         self.elements = []              # [{'Name':'identifier', 'Tet4':np.array([[n0,n1,n2,n3],...]), 'Hex8':np.array([[n0,...,n7],...]),  },...]        #there may be several element sets
         self.massMatrix = None          # scipy csr_matrix; OLD: np.array([[r0,c0,value0],[r1,c1,value1], ... ])                                #currently only in SparseCSR format allowed!
@@ -70,6 +75,7 @@ class FEMmodel(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
         self.surface = []               # [{'Name':'identifier', 'Trigs':np.array([[n0,n1,n2],...]), 'Quads':np.array([[n0,...,n3],...]),  },...]           #surface with faces
         self.nodeSets = []              # [{'Name':'identifier', 'NodeNumbers':np.array([n_0,...,n_ns]), 'NodeWeights':np.array([w_0,...,w_ns]) [, 'type':'boundary'] },...]     #for boundary conditions, etc.; type is optional and 'boundary' indicates that node set is used for e.g. HCB modes
         self.elementSets = []           # [{'Name':'identifier', 'ElementNumbers':np.array([n_0,...,n_ns])},...]                                #for different volumes, etc.
+        self.surfaceSets = []           # [{'Name':'identifier', 'Faces':np.array([[element, face],...])},...]                                  #faces for pressures, ties, interfaces
 
         self.modeBasis = {}             # {'matrix':np.array([[Psi_00,Psi_01, ..., Psi_0m],...,[Psi_n0,Psi_n1, ..., Psi_nm]]),'type':'NormalModes'}
         self.eigenValues = []           # np.array([ev0, ev1, ...])                                                                             #eigenvalues according to eigenvectors in mode basis
@@ -114,6 +120,7 @@ class FEMmodel(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
                 'surface':self.surface,
                 'nodeSets':self.nodeSets,
                 'elementSets':self.elementSets,
+                'surfaceSets':self.surfaceSets,
                 'modeBasis':self.modeBasis,
                 'eigenValues':self.eigenValues,
                 'postProcessingModes':self.postProcessingModes,
@@ -138,10 +145,10 @@ class FEMmodel(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
         #... fileVersion may be used in future
 
         attrlist = ['metaData', 'nodes', 'elements', 'massMatrix', 'stiffnessMatrix',
-                    'surface', 'nodeSets', 'elementSets', 'modeBasis',
+                    'surface', 'nodeSets', 'elementSets', 'surfaceSets', 'modeBasis',
                     'eigenValues', 'postProcessingModes', 'interfaces']
-        optionalItems = ['metaData', 'interfaces'] #not in the files of older versions
-        listTypes = ['elements', 'surface', 'nodeSets', 'elementSets', 'interfaces']
+        optionalItems = ['metaData', 'interfaces', 'surfaceSets'] #not in the files of older versions
+        listTypes = ['elements', 'surface', 'nodeSets', 'elementSets', 'surfaceSets', 'interfaces']
         itemTypes = ['metaData', 'nodes', 'massMatrix', 'stiffnessMatrix', 'modeBasis', 'postProcessingModes'] #can be converted with .item()
         
         for item in attrlist:
@@ -161,8 +168,9 @@ class FEMmodel(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
 
         self._ConvertElementsLists2Numpy() #if loading old format
         self._ConvertSurfaceLists2Numpy()  #if loading old format
-        
-        
+        self._CheckNodes('SetWithDictionary')
+
+
     def SaveToFile(self, fileName, fileVersion = 4, mode=None):
         """save all data (nodes, elements, ...) to a data filename; this function is much faster than the text-based import functions; note that HDF5 and PKL formats lead to smaller files
 
@@ -241,7 +249,205 @@ class FEMmodel(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
 
 
 
-    #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+    #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    #the named sets and the materials of the mesh
+    _setKinds = {'node': ('nodeSets', 'NodeNumbers'), 'element': ('elementSets', 'ElementNumbers'),
+                 'surface': ('surfaceSets', 'Faces')}
+
+    def _SetEntry(self, kind, name, caller):
+        """the entry of the set of kind ('node', 'element', 'surface') named name"""
+        if kind not in FEMmodel._setKinds:
+            raise ValueError('FEMmodel.' + caller + ": kind must be 'node', 'element' or 'surface', not " + repr(kind))
+        entries = [entry for entry in getattr(self, FEMmodel._setKinds[kind][0]) if entry['Name'] == name]
+        if len(entries) != 1:
+            raise ValueError('FEMmodel.' + caller + ': ' + ('no ' if len(entries) == 0 else 'several ') + kind
+                             + ' sets named ' + repr(name))
+        return entries[0]
+
+    def _AddSet(self, kind, name, numbers, caller, **further):
+        """add the set of kind named name with the numbers (node or element numbers, or [element, face] rows)"""
+        (attribute, key) = FEMmodel._setKinds[kind]
+        if not isinstance(name, str) or name == '':
+            raise ValueError('FEMmodel.' + caller + ': name must be a non-empty string')
+        if any(entry['Name'] == name for entry in getattr(self, attribute)):
+            raise ValueError('FEMmodel.' + caller + ': a ' + kind + ' set named ' + repr(name) + ' exists already')
+        entry = {'Name': name, key: numbers}
+        entry.update(further)
+        getattr(self, attribute).append(entry)
+        return numbers
+
+    def AddNodeSet(self, name, nodeNumbers, weights=None, boundary=False):
+        """add a named set of mesh nodes to nodeSets, e.g. of GetNodesInPlane, for loads, supports or interfaces
+
+        Args:
+            name: the name of the set, unique among the node sets
+            nodeNumbers: the mesh node numbers, rows of nodes['Position']
+            weights: None, or one weight per node, e.g. of GetNodeWeightsFromSurfaceAreas
+            boundary: True for an interface of mbs.CreateFFRFReducedOrderObject, which adds a MarkerSuperElementRigid
+                for each such set; it needs the weights
+
+        Returns:
+            the node numbers as a numpy array of int, sorted and without repetitions
+        """
+        nodes = np.unique(np.array(nodeNumbers, dtype=int))
+        if len(nodes) != len(nodeNumbers):
+            raise ValueError('FEMmodel.AddNodeSet: nodeNumbers repeat nodes')
+        further = {}
+        if weights is not None:
+            if len(weights) != len(nodeNumbers):
+                raise ValueError('FEMmodel.AddNodeSet: weights must have one value per node')
+            order = np.argsort(np.array(nodeNumbers, dtype=int))
+            further['NodeWeights'] = np.array(weights, dtype=float)[order]
+        elif boundary:
+            raise ValueError('FEMmodel.AddNodeSet: a boundary set needs weights')
+        if boundary:
+            further['type'] = 'boundary'
+        return self._AddSet('node', name, nodes, 'AddNodeSet', **further)
+
+    def AddElementSet(self, name, elementNumbers):
+        """add a named set of elements to elementSets, e.g. a region of one material
+
+        Args:
+            name: the name of the set, unique among the element sets
+            elementNumbers: the rows of GetSolidElements() (of all elements)
+
+        Returns:
+            the element numbers as a numpy array of int, sorted and without repetitions
+        """
+        return self._AddSet('element', name, np.unique(np.array(elementNumbers, dtype=int)), 'AddElementSet')
+
+    def AddSurfaceSet(self, name, faces):
+        """add a named set of element faces to surfaceSets, for pressures, ties and interfaces
+
+        Args:
+            name: the name of the set, unique among the surface sets
+            faces: rows [element, face], as GetSolidElementFaces(nodeNumbers) gives them for all elements: the element a
+                row of GetSolidElements(), the local face 0..3; the form of pressureFaces of ObjectSolidFEM
+
+        Returns:
+            the faces as a numpy array of int with 2 columns, sorted and without repetitions
+        """
+        faces = np.array(faces, dtype=int).reshape(-1, 2)
+        return self._AddSet('surface', name, np.unique(faces, axis=0).reshape(-1, 2), 'AddSurfaceSet')
+
+    def GetNodeSet(self, name):
+        """the mesh node numbers of the node set named name, as a numpy array of int; its weights, if it has them, are
+        nodeSets[...]['NodeWeights']"""
+        return np.array(self._SetEntry('node', name, 'GetNodeSet')['NodeNumbers'], dtype=int)
+
+    def GetElementSet(self, name):
+        """the element numbers of the element set named name, rows of GetSolidElements(), as a numpy array of int"""
+        return np.array(self._SetEntry('element', name, 'GetElementSet')['ElementNumbers'], dtype=int)
+
+    def GetSurfaceSet(self, name):
+        """the faces of the surface set named name, rows [element, face] as in AddSurfaceSet, as a numpy array of int"""
+        return np.array(self._SetEntry('surface', name, 'GetSurfaceSet')['Faces'], dtype=int).reshape(-1, 2)
+
+    def CombineSets(self, name, setNames, operation='union', kind='node'):
+        """add a set that combines named sets of one kind: their union, their intersection, or the first set without
+        the others; the weights of node sets are not combined
+
+        Args:
+            name: the name of the new set
+            setNames: the names of the sets combined, at least one
+            operation: 'union', 'intersection' or 'difference' (the first set without the others)
+            kind: 'node', 'element' or 'surface'
+
+        Returns:
+            the numbers of the new set, as GetNodeSet, GetElementSet or GetSurfaceSet give them
+
+        Example:
+            fem.CombineSets('innerFace', ['face', 'edges'], operation='difference')
+        """
+        if isinstance(setNames, str) or len(setNames) == 0:
+            raise ValueError('FEMmodel.CombineSets: setNames must be a list of set names')
+        key = FEMmodel._setKinds.get(kind, (None, None))[1]
+        sets = [self._SetEntry(kind, setName, 'CombineSets')[key] for setName in setNames]
+        if kind == 'surface':
+            rows = [set(map(tuple, np.array(s, dtype=int).reshape(-1, 2))) for s in sets]
+        else:
+            rows = [set(int(k) for k in s) for s in sets]
+        if operation == 'union':
+            result = set().union(*rows)
+        elif operation == 'intersection':
+            result = rows[0].intersection(*rows[1:])
+        elif operation == 'difference':
+            result = rows[0].difference(*rows[1:])
+        else:
+            raise ValueError("FEMmodel.CombineSets: operation must be 'union', 'intersection' or 'difference', not "
+                             + repr(operation))
+        result = sorted(result)
+        if kind == 'surface':
+            return self._AddSet(kind, name, np.array(result, dtype=int).reshape(-1, 2), 'CombineSets')
+        return self._AddSet(kind, name, np.array(result, dtype=int), 'CombineSets')
+
+    def _ElementSetName(self, elementSet, caller):
+        """the name of elementSet, given by its name or its index in elementSets; None stays None"""
+        if elementSet is None or isinstance(elementSet, str):
+            if isinstance(elementSet, str):
+                self._SetEntry('element', elementSet, caller)
+            return elementSet
+        if not 0 <= int(elementSet) < len(self.elementSets):
+            raise ValueError('FEMmodel.' + caller + ': no element set with index ' + str(elementSet))
+        return self.elementSets[int(elementSet)]['Name']
+
+    def SetMaterial(self, material, elementSet=None):
+        """store the material of the mesh or of one element set in metaData['materials'], saved with the file; used
+        by ComputeMassAndStiffnessMatrices and CreateSolidFEM when they are given no material. The material of the
+        whole mesh replaces those of the element sets, and the material of an element set that of the whole mesh
+
+        Args:
+            material: a material item, e.g. MaterialSolidBasic(...), or its dict; a material with Python user
+                functions is kept, but not saved
+            elementSet: None for the whole mesh, or the name or the index of an element set
+        """
+        if not isinstance(material, dict):
+            try:
+                material = dict(material)
+            except TypeError:
+                raise ValueError('FEMmodel.SetMaterial: material must be a material item or its dict, not '
+                                 + str(type(material).__name__)) from None
+        if 'materialType' not in material:
+            raise ValueError("FEMmodel.SetMaterial: material is no material item (it has no 'materialType')")
+        setName = self._ElementSetName(elementSet, 'SetMaterial')
+        stored = self.metaData.get('materials', [])
+        if setName is None:
+            stored = []
+        else:
+            stored = [entry for entry in stored if entry['elementSet'] not in ['', setName]]
+        stored.append({'elementSet': '' if setName is None else setName, 'material': material})
+        self.metaData['materials'] = stored
+
+    def GetMaterial(self, elementSet=None):
+        """the material dict stored by SetMaterial (or ComputeMassAndStiffnessMatrices) for the whole mesh or for one
+        element set; the material of the whole mesh also for an element set
+
+        Args:
+            elementSet: None for the whole mesh, or the name or the index of an element set
+
+        Returns:
+            the dict of the material item
+        """
+        setName = self._ElementSetName(elementSet, 'GetMaterial')
+        stored = {entry['elementSet']: entry['material'] for entry in self.metaData.get('materials', [])}
+        if setName in stored:
+            return stored[setName]
+        if '' in stored:
+            return stored['']
+        if len(stored) == 0:
+            raise ValueError('FEMmodel.GetMaterial: no material stored (SetMaterial)')
+        raise ValueError('FEMmodel.GetMaterial: the mesh has materials per element set (' + ', '.join(stored)
+                         + '), none for ' + ('the whole mesh' if setName is None else repr(setName)))
+
+    def _CheckNodes(self, caller):
+        """the nodes are one list 'Position' of 3D positions, or none"""
+        if len(self.nodes) == 0:
+            return
+        if list(self.nodes) != ['Position'] or len(np.shape(self.nodes['Position'])) != 2 or np.shape(self.nodes['Position'])[1] != 3:
+            raise ValueError('FEMmodel.' + caller + ": nodes must be one list 'Position' of 3D positions; found "
+                             + ', '.join(repr(k) + ' ' + str(np.shape(v)) for (k, v) in self.nodes.items()))
+
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #general FEMmodel functionality
 
@@ -373,7 +579,7 @@ class FEMmodel(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def CreateLinearFEMObjectGenericODE2(self, mbs, color=(0.9,0.4,0.4,1.)):
-        """create GenericODE2 object out of (linear) FEM model; uses always the sparse matrix mode, independent of the solver settings; this model can be directly used inside the multibody system as a static or dynamic FEM subsystem undergoing small deformations; computation is several magnitudes slower than ObjectFFRFreducedOrder
+        """create GenericODE2 object out of (linear) FEM model; uses always the sparse matrix mode, independent of the solver settings; this model can be directly used inside the multibody system as a static or dynamic FEM subsystem undergoing small deformations; computation is several magnitudes slower than ObjectFFRFreducedOrder; the same linear model with elements - stresses, pressures on faces, contact, materials per element set - is an ObjectSolidFEM with linearKinematics=True (CreateSolidFEM), whose constant element matrices are computed once
 
         Args:
             mbs: multibody system to which the GenericODE2 is added
