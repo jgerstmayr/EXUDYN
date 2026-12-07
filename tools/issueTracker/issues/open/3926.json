@@ -1,0 +1,13 @@
+{
+  "number": 3926,
+  "title": "The lists of the known platform differences re-measured: UnresolvedOnLinuxFastModule and the macOS entry of objectFFRFreducedOrderTest",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHECK",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "UnresolvedOnLinuxFastModule() of runTestSuiteRefSol.py holds four models measured on 2026-11-29; the AVX2 references moved since (2026-12-03), and standardMaterialsTest changed with RG15.2, so a Linux run of the fast module confirms or shrinks the list. UnresolvedOnMacOS() keeps objectFFRFreducedOrderTest with the reason that its modes come from numpy's eigenvalue solver; they come from ARPACK, which starts from a fixed vector since #3808, so the entry goes if the next macOS run passes. Found by the cleanup review of group RG2.",
+  "dateRaised": "2026-12-07",
+  "deadline": "2027-06-05",
+  "file": "python/testing/runTestSuiteRefSol.py"
+}

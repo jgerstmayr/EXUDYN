@@ -40,7 +40,7 @@ conda create -n venvExuP313 python=3.13 -y
 conda activate venvExuP313
 cd EXUDYN_git                                 #the repository root, where pyproject.toml is
 python -m pip install --upgrade pip           #dependency groups need pip >= 25.1
-pip install --group dev                       #docs, lint, build, test and IDE tools, scipy pin, jinja2, griffe
+pip install --group dev                       #docs, lint, build, test and IDE tools, scipy, jinja2, griffe
 pip wheel . -w dist --no-deps                 #build Exudyn
 pip install --pre --find-links=dist "exudyn[tests]"   #the local wheel plus what TestModels/ needs
 ```
@@ -78,7 +78,7 @@ users see. A single group can be installed alone, e.g. `pip install --group docs
 > table below and install the matching version afterwards.
 
 Test environments per Python version are named `venvP311` ... `venvP315` and carry an Exudyn build
-for that version. `--py all` of `exudev` means these six; a newer Python is used when named, e.g.
+for that version. `--py all` of `exudev` means these five; a newer Python is used when named, e.g.
 `--py 316` with `venvP316`, until wheels are built for it (#2891). numpy and scipy come from pip, as in the CI and
 in `venvExuP313`: the numpy of conda (MKL) sums in another order, and the test models differ from their references in
 the last digits. `venvP314` has the current NGsolve, so that the matrix runs the comparisons of the test models with

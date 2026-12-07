@@ -95,8 +95,6 @@ when there is more time; RG14 is done by someone else.
   - RG1.11 Closing the plan: the closed steps in the log; revisions.md revised once - the new features in short sections with links and examples, the changes and deprecations as detailed as now, by topic
   - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
-- **RG2** Testing and verification
-  - RG2.13 Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -145,7 +143,7 @@ when there is more time; RG14 is done by someone else.
 | group | status | open steps | title |
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
-| RG2 | OPEN | 1 | Testing and verification |
+| RG2 | CLOSED | 0 | Testing and verification |
 | RG4 | CLOSED | 0 | Implementation problems and bugs |
 | RG5 | OPEN | 4 | Performance |
 | RG6 | OPEN | 1 | Graphics and rendering |
@@ -170,7 +168,7 @@ when there is more time; RG14 is done by someone else.
 
 ### **OPEN_RG1.9** Before the release: the cleanup review of the dev documents, the manual, the design notes, the tests and the tools
 
-As revision2026c step RG1.5: after the last feature commit, before the README (RG1.10) and the closing of the plan; what is found is fixed or raised as an issue, nothing new. The deprecations with a removal date up to the release done (`git grep` the dates); #3361 is done (RG1.9.1). CLAUDE.md and the maintainer's untracked CLAUDE.local.md read once more: what is outdated or wrong goes, what a session learned and kept elsewhere is moved there (maintainer 2026-12-04: the automatic memory of Claude Code was moved into them and is not used any more).
+As revision2026c step RG1.5: after the last feature commit, before the README (RG1.10) and the closing of the plan; what is found is fixed or raised as an issue, nothing new. The deprecations with a removal date up to the release done (`git grep` the dates); #3361 is done (RG1.9.1). CLAUDE.md and the maintainer's untracked CLAUDE.local.md read once more: what is outdated or wrong goes, what a session learned and kept elsewhere is moved there (maintainer 2026-12-04: the automatic memory of Claude Code was moved into them and is not used any more). From the cleanup review of RG2: #3927 (one helper for the thread limits of the parallel child processes of the test runners).
 
 #### **CLOSED_RG1.9.1** The deprecated joint torque loads of CreateRedundantCoordinateMBS removed, Robot.SetControl replaces them
 
@@ -225,7 +223,7 @@ As revision2026c step RG1.7.
 
 ### **OPEN_RG1.12** The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
 
-docs/dev/RELEASE.md and docs/dev/GUI_MANUAL_CHECK.md; the name of 1.15 is planned in releases.json (Pastorius). The logs of the release (test suites of every platform, both modules, the performance tests, the examples) as for 1.14.6.
+docs/dev/RELEASE.md and docs/dev/GUI_MANUAL_CHECK.md; the name of 1.15 is planned in releases.json (Pastorius). The logs of the release (test suites of every platform, both modules, the performance tests, the examples) as for 1.14.6. From the cleanup review of RG2: #3925 (the release run compiles the C++ export of symbolicSystemExportTest) and #3926 (UnresolvedOnLinuxFastModule and the macOS entry of objectFFRFreducedOrderTest re-measured by the runs of the release).
 
 ### **OPEN_RG1.13** The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 
@@ -235,27 +233,13 @@ As revision2026c step RG1.8: docs/revision/exudynRevisionPlan1.16.md and its log
 
 #3799. 2026-11-28: requires-python >=3.11, no cp310 in the workflows, GitLab, manylinuxBuild.sh and exudev --py all; the tomli fallback gone. [log](exudynRevisionLog1.15.md#rg1-14)
 
-## **OPEN_RG2** Testing and verification
+## **CLOSED_RG2** Testing and verification
 
 What the test suite, the examples and pytest do not cover.
 
-### **OPEN_RG2.13** Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments
+### **CLOSED_RG2.13** Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments
 
-#3784, from the release logs of 1.14.6 (maintainer 2026-11-28: the small differences accepted for the release, both done after it).
-
-2026-11-29, in part: the tolerance factor 100 for the seven numpy models; open: the ngsolve meshes, the fast module on Linux, numpy from pip locally, see [log](exudynRevisionLog1.15.md#rg2-13-a).
-
-2026-11-29: numpy and scipy from pip in venvP311-venvP313, NGsolve in venvP314; the models with NGsolve meshes take their values from block meshes and compare with NGsolve within a large tolerance where it is installed (maintainer); open: standardMaterialsTest under the fast module on Linux, see [log](exudynRevisionLog1.15.md#rg2-13-b).
-
-2026-11-29: standardMaterialsTest converges to the round-off level, its AVX2 reference gone; to be confirmed by the next Linux run, see [log](exudynRevisionLog1.15.md#rg2-13-c).
-
-2026-11-29: the Linux matrix cp311-cp314 passes (about 85 s each, numpy 2.4.6/scipy 1.17.1 and numpy 2.5.5/scipy 1.18.1); cp315 not built, the local manylinux image has no Python 3.15 (a docker pull). The fast module: the AVX2 references recorded again on Windows; on Linux four models differ from them by 5e-11 to 6e-9, in UnresolvedOnLinuxFastModule(); see [log](exudynRevisionLog1.15.md#rg2-13-d).
-
-2026-11-29: cp315 on Linux passes with the updated manylinux image, the whole matrix again; #3784 resolved, see [log](exudynRevisionLog1.15.md#rg2-13-e). Open: .3, .4.
-
-2026-12-03: the AVX2 references after RG17.14, RG5.9.16 and RG4.74 recorded; rigidBody2DcenterOfMassTest checks its refusals only without the fast module; see [log](exudynRevisionLog1.15.md#rg2-13-f).
-
-2026-12-05: all sub-steps done; numpy 2.5.5 and scipy 1.18.1 also in venvP314. To close with group RG2 (its cleanup review).
+#3784, from the release logs of 1.14.6 (maintainer 2026-11-28: the small differences accepted for the release, both done after it). Done 2026-11-29 to 2026-12-05: tolerance factors for the numpy-dependent models, numpy and scipy from pip in the local environments, the NGsolve models with values from block meshes, the AVX2 references recorded again, the Linux matrix cp311-cp315 passing, #3784 resolved; the parts in the logs [a](exudynRevisionLog1.15.md#rg2-13-a) to [f](exudynRevisionLog1.15.md#rg2-13-f). Closed 2026-12-07 with group RG2 and its cleanup review; #3925, #3926 (into RG1.12) and #3927 (into RG1.9) raised. [log](exudynRevisionLog1.15.md#rg2-closed)
 
 #### **CLOSED_RG2.13.1** A newer scipy for the tests: the eigensolver with scipy 1.18 and later, so that the pins of scipy and numpy can go
 
@@ -1189,7 +1173,7 @@ Done 2026-12-06: exudyn.analysis with the module nonlinear and the re-exports in
 
 #### **OPEN_RG13.18.2** Design note of the package: scope, modules, inputs and outputs, decisions
 
-A design note docs/dev/design/analysisMethods.md for the package: its scope and the line to solver.py (mbs.Compute... for the matrices of one system) and to processing and signalProcessing; the modules of sub-steps 3 to 5 with their functions, inputs (inputs and outputs as markers, loads and sensors, as in kinematicsInverseDynamics.md), results and tests; what already exists (ComputeLinearizedSystem, ComputeODE2Eigenvalues, ComputeLinearizedMotion, signalProcessing.ComputeFFT, FEMinterface.ComputeCampbellDiagram of FEM/CMS.py); the decisions with recommendations. nonlinearDynamicsTools.md stays the note of the nonlinear module and is linked from it. Waits for the maintainer before sub-steps 3 to 5. 2026-12-06: written, with every function specified down to its arguments, results and tests (the maintainer: the level of detail of design notes of such features from now on); the modal tools on matrices (MAC, effective masses, modal damping, mode tracking) moved there from FEMredesign.md L9, which keeps the FEMinterface methods; the decisions 1-11 of its section 10 are open.
+A design note docs/dev/design/analysisMethods.md for the package: its scope and the line to solver.py (mbs.Compute... for the matrices of one system) and to processing and signalProcessing; the modules of sub-steps 3 to 5 with their functions, inputs (inputs and outputs as markers, loads and sensors, as in kinematicsInverseDynamics.md), results and tests; what already exists (ComputeLinearizedSystem, ComputeODE2Eigenvalues, ComputeLinearizedMotion, signalProcessing.ComputeFFT, FEMinterface.ComputeCampbellDiagram of FEM/CMS.py); the decisions with recommendations. nonlinearDynamicsTools.md stays the note of the nonlinear module and is linked from it. Waits for the maintainer before sub-steps 3 to 5. 2026-12-06: written, with every function specified down to its arguments, results and tests (the maintainer: the level of detail of design notes of such features from now on); the modal tools on matrices (MAC, effective masses, modal damping, mode tracking) moved there from FEMredesign.md L9, which keeps the FEMinterface methods; the decisions 1-11 of its section 10 are open. 2026-12-07: checked against 1.14.155 after RG13.13 and RG13.14 - the outputs of SolveKinematic, the load columns of ComputeActuatorLoads and the evaluation solver of solver.py are what ComputeLinearStateSpace reuses (sections 2.2 and 8); the decisions 1-11 proposed to the maintainer.
 
 #### **OPEN_RG13.18.3** Linear analysis: ComputeLinearStateSpace, frequency response and Bode plot, PSD response
 
@@ -1258,7 +1242,7 @@ Done 2026-12-05: the default, constrainODE1Coordinates=True, failed on ODE1 equa
 
 ### **OPEN_RG15.3** The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
 
-FEMredesign.md, tiers 1 and 2 (sections 2 and 3, work packages L1-L11 and S1-S6): the linear CMS chain first (maintainer 2026-12-05), then the mesh sources, ties and the free-interface bases with the mean-axis frame (S5). The matrices are the seam of the three paths, NGsolve a backend (section 1). 2026-12-05: nonlinearFFRF.md merged into FEMredesign.md, checked against the code, with a triage and the proposed decisions P1-P11 (section 8). Sub-steps after the decisions.
+FEMredesign.md, tiers 1 and 2 (sections 2 and 3, work packages L1-L11 and S1-S6): the linear CMS chain first (maintainer 2026-12-05), then the mesh sources, ties and the free-interface bases with the mean-axis frame (S5). The matrices are the seam of the three paths, NGsolve a backend (section 1). 2026-12-05: nonlinearFFRF.md merged into FEMredesign.md, checked against the code, with a triage and the proposed decisions P1-P11 (section 8). Sub-steps after the decisions. 2026-12-07: the order of twelve sub-steps of tiers 1 and 2 proposed (FEMredesign.md section 7, small foundations first: L5, L2, L6, L1, L3, L9, L7, L10, then S1/S2, S3, S4, S6; S5 after P5 of RG16.14); the note checked against the code again; waits for the maintainer's decisions P1-P4 and the order.
 
 #### **CLOSED_RG15.3.1** ComputeHurtyCraigBamptonModes with noStaticModes
 

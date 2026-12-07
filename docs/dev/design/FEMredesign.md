@@ -15,7 +15,8 @@ what it builds on, its function interface, and a triage. What is built is descri
 The analysis of nonlinear dynamics (bifurcation diagrams, Lyapunov exponents, continuation) is a separate note,
 [nonlinearDynamicsTools.md](nonlinearDynamicsTools.md). The modal tools on matrices (MAC, effective masses, modal
 damping, mode tracking) and the rotordynamics of any model are designed for `exudyn.analysis` in
-[analysisMethods.md](analysisMethods.md). Checked against the code on 2026-12-05.
+[analysisMethods.md](analysisMethods.md). Checked against the code on 2026-12-07; the order of the sub-steps of
+RG15.3 is proposed in section 7.
 
 ---
 
@@ -225,8 +226,8 @@ weights = exudyn.cUtilities.SurfaceNodeWeights(positions, trigs, nodeList)   #in
 - `GetNodeSet(name)`, `GetElementSet(name)`, and set operations (union, intersection, difference).
 - `metaData`: units (SI), the source file, the material per element set. The importers (S1) and `CreateSolidFEM`
   fill and read it.
-- `interfaces` and `metaData` are written by `GetDictionary`/`SaveToFile` (defect, section 0). One file holds a
-  reduced body: mesh, sets, modes, reduced matrices, stress modes, interfaces.
+- One file holds a reduced body: mesh, sets, modes, reduced matrices, stress modes, interfaces and `metaData`
+  (`GetDictionary`/`SaveToFile` write `interfaces` and `metaData` already); `surfaceSets` are added to it.
 - `CreateLinearFEMObjectGenericODE2` stays. Its relation to `ObjectSolidFEM` with `linearKinematics` (constant
   element stiffness since #3857) is documented.
 - `CMSObjectComputeNorm` is extended to `ObjectSolidFEM`.
@@ -882,11 +883,11 @@ documentation.
 
 | WP | content | depends on | effort |
 |---|---|---|---|
-| **L1** | HCB on interface dicts, constraint rows, one factorization, `v0`, helpers; the `onlyEigenModes` defect | - | M |
+| **L1** | HCB on interface dicts, constraint rows, one factorization, `v0`, helpers | - | M |
 | **L2** | vectorized node selection and weights, `GetNodesInBox` | - | S |
 | **L3** | `SolidMeshNodalOutputs` in C++, `ComputePostProcessingModes(backend=...)` | L5 (material per set) | S-M |
 | L4 | one surface extraction, patches; C++ if the timing asks | - | S |
-| **L5** | `surfaceSets`, set functions, `metaData`, `interfaces` saved, the Position check | - | S |
+| **L5** | `surfaceSets`, set functions, the material per element set in `metaData`, the Position check | - | S |
 | **L6** | `AddObjectFFRFreducedOrder` through `CreateFFRFReducedOrderObject` | - | S |
 | **L7** | NGsolve as a backend; the `...NGsolve` functions as wrappers | L1, L3 | M |
 | L8 | timing table; `SparseFactorization` if needed (RG5.9) | L1 | M |
@@ -918,6 +919,29 @@ documentation.
 2. S5, S1/S2, S3, S4, S6.
 3. R2, R0, R1, R3, R4 - the first visible result: the spin-up beam and the rotor stiffening - then R5 and R6.
 4. N1, N2, a Python prototype, N3, then N4 and N5.
+
+**The sub-steps proposed for RG15.3 (tiers 1 and 2), in this order.** The small steps that others build on come
+first; each is one commit with its test and documentation. The decisions each needs are those of section 8; P1-P4
+belong to RG15.3, P5-P11 to RG16.14.
+
+| # | sub-step | WP | needs | effort |
+|---|---|---|---|---|
+| 1 | The data of the `FEMinterface`: `surfaceSets`, `GetNodeSet`/`GetElementSet` and set operations, the material per element set, the Position check | L5 | - | S |
+| 2 | Node selection and surface weights vectorized, `GetNodesInBox` | L2 | - | S |
+| 3 | `AddObjectFFRFreducedOrder` through `CreateFFRFReducedOrderObject`, the old names as aliases | L6 | P3 | S |
+| 4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization, a fixed start vector, the 400 lines split | L1 | P2, P3 | M |
+| 5 | Stress modes from the element kernel in C++, `ComputePostProcessingModes(backend=...)` | L3 | 1 | S-M |
+| 6 | The modal tools of `exudyn.analysis.modal` and their `FEMinterface` methods, the static check, a tested Campbell diagram, the sparse `GetGyroscopicMatrix` | L9 | analysisMethods.md decision 7 | S-M |
+| 7 | NGsolve as a backend, the `...NGsolve` functions as wrappers | L7 | P1, 4, 5 | M |
+| 8 | The conventions of section 1.4 as aliases | L10 | 1-7 | S |
+| - | the timings of L4 and L8, then L8 with RG5.9 | L4, L8 | P4 | S, M |
+| - | the `KirchhoffMaterial` warning, when the material items cover the regions of the NGsolve import | L11 | - | S |
+| 9 | The Abaqus parser completed, gmsh, Ansys `.cdb` and Matrix Market | S1, S2 | 1 | M |
+| 10 | NGsolve-free sister examples of the CMS tutorials | S3 | 9 | S |
+| 11 | Merged meshes and surface ties | S4 | 1 | M |
+| 12 | Mesh tools, one at a time | S6 | 1 | S each |
+
+S5 (inertia relief, free-interface bases, the mean-axis frame) follows sub-step 4 once P5 is decided with RG16.14.
 
 ---
 

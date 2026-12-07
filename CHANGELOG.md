@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 154 | 1.14.155 |
+| 1.14 | Parker | 155 | 1.14.156 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.156** `FIX` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A MainSolverStatic used for evaluations leaves its 'started' message in the render window (#3923)
+  - description: mbs.ComputeActuatorLoads, SolveKinematic with actuators and the analyses of exudyn.analysis.nonlinear initialize a MainSolverStatic only to evaluate the mass matrix, the forces and the Jacobians; InitializeSolver sets the solver message of the renderer to 'nonlinear static solver started' (CSolverBase.cpp, PreInitializeSolverSpecific), which then stays in the render window and in images after the actual solver has finished. An evaluation-only initialization should keep the message of the last solve.
+  - **notes:** A solver initialized only to evaluate the system - ComputeLinearizedSystem, ComputeODE2Eigenvalues, ComputeActuatorLoads, SolveKinematic with actuators or drives, the analyses of exudyn.analysis.nonlinear - keeps the solver message of the last solve in the render window and in images; the messages are set when the steps of a solve start.
+  - date resolved: **2026-12-07 07:57**, date raised: 2026-12-07
 - **1.14.155** `EXTENSION` `LOW` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Transmission ratios of the outputs of SolveKinematic to the rates of its drives (#3924)
   - description: Follow-up of \#1821: SolveKinematic gets the argument drives (constraint numbers, or dicts with 'constraint' and 'component'); at each time point the ratio of each velocity output (Velocity, AngularVelocity, AngularVelocityLocal, Coordinates\_t of markers or sensors) to the rate of each drive is computed from the static Jacobian with a unit rate of the drive, and returned as transmissionRatios with driveNames; channels without a velocity get NaN
   - **notes:** SolveKinematic(..., drives=\[...\]) returns the transmission ratios: the velocity of each output per unit rate of each drive (transmissionRatios, driveNames), e.g. the columns of the Jacobian of a serial arm, also with flexible components

@@ -3131,3 +3131,47 @@ RG4.60 to RG4.69.
   tip and the angular velocity of link 2, a GenericJoint drive (component 5) in 3D; a wrong component is refused.
   Raytraced images of the slider-crank checked (start, a third, end).
 - solver.md paragraph Transmission ratios, revisions.md, design note 9.4 as implemented.
+
+<a id="fix-3923"></a>
+### #3923 — an evaluation solver keeps the message of the render window (2026-12-07, after RG13.14.2)
+
+- Cause: InitializeSolverPreChecks (CSolverBase.cpp) set the solver message ("... started") and the solution message
+  (solution.file.information) of the render window, and FinalizeSolver the message "Solver finished ...". A solver
+  initialized only to evaluate the system overwrote the message of the last solve: the evaluation solver of
+  SolveKinematic and ComputeActuatorLoads, which is not finalized, left "nonlinear static solver started" for the
+  rest of the run; ComputeLinearizedSystem, ComputeODE2Eigenvalues, ComputeSystemDegreeOfFreedom and the analyses of
+  exudyn.analysis.nonlinear, which finalize, replaced "finished with errors" or "(user function stops)" by "Solver
+  finished successfully".
+- Fix: both messages are set at the start of SolveSteps, which every solve runs (SolveSystem and the manual
+  InitializeSolver/SolveSteps/FinalizeSolver), and FinalizeSolver sets its message only if SolveSteps ran since the
+  initialization (CSolverBase::stepsStarted).
+- Test: test_rendererState.py, testAnEvaluationKeepsTheSolverMessage - the message is not accessible from Python, so
+  the line of the raytraced image that shows it is compared: a solve stopped by its PostStepUserFunction, then
+  ComputeLinearizedSystem and an initialization only; the line stays. A first version compared after a regular solve
+  and passed with the old code too, as both messages read "Solver finished successfully"; the version with the
+  stopped solve fails with the old code and passes with the fix.
+- Seen on the way, not changed: ComputeLinearizedSystem leaves the system at its initial state (the image shows time 0
+  and the initial position after a solve); its docstring says that the linearization is done at the initial state.
+
+<a id="rg2-closed"></a>
+### RG2 closed — the cleanup review of the group (2026-12-07, sub-agent)
+
+- The steps RG2.13 (with .1-.5), RG2.14 and RG2.15 read once more (a review by an agent, the findings checked here).
+  Changed:
+  - The random start vector of ARPACK, deterministic since RG2.13.3: the comment of SensitiveTests(), the bullet in
+    WORKFLOW.md (reproducible vs sensitive tests) and three docstrings of CMS.py (ComputeEigenmodes,
+    ComputeEigenModesWithBoundaryNodes, ComputeCampbellDiagram) no longer call the results unrepeatable.
+  - WORKFLOW.md: the parallel suite names SerialTests() as the place of the models that differ with one thread per
+    worker (it listed objectFFRFreducedOrderTest, deterministic now); SlowTests() above 1.2 s (it said 0.6 s); the
+    serial suite in about 100 s (it said a few minutes).
+  - runTestSuiteRefSol.py: SerialTests() names the BLAS of numpy and scipy (pip, not MKL) and the block-mesh
+    eigenfrequencies of solidFEMMassStiffnessTest; the dated record line at the end of the AVX2 references (carried
+    along by recordAVX2References.py and misdated by the re-record of 2026-12-03) is one line in the header; the
+    numpy version of interfaceGenericODE2Test without the environment.
+  - condaEnvironments.md: no scipy pin in the dev group; venvP311-venvP315 are five environments.
+- Raised: #3925 (the release runs do not compile the C++ export; into RG1.12), #3926 (UnresolvedOnLinuxFastModule and
+  the macOS entry of objectFFRFreducedOrderTest re-measured; into RG1.12), #3927 (one helper for the thread limits of
+  the parallel child processes; into RG1.9).
+- Checked and kept: the tolerance factors and their reasons, OptionalPackageTests, SlowTests, the refusal checks
+  without the fast module, the reference of objectFFRFreducedOrderTest, the headers of 15 models shortened by RG2.14,
+  test_modelsUseCurrentNames.py, the numpy/scipy/NGsolve versions in the five places that name them.

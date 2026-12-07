@@ -592,12 +592,12 @@ def SlowTests():
 
 #%%+++++++++++++++++++++++++++++++++++++++
 #test models that --parallel runs in the interpreter of the suite, after the others, as a serial run does: their results
-#depend on the threads of the linear algebra of numpy (MKL), which the parallel interpreters run with one thread each, so
-#that they would differ from the reference by round-off (1e-13 to 1e-12, measured 2026-11-29, #3798)
+#depend on the threads of the BLAS of numpy and scipy, which the parallel interpreters run with one thread each, so
+#that they would differ from the reference by round-off (1e-13 to 1e-12, #3798)
 def SerialTests():
     """name -> reason"""
     return {
-        'solidFEMMassStiffnessTest.py': 'the matrices of NGsolve against those of the solid, through the linear algebra of numpy',
+        'solidFEMMassStiffnessTest.py': 'the eigenfrequencies of the block mesh, through the linear algebra of numpy',
         'ANCFThinPlateSchwabPlateTest.py': 'the eigenfrequencies by scipy',
         }
 
@@ -694,7 +694,7 @@ def TestExamplesToleranceFactors():
         'interfaceSharedNodesTest.py': 100,
         'interfaceNodesOnLineTest.py': 100,
         'solidFEMInterfaceWeightsTest.py': 100,
-        #the least squares of the interface coefficients (FEM GetInterface) differ by 1e-14 between numpy 2.3.4 (venvP314)
+        #the least squares of the interface coefficients (FEM GetInterface) differ by 1e-14 between numpy 2.3.4
         #and 2.5.5, the result by 4e-13 through the stiff clamping springs (#3912)
         'interfaceGenericODE2Test.py': 100,
         }
@@ -705,8 +705,6 @@ def TestExamplesToleranceFactors():
 #return the set of tests which are not reproducible across machines by their nature:
 #  - contact and friction models, which are chaotic, so a different machine gives a
 #    materially different error and the size of that error says nothing about correctness
-#  - sparse eigenvalue problems solved with ARPACK, which starts from a random vector
-#    that cannot be seeded
 #These tests are still executed and their failures are reported prominently, but they do
 #NOT set the process exit code (see runTestSuite.py --exit-code), because an automated run
 #which goes red at random is an alarm nobody reads.
@@ -1047,6 +1045,7 @@ def PerformanceTestsReferenceSolution():
 #fix, or removed by choosing model parameters that do not amplify roundoff - see phase R10.
 #Ordered by drift, largest first, so the worst offenders are the work list.
 #
+#The Linux fast module agrees except for UnresolvedOnLinuxFastModule().
 #Recorded again 2026-11-06 from the fast-module suite of 1.13.406 (#3294): every model and mini example whose fast
 #result differs from the regular value by more than its tolerance, 46 entries; recorded 2026-10-10 with the portable
 #math functions (#2954). Recorded 2026-10-09 on Windows with the exudynCPPfast (AVX2) of 1.13.0 - cp310 and cp313 give identical values. The
@@ -1123,8 +1122,6 @@ def AVX2ReferenceSolutionUpdate():
         'genericJointUserFunctionTest.py':         1.1922383980561109,        #drift 5.4e-14
         'contactComparisonTest.py':                4.773734739232131,         #drift 5.2e-14
         'ANCFslidingAndALEjointTest.py':           -4.426408498340312,        #drift 5.1e-14
-        #2026-11-29, Windows fast module (#3784): recorded again after the models were shortened (#3798), the round-off level
-        #of Newton (#3792) and the new models; the Linux fast module agrees except for UnresolvedOnLinuxFastModule()
         }
 
     return refSolAVX2

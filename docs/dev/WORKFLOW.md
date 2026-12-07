@@ -357,7 +357,7 @@ The gates that require them are §8.
 | C++ unit tests | the `lest` tests in `src/Tests/` | only in a build with the `performUnitTests` switch, or the VS `Debug` configuration; then `runTestSuite.py` runs them |
 
 The two lists behind this live in `runTestSuiteRefSol.py` as data - `SlowTests()` (measured,
-above 0.6 s) and `OptionalPackageTests()` (needs ngsolve, stable-baselines3, ...) - and are read
+above 1.2 s) and `OptionalPackageTests()` (needs ngsolve, stable-baselines3, ...) - and are read
 both by `--fast` and by the pytest markers, so the two runners always skip the same models.
 `pytest` additionally marks `sensitive` and `unresolvedOnLinux` from the same file.
 
@@ -473,9 +473,8 @@ output directory (`exudyn.config.outputDirectory`).
 
 The log reports the models in the order of the reference list, whatever order they finish in, so
 log and exit code do not depend on scheduling. **The gating run stays serial by default**: models
-that use multithreaded solvers or ARPACK can shift in the last digits when the machine is loaded
-(measured: `NGsolveCMStest`, `objectFFRFreducedOrderTest`, `superElementRigidJointTest`, all far
-inside their tolerance). Use `--parallel` while developing, and the serial run for a commit gate.
+whose linear algebra runs with several threads differ in the last digits with one thread per worker; they are listed
+in `SerialTests()` of `runTestSuiteRefSol.py` and run after the others in the interpreter of the suite. Use `--parallel` while developing, and the serial run for a commit gate.
 
 ### Reproducible vs sensitive tests
 
@@ -500,7 +499,6 @@ Not every test is reproducible across machines:
 
 - **contact and friction models** are chaotic; a different machine gives a materially different
   error, and the size of that error says nothing about correctness
-- **sparse eigenvalue problems** go through ARPACK from a random start vector that cannot be seeded
 
 Those are listed in `SensitiveTests()` in `runTestSuiteRefSol.py`. They still run, and their
 failures are reported prominently — but they **do not set the exit code**, because a scheduled run
@@ -703,7 +701,7 @@ still has to be kept in sync with the C++ `#ifdef`s by hand.
 python tools/exudev --no-conda test --env venvExuP313
 ```
 
-`exudev test` runs `python/testing/runTestSuite.py`, serially, in a few minutes; it runs **in full, before every commit,
+`exudev test` runs `python/testing/runTestSuite.py`, serially, in about 100 s; it runs **in full, before every commit,
 never as a subset**. Record the failed-test count and compare it against the run before the change.
 
 Two things that will otherwise look like breakage:

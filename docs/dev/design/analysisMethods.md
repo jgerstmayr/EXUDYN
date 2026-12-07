@@ -13,7 +13,8 @@ checked before anything is implemented.
 | section 6, ride comfort | designed, **not planned**: started only when the maintainer decides | RG13.18.4 |
 | section 7, rotordynamics | designed | RG13.18.5 |
 
-Checked against the code on 2026-12-06 (1.14.149.dev1).
+Checked against the code on 2026-12-07 (1.14.155.dev1), after the kinematic solver (RG13.13, RG13.14): its outputs,
+its actuator loads and its evaluation solver are the parts that 5.1 reuses (section 8).
 
 ---
 
@@ -83,6 +84,10 @@ python/exudyn/analysis/
     | `'name'` | the name of the channel | item name, component (`'sensorTip.y'`) |
 
     A bare load number in `inputs` is `{'load': n}`, and a bare sensor number in `outputs` is `{'sensor': n}`.
+  - The outputs exist in this form in `mbs.SolveKinematic(outputs=...)`, with the keys `'sensor'`, `'marker'`,
+    `'variableType'`, `'components'` and `'name'`; its parser `_KinematicOutputChannels` of solver.py is extended by
+    `'derivative'` and shared, so that one output list works in both. The inputs are the loads of the actuators of
+    `mbs.ComputeActuatorLoads`, which take bare load numbers only; the dict form `{'load': n}` is added to both.
   - `'derivative'` is exact in the linear model: $\dot{\mathbf{y}} = \mathbf{C}_p \dot{\mathbf{z}}$ and
     $\ddot{\mathbf{y}} = \mathbf{C}_p \ddot{\mathbf{z}}$. It gives the velocity or acceleration of any position
     output, which sensors cannot give in general.
@@ -555,6 +560,9 @@ the first harmonic and the harmonic coefficients for `'harmonicBalance'`), `'out
 | `ComputeFFT`, `PlotFFT` | signalProcessing, plot | 6 (FFT weighting), 5.2 (plot style) |
 | `FEMinterface.ComputeCampbellDiagram`, `GetGyroscopicMatrix` | FEM/CMS.py | calls `TrackModes`; R5 of FEMredesign.md |
 | `LoadForceVector(bodyFixed=True)` | item | 7.4 |
+| `_KinematicOutputChannels`: the output channels of `SolveKinematic` (sensors, marker outputs, components, names, which are velocities) | solver.py | 2.2, 5.1 step 3 |
+| `_ActuatorLoads`: the generalized force of each load as the difference of `ComputeODE2RHS` with its load vector and with zero, the load restored; loads with a user function (`loadVector[0]` times a direction) included | solver.py | 5.1 step 2 |
+| `_EvaluationSolver`: a static solver initialized only to evaluate, the state, time and accelerations restored, no files or messages | solver.py | 5.1, 7 |
 
 ---
 

@@ -139,3 +139,38 @@ def testEnableAndDisableViewWithoutAWindow():
     SC.renderer.DisableView(1)
     with pytest.raises(exudyn.ModelError):
         SC.renderer.GetState(viewID=1)
+
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#THE SOLVER MESSAGE OF THE WINDOW (#3923): a solver initialized only to evaluate the system - with
+#FinalizeSolver as in ComputeLinearizedSystem, or without as the evaluation solver of SolveKinematic -
+#keeps the message of the last solve; the message is not accessible from Python, so the line of the
+#raytraced image that shows it is compared
+def testAnEvaluationKeepsTheSolverMessage():
+    import exudyn.graphics as graphics
+    SC = exudyn.SystemContainer()
+    mbs = SC.AddSystem()
+    mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(size=4)])
+    mbs.CreateMassPoint(referencePosition=[1, 0, 0], mass=1, gravity=[0, -9.81, 0],
+                        graphicsDataList=[graphics.Sphere(radius=0.2, color=graphics.color.red)])
+    mbs.Assemble()
+    SC.visualizationSettings.view0.window.renderWindowSize = [600, 400]
+    SC.renderer.ZoomAll()
+    messageLine = (slice(20, 40), slice(0, 300))      #the second line of the text at the top left
+    def MessageLine():
+        return SC.renderer.RedrawAndGetImage(useRaytracer=True)[messageLine]
+
+    settings = exudyn.SimulationSettings()
+    settings.timeIntegration.endTime = 0.1
+    settings.solution.file.write = False
+    mbs.SolveDynamic(settings)
+    finished = MessageLine()                           #'Solver finished successfully'
+    mbs.SetPostStepUserFunction(lambda mbs, t: t < 0.05)
+    mbs.SolveDynamic(settings)
+    stopped = MessageLine()                            #'... (user function stops)'
+    assert (stopped != finished).any(), 'the line shows the message of the solve'
+
+    mbs.ComputeLinearizedSystem(settings)
+    assert (MessageLine() == stopped).all(), 'InitializeSolver and FinalizeSolver without steps'
+    exudyn.MainSolverStatic().InitializeSolver(mbs, settings)
+    assert (MessageLine() == stopped).all(), 'InitializeSolver only'

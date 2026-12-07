@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.155.dev1
+- Exudyn version = 1.14.156.dev1
 - last change = 2026-12-07
-- Number of issues = 3925
-- Number of resolved issues = 3908 (155 in current version)
+- Number of issues = 3928
+- Number of resolved issues = 3909 (156 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,8 +12610,14 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `FIX` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` A MainSolverStatic used for evaluations leaves its 'started' message in the render window (#3923)
-  - description: mbs.ComputeActuatorLoads, SolveKinematic with actuators and the analyses of exudyn.analysis.nonlinear initialize a MainSolverStatic only to evaluate the mass matrix, the forces and the Jacobians; InitializeSolver sets the solver message of the renderer to 'nonlinear static solver started' (CSolverBase.cpp, PreInitializeSolverSpecific), which then stays in the render window and in images after the actual solver has finished. An evaluation-only initialization should keep the message of the last solve.
+- `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` One helper for the thread limits of the parallel child processes of the test runners (#3927)
+  - description: RunModelsInParallel sets OMP, OPENBLAS and MKL threads to 1 by hand (\#3497), while the examples use ParallelProcessEnvironment, which divides the cores among the processes and covers NGsolve too (\#3019); one helper for both. Found by the cleanup review of group RG2.
+  - date raised: 2026-12-07
+- `CHECK` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` The lists of the known platform differences re-measured: UnresolvedOnLinuxFastModule and the macOS entry of objectFFRFreducedOrderTest (#3926)
+  - description: UnresolvedOnLinuxFastModule() of runTestSuiteRefSol.py holds four models measured on 2026-11-29; the AVX2 references moved since (2026-12-03), and standardMaterialsTest changed with RG15.2, so a Linux run of the fast module confirms or shrinks the list. UnresolvedOnMacOS() keeps objectFFRFreducedOrderTest with the reason that its modes come from numpy's eigenvalue solver; they come from ARPACK, which starts from a fixed vector since \#3808, so the entry goes if the next macOS run passes. Found by the cleanup review of group RG2.
+  - date raised: 2026-12-07
+- `FIX` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` The release runs do not compile the C++ export of symbolicSystemExportTest (#3925)
+  - description: WORKFLOW.md (the release tier) says that a release runs the test suite with --compile-exports, so that the C++ export of symbolicSystemExportTest is compiled; no command of exudev passes the flag (Release, Complete, Test in tools/exudev/commands.py) and RELEASE.md does not name it, so a release run never compiles the export. Either exudev release passes --compile-exports, or RELEASE.md names the run. Found by the cleanup review of group RG2.
   - date raised: 2026-12-07
 - `EXTENSION` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` SymbolicSystem with composeSystem=True for user functions that read mbs.symbolicVariables (#3919)
   - description: The recordings of a symbolic user function that reads a named variable of mbs.symbolicVariables (esym.Real(name, value, scope=mbs)) are now called by SymbolicSystem with mbs, so that Equations() and SymbolicSystem(mbs, composeSystem=False) contain the variable (\#3918, FirstLyapunovCoefficient). The composed system of the default composeSystem=True still refuses such a model: esym.Function of \_Compose raises 'the result depends on the variable mu, which is no input'. The variables of mbs.symbolicVariables could become inputs of the composed functions, as the parameters p of the parameter bindings are.

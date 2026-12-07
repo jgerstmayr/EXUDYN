@@ -75,6 +75,7 @@ public: //made public for simpler access via pybind; nevertheless, C++ functions
 	Index stepsSinceLastStepSizeReduction = 0; //!< steps since the step size was reduced; an increase waits for adaptiveStepRecoverySteps of them
 	Real pausedSeconds = 0.; //!< wall-clock time the simulation was paused (SPACE, pauseAfterEachStep), not counted by the real-time mode (#2905)
 	Real scalingAE = 1.; //!< the factor, a power of 2, of the algebraic equations and the Lagrange multipliers in the Jacobian, from the stiffness of the coordinates (ComputeScalingAE); the Newton solve scales the residual and the increment by it (#3863, #3867)
+	bool stepsStarted = false; //!< true once SolveSteps ran after InitializeSolver: only then the solver sets the messages of the render window (#3923)
 	bool scalingAEsuspended = false; //!< true after a Jacobian was singular with scalingAE: the run continues without it (SuspendScalingAE)
 	CSystemState outputEndOfStepState; //!< the state at the end of the step while the output within the step is written (#3286)
 	ArrayIndex outputLinearODE2; //!< 1 for the ODE2 coordinates not interpolated as polynomials in the output within the step: the rotations of Lie group nodes (#3286, #3389)

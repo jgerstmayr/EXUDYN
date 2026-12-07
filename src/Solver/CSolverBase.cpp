@@ -109,6 +109,7 @@ bool CSolverBase::InitializeSolver(CSystem& computationalSystem, const Simulatio
     //output.initializationSuccessful set in InitCSolverBase
 	InitCSolverBase(); //reset all data in structure output, such that multiple calls to SolveSystem give same results
 	initializationComputationTime = 0.;
+	stepsStarted = false;
 	pyDiagnostics.eventsAtStartOfSolve = pyDiagnostics.NumberOfEvents();
 	computationalSystem.GetSystemData().GetCData().visualizationStateFromUser = false; //a solve draws its own states (#3661)
 
@@ -359,10 +360,6 @@ void CSolverBase::CheckConstraintLevels(const CSystem& computationalSystem, cons
 //! initialize dense/sparse computation modes
 bool CSolverBase::InitializeSolverPreChecks(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {
-	//now done separately
-	computationalSystem.GetPostProcessData()->SetSolverMessage(STDstring(GetSolverName()) + " started");
-	computationalSystem.GetPostProcessData()->SetSolutionMessage(simulationSettings.solution.file.information);
-
 	//some pre-checks for solver
 	if (!computationalSystem.IsSystemConsistent()) { PyError("Solver: system is inconsistent and cannot be solved (call Assemble() and check error messages)", PyErrorType::modelError); return false; }
 	CheckConstraintLevels(computationalSystem, simulationSettings);
@@ -946,16 +943,19 @@ void CSolverBase::FinalizeSolver(CSystem& computationalSystem, const SimulationS
 	//clean up memory of large matrices
 	if (simulationSettings.cleanUpMemory) { data.CleanUpMemory(); }
 
-	if (!conv.stepReductionFailed)
+	if (stepsStarted) //an evaluation only keeps the messages of the last solve
 	{
-		STDstring str = u8"Solver finished successfully \U0001F642";
-		if (output.simulationStoppedByUser) { str += " (user stops)"; }
-		else if (output.simulationStoppedByUserFunction) { str += " (user function stops)"; }
-		else if (output.simulationTimeout) { str += " (timeout)"; }
+		if (!conv.stepReductionFailed)
+		{
+			STDstring str = u8"Solver finished successfully \U0001F642";
+			if (output.simulationStoppedByUser) { str += " (user stops)"; }
+			else if (output.simulationStoppedByUserFunction) { str += " (user function stops)"; }
+			else if (output.simulationTimeout) { str += " (timeout)"; }
 
-		computationalSystem.GetPostProcessData()->SetSolverMessage(str);
+			computationalSystem.GetPostProcessData()->SetSolverMessage(str);
+		}
+		else { computationalSystem.GetPostProcessData()->SetSolverMessage(u8"Solver finished with errors \U0001F612"); }
 	}
-	else { computationalSystem.GetPostProcessData()->SetSolverMessage(u8"Solver finished with errors \U0001F612"); }
 
 	StopThreadsAndCloseFiles();
 }
@@ -997,6 +997,13 @@ void CSolverBase::StopThreadsAndCloseFiles()
 bool CSolverBase::SolveSteps(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {
 	if (IsVerbose(2)) { Verbose(2, "\nStart steps solving loop\n"); }
+
+	//the messages of the render window are set when the steps start, not at the initialization, and at the end only if
+	//steps ran: a solver initialized only to evaluate the system (ComputeLinearizedSystem, ComputeActuatorLoads) keeps
+	//the messages of the last solve (#3923)
+	stepsStarted = true;
+	computationalSystem.GetPostProcessData()->SetSolverMessage(STDstring(GetSolverName()) + " started");
+	computationalSystem.GetPostProcessData()->SetSolutionMessage(simulationSettings.solution.file.information);
 
 	//THE STATIC SOLVER CANNOT SOLVE FOR LIE GROUP NODES (#1493): it adds the Newton increment to the coordinates, while the
 	//rotation of a Lie group node (NodeRigidBodyRotVecLG) is updated by composition, which only the dynamic solvers do;

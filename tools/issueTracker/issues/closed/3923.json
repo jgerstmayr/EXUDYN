@@ -2,12 +2,16 @@
   "number": 3923,
   "title": "A MainSolverStatic used for evaluations leaves its 'started' message in the render window",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "FIX",
   "priority": "LOW",
   "effort": "LOW",
   "description": "mbs.ComputeActuatorLoads, SolveKinematic with actuators and the analyses of exudyn.analysis.nonlinear initialize a MainSolverStatic only to evaluate the mass matrix, the forces and the Jacobians; InitializeSolver sets the solver message of the renderer to 'nonlinear static solver started' (CSolverBase.cpp, PreInitializeSolverSpecific), which then stays in the render window and in images after the actual solver has finished. An evaluation-only initialization should keep the message of the last solve.",
   "dateRaised": "2026-12-07",
   "deadline": "2027-06-05",
-  "file": "src/Solver/CSolverBase.cpp"
+  "dateResolved": "2026-12-07 07:57",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Solver/CSolverBase.cpp",
+  "releaseNotes": "A solver initialized only to evaluate the system - ComputeLinearizedSystem, ComputeODE2Eigenvalues, ComputeActuatorLoads, SolveKinematic with actuators or drives, the analyses of exudyn.analysis.nonlinear - keeps the solver message of the last solve in the render window and in images; the messages are set when the steps of a solve start.",
+  "resolvedInVersion": "1.14.156"
 }
