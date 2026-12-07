@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 164 | 1.14.165 |
+| 1.14 | Parker | 165 | 1.14.166 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.166** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeLinearizedMotion with leaveOutSteadyMotions=True fails with a non-square pencil for a reduced FFRF body on a GenericJoint (#3937)
+  - description: Found by RG13.18.5: a reduced FFRF body (CreateFFRFReducedOrderObject, rigidBodyNodeType RotationRxyz, HCB modes of one interface) held by a GenericJoint with the rotation about z free gives in mbs.ComputeLinearizedMotion() 'Expected a square matrix ... a.shape = (17, 23)' from scipy.linalg.eig, also at speed 0: the left null space W and the restriction Q of the neighbouring steady motions have different dimensions (Y0^T E has a lower rank than Y0 where E is singular in the constraint rows). With leaveOutSteadyMotions=False it works (lowest frequency 2063 Hz). Blocks reduced flexible rotors in the Campbell diagram.
+  - **notes:** mbs.ComputeLinearizedMotion decides the ranks of the cyclic coordinates and of the steady motions on the matrices scaled by blocks (stiffness, mass, constraints), so that a stiff system such as a reduced flexible body keeps its constraints - they had counted as zero against the stiffness and the constrained coordinates were left out as cyclic; the multipliers that act on no coordinate, e.g. that of a free axis of a GenericJoint, are left out of the pencil; test: pytest test\_linearizedMotion.py
+  - date resolved: **2026-12-07 22:18**, date raised: 2026-12-07
 - **1.14.165** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.analysis.modal and exudyn.analysis.rotordynamics: MAC, effective masses, mass orthogonality, modal damping, mode tracking; Campbell diagram with whirl, critical speeds, stability threshold; PlotCampbellDiagram (#3936)
   - description: revision1.15 steps RG13.18.5.1 and RG13.18.5.2 (analysisMethods.md sections 4 and 7.1-7.3, decisions 7 and 11): analysis.modal with ComputeMAC, ComputeModalMasses, CheckMassOrthogonality, ComputeModalDampingMatrix, TrackModes (pytest test\_analysisModal.py); analysis.rotordynamics with ComputeCampbellDiagram (ComputeLinearizedMotion per speed, mode tracking by MAC, the whirl from the orbit of a marker on the axis), ComputeCriticalSpeeds, ComputeStabilityThreshold (scan and secant); exudyn.plot.PlotCampbellDiagram; mbs.ComputeLinearizedMotion(computeEigenvectors=True); both modules need scipy and are imported at the first use of their names. Test model rotordynamicsTest.py: a Jeffcott rotor with internal damping and gyroscopic tilt against the analytic eigenvalues, critical speed and threshold.
   - **notes:** exudyn.analysis.rotordynamics: ComputeCampbellDiagram (eigenfrequencies, damping ratios and whirl of a rotor in an mbs over its speed, modes tracked by MAC), ComputeCriticalSpeeds, ComputeStabilityThreshold; exudyn.plot.PlotCampbellDiagram; exudyn.analysis.modal: ComputeMAC, ComputeModalMasses, CheckMassOrthogonality, ComputeModalDampingMatrix, TrackModes; mbs.ComputeLinearizedMotion(computeEigenvectors=True). Both modules need SciPy.

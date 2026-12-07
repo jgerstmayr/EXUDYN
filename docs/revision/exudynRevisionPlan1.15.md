@@ -82,7 +82,7 @@ that they are cleaned up.
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py are built; RG15.7.5 (stress modes in C++), RG15.7.4.1 (the
    interface type per interface) in the decided order.
 2. **Rotordynamics** (analysisMethods.md, section 7; RG13.18.5): the modal tools, the Campbell diagram, critical speeds
-   and threshold are built; #3937 (ComputeLinearizedMotion with a reduced FFRF body) and RG13.18.5.3 (the unbalance
+   and threshold are built, #3937 (ComputeLinearizedMotion of stiff systems) fixed; RG13.18.5.3 (the unbalance
    response by harmonic balance) next.
 3. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
@@ -1209,7 +1209,7 @@ analysisMethods.md 7.4 and decision 11: the unbalance as a body-fixed load over 
 
 ##### **OPEN_RG13.18.5.4** Reduced flexible rotors in the Campbell diagram: the steady deformed state, #3937
 
-A spinning reduced FFRF body is no steady motion in its undeformed state (centrifugal loads): the steady state first (a static solve in the co-rotating frame, or the stiffening of FEMredesign.md R3/R4); #3937: ComputeLinearizedMotion fails with leaveOutSteadyMotions for a reduced FFRF body on a GenericJoint. Then FEMmodel.ComputeCampbellDiagram calls ComputeCampbellDiagram (decision 8). M.
+A spinning reduced FFRF body is no steady motion in its undeformed state (centrifugal loads): the steady state first (a static solve in the co-rotating frame, or the stiffening of FEMredesign.md R3/R4); #3937 fixed 2026-12-07: ComputeLinearizedMotion decides its ranks on the matrices scaled by blocks and leaves out the multipliers of free joint axes (the stiff body had lost its constraints). Then FEMmodel.ComputeCampbellDiagram calls ComputeCampbellDiagram (decision 8). M.
 
 ## **OPEN_RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
 

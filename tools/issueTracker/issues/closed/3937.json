@@ -2,11 +2,15 @@
   "number": 3937,
   "title": "ComputeLinearizedMotion with leaveOutSteadyMotions=True fails with a non-square pencil for a reduced FFRF body on a GenericJoint",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "Found by RG13.18.5: a reduced FFRF body (CreateFFRFReducedOrderObject, rigidBodyNodeType RotationRxyz, HCB modes of one interface) held by a GenericJoint with the rotation about z free gives in mbs.ComputeLinearizedMotion() 'Expected a square matrix ... a.shape = (17, 23)' from scipy.linalg.eig, also at speed 0: the left null space W and the restriction Q of the neighbouring steady motions have different dimensions (Y0^T E has a lower rank than Y0 where E is singular in the constraint rows). With leaveOutSteadyMotions=False it works (lowest frequency 2063 Hz). Blocks reduced flexible rotors in the Campbell diagram.",
   "dateRaised": "2026-12-07",
   "deadline": "2027-06-05",
-  "file": "python/exudyn/solver.py"
+  "dateResolved": "2026-12-07 22:18",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/solver.py",
+  "releaseNotes": "mbs.ComputeLinearizedMotion decides the ranks of the cyclic coordinates and of the steady motions on the matrices scaled by blocks (stiffness, mass, constraints), so that a stiff system such as a reduced flexible body keeps its constraints - they had counted as zero against the stiffness and the constrained coordinates were left out as cyclic; the multipliers that act on no coordinate, e.g. that of a free axis of a GenericJoint, are left out of the pencil; test: pytest test_linearizedMotion.py",
+  "resolvedInVersion": "1.14.166"
 }

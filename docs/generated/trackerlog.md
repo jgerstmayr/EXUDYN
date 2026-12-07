@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.165.dev1
+- Exudyn version = 1.14.166.dev1
 - last change = 2026-12-07
 - Number of issues = 3938
-- Number of resolved issues = 3918 (165 in current version)
+- Number of resolved issues = 3919 (166 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12676,6 +12676,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ComputeLinearizedMotion with leaveOutSteadyMotions=True fails with a non-square pencil for a reduced FFRF body on a GenericJoint (#3937)
-  - description: Found by RG13.18.5: a reduced FFRF body (CreateFFRFReducedOrderObject, rigidBodyNodeType RotationRxyz, HCB modes of one interface) held by a GenericJoint with the rotation about z free gives in mbs.ComputeLinearizedMotion() 'Expected a square matrix ... a.shape = (17, 23)' from scipy.linalg.eig, also at speed 0: the left null space W and the restriction Q of the neighbouring steady motions have different dimensions (Y0^T E has a lower rank than Y0 where E is singular in the constraint rows). With leaveOutSteadyMotions=False it works (lowest frequency 2063 Hz). Blocks reduced flexible rotors in the Campbell diagram.
-  - date raised: 2026-12-07

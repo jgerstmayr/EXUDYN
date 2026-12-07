@@ -237,7 +237,9 @@ The development versions after 1.14.6, which lead to 1.15.
 - **The eigenvalues of a steady motion** (#3811): `mbs.ComputeLinearizedMotion` linearizes about the motion of the
   initial state, e.g. a vehicle or a bicycle at constant speed, also with constraints on velocity level, and leaves
   out the cyclic coordinates and the neighbouring steady motions, see {ref}`sec-solver-linearizedmotion`
-  ([bicycleLinearizationTest.py](../../python/TestModels/bicycleLinearizationTest.py)).
+  ([bicycleLinearizationTest.py](../../python/TestModels/bicycleLinearizationTest.py)). It decides the ranks on the
+  matrices scaled by blocks, so that a stiff system, e.g. a reduced flexible body, keeps its constraints, and it leaves
+  out the multipliers that act on no coordinate, e.g. that of a free axis of a joint (#3937).
 - **A single click selects** with `visualizationSettings.interactive.advanced.selectionDoubleClick = False` (#3812).
 - **`MarkerSuperElementInterface` on `ObjectGenericODE2`** (#3827), as on `ObjectSolidFEM` with `rotationMode` BestFit:
   linear FE bodies are joined by `ObjectJointInterface` and `ObjectConnectorInterfaceSpringDamper`.

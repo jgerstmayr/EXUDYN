@@ -366,7 +366,7 @@ Most of the solvers are implemented inside the C++ core.
   - `simulationSettings`: the settings for the evaluation of the residuals (no solve is done)
   - `leaveOutCyclicCoordinates`: if True, the cyclic coordinates are left out - the position directions without stiffness K s + C^T mu = 0 that fulfill the constraints, e.g. the translation of a vehicle and the rotation of its wheels; they would give zero eigenvalues
   - `leaveOutSteadyMotions`: if True, the neighbouring steady motions are left out - the zero eigenvalues of the reduced system, e.g. a slightly different speed or heading; otherwise their zero eigenvalues are returned
-  - `tolerance`: relative tolerance of the singular values that decide the cyclic coordinates; 1e-4*tolerance for the zero eigenvalues of the steady motions; an eigenvalue larger than norm(A)/(sqrt(tolerance) norm(E)) of the system matrices A, E is counted as infinite (those of the constraints, which the central differences only approximate) and left out
+  - `tolerance`: relative tolerance of the singular values that decide the cyclic coordinates, of the matrices scaled by blocks (stiffness, mass, constraints), so that a stiff system keeps its constraints; directions that neither the system matrix nor the mass matrix sees (e.g. the multiplier of a free axis of a joint) are left out; 1e-4*tolerance for the zero eigenvalues of the steady motions; an eigenvalue larger than norm(A)/(sqrt(tolerance) norm(E)) of the system matrices A, E is counted as infinite (those of the constraints, which the central differences only approximate) and left out
   - `differentiationStep`: the step of the central differences, absolute, in the units of the coordinates and velocities
   - `autoAssemble`: if True: if mbs.systemIsConsistent=False (system is not assembled), call mbs.Assemble() first
   - `computeEigenvectors`: if True, data also holds 'eigenvectors', the eigenvectors of the ODE2 coordinates (complex, one column of unit norm per eigenvalue, in its order), e.g. for the mode tracking and the whirl of a Campbell diagram
@@ -396,7 +396,7 @@ Most of the solvers are implemented inside the C++ core.
 (sec-solver-computesystemdegreeoffreedom)=
 ## Function: ComputeSystemDegreeOfFreedom
 
-[`ComputeSystemDegreeOfFreedom(mbs, simulationSettings = None, threshold = 1e-12, verbose = False, useSVD = False, autoAssemble = True) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1588)
+[`ComputeSystemDegreeOfFreedom(mbs, simulationSettings = None, threshold = 1e-12, verbose = False, useSVD = False, autoAssemble = True) -> dict`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1622)
 
 - **function description**: compute system DOF numerically, considering Grübler-Kutzbach formula as well as redundant constraints; uses numpy matrix rank or singular value decomposition of scipy (useSVD=True)
 - **input**:
@@ -442,7 +442,7 @@ Most of the solvers are implemented inside the C++ core.
 (sec-solver-checksolverinfostatistics)=
 ## Function: CheckSolverInfoStatistics
 
-[`CheckSolverInfoStatistics(solverName, infoStat, numberOfEvaluations)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1718)
+[`CheckSolverInfoStatistics(solverName, infoStat, numberOfEvaluations)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/solver.py#L1752)
 
 - **function description**: helper function for solvers to check e.g. if high number of memory allocations happened during simulation This can happen, if large amount of sensors are attached and output is written in every time step; nothing is checked if solverCheckMemoryAllocations is False
 - **input**: stat=exudyn.special.InfoStat() from previous step, numberOfEvaluations is a counter which is proportional to number of RHS evaluations in method

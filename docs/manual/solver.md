@@ -1575,6 +1575,10 @@ stages:
 - **the neighbouring steady motions** are left out: the zero eigenvalues of the reduced system, e.g. a slightly
   different speed or heading.
 
+The multipliers that act on no coordinate, e.g. that of a free axis of a `GenericJoint`, are left out as well. The
+ranks of both stages are decided on the matrices scaled by blocks - stiffness, mass and constraints, which differ by
+many orders of magnitude in a stiff system such as a reduced flexible body.
+
 The eigenvalues left decide the stability of the motion; the infinite eigenvalues of the constraints are left out. A
 warning is given if the initial state is not a steady motion (its accelerations do not vanish) or does not fulfill the
 constraints. The matrices are dense, which suits small systems. The test model `bicycleLinearizationTest.py` computes

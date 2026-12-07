@@ -3389,3 +3389,20 @@ analysisMethods.md 7.1-7.3.
   undeformed state is no steady motion (residual 9.5).
 - Raytraced images: none; the test model simulates no motion and draws no geometry.
 - Gates: build; the suite (serial) all 525 test models and 130 mini examples successful; pytest ok.
+
+### RG13.18.5.4, part — ComputeLinearizedMotion of stiff systems and free joint axes (2026-12-07, #3937)
+
+- The cause was not the steady motions: the ranks of both stages were decided relative to the largest singular value,
+  which for the reduced FFRF body is that of its stiffness (1e10), so the rows of the constraint Jacobian (1) counted
+  as zero, the six constrained rigid body coordinates became "cyclic" and were left out, and the six multipliers were
+  left without coordinates: a singular pencil, whose eig gave 2063 Hz with `leaveOutSteadyMotions=False` - wrong; the
+  eigenvalues of K and M without the constrained coordinates give 1279 Hz, which the fixed code returns.
+- Fix: the ranks are decided on the matrices scaled by blocks (Ruiz by powers of 2 on the block maxima: [K, C^T; Gq, 0]
+  by n, m; the pencil by nr, n, m), so that the entries of a block keep their relation and its noise of the
+  differentiation is not raised; the directions that neither A nor E sees (Ys^T E = 0, E Xs = 0, the multiplier of a
+  free axis of a GenericJoint) are left out of the pencil in both modes; a mismatch of the two raises a ValueError
+  pointing to redundant constraints. Per-row Ruiz was tried first and rejected: it lifts a column of K that is noise.
+- Test: pytest `test_linearizedMotion.py`, a rigid body on a GenericJoint with free z and a mass point on a spring of
+  1e10, against the analytic eigenvalues to 1e-10 (the code before failed with both settings). bicycleLinearizationTest
+  moved by 3.7e-10 and rotordynamicsTest by 2.3e-10 (references updated; the latter states the tolerance 1e-8 of the
+  bicycle, as its eigenvalues come from central differences).

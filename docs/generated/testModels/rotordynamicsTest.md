@@ -138,4 +138,5 @@ Check(np.all(mbs.systemData.GetODE2Coordinates_t(configuration=exu.Configuration
 u = criticalSpeed*1e-2 + (threshold['speed'] or 0.)*1e-2 + tiltForward*1e-2 + tiltBackward*1e-2 + failed
 exu.Print('solution of rotordynamicsTest=', u)
 exu.sys['testResult'] = u
+exu.sys['testTolerance'] = 1e-8 #the eigenvalues come from central differences and LAPACK, whose last digits differ between compilers
 ```

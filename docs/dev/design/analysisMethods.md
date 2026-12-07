@@ -478,7 +478,7 @@ of each speed are the eigenvectors of `ComputeLinearizedMotion(computeEigenvecto
 The whirl is +1 when the orbit of `whirlOutput` turns positively about `rotationAxis` ($\mathrm{Im}(\bar{\hat{x}}\hat{y}) < 0$
 for $e^{\lambda t}$, $\mathrm{Im}\,\lambda > 0$); double modes (speed 0) give 0. The check of the reduced FFRF body found
 two things (RG13.18.5.4): its undeformed spinning state is no steady motion (centrifugal loads), and
-`ComputeLinearizedMotion` fails with `leaveOutSteadyMotions=True` for it on a `GenericJoint` (#3937).
+`ComputeLinearizedMotion` failed for it on a `GenericJoint` (#3937, fixed: the ranks on the matrices scaled by blocks).
 
 ### 7.1 `ComputeCampbellDiagram` and `PlotCampbellDiagram`
 

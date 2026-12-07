@@ -1452,7 +1452,7 @@ def ComputeLinearizedMotion(mbs,
         simulationSettings: the settings for the evaluation of the residuals (no solve is done)
         leaveOutCyclicCoordinates: if True, the cyclic coordinates are left out - the position directions without stiffness K s + C^T mu = 0 that fulfill the constraints, e.g. the translation of a vehicle and the rotation of its wheels; they would give zero eigenvalues
         leaveOutSteadyMotions: if True, the neighbouring steady motions are left out - the zero eigenvalues of the reduced system, e.g. a slightly different speed or heading; otherwise their zero eigenvalues are returned
-        tolerance: relative tolerance of the singular values that decide the cyclic coordinates; 1e-4*tolerance for the zero eigenvalues of the steady motions; an eigenvalue larger than norm(A)/(sqrt(tolerance) norm(E)) of the system matrices A, E is counted as infinite (those of the constraints, which the central differences only approximate) and left out
+        tolerance: relative tolerance of the singular values that decide the cyclic coordinates, of the matrices scaled by blocks (stiffness, mass, constraints), so that a stiff system keeps its constraints; directions that neither the system matrix nor the mass matrix sees (e.g. the multiplier of a free axis of a joint) are left out; 1e-4*tolerance for the zero eigenvalues of the steady motions; an eigenvalue larger than norm(A)/(sqrt(tolerance) norm(E)) of the system matrices A, E is counted as infinite (those of the constraints, which the central differences only approximate) and left out
         differentiationStep: the step of the central differences, absolute, in the units of the coordinates and velocities
         autoAssemble: if True: if mbs.systemIsConsistent=False (system is not assembled), call mbs.Assemble() first
         computeEigenvectors: if True, data also holds 'eigenvectors', the eigenvectors of the ODE2 coordinates (complex, one column of unit norm per eigenvalue, in its order), e.g. for the mode tracking and the whirl of a Campbell diagram
@@ -1547,28 +1547,62 @@ def ComputeLinearizedMotion(mbs,
                                 'constraints (largest residual ' + str(data['constraintResidual']) + ')')
 
     (K, D, Gq, Gv) = (data['K'], data['D'], data['Gq'], data['Gv'])
+    def BlockScaling(A, sizes): #the scaling dl A dr of the rows and the columns by blocks of the given sizes, so that
+        #the largest entries of the blocks are near 1 (equilibration of Ruiz by powers of 2); the ranks are decided on
+        #it, as the blocks of stiffness, mass and constraints differ by many orders of magnitude, and the entries of a
+        #block keep their relation, which leaves its noise of the differentiation small
+        ends = np.cumsum(sizes)
+        blocks = [slice(e - s, e) for (s, e) in zip(sizes, ends)]
+        norms = np.array([[np.max(np.abs(A[i, j]), initial=0.) for j in blocks] for i in blocks])
+        (bl, br) = (np.ones(len(sizes)), np.ones(len(sizes)))
+        for _ in range(20):
+            for axis in [1, 0]:
+                largest = np.max(bl[:, None]*norms*br, axis=axis)
+                factor = np.where(largest > 0, 2.**np.round(-0.5*np.log2(np.where(largest > 0, largest, 1.))), 1.)
+                if axis == 1: bl *= factor
+                else:         br *= factor
+        return (np.repeat(bl, sizes), np.repeat(br, sizes))
     #1. the cyclic coordinates: the position directions s without stiffness, K s + C^T mu = 0 and Gq s = 0
     S = np.zeros((n, 0))
     if leaveOutCyclicCoordinates:
         B = np.block([[K, CT0], [Gq, np.zeros((m, m))]])
-        (U, sv, Vh) = np.linalg.svd(B)
-        S = scipy.linalg.orth(Vh[(sv > tolerance*sv[0]).sum():].T[:n]) if sv[0] > 0 else np.eye(n)
+        (dl, dr) = BlockScaling(B, [n, m])
+        (U, sv, Vh) = np.linalg.svd(dl[:, None]*B*dr)
+        S = scipy.linalg.orth((dr[:, None]*Vh[(sv > tolerance*sv[0]).sum():].T)[:n]) if sv[0] > 0 else np.eye(n)
     data['cyclicDirections'] = S
     T = scipy.linalg.null_space(S.T) if S.shape[1] else np.eye(n) #the other coordinates dq = T y; y' = T^T dv
     nr = T.shape[1]
     #the descriptor system in (y, dv, dlambda): E x' = A x
     E = scipy.linalg.block_diag(np.eye(nr), M, np.zeros((m, m)))
     A = np.block([[np.zeros((nr, nr)), T.T, np.zeros((nr, m))], [-K @ T, -D, -CT0], [Gq @ T, Gv, np.zeros((m, m))]])
-    #2. the neighbouring steady motions: the null space of A, the zero eigenvalues; the other eigenvectors fulfill
-    #Y0^T E x = 0 with the left null space Y0, and the pencil is restricted to them
-    (W, Q) = (np.eye(A.shape[0]), np.eye(A.shape[0]))
-    if leaveOutSteadyMotions:
-        (U, sv, Vh) = np.linalg.svd(A)
-        k = (sv < 1e-4*tolerance*sv[0]).sum()
-        if k:
-            Y0 = U[:, len(sv)-k:]
-            Q = scipy.linalg.null_space(Y0.T @ E)
-            W = scipy.linalg.null_space(Y0.T)
+    #2. the null spaces of A: the directions that E does not see either, Ys^T E = 0 and E Xs = 0, make the pencil
+    #singular (e.g. the multiplier of a free axis of a joint, which acts on no coordinate) and are left out; the
+    #others are the neighbouring steady motions, the zero eigenvalues; the other eigenvectors fulfill Y0^T E x = 0
+    #with the left null space Y0, and the pencil is restricted to them; the ranks are decided on the scaled pencil
+    N = A.shape[0]
+    (dl, dr) = BlockScaling(A, [nr, n, m])
+    (Ab, Eb) = (dl[:, None]*A*dr, dl[:, None]*E*dr)
+    def Split(N, B): #the columns of N = [the part with B N = 0, the rest], by the singular values of B N
+        (u, s, vh) = np.linalg.svd(B @ N)
+        r = (s > tolerance*np.linalg.norm(Eb, 2)).sum()
+        return (N @ vh[r:].conj().T, N @ vh[:r].conj().T)
+    (W, Q) = (np.eye(N), np.eye(N))
+    (U, sv, Vh) = np.linalg.svd(Ab)
+    k = (sv < 1e-4*tolerance*sv[0]).sum()
+    if k:
+        (Ys, Yr) = Split(U[:, N-k:], Eb.T)
+        (Xs, Xr) = Split(Vh[N-k:].conj().T, Eb)
+        if leaveOutSteadyMotions:
+            W = scipy.linalg.null_space(U[:, N-k:].T)
+            Q = scipy.linalg.null_space(np.vstack([Yr.T @ Eb, Xs.T]))
+        else:
+            W = scipy.linalg.null_space(Ys.T) if Ys.shape[1] else W
+            Q = scipy.linalg.null_space(Xs.T) if Xs.shape[1] else Q
+        (W, Q) = (dl[:, None]*W, dr[:, None]*Q) #W^T A Q of the pencil not scaled
+        if W.shape[1] != Q.shape[1]:
+            raise ValueError('ComputeLinearizedMotion: the linearized equations are singular in ' + str(Ys.shape[1]) +
+                             ' equations and ' + str(Xs.shape[1]) + ' unknowns, which do not match; check the system '
+                             'for redundant constraints (ComputeSystemDegreeOfFreedom)')
     if computeEigenvectors:
         [[alpha, beta], vectors] = scipy.linalg.eig(W.T @ A @ Q, W.T @ E @ Q, homogeneous_eigvals=True)
     else:
