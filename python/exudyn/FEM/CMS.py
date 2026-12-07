@@ -725,6 +725,25 @@ def _InterfaceNodesAndWeights(interfaces, where):
         weightsList.append(weights)
     return [boundaryNodesList, weightsList]
 
+def _InterfaceTypes(interfaces, computationMode, where):
+    """the HCBstaticModeSelection of each interface: its 'type' if it is a dict with one (a member or its name), else
+    computationMode; only RBE2, RBE3, FlexibleIE and PolynomialIE are mixed"""
+    types = []
+    for (k, interface) in enumerate(interfaces):
+        kind = interface.get('type', computationMode) if isinstance(interface, dict) else computationMode
+        if isinstance(kind, str) and kind in HCBstaticModeSelection.__members__:
+            kind = HCBstaticModeSelection[kind]
+        if not isinstance(kind, HCBstaticModeSelection):
+            raise ValueError(where + ": the 'type' of interface " + str(k) + ' must be a HCBstaticModeSelection or its '
+                             'name, but is ' + str(kind))
+        types.append(kind)
+    mixable = (HCBstaticModeSelection.RBE2, HCBstaticModeSelection.RBE3, HCBstaticModeSelection.FlexibleIE,
+               HCBstaticModeSelection.PolynomialIE)
+    if len(set(types)) > 1 and not all(kind in mixable for kind in types):
+        raise ValueError(where + ': interfaces of different types must each be RBE2, RBE3, FlexibleIE or PolynomialIE, '
+                         'but are ' + str([kind.name for kind in types]))
+    return types
+
 def _CheckInterfaceRotation(relativePositions, weights, k, where):
     """the rotation of interface k needs nodes that are not on a line: their second moment about the center,
     sum w (|p|^2 I - p p^T), has a zero eigenvalue for the rotation about the line, all three zero for one point"""
@@ -819,19 +838,18 @@ def _AnchorCoordinates(positions):
     third = int(np.argmax(np.sum(np.cross(r, axis)**2, axis=1))) #the farthest from the line
     return [3*node + i for node in (first, second, third) for i in range(3)]
 
-def _ConstrainedInterfaceModes(K, M, DOFb, DOFi, boundaryNodeIndex, boundaryNodesList, weightsList, centers, nodesPos,
-                               interfaces, nEigenModes, excludeRigidBodyMotion, secondMomentWeighting, sharedNodes, timer, where):
-    """the modes of RBE3 and FlexibleIE: the interfaces as sparse constraint rows C on the boundary coordinates; one
-    factorization of the saddle-point matrix [[K, C^T], [C, 0]] gives the static modes, unit values of the constraints
-    of one interface and the others zero, and serves the shift-invert of the eigenmodes with the constraints C x = 0"""
+def _InterfaceConstraintMatrix(indices, boundaryNodesList, weightsList, centers, nodesPos, interfaces,
+                               secondMomentWeighting, FirstColumn, nColumns, where):
+    """the sparse constraint rows C of the averaging interfaces of the given indices (RBE3, FlexibleIE), on nColumns
+    coordinates, where FirstColumn(node) gives the column of the x-coordinate of a node; the number of rows and the
+    unit values of the static modes of each interface"""
     from scipy import sparse
-    from .linearAlgebra import _SaddlePointSolve, _SmallestEigenvalues
-    n = M.shape[0]
     rowsList = []
     unitValues = []
-    triplets = ([], [], []) #rows, columns, values of C, the boundary coordinates first as in DOFb
+    triplets = ([], [], []) #rows, columns, values of C
     rowsC = 0
-    for (k, nodes) in enumerate(boundaryNodesList):
+    for k in indices:
+        nodes = boundaryNodesList[k]
         [Clocal, unit] = _InterfaceConstraintRows(nodesPos[nodes] - centers[k], weightsList[k],
                                                   interfaces[k]['projector'][6:, :] if interfaces else None, secondMomentWeighting)
         #the rows of an interface must be independent: the singular values of Clocal from Clocal Clocal^T, small
@@ -839,7 +857,7 @@ def _ConstrainedInterfaceModes(K, M, DOFb, DOFi, boundaryNodeIndex, boundaryNode
         if np.amin(s) < 1e-8*np.amax(s):
             exu.diagnostics.Warn('FEM.singularValues', where + ': expected ' + str(Clocal.shape[0]) + ' independent constraints '
                                  'of interface ' + str(k) + ', but some singular values are smaller than a threshold of 1e-8; check boundary nodes and mesh')
-        columns = np.array([3*boundaryNodeIndex[node] + i for node in nodes for i in range(3)])
+        columns = np.array([FirstColumn(node) + i for node in nodes for i in range(3)])
         (r, c) = np.nonzero(Clocal)
         triplets[0].extend(rowsC + r)
         triplets[1].extend(columns[c])
@@ -847,7 +865,32 @@ def _ConstrainedInterfaceModes(K, M, DOFb, DOFi, boundaryNodeIndex, boundaryNode
         rowsList.append(Clocal.shape[0])
         unitValues.append(unit)
         rowsC += Clocal.shape[0]
-    C = sparse.csr_matrix((triplets[2], (triplets[0], triplets[1])), shape=(rowsC, n))
+    C = sparse.csr_matrix((triplets[2], (triplets[0], triplets[1])), shape=(rowsC, nColumns))
+    return [C, rowsList, unitValues]
+
+def _UnitConstraintModes(solve, n, rowsC, firstRow, unit, scale, withoutRigidMotion):
+    """the static modes of an averaging interface: unit values of its constraints (the rows from firstRow on of the
+    saddle-point solve of n coordinates and rowsC constraints scaled by scale), the others zero, scaled to the largest
+    displacement 1; withoutRigidMotion: the first interface, whose rigid motion defines the frame, gives its fields only"""
+    fUnit = np.zeros((n + rowsC, unit.shape[0]))
+    fUnit[n + firstRow:n + firstRow + unit.shape[0], :] = scale*unit
+    modes = solve(fUnit)[:n, :] #without the Lagrange multipliers
+    if withoutRigidMotion:
+        modes = modes[:, 6:]
+    maxDisplacement = np.amax(modes) if modes.shape[1] else 1.
+    return (1/(maxDisplacement if maxDisplacement != 0 else 1))*modes
+
+def _ConstrainedInterfaceModes(K, M, DOFb, DOFi, boundaryNodeIndex, boundaryNodesList, weightsList, centers, nodesPos,
+                               interfaces, nEigenModes, excludeRigidBodyMotion, secondMomentWeighting, sharedNodes, timer, where):
+    """the modes of RBE3 and FlexibleIE: the interfaces as sparse constraint rows C on the boundary coordinates; one
+    factorization of the saddle-point matrix [[K, C^T], [C, 0]] gives the static modes, unit values of the constraints
+    of one interface and the others zero, and serves the shift-invert of the eigenmodes with the constraints C x = 0"""
+    from .linearAlgebra import _SaddlePointSolve, _SmallestEigenvalues
+    n = M.shape[0]
+    [C, rowsList, unitValues] = _InterfaceConstraintMatrix(range(len(boundaryNodesList)), boundaryNodesList, weightsList,
+                                                           centers, nodesPos, interfaces, secondMomentWeighting,
+                                                           lambda node: 3*boundaryNodeIndex[node], n, where)
+    rowsC = C.shape[0]
     if sharedNodes: #shared nodes may make the constraints of the interfaces dependent
         s = np.sqrt(np.abs(np.linalg.eigvalsh((C @ C.T).toarray())))
         if np.amin(s) < 1e-8*np.amax(s):
@@ -866,17 +909,8 @@ def _ConstrainedInterfaceModes(K, M, DOFb, DOFi, boundaryNodeIndex, boundaryNode
     #per interface the static modes of unit values of its constraints, the others zero
     timer.Start('static modes')
     rowsStart = np.concatenate(([0], np.cumsum(rowsList))).astype(int)
-    staticModes = []
-    for k in range(len(boundaryNodesList)):
-        fUnit = np.zeros((n + rowsC, rowsList[k]))
-        fUnit[n + rowsStart[k]:n + rowsStart[k+1], :] = scale*unitValues[k]
-        modes = solve(fUnit)[:n, :] #without the Lagrange multipliers
-        if k == 0 and excludeRigidBodyMotion:
-            modes = modes[:, 6:] #the rigid motion of the first interface defines the frame; its fields stay
-        if modes.shape[1] == 0:
-            continue
-        maxDisplacement = np.amax(modes)
-        staticModes.append((1/(maxDisplacement if maxDisplacement != 0 else 1))*modes)
+    staticModes = [_UnitConstraintModes(solve, n, rowsC, rowsStart[k], unitValues[k], scale, k == 0 and excludeRigidBodyMotion)
+                   for k in range(len(boundaryNodesList))]
     timer.Stop()
     nStatic = rowsC - int(excludeRigidBodyMotion)*6
 
@@ -889,6 +923,69 @@ def _ConstrainedInterfaceModes(K, M, DOFb, DOFi, boundaryNodeIndex, boundaryNode
         [eigVals, eigVecs] = _SmallestEigenvalues(Knew, M[order, :][:, order], nEigenModes, solve=solve, constraints=rowsC)
         timer.Stop()
         modeBasis[order, nStatic:] = eigVecs
+    return [modeBasis, eigVals]
+
+def _MixedInterfaceModes(K, M, types, boundaryNodesList, weightsList, centers, nodesPos, interfaces, nEigenModes,
+                         excludeRigidBodyMotion, secondMomentWeighting, timer, where):
+    """the modes of interfaces of different types: the coordinates of the nodes of the rigid interfaces (RBE2,
+    PolynomialIE) are prescribed, by the rigid motion and the fields of one interface in its static modes and zero in
+    all other modes; the averaging interfaces (RBE3, FlexibleIE) are constraint rows C on the other coordinates; one
+    factorization of the saddle-point matrix [[Kff, C^T], [C, 0]] of the other coordinates gives the static modes of
+    both kinds and the eigenmodes with the rigid interfaces fixed and C x = 0"""
+    from .linearAlgebra import _SaddlePointSolve, _SmallestEigenvalues
+    n = M.shape[0]
+    rigid = [kind in (HCBstaticModeSelection.RBE2, HCBstaticModeSelection.PolynomialIE) for kind in types]
+    DOFr = np.array([3*node + i for (k, nodes) in enumerate(boundaryNodesList) if rigid[k] for node in nodes for i in range(3)], dtype=int)
+    DOFf = np.delete(np.arange(n), DOFr) #whole nodes, ascending
+    column = np.full(n, -1)
+    column[DOFf] = np.arange(len(DOFf))
+    averaging = [k for k in range(len(types)) if not rigid[k]]
+    [C, rowsList, unitValues] = _InterfaceConstraintMatrix(averaging, boundaryNodesList, weightsList, centers, nodesPos,
+                                                           interfaces, secondMomentWeighting,
+                                                           lambda node: column[3*node], len(DOFf), where)
+    rowsC = C.shape[0]
+    Kff = K[DOFf, :][:, DOFf]
+    Kfr = K[DOFf, :][:, DOFr]
+    scale = np.max(np.abs(Kff.diagonal()))/np.max(np.abs(C.data)) if C.nnz else 1. #as in _ConstrainedInterfaceModes
+    timer.Start('factorize the saddle-point matrix')
+    solve = _SaddlePointSolve(Kff, scale*C, _AnchorCoordinates(nodesPos[DOFf[0::3]//3]))
+    timer.Stop()
+
+    timer.Start('static modes')
+    rowsStart = dict(zip(averaging, np.concatenate(([0], np.cumsum(rowsList))).astype(int)))
+    rowR = 0 #the first row of the interface in DOFr
+    staticModes = []
+    for (k, nodes) in enumerate(boundaryNodesList):
+        withoutRigidMotion = k == 0 and excludeRigidBodyMotion #the rigid motion of the first interface defines the frame
+        modes = np.zeros((n, 0))
+        if rigid[k]:
+            T = _RigidInterfaceMapping(nodesPos[nodes] - centers[k], interfaces[k]['fields'] if types[k] == HCBstaticModeSelection.PolynomialIE else None)
+            if withoutRigidMotion:
+                T = T[:, 6:]
+            if T.shape[1]:
+                uR = np.zeros((len(DOFr), T.shape[1]))
+                uR[rowR:rowR + T.shape[0]] = T
+                modes = np.zeros((n, T.shape[1]))
+                modes[DOFr] = uR
+                modes[DOFf] = solve(np.vstack((-(Kfr @ uR), np.zeros((rowsC, T.shape[1])))))[:len(DOFf)]
+            rowR += 3*len(nodes)
+        else:
+            modes = np.zeros((n, unitValues[averaging.index(k)].shape[0] - 6*int(withoutRigidMotion)))
+            modes[DOFf] = _UnitConstraintModes(solve, len(DOFf), rowsC, rowsStart[k], unitValues[averaging.index(k)],
+                                               scale, withoutRigidMotion)
+        staticModes.append(modes)
+    staticModes = np.hstack(staticModes)
+    timer.Stop()
+
+    nStatic = staticModes.shape[1]
+    modeBasis = np.zeros((n, nStatic + nEigenModes))
+    modeBasis[:, :nStatic] = staticModes
+    eigVals = np.array([])
+    if nEigenModes != 0:
+        timer.Start('compute eigenvalues and eigenvectors')
+        [eigVals, eigVecs] = _SmallestEigenvalues(Kff, M[DOFf, :][:, DOFf], nEigenModes, solve=solve, constraints=rowsC)
+        timer.Stop()
+        modeBasis[DOFf, nStatic:] = eigVecs
     return [modeBasis, eigVals]
 
 
@@ -1193,10 +1290,10 @@ class _CMSMixin:
         """compute static  and eigen modes based on Hurty-Craig-Bampton, for details see theory part [Section](#sec:theory:CMS). Note that this function may need significant time, depending on your hardware, but 50.000 nodes will require approx. 1-2 minutes and more nodes typically raise time more than linearly.
 
         Args:
-            interfaces: [interface0, interface1, ...] the interfaces, each a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created: a list of node numbers, whose nodes are weighted equally, or a dict with 'nodes' and 'weights', e.g. of GetInterface(nodeList, weights), the weights normalized to the sum 1; with RBE3 and FlexibleIE, interfaces may share nodes, whose displacements then enter the averages of each of them; the rigid interfaces of RBE2, PolynomialIE and allBoundaryNodes may not (a ValueError names the interfaces and nodes); the nodes of an interface must not lie on a line or at one point, which leaves its rotation undetermined (a ValueError; the first interface of RBE2 and PolynomialIE without its rigid motion may)
+            interfaces: [interface0, interface1, ...] the interfaces, each a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created: a list of node numbers, whose nodes are weighted equally, or a dict with 'nodes' and 'weights', e.g. of GetInterface(nodeList, weights), the weights normalized to the sum 1; a dict may carry its own 'type', a HCBstaticModeSelection RBE2, RBE3, FlexibleIE or PolynomialIE or its name, which replaces computationMode for this interface, to mix rigid and averaging interfaces in one basis; with RBE3 and FlexibleIE, interfaces may share nodes, whose displacements then enter the averages of each of them; the rigid interfaces of RBE2, PolynomialIE and allBoundaryNodes may not (a ValueError names the interfaces and nodes); the nodes of an interface must not lie on a line or at one point, which leaves its rotation undetermined (a ValueError; the first interface of RBE2 and PolynomialIE without its rigid motion may)
             nEigenModes: number of eigen modes in addition to static modes (may be zero for RBE2/RBE3 computationMode); eigen modes are computed for the case where all rigid body motions at boundaries are fixed; only smallest nEigenModes absolute eigenvalues are considered
             useSparseSolver: for more than approx.~500 nodes, it is recommended to use the sparse solver; dense mode not available for RBE3
-            computationMode: see class HCBstaticModeSelection for available modes; select RBE2 / RBE3 as standard, which is both efficient and accurate and which uses rigid-body-interfaces (6 independent modes) per boundary; RBE3 and FlexibleIE solve one sparse saddle-point system of the stiffness matrix and the constraint rows of the interfaces, whose factorization serves the static modes and the eigenmodes
+            computationMode: see class HCBstaticModeSelection for available modes; select RBE2 / RBE3 as standard, which is both efficient and accurate and which uses rigid-body-interfaces (6 independent modes) per boundary; RBE3 and FlexibleIE solve one sparse saddle-point system of the stiffness matrix and the constraint rows of the interfaces, whose factorization serves the static modes and the eigenmodes; the type of the interfaces without a 'type' of their own; with interfaces of different types, the nodes of the RBE2 and PolynomialIE interfaces are prescribed (by their rigid motion and fields in their static modes, fixed in all other modes) and the RBE3 and FlexibleIE interfaces are constraints on the other coordinates, in one sparse saddle-point system
             excludeRigidBodyMotion: if True (recommended), the first set of boundary modes is eliminated, which defines the reference conditions for the FFRF object
             RBE3secondMomentOfAreaWeighting: if True, the weighting of RBE3 boundaries is done according to second moment of area; if False, the more conventional (but less appropriate) quadratic distance to reference point weighting is used
             numberOfRigidBodyModes: only used in case that no boundary interfaces (node lists) exist, then the rigid body motion can be excluded using this number of rigid body modes (in 3D usually)
@@ -1207,7 +1304,7 @@ class _CMSMixin:
 
         Returns:
             stores computed modes in self.modeBasis and abs(eigenvalues) in self.eigenValues (those of the eigenmodes for the sparse solver, all for the dense one); for FlexibleIE and PolynomialIE
-            the interfaces of GetInterface in self.interfaces, the static modes of each interface ordered as its rows of
+            the interfaces of GetInterface in self.interfaces (for interfaces of different types all of them, each with its 'type' as a name), the static modes of each interface ordered as its rows of
             'projector', the rigid motion and then the fields (without the rigid motion of the first interface if
             excludeRigidBodyMotion)
 
@@ -1223,18 +1320,27 @@ class _CMSMixin:
         """
         from .linearAlgebra import _SmallestEigenvalues
         where = 'FEMmodel.ComputeHurtyCraigBamptonModes'
+        [boundaryNodesList, BNWlist] = _InterfaceNodesAndWeights(interfaces, where)
+        #the type of each interface: its own 'type', else computationMode; one type for all takes the code of that type
+        types = _InterfaceTypes(interfaces, computationMode, where)
+        mixed = len(set(types)) > 1
+        if len(types) and not mixed:
+            computationMode = types[0]
+        fieldTypes = (HCBstaticModeSelection.FlexibleIE, HCBstaticModeSelection.PolynomialIE)
         constrained = computationMode in (HCBstaticModeSelection.RBE3, HCBstaticModeSelection.FlexibleIE)
-        if not useSparseSolver and constrained: #not recommended for more than 2000 nodes (6000 DOF)
-            raise ValueError(where + ': RBE3 and FlexibleIE only available in sparse mode')
+        if not useSparseSolver and (constrained or mixed): #not recommended for more than 2000 nodes (6000 DOF)
+            raise ValueError(where + ': RBE3, FlexibleIE and interfaces of different types only available in sparse mode')
         K = self.GetStiffnessMatrix(sparse=useSparseSolver)
         M = self.GetMassMatrix(sparse=useSparseSolver)
         timer = _StepTimer(verbose)
 
-        [boundaryNodesList, BNWlist] = _InterfaceNodesAndWeights(interfaces, where)
-
         #a node of two rigid interfaces would follow two rigid motions; the averages of RBE3 can share it
         sharedNodes = _InterfaceSharedNodes(boundaryNodesList, where)
-        if sharedNodes and not constrained:
+        rigidTypes = (HCBstaticModeSelection.RBE2, HCBstaticModeSelection.PolynomialIE)
+        if mixed and any(types[k] in rigidTypes for k in set(sum(sharedNodes.values(), []))):
+            raise ValueError(where + ': ' + _SharedNodesText(sharedNodes) + '; a node of an RBE2 or PolynomialIE interface '
+                             'follows its rigid motion and may not be in another interface')
+        if sharedNodes and not constrained and not mixed:
             raise ValueError(where + ': ' + _SharedNodesText(sharedNodes) + '; with computationMode '
                              + getattr(computationMode, 'name', str(computationMode)) + ' a shared node would have to follow the rigid motions of both; '
                              'use RBE3 or FlexibleIE, or interfaces without common nodes')
@@ -1242,7 +1348,17 @@ class _CMSMixin:
         #the interface elements: the fields of each interface, from interfaceFields or from the given dicts of GetInterface
         fieldsGiven = not (isinstance(interfaceFields, (list, tuple)) and len(interfaceFields) == 0)
         self.interfaces = []
-        if computationMode in (HCBstaticModeSelection.FlexibleIE, HCBstaticModeSelection.PolynomialIE):
+        if mixed: #all interfaces, with their type; fields only for FlexibleIE and PolynomialIE
+            if fieldsGiven and not any(kind in fieldTypes for kind in types):
+                raise ValueError(where + ': interfaceFields needs an interface of type FlexibleIE or PolynomialIE')
+            for (interface, nodes, weights, kind) in zip(interfaces, boundaryNodesList, BNWlist, types):
+                if kind in fieldTypes and isinstance(interface, dict) and 'projector' in interface and not fieldsGiven:
+                    interface = dict(interface)
+                else:
+                    interface = self.GetInterface(nodes, weights, interfaceFields if kind in fieldTypes else ())
+                interface['type'] = kind.name
+                self.interfaces.append(interface)
+        elif computationMode in fieldTypes:
             for (interface, nodes, weights) in zip(interfaces, boundaryNodesList, BNWlist):
                 if isinstance(interface, dict) and 'projector' in interface and not fieldsGiven:
                     self.interfaces.append(interface)
@@ -1272,10 +1388,9 @@ class _CMSMixin:
 
         #the rotation of an interface needs nodes that are not on a line; the rigid first interface without its rigid
         #motion only holds its nodes, which any nodes can
-        rigidInterfaces = computationMode in (HCBstaticModeSelection.RBE2, HCBstaticModeSelection.PolynomialIE)
-        if rigidInterfaces or constrained:
+        if computationMode in rigidTypes or constrained or mixed:
             for (k, nodes) in enumerate(boundaryNodesList):
-                if not (k == 0 and rigidInterfaces and excludeRigidBodyMotion):
+                if not (k == 0 and types[k] in rigidTypes and excludeRigidBodyMotion):
                     _CheckInterfaceRotation(nodesPos[nodes] - centers[k], BNWlist[k], k, where)
 
         #the boundary coordinates, each node once also if interfaces share it, and the inner coordinates
@@ -1286,7 +1401,10 @@ class _CMSMixin:
         DOFb = np.array([3*node + i for node in boundaryNodeIndex for i in range(3)], dtype=int)
         DOFi = np.delete(np.arange(M.shape[0]), DOFb)
 
-        if constrained:
+        if mixed:
+            [modeBasis, eigVals] = _MixedInterfaceModes(K, M, types, boundaryNodesList, BNWlist, centers, nodesPos, self.interfaces,
+                                                        nEigenModes, excludeRigidBodyMotion, RBE3secondMomentOfAreaWeighting, timer, where)
+        elif constrained:
             [modeBasis, eigVals] = _ConstrainedInterfaceModes(K, M, DOFb, DOFi, boundaryNodeIndex, boundaryNodesList, BNWlist,
                                                              centers, nodesPos, self.interfaces, nEigenModes, excludeRigidBodyMotion,
                                                              RBE3secondMomentOfAreaWeighting, sharedNodes, timer, where)

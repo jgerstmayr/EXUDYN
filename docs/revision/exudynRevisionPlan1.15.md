@@ -79,8 +79,8 @@ The title of each says what it does; the sentence after it, why it comes now. Th
 that they are cleaned up.
 
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
-   Hurty-Craig-Bampton modes on FEM/linearAlgebra.py are built; RG15.7.5 (stress modes in C++), RG15.7.4.1 (the
-   interface type per interface) in the decided order.
+   Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types are built; RG15.7.5 (stress modes in
+   C++) next, in the decided order.
 2. **Rotordynamics** (analysisMethods.md, section 7; RG13.18.5): the modal tools, the Campbell diagram, critical speeds
    and threshold are built, #3937 (ComputeLinearizedMotion of stiff systems) fixed; RG13.18.5.3 (the unbalance
    response by harmonic balance) next.
@@ -129,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (18 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (16 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
@@ -156,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 9 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 19 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 17 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1332,17 +1332,19 @@ FEMredesign.md L6. Needs nothing; S.
 
 #3933. Done 2026-12-07: found one code already (CreateFFRFReducedOrderObject builds the body with AddObjectFFRFreducedOrder); tested in femModelSetsTest.py. [log](exudynRevisionLog1.15.md#rg15-7-3)
 
-#### **OPEN_RG15.7.4** Hurty-Craig-Bampton modes on interface dicts: sparse constraint rows, one factorization in FEM/linearAlgebra.py, a fixed start vector, the function split
+#### **CLOSED_RG15.7.4** Hurty-Craig-Bampton modes on interface dicts: sparse constraint rows, one factorization in FEM/linearAlgebra.py, a fixed start vector, the function split
 
 FEMredesign.md L1, with P2 (the interface type per interface) and P4 (FEM/linearAlgebra.py). M.
 
 #3931 (found by RG15.7.1): ComputeEigenmodesWithBoundaryNodes prints always, keeps all eigenvalues and refuses its default sparse mode - done with the sparse path of FEM/linearAlgebra.py.
 
-#3934. Built 2026-12-07, P2 open in RG15.7.4.1: FEM/linearAlgebra.py; RBE3/FlexibleIE on sparse constraint rows with one saddle-point solve (Schur complement of the few rows) for static modes and eigenmodes, no dense null space; 441 interface nodes 6.7 s/1 GB -> 0.3 s, 5041 nodes 9.4 s; RBE2 eigenmodes unchanged to the bit; #3931 done. [log](exudynRevisionLog1.15.md#rg15-7-4)
+#3934. Built 2026-12-07, P2 in RG15.7.4.1: FEM/linearAlgebra.py; RBE3/FlexibleIE on sparse constraint rows with one saddle-point solve (Schur complement of the few rows) for static modes and eigenmodes, no dense null space; 441 interface nodes 6.7 s/1 GB -> 0.3 s, 5041 nodes 9.4 s; RBE2 eigenmodes unchanged to the bit; #3931 done. [log](exudynRevisionLog1.15.md#rg15-7-4)
 
-##### **OPEN_RG15.7.4.1** The interface type per interface dict (P2): RBE2, RBE3, FlexibleIE and PolynomialIE mixed in one basis
+##### **CLOSED_RG15.7.4.1** The interface type per interface dict (P2): RBE2, RBE3, FlexibleIE and PolynomialIE mixed in one basis
 
 FEMredesign.md L1, decision P2 (yes, after L1; computationMode stays the default). The rigid interfaces as constraints in the saddle-point solve of RG15.7.4, or the RBE2 elimination per interface; the results of the unmixed modes unchanged. S-M.
+
+#3938. Done 2026-12-07: the nodes of the rigid interfaces prescribed (eliminated), the averaging ones constraint rows on the other coordinates, one saddle-point solve; one type for all takes its own code unchanged, and the mixed code reproduces each of the four to 1e-14; tested in hurtyCraigBamptonModesTest.py (5) and pytest test_femMixedInterfaces.py. [log](exudynRevisionLog1.15.md#rg15-7-4-1)
 
 #### **OPEN_RG15.7.5** Stress modes from the element kernel in C++: ComputePostProcessingModes(backend=...)
 

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 165 | 1.14.166 |
+| 1.14 | Parker | 166 | 1.14.167 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.167** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeHurtyCraigBamptonModes: the interface type per interface dict ('type'), RBE2, RBE3, FlexibleIE and PolynomialIE mixed in one basis (#3938)
+  - description: revision1.15 step RG15.7.4.1, FEMredesign.md L1, decision P2: an interface dict may carry its own 'type' (a HCBstaticModeSelection or its name), which replaces computationMode for it; interfaces of one type take the code of that type unchanged; different types: the nodes of the rigid interfaces (RBE2, PolynomialIE) are prescribed, the averaging ones (RBE3, FlexibleIE) are constraint rows on the other coordinates, one saddle-point solve for the static modes and the eigenmodes; fem.interfaces holds all interfaces with their type.
+  - **notes:** FEMmodel.ComputeHurtyCraigBamptonModes: an interface dict may carry its own 'type' (RBE2, RBE3, FlexibleIE, PolynomialIE or the HCBstaticModeSelection), which replaces computationMode for it; interfaces of different types share one basis: the nodes of the rigid interfaces are prescribed, the averaging interfaces are constraints on the other coordinates, in one sparse saddle-point solve; fem.interfaces then holds all interfaces with their type
+  - date resolved: **2026-12-07 22:21**, date raised: 2026-12-07
 - **1.14.166** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeLinearizedMotion with leaveOutSteadyMotions=True fails with a non-square pencil for a reduced FFRF body on a GenericJoint (#3937)
   - description: Found by RG13.18.5: a reduced FFRF body (CreateFFRFReducedOrderObject, rigidBodyNodeType RotationRxyz, HCB modes of one interface) held by a GenericJoint with the rotation about z free gives in mbs.ComputeLinearizedMotion() 'Expected a square matrix ... a.shape = (17, 23)' from scipy.linalg.eig, also at speed 0: the left null space W and the restriction Q of the neighbouring steady motions have different dimensions (Y0^T E has a lower rank than Y0 where E is singular in the constraint rows). With leaveOutSteadyMotions=False it works (lowest frequency 2063 Hz). Blocks reduced flexible rotors in the Campbell diagram.
   - **notes:** mbs.ComputeLinearizedMotion decides the ranks of the cyclic coordinates and of the steady motions on the matrices scaled by blocks (stiffness, mass, constraints), so that a stiff system such as a reduced flexible body keeps its constraints - they had counted as zero against the stiffness and the constrained coordinates were left out as cyclic; the multipliers that act on no coordinate, e.g. that of a free axis of a GenericJoint, are left out of the pencil; test: pytest test\_linearizedMotion.py

@@ -361,6 +361,17 @@ in the middle into two reduced bodies, the twist over that of the one body is 0.
 RBE3, 1.019 and 1.004 with FlexibleIE of degree 2 and 3, and 0.73 with PolynomialIE of degree 2 - FlexibleIE converges
 to the one body with the degree, PolynomialIE stays on the stiff side.
 
+The types can be mixed in one basis: an interface dict carries its own `'type'`, which replaces `computationMode` for
+it, e.g. a rigid RBE2 flange and an averaging RBE3 or FlexibleIE cut,
+```python
+fem.ComputeHurtyCraigBamptonModes([dict(fem.GetInterface(flange), type='RBE2'),
+                                   dict(fem.GetInterface(cut, fields=2), type='FlexibleIE')], nEigenModes=8)
+```
+The nodes of the RBE2 and PolynomialIE interfaces are prescribed - by their rigid motion and fields in their own static
+modes, fixed in all others - and the RBE3 and FlexibleIE interfaces are constraints on the other coordinates; one sparse
+saddle-point solve gives all static modes and the eigenmodes. A node of a rigid interface may not be in another
+interface. `FEMmodel.interfaces` then holds all interfaces, each with its `'type'`.
+
 (sec-theory-cms-interfacetie)=
 ### Joining reduced bodies at an interface
 

@@ -291,6 +291,9 @@ The development versions after 1.14.6, which lead to 1.15.
   before to 1e-12; the static modes fulfill their interface conditions to 1e-15 instead of 1e-8, which moves results
   in about the 9th digit. RBE2 gives the same eigenmodes as before. `ComputeEigenmodesWithBoundaryNodes` takes
   `useSparseSolver=True`, its default, which it refused, prints nothing and stores the eigenvalues of its modes (#3931).
+- **Interface types mixed in one Hurty-Craig-Bampton basis** (#3938): an interface dict carries its own `'type'`
+  (RBE2, RBE3, FlexibleIE or PolynomialIE), e.g. a rigid flange and an averaging cut of one body, see
+  {ref}`sec-theory-cms-interfaceelements` ([hurtyCraigBamptonModesTest.py](../../python/TestModels/hurtyCraigBamptonModesTest.py)).
 - **`FEMmodel.GetEmbeddedPoint(point)`** (#2980) gives the nodes of the tetrahedron that contains a point of the
   mesh and the shape functions there, as `meshNodeNumbers` and `weightingFactors` of `MarkerSuperElementPosition`: a
   sensor, a load or a joint at a point inside a flexible body.

@@ -1,0 +1,16 @@
+{
+  "number": 3938,
+  "title": "ComputeHurtyCraigBamptonModes: the interface type per interface dict ('type'), RBE2, RBE3, FlexibleIE and PolynomialIE mixed in one basis",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "revision1.15 step RG15.7.4.1, FEMredesign.md L1, decision P2: an interface dict may carry its own 'type' (a HCBstaticModeSelection or its name), which replaces computationMode for it; interfaces of one type take the code of that type unchanged; different types: the nodes of the rigid interfaces (RBE2, PolynomialIE) are prescribed, the averaging ones (RBE3, FlexibleIE) are constraint rows on the other coordinates, one saddle-point solve for the static modes and the eigenmodes; fem.interfaces holds all interfaces with their type.",
+  "dateRaised": "2026-12-07",
+  "deadline": "2027-06-05",
+  "dateResolved": "2026-12-07 22:21",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/CMS.py",
+  "releaseNotes": "FEMmodel.ComputeHurtyCraigBamptonModes: an interface dict may carry its own 'type' (RBE2, RBE3, FlexibleIE, PolynomialIE or the HCBstaticModeSelection), which replaces computationMode for it; interfaces of different types share one basis: the nodes of the rigid interfaces are prescribed, the averaging interfaces are constraints on the other coordinates, in one sparse saddle-point solve; fem.interfaces then holds all interfaces with their type",
+  "resolvedInVersion": "1.14.167"
+}

@@ -262,6 +262,14 @@ memory. RBE2: one factorization of Kii for the static modes and the eigenmodes. 
 `_InterfaceNodesAndWeights`, `_CheckInterfaceRotation`, `_RigidInterfaceMapping`, `_InterfaceConstraintRows`,
 `_FixedBoundaryModes` and `_ConstrainedInterfaceModes`. The dense solver keeps storing all eigenvalues (#3935).
 
+P2 built 2026-12-07 (#3938): `_InterfaceTypes` reads the `'type'` of each dict (a member or its name, else
+`computationMode`); one type for all takes the code of that type, unchanged. Different types go to
+`_MixedInterfaceModes`: the coordinates of the RBE2/PolynomialIE nodes are eliminated (prescribed by the rigid motion
+and fields of their interface in its static modes, zero elsewhere - the RBE2 elimination, not constraints with extra
+unknowns), the RBE3/FlexibleIE rows act on the other coordinates, and `_SaddlePointSolve` of those serves all static
+modes and the eigenmodes. Called with one type, it reproduces the code of each of the four to 1e-14 (pytest
+`test_femMixedInterfaces.py`). `fem.interfaces` holds all interfaces with their `'type'` as a name.
+
 ### L2. Node selection and weights, vectorized
 
 `GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnCylinder`, `GetNodesOnCircle`: each one numpy
@@ -1035,7 +1043,7 @@ and P4 to P11 are decided.
 | RG15.7.1 | The data of the `FEMmodel`: `surfaceSets`, `GetNodeSet`/`GetElementSet` and set operations, the material per element set, the Position check | L5 | - | S (done 2026-12-07, #3930) |
 | RG15.7.2 | Node selection and surface weights vectorized, `GetNodesInBox` | L2 | - | S (done 2026-12-07, #3932) |
 | RG15.7.3 | `AddObjectFFRFreducedOrder` through the code of `CreateFFRFReducedOrderObject`, its signature kept | L6 | - | S (done 2026-12-07, #3933: found one code already) |
-| RG15.7.4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization in `FEM/linearAlgebra.py` (P4), a fixed start vector, the 400 lines split | L1 | P2 | M (built 2026-12-07, #3934, #3931; P2 open in RG15.7.4.1) |
+| RG15.7.4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization in `FEM/linearAlgebra.py` (P4), a fixed start vector, the 400 lines split | L1 | P2 | M (built 2026-12-07, #3934, #3931; P2 #3938) |
 | RG15.7.5 | Stress modes from the element kernel in C++, `ComputePostProcessingModes(backend=...)` | L3 | RG15.7.1 | S-M |
 | RG15.7.6 | The modal tools of `exudyn.analysis.modal` and their `FEMmodel` methods, the static check, a tested Campbell diagram, the sparse `GetGyroscopicMatrix` | L9 | analysisMethods.md decision 7 | S-M |
 | RG15.7.7 | NGsolve as a backend, the `...NGsolve` functions as wrappers | L7 | P1, RG15.7.4, RG15.7.5 | M |

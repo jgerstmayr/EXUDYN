@@ -3406,3 +3406,23 @@ analysisMethods.md 7.1-7.3.
   1e10, against the analytic eigenvalues to 1e-10 (the code before failed with both settings). bicycleLinearizationTest
   moved by 3.7e-10 and rotordynamicsTest by 2.3e-10 (references updated; the latter states the tolerance 1e-8 of the
   bicycle, as its eigenvalues come from central differences).
+
+### RG15.7.4.1 — Interface types mixed in one basis (2026-12-07, #3938)
+
+FEMredesign.md L1, decision P2.
+
+- `_InterfaceTypes`: the `'type'` of each dict (HCBstaticModeSelection or its name), else `computationMode`; one type
+  for all takes the code of that type, so the unmixed results are those of before to the bit. allBoundaryNodes and
+  noStaticModes are not mixed (ValueError), nor is a node of a rigid interface in another one.
+- `_MixedInterfaceModes`: the RBE2 elimination, not constraints with extra unknowns - the coordinates of the
+  RBE2/PolynomialIE nodes are prescribed (their rigid motion and fields in their static modes, zero elsewhere), the
+  RBE3/FlexibleIE rows act on the other coordinates (`_InterfaceConstraintMatrix`, split out of
+  `_ConstrainedInterfaceModes`, as `_UnitConstraintModes`), and one `_SaddlePointSolve` of the other coordinates
+  gives the static modes of both kinds (rigid: right-hand side -Kfr uR) and the eigenmodes. With a rigid interface
+  Kff is regular; the anchor springs of the solve are removed exactly by its Schur complement either way. Forced on
+  one type, it gives the modes of the code of each of the four to 1e-14 (pytest `test_femMixedInterfaces.py`).
+- `fem.interfaces` holds all interfaces with `'type'` as a name (it saves to NPZ; checked).
+- Test: hurtyCraigBamptonModesTest.py (5), RBE2 + RBE3 in both orders: the RBE2 face follows its rigid motions to
+  1e-14 in its static modes and is fixed in all others, the eigenmodes fulfill the RBE3 constraints, the eigenvalues
+  those of the dense problem with the RBE2 face fixed in the null space of the RBE3 rows to 1e-10, the static modes in
+  equilibrium. A rigid flange with a FlexibleIE cut of degree 2 on a FFRF body simulated (26 modes).

@@ -17,7 +17,10 @@ You can view and download this file on Github: [hurtyCraigBamptonModesTest.py](h
 #           of RBE3 and FlexibleIE, from the shift-invert of the saddle-point matrix of the stiffness and the
 #           interface constraints, fulfill the constraints and have the eigenvalues of the dense problem in the null
 #           space of the constraints, and the static modes their unit values; the same modes in a second call;
-#           (4) ComputeEigenmodesWithBoundaryNodes, sparse and dense, gives the eigenvalues of its nEigenModes.
+#           (4) ComputeEigenmodesWithBoundaryNodes, sparse and dense, gives the eigenvalues of its nEigenModes;
+#           (5) an RBE2 and an RBE3 interface in one basis by the 'type' of the interface dicts, either first: the
+#           RBE2 face follows its rigid motions in its static modes and is fixed in the others, the eigenvalues those of
+#           the dense problem with the RBE2 face fixed and the RBE3 constraints; the types saved with the FEMmodel.
 #           The result is the number of failed checks.
 #
 # Author:   Johannes Gerstmayr
@@ -135,6 +138,44 @@ for useSparseSolver in [True, False]:
     Check(len(fem.eigenValues) == nEigenModes and np.allclose(fem.eigenValues, reference, rtol=1e-10),
           'ComputeEigenmodesWithBoundaryNodes, useSparseSolver=' + str(useSparseSolver))
     Check(np.max(np.abs(fem.modeBasis['matrix'][DOFfixed, :])) == 0, 'the fixed nodes move, useSparseSolver=' + str(useSparseSolver))
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(5) interfaces of different types in one basis, by the 'type' of the interface dicts: a rigid RBE2 face and an
+#averaging RBE3 face; the RBE2 face fixed in all modes but its own, the RBE3 constraints as in (3)
+for first in ['RBE2', 'RBE3']: #the rigid face first (its rigid motion defines the frame) or second
+    types = ['RBE2', HCBstaticModeSelection.RBE3] if first == 'RBE2' else ['RBE3', HCBstaticModeSelection.RBE2]
+    mixed = [dict(interface, type=kind) for (interface, kind) in zip(interfaces, types)]
+    fem.ComputeHurtyCraigBamptonModes(mixed, nEigenModes)
+    basis = fem.modeBasis['matrix']
+    (kRigid, kAveraging) = (0, 1) if first == 'RBE2' else (1, 0)
+    rigidCoordinates = [3*node + i for node in faces[kRigid] for i in range(3)]
+    columns = [3*node + i for node in faces[kAveraging] for i in range(3)]
+    C = np.zeros((6, n))
+    C[:, columns] = interfaces[kAveraging]['projector'][:6, :]
+    Check(basis.shape[1] == 6 + nEigenModes, first + ' first: ' + str(basis.shape[1]) + ' modes')
+    Check([interface['type'] for interface in fem.interfaces] == [getattr(kind, 'name', kind) for kind in types],
+          first + ' first: the types of fem.interfaces')
+    if kRigid == 1: #the static modes of the rigid face are its rigid motions there, all other modes keep it fixed
+        center = interfaces[1]['weights'] @ fem.GetNodePositionsAsArray()[faces[1]]
+        T = np.vstack([np.hstack([np.eye(3), Skew(p - center)]) for p in fem.GetNodePositionsAsArray()[faces[1]]])
+        Check(np.max(np.abs(basis[rigidCoordinates, :6] - T)) < 1e-14, first + ' first: the rigid motions of the RBE2 face')
+        Check(np.max(np.abs(basis[rigidCoordinates, 6:])) == 0, first + ' first: the RBE2 face fixed in the other modes')
+    else:
+        Check(np.max(np.abs(basis[rigidCoordinates, :])) == 0, first + ' first: the RBE2 face fixed in all modes')
+    eigenModes = basis[:, -nEigenModes:]
+    Check(np.max(np.abs(C @ eigenModes)) < 1e-12*np.max(np.abs(eigenModes)), first + ' first: the eigenmodes fulfill the RBE3 constraints')
+    free = np.delete(np.arange(n), rigidCoordinates)
+    N = null_space(C[:, free])
+    reference = eigh(N.T @ K[np.ix_(free, free)] @ N, N.T @ M[np.ix_(free, free)] @ N, eigvals_only=True)[:nEigenModes]
+    Check(np.allclose(fem.eigenValues, reference, rtol=1e-10), first + ' first: the eigenvalues with the RBE2 face fixed and the RBE3 constraints')
+    staticModes = basis[:, :6]
+    KX = (K @ staticModes)[free]
+    Check(np.max(np.abs(N.T @ KX)) < 1e-10*np.max(np.abs(KX)), first + ' first: the static modes are in equilibrium with the constraint and support forces')
+fileName = OutputFilePath('solution/testFEM', 'hurtyCraigBamptonModesTestMixed')
+fem.SaveToFile(fileName, mode='NPZ')
+fem2 = FEMmodel()
+fem2.LoadFromFile(fileName, mode='NPZ')
+Check([interface['type'] for interface in fem2.interfaces] == ['RBE3', 'RBE2'], 'the types of the loaded interfaces')
 
 testResult = failed
 exu.Print('solution of hurtyCraigBamptonModesTest=', testResult)
