@@ -330,7 +330,8 @@ F = exudyn.solver.SparseFactorization(K, solverType=exu.LinearSolverType.EigenSp
 X = F.Solve(B)     #many right-hand sides; used in L1 and as OPinv of eigsh
 ```
 
-This goes with revision1.15 step RG5.9. The static modes need $6 n_\mathrm{interfaces}$ solves, the modal
+Until then, and as its seam, the factorization and the eigenvalue problems of `exudyn.FEM` go through one private
+module, `FEM/linearAlgebra.py` (P4); L8 adds Exudyn's solvers there. This goes with revision1.15 step RG5.9. The static modes need $6 n_\mathrm{interfaces}$ solves, the modal
 derivatives of N1 many more, so the factorization is the central cost and is reused.
 
 ### L9. Modal tools and a tested Campbell diagram
@@ -1002,7 +1003,7 @@ to RG16.14.
 | 1 | The data of the `FEMmodel`: `surfaceSets`, `GetNodeSet`/`GetElementSet` and set operations, the material per element set, the Position check | L5 | - | S |
 | 2 | Node selection and surface weights vectorized, `GetNodesInBox` | L2 | - | S |
 | 3 | `AddObjectFFRFreducedOrder` through the code of `CreateFFRFReducedOrderObject`, its signature kept | L6 | - | S |
-| 4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization, a fixed start vector, the 400 lines split | L1 | P2 | M |
+| 4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization in `FEM/linearAlgebra.py` (P4), a fixed start vector, the 400 lines split | L1 | P2 | M |
 | 5 | Stress modes from the element kernel in C++, `ComputePostProcessingModes(backend=...)` | L3 | 1 | S-M |
 | 6 | The modal tools of `exudyn.analysis.modal` and their `FEMmodel` methods, the static check, a tested Campbell diagram, the sparse `GetGyroscopicMatrix` | L9 | analysisMethods.md decision 7 | S-M |
 | 7 | NGsolve as a backend, the `...NGsolve` functions as wrappers | L7 | P1, 4, 5 | M |
@@ -1028,16 +1029,20 @@ S5 (inertia relief, free-interface bases, the mean-axis frame) follows sub-step 
 **Taken by the maintainer (2026-12-07):**
 - `FEMinterface` deprecated as a whole: the new class `FEMmodel`, `FEMinterface` its subclass with the old signatures
   (L0);
-- deprecations last four years; `FEMinterface` is removed in 2031.
+- deprecations last four years; `FEMinterface` is removed in 2031;
+- P1, P2 and P3 as recommended, P4 with one place for the sparse linear algebra now (below);
+- the order of the sub-steps 0-11 of section 7;
+- methods for larger systems require scipy right away; the dense path is the one of the tests, as its results repeat
+  (analysisMethods.md 2.1).
 
 **Proposed, for the maintainer's decision:**
 
 | # | question | recommendation |
 |---|---|---|
-| P1 | NGsolve: `backend='ngsolve'` on the common functions of `FEMmodel`, or separate `...NGsolve` functions with aligned arguments in `FEMmodel` | backend (L7); the old functions as wrappers in `FEMinterface` only, removed with it |
-| P2 | interface type per interface (`'type'` in the interface dict) to mix RBE2, RBE3 and FlexibleIE in one basis | yes, after L1; `computationMode` stays the default |
-| P3 | the old HCB arguments (`boundaryNodesList`, `boundaryNodesWeights`, `verboseMode`, `timerTreshold`) | settled by L0 (2026-12-07): only in `FEMinterface` |
-| P4 | name and place of the factorization class (L8) | `exudyn.solver.SparseFactorization`, only after the timing |
+| P1 | NGsolve: `backend='ngsolve'` on the common functions of `FEMmodel`, or separate `...NGsolve` functions with aligned arguments in `FEMmodel` | **decided 2026-12-07**: backend (L7); the old functions as wrappers in `FEMinterface` only, removed with it |
+| P2 | interface type per interface (`'type'` in the interface dict) to mix RBE2, RBE3 and FlexibleIE in one basis | **decided 2026-12-07**: yes, after L1; `computationMode` stays the default |
+| P3 | the old HCB arguments (`boundaryNodesList`, `boundaryNodesWeights`, `verboseMode`, `timerTreshold`) | **decided 2026-12-07** by L0: only in `FEMinterface` |
+| P4 | name and place of the factorization class (L8) | **decided 2026-12-07**: one place inside `exudyn.FEM` for the sparse factorization and the eigenvalue problems from L1 on (`FEM/linearAlgebra.py`, private functions: the factorization of a matrix or a saddle-point system, its solves with many right-hand sides, shift-invert `eigsh` with a fixed start vector, a dense path for small systems). L1, L7, L9 and S5 call it. `exudyn.solver.SparseFactorization` of L8 comes after the timing and plugs in there. |
 | P5 | free-interface reduction: a function `ComputeFreeInterfaceModes` or a computation mode of the HCB function; inertia relief first | a function of its own, beside the HCB function; `ComputeInertiaReliefModes` first (smallest, most uses: gravity, centrifugal shapes for R3) |
 | P6 | geometric stiffening: parameters of `ObjectFFRFreducedOrder` or a separate item | parameters of `ObjectFFRFreducedOrder` - it needs the angular velocity of the rigid body node, which the object has |
 | P7 | the frame of nonlinear models | the interface-attached frame as default; the mean-axis frame of S5 for free rotors and disks |

@@ -8,9 +8,9 @@ checked before anything is implemented.
 | part | state | plan |
 |---|---|---|
 | section 3, `analysis.nonlinear` | exists (RG13.17, renamed from `exudyn.nonlinearDynamics` by RG13.18.1); its methods in [nonlinearDynamicsTools.md](nonlinearDynamicsTools.md) | done |
-| section 4, `analysis.modal` | designed; taken over from FEMredesign.md L9 | with L9 (RG15.3) or with RG13.18.5, whichever comes first (decision 7) |
-| section 5, linear analysis | designed, **not planned**: started only when the maintainer decides | RG13.18.3 |
-| section 6, ride comfort | designed, **not planned**: started only when the maintainer decides | RG13.18.4 |
+| section 4, `analysis.modal` | designed; taken over from FEMredesign.md L9 | with L9 (sub-step 6 of RG15.3) or with RG13.18.5, whichever comes first (decision 7) |
+| section 5, `analysis.linear` | designed, **not planned**: started only when the maintainer decides | RG13.18.3 |
+| section 6, `analysis.comfort` | designed, **not planned**: started only when the maintainer decides | RG13.18.4 |
 | section 7, rotordynamics | designed | RG13.18.5 |
 
 Checked against the code on 2026-12-07 (1.14.155.dev1), after the kinematic solver (RG13.13, RG13.14): its outputs,
@@ -26,20 +26,22 @@ matrices. Its neighbours:
 
 | place | holds | examples |
 |---|---|---|
-| `mbs.Compute...` in solver.py | the matrices and numbers of **one** system at **one** state | `ComputeLinearizedSystem`, `ComputeODE2Eigenvalues`, `ComputeLinearizedMotion`, `ComputeSystemDegreeOfFreedom`; `ComputeLinearStateSpace` (5.1) |
-| `exudyn.analysis` | procedures with many evaluations of a model, and the measures on matrices | the functions of sections 3-7 |
+| `mbs.Compute...` in solver.py | the matrices and numbers of **one** system at **one** state | `ComputeLinearizedSystem`, `ComputeODE2Eigenvalues`, `ComputeLinearizedMotion`, `ComputeSystemDegreeOfFreedom` |
+| `exudyn.analysis` | procedures with many evaluations of a model, the measures on matrices, the state space of a model and the comfort measures | the functions of sections 3-7 |
 | `exudyn.processing` | repeated runs of a model over parameters, optimization, sensitivities | `ParameterVariation`, `GeneticOptimization`, `Minimize`, `ComputeSensitivities` |
-| `exudyn.signalProcessing` | a measured or simulated signal | `ComputeFFT`, `FilterSignal`, `ZeroOneTestForChaos`; possibly `ComputeISO2631Comfort` (decision 9) |
+| `exudyn.signalProcessing` | a measured or simulated signal, processed in general | `ComputeFFT`, `FilterSignal`, `ZeroOneTestForChaos` |
 | `exudyn.FEM` | the matrices of a mesh and their reduction | `ComputeEigenmodes`, `ComputeHurtyCraigBamptonModes`, `ComputeCampbellDiagram` of the FE mesh |
 | `exudyn.plot` | the plots of all of these | `PlotSensor`, `PlotFFT`; `PlotFrequencyResponse` (5.2), `PlotCampbellDiagram` (7.1) |
 
-The rule: a function that returns the matrices of one state is an `mbs.Compute...` function of solver.py; one that
-takes a signal belongs to signalProcessing; one that takes only matrices goes into `analysis.modal`, so that
-`exudyn.FEM` can call it; everything else that analyses an `mbs` goes into the package.
-
-The `mbs.Compute...` functions stay as they are: no `mbs.compute` substructure (maintainer, 2026-12-07), as the prefix
-already groups them. A new function on `mbs`, such as `ComputeLinearStateSpace` (decision 5), is discussed with the
-maintainer before it is added: whether it belongs to `mbs` at all, and under which name.
+The rules:
+- The existing `mbs.Compute...` functions stay as they are. There is no `mbs.compute` substructure (maintainer,
+  2026-12-07), as the prefix already groups them.
+- A new function goes into `exudyn.analysis`, also when it returns the matrices of one state, such as
+  `ComputeLinearStateSpace` (decision 5). A new function on `mbs` is discussed with the maintainer before it is
+  added: whether it belongs to `mbs` at all, and under which name.
+- A function that takes only matrices goes into `analysis.modal`, so that `exudyn.FEM` can call it.
+- The evaluation of a measured or simulated signal by a standard goes into the package (`analysis.comfort`,
+  decision 9); general signal processing stays in signalProcessing.
 
 ---
 
@@ -52,14 +54,25 @@ python/exudyn/analysis/
     __init__.py         imports the modules and re-exports their __all__
     nonlinear.py        bifurcations, Lyapunov exponents, continuation, periodic solutions, harmonic balance (exists)
     modal.py            MAC, participation factors, effective masses, modal damping, mode tracking (section 4)
-    linear.py           frequency response, PSD response (section 5)
+    linear.py           state space, frequency response, PSD response (section 5)
+    comfort.py          ride comfort by ISO 2631-1 (section 6)
     rotordynamics.py    Campbell diagram, critical speeds, stability threshold, unbalance response (section 7)
 ```
 
 - `from exudyn.analysis import HarmonicBalance` and `import exudyn.analysis.nonlinear as nl` both work.
 - `exudyn.utilities` does not import the package, as it did not import `nonlinearDynamics`.
-- `__init__.py` imports every module, so importing the package must be cheap: scipy is imported at the point of use
-  (CLAUDE.md rule 6), as in `nonlinear.py`.
+- **scipy** (maintainer, 2026-12-07): the methods for larger systems (more than about 100 coordinates) require scipy
+  right away, as `exudyn.FEM` does (D12 of internals/femPackage.md).
+  - `modal.py`, `linear.py` and `rotordynamics.py` import scipy at the top, with a clear `ImportError` that names the
+    module. `nonlinear.py` and `comfort.py` stay numpy only.
+  - `__init__.py` imports the modules that need scipy lazily (a module `__getattr__`), so that
+    `from exudyn.analysis import HarmonicBalance` works without scipy and importing the package stays cheap
+    (CLAUDE.md rule 6).
+- **Dense and sparse paths:**
+  - A function on matrices has a dense path (`numpy.linalg`, `scipy.linalg`). It is the default for small systems
+    and the path of the tests, because its results repeat to the last digits.
+  - The sparse path (`scipy.sparse.linalg`) is for large systems. Its tests compare it with the dense path within a
+    tolerance.
 - The documentation has one page per module, generated through the file list of `tools/generators/utilityDocsModel.py`,
   as for `robotics/`.
 
@@ -97,8 +110,9 @@ python/exudyn/analysis/
     output, which sensors cannot give in general.
 - **Results:** a `dict` of numpy arrays with fixed keys, documented in the docstring (decision 2).
 - **Units** (decision 3):
-  - Frequencies of spectra, frequency responses and Campbell diagrams are in **Hz**, under the name `frequencies`, as
-    in `ComputeFFT` and `ComputeODE2Eigenvalues(convert2Frequencies=True)`.
+  - Frequencies of spectra, frequency responses and Campbell diagrams are in **Hz**, as in `ComputeFFT` and
+    `ComputeODE2Eigenvalues(convert2Frequencies=True)`. The name says so: `frequenciesHz`, `eigenFrequenciesHz`, for
+    arguments and for the keys of results (maintainer, 2026-12-07).
   - The speed of a rotor is an angular velocity in **rad/s**, as it is set in the model.
   - `nonlinear.py` keeps its angular frequency `frequency` (rad/s), which is the $\omega$ of its equations.
 - **Errors:** `ValueError('FunctionName: ...')` for wrong arguments, as in `nonlinear.py`.
@@ -131,7 +145,7 @@ Taken over from FEMredesign.md L9: these tools take matrices only, so that `exud
 rotordynamics of section 7 and users with the matrices of `ComputeLinearizedSystem` share one implementation.
 The `FEMmodel` methods of L9 call these functions with the matrices of the mesh. What stays in L9 are those
 methods, the static check of a reduced model, the test of `FEMmodel.ComputeCampbellDiagram` and the sparse
-`GetGyroscopicMatrix`. numpy only.
+`GetGyroscopicMatrix`. numpy and scipy (2.1).
 
 $\mathbf{M}$, $\mathbf{K}$ are dense or scipy sparse ($n \times n$); modes are the columns of
 $\boldsymbol{\Phi}$ ($n \times m$), real or complex.
@@ -192,7 +206,7 @@ def ComputeModalDampingMatrix(massMatrix, stiffnessMatrix, dampingRatios, modes=
 | argument | meaning |
 |---|---|
 | `dampingRatios` | one float for all modes, or a list with one value per mode |
-| `modes`, `eigenFrequencies` | the modes and their eigenfrequencies in Hz; `None`: all modes of the dense problem, by Cholesky of $\mathbf{M}$ and `numpy.linalg.eigh` |
+| `modes`, `eigenFrequenciesHz` | the modes and their eigenfrequencies in Hz; `None`: all modes of the dense problem, by Cholesky of $\mathbf{M}$ and `numpy.linalg.eigh` |
 
 $\mathbf{D} = \mathbf{M} \boldsymbol{\Phi}\, \mathrm{diag}(2 \zeta_i \omega_i / \mu_i)\, \boldsymbol{\Phi}^T \mathbf{M}$.
 With all $n$ modes every mode has its ratio. With $m < n$ modes only these are damped and the others stay undamped.
@@ -232,7 +246,7 @@ assigned pairs, `'unmatched'` (indices of `modes` not assigned).
 Frequency response and response to random excitation, of the model linearized at its initial state or at its static
 equilibrium.
 
-### 5.1 `mbs.ComputeLinearStateSpace` (solver.py)
+### 5.1 `ComputeLinearStateSpace` (analysis.linear)
 
 ```python
 def ComputeLinearStateSpace(mbs, inputs, outputs,
@@ -319,14 +333,14 @@ def ComputeLinearStateSpace(mbs, inputs, outputs,
 ### 5.2 `ComputeFrequencyResponse` and `PlotFrequencyResponse`
 
 ```python
-def ComputeFrequencyResponse(stateSpace, frequencies):
+def ComputeFrequencyResponse(stateSpace, frequenciesHz):
     """complex frequency response H(f) from the inputs to the outputs of a state-space model of ComputeLinearStateSpace"""
 ```
 
 | argument | meaning |
 |---|---|
 | `stateSpace` | the dict of 5.1 |
-| `frequencies` | 1D array in Hz |
+| `frequenciesHz` | 1D array in Hz |
 
 **What it does:**
 - $\mathbf{H}(f) = \mathbf{C}(j\omega\mathbf{I} - \mathbf{A})^{-1}\mathbf{B} + \mathbf{D}$ with $\omega = 2\pi f$.
@@ -335,7 +349,7 @@ def ComputeFrequencyResponse(stateSpace, frequencies):
   $\mathbf{Y} = (j\omega)^{d} (\mathbf{C}_p + j\omega \mathbf{C}_v)\,\mathbf{Z}$ for each output with derivative $d$.
 - In the modal case the system is diagonal.
 
-**Returns** dict: `'frequencies'` $[n_F]$, `'H'` (complex, $[n_F, n_\mathrm{out}, n_\mathrm{in}]$), `'magnitude'`,
+**Returns** dict: `'frequenciesHz'` $[n_F]$, `'H'` (complex, $[n_F, n_\mathrm{out}, n_\mathrm{in}]$), `'magnitude'`,
 `'phaseDeg'`, `'inputNames'`, `'outputNames'`.
 
 ```python
@@ -369,10 +383,10 @@ def ComputePSDResponse(frequencyResponse, inputPSD, frequencyRange=None):
 **What it does:** $\mathbf{S}_{yy}(f) = \mathbf{H}(f)\,\mathbf{S}_{uu}(f)\,\mathbf{H}(f)^H$; the RMS value per output
 is $\sqrt{\int S_{yy,ii}\,df}$, by the trapezoidal rule over the one-sided PSD.
 
-**Returns** dict: `'frequencies'`, `'Syy'` ($[n_F, n_\mathrm{out}, n_\mathrm{out}]$, complex), `'autoPSD'`
+**Returns** dict: `'frequenciesHz'`, `'Syy'` ($[n_F, n_\mathrm{out}, n_\mathrm{out}]$, complex), `'autoPSD'`
 ($[n_F, n_\mathrm{out}]$, real), `'rms'` ($[n_\mathrm{out}]$), `'outputNames'`.
 
-**Road excitation** (decision 10):
+**Road excitation** (decision 10: not planned now):
 - `RoadPSD_ISO8608(roadClass, velocity, frequencies, waviness=2.)` gives the temporal PSD of the road height,
   $G(f) = G_d(n_0)\,(n/n_0)^{-w} / v$ with $n = f/v$ and $n_0 = 0.1$ cycles/m.
 - The class values $G_d(n_0)$ are typed in from ISO 8608 and cited.
@@ -424,7 +438,7 @@ $[n, k]$, `'weightings'` (the names used), `'factors'` ($k_i$).
 ### 6.2 `ISO2631Weighting`
 
 ```python
-def ISO2631Weighting(frequencies, weighting='Wk'):
+def ISO2631Weighting(frequenciesHz, weighting='Wk'):
     """complex frequency weighting W(f) of ISO 2631-1 at the frequencies in Hz"""
 ```
 
@@ -471,7 +485,7 @@ def ComputeCampbellDiagram(mbs, SetSpeed, speeds, numberOfModes=10, trackModes=T
 | `whirlOutput` | a marker on the rotor axis (e.g. of a disk); its complex orbit in the plane normal to the axis gives the whirl direction |
 | `rotationAxis` | the axis of the rotor in global coordinates, 0, 1 or 2 |
 
-**Returns** dict: `'speeds'` $[n_S]$, `'eigenvalues'` complex $[n_S, m]$, `'frequencies'` Hz
+**Returns** dict: `'speeds'` $[n_S]$, `'eigenvalues'` complex $[n_S, m]$, `'frequenciesHz'`
 $= |\mathrm{Im}\,\lambda| / 2\pi$, `'dampingRatios'` $= -\mathrm{Re}\,\lambda / |\lambda|$, `'whirl'` $[n_S, m]$
 (+1 forward, -1 backward, 0 not given or undecided, by the sign of $\mathrm{Im}(\bar{\hat{x}}\hat{y})$ of the
 orbit), `'MAC'` $[n_S - 1, m]$ of the tracking.
@@ -497,7 +511,7 @@ def ComputeCriticalSpeeds(campbellDiagram, orders=[1], whirl='forward'):
   diagram.
 - `whirl` is `'forward'`, `'backward'` or `'all'`. The unbalance excites the forward whirl of order 1.
 
-**Returns** dict: `'speeds'` (rad/s), `'frequencies'` (Hz), `'modeIndices'`, `'orders'`, one entry per crossing.
+**Returns** dict: `'speeds'` (rad/s), `'frequenciesHz'`, `'modeIndices'`, `'orders'`, one entry per crossing.
 
 ### 7.3 `ComputeStabilityThreshold`
 
@@ -581,20 +595,22 @@ the first harmonic and the harmonic coefficients for `'harmonicBalance'`), `'out
 
 ---
 
-## 10. Decisions for the maintainer
+## 10. Decisions
 
-| # | question | options | recommendation |
+Decided by the maintainer on 2026-12-07; the last column is the decision.
+
+| # | question | options | decision |
 |---|---|---|---|
-| 1 | names of the new functions | (a) `Compute...`, as solver.py, signalProcessing and the names proposed so far; (b) nouns, as `nonlinear.py` (`FrequencyResponse`, `CampbellDiagram`); (c) (a) and `nonlinear.py` renamed to `Compute...` before the release, while it is unreleased | **(a)**: the nonlinear names name what is found (a diagram, a solution) and stay |
-| 2 | results | (a) dicts with fixed keys; (b) lists, as `ComputeLinearizedSystem`; (c) (a), and the two tuples of `nonlinear.py` changed to dicts before the release | **(a)**, the tuples stay (unpacked in two names) |
-| 3 | units | (a) Hz for `frequencies`, rad/s for speeds and for $\omega$ of `nonlinear.py`, the unit in the name or docstring; (b) rad/s everywhere | **(a)**: spectra and Campbell diagrams are read in Hz, as `ComputeFFT` |
-| 4 | inputs and outputs | (a) list of dicts with a bare item number as shortcut (2.2); (b) parallel lists (`inputLoads`, `outputSensors`, `outputComponents`, `outputDerivative`) | **(a)**: one entry per channel, extensible by keys (prescribed motions later), no parallel lists |
-| 5 | place of `ComputeLinearStateSpace` | (a) `mbs.ComputeLinearStateSpace` in solver.py; (b) `analysis.linear` | **(a)**: the matrices of one state, beside `ComputeLinearizedSystem` |
-| 6 | arguments of `ComputeFrequencyResponse` | (a) the state space only; (b) also `mbs` with the arguments of 5.1 | **(a)**: one way, and the state space is reused for every frequency set |
-| 7 | the modal tools (section 4) | (a) `analysis.modal`, implemented with L9 or RG13.18.5, whichever is first; (b) in FEM/CMS.py, as L9 had it | **(a)**: also for models without FEM, and numpy only (exudyn.FEM needs scipy) |
-| 8 | `rotordynamics.py` against D8 of internals/femPackage.md ("no rotordynamics.py, the Campbell diagram stays in CMS.py") | (a) D8 stays for `exudyn.FEM`; `analysis.rotordynamics` is for any `mbs`; the FE Campbell diagram keeps its sparse eigensolver and uses `TrackModes`; (b) the FE Campbell diagram moves into `analysis.rotordynamics` | **(a)**; (b) decided with RG15 if wanted |
-| 9 | place of the comfort functions | (a) `signalProcessing`, as their input is a signal; (b) `analysis.comfort` | **(a)**; RG13.18.4 stays where it is in the plan |
-| 10 | `RoadPSD_ISO8608` | (a) with the road models of the vehicle features, later; (b) with 5.3 | **(a)**: 5.3 takes any PSD |
+| 1 | names of the new functions | (a) `Compute...`, as solver.py, signalProcessing and the names proposed so far; (b) nouns, as `nonlinear.py` (`FrequencyResponse`, `CampbellDiagram`); (c) (a) and `nonlinear.py` renamed to `Compute...` before the release, while it is unreleased | **(a)**; the nonlinear names name what is found (a diagram, a solution) and stay |
+| 2 | results | (a) dicts with fixed keys; (b) lists, as `ComputeLinearizedSystem`; (c) (a), and the two tuples of `nonlinear.py` changed to dicts before the release | **(a)**; the tuples stay (unpacked in two names) |
+| 3 | units | (a) Hz for `frequencies`, rad/s for speeds and for $\omega$ of `nonlinear.py`, the unit in the name or docstring; (b) rad/s everywhere | **(a)**, with the unit in the name: `frequenciesHz` |
+| 4 | inputs and outputs | (a) list of dicts with a bare item number as shortcut (2.2); (b) parallel lists (`inputLoads`, `outputSensors`, `outputComponents`, `outputDerivative`) | **(a)** |
+| 5 | place of `ComputeLinearStateSpace` | (a) `mbs.ComputeLinearStateSpace` in solver.py; (b) `analysis.linear` | **(b)** `analysis.linear`, for now |
+| 6 | arguments of `ComputeFrequencyResponse` | (a) the state space only; (b) also `mbs` with the arguments of 5.1 | **(a)** |
+| 7 | the modal tools (section 4) | (a) `analysis.modal`, implemented with L9 or RG13.18.5, whichever is first; (b) in FEM/CMS.py, as L9 had it | **(a)**; numpy and scipy where useful |
+| 8 | `rotordynamics.py` against D8 of internals/femPackage.md ("no rotordynamics.py, the Campbell diagram stays in CMS.py") | (a) D8 stays for `exudyn.FEM`; `analysis.rotordynamics` is for any `mbs`; the FE Campbell diagram keeps its sparse eigensolver and uses `TrackModes`; (b) the FE Campbell diagram moves into `analysis.rotordynamics` | `analysis.rotordynamics` for any `mbs`; where the Campbell diagram of a `FEMmodel` lives is decided later. Proposed: in `analysis.rotordynamics`, where users find it, with `FEMmodel.ComputeCampbellDiagram` calling it (with L9 or R5) |
+| 9 | place of the comfort functions | (a) `signalProcessing`, as their input is a signal; (b) `analysis.comfort` | **(b)** `analysis.comfort` |
+| 10 | `RoadPSD_ISO8608` | (a) with the road models of the vehicle features, later; (b) with 5.3 | not planned now; 5.3 takes any PSD |
 | 11 | order in RG13.18.5 | (a) Campbell diagram, critical speeds, threshold first (no state space needed), the unbalance response by harmonic balance, the linear one after RG13.18.3; (b) wait for RG13.18.3 | **(a)** |
 
 ---
@@ -602,7 +618,7 @@ the first harmonic and the harmonic coefficients for `'harmonicBalance'`), `'out
 ## 11. Steps
 
 - **RG13.18.1** - the rename, done 2026-12-06.
-- **RG13.18.2** - this note; closed with the decisions of section 10.
-- **Modal tools** (section 4) - a sub-step of RG13.18.5, or of RG15.3 with L9 (decision 7).
+- **RG13.18.2** - this note; closed with the decisions of section 10 (2026-12-07).
+- **Modal tools** (section 4) - sub-step 6 of RG15.3, with L9, unless RG13.18.5 comes first (decision 7).
 - **RG13.18.3, RG13.18.4** - designed here, not planned; started only when the maintainer decides.
 - **RG13.18.5** - rotordynamics, in the order of decision 11.

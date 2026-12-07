@@ -2980,6 +2980,21 @@ RG4.60 to RG4.69.
 - Not done: the backbone curve (a conservative family is parametrized by its amplitude, not by a parameter),
   rotating coordinates, the solution file of the design.
 
+<a id="rg13-18-2"></a>
+### RG13.18.2 — The design note of exudyn.analysis, decided (2026-12-07, #3920)
+
+- analysisMethods.md written 2026-12-06, checked against 1.14.155 after the kinematic solver, decided by the
+  maintainer 2026-12-07 (its section 10): `Compute...` names, results as dicts with fixed keys, frequencies in Hz
+  with the unit in the name (`frequenciesHz`, `eigenFrequenciesHz`), inputs and outputs as dicts with a bare number
+  as shortcut, `ComputeLinearStateSpace` in `analysis.linear` (not on `mbs`), `ComputeFrequencyResponse` on the state
+  space only, the modal tools in `analysis.modal`, `analysis.rotordynamics` and `analysis.comfort`,
+  `RoadPSD_ISO8608` not planned, RG13.18.5 in the order of decision 11.
+- Also decided: no `mbs.compute` substructure, the `mbs.Compute...` functions stay, and a new function on `mbs` is
+  discussed first; methods for larger systems (more than about 100 coordinates) require scipy right away, the
+  modules that need it are imported lazily by `exudyn.analysis`; the dense path is the default for small systems
+  and the path of the tests, as its results repeat. Open: where the Campbell diagram of a `FEMmodel` lives (proposed:
+  `analysis.rotordynamics`, called by the `FEMmodel` method).
+
 <a id="rg13-18-1"></a>
 ### RG13.18.1 — exudyn.nonlinearDynamics renamed to exudyn.analysis.nonlinear (2026-12-06, #3920)
 
