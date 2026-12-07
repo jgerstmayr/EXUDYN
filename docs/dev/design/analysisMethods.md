@@ -37,6 +37,10 @@ The rule: a function that returns the matrices of one state is an `mbs.Compute..
 takes a signal belongs to signalProcessing; one that takes only matrices goes into `analysis.modal`, so that
 `exudyn.FEM` can call it; everything else that analyses an `mbs` goes into the package.
 
+The `mbs.Compute...` functions stay as they are: no `mbs.compute` substructure (maintainer, 2026-12-07), as the prefix
+already groups them. A new function on `mbs`, such as `ComputeLinearStateSpace` (decision 5), is discussed with the
+maintainer before it is added: whether it belongs to `mbs` at all, and under which name.
+
 ---
 
 ## 2. Structure and conventions
@@ -125,8 +129,8 @@ Implemented in RG13.17, documented in `docs/generated/pythonUtilities/analysis.n
 
 Taken over from FEMredesign.md L9: these tools take matrices only, so that `exudyn.FEM` (reduced bodies), the
 rotordynamics of section 7 and users with the matrices of `ComputeLinearizedSystem` share one implementation.
-The `FEMinterface` methods of L9 call these functions with the matrices of the mesh. What stays in L9 are those
-methods, the static check of a reduced model, the test of `FEMinterface.ComputeCampbellDiagram` and the sparse
+The `FEMmodel` methods of L9 call these functions with the matrices of the mesh. What stays in L9 are those
+methods, the static check of a reduced model, the test of `FEMmodel.ComputeCampbellDiagram` and the sparse
 `GetGyroscopicMatrix`. numpy only.
 
 $\mathbf{M}$, $\mathbf{K}$ are dense or scipy sparse ($n \times n$); modes are the columns of
@@ -158,7 +162,7 @@ def ComputeModalMasses(massMatrix, modes, directions):
 | argument | meaning |
 |---|---|
 | `modes` | $n \times m$, any normalization |
-| `directions` | $n \times d$, the coordinate vectors $\mathbf{r}_k$ of unit rigid-body motions (translation in x, y, z, small rotations); `FEMinterface` builds them from the node positions |
+| `directions` | $n \times d$, the coordinate vectors $\mathbf{r}_k$ of unit rigid-body motions (translation in x, y, z, small rotations); `FEMmodel` builds them from the node positions |
 
 With the generalized masses $\mu_i = \boldsymbol{\phi}_i^T \mathbf{M} \boldsymbol{\phi}_i$:
 participation factors $\Gamma_{ik} = \boldsymbol{\phi}_i^T \mathbf{M} \mathbf{r}_k / \mu_i$,
@@ -194,7 +198,7 @@ $\mathbf{D} = \mathbf{M} \boldsymbol{\Phi}\, \mathrm{diag}(2 \zeta_i \omega_i / 
 With all $n$ modes every mode has its ratio. With $m < n$ modes only these are damped and the others stay undamped.
 Rigid-body modes ($\omega_i = 0$) get no damping.
 
-**Returns** the matrix $\mathbf{D}$ ($n \times n$, dense). `FEMinterface.ComputeModalDampingMatrix(dampingRatios)`
+**Returns** the matrix $\mathbf{D}$ ($n \times n$, dense). `FEMmodel.ComputeModalDampingMatrix(dampingRatios)`
 calls it with the reduced matrices and stores `dampingMatrixReduced`.
 
 ### 4.5 `TrackModes`
@@ -207,7 +211,7 @@ def TrackModes(previousModes, modes, massMatrix=None, minimumMAC=0.5):
 - The pairs are assigned greedily by the largest remaining MAC, numpy only.
 - A mode with MAC < `minimumMAC` to every remaining previous mode is reported as unmatched, i.e. veering or a mode
   that enters the range.
-- Used between the speeds of a Campbell diagram (7.1), by `FEMinterface.ComputeCampbellDiagram` and the reduced Campbell
+- Used between the speeds of a Campbell diagram (7.1), by `FEMmodel.ComputeCampbellDiagram` and the reduced Campbell
   diagram R5, and between the parameter values of a sweep.
 
 **Returns** dict: `'order'` $[m]$ (index into `modes` per previous mode, $-1$ if unmatched), `'MAC'` $[m]$ of the
@@ -558,7 +562,7 @@ the first harmonic and the harmonic coefficients for `'harmonicBalance'`), `'out
 | `ComputeODE2RHS` of the solvers, `GetSensorValues`, `GetMarkerOutput` in the `Current` configuration | C++ interface | 5.1 |
 | `HarmonicBalance`, `ContinuationOfHarmonicBalance`, `FirstLyapunovCoefficient` | analysis.nonlinear | 7.3, 7.4 |
 | `ComputeFFT`, `PlotFFT` | signalProcessing, plot | 6 (FFT weighting), 5.2 (plot style) |
-| `FEMinterface.ComputeCampbellDiagram`, `GetGyroscopicMatrix` | FEM/CMS.py | calls `TrackModes`; R5 of FEMredesign.md |
+| `FEMmodel.ComputeCampbellDiagram`, `GetGyroscopicMatrix` | FEM/CMS.py | calls `TrackModes`; R5 of FEMredesign.md |
 | `LoadForceVector(bodyFixed=True)` | item | 7.4 |
 | `_KinematicOutputChannels`: the output channels of `SolveKinematic` (sensors, marker outputs, components, names, which are velocities) | solver.py | 2.2, 5.1 step 3 |
 | `_ActuatorLoads`: the generalized force of each load as the difference of `ComputeODE2RHS` with its load vector and with zero, the load restored; loads with a user function (`loadVector[0]` times a direction) included | solver.py | 5.1 step 2 |

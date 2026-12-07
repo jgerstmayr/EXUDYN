@@ -380,7 +380,7 @@ it, with `DeprecatedArgument(name, since, expires, use='...')`. A **function of 
 out. A **value of an enumeration** gets `deprecated=Deprecated(...)` in its `EnumValue` of `definitions/enumTypes.py`,
 and each item parameter of that type declares the value in `deprecatedValues`, whose check warns. The reference manual and the generated stubs and docstrings mark every declared deprecation with
 the same note, `DEPRECATED (since ..., removed in ...): ...`, which the generators write from the declaration
-(`definitions/README.md`, *Members*). `expires` is a year, five years after the deprecation unless decided otherwise.
+(`definitions/README.md`, *Members*). `expires` is a year, four years after the deprecation unless decided otherwise (D20).
 `tools/checkDeprecations.py` (in `exudev generate --all-checks`) fails for a deprecation whose year has come - it is
 removed then -, for one said in a text but not declared, and for a declaration that nothing warns about at its use; the
 list of all of them is

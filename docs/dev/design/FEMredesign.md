@@ -18,6 +18,10 @@ damping, mode tracking) and the rotordynamics of any model are designed for `exu
 [analysisMethods.md](analysisMethods.md). Checked against the code on 2026-12-07; the order of the sub-steps of
 RG15.3 is proposed in section 7.
 
+The new functions live in the class `FEMmodel`, which takes the place of `FEMinterface`. `FEMinterface` becomes its
+deprecated subclass, with the old names and arguments (L0, maintainer 2026-12-07). The data and the files stay the
+same. In this note `fem` is a `FEMmodel`, and `FEMinterface` names the class of today.
+
 ---
 
 ## 0. Summary and triage
@@ -28,9 +32,15 @@ RG15.3 is proposed in section 7.
 - The analysis of nonlinear dynamics stays in its own note.
 - The tiers are ordered by dependency and value, not tied to a release.
 
+**Decisions of the maintainer (2026-12-07):**
+- `FEMinterface` is deprecated as a whole, not function by function. The new class is `FEMmodel`, and `FEMinterface`
+  becomes its subclass with the old signatures (L0).
+- Deprecations last four years: `FEMinterface` is deprecated since 1.15 and removed in 2031 (CODING_STYLE.md §10.5,
+  DECISIONS.md D20).
+
 | tier | features | builds on | paths | effort |
 |---|---|---|---|---|
-| **1. Linear CMS chain** | L1 HCB on interface dicts, sparse and with one factorization; L2 vectorized node selection and weights; L3 stress modes in C++; L4 surface and weights in C++; L5 the data of the `FEMinterface`; L6 one function for the reduced body; L7 NGsolve as a backend; L8 a factorization of Exudyn's sparse solvers (after a timing); L9 modal tools and a tested Campbell diagram; L10 conventions and aliases; L11 the deprecation of `KirchhoffMaterial` | the existing CMS.py, mesh.py, the element kernel | all | S-M each; about 4-6 weeks of agent work in total |
+| **1. Linear CMS chain** | L0 the class `FEMmodel`, `FEMinterface` its deprecated subclass; L1 HCB on interface dicts, sparse and with one factorization; L2 vectorized node selection and weights; L3 stress modes in C++; L4 surface and weights in C++; L5 the data of the `FEMmodel`; L6 one function for the reduced body; L7 NGsolve as a backend; L8 a factorization of Exudyn's sparse solvers (after a timing); L9 modal tools and a tested Campbell diagram; L10 (merged into L0); L11 the deprecation of `KirchhoffMaterial` | the existing CMS.py, mesh.py, the element kernel | all | S-M each; about 4-6 weeks of agent work in total |
 | **2. Sources, substructures, free interfaces** | S1 the Abaqus parser completed; S2 gmsh, Ansys `.cdb`, Matrix Market; S3 NGsolve-free sister examples; S4 merged meshes and ties; S5 free-interface bases and the mean-axis frame; S6 mesh tools | L1, L4, L5 | all | S-M each |
 | **3. Rotordynamics** | R0 mesh evaluator; R1 tangent at a prestressed state; R2 Euler and Coriolis loads of a moving frame; R3 geometric stiffening matrices; R4 the stiffening in the reduced body; R5 reduced Campbell diagram; R6 parametric prestressed models | L1, L8, the element kernel | SolidFEM kernel only | M each, R4 L |
 | **4. Nonlinear reduced bodies** | N1 enriched basis; N2 ECSW training; N3 the item of the hyper-reduced force; N4 the range of BestFit; N5 exact SVK tensors; N6 quadratic manifold | R0, L8 | SolidFEM kernel only | M-L, N6 research |
@@ -59,12 +69,12 @@ The parallel functions differ in their arguments:
 - The reduced body takes `positionRef`, `rotationMatrixRef` in `AddObjectFFRFreducedOrder`, but `referencePosition`,
   `referenceRotationMatrix` in `CreateFFRFReducedOrderObject`.
 
-### 1.2 The seam: the `FEMinterface` with its matrices
+### 1.2 The seam: the `FEMmodel` with its matrices
 
-Every path ends in the same data, and every function after it takes only the `FEMinterface`:
+Every path ends in the same data, and every function after it takes only the `FEMmodel`:
 
 ```
-mesh source                          the seam (FEMinterface)                         path-independent functions
+mesh source                          the seam (FEMmodel)                             path-independent functions
 -------------------------            -----------------------------------------       ----------------------------------
 CreateTetrahedralBlockMesh, S6  -->  nodes['Position'], elements (TET4/TET10, ...)   GetNodesIn..., GetInterface (L2)
 Abaqus, Ansys, gmsh (S1, S2)    -->  nodeSets, elementSets, surfaceSets (L5)    -->  ComputeEigenmodes (L7)
@@ -81,8 +91,10 @@ Rules:
    eigensolver, the element integration of the stress modes), not the method: interfaces, weights, constraint rows and
    the assembly of the basis stay in the package code. So the NGsolve backend of the HCB modes gets RBE3,
    FlexibleIE and PolynomialIE as well.
-2. The `...NGsolve` functions stay as thin wrappers. They are deprecated only where the gain is clear (CODING_STYLE.md
-   on deprecations).
+2. The `...NGsolve` computations (`ComputeEigenmodesNGsolve`, `ComputeHurtyCraigBamptonModesNGsolve`,
+   `ComputePostProcessingModesNGsolve`) are thin wrappers in `FEMinterface` only. `FEMmodel` has `backend='ngsolve'`
+   instead. `ImportMeshFromNGsolve` is a mesh source and stays in `FEMmodel`, as do
+   `CreateNonlinearFEMObjectGenericODE2NGsolve` (D6) and `KirchhoffMaterial` until L11.
 3. A result does not depend on the path beyond rounding when the mesh is the same and has straight edges. Tests run
    both paths on one mesh where NGsolve is installed (`ComputeMassAndStiffnessMatrices` equals NGsolve's matrices to
    rounding today).
@@ -95,21 +107,23 @@ gmsh with TET4/TET10 elements serves them all. Only imported matrices without el
 alone) are limited to the linear chain. These features are therefore "internal" in the sense of Exudyn's own element
 code: the speed-dependent stiffening of rotors (R) is the first of them.
 
-### 1.4 Conventions of new functions
+### 1.4 Conventions of `FEMmodel`
 
-New functions follow these at once; old names get an alias with a deprecation only where the gain is clear.
+Every function of `FEMmodel` follows these from L0 on, without aliases. The old names and arguments are only in
+`FEMinterface` (L0).
 
 | topic | today | convention |
 |---|---|---|
-| capitalization | `ComputeEigenmodes`, `ComputeEigenModesWithBoundaryNodes`, `InternalComputePostprocessingMode` | "Eigenmodes", "PostProcessing" |
-| geometric names | `GetNodesInCube(pMin, pMax)` takes a box | `GetNodesInBox`, the old name kept |
+| capitalization | `ComputeEigenmodes`, `ComputeEigenModesWithBoundaryNodes`, `InternalComputePostprocessingMode` | "Eigenmodes", "PostProcessing"; internal functions private (`_...`) |
+| geometric names | `GetNodesInCube(pMin, pMax)` takes a box | `GetNodesInBox` |
+| numbers of modes | `nModes` (`ComputeEigenmodes`), `nEigenModes` (HCB) | `nEigenModes` |
 | materials | `youngsModulus, poissonsRatio, density`, `materials` dicts, `KirchhoffMaterial` | `material=` (an item, its dict, or `{elementSetName: material}`) |
-| reference frame | `positionRef`, `rotationMatrixRef`, `referencePosition` | `referencePosition`, `referenceRotationMatrix`, `initialVelocity`, `initialAngularVelocity`, as in the `mbs.Create...` functions |
+| reference frame | `positionRef`, `rotationMatrixRef`, `referencePosition` | `referencePosition`, `referenceRotationMatrix`, `initialVelocity`, `initialAngularVelocity`, as in the `mbs.Create...` functions; `AddObjectFFRFreducedOrder` keeps its arguments (L6) |
 | interfaces | `boundaryNodesList` and `boundaryNodesWeights` in parallel | the interface dicts of `GetInterface` (L1) |
 | results | stored in the object, returned by some functions | stored and returned |
 | backend | separate `...NGsolve` functions | `backend='scipy'` (default) or `'ngsolve'` (L7) |
 | verbose | `verbose`, `verboseMode`, `timerTreshold` | `verbose` only |
-| errors | differently formatted `ValueError`s | `"FEMinterface.Method: ..."` |
+| errors | differently formatted `ValueError`s | `"FEMmodel.Method: ..."` |
 
 ### 1.5 Decisions already taken
 
@@ -121,9 +135,60 @@ These are in internals/femPackage.md:
 - **D10:** a VTU export is an option, not planned.
 - **D12:** SciPy is required by `exudyn.FEM`.
 
+Taken on 2026-12-07; it goes into internals/femPackage.md when L0 is built: `FEMmodel` takes the place of
+`FEMinterface`, which is deprecated as a whole (L0).
+
 ---
 
 ## 2. Tier 1: the linear CMS chain
+
+### L0. `FEMmodel`, and `FEMinterface` as its deprecated subclass
+
+**Why:**
+- The breaking part of tier 1 is small: about eight names in five functions, plus the three `...NGsolve`
+  computations. But it lies in the largest functions (the HCB modes, the NGsolve path), and about 30 functions follow
+  in tiers 1-4.
+- Deprecating per argument would leave the alias handling in all of them until 2031, removed one by one.
+- With L0, all old signatures live in one file, which is deleted in 2031 in one commit. The name also stops clashing
+  with `fem.interfaces`, the interfaces of the HCB modes.
+- The evaluation of the options is in `tmp/FEMinterfaceDeprecation.md` (not published).
+
+**Structure:**
+
+```python
+class FEMmodel(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):   #FEMcore.py; the conventions of section 1.4
+    ...
+
+class FEMinterface(FEMmodel):                                          #FEM/legacy.py; removed in 2031
+    def __init__(self):                                                #one DeprecationWarning per session,
+        ...                                                            #CODING_STYLE.md section 10.5, since 1.15
+        super().__init__()
+    def ComputeHurtyCraigBamptonModes(self, boundaryNodesList, nEigenModes, ..., boundaryNodesWeights=[],
+                                      verboseMode=False, timerTreshold=10000):   #the old signature, converted
+        return super().ComputeHurtyCraigBamptonModes(interfaces=..., nEigenModes=nEigenModes, verbose=...)
+    #the same for ComputeEigenmodes(nModes), ComputeEigenModesWithBoundaryNodes, GetNodesInCube,
+    #InternalComputePostprocessingMode, and the three ...NGsolve computations as wrappers of backend='ngsolve'
+```
+
+**Rules:**
+- **The data and the file format do not change.** They belong to `FEMmodel`; L5 only adds fields.
+  - `LoadFromFile` reads every old file into both classes.
+  - The consumers (`mbs.CreateFFRFReducedOrderObject`, `ObjectFFRFreducedOrderInterface`, `ObjectFFRFinterface`,
+    `nonlinear.CreateSolidFEM`, `CMSObjectComputeNorm`) test `isinstance(fem, FEMmodel)` and take both classes.
+- **`FEMinterface` only converts.** It overrides the functions whose name or arguments changed, maps them to
+  `FEMmodel`, and holds no computation of its own. An old script gets the results of `FEMmodel` to rounding, and it
+  inherits the new functions as well.
+- **The warning** names `FEMmodel` and the changed arguments. It comes once per session, at `FEMinterface()`.
+- **The library uses no deprecated name.** All models, examples, notebooks and the manual move to `FEMmodel` in the
+  same step: 101 files create a `FEMinterface()` today (32 examples, 66 test models, 3 mini examples), which is
+  scripted. The reference values stay.
+- `FEMmodel` is exported by `exudyn.FEM`. `FEMinterface` stays in `__all__` until 2031.
+
+**Test:**
+- A pytest file, not a test model, because the old class is not a feature for users: the old signatures give the
+  results of `FEMmodel`.
+- The warning is counted once (`exu.diagnostics.deprecation.counts`).
+- An old NPZ file is loaded into both classes.
 
 ### L1. Hurty-Craig-Bampton on interface dicts, sparse, one factorization
 
@@ -152,8 +217,9 @@ These are in internals/femPackage.md:
 fem.ComputeHurtyCraigBamptonModes(interfaces=None, nEigenModes=8,
     computationMode=HCBstaticModeSelection.RBE2, excludeRigidBodyMotion=True,
     useSparseSolver=True, backend='scipy', verbose=False,
-    #kept as aliases: boundaryNodesList, boundaryNodesWeights, interfaceFields, verboseMode, timerTreshold
     ) -> modeBasis   #stored in fem.modeBasis, fem.eigenValues, fem.interfaces
+#FEMinterface keeps the old signature (boundaryNodesList, nEigenModes, ..., boundaryNodesWeights, interfaceFields,
+#verboseMode, timerTreshold) and converts it to this one (L0)
 ```
 
 - `interfaces` is a list of the dicts of `GetInterface(nodeList, weights, fields)`, or of plain node lists, which are
@@ -217,7 +283,7 @@ weights = exudyn.cUtilities.SurfaceNodeWeights(positions, trigs, nodeList)   #in
 - Measure first: if `VolumeToSurfaceElements` is fast enough, L4 is only the merge of the two Python codes plus the
   patches. C++ only when the timing asks for it.
 
-### L5. The data of the `FEMinterface`
+### L5. The data of the `FEMmodel`
 
 - `nodes` has exactly one `'Position'` set. This is documented and checked where the mesh is set, not in every
   function.
@@ -234,19 +300,21 @@ weights = exudyn.cUtilities.SurfaceNodeWeights(positions, trigs, nodeList)   #in
 
 ### L6. One function for the reduced body
 
-`mbs.CreateFFRFReducedOrderObject(...)` is the function. `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`
-calls the same code with the same argument names; `positionRef` and `rotationMatrixRef` stay as deprecated aliases.
-The interface class keeps the data (the reduced matrices, the invariants) for the user-function path (D6).
+`mbs.CreateFFRFReducedOrderObject(...)` is the function, and it takes a `FEMmodel`, so it also takes a
+`FEMinterface`. `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder` calls the same code and keeps its
+signature, `positionRef` and `rotationMatrixRef` included. It is not deprecated: users who want the new names use the
+`mbs` function. The interface class keeps the data (the reduced matrices, the invariants) for the user-function path
+(D6). `ObjectFFRFreducedOrderInterface` and `ObjectFFRFinterface` are not deprecated.
 
 ### L7. NGsolve as a backend
 
-- `ImportMeshFromNGsolve` stores the NGsolve objects (`fes`, the forms) privately in the `FEMinterface`.
+- `ImportMeshFromNGsolve` stores the NGsolve objects (`fes`, the forms) privately in the `FEMmodel`.
 - `ComputeEigenmodes(..., backend='ngsolve')`, `ComputeHurtyCraigBamptonModes(..., backend='ngsolve')` and
   `ComputePostProcessingModes(..., backend='ngsolve')` use them. They raise a clear error when the mesh was not
   imported from NGsolve or NGsolve is missing.
 - In the HCB modes NGsolve provides the factorization and the eigensolver; the interfaces are those of L1. All
   interface types then work with NGsolve.
-- The `...NGsolve` functions call these.
+- The `...NGsolve` functions of `FEMinterface` call these (L0).
 
 ### L8. A factorization of Exudyn's sparse solvers, measured first
 
@@ -269,7 +337,7 @@ derivatives of N1 many more, so the factorization is the central cost and is reu
 
 - **Modal tools:** MAC, participation factors and effective masses, the check of mass orthogonality, the modal
   damping matrix and the mode tracking are functions on matrices of `exudyn.analysis.modal`, designed in
-  [analysisMethods.md](analysisMethods.md) section 4. Here come the `FEMinterface` methods that call them with the
+  [analysisMethods.md](analysisMethods.md) section 4. Here come the `FEMmodel` methods that call them with the
   matrices of the mesh or of the reduced body, e.g. `fem.ComputeModalDampingMatrix(dampingRatios)`, which stores
   `dampingMatrixReduced` (today Rayleigh only), and the rigid-body directions built from the node positions.
 - **Static check** of a reduced model against the full matrices: the static response to interface loads.
@@ -280,15 +348,17 @@ derivatives of N1 many more, so the factorization is the central cost and is reu
   - `GetGyroscopicMatrix` uses `np.dot` on a sparse matrix; replace it by `@`.
   - The reduced version is R5.
 
-The FE parts in CMS.py, as `FEMinterface` methods.
+The FE parts in CMS.py, as `FEMmodel` methods.
 
-### L10. Conventions and aliases
+### L10. Conventions and aliases (merged into L0)
 
-The table of section 1.4 applied to the existing functions, with aliases:
+The table of section 1.4 is applied to the existing functions by L0, without aliases in `FEMmodel`:
 - `ComputeEigenModesWithBoundaryNodes` becomes `ComputeEigenmodesWithBoundaryNodes`;
-- `GetNodesInBox` is added;
+- `GetNodesInCube` becomes `GetNodesInBox`;
 - `verbose` replaces `verboseMode`;
 - `material=` everywhere.
+
+The old names stay in `FEMinterface`. The conventions of functions that L1, L3 and L7 rewrite come with those steps.
 
 ### L11. The deprecation of `KirchhoffMaterial`
 
@@ -883,7 +953,8 @@ documentation.
 
 | WP | content | depends on | effort |
 |---|---|---|---|
-| **L1** | HCB on interface dicts, constraint rows, one factorization, `v0`, helpers | - | M |
+| **L0** | `FEMmodel`; `FEMinterface` its deprecated subclass in FEM/legacy.py; the conventions of 1.4; the 101 models and the manual migrated | - | M |
+| **L1** | HCB on interface dicts, constraint rows, one factorization, `v0`, helpers | L0 | M |
 | **L2** | vectorized node selection and weights, `GetNodesInBox` | - | S |
 | **L3** | `SolidMeshNodalOutputs` in C++, `ComputePostProcessingModes(backend=...)` | L5 (material per set) | S-M |
 | L4 | one surface extraction, patches; C++ if the timing asks | - | S |
@@ -891,8 +962,8 @@ documentation.
 | **L6** | `AddObjectFFRFreducedOrder` through `CreateFFRFReducedOrderObject` | - | S |
 | **L7** | NGsolve as a backend; the `...NGsolve` functions as wrappers | L1, L3 | M |
 | L8 | timing table; `SparseFactorization` if needed (RG5.9) | L1 | M |
-| **L9** | the `FEMinterface` methods of the modal tools (analysisMethods.md), static check; Campbell test, sparse `GetGyroscopicMatrix` | modal tools of analysisMethods.md | S-M |
-| L10 | aliases of the conventions | L1-L9 | S |
+| **L9** | the `FEMmodel` methods of the modal tools (analysisMethods.md), static check; Campbell test, sparse `GetGyroscopicMatrix` | modal tools of analysisMethods.md | S-M |
+| L10 | merged into L0 | - | - |
 | L11 | `KirchhoffMaterial` deprecation warning | material items cover the NGsolve regions | S |
 | S1 | Abaqus parser completed | L5 | M |
 | S2 | gmsh, Ansys `.cdb`, Matrix Market | L5 | S-M |
@@ -915,31 +986,32 @@ documentation.
 | N6 | quadratic manifold | N1-N3 evaluated | L+ |
 
 **Sequence:**
-1. L5, L2, L6, L1, L3, L9, L7, then L10; L4, L8 and L11 when measured or ready.
+1. L0, L5, L2, L6, L1, L3, L9, L7; L4, L8 and L11 when measured or ready.
 2. S5, S1/S2, S3, S4, S6.
 3. R2, R0, R1, R3, R4 - the first visible result: the spin-up beam and the rotor stiffening - then R5 and R6.
 4. N1, N2, a Python prototype, N3, then N4 and N5.
 
 **The sub-steps proposed for RG15.3 (tiers 1 and 2), in this order.** The small steps that others build on come
-first; each is one commit with its test and documentation. The decisions each needs are those of section 8; P1-P4
-belong to RG15.3, P5-P11 to RG16.14.
+first; each is one commit with its test and documentation. Sub-step 0 comes before all others: every later step is
+written for `FEMmodel` only. The decisions each needs are those of section 8; P1, P2 and P4 belong to RG15.3, P5-P11
+to RG16.14.
 
 | # | sub-step | WP | needs | effort |
 |---|---|---|---|---|
-| 1 | The data of the `FEMinterface`: `surfaceSets`, `GetNodeSet`/`GetElementSet` and set operations, the material per element set, the Position check | L5 | - | S |
+| 0 | The class `FEMmodel`; `FEMinterface` its deprecated subclass with the old signatures; the conventions of section 1.4; the models, examples and manual migrated | L0, L10 | - | M |
+| 1 | The data of the `FEMmodel`: `surfaceSets`, `GetNodeSet`/`GetElementSet` and set operations, the material per element set, the Position check | L5 | - | S |
 | 2 | Node selection and surface weights vectorized, `GetNodesInBox` | L2 | - | S |
-| 3 | `AddObjectFFRFreducedOrder` through `CreateFFRFReducedOrderObject`, the old names as aliases | L6 | P3 | S |
-| 4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization, a fixed start vector, the 400 lines split | L1 | P2, P3 | M |
+| 3 | `AddObjectFFRFreducedOrder` through the code of `CreateFFRFReducedOrderObject`, its signature kept | L6 | - | S |
+| 4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization, a fixed start vector, the 400 lines split | L1 | P2 | M |
 | 5 | Stress modes from the element kernel in C++, `ComputePostProcessingModes(backend=...)` | L3 | 1 | S-M |
-| 6 | The modal tools of `exudyn.analysis.modal` and their `FEMinterface` methods, the static check, a tested Campbell diagram, the sparse `GetGyroscopicMatrix` | L9 | analysisMethods.md decision 7 | S-M |
+| 6 | The modal tools of `exudyn.analysis.modal` and their `FEMmodel` methods, the static check, a tested Campbell diagram, the sparse `GetGyroscopicMatrix` | L9 | analysisMethods.md decision 7 | S-M |
 | 7 | NGsolve as a backend, the `...NGsolve` functions as wrappers | L7 | P1, 4, 5 | M |
-| 8 | The conventions of section 1.4 as aliases | L10 | 1-7 | S |
 | - | the timings of L4 and L8, then L8 with RG5.9 | L4, L8 | P4 | S, M |
 | - | the `KirchhoffMaterial` warning, when the material items cover the regions of the NGsolve import | L11 | - | S |
-| 9 | The Abaqus parser completed, gmsh, Ansys `.cdb` and Matrix Market | S1, S2 | 1 | M |
-| 10 | NGsolve-free sister examples of the CMS tutorials | S3 | 9 | S |
-| 11 | Merged meshes and surface ties | S4 | 1 | M |
-| 12 | Mesh tools, one at a time | S6 | 1 | S each |
+| 8 | The Abaqus parser completed, gmsh, Ansys `.cdb` and Matrix Market | S1, S2 | 1 | M |
+| 9 | NGsolve-free sister examples of the CMS tutorials | S3 | 8 | S |
+| 10 | Merged meshes and surface ties | S4 | 1 | M |
+| 11 | Mesh tools, one at a time | S6 | 1 | S each |
 
 S5 (inertia relief, free-interface bases, the mean-axis frame) follows sub-step 4 once P5 is decided with RG16.14.
 
@@ -953,13 +1025,18 @@ S5 (inertia relief, free-interface bases, the mean-axis frame) follows sub-step 
 - the analysis of nonlinear dynamics in its own note;
 - tiers by dependency and value.
 
+**Taken by the maintainer (2026-12-07):**
+- `FEMinterface` deprecated as a whole: the new class `FEMmodel`, `FEMinterface` its subclass with the old signatures
+  (L0);
+- deprecations last four years; `FEMinterface` is removed in 2031.
+
 **Proposed, for the maintainer's decision:**
 
 | # | question | recommendation |
 |---|---|---|
-| P1 | NGsolve: `backend='ngsolve'` on the common functions, or keep separate `...NGsolve` functions with aligned arguments | backend (L7); the old functions as wrappers |
+| P1 | NGsolve: `backend='ngsolve'` on the common functions of `FEMmodel`, or separate `...NGsolve` functions with aligned arguments in `FEMmodel` | backend (L7); the old functions as wrappers in `FEMinterface` only, removed with it |
 | P2 | interface type per interface (`'type'` in the interface dict) to mix RBE2, RBE3 and FlexibleIE in one basis | yes, after L1; `computationMode` stays the default |
-| P3 | the old HCB arguments (`boundaryNodesList`, `boundaryNodesWeights`, `verboseMode`, `timerTreshold`) | kept as aliases, no deprecation warning until a later cleanup |
+| P3 | the old HCB arguments (`boundaryNodesList`, `boundaryNodesWeights`, `verboseMode`, `timerTreshold`) | settled by L0 (2026-12-07): only in `FEMinterface` |
 | P4 | name and place of the factorization class (L8) | `exudyn.solver.SparseFactorization`, only after the timing |
 | P5 | free-interface reduction: a function `ComputeFreeInterfaceModes` or a computation mode of the HCB function; inertia relief first | a function of its own, beside the HCB function; `ComputeInertiaReliefModes` first (smallest, most uses: gravity, centrifugal shapes for R3) |
 | P6 | geometric stiffening: parameters of `ObjectFFRFreducedOrder` or a separate item | parameters of `ObjectFFRFreducedOrder` - it needs the angular velocity of the rigid body node, which the object has |
