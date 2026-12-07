@@ -372,8 +372,10 @@ definition and gets `deprecated=Deprecated(since, expires, advice='<what to do i
 `SetWithDictionary` and `SetParameter` warn when it is set other than its default, the page lists it below the table, and
 `exudev scripts` reports it (#2804, #2805). The library itself uses no deprecated name.
 
-A **function of the Python library** is decorated with `@Deprecated(since, expires, use='...')` from
-`exudyn.misc.deprecation`, and its docstring starts with `DEPRECATED`; an **argument** is reported where the function sees
+A **function or a class of the Python library** is decorated with `@Deprecated(since, expires, use='...')` from
+`exudyn.misc.deprecation`, and its docstring starts with `DEPRECATED`; a deprecated class warns at each object created
+and stays a class (`isinstance`, subclasses), e.g. `FEMinterface`, the subclass of `FEMmodel` that keeps the earlier
+signatures in one file (`FEM/legacy.py`); an **argument** is reported where the function sees
 it, with `DeprecatedArgument(name, since, expires, use='...')`. A **function of the C++ module** gets
 `deprecated=Deprecated(since, expires)` in its `DefPyFunctionAccess` of `definitions/pybind*.py`, beside the
 `PyDeprecated` call in C++ (or `exu.special.deprecations.Warn` where Python provides it), with source and name written
@@ -385,6 +387,12 @@ the same note, `DEPRECATED (since ..., removed in ...): ...`, which the generato
 removed then -, for one said in a text but not declared, and for a declaration that nothing warns about at its use; the
 list of all of them is
 `docs/generated/deprecations.md` (#2807).
+
+**A deprecation is tested until it is removed.** The models users read - TestModels, Examples, MiniExamples,
+PerformanceModels - use the current names (`python/testing/test_modelsUseCurrentNames.py` runs `exudev scripts` on
+them). A test model that uses deprecated names to check that they still work says so in a line
+`#uses deprecated names on purpose`, which exempts it: it compares the old names with the new ones and counts the
+warnings (`libraryDeprecationTest.py`, `femInterfaceLegacyTest.py`), and it is deleted together with the names.
 
 ### 10.6 Writing the message
 

@@ -21,9 +21,9 @@ oGround=mbs.AddObject(ObjectGround(referencePosition= [0,0,0]))
 nGround = mbs.AddNode(NodePointGround(referenceCoordinates=[0,0,0]))
 
 #a curve along the mesh nodes on an edge of a block of tetrahedra (ObjectSolidFEM)
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[2, 0.2, 0.2], divisions=[8, 1, 1], position=[0, -0.1, -0.1])
 [body, meshNodes] = CreateSolidFEM(mbs, fem, mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3)))
 positions = fem.GetNodePositionsAsArray()

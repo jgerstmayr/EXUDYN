@@ -30,7 +30,7 @@ from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import numpy as np
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from itertools import permutations
 
@@ -144,7 +144,7 @@ mu = 2*(c10 + 0)
 def TipDeflection(meanDilatation, show=False):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[L, a, a], divisions=[16, 2, 2], meshOrder=2, position=[0, -a/2, -a/2])
     material = mbs.AddMaterial(MaterialSolidMooneyRivlin(density=density, c10=c10, c01=0, bulkModulus=1000*mu))
     [oBar, nodes] = CreateSolidFEM(mbs, fem, material, meanDilatation=meanDilatation)

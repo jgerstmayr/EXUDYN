@@ -2,7 +2,7 @@
 # This is an EXUDYN python utility library
 #
 # Details:  Component mode synthesis: eigenmodes, Hurty-Craig-Bampton modes, postprocessing modes, gyroscopic matrix and
-#           Campbell diagram (the mixin _CMSMixin of FEMinterface); the reduced-order FFRF interface
+#           Campbell diagram (the mixin _CMSMixin of FEMmodel); the reduced-order FFRF interface
 #           ObjectFFRFreducedOrderInterface.
 #
 # Author:   Johannes Gerstmayr
@@ -135,7 +135,7 @@ def CMSObjectComputeNorm(mbs, objectNumber, outputVariableType, norm='max', node
         objectNumber: number of ObjectFFRFreducedOrder in mbs
         outputVariableType: a exu.OutputVariableType out of [StressLocal, DisplacementLocal, VelocityLocal]
         norm: string containing chosen norm to be computed, out of 'Mises', 'maxNorm', 'min', 'max'; 'max' will return maximum of all components (component wise), 'min' does same but for minimum; 'maxNorm' computes np.linalg.norm for every node and then takes maximum of all norms; Mises computes von-Mises stress for every node and then takes maximum of all nodes
-        nodeNumberList: list of mesh node numbers (from FEMinterface); if empty [], all nodes are used; otherwise, only given nodes are evaluated
+        nodeNumberList: list of mesh node numbers (from FEMmodel); if empty [], all nodes are used; otherwise, only given nodes are evaluated
 
     Returns:
         return value or list of values according to chosen norm as np.array
@@ -201,13 +201,13 @@ def CMSObjectComputeNorm(mbs, objectNumber, outputVariableType, norm='max', node
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class ObjectFFRFreducedOrderInterface:
     """compute terms necessary for ObjectFFRFreducedOrder
-    class used internally in FEMinterface to compute ObjectFFRFreducedOrder dictionary
+    class used internally in FEMmodel to compute ObjectFFRFreducedOrder dictionary
     this class holds all data for ObjectFFRFreducedOrder user functions
     """
     def __init__(self, femInterface=None, rigidBodyNodeType = 'NodeType.RotationEulerParameters',
                  roundMassMatrix = 1e-13, roundStiffnessMatrix = 1e-13):
-        """initialize ObjectFFRFreducedOrderInterface with FEMinterface class
-        initializes the ObjectFFRFreducedOrderInterface with nodes, modes, surface description and reduced system matrices from FEMinterface
+        """initialize ObjectFFRFreducedOrderInterface with FEMmodel class
+        initializes the ObjectFFRFreducedOrderInterface with nodes, modes, surface description and reduced system matrices from FEMmodel
         data is then transfered to mbs object with classFunction AddObjectFFRFreducedOrderWithUserFunctions(...)
 
         Args:
@@ -463,7 +463,7 @@ class ObjectFFRFreducedOrderInterface:
         #FEM: self.postProcessingModes = {}   # {'matrix':<matrix containing stress components (xx,yy,zz,yz,xz,xy) in each column, rows are for every mesh node>,'outputVariableType':exudyn.OutputVariableType.StressLocal}
 
         if 'matrix' in self.postProcessingModes:
-            #check FEMinterface if modes exist:
+            #check FEMmodel if modes exist:
             if str(self.postProcessingModes['outputVariableType']) == 'OutputVariableType.StressLocal':
                 outputVariableTypeModeBasis = exu.OutputVariableType.StressLocal
             elif str(self.postProcessingModes['outputVariableType']) == 'OutputVariableType.StrainLocal':
@@ -642,7 +642,7 @@ class HCBstaticModeSelection(Enum):
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#+++++   FEMinterface - finite element interface class   ++++++++++++++++++
+#+++++   FEMmodel - finite element interface class   ++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #postProcessingModes carries an exudyn OutputVariableType. Stored as the enum object, reading the
@@ -667,7 +667,7 @@ def _PostProcessingModesFromStorage(postProcessingModes):
     if isinstance(outputVariableType, str):
         typeName = outputVariableType.replace('OutputVariableType.','')
         if not hasattr(exu.OutputVariableType, typeName):
-            raise ValueError('FEMinterface: unknown outputVariableType in postProcessingModes: '
+            raise ValueError('FEMmodel: unknown outputVariableType in postProcessingModes: '
                              + outputVariableType)
         postProcessingModes['outputVariableType'] = getattr(exu.OutputVariableType, typeName)
     return postProcessingModes
@@ -675,7 +675,7 @@ def _PostProcessingModesFromStorage(postProcessingModes):
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class _CMSMixin:
-    """the eigenmodes, the Hurty-Craig-Bampton modes, the postprocessing modes, the gyroscopic matrix and the Campbell diagram, the samples of curves; a part of FEMinterface, which holds the data"""
+    """the eigenmodes, the Hurty-Craig-Bampton modes, the postprocessing modes, the gyroscopic matrix and the Campbell diagram, the samples of curves; a part of FEMmodel, which holds the data"""
         
         
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -729,9 +729,9 @@ class _CMSMixin:
         from exudyn.cUtilities import Curve
         nodes = np.array(self.GetNodePositionsAsArray(), dtype=float)
         if len(nodes) == 0:
-            raise ValueError('FEMinterface.CurveSamples: the mesh has no nodes')
+            raise ValueError('FEMmodel.CurveSamples: the mesh has no nodes')
         if numberOfNodes < 4:
-            raise ValueError('FEMinterface.CurveSamples: numberOfNodes must be at least 4')
+            raise ValueError('FEMmodel.CurveSamples: numberOfNodes must be at least 4')
         curve = Curve(np.array(segments, dtype=float))
         size = np.max(np.max(nodes, axis=0) - np.min(nodes, axis=0))
         meshNodeNumbers, numberOfMeshNodes, weightingFactors = [], [], []
@@ -746,7 +746,7 @@ class _CMSMixin:
                 weights = np.linalg.lstsq(A, np.concatenate([[1.], point]), rcond=None)[0]
                 selected = nearest
                 if cMath.norm(nodes[selected].T @ weights - point) > 1e-8*size:
-                    raise ValueError('FEMinterface.CurveSamples: the point of the curve at s = ' + str(s) + ' is not reproduced by its '
+                    raise ValueError('FEMmodel.CurveSamples: the point of the curve at s = ' + str(s) + ' is not reproduced by its '
                                      + str(numberOfNodes) + ' nearest mesh nodes; use more nodes')
                 kept = [k for k in range(len(selected)) if abs(weights[k]) > 1e-12*np.max(np.abs(weights))] #without the zero weights
                 (selected, weights) = ([selected[k] for k in kept], weights[kept])
@@ -787,13 +787,13 @@ class _CMSMixin:
         nodes = np.array(nodeList, dtype=int)
         n = len(nodes)
         if n < 3:
-            raise ValueError('FEMinterface.GetInterface: an interface needs at least 3 nodes')
+            raise ValueError('FEMmodel.GetInterface: an interface needs at least 3 nodes')
         positions = np.array(self.GetNodePositionsAsArray(), dtype=float)[nodes]
         if weights is None:
             weights = self.GetNodeWeightsFromSurfaceAreas(nodes) if len(self.surface) else np.ones(n)
         w = np.array(weights, dtype=float)
         if len(w) != n:
-            raise ValueError('FEMinterface.GetInterface: weights must have one value per node of nodeList')
+            raise ValueError('FEMmodel.GetInterface: weights must have one value per node of nodeList')
         w = w/np.sum(w)
         center = w @ positions
         r = positions - center
@@ -806,7 +806,7 @@ class _CMSMixin:
         axes = np.column_stack([e1, np.cross(normal, e1), normal])
         length = np.sqrt(values[1] + values[2])
         if length == 0:
-            raise ValueError('FEMinterface.GetInterface: the nodes of the interface coincide')
+            raise ValueError('FEMmodel.GetInterface: the nodes of the interface coincide')
         uv = r @ axes[:, 0:2]/length
         (u, v) = (uv[:, 0], uv[:, 1])
 
@@ -827,7 +827,7 @@ class _CMSMixin:
                 elif field == 'bending':
                     raw += [Field(2, u**2), Field(2, v**2)]
                 else:
-                    raise ValueError("FEMinterface.GetInterface: fields must be a degree or a list of 'stretch', 'shear', "
+                    raise ValueError("FEMmodel.GetInterface: fields must be a degree or a list of 'stretch', 'shear', "
                                      "'warping' and 'bending', but contains " + str(field))
 
         #orthonormal in <A, B> = sum_i w_i A_i . B_i, the rigid motions first, which are not returned as fields
@@ -866,7 +866,7 @@ class _CMSMixin:
     def ComputeMassAndStiffnessMatrices(self, material, numberOfIntegrationPoints=0, lumpedMass=False):
         """the mass and stiffness matrices of the tetrahedral mesh from the elements of ObjectSolidFEM (linear kinematics,
         at the reference configuration), without NGsolve; stored in massMatrix and stiffnessMatrix, so that the eigenmodes,
-        the Hurty-Craig-Bampton modes and the other computations of the FEMinterface follow; the rows are the coordinates
+        the Hurty-Craig-Bampton modes and the other computations of the FEMmodel follow; the rows are the coordinates
         x, y, z of the nodes in the order of nodes['Position']
 
         Args:
@@ -880,10 +880,10 @@ class _CMSMixin:
             [M, K]: the mass and the stiffness matrix as SciPy CSR matrices
 
         Example:
-            fem = FEMinterface()
+            fem = FEMmodel()
             fem.CreateTetrahedralBlockMesh(size=[1,0.1,0.1], divisions=[20,2,2], meshOrder=2)
             fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
-            fem.ComputeEigenmodes(nModes=8, excludeRigidBodyModes=6)
+            fem.ComputeEigenmodes(nEigenModes=8, excludeRigidBodyModes=6)
         """
         from .nonlinear import CreateSolidFEM
         if isinstance(material, dict) and 'materialType' not in material:
@@ -904,16 +904,16 @@ class _CMSMixin:
         return [M, K]
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    def ComputeEigenmodes(self, nModes, excludeRigidBodyModes = 0, useSparseSolver = True):
-        """compute nModes smallest eigenvalues and eigenmodes from mass and stiffnessMatrix; store mode vectors in modeBasis, but exclude a number of 'excludeRigidBodyModes' rigid body modes from modeBasis; uses scipy for solution of generalized eigenvalue problem
+    def ComputeEigenmodes(self, nEigenModes, excludeRigidBodyModes=0, useSparseSolver=True):
+        """compute nEigenModes smallest eigenvalues and eigenmodes from mass and stiffnessMatrix; store mode vectors in modeBasis, but exclude a number of 'excludeRigidBodyModes' rigid body modes from modeBasis; uses scipy for solution of generalized eigenvalue problem
 
         Args:
-            nModes: prescribe the number of modes to be computed; total computed modes are  (nModes+excludeRigidBodyModes), but only nModes with smallest absolute eigenvalues are considered and stored
+            nEigenModes: prescribe the number of modes to be computed; total computed modes are  (nEigenModes+excludeRigidBodyModes), but only nEigenModes with smallest absolute eigenvalues are considered and stored
             excludeRigidBodyModes: if rigid body modes are expected (in case of free-free modes), then this number specifies the number of eigenmodes to be excluded in the stored basis (usually 6 modes in 3D)
             useSparseSolver: for larger systems, the sparse solver needs to be used, which iteratively solves the problem (ARPACK, from a fixed start vector, so the results repeat)
 
         Returns:
-            eigenmodes are stored internally in FEMinterface as 'modeBasis' and eigenvalues as 'eigenValues'
+            eigenmodes are stored internally in FEMmodel as 'modeBasis' and eigenvalues as 'eigenValues'
 
         Note:
             for NGsolve / Netgen meshes, see the according ComputeEigenmodesNGsolve function, which is usually much faster
@@ -926,7 +926,7 @@ class _CMSMixin:
             M = self.GetMassMatrix(sparse=False)
 
             [eigVals, eigVecs] = eigh(K,M) #this gives omega^2 ... squared eigen frequencies (rad/s)
-            self.modeBasis = {'matrix':eigVecs[:,excludeRigidBodyModes:excludeRigidBodyModes + nModes], 'type':'NormalNodes'}
+            self.modeBasis = {'matrix':eigVecs[:,excludeRigidBodyModes:excludeRigidBodyModes + nEigenModes], 'type':'NormalNodes'}
             self.eigenValues = abs(eigVals)
         else:
             #sorted, sparse eigen vectors
@@ -941,33 +941,33 @@ class _CMSMixin:
             #kMax = self.GetStiffnessMatrix(sparse=True)[:,2].max()   #assume only one node fixed
             #omegaMin = kMax/mMax*0.1 #factor 0.1 in order to make guess not too large
             #exu.Print("min freq=", np.sqrt(omegaMin)/(2*np.pi))
-            #[eigVals, eigVecs] = eigsh(A=K, k=nModes+excludeRigidBodyModes, M=M, which='SM', sigma=omegaMin) #this gives omega^2 ... squared eigen frequencies (rad/s)
+            #[eigVals, eigVecs] = eigsh(A=K, k=nEigenModes+excludeRigidBodyModes, M=M, which='SM', sigma=omegaMin) #this gives omega^2 ... squared eigen frequencies (rad/s)
 
             #use "LM" (largest magnitude), but shift-inverted mode with sigma=0, to find the zero-eigenvalues:
             #see https://docs.scipy.org/doc/scipy/reference/tutorial/arpack.html
-            [eigVals, eigVecs] = eigsh(A=K, k=nModes+excludeRigidBodyModes, M=M, v0=_ArpackStartVector(K.shape[0]),
+            [eigVals, eigVecs] = eigsh(A=K, k=nEigenModes+excludeRigidBodyModes, M=M, v0=_ArpackStartVector(K.shape[0]),
                                        which='LM', sigma=0, mode='normal') #try modes 'normal','buckling' and 'cayley'
             
-            #[eigVals, eigVecs] = eigsh(A=K, k=nModes+excludeRigidBodyModes, M=M, which='SM') #this gives omega^2 ... squared eigen frequencies (rad/s)
+            #[eigVals, eigVecs] = eigsh(A=K, k=nEigenModes+excludeRigidBodyModes, M=M, which='SM') #this gives omega^2 ... squared eigen frequencies (rad/s)
 
-            self.modeBasis = {'matrix':eigVecs[:,excludeRigidBodyModes:excludeRigidBodyModes + nModes], 
+            self.modeBasis = {'matrix':eigVecs[:,excludeRigidBodyModes:excludeRigidBodyModes + nEigenModes], 
                               'type':'NormalModes'}
-            self.eigenValues = abs(eigVals[excludeRigidBodyModes:excludeRigidBodyModes + nModes])
+            self.eigenValues = abs(eigVals[excludeRigidBodyModes:excludeRigidBodyModes + nEigenModes])
 
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
-    def ComputeEigenModesWithBoundaryNodes(self, 
+    def ComputeEigenmodesWithBoundaryNodes(self, 
                                       boundaryNodes,
                                       nEigenModes, 
                                       useSparseSolver = True):
         """compute eigenmodes, using a set of boundary nodes that are all fixed; very similar to ComputeEigenmodes, but with additional definition of (fixed) boundary nodes.
 
         Args:
-            boundaryNodes: a list of boundary node indices, refering to 'Position' type nodes in FEMinterface; all coordinates of these nodes are fixed for the computation of the modes
+            boundaryNodes: a list of boundary node indices, refering to 'Position' type nodes in FEMmodel; all coordinates of these nodes are fixed for the computation of the modes
             nEigenModes: prescribe the number of modes to be computed; only nEigenModes with smallest abs(eigenvalues) are considered and stored
             useSparseSolver: [yet NOT IMPLEMENTED] for larger systems, the sparse solver needs to be used, which iteratively solves the problem
 
         Returns:
-            eigenmodes are stored internally in FEMinterface as 'modeBasis' and eigenvalues as 'eigenValues'
+            eigenmodes are stored internally in FEMmodel as 'modeBasis' and eigenvalues as 'eigenValues'
         """
         if not useSparseSolver:
             #unsorted, dense eigen vectors
@@ -1031,45 +1031,49 @@ class _CMSMixin:
                 self.modeBasis = {'matrix':eigVecs[:,0:nEigenModes], 'type':'NormalNodes'}
                 self.eigenValues = abs(eigVals)
         else:
-            raise ValueError("ComputeEigenModesWithBoundaryNodes: only implemented for dense mode")
+            raise ValueError("FEMmodel.ComputeEigenmodesWithBoundaryNodes: only implemented for dense mode")
     
     
     
     
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeHurtyCraigBamptonModes(self,
-                                  boundaryNodesList,
-                                  nEigenModes, 
-                                  useSparseSolver = True,
-                                  computationMode = HCBstaticModeSelection.RBE2,
-                                  boundaryNodesWeights = (),
-                                  excludeRigidBodyMotion = True,
-                                  RBE3secondMomentOfAreaWeighting = True,
-                                  numberOfRigidBodyModes = None,
-                                  verboseMode = False,
-                                  timerTreshold = 20000,
-                                  interfaceFields = ()):
+                                      interfaces,
+                                      nEigenModes,
+                                      useSparseSolver=True,
+                                      computationMode=HCBstaticModeSelection.RBE2,
+                                      excludeRigidBodyMotion=True,
+                                      RBE3secondMomentOfAreaWeighting=True,
+                                      numberOfRigidBodyModes=None,
+                                      verbose=False,
+                                      interfaceFields=()):
         """compute static  and eigen modes based on Hurty-Craig-Bampton, for details see theory part [Section](#sec:theory:CMS). Note that this function may need significant time, depending on your hardware, but 50.000 nodes will require approx. 1-2 minutes and more nodes typically raise time more than linearly.
 
         Args:
-            boundaryNodesList: [nodeList0, nodeList1, ...] a list of node lists, each of them representing a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created; with RBE3 and FlexibleIE, interfaces may share nodes, whose displacements then enter the averages of each of them; the rigid interfaces of RBE2, PolynomialIE and allBoundaryNodes may not (a ValueError names the interfaces and nodes); the nodes of an interface must not lie on a line or at one point, which leaves its rotation undetermined (a ValueError; the first interface of RBE2 and PolynomialIE without its rigid motion may)
+            interfaces: [interface0, interface1, ...] the interfaces, each a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created: a list of node numbers, whose nodes are weighted equally, or a dict with 'nodes' and 'weights', e.g. of GetInterface(nodeList, weights), the weights normalized to the sum 1; with RBE3 and FlexibleIE, interfaces may share nodes, whose displacements then enter the averages of each of them; the rigid interfaces of RBE2, PolynomialIE and allBoundaryNodes may not (a ValueError names the interfaces and nodes); the nodes of an interface must not lie on a line or at one point, which leaves its rotation undetermined (a ValueError; the first interface of RBE2 and PolynomialIE without its rigid motion may)
             nEigenModes: number of eigen modes in addition to static modes (may be zero for RBE2/RBE3 computationMode); eigen modes are computed for the case where all rigid body motions at boundaries are fixed; only smallest nEigenModes absolute eigenvalues are considered
             useSparseSolver: for more than approx.~500 nodes, it is recommended to use the sparse solver; dense mode not available for RBE3
             computationMode: see class HCBstaticModeSelection for available modes; select RBE2 / RBE3 as standard, which is both efficient and accurate and which uses rigid-body-interfaces (6 independent modes) per boundary; RBE3 mode uses singular value decomposition, which requires full matrices for boundary nodes; this becomes slow in particular if the number of a single boundary node set gets larger than 500 nodes
-            boundaryNodesWeights: according list of weights with same order as boundaryNodesList, as returned e.g. by FEMinterface.GetNodeWeightsFromSurfaceAreas(...)
             excludeRigidBodyMotion: if True (recommended), the first set of boundary modes is eliminated, which defines the reference conditions for the FFRF object
             RBE3secondMomentOfAreaWeighting: if True, the weighting of RBE3 boundaries is done according to second moment of area; if False, the more conventional (but less appropriate) quadratic distance to reference point weighting is used
             numberOfRigidBodyModes: only used in case that no boundary interfaces (node lists) exist, then the rigid body motion can be excluded using this number of rigid body modes (in 3D usually)
-            verboseMode: if True, some additional output is printed
-            timerTreshold: for more DOF than this number, CPU times are printed even with verboseMode=False
+            verbose: if True, some additional output and the CPU times are printed
             interfaceFields: for computationMode FlexibleIE and PolynomialIE: the polynomial fields of every interface, as fields
-                in GetInterface - a list of 'stretch', 'shear', 'warping' and 'bending', or a degree
+                in GetInterface - a list of 'stretch', 'shear', 'warping' and 'bending', or a degree; without them, an interface
+                given as a dict of GetInterface brings its own fields
 
         Returns:
             stores computed modes in self.modeBasis and abs(eigenvalues) in self.eigenValues; for FlexibleIE and PolynomialIE
             the interfaces of GetInterface in self.interfaces, the static modes of each interface ordered as its rows of
             'projector', the rigid motion and then the fields (without the rigid motion of the first interface if
             excludeRigidBodyMotion)
+
+        Example:
+            left = fem.GetNodesInPlane([0,0,0], [1,0,0])
+            right = fem.GetNodesInPlane([1,0,0], [1,0,0])
+            fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(left, fem.GetNodeWeightsFromSurfaceAreas(left)),
+                                                          fem.GetInterface(right, fem.GetNodeWeightsFromSurfaceAreas(right))],
+                                              nEigenModes=8)
 
         Note:
             for NGsolve / Netgen meshes, see the according ComputeHurtyCraigBamptonModesNGsolve function, which is usually much faster - currently only implemented for RBE2 case
@@ -1092,46 +1096,53 @@ class _CMSMixin:
     
         else: #not recommended for more than 2000 nodes (6000 DOF)!
             if computationMode in (HCBstaticModeSelection.RBE3, HCBstaticModeSelection.FlexibleIE):
-                raise ValueError('ComputeHurtyCraigBamptonModes: RBE3 and FlexibleIE only available in sparse mode')
+                raise ValueError('FEMmodel.ComputeHurtyCraigBamptonModes: RBE3 and FlexibleIE only available in sparse mode')
     
             K = self.GetStiffnessMatrix(sparse=False)
             M = self.GetMassMatrix(sparse=False)
     
         n = M.shape[0] #size of mass and stiffness matrix; assume square matrix!
-        verboseTimer = n>timerTreshold or verboseMode
-    
-    
-        for bnl in boundaryNodesList:
-            if not IsListOrArray(bnl,checkIfNoneEmpty=True):
-                raise ValueError('ComputeHurtyCraigBamptonModes: boundaryNodesList must contain non-empty node lists')
+        verboseTimer = verbose
+
+        #the nodes and the weights of each interface
+        if not IsListOrArray(interfaces):
+            raise ValueError('FEMmodel.ComputeHurtyCraigBamptonModes: interfaces must be a list of node lists or of dicts of GetInterface')
+        givenInterfaces = list(interfaces)
+        boundaryNodesList = []
+        BNWlist = []
+        for interface in givenInterfaces:
+            nodes = interface.get('nodes') if isinstance(interface, dict) else interface
+            if not IsListOrArray(nodes, checkIfNoneEmpty=True):
+                raise ValueError('FEMmodel.ComputeHurtyCraigBamptonModes: interfaces must contain non-empty node lists, '
+                                 'or dicts with non-empty nodes')
+            nodes = [int(node) for node in nodes]
+            if isinstance(interface, dict) and interface.get('weights') is not None:
+                weights = np.array(interface['weights'], dtype=float)
+                if len(weights) != len(nodes):
+                    raise ValueError('FEMmodel.ComputeHurtyCraigBamptonModes: the weights of an interface must have one value per node')
+            else:
+                weights = np.ones(len(nodes))/len(nodes)
+            boundaryNodesList.append(nodes)
+            BNWlist.append(weights)
+
         #a node of two rigid interfaces would follow two rigid motions; the averages of RBE3 can share it
-        sharedNodes = _InterfaceSharedNodes(boundaryNodesList, 'ComputeHurtyCraigBamptonModes')
+        sharedNodes = _InterfaceSharedNodes(boundaryNodesList, 'FEMmodel.ComputeHurtyCraigBamptonModes')
         if sharedNodes and computationMode not in (HCBstaticModeSelection.RBE3, HCBstaticModeSelection.FlexibleIE):
-            raise ValueError('ComputeHurtyCraigBamptonModes: ' + _SharedNodesText(sharedNodes) + '; with computationMode '
+            raise ValueError('FEMmodel.ComputeHurtyCraigBamptonModes: ' + _SharedNodesText(sharedNodes) + '; with computationMode '
                              + getattr(computationMode, 'name', str(computationMode)) + ' a shared node would have to follow the rigid motions of both; '
                              'use RBE3 or FlexibleIE, or interfaces without common nodes')
-                
-    
-            
-        if len(boundaryNodesWeights) != 0:
-            if len(boundaryNodesWeights) != len(boundaryNodesList):
-                raise ValueError('ComputeHurtyCraigBamptonModes: boundaryNodesWeights must be either empty or have same dimension as boundaryNodesList')
-            for i in range(len(boundaryNodesList)):
-                if len(boundaryNodesWeights[i]) != len(boundaryNodesList[i]):
-                    raise ValueError('ComputeHurtyCraigBamptonModes: boundaryNodesWeights and boundaryNodesList must have same dimension for every sublist')
-            BNWlist = list(boundaryNodesWeights)
-        else: #create boundaryNodesWeights
-            BNWlist = []
-            for i in range(len(boundaryNodesList)):
-                nBNL = len(boundaryNodesList[i])
-                BNWlist += [1/nBNL*np.ones(nBNL)]
 
-        #the interface elements: the fields of each interface
+        #the interface elements: the fields of each interface, from interfaceFields or from the given dicts of GetInterface
+        fieldsGiven = not (isinstance(interfaceFields, (list, tuple)) and len(interfaceFields) == 0)
         interfaces = []
         if computationMode in (HCBstaticModeSelection.FlexibleIE, HCBstaticModeSelection.PolynomialIE):
-            interfaces = [self.GetInterface(nodes, weights, interfaceFields) for (nodes, weights) in zip(boundaryNodesList, BNWlist)]
-        elif not (isinstance(interfaceFields, (list, tuple)) and len(interfaceFields) == 0):
-            raise ValueError('ComputeHurtyCraigBamptonModes: interfaceFields needs computationMode FlexibleIE or PolynomialIE')
+            for (interface, nodes, weights) in zip(givenInterfaces, boundaryNodesList, BNWlist):
+                if isinstance(interface, dict) and 'projector' in interface and not fieldsGiven:
+                    interfaces.append(interface)
+                else:
+                    interfaces.append(self.GetInterface(nodes, weights, interfaceFields))
+        elif fieldsGiven:
+            raise ValueError('FEMmodel.ComputeHurtyCraigBamptonModes: interfaceFields needs computationMode FlexibleIE or PolynomialIE')
         self.interfaces = interfaces
         
         
@@ -1141,7 +1152,7 @@ class _CMSMixin:
             DOFb = []
             boundaryNodeIndex = {} #the index of each boundary node in DOFb, once also if interfaces share it
             if 'Position' not in self.nodes or len(self.nodes) != 1:
-                raise ValueError('ComputeHurtyCraigBamptonModes: nodes in FEMinterface must be of position type!')
+                raise ValueError('FEMmodel.ComputeHurtyCraigBamptonModes: nodes in FEMmodel must be of position type!')
             nodesPos = self.nodes['Position']
             boundaryNodesMidPoints = []
             
@@ -1163,7 +1174,7 @@ class _CMSMixin:
                 #OLD, without weighting: boundaryNodesMidPoints += [p*(1./len(boundaryNodes))]
                 boundaryNodesMidPoints += [p]
     
-            if verboseMode:
+            if verbose:
                 exu.Print('calculated boundary midpoints=', boundaryNodesMidPoints)
 
             #the rotation of an interface needs nodes that are not on a line: their second moment about the mid point,
@@ -1181,7 +1192,7 @@ class _CMSMixin:
                     eigenvalues = np.linalg.eigvalsh(W)
                     if eigenvalues[-1] <= 0 or eigenvalues[0] <= 1e-10*eigenvalues[-1]:
                         where = 'are at one point' if eigenvalues[-1] <= 0 else 'lie on a line'
-                        raise ValueError('ComputeHurtyCraigBamptonModes: the nodes of interface ' + str(k) + ' (' + str(len(boundaryNodes))
+                        raise ValueError('FEMmodel.ComputeHurtyCraigBamptonModes: the nodes of interface ' + str(k) + ' (' + str(len(boundaryNodes))
                                          + ' nodes) ' + where + ', which does not determine the rotation of the interface'
                                          + ('' if eigenvalues[-1] <= 0 else ' about the line') + '; an interface needs at '
                                          'least three nodes that are not on a line')
@@ -1334,7 +1345,7 @@ class _CMSMixin:
                 if sharedNodes: #shared nodes may make the constraints of the interfaces dependent
                     s = svd(Cmat[:, :nb], compute_uv=False)
                     if np.amin(s) < 1e-8*np.amax(s):
-                        raise ValueError('ComputeHurtyCraigBamptonModes: ' + _SharedNodesText(sharedNodes) + ', and their '
+                        raise ValueError('FEMmodel.ComputeHurtyCraigBamptonModes: ' + _SharedNodesText(sharedNodes) + ', and their '
                                          'constraints are not independent of each other; use interfaces that share fewer nodes')
 
                 #stiffness matrix + constraints:
@@ -1376,7 +1387,7 @@ class _CMSMixin:
                             [U, s, V] = svd(Clocal)
                             VlocalList.append(V[rows:,:])
                             if np.amin(s) / np.amax(s) < 1e-8:
-                                exu.diagnostics.Warn('FEM.singularValues', 'ComputeHurtyCraigBamptonModes: expected '+str(rowsC) +
+                                exu.diagnostics.Warn('FEM.singularValues', 'FEMmodel.ComputeHurtyCraigBamptonModes: expected '+str(rowsC) +
                                                                            ' singular values, but some values are smaller than a threshold of 1e-8; check boundary nodes and mesh')
                         V1 = block_diag(*VlocalList)
 
@@ -1404,14 +1415,14 @@ class _CMSMixin:
     
             elif computationMode == HCBstaticModeSelection.noStaticModes: #only the eigen modes with fixed boundary, e.g., for testing
                 if nEigenModes <= 0:
-                    raise ValueError('ComputeHurtyCraigBamptonModes: computationMode noStaticModes needs nEigenModes > 0')
+                    raise ValueError('FEMmodel.ComputeHurtyCraigBamptonModes: computationMode noStaticModes needs nEigenModes > 0')
     
                 modeBasis = np.zeros((n, nEigenModes))
                 DOFeig = np.arange(nEigenModes) #for final mapping of eigenmode coordinates
                 modeBasis[np.ix_(DOFi,DOFeig)] = eigVecs[:,:nEigenModes]
             
             if modeBasis.shape[1] == 0:
-                exu.diagnostics.Warn('FEM.noModes', 'ComputeHurtyCraigBamptonModes computed 0 modes, check boundaryNodesList and settings')
+                exu.diagnostics.Warn('FEM.noModes', 'FEMmodel.ComputeHurtyCraigBamptonModes computed 0 modes, check the interfaces and settings')
            
             self.modeBasis = {'matrix':modeBasis, 'type':'HCBmodes'}
             if nEigenModes != 0:
@@ -1441,7 +1452,7 @@ class _CMSMixin:
         return np.sqrt(self.eigenValues)/(2.*np.pi)
 
     #internal function for ComputePostProcessingModes, do not call from outside FEM
-    def InternalComputePostprocessingMode(self,parameterList):
+    def _ComputePostProcessingMode(self,parameterList):
         #map list of parameters to internal variables (due to multiprocessing)
         iMode = parameterList[0]
         nodes = parameterList[1]
@@ -1500,7 +1511,7 @@ class _CMSMixin:
             numberOfThreads: for Tet4 only (Tet10 computes all modes at once); if numberOfThreads=1, it uses single threaded computation; if numberOfThreads>1, it uses the multiprocessing pools functionality, which requires that all code in your main file must be encapsulated within an if clause "if __name__ == '__main__':", see examples; if numberOfThreads==-1, it uses all threads/CPUs available
 
         Returns:
-            post processing modes are stored in FEMinterface in local variable postProcessingModes as a dictionary, where 'matrix' represents the modes and 'outputVariableType' stores the type of mode as a OutputVariableType
+            post processing modes are stored in FEMmodel in local variable postProcessingModes as a dictionary, where 'matrix' represents the modes and 'outputVariableType' stores the type of mode as a OutputVariableType
 
         Note:
             This function is implemented in Python and rather slow for larger meshes; for NGsolve / Netgen meshes, see the according ComputePostProcessingModesNGsolve function, which is usually much faster
@@ -1516,11 +1527,11 @@ class _CMSMixin:
         nodes = self.nodes['Position']
         nNodes = len(nodes)
         if len(self.elements) != 1:
-            raise ValueError('ComputePostProcessingModes(...): only implemented for FEMinterface with one list of elements')
+            raise ValueError('FEMmodel.ComputePostProcessingModes: only implemented for FEMmodel with one list of elements')
         if 'Tet4' not in self.elements[0] and 'Tet10' not in self.elements[0]:
-            raise ValueError('ComputePostProcessingModes(...): only implemented for Tet4 and Tet10 elements')
+            raise ValueError('FEMmodel.ComputePostProcessingModes: only implemented for Tet4 and Tet10 elements')
         if 'matrix' not in self.modeBasis:
-            raise ValueError('ComputePostProcessingModes(...): modeBasis needs to be computed in FEMinterface prior to calling ComputePostProcessingModes; use e.g. ComputeEigenmodes(...)')
+            raise ValueError('FEMmodel.ComputePostProcessingModes: modeBasis needs to be computed in FEMmodel prior to calling ComputePostProcessingModes; use e.g. ComputeEigenmodes(...)')
             
         modes = self.modeBasis['matrix']
         nModes = modes.shape[1]
@@ -1584,13 +1595,13 @@ class _CMSMixin:
                 
                 if useTQDM:
                     with Pool(processes=numberOfThreads) as p:
-                        values = list(tqdm.tqdm(p.imap(self.InternalComputePostprocessingMode, vectorInput), 
+                        values = list(tqdm.tqdm(p.imap(self._ComputePostProcessingMode, vectorInput), 
                                                 total=nModes))
                     exu.Print("", flush=True) #newline after tqdm progress bar output....
                 else:
                     # simpler approach without tqdm:
                     with Pool(processes=numberOfThreads) as p:
-                        values = p.map(self.InternalComputePostprocessingMode, vectorInput)
+                        values = p.map(self._ComputePostProcessingMode, vectorInput)
 
                 for iMode in range(nModes):
                     stressModes[:,6*iMode:6*iMode+6] = values[iMode]
@@ -1599,7 +1610,7 @@ class _CMSMixin:
         #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
         if useSingleThreading:
             for iMode in range(nModes):
-                stressModeMatrix = self.InternalComputePostprocessingMode(vectorInput[iMode])
+                stressModeMatrix = self._ComputePostProcessingMode(vectorInput[iMode])
                 stressModes[:,6*iMode:6*iMode+6] = stressModeMatrix
                 
                 if showProgress:
@@ -1621,7 +1632,7 @@ class _CMSMixin:
                                useCorotationalFrame=False, useSparseSolver=False):
         """compute Campbell diagram for given mechanical system
         create a first order system Axd + Bx = 0 with x= [q,qd]' and compute eigenvalues
-        takes mass M, stiffness K and gyroscopic matrix G from FEMinterface
+        takes mass M, stiffness K and gyroscopic matrix G from FEMmodel
         currently only uses dense matrices, so it is limited to approx. 5000 unknowns!
 
         Args:
@@ -1865,7 +1876,7 @@ def InterfaceQuadrature(sectionGeometry, interface, order=2, subdivisions=1, nor
     Args:
         sectionGeometry: an exudyn.BeamSectionGeometry, e.g. exudyn.materials.RectangularSection(...), CircularSection(...),
             TubeSection(...), or one with polygonalPoints; its y and z along the in-plane axes of the interface
-        interface: the dict of FEMinterface.GetInterface, for its length, the unit of u and v
+        interface: the dict of FEMmodel.GetInterface, for its length, the unit of u and v
         order: 1 for one point per triangle (its centroid), 2 for three (exact for quadratic polynomials); for a
             circle or tube the number of Gauss points along the radius, with 4*order*subdivisions along the
             circumference

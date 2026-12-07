@@ -1,8 +1,8 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN python utility library
 #
-# Details:  The class FEMinterface: its data, storage, matrices and node data; composed of the mixins of the topic files
-#           of exudyn.FEM.
+# Details:  The class FEMmodel: its data, storage, matrices and node data; composed of the mixins of the topic files
+#           of exudyn.FEM. The deprecated FEMinterface, its subclass with the earlier names and arguments, is in legacy.py.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
@@ -24,22 +24,21 @@ from .ngsolveInterface import _NGsolveMixin
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'FEMinterface',
+    'FEMmodel',
     ]
 
-class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
-    """general interface to different FEM / mesh imports and export to EXUDYN functions
-    use this class to import meshes from different meshing or FEM programs (NETGEN/NGsolve [NGsolve2022], ABAQUS, ANSYS, ..) and store it in a unique format
-    do mesh operations, compute eigenmodes and reduced basis, etc.
-    load/store the data efficiently with LoadFromFile(...), SaveToFile(...)  if import functions are slow
-    export to EXUDYN objects
+class FEMmodel(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
+    """a finite element model: the mesh, its node and element sets, the mass and stiffness matrices, the modes and the
+    interfaces; it imports meshes from meshing or FEM programs (NETGEN/NGsolve [NGsolve2022], ABAQUS, ANSYS, ..) or
+    creates them, computes the matrices, eigenmodes and reduced bases, stores and loads the data with SaveToFile(...)
+    and LoadFromFile(...), and gives the data to the Exudyn objects (ObjectFFRFreducedOrder, ObjectSolidFEM, ...)
     """
     def __init__(self):
-        """initalize all data of the FEMinterface by, e.g., `fem = FEMinterface()`
+        """initalize all data of the FEMmodel by, e.g., `fem = FEMmodel()`
 
         Example:
             #**** this is not an example, just a description for internal variables ****
-            #default values for member variables stored internally in FEMinterface fem and typical structure:
+            #default values for member variables stored internally in FEMmodel fem and typical structure:
             dictionary of different node lists:
             fem.nodes = {}                 # {'Position':np.array([[x0,y0,z0],...]), 'RigidBodyRxyz':np.array([[x0,y0,z0,alpha0,beta0,gamma0],...]),  },...]
             list of elements (element connectivity):
@@ -82,7 +81,7 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
 
 
     #internal function to convert elements lists of lists to Numpy arrays:
-    def ConvertElementsLists2Numpy(self):
+    def _ConvertElementsLists2Numpy(self):
         #convert all element lists into np.arrays:
         for dictItem in self.elements:
             for key, value in dictItem.items():
@@ -90,21 +89,21 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
                     dictItem[key] = np.array(value)
 
     #internal function to convert surface lists of lists to Numpy arrays:
-    def ConvertSurfaceLists2Numpy(self):
+    def _ConvertSurfaceLists2Numpy(self):
         for dictItem in self.surface:
             for key, value in dictItem.items():
                 if isinstance(value, list): #only for lists (or list of lists), not for strings, etc.
                     dictItem[key] = np.array(value)
                 
     #internal function to convert numpy arrays to lists of lists:
-    def NumpyArray2ListOfLists(self, matrix):
+    def _NumpyArray2ListOfLists(self, matrix):
         if isinstance(matrix, np.ndarray):
             matrix = matrix.tolist()
 
         return matrix
 
     def GetDictionary(self):
-        """get dictionary containing current data of FEMinterface
+        """get dictionary containing current data of FEMmodel
         """
 
         data = {'metaData':self.metaData,
@@ -123,7 +122,7 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
         return data
 
     def SetWithDictionary(self, dictData, warn=True, fromNPZ=False):
-        """set dictionary containing current data for FEMinterface; used internally
+        """set dictionary containing current data for FEMmodel; used internally
         """
         # for item in dictData['surface']:
         #     if 'Trigs' in item:
@@ -135,7 +134,7 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
 
         fileVersion = 1 if 'fileVersion' not in dictData else int(dictData['fileVersion'])
         if fileVersion < 1: #adjust this in future for different behavior
-            exu.diagnostics.Warn('FEM.fileVersion', 'FEMinterface.SetWithDictionary: illegal fileVersion ' + str(fileVersion))
+            exu.diagnostics.Warn('FEM.fileVersion', 'FEMmodel.SetWithDictionary: illegal fileVersion ' + str(fileVersion))
         #... fileVersion may be used in future
 
         attrlist = ['metaData', 'nodes', 'elements', 'massMatrix', 'stiffnessMatrix',
@@ -155,13 +154,13 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
                         data = data.item()
                 self.__setattr__(item, data)
             elif warn and item not in optionalItems:
-                exu.diagnostics.Warn('FEM.dictionaryKey', 'FEMinterface.SetWithDictionary: key '+item+' not found in dictionary')
+                exu.diagnostics.Warn('FEM.dictionaryKey', 'FEMmodel.SetWithDictionary: key '+item+' not found in dictionary')
         
         #the file stores the outputVariableType by name since #2471; older files hold the enum
         self.postProcessingModes = _PostProcessingModesFromStorage(self.postProcessingModes)
 
-        self.ConvertElementsLists2Numpy() #if loading old format
-        self.ConvertSurfaceLists2Numpy()  #if loading old format
+        self._ConvertElementsLists2Numpy() #if loading old format
+        self._ConvertSurfaceLists2Numpy()  #if loading old format
         
         
     def SaveToFile(self, fileName, fileVersion = 4, mode=None):
@@ -184,7 +183,7 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
 
         data = self.GetDictionary()
         data['fileVersion'] = fileVersion
-        data['type']  = 'FEMinterface'
+        data['type']  = 'FEMinterface' #the type of the file format, the same for every version
         #by NAME, so that the file can be read by any exudyn module, #2471
         data['postProcessingModes'] = _PostProcessingModesToStorage(self.postProcessingModes)
 
@@ -230,11 +229,11 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
                 dictData = LoadDictFromHDF5(fileName+fileExtension)
                 self.SetWithDictionary(dictData)
 
-            self.ConvertElementsLists2Numpy() #in case that old format is loaded
-            self.ConvertSurfaceLists2Numpy()  #in case that old format is loaded
+            self._ConvertElementsLists2Numpy() #in case that old format is loaded
+            self._ConvertSurfaceLists2Numpy()  #in case that old format is loaded
                     
         except Exception as e:
-            exu.Print(f'\n\nFEMinterface.LoadFromFile(...) failed:\n{e}\n; check the file name\n')
+            exu.Print(f'\n\nFEMmodel.LoadFromFile(...) failed:\n{e}\n; check the file name\n')
             raise
         return fileVersion
         
@@ -244,7 +243,7 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    #general FEMinterface functionality
+    #general FEMmodel functionality
 
 
     def GetMassMatrix(self, sparse=True):
@@ -346,7 +345,7 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
         springStiffness must have length according to the node size
         """
         if len(self.nodes) != 1:
-            raise ValueError('FEMinterface.AddElasticSupportAtNode: there must be exactly one list of nodes')
+            raise ValueError('FEMmodel.AddElasticSupportAtNode: there must be exactly one list of nodes')
         #nodeList = self.nodes(list(self.nodes)[0])
         nodeTypeName = list(self.nodes)[0]
         nodeSize = self.coordinatesPerNodeType[nodeTypeName]
@@ -361,7 +360,7 @@ class FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
         """modify mass matrix by adding a mass to a certain node, modifying directly the mass matrix
         """
         if len(self.nodes) != 1:
-            raise ValueError('FEMinterface.AddNodeMass: there must be exactly one list of nodes')
+            raise ValueError('FEMmodel.AddNodeMass: there must be exactly one list of nodes')
 
         #nodeList = self.nodes(list(self.nodes)[0])
         nodeTypeName = list(self.nodes)[0]

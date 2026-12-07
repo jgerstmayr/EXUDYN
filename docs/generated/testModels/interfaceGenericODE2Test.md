@@ -11,7 +11,7 @@ You can view and download this file on Github: [interfaceGenericODE2Test.py](htt
 # This is an EXUDYN example
 #
 # Details:  MarkerSuperElementInterface on ObjectGenericODE2: a block of Tet10, clamped at x = 0 and loaded at its end
-#           by a transverse force and an axial force, as one linear ObjectGenericODE2 (FEMinterface.
+#           by a transverse force and an axial force, as one linear ObjectGenericODE2 (FEMmodel.
 #           CreateLinearFEMObjectGenericODE2) and cut at L/2 into two, joined at the cut by ObjectJointInterface and by a
 #           stiff ObjectConnectorInterfaceSpringDamper on interface markers with polynomial fields of degree 2. The
 #           amplitudes of the marker are the weighted projections of the nodal displacements relative to the best-fit
@@ -28,7 +28,7 @@ You can view and download this file on Github: [interfaceGenericODE2Test.py](htt
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
@@ -46,7 +46,7 @@ material = MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3
 fieldDegree = 2
 
 def Block(x0, length, cells):
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[length, h, h], divisions=[cells, 2, 2], meshOrder=2, position=[x0, -0.5*h, -0.5*h])
     fem.ComputeMassAndStiffnessMatrices(material)
     return fem

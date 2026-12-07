@@ -4984,7 +4984,7 @@ class VObjectFFRFreducedOrder:
 class ObjectFFRFreducedOrder:
     r"""This object is used to represent modally reduced flexible bodies using the FFRF and the CMS.
     
-    It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the ``FEMinterface`` in sec-fem-feminterface---init--. It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. The object computes the mass matrix and the quadratic velocity vector of the FFRF in C++ (``computeFFRFterms = True``); it is created with its nodes and markers by ``mbs.CreateFFRFReducedOrderObject``, sec-mainsystemextensions-createffrfreducedorderobject, or by ``ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder``, sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder. The user functions ``UFmassFFRFreducedOrder`` and ``UFforceFFRFreducedOrder`` of the FEM module compute the same terms in Python, about ten times slower, sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions.
+    It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the ``FEMmodel`` in sec-fem-femmodel---init--. It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. The object computes the mass matrix and the quadratic velocity vector of the FFRF in C++ (``computeFFRFterms = True``); it is created with its nodes and markers by ``mbs.CreateFFRFReducedOrderObject``, sec-mainsystemextensions-createffrfreducedorderobject, or by ``ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder``, sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder. The user functions ``UFmassFFRFreducedOrder`` and ``UFforceFFRFreducedOrder`` of the FEM module compute the same terms in Python, about ten times slower, sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions.
     
     Args:
         name: objects's unique name; type: str
@@ -6200,7 +6200,7 @@ class VObjectSolidFEM:
 
         color: RGBA color for object; 4th value is alpha-transparency; R=-1.f means, that default color is used; type: [float,float,float,float]
 
-        triangleMesh: the surface of the mesh to draw: a matrix of mesh node numbers, one triangle per row, 3 columns for flat triangles or 6 for 6-node triangles drawn curved, as for ObjectGenericODE2; FEMinterface.GetSurfaceTriangles and GetSurfaceTriangles6 give it; type: array_like
+        triangleMesh: the surface of the mesh to draw: a matrix of mesh node numbers, one triangle per row, 3 columns for flat triangles or 6 for 6-node triangles drawn curved, as for ObjectGenericODE2; FEMmodel.GetSurfaceTriangles and GetSurfaceTriangles6 give it; type: array_like
 
         showNodes: set true, the mesh nodes are drawn, even if the visualization of the node is show=False; node numbers are shown with indicator 'NF'; type: bool
 
@@ -13008,14 +13008,14 @@ class VMarkerSuperElementInterface:
 class MarkerSuperElementInterface:
     r"""An interface of a mesh on ObjectFFRFreducedOrder, ObjectSolidFEM or ObjectGenericODE2: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceSpringDamper, which joins two interfaces with their deformation.
     
-    The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
+    The fields come from FEMmodel.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
     
     Args:
         name: marker's unique name; type: str
 
         bodyNumber: the ObjectFFRFreducedOrder, ObjectSolidFEM or ObjectGenericODE2 to which the marker is attached; type: ObjectIndex
 
-        meshNodeNumbers: the :math:`n_m` mesh nodes of the interface, e.g. interface['nodes'] of FEMinterface.GetInterface; type: array_like
+        meshNodeNumbers: the :math:`n_m` mesh nodes of the interface, e.g. interface['nodes'] of FEMmodel.GetInterface; type: array_like
 
         weightingFactors: the weights of the mesh nodes, with the sum 1, e.g. interface['weights']; type: array_like
 
@@ -13626,7 +13626,7 @@ class MarkerSuperElementSurface:
 
         bodyNumber: the superelement: ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF or ObjectGenericODE2; type: ObjectIndex
 
-        faces: one triangle per row, the mesh node numbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMinterface.GetSurfaceTriangles() and GetSurfaceTriangles6() give them; type: array_like
+        faces: one triangle per row, the mesh node numbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMmodel.GetSurfaceTriangles() and GetSurfaceTriangles6() give them; type: array_like
 
         patchType: 0: the triangles of the mesh nodes, flat or curved; 1: smooth triangles over the corners, tangent plane continuous across the edges, with the angle-weighted normals of the faces at a mesh node (see below); type: int
 
@@ -13767,7 +13767,7 @@ class VMarkerSuperElementCurve:
 class MarkerSuperElementCurve:
     """A curve through sample points embedded in a superelement (ObjectFFRFreducedOrder, ObjectFFRF, ObjectSolidFEM, ObjectGenericODE2), curvature continuous: the cubic B-spline of the positions of the samples, each a weighted mean of mesh nodes as in MarkerSuperElementPosition, which deforms with the body, or a reference curve in the body frame plus the B-spline of the displacements of the samples.
     
-    The marker is evaluated at a curve parameter s and a segment, one segment between two samples, as MarkerBeamCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, on the coordinates of the samples of the segment where the mesh nodes are nodes. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it; FEMinterface.CurveSamples computes the samples of a curve.
+    The marker is evaluated at a curve parameter s and a segment, one segment between two samples, as MarkerBeamCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, on the coordinates of the samples of the segment where the mesh nodes are nodes. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it; FEMmodel.CurveSamples computes the samples of a curve.
     
     Args:
         name: marker's unique name; type: str

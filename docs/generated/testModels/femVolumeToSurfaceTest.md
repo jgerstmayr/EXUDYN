@@ -10,7 +10,7 @@ You can view and download this file on Github: [femVolumeToSurfaceTest.py](https
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  FEMinterface.VolumeToSurfaceElements: the surface triangles of blocks of Tet4, Tet10 and Hex8 elements -
+# Details:  FEMmodel.VolumeToSurfaceElements: the surface triangles of blocks of Tet4, Tet10 and Hex8 elements -
 #           their number, on the faces of the block and pointing outward, also for hexahedra of negative volume, the
 #           6-node triangles of Tet10 with the mid nodes of their edges -, the same surface from the elements in two lists as from one, and a block of 24000
 #           Tet4 in less than 3 s (the time grows linearly with the number of elements).
@@ -24,7 +24,7 @@ You can view and download this file on Github: [femVolumeToSurfaceTest.py](https
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 import exudyn as exu
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 import numpy as np
 import time
 
@@ -63,7 +63,7 @@ def CheckBlockSurface(name, fem, size, divisions, checkOutward=True):
 size = [1.2, 0.8, 0.5]
 divisions = (3, 2, 2)
 for meshOrder in [1, 2]:
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=size, divisions=divisions, meshOrder=meshOrder)
     trigs = CheckBlockSurface('Tet' + ('4' if meshOrder == 1 else '10'), fem, size, divisions)
     surface = fem.surface[0]
@@ -101,7 +101,7 @@ for k in range(nz):
         for i in range(nx):
             hexes += [[nodeIndex[c] for c in [(i, j, k), (i+1, j, k), (i+1, j+1, k), (i, j+1, k),
                                               (i, j, k+1), (i+1, j, k+1), (i+1, j+1, k+1), (i, j+1, k+1)]]]
-fem = FEMinterface()
+fem = FEMmodel()
 fem.nodes = {'Position': np.array(positions)}
 fem.elements = [{'Name': 'hexes', 'Hex8': np.array(hexes)}]
 fem.VolumeToSurfaceElements()
@@ -112,7 +112,7 @@ CheckBlockSurface('Hex8 negative', fem, size, (nx, ny, nz))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #a large block: the faces are counted by their nodes, the time grows linearly
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=size, divisions=(20, 20, 10), meshOrder=1)
 timeStart = time.time()
 fem.VolumeToSurfaceElements()

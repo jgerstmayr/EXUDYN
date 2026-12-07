@@ -29,7 +29,7 @@ import os
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidTetrahedraFromFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
@@ -100,7 +100,7 @@ def DynamicSettings(steps=10, endTime=2e-4, threads=1):
     return settings
 
 for element in ['C3D4', 'C3D10']:
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.ImportFromAbaqusInputFile(os.path.join(fileDir, 'block' + element + '.inp'), typeName='Instance', name='rotor-1')
     nElements = len(fem.GetSolidElements())
 

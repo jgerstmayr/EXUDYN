@@ -18,13 +18,13 @@
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
 import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
 
 (L, h) = (1., 0.2)
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[5, 2, 2], meshOrder=1, position=[0, -h/2, -h/2])
 fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3))
 p = fem.nodes['Position']
@@ -40,14 +40,14 @@ errors = 0
 for (name, nodes) in lines.items():
     for mode in [HCBstaticModeSelection.RBE2, HCBstaticModeSelection.RBE3]:
         try:
-            fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[clamp, nodes], nEigenModes=4, computationMode=mode)
+            fem.ComputeHurtyCraigBamptonModes(interfaces=[clamp, nodes], nEigenModes=4, computationMode=mode)
             exu.Print('ERROR:', mode.name, 'accepted the interface on', name)
         except ValueError as error:
             exu.Print(mode.name + ', ' + name + ':', str(error)[:120], '...')
             errors += int('interface 1' in str(error))
 
     #the marker on the same nodes, on a body with a regular end face
-    fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[clamp, end], nEigenModes=4, computationMode=HCBstaticModeSelection.RBE3)
+    fem.ComputeHurtyCraigBamptonModes(interfaces=[clamp, end], nEigenModes=4, computationMode=HCBstaticModeSelection.RBE3)
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     oBody = ObjectFFRFreducedOrderInterface(fem).AddObjectFFRFreducedOrder(mbs, positionRef=[0, 0, 0])['oFFRFreducedOrder']
@@ -62,7 +62,7 @@ for (name, nodes) in lines.items():
 
 #the block hinged on an edge of its first face: the first interface of RBE2 without its rigid motion holds its nodes
 hinge = [i for i in clamp if abs(p[i, 1] + h/2) < 1e-9]
-fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[hinge, end], nEigenModes=6, computationMode=HCBstaticModeSelection.RBE2)
+fem.ComputeHurtyCraigBamptonModes(interfaces=[hinge, end], nEigenModes=6, computationMode=HCBstaticModeSelection.RBE2)
 frequencies = np.sort(fem.GetEigenFrequenciesHz())
 exu.Print('the block hinged on an edge: modes', fem.modeBasis['matrix'].shape[1], ', first eigenfrequencies (Hz):', np.round(frequencies[:3], 4))
 

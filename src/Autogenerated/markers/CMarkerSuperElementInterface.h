@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  23:40:38 (last modified)
+* @date         2026-12-07  12:16:41 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -33,7 +33,7 @@ class CMarkerSuperElementInterfaceParameters // AUTO:
 {
 public: // AUTO:
     Index bodyNumber;                             //!< AUTO: the ObjectFFRFreducedOrder, ObjectSolidFEM or ObjectGenericODE2 to which the marker is attached
-    ArrayIndex meshNodeNumbers;                   //!< AUTO: the \f$n_m\f$ mesh nodes of the interface, e.g. interface['nodes'] of FEMinterface.GetInterface
+    ArrayIndex meshNodeNumbers;                   //!< AUTO: the \f$n_m\f$ mesh nodes of the interface, e.g. interface['nodes'] of FEMmodel.GetInterface
     Vector weightingFactors;                      //!< AUTO: the weights of the mesh nodes, with the sum 1, e.g. interface['weights']
     Matrix interfaceFields;                       //!< AUTO: the \f$k\f$ fields of the interface as columns, \f$3 n_m\f$ rows - x, y, z of each mesh node in the body frame -, e.g. interface['fields']; no columns: the marker gives no amplitudes
     Matrix interfaceFieldCoefficients;            //!< AUTO: the fields as polynomials in the coordinates \f$(u, v)\f$ of the interface, \f$3k\f$ rows - row \f$3j + c\f$ the component \f$c\f$ of field \f$j\f$ in the body frame - and a column per monomial \f$u^a v^{e-a}\f$, \f$e = 0, \ldots, d\f$, \f$a = e, \ldots, 0\f$, e.g. interface['coefficients']; for ObjectConnectorInterfaceSpringDamper, which evaluates the fields between the nodes
@@ -59,7 +59,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CMarkerSuperElementInterface
-* @brief        An interface of a mesh on ObjectFFRFreducedOrder, ObjectSolidFEM or ObjectGenericODE2: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceSpringDamper, which joins two interfaces with their deformation. The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
+* @brief        An interface of a mesh on ObjectFFRFreducedOrder, ObjectSolidFEM or ObjectGenericODE2: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceSpringDamper, which joins two interfaces with their deformation. The fields come from FEMmodel.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-02  18:16:21 (last modified)
+* @date         2026-12-07  12:16:41 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -32,7 +32,7 @@ class CMarkerSuperElementSurfaceParameters // AUTO:
 {
 public: // AUTO:
     Index bodyNumber;                             //!< AUTO: the superelement: ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF or ObjectGenericODE2
-    MatrixI faces;                                //!< AUTO: one triangle per row, the mesh node numbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMinterface.GetSurfaceTriangles() and GetSurfaceTriangles6() give them
+    MatrixI faces;                                //!< AUTO: one triangle per row, the mesh node numbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMmodel.GetSurfaceTriangles() and GetSurfaceTriangles6() give them
     Index patchType;                              //!< AUTO: must be >= 0; 0: the triangles of the mesh nodes, flat or curved; 1: smooth triangles over the corners, tangent plane continuous across the edges, with the angle-weighted normals of the faces at a mesh node (see below)
     bool twoSided;                                //!< AUTO: False: the surface is the boundary of a body on the side against its normal, a point behind it penetrates and is pushed to the side of the normal; True: the surface is the mid-surface of a layer of the thickness, a contact acts on the side where the point is, as for a thin plate, shell or sheet
     Real thickness;                               //!< AUTO: must be >= 0; the thickness of the layer of a two-sided surface, a sheet of triangles in a mesh, whose mid-surface the triangles are; must be > 0 with twoSided = True [SI:m]

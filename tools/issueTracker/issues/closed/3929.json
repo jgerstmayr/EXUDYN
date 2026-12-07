@@ -1,0 +1,16 @@
+{
+  "number": 3929,
+  "title": "exudyn.FEM: the class FEMmodel; FEMinterface is its deprecated subclass with the earlier names and arguments",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "HIGH",
+  "description": "FEMmodel takes the place of FEMinterface (FEMredesign.md L0): one argument list per function without aliases - interfaces (node lists or the dicts of GetInterface with their weights) in place of boundaryNodesList and boundaryNodesWeights in ComputeHurtyCraigBamptonModes and the NGsolve variant, nEigenModes in place of nModes in ComputeEigenmodes and ComputeEigenmodesNGsolve, verbose in place of verboseMode and timerTreshold, ComputeEigenmodesWithBoundaryNodes, GetNodesInBox, the internal functions private, errors naming FEMmodel.Function. FEMinterface (FEM/legacy.py) is a subclass that converts the earlier signatures, warns once per session at construction and is removed in 2031 (D20); the data and the file format are unchanged. Deprecated classes are declared with @Deprecated like functions, so that the deprecation list, exudev scripts and the checks know them. The models, examples, notebooks and the manual use FEMmodel; a test model that uses the deprecated names on purpose checks that FEMinterface gives the results of FEMmodel.",
+  "dateRaised": "2026-12-07",
+  "deadline": "2027-06-05",
+  "dateResolved": "2026-12-07 12:34",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/FEMcore.py",
+  "releaseNotes": "exudyn.FEM.FEMmodel takes the place of FEMinterface, with the same data, files and functions and one argument list per function: ComputeHurtyCraigBamptonModes(interfaces, ...) with node lists or the dicts of GetInterface in place of boundaryNodesList and boundaryNodesWeights (also in the NGsolve variant), nEigenModes in place of nModes, verbose in place of verboseMode and timerTreshold, GetNodesInBox, ComputeEigenmodesWithBoundaryNodes. FEMinterface is its deprecated subclass with the earlier names and arguments (removed in 2031), warning once at FEMinterface(); a deprecated class is declared with @Deprecated as a function is, and exudev scripts reports it. The models, examples, notebooks and the manual use FEMmodel; femInterfaceLegacyTest.py checks the deprecated class against FEMmodel. Resolved by revision1.15 step RG15.3.3.",
+  "resolvedInVersion": "1.14.159"
+}

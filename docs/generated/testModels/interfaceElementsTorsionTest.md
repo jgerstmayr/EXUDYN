@@ -10,7 +10,7 @@ You can view and download this file on Github: [interfaceElementsTorsionTest.py]
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  The interface elements of FEMinterface.ComputeHurtyCraigBamptonModes on an open cross-section: a C profile
+# Details:  The interface elements of FEMmodel.ComputeHurtyCraigBamptonModes on an open cross-section: a C profile
 #           of Tet10, clamped at x = 0 (warping restrained), twisted by an end moment distributed by the RBE3 weights,
 #           is cut at L/2 into two bodies, each reduced to the static modes of its interfaces; the two reduced bodies
 #           are tied at the cut by equal interface amplitudes - the rigid motion (RBE2, RBE3) plus the polynomial fields
@@ -29,7 +29,7 @@ You can view and download this file on Github: [interfaceElementsTorsionTest.py]
 
 import exudyn as exu
 from exudyn.itemInterface import MaterialSolidBasic
-from exudyn.FEM import FEMinterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, HCBstaticModeSelection
 import numpy as np
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
@@ -48,7 +48,7 @@ moment = np.array([1000., 0, 0])     #the end moment about x
 def CProfile(length, cellsX, x0=0.):
     """a C profile along x, open towards +y: the web y in [0, t], z in [0, 4t], the flanges z in [0, t] and [3t, 4t],
     y in [0, 3t]; the block mesh of Tet10 without the cells of the opening"""
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[length, 3*t, 4*t], divisions=[cellsX, 3, 4], meshOrder=2, position=[x0, 0, 0])
     elements = fem.elements[0]['Tet10']
     positions = fem.GetNodePositionsAsArray()
@@ -100,9 +100,9 @@ weightsB = [femB.GetNodeWeightsFromSurfaceAreas(cutB), femB.GetNodeWeightsFromSu
 def TwistRatio(mode, fields):
     """the twist of the two reduced bodies, tied at the cut by the amplitudes of their interfaces"""
     interfaceElement = mode in (HCBstaticModeSelection.FlexibleIE, HCBstaticModeSelection.PolynomialIE)
-    femA.ComputeHurtyCraigBamptonModes([cutA], 0, computationMode=mode, boundaryNodesWeights=weightsA,
+    femA.ComputeHurtyCraigBamptonModes([femA.GetInterface(nodes, weights) for (nodes, weights) in zip([cutA], weightsA)], 0, computationMode=mode,
                                        excludeRigidBodyMotion=False, interfaceFields=fields)
-    femB.ComputeHurtyCraigBamptonModes([cutB, endB], 0, computationMode=mode, boundaryNodesWeights=weightsB,
+    femB.ComputeHurtyCraigBamptonModes([femB.GetInterface(nodes, weights) for (nodes, weights) in zip([cutB, endB], weightsB)], 0, computationMode=mode,
                                        excludeRigidBodyMotion=False, interfaceFields=fields)
     (PhiA, PhiB) = (femA.modeBasis['matrix'], femB.modeBasis['matrix'])
     (iA, iB) = (femA.interfaces[0], femB.interfaces[0]) if interfaceElement else (femA.GetInterface(cutA, weightsA[0]),
@@ -146,7 +146,7 @@ exu.Print('the two meshes tied by the constraints of FlexibleIE, degree 2:', twi
 Check(abs(twistMeshes - twists[('FlexibleIE', '2')]) < 1e-8, 'the reduced bodies give the tied meshes')
 
 #the eigenmodes of FlexibleIE leave the interface amplitudes zero
-femB.ComputeHurtyCraigBamptonModes([cutB, endB], 4, computationMode=H.FlexibleIE, boundaryNodesWeights=weightsB,
+femB.ComputeHurtyCraigBamptonModes([femB.GetInterface(nodes, weights) for (nodes, weights) in zip([cutB, endB], weightsB)], 4, computationMode=H.FlexibleIE,
                                    interfaceFields=2)
 modes = femB.modeBasis['matrix']
 nStatic = modes.shape[1] - 4

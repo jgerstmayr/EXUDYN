@@ -37,7 +37,7 @@ You can view and download this file on Github: [markerSuperElementRigidBeamTest.
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
 from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 from exudyn import cMath
@@ -65,7 +65,7 @@ if testIsActive:
 #meshes and faces
 def BoxMesh(box):
     """a TET10 mesh of the box [x0, x1, y0, y1, z0, z1]"""
-    fem = FEMinterface()
+    fem = FEMmodel()
     size = [box[1] - box[0], box[3] - box[2], box[5] - box[4]]
     fem.CreateTetrahedralBlockMesh(size=size, divisions=[max(1, int(round(s/cellSize))) for s in size], meshOrder=2,
                                    position=[box[0], box[2], box[4]])
@@ -226,9 +226,8 @@ def ReducedBodies(setup):
         fem = BoxMesh(box)
         MassStiffness(fem)
         faceNodes = [FaceNodes(fem, face) for face in faces]
-        fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[f[0] for f in faceNodes], nEigenModes=nEigenModes, useSparseSolver=True,
-                                          computationMode=HCBstaticModeSelection.RBE2 if setup['rbe'] == 'RBE2' else HCBstaticModeSelection.RBE3,
-                                          boundaryNodesWeights=[f[1] for f in faceNodes])
+        fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(f[0], f[1]) for f in faceNodes], nEigenModes=nEigenModes, useSparseSolver=True,
+                                          computationMode=HCBstaticModeSelection.RBE2 if setup['rbe'] == 'RBE2' else HCBstaticModeSelection.RBE3)
         bodies.append([ObjectFFRFreducedOrderInterface(fem), faceNodes])
     return bodies
 

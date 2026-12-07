@@ -14,7 +14,7 @@
 import exudyn as exu
 from exudyn.utilities import *
 import exudyn.graphics as graphics
-from exudyn.FEM import HCBstaticModeSelection, FEMinterface, ObjectFFRFreducedOrderInterface, KirchhoffMaterial
+from exudyn.FEM import HCBstaticModeSelection, FEMmodel, ObjectFFRFreducedOrderInterface, KirchhoffMaterial
 from exudyn.beams import GenerateBeamElementsAlongLine
 
 SC = exu.SystemContainer()
@@ -103,7 +103,7 @@ if True:
     
     mesh = Mesh(geoMesh)
     
-    femInterface = FEMinterface()
+    femInterface = FEMmodel()
     [bfM, bfK, fes] = femInterface.ImportMeshFromNGsolve(mesh, 
                                                          density=rho, youngsModulus=Emodulus, poissonsRatio=nu,
                                                          boundaryNamesList=interfaceNameList,
@@ -112,10 +112,9 @@ if True:
     print('nNodes=', femInterface.NumberOfNodes())
 
     [boundaryNodesList, boundaryWeightsList] = femInterface.GetBoundaryNodeSetsAsLists()
-    femInterface.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryNodesList,
+    femInterface.ComputeHurtyCraigBamptonModes(interfaces=[femInterface.GetInterface(nodes, weights) for (nodes, weights) in zip(boundaryNodesList, boundaryWeightsList)],
                                                nEigenModes=8,
                                                excludeRigidBodyMotion=True,
-                                               boundaryNodesWeights=boundaryWeightsList,
                                                computationMode=HCBstaticModeSelection.RBE2)
     
     print('eigenfrequencies frame (Hz):\n',np.round(femInterface.GetEigenFrequenciesHz(),2),sep='')
@@ -210,7 +209,7 @@ geoMeshC = geoC.GenerateMesh(maxh=maxhC,
 
 meshC = Mesh(geoMeshC)
 
-femInterfaceC = FEMinterface()
+femInterfaceC = FEMmodel()
 [bfM, bfK, fes] = femInterfaceC.ImportMeshFromNGsolve(meshC, 
                                                      density=rho, youngsModulus=Emodulus, poissonsRatio=nu,
                                                      boundaryNamesList=interfaceNameListC,
@@ -218,10 +217,9 @@ femInterfaceC = FEMinterface()
                                                      )
 print('nNodesC=', femInterfaceC.NumberOfNodes())
 [boundaryNodesListC, boundaryWeightsListC] = femInterfaceC.GetBoundaryNodeSetsAsLists()
-femInterfaceC.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryNodesListC,
+femInterfaceC.ComputeHurtyCraigBamptonModes(interfaces=[femInterfaceC.GetInterface(nodes, weights) for (nodes, weights) in zip(boundaryNodesListC, boundaryWeightsListC)],
                                             nEigenModes=8,
                                             excludeRigidBodyMotion=True,
-                                            boundaryNodesWeights=boundaryWeightsListC,
                                             computationMode=HCBstaticModeSelection.RBE2)
 
 femInterfaceC.ComputePostProcessingModesNGsolve(fes, materialAlu)

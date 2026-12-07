@@ -194,7 +194,7 @@ several regions, and a material number where they know the `mbs` (M11) - [femPac
 | M5 | Looked up by number, with a change counter that makes objects recompute their precomputed constants. |
 | M8 | Each law declares its activation rule, applied by one C++ function, not exposed to Python. |
 | M9 | The dict is the interface of the material, as for all items; `GetMaterial` returns a copy. |
-| M11 | `FEMinterface` takes a material number only where it knows the `mbs`, a material or its dict everywhere. |
+| M11 | `FEMmodel` takes a material number only where it knows the `mbs`, a material or its dict everywhere. |
 | M12 | The Python classes are the interface and may change; inside, one C++ class `CMaterial` with a law and parameters per group, not bound to Python. |
 | M13 | A database of standard materials, `MaterialName`, the selection of groups. |
 | M14 | Material types named by their solid law, item classes as the object types are, the other groups as structure parameters; no general class `Material`, which would bind the models to today's structure. |

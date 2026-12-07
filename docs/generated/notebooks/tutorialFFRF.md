@@ -45,14 +45,14 @@ mesh.Curve(1)
 ```
 
 ```text
-<ngsolve.comp.Mesh object at 0x000001B66F05C8F0>
+<ngsolve.comp.Mesh object at 0x0000021C1F982270>
 ```
 
-The `FEMinterface` imports the mesh from NGsolve, with the mechanical properties of the material, and holds the finite
+The `FEMmodel` imports the mesh from NGsolve, with the mechanical properties of the material, and holds the finite
 element data:
 
 ```python
-fem = FEMinterface()
+fem = FEMmodel()
 [bfM, bfK, fes] = fem.ImportMeshFromNGsolve(mesh, density=rho, youngsModulus=Emodulus,
                                             poissonsRatio=nu, meshOrder=meshOrder)
 print("nNodes=", fem.NumberOfNodes())
@@ -63,7 +63,7 @@ nNodes= 2435
 ```
 
 The eigenmodes of the free body do not respect the boundary conditions and would be inaccurate, so we use
-Hurty-Craig-Bampton modes. They need the boundary interfaces as lists of node numbers and weights; the `FEMinterface`
+Hurty-Craig-Bampton modes. They need the boundary interfaces as lists of node numbers and weights; the `FEMmodel`
 finds the nodes on planar or cylindrical surfaces. The first boundary's modes are eliminated, as they are fixed to the
 reference frame of the FFRF object.
 
@@ -75,13 +75,13 @@ nodesLeftPlane = fem.GetNodesInPlane(pLeft, [-1, 0, 0])
 weightsLeftPlane = fem.GetNodeWeightsFromSurfaceAreas(nodesLeftPlane)
 
 start_time = time.time()
-fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[nodesLeftPlane], nEigenModes=nModes,
+fem.ComputeHurtyCraigBamptonModes(interfaces=[nodesLeftPlane], nEigenModes=nModes,
                                   useSparseSolver=True, computationMode=HCBstaticModeSelection.RBE2)
 print("HCB modes needed %.3f seconds" % (time.time() - start_time))
 ```
 
 ```text
-HCB modes needed 0.189 seconds
+HCB modes needed 0.153 seconds
 ```
 
 Stress modes for the postprocessing - not needed for the simulation, but they show the stresses:
@@ -151,7 +151,7 @@ print("nModes=", nModes, ", tip displacement=", uTip)
 ```
 
 ```text
-nModes= 8 , tip displacement= [-1.02332099e-02 -1.21177798e-01 -3.89491837e-06]
+nModes= 8 , tip displacement= [-1.02332099e-02 -1.21177798e-01 -3.89491833e-06]
 ```
 
 The pendulum at the end, with the stresses $\sigma_{xx}$:

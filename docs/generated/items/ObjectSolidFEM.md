@@ -50,7 +50,7 @@ The parameters of `VObjectSolidFEM`, given as `visualization`:
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
 | **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color for object; 4th value is alpha-transparency; R=-1.f means, that default color is used |
-| **triangleMesh** | NumpyMatrixI |  | [] | the surface of the mesh to draw: a matrix of mesh node numbers, one triangle per row, 3 columns for flat triangles or 6 for 6-node triangles drawn curved, as for ObjectGenericODE2; FEMinterface.GetSurfaceTriangles and GetSurfaceTriangles6 give it |
+| **triangleMesh** | NumpyMatrixI |  | [] | the surface of the mesh to draw: a matrix of mesh node numbers, one triangle per row, 3 columns for flat triangles or 6 for 6-node triangles drawn curved, as for ObjectGenericODE2; FEMmodel.GetSurfaceTriangles and GetSurfaceTriangles6 give it |
 | **showNodes** | Bool |  | False | set true, the mesh nodes are drawn, even if the visualization of the node is show=False; node numbers are shown with indicator 'NF' |
 
 ## Drawing
@@ -86,7 +86,7 @@ The elements, their strains, equations, integration, materials, history, loads a
 The mesh nodes are the `NodePoint` nodes of `nodeNumbers`; mesh node $k$ is node `nodeNumbers[k]`. Each row of
 `elementNodes` is an element, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10
 columns, TET10). `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds the nodes, the data nodes and the object from a mesh of the
-`FEMinterface`. Several meshes - several materials or element sets - are several objects on shared nodes.
+`FEMmodel`. Several meshes - several materials or element sets - are several objects on shared nodes.
 
 The mass matrix is constant and given as sparse triplets, so that the object is meant for the sparse solvers;
 `computeMassMatrixInversePerBody` of the explicit solvers needs `lumpedMass = True` and inverts the nodal masses
@@ -113,7 +113,7 @@ numbers of the markers, the outputs and `elementNodes` count only the mesh nodes
 of element 1, ... -, with 6 columns in Voigt form; empty: none. `mbs.GetObjectOutputIntegrationPoints` gives the
 points and their stresses in this order.
 - `pressureFaces`: one row `[element, face]` per face, the row of `elementNodes` and the local face 0..3 of Abaqus
-C3D4 and C3D10 - the element faces of a surface of an Abaqus input file; `FEMinterface.GetSolidElementFaces` gives
+C3D4 and C3D10 - the element faces of a surface of an Abaqus input file; `FEMmodel.GetSolidElementFaces` gives
 the faces whose corners are in a list of nodes, e.g. of `GetNodesInPlane`. `pressures` one pressure per face or
 one for all.
 - `elementsPerTask`: the elements of one task of the parallel loops of the residual, the Jacobian and the mass

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 156 | 1.14.157 |
+| 1.14 | Parker | 158 | 1.14.159 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.159** `CHANGE` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.FEM: the class FEMmodel; FEMinterface is its deprecated subclass with the earlier names and arguments (#3929)
+  - description: FEMmodel takes the place of FEMinterface (FEMredesign.md L0): one argument list per function without aliases - interfaces (node lists or the dicts of GetInterface with their weights) in place of boundaryNodesList and boundaryNodesWeights in ComputeHurtyCraigBamptonModes and the NGsolve variant, nEigenModes in place of nModes in ComputeEigenmodes and ComputeEigenmodesNGsolve, verbose in place of verboseMode and timerTreshold, ComputeEigenmodesWithBoundaryNodes, GetNodesInBox, the internal functions private, errors naming FEMmodel.Function. FEMinterface (FEM/legacy.py) is a subclass that converts the earlier signatures, warns once per session at construction and is removed in 2031 (D20); the data and the file format are unchanged. Deprecated classes are declared with @Deprecated like functions, so that the deprecation list, exudev scripts and the checks know them. The models, examples, notebooks and the manual use FEMmodel; a test model that uses the deprecated names on purpose checks that FEMinterface gives the results of FEMmodel.
+  - **notes:** exudyn.FEM.FEMmodel takes the place of FEMinterface, with the same data, files and functions and one argument list per function: ComputeHurtyCraigBamptonModes(interfaces, ...) with node lists or the dicts of GetInterface in place of boundaryNodesList and boundaryNodesWeights (also in the NGsolve variant), nEigenModes in place of nModes, verbose in place of verboseMode and timerTreshold, GetNodesInBox, ComputeEigenmodesWithBoundaryNodes. FEMinterface is its deprecated subclass with the earlier names and arguments (removed in 2031), warning once at FEMinterface(); a deprecated class is declared with @Deprecated as a function is, and exudev scripts reports it. The models, examples, notebooks and the manual use FEMmodel; femInterfaceLegacyTest.py checks the deprecated class against FEMmodel. Resolved by revision1.15 step RG15.3.3.
+  - date resolved: **2026-12-07 12:34**, date raised: 2026-12-07
+- **1.14.158** `FIX` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The release runs do not compile the C++ export of symbolicSystemExportTest (#3925)
+  - description: WORKFLOW.md (the release tier) says that a release runs the test suite with --compile-exports, so that the C++ export of symbolicSystemExportTest is compiled; no command of exudev passes the flag (Release, Complete, Test in tools/exudev/commands.py) and RELEASE.md does not name it, so a release run never compiles the export. Either exudev release passes --compile-exports, or RELEASE.md names the run. Found by the cleanup review of group RG2.
+  - **notes:** exudev release passes --compile-exports to the test suites of the default module, so that a release compiles and runs the C++ export of symbolicSystemExportTest; docs/dev/RELEASE.md says so. Resolved by revision1.15 step RG1.12.1.
+  - date resolved: **2026-12-07 12:34**, date raised: 2026-12-07
 - **1.14.157** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The fastmath module stays outside the test suite; the docstring of the fast module names its options (#3928)
   - description: Maintainer 2026-12-07 (RG5.20): exudynCPPfastmath shows what is ultimately possible; the user checks its results against the regular module, which is the reference. It keeps /fp:fast, is built by the user only (as the fast module on macOS), and is not tested by the suite: runTestSuite.py --fastmath-module is removed, a single trial run of the suite with EXUDYN\_MODULE=fastmath only checks that nothing crashes or goes wrong entirely. The release wheels carry the fast module (AVX2, no range checks). The docstring of exudynCPPfast says it uses /fp:fast; it is built with /fp:precise.
   - **notes:** The fastmath module (exudynCPPfastmath, /fp:fast) is built by the user only and checked by the user against the regular module, which is the reference; the test suite does not test it (runTestSuite.py --fastmath-module removed). The docstring of exudynCPPfast names its vector extensions instead of /fp:fast, which it is not built with.

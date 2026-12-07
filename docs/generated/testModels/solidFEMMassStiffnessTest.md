@@ -10,12 +10,12 @@ You can view and download this file on Github: [solidFEMMassStiffnessTest.py](ht
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  FEMinterface.ComputeMassAndStiffnessMatrices: the mass and stiffness matrices of a tetrahedral mesh from the
+# Details:  FEMmodel.ComputeMassAndStiffnessMatrices: the mass and stiffness matrices of a tetrahedral mesh from the
 #           elements of ObjectSolidFEM, against those of NGsolve on the same mesh; two boxes of steel and aluminium,
 #           glued, with straight edges, as Tet4 and Tet10, one material per element set; the eigenfrequencies of the
 #           free body and the Hurty-Craig-Bampton modes (RBE2) of both. The comparison with NGsolve runs where NGsolve
 #           is installed; the result does not depend on it: the first eigenfrequencies of the steel box as block meshes
-#           of FEMinterface, Tet4 and Tet10, in kHz, plus the number of failed checks.
+#           of FEMmodel, Tet4 and Tet10, in kHz, plus the number of failed checks.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-25
@@ -26,7 +26,7 @@ You can view and download this file on Github: [solidFEMMassStiffnessTest.py](ht
 
 import exudyn as exu
 from exudyn.itemInterface import MaterialSolidBasic
-from exudyn.FEM import FEMinterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, HCBstaticModeSelection
 import numpy as np
 try:
     import ngsolve as ngs
@@ -59,7 +59,7 @@ def Mesh():
 nModes = 6
 result = 0
 for meshOrder in ([1, 2] if ngs is not None else []):
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.ImportMeshFromNGsolve(Mesh(), materials={'steel': steel, 'aluminium': aluminium}, meshOrder=meshOrder)
     (Mng, Kng) = (fem.massMatrix.copy(), fem.stiffnessMatrix.copy())
     exu.Print('meshOrder', meshOrder, ':', fem.NumberOfNodes(), 'nodes')
@@ -70,7 +70,7 @@ for meshOrder in ([1, 2] if ngs is not None else []):
     (dM, dK) = (RelativeDifference(M, Mng), RelativeDifference(K, Kng))
     exu.Print('  relative difference to NGsolve: M', dM, ', K', dK)
     Check(dM < 1e-12 and dK < 1e-12, 'the matrices of meshOrder ' + str(meshOrder))
-    Check(fem.massMatrix is M and fem.stiffnessMatrix is K, 'the matrices stored in the FEMinterface')
+    Check(fem.massMatrix is M and fem.stiffnessMatrix is K, 'the matrices stored in the FEMmodel')
 
     #the eigenfrequencies of the free body
     fem.ComputeEigenmodes(nModes, excludeRigidBodyModes=6, useSparseSolver=False)
@@ -85,7 +85,7 @@ for meshOrder in ([1, 2] if ngs is not None else []):
     ends = [fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]), fem.GetNodesInPlane([1.6, 0, 0], [1, 0, 0])]
     modes = []
     for (fem.massMatrix, fem.stiffnessMatrix) in [(M, K), (Mng, Kng)]:
-        fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=ends, nEigenModes=4, useSparseSolver=True,
+        fem.ComputeHurtyCraigBamptonModes(interfaces=ends, nEigenModes=4, useSparseSolver=True,
                                           computationMode=HCBstaticModeSelection.RBE2)
         modes.append(np.array(fem.modeBasis['matrix']))
     signs = np.sign(np.sum(modes[0]*modes[1], axis=0))
@@ -94,7 +94,7 @@ for meshOrder in ([1, 2] if ngs is not None else []):
     Check(dModes < 1e-8, 'the HCB modes of meshOrder ' + str(meshOrder))
 
 #one material item for the whole mesh, Tet4 of the steel box alone
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[5, 2, 1])
 [M, K] = fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(**steel))
 [M2, K2] = fem.ComputeMassAndStiffnessMatrices(dict(MaterialSolidBasic(**steel)))
@@ -103,7 +103,7 @@ Check(abs(M.sum()/3 - 7850*0.02) < 1e-12*7850*0.02, 'the mass of the block')
 
 #the values of the result: the first eigenfrequencies of the steel box as block meshes, Tet4 and Tet10
 for meshOrder in [1, 2]:
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[5, 2, 1], meshOrder=meshOrder)
     fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(**steel))
     fem.ComputeEigenmodes(nModes, excludeRigidBodyModes=6, useSparseSolver=False)

@@ -40,7 +40,7 @@ fileName = OutputFilePath('solution/FMBStest1', 'CMSexampleCourse') #generated o
 # ![example geometry](exampleBody.png "Geometry")
 
 #flexible body dimensions:
-femInterface = FEMinterface()
+femInterface = FEMmodel()
 #geometrical parameters
 ri = 0.010 #radius of hole/bolt
 ra = 0.016 #outer radius
@@ -195,7 +195,7 @@ print("compute modes... ")
 start_time = time.time()
 
 if useHCBmodes:
-    femInterface.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+    femInterface.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                   nEigenModes=nModes, 
                                   useSparseSolver=True,
                                   computationMode = HCBstaticModeSelection.RBE2)

@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN python utility library
 #
-# Details:  Node selection, surfaces, node weights, solid elements and faces, block meshes: the methods of FEMinterface
+# Details:  Node selection, surfaces, node weights, solid elements and faces, block meshes: the methods of FEMmodel
 #           (the mixin _MeshMixin) and the surface helpers.
 #
 # Author:   Johannes Gerstmayr
@@ -80,10 +80,10 @@ def _SolidElementsSurface(elements):
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class _MeshMixin:
-    """the selection of nodes, the surfaces and their node weights, the solid elements and the block mesh; a part of FEMinterface, which holds the data"""
+    """the selection of nodes, the surfaces and their node weights, the solid elements and the block mesh; a part of FEMmodel, which holds the data"""
 
     def GetBoundaryNodeSetsAsLists(self):
-        """function to get all node sets in FEMinterface.nodeSet which have type 'boundary', e.g. made in function GetNodesOfNGsolveBoundary; can be directly used for HCB modes
+        """function to get all node sets in FEMmodel.nodeSet which have type 'boundary', e.g. made in function GetNodesOfNGsolveBoundary; can be directly used for HCB modes
         """
         boundaryNodesList = []
         boundaryWeightsList= []
@@ -102,7 +102,7 @@ class _MeshMixin:
         """
         cnt = 0
         if len(self.nodes) != 1 or 'Position' not in self.nodes:
-            raise ValueError('FEMinterface.GetNodeAtPoint: only Position type nodes allowed')
+            raise ValueError('FEMmodel.GetNodeAtPoint: only Position type nodes allowed')
         for nodeTypeName in self.nodes:
             for nodePoint in self.nodes[nodeTypeName]:
                 if abs(nodePoint - point).max() <= tolerance:
@@ -120,7 +120,7 @@ class _MeshMixin:
         cnt = 0
         nodeList=[]
         if len(self.nodes) != 1 or 'Position' not in self.nodes:
-            raise ValueError('FEMinterface.GetNodesInPlane: only Position type nodes allowed')
+            raise ValueError('FEMmodel.GetNodesInPlane: only Position type nodes allowed')
         for nodeTypeName in self.nodes:
             for nodePoint in self.nodes[nodeTypeName]:
                 if abs(np.dot(nodePoint - point, normal)) <= tolerance:
@@ -128,19 +128,19 @@ class _MeshMixin:
                 cnt+=1
         return nodeList
 
-    def GetNodesInCube(self, pMin, pMax):
+    def GetNodesInBox(self, pMin, pMax):
         """get node numbers in cube, given by pMin and pMax, containing the minimum and maximum x, y, and z coordinates
 
         Returns:
             returns list of nodes; if no nodes found, return an empty list
 
         Example:
-            nList = GetNodesInCube([-1,-0.2,0],[1,0.5,0.5])
+            nList = GetNodesInBox([-1,-0.2,0],[1,0.5,0.5])
         """
         cnt = 0
         nodeList=[]
         if len(self.nodes) != 1 or 'Position' not in self.nodes:
-            raise ValueError('FEMinterface.GetNodesInCube: only Position type nodes allowed')
+            raise ValueError('FEMmodel.GetNodesInBox: only Position type nodes allowed')
         for nodeTypeName in self.nodes:
             for nodePoint in self.nodes[nodeTypeName]:
                 if (nodePoint[0] >= pMin[0] and nodePoint[0] <= pMax[0] and
@@ -168,7 +168,7 @@ class _MeshMixin:
             
         nodeList=[]
         if len(self.nodes) != 1 or 'Position' not in self.nodes:
-            raise ValueError('FEMinterface.GetNodesOnCylinder: only Position type nodes allowed')
+            raise ValueError('FEMmodel.GetNodesOnCylinder: only Position type nodes allowed')
 
         for nodeTypeName in self.nodes:
             for nodePoint in self.nodes[nodeTypeName]:
@@ -192,7 +192,7 @@ class _MeshMixin:
         cnt = 0
         nodeList=[]
         if len(self.nodes) != 1 or 'Position' not in self.nodes:
-            raise ValueError('FEMinterface.GetNodesOnCircle: only Position type nodes allowed')
+            raise ValueError('FEMmodel.GetNodesOnCircle: only Position type nodes allowed')
         for nodeTypeName in self.nodes:
             for nodePoint in self.nodes[nodeTypeName]:
                 if abs(np.dot(nodePoint - point, normal)) <= tolerance:
@@ -276,7 +276,7 @@ class _MeshMixin:
         trigList = []
         for surface in self.surface:
             if 'Trigs' in surface:
-                trigList += self.NumpyArray2ListOfLists(surface['Trigs'])
+                trigList += self._NumpyArray2ListOfLists(surface['Trigs'])
         return trigList
 
     def GetSurfaceTriangles6(self):
@@ -289,7 +289,7 @@ class _MeshMixin:
             if 'Trigs' in surface:
                 if 'Trigs6' not in surface:
                     return []
-                trigList += self.NumpyArray2ListOfLists(surface['Trigs6'])
+                trigList += self._NumpyArray2ListOfLists(surface['Trigs6'])
         return trigList
 
     def VolumeToSurfaceElements(self, verbose=False):
@@ -393,7 +393,7 @@ class _MeshMixin:
             if allTrigs6 and len(surfaceListTrigs6) != 0:
                 self.surface[-1]['Trigs6'] = surfaceListTrigs6
         
-        self.ConvertSurfaceLists2Numpy()
+        self._ConvertSurfaceLists2Numpy()
 
     def CreateTetrahedralBlockMesh(self, size=(1,1,1), divisions=(2,2,2), meshOrder=1, position=(0,0,0)):
         """create a structured mesh of a block of tetrahedra, without a mesher: each of the divisions[0] x
@@ -408,10 +408,10 @@ class _MeshMixin:
             position: the corner of the block with the smallest coordinates
 
         Returns:
-            the number of nodes; the nodes, the elements and the surface are stored in the FEMinterface
+            the number of nodes; the nodes, the elements and the surface are stored in the FEMmodel
 
         Example:
-            fem = FEMinterface()
+            fem = FEMmodel()
             fem.CreateTetrahedralBlockMesh(size=[4,1,1], divisions=[8,2,2], meshOrder=2)
         """
         (nx, ny, nz) = divisions
@@ -457,16 +457,16 @@ class _MeshMixin:
         """
         blocks = [np.array(block[kind]) for block in self.elements for kind in ['Tet4', 'Tet10'] if kind in block]
         if len(blocks) == 0:
-            raise ValueError('FEMinterface.GetSolidElements: the mesh has no Tet4 or Tet10 elements')
+            raise ValueError('FEMmodel.GetSolidElements: the mesh has no Tet4 or Tet10 elements')
         if len(set(block.shape[1] for block in blocks)) != 1:
-            raise ValueError('FEMinterface.GetSolidElements: the mesh mixes Tet4 and Tet10 elements')
+            raise ValueError('FEMmodel.GetSolidElements: the mesh mixes Tet4 and Tet10 elements')
         elements = np.vstack(blocks).astype(int)
         if elementSet is None:
             return elements
         if isinstance(elementSet, str):
             sets = [s for s in self.elementSets if s['Name'] == elementSet]
             if len(sets) != 1:
-                raise ValueError('FEMinterface.GetSolidElements: no element set named ' + elementSet)
+                raise ValueError('FEMmodel.GetSolidElements: no element set named ' + elementSet)
             elementSet = self.elementSets.index(sets[0])
         return elements[np.array(self.elementSets[elementSet]['ElementNumbers'], dtype=int)]
 
@@ -542,7 +542,7 @@ class _MeshMixin:
             if depth >= -tolerance and (best is None or depth > best[0]):
                 best = (depth, e, xi.copy())
         if best is None:
-            raise ValueError('FEMinterface.GetEmbeddedPoint: the point ' + str(list(point)) + ' is in no element of the mesh')
+            raise ValueError('FEMmodel.GetEmbeddedPoint: the point ' + str(list(point)) + ' is in no element of the mesh')
         (depth, e, xi) = best
         weights = self._Tet10Shape(xi) if quadratic else np.array([1. - np.sum(xi), xi[0], xi[1], xi[2]])
         return {'nodes': [int(n) for n in elements[e]], 'weights': [float(w) for w in weights], 'element': int(e),

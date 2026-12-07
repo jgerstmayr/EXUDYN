@@ -45,7 +45,7 @@ useGraphics = True
 fileName = OutputFilePath('solution/netgenBrick', 'objectFFRFreducedOrderNetgen') #generated output, not input: goes to the ignored solution/ (#2491)
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-femInterface = FEMinterface()
+femInterface = FEMmodel()
 a = 0.025 #height/width of beam
 L = 1     #Length of beam
 
@@ -72,7 +72,7 @@ if True: #needs netgen/ngsolve to be installed to compute mesh, see e.g.: https:
         netgen.Redraw()
 
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
-    #Use FEMinterface to import FEM model and create FFRFreducedOrder object
+    #Use FEMmodel to import FEM model and create FFRFreducedOrder object
     femInterface.ImportMeshFromNGsolve(mesh, density=1000, youngsModulus=5e6, poissonsRatio=0.3)
     femInterface.SaveToFile(fileName)
 

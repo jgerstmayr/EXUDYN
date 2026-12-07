@@ -1,6 +1,6 @@
 # The package exudyn.FEM inside
 
-How `python/exudyn/FEM/` is organized: its modules, the class `FEMinterface` composed of mixins, the rules of the
+How `python/exudyn/FEM/` is organized: its modules, the class `FEMmodel` composed of mixins, the rules of the
 dependencies, the material arguments, the matrices from `ObjectSolidFEM`, the weights of the interface nodes and the
 two ways to add a reduced body. For whoever adds a function to the package; the user side is the manual,
 {ref}`sec-theory-cms`, and the generated page of `exudyn.FEM`. The C++ items it feeds are in
@@ -12,26 +12,34 @@ two ways to add a reduced body. For whoever adds a function to the package; the 
 | file | contents |
 |---|---|
 | `__init__.py` | the check of SciPy, the star imports of the topic files, `__all__` as a literal (for the type checkers), `nonlinear` as a submodule |
-| `FEMcore.py` | `FEMinterface(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin)`: `__init__` with all data members, `GetDictionary`/`SetWithDictionary`, `SaveToFile`/`LoadFromFile`, `GetMassMatrix`, `GetStiffnessMatrix`, the scaling, node masses and supports, `NumberOfNodes`, `GetNodePositions...`, `GetRigidBodyInertia`, `CreateLinearFEMObjectGenericODE2` |
-| `mesh.py` | `_MeshMixin`: node selection (`GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInCube`, `GetNodesOnLine`, `GetNodesOnCylinder`, `GetNodesOnCircle`), node weights, surfaces (`GetSurfaceTriangles`, `GetSurfaceTriangles6`, `VolumeToSurfaceElements`), `CreateTetrahedralBlockMesh`, `GetSolidElements`, `GetSolidElementFaces`; `_SolidElementsSurface`, `_ConvertHexToTrigs`, `_ConvertTetToTrigs` |
+| `FEMcore.py` | `FEMmodel(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin)`: `__init__` with all data members, `GetDictionary`/`SetWithDictionary`, `SaveToFile`/`LoadFromFile`, `GetMassMatrix`, `GetStiffnessMatrix`, the scaling, node masses and supports, `NumberOfNodes`, `GetNodePositions...`, `GetRigidBodyInertia`, `CreateLinearFEMObjectGenericODE2` |
+| `mesh.py` | `_MeshMixin`: node selection (`GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnLine`, `GetNodesOnCylinder`, `GetNodesOnCircle`), node weights, surfaces (`GetSurfaceTriangles`, `GetSurfaceTriangles6`, `VolumeToSurfaceElements`), `CreateTetrahedralBlockMesh`, `GetSolidElements`, `GetSolidElementFaces`; `_SolidElementsSurface`, `_ConvertHexToTrigs`, `_ConvertTetToTrigs` |
 | `misc.py` | `SparseTripletsToScipySparseCSR`, `CompressedRowSparseToDenseMatrix`, the private sparse and file-mode helpers; numpy, SciPy and exudyn only |
 | `importers.py` | `_ImportMixin` (Abaqus `.inp` and matrices, Ansys exports) and the low-level Ansys readers |
 | `ngsolveInterface.py` | `_NGsolveMixin` (`ImportMeshFromNGsolve`, the NGsolve eigenmodes, HCB and postprocessing modes, boundary node sets, `CreateNonlinearFEMObjectGenericODE2NGsolve`), `KirchhoffMaterial`, the conversion of the material arguments; the only module that imports `ngsolve`/`netgen`, inside its functions |
-| `CMS.py` | `_CMSMixin`: `ComputeEigenmodes`, `ComputeEigenModesWithBoundaryNodes`, `ComputeHurtyCraigBamptonModes` (RBE2, RBE3, FlexibleIE, PolynomialIE), `GetInterface`, `ComputeMassAndStiffnessMatrices`, `ComputePostProcessingModes`, `CurveSamples`, `GetGyroscopicMatrix`, `ComputeCampbellDiagram`; the classes `ObjectFFRFreducedOrderInterface`, `HCBstaticModeSelection`, `CMSObjectComputeNorm`, `InterfaceQuadrature` |
+| `CMS.py` | `_CMSMixin`: `ComputeEigenmodes`, `ComputeEigenmodesWithBoundaryNodes`, `ComputeHurtyCraigBamptonModes` (RBE2, RBE3, FlexibleIE, PolynomialIE), `GetInterface`, `ComputeMassAndStiffnessMatrices`, `ComputePostProcessingModes`, `CurveSamples`, `GetGyroscopicMatrix`, `ComputeCampbellDiagram`; the classes `ObjectFFRFreducedOrderInterface`, `HCBstaticModeSelection`, `CMSObjectComputeNorm`, `InterfaceQuadrature` |
 | `FFRF.py` | `ObjectFFRFinterface` (the full ObjectFFRF), the user-function path of the reduced-order FFRF (section 5) |
+| `legacy.py` | `FEMinterface(FEMmodel)`, deprecated as a whole (D20, removed in 2031): the earlier names and arguments of the functions of `FEMmodel` (`boundaryNodesList`, `boundaryNodesWeights`, `nModes`, `verboseMode`, `timerTreshold`, `GetNodesInCube`, ...), each converted and passed to `FEMmodel`; no computation of its own |
 | `nonlinear.py` | `CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`, `InitialStressFromFunction`: the solid elements on a mesh; not in the star import, imported as `exudyn.FEM.nonlinear`, so that its interface can mature before it is promoted |
 
-**`FEMinterface` is one class over several files.** The mixins are private classes of the topic files with methods
-only - no `__init__`; the data members are defined in `FEMinterface.__init__`, the one place that documents them.
+**`FEMmodel` is one class over several files.** The mixins are private classes of the topic files with methods
+only - no `__init__`; the data members are defined in `FEMmodel.__init__`, the one place that documents them.
 `SaveToFile` writes dicts and arrays, not the class, so the layout of the classes does not reach the stored files.
+
+**`FEMmodel` has one argument list per function, without aliases**: the interfaces of the Hurty-Craig-Bampton modes are
+`interfaces` (node lists, or the dicts of `GetInterface` with their weights), the number of modes is `nEigenModes`,
+the output switch `verbose`, internal functions are private, and an error names `FEMmodel.Function`. A changed name or
+argument goes into `legacy.py` only, where `FEMinterface` converts it; the consumers (`mbs.CreateFFRFReducedOrderObject`,
+`ObjectFFRFreducedOrderInterface`, ...) test `isinstance(fem, FEMmodel)` and take both classes.
 
 **The rules of the dependencies.**
 
-- `FEMcore.py` imports the mixins and composes the class; a mixin file never imports `FEMcore`. A module function that
-  needs a `FEMinterface` takes it as an argument.
+- `FEMcore.py` imports the mixins and composes the class; a mixin file imports `FEMcore` only inside a function
+  (`CreateNonlinearFEMObjectGenericODE2NGsolve`); `legacy.py` imports `FEMcore`. A module function that
+  needs a `FEMmodel` takes it as an argument.
 - `misc.py` depends only on numpy, SciPy and exudyn; every other file may use it.
 - Only `ngsolveInterface.py` reaches NGsolve, inside its functions, so `import exudyn.FEM` never needs it.
-- `nonlinear.py` reads a `FEMinterface` and uses `mesh.py`; `CMS.py` calls `nonlinear.py` inside a method, never the
+- `nonlinear.py` reads a `FEMmodel` and uses `mesh.py`; `CMS.py` calls `nonlinear.py` inside a method, never the
   other way round.
 - C++ is reached through items and `exudyn.cUtilities`; no pybind code in the package.
 - SciPy is required: the mass and stiffness matrices are None or SciPy CSR matrices, `__init__.py` raises an
@@ -39,15 +47,15 @@ only - no `__init__`; the data members are defined in `FEMinterface.__init__`, t
   that need it (`mbs.CreateFFRFReducedOrderObject`), so the rest keeps numpy as its only mandatory dependency.
 
 **The tooling that knows the package.** `setup.py` lists `exudyn.FEM` among the packages; the documentation generator
-parses `'FEM/'` as one page of all its files and puts the methods of the mixins under `FEMinterface`
+parses `'FEM/'` as one page of all its files and puts the methods of the mixins under `FEMmodel`
 (`utilityDocsModel.py`, `_ParseDocstrings` with `mixins`), so the anchors `sec-fem-...` that item descriptions cite stay;
 `tools/checkAll.py` checks the `__all__` of each file; `python/testing/test_femPublicInterface.py` checks the names
-and method signatures against the interface of the release 1.13.6 (`femInterface1136.json`): new parameters come last
+and method signatures - those of `FEMinterface` - against the interface of the release 1.13.6 (`femInterface1136.json`): new parameters come last
 with a default, the names removed on purpose are listed with their replacement in `docs/manual/revisions.md`.
 
 ## 2. The matrices from ObjectSolidFEM
 
-`FEMinterface.ComputeMassAndStiffnessMatrices(material, numberOfIntegrationPoints=0, lumpedMass=False)` (#3729) builds a
+`FEMmodel.ComputeMassAndStiffnessMatrices(material, numberOfIntegrationPoints=0, lumpedMass=False)` (#3729) builds a
 temporary `SystemContainer`, adds `nonlinear.CreateSolidFEM` per element set on shared nodes with
 `linearKinematics=True`, and takes `ComputeLinearizedSystem(useSparseMatrices=True)`: SciPy CSR matrices without dense
 intermediates, $\Km = -\partial \fv/\partial\qv$ as for the other bodies, nothing else in the system. `CreateSolidFEM`

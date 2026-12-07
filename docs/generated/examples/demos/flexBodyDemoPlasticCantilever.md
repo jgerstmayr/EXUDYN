@@ -28,7 +28,7 @@ You can view and download this file on Github: [flexBodyDemoPlasticCantilever.py
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 
@@ -50,7 +50,7 @@ ground = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0.3, 0.
 #the plastic history
 aluminium = mbs.AddMaterial(MaterialSolidBasic(density=2700, youngsModulus=7e10, poissonsRatio=0.33,
                                                plasticity=LawPlasticityJ2(yieldStress=1e8, hardeningModulus=5e8)))
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[length, side, side], divisions=divisions, meshOrder=2,
                                position=[0, -0.5*side, -0.5*side])
 [oBar, meshNodes] = CreateSolidFEM(mbs, fem, aluminium, color=[0.7, 0.7, 0.75, 1.])

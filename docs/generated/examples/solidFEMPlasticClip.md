@@ -14,7 +14,7 @@ You can view and download this file on Github: [solidFEMPlasticClip.py](https://
 #           the left one with LawPlasticityJ2 (#3550), the right one purely elastic. Each clip is an ObjectSolidFEM of
 #           TET10 with MaterialSolidBasic, the plastic one with one data node per element for the plastic history. A
 #           clip is a ring of mean radius 20 mm, cross section 5 mm x 2 mm, open over 60 degrees; its mesh is a block
-#           mesh of FEMinterface.CreateTetrahedralBlockMesh mapped onto the ring. One end is clamped; a force at the
+#           mesh of FEMmodel.CreateTetrahedralBlockMesh mapped onto the ring. One end is clamped; a force at the
 #           other end, tangential to the ring and away from the gap, rises to its maximum and falls back to zero in
 #           static load steps (a load user function of the load factor), so that the plastic clip opens, yields at the
 #           far side and springs back to a permanently opened shape, while the elastic one closes again. The
@@ -30,7 +30,7 @@ You can view and download this file on Github: [solidFEMPlasticClip.py](https://
 
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
@@ -58,7 +58,7 @@ def AddClip(plastic, offset):
     material = mbs.AddMaterial(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3,
                                                   plasticity=LawPlasticityJ2(yieldStress=3e8 if plastic else 0.,
                                                                              hardeningModulus=1e9)))
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[arcAngle, width, thickness], divisions=divisions, meshOrder=2,
                                    position=[0, 0, -0.5*thickness])
     clampedEnd = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])

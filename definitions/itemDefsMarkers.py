@@ -1971,11 +1971,11 @@ definitions.append(ItemDefinition(
         '//! the number of fields of a marker: those of a MarkerSuperElementInterface, 0 for any other marker, whose vectorValue\n'
         '//! in the MarkerData may hold the values of another marker; for the connectors on interfaces\n'
         'Index NumberOfInterfaceFields(const CSystemData& cSystemData, Index markerNumber);\n',
-    overallDescription=r'An interface of a mesh on ObjectFFRFreducedOrder, ObjectSolidFEM or ObjectGenericODE2: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceSpringDamper, which joins two interfaces with their deformation. The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.',
+    overallDescription=r'An interface of a mesh on ObjectFFRFreducedOrder, ObjectSolidFEM or ObjectGenericODE2: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceSpringDamper, which joins two interfaces with their deformation. The fields come from FEMmodel.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.',
     classType=ClassTypeMarker,
-    miniExample=r"""    from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+    miniExample=r"""    from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
     #a block of tetrahedra reduced with a flexible interface element at each end
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.2], divisions=[4, 1, 1])
     fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=1000, youngsModulus=1e6, poissonsRatio=0.3))
     ends = [fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]), fem.GetNodesInPlane([1, 0, 0], [1, 0, 0])]
@@ -2000,7 +2000,7 @@ definitions.append(ItemDefinition(
     $$
 
     with the field values $\tPhi_j^{(i)}$ of `interfaceFields`. With fields orthonormal to the rigid motions in the
-    inner product weighted by $w_i$, as FEMinterface.GetInterface computes them, the amplitudes do not see a rigid
+    inner product weighted by $w_i$, as FEMmodel.GetInterface computes them, the amplitudes do not see a rigid
     motion of the interface. On ObjectFFRFreducedOrder, $\LU{b}{\uv^{(i)}} = \tPsi^{(i)} \qv_m$ with the modal
     coordinates $\qv_m$, so that $\av = \Am \qv_m$ with a constant matrix $\Am$, computed at Assemble; their Jacobian
     by the coordinates of the body has $\Am$ in the columns of the modal coordinates and zeros in those of the rigid
@@ -2018,7 +2018,7 @@ definitions.append(ItemDefinition(
     axes $\ev_1$, $\ev_2$ of `interfaceAxes` from the weighted center of its nodes, over $L_I$; with
     `interfaceFieldCoefficients`, its fields are polynomials in them,
     $\tPhi_j(u, v) = \sum_{a + b \le d} \cv_{j,ab}\, u^a v^b$, which ObjectConnectorInterfaceSpringDamper evaluates
-    at any integration point. FEMinterface.GetInterface gives the axes, the length and the coefficients, the
+    at any integration point. FEMmodel.GetInterface gives the axes, the length and the coefficients, the
     least-squares fit of the fields at the nodes, exact for a plane interface.
 
     #### What it is for
@@ -2043,7 +2043,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TArrayIndex, destination=DestComp+DestParam,
             pythonName='meshNodeNumbers',
             defaultValue='ArrayIndex()',
-            description=r"""$[k_0,\,\ldots,\,k_{n_m-1}]\tp$the $n_m$ mesh nodes of the interface, e.g. interface['nodes'] of FEMinterface.GetInterface"""),
+            description=r"""$[k_0,\,\ldots,\,k_{n_m-1}]\tp$the $n_m$ mesh nodes of the interface, e.g. interface['nodes'] of FEMmodel.GetInterface"""),
         ItemParameter(type=TVector, destination=DestComp+DestParam,
             pythonName='weightingFactors',
             defaultValue='Vector()',
@@ -3211,9 +3211,9 @@ definitions.append(ItemDefinition(
     overallDescription=r"""A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, or with patchType = 1 a smooth triangle over its corners, tangent plane continuous across the edges, which deforms with the body. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes the triangle depends on where the mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.""",
     classType=ClassTypeMarker,
     miniExample=r"""    #the surface of a cube of tetrahedra (ObjectSolidFEM), its triangles outward
-    from exudyn.FEM import FEMinterface
+    from exudyn.FEM import FEMmodel
     from exudyn.FEM.nonlinear import CreateSolidFEM
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2])
     fem.VolumeToSurfaceElements()
     [body, meshNodes] = CreateSolidFEM(mbs, fem, mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3)))
@@ -3231,7 +3231,7 @@ definitions.append(ItemDefinition(
 
     Row $i$ of `faces` is patch $i$: the mesh nodes of a triangle, the corners counterclockwise seen from outside, so
     that the normal points outward, and for 6 nodes the mid nodes of the edges 0-1, 1-2 and 2-0 - the rows of
-    `FEMinterface.GetSurfaceTriangles()` and `GetSurfaceTriangles6()` and of the `triangleMesh` of the superelements.
+    `FEMmodel.GetSurfaceTriangles()` and `GetSurfaceTriangles6()` and of the `triangleMesh` of the superelements.
     With the coordinates $\xi$, $\eta$ along the edges 0-1 and 0-2, the triangle is
 
     $$
@@ -3304,7 +3304,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TNumpyMatrixI, destination=DestComp+DestParam,
             pythonName='faces',
             defaultValue='MatrixI()',
-            description=r'one triangle per row, the mesh node numbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMinterface.GetSurfaceTriangles() and GetSurfaceTriangles6() give them'),
+            description=r'one triangle per row, the mesh node numbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMmodel.GetSurfaceTriangles() and GetSurfaceTriangles6() give them'),
         ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
             pythonName='patchType',
             defaultValue=0,
@@ -3541,12 +3541,12 @@ definitions.append(ItemDefinition(
 definitions.append(ItemDefinition(
     className='MarkerSuperElementCurve',
     cParentClass=ParentClassCMarker,
-    overallDescription=r"""A curve through sample points embedded in a superelement (ObjectFFRFreducedOrder, ObjectFFRF, ObjectSolidFEM, ObjectGenericODE2), curvature continuous: the cubic B-spline of the positions of the samples, each a weighted mean of mesh nodes as in MarkerSuperElementPosition, which deforms with the body, or a reference curve in the body frame plus the B-spline of the displacements of the samples. The marker is evaluated at a curve parameter s and a segment, one segment between two samples, as MarkerBeamCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, on the coordinates of the samples of the segment where the mesh nodes are nodes. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it; FEMinterface.CurveSamples computes the samples of a curve.""",
+    overallDescription=r"""A curve through sample points embedded in a superelement (ObjectFFRFreducedOrder, ObjectFFRF, ObjectSolidFEM, ObjectGenericODE2), curvature continuous: the cubic B-spline of the positions of the samples, each a weighted mean of mesh nodes as in MarkerSuperElementPosition, which deforms with the body, or a reference curve in the body frame plus the B-spline of the displacements of the samples. The marker is evaluated at a curve parameter s and a segment, one segment between two samples, as MarkerBeamCurve: the position, the frame of the tangent and the director, their derivatives by s, the velocities and the Jacobians, on the coordinates of the samples of the segment where the mesh nodes are nodes. Its user is ObjectJointCurve; mbs.GetMarkerCurveOutput evaluates it; FEMmodel.CurveSamples computes the samples of a curve.""",
     classType=ClassTypeMarker,
     miniExample=r"""    #a curve along the mesh nodes on an edge of a block of tetrahedra (ObjectSolidFEM)
-    from exudyn.FEM import FEMinterface
+    from exudyn.FEM import FEMmodel
     from exudyn.FEM.nonlinear import CreateSolidFEM
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[2, 0.2, 0.2], divisions=[8, 1, 1], position=[0, -0.1, -0.1])
     [body, meshNodes] = CreateSolidFEM(mbs, fem, mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3)))
     positions = fem.GetNodePositionsAsArray()

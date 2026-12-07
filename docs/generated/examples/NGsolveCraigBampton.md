@@ -41,7 +41,7 @@ fileName = OutputFilePath('solution/netgenBrick', 'NGsolveCraigBampton') #genera
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-fem = FEMinterface()
+fem = FEMmodel()
 #standard:
 a = 0.025 #height/width of beam
 b = a
@@ -129,14 +129,14 @@ if True:
 
     print("compute HCB modes... ")
     start_time = time.time()
-    fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+    fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                   nEigenModes=nModes, 
                                   useSparseSolver=True,
                                   computationMode = HCBstaticModeSelection.RBE2)
     print("HCB modes needed %.3f seconds" % (time.time() - start_time))
 
     #alternatives:
-    #fem.ComputeEigenModesWithBoundaryNodes(boundaryNodes=nodesLeftPlane, nEigenModes=nModes, useSparseSolver=False)
+    #fem.ComputeEigenmodesWithBoundaryNodes(boundaryNodes=nodesLeftPlane, nEigenModes=nModes, useSparseSolver=False)
     #fem.ComputeEigenmodes(nModes, excludeRigidBodyModes = 6, useSparseSolver = True)
     #print("eigen freq.=", fem.GetEigenFrequenciesHz())
         

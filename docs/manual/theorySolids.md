@@ -16,7 +16,7 @@ contact of the mesh nodes and other nonlinear effects.
 
 ## The workflow: a mesh and its objects
 
-A mesh comes from `FEMinterface` (`exudyn.FEM`): `ImportMeshFromNGsolve` (with `meshOrder=2` for TET10), the import of
+A mesh comes from `FEMmodel` (`exudyn.FEM`): `ImportMeshFromNGsolve` (with `meshOrder=2` for TET10), the import of
 an Abaqus input file `ImportFromAbaqusInputFile`, or `CreateTetrahedralBlockMesh` for a block. `CreateSolidFEM(mbs,
 fem, material, elementSet, ...)` of `exudyn.FEM.nonlinear` then adds the nodes (`NodePoint`), the object `ObjectSolidFEM` with the elements of an
 element set and, for a material with a history, one data node per element. A mesh of several materials is several
@@ -54,7 +54,7 @@ displacements rather than with differences of positions, which keeps the round-o
 the Newton tolerance. The rate of the strain is $\dot\Em = \mathrm{sym}(\Fm\tp \dot\Fm)$, zero for a rigid body motion.
 
 All strains and stresses are written as Voigt vectors in the order $[xx,\, yy,\, zz,\, yz,\, xz,\, xy]$, the strains with
-the engineering shear strains $2 E_{yz}$, $2 E_{xz}$, $2 E_{xy}$, the order of `FEMinterface.ComputePostProcessingModes`.
+the engineering shear strains $2 E_{yz}$, $2 E_{xz}$, $2 E_{xy}$, the order of `FEMmodel.ComputePostProcessingModes`.
 
 With `linearKinematics`, the element is geometrically linear: the strain is the small strain
 $\Em = \frac{1}{2}(\Hm + \Hm\tp)$ of the displacement gradient $\Hm = \Fm - \Im$, and the stress is that of the

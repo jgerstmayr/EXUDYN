@@ -477,7 +477,7 @@ def OutputFilePath(fileName, callerInfo=''):
         Exudyn itself - the simulation settings (SolutionViewer) or a sensor definition
         (PlotSensor). A file name that you pass to a function such as LoadSolutionFile is read
         exactly as given; wrap it in OutputFilePath(...) yourself if you want the output directory.
-        Model data (mesh import, FEMinterface/ObjectFFRFreducedOrderInterface SaveToFile and
+        Model data (mesh import, FEMmodel/ObjectFFRFreducedOrderInterface SaveToFile and
         LoadFromFile, SaveDictToHDF5/LoadDictFromHDF5) is never redirected.
 
     Args:

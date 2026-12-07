@@ -2,7 +2,7 @@
 # This is an EXUDYN python utility library
 #
 # Details:  Everything that uses NGsolve and netgen, imported inside the functions: KirchhoffMaterial, the index
-#           resorting, and the methods of FEMinterface (the mixin _NGsolveMixin).
+#           resorting, and the methods of FEMmodel (the mixin _NGsolveMixin).
 #
 # Author:   Johannes Gerstmayr; Joachim Schöberl (support for Netgen and NGsolve \cite{Schoeberl1997,NGsolve2014,NGsolve2022} import and eigen computations)
 # Date:     2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
@@ -236,7 +236,7 @@ def _KirchhoffMaterialOf(material, functionName, fes=None):
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class _NGsolveMixin:
-    """the import of meshes and matrices from NGsolve, and the computations with NGsolve; a part of FEMinterface, which holds the data"""
+    """the import of meshes and matrices from NGsolve, and the computations with NGsolve; a part of FEMmodel, which holds the data"""
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -262,7 +262,7 @@ class _NGsolveMixin:
             boundaryNamesList: a List of boundary names used to define mesh boundaries or None; if given, node sets are only created for the given boundary names
 
         Returns:
-            list of nodeSets according to FEMinterface nodeSets structure, a dictionary with 'Name', 'NodeNumbers' and 'NodeWeights'
+            list of nodeSets according to FEMmodel nodeSets structure, a dictionary with 'Name', 'NodeNumbers' and 'NodeWeights'
         """
         nodeSets = []
         try:
@@ -315,7 +315,7 @@ class _NGsolveMixin:
             poissonsRatio: In case of single material: Poisson's ratio used for mechanical model
             density: In case of single material: density used for mechanical model
             materials: dictionary of material dictionaries according to names in NGsolve mesh, containing youngsModulus, poissonsRatio and density per material, see example
-            material: instead of density, youngsModulus and poissonsRatio or materials: one material, a MaterialSolidBasic item or its dict, or a dict {name: material} with the names of the materials of the NGsolve mesh; the same material items then go to the other functions of FEMinterface and to the items of the model
+            material: instead of density, youngsModulus and poissonsRatio or materials: one material, a MaterialSolidBasic item or its dict, or a dict {name: material} with the names of the materials of the NGsolve mesh; the same material items then go to the other functions of FEMmodel and to the items of the model
             createBoundaryNodeSets: if True, during import named boundaries conditions of the mesh are transformed into node sets for further use during mode creation, etc.
             boundaryNamesList: given as list of boundary names to be used for boundary node sets or None (creating node sets for all boundaries)
             meshOrder: use 1 for linear elements and 2 for second order elements (recommended to use 2 for much higher accuracy!); with 2, the surface also gets the 6-node triangles ('Trigs6'), which the FFRF objects draw curved
@@ -335,7 +335,7 @@ class _NGsolveMixin:
             setting ngsolve.SetNumThreads(nt) you can select the number of treads that are used for assemble or other functionality with NGsolve functionality
 
         Example:
-            ... #assume you have a FEMinterface fem and a NGsolve mesh
+            ... #assume you have a FEMmodel fem and a NGsolve mesh
             #we have to define specific materials and (if still in the mesh), the default material
             materials = {'default':{'youngsModulus':2.1e11, 'poissonsRatio':0.3, 'density':7800},
                          'steel':{'youngsModulus':2.1e11, 'poissonsRatio':0.3, 'density':7800},
@@ -509,7 +509,7 @@ class _NGsolveMixin:
         self.surface = [{'Name':'meshSurface','Trigs':trigList}]
         if meshOrder == 2: #the 6-node triangles beside their flat split, for drawing (#2709)
             self.surface[0]['Trigs6'] = surfaceTriangle6List
-        self.ConvertSurfaceLists2Numpy() #avoid lists of lists
+        self._ConvertSurfaceLists2Numpy() #avoid lists of lists
 
         if createBoundaryNodeSets:
             self.nodeSets = self.CreateNGsolveBoundaryNodeSets(mesh, boundaryNamesList=boundaryNamesList)
@@ -525,20 +525,20 @@ class _NGsolveMixin:
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     @docmeta(author='Johannes Gerstmayr, Joachim Schöberl')
     def ComputeEigenmodesNGsolve(self, bfM, bfK,
-                                 nModes, 
-                                 maxEigensolveIterations = 40,
-                                 excludeRigidBodyModes = 0,
-                                 verbose = False):
-        """compute nModes smallest eigenvalues and eigenmodes from mass and stiffnessMatrix; store mode vectors in modeBasis, but exclude a number of 'excludeRigidBodyModes' rigid body modes from modeBasis; uses scipy for solution of generalized eigenvalue problem
+                                 nEigenModes,
+                                 maxEigensolveIterations=40,
+                                 excludeRigidBodyModes=0,
+                                 verbose=False):
+        """compute nEigenModes smallest eigenvalues and eigenmodes from mass and stiffnessMatrix; store mode vectors in modeBasis, but exclude a number of 'excludeRigidBodyModes' rigid body modes from modeBasis; uses scipy for solution of generalized eigenvalue problem
 
         Args:
-            nModes: prescribe the number of modes to be computed; total computed modes are  (nModes+excludeRigidBodyModes), but only nModes with smallest absolute eigenvalues are considered and stored
+            nEigenModes: prescribe the number of modes to be computed; total computed modes are  (nEigenModes+excludeRigidBodyModes), but only nEigenModes with smallest absolute eigenvalues are considered and stored
             excludeRigidBodyModes: if rigid body modes are expected (in case of free-free modes), then this number specifies the number of eigenmodes to be excluded in the stored basis (usually 6 modes in 3D)
             maxEigensolveIterations: maximum number of iterations for iterative eigensolver; default=40
             verbose: if True, output some relevant information during solving
 
         Returns:
-            eigenmodes are stored internally in FEMinterface as 'modeBasis' and eigenvalues as 'eigenValues'
+            eigenmodes are stored internally in FEMmodel as 'modeBasis' and eigenvalues as 'eigenValues'
         """
         import ngsolve as ngs
 
@@ -551,35 +551,35 @@ class _NGsolveMixin:
             KM.AsVector().data = bfK.mat.AsVector() + 1e6* bfM.mat.AsVector()
         
             inv = KM.Inverse(inverse='sparsecholesky')
-            res = PINVIT(bfK.mat, bfM.mat, inv, num=nModes+excludeRigidBodyModes, maxit=maxIt, \
+            res = PINVIT(bfK.mat, bfM.mat, inv, num=nEigenModes+excludeRigidBodyModes, maxit=maxIt, \
                             printrates=verbose, GramSchmidt=True)
 
         #nDOF = K.shape[0]
         nDOF = bfK.space.ndof
-        eigVecs = np.zeros((nDOF, nModes))
-        for i in range(nModes):
+        eigVecs = np.zeros((nDOF, nEigenModes))
+        for i in range(nEigenModes):
             #eigVecs[:,i] = np.array(res[1][excludeRigidBodyModes+i])
             eigVecs[:,i] = _ResortIndicesOfNGvector(np.array(res[1][excludeRigidBodyModes+i]))
         
         self.modeBasis = {'matrix':eigVecs, 'type':'NormalModes'}
-        self.eigenValues = np.abs(res[0][excludeRigidBodyModes:excludeRigidBodyModes + nModes])
+        self.eigenValues = np.abs(res[0][excludeRigidBodyModes:excludeRigidBodyModes + nEigenModes])
                          
-        if verbose: print ("eigenfrequencies (Hz) =",(0.5/np.pi)*np.sqrt(np.abs(res[0][excludeRigidBodyModes:excludeRigidBodyModes + nModes])))
+        if verbose: print ("eigenfrequencies (Hz) =",(0.5/np.pi)*np.sqrt(np.abs(res[0][excludeRigidBodyModes:excludeRigidBodyModes + nEigenModes])))
 
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     @docmeta(author='Johannes Gerstmayr, Joachim Schöberl')
     def ComputeHurtyCraigBamptonModesNGsolve(self,
                                       bfM, bfK,
-                                      boundaryNodesList,
-                                      nEigenModes, 
-                                      maxEigensolveIterations = 40,
-                                      verbose = False):
+                                      interfaces,
+                                      nEigenModes,
+                                      maxEigensolveIterations=40,
+                                      verbose=False):
         """compute static  and eigen modes based on Hurty-Craig-Bampton, for details see theory part [Section](#sec:theory:CMS). This function uses internal computational functionality of NGsolve and is often much faster than the scipy variant
 
         Args:
             bfM: bilinearform for mass matrix as retured in ImportMeshFromNGsolve(...)
             bfK: bilinearform for stiffness matrix as retured in ImportMeshFromNGsolve(...)
-            boundaryNodesList: [nodeList0, nodeList1, ...] a list of node lists, each of them representing a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created; the interfaces are rigid (RBE2) and may not share nodes (a ValueError names the interfaces and nodes)
+            interfaces: [interface0, interface1, ...] the interfaces, each a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created: a list of node numbers, or a dict with 'nodes', e.g. of GetInterface; the interfaces are rigid (RBE2) and may not share nodes (a ValueError names the interfaces and nodes)
             nEigenModes: number of eigen modes in addition to static modes (may be zero for RBE2 computationMode); eigen modes are computed for the case where all rigid body motions at boundaries are fixed; only smallest nEigenModes absolute eigenvalues are considered
             maxEigensolveIterations: maximum number of iterations for iterative eigensolver; default=40
             verbose: if True, output some relevant information during solving
@@ -593,9 +593,10 @@ class _NGsolveMixin:
         start_time = time.time()
         #from scipy.linalg import solve, eigh, eig #eigh for symmetric matrices, positive definite
         
-        sharedNodes = _InterfaceSharedNodes(boundaryNodesList, 'ComputeHurtyCraigBamptonModesNGsolve')
+        boundaryNodesList = [list(interface['nodes']) if isinstance(interface, dict) else interface for interface in interfaces]
+        sharedNodes = _InterfaceSharedNodes(boundaryNodesList, 'FEMmodel.ComputeHurtyCraigBamptonModesNGsolve')
         if sharedNodes: #a shared node would follow two rigid motions
-            raise ValueError('ComputeHurtyCraigBamptonModesNGsolve: ' + _SharedNodesText(sharedNodes) + '; the rigid '
+            raise ValueError('FEMmodel.ComputeHurtyCraigBamptonModesNGsolve: ' + _SharedNodesText(sharedNodes) + '; the rigid '
                              'interfaces may not share nodes; use ComputeHurtyCraigBamptonModes with RBE3, or interfaces '
                              'without common nodes')
         nNodeLists = len(boundaryNodesList)
@@ -731,7 +732,7 @@ class _NGsolveMixin:
             outputVariableType: specify either exudyn.OutputVariableType.StressLocal or exudyn.OutputVariableType.StrainLocal as the desired output variables
 
         Returns:
-            post processing modes are stored in FEMinterface in local variable postProcessingModes as a dictionary, where 'matrix' represents the modes and 'outputVariableType' stores the type of mode as a OutputVariableType
+            post processing modes are stored in FEMmodel in local variable postProcessingModes as a dictionary, where 'matrix' represents the modes and 'outputVariableType' stores the type of mode as a OutputVariableType
 
         Note:
             This function is implemented in Python and rather slow for larger meshes; for NGsolve / Netgen meshes, see the according ComputePostProcessingModesNGsolve function, which is usually much faster
@@ -879,7 +880,8 @@ class _NGsolveMixin:
         u = ngs.GridFunction(fes)
         u.vec[:] = 0
             
-        fem=type(self)() #a FEMinterface; the topic files do not import FEMcore
+        from .FEMcore import FEMmodel #FEMcore imports this file
+        fem = FEMmodel()
         #this is mainly needed for triangleMesh, but also creates the linearized matrices, but ok:
         fem.ImportMeshFromNGsolve(mesh, density=density, 
                                   youngsModulus=youngsModulus, poissonsRatio=poissonsRatio, 

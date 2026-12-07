@@ -2,7 +2,7 @@
 # This is an EXUDYN example
 #
 # Details:  A cantilever of nonlinear tetrahedra, ObjectSolidFEM (#3531), against a geometrically exact beam: a bar
-#           2 x 0.2 x 0.2 of a soft material, TET10 of FEMinterface.CreateTetrahedralBlockMesh, clamped at x = 0 and
+#           2 x 0.2 x 0.2 of a soft material, TET10 of FEMmodel.CreateTetrahedralBlockMesh, clamped at x = 0 and
 #           bent by a force at its end, distributed on the nodes of the end face by their areas; the
 #           static solution in load steps, at large deflection, against ObjectBeamGeometricallyExact with the
 #           same section; then the same force applied suddenly to the straight bar, whose end swings between the
@@ -19,7 +19,7 @@
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 
@@ -38,7 +38,7 @@ usePardiso = meshRefinement >= 2 and exu.special.solver.PardisoInfo()['available
 #the bar of tetrahedra
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[L, a, a], divisions=[20*meshRefinement, 2*meshRefinement, 2*meshRefinement], meshOrder=2, position=[0, -a/2, -a/2])
 material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=youngsModulus, poissonsRatio=0))
 [oBar, nodes] = CreateSolidFEM(mbs, fem, material)

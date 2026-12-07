@@ -30,7 +30,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import exudyn.surfaces as surfaces
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn import cMath
 import numpy as np
 from exudyn.FEM.nonlinear import CreateSolidFEM
@@ -121,7 +121,7 @@ SCview, mbsView = SC, mbs
 #(3) the same slide over the top faces of an ObjectSolidFEM block of Tet4, its bottom held by springs
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[1., 0.4, 0.1], divisions=[6, 2, 1], position=[-0.5, -0.2, -0.1])
 [oBlock, nodes] = CreateSolidFEM(mbs, fem, MaterialSolidBasic(density=1000, youngsModulus=1e9, poissonsRatio=0.3), color=[0.6, 0.6, 0.8, 1])
 positions = fem.GetNodePositionsAsArray()

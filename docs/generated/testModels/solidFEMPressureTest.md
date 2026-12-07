@@ -11,7 +11,7 @@ You can view and download this file on Github: [solidFEMPressureTest.py](https:/
 # This is an EXUDYN example
 #
 # Details:  The surface pressure of ObjectSolidFEM (#3599): pressureFaces as rows [element, face], from
-#           FEMinterface.GetSolidElementFaces. (1) A unit cube of 2 x 2 x 2 cells of TET4 and of TET10, linearKinematics,
+#           FEMmodel.GetSolidElementFaces. (1) A unit cube of 2 x 2 x 2 cells of TET4 and of TET10, linearKinematics,
 #           on symmetry conditions, a pressure on the face z = 1: the displacement -p/E and the stress -p, exactly.
 #           (2) A free cube of Neo-Hooke under a follower pressure on all six faces: the Cauchy stress -p at the nodes.
 #           (3) The analytic follower stiffness against the numerical Jacobian of a deformed mesh. (4) A thick-walled
@@ -29,7 +29,7 @@ You can view and download this file on Github: [solidFEMPressureTest.py](https:/
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
@@ -60,7 +60,7 @@ def Cube(meshOrder, material, linearKinematics, allFaces, pressure, initialDefor
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     nMaterial = mbs.AddMaterial(material)
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=meshOrder, position=[0, 0, 0])
     positions = fem.GetNodePositionsAsArray()
     if allFaces:
@@ -139,7 +139,7 @@ Check(difference < 1e-7, 'the follower stiffness against the numerical Jacobian:
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 nMaterial = mbs.AddMaterial(MaterialSolidBasic(youngsModulus=E, poissonsRatio=nu))
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[0.5*np.pi, height, b - a], divisions=[8, 1, 4], meshOrder=2, position=[0, 0, 0])
 inner = fem.GetNodesInPlane([0, 0, 0], [0, 0, 1])
 (symmetryY, symmetryX) = (fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]), fem.GetNodesInPlane([0.5*np.pi, 0, 0], [1, 0, 0]))

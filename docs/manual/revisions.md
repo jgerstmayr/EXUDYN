@@ -170,6 +170,15 @@ The development versions after 1.14.6, which lead to 1.15.
   `SC.renderer.Detach` and `MatrixContainer.SetWithSparseMatrixCSR` give their `DeprecationWarning`; `localPosition` of
   `MarkerBodyRigid` and `MarkerKinematicTreeRigid` is deprecated (removed in 2031) and warns: use
   `localHT=exu.HT(translation=p)`; `MarkerRotationMode.Standard` warns on `MarkerSuperElementInterface` as well.
+- **`exudyn.FEM.FEMmodel` takes the place of `FEMinterface`** (#3929): the same data, files and functions, with one
+  argument list per function. `ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, ...)` takes the interfaces as
+  node lists or as the dicts of `fem.GetInterface(nodes, weights)` - `interfaces=[fem.GetInterface(n, w) for (n, w) in
+  zip(boundaryNodesList, boundaryNodesWeights)]` in place of `boundaryNodesList=..., boundaryNodesWeights=...`, also in
+  `ComputeHurtyCraigBamptonModesNGsolve`; `ComputeEigenmodes` and `ComputeEigenmodesNGsolve` take `nEigenModes` in
+  place of `nModes`, the HCB modes `verbose` in place of `verboseMode` and `timerTreshold`; `GetNodesInCube` is
+  `GetNodesInBox`, `ComputeEigenModesWithBoundaryNodes` is `ComputeEigenmodesWithBoundaryNodes`. `FEMinterface` is
+  deprecated (removed in 2031): it keeps the earlier names and arguments and warns once, at `FEMinterface()`;
+  `exudev scripts` reports it.
 
 ### What is new to use
 
@@ -253,7 +262,7 @@ The development versions after 1.14.6, which lead to 1.15.
   on a smooth mesh with large steps has no force peaks at the edges, and the results with large steps change a little.
   The search over the patches after a step reaches twice the contact radius, and a rope over a meshed drum is about
   three times faster. `mbs.GetMarkerSurfaceOutput` returns the `neighbours` of a patch.
-- **`FEMinterface.GetEmbeddedPoint(point)`** (#2980) gives the nodes of the tetrahedron that contains a point of the
+- **`FEMmodel.GetEmbeddedPoint(point)`** (#2980) gives the nodes of the tetrahedron that contains a point of the
   mesh and the shape functions there, as `meshNodeNumbers` and `weightingFactors` of `MarkerSuperElementPosition`: a
   sensor, a load or a joint at a point inside a flexible body.
 - **`graphics.Brick` with `roundness`** (#3830) rounds all edges and corners with the radius
@@ -398,7 +407,7 @@ The development versions after 1.14.6, which lead to 1.15.
   ([staticSolverODE1Test.py](../../python/TestModels/staticSolverODE1Test.py)).
 - **`ComputeHurtyCraigBamptonModes`**: `computationMode=HCBstaticModeSelection.noStaticModes` gives the eigen modes
   with the boundary nodes fixed, which raised an error (#3913); the interfaces of `FlexibleIE` and `PolynomialIE`,
-  `fem.interfaces`, are saved and loaded with the `FEMinterface` (#3914)
+  `fem.interfaces`, are saved and loaded with the `FEMmodel` (#3914)
   ([hurtyCraigBamptonModesTest.py](../../python/TestModels/hurtyCraigBamptonModesTest.py)).
 - **Repeatable eigen modes** (#3808): the sparse eigensolvers of `exudyn.FEM` and `ComputeODE2Eigenvalues` start from
   a fixed vector instead of a random one, so that the modes of close eigenvalues, and the reduced models built from

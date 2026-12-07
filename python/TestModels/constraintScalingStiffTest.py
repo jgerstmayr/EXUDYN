@@ -20,7 +20,7 @@
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the dynamic block
@@ -41,7 +41,7 @@ def System():
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=E, poissonsRatio=nu))
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[L, W, H], divisions=[8, 2, 2], meshOrder=2, position=[0, -0.5*W, -0.5*H])
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, linearKinematics=True)
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=oMesh)), loadVector=g))

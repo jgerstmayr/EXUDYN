@@ -2,12 +2,16 @@
   "number": 3925,
   "title": "The release runs do not compile the C++ export of symbolicSystemExportTest",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "FIX",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "WORKFLOW.md (the release tier) says that a release runs the test suite with --compile-exports, so that the C++ export of symbolicSystemExportTest is compiled; no command of exudev passes the flag (Release, Complete, Test in tools/exudev/commands.py) and RELEASE.md does not name it, so a release run never compiles the export. Either exudev release passes --compile-exports, or RELEASE.md names the run. Found by the cleanup review of group RG2.",
   "dateRaised": "2026-12-07",
   "deadline": "2027-06-05",
-  "file": "tools/exudev/commands.py"
+  "dateResolved": "2026-12-07 12:34",
+  "resolvedAuthor": "Claude-JG",
+  "file": "tools/exudev/commands.py",
+  "releaseNotes": "exudev release passes --compile-exports to the test suites of the default module, so that a release compiles and runs the C++ export of symbolicSystemExportTest; docs/dev/RELEASE.md says so. Resolved by revision1.15 step RG1.12.1.",
+  "resolvedInVersion": "1.14.158"
 }

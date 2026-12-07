@@ -115,7 +115,7 @@ if showCase == 'revolute':
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #import body with fem (this could be simplified in future ...)
     #body0
-    fem0 = FEMinterface()
+    fem0 = FEMmodel()
     fem0.ImportMeshFromNGsolve(mesh0, density=rho, youngsModulus=Emodulus, poissonsRatio=nu)
     graphics0 = graphics.FromPointsAndTrigs(fem0.GetNodePositionsAsArray(), fem0.GetSurfaceTriangles(), 
                                                color=graphics.color.dodgerblue, )
@@ -129,7 +129,7 @@ if showCase == 'revolute':
     
     #+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #body1
-    fem1 = FEMinterface()
+    fem1 = FEMmodel()
     fem1.ImportMeshFromNGsolve(mesh1, density=rho, youngsModulus=Emodulus, poissonsRatio=nu)
     graphics1 = graphics.FromPointsAndTrigs(fem1.GetNodePositionsAsArray(), fem1.GetSurfaceTriangles(), 
                                                color=graphics.color.lightred)
@@ -173,7 +173,7 @@ if showCase == 'spheric':
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #import body with fem (this could be simplified in future ...)
     #body0
-    fem0 = FEMinterface()
+    fem0 = FEMmodel()
     fem0.ImportMeshFromNGsolve(mesh0, density=rho, youngsModulus=Emodulus, poissonsRatio=nu)
     graphics0 = graphics.FromPointsAndTrigs(fem0.GetNodePositionsAsArray(), fem0.GetSurfaceTriangles(), 
                                                color=graphics.color.dodgerblue, )
@@ -187,7 +187,7 @@ if showCase == 'spheric':
     
     #+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #body1
-    fem1 = FEMinterface()
+    fem1 = FEMmodel()
     fem1.ImportMeshFromNGsolve(mesh1, density=rho, youngsModulus=Emodulus, poissonsRatio=nu)
     graphics1 = graphics.FromPointsAndTrigs(fem1.GetNodePositionsAsArray(), fem1.GetSurfaceTriangles(), 
                                                color=graphics.color.lightred)

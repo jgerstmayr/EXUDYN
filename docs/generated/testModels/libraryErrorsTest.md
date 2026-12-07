@@ -12,8 +12,8 @@ You can view and download this file on Github: [libraryErrorsTest.py](https://gi
 #
 # Details:  The errors and warnings of the Python library: functions raise a ValueError where the result would be
 #           wrong (SetSolutionState with a row out of range, RigidBodyInertia.Rotated with the center of mass not at
-#           the origin, FEMinterface.AddNodeMass with several node types, ComputeHurtyCraigBamptonModes with weights
-#           that do not fit the node lists, Robot.Jacobian with more transformations
+#           the origin, FEMmodel.AddNodeMass with several node types, ComputeHurtyCraigBamptonModes with interfaces
+#           whose weights do not fit their nodes, Robot.Jacobian with more transformations
 #           than links) and warn through exudyn.diagnostics otherwise; RigidBodyInertia warns once about the
 #           triangle inequality, graphics.SolidOfRevolution draws for nTiles < 2, Generatrix2Polynomial warns for a
 #           roll that is not convex and not for the mecanum roll.
@@ -28,7 +28,7 @@ You can view and download this file on Github: [libraryErrorsTest.py](https://gi
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.robotics import Robot, RobotLink
 from exudyn.robotics.mobile import Generatrix2Polynomial, GeneratrixRoll
 import numpy as np
@@ -69,21 +69,21 @@ Raises(lambda: inertia.Rotated(np.eye(3)), 'RigidBodyInertia.Rotated with com !=
 #SetSolutionState with a row out of range
 Raises(lambda: SetSolutionState(None, {'nRows': 2}, 5), 'SetSolutionState with a row out of range')
 
-#FEMinterface.AddNodeMass with several node types
-fem = FEMinterface()
+#FEMmodel.AddNodeMass with several node types
+fem = FEMmodel()
 fem.nodes = {'Position': np.zeros((2, 3)), 'RigidBodyRxyz': np.zeros((1, 6))}
-Raises(lambda: fem.AddNodeMass(0, 1.), 'FEMinterface.AddNodeMass with two node types')
+Raises(lambda: fem.AddNodeMass(0, 1.), 'FEMmodel.AddNodeMass with two node types')
 
-#ComputeHurtyCraigBamptonModes: weights that do not fit the node lists
+#ComputeHurtyCraigBamptonModes: interfaces whose weights do not fit their nodes, or without nodes
 import scipy.sparse
-fem = FEMinterface()
+fem = FEMmodel()
 fem.nodes = {'Position': np.zeros((2, 3))}
 fem.massMatrix = scipy.sparse.eye(6, format='csr')
 fem.stiffnessMatrix = scipy.sparse.eye(6, format='csr')
-Raises(lambda: fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[[0], [1]], boundaryNodesWeights=[[1.]], nEigenModes=1),
-       'ComputeHurtyCraigBamptonModes with weights for one of two node lists')
-Raises(lambda: fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[[0], [1]], boundaryNodesWeights=[[1.], [0.5, 0.5]], nEigenModes=1),
+Raises(lambda: fem.ComputeHurtyCraigBamptonModes(interfaces=[{'nodes': [0], 'weights': [1., 0.5]}, [1]], nEigenModes=1),
        'ComputeHurtyCraigBamptonModes with two weights for one node')
+Raises(lambda: fem.ComputeHurtyCraigBamptonModes(interfaces=[{'weights': [1.]}, [1]], nEigenModes=1),
+       'ComputeHurtyCraigBamptonModes with an interface without nodes')
 
 #Robot.Jacobian with more transformations than links
 robot = Robot()

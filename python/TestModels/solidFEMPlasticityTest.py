@@ -2,7 +2,7 @@
 # This is an EXUDYN example
 #
 # Details:  J2 plasticity of ObjectSolidFEM (#3550): MaterialSolidBasic with LawPlasticityJ2, the history of each
-#           element in its NodeGenericData of dataNodeNumbers, which FEMinterface.CreateSolidFEM adds. (1) One data
+#           element in its NodeGenericData of dataNodeNumbers, which FEMmodel.CreateSolidFEM adds. (1) One data
 #           node per element, of 7 values per integration point. (2) A unit cube of TET4 and of TET10 in uniaxial
 #           stress, linearKinematics, loaded by a prescribed displacement in static steps and unloaded: the reaction
 #           force on the loaded face and the stress output at a node, which includes the plastic strain, against the
@@ -20,7 +20,7 @@
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the bar pulled beyond the yield stress
@@ -56,7 +56,7 @@ def Model(meshOrder, dataNodeNumbers=None, density=density):
     mbs = SC.AddSystem()
     material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=E, poissonsRatio=nu,
                                                   plasticity=LawPlasticityJ2(yieldStress=yieldStress, hardeningModulus=H)))
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=meshOrder, position=[0, 0, 0])
     parameters = {} if dataNodeNumbers is None else {'dataNodeNumbers': dataNodeNumbers}
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, linearKinematics=True, **parameters)

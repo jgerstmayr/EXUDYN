@@ -553,10 +553,12 @@ def Complete(options):
     steps += Build(buildOptions)
 
     if not options.no_tests:
-        #the DEFAULT module is what every wheel contains, so it is tested everywhere
+        #the DEFAULT module is what every wheel contains, so it is tested everywhere; a release also
+        #compiles the C++ exports of the test models (symbolicSystemExportTest), which need a compiler (#3925)
+        releaseExtra = ['--compile-exports'] if getattr(options, 'release_checks', False) else []
         for pythonTag in versions:
             steps += Test(OptionsWith(options, py=pythonTag, fast=False, subset=False,
-                                      parallel=None, overwrite_log=True, local=False, extra=[]))
+                                      parallel=None, overwrite_log=True, local=False, extra=releaseExtra))
         for pythonTag in versions:
             steps += Performance(OptionsWith(options, py=pythonTag, fast=False,
                                              overwrite_log=True, machine_id=None, extra=[]))

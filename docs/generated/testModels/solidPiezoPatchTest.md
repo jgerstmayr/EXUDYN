@@ -33,7 +33,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn.advancedUtilities import CreateSymbolicUserFunction
 import numpy as np
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 esym = exu.symbolic
 
@@ -79,7 +79,7 @@ def Strip(pzt, eigenstress):
     mbs = SC.AddSystem()
     steel = mbs.AddMaterial(MaterialSolidBasic(density=rhoSteel, youngsModulus=Esteel, poissonsRatio=nuSteel))
     nPzt = mbs.AddMaterial(pzt)
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[L, b, tSteel + tPZT], divisions=[10, 2, 3], meshOrder=2, position=[0, 0, 0])
     elements = fem.GetSolidElements()
     positions = fem.GetNodePositionsAsArray()

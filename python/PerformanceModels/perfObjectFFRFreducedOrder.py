@@ -27,8 +27,8 @@ import numpy as np
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
-#Use FEMinterface to import FEM model and create FFRFreducedOrder object
-fem = FEMinterface()
+#Use FEMmodel to import FEM model and create FFRFreducedOrder object
+fem = FEMmodel()
 #the rotor mesh is shared with eight test models, so it stays in TestModels/testData/ rather
 #than being copied here (#2513)
 inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'TestModels', 'testData', 'rotorDiscTest')

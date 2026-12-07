@@ -29,7 +29,7 @@ You can view and download this file on Github: [solidFEMLinearStiffnessTest.py](
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
@@ -60,7 +60,7 @@ def System(meshOrder, kind, initial=False, clamped=False, **parameters):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     material = mbs.AddMaterial(Material())
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[L, W, H], divisions=[5, 2, 2], meshOrder=meshOrder, position=[0, -0.5*W, -0.5*H])
     positions = fem.GetNodePositionsAsArray()
     temperatures = [Temperature(p) for p in positions]

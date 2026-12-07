@@ -20,7 +20,7 @@ install requirements.
 | numpy | required, always |
 | scipy | FEM, eigenvalue computations, sparse solvers |
 | matplotlib | plotting in examples and `exudyn.plot` |
-| ngsolve, h5py | FEM mesh import and `FEMinterface` |
+| ngsolve, h5py | FEM mesh import and `FEMmodel` |
 | numpy-stl | the optional second STL reader, `graphics.FromSTLfile(..., useNumpySTL=True)` |
 | numba | a few accelerated example kernels |
 | torch, stable-baselines3 | reinforcement learning examples |

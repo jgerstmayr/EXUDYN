@@ -135,8 +135,8 @@ These are in internals/femPackage.md:
 - **D10:** a VTU export is an option, not planned.
 - **D12:** SciPy is required by `exudyn.FEM`.
 
-Taken on 2026-12-07; it goes into internals/femPackage.md when L0 is built: `FEMmodel` takes the place of
-`FEMinterface`, which is deprecated as a whole (L0).
+Taken on 2026-12-07 and in internals/femPackage.md since L0: `FEMmodel` takes the place of `FEMinterface`, which
+is deprecated as a whole (L0).
 
 ---
 
@@ -184,11 +184,22 @@ class FEMinterface(FEMmodel):                                          #FEM/lega
   scripted. The reference values stay.
 - `FEMmodel` is exported by `exudyn.FEM`. `FEMinterface` stays in `__all__` until 2031.
 
-**Test:**
-- A pytest file, not a test model, because the old class is not a feature for users: the old signatures give the
-  results of `FEMmodel`.
-- The warning is counted once (`exu.diagnostics.deprecation.counts`).
-- An old NPZ file is loaded into both classes.
+**Test:** a test model that uses the deprecated names on purpose (maintainer 2026-12-07: a deprecation is tested until it
+is removed; CODING_STYLE.md section 10.5), `femInterfaceLegacyTest.py`: the old signatures give the results of
+`FEMmodel`, the warning comes once and every use is counted, a file of `FEMinterface` loads into `FEMmodel`, and
+`mbs.CreateFFRFReducedOrderObject` takes a `FEMinterface`. `test_femPublicInterface.py` keeps checking the signatures of
+`FEMinterface` against 1.13.6.
+
+**Built 2026-12-07 (#3929):**
+- `ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, ...)`: the signature of L1 with the present algorithm; an
+  interface is a node list (equal weights) or a dict with `'nodes'` and `'weights'`, e.g. of `GetInterface`; for
+  FlexibleIE/PolynomialIE a dict of `GetInterface` brings its fields, `interfaceFields` computes them for all. The
+  sparse algorithm of L1 follows.
+- The three `...NGsolve` functions stay in `FEMmodel` until L7, with `nEigenModes` and `interfaces`;
+  `FEMinterface` keeps their old arguments.
+- `@Deprecated` decorates a class as well (deprecationModel, `exudev scripts`, the list of deprecations).
+- `mbs.CreateFFRFReducedOrderObject(femInterface=...)` and `ObjectFFRFreducedOrderInterface(femInterface)` keep their
+  argument name (option C: no change for users).
 
 ### L1. Hurty-Craig-Bampton on interface dicts, sparse, one factorization
 
@@ -999,7 +1010,7 @@ to RG16.14.
 
 | # | sub-step | WP | needs | effort |
 |---|---|---|---|---|
-| 0 | The class `FEMmodel`; `FEMinterface` its deprecated subclass with the old signatures; the conventions of section 1.4; the models, examples and manual migrated | L0, L10 | - | M |
+| 0 | The class `FEMmodel`; `FEMinterface` its deprecated subclass with the old signatures; the conventions of section 1.4; the models, examples and manual migrated | L0, L10 | - | M (done 2026-12-07, #3929) |
 | 1 | The data of the `FEMmodel`: `surfaceSets`, `GetNodeSet`/`GetElementSet` and set operations, the material per element set, the Position check | L5 | - | S |
 | 2 | Node selection and surface weights vectorized, `GetNodesInBox` | L2 | - | S |
 | 3 | `AddObjectFFRFreducedOrder` through the code of `CreateFFRFReducedOrderObject`, its signature kept | L6 | - | S |

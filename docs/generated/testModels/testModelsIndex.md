@@ -6,7 +6,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 
 | file | what it shows |
 |---|---|
-| {doc}`abaqusImportTest.py <abaqusImportTest>` | Test for FEMinterface with different ABAQUS files |
+| {doc}`abaqusImportTest.py <abaqusImportTest>` | Test for FEMmodel with different ABAQUS files |
 | {doc}`accessFunctionsTest.py <accessFunctionsTest>` | A body marker places a force, a torque or a connector at a local position of a body, and the body computes the ... |
 | {doc}`actuatorLoadsCraneTest.py <actuatorLoadsCraneTest>` | Inverse dynamics with an actuator away from the prescribed motion: a luffing boom crane in the vertical plane, the boom ... |
 | {doc}`allExudynModulesTest.py <allExudynModulesTest>` | Test for import of all exudyn modules, like utilities, etc |
@@ -156,9 +156,10 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`explicitSolversPostNewton2Test.py <explicitSolversPostNewton2Test>` | Items with a PostNewton step under the explicit solvers, continuing explicitSolversPostNewtonTest.py: after each ... |
 | {doc}`explicitSolversPostNewtonTest.py <explicitSolversPostNewtonTest>` | Objects whose state is updated in the PostNewton step, solved with every explicit integrator against the implicit ... |
 | {doc}`explicitStepSizeControlTest.py <explicitStepSizeControlTest>` | The automatic step size of ODE23 and DOPRI5 (#3245): the error of each coordinate is scaled by absoluteTolerance + ... |
-| {doc}`femEmbeddedPointTest.py <femEmbeddedPointTest>` | FEMinterface.GetEmbeddedPoint: a point inside a mesh as MarkerSuperElementPosition, with the nodes of the tetrahedron ... |
+| {doc}`femEmbeddedPointTest.py <femEmbeddedPointTest>` | FEMmodel.GetEmbeddedPoint: a point inside a mesh as MarkerSuperElementPosition, with the nodes of the tetrahedron that ... |
+| {doc}`femInterfaceLegacyTest.py <femInterfaceLegacyTest>` | The deprecated exudyn.FEM.FEMinterface, the subclass of FEMmodel with the earlier names and arguments, gives the ... |
 | {doc}`FEMmaterialArgumentsTest.py <FEMmaterialArgumentsTest>` | The material arguments of exudyn.FEM: ImportMeshFromNGsolve, ComputePostProcessingModes, ... |
-| {doc}`femVolumeToSurfaceTest.py <femVolumeToSurfaceTest>` | FEMinterface.VolumeToSurfaceElements: the surface triangles of blocks of Tet4, Tet10 and Hex8 elements - their number, ... |
+| {doc}`femVolumeToSurfaceTest.py <femVolumeToSurfaceTest>` | FEMmodel.VolumeToSurfaceElements: the surface triangles of blocks of Tet4, Tet10 and Hex8 elements - their number, on ... |
 | {doc}`fileHeaderThreadsTest.py <fileHeaderThreadsTest>` | The version line of the solution and sensor file headers names the number of threads of the computation (#1450): ... |
 | {doc}`flexiblePendulumBeamComparison.py <flexiblePendulumBeamComparison>` | A highly flexible pendulum, released from horizontal under gravity, modelled three times with 10 elements: ... |
 | {doc}`flyballGovernorLieGroupTest.py <flyballGovernorLieGroupTest>` | The Lie group integrator of the explicit solvers on the stiff flyball governor (IFToMM benchmark problem, ... |
@@ -208,7 +209,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`homogeneousTransformationParameterTest.py <homogeneousTransformationParameterTest>` | The HT parameters of the items (#2793): ObjectGround takes its frame as referencePosition and referenceRotation or at ... |
 | {doc}`homogeneousTransformationTest.py <homogeneousTransformationTest>` | exudyn.HT, the homogeneous transformation of Exudyn's C++ core (#2780), against the 4x4 numpy matrices of ... |
 | {doc}`hopfBifurcationTest.py <hopfBifurcationTest>` | Hopf points of exudyn.analysis.nonlinear.ContinuationOfEquilibria with dynamicStability, and the first Lyapunov ... |
-| {doc}`hurtyCraigBamptonModesTest.py <hurtyCraigBamptonModesTest>` | FEMinterface.ComputeHurtyCraigBamptonModes on a block: (1) computationMode noStaticModes gives only the eigen modes of ... |
+| {doc}`hurtyCraigBamptonModesTest.py <hurtyCraigBamptonModesTest>` | FEMmodel.ComputeHurtyCraigBamptonModes on a block: (1) computationMode noStaticModes gives only the eigen modes of the ... |
 | {doc}`hydraulicActuatorSimpleTest.py <hydraulicActuatorSimpleTest>` | A one arm mechanism is actuated by the HydraulicActuatorSimple |
 | {doc}`imagesToVideoTest.py <imagesToVideoTest>` | The images of a run to a video (#3403): ExportedImagesLocation gives the directory and the pattern of the images the ... |
 | {doc}`implicitRungeKuttaErrorEstimateTest.py <implicitRungeKuttaErrorEstimateTest>` | timeIntegration.errorEstimate of the implicit Runge-Kutta solvers (#3287): the automatic step size of LobattoIIIA4 and ... |
@@ -220,7 +221,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`initialAccelerationsTest.py <initialAccelerationsTest>` | The initial accelerations of the generalized-alpha method, timeIntegration.generalizedAlpha |
 | {doc}`initialConstraintsCheckTest.py <initialConstraintsCheckTest>` | The check of the initial conditions against the constraints (#2234): a mass point on a distance constraint, a pendulum ... |
 | {doc}`inspectTest.py <inspectTest>` | mbs.Inspect(itemIndex, what) asks an item what it provides and requests (#2203): what is a member of exu.InspectType, ... |
-| {doc}`interfaceElementsTorsionTest.py <interfaceElementsTorsionTest>` | The interface elements of FEMinterface.ComputeHurtyCraigBamptonModes on an open cross-section: a C profile of Tet10, ... |
+| {doc}`interfaceElementsTorsionTest.py <interfaceElementsTorsionTest>` | The interface elements of FEMmodel.ComputeHurtyCraigBamptonModes on an open cross-section: a C profile of Tet10, ... |
 | {doc}`interfaceGenericODE2Test.py <interfaceGenericODE2Test>` | MarkerSuperElementInterface on ObjectGenericODE2: a block of Tet10, clamped at x = 0 and loaded at its end by a ... |
 | {doc}`interfaceJointFFRFTest.py <interfaceJointFFRFTest>` | ObjectJointInterface on MarkerSuperElementInterface: a C profile of Tet10, clamped at x = 0 and twisted by an end ... |
 | {doc}`interfaceLayerTest.py <interfaceLayerTest>` | ObjectConnectorInterfaceSpringDamper as a layer integrated over the interface: two rigid bodies joined by a layer at ... |
@@ -295,7 +296,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`newtonRoundOffFloorTest.py <newtonRoundOffFloorTest>` | The Newton iteration at the round-off level of its residual (#3792), with the default tolerances: (a) the two-link ... |
 | {doc}`newtonRoundOffTest.py <newtonRoundOffTest>` | The Newton iteration at the round-off level of its residual: a mass hangs on three stiff springs (10^9 N/m) far from ... |
 | {doc}`NGsolveCMStest.py <NGsolveCMStest>` | Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen |
-| {doc}`NGsolveTetrahedraImportTest.py <NGsolveTetrahedraImportTest>` | The tetrahedra of FEMinterface.ImportMeshFromNGsolve (#3528): a box of steel glued to a cylinder of aluminium, meshed ... |
+| {doc}`NGsolveTetrahedraImportTest.py <NGsolveTetrahedraImportTest>` | The tetrahedra of FEMmodel.ImportMeshFromNGsolve (#3528): a box of steel glued to a cylinder of aluminium, meshed by ... |
 | {doc}`numericalInverseKinematicsTest.py <numericalInverseKinematicsTest>` | The numerical inverse kinematics by Levenberg-Marquardt (#3269): KinematicChain.InverseKinematicsNumerical in C++ ... |
 | {doc}`objectFFRFanalyticJacobianTest.py <objectFFRFanalyticJacobianTest>` | The analytic ODE2 Jacobian of ObjectFFRF (#3447): a rotor (the Abaqus mesh of testData/rotorDiscTest, 115 nodes) as ... |
 | {doc}`objectFFRFforceVectorTest.py <objectFFRFforceVectorTest>` | The applied forces and the mass matrix of ObjectFFRF against the nodal-based floating frame of reference formulation of ... |
@@ -393,9 +394,9 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`slidingJointReactionTest.py <slidingJointReactionTest>` | The reaction forces of a sliding joint on a moving cable, ObjectJointCurve on the curve of the elements ... |
 | {doc}`smoothMeshSurfaceTest.py <smoothMeshSurfaceTest>` | MarkerSuperElementSurface with patchType = 1: smooth triangles over the faces of a mesh, the Gregory triangles of their ... |
 | {doc}`smoothTriangleMeshTest.py <smoothTriangleMeshTest>` | The smooth surface over a triangle mesh, surfaces.SmoothTriangleMesh: one Gregory triangle per triangle, through the ... |
-| {doc}`solidFEMInterfaceWeightsTest.py <solidFEMInterfaceWeightsTest>` | The node weights of an interface, FEMinterface.GetNodeWeightsFromSurfaceAreas: on the face of a Tet10 mesh every node ... |
+| {doc}`solidFEMInterfaceWeightsTest.py <solidFEMInterfaceWeightsTest>` | The node weights of an interface, FEMmodel.GetNodeWeightsFromSurfaceAreas: on the face of a Tet10 mesh every node ... |
 | {doc}`solidFEMLinearStiffnessTest.py <solidFEMLinearStiffnessTest>` | ObjectSolidFEM with linearKinematics and a material without history: the stiffness and damping matrices of the elements ... |
-| {doc}`solidFEMMassStiffnessTest.py <solidFEMMassStiffnessTest>` | FEMinterface.ComputeMassAndStiffnessMatrices: the mass and stiffness matrices of a tetrahedral mesh from the elements ... |
+| {doc}`solidFEMMassStiffnessTest.py <solidFEMMassStiffnessTest>` | FEMmodel.ComputeMassAndStiffnessMatrices: the mass and stiffness matrices of a tetrahedral mesh from the elements of ... |
 | {doc}`solidFEMPlasticityTest.py <solidFEMPlasticityTest>` | J2 plasticity of ObjectSolidFEM (#3550): MaterialSolidBasic with LawPlasticityJ2, the history of each element in its ... |
 | {doc}`solidFEMPressureTest.py <solidFEMPressureTest>` | The surface pressure of ObjectSolidFEM (#3599): pressureFaces as rows (element, face), from ... |
 | {doc}`solidFEMTest.py <solidFEMTest>` | ObjectSolidFEM (#3531), the mesh of solid tetrahedra, on the Abaqus block meshes C3D4 and C3D10 (4 x 1 x 1, steel): the ... |

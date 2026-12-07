@@ -16,7 +16,7 @@ The parameters of the item; in a dictionary, its type is 'SuperElementSurface':
 |---|---|---|---|---|
 | **name** | String |  | '' | marker's unique name |
 | **bodyNumber** | ObjectIndex |  | invalid (-1) | the superelement: ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF or ObjectGenericODE2 |
-| **faces** | NumpyMatrixI |  | [] | one triangle per row, the mesh node numbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMinterface.GetSurfaceTriangles() and GetSurfaceTriangles6() give them |
+| **faces** | NumpyMatrixI |  | [] | one triangle per row, the mesh node numbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMmodel.GetSurfaceTriangles() and GetSurfaceTriangles6() give them |
 | **patchType** | UInt |  | 0 | 0: the triangles of the mesh nodes, flat or curved; 1: smooth triangles over the corners, tangent plane continuous across the edges, with the angle-weighted normals of the faces at a mesh node (see below) |
 | **twoSided** | Bool |  | False | False: the surface is the boundary of a body on the side against its normal, a point behind it penetrates and is pushed to the side of the normal; True: the surface is the mid-surface of a layer of the thickness, a contact acts on the side where the point is, as for a thin plate, shell or sheet |
 | **thickness** | UReal |  | 0. | (symbol: $t$) the thickness of the layer of a two-sided surface, a sheet of triangles in a mesh, whose mid-surface the triangles are; must be > 0 with twoSided = True [SI:m] |
@@ -45,7 +45,7 @@ How the patches, their normals and the closest point are used by the contacts: [
 
 Row $i$ of `faces` is patch $i$: the mesh nodes of a triangle, the corners counterclockwise seen from outside, so
 that the normal points outward, and for 6 nodes the mid nodes of the edges 0-1, 1-2 and 2-0 - the rows of
-`FEMinterface.GetSurfaceTriangles()` and `GetSurfaceTriangles6()` and of the `triangleMesh` of the superelements.
+`FEMmodel.GetSurfaceTriangles()` and `GetSurfaceTriangles6()` and of the `triangleMesh` of the superelements.
 With the coordinates $\xi$, $\eta$ along the edges 0-1 and 0-2, the triangle is
 
 $$
@@ -95,9 +95,9 @@ updates them when it switches the patch; on ObjectFFRFreducedOrder they are all 
 
 ```python
 #the surface of a cube of tetrahedra (ObjectSolidFEM), its triangles outward
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2])
 fem.VolumeToSurfaceElements()
 [body, meshNodes] = CreateSolidFEM(mbs, fem, mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3)))

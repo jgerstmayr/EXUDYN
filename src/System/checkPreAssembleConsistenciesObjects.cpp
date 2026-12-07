@@ -3075,7 +3075,7 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 	{
 		errorString = "ObjectSolidFEM: the material has a history (plasticity, viscoelasticity, the numberOfHistoryVariables of MaterialSolidUser), which needs one NodeGenericData with "
 			+ EXUstd::ToString(nPointsUsed * nHistory) + " data coordinates per element in dataNodeNumbers, " + EXUstd::ToString(nElements)
-			+ " data nodes, but there are " + EXUstd::ToString(nData) + "; FEMinterface.CreateSolidFEM adds them";
+			+ " data nodes, but there are " + EXUstd::ToString(nData) + "; exudyn.FEM.nonlinear.CreateSolidFEM adds them";
 		return false;
 	}
 	if (nHistory == 0 && nData != 0)
@@ -3201,12 +3201,12 @@ bool MainObjectConnectorInterfaceSpringDamper::CheckPreAssembleConsistency(const
 		if (k != 0 && (p.interfaceFieldCoefficients.NumberOfRows() != 3 * k || p.interfaceFieldCoefficients.NumberOfColumns() == 0))
 		{
 			errorString = name + " has " + EXUstd::ToString(k) + " fields, but interfaceFieldCoefficients has " + EXUstd::ToString(p.interfaceFieldCoefficients.NumberOfRows())
-				+ " rows instead of " + EXUstd::ToString(3 * k) + "; give the coefficients of the fields, interface['coefficients'] of FEMinterface.GetInterface";
+				+ " rows instead of " + EXUstd::ToString(3 * k) + "; give the coefficients of the fields, interface['coefficients'] of FEMmodel.GetInterface";
 			return false;
 		}
 		if (p.interfaceLength <= 0.)
 		{
-			errorString = name + " has no interfaceLength; give the axes and the length of the interface, interface['axes'] and interface['length'] of FEMinterface.GetInterface";
+			errorString = name + " has no interfaceLength; give the axes and the length of the interface, interface['axes'] and interface['length'] of FEMmodel.GetInterface";
 			return false;
 		}
 		Real offIdentity = p.localHT.GetTranslation().GetL2Norm();

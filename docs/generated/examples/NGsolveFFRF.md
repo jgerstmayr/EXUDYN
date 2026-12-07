@@ -40,7 +40,7 @@ fileName = OutputFilePath('solution/netgenFFRF2', 'NGsolveFFRF') #generated outp
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-fem = FEMinterface()
+fem = FEMmodel()
 #standard:
 a = 0.12 #height/width of beam
 b = a*0.75
@@ -144,7 +144,7 @@ print("nNodes=",fem.NumberOfNodes())
 
 print("compute HCB modes... ")
 start_time = time.time()
-fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryNodesList, 
+fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryNodesList, 
                                   nEigenModes=nModes, 
                                   useSparseSolver=True,
                                   computationMode = HCBstaticModeSelection.RBE2)

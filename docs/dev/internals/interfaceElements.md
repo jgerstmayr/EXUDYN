@@ -11,14 +11,14 @@ the measurements on the C profile, is in the manual, {ref}`sec-theory-cms-interf
 
 | file | what |
 |---|---|
-| `python/exudyn/FEM/CMS.py` | `FEMinterface.GetInterface`, the modes of `HCBstaticModeSelection.FlexibleIE` and `.PolynomialIE` in `ComputeHurtyCraigBamptonModes`, `InterfaceQuadrature` |
+| `python/exudyn/FEM/CMS.py` | `FEMmodel.GetInterface`, the modes of `HCBstaticModeSelection.FlexibleIE` and `.PolynomialIE` in `ComputeHurtyCraigBamptonModes`, `InterfaceQuadrature` |
 | `src/ImplMarkers/CMarkerSuperElementInterface.cpp` | `MarkerSuperElementInterface`: the pose, the amplitudes, the fields at any $(u, v)$ |
 | `src/ImplObjects/CObjectJointInterface.cpp` | `ObjectJointInterface`, the poses and amplitudes equal by Lagrange multipliers |
 | `src/ImplObjects/CObjectConnectorInterfaceSpringDamper.cpp` | `ObjectConnectorInterfaceSpringDamper`, an elastic layer integrated over the interface |
 
 ## 2. The interface: GetInterface
 
-`FEMinterface.GetInterface(nodeList, weights, fields)` (at least 3 nodes; the weights of
+`FEMmodel.GetInterface(nodeList, weights, fields)` (at least 3 nodes; the weights of
 `GetNodeWeightsFromSurfaceAreas` by default, normalized to the sum 1):
 
 - **The frame**: the center $\mathbf{c} = \sum_i w_i\mathbf{x}_i$; the eigenvectors of the weighted second moments
@@ -43,7 +43,7 @@ the measurements on the C profile, is in the manual, {ref}`sec-theory-cms-interf
 
 `ComputeHurtyCraigBamptonModes(..., computationMode, interfaceFields)` calls `GetInterface` per interface for
 FlexibleIE and PolynomialIE (and refuses `interfaceFields` with the other modes) and keeps the results in
-`FEMinterface.interfaces`.
+`FEMmodel.interfaces`.
 
 - **PolynomialIE**, on the code of RBE2: the mapping $\mathbf{T}$ of the rigid motion of an interface to its nodes gets the
   fields as further columns; the static modes are $[\mathbf{T};\, -\mathbf{K}_{ii}^{-1}\mathbf{K}_{ib}\mathbf{T}]$, one per rigid motion

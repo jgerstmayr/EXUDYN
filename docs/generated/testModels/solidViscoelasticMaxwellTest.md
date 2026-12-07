@@ -30,7 +30,7 @@ You can view and download this file on Github: [solidViscoelasticMaxwellTest.py]
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 from itertools import permutations
@@ -65,7 +65,7 @@ def Relaxation(linearKinematics):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=E, poissonsRatio=nu, viscoelasticity=maxwell))
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=1, position=[0, 0, 0])
     nodes = [mbs.AddNode(NodePoint(referenceCoordinates=list(p), initialCoordinates=[eps*p[0], 0, 0])) for p in fem.GetNodePositionsAsArray()]
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, nodeNumbers=nodes, linearKinematics=linearKinematics)

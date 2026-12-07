@@ -4225,7 +4225,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
 """,
     author=r'Gerstmayr Johannes, Zwölfer Andreas',
     cParentClass=ParentClassCObjectSuperElement,
-    overallDescription=r"""This object is used to represent modally reduced flexible bodies using the ABRV:FFRF and the ABRV:CMS. It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the `FEMinterface` in [](#sec-fem-feminterface---init--). It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. The object computes the mass matrix and the quadratic velocity vector of the ABRV:FFRF in C++ (`computeFFRFterms = True`); it is created with its nodes and markers by `mbs.CreateFFRFReducedOrderObject`, [](#sec-mainsystemextensions-createffrfreducedorderobject), or by `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder). The user functions `UFmassFFRFreducedOrder` and `UFforceFFRFreducedOrder` of the FEM module compute the same terms in Python, about ten times slower, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions).""",
+    overallDescription=r"""This object is used to represent modally reduced flexible bodies using the ABRV:FFRF and the ABRV:CMS. It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the `FEMmodel` in [](#sec-fem-femmodel---init--). It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. The object computes the mass matrix and the quadratic velocity vector of the ABRV:FFRF in C++ (`computeFFRFterms = True`); it is created with its nodes and markers by `mbs.CreateFFRFReducedOrderObject`, [](#sec-mainsystemextensions-createffrfreducedorderobject), or by `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder). The user functions `UFmassFFRFreducedOrder` and `UFforceFFRFreducedOrder` of the FEM module compute the same terms in Python, about ten times slower, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions).""",
     classType=ClassTypeObject,
     examples=['Examples/NGsolveCMStutorial.py', 'TestModels/objectFFRFreducedOrderTest.py', 'Examples/NGsolvePistonEngine.py', 'Examples/objectFFRFreducedOrderNetgen.py', 'TestModels/objectFFRFreducedOrderAccelerations.py', 'TestModels/objectFFRFreducedOrderShowModes.py', 'TestModels/objectFFRFreducedOrderStressModesTest.py', 'TestModels/superElementRigidJointTest.py'],
     detailedDescription=r"""    <!--+++++++++++++++++++++++++++++++++++++ -->
@@ -4308,9 +4308,9 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
                         $$
 
     The mode basis $\LU{b}{\tPsi}$ contains so-called mode shape vectors in its columns, which may be computed from eigen analysis, static computation or more advanced techniques, 
-    see the helper functions in module `exudyn.FEM`, within the class FEMinterface.
-    To compute eigen modes, use `FEMinterface.ComputeEigenmodes(...)` or
-    `FEMinterface.ComputeHurtyCraigBamptonModes(...)`. For details on model order reduction and component mode synthesis, see [](#sec-theory-cms).
+    see the helper functions in module `exudyn.FEM`, within the class FEMmodel.
+    To compute eigen modes, use `FEMmodel.ComputeEigenmodes(...)` or
+    `FEMmodel.ComputeHurtyCraigBamptonModes(...)`. For details on model order reduction and component mode synthesis, see [](#sec-theory-cms).
     In many applications, $n_m$ typically ranges between 10 and 50, but also beyond -- depending on the desired accuracy of the model.
     
     The `ObjectFFRF` coordinates and {eq}`eq-objectffrf-eom` (this is not done for user functions and `forceVector`) can be reduced by the matrix $\Hm \in \Rcal^{(n\indf+n\indrigid) \times n_{ODE2}}$,
@@ -7667,7 +7667,7 @@ definitions.append(ItemDefinition(
     The mesh nodes are the `NodePoint` nodes of `nodeNumbers`; mesh node $k$ is node `nodeNumbers[k]`. Each row of
     `elementNodes` is an element, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10
     columns, TET10). `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds the nodes, the data nodes and the object from a mesh of the
-    `FEMinterface`. Several meshes - several materials or element sets - are several objects on shared nodes.
+    `FEMmodel`. Several meshes - several materials or element sets - are several objects on shared nodes.
 
     The mass matrix is constant and given as sparse triplets, so that the object is meant for the sparse solvers;
     `computeMassMatrixInversePerBody` of the explicit solvers needs `lumpedMass = True` and inverts the nodal masses
@@ -7694,7 +7694,7 @@ definitions.append(ItemDefinition(
       of element 1, ... -, with 6 columns in Voigt form; empty: none. `mbs.GetObjectOutputIntegrationPoints` gives the
       points and their stresses in this order.
     - `pressureFaces`: one row `[element, face]` per face, the row of `elementNodes` and the local face 0..3 of Abaqus
-      C3D4 and C3D10 - the element faces of a surface of an Abaqus input file; `FEMinterface.GetSolidElementFaces` gives
+      C3D4 and C3D10 - the element faces of a surface of an Abaqus input file; `FEMmodel.GetSolidElementFaces` gives
       the faces whose corners are in a list of nodes, e.g. of `GetNodesInPlane`. `pressures` one pressure per face or
       one for all.
     - `elementsPerTask`: the elements of one task of the parallel loops of the residual, the Jacobian and the mass
@@ -7950,7 +7950,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TNumpyMatrixI, destination=DestVisu,
             pythonName='triangleMesh',
             defaultValue='MatrixI()',
-            description=r'the surface of the mesh to draw: a matrix of mesh node numbers, one triangle per row, 3 columns for flat triangles or 6 for 6-node triangles drawn curved, as for ObjectGenericODE2; FEMinterface.GetSurfaceTriangles and GetSurfaceTriangles6 give it'),
+            description=r'the surface of the mesh to draw: a matrix of mesh node numbers, one triangle per row, 3 columns for flat triangles or 6 for 6-node triangles drawn curved, as for ObjectGenericODE2; FEMmodel.GetSurfaceTriangles and GetSurfaceTriangles6 give it'),
         ItemParameter(type=TBool, destination=DestVisu,
             pythonName='showNodes',
             defaultValue=False,
@@ -9014,7 +9014,7 @@ definitions.append(ItemDefinition(
     $$
 
     with the in-plane axes $\ev_1$, $\ev_2$ and the length $L_I$ of the interface (`interfaceAxes`, `interfaceLength`
-    of the marker, from FEMinterface.GetInterface); between two rigid markers $\ev_1$, $\ev_2$ are the x and y axes of
+    of the marker, from FEMmodel.GetInterface); between two rigid markers $\ev_1$, $\ev_2$ are the x and y axes of
     marker 0 and $L_I = 1$. The two markers coincide in the reference configuration, as for the cut of a body. On
     side $s$, with the position $\pv_s$, the rotation $\Rot_s$ and the field amplitudes $\av_s$ of its marker and the
     fields $\tPhi_s(u, v)$, polynomials in $u$, $v$ (`interfaceFieldCoefficients` of the marker; none for a rigid
@@ -9232,7 +9232,7 @@ definitions.append(ItemDefinition(
     Equal amplitudes make the displacements of the two interfaces equal in the space of the fields, in the inner product
     weighted by the node weights - a weak, mortar-like equality, not one per node, which would over-constrain the reduced
     bodies. Both markers with fields must have the same number of fields on the same parametrization of the interface,
-    as FEMinterface.GetInterface gives them for the two sides of a cut with the same nodes.
+    as FEMmodel.GetInterface gives them for the two sides of a cut with the same nodes.
 
     #### Use
 

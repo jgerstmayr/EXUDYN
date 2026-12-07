@@ -137,7 +137,7 @@ of the cross section - a rail on the surface of the beam. It is a
 quasi-interpolant, which passes the nodes or samples within $O(h^4)$ of the element length $h$ where the deformation is
 smooth, and within $O(h^2)$ times the jump of the curvature where the carrier has a kink. The curve adds no stiffness to
 the body: a guided point lies on the smoothed curve, slightly off the element field, and its force reaches the
-coordinates of the neighbouring elements as well. `FEMinterface.CurveSamples` embeds a curve in a mesh; the samples
+coordinates of the neighbouring elements as well. `FEMmodel.CurveSamples` embeds a curve in a mesh; the samples
 should be about as far apart as the elements are large, as a curve through denser samples follows the kinks of the
 element field.
 

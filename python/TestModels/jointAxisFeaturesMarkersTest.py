@@ -94,13 +94,13 @@ Check(bodies[0].max() > 0.4 and bodies[1].min() < -0.049, 'the motions reach the
 
 #2) a reduced flexible rotor on a revolute joint at its left plane: a spring and a limit on the axis, a torque
 inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'rotorDiscTest')
-fem = FEMinterface()
+fem = FEMmodel()
 fem.ImportFromAbaqusInputFile(inputFileName+'.inp', typeName='Instance', name='rotor-1')
 fem.ReadMassMatrixFromAbaqus(inputFileName+'MASS1.mtx')
 fem.ReadStiffnessMatrixFromAbaqus(inputFileName+'STIF1.mtx')
 nodesLeft = fem.GetNodesInPlane([0,0,0], [0,0,1])
 nodesRight = fem.GetNodesInPlane([0,0,0.5], [0,0,1])
-fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[nodesLeft, nodesRight], nEigenModes=0, useSparseSolver=True,
+fem.ComputeHurtyCraigBamptonModes(interfaces=[nodesLeft, nodesRight], nEigenModes=0, useSparseSolver=True,
                                   computationMode=HCBstaticModeSelection.RBE2)
 
 SC = exu.SystemContainer()

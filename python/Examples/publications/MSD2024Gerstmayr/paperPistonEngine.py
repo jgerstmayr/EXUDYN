@@ -41,7 +41,7 @@ args = pc.ParseArguments(parser, 'paperPistonEngine' + ('_prepare' if parser.par
 import numpy as np
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, KirchhoffMaterial
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, KirchhoffMaterial
 
 meshSize = args.meshSize
 meshOrder = args.meshOrder
@@ -196,10 +196,10 @@ def CreateFEMdata():
     timing['stressModes'] = 0.
     for name, mesh, nModes, maxIt, count in [('Crank', meshCrank, 20, 20, 1), ('Conrod', meshConrod, 8, 40, nPistons),
                                              ('Piston', meshPiston, 8, 40, nPistons)]:
-        fem = FEMinterface()
+        fem = FEMmodel()
         [bfM, bfK, fes] = fem.ImportMeshFromNGsolve(mesh, density, youngsModulus, poissonsRatio, verbose=False, meshOrder=meshOrder)
         t1 = time.perf_counter()
-        fem.ComputeEigenmodesNGsolve(bfM, bfK, nModes=nModes, excludeRigidBodyModes=6, maxEigensolveIterations=maxIt)
+        fem.ComputeEigenmodesNGsolve(bfM, bfK, nEigenModes=nModes, excludeRigidBodyModes=6, maxEigensolveIterations=maxIt)
         timing['eigenmodes'] += time.perf_counter()-t1
         print(name, ': FE coordinates', fem.NumberOfCoordinates(), ', eigenfrequencies (Hz)', np.round(fem.GetEigenFrequenciesHz()[0:4],1), flush=True)
         totalFEcoordinates += count*fem.NumberOfCoordinates()
@@ -299,9 +299,9 @@ if __name__ == '__main__':
             sys.exit(0)
 
     t0 = time.perf_counter()
-    femCrank = FEMinterface(); femCrank.LoadFromFile(femFileName+'Crank')
-    femConrod = FEMinterface(); femConrod.LoadFromFile(femFileName+'Conrod')
-    femPiston = FEMinterface(); femPiston.LoadFromFile(femFileName+'Piston')
+    femCrank = FEMmodel(); femCrank.LoadFromFile(femFileName+'Crank')
+    femConrod = FEMmodel(); femConrod.LoadFromFile(femFileName+'Conrod')
+    femPiston = FEMmodel(); femPiston.LoadFromFile(femFileName+'Piston')
     extra['loadFEMdataTime'] = time.perf_counter()-t0
     extra['totalFEcoordinates'] = femCrank.NumberOfCoordinates() + nPistons*(femConrod.NumberOfCoordinates()+femPiston.NumberOfCoordinates())
     print('FEM data loaded in %.2f s; total unreduced FE coordinates %d (paper: 368391)' % (extra['loadFEMdataTime'], extra['totalFEcoordinates']), flush=True)

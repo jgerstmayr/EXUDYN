@@ -19,7 +19,7 @@ closest points. What a user does is in the manual, [Curves in space](../../manua
 | `src/ImplObjects/CurveContactFunctions.h`, `CurveContact.h` | the closest points (`CurveContact::ClosestCurvePoint`, `ClosestPointsOfCurves`, `ClosestCurvePointToCircle`) and the pair of two tubes |
 | `src/ImplObjects/CObjectContactSphereCurve.cpp`, `CObjectContactCurveCurve.cpp`, `CObjectContactCircleCurve.cpp`, `CObjectContactCurveTriangle.cpp` | the tube contacts |
 | `src/Main/CSystemAssemble.cpp`, `src/Main/CSystemData.h` | the coordinates of a connector on a curve marker |
-| `python/exudyn/FEM/CMS.py` | `FEMinterface.CurveSamples`, the samples of `MarkerSuperElementCurve` |
+| `python/exudyn/FEM/CMS.py` | `FEMmodel.CurveSamples`, the samples of `MarkerSuperElementCurve` |
 
 ## 2. The curve
 
@@ -150,7 +150,7 @@ samples, whose coordinates `CObjectSuperElement::InitializeMarkerCoordinates` gi
 as `MarkerSuperElementPosition` in the frame of the body; with `referenceSegments` the reference curve is given in the
 body frame and turns with it, plus the B-spline of the sample displacements; the director is `director` in the body
 frame. On `ObjectFFRFreducedOrder` the mesh nodes are no nodes, so every segment has the frame and all modal
-coordinates. `FEMinterface.CurveSamples` embeds a curve in a mesh: per sample the `numberOfNodes` (at least 4) nearest
+coordinates. `FEMmodel.CurveSamples` embeds a curve in a mesh: per sample the `numberOfNodes` (at least 4) nearest
 mesh nodes with the affine weights of least norm that reproduce the point (one node with weight 1 where the point is a
 node), refused where they cannot reproduce it.
 

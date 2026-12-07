@@ -30,7 +30,7 @@ You can view and download this file on Github: [solidThermalExpansionTest.py](ht
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
@@ -64,7 +64,7 @@ Check(MaterialSolidBasic().thermalExpansion.coefficient == 0, 'no thermal expans
 
 def Block(mbs, materialClass, order, size, divisions, temperature, **parameters):
     """a block of tetrahedra as ObjectSolidFEM; temperature: a function of the reference position"""
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=size, divisions=divisions, meshOrder=order)
     material = mbs.AddMaterial(materialClass(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio,
                                              thermalExpansion=expansion))
@@ -170,7 +170,7 @@ def TemperatureField(p):
     return T0 + 80*p[0] - 40*p[1]*p[2]
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], meshOrder=2)
 material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio,
                                               thermalExpansion=expansion))
@@ -196,7 +196,7 @@ def Deformed(p):
 def Jacobians(order, materialClass, single, numericalJacobian):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], meshOrder=order)
     material = mbs.AddMaterial(materialClass(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio,
                                              thermalExpansion=expansion, damping=LawDampingRayleigh(beta=0.02)))

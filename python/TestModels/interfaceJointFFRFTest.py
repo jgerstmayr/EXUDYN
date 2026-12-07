@@ -21,7 +21,7 @@
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
 from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 from exudyn import cMath
@@ -46,7 +46,7 @@ stressBodies = []                    #(body, fem) of the model at hand, for the 
 def CProfile(length, cellsX, x0=0.):
     """a C profile along x, open towards +y: the web y in [0, t], z in [0, 4t], the flanges z in [0, t] and [3t, 4t],
     y in [0, 3t]; the block mesh of Tet10 without the cells of the opening"""
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[length, 3*t, 4*t], divisions=[cellsX, 3, 4], meshOrder=2, position=[x0, 0, 0])
     elements = fem.elements[0]['Tet10']
     positions = fem.GetNodePositionsAsArray()
@@ -109,8 +109,7 @@ def HalfA(mbs):
     femA = CProfile(L/2, cells//2)
     Clamped(femA)
     cutA = femA.GetNodesInPlane([L/2, 0, 0], [1, 0, 0])
-    femA.ComputeHurtyCraigBamptonModes([cutA], nEigenModes, computationMode=FlexibleIE, excludeRigidBodyMotion=False,
-                                       boundaryNodesWeights=[femA.GetNodeWeightsFromSurfaceAreas(cutA)], interfaceFields=fields)
+    femA.ComputeHurtyCraigBamptonModes([femA.GetInterface(cutA, femA.GetNodeWeightsFromSurfaceAreas(cutA))], nEigenModes, computationMode=FlexibleIE, excludeRigidBodyMotion=False, interfaceFields=fields)
     femA.ComputePostProcessingModes(material)
     bodyA = ObjectFFRFreducedOrderInterface(femA).AddObjectFFRFreducedOrder(mbs)
     FixFrame(mbs, bodyA)
@@ -137,8 +136,7 @@ def Model(moment, kind, dynamic=False):
         fem = CProfile(L, cells)
         Clamped(fem)
         end = fem.GetNodesInPlane([L, 0, 0], [1, 0, 0])
-        fem.ComputeHurtyCraigBamptonModes([end], nEigenModes, computationMode=FlexibleIE, excludeRigidBodyMotion=False,
-                                          boundaryNodesWeights=[fem.GetNodeWeightsFromSurfaceAreas(end)], interfaceFields=fields)
+        fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(end, fem.GetNodeWeightsFromSurfaceAreas(end))], nEigenModes, computationMode=FlexibleIE, excludeRigidBodyMotion=False, interfaceFields=fields)
         fem.ComputePostProcessingModes(material)
         body = ObjectFFRFreducedOrderInterface(fem).AddObjectFFRFreducedOrder(mbs)
         FixFrame(mbs, body)
@@ -155,8 +153,7 @@ def Model(moment, kind, dynamic=False):
             mEnd = EndMarker(mbs, oSolid, femB, L, exu.MarkerRotationMode.BestFit)
         else:
             femB.ComputeMassAndStiffnessMatrices(material)
-            femB.ComputeHurtyCraigBamptonModes([cutB, endB], nEigenModes, computationMode=FlexibleIE, interfaceFields=fields,
-                                               boundaryNodesWeights=[femB.GetNodeWeightsFromSurfaceAreas(cutB), femB.GetNodeWeightsFromSurfaceAreas(endB)])
+            femB.ComputeHurtyCraigBamptonModes([femB.GetInterface(cutB, femB.GetNodeWeightsFromSurfaceAreas(cutB)), femB.GetInterface(endB, femB.GetNodeWeightsFromSurfaceAreas(endB))], nEigenModes, computationMode=FlexibleIE, interfaceFields=fields)
             femB.ComputePostProcessingModes(material)
             bodyB = ObjectFFRFreducedOrderInterface(femB).AddObjectFFRFreducedOrder(mbs)
             stressBodies.append((bodyB['oFFRFreducedOrder'], femB))

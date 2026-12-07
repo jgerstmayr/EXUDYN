@@ -20,7 +20,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import exudyn.surfaces as surfaces
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath
 import numpy as np
@@ -31,7 +31,7 @@ g = 9.81
 
 #the half-pipe from -angle to angle about the bottom: a block x along the arc, y across, z outward from the radius R
 (R, thickness, width, angle) = (0.5, 0.04, 0.4, 1.1)
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[2*angle*R, width, thickness], divisions=[22, 4, 1], position=[-angle*R, -0.5*width, 0])
 block = fem.GetNodePositionsAsArray().copy()
 fem.nodes['Position'] = np.array([[(R + z)*cMath.sin(-x/R), y, R - (R + z)*cMath.cos(x/R)] for (x, y, z) in block])

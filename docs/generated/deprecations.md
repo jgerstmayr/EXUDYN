@@ -4,12 +4,12 @@
 
 Every name of Exudyn that is deprecated, with the version it was deprecated in and the year it is removed. A use warns once per session and is counted in `exudyn.diagnostics.deprecation`; `tools/checkDeprecations.py` fails for a deprecation whose year has come, which then has to be removed. How to deprecate something: `CODING_STYLE.md` §10.5. The version is 1.11.0 for what was deprecated before the history of this repository begins.
 
-## Functions and arguments of the Python library (43)
+## Functions and arguments of the Python library (44)
 
 | name | since | removed in | instead | declared in |
 |---|---|---|---|---|
 | `FEM.CMS.AddObjectFFRFreducedOrderWithUserFunctions.eulerParametersRef` | 1.11.0 | 2029 | rotationMatrixRef | python/exudyn/FEM/CMS.py |
-| `FEM.importers.ReadNodesFromAbaqusInp` | 1.11.0 | 2029 | FEMinterface.ImportFromAbaqusInputFile | python/exudyn/FEM/importers.py |
+| `FEM.importers.ReadNodesFromAbaqusInp` | 1.11.0 | 2029 | FEMmodel.ImportFromAbaqusInputFile | python/exudyn/FEM/importers.py |
 | `basicUtilities.AddSensorRecorder` | 1.11.0 | 2029 | a sensor with storeInternal=True | python/exudyn/basicUtilities.py |
 | `beams.GenerateStraightBeam` | 1.11.0 | 2029 | beams.GenerateBeamElementsAlongLine | python/exudyn/beams.py |
 | `beams.GenerateStraightLineANCFCable` | 1.11.0 | 2029 | beams.GenerateBeamElementsAlongLine | python/exudyn/beams.py |
@@ -30,6 +30,7 @@ Every name of Exudyn that is deprecated, with the version it was deprecated in a
 | `robotics.utilities.GetRoboticsToolboxInternalModel` | 1.13.0 | 2029 | robotics.urdfImport.GetRoboticsToolboxInternalModel | python/exudyn/robotics/utilities.py |
 | `robotics.utilities.GetURDFrobotData` | 1.13.0 | 2029 | robotics.urdfImport.GetURDFrobotData | python/exudyn/robotics/utilities.py |
 | `robotics.utilities.LoadURDFrobot` | 1.13.0 | 2029 | robotics.urdfImport.LoadURDFrobot | python/exudyn/robotics/utilities.py |
+| `FEM.legacy.FEMinterface` | 1.14.159 | 2031 | FEMmodel (interfaces for boundaryNodesList and boundaryNodesWeights, nEigenModes for nModes, verbose for verboseMode and timerTreshold, ComputeEigenmodesWithBoundaryNodes, GetNodesInBox) | python/exudyn/FEM/legacy.py |
 | `MainSystem.CreateCartesianSpringDamper.bodyNumbers` | 1.12.337 | 2031 | itemNumbers | python/exudyn/misc/mainSystemExtensions.py |
 | `MainSystem.CreateCoordinateConstraint.bodyNumbers` | 1.12.337 | 2031 | itemNumbers | python/exudyn/misc/mainSystemExtensions.py |
 | `MainSystem.CreateCoordinateConstraint.factorValue1` | 1.12.258 | 2031 | factor1 | python/exudyn/misc/mainSystemExtensions.py |

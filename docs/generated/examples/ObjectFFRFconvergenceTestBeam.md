@@ -49,7 +49,7 @@ fileName = OutputFilePath('solution/netgenLshape', 'ObjectFFRFconvergenceTestBea
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-fem = FEMinterface()
+fem = FEMmodel()
 #standard:
 a = 0.1 #height/width of beam
 b = a
@@ -142,7 +142,7 @@ if True: #now import mesh as mechanical model to EXUDYN
             
         print("compute HCB modes... ")
         start_time = time.time()
-        fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+        fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                       nEigenModes=nModes, 
                                       useSparseSolver=True,
                                       computationMode = HCBstaticModeSelection.RBE2)

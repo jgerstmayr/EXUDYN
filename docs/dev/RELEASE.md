@@ -51,7 +51,7 @@ upload touch a remote; each push to GitHub needs the 2FA.
    python -c "import sys; sys.path[:0]=['tools/exudev','tools']; import commands; commands.WriteReleaseNotes()"
    ```
    `exudev release --tag` does this too, together with the local build of every Windows wheel, both test
-   suites per version, the performance tests, the examples and the Linux wheels in Docker. It is the local
+   suites per version (the C++ exports of the test models compiled, `--compile-exports`), the performance tests, the examples and the Linux wheels in Docker. It is the local
    check of a release; the published wheels are the ones of GitHub CI, which builds and tests all four
    platforms from the tagged commit.
 5. The tag, with the release notes as its message:

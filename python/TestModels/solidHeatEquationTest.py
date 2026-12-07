@@ -22,7 +22,7 @@
 
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidTetrahedraFromFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
@@ -52,7 +52,7 @@ def Bar(order, divisions, initialTemperature, expansion=0., **parameters):
     """a bar of tetrahedra with the heat equation; returns mbs, fem, the object, its nodes and its temperature node"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[divisions, 1, 1], meshOrder=order)
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, Material(expansion), initialTemperature=initialTemperature, **parameters)
     nTemperature = mbs.GetObjectParameter(oMesh, 'temperatureNodeNumber')
@@ -91,7 +91,7 @@ def Mode(x):
 #the amplitude of the mode converges with the mesh along the bar; the lumped heat capacity adds a small variation over
 #the cross-section of one element, which decays and converges with the mesh over the cross-section
 for (order, divisions) in [(1, 16), (2, 8)]:
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[divisions, 1, 1], meshOrder=order)
     x = fem.GetNodePositionsAsArray()[:, 0]
     (SC, mbs, fem, oMesh, nodes, nTemperature) = Bar(order, divisions, T0 + amplitude*Mode(x))
@@ -122,7 +122,7 @@ Check(error < 1e-10, 'the uniform heating by the heat source')
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(3) the steady state with convection at both ends, and the thermal expansion of the bar, TET10, linearKinematics
 Ta0, TaL, hc = 400., 300., 500.
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[4, 1, 1], meshOrder=2)
 faces = np.vstack([fem.GetSolidElementFaces(fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])),
                    fem.GetSolidElementFaces(fem.GetNodesInPlane([L, 0, 0], [1, 0, 0]))])
@@ -157,7 +157,7 @@ Check(abs(elongation - elongationExact) < 1e-12*L, 'the elongation by the comput
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(4) the Jacobians at a deformed state against the numerical differentiation of the system
 def Jacobian(order, linear, numerical):
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[2, 1, 1], meshOrder=order)
     positions = fem.GetNodePositionsAsArray()
     temperatures = Tref + 50*positions[:, 0] + 200*positions[:, 1]
@@ -197,7 +197,7 @@ for (order, linear) in [(1, False), (2, False), (2, True)]:
 #(5) a coupled dynamic run on 4 threads equal to 1 thread, the mesh in several tasks
 results = []
 for threads in [1, 4]:
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[8, 1, 1], meshOrder=1)
     x = fem.GetNodePositionsAsArray()[:, 0]
     (SC, mbs, fem, oMesh, nodes, nTemperature) = Bar(1, 8, Tref + 100*x, expansion=alpha, elementsPerTask=8)

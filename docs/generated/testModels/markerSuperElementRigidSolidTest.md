@@ -31,7 +31,7 @@ You can view and download this file on Github: [markerSuperElementRigidSolidTest
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath
 import numpy as np
@@ -57,7 +57,7 @@ def Cantilever(phi, mode, storeSolution=False):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     material = mbs.AddMaterial(MaterialSolidBasic(youngsModulus=E, poissonsRatio=0.))
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=divisions, meshOrder=2, position=[0, -h/2, -h/2])
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, material)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))

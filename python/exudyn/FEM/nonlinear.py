@@ -41,10 +41,10 @@ def CreateSolidFEM(mbs, fem, material, elementSet=None, nodeNumbers=None, color=
 
     Args:
         mbs: the system to which the nodes and the object are added
-        fem: the FEMinterface with the mesh
+        fem: the FEMmodel with the mesh
         material: the material: its number in mbs (of mbs.AddMaterial), or a material item or its dict, e.g.
             MaterialSolidBasic(...), which is added to mbs
-        elementSet: None for all elements, or the name or the index of an element set (FEMinterface.GetSolidElements);
+        elementSet: None for all elements, or the name or the index of an element set (FEMmodel.GetSolidElements);
             several element sets, e.g. of several materials, are several objects on the same nodes
         nodeNumbers: None: a NodePoint is added for every node of the mesh; or the node list a former call returned, so
             that the objects share their nodes
@@ -59,7 +59,7 @@ def CreateSolidFEM(mbs, fem, material, elementSet=None, nodeNumbers=None, color=
 
     Example:
         from exudyn.FEM.nonlinear import CreateSolidFEM
-        fem = FEMinterface()
+        fem = FEMmodel()
         fem.ImportMeshFromNGsolve(mesh, meshOrder=2)
         steel = mbs.AddMaterial(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
         [oMesh, nodes] = CreateSolidFEM(mbs, fem, steel)

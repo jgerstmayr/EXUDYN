@@ -10,7 +10,7 @@
 #                               exudyn.special.*
 #             enum values       definitions/enumTypes.py, EnumValue(..., deprecated=Deprecated(...)); it warns
 #                               through deprecatedValues of each item parameter of its type
-#             the library       python/exudyn, @Deprecated(since, expires, use) and
+#             the library       python/exudyn, @Deprecated(since, expires, use) of a function or a class and
 #                               DeprecatedArgument(name, since, expires, use) (exudyn.misc.deprecation)
 #           Nothing is imported from python/exudyn: the library is parsed. Collect() gives the list,
 #           Problems() what is inconsistent - a deprecation said in a text but not declared, a warning
@@ -175,7 +175,7 @@ def LibraryDeclarations():
         moduleName = _ModuleName(fileName)
         where = os.path.relpath(fileName, repositoryRoot).replace(os.sep, '/')
         for node in ast.walk(tree):
-            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 continue
             for decorator in node.decorator_list:
                 if isinstance(decorator, ast.Call) and getattr(decorator.func, 'id', '') == 'Deprecated':
@@ -183,6 +183,8 @@ def LibraryDeclarations():
                     found.append((Entry('library', moduleName + '.' + node.name, where + ':' + str(node.lineno),
                                         since=since, expires=expires, use=use), 'function', node.name, '', None))
                     found[-1][0]['functionLine'] = node.lineno
+            if isinstance(node, ast.ClassDef):
+                continue #a deprecated class; the arguments are found in its methods
             for inner in ast.walk(node):
                 if isinstance(inner, ast.Call) and getattr(inner.func, 'id', '') == 'DeprecatedArgument':
                     argument = _Literal(inner.args[0]) if inner.args else None
@@ -250,9 +252,13 @@ def Problems():
         where = os.path.relpath(fileName, repositoryRoot).replace(os.sep, '/')
         tree = ast.parse(io.open(fileName, encoding='utf-8').read(), filename=fileName)
         for node in ast.walk(tree):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and not node.name.startswith('_'):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not node.name.startswith('_'):
                 says = _SaysDeprecated(ast.get_docstring(node))
                 isDeclared = (where, node.name) in declared
+                if isinstance(node, ast.ClassDef) and not isDeclared: #a class may be declared by its constructor
+                    isDeclared = any(isinstance(item, ast.FunctionDef) and item.name == '__init__'
+                                     and any(getattr(getattr(d, 'func', None), 'id', '') == 'Deprecated' for d in item.decorator_list)
+                                     for item in node.body)
                 if says and not isDeclared:
                     problems.append(where + ':' + str(node.lineno) + ': ' + node.name + ' says DEPRECATED in its '
                                     'docstring, but is not declared with @Deprecated(since, expires, use)')

@@ -170,7 +170,7 @@ definitions.append(ItemKindDefinition(
     |---|---|---|
     | `ObjectGenericODE2` | the coordinates of its nodes | a linear or nonlinear system of second order equations: mass, damping and stiffness matrices, user functions |
     | `ObjectFFRF` | a rigid body node and the nodes of the mesh | a flexible body in the floating frame of reference formulation, with all mesh coordinates |
-    | `ObjectFFRFreducedOrder` | a rigid body node and a `NodeGenericODE2` of modal coordinates | the same, reduced to a few modes: the flexible body of choice, imported with `FEMinterface` |
+    | `ObjectFFRFreducedOrder` | a rigid body node and a `NodeGenericODE2` of modal coordinates | the same, reduced to a few modes: the flexible body of choice, imported with `FEMmodel` |
     | `ObjectKinematicTree` | a `NodeGenericODE2` of joint coordinates | an open tree of rigid links in minimal coordinates, e.g. a serial robot |
 
     ## Mesh nodes

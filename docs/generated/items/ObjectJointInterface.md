@@ -88,7 +88,7 @@ equations; marker 1 gets the opposite.
 Equal amplitudes make the displacements of the two interfaces equal in the space of the fields, in the inner product
 weighted by the node weights - a weak, mortar-like equality, not one per node, which would over-constrain the reduced
 bodies. Both markers with fields must have the same number of fields on the same parametrization of the interface,
-as FEMinterface.GetInterface gives them for the two sides of a cut with the same nodes.
+as FEMmodel.GetInterface gives them for the two sides of a cut with the same nodes.
 
 ### Use
 

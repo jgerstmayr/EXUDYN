@@ -76,7 +76,7 @@ $$
 $$
 
 with the in-plane axes $\ev_1$, $\ev_2$ and the length $L_I$ of the interface (`interfaceAxes`, `interfaceLength`
-of the marker, from FEMinterface.GetInterface); between two rigid markers $\ev_1$, $\ev_2$ are the x and y axes of
+of the marker, from FEMmodel.GetInterface); between two rigid markers $\ev_1$, $\ev_2$ are the x and y axes of
 marker 0 and $L_I = 1$. The two markers coincide in the reference configuration, as for the cut of a body. On
 side $s$, with the position $\pv_s$, the rotation $\Rot_s$ and the field amplitudes $\av_s$ of its marker and the
 fields $\tPhi_s(u, v)$, polynomials in $u$, $v$ (`interfaceFieldCoefficients` of the marker; none for a rigid

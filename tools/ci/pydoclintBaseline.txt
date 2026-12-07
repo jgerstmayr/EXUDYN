@@ -46,14 +46,14 @@ python/exudyn/FEM/CMS.py
     DOC104: Method `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrderWithUserFunctions`: Arguments are the same in the docstring and the function signature, but are in a different order.
     DOC201: Method `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrderWithUserFunctions` does not have a return section in docstring
     DOC202: Method `_CMSMixin.ComputeEigenmodes` has a return section in docstring, but there are no return statements or annotations
-    DOC202: Method `_CMSMixin.ComputeEigenModesWithBoundaryNodes` has a return section in docstring, but there are no return statements or annotations
+    DOC202: Method `_CMSMixin.ComputeEigenmodesWithBoundaryNodes` has a return section in docstring, but there are no return statements or annotations
     DOC202: Method `_CMSMixin.ComputeHurtyCraigBamptonModes` has a return section in docstring, but there are no return statements or annotations
 --------------------
 python/exudyn/FEM/FEMcore.py
-    DOC202: Method `FEMinterface.SaveToFile` has a return section in docstring, but there are no return statements or annotations
-    DOC201: Method `FEMinterface.GetNodePositionsAsArray` does not have a return section in docstring
-    DOC101: Method `FEMinterface.CreateLinearFEMObjectGenericODE2`: Docstring contains fewer arguments than in function signature.
-    DOC103: Method `FEMinterface.CreateLinearFEMObjectGenericODE2`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [color: ].
+    DOC202: Method `FEMmodel.SaveToFile` has a return section in docstring, but there are no return statements or annotations
+    DOC201: Method `FEMmodel.GetNodePositionsAsArray` does not have a return section in docstring
+    DOC101: Method `FEMmodel.CreateLinearFEMObjectGenericODE2`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `FEMmodel.CreateLinearFEMObjectGenericODE2`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [color: ].
 --------------------
 python/exudyn/FEM/FFRF.py
     DOC101: Method `ObjectFFRFinterface.AddObjectFFRF`: Docstring contains fewer arguments than in function signature.
@@ -66,8 +66,8 @@ python/exudyn/FEM/importers.py
     DOC001: Function/method `ReadElementsFromAnsysTxt`: Potential formatting errors in docstring. Error message: Expected a colon in 'fileName (file name ending must be .txt!)'. (Note: DOC001 could trigger other unrelated violations under this function/method too. Please fix the docstring formatting first.)
 --------------------
 python/exudyn/FEM/mesh.py
-    DOC101: Method `_MeshMixin.GetNodesInCube`: Docstring contains fewer arguments than in function signature.
-    DOC103: Method `_MeshMixin.GetNodesInCube`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [pMax: , pMin: ].
+    DOC101: Method `_MeshMixin.GetNodesInBox`: Docstring contains fewer arguments than in function signature.
+    DOC103: Method `_MeshMixin.GetNodesInBox`: Docstring arguments are different from function arguments. (Or could be other formatting issues: https://jsh9.github.io/pydoclint/violation_codes.html#notes-on-doc103 ). Arguments in the function signature but not in the docstring: [pMax: , pMin: ].
 --------------------
 python/exudyn/FEM/ngsolveInterface.py
     DOC101: Method `_NGsolveMixin.CreateNGsolveBoundaryNodeSets`: Docstring contains fewer arguments than in function signature.

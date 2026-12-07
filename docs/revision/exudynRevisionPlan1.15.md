@@ -78,8 +78,8 @@ and is open. **Open steps** and the **groups** table are generated - never edit 
 The title of each says what it does; the sentence after it, why it comes now. The small single steps come first, so
 that they are cleaned up.
 
-1. **The proposed decisions of the FEM design** (FEMredesign.md, section 8; RG15.3): P1-P11 of the merged note, then
-   the sub-steps of tier 1, the linear CMS chain.
+1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.3): sub-step 0 (FEMmodel) is done;
+   then L5, L2, L6, L1 in the decided order.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 
@@ -223,6 +223,12 @@ As revision2026c step RG1.7.
 ### **OPEN_RG1.12** The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
 
 docs/dev/RELEASE.md and docs/dev/GUI_MANUAL_CHECK.md; the name of 1.15 is planned in releases.json (Pastorius). The logs of the release (test suites of every platform, both modules, the performance tests, the examples) as for 1.14.6. From the cleanup review of RG2: #3925 (the release run compiles the C++ export of symbolicSystemExportTest) and #3926 (UnresolvedOnLinuxFastModule and the macOS entry of objectFFRFreducedOrderTest re-measured by the runs of the release).
+
+#### **CLOSED_RG1.12.1** The release run compiles the C++ export of symbolicSystemExportTest
+
+#3925, from the cleanup review of RG2.
+
+Done 2026-12-07: exudev release (build --complete with the release checks) passes --compile-exports to the suites of the default module; RELEASE.md says so. [log](exudynRevisionLog1.15.md#rg1-12-1)
 
 ### **OPEN_RG1.13** The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 
@@ -1241,7 +1247,7 @@ Done 2026-12-05: the default, constrainODE1Coordinates=True, failed on ODE1 equa
 
 ### **OPEN_RG15.3** The open items of exudyn.FEM in docs/dev/design/FEMredesign.md, proposed to the maintainer in an order
 
-FEMredesign.md, tiers 1 and 2 (sections 2 and 3, work packages L1-L11 and S1-S6): the linear CMS chain first (maintainer 2026-12-05), then the mesh sources, ties and the free-interface bases with the mean-axis frame (S5). The matrices are the seam of the three paths, NGsolve a backend (section 1). 2026-12-05: nonlinearFFRF.md merged into FEMredesign.md, checked against the code, with a triage and the proposed decisions P1-P11 (section 8). Sub-steps after the decisions. 2026-12-07: the order of twelve sub-steps of tiers 1 and 2 proposed (FEMredesign.md section 7, small foundations first: L5, L2, L6, L1, L3, L9, L7, L10, then S1/S2, S3, S4, S6; S5 after P5 of RG16.14); the note checked against the code again. Maintainer 2026-12-07: FEMinterface deprecated as a whole - the new class FEMmodel, FEMinterface its subclass with the old signatures in one file, removed in 2031 (L0, the new sub-step 0; L10 and P3 merged into it); deprecations last four years (D20). Maintainer 2026-12-07: P1-P4 decided (P4: one place for the sparse linear algebra of exudyn.FEM, FEM/linearAlgebra.py, from L1 on) and the order of the sub-steps 0-11; methods for larger systems require scipy, the dense path is that of the tests. Next: sub-step 0, FEMmodel.
+FEMredesign.md, tiers 1 and 2 (sections 2 and 3, work packages L1-L11 and S1-S6): the linear CMS chain first (maintainer 2026-12-05), then the mesh sources, ties and the free-interface bases with the mean-axis frame (S5). The matrices are the seam of the three paths, NGsolve a backend (section 1). 2026-12-05: nonlinearFFRF.md merged into FEMredesign.md, checked against the code, with a triage and the proposed decisions P1-P11 (section 8). Sub-steps after the decisions. 2026-12-07: the order of twelve sub-steps of tiers 1 and 2 proposed (FEMredesign.md section 7, small foundations first: L5, L2, L6, L1, L3, L9, L7, L10, then S1/S2, S3, S4, S6; S5 after P5 of RG16.14); the note checked against the code again. Maintainer 2026-12-07: FEMinterface deprecated as a whole - the new class FEMmodel, FEMinterface its subclass with the old signatures in one file, removed in 2031 (L0, the new sub-step 0; L10 and P3 merged into it); deprecations last four years (D20). Maintainer 2026-12-07: P1-P4 decided (P4: one place for the sparse linear algebra of exudyn.FEM, FEM/linearAlgebra.py, from L1 on) and the order of the sub-steps 0-11; methods for larger systems require scipy, the dense path is that of the tests. Sub-step 0 done 2026-12-07 (RG15.3.3). Next: sub-step 1, L5 (the data of the FEMmodel).
 
 #### **CLOSED_RG15.3.1** ComputeHurtyCraigBamptonModes with noStaticModes
 
@@ -1254,6 +1260,12 @@ Done 2026-12-05: noStaticModes gives the eigen modes of the inner nodes with the
 #3914, found while checking FEMredesign.md (section 0); Maintainer 2026-12-05: raise it.
 
 Done 2026-12-05: fem.interfaces in GetDictionary, SaveToFile and LoadFromFile (NPZ, PKL, HDF5), optional for the files of older versions; hurtyCraigBamptonModesTest.py. [log](exudynRevisionLog1.15.md#rg15-3-1)
+
+#### **CLOSED_RG15.3.3** Sub-step 0: the class FEMmodel; FEMinterface its deprecated subclass with the earlier signatures
+
+#3929, FEMredesign.md L0 (maintainer 2026-12-07: B2, the name FEMmodel, four years; a deprecation is tested in a test model until it is removed).
+
+Done 2026-12-07: FEMmodel with interfaces, nEigenModes and verbose, GetNodesInBox, ComputeEigenmodesWithBoundaryNodes; FEM/legacy.py with FEMinterface, removed in 2031; @Deprecated for classes; the models, examples, notebooks, item descriptions and manual on FEMmodel; femInterfaceLegacyTest.py. [log](exudynRevisionLog1.15.md#rg15-3-3)
 
 ### **CLOSED_RG15.4** Craig-Bampton modes and MarkerSuperElementRigid: interface nodes on a line, one node, or in two interfaces raise errors naming the interface
 

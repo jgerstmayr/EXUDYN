@@ -19,7 +19,7 @@
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
 from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 from exudyn import cMath
@@ -34,7 +34,7 @@ forceEnd = [0, 0, 20.]   #on the end face, bends the beam about y
 forceTop = [0, 0, -40.]  #on the strip of the top face, normal to it
 material = MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu)
 
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=divisions, meshOrder=2, position=[0, -h/2, -h/2])
 fem.ComputeMassAndStiffnessMatrices(material)
 positions = fem.nodes['Position']
@@ -57,8 +57,8 @@ testResult = 0.
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #RBE2: a shared node cannot follow two rigid motions
 try:
-    fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[f[0] for f in faces], nEigenModes=0, useSparseSolver=True,
-                                      computationMode=HCBstaticModeSelection.RBE2, boundaryNodesWeights=[f[1] for f in faces])
+    fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(f[0], f[1]) for f in faces], nEigenModes=0, useSparseSolver=True,
+                                      computationMode=HCBstaticModeSelection.RBE2)
     exu.Print('ERROR: RBE2 accepted interfaces that share nodes')
 except ValueError as error:
     exu.Print('RBE2:', str(error)[:150], '...')
@@ -66,8 +66,8 @@ except ValueError as error:
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #RBE3: the static modes fulfil the averages of every interface
-fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[f[0] for f in faces], nEigenModes=nEigenModes, useSparseSolver=True,
-                                  computationMode=HCBstaticModeSelection.RBE3, boundaryNodesWeights=[f[1] for f in faces])
+fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(f[0], f[1]) for f in faces], nEigenModes=nEigenModes, useSparseSolver=True,
+                                  computationMode=HCBstaticModeSelection.RBE3)
 modes = fem.modeBasis['matrix']
 exu.Print('modes:', modes.shape[1], ', lowest eigen frequencies (Hz):', np.round(fem.GetEigenFrequenciesHz()[:3], 3))
 

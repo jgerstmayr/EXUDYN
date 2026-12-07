@@ -46,7 +46,7 @@ fileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-fem = FEMinterface()
+fem = FEMmodel()
 #standard:
 a = 0.1     #half height/width of beam
 b = a
@@ -134,7 +134,7 @@ weightsLeftPlane = fem.GetNodeWeightsFromSurfaceAreas(nodesLeftPlane)
 
 boundaryList = [nodesLeftPlane] 
 
-fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                               nEigenModes=nModes, 
                               useSparseSolver=True,
                               computationMode = HCBstaticModeSelection.RBE2)

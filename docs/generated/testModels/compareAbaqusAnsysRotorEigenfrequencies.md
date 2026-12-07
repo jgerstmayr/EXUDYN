@@ -51,7 +51,7 @@ for testNumber in range(2):
     if testNumber == 1:
         useSparseSolverRoutine = True
     
-    fem = FEMinterface()
+    fem = FEMmodel()
     #exu.Print("read matrices ...")
     fem.ReadMassMatrixFromAnsys(fileName=testDataDir + 'rotorAnsysMassMatrixSparse.txt', 
                                 dofMappingVectorFile=testDataDir + 'rotorAnsysMatrixDofMappingVector.txt')
@@ -81,7 +81,7 @@ for testNumber in range(2):
     ###############################################################################
     
     #read finite element model
-    fem = FEMinterface()
+    fem = FEMmodel()
     #exu.Print("read matrices ...")
     fem.ReadMassMatrixFromAbaqus(fileName=testDataDir + 'rotorDiscTestMASS1.mtx')
     fem.ReadStiffnessMatrixFromAbaqus(fileName=testDataDir + 'rotorDiscTestSTIF1.mtx')

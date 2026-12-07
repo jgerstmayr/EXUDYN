@@ -4014,7 +4014,7 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
     Args:
         mbs: the MainSystem to which the FFRF reduced order object and the SuperElementRigid markers are added
         name: name of the FFRF reduced order object; used to name the created SuperElementRigid markers (name + ':' + boundaryName), the rigid body node ('NodeRigidBody:' + name), and the generic ODE2 node ('NodeGeneric:' + name); if no name is available, set name=None
-        femInterface: an instance of EXUDYN's FEMinterface class; this instance must hold at least a position-based mesh and eigenmodes of the system (for model reduction); usually, also boundaries named [boundaryName0, boundaryName1, ...] are defined within the femInterface; if no boundaries are defined, no SuperElementRigid markers are added
+        femInterface: a FEMmodel; this instance must hold at least a position-based mesh and eigenmodes of the system (for model reduction); usually, also boundaries named [boundaryName0, boundaryName1, ...] are defined within the femInterface; if no boundaries are defined, no SuperElementRigid markers are added
         referencePosition: reference position of the floating frame (i.e. of the rigid body node) (always a 3D vector)
         initialVelocity: initial velocity of the floating frame (i.e. of the rigid body node) (always a 3D vector)
         referenceRotationMatrix: reference rotation matrix for the floating frame (i.e. of the rigid body node) (always a 3D matrix)
@@ -4047,17 +4047,13 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
         cuboid.name = 'steel'
         geo = occ.OCCGeometry(cuboid)
         mesh = ngs.Mesh(geo.GenerateMesh(maxh=0.05))
-        cuboidFemInterface = FEMinterface()
-        cuboidFemInterface.ImportMeshFromNGsolve(mesh=mesh,
-                                                 materials=materials,
-                                                 boundaryNamesList=boundaryNamesList,
-                                                 meshOrder=1)
-        [boundaryNodesList, boundaryWeightsList] = cuboidFemInterface.GetBoundaryNodeSetsAsLists()
-        cuboidFemInterface.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryNodesList,
-                                                         nEigenModes=6,
-                                                         boundaryNodesWeights=boundaryWeightsList)
-        createFFRFObjectDict = mbs.CreateFFRFReducedOrderObject(name='cuboid',
-                                                                femInterface=cuboidFemInterface)
+        fem = FEMmodel()
+        fem.ImportMeshFromNGsolve(mesh=mesh, materials=materials, boundaryNamesList=boundaryNamesList, meshOrder=1)
+        [boundaryNodesList, boundaryWeightsList] = fem.GetBoundaryNodeSetsAsLists()
+        fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(nodes, weights) for (nodes, weights)
+                                                      in zip(boundaryNodesList, boundaryWeightsList)],
+                                          nEigenModes=6)
+        createFFRFObjectDict = mbs.CreateFFRFReducedOrderObject(name='cuboid', femInterface=fem)
         mboundary0 = createFFRFObjectDict['cuboid:boundary0']
         mboundary1 = createFFRFObjectDict['cuboid:boundary1']
         mbs.Assemble()
@@ -4067,7 +4063,7 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
         SC.visualizationSettings.nodes.show = False
         mbs.SolveDynamic(simulationSettings)
     """
-    from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface
+    from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface
     where = 'MainSystem.CreateFFRFReducedOrderObject(...)'
     errStr = 'ERROR in ' + where + ': '
     # check all the received arguments
@@ -4080,8 +4076,8 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
             nameInvalid = True
         if nameInvalid:
             raise ValueError(errStr + 'Name must be a non-empty string or "None".')
-        if not isinstance(femInterface, FEMinterface):
-            RaiseTypeError(where=where, argumentName='femInterface', received=femInterface, expectedType='FEMinterface')
+        if not isinstance(femInterface, FEMmodel):
+            RaiseTypeError(where=where, argumentName='femInterface', received=femInterface, expectedType='FEMmodel')
         # cms object parameters
         nodeType = StrNodeType2NodeType(rigidBodyNodeType) if isinstance(rigidBodyNodeType, str) else rigidBodyNodeType # gives error if not convertible
         if nodeType not in [exu.NodeType.RotationEulerParameters, exu.NodeType.RotationRxyz, exu.NodeType.RotationRotationVector]:

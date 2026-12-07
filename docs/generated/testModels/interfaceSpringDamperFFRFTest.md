@@ -28,7 +28,7 @@ You can view and download this file on Github: [interfaceSpringDamperFFRFTest.py
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
 from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 from exudyn import cMath
@@ -51,7 +51,7 @@ fields = 3                           #the degree of the interface fields of Flex
 def CProfile(length, cellsX, x0=0.):
     """a C profile along x, open towards +y: the web y in [0, t], z in [0, 4t], the flanges z in [0, t] and [3t, 4t],
     y in [0, 3t]; the block mesh of Tet10 without the cells of the opening"""
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[length, 3*t, 4*t], divisions=[cellsX, 3, 4], meshOrder=2, position=[x0, 0, 0])
     elements = fem.elements[0]['Tet10']
     positions = fem.GetNodePositionsAsArray()
@@ -127,8 +127,7 @@ def Reduced(moment, cut, mode=HCBstaticModeSelection.FlexibleIE, dynamic=False):
         fem = CProfile(L, cells)
         Clamped(fem)
         end = fem.GetNodesInPlane([L, 0, 0], [1, 0, 0])
-        fem.ComputeHurtyCraigBamptonModes([end], nEigenModes, computationMode=mode, excludeRigidBodyMotion=False,
-                                          boundaryNodesWeights=[fem.GetNodeWeightsFromSurfaceAreas(end)], interfaceFields=interfaceFields)
+        fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(end, fem.GetNodeWeightsFromSurfaceAreas(end))], nEigenModes, computationMode=mode, excludeRigidBodyMotion=False, interfaceFields=interfaceFields)
         body = ObjectFFRFreducedOrderInterface(fem).AddObjectFFRFreducedOrder(mbs)
         FixFrame(mbs, body)
         (femEnd, bodyEnd) = (fem, body)
@@ -136,15 +135,13 @@ def Reduced(moment, cut, mode=HCBstaticModeSelection.FlexibleIE, dynamic=False):
         femA = CProfile(L/2, cells//2)
         Clamped(femA)
         cutA = femA.GetNodesInPlane([L/2, 0, 0], [1, 0, 0])
-        femA.ComputeHurtyCraigBamptonModes([cutA], nEigenModes, computationMode=mode, excludeRigidBodyMotion=False,
-                                           boundaryNodesWeights=[femA.GetNodeWeightsFromSurfaceAreas(cutA)], interfaceFields=interfaceFields)
+        femA.ComputeHurtyCraigBamptonModes([femA.GetInterface(cutA, femA.GetNodeWeightsFromSurfaceAreas(cutA))], nEigenModes, computationMode=mode, excludeRigidBodyMotion=False, interfaceFields=interfaceFields)
         bodyA = ObjectFFRFreducedOrderInterface(femA).AddObjectFFRFreducedOrder(mbs)
         FixFrame(mbs, bodyA)
         femB = CProfile(L/2, cells//2, x0=L/2)
         femB.ComputeMassAndStiffnessMatrices(material)
         (cutB, endB) = (femB.GetNodesInPlane([L/2, 0, 0], [1, 0, 0]), femB.GetNodesInPlane([L, 0, 0], [1, 0, 0]))
-        femB.ComputeHurtyCraigBamptonModes([cutB, endB], nEigenModes, computationMode=mode, interfaceFields=interfaceFields,
-                                           boundaryNodesWeights=[femB.GetNodeWeightsFromSurfaceAreas(cutB), femB.GetNodeWeightsFromSurfaceAreas(endB)])
+        femB.ComputeHurtyCraigBamptonModes([femB.GetInterface(cutB, femB.GetNodeWeightsFromSurfaceAreas(cutB)), femB.GetInterface(endB, femB.GetNodeWeightsFromSurfaceAreas(endB))], nEigenModes, computationMode=mode, interfaceFields=interfaceFields)
         bodyB = ObjectFFRFreducedOrderInterface(femB).AddObjectFFRFreducedOrder(mbs)
         markers = []
         for (fem, body, nodes) in [(femA, bodyA, cutA), (femB, bodyB, cutB)]:
@@ -180,8 +177,7 @@ def ReducedAndSolid(moment):
     femA = CProfile(L/2, cells//2)
     Clamped(femA)
     cutA = femA.GetNodesInPlane([L/2, 0, 0], [1, 0, 0])
-    femA.ComputeHurtyCraigBamptonModes([cutA], nEigenModes, computationMode=HCBstaticModeSelection.FlexibleIE, excludeRigidBodyMotion=False,
-                                       boundaryNodesWeights=[femA.GetNodeWeightsFromSurfaceAreas(cutA)], interfaceFields=fields)
+    femA.ComputeHurtyCraigBamptonModes([femA.GetInterface(cutA, femA.GetNodeWeightsFromSurfaceAreas(cutA))], nEigenModes, computationMode=HCBstaticModeSelection.FlexibleIE, excludeRigidBodyMotion=False, interfaceFields=fields)
     bodyA = ObjectFFRFreducedOrderInterface(femA).AddObjectFFRFreducedOrder(mbs)
     FixFrame(mbs, bodyA)
     femB = CProfile(L/2, cells//2, x0=L/2)

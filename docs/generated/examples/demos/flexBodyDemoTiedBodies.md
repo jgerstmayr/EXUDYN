@@ -30,7 +30,7 @@ You can view and download this file on Github: [flexBodyDemoTiedBodies.py](https
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath
 import numpy as np
@@ -58,7 +58,7 @@ def BoxPiece(x0):
     """a piece of the bar from x0 to x0 + L, the box section centered on the x axis: the block mesh of TET10 without
     the cells of the hollow; the reduced pieces have their frames at the hinge [0, 0, z0]"""
     n = int(round(a/t))
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[L, a, a], divisions=[cellsX, n, n], meshOrder=2, position=[x0, -0.5*a, -0.5*a])
     elements = fem.elements[0]['Tet10']
     positions = fem.GetNodePositionsAsArray()
@@ -95,9 +95,8 @@ def Reduced(x0, interfaces, color):
         springs[dofs] = 1e4*aluminium.youngsModulus*t
         fem.stiffnessMatrix = fem.stiffnessMatrix + sparse.diags(springs)
     faces = [Face(fem, x) for x in interfaces]
-    fem.ComputeHurtyCraigBamptonModes(faces, nEigenModes, computationMode=FlexibleIE, interfaceFields=fields,
-                                      excludeRigidBodyMotion=(x0 != 0),
-                                      boundaryNodesWeights=[fem.GetNodeWeightsFromSurfaceAreas(f) for f in faces])
+    fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(f, fem.GetNodeWeightsFromSurfaceAreas(f)) for f in faces], nEigenModes, computationMode=FlexibleIE, interfaceFields=fields,
+                                      excludeRigidBodyMotion=(x0 != 0))
     fem.ComputePostProcessingModes(aluminium)
     body = ObjectFFRFreducedOrderInterface(fem).AddObjectFFRFreducedOrder(mbs, positionRef=[0, 0, z0], gravity=g, color=color)
     return (body, fem)

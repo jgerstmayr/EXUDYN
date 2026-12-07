@@ -6,7 +6,7 @@
 (sec-item-markersuperelementinterface)=
 # MarkerSuperElementInterface
 
-An interface of a mesh on ObjectFFRFreducedOrder, ObjectSolidFEM or ObjectGenericODE2: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceSpringDamper, which joins two interfaces with their deformation. The fields come from FEMinterface.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
+An interface of a mesh on ObjectFFRFreducedOrder, ObjectSolidFEM or ObjectGenericODE2: the pose of a MarkerSuperElementRigid on its mesh nodes plus the amplitudes of polynomial fields of the interface - its in-plane stretch and shear, its warping, the bending of its cross-section -, for ObjectConnectorInterfaceSpringDamper, which joins two interfaces with their deformation. The fields come from FEMmodel.GetInterface, which also computes the modes of the interface elements FlexibleIE and PolynomialIE of ComputeHurtyCraigBamptonModes.
 
 ## Interface
 
@@ -21,7 +21,7 @@ The parameters of the item; in a dictionary, its type is 'SuperElementInterface'
 |---|---|---|---|---|
 | **name** | String |  | '' | marker's unique name |
 | **bodyNumber** | ObjectIndex |  | invalid (-1) | (symbol: $n_b$) the ObjectFFRFreducedOrder, ObjectSolidFEM or ObjectGenericODE2 to which the marker is attached |
-| **meshNodeNumbers** | ArrayIndex |  | [] | (symbol: $[k_0,\,\ldots,\,k_{n_m-1}]\tp$) the $n_m$ mesh nodes of the interface, e.g. interface['nodes'] of FEMinterface.GetInterface |
+| **meshNodeNumbers** | ArrayIndex |  | [] | (symbol: $[k_0,\,\ldots,\,k_{n_m-1}]\tp$) the $n_m$ mesh nodes of the interface, e.g. interface['nodes'] of FEMmodel.GetInterface |
 | **weightingFactors** | Vector |  | [] | (symbol: $[w_{0},\,\ldots,\,w_{n_m-1}]\tp$) the weights of the mesh nodes, with the sum 1, e.g. interface['weights'] |
 | **interfaceFields** | NumpyMatrix |  | [] | (symbol: $[\tPhi_0,\,\ldots,\,\tPhi_{k-1}]$) the $k$ fields of the interface as columns, $3 n_m$ rows - x, y, z of each mesh node in the body frame -, e.g. interface['fields']; no columns: the marker gives no amplitudes |
 | **interfaceFieldCoefficients** | NumpyMatrix |  | [] | the fields as polynomials in the coordinates $(u, v)$ of the interface, $3k$ rows - row $3j + c$ the component $c$ of field $j$ in the body frame - and a column per monomial $u^a v^{e-a}$, $e = 0, \ldots, d$, $a = e, \ldots, 0$, e.g. interface['coefficients']; for ObjectConnectorInterfaceSpringDamper, which evaluates the fields between the nodes |
@@ -56,7 +56,7 @@ a_j = \sum_i w_i\, \tPhi_j^{(i)} \cdot \LU{b}{\uv^{(i)}} , \quad j = 0, \ldots, 
 $$
 
 with the field values $\tPhi_j^{(i)}$ of `interfaceFields`. With fields orthonormal to the rigid motions in the
-inner product weighted by $w_i$, as FEMinterface.GetInterface computes them, the amplitudes do not see a rigid
+inner product weighted by $w_i$, as FEMmodel.GetInterface computes them, the amplitudes do not see a rigid
 motion of the interface. On ObjectFFRFreducedOrder, $\LU{b}{\uv^{(i)}} = \tPsi^{(i)} \qv_m$ with the modal
 coordinates $\qv_m$, so that $\av = \Am \qv_m$ with a constant matrix $\Am$, computed at Assemble; their Jacobian
 by the coordinates of the body has $\Am$ in the columns of the modal coordinates and zeros in those of the rigid
@@ -74,7 +74,7 @@ With `interfaceLength` $L_I > 0$, the marker knows the coordinates $(u, v)$ of t
 axes $\ev_1$, $\ev_2$ of `interfaceAxes` from the weighted center of its nodes, over $L_I$; with
 `interfaceFieldCoefficients`, its fields are polynomials in them,
 $\tPhi_j(u, v) = \sum_{a + b \le d} \cv_{j,ab}\, u^a v^b$, which ObjectConnectorInterfaceSpringDamper evaluates
-at any integration point. FEMinterface.GetInterface gives the axes, the length and the coefficients, the
+at any integration point. FEMmodel.GetInterface gives the axes, the length and the coefficients, the
 least-squares fit of the fields at the nodes, exact for a plane interface.
 
 ### What it is for
@@ -90,9 +90,9 @@ and ObjectConnectorCoordinateVector its amplitudes.
 
 
 ```python
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
 #a block of tetrahedra reduced with a flexible interface element at each end
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.2], divisions=[4, 1, 1])
 fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=1000, youngsModulus=1e6, poissonsRatio=0.3))
 ends = [fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]), fem.GetNodesInPlane([1, 0, 0], [1, 0, 0])]

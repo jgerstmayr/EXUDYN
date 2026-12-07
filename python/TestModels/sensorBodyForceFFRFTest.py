@@ -24,7 +24,7 @@
 import os
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface
 from exudyn import cMath
 import numpy as np
 
@@ -35,13 +35,13 @@ OVT = exu.OutputVariableType
 (g, L, a, nModes) = (9.81, 1., 0.1, 4)
 
 #the beam of length L along x, cross section 2a x 2a, the midpoint of its left face at the origin
-fem = FEMinterface()
+fem = FEMmodel()
 fem.LoadFromFile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'netgenTestMesh'), mode='NPZ')
 nodesLeft = fem.GetNodesInPlane([0, 0, 0], [-1, 0, 0])
 weightsLeft = fem.GetNodeWeightsFromSurfaceAreas(nodesLeft)
 nTip = fem.GetNodeAtPoint([L, -a, -a])
 #the dense solver, as the sparse one starts from a random vector
-fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[nodesLeft], nEigenModes=nModes, useSparseSolver=False, boundaryNodesWeights=[weightsLeft])
+fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(nodesLeft, weightsLeft)], nEigenModes=nModes, useSparseSolver=False)
 
 def Beam(mbs, gravity):
     cms = ObjectFFRFreducedOrderInterface(fem)
@@ -100,7 +100,7 @@ checks += [cMath.norm(force - f) < 1e-8, cMath.norm(torque - np.cross(xTip, f)) 
 #(c) a linear solid block, a force on one mesh node
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-femBlock = FEMinterface()
+femBlock = FEMmodel()
 femBlock.CreateTetrahedralBlockMesh(size=[0.4, 0.1, 0.1], divisions=[4, 1, 1])
 femBlock.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=1000, youngsModulus=1e9, poissonsRatio=0.3))
 [oBlock, nodes] = femBlock.CreateLinearFEMObjectGenericODE2(mbs)

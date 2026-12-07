@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  FEMinterface.GetEmbeddedPoint: a point inside a mesh as MarkerSuperElementPosition, with the nodes of the
+# Details:  FEMmodel.GetEmbeddedPoint: a point inside a mesh as MarkerSuperElementPosition, with the nodes of the
 #           tetrahedron that contains it and the shape functions there as weights. A block of Tet10 (and of Tet4),
 #           clamped at x = 0 and loaded at its end, as a linear ObjectGenericODE2: the embedded points reproduce their
 #           reference positions, a point at a node has the weight 1 on it, and the deflection of points on the axis
@@ -18,7 +18,7 @@
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn import cMath #the norm of the C++ code, the same bits on every platform
 import numpy as np
 
@@ -36,7 +36,7 @@ material = MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3
 forceZ = -1.  #a small end load
 
 def Block(meshOrder):
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[10, 2, 2], meshOrder=meshOrder, position=[0, -0.5*h, -0.5*h])
     return fem
 

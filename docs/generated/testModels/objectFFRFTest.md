@@ -33,7 +33,7 @@ mbs = SC.AddSystem()
 
 import numpy as np
 
-#==> DO NOT USE THE APPROACH of this test, but use the FEMinterface; also use the more efficient ObjectFFRFreducedOrder !!!!
+#==> DO NOT USE THE APPROACH of this test, but use the FEMmodel; also use the more efficient ObjectFFRFreducedOrder !!!!
 
 nodeDrawSize = 0.0025
 
@@ -41,8 +41,8 @@ testMode = 1 #0=MarkerGeneric, 1=MarkerSuperElement
 modeNames = ['FFRF_MG','FFRF']
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#Use FEMinterface to import FEM model and create FFRFreducedOrder object
-fem = FEMinterface()
+#Use FEMmodel to import FEM model and create FFRFreducedOrder object
+fem = FEMmodel()
 inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'rotorDiscTest')
 
 nodes=fem.ImportFromAbaqusInputFile(inputFileName+'.inp', typeName='Instance', name='rotor-1')

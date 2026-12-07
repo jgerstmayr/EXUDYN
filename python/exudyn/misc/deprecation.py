@@ -1,8 +1,8 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN python utility library
 #
-# Details:  Deprecation of the functions and arguments of the Python library (#2807): a function is
-#           decorated with Deprecated(since, expires, use), an argument reported with
+# Details:  Deprecation of the functions, classes and arguments of the Python library (#2807): a function or a
+#           class is decorated with Deprecated(since, expires, use), an argument reported with
 #           DeprecatedArgument(name, since, expires, use) where the function sees it. Both report
 #           through exudyn.special.deprecations - a DeprecationWarning once per session and name,
 #           counted in exudyn.diagnostics.deprecation as 'library.name' - as the deprecations of the C++ side
@@ -37,8 +37,9 @@ def _LibraryName(moduleName, functionName):
 
 
 class Deprecated:
-    """decorator of a deprecated function of the library: @Deprecated('1.11.0', 2029, use='mbs.CreateRigidBody');
-    each call reports the use, the function itself is unchanged; its docstring starts with DEPRECATED, which
+    """decorator of a deprecated function or class of the library: @Deprecated('1.11.0', 2029, use='mbs.CreateRigidBody');
+    each call - for a class: each object created - reports the use, the function or class itself is unchanged, so that a
+    deprecated class stays a class (isinstance, subclasses); its docstring starts with DEPRECATED, which
     tools/checkDeprecations.py checks"""
     def __init__(self, since, expires, use=''):
         self.since = since
@@ -48,6 +49,16 @@ class Deprecated:
     def __call__(self, function):
         name = _LibraryName(function.__module__, function.__qualname__)
         message = _Message(name, self.since, self.expires, self.use)
+
+        if isinstance(function, type): #a class: its constructor reports, also for an object of a subclass
+            initialize = function.__init__
+
+            @functools.wraps(initialize)
+            def DeprecatedInit(self, *args, **kwargs):
+                exudyn.special.deprecations.Warn('library', name, message, 2)
+                initialize(self, *args, **kwargs)
+            function.__init__ = DeprecatedInit
+            return function
 
         @functools.wraps(function)
         def DeprecatedFunction(*args, **kwargs):

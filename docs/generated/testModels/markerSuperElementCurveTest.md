@@ -11,7 +11,7 @@ You can view and download this file on Github: [markerSuperElementCurveTest.py](
 # This is an EXUDYN example
 #
 # Details:  MarkerSuperElementCurve: the axis of a cantilever of tetrahedra (TET10, 2 m x 0.2 m x 0.2 m, clamped at
-#           x = 0) as a curve, its samples embedded in the mesh by FEMinterface.CurveSamples with the exact straight
+#           x = 0) as a curve, its samples embedded in the mesh by FEMmodel.CurveSamples with the exact straight
 #           axis as reference curve:
 #           (a) ObjectSolidFEM, bent by a tip force: the deflection of the curve against the Euler-Bernoulli beam,
 #               F x^2 (3L - x)/(6 E I), the curve at the samples against the weighted mesh nodes, the Jacobians against
@@ -41,7 +41,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import exudyn.curves as curves
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, ObjectFFRFinterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, ObjectFFRFinterface, HCBstaticModeSelection
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath
 import numpy as np
@@ -55,7 +55,7 @@ axis = curves.CurveMatrix([curves.LineSegment([0, 0, 0], [L, 0, 0], normal=[0, 1
 sampleParameters = [L*i/10 for i in range(11)]
 
 def Mesh():
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[L, a, a], divisions=[5, 1, 1], meshOrder=2, position=[0, -a/2, -a/2])
     return fem
 
@@ -109,7 +109,7 @@ def Reduced():
     positions = fem.GetNodePositionsAsArray()
     clamped = [i for (i, p) in enumerate(positions) if abs(p[0]) < 1e-10]
     tip = [i for (i, p) in enumerate(positions) if abs(p[0] - L) < 1e-10]
-    fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[clamped, tip], nEigenModes=4, useSparseSolver=True,
+    fem.ComputeHurtyCraigBamptonModes(interfaces=[clamped, tip], nEigenModes=4, useSparseSolver=True,
                                       computationMode=HCBstaticModeSelection.RBE2)
     return fem, tip
 

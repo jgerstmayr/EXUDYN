@@ -23,7 +23,7 @@
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
 from exudyn.materials import StandardMaterial, MaterialName
 from exudyn import cMath
 import numpy as np
@@ -67,10 +67,10 @@ mesh.Curve(2)
 
 #mass and stiffness by NGsolve, Craig-Bampton modes with the bores as interfaces (RBE2), the stress modes
 aluminium = StandardMaterial(MaterialName.Aluminium)
-fem = FEMinterface()
+fem = FEMmodel()
 [bfM, bfK, fes] = fem.ImportMeshFromNGsolve(mesh, material=aluminium, meshOrder=2)
 boreNodes = {name: fem.GetNodesOnCylinder([c[0], -t, c[1]], [c[0], t, c[1]], r, tolerance=1e-4) for name, (c, r) in bores.items()}
-fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[boreNodes['root'], boreNodes['tip'], boreNodes['lug']], nEigenModes=12,
+fem.ComputeHurtyCraigBamptonModes(interfaces=[boreNodes['root'], boreNodes['tip'], boreNodes['lug']], nEigenModes=12,
                                   useSparseSolver=True, computationMode=HCBstaticModeSelection.RBE2)
 exu.Print('the boom: %d nodes, %d modes; the first eigenfrequencies with the bores fixed (Hz):' % (fem.NumberOfNodes(), fem.modeBasis['matrix'].shape[1]),
           np.round(fem.GetEigenFrequenciesHz()[:3], 1))

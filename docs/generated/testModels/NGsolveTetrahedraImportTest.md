@@ -10,7 +10,7 @@ You can view and download this file on Github: [NGsolveTetrahedraImportTest.py](
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  The tetrahedra of FEMinterface.ImportMeshFromNGsolve (#3528): a box of steel glued to a cylinder of
+# Details:  The tetrahedra of FEMmodel.ImportMeshFromNGsolve (#3528): a box of steel glued to a cylinder of
 #           aluminium, meshed by netgen; with meshOrder=1 the elements are 'Tet4', with meshOrder=2 'Tet10', both in
 #           the node order of Abaqus C3D4 and C3D10 - the corners positively oriented, the mid nodes on the edges
 #           0-1, 1-2, 2-0, 0-3, 1-3, 2-3 -, and elementSets has one set per material of the mesh. The result is the
@@ -24,7 +24,7 @@ You can view and download this file on Github: [NGsolveTetrahedraImportTest.py](
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 import exudyn as exu
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 import numpy as np
 import ngsolve as ngs
 import netgen.occ as occ
@@ -50,7 +50,7 @@ materials = {'steel': {'youngsModulus': 2.1e11, 'poissonsRatio': 0.3, 'density':
              'aluminium': {'youngsModulus': 7e10, 'poissonsRatio': 0.33, 'density': 2700}}
 
 for meshOrder in [1, 2]:
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.ImportMeshFromNGsolve(Mesh(), materials=materials, meshOrder=meshOrder)
     elementType = 'Tet4' if meshOrder == 1 else 'Tet10'
     Check(len(fem.elements) == 1 and elementType in fem.elements[0], 'the element type ' + elementType)

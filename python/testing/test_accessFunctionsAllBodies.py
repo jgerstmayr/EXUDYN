@@ -170,8 +170,8 @@ def TinyFEM():
     """a cube of 8 nodes, bars between all pairs of nodes as stiffness, lumped masses"""
     import itertools
     scipySparse = pytest.importorskip('scipy.sparse')
-    from exudyn.FEM import FEMinterface
-    fem = FEMinterface()
+    from exudyn.FEM import FEMmodel
+    fem = FEMmodel()
     p = np.array([[x, y, z] for x in [0, 0.2] for y in [0, 0.1] for z in [0, 0.1]], dtype=float)
     fem.nodes = {'Position': p}
     n = len(p)

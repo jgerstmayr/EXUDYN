@@ -2,8 +2,9 @@
 # This is an EXUDYN python utility library
 #
 # Details:  Support functions and helper classes for import of meshes, finite element models (ABAQUS, ANSYS, NETGEN) and for generation of FFRF (floating frame of reference) objects.
-#           The mass and stiffness matrices of FEMinterface are None or SciPy sparse CSR matrices; the module needs SciPy.
-#           The package consists of FEMcore (the class FEMinterface), mesh, misc, importers, ngsolveInterface, CMS, FFRF and nonlinear; FEMinterface is composed of the mixins of the topic files.
+#           The mass and stiffness matrices of FEMmodel are None or SciPy sparse CSR matrices; the module needs SciPy.
+#           The package consists of FEMcore (the class FEMmodel), mesh, misc, importers, ngsolveInterface, CMS, FFRF, nonlinear and
+#           legacy (the deprecated FEMinterface); FEMmodel is composed of the mixins of the topic files.
 #
 # Author:   Johannes Gerstmayr; Stefan Holzinger (Abaqus and Ansys import utilities); Joachim Schöberl (support for Netgen and NGsolve \cite{Schoeberl1997,NGsolve2014,NGsolve2022} import and eigen computations)
 # Date:     2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
@@ -23,6 +24,7 @@ from .ngsolveInterface import *                                                 
 from .CMS import *                                                               # noqa: F403
 from .FFRF import *                                                              # noqa: F403
 from .FEMcore import *                                                           # noqa: F403
+from .legacy import *                                                            # noqa: F403
 from . import nonlinear                                                          # noqa: F401 - exudyn.FEM.nonlinear, not in the star import
 
 #the public names of the package: the __all__ of the topic files in the order of the imports above, as a literal
@@ -40,5 +42,7 @@ __all__ = [
     #FFRF
     'ObjectFFRFinterface',
     #FEMcore
+    'FEMmodel',
+    #legacy
     'FEMinterface',
     ]

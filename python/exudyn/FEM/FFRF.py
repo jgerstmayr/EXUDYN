@@ -25,12 +25,12 @@ __all__ = [
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class ObjectFFRFinterface:
     """compute terms necessary for ObjectFFRF
-    class used internally in FEMinterface to compute ObjectFFRF object
+    class used internally in FEMmodel to compute ObjectFFRF object
     this class holds all data for ObjectFFRF user functions
     """
     def __init__(self, femInterface):
-        """initialize ObjectFFRFinterface with FEMinterface class
-        initializes the ObjectFFRFinterface with nodes, modes, surface description and systemmatrices from FEMinterface
+        """initialize ObjectFFRFinterface with FEMmodel class
+        initializes the ObjectFFRFinterface with nodes, modes, surface description and systemmatrices from FEMmodel
         data is then transfered to mbs object with classFunction AddObjectFFRF(...)
         """
         self.modeBasis = femInterface.modeBasis['matrix']

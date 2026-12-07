@@ -19,7 +19,7 @@
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
 import numpy as np
 from exudyn import cMath
 
@@ -39,7 +39,7 @@ def Block(variant, show=False):
     variant 'matrix', 'jacobian' or 'differences'; returns the tip position and the amplitudes"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[4, 2, 1])
     fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3))
     ends = [fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]), fem.GetNodesInPlane([1, 0, 0], [1, 0, 0])]

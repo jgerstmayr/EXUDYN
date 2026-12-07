@@ -32,7 +32,7 @@ useGraphics = True
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-fem = FEMinterface()
+fem = FEMmodel()
 #standard:
 L = 1     #Length of beam
 wy = 0.25*L
@@ -152,12 +152,11 @@ def ParameterFunction(parameterSet):
             #     print("compute HCB modes... ")
         
             start_time = time.time()
-            fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+            fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                               nEigenModes=nModes, 
                                               useSparseSolver=True,
                                               computationMode = HCBstaticModeSelection.RBE2,
-                                              verboseMode=False, 
-                                              timerTreshold=100000)
+                                              verbose=False)
             
             fMin = min(fem.GetEigenFrequenciesHz())
             if verbose:        
@@ -166,7 +165,7 @@ def ParameterFunction(parameterSet):
             
         
             #alternatives:
-            #fem.ComputeEigenModesWithBoundaryNodes(boundaryNodes=nodesLeftPlane, nEigenModes=nModes, useSparseSolver=False)
+            #fem.ComputeEigenmodesWithBoundaryNodes(boundaryNodes=nodesLeftPlane, nEigenModes=nModes, useSparseSolver=False)
             #fem.ComputeEigenmodes(nModes, excludeRigidBodyModes = 6, useSparseSolver = True)
             #print("eigen freq.=", fem.GetEigenFrequenciesHz())
             

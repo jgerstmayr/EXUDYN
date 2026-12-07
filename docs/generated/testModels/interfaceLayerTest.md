@@ -28,7 +28,7 @@ You can view and download this file on Github: [interfaceLayerTest.py](https://g
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection, InterfaceQuadrature
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection, InterfaceQuadrature
 from exudyn.materials import RectangularSection
 import numpy as np
 from exudyn import cMath
@@ -99,7 +99,7 @@ Check(abs(r[0]/rotationFormula - 1) < 1e-3, 'the rotation of the bilinear layer'
 def Block(points):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[4, 2, 1])
     fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3))
     ends = [fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]), fem.GetNodesInPlane([1, 0, 0], [1, 0, 0])]

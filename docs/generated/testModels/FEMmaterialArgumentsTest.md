@@ -15,7 +15,7 @@ You can view and download this file on Github: [FEMmaterialArgumentsTest.py](htt
 #           dict or, for the regions of an NGsolve mesh, {name: material}, with the same results as the old arguments
 #           (density, youngsModulus, poissonsRatio, materials, KirchhoffMaterial); a material that is not linear elastic
 #           and two ways at once raise a ValueError. The eigenfrequencies of the NGsolve mesh are checked against those of
-#           the same box as a block mesh of FEMinterface, within 20 percent, since another version of NGsolve gives
+#           the same box as a block mesh of FEMmodel, within 20 percent, since another version of NGsolve gives
 #           another mesh; the result is the sum of the first two eigenfrequencies of the block mesh in kHz plus the
 #           number of failed checks.
 #
@@ -28,7 +28,7 @@ You can view and download this file on Github: [FEMmaterialArgumentsTest.py](htt
 
 import exudyn as exu
 from exudyn.itemInterface import MaterialSolidBasic, MaterialSolidNeoHooke
-from exudyn.FEM import FEMinterface, KirchhoffMaterial
+from exudyn.FEM import FEMmodel, KirchhoffMaterial
 import numpy as np
 import ngsolve as ngs
 import netgen.occ as occ
@@ -66,27 +66,27 @@ def Mesh(twoMaterials):
 
 #one material: the item, its dict and the old arguments
 mesh = Mesh(False)
-femOld = FEMinterface()
+femOld = FEMmodel()
 femOld.ImportMeshFromNGsolve(mesh, **steel)
 for material in [MaterialSolidBasic(**steel), dict(MaterialSolidBasic(**steel))]:
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.ImportMeshFromNGsolve(mesh, material=material)
     Check(Equal(fem.massMatrix, femOld.massMatrix) and Equal(fem.stiffnessMatrix, femOld.stiffnessMatrix),
           'ImportMeshFromNGsolve with one material')
 
 #regions: {name: material} and the old materials
 mesh2 = Mesh(True)
-femOld2 = FEMinterface()
+femOld2 = FEMmodel()
 [bfM, bfK, fesOld2] = femOld2.ImportMeshFromNGsolve(mesh2, materials={'steel': steel, 'aluminium': aluminium})
-fem2 = FEMinterface()
+fem2 = FEMmodel()
 [bfM, bfK, fes2] = fem2.ImportMeshFromNGsolve(mesh2, material={'steel': MaterialSolidBasic(**steel),
                                                                 'aluminium': dict(MaterialSolidBasic(**aluminium))})
 Check(Equal(fem2.massMatrix, femOld2.massMatrix) and Equal(fem2.stiffnessMatrix, femOld2.stiffnessMatrix),
       'ImportMeshFromNGsolve with a material per region')
 
 #one way only, and only linear elastic materials
-Raises(lambda: FEMinterface().ImportMeshFromNGsolve(mesh, density=7850, material=MaterialSolidBasic(**steel)), 'material and density')
-Raises(lambda: FEMinterface().ImportMeshFromNGsolve(mesh, material=MaterialSolidNeoHooke(density=7850, youngsModulus=2.1e11,
+Raises(lambda: FEMmodel().ImportMeshFromNGsolve(mesh, density=7850, material=MaterialSolidBasic(**steel)), 'material and density')
+Raises(lambda: FEMmodel().ImportMeshFromNGsolve(mesh, material=MaterialSolidNeoHooke(density=7850, youngsModulus=2.1e11,
                                                                                           poissonsRatio=0.3)), 'a hyperelastic material')
 
 #the stress modes: the material item against KirchhoffMaterial, in Python and with NGsolve
@@ -94,7 +94,7 @@ fem.ComputeEigenmodes(4, excludeRigidBodyModes=6, useSparseSolver=False)
 f = np.sort(fem.GetEigenFrequenciesHz())[6:8]
 exu.Print('the first eigenfrequencies in Hz:', f)
 #the same box as a block mesh: the values of the result, independent of the version of NGsolve
-femBlock = FEMinterface()
+femBlock = FEMmodel()
 femBlock.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[5, 2, 1])
 femBlock.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(**steel))
 femBlock.ComputeEigenmodes(4, excludeRigidBodyModes=6, useSparseSolver=False)
@@ -118,7 +118,7 @@ def LinearizedStiffness(**arguments):
     mbs = SC.AddSystem()
     if 'material' in arguments:
         arguments['material'] = mbs.AddMaterial(arguments['material'])
-    FEMinterface().CreateNonlinearFEMObjectGenericODE2NGsolve(mbs, Mesh(False), **arguments)
+    FEMmodel().CreateNonlinearFEMObjectGenericODE2NGsolve(mbs, Mesh(False), **arguments)
     mbs.Assemble()
     return mbs.ComputeLinearizedSystem(useSparseMatrices=True)[1]
 Check(Equal(LinearizedStiffness(material=MaterialSolidBasic(**steel)), LinearizedStiffness(**steel)),

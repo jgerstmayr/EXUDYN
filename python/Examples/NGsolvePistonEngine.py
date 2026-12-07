@@ -394,8 +394,8 @@ if True:
 
     totalFEcoordinates = 0 #accumulated FE-mesh coordinates
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    #import crankshaft mesh into EXUDYN FEMinterface
-    femCrank = FEMinterface()
+    #import crankshaft mesh into EXUDYN FEMmodel
+    femCrank = FEMmodel()
     eigenModesNGsolve=True
     nModes=8
 
@@ -416,7 +416,7 @@ if True:
         print("\ncrank eigen analysis time=", stopCrank-startCrank)
     else:
         start_time = time.time()
-        femCrank.ComputeEigenmodesNGsolve(bfM, bfK, nModes=nModes, 
+        femCrank.ComputeEigenmodesNGsolve(bfM, bfK, nEigenModes=nModes, 
                                           excludeRigidBodyModes=excludeRigidBodyModes,  maxEigensolveIterations=20)
         print("NGsolve mode computation needed %.3f seconds" % (time.time() - start_time))
     
@@ -472,10 +472,10 @@ if True:
         exit()
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    #import conrod and piston mesh into EXUDYN FEMinterface and compute eigenmodes
+    #import conrod and piston mesh into EXUDYN FEMmodel and compute eigenmodes
     nModes = 8
     excludeRigidBodyModes = 6
-    femConrod = FEMinterface()
+    femConrod = FEMmodel()
     # femConrod.ImportMeshFromNGsolve(meshConrod, density, youngsModulus, poissonsRatio, verbose = False)
     [bfM, bfK, fes] = femConrod.ImportMeshFromNGsolve(meshConrod, density, youngsModulus, poissonsRatio, 
                                                       verbose = False, meshOrder = meshOrder)
@@ -487,7 +487,7 @@ if True:
     if not eigenModesNGsolve:
         femConrod.ComputeEigenmodes(nModes, excludeRigidBodyModes = excludeRigidBodyModes, useSparseSolver = True)
     else:
-        femConrod.ComputeEigenmodesNGsolve(bfM, bfK, nModes=nModes, excludeRigidBodyModes=excludeRigidBodyModes)
+        femConrod.ComputeEigenmodesNGsolve(bfM, bfK, nEigenModes=nModes, excludeRigidBodyModes=excludeRigidBodyModes)
 
     totalFEcoordinates+=femConrod.NumberOfCoordinates()
     if verbose: print("eigen freq. conrod=", femConrod.GetEigenFrequenciesHz()[0:nModes])
@@ -500,8 +500,8 @@ if True:
         print("--- %s seconds ---" % (time.time() - start_time))
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    #import piston mesh into EXUDYN FEMinterface
-    femPiston = FEMinterface()
+    #import piston mesh into EXUDYN FEMmodel
+    femPiston = FEMmodel()
     #femPiston.ImportMeshFromNGsolve(meshPiston, density, youngsModulus, poissonsRatio, verbose = False)
     [bfM, bfK, fes] = femPiston.ImportMeshFromNGsolve(meshPiston, density, youngsModulus, poissonsRatio, verbose = False, meshOrder = meshOrder)
     
@@ -511,7 +511,7 @@ if True:
     if not eigenModesNGsolve:
         femPiston.ComputeEigenmodes(nModes, excludeRigidBodyModes = excludeRigidBodyModes, useSparseSolver = True)
     else:
-        femPiston.ComputeEigenmodesNGsolve(bfM, bfK, nModes=nModes, excludeRigidBodyModes=excludeRigidBodyModes)
+        femPiston.ComputeEigenmodesNGsolve(bfM, bfK, nEigenModes=nModes, excludeRigidBodyModes=excludeRigidBodyModes)
 
     totalFEcoordinates+=femPiston.NumberOfCoordinates()
     if verbose: print("eigen freq. Piston=", femPiston.GetEigenFrequenciesHz()[0:nModes])

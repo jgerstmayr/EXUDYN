@@ -47,7 +47,7 @@ fileName = OutputFilePath('solution/netgenHinge', 'ObjectFFRFconvergenceTestHing
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-fem = FEMinterface()
+fem = FEMmodel()
 
 #geometrical parameters:
 L = 0.4  #Length of plate (X)
@@ -158,7 +158,7 @@ if True: #now import mesh as mechanical model to EXUDYN
             
         print("compute HCB modes... ")
         start_time = time.time()
-        fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+        fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                       nEigenModes=nModes, 
                                       useSparseSolver=True,
                                       computationMode = HCBstaticModeSelection.RBE2)
@@ -172,7 +172,7 @@ if True: #now import mesh as mechanical model to EXUDYN
             
         print("compute HCB single modes... ")
         start_time = time.time()
-        fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+        fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                       nEigenModes=nModes, 
                                       useSparseSolver=True,
                                       computationMode = HCBstaticModeSelection.RBE2)

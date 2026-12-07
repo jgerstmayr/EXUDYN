@@ -33,7 +33,7 @@ fileName = OutputFilePath('solution/modalAnalysisFEM', 'NGsolveModalAnalysis') #
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-fem = FEMinterface()
+fem = FEMmodel()
 
 
 #Create mesh for crane-like structure on 4 piles
@@ -138,7 +138,7 @@ if True:
     boundaryWeightsList = []
     for i in range(len(pList)):
         if i < len(pList)-1:
-            nodesBoundary = fem.GetNodesInCube(np.array(pList[i])-[wFoot,wFoot,1e-3], 
+            nodesBoundary = fem.GetNodesInBox(np.array(pList[i])-[wFoot,wFoot,1e-3], 
                                                np.array(pList[i])+[wFoot,wFoot,1e-3])
         else:
             #take care: GetNodesInPlane takes the whole set of nodes in the infinite plane!
@@ -153,7 +153,7 @@ if True:
 
     print("compute HCB modes... ")
     start_time = time.time()
-    fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryNodesList, #use boundaryNodesList[:-1] to exclude boundary of arm tip surface!
+    fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryNodesList, #use boundaryNodesList[:-1] to exclude boundary of arm tip surface!
                                   nEigenModes=nModes, 
                                   useSparseSolver=True,
                                   excludeRigidBodyMotion=False, #for modal analysis, we must set this to False
@@ -164,7 +164,7 @@ if True:
     #==> if tip is not fixed, gives: 1.8202  1.8223 11.3098 11.3469 31.2923 31.3375 46.6563 53.1684 Hz
 
     #alternatives:
-    #fem.ComputeEigenModesWithBoundaryNodes(boundaryNodes=nodesLeftPlane, nEigenModes=nModes, useSparseSolver=False)
+    #fem.ComputeEigenmodesWithBoundaryNodes(boundaryNodes=nodesLeftPlane, nEigenModes=nModes, useSparseSolver=False)
     #fem.ComputeEigenmodes(nModes, excludeRigidBodyModes = 6, useSparseSolver = True)
     #print("eigen freq.=", fem.GetEigenFrequenciesHz())
         

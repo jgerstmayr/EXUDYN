@@ -22,7 +22,7 @@
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the cube under pressure
@@ -63,7 +63,7 @@ def Cube(meshOrder, useMesh=False, material=None, linearKinematics=True, allFace
     if material is None:
         material = MaterialSolidBasic(youngsModulus=E, poissonsRatio=nu)
     nMaterial = mbs.AddMaterial(material)
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=meshOrder, position=[0, 0, 0])
     positions = fem.GetNodePositionsAsArray()
     elements = fem.GetSolidElements()

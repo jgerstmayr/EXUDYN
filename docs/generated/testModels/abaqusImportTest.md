@@ -10,8 +10,8 @@ You can view and download this file on Github: [abaqusImportTest.py](https://git
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  Test for FEMinterface with different ABAQUS files; 
-#           also test if store/load for FEMinterface and ObjectFFRFreducedOrderInterface works
+# Details:  Test for FEMmodel with different ABAQUS files; 
+#           also test if store/load for FEMmodel and ObjectFFRFreducedOrderInterface works
 #
 # Author:   Johannes Gerstmayr 
 # Date:     2020-05-13
@@ -35,7 +35,7 @@ import time
 import sys
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
-#Use FEMinterface to import FEM model and create FFRFreducedOrder object
+#Use FEMmodel to import FEM model and create FFRFreducedOrder object
 fileDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'abaqus', 'block')
 result = 0
 
@@ -46,7 +46,7 @@ for element in elements:
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
 
-    fem = FEMinterface()
+    fem = FEMmodel()
     inputFileName = fileDir+element
     nodes=fem.ImportFromAbaqusInputFile(inputFileName+'.inp', typeName='Instance', name='rotor-1')
     
@@ -58,11 +58,11 @@ for element in elements:
         #test save and import
         if np.__version__ <= '2.0': #load save does not work yet!
             fem.SaveToFile(fn)
-            fem = FEMinterface()
+            fem = FEMmodel()
             fem.LoadFromFile(fn)
         else: #for newer numpy version, use pickle (PKL) or HDF5
             fem.SaveToFile(fn,mode='PKL')
-            fem = FEMinterface()
+            fem = FEMmodel()
             fem.LoadFromFile(fn,mode='PKL')
             
 
@@ -94,7 +94,7 @@ for element in elements:
         exu.Print("nNodes=",fem.NumberOfNodes())
         exu.Print("compute HCB modes... ")
     start_time = time.time()
-    fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+    fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                   nEigenModes=nModes, 
                                   useSparseSolver=False, #sparse solver gives non-repeatable results ...
                                   computationMode = HCBstaticModeSelection.RBE2)

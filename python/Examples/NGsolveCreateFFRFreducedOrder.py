@@ -44,15 +44,14 @@ geo = occ.OCCGeometry(cuboid)
 
 mesh = ngs.Mesh(geo.GenerateMesh(maxh=0.025))
 
-cuboidFemInterface = FEMinterface()
+cuboidFemInterface = FEMmodel()
 cuboidFemInterface.ImportMeshFromNGsolve(mesh=mesh,
                                          materials=materials,
                                          boundaryNamesList=boundaryNamesList,
                                          meshOrder=1)
 [boundaryNodesList, boundaryWeightsList] = cuboidFemInterface.GetBoundaryNodeSetsAsLists()
-cuboidFemInterface.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryNodesList,
-                                                 nEigenModes=6,
-                                                 boundaryNodesWeights=boundaryWeightsList)
+cuboidFemInterface.ComputeHurtyCraigBamptonModes(interfaces=[cuboidFemInterface.GetInterface(nodes, weights) for (nodes, weights) in zip(boundaryNodesList, boundaryWeightsList)],
+                                                 nEigenModes=6)
 createFFRFObjectDict0 = mbs.CreateFFRFReducedOrderObject(name='cuboid0',
                                                         femInterface=cuboidFemInterface,
                                                         gravity=[0,0,-9.81])

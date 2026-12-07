@@ -32,10 +32,10 @@ SC = exu.SystemContainer()
 mbs = SC.AddSystem() 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
-#Use FEMinterface to import FEM model and create FFRFreducedOrder object
+#Use FEMmodel to import FEM model and create FFRFreducedOrder object
 fileDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'abaqus', 'block')
 
-fem = FEMinterface()
+fem = FEMmodel()
 inputFileName = fileDir+'C3D8'
 nodes=fem.ImportFromAbaqusInputFile(inputFileName+'.inp', typeName='Instance', name='rotor-1')
     

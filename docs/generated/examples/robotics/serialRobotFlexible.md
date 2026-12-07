@@ -99,7 +99,7 @@ fes = None
 #requires netgen / ngsolve
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 if True and useFlexBody: #needs netgen/ngsolve to be installed to compute mesh, see e.g.: https://github.com/NGSolve/ngsolve/releases
-    femList[0] = FEMinterface()
+    femList[0] = FEMmodel()
     import sys
     #adjust path to your ngsolve installation (if not added to global path)
     sys.path.append('C:/ProgramData/ngsolve/lib/site-packages') 
@@ -166,7 +166,7 @@ for i in range(nFlexBodies):
     
     print("compute flexible modes... ")
     start_time = time.time()
-    fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+    fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                       nEigenModes=nModes, 
                                       useSparseSolver=True,
                                       computationMode = HCBstaticModeSelection.RBE2)

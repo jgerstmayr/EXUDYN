@@ -30,7 +30,7 @@ from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import exudyn.surfaces as surfaces
 from exudyn.shells import ShellMesh
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath
 from exudyn.systemUtilities import NumericalJacobian
@@ -165,7 +165,7 @@ checks += [abs(travelB - expectedB) < 1e-3*expectedB, abs(travelB - travel["rigi
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the solid blocks: Tet10, the bottom z = 0 fixed; the faces of the upper side z = height
 def Block(mbs, youngsModulus, size, divisions):
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=size, divisions=divisions, meshOrder=2)
     fem.VolumeToSurfaceElements()
     material = mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=youngsModulus, poissonsRatio=0.3))
@@ -225,7 +225,7 @@ checks += [errorsD[0] < 1e-3]
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(e) a ball hitting a free reduced body (no gravity): the momentum of ball and body
 mbs, ground = NewSystem([0.2, 0.1, -0.5], 1.4)
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[0.4, 0.2, 0.1], divisions=[4, 2, 1], meshOrder=2)
 fem.VolumeToSurfaceElements()
 fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=1000, youngsModulus=1e8, poissonsRatio=0.3))

@@ -27,7 +27,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import numpy as np
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 testIsActive = exu.sys.get('testIsActive', False)
@@ -172,7 +172,7 @@ def Cube(solverType, numberOfSteps, plastic):
         law = {'viscoelasticity': LawViscoelasticMaxwell(shearModuli=[200., 100.], relaxationTimes=[0.1, 1.])}
         strain, T = 0.01, 0.2 #pulled, then held and relaxing
     material = mbs.AddMaterial(MaterialSolidBasic(density=100., youngsModulus=1000., poissonsRatio=0.3, **law))
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=1, position=[0, 0, 0])
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, linearKinematics=True)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))

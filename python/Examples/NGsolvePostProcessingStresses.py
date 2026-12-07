@@ -43,7 +43,7 @@ if __name__ == '__main__': #needed to use multiprocessing for mode computation
     
     #+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #netgen/meshing part:
-    fem = FEMinterface()
+    fem = FEMmodel()
     #standard:
     a = 0.025 #height/width of beam
     b = a

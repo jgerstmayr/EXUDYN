@@ -63,7 +63,7 @@ mu  = youngsModulus / 2 / (1+nu)
 lam = youngsModulus * nu / ((1+nu)*(1-2*nu))
 density = 1
 
-fem=FEMinterface()
+fem=FEMmodel()
 fem.ImportMeshFromNGsolve(mesh, density, youngsModulus, nu, meshOrder=meshOrder)
 
 nodePositions = fem.GetNodePositionsAsArray()

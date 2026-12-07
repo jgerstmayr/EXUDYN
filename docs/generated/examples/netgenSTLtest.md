@@ -37,7 +37,7 @@ import time
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-fem = FEMinterface()
+fem = FEMmodel()
 
 nModes = 16
 
@@ -94,7 +94,7 @@ if True: #now import mesh as mechanical model to EXUDYN
     boundaryList = [nodesOnCyl] 
             
     print("compute HCB modes... (may take some seconds)")
-    fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+    fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                   nEigenModes=nModes, 
                                   useSparseSolver=True,
                                   computationMode = HCBstaticModeSelection.RBE2)

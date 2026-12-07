@@ -110,7 +110,7 @@ removedNames = {
     'InitializeFromRestartFile': 'nothing yet: it never worked (it raised "not fully implemented"); a restart is #2850',
     'HT':             'HomogeneousTransformation(A, r) of exudyn.rigidBodyUtilities, the 4x4 matrix (the shortcut is '
                       'removed, #2781); exu.HT is the class of homogeneous transformations',
-    'CSRtoScipySparseCSR': 'the matrix itself: the sparse matrices of FEMinterface are SciPy CSR matrices; '
+    'CSRtoScipySparseCSR': 'the matrix itself: the sparse matrices of FEMmodel are SciPy CSR matrices; '
                            'SparseTripletsToScipySparseCSR converts triplets',
     'ScipySparseCSRtoCSR': 'the SciPy CSR matrix itself',
     'ConvertDenseToCompressedRowMatrix': 'scipy.sparse.csr_matrix(m)',

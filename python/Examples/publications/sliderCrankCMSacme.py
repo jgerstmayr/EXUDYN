@@ -46,8 +46,8 @@ loadFromSavedNPYfile = False
 sourceDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'sliderCrankACME', '')
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#Use FEMinterface to import Conrod
-femConrod = FEMinterface()
+#Use FEMmodel to import Conrod
+femConrod = FEMmodel()
 fileName = sourceDir+'job_matrix_generate_conrod'
 
 if loadFromSavedNPYfile:
@@ -112,9 +112,9 @@ if CMS:
 print("eigenvals=",femConrod.GetEigenFrequenciesHz()[0:8].round(2),'Hz')
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#Use FEMinterface to import Crank
+#Use FEMmodel to import Crank
 initialAngVelCrank=0*20*2*pi
-femCrank = FEMinterface()
+femCrank = FEMmodel()
 fileName = sourceDir+'job_matrix_generate_crank'
 
 if loadFromSavedNPYfile:

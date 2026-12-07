@@ -12,7 +12,7 @@ You can view and download this file on Github: [ballOnRubberMat.py](https://gith
 #
 # Details:  A steel ball rolls across a soft rubber mat and presses a moving dent into it; the damping of the rubber
 #           slows it down (rolling resistance). The mat is a geometrically nonlinear solid of Tet10 elements
-#           (FEMinterface.CreateTetrahedralBlockMesh, exudyn.FEM.nonlinear.CreateSolidFEM, an ObjectSolidFEM) of a
+#           (FEMmodel.CreateTetrahedralBlockMesh, exudyn.FEM.nonlinear.CreateSolidFEM, an ObjectSolidFEM) of a
 #           Neo-Hooke material with Rayleigh damping (MaterialSolidNeoHooke, LawDampingRayleigh), its bottom fixed. The
 #           contact is distributed over the contact area: ObjectContactSurfaceSurface with the Gauss points of the top
 #           faces of the mat (MarkerSuperElementSurface) against the ball, a sphere patch of exudyn.surfaces on
@@ -33,7 +33,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import exudyn.surfaces as surfaces
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath
 import numpy as np
@@ -46,7 +46,7 @@ g = 9.81
 size = [0.8, 0.3, 0.05]
 divisions = [16, 4, 2]
 E, nu, rho = 1e6, 0.45, 1100
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=size, divisions=divisions, meshOrder=2)
 material = mbs.AddMaterial(MaterialSolidNeoHooke(density=rho, youngsModulus=E, poissonsRatio=nu, damping=LawDampingRayleigh(beta=2e-3)))
 [oMat, matNodes] = CreateSolidFEM(mbs, fem, material, color=(0.25, 0.25, 0.3, 1.0))

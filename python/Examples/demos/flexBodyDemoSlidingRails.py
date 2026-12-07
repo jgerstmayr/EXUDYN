@@ -21,7 +21,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import exudyn.curves as curves
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
 from exudyn import cMath
 import numpy as np
 
@@ -47,7 +47,7 @@ ground = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, -
 #(positive towards the center), y the width
 arcLength = R*arcAngle
 topRadius = R - 0.5*height
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[arcLength, width, height], divisions=divisions, meshOrder=2,
                                position=[0, -0.5*width, -0.5*height])
 ends = [fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]), fem.GetNodesInPlane([arcLength, 0, 0], [1, 0, 0])]
@@ -56,7 +56,7 @@ angle = -0.5*arcAngle + block[:, 0]/R
 r = R - block[:, 2]
 fem.nodes['Position'] = np.column_stack([r*np.sin(angle), block[:, 1], R - r*np.cos(angle)])
 fem.ComputeMassAndStiffnessMatrices(material)
-fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=ends, nEigenModes=nEigenModes, useSparseSolver=True,
+fem.ComputeHurtyCraigBamptonModes(interfaces=ends, nEigenModes=nEigenModes, useSparseSolver=True,
                                   computationMode=HCBstaticModeSelection.RBE2)
 
 #the top of the rail, the curve of the joints, in the coordinates of the mesh

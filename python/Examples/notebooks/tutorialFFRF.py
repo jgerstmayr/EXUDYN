@@ -48,16 +48,16 @@ mesh = ngs.Mesh(geo.GenerateMesh(maxh=h))
 mesh.Curve(1)
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-# The `FEMinterface` imports the mesh from NGsolve, with the mechanical properties of the material, and holds the finite
+# The `FEMmodel` imports the mesh from NGsolve, with the mechanical properties of the material, and holds the finite
 # element data:
-fem = FEMinterface()
+fem = FEMmodel()
 [bfM, bfK, fes] = fem.ImportMeshFromNGsolve(mesh, density=rho, youngsModulus=Emodulus,
                                             poissonsRatio=nu, meshOrder=meshOrder)
 print("nNodes=", fem.NumberOfNodes())
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # The eigenmodes of the free body do not respect the boundary conditions and would be inaccurate, so we use
-# Hurty-Craig-Bampton modes. They need the boundary interfaces as lists of node numbers and weights; the `FEMinterface`
+# Hurty-Craig-Bampton modes. They need the boundary interfaces as lists of node numbers and weights; the `FEMmodel`
 # finds the nodes on planar or cylindrical surfaces. The first boundary's modes are eliminated, as they are fixed to the
 # reference frame of the FFRF object.
 pLeft = [0, -a, -b]
@@ -67,7 +67,7 @@ nodesLeftPlane = fem.GetNodesInPlane(pLeft, [-1, 0, 0])
 weightsLeftPlane = fem.GetNodeWeightsFromSurfaceAreas(nodesLeftPlane)
 
 start_time = time.time()
-fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[nodesLeftPlane], nEigenModes=nModes,
+fem.ComputeHurtyCraigBamptonModes(interfaces=[nodesLeftPlane], nEigenModes=nModes,
                                   useSparseSolver=True, computationMode=HCBstaticModeSelection.RBE2)
 print("HCB modes needed %.3f seconds" % (time.time() - start_time))
 

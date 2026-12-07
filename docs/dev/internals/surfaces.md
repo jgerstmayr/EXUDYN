@@ -238,7 +238,7 @@ are -1, found over all patches with the reference configuration when the lists o
 | rectangular patches; a triangle is the collapsed square, a patch type of a marker, not a marker of its own | one closest-point iteration and one evaluation interface for all patches |
 | the analytic patches exact (cylinder, sphere, ellipsoid) | a cylinder stays a cylinder: bearings, press fits, balls in bores |
 | the deformable patches are the shapes of the elements | compatible with the elements; the smooth patches over mesh nodes are a further type |
-| the smooth mesh surface: Gregory triangles with the normals at the mesh nodes weighted by the angles, not Nagata patches, PN triangles or a Loop subdivision surface | G1 also at irregular vertices, which the surface meshes of `FEMinterface` have in many places; Nagata and PN keep a kink at the edges, Loop needs the eigen decomposition at irregular vertices |
+| the smooth mesh surface: Gregory triangles with the normals at the mesh nodes weighted by the angles, not Nagata patches, PN triangles or a Loop subdivision surface | G1 also at irregular vertices, which the surface meshes of `FEMmodel` have in many places; Nagata and PN keep a kink at the edges, Loop needs the eigen decomposition at irregular vertices |
 | the names: Marker + carrier + what it provides (`MarkerRigidSurface`, `MarkerShellSurface`, `MarkerSuperElementSurface`) | as the curve markers |
 
 ## 8. Tests

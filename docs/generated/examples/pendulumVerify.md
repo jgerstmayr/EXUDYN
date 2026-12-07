@@ -44,7 +44,7 @@ fileName = 'testData/pendulumSimple' #for load/save of FEM data
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:
-femInterface = FEMinterface()
+femInterface = FEMmodel()
 
 #geometrical parameters:
 L = 400  #Length of plate (X)
@@ -148,7 +148,7 @@ if True: #needs netgen/ngsolve to be installed to compute mesh, see e.g.: https:
         
     print("compute HCB modes... ")
     start_time = time.time()
-    femInterface.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryList, 
+    femInterface.ComputeHurtyCraigBamptonModes(interfaces=boundaryList, 
                                   nEigenModes=nModes, 
                                   useSparseSolver=True,
                                   computationMode = HCBstaticModeSelection.RBE2)

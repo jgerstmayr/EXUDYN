@@ -27,7 +27,7 @@ import numpy as np
 testIsActive = exu.sys.get('testIsActive', False)
 
 inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'rotorDiscTest')
-fem = FEMinterface()
+fem = FEMmodel()
 fem.ImportFromAbaqusInputFile(inputFileName+'.inp', typeName='Instance', name='rotor-1')
 fem.ReadMassMatrixFromAbaqus(inputFileName+'MASS1.mtx')
 fem.ReadStiffnessMatrixFromAbaqus(inputFileName+'STIF1.mtx')
@@ -83,7 +83,7 @@ cases = [(HCBstaticModeSelection.RBE2, 0, RM.Alternative), (HCBstaticModeSelecti
 result = 0.
 errors = 0
 for (computationMode, nEigenModes, rotationMode) in cases:
-    fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[nodesLeft, nodesRight], nEigenModes=nEigenModes,
+    fem.ComputeHurtyCraigBamptonModes(interfaces=[nodesLeft, nodesRight], nEigenModes=nEigenModes,
                                       useSparseSolver=True, computationMode=computationMode)
     displacements = {}
     for precomputeMarkerModes in [True, False]:

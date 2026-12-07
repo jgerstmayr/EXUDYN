@@ -22,7 +22,7 @@
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
@@ -106,7 +106,7 @@ def Cube(meshOrder, loadType, tetrahedra=False, material=None, linearKinematics=
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     nMaterial = mbs.AddMaterial(material if material is not None else MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu))
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=divisions, meshOrder=meshOrder, position=[0, 0, 0])
     if not tetrahedra:
         [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=linearKinematics)
@@ -169,7 +169,7 @@ for meshOrder in [1, 2]:
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 nMaterial = mbs.AddMaterial(MaterialSolidBasic(density=rhoDisc, youngsModulus=E, poissonsRatio=nu))
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[0.5*np.pi, height, b - a], divisions=[8, 1, 4], meshOrder=2, position=[0, 0, 0])
 (inner, outer) = (fem.GetNodesInPlane([0, 0, 0], [0, 0, 1]), fem.GetNodesInPlane([0, 0, b - a], [0, 0, 1]))
 (symmetryY, symmetryX) = (fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]), fem.GetNodesInPlane([0.5*np.pi, 0, 0], [1, 0, 0]))

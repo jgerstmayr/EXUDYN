@@ -14,7 +14,7 @@
 import exudyn as exu
 from exudyn.utilities import *
 import exudyn.graphics as graphics
-from exudyn.FEM import HCBstaticModeSelection, FEMinterface, ObjectFFRFreducedOrderInterface
+from exudyn.FEM import HCBstaticModeSelection, FEMmodel, ObjectFFRFreducedOrderInterface
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
@@ -126,7 +126,7 @@ if False: #just show mesh:
 rho = 2800
 Emodulus = 8e11
 nu = 0.3
-femInterface = FEMinterface()
+femInterface = FEMmodel()
 [bfM, bfK, fes] = femInterface.ImportMeshFromNGsolve(mesh, 
                                                      density=rho, youngsModulus=Emodulus, poissonsRatio=nu,
                                                      boundaryNamesList=interfaceNameList,
@@ -134,10 +134,9 @@ femInterface = FEMinterface()
                                                      )
     
 [boundaryNodesList, boundaryWeightsList] = femInterface.GetBoundaryNodeSetsAsLists()
-femInterface.ComputeHurtyCraigBamptonModes(boundaryNodesList=boundaryNodesList,
+femInterface.ComputeHurtyCraigBamptonModes(interfaces=[femInterface.GetInterface(nodes, weights) for (nodes, weights) in zip(boundaryNodesList, boundaryWeightsList)],
                                            nEigenModes=24,
                                            excludeRigidBodyMotion=True,
-                                           boundaryNodesWeights=boundaryWeightsList,
                                            computationMode=HCBstaticModeSelection.RBE2)
 
 print('eigenfrequencies (Hz):\n',femInterface.GetEigenFrequenciesHz(),sep='')

@@ -17,7 +17,7 @@
 import exudyn as exu
 from exudyn.itemInterface import *
 from exudyn.utilities import *
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 
@@ -31,7 +31,7 @@ meshes = [{'order': 1, 'divisions': [20, 6, 6]},
 for mesh in meshes:
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[4, 1, 1], divisions=mesh['divisions'], meshOrder=mesh['order'])
     aluminium = mbs.AddMaterial(MaterialSolidNeoHooke(density=2700, youngsModulus=7e10, poissonsRatio=0.33))
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, aluminium)

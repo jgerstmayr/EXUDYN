@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN python utility library
 #
-# Details:  The import of meshes and matrices from Abaqus and Ansys files: the readers and the methods of FEMinterface
+# Details:  The import of meshes and matrices from Abaqus and Ansys files: the readers and the methods of FEMmodel
 #           (the mixin _ImportMixin).
 #
 # Author:   Johannes Gerstmayr; Stefan Holzinger (Abaqus and Ansys import utilities)
@@ -24,9 +24,9 @@ __all__ = [
     'ReadNodalCoordinatesFromAnsysTxt', 'ReadElementsFromAnsysTxt',
     ]
 
-@Deprecated('1.11.0', 2029, use='FEMinterface.ImportFromAbaqusInputFile')
+@Deprecated('1.11.0', 2029, use='FEMmodel.ImportFromAbaqusInputFile')
 def ReadNodesFromAbaqusInp(fileName, typeName='Part', name='Part-1', exportElements=False):
-    """DEPRECATED: read the nodes of an Abaqus input file into a numpy array; use FEMinterface.ImportFromAbaqusInputFile
+    """DEPRECATED: read the nodes of an Abaqus input file into a numpy array; use FEMmodel.ImportFromAbaqusInputFile
 
     Args:
         fileName: name of the Abaqus input file
@@ -428,7 +428,7 @@ def ReadElementsFromAnsysTxt(fileName, verbose=False):
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class _ImportMixin:
-    """the import of meshes and matrices from Abaqus and Ansys files; a part of FEMinterface, which holds the data"""
+    """the import of meshes and matrices from Abaqus and Ansys files; a part of FEMmodel, which holds the data"""
 
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -582,7 +582,7 @@ class _ImportMixin:
         
         if verbose: exu.Print("imported ", elementCnt, "elements")
 
-        #FEMinterface:
+        #FEMmodel:
         self.elements += [elementsDict]
         self.nodes['Position'] = np.array(nodes)
 
@@ -609,8 +609,8 @@ class _ImportMixin:
         
                 self.surface += [{'Name':'meshSurface', 'Trigs':trigList}]    # [{'Name':'identifier', 'Trigs':[[n0,n1,n2],...], 'Quads':[[n0,...,n3],...],  },...]           #surface with faces
 
-        self.ConvertElementsLists2Numpy() #avoid lists of lists
-        self.ConvertSurfaceLists2Numpy() #store in numpy fomat
+        self._ConvertElementsLists2Numpy() #avoid lists of lists
+        self._ConvertSurfaceLists2Numpy() #store in numpy fomat
         
         self.metaData['source'] = 'ABAQUS'
         

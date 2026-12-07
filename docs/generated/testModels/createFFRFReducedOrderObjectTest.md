@@ -44,7 +44,7 @@ L = 1
 a = 0.1
 nModes = 4
 
-fem = FEMinterface()
+fem = FEMmodel()
 fem.LoadFromFile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'netgenTestMesh'), mode='NPZ')
 
 nodesLeft = fem.GetNodesInPlane([0,0,0], [-1,0,0])
@@ -55,10 +55,9 @@ nTip = fem.GetNodeAtPoint([L,-a,-a])
 fem.nodeSets = [{'Name':'left', 'NodeNumbers':np.array(nodesLeft), 'NodeWeights':np.array(weightsLeft), 'type':'boundary'}]
 
 #the dense solver, because the sparse solver starts from a random vector and gives non-repeatable results
-fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[nodesLeft],
+fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(nodesLeft, weightsLeft)],
                                   nEigenModes=nModes,
-                                  useSparseSolver=False,
-                                  boundaryNodesWeights=[weightsLeft])
+                                  useSparseSolver=False)
 
 #the frame of the hinge: the rotation maps the marker x-axis to the z-axis of the body; the area weights give the
 #midpoint of the left face, which is the origin, so the hinge is at the offset

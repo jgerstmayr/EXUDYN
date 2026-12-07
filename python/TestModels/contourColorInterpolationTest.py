@@ -80,11 +80,11 @@ Check(green[1] > 2*green[0] and green[1] > 2*green[2], 'green in the middle')
 Check(yellow[0] > 2*yellow[2] and yellow[1] > 2*yellow[2], 'yellow at three quarters')
 
 #a cube of TET10 with a quadratic velocity field: the minimum tiling of the 6-node triangles with contour colors
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 SC2 = exu.SystemContainer()
 mbs2 = SC2.AddSystem()
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], meshOrder=2, position=[0, 0, 0])
 [oBlock, blockNodes] = CreateSolidFEM(mbs2, fem, mbs2.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e6, poissonsRatio=0.3)))
 for n in blockNodes: #the mid-side nodes move, the corners do not

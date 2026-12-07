@@ -24,7 +24,7 @@
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidTetrahedraFromFEM
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the bent cantilever
@@ -41,7 +41,7 @@ SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 material = mbs.AddMaterial(MaterialSolidBasic(density=100, youngsModulus=1000, poissonsRatio=0.3,
                                               plasticity=LawPlasticityJ2(yieldStress=10, hardeningModulus=100)))
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[length, height, height], divisions=[16, 2, 2], meshOrder=2, position=[0, 0, 0])
 [oMesh, nodes] = CreateSolidFEM(mbs, fem, material)
 mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))

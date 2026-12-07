@@ -29,7 +29,7 @@ You can view and download this file on Github: [materialHandlesTest.py](https://
 
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn.materials import BeamSectionFromMaterial, RectangularSection
 import pickle
@@ -127,7 +127,7 @@ Check(Refused(lambda: mbs.SetMaterialParameter(mSteel, 'damping', {'alpha': 5., 
 Check(mSteel == nSteel and mSteel != mRubber and mSteel == 0 and hash(mSteel) == hash(0), '== and hash of material handles')
 
 #a block of tetrahedra under gravity, clamped at x = 0, solved again with the stiffness doubled through the handle
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=(1, 0.2, 0.2), divisions=(4, 1, 1))
 mBlock = mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3))
 [oMesh, nodes] = CreateSolidFEM(mbs, fem, mBlock)

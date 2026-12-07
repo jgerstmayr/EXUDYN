@@ -3207,3 +3207,49 @@ RG4.60 to RG4.69.
 - Checked and kept: the tolerance factors and their reasons, OptionalPackageTests, SlowTests, the refusal checks
   without the fast module, the reference of objectFFRFreducedOrderTest, the headers of 15 models shortened by RG2.14,
   test_modelsUseCurrentNames.py, the numpy/scipy/NGsolve versions in the five places that name them.
+
+<a id="rg1-12-1"></a>
+### RG1.12.1 — The release run compiles the C++ export (2026-12-07, #3925)
+
+- `exudev release` runs `build --complete` with the release checks; `Complete` now passes `--compile-exports` to the
+  suites of the default module in every version, so that symbolicSystemExportTest compiles and runs its C++ export.
+  The fast-module runs and an ordinary `build --complete` stay without it. RELEASE.md names it.
+- Checked: `exudev -n release --dev` shows the flag on the five default-module suites only; symbolicSystemExportTest
+  run directly (which compiles) passes in venvExuP313.
+
+<a id="rg15-3-3"></a>
+### RG15.3.3 — FEMmodel, and FEMinterface as its deprecated subclass (2026-12-07, #3929)
+
+Sub-step 0 of FEMredesign.md (L0), as decided by the maintainer (B2, the name FEMmodel, four years).
+
+- **FEMmodel** (FEMcore.py) is the class of the package, with one argument list per function:
+  `ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, ...)` - an interface is a node list (equal weights, as
+  before) or a dict with `nodes` and `weights` (the dict of `GetInterface`); for FlexibleIE/PolynomialIE a dict of
+  `GetInterface` brings its fields, `interfaceFields` computes them for every interface; `verbose` in place of
+  `verboseMode` and `timerTreshold`. `ComputeEigenmodes(nEigenModes, ...)`, `ComputeEigenmodesNGsolve(..., nEigenModes,
+  ...)`, `ComputeHurtyCraigBamptonModesNGsolve(..., interfaces, ...)`, `GetNodesInBox`,
+  `ComputeEigenmodesWithBoundaryNodes`; the internal functions private; the errors name `FEMmodel.Function`. The
+  algorithm of the HCB modes is unchanged (L1 follows); the file format is unchanged, its type string included.
+- **FEMinterface** (FEM/legacy.py, about 100 lines) overrides only the functions whose name or arguments changed and
+  converts them; `@Deprecated('1.14.159', 2031, use='FEMmodel (...)')` on the class warns once per session at
+  `FEMinterface()` and counts every object. `test_femPublicInterface.py` still checks its signatures against 1.13.6.
+- **Deprecated classes**: `exudyn.misc.deprecation.Deprecated` decorates a class (its constructor warns, the class
+  stays a class); deprecationModel.py collects decorated classes, so they are in docs/generated/deprecations.md and
+  `exudev scripts` reports `FEMinterface()`; a class whose docstring says DEPRECATED must be declared at the class or
+  its constructor (this found nothing new: InverseKinematicsNumerical is declared at its constructor).
+- **A deprecation is tested until it is removed** (maintainer 2026-12-07): femInterfaceLegacyTest.py uses the old
+  names on purpose - ComputeEigenmodes(nModes), HCB with boundaryNodesList/boundaryNodesWeights for RBE2, RBE3,
+  FlexibleIE and plain node lists, ComputeEigenModesWithBoundaryNodes, GetNodesInCube, the old internal functions, a
+  file of FEMinterface loaded into FEMmodel, `mbs.CreateFFRFReducedOrderObject` with a FEMinterface; all equal to
+  FEMmodel to rounding (1e-8 for the modes, 1e-10 for the eigenvalues). The rule is in CODING_STYLE.md section 10.5.
+- **Migrated by an AST script** (in the scratchpad, not kept): 32 examples, 66 test models and the mini examples of
+  the definitions, 3 mini examples, 2 PerformanceModels, the benchmarks, the pytest files, the two notebooks (tutorialFFRF re-run), the
+  item descriptions (and their generated pages), the manual (theoryModal, theorySolids, theoryCurves), internals and
+  index.md; `boundaryNodesWeights=W` became `interfaces=[fem.GetInterface(n, w) ...]`. The C++ messages of
+  checkPreAssembleConsistenciesObjects.cpp name FEMmodel (and exudyn.FEM.nonlinear.CreateSolidFEM, which they named
+  wrongly as a method). `mbs.CreateFFRFReducedOrderObject(femInterface=...)` keeps its argument name.
+- No reference value changed: ALL 523 TestModel and 130 MINI EXAMPLE tests successful; the examples all pass, the NGsolve
+  ones included, without a deprecation event; pytest ok; docs ok; regeneration idempotent; checkDeprecations ok;
+  pydoclint baseline renamed for FEMmodel. Not from this change and left: checkAll (the order of `__all__` of
+  solver.py), checkPython (analysis/__init__.py F403, solver.py E731, the stubs of the kinematic solver),
+  checkDescriptions (36 fingerprints), pydoclint (analysis, itemHandles, materialHandles, rosInterface).

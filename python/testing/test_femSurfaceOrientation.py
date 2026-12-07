@@ -2,7 +2,7 @@
 # This is an EXUDYN test file
 #
 # Details:  The surface triangles of a mesh imported from NGsolve point outward (#2321), as those of
-#           graphics.NGsolveMesh2PointsAndTrigs and of FEMinterface.VolumeToSurfaceElements do: the
+#           graphics.NGsolveMesh2PointsAndTrigs and of FEMmodel.VolumeToSurfaceElements do: the
 #           renderer lights and the raytracer shades a triangle by its orientation. A box meshed by
 #           netgen, linear and quadratic; skipped without ngsolve, an optional package.
 #
@@ -21,7 +21,7 @@ ngs = pytest.importorskip('ngsolve')
 occ = pytest.importorskip('netgen.occ')
 
 import exudyn.graphics as graphics                                          # noqa: E402
-from exudyn.FEM import FEMinterface                                         # noqa: E402
+from exudyn.FEM import FEMmodel                                         # noqa: E402
 
 boxCenter = np.array([0.5, 0.25, 0.15])
 
@@ -42,7 +42,7 @@ def OutwardFraction(points, trigs):
 
 @pytest.mark.parametrize('meshOrder', [1, 2])
 def test_importedSurfacePointsOutward(meshOrder):
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.ImportMeshFromNGsolve(BoxMesh(), density=1000, youngsModulus=1e8, poissonsRatio=0.3, meshOrder=meshOrder)
     assert OutwardFraction(fem.GetNodePositionsAsArray(), fem.GetSurfaceTriangles()) == 1.
 
@@ -56,7 +56,7 @@ def test_graphicsFromNGsolvePointsOutward(meshOrder):
 @pytest.mark.parametrize('meshOrder', [1, 2])
 def test_surfaceFromVolumeElementsPointsOutward(meshOrder):
     #the imported tetrahedra are positively oriented, as Abaqus C3D4/C3D10 (#3528)
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.ImportMeshFromNGsolve(BoxMesh(), density=1000, youngsModulus=1e8, poissonsRatio=0.3, meshOrder=meshOrder)
     fem.surface = []
     fem.VolumeToSurfaceElements()

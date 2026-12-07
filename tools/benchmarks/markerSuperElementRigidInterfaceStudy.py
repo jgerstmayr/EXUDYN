@@ -32,7 +32,7 @@
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath
 import numpy as np
@@ -76,7 +76,7 @@ def Couple(setup):
 #meshes and node sets
 def BlockMesh(box, cellSize, keepBoxes=None):
     """a TET10 mesh of the box [x0, x1, y0, y1, z0, z1]; with keepBoxes only the cells inside one of them"""
-    fem = FEMinterface()
+    fem = FEMmodel()
     size = [box[1] - box[0], box[3] - box[2], box[5] - box[4]]
     fem.CreateTetrahedralBlockMesh(size=size, divisions=[int(round(s/cellSize)) for s in size], meshOrder=2,
                                    position=[box[0], box[2], box[4]])
@@ -100,7 +100,7 @@ def NGsolveMesh(shape, maxh):
     import ngsolve as ngs
     from netgen.occ import OCCGeometry
     mesh = ngs.Mesh(OCCGeometry(shape).GenerateMesh(maxh=maxh))
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.ImportMeshFromNGsolve(mesh, density=rho, youngsModulus=E, poissonsRatio=nu, meshOrder=2)
     return fem
 
@@ -235,9 +235,8 @@ def PrepareReduced(setup):
         MassStiffness(fem)
         names = list(part['interfaces'])
         mode = HCBstaticModeSelection.RBE2 if setup['rbe'] == 'RBE2' else HCBstaticModeSelection.RBE3
-        fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[part['interfaces'][n][0] for n in names], nEigenModes=nEigenModes,
-                                          useSparseSolver=True, computationMode=mode,
-                                          boundaryNodesWeights=[part['interfaces'][n][1] for n in names])
+        fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(part['interfaces'][n][0], part['interfaces'][n][1]) for n in names], nEigenModes=nEigenModes,
+                                          useSparseSolver=True, computationMode=mode)
         part['cms'] = ObjectFFRFreducedOrderInterface(fem)
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

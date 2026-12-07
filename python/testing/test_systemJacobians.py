@@ -183,14 +183,13 @@ femCache = {}
 def FFRFreducedOrder(mbs, nodeType=exu.NodeType.RotationEulerParameters):
     """ObjectFFRFreducedOrder of the netgen test mesh with four Hurty-Craig-Bampton modes, turning, hung at its left
     face by a spring-damper: the stiffness, damping and quadratic velocity terms of the object's own Jacobian (#3212)"""
-    from exudyn.FEM import FEMinterface, ObjectFFRFreducedOrderInterface
+    from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface
     if 'fem' not in femCache:
-        fem = FEMinterface()
+        fem = FEMmodel()
         fem.LoadFromFile(os.path.join(os.path.dirname(__file__), '../TestModels/testData/netgenTestMesh'), mode='NPZ')
         nodesLeft = fem.GetNodesInPlane([0, 0, 0], [-1, 0, 0])
         weightsLeft = fem.GetNodeWeightsFromSurfaceAreas(nodesLeft)
-        fem.ComputeHurtyCraigBamptonModes(boundaryNodesList=[nodesLeft], nEigenModes=4, useSparseSolver=False,
-                                          boundaryNodesWeights=[weightsLeft])
+        fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(nodesLeft, weightsLeft)], nEigenModes=4, useSparseSolver=False)
         femCache['fem'] = (fem, nodesLeft, weightsLeft)
     (fem, nodesLeft, weightsLeft) = femCache['fem']
     cms = ObjectFFRFreducedOrderInterface(fem, rigidBodyNodeType=nodeType)
@@ -491,14 +490,14 @@ def test_theTreeJacobianHasTheDerivativeOfTheMassMatrixTimesTheAccelerations():
 def test_aConstantMassProportionalLoadAddsNothingToTheJacobian(gravityOn):
     """LoadMassProportional on ObjectSolidFEM does not depend on the coordinates and is not differentiated; on a rigid
     body with its center of mass off the reference point it is, and the Jacobian is that of the numerical derivative"""
-    from exudyn.FEM import FEMinterface
+    from exudyn.FEM import FEMmodel
     from exudyn.FEM.nonlinear import CreateSolidFEM
     jacobians = []
     for withLoad in [False, True]:
         SC = exu.SystemContainer()
         mbs = SC.AddSystem()
         material = mbs.AddMaterial(MaterialSolidBasic(youngsModulus=1e5, poissonsRatio=0.3, density=1000))
-        fem = FEMinterface()
+        fem = FEMmodel()
         fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.2], divisions=[2, 1, 1], meshOrder=1)
         [oMesh, nodes] = CreateSolidFEM(mbs, fem, material)
         body = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.4, 0.2, 0.1]).Translated([0.1, 0.05, 0]),

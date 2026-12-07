@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  The node weights of an interface, FEMinterface.GetNodeWeightsFromSurfaceAreas: on the face of a Tet10 mesh
+# Details:  The node weights of an interface, FEMmodel.GetNodeWeightsFromSurfaceAreas: on the face of a Tet10 mesh
 #           every node carries weight, the corners A/19 and the mid nodes 16A/57 of each 6-node triangle, the same for
 #           the block mesh and the NGsolve import (where NGsolve is installed); Tet4 keeps A/3 per corner. A cantilever of Tet10 (Poisson's ratio 0,
 #           so that pure bending is exact in the mesh) under a moment distributed by the RBE3 weights rotates its tip
@@ -17,7 +17,7 @@
 
 import exudyn as exu
 from exudyn.itemInterface import MaterialSolidBasic
-from exudyn.FEM import FEMinterface
+from exudyn.FEM import FEMmodel
 import numpy as np
 from scipy.sparse.linalg import spsolve
 try:
@@ -35,7 +35,7 @@ def Check(condition, message):
 
 #one cell of the block mesh: its face x = 1 is two triangles of area 1/2, split along a diagonal
 for meshOrder in [1, 2]:
-    fem = FEMinterface()
+    fem = FEMmodel()
     fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], meshOrder=meshOrder)
     face = fem.GetNodesInPlane([1, 0, 0], [1, 0, 0])
     weights = np.sort(fem.GetNodeWeightsFromSurfaceAreas(face, normalizeWeights=False))
@@ -48,11 +48,11 @@ for meshOrder in [1, 2]:
 #the face x = 1 of a box 1 x 0.2 x 0.1, as block mesh and from NGsolve, both Tet10: every node weighted, the area, the centroid
 def NGsolveMesh():
     return ngs.Mesh(occ.OCCGeometry(occ.Box(occ.Pnt(0, 0, 0), occ.Pnt(1, 0.2, 0.1))).GenerateMesh(maxh=0.05))
-femBlock = FEMinterface()
+femBlock = FEMmodel()
 femBlock.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[10, 4, 2], meshOrder=2)
 meshes = [('block mesh', femBlock)]
 if ngs is not None:
-    femNG = FEMinterface()
+    femNG = FEMmodel()
     femNG.ImportMeshFromNGsolve(NGsolveMesh(), density=1000, youngsModulus=1e9, poissonsRatio=0.3, meshOrder=2)
     meshes.append(('NGsolve', femNG))
 for (name, fem) in meshes:
@@ -66,7 +66,7 @@ for (name, fem) in meshes:
 
 #a cantilever 1 x 0.1 x 0.1 of Tet10, clamped at x = 0, a moment about z on the face x = L by the RBE3 weights
 (L, h, E) = (1., 0.1, 1e9)
-fem = FEMinterface()
+fem = FEMmodel()
 fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[10, 2, 2], meshOrder=2)
 [M, K] = fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=1000, youngsModulus=E, poissonsRatio=0))
 positions = fem.GetNodePositionsAsArray()
