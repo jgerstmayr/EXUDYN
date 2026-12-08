@@ -3867,7 +3867,10 @@ FEMredesign.md S1; the details are there.
   on 10x2x2 cells: Hex8 +7 percent and the Tet4 split +28 percent against TET10 (Hex8 locks in bending; +2 percent on
   20x4x4); mini example ObjectSolidElement.py; raytraced (the patch, a cantilever under gravity).
 - Timing of the tetrahedra through the shared templates, interleaved A/B: no cost. The full suite: all earlier
-  results equal as strings; after the takeover the full suite, pytest, docs and checkAll in venvExuP313.
+  results equal as strings; after the takeover the full suite (543 test models, 131 mini examples), pytest, docs
+  and checkAll in venvExuP313. Found by pytest after the takeover (the sub-agent's environment had none): the
+  parameter conversion record lacked the new item (recorded, 9 rows added) and tools/itemDrawingReport.py did not
+  read the drawing helper in src/Solids/SolidSingleElement.h (added to its helper files).
 
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 

@@ -74,7 +74,8 @@ def Helpers():
     helpers = {}
     for path in [os.path.join(root, 'src', 'Graphics', 'VisualizationItemHelpers.h'),
                  os.path.join(root, 'src', 'Graphics', 'VisualizationPrimitives.cpp'),
-                 os.path.join(root, 'src', 'ImplObjects', 'ContactPrimitivePoints.h')]:
+                 os.path.join(root, 'src', 'ImplObjects', 'ContactPrimitivePoints.h'),
+                 os.path.join(root, 'src', 'Solids', 'SolidSingleElement.h')]:
         text = WithoutComments(Read(path))
         for match in re.finditer(r'\n[ \t]*(?:inline\s+|static\s+)?(?:void|bool|Index|Real|float)\s+(\w+)\s*\([^;{]*\)\s*(?:const\s*)?\{', text):
             helpers[match.group(1)] = helpers.get(match.group(1), '') + Body(text, match.end() - 1)
