@@ -81,8 +81,7 @@ that they are cleaned up.
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
    modal tools are built, the Abaqus import and export, merged meshes, surface ties and the generated meshes
-   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement, from RG15.8.2) and RG15.7.10.5 (Ansys
-   .cdb) are under way; RG15.7.7 (NGsolve as a backend) is next in the
+   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement, from RG15.8.2) is under way; RG15.7.7 (NGsolve as a backend) is next in the
    decided order.
 2. **exudyn.analysis** (RG13.18): the linear analysis, the ride comfort and the Rayleigh damping with modal correction
    (RG13.18.3, .4, .7) by a sub-agent, then the chapter System, Solvers and Analysis (RG13.18.6).
@@ -131,8 +130,8 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (9 open sub-steps)
-  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (9 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (8 open sub-steps)
+  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (8 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (5 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
@@ -161,7 +160,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 8 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 27 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 25 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1413,9 +1412,11 @@ FEMredesign.md S2; a parser of the package (D7).
 
 #3953. Done 2026-12-08: ImportFromGmsh in FEM/importGmsh.py (all seven solid types, the mid nodes permuted to Abaqus, physical groups as element, surface and node sets). Test model gmshImportTest.py with two files written by gmsh 4.15.2 (testData/gmsh, with the script that wrote them); raytraced. [log](exudynRevisionLog1.15.md#rg15-7-10-4)
 
-##### **OPEN_RG15.7.10.5** Ansys: ImportFromAnsysArchive reads .cdb - NBLOCK, EBLOCK, the components as sets
+##### **CLOSED_RG15.7.10.5** Ansys: ImportFromAnsysArchive reads .cdb - NBLOCK, EBLOCK, the components as sets
 
 FEMredesign.md S2; a parser of the package (D7).
+
+#3957. Done 2026-12-08: FEM/importAnsys.py with ImportFromAnsysArchive (the fixed-width blocks by their format lines, SOLID185/186/187/285 and 45/92/95 with the degenerate bricks as Wedge6, Pyramid5, Tet4, Wedge15, Tet10, CMBLOCK as sets, MP/MPDATA materials) and the Ansys readers moved from importers.py; test model ansysArchiveImportTest.py with files in the layout of CDWRITE, not yet one written by Ansys. [log](exudynRevisionLog1.15.md#rg15-7-10-5)
 
 ##### **CLOSED_RG15.7.10.6** Matrix Market: mass and stiffness matrices read by scipy.io.mmread
 
@@ -1535,9 +1536,11 @@ solidElements.md section 5: GetSolidElements, GetSolidElementFaces, TieSurfaces 
 
 solidElements.md section 6: a mesh of hexahedra, wedges and pyramids imported and computed against its all-Hex8 counterpart; the item descriptions, solidTetrahedra.md as solidElements of the internals, the theory section, revisions.md. M.
 
-#### **OPEN_RG15.8.10** Sketch of an ObjectSolidFEM of several element types in FEMredesign.md
+#### **CLOSED_RG15.8.10** Sketch of an ObjectSolidFEM of several element types in FEMredesign.md
 
 Maintainer 2026-12-08 (decision 1): the interface (the types per element: elementNodes of rows of different lengths or padded, an array elementTypes, the integration points per type, the initial stress, the pressure and convection faces and the data nodes per element) and the C++ data (offsets per element into the gradients and weights, the element loops on the type) of an ObjectSolidFEM with all seven types, so that markers and outputs span one imported mesh; written now, built later. S.
+
+Done 2026-12-08: FEMredesign.md S7 (elementNodes padded with -1 and elementTypes, the integration points per type, the per-element offsets of the C++ data, the strides of today for a mesh of one type, the FEMmodel functions, the open points); work package S7 in section 7.
 
 ### **OPEN_RG15.9** The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
 

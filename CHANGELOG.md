@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 185 | 1.14.186 |
+| 1.14 | Parker | 186 | 1.14.187 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.187** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.ImportFromAnsysArchive reads Ansys .cdb files: NBLOCK, EBLOCK, CMBLOCK, materials (#3957)
+  - description: Ansys archives (.cdb of CDWRITE) are a common mesh exchange format: the fixed-width NBLOCK of the nodes, the EBLOCK of the format SOLID with SOLID185/186/187/285 and the older SOLID45/92/95 including the degenerate bricks (prism, pyramid, tetrahedron by repeated corners), the components of CMBLOCK as node and element sets, and the isotropic materials of MP/MPDATA. The Ansys readers of importers.py move into importAnsys.py.
+  - **notes:** FEMmodel.ImportFromAnsysArchive reads Ansys archive files (.cdb): the nodes, the solid elements SOLID185/186/187/285 (and SOLID45/92/95) with the degenerate bricks as wedges, pyramids and tetrahedra, the components as node and element sets and the isotropic materials; the readers of the Ansys text exports are in exudyn.FEM.importAnsys.
+  - date resolved: **2026-12-08 23:10**, date raised: 2026-12-08
 - **1.14.186** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The modules of exudyn.FEM on pages of their own in the generated documentation (#3956)
   - description: The generated documentation had one page FEM.md for the whole package exudyn.FEM, so its modules were not visible as those of exudyn.robotics and exudyn.analysis; the source links of the mixin methods lacked their file. Now one page per module of \_\_init\_\_.py, the methods of the mixins on the page of their module, the labels unchanged.
   - **notes:** The modules of exudyn.FEM have pages of their own in the generated documentation (FEM.mesh, FEM.importAbaqus, ...), with the methods each gives to FEMmodel; FEM.md lists them.

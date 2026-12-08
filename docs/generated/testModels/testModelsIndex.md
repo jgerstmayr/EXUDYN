@@ -40,6 +40,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`ANCFThinPlateRotationTest.py <ANCFThinPlateRotationTest>` | The rotation of ObjectANCFThinPlate and NodePointSlope12 (#2228): the frame of the slopes r_x, r_y is their symmetric ... |
 | {doc}`ANCFThinPlateSchwabPlateTest.py <ANCFThinPlateSchwabPlateTest>` | Test cases of Schwab, Gerstmayr, Meijaard (DETC2007-34754) for the flat square plate of ObjectANCFThinPlate elements: L ... |
 | {doc}`ANCFThinPlateSlitAnnularPlateTest.py <ANCFThinPlateSlitAnnularPlateTest>` | Slit annular plate under a lifting line force, benchmark of Sze, Liu, Lo (2004), Section 3.3: a flat annular plate of ... |
+| {doc}`ansysArchiveImportTest.py <ansysArchiveImportTest>` | FEMmodel.ImportFromAnsysArchive with two archive files in the layout of CDWRITE, written by ... |
 | {doc}`appendSystemTest.py <appendSystemTest>` | SystemContainer.AppendSystem with a system the container did not create (#2842): a copy of a MainSystem, which belongs ... |
 | {doc}`automaticStepLieGroupTest.py <automaticStepLieGroupTest>` | The automatic step size of LobattoIIIA4 on the spatial slider-crank of modelLibrary.py with Lie group nodes (#3313): ... |
 | {doc}`ballBearingTest.py <ballBearingTest>` | Test for ContactSphereTorus |

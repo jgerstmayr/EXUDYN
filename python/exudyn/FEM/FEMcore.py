@@ -18,6 +18,7 @@ import numpy as np
 import scipy.sparse
 from .CMS import _PostProcessingModesFromStorage, _PostProcessingModesToStorage, _CMSMixin
 from .importAbaqus import _AbaqusImportMixin
+from .importAnsys import _AnsysImportMixin
 from .importGmsh import _GmshImportMixin
 from .importers import _ImportMixin
 from .mesh import _MeshMixin
@@ -31,7 +32,7 @@ __all__ = [
     'FEMmodel',
     ]
 
-class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _GmshImportMixin, _MeshExportMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
+class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImportMixin, _GmshImportMixin, _MeshExportMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
     """a finite element model: the mesh, its node and element sets, the mass and stiffness matrices, the modes and the
     interfaces; it imports meshes from meshing or FEM programs (NETGEN/NGsolve [NGsolve2022], ABAQUS, ANSYS, ..) or
     creates them, computes the matrices, eigenmodes and reduced bases, stores and loads the data with SaveToFile(...)

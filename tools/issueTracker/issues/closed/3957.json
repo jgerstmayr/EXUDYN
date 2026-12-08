@@ -1,0 +1,15 @@
+{
+  "number": 3957,
+  "title": "FEMmodel.ImportFromAnsysArchive reads Ansys .cdb files: NBLOCK, EBLOCK, CMBLOCK, materials",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Ansys archives (.cdb of CDWRITE) are a common mesh exchange format: the fixed-width NBLOCK of the nodes, the EBLOCK of the format SOLID with SOLID185/186/187/285 and the older SOLID45/92/95 including the degenerate bricks (prism, pyramid, tetrahedron by repeated corners), the components of CMBLOCK as node and element sets, and the isotropic materials of MP/MPDATA. The Ansys readers of importers.py move into importAnsys.py.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel.ImportFromAnsysArchive reads Ansys archive files (.cdb): the nodes, the solid elements SOLID185/186/187/285 (and SOLID45/92/95) with the degenerate bricks as wedges, pyramids and tetrahedra, the components as node and element sets and the isotropic materials; the readers of the Ansys text exports are in exudyn.FEM.importAnsys.",
+  "resolvedInVersion": "1.14.187"
+}

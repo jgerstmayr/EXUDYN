@@ -36,6 +36,7 @@ FEM.misc
 FEM.mesh
 FEM.meshGenerators
 FEM.importAbaqus
+FEM.importAnsys
 FEM.importGmsh
 FEM.meshExport
 FEM.importers

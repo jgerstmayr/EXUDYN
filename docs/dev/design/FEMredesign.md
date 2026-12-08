@@ -478,7 +478,10 @@ equations are left out; one written triangle is made symmetric.
 Built 2026-12-08 (#3953): `ImportFromGmsh` in `FEM/importGmsh.py`: `$Nodes`, `$Elements` by entity blocks, the
 physical groups through `$Entities`; each block of solid elements one entry of `elements`; the mid nodes of Tet10,
 Hex20 and Wedge15 permuted to the order of Abaqus; a group of volumes an element set, of surfaces a surface set (the
-faces found by their corners) and a node set, of points or curves a node set.
+faces found by their corners) and a node set, of points or curves a node set. Built 2026-12-08 (#3957):
+`ImportFromAnsysArchive` in `FEM/importAnsys.py`, with the readers of the Ansys text exports: the fixed-width blocks
+by their format lines, the degenerate bricks as wedges, pyramids and tetrahedra, `CMBLOCK` as node and element sets,
+the isotropic materials of `MP`/`MPDATA`; one entry of `elements` per element type.
 
 - **gmsh `.msh` version 4 ASCII:** nodes, tetrahedra, and physical groups as sets.
 - **Ansys `.cdb`:** `NBLOCK`/`EBLOCK`, and the components as sets.
@@ -629,8 +632,46 @@ families of bases, and when to choose which.
 | units | `fem.ScaleGeometry(factor)` for mm-t-s meshes | FEMcore.py |
 | load distribution | nodal loads from a pressure on a surface set; modal loads | mesh.py, CMS.py |
 | fixed-base reduced bodies | CMS without a floating frame, for foundations and housings: `CreateLinearFEMObjectGenericODE2` with a mode basis, or `ObjectFFRFreducedOrder` on a fixed node | CMS.py |
-| hexahedra, wedges | import and surface; elements when `ObjectSolidHexahedron` exists | mesh.py |
+| hexahedra, wedges | import and surface; the elements are `ObjectSolidElement` (solidElements.md), in one mesh object by S7 | mesh.py |
 | thermal | thermal load cases of reduced bodies; temperature fields once the heat equation exists (revision1.15 step RG15.2) | CMS.py |
+
+
+### S7. `ObjectSolidFEM` of several element types (sketch, built later)
+
+Written 2026-12-08 by decision 1 of solidElements.md: Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 are built first as
+the single element `ObjectSolidElement`; a mesh of these types is a set of single elements on the mesh nodes, slower
+and without markers across the types. This section sketches the later `ObjectSolidFEM` that holds an imported mesh of
+all seven types as one object, so that the superelement markers, the interfaces of a reduced body and the outputs see
+the whole mesh.
+
+**Interface.** Backward compatible: a mesh of one type keeps its rectangular `elementNodes`.
+
+| parameter | today | with several types |
+|---|---|---|
+| `elementNodes` | `MatrixI`, 4 or 10 columns | `MatrixI` with as many columns as the largest element, the rows of the smaller elements padded with -1; a numpy array with `np.full(..., -1)`, so that the user and the `FEMmodel` keep one array |
+| `elementTypes` (new) | - | `ArrayIndex`, the number of nodes per row (4, 5, 6, 8, 10, 15, 20); empty: every row has the type of the column count, as today. The number of nodes is the key of the type, as in the kernel |
+| `numberOfIntegrationPoints` | one count for all elements | 0: the default of each type; a count other than 0 must be allowed for every type present (else an error); a count per type later only if asked |
+| `initialStress` | one row per integration point, element by element | the same, the rows of an element starting at its point offset |
+| `pressureFaces`, `convectionFaces` | [element, face 0..3] | [element, face of its type]; the pressure moves to the load of RG15.10 |
+| `dataNodeNumbers` | one per element | the same; a material with history requires all elements to be tetrahedra (solidElements.md section 4) |
+| outputs at the integration points | one row per point | the same, by the point offsets |
+
+**C++ data.** Per element its number of nodes, and the offsets into the arrays of today, which are already flat:
+`pointStart[e]` (the weights, the rows of `initialStress` and of the history), `gradientStart[e]` (points x nodes x
+3), `massStart[e]` (nodes^2), `stiffnessStart[e]` ((3 nodes)^2 with `constantStiffness`); `nodeElements` encodes
+element * 20 + local node. The kernel is called with the number of nodes of the element, as `ObjectSolidElement` does;
+the element vectors and matrices have the sizes of 20 nodes (solidElements.md section 2). The parallel tasks split the
+elements by their cost (points x nodes^2) instead of their count. A mesh of one type takes the offsets of today
+(constant strides), so that a tetrahedral mesh keeps its speed and its results to the bit.
+
+**FEMmodel.** `GetSolidElements` returns the padded matrix with the types (an argument, so that its result for one
+type stays), `CreateSolidFEM` adds one object for all blocks instead of the `ObjectSolidElement` per element of
+decision 1, `ComputeMassAndStiffnessMatrices` and `ComputePostProcessingModes` follow; `SolidMeshNodalOutputs` takes
+the types.
+
+**Open, for the build.** Whether `ObjectSolidElement` objects already in a model are replaced by `CreateSolidFEM`
+only (a model built by hand keeps them); the order of the elements (as given, or sorted by type internally for the
+loops); the timing of the offsets against the strides on a large Tet10 mesh.
 
 ---
 
@@ -1090,6 +1131,7 @@ documentation.
 | S4 | `MergeCoincidentNodes`, `Merge`, `TieSurfaces` | L4, L5 | M |
 | **S5** | `ComputeInertiaReliefModes`, `ComputeFreeInterfaceModes`, `CheckMeanAxisConditions`, `frameOrigin` | L1 | M |
 | S6 | mesh tools | L5 | S each |
+| S7 | `ObjectSolidFEM` of several element types (sketch) | RG15.8 | M-L |
 | R0 | mesh evaluator (prototype, then C++) | - | M |
 | R1 | `prestressState` | R0 or the system Jacobian | S |
 | R2 | Euler and Coriolis frame loads in `ObjectSolidFEM` | - | S-M |

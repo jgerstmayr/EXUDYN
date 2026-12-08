@@ -3766,6 +3766,28 @@ FEMredesign.md S1; the details are there.
 - The three test models of this day wrote to OutputFilePath('solution/testFEM', name), whose second argument is the
   name of the caller: all wrote the file solution/testFEM; they now give one path.
 
+### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
+
+- `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,
+  moved from importers.py unchanged (the maintainer's rule of RG15.7.10: a format whose reader grows gets a file of
+  its own); importers.py keeps the Matrix Market methods and the deprecated `ReadNodesFromAbaqusInp`.
+- The parser reads the widths of the fields from the Fortran format line of each block (`(3i9,6e21.13e3)`,
+  `(19i9)`, `(8i10)`): a negative coordinate fills its field of 21 characters without a blank, and Ansys leaves out
+  the trailing zero coordinates. ET and ETBLOCK give the element of each type number; EBLOCK of the format SOLID
+  (the other formats raise) with the node lines continued after 8 nodes; SOLID185/45 and SOLID186/95 with repeated
+  corners become Wedge6, Pyramid5, Tet4 and Wedge15, Tet10 (prism K=L, O=P; pyramid M=N=O=P; tetrahedron both) in
+  the node order of Abaqus; the 13-node pyramid and the elements of other types (surface, contact, mass, beams) are
+  left out with a message. CMBLOCK with its ranges (a negative number ends a run) as node and element sets; MP and
+  MPDATA (both layouts, the first temperature) EX, PRXY or NUXY, DENS as MaterialSolidBasic, one for the mesh or one
+  per material with the element sets 'material' + number. One entry of elements per element type.
+- Not checked with a file written by Ansys: the test files are written by testData/ansys/makeAnsysTestFiles.py in
+  the layout of CDWRITE (from the documentation of the format, 2024 R1); a file of Ansys from the maintainer or a
+  colleague would close this gap.
+- Test model ansysArchiveImportTest.py: a Tet10 block of SOLID187 equal to its CreateBlockMesh in nodes, elements,
+  components and material, the eigenfrequencies equal to 1e-12; the seven types side by side as SOLID186/185 and
+  their degenerate forms equal to the meshes they came from, a MASS21 element left out, two materials as sets.
+  Full suite, pytest (test_femPublicInterface: the names unchanged), checkAll.
+
 ### RG15.9.1 — The pages of exudyn.FEM per module (2026-12-08, #3956)
 
 - The maintainer found the modules of exudyn.FEM missing in the generated documentation, where exudyn.robotics and

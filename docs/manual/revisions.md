@@ -367,6 +367,12 @@ The development versions after 1.14.6, which lead to 1.15.
   tetrahedra, hexahedra, wedges and pyramids, linear and quadratic, the mid nodes in the order of Abaqus, and the
   physical groups as element, surface and node sets by their names
   ([gmshImportTest.py](../../python/TestModels/gmshImportTest.py)).
+- **Ansys import** (#3957): `FEMmodel.ImportFromAnsysArchive(fileName)` reads Ansys archive files (.cdb of
+  CDWRITE): the nodes, the solid elements SOLID185, SOLID186, SOLID187 and SOLID285 (and the older SOLID45, 92,
+  95) with their degenerate forms as wedges, pyramids and tetrahedra in the node order of Abaqus, the components
+  as node and element sets and the isotropic materials; the readers of the Ansys text exports are in the module
+  `exudyn.FEM.importAnsys`, unchanged
+  ([ansysArchiveImportTest.py](../../python/TestModels/ansysArchiveImportTest.py)).
 - **Matrix Market** (#3954): `FEMmodel.ReadMassMatrixFromMatrixMarket(fileName, dofMapping)` and
   `ReadStiffnessMatrixFromMatrixMarket` read the matrices of `.mtx` files, symmetric or general, as many FEM programs
   write them, with an optional mapping of their rows to the coordinates of the nodes
