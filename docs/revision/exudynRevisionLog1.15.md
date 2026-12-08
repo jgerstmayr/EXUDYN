@@ -3765,3 +3765,21 @@ FEMredesign.md S1; the details are there.
   general in the order of a mapping (nodes reversed, directions z, y, x), read back exactly; a wrong mapping raises.
 - The three test models of this day wrote to OutputFilePath('solution/testFEM', name), whose second argument is the
   name of the caller: all wrote the file solution/testFEM; they now give one path.
+
+### RG15.8.1 — The kernel of the solid elements in src/Solids/ (2026-12-08, #3955)
+
+- Done by a sub-agent, reviewed: SolidTetrahedronKernel.h and SolidObjects.h moved by git mv to src/Solids/
+  (SolidKernel.h, SolidObjects.h), the kernel split into SolidElementTypes.h (`SolidElementType`, `SolidElementInfo`
+  with the natural node coordinates, the faces S1..S4, the default point counts, the flags of plasticity and history;
+  filled for Tet4 and Tet10), SolidShapeFunctions.h, SolidIntegrationRules.h (`IntegrationRule(nNodes, nPoints)`;
+  the rules of the tetrahedra copied unchanged as `TetrahedronRule`) and SolidFaces.h (the face nodes from the
+  table, the face shape functions and rules, the face mass and pressure). Namespace `Solids` with the alias
+  `SolidTetrahedron`; `PointFieldAt` and `PlasticStrainAt` take the number of nodes for their rule.
+- No arithmetic changed: the values now read from the table are integers and the natural coordinates 0, 0.5, 1
+  (checked against the earlier computation). The sizes (10 nodes, 5 points, 6 face nodes), the table's point counts
+  and flags and the consistency checks are left to RG15.8.2.
+- The includes of the generated headers through addIncludesC, the Visual Studio project and its filter "Solids";
+  sources.json unchanged (headers only). ARCHITECTURE.md, solidTetrahedra.md, materials.md, FEMredesign.md and
+  solidElements.md name the new files.
+- Test: the full suite against the log of 1.14.182: all 668 results (538 test models, 130 mini examples) equal as
+  strings; pytest, checkAll.

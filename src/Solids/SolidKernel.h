@@ -1,8 +1,9 @@
 /** ***********************************************************************************************
-* @brief        The element formulas of the solid tetrahedra TET4 and TET10, total Lagrangian, shared by
-*               ObjectSolidTetrahedron (one element) and ObjectSolidFEM (a mesh): shape functions, integration rules,
-*               the reference data, the forces with their analytic Jacobian, the strain energy and the strains and
-*               stresses at a point (#3453, #3529); docs/dev/internals/solidTetrahedra.md
+* @brief        The element formulas of the solid elements, total Lagrangian, shared by ObjectSolidTetrahedron (one
+*               element) and ObjectSolidFEM (a mesh): the reference data, the forces with their analytic Jacobian, the
+*               strain energy and the strains and stresses at a point, the heat conduction, the distributed loads
+*               (#3453, #3529); the types, shape functions, integration rules and faces in the headers it includes;
+*               docs/dev/internals/solidTetrahedra.md
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-16 (created)
@@ -13,145 +14,23 @@
 *               - weblink: https://github.com/jgerstmayr/EXUDYN
 *
 ************************************************************************************************ */
-#ifndef SOLIDTETRAHEDRONKERNEL__H
-#define SOLIDTETRAHEDRONKERNEL__H
+#ifndef SOLIDKERNEL__H
+#define SOLIDKERNEL__H
 
 #include <vector>
 #include "System/CMaterialSolid.h" //the material and its solid laws (#3522)
+#include "Solids/SolidElementTypes.h"
+#include "Solids/SolidIntegrationRules.h"
+#include "Solids/SolidShapeFunctions.h"
+#include "Solids/SolidFaces.h"
 
-namespace SolidTetrahedron
+namespace Solids
 {
 	static constexpr Index maxNodes = 10;		//!< TET10
 	static constexpr Index maxCoordinates = 30;	//!< 3 per node
 	static constexpr Index maxPoints = 5;		//!< the most integration points of the forces
 	typedef ConstSizeMatrix<maxCoordinates * maxCoordinates> ElementMatrix;
 	typedef ConstSizeVector<maxCoordinates> ElementVector;
-
-	//! the shape functions N and their derivatives dN/d(xi, eta, zeta) at natural coordinates p, for 4 or 10 nodes;
-	//! barycentric L1 = xi, L2 = eta, L3 = zeta, L0 = 1 - xi - eta - zeta; TET10 in the order of Abaqus C3D10: the
-	//! corners, then the mid nodes of the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3
-	inline void ShapeFunctions(Index nNodes, const Vector3D& p, Real* N, Real dN[][3])
-	{
-		const Real L[4] = { 1. - p[0] - p[1] - p[2], p[0], p[1], p[2] };
-		const Real dL[4][3] = { {-1., -1., -1.}, {1., 0., 0.}, {0., 1., 0.}, {0., 0., 1.} };
-		if (nNodes == 4)
-		{
-			for (Index k = 0; k < 4; k++)
-			{
-				N[k] = L[k];
-				for (Index d = 0; d < 3; d++) { dN[k][d] = dL[k][d]; }
-			}
-			return;
-		}
-		for (Index k = 0; k < 4; k++)
-		{
-			N[k] = L[k] * (2. * L[k] - 1.);
-			for (Index d = 0; d < 3; d++) { dN[k][d] = (4. * L[k] - 1.) * dL[k][d]; }
-		}
-		static const Index edges[6][2] = { {0, 1}, {1, 2}, {2, 0}, {0, 3}, {1, 3}, {2, 3} };
-		for (Index e = 0; e < 6; e++)
-		{
-			const Index a = edges[e][0], b = edges[e][1];
-			N[4 + e] = 4. * L[a] * L[b];
-			for (Index d = 0; d < 3; d++) { dN[4 + e][d] = 4. * (dL[a][d] * L[b] + L[a] * dL[b][d]); }
-		}
-	}
-
-	//! the natural coordinates of node i of an element of nNodes nodes
-	inline Vector3D NodeLocalPosition(Index nNodes, Index i)
-	{
-		static const Real corners[4][3] = { {0., 0., 0.}, {1., 0., 0.}, {0., 1., 0.}, {0., 0., 1.} };
-		static const Index edges[6][2] = { {0, 1}, {1, 2}, {2, 0}, {0, 3}, {1, 3}, {2, 3} };
-		if (i < 4) { return Vector3D({ corners[i][0], corners[i][1], corners[i][2] }); }
-		const Index a = edges[i - 4][0], b = edges[i - 4][1];
-		return Vector3D({ 0.5 * (corners[a][0] + corners[b][0]), 0.5 * (corners[a][1] + corners[b][1]), 0.5 * (corners[a][2] + corners[b][2]) });
-	}
-
-	//! an integration rule on the unit tetrahedron, the points as barycentric (L0, L1, L2, L3), the weights summing to 1/6
-	struct Rule
-	{
-		std::vector<Vector3D> points; //natural coordinates (L1, L2, L3)
-		std::vector<Real> weights;
-		void AddPermutations(Real a, Real b, Real weight) //one barycentric coordinate a, the others b
-		{
-			for (Index k = 0; k < 4; k++)
-			{
-				Real L[4] = { b, b, b, b };
-				L[k] = a;
-				points.push_back(Vector3D({ L[1], L[2], L[3] }));
-				weights.push_back(weight);
-			}
-		}
-	};
-
-	//! the rule of the forces (1, 4 or 5 points), or of the mass (degree 2 for TET4, degree 5 with 14 points for TET10)
-	inline Rule IntegrationRule(Index numberOfPoints)
-	{
-		Rule rule;
-		switch (numberOfPoints)
-		{
-		case 1:
-			rule.points.push_back(Vector3D({ 0.25, 0.25, 0.25 }));
-			rule.weights.push_back(1. / 6.);
-			break;
-		case 4: //degree 2
-			rule.AddPermutations(0.5854101966249685, 0.1381966011250105, 1. / 24.);
-			break;
-		case 5: //degree 3, a negative weight at the centroid
-			rule.points.push_back(Vector3D({ 0.25, 0.25, 0.25 }));
-			rule.weights.push_back(-2. / 15.);
-			rule.AddPermutations(0.5, 1. / 6., 3. / 40.);
-			break;
-		case 14: //degree 5 (Walkington), for the mass of TET10
-		{
-			rule.AddPermutations(0.7217942490673264, 0.0927352503108912, 0.01224884051939366);
-			rule.AddPermutations(0.0673422422100982, 0.3108859192633006, 0.01878132095300264);
-			const Real c = 0.4544962958743504, d = 0.0455037041256496;
-			static const Index pairs[6][2] = { {0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}, {2, 3} };
-			for (Index e = 0; e < 6; e++)
-			{
-				Real L[4] = { d, d, d, d };
-				L[pairs[e][0]] = c;
-				L[pairs[e][1]] = c;
-				rule.points.push_back(Vector3D({ L[1], L[2], L[3] }));
-				rule.weights.push_back(0.007091003462846911);
-			}
-			break;
-		}
-		default:
-			CHECKandTHROWstring(("solid tetrahedra: numberOfIntegrationPoints must be 0, 1, 4 or 5, but received "
-				+ EXUstd::ToString(numberOfPoints)).c_str(), ExudynValueError);
-		}
-		return rule;
-	}
-
-	//! the number of integration points of the forces: the parameter, or 0 for the default, 1 (TET4) or 4 (TET10)
-	inline Index NumberOfPoints(Index nNodes, Index numberOfIntegrationPoints)
-	{
-		return numberOfIntegrationPoints != 0 ? numberOfIntegrationPoints : (nNodes == 4 ? 1 : 4);
-	}
-
-	//! the shape functions at the integration points of the forces, nPoints x nNodes, computed once per rule; static
-	//! tables, whose initialization is thread-safe
-	inline const Real* PointShapeFunctions(Index nNodes, Index nPoints)
-	{
-		auto Table = [](Index nodes, Index points)
-		{
-			std::vector<Real> table(points * nodes);
-			const Rule rule = IntegrationRule(points);
-			Real N[10], dN[10][3];
-			for (Index g = 0; g < points; g++)
-			{
-				ShapeFunctions(nodes, rule.points[g], N, dN);
-				for (Index i = 0; i < nodes; i++) { table[g * nodes + i] = N[i]; }
-			}
-			return table;
-		};
-		static const std::vector<Real> tables[2][3] = { { Table(4, 1), Table(4, 4), Table(4, 5) },
-														 { Table(10, 1), Table(10, 4), Table(10, 5) } };
-		const Index column = (nPoints == 1) ? 0 : ((nPoints == 4) ? 1 : 2);
-		return tables[nNodes == 4 ? 0 : 1][column].data();
-	}
 
 	//! the thermal stretch 1 + alpha_T (T - T0) of the material at the temperature T; 1 without thermal expansion (#3533)
 	inline Real ThermalStretch(const CMaterial& material, Real temperature)
@@ -373,7 +252,7 @@ namespace SolidTetrahedron
 	inline void ReferenceData(Index nNodes, const ElementVector& X, Index nPoints, Real density, bool lumpedMass,
 		Real* gradients, Real* weights, Real* nodalMass, Real* massIntegrals, Real& volume)
 	{
-		const Rule rule = IntegrationRule(nPoints);
+		const Rule rule = IntegrationRule(nNodes, nPoints);
 		Real N[10];
 		for (size_t g = 0; g < rule.points.size(); g++)
 		{
@@ -382,7 +261,7 @@ namespace SolidTetrahedron
 			for (Index i = 0; i < nNodes; i++) { for (Index b = 0; b < 3; b++) { gradients[(g * nNodes + i) * 3 + b] = grad[i][b]; } }
 		}
 
-		const Rule massRule = IntegrationRule(nNodes == 4 ? 4 : 14);
+		const Rule massRule = IntegrationRule(nNodes, ElementInfo(nNodes).massPoints);
 		for (Index k = 0; k < nNodes * nNodes; k++) { nodalMass[k] = 0.; }
 		for (Index i = 0; i < nNodes; i++) { massIntegrals[i] = 0.; }
 		volume = 0.;
@@ -963,17 +842,18 @@ namespace SolidTetrahedron
 		return F;
 	}
 
-	//! 6 values (Voigt) at natural coordinates p from their values at the nPoints integration points, the values of point
-	//! g at values[g * stride]: the value of the one point, else the linear field fitted to the points by least squares,
-	//! which passes through the 4 points of TET10; so that the nodes see the field of the points, not their mean (#3596)
-	inline void PointFieldAt(const Real* values, Index stride, Index nPoints, const Vector3D& p, Real* result)
+	//! 6 values (Voigt) at natural coordinates p from their values at the nPoints integration points of an element of
+	//! nNodes nodes, the values of point g at values[g * stride]: the value of the one point, else the linear field fitted
+	//! to the points by least squares, which passes through the 4 points of TET10; so that the nodes see the field of the
+	//! points, not their mean (#3596)
+	inline void PointFieldAt(Index nNodes, const Real* values, Index stride, Index nPoints, const Vector3D& p, Real* result)
 	{
 		if (nPoints == 1)
 		{
 			for (Index I = 0; I < 6; I++) { result[I] = values[I]; }
 			return;
 		}
-		const Rule rule = IntegrationRule(nPoints);
+		const Rule rule = IntegrationRule(nNodes, nPoints);
 		Real A[4][4] = {}, b[4][6] = {}; //the normal equations of v = c0 + c1 p0 + c2 p1 + c3 p2
 		for (Index g = 0; g < nPoints; g++)
 		{
@@ -1016,9 +896,9 @@ namespace SolidTetrahedron
 	}
 
 	//! the plastic strain (Voigt, engineering shear) at natural coordinates p from the history of J2 at the points (#3596)
-	inline void PlasticStrainAt(const Real* history, Index nPoints, const Vector3D& p, Real* plasticStrain)
+	inline void PlasticStrainAt(Index nNodes, const Real* history, Index nPoints, const Vector3D& p, Real* plasticStrain)
 	{
-		PointFieldAt(history, historyJ2, nPoints, p, plasticStrain);
+		PointFieldAt(nNodes, history, historyJ2, nPoints, p, plasticStrain);
 	}
 
 	//! an output at the natural coordinates p, of the reference positions X and the nodal displacements u, as Voigt
@@ -1128,7 +1008,7 @@ namespace SolidTetrahedron
 		const Index nHistory = MaterialNumberOfHistoryVariables(material);
 		if (history && nHistory && (variableType == OutputVariableType::StressLocal || variableType == OutputVariableType::Stress))
 		{
-			const Rule rule = IntegrationRule(nPoints);
+			const Rule rule = IntegrationRule(nNodes, nPoints);
 			Real values[maxPoints * 6];
 			for (Index g = 0; g < nPoints; g++)
 			{
@@ -1137,13 +1017,13 @@ namespace SolidTetrahedron
 					userLaw ? &history[g * nHistory] : nullptr);
 				for (Index I = 0; I < 6; I++) { values[g * 6 + I] = v[I]; }
 			}
-			PointFieldAt(values, 6, nPoints, p, result.GetDataPointer());
+			PointFieldAt(nNodes, values, 6, nPoints, p, result.GetDataPointer());
 			return result;
 		}
 		Real plasticStrain[6], S0[6];
 		const bool plastic = history && !userLaw;
-		if (plastic) { PlasticStrainAt(history, nPoints, p, plasticStrain); }
-		if (initialStress) { PointFieldAt(initialStress, 6, nPoints, p, S0); }
+		if (plastic) { PlasticStrainAt(nNodes, history, nPoints, p, plasticStrain); }
+		if (initialStress) { PointFieldAt(nNodes, initialStress, 6, nPoints, p, S0); }
 		return StrainOrStress(variableType, material, nNodes, linear, X, u, p, temperatures, plastic ? plasticStrain : nullptr,
 			initialStress ? S0 : nullptr, userContext);
 	}
@@ -1155,7 +1035,7 @@ namespace SolidTetrahedron
 		const ElementVector& X, const ElementVector& u, const Real* temperatures, const Real* history, const Real* initialStress,
 		Index firstRow, Matrix& value, const MaterialSolid::UserLawContext* userContext = nullptr)
 	{
-		const Rule rule = IntegrationRule(nPoints);
+		const Rule rule = IntegrationRule(nNodes, nPoints);
 		const bool plastic = history && MaterialIsGroupActive(material, MaterialGroup::Plasticity);
 		const bool userHistory = history && material.solidLaw == MaterialSolidLaw::User; //(#3690)
 		const Index nHistory = MaterialNumberOfHistoryVariables(material);
@@ -1216,131 +1096,6 @@ namespace SolidTetrahedron
 		for (Index i = 0; i < nNodes; i++) { volumes[i] = nodalVolume[i * nNodes + i]; }
 	}
 
-	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//SURFACE PRESSURE (#3559)
-
-	static constexpr Index maxFaceNodes = 6;	//!< a face of TET10
-	static constexpr Index maxFaceCoordinates = 18;	//!< 3 per face node
-
-	//! the element nodes of a local face 0..3, the faces of Abaqus C3D4/C3D10 (S1..S4): face 0 the corners 0, 1, 2, face 1
-	//! 0, 1, 3, face 2 1, 2, 3, face 3 0, 2, 3; the corners ordered so that (x1-x0) x (x2-x0) points out of a positively
-	//! oriented element, then (TET10) the mid nodes of the face edges 0-1, 1-2, 2-0; returns the number of face nodes
-	inline Index FaceNodes(Index nNodes, Index face, Index* faceNodes)
-	{
-		static const Index corners[4][3] = { {0, 2, 1}, {0, 1, 3}, {1, 2, 3}, {0, 3, 2} };
-		static const Index edges[6][2] = { {0, 1}, {1, 2}, {2, 0}, {0, 3}, {1, 3}, {2, 3} };
-		for (Index k = 0; k < 3; k++) { faceNodes[k] = corners[face][k]; }
-		if (nNodes == 4) { return 3; }
-		for (Index k = 0; k < 3; k++)
-		{
-			const Index a = faceNodes[k], b = faceNodes[(k + 1) % 3];
-			for (Index e = 0; e < 6; e++)
-			{
-				if ((edges[e][0] == a && edges[e][1] == b) || (edges[e][0] == b && edges[e][1] == a)) { faceNodes[3 + k] = 4 + e; }
-			}
-		}
-		return 6;
-	}
-
-	//! the shape functions of a triangle of 3 or 6 nodes and their derivatives by (xi, eta), the corners at (0,0), (1,0),
-	//! (0,1), the mid nodes of the edges 0-1, 1-2, 2-0
-	inline void FaceShapeFunctions(Index nf, Real xi, Real eta, Real* N, Real* dNxi, Real* dNeta)
-	{
-		const Real L[3] = { 1. - xi - eta, xi, eta };
-		const Real dLxi[3] = { -1., 1., 0. };
-		const Real dLeta[3] = { -1., 0., 1. };
-		if (nf == 3)
-		{
-			for (Index k = 0; k < 3; k++) { N[k] = L[k]; dNxi[k] = dLxi[k]; dNeta[k] = dLeta[k]; }
-			return;
-		}
-		for (Index k = 0; k < 3; k++)
-		{
-			N[k] = L[k] * (2. * L[k] - 1.);
-			dNxi[k] = (4. * L[k] - 1.) * dLxi[k];
-			dNeta[k] = (4. * L[k] - 1.) * dLeta[k];
-			const Index l = (k + 1) % 3;
-			N[3 + k] = 4. * L[k] * L[l];
-			dNxi[3 + k] = 4. * (dLxi[k] * L[l] + L[k] * dLxi[l]);
-			dNeta[3 + k] = 4. * (dLeta[k] * L[l] + L[k] * dLeta[l]);
-		}
-	}
-
-	//! the 6 points of degree 4 of a triangle (Dunavant): the natural coordinates and the weights, summing to 1/2
-	static const Real facePointsA1 = 0.445948490915965, faceWeight1 = 0.5 * 0.223381589678011;
-	static const Real facePointsA2 = 0.091576213509771, faceWeight2 = 0.5 * 0.109951743655322;
-	static const Real facePoints6[6][3] = { {facePointsA1, facePointsA1, faceWeight1}, {1. - 2. * facePointsA1, facePointsA1, faceWeight1},
-		{facePointsA1, 1. - 2. * facePointsA1, faceWeight1}, {facePointsA2, facePointsA2, faceWeight2},
-		{1. - 2. * facePointsA2, facePointsA2, faceWeight2}, {facePointsA2, 1. - 2. * facePointsA2, faceWeight2} };
-
-	//! the matrix int N_i N_j dA of a face of nf = 3 or 6 nodes at the positions x (3 per face node), nf x nf row by row,
-	//! with the 6 points of degree 4, exact for flat faces; for the convection on the faces (#3916)
-	inline void FaceMassMatrix(Index nf, const Real* x, Real* matrix)
-	{
-		for (Index k = 0; k < nf * nf; k++) { matrix[k] = 0.; }
-		for (Index g = 0; g < 6; g++)
-		{
-			Real N[maxFaceNodes], dNxi[maxFaceNodes], dNeta[maxFaceNodes];
-			FaceShapeFunctions(nf, facePoints6[g][0], facePoints6[g][1], N, dNxi, dNeta);
-			Vector3D xXi(0.), xEta(0.);
-			for (Index j = 0; j < nf; j++)
-			{
-				for (Index a = 0; a < 3; a++) { xXi[a] += dNxi[j] * x[3 * j + a]; xEta[a] += dNeta[j] * x[3 * j + a]; }
-			}
-			const Real w = facePoints6[g][2] * xXi.CrossProduct(xEta).GetL2Norm();
-			for (Index i = 0; i < nf; i++) { for (Index j = 0; j < nf; j++) { matrix[i * nf + j] += w * N[i] * N[j]; } }
-		}
-	}
-
-	//! the nodal forces of a pressure p on a face of nf = 3 or 6 nodes at the positions x (3 per face node),
-	//! f_i = -p int N_i (x_xi x x_eta) dxi deta, a positive pressure pushing into the body (the face oriented outward);
-	//! exact for the flat 3-node face (1 point) and the 6-node face (6 points, degree 4); with stiffness != nullptr also
-	//! df_i/dx_j, 3nf x 3nf row by row, from d(a x b) = -[b]x da + [a]x db
-	inline void FacePressureForces(Index nf, const Real* x, Real p, Real* f, Real* stiffness)
-	{
-		static const Real points1[1][3] = { {1. / 3., 1. / 3., 0.5} };
-		const Index nPoints = (nf == 3) ? 1 : 6;
-		const Real(*points)[3] = (nf == 3) ? points1 : facePoints6;
-		const Index n = 3 * nf;
-		for (Index k = 0; k < n; k++) { f[k] = 0.; }
-		if (stiffness) { for (Index k = 0; k < n * n; k++) { stiffness[k] = 0.; } }
-		for (Index g = 0; g < nPoints; g++)
-		{
-			Real N[maxFaceNodes], dNxi[maxFaceNodes], dNeta[maxFaceNodes];
-			FaceShapeFunctions(nf, points[g][0], points[g][1], N, dNxi, dNeta);
-			Vector3D xXi(0.), xEta(0.);
-			for (Index j = 0; j < nf; j++)
-			{
-				for (Index a = 0; a < 3; a++) { xXi[a] += dNxi[j] * x[3 * j + a]; xEta[a] += dNeta[j] * x[3 * j + a]; }
-			}
-			const Vector3D normal = xXi.CrossProduct(xEta); //|normal| dxi deta = dA
-			const Real w = -p * points[g][2];
-			for (Index i = 0; i < nf; i++)
-			{
-				for (Index a = 0; a < 3; a++) { f[3 * i + a] += w * N[i] * normal[a]; }
-			}
-			if (!stiffness) { continue; }
-			Matrix3D skewXi, skewEta; //[v]x w = v x w
-			skewXi.SetSkewMatrix(xXi);
-			skewEta.SetSkewMatrix(xEta);
-			for (Index i = 0; i < nf; i++)
-			{
-				for (Index j = 0; j < nf; j++)
-				{
-					const Real cEta = w * N[i] * dNeta[j]; //[x_xi]x dx_j N_j,eta
-					const Real cXi = -w * N[i] * dNxi[j]; //-[x_eta]x dx_j N_j,xi
-					for (Index a = 0; a < 3; a++)
-					{
-						for (Index b = 0; b < 3; b++)
-						{
-							stiffness[(3 * i + a) * n + 3 * j + b] += cEta * skewXi(a, b) + cXi * skewEta(a, b);
-						}
-					}
-				}
-			}
-		}
-	}
-
 	//! the generalized forces of a distributed load (#3600), ADDED to Q (3 per node): Q_i = sum_g w_g N_i b(x_g, X_g, v_g,
 	//! density) at the points of the mass rule, exact for a field linear in the position; field(x, X, v, density, b, b_x,
 	//! b_v) evaluates b and, if b_x and b_v are not nullptr, its derivatives; with jacobianX and jacobianV (sized and set
@@ -1349,7 +1104,7 @@ namespace SolidTetrahedron
 	inline void AddDistributedLoad(Index nNodes, const ElementVector& X, const ElementVector& u, const ElementVector& v, Real density,
 		const TField& field, Real* Q, ElementMatrix* jacobianX, ElementMatrix* jacobianV)
 	{
-		static const Rule rule4 = IntegrationRule(4), rule14 = IntegrationRule(14); //thread-safe initialization
+		static const Rule rule4 = IntegrationRule(4, tet4Info.massPoints), rule14 = IntegrationRule(10, tet10Info.massPoints); //thread-safe initialization
 		const Rule& rule = nNodes == 4 ? rule4 : rule14;
 		const bool jacobian = jacobianX != nullptr;
 		for (size_t g = 0; g < rule.points.size(); g++)
@@ -1393,48 +1148,9 @@ namespace SolidTetrahedron
 		}
 	}
 
-	//! subtracts the forces of a pressure p on the local face of an element of nNodes nodes, at the nodal positions x
-	//! (3 per node), from lhs (3 per node); with jacobian != nullptr, adds factor times the derivative of -f by x, the
-	//! follower stiffness, analytic or, with numerical, by central differences of the face forces (#3559, #3599)
-	template<class TMatrix>
-	inline void AddFacePressure(Index nNodes, Index face, Real p, const Real* x, Real* lhs, TMatrix* jacobian, Real factor,
-		bool numerical = false)
-	{
-		Index faceNodes[maxFaceNodes];
-		Real xFace[maxFaceCoordinates], fFace[maxFaceCoordinates], kFace[maxFaceCoordinates * maxFaceCoordinates];
-		const Index nf = FaceNodes(nNodes, face, faceNodes);
-		const Index nfc = 3 * nf;
-		for (Index i = 0; i < nf; i++) { for (Index a = 0; a < 3; a++) { xFace[3 * i + a] = x[3 * faceNodes[i] + a]; } }
-		FacePressureForces(nf, xFace, p, fFace, (jacobian && !numerical) ? kFace : nullptr);
-		for (Index i = 0; i < nf; i++) { for (Index a = 0; a < 3; a++) { lhs[3 * faceNodes[i] + a] -= fFace[3 * i + a]; } }
-		if (!jacobian) { return; }
-		if (numerical) //the derivative of the face forces by the coordinates of the face nodes, a check of the analytic one
-		{
-			Real fPlus[maxFaceCoordinates], fMinus[maxFaceCoordinates];
-			for (Index c = 0; c < nfc; c++)
-			{
-				const Real xc = xFace[c];
-				const Real h = 1e-6 * EXUstd::Maximum(1., fabs(xc));
-				xFace[c] = xc + h; FacePressureForces(nf, xFace, p, fPlus, nullptr);
-				xFace[c] = xc - h; FacePressureForces(nf, xFace, p, fMinus, nullptr);
-				xFace[c] = xc;
-				for (Index r = 0; r < nfc; r++) { kFace[r * nfc + c] = (fPlus[r] - fMinus[r]) / (2. * h); }
-			}
-		}
-		for (Index i = 0; i < nf; i++)
-		{
-			for (Index j = 0; j < nf; j++)
-			{
-				for (Index a = 0; a < 3; a++)
-				{
-					for (Index b = 0; b < 3; b++)
-					{
-						(*jacobian)(3 * faceNodes[i] + a, 3 * faceNodes[j] + b) -= factor * kFace[(3 * i + a) * nfc + 3 * j + b];
-					}
-				}
-			}
-		}
-	}
 }
+
+//! the name of the namespace in the objects of the tetrahedra
+namespace SolidTetrahedron = Solids;
 
 #endif

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-05  10:49:23 (last modified)
+* @date         2026-12-08  21:36:47 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -22,7 +22,7 @@
 #include "Utilities/BasicDefinitions.h"
 #include "System/ItemIndices.h"
 
-#include "ImplObjects/SolidTetrahedronKernel.h" //the element formulas, shared with ObjectSolidTetrahedron (#3531)
+#include "Solids/SolidKernel.h" //the element formulas, shared with ObjectSolidTetrahedron (#3531)
 
 //! AUTO: Parameters for class CObjectSolidFEMParameters
 class CObjectSolidFEMParameters // AUTO:

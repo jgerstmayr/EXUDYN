@@ -7330,7 +7330,7 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectSolidTetrahedron',
-    addIncludesC=r"""#include "ImplObjects/SolidTetrahedronKernel.h" //the element formulas, shared with ObjectSolidFEM (#3531)
+    addIncludesC=r"""#include "Solids/SolidKernel.h" //the element formulas, shared with ObjectSolidFEM (#3531)
 """,
     drawing=r'Its four faces as flat triangles through the corner nodes, in the current configuration, with the contour colors of `contour.outputVariable` at the corners.',
     drawingSettings=['contour.outputVariable', 'contour.outputVariableComponent'],
@@ -7580,7 +7580,7 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectSolidFEM',
-    addIncludesC=r"""#include "ImplObjects/SolidTetrahedronKernel.h" //the element formulas, shared with ObjectSolidTetrahedron (#3531)
+    addIncludesC=r"""#include "Solids/SolidKernel.h" //the element formulas, shared with ObjectSolidTetrahedron (#3531)
 """,
     drawing=r'Its `triangleMesh` on the mesh nodes, deformed with `bodies.deformationScaleFactor`, with the contour colors of `contour.outputVariable` at the mesh nodes, and with `showNodes` its nodes.',
     drawingSettings=['nodes.defaultSize', 'nodes.drawSimplified', 'nodes.show', 'nodes.showNumbers', 'nodes.tiling', 'openGL.advanced.initialMaxSceneSize'],

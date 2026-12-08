@@ -125,6 +125,7 @@ changes.
 | `System/` | the core item base classes (the table above), plus `CSystemData`, item indices, contact |
 | `Main/` | `CSystem`, `MainSystem` (`mbs`), `MainSystemContainer`, `MainObjectFactory` |
 | `ImplObjects/` | the hand-written *implementation* of the generated objects — `CObjectANCFCable2D.cpp` and friends, each with the `UpdateGraphics` of its own visualization |
+| `Solids/` | the solid elements, header only: the element types, shape functions, integration rules, faces and the kernel shared by `ObjectSolidFEM` and `ObjectSolidTetrahedron` ([internals/solidTetrahedra.md](internals/solidTetrahedra.md)) |
 | `ImplNodes/`, `ImplMarkers/` | the same for the nodes and markers. Loads and sensors are one short file each and live in `System/` |
 | `Solver/` | the static, explicit, implicit second-order and implicit Runge-Kutta solvers, the step size control ([internals/solvers.md](internals/solvers.md)) |
 | `Linalg/` | `SlimVector` (small, fixed), `Vector`/`ResizableVector` (large), `LinkedDataVector` (no copy), `ConstSizeVector` (constant size), matrices, `RigidBodyMath`, `Symbolic` |

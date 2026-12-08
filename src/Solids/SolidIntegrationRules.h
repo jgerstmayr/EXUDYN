@@ -1,0 +1,105 @@
+/** ***********************************************************************************************
+* @brief        The integration rules of the solid elements, keyed by the element type (its number of nodes) and
+*               the number of points; docs/dev/internals/solidTetrahedra.md
+*
+* @author       Gerstmayr Johannes
+* @date         2026-12-08 (created)
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
+* @note         Bug reports, support and further information:
+*               - email: johannes.gerstmayr@uibk.ac.at
+*               - weblink: https://github.com/jgerstmayr/EXUDYN
+*
+************************************************************************************************ */
+#ifndef SOLIDINTEGRATIONRULES__H
+#define SOLIDINTEGRATIONRULES__H
+
+#include <vector>
+#include "Solids/SolidElementTypes.h"
+
+namespace Solids
+{
+	//! an integration rule: the points in natural coordinates and their weights; on the unit tetrahedron the points
+	//! (L1, L2, L3) of the barycentric (L0, L1, L2, L3), the weights summing to 1/6
+	struct Rule
+	{
+		std::vector<Vector3D> points; //natural coordinates
+		std::vector<Real> weights;
+		void AddPermutations(Real a, Real b, Real weight) //tetrahedron: one barycentric coordinate a, the others b
+		{
+			for (Index k = 0; k < 4; k++)
+			{
+				Real L[4] = { b, b, b, b };
+				L[k] = a;
+				points.push_back(Vector3D({ L[1], L[2], L[3] }));
+				weights.push_back(weight);
+			}
+		}
+	};
+
+	//! the rule of the tetrahedra: the forces (1, 4 or 5 points), or the mass (degree 2 for TET4, degree 5 with 14 points
+	//! for TET10)
+	inline Rule TetrahedronRule(Index numberOfPoints)
+	{
+		Rule rule;
+		switch (numberOfPoints)
+		{
+		case 1:
+			rule.points.push_back(Vector3D({ 0.25, 0.25, 0.25 }));
+			rule.weights.push_back(1. / 6.);
+			break;
+		case 4: //degree 2
+			rule.AddPermutations(0.5854101966249685, 0.1381966011250105, 1. / 24.);
+			break;
+		case 5: //degree 3, a negative weight at the centroid
+			rule.points.push_back(Vector3D({ 0.25, 0.25, 0.25 }));
+			rule.weights.push_back(-2. / 15.);
+			rule.AddPermutations(0.5, 1. / 6., 3. / 40.);
+			break;
+		case 14: //degree 5 (Walkington), for the mass of TET10
+		{
+			rule.AddPermutations(0.7217942490673264, 0.0927352503108912, 0.01224884051939366);
+			rule.AddPermutations(0.0673422422100982, 0.3108859192633006, 0.01878132095300264);
+			const Real c = 0.4544962958743504, d = 0.0455037041256496;
+			static const Index pairs[6][2] = { {0, 1}, {0, 2}, {0, 3}, {1, 2}, {1, 3}, {2, 3} };
+			for (Index e = 0; e < 6; e++)
+			{
+				Real L[4] = { d, d, d, d };
+				L[pairs[e][0]] = c;
+				L[pairs[e][1]] = c;
+				rule.points.push_back(Vector3D({ L[1], L[2], L[3] }));
+				rule.weights.push_back(0.007091003462846911);
+			}
+			break;
+		}
+		default:
+			CHECKandTHROWstring(("solid tetrahedra: numberOfIntegrationPoints must be 0, 1, 4 or 5, but received "
+				+ EXUstd::ToString(numberOfPoints)).c_str(), ExudynValueError);
+		}
+		return rule;
+	}
+
+	//! the rule of numberOfPoints points of an element of nNodes nodes: of the forces (the point counts of the type) or of
+	//! the mass (its massPoints)
+	inline Rule IntegrationRule(Index nNodes, Index numberOfPoints)
+	{
+		switch (ElementInfo(nNodes).type)
+		{
+		case SolidElementType::Tet4:
+		case SolidElementType::Tet10:
+			return TetrahedronRule(numberOfPoints);
+		default:
+			CHECKandTHROWstring("solid elements: no integration rule for this element type", ExudynInternalError);
+		}
+		return Rule();
+	}
+
+	//! the number of integration points of the forces: the parameter, or 0 for the default of the type, 1 (TET4) or 4
+	//! (TET10)
+	inline Index NumberOfPoints(Index nNodes, Index numberOfIntegrationPoints)
+	{
+		return numberOfIntegrationPoints != 0 ? numberOfIntegrationPoints : ElementInfo(nNodes).defaultPoints;
+	}
+}
+
+#endif

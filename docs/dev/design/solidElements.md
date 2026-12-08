@@ -7,7 +7,7 @@ tetrahedra; the sub-steps are in the plan.
 
 | part | state | plan |
 |---|---|---|
-| section 2, the folder `src/Solids/` and the table of the element types | designed | RG15.8.1, RG15.8.2 |
+| section 2, the folder `src/Solids/` and the table of the element types | the folder and the table of Tet4 and Tet10 built 2026-12-08 (#3955); the sizes designed | RG15.8.1 done, RG15.8.2 |
 | section 3, the elements | designed | RG15.8.3 to RG15.8.6 |
 | section 4, what stays with the tetrahedra | designed | RG15.8.7 |
 | section 5, the `FEMmodel` functions and mixed meshes | **decision 1 open** | RG15.8.8, RG15.8.9 |
@@ -16,7 +16,7 @@ tetrahedra; the sub-steps are in the plan.
 
 ## 1. The tetrahedra today
 
-- `src/ImplObjects/SolidTetrahedronKernel.h` (namespace `SolidTetrahedron`, all inline) is shared by
+- `src/Solids/SolidKernel.h` and the headers it includes (namespace `Solids`, alias `SolidTetrahedron`, all inline) are shared by
   `ObjectSolidTetrahedron` and `ObjectSolidFEM`: the shape functions, the natural coordinates of the nodes, the
   integration rules (1, 4, 5 points; 14 for the mass), `ReferenceData` (gradients and weights per point, the lumped
   mass), `ElementForces` (the material laws, thermal strain, J2 plasticity, Maxwell, mean dilatation, analytic
@@ -43,9 +43,9 @@ signature. New folder `src/Solids/`, header-only like the kernel today; the item
 | file | contents |
 |---|---|
 | `SolidElementTypes.h` | `SolidElementType` and per type a `SolidElementInfo`: natural coordinates of the nodes, the corners for the orientation, the faces S1, S2, ... (corners and mid nodes), the default rules of the forces and of the mass, the allowed point counts, whether plasticity and history are allowed |
-| `SolidShapeFunctions.h` | the shape functions and derivatives of the seven types and of the faces (Tri3, Tri6, Quad4, Quad8) |
+| `SolidShapeFunctions.h` | the shape functions and derivatives of the seven types |
 | `SolidIntegrationRules.h` | the rules keyed by (type, number of points), with `EXUmath::SetGaussIntegrationRule` for the tensor products |
-| `SolidFaces.h` | the face nodes, face mass and pressure forces for triangles and quads |
+| `SolidFaces.h` | the face nodes, the shape functions and rules of the faces (Tri3, Tri6, Quad4, Quad8), face mass and pressure forces |
 | `SolidKernel.h` | the kernel of today without the above (renamed from `SolidTetrahedronKernel.h`) |
 | `SolidObjects.h` | moved from `src/ImplObjects/` |
 

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 183 | 1.14.184 |
+| 1.14 | Parker | 184 | 1.14.185 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.185** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` C++: the kernel of the solid elements in src/Solids/, its rules and tables keyed by the element type (#3955)
+  - description: SolidTetrahedronKernel.h and SolidObjects.h moved to src/Solids/ and split into SolidKernel.h, SolidElementTypes.h (the table of the element types, filled for Tet4 and Tet10), SolidShapeFunctions.h, SolidIntegrationRules.h (rules keyed by the number of nodes and points) and SolidFaces.h, the preparation of the hexahedra, wedges and pyramids; results unchanged to the bit. Revision1.15 step RG15.8.1.
+  - **notes:** The kernel of the solid elements is in src/Solids/: SolidKernel.h, SolidElementTypes.h (the table of the element types, filled for Tet4 and Tet10), SolidShapeFunctions.h, SolidIntegrationRules.h (rules keyed by the number of nodes and points), SolidFaces.h and SolidObjects.h; the preparation of the hexahedra, wedges and pyramids, with the results of all test models unchanged to the bit.
+  - date resolved: **2026-12-08 21:45**, date raised: 2026-12-08
 - **1.14.184** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.FEM: mass and stiffness matrices read from Matrix Market files (#3954)
   - description: FEMmodel.ReadMassMatrixFromMatrixMarket and ReadStiffnessMatrixFromMatrixMarket read .mtx files (coordinate or array, general or symmetric) by scipy.io.mmread, with an optional dofMapping from the rows of the file to the coordinates of the nodes. Revision1.15 step RG15.7.10.6.
   - **notes:** FEMmodel.ReadMassMatrixFromMatrixMarket and ReadStiffnessMatrixFromMatrixMarket read Matrix Market files (coordinate or array, general or symmetric) by scipy.io.mmread, with an optional dofMapping of their rows to the coordinates of the nodes. Test model matrixMarketImportTest.py.

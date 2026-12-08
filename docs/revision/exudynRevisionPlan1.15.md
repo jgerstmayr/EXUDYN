@@ -81,7 +81,7 @@ that they are cleaned up.
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
    modal tools are built, the Abaqus import and export, merged meshes, surface ties and the generated meshes
-   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.7.10.5 (Ansys .cdb) follows, then RG15.8 (hexahedra, wedges and pyramids in C++, from RG15.8.1); RG15.7.7 (NGsolve as a
+   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.7.10.5 (Ansys .cdb) follows, then RG15.8 (hexahedra, wedges and pyramids in C++, from RG15.8.2); RG15.7.7 (NGsolve as a
    backend) is next in the decided order.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
@@ -129,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (8 open sub-steps)
-  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 in ObjectSolidFEM, in a folder of the solid elements (9 open sub-steps)
+  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 in ObjectSolidFEM, in a folder of the solid elements (8 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
@@ -157,7 +157,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 8 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 20 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 19 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1483,9 +1483,11 @@ Maintainer 2026-12-08: the meshes imported from Abaqus, Ansys, gmsh and other me
 
 Design note docs/dev/design/solidElements.md (2026-12-08): the folder src/Solids/, the table of the element types keyed by the number of nodes, the elements, the restrictions, the FEMmodel functions; its decision 1 (a mesh of several element types: one object per type, or one object with blocks) is open and needed only from sub-step 8.
 
-#### **OPEN_RG15.8.1** The folder src/Solids/ and the table of the element types: the kernel of the tetrahedra moved, its rules and tables keyed by the type, the results unchanged to the bit
+#### **CLOSED_RG15.8.1** The folder src/Solids/ and the table of the element types: the kernel of the tetrahedra moved, its rules and tables keyed by the type, the results unchanged to the bit
 
 solidElements.md section 2. SolidTetrahedronKernel.h and SolidObjects.h into src/Solids/ (SolidKernel.h, SolidElementTypes.h, SolidShapeFunctions.h, SolidIntegrationRules.h, SolidFaces.h), the includes and the definitions updated, the vcxproj entries; the tetrahedral test models and mini examples unchanged to the bit. M.
+
+#3955. Done 2026-12-08: src/Solids/ with SolidKernel.h (namespace Solids, alias SolidTetrahedron), SolidElementTypes.h (Tet4, Tet10 filled), SolidShapeFunctions.h, SolidIntegrationRules.h (keyed by the number of nodes), SolidFaces.h, SolidObjects.h; all 538 test models and 130 mini examples unchanged to the bit. [log](exudynRevisionLog1.15.md#rg15-8-1)
 
 #### **OPEN_RG15.8.2** The sizes of 20 nodes and 27 points, the checks per type
 

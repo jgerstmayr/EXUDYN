@@ -1,7 +1,7 @@
 /** ***********************************************************************************************
 * @brief		exudyn.cUtilities.SolidMeshNodalOutputs: the strains or stresses at the nodes of a tetrahedral mesh for
 *				many displacement fields, e.g. the postprocessing modes of a reduced body, with the element formulas of
-*				ObjectSolidFEM (SolidTetrahedronKernel.h), linear kinematics, averaged over the elements of a node
+*				ObjectSolidFEM (Solids/SolidKernel.h), linear kinematics, averaged over the elements of a node
 * @details		Details:
 *				- stateless: positions, elements and fields in, the nodal values out; no MainSystem
 *				- parallel over the fields on threads of its own
@@ -18,7 +18,7 @@
 
 #include "Pymodules/PyCUtilities.h"
 #include "System/MainMaterial.h"
-#include "ImplObjects/SolidTetrahedronKernel.h"
+#include "Solids/SolidKernel.h"
 #include <thread>
 #include <atomic>
 #include <mutex>

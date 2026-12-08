@@ -102,7 +102,7 @@ Rules:
 ### 1.3 What needs the element kernel
 
 Tiers 3 and 4, the nonlinear materials (`MaterialSolidUser`, plasticity), initial stress and the embedded points need
-the **element kernel** (`SolidTetrahedronKernel.h`), not a particular mesh source. A mesh from NGsolve, Abaqus or
+the **element kernel** (`src/Solids/SolidKernel.h`), not a particular mesh source. A mesh from NGsolve, Abaqus or
 gmsh with TET4/TET10 elements serves them all. Only imported matrices without elements (an Ansys matrix export
 alone) are limited to the linear chain. These features are therefore "internal" in the sense of Exudyn's own element
 code: the speed-dependent stiffening of rotors (R) is the first of them.
@@ -305,7 +305,7 @@ fem.ComputePostProcessingModes(material=None, outputVariableType=..., backend='c
   `ObjectSolidFEM.StressLocal` at the state of one mode.
 
 Built 2026-12-07 (#3939): `src/Pymodules/PySolidMeshOutputs.h`, header only, included by Pybind_manual_classes.cpp;
-`StrainOrStressAt` of SolidTetrahedronKernel.h with `linear=true`, the material from its item dict by a `MainMaterial`
+`StrainOrStressAt` of Solids/SolidKernel.h with `linear=true`, the material from its item dict by a `MainMaterial`
 on the stack (SolidUser refused: its user function needs the object); a list of materials with `elementMaterials`, so
 that a node on the border of two element sets averages the stresses of both materials; threads of its own over the
 fields (the GIL released), as the raytracer. `ComputePostProcessingModes(material=None, outputVariableType,

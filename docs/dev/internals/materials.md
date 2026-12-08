@@ -83,7 +83,7 @@ derivatives of $\psi(I_1, I_2, I_3)$ for Neo-Hooke and Mooney-Rivlin), `Material
 history per integration point: 7 for J2 (the plastic strain in Voigt form and the equivalent plastic strain), 6 per
 Maxwell branch (at most 8), `numberOfHistoryVariables` of the user law; the elements bound their buffers by
 `materialMaxHistory`. The return mapping and the Maxwell update are in the element kernel
-(`SolidTetrahedronKernel.h`), which calls the solid law.
+(`src/Solids/SolidKernel.h`), which calls the solid law.
 
 ## 4. Active groups and the change counter
 

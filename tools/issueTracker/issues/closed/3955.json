@@ -1,0 +1,15 @@
+{
+  "number": 3955,
+  "title": "C++: the kernel of the solid elements in src/Solids/, its rules and tables keyed by the element type",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "SolidTetrahedronKernel.h and SolidObjects.h moved to src/Solids/ and split into SolidKernel.h, SolidElementTypes.h (the table of the element types, filled for Tet4 and Tet10), SolidShapeFunctions.h, SolidIntegrationRules.h (rules keyed by the number of nodes and points) and SolidFaces.h, the preparation of the hexahedra, wedges and pyramids; results unchanged to the bit. Revision1.15 step RG15.8.1.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 21:45",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The kernel of the solid elements is in src/Solids/: SolidKernel.h, SolidElementTypes.h (the table of the element types, filled for Tet4 and Tet10), SolidShapeFunctions.h, SolidIntegrationRules.h (rules keyed by the number of nodes and points), SolidFaces.h and SolidObjects.h; the preparation of the hexahedra, wedges and pyramids, with the results of all test models unchanged to the bit.",
+  "resolvedInVersion": "1.14.185"
+}
