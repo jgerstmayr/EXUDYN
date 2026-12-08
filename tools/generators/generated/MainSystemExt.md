@@ -458,7 +458,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`nMassOscill
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bicycleLinearizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bicycleLinearizationTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bicycleLinearizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bicycleLinearizationTest.py) (TM), [`femModalToolsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femModalToolsTest.py) (TM)
 
 
 (sec-mainsystemextensions-computesystemdegreeoffreedom)=

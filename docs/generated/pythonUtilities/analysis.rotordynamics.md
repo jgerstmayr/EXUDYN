@@ -44,7 +44,7 @@ mbs.ComputeLinearizedMotion, so the rotations of the rotor are given by nodes wi
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rotordynamicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rotordynamicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToolsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femModalToolsTest.py) (TM), [`rotordynamicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rotordynamicsTest.py) (TM)
 
 
 (sec-rotordynamics-computecriticalspeeds)=

@@ -421,6 +421,44 @@ its nodes: two blocks joined at a cut bend and stretch as one block to 0.4 perce
 ([interfaceGenericODE2Test.py](../../python/TestModels/interfaceGenericODE2Test.py)). `ObjectFFRF` is not supported, as
 its mesh nodes move with its frame.
 
+(sec-theory-cms-modaltools)=
+## Checking modes and modal damping
+
+The modes of `modeBasis` are checked against the mass and stiffness matrices of the mesh with the methods of the
+`FEMmodel`, which call the functions of `exudyn.analysis.modal` on them:
+
+- `ComputeModalMasses(directions=None)`: participation factors and effective masses
+  $m_{\mathrm{eff},ik} = (\boldsymbol{\phi}_i^T \Mm \rv_k)^2 / (\boldsymbol{\phi}_i^T \Mm \boldsymbol{\phi}_i)$ for the unit motions $\rv_k$, by
+  default the rigid-body directions of `GetRigidBodyDirections()` (translations along $x$, $y$, $z$ and small
+  rotations about the center of mass). The cumulative `'effectiveMassRatios'` show how much of the mass the modes of
+  a clamped body move, e.g. above 0.9 in each excited direction for a base excitation.
+- `CheckMassOrthogonality(tolerance)`: eigenmodes are mass orthogonal; Hurty-Craig-Bampton modes are not, as their
+  static modes couple with the eigenmodes.
+- `ComputeMAC(modes)`: the modal assurance criterion, weighted with $\Mm$, of `modeBasis` against other modes of the
+  mesh, e.g. of another solver or setting.
+- `CheckStaticResponse(forces, fixedNodes)`: the static displacements under nodal forces with the fixed nodes held,
+  by the full stiffness matrix and in the span of the modes; `'relativeError'` tells whether the basis represents
+  this load case - loads on an interface are represented by its static modes, a load elsewhere needs the static
+  response as a mode of its own.
+
+The reduced body is damped by `dampingRatios` of `AddObjectFFRFreducedOrder` and `mbs.CreateFFRFReducedOrderObject`,
+in addition to the Rayleigh damping `massProportionalDamping` and `stiffnessProportionalDamping`: with the reduced
+matrices $\Mm_{\mathrm{r}}$, $\Km_{\mathrm{r}}$ and their eigenmodes $\boldsymbol{\phi}_i$ with $\omega_i$, the damping matrix
+
+$$
+  \Dm_{\mathrm{r}} = \Mm_{\mathrm{r}} \left(\sum_i \frac{2 \zeta_i \omega_i}{\mu_i} \boldsymbol{\phi}_i \boldsymbol{\phi}_i^T \right) \Mm_{\mathrm{r}}, \quad \mu_i = \boldsymbol{\phi}_i^T \Mm_{\mathrm{r}} \boldsymbol{\phi}_i
+$$
+
+gives each eigenmode its damping ratio $\zeta_i$, one value for all or one per mode; modes of zero frequency get
+none. For Hurty-Craig-Bampton modes these are the eigenmodes of the body held at its first interface (with
+`excludeRigidBodyMotion`), into which the static modes are mixed
+([femModalToolsTest.py](../../python/TestModels/femModalToolsTest.py)).
+
+`ComputeCampbellDiagram` of the `FEMmodel` gives the eigenfrequencies of the mesh over the speed about a global
+axis, one per pair of eigenvalues $\pm \mathrm{i}\omega$, sorted at each speed; the free translations normal to the
+axis whirl at the speed. Campbell diagrams of rotors modelled in a `MainSystem`, with mode tracking and whirl
+directions, are computed by `exudyn.analysis.ComputeCampbellDiagram`.
+
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes
 

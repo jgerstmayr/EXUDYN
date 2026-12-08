@@ -416,6 +416,9 @@ exu.sys['testResult'] = testResult
 - **An example that computes for more than a few seconds starts the render window before the solver**
   (`SC.renderer.Start()`, `SC.renderer.DoIdleTasks()`, `mbs.SolveDynamic(...)`, `SC.renderer.DoIdleTasks()`,
   `SC.renderer.Stop()`), so that the user sees it run instead of a frozen console.
+- **A test model takes less than 0.5 s in the suite** (maintainer, 2026-12-08): with `testIsActive` it runs a
+  short version - fewer points, steps or harmonics, a check at a few points instead of along a branch - and the full
+  run reproduces the analytic values and the figures (`rotorUnbalanceTest.py`: 10 s in full, 0.5 s in the suite).
 - **The result is the model's own number, and the reference lives in
   `python/testing/runTestSuiteRefSol.py`** - not in the model. Print it with a name: that is what
   lets a reference be recomputed without running the suite.

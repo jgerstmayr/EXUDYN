@@ -17,6 +17,7 @@ You can view and download this file on Github: [rotorUnbalanceTest.py](https://g
 #           r^2 ((k + k3 r^2 - m Omega^2)^2 + (c Omega)^2) = (m e Omega^2)^2 with two fold points; the branch through
 #           them, the points on the analytic curve, the middle branch unstable by the Floquet multipliers, and a point
 #           against exudyn.analysis.HarmonicBalance at one speed; the model unchanged afterwards (the loads deleted).
+#           The test suite runs fewer speeds, 2 harmonics and the stability at three points (by HarmonicBalance).
 #           The result is the largest amplitude of the nonlinear rotor (in mm), the speeds of the folds (in rad/s,
 #           times 1e-3) and the number of failed checks.
 #
@@ -68,18 +69,25 @@ def SetSpeed(mbs, speed): #the model has no term of the speed; the unbalance for
 def Outputs(mDisk):
     return [{'marker': mDisk, 'variableType': exu.OutputVariableType.Displacement, 'components': [0, 1]}]
 
+#the full run: the speeds of the figures, 3 harmonics and the Floquet multipliers along the branch (10 s); the suite:
+#fewer speeds around the folds, 2 harmonics (exact for the circular whirl) and the stability at three points (0.5 s)
+if testIsActive:
+    (linearSpeeds, nonlinearSpeeds, nHarmonics, stabilityAlongBranch) = (np.linspace(100, 300, 5), np.linspace(190, 250, 7), 2, False)
+else:
+    (linearSpeeds, nonlinearSpeeds, nHarmonics, stabilityAlongBranch) = (np.linspace(100, 300, 21), np.linspace(150, 300, 31), 3, True)
+
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(1) the linear rotor against the analytic amplitude
 (SC, mbs, mDisk) = Rotor(0.)
 (nLoads, nMarkers) = (mbs.systemData.NumberOfLoads(), mbs.systemData.NumberOfMarkers())
-linear = ComputeUnbalanceResponse(mbs, SetSpeed, np.linspace(100, 300, 21), [{'marker': mDisk, 'massEccentricity': me}],
+linear = ComputeUnbalanceResponse(mbs, SetSpeed, linearSpeeds, [{'marker': mDisk, 'massEccentricity': me}],
                                   Outputs(mDisk), numberOfHarmonics=1, computeStability=False)
 speeds = linear['speeds']
 analytic = (me/m)*speeds**2/np.sqrt((Omega_c**2 - speeds**2)**2 + (c*speeds/m)**2)
 Check(np.max(np.abs(linear['amplitudes'][:, 0]/analytic - 1)) < 1e-8 and np.max(np.abs(linear['amplitudes'][:, 1]/analytic - 1)) < 1e-8,
       'the linear amplitudes against the analytic ones')
 Check(np.allclose(linear['peaks'], linear['amplitudes'], rtol=2e-3), 'the peaks of a harmonic response are its amplitudes')
-Check(linear['outputNames'] == ['marker' + str(mDisk) + '.Displacement.' + x for x in 'xy'] and speeds[-1] >= 300 - 1e-8,
+Check(linear['outputNames'] == ['marker' + str(mDisk) + '.Displacement.' + x for x in 'xy'] and speeds[-1] >= linearSpeeds[-1] - 1e-8,
       'the names of the outputs and the speeds to the end: ' + str(linear['outputNames']))
 Check(mbs.systemData.NumberOfLoads() == nLoads and mbs.systemData.NumberOfMarkers() == nMarkers, 'the unbalance loads deleted afterwards, the markers kept')
 
@@ -87,29 +95,37 @@ Check(mbs.systemData.NumberOfLoads() == nLoads and mbs.systemData.NumberOfMarker
 #(2) the hardening bearing: the branch through the two fold points
 k3 = 4e9  #the frequency of the whirl rises by 25 rad/s at the peak, against the half width c/m of 4 rad/s
 (SC, mbs, mDisk) = Rotor(k3)
-result = ComputeUnbalanceResponse(mbs, SetSpeed, np.linspace(150, 300, 31), [{'marker': mDisk, 'massEccentricity': me, 'phase': 0.3}],
-                                  Outputs(mDisk), numberOfHarmonics=3)
+result = ComputeUnbalanceResponse(mbs, SetSpeed, nonlinearSpeeds, [{'marker': mDisk, 'massEccentricity': me, 'phase': 0.3}],
+                                  Outputs(mDisk), numberOfHarmonics=nHarmonics, computeStability=stabilityAlongBranch)
 (speeds, r) = (result['speeds'], result['amplitudes'][:, 0])
 residual = r**2*((k + k3*r**2 - m*speeds**2)**2 + (c*speeds)**2)/(me*speeds**2)**2 - 1
 Check(np.max(np.abs(residual)) < 1e-7, 'the points of the branch on the analytic curve, largest relative residual ' + str(np.max(np.abs(residual))))
 folds = [p for p in result['specialPoints'] if p['type'] == 'limit']
 Check(len(folds) == 2, str(len(folds)) + ' fold points instead of 2')
 foldSpeeds = sorted(p['parameter'] for p in folds)
-between = (np.arange(len(speeds)) > min(p['index'] for p in folds)) & (np.arange(len(speeds)) < max(p['index'] for p in folds) - 1)
-Check(np.any(between) and not np.any(result['stable'][between]) and result['stable'][0] and result['stable'][-1],
-      'the middle branch unstable, the ends stable')
+middle = [] if len(folds) != 2 else list(range(min(p['index'] for p in folds) + 1, max(p['index'] for p in folds) - 1))
 exu.Print('rotorUnbalanceTest: largest amplitude (mm):', 1e3*np.max(r), ', the folds at', foldSpeeds, 'rad/s')
 
-#a point of the branch at one speed by HarmonicBalance, with the unbalance as the load of a user function
-i = int(np.argmax(r))
-Omega = speeds[i]
+#points of the branch by HarmonicBalance, with the unbalance as the load of a user function at the speed Omega
+Omega = 0.
 def Unbalance(mbs, t, load):
     return [me*Omega**2*cMath.cos(Omega*t + 0.3), me*Omega**2*cMath.sin(Omega*t + 0.3), 0]
 mbs.AddLoad(LoadForceVector(markerNumber=mDisk, loadVector=[0, 0, 0], loadVectorUserFunction=Unbalance))
 mbs.Assemble()
-single = HarmonicBalance(mbs, frequency=Omega, numberOfHarmonics=3, computeStability=False,
-                         initialCoefficients=result['branch']['coefficients'][i])
-Check(abs(single['amplitudes'][1, 0]/r[i] - 1) < 1e-8, 'the largest amplitude against HarmonicBalance at its speed')
+def PointByHarmonicBalance(i, computeStability):
+    global Omega
+    Omega = speeds[i]
+    return HarmonicBalance(mbs, frequency=Omega, numberOfHarmonics=nHarmonics, computeStability=computeStability,
+                           initialCoefficients=result['branch']['coefficients'][i])
+
+i = int(np.argmax(r))
+Check(abs(PointByHarmonicBalance(i, False)['amplitudes'][1, 0]/r[i] - 1) < 1e-8, 'the largest amplitude against HarmonicBalance at its speed')
+if stabilityAlongBranch:
+    stable = result['stable']
+    Check(len(middle) > 0 and not np.any(stable[middle]) and stable[0] and stable[-1], 'the middle branch unstable, the ends stable')
+else: #the first, a middle and the last point
+    stable = [PointByHarmonicBalance(j, True)['stable'] for j in [0, middle[len(middle)//2] if len(middle) else 0, len(speeds) - 1]]
+    Check(len(middle) > 0 and stable == [True, False, True], 'the middle branch unstable, the ends stable: ' + str(stable))
 
 u = 1e3*np.max(r) + 1e-3*sum(foldSpeeds) + failed
 exu.Print('solution of rotorUnbalanceTest=', u)

@@ -4008,7 +4008,8 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
                                            rigidBodyNodeType=exu.NodeType.RotationEulerParameters,
                                            superElementRigidMarkersLocalHTs=None,
                                            showMarkers=True,
-                                           verbose=False) -> dict:
+                                           verbose=False,
+                                           dampingRatios=None) -> dict:
     """Create an FFRF reduced order object; the function adds SuperElementRigid markers if boundaries are defined in the given femInterface and thus enables straightforward integration of flexible bodies into a multibody system
 
     Args:
@@ -4027,6 +4028,7 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
         superElementRigidMarkersLocalHTs: if not None, sets the local homogeneous transformations of the created SuperElementRigid markers: the frame of a marker against the frame of the interface, which the marker computes from the mesh nodes; its translation is a point fixed to the interface (an offset of the joint) and turns with it; if N boundaries are defined in the femInterface, a list of N transformations, each an exu.HT or a 4x4 matrix given as list of lists or np.array, sets one transformation for each added marker; the order of the transformations follows the order in [boundaryName0, boundaryName1, ...] used when setting up the femInterface
         showMarkers: if True, SuperElementRigid markers are drawn
         verbose: if True, additional information will be printed in the console upon calling the function
+        dampingRatios: modal damping of the modal coordinates, added to the Rayleigh damping: one damping ratio for all eigenmodes of the reduced mass and stiffness matrices, or a list with one per mode; None: no modal damping
 
     Returns:
         :dict: dictionary mapping each created SuperElementRigid marker name to its marker number, plus an additional entry under 'FFRFReducedOrderObjectDict' containing information about the created FFRF reduced order object
@@ -4158,7 +4160,7 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
                                         massProportionalDamping=massProportionalDamping,
                                         stiffnessProportionalDamping=stiffnessProportionalDamping,
                                         gravity=gravity,
-                                        color=color)
+                                        color=color, dampingRatios=dampingRatios)
     returnDict = {} # initialize dictionary that is returned
     returnDict['FFRFReducedOrderObjectDict'] = objFFRF # and already add information about the FFRF object
     if nMarkers != 0:

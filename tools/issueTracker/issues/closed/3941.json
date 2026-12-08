@@ -1,0 +1,16 @@
+{
+  "number": 3941,
+  "title": "FEMmodel modal tools: ComputeModalMasses, CheckMassOrthogonality, ComputeMAC, GetRigidBodyDirections, CheckStaticResponse; modal damping of reduced bodies; ComputeCampbellDiagram tested, its sparse branch converging for free meshes",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The FEMmodel gets the methods of the modal tools of exudyn.analysis.modal on its mass matrix and modeBasis (ComputeModalMasses with the rigid-body directions of GetRigidBodyDirections, CheckMassOrthogonality, ComputeMAC) and CheckStaticResponse, the static response of the modes against the full stiffness matrix. AddObjectFFRFreducedOrder and mbs.CreateFFRFReducedOrderObject take dampingRatios, modal damping on the eigenmodes of the reduced matrices. FEMmodel.ComputeCampbellDiagram: the sparse branch did not converge for a free mesh at speed 0 (shift-invert at 0 on the Jordan blocks of the rigid body motions), now shifted on the negative real axis; the frequencies are one per eigenvalue pair instead of the distinct values (equal frequencies were merged, the rows had different lengths); GetGyroscopicMatrix sparse by @. Test model femModalToolsTest.py.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 11:32",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/CMS.py",
+  "releaseNotes": "The FEMmodel has the modal tools on its mass matrix and modes: ComputeModalMasses with the rigid-body directions of GetRigidBodyDirections, CheckMassOrthogonality, ComputeMAC, and CheckStaticResponse, the static response of the modes against the full mesh. AddObjectFFRFreducedOrder and mbs.CreateFFRFReducedOrderObject take dampingRatios for modal damping of the reduced body. FEMmodel.ComputeCampbellDiagram gives one frequency per eigenvalue pair (equal frequencies were merged and the rows differed in length), and its sparse solver converges for a free mesh at speed 0.",
+  "resolvedInVersion": "1.14.170"
+}

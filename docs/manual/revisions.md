@@ -297,6 +297,13 @@ The development versions after 1.14.6, which lead to 1.15.
   takes the materials stored per element set, and `numberOfThreads=0` (the new default) all cores, on threads instead
   of a multiprocessing pool, so the `if __name__ == '__main__'` guard is no longer needed. The values agree with the
   earlier Python code to 1e-15 ([postProcessingModesTest.py](../../python/TestModels/postProcessingModesTest.py)).
+- **Modal tools of the FEMmodel** (#3941): `ComputeModalMasses` (effective masses for the rigid-body directions of
+  `GetRigidBodyDirections`), `CheckMassOrthogonality`, `ComputeMAC` and `CheckStaticResponse`, the static response of
+  the modes against the full mesh; `dampingRatios` of `AddObjectFFRFreducedOrder` and
+  `mbs.CreateFFRFReducedOrderObject` damp the reduced body modally, see {ref}`sec-theory-cms-modaltools`
+  ([femModalToolsTest.py](../../python/TestModels/femModalToolsTest.py)). `FEMmodel.ComputeCampbellDiagram` gives one
+  frequency per eigenvalue pair, so the rows have the same length and equal frequencies are kept (the distinct values
+  were listed before), and its sparse solver converges for a free mesh at speed 0.
 - **Unbalance response of rotors** (#3940): `exudyn.analysis.ComputeUnbalanceResponse` follows the periodic response
   of a rotor to its unbalances over the speed by harmonic balance, also with nonlinear bearings, through the fold
   points where the amplitude jumps; it returns the amplitudes and peaks of output channels, their stability and the

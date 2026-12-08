@@ -268,7 +268,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBal
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBalanceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/harmonicBalanceTest.py) (TM), [`rotorUnbalanceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rotorUnbalanceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBalanceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/harmonicBalanceTest.py) (TM)
 
 
 (sec-nonlinear-continuationofharmonicbalance)=

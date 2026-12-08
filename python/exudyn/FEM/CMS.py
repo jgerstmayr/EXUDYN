@@ -21,7 +21,7 @@ from exudyn.rigidBodyUtilities import AngularVelocity2EulerParameters_t, Compute
 import numpy as np
 from scipy.linalg import block_diag
 from enum import Enum
-from .misc import CompressedRowSparseToDenseMatrix, _FileNameToMode, _InterfaceSharedNodes, _SharedNodesText
+from .misc import _FileNameToMode, _InterfaceSharedNodes, _SharedNodesText
 from .ngsolveInterface import KirchhoffMaterial
 from .FFRF import _AddObjectFFRFreducedOrderWithUserFunctions, _UFmassFFRFreducedOrder, _UFforceFFRFreducedOrder
 
@@ -401,12 +401,18 @@ class ObjectFFRFreducedOrderInterface:
         return [outputVariableModeBasis, outputVariableTypeModeBasis]
 
     #the matrix containers of the reduced mass, stiffness and damping matrices
-    def _MatrixContainers(self, massProportionalDamping, stiffnessProportionalDamping):
+    def _MatrixContainers(self, massProportionalDamping, stiffnessProportionalDamping, dampingRatios=None):
         stiffnessMatrixMC = exu.MatrixContainer()
         stiffnessMatrixMC.SetWithDenseMatrix(self.stiffnessMatrixReduced,useDenseMatrix=False)
 
         self.dampingMatrixReduced = massProportionalDamping*self.massMatrixReduced+stiffnessProportionalDamping*self.stiffnessMatrixReduced
-        if (massProportionalDamping != 0 or stiffnessProportionalDamping != 0):
+        if dampingRatios is not None: #modal damping on the eigenmodes of the reduced matrices
+            from exudyn.analysis.modal import ComputeModalDampingMatrix
+            if not np.isscalar(dampingRatios) and len(dampingRatios) != self.nModes:
+                raise ValueError('AddObjectFFRFreducedOrder: dampingRatios needs one value or one per mode (' + str(self.nModes) + ')')
+            self.dampingMatrixReduced = self.dampingMatrixReduced + ComputeModalDampingMatrix(self.massMatrixReduced,
+                                                                                              self.stiffnessMatrixReduced, dampingRatios)
+        if (massProportionalDamping != 0 or stiffnessProportionalDamping != 0 or dampingRatios is not None):
             dampingMatrixMC = exu.MatrixContainer()
             dampingMatrixMC.SetWithDenseMatrix(self.dampingMatrixReduced, useDenseMatrix=False)
         else:
@@ -436,7 +442,7 @@ class ObjectFFRFreducedOrderInterface:
                                   rotationMatrixRef=(), initialAngularVelocity=(0,0,0),
                                   massProportionalDamping = 0, stiffnessProportionalDamping = 0,
                                   gravity = (0,0,0),
-                                  color=(0.1,0.9,0.1,1.), name=''):
+                                  color=(0.1,0.9,0.1,1.), name='', dampingRatios=None):
         """add according nodes, objects and constraints for ObjectFFRFreducedOrder object to MainSystem mbs; the FFRF terms are computed in C++, approx. 10x faster than with AddObjectFFRFreducedOrderWithUserFunctions(...); mbs.CreateFFRFReducedOrderObject(...) builds the body with this function and adds the markers of the boundary node sets
 
         Args:
@@ -450,12 +456,17 @@ class ObjectFFRFreducedOrderInterface:
             gravity: set [0,0,0] if no gravity shall be applied, or to the gravity vector otherwise
             color: provided as list of 4 RGBA values
             name: name string for FFRFreducedOrder object, rigid body node is 'NodeRigidBody:'+name, GenericODE2 node is 'NodeGeneric:'+name
+            dampingRatios: modal damping of the modal coordinates, added to the Rayleigh damping: one damping ratio for all
+                eigenmodes of the reduced mass and stiffness matrices, or a list with one per mode (in the order of their
+                eigenfrequencies); the eigenmodes of the clamped body for Hurty-Craig-Bampton modes, whose static modes
+                are mixed into them; modes of zero frequency get none (exudyn.analysis.modal.ComputeModalDampingMatrix)
         """
         self._AddNodes(mbs, positionRef, initialVelocity, rotationMatrixRef, initialAngularVelocity, name)
         self.gravity = gravity
         self.loadGravity = None #only defined if LoadMassProportional is added
         [outputVariableModeBasis, outputVariableTypeModeBasis] = self._OutputVariableModeBasis()
-        [stiffnessMatrixMC, massMatrixMC, dampingMatrixMC] = self._MatrixContainers(massProportionalDamping, stiffnessProportionalDamping)
+        [stiffnessMatrixMC, massMatrixMC, dampingMatrixMC] = self._MatrixContainers(massProportionalDamping, stiffnessProportionalDamping,
+                                                                                    dampingRatios)
 
         self.oFFRFreducedOrder = mbs.AddObject(eii.ObjectFFRFreducedOrder(name=name,
                                                                           nodeNumbers = [self.nRigidBody, self.nGenericODE2],
@@ -943,33 +954,23 @@ class _CMSMixin:
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
             
     def GetGyroscopicMatrix(self, rotationAxis=2, sparse=True):
-        """get gyroscopic matrix in according format; rotationAxis=[0,1,2] = [x,y,z]
-        """
-        #create gyroscopic terms
-        nNodes = self.NumberOfNodes()
-        if rotationAxis == 0:
-            X=np.array([[ 0.,  0.,  0.],
-                        [ 0.,  0., -1.],
-                        [ 0.,  1.,  0.]])
-        elif rotationAxis == 1:
-            X=np.array([[ 0.,  0.,  1.],
-                        [ 0.,  0.,  0.],
-                        [-1.,  0.,  0.]])
-        elif rotationAxis == 2:
-            X=np.array([[ 0., -1.,  0.],
-                        [ 1.,  0.,  0.],
-                        [ 0.,  0.,  0.]])
-            
-        if sparse:
-            from scipy import sparse
-            xBlock = sparse.kron(sparse.eye(nNodes), X) #create big block-diagonal matrix
-            G=np.dot(xBlock,self.massMatrix)
-        else:
-            xBlock = np.kron(np.eye(nNodes), X) #create big block-diagonal matrix
-            G=np.dot(xBlock,CompressedRowSparseToDenseMatrix(self.massMatrix))
+        """the gyroscopic matrix G = X M of the mesh for a rotation about a global axis, with X the block diagonal of the
+        skew matrices of the axis per node, as ComputeCampbellDiagram uses it
 
-        return G
-        
+        Args:
+            rotationAxis: the axis of rotation, 0, 1 or 2 for x, y, z
+            sparse: True: a SciPy sparse CSR matrix; False: a dense numpy array
+
+        Returns:
+            :ArrayLike: G, n x n with n the number of coordinates
+        """
+        from scipy import sparse as scipySparse
+        if rotationAxis not in (0, 1, 2):
+            raise ValueError('FEMmodel.GetGyroscopicMatrix: rotationAxis must be 0, 1 or 2')
+        X = Skew(np.eye(3)[rotationAxis])
+        G = scipySparse.kron(scipySparse.eye(self.NumberOfNodes()), X, format='csr') @ scipySparse.csr_matrix(self.GetMassMatrix(sparse=True))
+        return G.tocsr() if sparse else G.toarray()
+
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def CurveSamples(self, segments, sampleParameters, numberOfNodes=4):
         """the samples of a curve embedded in the mesh, for MarkerSuperElementCurve: each sample is the point of the curve
@@ -1367,6 +1368,113 @@ class _CMSMixin:
         """
         return np.sqrt(self.eigenValues)/(2.*np.pi)
 
+    #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def GetRigidBodyDirections(self, center=None):
+        """the coordinate vectors of the six unit rigid-body motions of the mesh: the translations along x, y, z and the
+        small rotations about x, y, z through center, the directions of ComputeModalMasses
+
+        Args:
+            center: the point of the rotations; None: the center of mass of the mass matrix
+
+        Returns:
+            :ArrayLike: the directions, n x 6, n the number of coordinates
+        """
+        positions = self.GetNodePositionsAsArray()
+        translations = np.kron(np.ones((len(positions), 1)), np.eye(3))
+        if center is None:
+            M = self.GetMassMatrix(sparse=True)
+            masses = translations.T @ (M @ translations)
+            center = np.linalg.solve(masses, translations.T @ (M @ positions.flatten()))
+        relative = positions - np.asarray(center, dtype=float)
+        rotations = np.column_stack([np.cross(np.eye(3)[k], relative).flatten() for k in range(3)])
+        return np.column_stack([translations, rotations])
+
+    def ComputeModalMasses(self, directions=None):
+        """the participation factors and effective masses of the modes of modeBasis with the mass matrix of the mesh,
+        by exudyn.analysis.modal.ComputeModalMasses; e.g. the share of the mass that the modes of a clamped body move
+
+        Args:
+            directions: the coordinate vectors of unit motions, n x d; None: the rigid-body directions of
+                GetRigidBodyDirections, translations along x, y, z and rotations about x, y, z through the center of mass
+
+        Returns:
+            :dict: as exudyn.analysis.modal.ComputeModalMasses: 'generalizedMasses', 'participationFactors',
+                'effectiveMasses', 'referenceMasses', 'effectiveMassRatios' (cumulative over the modes)
+        """
+        from exudyn.analysis.modal import ComputeModalMasses
+        return ComputeModalMasses(self.GetMassMatrix(sparse=True), self._ModeBasisMatrix('ComputeModalMasses'),
+                                  self.GetRigidBodyDirections() if directions is None else directions)
+
+    def CheckMassOrthogonality(self, tolerance=1e-8):
+        """the largest off-diagonal entry of the modal mass matrix of modeBasis, normalized; eigenmodes are orthogonal,
+        Hurty-Craig-Bampton modes are not (their static modes couple); by exudyn.analysis.modal.CheckMassOrthogonality
+
+        Returns:
+            :dict: 'maxOffDiagonal', 'pair' (i, j) of it, 'orthogonal' (maxOffDiagonal <= tolerance)
+        """
+        from exudyn.analysis.modal import CheckMassOrthogonality
+        return CheckMassOrthogonality(self.GetMassMatrix(sparse=True), self._ModeBasisMatrix('CheckMassOrthogonality'), tolerance)
+
+    def ComputeMAC(self, modes=None):
+        """the modal assurance criterion of the modes of modeBasis against other modes of the mesh, weighted with the
+        mass matrix, by exudyn.analysis.modal.ComputeMAC; e.g. to compare the modes of two meshes, solvers or settings
+
+        Args:
+            modes: the other modes, n x m; None: the auto-MAC of modeBasis
+
+        Returns:
+            :ArrayLike: the MAC values, one row per mode of modeBasis, one column per mode of modes
+        """
+        from exudyn.analysis.modal import ComputeMAC
+        return ComputeMAC(self._ModeBasisMatrix('ComputeMAC'), modes, massMatrix=self.GetMassMatrix(sparse=True))
+
+    def CheckStaticResponse(self, forces, fixedNodes, useSparseSolver=True):
+        """the static displacements of the mesh under nodal forces with fixedNodes held, by the full stiffness matrix
+        and in the span of modeBasis (its combinations that hold the fixed nodes, as the reduced body held by a joint):
+        how well the modes represent a static load case, e.g. loads on an interface whose static modes are in the basis
+
+        Args:
+            forces: the nodal forces, n values (the coordinates, x, y, z per node)
+            fixedNodes: the mesh nodes held in all directions; they must hold the mesh statically
+            useSparseSolver: True: the sparse factorization; False: dense
+
+        Returns:
+            :dict: 'full' and 'reduced', the displacements (n values, zero at the fixed nodes), and 'relativeError',
+                the norm of their difference over the norm of 'full'
+        """
+        where = 'FEMmodel.CheckStaticResponse'
+        Phi = self._ModeBasisMatrix('CheckStaticResponse')
+        n = Phi.shape[0]
+        forces = np.asarray(forces, dtype=float).flatten()
+        if len(forces) != n:
+            raise ValueError(where + ': forces need ' + str(n) + ' values, one per coordinate, but has ' + str(len(forces)))
+        if len(fixedNodes) == 0:
+            raise ValueError(where + ': fixedNodes must hold the mesh')
+        DOFb = np.array([3*int(node) + i for node in fixedNodes for i in range(3)], dtype=int)
+        DOFi = np.delete(np.arange(n), DOFb)
+        K = self.GetStiffnessMatrix(sparse=useSparseSolver)
+        Kii = _SubMatrix(K, DOFi, DOFi)
+        full = np.zeros(n)
+        if useSparseSolver:
+            from .linearAlgebra import _Factorize
+            full[DOFi] = _Factorize(Kii, symmetric=True)(forces[DOFi])
+        else:
+            full[DOFi] = np.linalg.solve(Kii, forces[DOFi])
+        #the combinations of the modes that are zero at the fixed coordinates: the null space of their rows
+        from scipy.linalg import null_space
+        held = Phi @ null_space(Phi[DOFb, :], rcond=1e-10) if len(DOFb) else Phi
+        KPhi = np.asarray(K @ held)
+        reduced = held @ np.linalg.solve(held.T @ KPhi, held.T @ forces)
+        norm = cMath.norm(full)
+        return {'full': full, 'reduced': reduced,
+                'relativeError': cMath.norm(reduced - full)/norm if norm > 0 else cMath.norm(reduced)}
+
+    def _ModeBasisMatrix(self, functionName):
+        """the matrix of modeBasis, with the message of functionName if there is none"""
+        if 'matrix' not in self.modeBasis:
+            raise ValueError('FEMmodel.' + functionName + ': no modes; compute them first, e.g. with ComputeEigenmodes(...)')
+        return np.asarray(self.modeBasis['matrix'])
+
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputePostProcessingModes(self, material=None,
                                    outputVariableType=exu.OutputVariableType.StressLocal,
@@ -1438,7 +1546,8 @@ class _CMSMixin:
 
         Args:
             terminalFrequency: frequency in Hz, up to which the campbell diagram is computed
-            nEigenfrequencies: gives the number of computed eigenfrequencies(modes), in addition to the rigid body mode 0
+            nEigenfrequencies: the number of eigenfrequencies per speed is nEigenfrequencies+1, the smallest ones, one per
+                pair of eigenvalues +-i omega, including the zero ones of the rigid body motions (each once) of a free mesh
             frequencySteps: gives the number of increments (gives frequencySteps+1 total points in campbell diagram)
             rotationAxis:[0,1,2] = [x,y,z] provides rotation axis
             plotDiagram: if True, plots diagram for nEigenfrequencies befor terminating
@@ -1449,7 +1558,7 @@ class _CMSMixin:
         Returns:
             [listFrequencies, campbellFrequencies]
             listFrequencies: list of computed frequencies
-            campbellFrequencies: array of campbell frequencies per eigenfrequency of system
+            campbellFrequencies: per speed the list of the eigenfrequencies in Hz, sorted (not tracked over the speed)
         """
         from scipy.linalg import eig #eigh for symmetric matrices, positive definite
         
@@ -1507,15 +1616,8 @@ class _CMSMixin:
                 #exu.Print("Amod =", Amod)
                 [eigVals, eigVecs] = eig(Amod) #this gives omega^2 ... squared eigen frequencies (rad/s)
             
-                ev = np.sort(eigVals)
-            
-                listEigAbs = []
-                for i in range(len(ev)):
-                    v=abs(ev[i].imag/(2*np.pi))
-                    if v not in listEigAbs:
-                        listEigAbs += [v]
-    
-                listEigAbs = np.sort(listEigAbs)
+                #one frequency per pair +-i omega, also of equal frequencies, and each rigid body motion once
+                listEigAbs = np.sort(np.abs(eigVals.imag))[::2]/(2*np.pi)
                 if verbose == 2:
                     exu.Print('  frequencies =',listEigAbs[0:nEigenfrequencies+1])
             
@@ -1551,7 +1653,11 @@ class _CMSMixin:
             M2 = sparse.bmat([[M   , None],
                               [None, M   ]]) 
             #M2inv = factorized(M2.tocsc()) 
-        
+            #the shift of shift-invert on the negative real axis: a free mesh is singular at 0, with the Jordan blocks of
+            #its rigid body motions at speed 0, where ARPACK does not converge; the eigenvalues i omega keep their order
+            #of distance to a real shift, and 1e-3 of the largest frequency of a node keeps the factorization accurate
+            shift = -1e-3*np.sqrt(np.max(np.abs(K.diagonal()))/np.max(np.abs(M.diagonal())))
+
             factorGyro = 1
             if useCorotationalFrame:
                 factorGyro = 2 #this is the only difference to between fixed and corotational frame
@@ -1575,17 +1681,10 @@ class _CMSMixin:
                 A = sparse.bmat([[None , M        ],
                                   [-K, -(factorGyro*omega)*G]]) #in fact negative sign included in MinvK and MinvG!!!
                 [eigVals, eigVecs] = eigs(A=A, k=2*(nEigenfrequencies+1), M=M2, v0=_ArpackStartVector(A.shape[0]),
-                                          which='LM', sigma=0)
+                                          which='LM', sigma=shift)
             
-                ev = np.sort(eigVals)
-            
-                listEigAbs = []
-                for i in range(len(ev)):
-                    v=abs(ev[i].imag/(2*np.pi))
-                    if v not in listEigAbs:
-                        listEigAbs += [v]
-    
-                listEigAbs = np.sort(listEigAbs)
+                #one frequency per pair +-i omega, also of equal frequencies, and each rigid body motion once
+                listEigAbs = np.sort(np.abs(eigVals.imag))[::2]/(2*np.pi)
                 if verbose == 2:
                     exu.Print('  frequencies =',listEigAbs[0:nEigenfrequencies+1])
             

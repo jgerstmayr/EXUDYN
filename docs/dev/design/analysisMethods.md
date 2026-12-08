@@ -235,8 +235,9 @@ assigned pairs, `'unmatched'` (indices of `modes` not assigned).
 
 Built 2026-12-07 (#3936): the five functions in `exudyn/analysis/modal.py`, tested by pytest `test_analysisModal.py`
 (the 3-mass chain, the permuted and sign-flipped basis, the modal damping); `ComputeModalDampingMatrix` takes
-`eigenFrequenciesHz`, else the Rayleigh quotients of the given modes. The test model of a small model of
-`ComputeLinearizedSystem` comes with the `FEMmodel` methods (RG15.7.6).
+`eigenFrequenciesHz`, else the Rayleigh quotients of the given modes. The `FEMmodel` methods came with RG15.7.6
+(#3941), tested by femModalToolsTest.py on a clamped beam: the effective masses of all modes, the modal damping of the
+reduced body from the eigenvalues of `ComputeLinearizedMotion`.
 
 - `python/testing/` (pytest, these are helpers): an orthogonal basis (MAC = identity); a permuted and sign-flipped
   basis (`TrackModes` recovers the order); a 3-mass chain with analytic modes for the effective masses (sum = total

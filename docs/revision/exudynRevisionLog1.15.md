@@ -3477,4 +3477,32 @@ analysisMethods.md 7.4, decision 11.
   analytic amplitude to 1e-8 (peaks to 2e-3, the sampling); an isotropic cubic bearing k3 = 4e9 (the whirl 25 rad/s
   faster at the peak, half width 4 rad/s): all points on the analytic circular whirl to 1e-13, two folds at 208.73 and
   230.99 rad/s, the middle branch unstable by the Floquet multipliers, the largest amplitude against `HarmonicBalance`
-  at its speed; the loads deleted, the markers kept. 10 s, mostly the stability.
+  at its speed; the loads deleted, the markers kept. 10 s in full, mostly the stability along the branch; the suite
+  runs a short version in 0.5 s (2026-12-08: 5 and 7 speeds, the folds only, 2 harmonics, the stability at three
+  points by HarmonicBalance).
+
+### RG15.7.6 — The modal tools of the FEMmodel, a tested Campbell diagram (2026-12-08, #3941)
+
+FEMredesign.md L9, analysisMethods.md section 4.
+
+- `GetRigidBodyDirections(center=None)` (translations and small rotations about the center of mass of M),
+  `ComputeModalMasses(directions=None)`, `CheckMassOrthogonality(tolerance)`, `ComputeMAC(modes)`: the functions of
+  analysis.modal on the mass matrix and `modeBasis`. `CheckStaticResponse(forces, fixedNodes, useSparseSolver)`: the
+  full solution of K_ii u_i = f_i (`_Factorize`) against the one in the span of Phi N, N the null space of the rows of
+  the fixed coordinates in Phi - the reduced body held by a joint.
+- Modal damping: `dampingRatios` of `AddObjectFFRFreducedOrder` and `CreateFFRFReducedOrderObject`, by
+  `ComputeModalDampingMatrix` on the reduced M and K (their dense eigenproblem), added to the Rayleigh damping; on the
+  interface object, not on the `FEMmodel` as the design had it, since the reduced matrices are made there.
+- `ComputeCampbellDiagram`: the sparse branch failed (ArpackNoConvergence) for a free mesh at speed 0 - shift-invert at
+  0 on the Jordan blocks of the rigid body motions; shifted to -1e-3 of the largest nodal frequency on the real axis,
+  which keeps the order of i omega. The frequencies were the distinct values of |Im| (equal frequencies merged, the
+  rows of different length, cut to the shortest in the sparse branch); now one per pair, sorted |Im|[::2]. Dense and
+  sparse agree to 1.4e-6 relative. Mode tracking waits for decision 8 (RG13.18.5.4). `GetGyroscopicMatrix` by
+  `kron @ M` in CSR (was `np.dot` of sparse matrices), the axis checked.
+- Not done: the analytic splitting of a disk rotor - in the formulation G = X M the bending pairs of a coarse square
+  Tet4 beam differ by 11 percent already at speed 0 (818 and 912 Hz), so no analytic value fits a mesh of the suite;
+  the analytic check is the whirl of the free translations at the speed. #3935 moved to RG15.7.15.
+- Test model femModalToolsTest.py (0.4 s): the effective masses of all 270 modes of a clamped beam equal the mass the
+  free coordinates move, (M r)_i^T M_ii^-1 (M r)_i, to 1e-10; eigenmodes orthogonal, HCB modes not; MAC sparse against
+  dense 1 to 1e-10; the static error of 6 modes 5e-3, exact with the static response as a mode, smaller with HCB modes;
+  the damping ratios 0.02 of the clamped reduced body from `ComputeLinearizedMotion` to 1e-6; the Campbell diagram.

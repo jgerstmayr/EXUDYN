@@ -402,6 +402,18 @@ derivatives of N1 many more, so the factorization is the central cost and is reu
 
 The FE parts in CMS.py, as `FEMmodel` methods.
 
+Built 2026-12-08 (#3941): `GetRigidBodyDirections(center)`, `ComputeModalMasses(directions)`,
+`CheckMassOrthogonality(tolerance)`, `ComputeMAC(modes)` on the mass matrix and `modeBasis`; `CheckStaticResponse(forces,
+fixedNodes)`, the full static solution against the one in the span of the modes that hold the fixed nodes (the null
+space of their rows); modal damping as `dampingRatios` of `AddObjectFFRFreducedOrder` and
+`CreateFFRFReducedOrderObject` (on the eigenmodes of the reduced matrices, added to Rayleigh), not a method of the
+`FEMmodel`, as the reduced matrices are built there. `ComputeCampbellDiagram`: the sparse branch shifted on the
+negative real axis (ARPACK did not converge at speed 0 on the Jordan blocks of a free mesh), one frequency per
+eigenvalue pair (the distinct values merged equal frequencies, the rows differed in length), dense and sparse agree to
+1e-6; the analytic check is the whirl of the free translations at the speed. Mode tracking by `TrackModes` comes with
+decision 8 (RG13.18.5.4), when the function calls `exudyn.analysis.ComputeCampbellDiagram`. The eigenvalues of the
+dense solver (#3935) wait for a decision (RG15.7.15).
+
 ### L10. Conventions and aliases (merged into L0)
 
 The table of section 1.4 is applied to the existing functions by L0, without aliases in `FEMmodel`:
@@ -1056,7 +1068,7 @@ and P4 to P11 are decided.
 | RG15.7.3 | `AddObjectFFRFreducedOrder` through the code of `CreateFFRFReducedOrderObject`, its signature kept | L6 | - | S (done 2026-12-07, #3933: found one code already) |
 | RG15.7.4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization in `FEM/linearAlgebra.py` (P4), a fixed start vector, the 400 lines split | L1 | P2 | M (built 2026-12-07, #3934, #3931; P2 #3938) |
 | RG15.7.5 | Stress modes from the element kernel in C++, `ComputePostProcessingModes(backend=...)` | L3 | RG15.7.1 | S-M (built 2026-12-07, #3939) |
-| RG15.7.6 | The modal tools of `exudyn.analysis.modal` and their `FEMmodel` methods, the static check, a tested Campbell diagram, the sparse `GetGyroscopicMatrix` | L9 | analysisMethods.md decision 7 | S-M |
+| RG15.7.6 | The modal tools of `exudyn.analysis.modal` and their `FEMmodel` methods, the static check, a tested Campbell diagram, the sparse `GetGyroscopicMatrix` | L9 | analysisMethods.md decision 7 | S-M (built 2026-12-08, #3941; #3935 in RG15.7.15) |
 | RG15.7.7 | NGsolve as a backend, the `...NGsolve` functions as wrappers | L7 | P1, RG15.7.4, RG15.7.5 | M |
 | RG15.7.8 | the timings of L4 and L8, then L8 with RG5.9 | L4, L8 | P4, RG15.7.4 | S, M |
 | RG15.7.9 | the `KirchhoffMaterial` warning, when the material items cover the regions of the NGsolve import | L11 | - | S |

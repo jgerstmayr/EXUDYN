@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 168 | 1.14.169 |
+| 1.14 | Parker | 169 | 1.14.170 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.170** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel modal tools: ComputeModalMasses, CheckMassOrthogonality, ComputeMAC, GetRigidBodyDirections, CheckStaticResponse; modal damping of reduced bodies; ComputeCampbellDiagram tested, its sparse branch converging for free meshes (#3941)
+  - description: The FEMmodel gets the methods of the modal tools of exudyn.analysis.modal on its mass matrix and modeBasis (ComputeModalMasses with the rigid-body directions of GetRigidBodyDirections, CheckMassOrthogonality, ComputeMAC) and CheckStaticResponse, the static response of the modes against the full stiffness matrix. AddObjectFFRFreducedOrder and mbs.CreateFFRFReducedOrderObject take dampingRatios, modal damping on the eigenmodes of the reduced matrices. FEMmodel.ComputeCampbellDiagram: the sparse branch did not converge for a free mesh at speed 0 (shift-invert at 0 on the Jordan blocks of the rigid body motions), now shifted on the negative real axis; the frequencies are one per eigenvalue pair instead of the distinct values (equal frequencies were merged, the rows had different lengths); GetGyroscopicMatrix sparse by @. Test model femModalToolsTest.py.
+  - **notes:** The FEMmodel has the modal tools on its mass matrix and modes: ComputeModalMasses with the rigid-body directions of GetRigidBodyDirections, CheckMassOrthogonality, ComputeMAC, and CheckStaticResponse, the static response of the modes against the full mesh. AddObjectFFRFreducedOrder and mbs.CreateFFRFReducedOrderObject take dampingRatios for modal damping of the reduced body. FEMmodel.ComputeCampbellDiagram gives one frequency per eigenvalue pair (equal frequencies were merged and the rows differed in length), and its sparse solver converges for a free mesh at speed 0.
+  - date resolved: **2026-12-08 11:32**, date raised: 2026-12-08
 - **1.14.169** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.analysis.ComputeUnbalanceResponse: the unbalance response of a rotor over the speed by harmonic balance, through the fold points of nonlinear bearings (#3940)
   - description: ComputeUnbalanceResponse adds a rotating force m e Omega^2 per unbalance (a load user function), follows the branch of periodic solutions over the speed with ContinuationOfHarmonicBalance (frequency = speed, pseudo arc length through the folds), returns the amplitudes of the first harmonic and the peaks of output channels, the Floquet stability and the fold points, and removes the loads afterwards. Tested on a Jeffcott rotor, linear against the analytic amplitude and with an isotropic cubic bearing against the analytic circular whirl and HarmonicBalance (rotorUnbalanceTest.py).
   - **notes:** exudyn.analysis.ComputeUnbalanceResponse gives the response of a rotor to its unbalances over the speed by harmonic balance: the unbalance a force turning with the speed, the branch of periodic solutions followed through the fold points of nonlinear bearings, with the amplitudes and peaks of output channels, their stability and the folds; the loads are removed afterwards.

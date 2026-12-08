@@ -79,8 +79,9 @@ The title of each says what it does; the sentence after it, why it comes now. Th
 that they are cleaned up.
 
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
-   Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types and the stress modes in C++ are built;
-   RG15.7.6 (the FEMmodel modal methods, #3935) next, in the decided order.
+   Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
+   modal tools are built; RG15.7.15 (the eigenvalues of the dense solver, #3935) waits for a decision, RG15.7.7 (NGsolve
+   as a backend) is next in the decided order.
 2. **Rotordynamics** (analysisMethods.md, section 7; RG13.18.5): the modal tools, the Campbell diagram, critical speeds
    and threshold and the unbalance response by harmonic balance are built, #3937 (ComputeLinearizedMotion of stiff
    systems) fixed; RG13.18.5.4 (reduced flexible rotors in their steady deformed state) next.
@@ -1354,11 +1355,11 @@ FEMredesign.md L3. Needs RG15.7.1 (material per element set); S-M.
 
 #3939. Done 2026-12-07: exudyn.cUtilities.SolidMeshNodalOutputs (PySolidMeshOutputs.h) on StrainOrStressAt, threads over the fields, materials per element; ComputePostProcessingModes on it (material=None the stored materials per set); the Python Tet4 loop, its pool and the numpy Tet10 code removed; negatively oriented elements (meshes stored from NETGEN) reordered; agrees with them to 1e-15 and with ObjectSolidFEM to 1e-13; backend with RG15.7.7. Test postProcessingModesTest.py. [log](exudynRevisionLog1.15.md#rg15-7-5)
 
-#### **OPEN_RG15.7.6** The modal tools of exudyn.analysis.modal with their FEMmodel methods, the static check, a tested Campbell diagram, the sparse GetGyroscopicMatrix
+#### **CLOSED_RG15.7.6** The modal tools of exudyn.analysis.modal with their FEMmodel methods, the static check, a tested Campbell diagram, the sparse GetGyroscopicMatrix
 
 FEMredesign.md L9; the modal tools of analysisMethods.md section 4 came with RG13.18.5.1 (decision 7), this step adds the FEMmodel methods that call them. Uses FEM/linearAlgebra.py of RG15.7.4; S-M.
 
-#3935 (found by RG15.7.4): the dense solver stores all eigenvalues, the sparse one those of the modes - a transition, as test models index into the dense list.
+#3941. Done 2026-12-08: ComputeModalMasses, CheckMassOrthogonality, ComputeMAC, GetRigidBodyDirections, CheckStaticResponse; modal damping by dampingRatios of AddObjectFFRFreducedOrder and CreateFFRFReducedOrderObject; ComputeCampbellDiagram tested (dense and sparse, the whirl of the free translations), its sparse branch converging for free meshes, one frequency per eigenvalue pair; GetGyroscopicMatrix by @. Test model femModalToolsTest.py. #3935 in RG15.7.15. [log](exudynRevisionLog1.15.md#rg15-7-6)
 
 #### **OPEN_RG15.7.7** NGsolve as a backend of the FEMmodel functions (backend='ngsolve'), the ...NGsolve functions as wrappers
 
@@ -1415,6 +1416,10 @@ FEMredesign.md S6. Needs RG15.7.1; S each.
 #### **OPEN_RG15.7.14** Inertia relief and free-interface modes with the mean-axis frame: ComputeInertiaReliefModes first, ComputeFreeInterfaceModes, CheckMeanAxisConditions
 
 FEMredesign.md S5; P5 decided 2026-12-07: ComputeFreeInterfaceModes a function of its own beside the HCB function, ComputeInertiaReliefModes first. Needs RG15.7.4; M.
+
+#### **OPEN_RG15.7.15** The eigenvalues of ComputeEigenmodes alike for the dense and the sparse solver, #3935
+
+#3935 (found by RG15.7.4): the dense solver stores all eigenvalues, the sparse one those of the modes - a transition, as test models index into the dense list. Waits for the maintainer's choice of the transition; the modal tools of RG15.7.6 do not need it (they take the Rayleigh quotients of the modes). S.
 
 ## **OPEN_RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
 
