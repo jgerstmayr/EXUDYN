@@ -31,6 +31,9 @@ or imported from ABAQUS with `FEMmodel` functions
   ([abaqusSetsImportTest.py](../../python/TestModels/abaqusSetsImportTest.py))
 
 and similar functionality exists for ANSYS.
+Parts meshed separately with matching faces become one mesh by `Merge(otherFem, tolerance)`, which adds the nodes,
+elements, sets and matrices of the other part and joins the nodes at the same position by `MergeCoincidentNodes`
+([femMergeMeshesTest.py](../../python/TestModels/femMergeMeshesTest.py)).
 Importing data may be time consuming, which is why all FEMmodel data, including computed modes, can be saved and loaded via
 `SaveToFile` and `LoadFromFile`.
 

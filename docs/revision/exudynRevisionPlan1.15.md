@@ -80,7 +80,8 @@ that they are cleaned up.
 
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
-   modal tools are built; RG15.7.15 (the eigenvalues of the dense solver, #3935) waits for a decision, RG15.7.7 (NGsolve
+   modal tools are built, the Abaqus sets and merged meshes of tier 2 as well; RG15.7.15 (the eigenvalues of the dense
+   solver, #3935) and RG15.7.12.2 (TieSurfaces: constraint rows or elimination) wait for a decision, RG15.7.7 (NGsolve
    as a backend) is next in the decided order.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
@@ -127,7 +128,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (14 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (15 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
@@ -154,7 +155,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 7 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 15 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 16 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1409,6 +1410,14 @@ FEMredesign.md S3. Needs RG15.7.10; S.
 #### **OPEN_RG15.7.12** Merged meshes and surface ties: MergeCoincidentNodes, Merge, TieSurfaces
 
 FEMredesign.md S4. Needs RG15.7.1; M.
+
+##### **CLOSED_RG15.7.12.1** Merge and MergeCoincidentNodes: parts meshed separately become one mesh
+
+#3944. Done 2026-12-08: Merge (nodes, elements, sets shifted, matrices block-diagonal) and MergeCoincidentNodes (the matrices summed by T^T M T, the weights of node sets added). Test model femMergeMeshesTest.py: two blocks merged against the block meshed at once (matrices, eigenfrequencies, surface, sets). [log](exudynRevisionLog1.15.md#rg15-7-12-1)
+
+##### **OPEN_RG15.7.12.2** TieSurfaces: a surface tie of non-matching meshes
+
+Waits for the decision of FEMredesign.md S4 (constraint rows in the solves, or the elimination inside them): the elimination of the slave nodes from M and K breaks the rows of all nodes that the modes, sets and markers rely on. M.
 
 #### **OPEN_RG15.7.13** Mesh tools, one at a time
 

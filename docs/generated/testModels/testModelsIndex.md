@@ -160,6 +160,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`femEmbeddedPointTest.py <femEmbeddedPointTest>` | FEMmodel.GetEmbeddedPoint: a point inside a mesh as MarkerSuperElementPosition, with the nodes of the tetrahedron that ... |
 | {doc}`femInterfaceLegacyTest.py <femInterfaceLegacyTest>` | The deprecated exudyn.FEM.FEMinterface, the subclass of FEMmodel with the earlier names and arguments, gives the ... |
 | {doc}`FEMmaterialArgumentsTest.py <FEMmaterialArgumentsTest>` | The material arguments of exudyn.FEM: ImportMeshFromNGsolve, ComputePostProcessingModes, ... |
+| {doc}`femMergeMeshesTest.py <femMergeMeshesTest>` | FEMmodel.Merge and MergeCoincidentNodes: two blocks of CreateTetrahedralBlockMesh (2 cells of 6 Tet4 each), meshed ... |
 | {doc}`femModalToolsTest.py <femModalToolsTest>` | The modal tools of the FEMmodel on a clamped beam of Tet4: (1) ComputeModalMasses with the rigid-body directions of ... |
 | {doc}`femModelSetsTest.py <femModelSetsTest>` | The data of a FEMmodel: named node, element and surface sets (AddNodeSet, AddElementSet, AddSurfaceSet, GetNodeSet, ... |
 | {doc}`femVolumeToSurfaceTest.py <femVolumeToSurfaceTest>` | FEMmodel.VolumeToSurfaceElements: the surface triangles of blocks of Tet4, Tet10 and Hex8 elements - their number, on ... |

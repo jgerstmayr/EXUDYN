@@ -3554,3 +3554,23 @@ FEMredesign.md S1, the first two items.
   from CreateTetrahedralBlockMesh [4, 1, 1]): reversed node labels 10, 20, ..., two blocks, an element over two lines,
   the sets of all forms, a mixed part of C3D8 and C3D4; the eigenfrequencies equal those of the block to 1e-10.
   The existing Abaqus test models give their results.
+
+### RG15.7.12.1 — Merge and MergeCoincidentNodes (2026-12-08, #3944)
+
+FEMredesign.md S4, item 1; item 2 (TieSurfaces) became RG15.7.12.2 and waits for a decision (FEMredesign.md S4).
+
+- `MergeCoincidentNodes(tolerance=1e-8)`: the pairs closer than tolerance in each coordinate (`cKDTree.query_pairs`,
+  maximum norm), their groups by `connected_components` (chains merge), numbered by their first node, so that the
+  nodes of a mesh without coincident nodes keep their numbers; the elements mapped (an element whose nodes merge
+  raises - a tolerance too large), node sets unique with their weights summed, M and K by T^T M T (the sum of the
+  coincident coordinates), the surface recomputed. Returns the new number of each old node.
+- `Merge(otherFem, tolerance=None)`: the nodes and element lists of the other mesh appended, its node sets shifted by
+  the nodes, its element and surface sets by the elements of this mesh (all entries of elements, as the Abaqus import
+  counts them); sets of the same name raise before anything changes; M and K block-diagonal if both have them, else
+  deleted; the materials kept only if equal (an entry for the whole mesh would else cover the other part). Returns
+  the numbers of the nodes of both in the merged mesh.
+- Both delete modeBasis, eigenValues, postProcessingModes and interfaces.
+- Test model femMergeMeshesTest.py (0.3 s): two blocks of 2 cells merged into the block of 4 cells, against it
+  meshed at once: the matrices to 1e-12 after the node permutation, the eigenfrequencies to 1e-10, the surface without
+  the common face; the sets of both parts; Merge without tolerance then MergeCoincidentNodes, the same matrices, the
+  weights of a set with both coincident nodes summed; the errors.

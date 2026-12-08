@@ -1,0 +1,16 @@
+{
+  "number": 3944,
+  "title": "FEMmodel.Merge and FEMmodel.MergeCoincidentNodes: parts meshed separately with matching faces become one mesh, with their sets and matrices",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Merge adds the mesh of another FEMmodel (nodes, element lists, node, element and surface sets shifted, the surface, the mass and stiffness matrices block-diagonally); MergeCoincidentNodes joins the nodes at the same position (elements, node sets with summed weights, matrices by T^T M T). revision1.15 step RG15.7.12.1, FEMredesign.md S4 item 1.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 12:05",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/mesh.py",
+  "releaseNotes": "FEMmodel.Merge adds the mesh of another FEMmodel (nodes, elements, sets, surface, the matrices block-diagonally) and FEMmodel.MergeCoincidentNodes joins the nodes at the same position, so that parts meshed separately with matching faces become one mesh.",
+  "resolvedInVersion": "1.14.173"
+}

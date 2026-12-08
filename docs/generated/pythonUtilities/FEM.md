@@ -874,10 +874,50 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 
 
 
+(sec-fem-femmodel-mergecoincidentnodes)=
+### Class function: MergeCoincidentNodes
+
+[`MergeCoincidentNodes(self, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L453)
+
+- **class function description**: merge the nodes at the same position into one node, e.g. of parts meshed separately with matching faces (see Merge): the elements, the node sets (the weights of merged nodes added) and the mass and stiffness matrices (summed) take the merged nodes, the surface is recomputed from the elements; the nodes are numbered in the order of their first one. The modes, post processing modes and interfaces are deleted, as they refer to the separate nodes
+- **input**:
+  - `tolerance`: nodes closer than tolerance in each coordinate are merged, also along chains of such nodes
+- **output**: a numpy array of int, the new number of each old node
+
+*example*:
+
+```python
+  fem.Merge(otherFem)
+  fem.MergeCoincidentNodes(tolerance=1e-8)
+```
+
+
+
+(sec-fem-femmodel-merge)=
+### Class function: Merge
+
+[`Merge(self, otherFem, tolerance = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L520)
+
+- **class function description**: add the mesh of another FEMmodel to this one: its nodes after those of this mesh, its element lists after those of this mesh (the element numbers of its element and surface sets shifted), its sets (the names must differ from those of this mesh) and its surface; the mass and stiffness matrices are joined block-diagonally if both meshes have them, else deleted; the materials are kept if both meshes have the same ones, else deleted (set them again with SetMaterial); with tolerance, MergeCoincidentNodes joins the nodes at the same position, so that parts meshed separately with matching faces become one mesh
+- **input**:
+  - `otherFem`: the FEMmodel added; it is not changed
+  - `tolerance`: None to keep all nodes; else the tolerance of MergeCoincidentNodes
+- **output**: [nodesThis, nodesOther]: numpy arrays of the node numbers of the nodes of this mesh and of otherFem in the merged mesh
+
+*example*:
+
+```python
+  part0 = FEMmodel(); part0.CreateTetrahedralBlockMesh(size=[1,1,1], divisions=[2,2,2])
+  part1 = FEMmodel(); part1.CreateTetrahedralBlockMesh(size=[1,1,1], divisions=[2,2,2], position=[1,0,0])
+  part0.Merge(part1, tolerance=1e-8) #one block of 4 x 2 x 2 cells
+```
+
+
+
 (sec-fem-femmodel-getsolidelements)=
 ### Class function: GetSolidElements
 
-[`GetSolidElements(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L442)
+[`GetSolidElements(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L585)
 
 - **class function description**: the tetrahedra of the mesh as one array, one element per row in the node order of Abaqus C3D4 or C3D10, as ImportMeshFromNGsolve and ImportFromAbaqusInputFile store them; with elementSet only the elements of that set
 - **input**:
@@ -888,7 +928,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getsolidelementfaces)=
 ### Class function: GetSolidElementFaces
 
-[`GetSolidElementFaces(self, nodeNumbers, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L468)
+[`GetSolidElementFaces(self, nodeNumbers, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L611)
 
 - **class function description**: the faces of the tetrahedra whose three corner nodes are all in nodeNumbers, as rows [element, face] for pressureFaces of ObjectSolidFEM: the element a row of GetSolidElements(elementSet), the local face 0..3 in the numbering of Abaqus C3D4/C3D10 (face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3); with the nodes of a surface, e.g. of GetNodesInPlane, the faces of that surface
 - **input**:
@@ -900,7 +940,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getembeddedpoint)=
 ### Class function: GetEmbeddedPoint
 
-[`GetEmbeddedPoint(self, point, elementSet = None, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L491)
+[`GetEmbeddedPoint(self, point, elementSet = None, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L634)
 
 - **class function description**: the tetrahedron that contains a point of the reference configuration, the natural coordinates of the point in it and the values of the shape functions there: as meshNodeNumbers and weightingFactors of MarkerSuperElementPosition, a point at fixed local coordinates inside the mesh, which moves with the deformed body - for a sensor, a load or a joint inside a body, on ObjectFFRFreducedOrder, ObjectSolidFEM and ObjectGenericODE2; the weights sum to 1, and some are negative for Tet10
 - **input**:

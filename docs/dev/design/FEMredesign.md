@@ -492,6 +492,21 @@ fem.ImportFromAnsysArchive(fileName, verbose=False)
 fem.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)   #eliminates the slave nodes from M, K
 ```
 
+Built 2026-12-08 (#3944): item 1 - `Merge(otherFem, tolerance=None)` (nodes and element lists appended, the sets
+shifted, names must differ, the matrices block-diagonal, the materials kept only if equal, returns the new numbers of
+the nodes of both) and `MergeCoincidentNodes(tolerance)` (cKDTree pairs, connected components, numbered by their
+first node; the elements, node sets with summed weights and the matrices by T^T M T; an element whose nodes merge
+raises). Both delete the modes, as they refer to the separate nodes.
+
+Open for item 2 (RG15.7.12.2), a decision: eliminating the slave nodes from M and K breaks the convention of the
+`FEMmodel` that the rows of the matrices are the coordinates of all nodes (the modes, the sets, the drawing and the
+markers rely on it). Two ways keep it: (a) the tie as constraint rows C u = 0 (u_s - sum N_k u_m,k = 0) stored in the
+`FEMmodel` and added by `ComputeEigenmodes`, `ComputeEigenmodesWithBoundaryNodes`, `ComputeHurtyCraigBamptonModes` and
+`CheckStaticResponse` to their saddle-point solves (`_SaddlePointSolve`, `_SmallestEigenvalues(constraints=...)`, the
+machinery of the averaging interfaces); (b) u = T u~ inside these solves, the modes expanded by T. (a) reuses the
+existing solves and keeps the dense path out (it needs sparse matrices); (b) is smaller per solve but needs the index
+maps of the boundary nodes in every function.
+
 ### S5. Free-interface bases and the mean-axis frame
 
 Users name inertia relief, Herting, Rubin and the mean-axis frame as the component mode synthesis features of

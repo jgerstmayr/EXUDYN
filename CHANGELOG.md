@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 171 | 1.14.172 |
+| 1.14 | Parker | 172 | 1.14.173 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.173** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.Merge and FEMmodel.MergeCoincidentNodes: parts meshed separately with matching faces become one mesh, with their sets and matrices (#3944)
+  - description: Merge adds the mesh of another FEMmodel (nodes, element lists, node, element and surface sets shifted, the surface, the mass and stiffness matrices block-diagonally); MergeCoincidentNodes joins the nodes at the same position (elements, node sets with summed weights, matrices by T^T M T). revision1.15 step RG15.7.12.1, FEMredesign.md S4 item 1.
+  - **notes:** FEMmodel.Merge adds the mesh of another FEMmodel (nodes, elements, sets, surface, the matrices block-diagonally) and FEMmodel.MergeCoincidentNodes joins the nodes at the same position, so that parts meshed separately with matching faces become one mesh.
+  - date resolved: **2026-12-08 12:05**, date raised: 2026-12-08
 - **1.14.172** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.ImportFromAbaqusInputFile: several element blocks and types, node sets, element sets (generate) and element surfaces into the sets of the FEMmodel, labels of any order (#3943)
   - description: The Abaqus importer read the nodes and one \*Element block of one part, assuming consecutive labels. It shall read all \*Element blocks of the part or instance (also of different types, each one entry of elements), map arbitrary node and element labels, and import \*Nset, \*Elset (with generate, set names in the data) and \*Surface of type ELEMENT (from element sets or labels with S1, S2, ...) as nodeSets, elementSets and surfaceSets, including the sets and surfaces of the assembly that refer to the instance; revision1.15 step RG15.7.10.1, FEMredesign.md S1.
   - **notes:** FEMmodel.ImportFromAbaqusInputFile reads all element blocks of a part or instance, also of different types, with node and element labels in any order, and imports \*Nset, \*Elset (also generate) and \*Surface of type ELEMENT of the part and of the assembly as the node, element and surface sets of the FEMmodel; the elements replace those of the FEMmodel.

@@ -439,6 +439,149 @@ class _MeshMixin:
         return len(positions)
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def _NumberOfAllElements(self):
+        """the number of elements of all entries of elements, the count of the element numbers of the sets"""
+        return sum(len(value) for block in self.elements for (key, value) in block.items() if key != 'Name')
+
+    def _ClearModes(self):
+        """delete the modes and what refers to them, after the nodes changed"""
+        self.modeBasis = {}
+        self.eigenValues = []
+        self.postProcessingModes = {}
+        self.interfaces = []
+
+    def MergeCoincidentNodes(self, tolerance=1e-8):
+        """merge the nodes at the same position into one node, e.g. of parts meshed separately with matching faces
+        (see Merge): the elements, the node sets (the weights of merged nodes added) and the mass and stiffness matrices
+        (summed) take the merged nodes, the surface is recomputed from the elements; the nodes are numbered in the order
+        of their first one. The modes, post processing modes and interfaces are deleted, as they refer to the separate
+        nodes
+
+        Args:
+            tolerance: nodes closer than tolerance in each coordinate are merged, also along chains of such nodes
+
+        Returns:
+            a numpy array of int, the new number of each old node
+
+        Example:
+            fem.Merge(otherFem)
+            fem.MergeCoincidentNodes(tolerance=1e-8)
+        """
+        import scipy.sparse
+        from scipy.spatial import cKDTree
+        from scipy.sparse.csgraph import connected_components
+        positions = self._NodePositions('MergeCoincidentNodes')
+        n = len(positions)
+        pairs = cKDTree(positions).query_pairs(tolerance, p=np.inf, output_type='ndarray')
+        graph = scipy.sparse.coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(n, n))
+        (count, groups) = connected_components(graph, directed=False)
+        first = np.full(count, n)
+        np.minimum.at(first, groups, np.arange(n)) #the first node of each group
+        order = np.argsort(first)
+        newNumber = np.empty(count, dtype=int)
+        newNumber[order] = np.arange(count)
+        mapping = newNumber[groups]
+        if count == n:
+            return mapping
+
+        for block in self.elements:
+            for (key, value) in block.items():
+                if key != 'Name' and len(value):
+                    merged = mapping[np.array(value, dtype=int)]
+                    if any(len(set(row)) != len(row) for row in merged.tolist()):
+                        raise ValueError('FEMmodel.MergeCoincidentNodes: nodes of one element are merged; the tolerance '
+                                         + str(tolerance) + ' is too large for the mesh')
+                    block[key] = merged
+        for entry in self.nodeSets:
+            numbers = mapping[np.array(entry['NodeNumbers'], dtype=int)]
+            (entry['NodeNumbers'], inverse) = np.unique(numbers, return_inverse=True)
+            if 'NodeWeights' in entry:
+                weights = np.zeros(len(entry['NodeNumbers']))
+                np.add.at(weights, inverse, np.array(entry['NodeWeights'], dtype=float))
+                entry['NodeWeights'] = weights
+        if self.massMatrix is not None or self.stiffnessMatrix is not None:
+            rows = np.arange(3*n)
+            T = scipy.sparse.csr_matrix((np.ones(3*n), (rows, 3*np.repeat(mapping, 3) + rows % 3)), shape=(3*n, 3*count))
+            if self.massMatrix is not None:
+                self.massMatrix = (T.T @ scipy.sparse.csr_matrix(self.massMatrix) @ T).tocsr()
+            if self.stiffnessMatrix is not None:
+                self.stiffnessMatrix = (T.T @ scipy.sparse.csr_matrix(self.stiffnessMatrix) @ T).tocsr()
+        self.nodes['Position'] = positions[first[order]]
+        if len(self.elements):
+            self.VolumeToSurfaceElements()
+        else:
+            for surface in self.surface:
+                for (key, value) in surface.items():
+                    if key != 'Name':
+                        surface[key] = mapping[np.array(value, dtype=int)]
+        self._ClearModes()
+        return mapping
+
+    def Merge(self, otherFem, tolerance=None):
+        """add the mesh of another FEMmodel to this one: its nodes after those of this mesh, its element lists after
+        those of this mesh (the element numbers of its element and surface sets shifted), its sets (the names must
+        differ from those of this mesh) and its surface; the mass and stiffness matrices are joined block-diagonally if
+        both meshes have them, else deleted; the materials are kept if both meshes have the same ones, else deleted (set
+        them again with SetMaterial); with tolerance, MergeCoincidentNodes joins the nodes at the same position, so that
+        parts meshed separately with matching faces become one mesh
+
+        Args:
+            otherFem: the FEMmodel added; it is not changed
+            tolerance: None to keep all nodes; else the tolerance of MergeCoincidentNodes
+
+        Returns:
+            [nodesThis, nodesOther]: numpy arrays of the node numbers of the nodes of this mesh and of otherFem in the
+            merged mesh
+
+        Example:
+            part0 = FEMmodel(); part0.CreateTetrahedralBlockMesh(size=[1,1,1], divisions=[2,2,2])
+            part1 = FEMmodel(); part1.CreateTetrahedralBlockMesh(size=[1,1,1], divisions=[2,2,2], position=[1,0,0])
+            part0.Merge(part1, tolerance=1e-8) #one block of 4 x 2 x 2 cells
+        """
+        import scipy.sparse
+        for (attribute, kind) in [('nodeSets', 'node'), ('elementSets', 'element'), ('surfaceSets', 'surface')]:
+            common = {entry['Name'] for entry in getattr(self, attribute)} & {entry['Name'] for entry in getattr(otherFem, attribute)}
+            if len(common):
+                raise ValueError('FEMmodel.Merge: both meshes have the ' + kind + ' sets ' + str(sorted(common))
+                                 + '; rename them before merging')
+        positions = self._NodePositions('Merge') if 'Position' in self.nodes else np.zeros((0, 3))
+        otherPositions = otherFem._NodePositions('Merge')
+        (nodeOffset, elementOffset) = (len(positions), self._NumberOfAllElements())
+
+        for block in otherFem.elements:
+            self.elements.append({key: (value if key == 'Name' else np.array(value, dtype=int) + nodeOffset)
+                                  for (key, value) in block.items()})
+        for entry in otherFem.nodeSets:
+            self.nodeSets.append(dict(entry, NodeNumbers=np.array(entry['NodeNumbers'], dtype=int) + nodeOffset))
+        for entry in otherFem.elementSets:
+            self.elementSets.append(dict(entry, ElementNumbers=np.array(entry['ElementNumbers'], dtype=int) + elementOffset))
+        for entry in otherFem.surfaceSets:
+            self.surfaceSets.append(dict(entry, Faces=np.array(entry['Faces'], dtype=int).reshape(-1, 2) + [elementOffset, 0]))
+        if self.massMatrix is not None and otherFem.massMatrix is not None:
+            self.massMatrix = scipy.sparse.block_diag([self.massMatrix, otherFem.massMatrix], format='csr')
+        else:
+            self.massMatrix = None
+        if self.stiffnessMatrix is not None and otherFem.stiffnessMatrix is not None:
+            self.stiffnessMatrix = scipy.sparse.block_diag([self.stiffnessMatrix, otherFem.stiffnessMatrix], format='csr')
+        else:
+            self.stiffnessMatrix = None
+        if str(self.metaData.get('materials', [])) != str(otherFem.metaData.get('materials', [])):
+            self.metaData.pop('materials', None)
+        self.nodes['Position'] = np.vstack([positions, otherPositions])
+        if len(self.elements):
+            self.VolumeToSurfaceElements()
+        else:
+            for surface in otherFem.surface:
+                self.surface.append({key: (value if key == 'Name' else np.array(value, dtype=int) + nodeOffset)
+                                     for (key, value) in surface.items()})
+        self._ClearModes()
+
+        mapping = np.arange(nodeOffset + len(otherPositions))
+        if tolerance is not None:
+            mapping = self.MergeCoincidentNodes(tolerance)
+        return [mapping[:nodeOffset], mapping[nodeOffset:]]
+
+    #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def GetSolidElements(self, elementSet=None):
         """the tetrahedra of the mesh as one array, one element per row in the node order of Abaqus C3D4 or C3D10, as
         ImportMeshFromNGsolve and ImportFromAbaqusInputFile store them; with elementSet only the elements of that set

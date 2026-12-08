@@ -317,6 +317,10 @@ The development versions after 1.14.6, which lead to 1.15.
   the labels 1, 2, ... before; it replaces the elements of the `FEMmodel` instead of appending to them, and reads a
   part by its `name`, the first one only if no part has that name
   ([abaqusSetsImportTest.py](../../python/TestModels/abaqusSetsImportTest.py)).
+- **Merged meshes** (#3944): `FEMmodel.Merge` adds the mesh of another `FEMmodel` (nodes, elements, sets,
+  surface, the matrices block-diagonally) and `FEMmodel.MergeCoincidentNodes` joins the nodes at the same position,
+  so that parts meshed separately with matching faces become one mesh
+  ([femMergeMeshesTest.py](../../python/TestModels/femMergeMeshesTest.py)).
 - **Unbalance response of rotors** (#3940): `exudyn.analysis.ComputeUnbalanceResponse` follows the periodic response
   of a rotor to its unbalances over the speed by harmonic balance, also with nonlinear bearings, through the fold
   points where the amplitude jumps; it returns the amplitudes and peaks of output channels, their stability and the
