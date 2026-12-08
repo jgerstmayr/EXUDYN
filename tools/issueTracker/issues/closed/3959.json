@@ -1,0 +1,15 @@
+{
+  "number": 3959,
+  "title": "exudyn.analysis.linear: ComputeLinearStateSpace, ComputeFrequencyResponse with a Bode plot, ComputePSDResponse",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Plan step RG13.18.3 (analysisMethods.md section 5), started by the maintainer 2026-12-08: the linear state space of a model from loads to sensors or marker outputs, its frequency response with exudyn.plot.PlotFrequencyResponse and the response PSD to random inputs.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 23:12",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.analysis.linear: ComputeLinearStateSpace (A, B, C, D from loads to sensors or marker outputs, at the initial state or the static equilibrium, constraints eliminated, optionally modal), ComputeFrequencyResponse with exudyn.plot.PlotFrequencyResponse (Bode plot), ComputePSDResponse (PSD and RMS of the outputs under random inputs).",
+  "resolvedInVersion": "1.14.189"
+}

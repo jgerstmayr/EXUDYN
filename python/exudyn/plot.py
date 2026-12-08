@@ -26,6 +26,7 @@ import exudyn.cMath as cMath #the math functions of the C++ code, the same bits 
 __all__ = [
     'StorePlotWindowGeometry', 'PlotWindowGeometries', 'listMarkerStyles', 'listMarkerStylesFilled',
     'componentNorm', 'ParseOutputFileHeader', 'PlotSensorDefaults', 'PlotSensor', 'PlotFFT', 'PlotCampbellDiagram',
+    'PlotFrequencyResponse',
     'FileStripSpaces', 'DataArrayFromSensorList', 'PlotImage',
     ]
 
@@ -1031,6 +1032,67 @@ def PlotCampbellDiagram(campbellDiagram, orders=(1,), speedUnit='rpm', showDampi
         CreateDirectoryForFile(fileName)
         fig.savefig(fileName)
     if not UIWindowSuppressed('Plots', 'PlotCampbellDiagram'):
+        plt.show()
+    return plt
+
+def PlotFrequencyResponse(frequencyResponse, outputIndex=0, inputIndex=0, dB=False, logFrequency=True, showPhase=True,
+                          figureName='', colors=None, fileName='', closeAll=False):
+    """the Bode plot of transfer functions of ComputeFrequencyResponse of exudyn.analysis.linear: the magnitude over
+    the frequency, and the phase below it
+
+    Args:
+        frequencyResponse: the dict of ComputeFrequencyResponse
+        outputIndex: the index of the output, or a list of indices; one curve per pair of output and input
+        inputIndex: the index of the input, or a list of indices; a single index is used for every output and vice versa
+        dB: if True, the magnitude in decibels, 20 log10 |H|; otherwise |H| on a logarithmic axis
+        logFrequency: if True, the frequency on a logarithmic axis
+        showPhase: if True, a second panel below with the phase in degrees
+        figureName: the name of the figure; '' for a new one
+        colors: a list of matplotlib colors, one per curve; None: the default colors
+        fileName: if not '', the plot is saved to this file
+        closeAll: if True, all figures are closed first
+
+    Returns:
+        the matplotlib.pyplot module (plt)
+    """
+    import matplotlib.pyplot as plt
+    outputs = list(np.atleast_1d(outputIndex))
+    inputs = list(np.atleast_1d(inputIndex))
+    if len(outputs) != len(inputs):
+        if len(outputs) == 1:
+            outputs = outputs*len(inputs)
+        elif len(inputs) == 1:
+            inputs = inputs*len(outputs)
+        else:
+            raise ValueError('PlotFrequencyResponse: outputIndex and inputIndex need the same length, or one of them a single index')
+    if closeAll:
+        plt.close('all')
+    f = np.asarray(frequencyResponse['frequenciesHz'])
+    fig = plt.figure(figureName) if figureName else plt.figure()
+    axes = fig.subplots(2, 1, sharex=True) if showPhase else [fig.subplots(1, 1)]
+    for (k, (i, j)) in enumerate(zip(outputs, inputs)):
+        color = colors[k % len(colors)] if colors else 'C' + str(k % 10)
+        label = frequencyResponse['outputNames'][i] + ' / ' + frequencyResponse['inputNames'][j]
+        magnitude = frequencyResponse['magnitude'][:, i, j]
+        axes[0].plot(f, 20*np.log10(np.maximum(magnitude, 1e-300)) if dB else magnitude, color=color, label=label)
+        if showPhase:
+            axes[1].plot(f, frequencyResponse['phaseDeg'][:, i, j], color=color)
+    for ax in axes:
+        if logFrequency:
+            ax.set_xscale('log')
+        ax.grid(True, which='both' if logFrequency else 'major', alpha=0.5)
+    if not dB:
+        axes[0].set_yscale('log')
+    axes[0].set_ylabel('magnitude (dB)' if dB else 'magnitude')
+    axes[0].legend()
+    if showPhase:
+        axes[1].set_ylabel('phase (deg)')
+    axes[-1].set_xlabel('frequency (Hz)')
+    fig.tight_layout()
+    if fileName != '':
+        CreateDirectoryForFile(fileName)
+        fig.savefig(fileName)
+    if not UIWindowSuppressed('Plots', 'PlotFrequencyResponse'):
         plt.show()
     return plt
 

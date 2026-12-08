@@ -3781,6 +3781,23 @@ FEMredesign.md S1; the details are there.
   clamped reduced Tet4 beam (modes 0, 2, 4 corrected, the others Rayleigh) to 1e-6, a free 3-mass chain keeping the
   eigenvalue -alpha of its rigid-body motion; pytest test_RayleighDampingWithModalCorrection.
 
+### RG13.18.3 — exudyn.analysis.linear: state space, frequency response, PSD response (2026-12-08, #3959)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `ComputeLinearStateSpace` (ComputeLinearizedSystem with
+  the null space of the constraints, or at the static equilibrium; B from differences of ComputeODE2RHS per input
+  load, the inputs zero at the linearization point and restored afterwards; C of the position and velocity outputs by
+  central differences along the rows of the null space; derivative 1 and 2 as C0 A and C0 A^2 with the feedthrough;
+  modal states by eigh), `ComputeFrequencyResponse` in the second-order form, `ComputePSDResponse`
+  (S_yy = H S_uu H^H, RMS by the trapezoidal rule), `exudyn.plot.PlotFrequencyResponse` (Bode plot);
+  `ComputeActuatorLoads` takes {'load': n}.
+- Departures from analysisMethods.md, written there: the inputs set to zero while linearizing; 'derivative' taken off
+  the outputs inside linear.py; the key 'eigenFrequenciesHz'; a velocity output refuses derivative 2.
+- Not built: the slider-crank test with two null-space bases; the linear unbalance response, which needs the second
+  version of 5.1 (steady motion, gyroscopic terms).
+- Test model linearStateSpaceTest.py (an oscillator against the analytic A, B, C, D, H and the white-noise RMS; two
+  masses modal against full to 1e-9; a pendulum on a distance constraint at its static equilibrium), pytest
+  test_analysisLinear.py.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

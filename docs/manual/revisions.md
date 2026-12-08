@@ -323,6 +323,14 @@ The development versions after 1.14.6, which lead to 1.15.
   matrices M, K, G) and takes `trackModes`; it gives one frequency per eigenvalue pair without the zero ones of rigid
   body motions - the distinct values were listed before, rigid body modes included, so equal frequencies were merged
   and the rows differed in length - and its sparse solver converges for a free mesh at speed 0.
+- **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
+  A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
+  at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest
+  modes; an output with `'derivative'` 1 or 2 is its velocity or acceleration. `ComputeFrequencyResponse` gives the
+  transfer functions over the frequency, drawn as a Bode plot by `exudyn.plot.PlotFrequencyResponse`, and
+  `ComputePSDResponse` the PSD and RMS values of the outputs under stationary random inputs
+  ([linearStateSpaceTest.py](../../python/TestModels/linearStateSpaceTest.py)). `mbs.ComputeActuatorLoads` also takes
+  the actuators as dicts `{'load': n}`.
 - **Steady motion of flexible rotors** (#3942): `exudyn.analysis.ComputeSteadyMotion` finds the state of a spinning
   rotor deformed by its centrifugal loads, and `ComputeCampbellDiagram(steadyMotion=True)` linearizes each speed about
   it, e.g. for a reduced flexible body ([flexibleRotorSteadyMotionTest.py](../../python/TestModels/flexibleRotorSteadyMotionTest.py)).

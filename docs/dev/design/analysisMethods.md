@@ -9,7 +9,7 @@ checked before anything is implemented.
 |---|---|---|
 | section 3, `analysis.nonlinear` | exists (RG13.17, renamed from `exudyn.nonlinearDynamics` by RG13.18.1); its methods in [nonlinearDynamicsTools.md](nonlinearDynamicsTools.md) | done |
 | section 4, `analysis.modal` | built 2026-12-07 (#3936); taken over from FEMredesign.md L9 | RG13.18.5.1, done; the `FEMmodel` methods with L9 (RG15.7.6) |
-| section 5, `analysis.linear` | designed, **not planned**: started only when the maintainer decides | RG13.18.3 |
+| section 5, `analysis.linear` | built 2026-12-08, the first version of 5.1 | RG13.18.3 |
 | section 6, `analysis.comfort` | designed, **not planned**: started only when the maintainer decides | RG13.18.4 |
 | section 7, rotordynamics | 7.1-7.4 built 2026-12-07 (#3936, #3940), the steady motion and decision 8 2026-12-08 (#3942) | RG13.18.5 done |
 
@@ -247,10 +247,19 @@ reduced body from the eigenvalues of `ComputeLinearizedMotion`.
 
 ---
 
-## 5. Linear analysis (RG13.18.3, not planned)
+## 5. Linear analysis (RG13.18.3)
 
 Frequency response and response to random excitation, of the model linearized at its initial state or at its static
 equilibrium.
+
+Built 2026-12-08: `exudyn/analysis/linear.py` and `exudyn.plot.PlotFrequencyResponse`, the first version of 5.1 as
+specified, with three differences: the inputs are set to zero for the linearization (also for the static equilibrium,
+which their unit loads would shift) and restored; `'derivative'` is taken from the outputs in `linear.py` before
+`_KinematicOutputChannels`, so `SolveKinematic` is unchanged; the key of the modal frequencies is
+`'eigenFrequenciesHz'` (decision 3). An output of the velocities gets $\mathbf{C}_0 \mathbf{A}$ for `'derivative': 1`
+and refuses `'derivative': 2`. `ComputeActuatorLoads` takes `{'load': n}`. Tested by linearStateSpaceTest.py (the
+oscillator, two masses full and modal, the pendulum at its static equilibrium) and pytest `test_analysisLinear.py`;
+the slider-crank with two bases is not built. The linear unbalance response of 7.4 needs the second version of 5.1.
 
 ### 5.1 `ComputeLinearStateSpace` (analysis.linear)
 

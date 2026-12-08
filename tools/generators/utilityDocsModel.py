@@ -99,6 +99,7 @@ filesParsed=[
              'advancedUtilities.py',
              'analysis/nonlinear.py',
              'analysis/modal.py',
+             'analysis/linear.py',
              'analysis/rotordynamics.py',
              'artificialIntelligence.py',
              'basicUtilities.py',

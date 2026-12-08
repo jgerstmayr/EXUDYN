@@ -273,6 +273,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`linearFEMgenericODE2.py <linearFEMgenericODE2>` | Import Abaqus FEM mesh and perform linear finite element analysis, for demonstration and example purpose |
 | {doc}`linearizedSystemLoadsTest.py <linearizedSystemLoadsTest>` | The linearization with loads and with a stiffness matrix that is not symmetric: (a) a mass point held by a load user ... |
 | {doc}`linearSolverDropThresholdTest.py <linearSolverDropThresholdTest>` | simulationSettings.linearSolver.dropThreshold (#3448): a chain of 20 rigid bodies on rigid body spring-dampers, falling ... |
+| {doc}`linearStateSpaceTest.py <linearStateSpaceTest>` | The linear analysis of exudyn.analysis.linear: (1) ComputeLinearStateSpace of a mass on a spring-damper against the ... |
 | {doc}`loadDistributedTest.py <loadDistributedTest>` | LoadDistributed (#3600), a field of force density of the position and the velocity |
 | {doc}`loadUserFunctionTest.py <loadUserFunctionTest>` | Test sensor with user function |
 | {doc}`LShapeGeomExactBeam2D.py <LShapeGeomExactBeam2D>` | Test model for GeometricallyExactBeam2D, evaluating behavior of rotated beam |

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 187 | 1.14.188 |
+| 1.14 | Parker | 188 | 1.14.189 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.189** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.analysis.linear: ComputeLinearStateSpace, ComputeFrequencyResponse with a Bode plot, ComputePSDResponse (#3959)
+  - description: Plan step RG13.18.3 (analysisMethods.md section 5), started by the maintainer 2026-12-08: the linear state space of a model from loads to sensors or marker outputs, its frequency response with exudyn.plot.PlotFrequencyResponse and the response PSD to random inputs.
+  - **notes:** exudyn.analysis.linear: ComputeLinearStateSpace (A, B, C, D from loads to sensors or marker outputs, at the initial state or the static equilibrium, constraints eliminated, optionally modal), ComputeFrequencyResponse with exudyn.plot.PlotFrequencyResponse (Bode plot), ComputePSDResponse (PSD and RMS of the outputs under random inputs).
+  - date resolved: **2026-12-08 23:12**, date raised: 2026-12-08
 - **1.14.188** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeModalDampingMatrix with Rayleigh damping corrected in the given modes; reduced bodies alike (#3958)
   - description: Maintainer 2026-12-08: ComputeModalDampingMatrix adds mass- and stiffness-proportional (Rayleigh) damping so that every mode is damped, and the given dampingRatios correct it in their modes (D = alpha M + beta K + the modal correction); the dampingRatios of AddObjectFFRFreducedOrder and CreateFFRFReducedOrderObject correct the Rayleigh damping instead of adding to it.
   - **notes:** exudyn.analysis.ComputeModalDampingMatrix takes massProportionalDamping and stiffnessProportionalDamping and corrects the Rayleigh damping in the modes of dampingRatios, so that each such mode has its ratio exactly; the dampingRatios of AddObjectFFRFreducedOrder and mbs.CreateFFRFReducedOrderObject do the same (modal damping was added on top before).

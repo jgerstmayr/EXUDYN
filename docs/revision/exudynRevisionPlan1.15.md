@@ -123,7 +123,7 @@ when there is more time; RG14 is done by someone else.
 - **RG13** Advanced solvers
   - RG13.11 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
-  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (3 open sub-steps)
+  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (2 open sub-steps)
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
@@ -158,7 +158,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 7 | Advanced solvers |
+| RG13 | OPEN | 6 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 25 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1187,9 +1187,11 @@ Done 2026-12-06: exudyn.analysis with the module nonlinear and the re-exports in
 
 docs/dev/design/analysisMethods.md: scope and line to solver.py, processing and signalProcessing; the modules with every function down to its arguments, results and tests. Decided by the maintainer 2026-12-07: Compute... names, dicts with fixed keys, Hz with the unit in the name (frequenciesHz), inputs and outputs as dicts, ComputeLinearStateSpace in analysis.linear, the modal tools in analysis.modal (numpy and scipy), analysis.rotordynamics (where the Campbell diagram of a FEMmodel lives decided later), analysis.comfort, RoadPSD_ISO8608 not planned, the order of RG13.18.5; mbs.Compute... kept, new mbs functions discussed first; scipy required for larger systems, the dense path for the tests. [log](exudynRevisionLog1.15.md#rg13-18-2)
 
-#### **OPEN_RG13.18.3** Linear analysis: ComputeLinearStateSpace, frequency response and Bode plot, PSD response
+#### **CLOSED_RG13.18.3** Linear analysis: ComputeLinearStateSpace, frequency response and Bode plot, PSD response
 
 `exudyn.analysis.linear`: ComputeLinearStateSpace (A, B, C, D from ComputeLinearizedSystem, constraints eliminated by the null space, inputs as loads, outputs as markers or sensors; decision 5), ComputeFrequencyResponse (transfer functions over the frequency, with a Bode plot in exudyn.plot), ComputePSDResponse (the response PSD to an input PSD, the RMS values). Tests against an analytic oscillator and a constrained model. Maintainer 2026-12-06: not planned yet - stays in the plan, designed in analysisMethods.md section 5, started only when the maintainer decides. Maintainer 2026-12-08: started, by a sub-agent beside RG15.8.
+
+#3959. Done 2026-12-08: analysis.linear with ComputeLinearStateSpace, ComputeFrequencyResponse, ComputePSDResponse and PlotFrequencyResponse, first version of analysisMethods 5.1 (ODE2, position-level constraints, dense); test model linearStateSpaceTest.py. The linear unbalance response needs the second version (steady motion), not built. [log](exudynRevisionLog1.15.md#rg13-18-3)
 
 #### **OPEN_RG13.18.4** Ride comfort by ISO 2631
 

@@ -534,6 +534,11 @@ class _ActuatorLoads:
         self.mbs = mbs
         self.functionName = functionName
         self.actuators = list(actuators) if actuators is not None else []
+        for (i, load) in enumerate(self.actuators): #the dict form of the inputs of exudyn.analysis.linear
+            if isinstance(load, dict):
+                if set(load) != {'load'}:
+                    raise ValueError(functionName + ": an actuator is a load number or a dict {'load': n}, but received " + str(load))
+                self.actuators[i] = load['load']
         self.servoConstraints = list(servoConstraints) if servoConstraints is not None else []
         if len(self.actuators) == 0:
             raise ValueError(functionName + ': actuators needs at least one load number')
@@ -617,7 +622,7 @@ def ComputeActuatorLoads(mbs, actuators, servoConstraints=None, simulationSettin
 
     Args:
         mbs: the MainSystem; it is assembled if needed (autoAssemble)
-        actuators: a list of load numbers; the load vector ('loadVector', or 'load' of a LoadCoordinate) gives the direction and the unit of the actuator, whose magnitude is computed
+        actuators: a list of load numbers (or dicts {'load': n}); the load vector ('loadVector', or 'load' of a LoadCoordinate) gives the direction and the unit of the actuator, whose magnitude is computed
         servoConstraints: a list of constraint numbers whose motion is prescribed but whose forces are not applied; their rows are left out
         simulationSettings: exu.SimulationSettings(); its parallel.numberOfThreads is used
         autoAssemble: if True and mbs.systemIsConsistent is False, mbs.Assemble() is called first
