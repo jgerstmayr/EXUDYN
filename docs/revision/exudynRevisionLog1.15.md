@@ -3644,3 +3644,17 @@ FEMredesign.md S1; the details are there.
   diagonal of the rotation; modes and interfaces deleted.
 - Test model femMeshGeneratorsTest.py: a block placed by a rotated HT against the block at the origin moved by
   Transform (nodes, matrices to 1e-12, eigenfrequencies), for Tet4 and Tet10; a 4x4 matrix of HTtranslate.
+
+### RG15.7.16.2 — 2D quad meshes of profiles (2026-12-08, #3948)
+
+- One structured grid behind the strip and the two lines: points grid[i, j], i along the lines, j across, numbered
+  with i running fastest; 9-node quads take every second grid line as mid line (corners, mid nodes 01, 12, 23, 30,
+  centre); each quad is made counterclockwise by its corners, so the direction of the lines does not matter.
+- The strip: the normal at a point perpendicular to the line through its neighbours (maintainer 2026-12-08), offsets
+  of +-thickness/2; at a corner of 90 degrees the wall is thinner by cos(45 degrees). Edges 'left' and 'right' of
+  the direction of the points, 'start', 'end'.
+- The axis-aligned polygon: the grid of the corner coordinates, each interval divided into ceil(length/elementSize)
+  parts (doubled for 9-node quads), the cells whose centre is inside (crossings of a ray in +x with the vertical
+  edges); the edges 'edge0', ... the nodes on the segment from corner k to k+1, in order.
+- Test: section (2) of femMeshGeneratorsTest.py (areas, the corner of an L strip, a half ring of 9-node quads, the L
+  of 24 quads with its edges, the errors); the 2D cross product written out, as numpy 2 deprecates np.cross of 2D vectors.

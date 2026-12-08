@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 176 | 1.14.177 |
+| 1.14 | Parker | 177 | 1.14.178 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.178** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.FEM: 2D quad meshes of profiles, QuadMeshStrip, QuadMeshBetweenLines, QuadMeshAxisAlignedPolygon (#3948)
+  - description: Functions of FEM/meshGenerators.py that return the points, counterclockwise quads (4 or 9 nodes) and named boundary edges of a 2D mesh, for the extrusion: a strip of constant thickness about a polyline, the normal at a point perpendicular to the line through its neighbours; the quads between two polylines with the same number of points; an axis-aligned polygon on the grid of its corner coordinates with an element size. quadratic=True makes 9-node quads through three adjacent points (raises for an even number). revision1.15 step RG15.7.16.2.
+  - **notes:** exudyn.FEM.QuadMeshStrip, QuadMeshBetweenLines and QuadMeshAxisAlignedPolygon return the points, the counterclockwise quads and the named boundary edges of a 2D mesh of a profile - a strip of constant thickness about a polyline, the quads between two polylines, an axis-aligned polygon -, with quadratic=True of 9-node quads curved through three adjacent points.
+  - date resolved: **2026-12-08 19:42**, date raised: 2026-12-08
 - **1.14.177** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.CreateBlockMesh with an HT replaces CreateTetrahedralBlockMesh; FEMmodel.Transform (#3947)
   - description: The meshes made without a mesher go into FEM/meshGenerators.py (a mixin of FEMmodel): CreateBlockMesh(size, divisions, elementType='Tet4' or 'Tet10', transformation=None) gives the meshes of CreateTetrahedralBlockMesh, its position replaced by a homogeneous transformation (exu.HT or 4x4 matrix); CreateTetrahedralBlockMesh (new in 1.14.6) is removed. FEMmodel.Transform(HT) moves and rotates a mesh with its mass and stiffness matrices. revision1.15 step RG15.7.16.1.
   - **notes:** FEMmodel.CreateBlockMesh(size, divisions, elementType='Tet4' or 'Tet10', transformation) replaces CreateTetrahedralBlockMesh, which is removed: the same meshes, placed by a homogeneous transformation (exu.HT or 4x4 matrix) in place of position; FEMmodel.Transform(HT) moves and rotates a mesh with its mass and stiffness matrices.

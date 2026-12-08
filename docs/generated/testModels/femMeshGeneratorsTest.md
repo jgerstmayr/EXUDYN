@@ -13,8 +13,10 @@ You can view and download this file on Github: [femMeshGeneratorsTest.py](https:
 # Details:  The meshes of FEM/meshGenerators.py placed by a homogeneous transformation: (1) CreateBlockMesh of Tet4 and
 #           Tet10 with a rotated and moved HT against the block at the origin moved by FEMmodel.Transform: the same
 #           nodes, the matrices computed for the placed block equal to those rotated by Transform, the same
-#           eigenfrequencies; a 4x4 matrix of HTtranslate is taken as an exu.HT. The result is the sum of the first
-#           four elastic eigenfrequencies of the placed Tet10 block (in kHz) and the number of failed checks.
+#           eigenfrequencies; a 4x4 matrix of HTtranslate is taken as an exu.HT; (2) the 2D quad meshes QuadMeshStrip,
+#           QuadMeshBetweenLines and QuadMeshAxisAlignedPolygon: counterclockwise quads, their areas, the boundary edges,
+#           the errors. The result is the sum of the first four elastic eigenfrequencies of the placed Tet10 block (in
+#           kHz) and the number of failed checks.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-08
@@ -25,7 +27,7 @@ You can view and download this file on Github: [femMeshGeneratorsTest.py](https:
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMmodel
+from exudyn.FEM import FEMmodel, QuadMeshStrip, QuadMeshBetweenLines, QuadMeshAxisAlignedPolygon
 import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
@@ -67,6 +69,47 @@ shifted.CreateBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], transformation=HTtr
 origin = FEMmodel()
 origin.CreateBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1])
 Check(np.array_equal(shifted.nodes['Position'], origin.nodes['Position'] + [1, 2, 3]), 'the translation of HTtranslate, exact')
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(2) the 2D quad meshes: counterclockwise quads, their area, the boundary edges, the errors
+def QuadAreas(mesh):
+    """the signed areas of the quads by their corners"""
+    c = mesh['points'][mesh['quads'][:, :4]]
+    d1 = c[:, 2] - c[:, 0]
+    d2 = c[:, 3] - c[:, 1]
+    return 0.5*(d1[:, 0]*d2[:, 1] - d1[:, 1]*d2[:, 0])
+
+strip = QuadMeshStrip([[0, 0], [1, 0], [2, 0]], thickness=0.2, divisions=2)
+Check(strip['quads'].shape == (4, 4) and np.all(QuadAreas(strip) > 0) and abs(np.sum(QuadAreas(strip)) - 0.4) < 1e-14
+      and np.allclose(strip['points'][strip['edges']['left'], 1], 0.1) and np.allclose(strip['points'][strip['edges']['right'], 1], -0.1),
+      'QuadMeshStrip: a straight strip, left of the direction of the points')
+stripL = QuadMeshStrip([[0, 1], [0, 0], [1, 0]], thickness=0.1)
+c = 0.05/np.sqrt(2) #the corner point offset by thickness/2 along the bisector
+Check(np.all(QuadAreas(stripL) > 0) and np.allclose(stripL['points'][[1, 4]], [[-c, -c], [c, c]], atol=1e-15)
+      and np.allclose(stripL['points'][[0, 3]], [[-0.05, 1], [0.05, 1]]),
+      'QuadMeshStrip: an L, the normal at the corner perpendicular to the line through its neighbours')
+angles = np.linspace(0, np.pi, 9)
+arc = np.array([[exu.cMath.cos(a), exu.cMath.sin(a)] for a in angles])
+ring = QuadMeshBetweenLines(arc, 2*arc, divisions=2, quadratic=True)
+Check(ring['quads'].shape == (8, 9) and len(ring['points']) == 9*5 and np.all(QuadAreas(ring) > 0)
+      and np.allclose(np.linalg.norm(ring['points'][ring['edges']['line1']], axis=1), 2), 'QuadMeshBetweenLines: a half ring of 9-node quads')
+ringReversed = QuadMeshBetweenLines(2*arc, arc, divisions=2, quadratic=True)
+Check(np.all(QuadAreas(ringReversed) > 0), 'QuadMeshBetweenLines: the quads made counterclockwise')
+cornersL = [[0, 0], [2, 0], [2, 0.5], [0.5, 0.5], [0.5, 1.5], [0, 1.5]]
+for quadratic in [False, True]:
+    profile = QuadMeshAxisAlignedPolygon(cornersL, elementSize=0.25, quadratic=quadratic)
+    edgeLengths = [len(profile['edges']['edge' + str(k)]) for k in range(6)]
+    Check(len(profile['quads']) == 24 and np.all(QuadAreas(profile) > 0) and abs(np.sum(QuadAreas(profile)) - 1.5) < 1e-14
+          and edgeLengths == ([9, 3, 7, 5, 3, 7] if not quadratic else [17, 5, 13, 9, 5, 13]),
+          'QuadMeshAxisAlignedPolygon: an L of 24 quads, quadratic=' + str(quadratic))
+def Raises(Function):
+    try:
+        Function()
+    except ValueError:
+        return True
+    return False
+Check(Raises(lambda: QuadMeshStrip([[0, 0], [1, 0]], 0.1, quadratic=True)), 'an even number of points for quadratic quads')
+Check(Raises(lambda: QuadMeshAxisAlignedPolygon([[0, 0], [1, 0], [1, 1], [0.5, 1.5]], 0.25)), 'a polygon edge not parallel to an axis')
 
 exu.Print('femMeshGeneratorsTest: eigenfrequencies (Hz) of the placed Tet10 block', frequencies[0])
 u = 1e-3*np.sum(frequencies[0]) + failed

@@ -1,0 +1,16 @@
+{
+  "number": 3948,
+  "title": "exudyn.FEM: 2D quad meshes of profiles, QuadMeshStrip, QuadMeshBetweenLines, QuadMeshAxisAlignedPolygon",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Functions of FEM/meshGenerators.py that return the points, counterclockwise quads (4 or 9 nodes) and named boundary edges of a 2D mesh, for the extrusion: a strip of constant thickness about a polyline, the normal at a point perpendicular to the line through its neighbours; the quads between two polylines with the same number of points; an axis-aligned polygon on the grid of its corner coordinates with an element size. quadratic=True makes 9-node quads through three adjacent points (raises for an even number). revision1.15 step RG15.7.16.2.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 19:42",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/meshGenerators.py",
+  "releaseNotes": "exudyn.FEM.QuadMeshStrip, QuadMeshBetweenLines and QuadMeshAxisAlignedPolygon return the points, the counterclockwise quads and the named boundary edges of a 2D mesh of a profile - a strip of constant thickness about a polyline, the quads between two polylines, an axis-aligned polygon -, with quadratic=True of 9-node quads curved through three adjacent points.",
+  "resolvedInVersion": "1.14.178"
+}

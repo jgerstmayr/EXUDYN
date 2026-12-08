@@ -33,6 +33,8 @@ from . import nonlinear                                                         
 __all__ = [
     #misc
     'CompressedRowSparseToDenseMatrix', 'SparseTripletsToScipySparseCSR',
+    #meshGenerators
+    'QuadMeshStrip', 'QuadMeshBetweenLines', 'QuadMeshAxisAlignedPolygon',
     #importers
     'ReadNodesFromAbaqusInp', 'ReadMatrixFromAnsysMMF', 'ReadMatrixDOFmappingVectorFromAnsysTxt',
     'ReadNodalCoordinatesFromAnsysTxt', 'ReadElementsFromAnsysTxt',

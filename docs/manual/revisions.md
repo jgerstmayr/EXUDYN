@@ -323,6 +323,11 @@ The development versions after 1.14.6, which lead to 1.15.
   makes the mesh of a block without a mesher, moved and rotated by an `exu.HT` or a 4x4 matrix, and
   `FEMmodel.Transform(HT)` moves and rotates a mesh with its mass and stiffness matrices, e.g. a part before `Merge`
   ([femMeshGeneratorsTest.py](../../python/TestModels/femMeshGeneratorsTest.py)).
+- **2D quad meshes of profiles** (#3948): `exudyn.FEM.QuadMeshStrip` (a strip of constant thickness about a
+  polyline), `QuadMeshBetweenLines` (the quads between two polylines) and `QuadMeshAxisAlignedPolygon` (an L, T, U or
+  C cross-section) return the points, the quads and the named boundary edges of a 2D mesh, with `quadratic=True` of
+  9-node quads, curved through three adjacent points
+  ([femMeshGeneratorsTest.py](../../python/TestModels/femMeshGeneratorsTest.py)).
 - **Abaqus import with sets** (#3943): `FEMmodel.ImportFromAbaqusInputFile` reads all element blocks of a part or
   instance, also of different types, each as one entry of `elements`, and nodes and elements with labels in any order;
   `*Nset`, `*Elset` (also `generate`) and `*Surface` (of type ELEMENT) of the part and of the assembly become node,

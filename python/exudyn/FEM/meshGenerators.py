@@ -1,8 +1,8 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN python utility library
 #
-# Details:  Meshes made without a mesher, for tests and examples: the block meshes, placed by a homogeneous
-#           transformation; the methods of FEMmodel (the mixin _MeshGeneratorMixin).
+# Details:  Meshes made without a mesher, for tests and examples: the block meshes and the 2D quad meshes of profiles,
+#           placed by a homogeneous transformation; the methods of FEMmodel (the mixin _MeshGeneratorMixin).
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-08
@@ -15,6 +15,7 @@ import numpy as np
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
+    'QuadMeshStrip', 'QuadMeshBetweenLines', 'QuadMeshAxisAlignedPolygon',
     ]
 
 def _TransformPoints(points, transformation):
@@ -23,6 +24,178 @@ def _TransformPoints(points, transformation):
         return points
     H = exu.HT(transformation)
     return points @ np.array(H.rotation).T + np.array(H.translation)
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#2D quad meshes: dicts {'points': (n,2) array, 'quads': (m,4) or (m,9) array, 'edges': {name: node numbers}}
+#the quads counterclockwise in the plane; 9-node quads: the corners, the mid nodes of the edges 01, 12, 23, 30, the centre
+
+_quad9Corners = [(0, 0), (2, 0), (2, 2), (0, 2), (1, 0), (2, 1), (1, 2), (0, 1), (1, 1)] #grid offsets of the 9 nodes
+
+def _Cross2D(a, b):
+    """the z-component of the cross product of 2D vectors (rows)"""
+    return a[..., 0]*b[..., 1] - a[..., 1]*b[..., 0]
+
+def _QuadMeshFromGrid(grid, quadratic, edges, functionName):
+    """the quads of a structured grid of points grid[i, j] (i along, j across), numbered with i running fastest;
+    quadratic: every second grid line is a mid line; each quad is made counterclockwise; edges: name -> list of
+    (i, j) grid indices along a boundary"""
+    (nI, nJ) = grid.shape[:2]
+    step = 2 if quadratic else 1
+    if quadratic and (nI % 2 == 0 or nJ % 2 == 0):
+        raise ValueError(functionName + ': quadratic quads need an odd number of points along each line')
+    number = lambda i, j: j*nI + i
+    offsets = _quad9Corners if quadratic else [(0, 0), (1, 0), (1, 1), (0, 1)]
+    quads = []
+    for b in range(0, nJ - 1, step):
+        for a in range(0, nI - 1, step):
+            quads.append([number(a + di, b + dj) for (di, dj) in offsets])
+    quads = np.array(quads, dtype=int)
+    points = grid.transpose(1, 0, 2).reshape(-1, 2)
+    corners = points[quads[:, :4]]
+    area2 = _Cross2D(corners[:, 2] - corners[:, 0], corners[:, 3] - corners[:, 1]) #twice the signed area
+    if np.any(area2 == 0):
+        raise ValueError(functionName + ': a quad has no area; the lines must not touch')
+    clockwise = area2 < 0
+    reverse = [0, 3, 2, 1, 7, 6, 5, 4, 8] if quadratic else [0, 3, 2, 1]
+    quads[clockwise] = quads[clockwise][:, reverse]
+    return {'points': points, 'quads': quads, 'edges': {name: np.array([number(i, j) for (i, j) in indices], dtype=int)
+                                                      for (name, indices) in edges.items()}}
+
+def _Polyline(points, functionName, quadratic):
+    """the points of a polyline as (n,2) array, checked"""
+    points = np.array(points, dtype=float)
+    if points.ndim != 2 or points.shape[1] != 2 or len(points) < 2:
+        raise ValueError(functionName + ': the points must be a list of at least two 2D points')
+    if quadratic and len(points) % 2 == 0:
+        raise ValueError(functionName + ': with quadratic=True three adjacent points make the edge of a quad, so the '
+                         'number of points must be odd, not ' + str(len(points)))
+    return points
+
+def QuadMeshStrip(points, thickness, divisions=1, quadratic=False):
+    """a 2D quad mesh of a strip of constant thickness about a polyline, e.g. the wall of a profile: the strip reaches
+    thickness/2 to both sides of each point, along the normal perpendicular to the line through the two neighbours of
+    the point (at the first and the last point perpendicular to the first and the last segment), so that the strip is
+    thinner at a sharp corner; with divisions quads across and one quad between two points (two with quadratic=True);
+    for CreateExtrudedMesh
+
+    Args:
+        points: the points of the polyline, a list or array of 2D points
+        thickness: the thickness of the strip
+        divisions: the number of quads across the thickness
+        quadratic: False for 4-node quads; True for 9-node quads, each through three adjacent points of the polyline,
+            which gives curved edges for points on a curve; then the number of points must be odd
+
+    Returns:
+        a dict of the 2D mesh: 'points' (n x 2), 'quads' (one quad per row, counterclockwise: 4 corners, or with
+        quadratic=True the 4 corners, the mid nodes of the edges 01, 12, 23, 30 and the centre), 'edges' (the node
+        numbers along the boundary: 'start', 'end', 'left' and 'right', left of the direction of the polyline)
+
+    Example:
+        profile = QuadMeshStrip([[0,1], [0,0], [1,0]], thickness=0.1, divisions=2) #an L of two quads along each leg
+    """
+    points = _Polyline(points, 'QuadMeshStrip', quadratic)
+    tangents = np.vstack([points[1] - points[0], points[2:] - points[:-2], points[-1] - points[-2]])
+    lengths = np.linalg.norm(tangents, axis=1)
+    if np.any(lengths == 0):
+        raise ValueError('QuadMeshStrip: two points coincide, or the neighbours of a point')
+    normals = np.column_stack([-tangents[:, 1], tangents[:, 0]])/lengths[:, None] #to the left
+    nJ = (2 if quadratic else 1)*divisions + 1
+    offsets = thickness*(np.arange(nJ)/(nJ - 1) - 0.5)
+    grid = points[:, None, :] + offsets[None, :, None]*normals[:, None, :]
+    nI = len(points)
+    edges = {'start': [(0, j) for j in range(nJ)], 'end': [(nI - 1, j) for j in range(nJ)],
+             'right': [(i, 0) for i in range(nI)], 'left': [(i, nJ - 1) for i in range(nI)]}
+    return _QuadMeshFromGrid(grid, quadratic, edges, 'QuadMeshStrip')
+
+def QuadMeshBetweenLines(points0, points1, divisions=1, quadratic=False):
+    """a 2D quad mesh between two polylines with the same number of points: the points i of both lines and the
+    divisions quads between them make the quads, the inner points on the straight lines between the points i; for
+    CreateExtrudedMesh
+
+    Args:
+        points0: the points of the first polyline, a list or array of 2D points
+        points1: the points of the second polyline, as many as points0
+        divisions: the number of quads between the lines
+        quadratic: False for 4-node quads; True for 9-node quads, each through three adjacent points of each line;
+            then the number of points must be odd
+
+    Returns:
+        a dict of the 2D mesh as QuadMeshStrip gives it, with the 'edges' 'start', 'end', 'line0' and 'line1'
+
+    Example:
+        ring = QuadMeshBetweenLines([[np.cos(a), np.sin(a)] for a in np.linspace(0, np.pi, 9)],
+                                    [[2*np.cos(a), 2*np.sin(a)] for a in np.linspace(0, np.pi, 9)],
+                                    divisions=2, quadratic=True) #a half ring of 4 x 2 curved quads
+    """
+    points0 = _Polyline(points0, 'QuadMeshBetweenLines', quadratic)
+    points1 = _Polyline(points1, 'QuadMeshBetweenLines', quadratic)
+    if points0.shape != points1.shape:
+        raise ValueError('QuadMeshBetweenLines: both lines must have the same number of points')
+    nJ = (2 if quadratic else 1)*divisions + 1
+    s = np.arange(nJ)/(nJ - 1)
+    grid = (1 - s)[None, :, None]*points0[:, None, :] + s[None, :, None]*points1[:, None, :]
+    nI = len(points0)
+    edges = {'start': [(0, j) for j in range(nJ)], 'end': [(nI - 1, j) for j in range(nJ)],
+             'line0': [(i, 0) for i in range(nI)], 'line1': [(i, nJ - 1) for i in range(nI)]}
+    return _QuadMeshFromGrid(grid, quadratic, edges, 'QuadMeshBetweenLines')
+
+def QuadMeshAxisAlignedPolygon(points, elementSize, quadratic=False):
+    """a 2D quad mesh of a polygon whose edges are parallel to the axes, e.g. an L, T, U or C cross-section: the grid of
+    the corner coordinates, each interval divided into quads of at most elementSize, the cells inside the polygon; for
+    CreateExtrudedMesh
+
+    Args:
+        points: the corners of the polygon in order (the last connects to the first), a list or array of 2D points;
+            each edge parallel to the x or the y-axis
+        elementSize: the largest edge length of a quad
+        quadratic: True for 9-node quads (with straight edges)
+
+    Returns:
+        a dict of the 2D mesh as QuadMeshStrip gives it, with the 'edges' 'edge0', 'edge1', ...: the nodes of the edge
+        from the corner i to the corner i+1, in this order
+
+    Example:
+        profileL = QuadMeshAxisAlignedPolygon([[0,0], [2,0], [2,0.5], [0.5,0.5], [0.5,1.5], [0,1.5]], elementSize=0.25)
+    """
+    points = np.array(points, dtype=float)
+    if points.ndim != 2 or points.shape[1] != 2 or len(points) < 4:
+        raise ValueError('QuadMeshAxisAlignedPolygon: the points must be a list of at least four 2D points')
+    segments = np.roll(points, -1, axis=0) - points
+    if np.any(np.all(segments == 0, axis=1)) or np.any(np.all(segments != 0, axis=1)):
+        raise ValueError('QuadMeshAxisAlignedPolygon: each edge must be parallel to the x or the y-axis, and of nonzero length')
+    if elementSize <= 0:
+        raise ValueError('QuadMeshAxisAlignedPolygon: elementSize must be positive')
+    def GridLines(values): #the coordinates of the grid lines of one direction, with the mid lines for quadratic quads
+        corners = np.unique(values)
+        lines = [corners[0]]
+        for (a, b) in zip(corners[:-1], corners[1:]):
+            n = int(np.ceil((b - a)/elementSize - 1e-10))*(2 if quadratic else 1)
+            lines += list(a + (b - a)*np.arange(1, n + 1)/n)
+            lines[-1] = b
+        return np.array(lines)
+    (xs, ys) = (GridLines(points[:, 0]), GridLines(points[:, 1]))
+    def Inside(p): #by the crossings of a ray in +x with the vertical edges
+        crossings = 0
+        for (a, s) in zip(points, segments):
+            if s[0] == 0 and min(a[1], a[1] + s[1]) < p[1] < max(a[1], a[1] + s[1]) and a[0] > p[0]:
+                crossings += 1
+        return crossings % 2 == 1
+    grid = np.stack(np.meshgrid(xs, ys, indexing='ij'), axis=2)
+    mesh = _QuadMeshFromGrid(grid, quadratic, {}, 'QuadMeshAxisAlignedPolygon')
+    centres = mesh['points'][mesh['quads'][:, 8]] if quadratic else np.mean(mesh['points'][mesh['quads']], axis=1)
+    quads = mesh['quads'][[Inside(c) for c in centres]]
+    if len(quads) == 0:
+        raise ValueError('QuadMeshAxisAlignedPolygon: no quad inside the polygon')
+    used = np.unique(quads)
+    renumber = np.full(len(mesh['points']), -1, dtype=int)
+    renumber[used] = np.arange(len(used))
+    newPoints = mesh['points'][used]
+    edges = {}
+    for (k, (a, s)) in enumerate(zip(points, segments)):
+        t = (newPoints - a) @ s/(s @ s)
+        onEdge = np.nonzero((np.abs(_Cross2D(s[None, :], newPoints - a)) <= 1e-12*(s @ s)) & (t >= -1e-12) & (t <= 1 + 1e-12))[0]
+        edges['edge' + str(k)] = onEdge[np.argsort(t[onEdge])]
+    return {'points': newPoints, 'quads': renumber[quads], 'edges': edges}
 
 class _MeshGeneratorMixin:
     """the methods of FEMmodel that create meshes; see FEMcore.FEMmodel"""

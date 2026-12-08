@@ -30,6 +30,79 @@ legacy (the deprecated FEMinterface); FEMmodel is composed of the mixins of the 
 - **function description**: convert list of sparse triplets (or numpy array with one sparse triplet per row) into scipy.sparse csr_matrix
 
 
+(sec-fem-quadmeshstrip)=
+## Function: QuadMeshStrip
+
+[`QuadMeshStrip(points, thickness, divisions = 1, quadratic = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L74)
+
+- **function description**: a 2D quad mesh of a strip of constant thickness about a polyline, e.g. the wall of a profile: the strip reaches thickness/2 to both sides of each point, along the normal perpendicular to the line through the two neighbours of the point (at the first and the last point perpendicular to the first and the last segment), so that the strip is thinner at a sharp corner; with divisions quads across and one quad between two points (two with quadratic=True); for CreateExtrudedMesh
+- **input**:
+  - `points`: the points of the polyline, a list or array of 2D points
+  - `thickness`: the thickness of the strip
+  - `divisions`: the number of quads across the thickness
+  - `quadratic`: False for 4-node quads; True for 9-node quads, each through three adjacent points of the polyline, which gives curved edges for points on a curve; then the number of points must be odd
+- **output**: a dict of the 2D mesh: 'points' (n x 2), 'quads' (one quad per row, counterclockwise: 4 corners, or with quadratic=True the 4 corners, the mid nodes of the edges 01, 12, 23, 30 and the centre), 'edges' (the node numbers along the boundary: 'start', 'end', 'left' and 'right', left of the direction of the polyline)
+
+*example*:
+
+```python
+  profile = QuadMeshStrip([[0,1], [0,0], [1,0]], thickness=0.1, divisions=2) #an L of two quads along each leg
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femMeshGeneratorsTest.py) (TM)
+
+
+(sec-fem-quadmeshbetweenlines)=
+## Function: QuadMeshBetweenLines
+
+[`QuadMeshBetweenLines(points0, points1, divisions = 1, quadratic = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L110)
+
+- **function description**: a 2D quad mesh between two polylines with the same number of points: the points i of both lines and the divisions quads between them make the quads, the inner points on the straight lines between the points i; for CreateExtrudedMesh
+- **input**:
+  - `points0`: the points of the first polyline, a list or array of 2D points
+  - `points1`: the points of the second polyline, as many as points0
+  - `divisions`: the number of quads between the lines
+  - `quadratic`: False for 4-node quads; True for 9-node quads, each through three adjacent points of each line; then the number of points must be odd
+- **output**: a dict of the 2D mesh as QuadMeshStrip gives it, with the 'edges' 'start', 'end', 'line0' and 'line1'
+
+*example*:
+
+```python
+  ring = QuadMeshBetweenLines([[np.cos(a), np.sin(a)] for a in np.linspace(0, np.pi, 9)],
+                              [[2*np.cos(a), 2*np.sin(a)] for a in np.linspace(0, np.pi, 9)],
+                              divisions=2, quadratic=True) #a half ring of 4 x 2 curved quads
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femMeshGeneratorsTest.py) (TM)
+
+
+(sec-fem-quadmeshaxisalignedpolygon)=
+## Function: QuadMeshAxisAlignedPolygon
+
+[`QuadMeshAxisAlignedPolygon(points, elementSize, quadratic = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L142)
+
+- **function description**: a 2D quad mesh of a polygon whose edges are parallel to the axes, e.g. an L, T, U or C cross-section: the grid of the corner coordinates, each interval divided into quads of at most elementSize, the cells inside the polygon; for CreateExtrudedMesh
+- **input**:
+  - `points`: the corners of the polygon in order (the last connects to the first), a list or array of 2D points; each edge parallel to the x or the y-axis
+  - `elementSize`: the largest edge length of a quad
+  - `quadratic`: True for 9-node quads (with straight edges)
+- **output**: a dict of the 2D mesh as QuadMeshStrip gives it, with the 'edges' 'edge0', 'edge1', ...: the nodes of the edge from the corner i to the corner i+1, in this order
+
+*example*:
+
+```python
+  profileL = QuadMeshAxisAlignedPolygon([[0,0], [2,0], [2,0.5], [0.5,0.5], [0.5,1.5], [0,1.5]], elementSize=0.25)
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femMeshGeneratorsTest.py) (TM)
+
+
 (sec-fem-readnodesfromabaqusinp)=
 ## Function: ReadNodesFromAbaqusInp
 
@@ -984,7 +1057,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-createblockmesh)=
 ### Class function: CreateBlockMesh
 
-[`CreateBlockMesh(self, size = (1,1,1), divisions = (2,2,2), elementType = 'Tet4', transformation = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L30)
+[`CreateBlockMesh(self, size = (1,1,1), divisions = (2,2,2), elementType = 'Tet4', transformation = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L203)
 
 - **class function description**: create a structured mesh of a block, without a mesher, for tests and examples: each of the divisions[0] x divisions[1] x divisions[2] cells is split into six tetrahedra along its diagonal from the corner with the smallest coordinates, in the node order of Abaqus C3D4 or C3D10, with its surface; replaces the nodes and elements of the FEMmodel
 - **input**:
