@@ -239,6 +239,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`interfaceNodesOnLineTest.py <interfaceNodesOnLineTest>` | Interfaces whose nodes do not determine a rotation: the nodes of an interface on a line - an edge of the end face of a ... |
 | {doc}`interfaceSharedNodesTest.py <interfaceSharedNodesTest>` | Hurty-Craig-Bampton modes with interfaces that share nodes: a cantilever of square cross section, clamped at its first ... |
 | {doc}`interfaceSpringDamperFFRFTest.py <interfaceSpringDamperFFRFTest>` | Two ObjectFFRFreducedOrder joined at a cut by ObjectConnectorInterfaceSpringDamper, a stiff layer at the nodes of the ... |
+| {doc}`iso2631ComfortTest.py <iso2631ComfortTest>` | The ride comfort by ISO 2631-1 of exudyn.analysis.comfort: (1) a seat, a mass on a spring-damper, excited by a harmonic ... |
 | {doc}`itemHandlesTest.py <itemHandlesTest>` | The item handles: the index that mbs.Add..., mbs.Create |
 | {doc}`itemParameterRenamesTest.py <itemParameterRenamesTest>` | The item parameters renamed in Exudyn 1.13 (#2814) - the prefix physics dropped, sphereRadius, the friction forces of ... |
 | {doc}`itemVisualizationArgumentTest.py <itemVisualizationArgumentTest>` | The visualization of an item is given as its VItem class, or as a dict with only the parameters that differ from the ... |

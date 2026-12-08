@@ -1,0 +1,15 @@
+{
+  "number": 3960,
+  "title": "exudyn.analysis.comfort: ride comfort by ISO 2631-1",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Plan step RG13.18.4 (analysisMethods.md section 6), started by the maintainer 2026-12-08: ISO2631Weighting (Wk, Wd, Wf, Wc, We, Wj) and ComputeISO2631Comfort (weighted RMS per axis and total, VDV, MTVV, crest factor) for health, comfort and motion sickness. The constants of Table A.1 of the standard are still to be checked against a copy of it.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 23:13",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.analysis.comfort: ComputeISO2631Comfort evaluates accelerations at a seat by ISO 2631-1 (weighted RMS per axis and total value, VDV, MTVV, crest factor) for health, comfort and motion sickness; ISO2631Weighting gives the weightings Wk, Wd, Wf, Wc, We, Wj.",
+  "resolvedInVersion": "1.14.190"
+}

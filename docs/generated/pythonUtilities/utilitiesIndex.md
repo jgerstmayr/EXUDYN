@@ -25,6 +25,7 @@ advancedUtilities
 analysis.nonlinear
 analysis.modal
 analysis.linear
+analysis.comfort
 analysis.rotordynamics
 artificialIntelligence
 basicUtilities

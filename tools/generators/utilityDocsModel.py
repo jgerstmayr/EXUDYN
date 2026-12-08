@@ -100,6 +100,7 @@ filesParsed=[
              'analysis/nonlinear.py',
              'analysis/modal.py',
              'analysis/linear.py',
+             'analysis/comfort.py',
              'analysis/rotordynamics.py',
              'artificialIntelligence.py',
              'basicUtilities.py',

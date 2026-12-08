@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 188 | 1.14.189 |
+| 1.14 | Parker | 189 | 1.14.190 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.190** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.analysis.comfort: ride comfort by ISO 2631-1 (#3960)
+  - description: Plan step RG13.18.4 (analysisMethods.md section 6), started by the maintainer 2026-12-08: ISO2631Weighting (Wk, Wd, Wf, Wc, We, Wj) and ComputeISO2631Comfort (weighted RMS per axis and total, VDV, MTVV, crest factor) for health, comfort and motion sickness. The constants of Table A.1 of the standard are still to be checked against a copy of it.
+  - **notes:** exudyn.analysis.comfort: ComputeISO2631Comfort evaluates accelerations at a seat by ISO 2631-1 (weighted RMS per axis and total value, VDV, MTVV, crest factor) for health, comfort and motion sickness; ISO2631Weighting gives the weightings Wk, Wd, Wf, Wc, We, Wj.
+  - date resolved: **2026-12-08 23:13**, date raised: 2026-12-08
 - **1.14.189** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.analysis.linear: ComputeLinearStateSpace, ComputeFrequencyResponse with a Bode plot, ComputePSDResponse (#3959)
   - description: Plan step RG13.18.3 (analysisMethods.md section 5), started by the maintainer 2026-12-08: the linear state space of a model from loads to sensors or marker outputs, its frequency response with exudyn.plot.PlotFrequencyResponse and the response PSD to random inputs.
   - **notes:** exudyn.analysis.linear: ComputeLinearStateSpace (A, B, C, D from loads to sensors or marker outputs, at the initial state or the static equilibrium, constraints eliminated, optionally modal), ComputeFrequencyResponse with exudyn.plot.PlotFrequencyResponse (Bode plot), ComputePSDResponse (PSD and RMS of the outputs under random inputs).

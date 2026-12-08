@@ -413,6 +413,7 @@ def TestExamplesReferenceSolution():
         'femModalToolsTest.py':0.13280689859463846, #new 2026-12-08: the modal tools of the FEMmodel, modal damping of the reduced body, the Campbell diagram dense and sparse (#3941)
         'modalDampingTest.py':0.14129462476557475, #new 2026-12-08: Rayleigh damping corrected in the given modes, of a free and a clamped reduced beam and of a free chain, against zeta_i and the Rayleigh ratios
         'linearStateSpaceTest.py':6.249999933677521, #new 2026-12-08: exudyn.analysis.linear, the state space, frequency response and PSD response of an oscillator against the analytic values, in the coordinates and the modes, a pendulum at its static equilibrium
+        'iso2631ComfortTest.py':2.19753260445916, #new 2026-12-08: exudyn.analysis.comfort, ISO 2631-1 of a simulated seat, sines against the analytic a_w, VDV, MTVV and crest factor, the health and motion sickness, a random signal from the time signal and from its PSD
         'abaqusSetsImportTest.py':2.6209525670339886, #new 2026-12-08: the Abaqus import of several element blocks and types, node, element and surface sets of the part and of the assembly, against CreateBlockMesh (#3943)
         'femMergeMeshesTest.py':2.6209525670339917, #new 2026-12-08: two blocks merged by FEMmodel.Merge and MergeCoincidentNodes against the block meshed at once (#3944)
         'tieSurfacesTest.py':2.203009135669261, #new 2026-12-08: FEMmodel.TieSurfaces, matching and non-matching blocks tied, the modes and the static response (#3945)

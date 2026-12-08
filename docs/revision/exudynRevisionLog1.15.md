@@ -3798,6 +3798,20 @@ FEMredesign.md S1; the details are there.
   masses modal against full to 1e-9; a pendulum on a distance constraint at its static equilibrium), pytest
   test_analysisLinear.py.
 
+### RG13.18.4 — exudyn.analysis.comfort: ride comfort by ISO 2631-1 (2026-12-08, #3960)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `ISO2631Weighting` (Wk, Wd, Wf, Wc, We, Wj, the product of the
+  filters of Annex A) and `ComputeISO2631Comfort` (numpy only): the zero-padded FFT weighted as an analogue filter
+  starting at rest; aw per axis and av, VDV, MTVV (running RMS over 1 s, nan for a shorter signal), the crest factor;
+  health with Wd (k = 1.4) in x, y and Wk in z, comfort with k = 1, motion sickness with Wf in z.
+- Found: the filter overshoots at the start of a sine (crest factor 1.45 instead of 1.41 over 60 s).
+- **Not checked against the standard:** the constants of Table A.1 (f1 ... f6, Q4 ... Q6) and the k factors were
+  typed from memory, no copy of ISO 2631-1 being available; the test against tabulated weightings of
+  analysisMethods.md 6.3 is left out until they are checked.
+- Test model iso2631ComfortTest.py: a simulated seat against the weighting of its steady response, sines against the
+  analytic aw and VDV, health on three axes, motion sickness, a multisine from the time signal against its PSD;
+  raytraced.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

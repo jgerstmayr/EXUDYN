@@ -331,6 +331,11 @@ The development versions after 1.14.6, which lead to 1.15.
   `ComputePSDResponse` the PSD and RMS values of the outputs under stationary random inputs
   ([linearStateSpaceTest.py](../../python/TestModels/linearStateSpaceTest.py)). `mbs.ComputeActuatorLoads` also takes
   the actuators as dicts `{'load': n}`.
+- **Ride comfort by ISO 2631-1** (#3960): `exudyn.analysis.ComputeISO2631Comfort` evaluates the accelerations at a seat,
+  e.g. the stored data of a sensor, for the health, the comfort or motion sickness: the frequency-weighted RMS values
+  per axis and their total value, the vibration dose value, the maximum transient vibration value and the crest
+  factor; `ISO2631Weighting` gives the weightings Wk, Wd, Wf, Wc, We and Wj, also for the PSD of
+  `ComputePSDResponse` ([iso2631ComfortTest.py](../../python/TestModels/iso2631ComfortTest.py)).
 - **Steady motion of flexible rotors** (#3942): `exudyn.analysis.ComputeSteadyMotion` finds the state of a spinning
   rotor deformed by its centrifugal loads, and `ComputeCampbellDiagram(steadyMotion=True)` linearizes each speed about
   it, e.g. for a reduced flexible body ([flexibleRotorSteadyMotionTest.py](../../python/TestModels/flexibleRotorSteadyMotionTest.py)).

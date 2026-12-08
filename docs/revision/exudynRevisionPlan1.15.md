@@ -83,9 +83,7 @@ that they are cleaned up.
    modal tools are built, the Abaqus import and export, merged meshes, surface ties and the generated meshes
    (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement, from RG15.8.2) is under way; RG15.7.7 (NGsolve as a backend) is next in the
    decided order.
-2. **exudyn.analysis** (RG13.18): the linear analysis, the ride comfort and the Rayleigh damping with modal correction
-   (RG13.18.3, .4, .7) by a sub-agent, then the chapter System, Solvers and Analysis (RG13.18.6).
-3. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
+2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
@@ -123,7 +121,7 @@ when there is more time; RG14 is done by someone else.
 - **RG13** Advanced solvers
   - RG13.11 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
-  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (2 open sub-steps)
+  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (1 open sub-step)
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
@@ -158,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 6 | Advanced solvers |
+| RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 25 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1193,13 +1191,15 @@ docs/dev/design/analysisMethods.md: scope and line to solver.py, processing and 
 
 #3959. Done 2026-12-08: analysis.linear with ComputeLinearStateSpace, ComputeFrequencyResponse, ComputePSDResponse and PlotFrequencyResponse, first version of analysisMethods 5.1 (ODE2, position-level constraints, dense); test model linearStateSpaceTest.py. The linear unbalance response needs the second version (steady motion), not built. [log](exudynRevisionLog1.15.md#rg13-18-3)
 
-#### **OPEN_RG13.18.4** Ride comfort by ISO 2631
+#### **CLOSED_RG13.18.4** Ride comfort by ISO 2631
 
 `exudyn.analysis.comfort` (decision 9): ComputeISO2631Comfort - the frequency weightings of ISO 2631-1 (Wk, Wd, Wf, ...) and the weighted RMS values, from a time signal (sensor) and from a PSD of sub-step 3. Test against the tabulated weightings. Maintainer 2026-12-06: not planned yet - stays in the plan, designed in analysisMethods.md section 6, started only when the maintainer decides. Maintainer 2026-12-08: started, by a sub-agent beside RG15.8.
 
+#3960. Done 2026-12-08: analysis.comfort with ISO2631Weighting and ComputeISO2631Comfort; test model iso2631ComfortTest.py; the constants of Table A.1 are still to be checked against the standard. [log](exudynRevisionLog1.15.md#rg13-18-4)
+
 #### **CLOSED_RG13.18.5** Rotordynamics: Campbell diagram, critical speeds, stability threshold, unbalance response
 
-`exudyn.analysis.rotordynamics` for any rotor modelled in an mbs (rigid bodies, beams, reduced FEM bodies): the Campbell diagram from ComputeLinearizedMotion over the speed, critical speeds as crossings with the order lines, the stability threshold as a Hopf point of the steady rotation (analysis.nonlinear), the unbalance response by the frequency response or by harmonic balance for nonlinear bearings. Rotor models (shafts, disks, bearings) are no analysis and stay outside. The Campbell diagram of a FEMmodel lives in analysis.rotordynamics too, called by FEMmodel.ComputeCampbellDiagram (decision 8, maintainer 2026-12-07). Tests: a Laval rotor against its analytic critical speed and threshold of internal damping. 2026-12-06: designed in analysisMethods.md section 7; the order of its decision 11 needs sub-step 3 only for the linear unbalance response. Done 2026-12-08 with its four sub-steps; the linear unbalance response goes with RG13.18.3.
+`exudyn.analysis.rotordynamics` for any rotor modelled in an mbs (rigid bodies, beams, reduced FEM bodies): the Campbell diagram from ComputeLinearizedMotion over the speed, critical speeds as crossings with the order lines, the stability threshold as a Hopf point of the steady rotation (analysis.nonlinear), the unbalance response by the frequency response or by harmonic balance for nonlinear bearings. Rotor models (shafts, disks, bearings) are no analysis and stay outside. The Campbell diagram of a FEMmodel lives in analysis.rotordynamics too, called by FEMmodel.ComputeCampbellDiagram (decision 8, maintainer 2026-12-07). Tests: a Laval rotor against its analytic critical speed and threshold of internal damping. 2026-12-06: designed in analysisMethods.md section 7; the order of its decision 11 needs sub-step 3 only for the linear unbalance response. Done 2026-12-08 with its four sub-steps; the linear unbalance response needs the state space about a steady motion (analysisMethods.md 5.1, second version), not built.
 
 ##### **CLOSED_RG13.18.5.1** analysis.modal: ComputeMAC, ComputeModalMasses, CheckMassOrthogonality, ComputeModalDampingMatrix, TrackModes
 

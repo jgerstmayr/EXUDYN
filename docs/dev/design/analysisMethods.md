@@ -10,7 +10,7 @@ checked before anything is implemented.
 | section 3, `analysis.nonlinear` | exists (RG13.17, renamed from `exudyn.nonlinearDynamics` by RG13.18.1); its methods in [nonlinearDynamicsTools.md](nonlinearDynamicsTools.md) | done |
 | section 4, `analysis.modal` | built 2026-12-07 (#3936); taken over from FEMredesign.md L9 | RG13.18.5.1, done; the `FEMmodel` methods with L9 (RG15.7.6) |
 | section 5, `analysis.linear` | built 2026-12-08, the first version of 5.1 | RG13.18.3 |
-| section 6, `analysis.comfort` | designed, **not planned**: started only when the maintainer decides | RG13.18.4 |
+| section 6, `analysis.comfort` | built 2026-12-08 | RG13.18.4 |
 | section 7, rotordynamics | 7.1-7.4 built 2026-12-07 (#3936, #3940), the steady motion and decision 8 2026-12-08 (#3942) | RG13.18.5 done |
 
 Checked against the code on 2026-12-07 (1.14.155.dev1), after the kinematic solver (RG13.13, RG13.14): its outputs,
@@ -413,7 +413,14 @@ is $\sqrt{\int S_{yy,ii}\,df}$, by the trapezoidal rule over the one-sided PSD.
 
 ---
 
-## 6. Ride comfort by ISO 2631-1 (RG13.18.4, not planned)
+## 6. Ride comfort by ISO 2631-1 (RG13.18.4)
+
+Built 2026-12-08: `exudyn/analysis/comfort.py`, numpy only, as specified, with two differences: `frequencyRange=None`
+applies the weighting filters only, whose band-limiting high-pass and low-pass are the band of the standard, and a
+given range sets the weighting to zero outside in addition; the result has `'crestFactorAbove9'` and `'directions'`.
+The parameters of Table A.1 are typed in from the standard as recalled, not checked against a copy of it; the test
+with the tabulated values of 6.3 is left out until they are (iso2631ComfortTest.py tests the sine, the health and
+motion sickness, and the time signal against the PSD).
 
 ### 6.1 `ComputeISO2631Comfort`
 
