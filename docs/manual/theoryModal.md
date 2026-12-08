@@ -473,6 +473,46 @@ computes this matrix for any mass and stiffness matrices. For Hurty-Craig-Bampto
 `excludeRigidBodyMotion`), into which the static modes are mixed
 ([femModalToolsTest.py](../../python/TestModels/femModalToolsTest.py)).
 
+Damping ratios are usually measured on the free body, hung on soft strings, and its modes are not the eigenmodes of
+the reduced matrices. The free-free modes $\bar{\boldsymbol{\phi}}_i$ of the reduced body are the flexible eigenmodes
+of its six rigid-body motions $\mathbf{R}$ (`GetRigidBodyDirections`), which the floating frame represents, together
+with the modes $\boldsymbol{\Psi}$ of the basis, which have no rigid-body motion:
+
+$$
+  \bar{\Mm} = \left[\begin{array}{cc} \mathbf{R}^T \Mm \mathbf{R} & \mathbf{R}^T \Mm \boldsymbol{\Psi} \\ \boldsymbol{\Psi}^T \Mm \mathbf{R} & \Mm_{\mathrm{r}} \end{array}\right], \quad
+  \bar{\Km} = \left[\begin{array}{cc} \mathbf{0} & \mathbf{0} \\ \mathbf{0} & \Km_{\mathrm{r}} \end{array}\right]
+$$
+
+Its six rigid-body modes have no modal part. With `dampingModes='freeFree'` of `AddObjectFFRFreducedOrder` and
+`mbs.CreateFFRFReducedOrderObject`, `dampingRatios` are those of the free-free modes, in the order of their
+frequencies, and the damping matrix of the modal coordinates is
+
+$$
+  \Dm_{\mathrm{r}} = \sum_i \frac{2 \zeta_i \omega_i}{\mu_i} \mathbf{b}_i \mathbf{b}_i^T, \quad \mathbf{b}_i \text{ the modal part of } \bar{\Mm} \bar{\boldsymbol{\phi}}_i, \quad \mu_i = \bar{\boldsymbol{\phi}}_i^T \bar{\Mm} \bar{\boldsymbol{\phi}}_i
+$$
+
+which gives every free-free mode its ratio and keeps the modes uncoupled; a mode with `None` gets the Rayleigh ratio
+$\zeta_{\mathrm{R},i}$, and the rigid-body motion is not damped. For a basis of free-free eigenmodes both kinds of
+modes are the same. `fem.ComputeFreeFreeDampingRatios(measuredFrequenciesHz, measuredDampingRatios)` pairs the
+measured modes with the free-free modes of `modeBasis` by the frequency or, with mode shapes measured at some nodes
+(`measuredNodes`, `measuredModes`), by the MAC (`exudyn.analysis.PairModes`), so that the measured modes may come in
+any order. It returns the `dampingRatios`, `None` for the modes without a measured one, and the table of the computed
+against the measured frequencies with their deviations and MAC values:
+
+```python
+fem.ComputeHurtyCraigBamptonModes(interfaces, nEigenModes=12)
+damping = fem.ComputeFreeFreeDampingRatios(measuredHz, measuredZeta, verbose=True) #prints the table
+mbs.CreateFFRFReducedOrderObject('body', fem, dampingRatios=damping['dampingRatios'], dampingModes='freeFree',
+                                 stiffnessProportionalDamping=beta) #Rayleigh for the modes not measured
+```
+
+The free-free modes of Hurty-Craig-Bampton modes are accurate up to about the highest eigenfrequency of the
+fixed-interface modes kept, `'accurateFrequencyHz'`; a paired measured mode above it gives a warning, and more
+eigenmodes extend the range. Rigid RBE2 interfaces stiffen the free-free modes of a coarse mesh in addition, some
+percent in the higher modes of the test ([freeFreeDampingTest.py](../../python/TestModels/freeFreeDampingTest.py)).
+The same ratios on the eigenmodes of the reduced matrices, those of the body held at its first interface, give the
+free body of the test up to almost four times the measured damping ratios.
+
 `ComputeCampbellDiagram` of the `FEMmodel` gives the eigenfrequencies of the mesh over the speed about a global
 axis, one per pair of eigenvalues $\pm \mathrm{i}\omega$, without the zero ones of rigid body motions, sorted at
 each speed or with `trackModes=True` following the modes; the free translations normal to the axis whirl at the

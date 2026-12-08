@@ -1,0 +1,15 @@
+{
+  "number": 3964,
+  "title": "FEM: damping ratios measured on the free body for the free-free modes of reduced bodies",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "FEMmodel.ComputeFreeFreeDampingRatios pairs measured damping ratios with the flexible free-free modes of a reduced body (frame plus modes), by frequency or by the MAC of measured shapes (exudyn.analysis.PairModes), with a table and a warning beyond the accurate range of the basis; dampingModes='freeFree' of AddObjectFFRFreducedOrder and CreateFFRFReducedOrderObject applies them. The reduced HCB modes are those of the body held at interface 0.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 00:38",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel.ComputeFreeFreeDampingRatios: damping ratios measured on the free body paired with the free-free modes of a reduced body by frequency or MAC (exudyn.analysis.PairModes), with the table of computed against measured frequencies and a warning beyond the accurate range of the basis; dampingModes='freeFree' of AddObjectFFRFreducedOrder and mbs.CreateFFRFReducedOrderObject applies them, Rayleigh for the other modes.",
+  "resolvedInVersion": "1.14.194"
+}

@@ -3872,6 +3872,30 @@ FEMredesign.md S1; the details are there.
   parameter conversion record lacked the new item (recorded, 9 rows added) and tools/itemDrawingReport.py did not
   read the drawing helper in src/Solids/SolidSingleElement.h (added to its helper files).
 
+### RG15.7.17 — Measured free-free damping for reduced bodies (2026-12-09, #3964)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `FEMmodel.ComputeFreeFreeDampingRatios` pairs damping
+  ratios measured on the free body with the flexible free-free modes of the reduced body - the eigenmodes of the six
+  rigid-body directions together with modeBasis, (R, Psi)^T M (R, Psi) and blockdiag(0, Psi^T K Psi), whose rigid
+  modes have no modal part. Pairing by frequency (greedy, relative tolerance) or by the MAC of measured shapes at given
+  nodes (`exudyn.analysis.PairModes`, rows with nan left out); returned: dampingRatios (None unpaired), the table of
+  computed against measured frequencies, the accurate range (the highest eigenfrequency of the eigenmodes of the
+  basis) with a warning for paired modes beyond it.
+- `dampingModes='freeFree'` of `AddObjectFFRFreducedOrder` and `CreateFFRFReducedOrderObject`: every free-free mode
+  gets its ratio, None the Rayleigh ratio alpha/(2 omega) + beta omega/2; the modal block of ComputeModalDampingMatrix
+  on (M̄, K̄), the rigid motion undamped, the modes uncoupled; the rigid block from the stored Mtt, m chiUtilde and
+  inertiaLocal.
+- Found: with excludeRigidBodyMotion the reduced matrices are those of the body held at interface 0, so the
+  `dampingRatios` of RG13.18.7 ('reduced', the default) do not reach the free-free modes - up to 3.9 times the measured
+  ratios on the test beam. Rigid RBE2 end faces stiffen the free-free modes 3-4 of a coarse mesh by 1.7-2.4 %,
+  independent of the number of eigenmodes.
+- Test model freeFreeDampingTest.py: a free ObjectSolidFEM with Rayleigh damping as the measured body against the
+  reduced HCB body (ratios to 1e-6, decay within the frequency errors); MAC pairing with permuted shapes and frequency
+  errors; the warning beyond the range. Pytest test_PairModes. Taken over with the graphics reference of the mini
+  example ObjectSolidElement (written by pytest, missing since the item was added; checked: the cube of 12 triangles).
+- Open for the maintainer: 'freeFree' as the default of dampingModes; a basis without eigenmodes gives the accurate
+  range 0 Hz, so every paired mode warns.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

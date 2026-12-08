@@ -1685,7 +1685,8 @@ at its static equilibrium.
 - `ComputeModalDampingMatrix`: the Rayleigh damping $\alpha \Mm + \beta \Km$, corrected in the given modes so that
   each has its damping ratio $\zeta_i$ exactly, while the other modes keep
   $\zeta_{\mathrm{R},i} = \alpha/(2\omega_i) + \beta\omega_i/2$;
-- `TrackModes`: the order of modes that continues those of a neighbouring parameter value, by the largest MAC.
+- `TrackModes`: the order of modes that continues those of a neighbouring parameter value, by the largest MAC;
+- `PairModes`: the pairs of computed and measured modes, by the MAC of measured mode shapes or by the frequency.
 
 The `FEMmodel` has methods of the same names on its mesh and modes, and the reduced bodies take damping ratios, see
 {ref}`sec-theory-cms-modaltools`. Test models

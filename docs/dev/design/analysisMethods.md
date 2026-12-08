@@ -237,7 +237,10 @@ Built 2026-12-07 (#3936): the five functions in `exudyn/analysis/modal.py`, test
 (the 3-mass chain, the permuted and sign-flipped basis, the modal damping); `ComputeModalDampingMatrix` takes
 `eigenFrequenciesHz`, else the Rayleigh quotients of the given modes. The `FEMmodel` methods came with RG15.7.6
 (#3941), tested by femModalToolsTest.py on a clamped beam: the effective masses of all modes, the modal damping of the
-reduced body from the eigenvalues of `ComputeLinearizedMotion`.
+reduced body from the eigenvalues of `ComputeLinearizedMotion`. With RG15.7.17 (#3964) came `PairModes(eigenFrequenciesHz,
+measuredFrequenciesHz, modes, measuredModes, minimumMAC, frequencyTolerance)`, the pairs of computed and measured
+modes by `TrackModes` on the measured coordinates (rows with nan left out) or greedily by the smallest relative
+frequency deviation, used by `FEMmodel.ComputeFreeFreeDampingRatios`.
 
 - `python/testing/` (pytest, these are helpers): an orthogonal basis (MAC = identity); a permuted and sign-flipped
   basis (`TrackModes` recovers the order); a 3-mass chain with analytic modes for the effective masses (sum = total

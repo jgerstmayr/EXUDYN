@@ -4,7 +4,8 @@
 # Details:  The modal tools of exudyn.analysis.modal on small matrices with known results - the MAC of an
 #           orthogonal, a permuted and a sign-flipped basis, TrackModes recovering the order, the effective masses of
 #           a 3-mass chain (summing to the total mass for the complete basis), the check of the mass
-#           orthogonality, the modal damping matrix whose modal projection is 2 zeta_i omega_i; and the names of the
+#           orthogonality, the modal damping matrix whose modal projection is 2 zeta_i omega_i, the pairing of
+#           measured with computed modes by frequency and by MAC; and the names of the
 #           package exudyn.analysis, imported at their first use, against the __all__ of its modules.
 #
 # Usage:    pytest python/testing/test_analysisModal.py
@@ -24,7 +25,7 @@ pytest.importorskip('scipy')
 import scipy.linalg                                                         # noqa: E402
 import exudyn.analysis as analysis                                          # noqa: E402
 from exudyn.analysis.modal import (ComputeMAC, ComputeModalMasses, CheckMassOrthogonality,  # noqa: E402
-                                   ComputeModalDampingMatrix, TrackModes)
+                                   ComputeModalDampingMatrix, TrackModes, PairModes)
 
 #a chain of three masses on springs, fixed at one end
 M = np.diag([1., 2., 3.])
@@ -101,6 +102,23 @@ def test_RayleighDampingWithModalCorrection():
     Dfree = ComputeModalDampingMatrix(M, Kfree, 0.02, massProportionalDamping=alpha)
     expected = np.diag([alpha] + list(2*0.02*np.sqrt(valuesFree[1:])))
     assert np.allclose(modesFree.T @ Dfree @ modesFree, expected)
+
+
+def test_PairModes():
+    computedHz = np.sqrt(eigenvalues)/(2*np.pi)
+    #by the frequency: the nearest, within the tolerance; a measured mode far from all stays unpaired
+    measuredHz = [computedHz[2]*1.05, computedHz[0]*0.97, 3*computedHz[2]]
+    result = PairModes(computedHz, measuredHz)
+    assert list(result['order']) == [2, 0, -1] and result['unpaired'] == [1]
+    assert np.allclose(result['frequencyDeviations'][:2], [1/1.05 - 1, 1/0.97 - 1]) and np.isnan(result['frequencyDeviations'][2])
+    assert np.all(np.isnan(result['MAC']))
+    #by the MAC: the shapes decide, also against the frequencies; a row with nan is left out
+    measuredModes = -modes[:, [1, 0]]
+    measuredModes[2, 1] = np.nan
+    result = PairModes(computedHz, [computedHz[0], computedHz[1]], modes, measuredModes)
+    assert list(result['order']) == [1, 0] and np.allclose(result['MAC'], 1.) and result['unpaired'] == [2]
+    with pytest.raises(ValueError):
+        PairModes(computedHz, measuredHz, modes=modes)
 
 
 def test_PackageNames():

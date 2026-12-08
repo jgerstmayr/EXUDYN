@@ -413,6 +413,7 @@ def TestExamplesReferenceSolution():
         'rotorUnbalanceTest.py':6.213357352966861, #2026-12-08: the short version in the suite; new 2026-12-07: the unbalance response of a Jeffcott rotor by harmonic balance, linear and with a cubic bearing through its folds (#3940)
         'femModalToolsTest.py':0.13280689859463846, #new 2026-12-08: the modal tools of the FEMmodel, modal damping of the reduced body, the Campbell diagram dense and sparse (#3941)
         'modalDampingTest.py':0.14129462476557475, #new 2026-12-08: Rayleigh damping corrected in the given modes, of a free and a clamped reduced beam and of a free chain, against zeta_i and the Rayleigh ratios
+        'freeFreeDampingTest.py':0.8842136577466476, #new 2026-12-09: damping ratios measured on a free ObjectSolidFEM applied to the free-free modes of a reduced Hurty-Craig-Bampton body, paired by frequency and by MAC, the warning beyond the accurate range (#3964)
         'linearStateSpaceTest.py':6.249999933677521, #new 2026-12-08: exudyn.analysis.linear, the state space, frequency response and PSD response of an oscillator against the analytic values, in the coordinates and the modes, a pendulum at its static equilibrium
         'iso2631ComfortTest.py':2.19753260445916, #new 2026-12-08: exudyn.analysis.comfort, ISO 2631-1 of a simulated seat, sines against the analytic a_w, VDV, MTVV and crest factor, the health and motion sickness, a random signal from the time signal and from its PSD
         'abaqusSetsImportTest.py':2.6209525670339886, #new 2026-12-08: the Abaqus import of several element blocks and types, node, element and surface sets of the part and of the assembly, against CreateBlockMesh (#3943)
@@ -625,6 +626,7 @@ def SerialTests():
         'matrixMarketImportTest.py': 'the eigenfrequencies of the read matrices, through the linear algebra of numpy',
         'ansysArchiveImportTest.py': 'the dense eigenfrequencies of the imported mesh, through the linear algebra of numpy',
         'solidElementHex8Test.py': 'the bending eigenfrequency of HEX8, through the linear algebra of numpy',
+        'freeFreeDampingTest.py': 'the dense free-free eigenfrequencies of the reduced body, through the linear algebra of numpy',
         }
 
 

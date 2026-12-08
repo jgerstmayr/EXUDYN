@@ -458,7 +458,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`nMassOscill
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bicycleLinearizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bicycleLinearizationTest.py) (TM), [`femModalToolsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femModalToolsTest.py) (TM), [`flexibleRotorSteadyMotionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/flexibleRotorSteadyMotionTest.py) (TM), [`modalDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/modalDampingTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`bicycleLinearizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bicycleLinearizationTest.py) (TM), [`femModalToolsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femModalToolsTest.py) (TM), [`flexibleRotorSteadyMotionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/flexibleRotorSteadyMotionTest.py) (TM), [`freeFreeDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/freeFreeDampingTest.py) (TM), [`modalDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/modalDampingTest.py) (TM)
 
 
 (sec-mainsystemextensions-computesystemdegreeoffreedom)=

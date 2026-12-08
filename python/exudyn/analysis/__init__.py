@@ -22,7 +22,8 @@ from exudyn.analysis.comfort import *                                     # noqa
 #the modules that need SciPy are imported at the first use of one of their names, so that the package imports without
 #SciPy and stays cheap; their public names, as in their __all__ (checked by python/testing/test_analysisPackage.py)
 _scipyModules = {
-    'modal': ['ComputeMAC', 'ComputeModalMasses', 'CheckMassOrthogonality', 'ComputeModalDampingMatrix', 'TrackModes'],
+    'modal': ['ComputeMAC', 'ComputeModalMasses', 'CheckMassOrthogonality', 'ComputeModalDampingMatrix', 'TrackModes',
+              'PairModes'],
     'linear': ['ComputeLinearStateSpace', 'ComputeFrequencyResponse', 'ComputePSDResponse'],
     'rotordynamics': ['ComputeSteadyMotion', 'ComputeCampbellDiagram', 'ComputeCampbellDiagramFromMatrices',
                       'ComputeCriticalSpeeds', 'ComputeStabilityThreshold', 'ComputeUnbalanceResponse'],

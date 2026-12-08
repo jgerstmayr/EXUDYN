@@ -318,6 +318,13 @@ The development versions after 1.14.6, which lead to 1.15.
   the modes against the full mesh; `dampingRatios` of `AddObjectFFRFreducedOrder` and
   `mbs.CreateFFRFReducedOrderObject` damp the reduced body modally, see {ref}`sec-theory-cms-modaltools`
   ([femModalToolsTest.py](../../python/TestModels/femModalToolsTest.py)).
+- **Measured damping of the free body on reduced bodies** (#3964): `FEMmodel.ComputeFreeFreeDampingRatios` pairs
+  damping ratios measured on the free body with the free-free modes of the reduced body - its rigid-body motions with
+  the modes of the basis, e.g. Hurty-Craig-Bampton modes - by the frequency or by the MAC of measured mode shapes
+  (`exudyn.analysis.PairModes`), gives the table of computed against measured frequencies and warns above the accurate
+  range of the basis; `dampingModes='freeFree'` of `AddObjectFFRFreducedOrder` and `mbs.CreateFFRFReducedOrderObject`
+  applies them to the free-free modes, the Rayleigh ratio to the others, see {ref}`sec-theory-cms-modaltools`
+  ([freeFreeDampingTest.py](../../python/TestModels/freeFreeDampingTest.py)).
 - **Campbell diagram of a FEMmodel** (#3941, #3942): `FEMmodel.ComputeCampbellDiagram` computes through
   `exudyn.analysis.ComputeCampbellDiagramFromMatrices` (also with whirl, damping ratios and mode tracking, for any
   matrices M, K, G) and takes `trackModes`; it gives one frequency per eigenvalue pair without the zero ones of rigid

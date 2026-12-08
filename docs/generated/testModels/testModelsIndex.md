@@ -175,6 +175,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`flyballGovernorLieGroupTest.py <flyballGovernorLieGroupTest>` | The Lie group integrator of the explicit solvers on the stiff flyball governor (IFToMM benchmark problem, ... |
 | {doc}`fourBarMechanismIftomm.py <fourBarMechanismIftomm>` | double four-bar mechanism according to IFToMM benchmarks |
 | {doc}`fourBarMechanismTest.py <fourBarMechanismTest>` | Test model for four bar mechanism |
+| {doc}`freeFreeDampingTest.py <freeFreeDampingTest>` | Damping ratios measured on the free body applied to a reduced body of Hurty-Craig-Bampton modes ... |
 | {doc}`frictionBeltChaosTest.py <frictionBeltChaosTest>` | The nonlinear analysis of a friction oscillator on a moving belt, as in Examples/frictionBeltChaos.py: a block on a ... |
 | {doc}`generalContactCylinderTest.py <generalContactCylinderTest>` | model with GeneralContact of a cylinder modelled by spheres rolling on triangle ground mesh |
 | {doc}`generalContactCylinderTrigsTest.py <generalContactCylinderTrigsTest>` | model with GeneralContact of a cylinder modelled by triangles rolling on a bed of spherical markers |

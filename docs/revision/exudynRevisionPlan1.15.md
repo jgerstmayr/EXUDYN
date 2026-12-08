@@ -128,7 +128,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (8 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (7 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (6 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (5 open sub-steps)
@@ -158,7 +158,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 23 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 22 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1492,9 +1492,11 @@ Each quad split into two triangles from its lowest node, each prism between two 
 
 #3950. Done 2026-12-08: Tet4, Tet10, Wedge6, Wedge15, Pyramid5 of CreateExtrudedMesh and CreateBlockMesh by the rule of the lowest node, the tetrahedral blocks unchanged to the bit; surface sets for tetrahedra; Pyramid5 in VolumeToSurfaceElements. Test: femMeshGeneratorsTest.py, section (4); raytraced. [log](exudynRevisionLog1.15.md#rg15-7-16-4)
 
-#### **OPEN_RG15.7.17** Measured free-free damping for reduced bodies
+#### **CLOSED_RG15.7.17** Measured free-free damping for reduced bodies
 
 Maintainer 2026-12-08: the damping ratios are measured for the free body (hung on strings), while the Hurty-Craig-Bampton modes of a reduced body have interfaces: the measured ratios are applied to the free-free modes of the reduced matrices (the interfaces free), accurate up to about the highest fixed-interface mode kept. The six rigid-body modes skipped, ratios for the first k flexible modes and Rayleigh for the rest (RG13.18.7), measured and computed modes paired by frequency or MAC, a table of computed against measured frequencies with a warning beyond the accurate range of the basis. Test: the decay per mode of a full ObjectSolidFEM against the reduced body. After RG13.18.7; M.
+
+#3964. Done 2026-12-09: FEMmodel.ComputeFreeFreeDampingRatios (pairing by frequency or MAC through exudyn.analysis.PairModes, table, warning beyond the highest eigenmode of the basis) and dampingModes='freeFree' of AddObjectFFRFreducedOrder and CreateFFRFReducedOrderObject (modal damping in the free-free modes of frame plus modes, Rayleigh ratio for the rest, uncoupled); the 'reduced' modes of HCB are those of the body held at interface 0; test freeFreeDampingTest.py. [log](exudynRevisionLog1.15.md#rg15-7-17)
 
 ### **OPEN_RG15.8** Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements
 

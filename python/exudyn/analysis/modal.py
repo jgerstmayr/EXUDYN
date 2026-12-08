@@ -3,7 +3,8 @@
 #
 # Details:  The module modal of exudyn.analysis: tools on the matrices and modes of a linear system - the modal
 #           assurance criterion (MAC), participation factors and effective modal masses, the check of the mass
-#           orthogonality, the modal damping matrix and the tracking of modes between neighbouring parameter values;
+#           orthogonality, the modal damping matrix, the tracking of modes between neighbouring parameter values and
+#           the pairing of computed with measured modes;
 #           the matrices come from mbs.ComputeLinearizedSystem, from a FEMmodel or from elsewhere, dense or SciPy
 #           sparse, the modes are the columns of an array, real or complex.
 #
@@ -23,6 +24,7 @@ except ImportError:
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
     'ComputeMAC', 'ComputeModalMasses', 'CheckMassOrthogonality', 'ComputeModalDampingMatrix', 'TrackModes',
+    'PairModes',
     ]
 
 
@@ -221,3 +223,59 @@ def TrackModes(previousModes, modes, massMatrix=None, minimumMAC=0.5):
         remaining[:, j] = -1.
     unmatched = [j for j in range(k) if j not in set(order.tolist())]
     return {'order': order, 'MAC': values, 'unmatched': unmatched}
+
+
+def PairModes(eigenFrequenciesHz, measuredFrequenciesHz, modes=None, measuredModes=None, minimumMAC=0.5,
+              frequencyTolerance=0.2):
+    """the pairs of computed and measured modes, e.g. of a model and of a modal test: by the MAC of the mode shapes if
+    modes and measuredModes are given, so that the measured modes may come in any order, else by the frequency; the
+    pairs are taken greedily by the largest remaining MAC or by the smallest remaining relative frequency deviation
+
+    Args:
+        eigenFrequenciesHz: the computed eigenfrequencies in Hz, m values
+        measuredFrequenciesHz: the measured eigenfrequencies in Hz, k values, in any order
+        modes: the computed mode shapes at the measured coordinates, array c x m, one mode per column; None: pairs by
+            the frequency
+        measuredModes: the measured mode shapes, array c x k, in the order of measuredFrequenciesHz; a row with nan
+            (a coordinate not measured in every mode) is left out
+        minimumMAC: a measured mode whose largest MAC to the remaining computed modes is below this value stays unpaired
+        frequencyTolerance: by the frequency, a measured mode whose relative deviation to every remaining computed
+            frequency is above this value stays unpaired
+
+    Returns:
+        :dict: 'order' [k], the computed mode per measured mode, -1 if unpaired; 'MAC' [k] of the pairs (0 if
+            unpaired, nan without mode shapes); 'frequencyDeviations' [k], f_computed/f_measured - 1 of the pairs (nan
+            if unpaired); 'unpaired', the computed modes without a measured one
+
+    Example:
+        pairs = PairModes(computedHz, measuredHz, modes=computedAtSensors, measuredModes=measuredAtSensors)
+    """
+    computed = np.asarray(eigenFrequenciesHz, dtype=float).ravel()
+    measured = np.asarray(measuredFrequenciesHz, dtype=float).ravel()
+    (k, m) = (len(measured), len(computed))
+    if (modes is None) != (measuredModes is None):
+        raise ValueError('PairModes: modes and measuredModes must be given both or none of them')
+    if modes is not None:
+        A = _Columns(measuredModes, 'measuredModes', 'PairModes')
+        B = _Columns(modes, 'modes', 'PairModes')
+        if A.shape != (B.shape[0], k) or B.shape[1] != m:
+            raise ValueError('PairModes: measuredModes must be c x ' + str(k) + ' and modes c x ' + str(m))
+        rows = ~np.any(np.isnan(A), axis=1)
+        tracked = TrackModes(A[rows], B[rows], minimumMAC=minimumMAC)
+        (order, MAC) = (tracked['order'], tracked['MAC'])
+    else:
+        deviations = np.abs(computed[None, :]/measured[:, None] - 1.)
+        order = -np.ones(k, dtype=int)
+        for _ in range(min(k, m)):
+            (i, j) = np.unravel_index(np.argmin(deviations), deviations.shape)
+            if deviations[i, j] > frequencyTolerance:
+                break
+            order[i] = j
+            deviations[i, :] = np.inf
+            deviations[:, j] = np.inf
+        MAC = np.full(k, np.nan)
+    paired = order >= 0
+    frequencyDeviations = np.full(k, np.nan)
+    frequencyDeviations[paired] = computed[order[paired]]/measured[paired] - 1.
+    return {'order': order, 'MAC': MAC, 'frequencyDeviations': frequencyDeviations,
+            'unpaired': [j for j in range(m) if j not in set(order.tolist())]}
