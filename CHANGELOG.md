@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 177 | 1.14.178 |
+| 1.14 | Parker | 178 | 1.14.179 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.179** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.CreateExtrudedMesh: a 2D quad mesh extruded straight or along a screw into Hex8 and Hex20; CreateBlockMesh of Hex8 and Hex20 (#3949)
+  - description: CreateExtrudedMesh(quadMesh, layers, height or endTransformation, transformation, elementType='Hex8'\|'Hex20', setPrefix): the layers of a quad mesh of QuadMeshStrip, QuadMeshBetweenLines or QuadMeshAxisAlignedPolygon, straight along the normal or in the frames of the screw motion between two HTs (exu.HT.InterpolateSE3), in the node order of Abaqus C3D8/C3D20, with the node sets bottom, top and one per edge of the profile; CreateBlockMesh gives Hex8 and Hex20 as a rectangle extruded. revision1.15 step RG15.7.16.3.
+  - **notes:** FEMmodel.CreateExtrudedMesh(quadMesh, layers, height or endTransformation, transformation, elementType='Hex8' or 'Hex20') extrudes a 2D quad mesh in layers, straight or along the screw motion between two frames (a bent profile, a helix), with the node sets bottom, top and one per edge of the profile; CreateBlockMesh gives blocks of Hex8 and Hex20 as well.
+  - date resolved: **2026-12-08 19:59**, date raised: 2026-12-08
 - **1.14.178** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.FEM: 2D quad meshes of profiles, QuadMeshStrip, QuadMeshBetweenLines, QuadMeshAxisAlignedPolygon (#3948)
   - description: Functions of FEM/meshGenerators.py that return the points, counterclockwise quads (4 or 9 nodes) and named boundary edges of a 2D mesh, for the extrusion: a strip of constant thickness about a polyline, the normal at a point perpendicular to the line through its neighbours; the quads between two polylines with the same number of points; an axis-aligned polygon on the grid of its corner coordinates with an element size. quadratic=True makes 9-node quads through three adjacent points (raises for an even number). revision1.15 step RG15.7.16.2.
   - **notes:** exudyn.FEM.QuadMeshStrip, QuadMeshBetweenLines and QuadMeshAxisAlignedPolygon return the points, the counterclockwise quads and the named boundary edges of a 2D mesh of a profile - a strip of constant thickness about a polyline, the quads between two polylines, an axis-aligned polygon -, with quadratic=True of 9-node quads curved through three adjacent points.

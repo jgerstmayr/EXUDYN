@@ -1,0 +1,16 @@
+{
+  "number": 3949,
+  "title": "FEMmodel.CreateExtrudedMesh: a 2D quad mesh extruded straight or along a screw into Hex8 and Hex20; CreateBlockMesh of Hex8 and Hex20",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "CreateExtrudedMesh(quadMesh, layers, height or endTransformation, transformation, elementType='Hex8'|'Hex20', setPrefix): the layers of a quad mesh of QuadMeshStrip, QuadMeshBetweenLines or QuadMeshAxisAlignedPolygon, straight along the normal or in the frames of the screw motion between two HTs (exu.HT.InterpolateSE3), in the node order of Abaqus C3D8/C3D20, with the node sets bottom, top and one per edge of the profile; CreateBlockMesh gives Hex8 and Hex20 as a rectangle extruded. revision1.15 step RG15.7.16.3.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 19:59",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/meshGenerators.py",
+  "releaseNotes": "FEMmodel.CreateExtrudedMesh(quadMesh, layers, height or endTransformation, transformation, elementType='Hex8' or 'Hex20') extrudes a 2D quad mesh in layers, straight or along the screw motion between two frames (a bent profile, a helix), with the node sets bottom, top and one per edge of the profile; CreateBlockMesh gives blocks of Hex8 and Hex20 as well.",
+  "resolvedInVersion": "1.14.179"
+}

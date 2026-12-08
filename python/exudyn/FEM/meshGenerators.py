@@ -201,15 +201,15 @@ class _MeshGeneratorMixin:
     """the methods of FEMmodel that create meshes; see FEMcore.FEMmodel"""
 
     def CreateBlockMesh(self, size=(1,1,1), divisions=(2,2,2), elementType='Tet4', transformation=None):
-        """create a structured mesh of a block, without a mesher, for tests and examples: each of the divisions[0] x
-        divisions[1] x divisions[2] cells is split into six tetrahedra along its diagonal from the corner with the
-        smallest coordinates, in the node order of Abaqus C3D4 or C3D10, with its surface; replaces the nodes and
-        elements of the FEMmodel
+        """create a structured mesh of a block, without a mesher, for tests and examples: divisions[0] x divisions[1] x
+        divisions[2] cells, each a hexahedron (Hex8, Hex20) or split into six tetrahedra along its diagonal from the
+        corner with the smallest coordinates (Tet4, Tet10), in the node order of Abaqus C3D8, C3D20, C3D4 or C3D10,
+        with its surface; replaces the mesh of the FEMmodel
 
         Args:
             size: the edge lengths of the block in x, y and z
             divisions: the number of cells in x, y and z
-            elementType: 'Tet4', or 'Tet10' with the mid nodes on the straight edges
+            elementType: 'Tet4', 'Tet10', 'Hex8' or 'Hex20', the quadratic ones with the mid nodes on the straight edges
             transformation: None for the block from the origin to size, or the homogeneous transformation of the
                 block, an exu.HT or a 4x4 matrix (e.g. of HTtranslate), which moves and rotates it from there
 
@@ -221,10 +221,18 @@ class _MeshGeneratorMixin:
             fem.CreateBlockMesh(size=[4,1,1], divisions=[8,2,2], elementType='Tet10',
                                 transformation=exu.HT(translation=[0,-0.5,-0.5]))
         """
-        if elementType not in ('Tet4', 'Tet10'):
-            raise ValueError("FEMmodel.CreateBlockMesh: elementType must be 'Tet4' or 'Tet10', not " + str(elementType))
         (nx, ny, nz) = divisions
         h = np.array(size, dtype=float)/np.array(divisions)
+        if elementType in ('Hex8', 'Hex20'): #the rectangle in x-y extruded along z
+            quadratic = elementType == 'Hex20'
+            halfSteps = [np.arange((2 if quadratic else 1)*n + 1)*(1 if quadratic else 2) for n in [nx, ny]]
+            grid = np.stack(np.meshgrid((0.5*halfSteps[0])*h[0], (0.5*halfSteps[1])*h[1], indexing='ij'), axis=2)
+            quadMesh = _QuadMeshFromGrid(grid, quadratic, {}, 'FEMmodel.CreateBlockMesh')
+            (lattice, n2D, planes) = self._ExtrusionLattice(quadMesh, nz, size[2], transformation, None)
+            blocks = self._ExtrusionElements(quadMesh, nz, lattice, n2D, elementType, 'FEMmodel.CreateBlockMesh')
+            return self._StoreExtrudedMesh(quadMesh, lattice, n2D, planes, blocks)
+        if elementType not in ('Tet4', 'Tet10'):
+            raise ValueError("FEMmodel.CreateBlockMesh: elementType must be 'Tet4', 'Tet10', 'Hex8' or 'Hex20', not " + str(elementType))
         nodeIndex = {}
         positions = []
         def Node(key): #key: twice the grid index, so that the mid nodes are integers as well
@@ -251,3 +259,126 @@ class _MeshGeneratorMixin:
         self.elementSets = []
         self.VolumeToSurfaceElements()
         return len(positions)
+
+    def CreateExtrudedMesh(self, quadMesh, layers, height=None, transformation=None, endTransformation=None,
+                           elementType='Hex8', setPrefix=''):
+        """create the mesh of a 2D quad mesh (of QuadMeshStrip, QuadMeshBetweenLines, QuadMeshAxisAlignedPolygon)
+        extruded in layers: straight along the normal of its plane by height, or along the screw motion from the frame
+        transformation to the frame endTransformation, which gives curved bodies (a bent profile, a helix); the plane
+        of the quad mesh is the x-y plane of each frame; replaces the nodes, elements, node sets and surface of the
+        FEMmodel
+
+        Args:
+            quadMesh: the dict of a 2D quad mesh, with 4-node quads for Hex8 and 9-node quads (quadratic=True) for Hex20
+            layers: the number of element layers
+            height: the length of the straight extrusion along the local z-axis; None with endTransformation
+            transformation: the frame of the first layer, an exu.HT or a 4x4 matrix; None for the global frame
+            endTransformation: the frame of the last layer for the screw extrusion: the layers lie in the frames
+                H(s) = H0 ExpSE3(s LogSE3(H0^-1 H1)), 0 <= s <= 1, with H0 the transformation and H1 the
+                endTransformation (the motion of constant twist, exu.HT.InterpolateSE3); None with height
+            elementType: 'Hex8' or 'Hex20', in the node order of Abaqus C3D8 or C3D20
+            setPrefix: the start of the names of the node sets, e.g. 'part1.' to merge two extruded meshes
+
+        Returns:
+            the number of nodes; the node sets 'bottom' (the first layer), 'top' (the last layer) and one per edge of
+            the quad mesh (e.g. 'left', 'edge0') with the nodes of its face are added
+
+        Example:
+            profile = QuadMeshStrip([[0,0.1], [0,0], [0.2,0]], thickness=0.01, divisions=1)
+            fem = FEMmodel()
+            fem.CreateExtrudedMesh(profile, layers=20, transformation=exu.HT(),
+                                   endTransformation=exu.HT(rotation=RotationMatrixY(0.5*np.pi), translation=[1,0,1])) #an L bent by 90 degrees
+        """
+        self._ExtrusionCheck(quadMesh, layers, height, endTransformation, elementType, ('Hex8', 'Hex20'))
+        (lattice, n2D, planes) = self._ExtrusionLattice(quadMesh, layers, height, transformation, endTransformation)
+        blocks = self._ExtrusionElements(quadMesh, layers, lattice, n2D, elementType, 'FEMmodel.CreateExtrudedMesh')
+        return self._StoreExtrudedMesh(quadMesh, lattice, n2D, planes, blocks, setPrefix)
+
+    def _ExtrusionElements(self, quadMesh, layers, lattice, n2D, elementType, functionName):
+        """the elements between the planes of the lattice, as [(elementType, elements)], positively oriented"""
+        quadratic = elementType == 'Hex20'
+        quads = np.array(quadMesh['quads'], dtype=int)
+        step = 2 if quadratic else 1
+        hexes = []
+        for k in range(layers):
+            (b, t) = (step*k*n2D, step*(k + 1)*n2D)
+            if quadratic:
+                hexes.append(np.hstack([quads[:, :4] + b, quads[:, :4] + t, quads[:, 4:8] + b, quads[:, 4:8] + t,
+                                        quads[:, :4] + (b + t)//2]))
+            else:
+                hexes.append(np.hstack([quads + b, quads + t]))
+        hexes = np.vstack(hexes)
+        corners = lattice[hexes[:, [0, 1, 3, 4]]]
+        volumes = np.einsum('ij,ij->i', np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]),
+                            corners[:, 3] - corners[:, 0])
+        if np.all(volumes < 0): #the extrusion against the normal of the quads: top and bottom swapped
+            hexes = hexes[:, [4,5,6,7,0,1,2,3,12,13,14,15,8,9,10,11,16,17,18,19] if quadratic else [4,5,6,7,0,1,2,3]]
+        elif not np.all(volumes > 0):
+            raise ValueError(functionName + ': the layers fold; take more layers or a smaller twist')
+        return [(elementType, hexes)]
+
+    def _ExtrusionCheck(self, quadMesh, layers, height, endTransformation, elementType, elementTypes):
+        """check the arguments of an extrusion; returns True for 9-node quads"""
+        name = 'FEMmodel.CreateExtrudedMesh'
+        if elementType not in elementTypes:
+            raise ValueError(name + ': elementType must be one of ' + str(list(elementTypes)) + ', not ' + str(elementType))
+        if (height is None) == (endTransformation is None):
+            raise ValueError(name + ': give either height (straight) or endTransformation (screw)')
+        if int(layers) != layers or layers < 1:
+            raise ValueError(name + ': layers must be a positive integer')
+        quadratic = np.array(quadMesh['quads']).shape[1] == 9
+        if quadratic != (elementType in ('Hex20', 'Tet10', 'Wedge15')):
+            raise ValueError(name + ': elementType ' + elementType + ' needs a quad mesh with ' + ('4' if quadratic else '9')
+                             + '-node quads (quadratic=' + str(not quadratic) + ')')
+        return quadratic
+
+    def _ExtrusionLattice(self, quadMesh, layers, height, transformation, endTransformation):
+        """the positions of the points of the quad mesh in all planes of the extrusion (with the mid planes of 9-node
+        quads), plane after plane: the point i of the plane m is the row m*n2D+i; returns (lattice, n2D, planes)"""
+        points = np.array(quadMesh['points'], dtype=float)
+        n2D = len(points)
+        quadratic = np.array(quadMesh['quads']).shape[1] == 9
+        planes = (2 if quadratic else 1)*layers + 1
+        halfIndices = np.arange(planes)*(1 if quadratic else 2) #in units of half a layer
+        local = np.zeros((n2D, 3))
+        local[:, :2] = points
+        lattice = []
+        if endTransformation is None:
+            for half in halfIndices:
+                local[:, 2] = (0.5*half)*(height/layers)
+                lattice.append(local.copy())
+            return (_TransformPoints(np.vstack(lattice), transformation), n2D, planes)
+        H0 = exu.HT() if transformation is None else exu.HT(transformation)
+        H1 = exu.HT(endTransformation)
+        for half in halfIndices:
+            lattice.append(_TransformPoints(local, H0.InterpolateSE3(H1, half/(2*layers))))
+        return (np.vstack(lattice), n2D, planes)
+
+    def _StoreExtrudedMesh(self, quadMesh, lattice, n2D, planes, blocks, setPrefix=None):
+        """store the elements of blocks [(elementType, elements of lattice nodes), ...] with the lattice nodes they use,
+        numbered in the order in which the elements use them, the node sets of the extrusion (none for setPrefix=None)
+        and the surface"""
+        allNodes = np.concatenate([elements.ravel() for (kind, elements) in blocks])
+        (used, first) = np.unique(allNodes, return_index=True)
+        order = used[np.argsort(first)]
+        renumber = np.full(len(lattice), -1, dtype=int)
+        renumber[order] = np.arange(len(order))
+        self.nodes = {'Position': lattice[order]}
+        self.elements = [{'Name': 'extrusion', kind: renumber[elements]} for (kind, elements) in blocks]
+        self.elementSets = []
+        self.nodeSets = []
+        self.surfaceSets = []
+        self.ties = []
+        self.massMatrix = None
+        self.stiffnessMatrix = None
+        self._ClearModes()
+        if setPrefix is None:
+            self.VolumeToSurfaceElements()
+            return len(order)
+        sets = {'bottom': renumber[np.arange(n2D)], 'top': renumber[(planes - 1)*n2D + np.arange(n2D)]}
+        for (name, nodes) in quadMesh['edges'].items():
+            sets[name] = renumber[(np.arange(planes)[:, None]*n2D + np.array(nodes, dtype=int)[None, :]).ravel()]
+        for (name, nodes) in sets.items():
+            self.AddNodeSet(setPrefix + name, nodes[nodes >= 0])
+        self.VolumeToSurfaceElements()
+        return len(order)

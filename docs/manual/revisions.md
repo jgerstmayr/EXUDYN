@@ -328,6 +328,12 @@ The development versions after 1.14.6, which lead to 1.15.
   C cross-section) return the points, the quads and the named boundary edges of a 2D mesh, with `quadratic=True` of
   9-node quads, curved through three adjacent points
   ([femMeshGeneratorsTest.py](../../python/TestModels/femMeshGeneratorsTest.py)).
+- **Extruded meshes** (#3949): `FEMmodel.CreateExtrudedMesh(quadMesh, layers, height=..., elementType='Hex8')`
+  extrudes a 2D quad mesh in layers, straight along its normal or, with `endTransformation`, along the screw motion
+  between two frames (`exu.HT.InterpolateSE3`) - a bent profile or a helix -, into Hex8 or Hex20 elements with the
+  node sets `bottom`, `top` and one per edge of the profile; `CreateBlockMesh` gives blocks of Hex8 and Hex20 as well
+  ([femMeshGeneratorsTest.py](../../python/TestModels/femMeshGeneratorsTest.py)). The matrices of hexahedra are not
+  computed yet (`ComputeMassAndStiffnessMatrices` takes tetrahedra).
 - **Abaqus import with sets** (#3943): `FEMmodel.ImportFromAbaqusInputFile` reads all element blocks of a part or
   instance, also of different types, each as one entry of `elements`, and nodes and elements with labels in any order;
   `*Nset`, `*Elset` (also `generate`) and `*Surface` (of type ELEMENT) of the part and of the assembly become node,

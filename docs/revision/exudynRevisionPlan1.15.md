@@ -81,7 +81,7 @@ that they are cleaned up.
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
    modal tools are built, the Abaqus sets, merged meshes and surface ties of tier 2 as well; RG15.7.10.3 to
-   RG15.7.16.3 and RG15.7.16.4 (meshes of profiles extruded and split into tetrahedra) are next, RG15.7.10.3 to RG15.7.10.7 (the formats of the mesh import and the Abaqus export) and RG15.8 (hexahedra, wedges and pyramids in C++) follow,
+   RG15.7.16.4 (the extruded meshes split into tetrahedra, wedges and pyramids) is next, RG15.7.10.3 to RG15.7.10.7 (the formats of the mesh import and the Abaqus export) and RG15.8 (hexahedra, wedges and pyramids in C++) follow,
    RG15.7.7 (NGsolve as a backend) is next in the decided order.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
@@ -128,7 +128,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (15 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (14 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 in ObjectSolidFEM, in a folder of the solid elements
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
@@ -156,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 7 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 17 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 16 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1452,9 +1452,11 @@ Functions of FEM/meshGenerators.py that return the points, the quads and the nam
 
 #3948. Done 2026-12-08: QuadMeshStrip, QuadMeshBetweenLines, QuadMeshAxisAlignedPolygon (dicts of points, quads, edges). Test: femMeshGeneratorsTest.py, section (2). [log](exudynRevisionLog1.15.md#rg15-7-16-2)
 
-##### **OPEN_RG15.7.16.3** Extrusion: CreateExtrudedMesh of a quad mesh along the plane normal or along a screw, Hex8 and Hex20
+##### **CLOSED_RG15.7.16.3** Extrusion: CreateExtrudedMesh of a quad mesh along the plane normal or along a screw, Hex8 and Hex20
 
 The layers of a quad mesh extruded by a height along its normal, or along the screw between two frames H0 and H1, the frames H(s) = H0 ExpSE3(s LogSE3(H0^-1 H1)) (a curved C-profile, a helix); Hex8 and Hex20 in the node order of Abaqus C3D8 and C3D20, the node sets bottom, top and one per boundary edge of the profile. CreateBlockMesh of hexahedra is a rectangle extruded straight.
+
+#3949. Done 2026-12-08: CreateExtrudedMesh (straight or screw, Hex8, Hex20, node sets with setPrefix), CreateBlockMesh of Hex8 and Hex20. Test: femMeshGeneratorsTest.py, section (3); raytraced. [log](exudynRevisionLog1.15.md#rg15-7-16-3)
 
 ##### **OPEN_RG15.7.16.4** Hexahedra split into tetrahedra, wedges and pyramids for the tests
 

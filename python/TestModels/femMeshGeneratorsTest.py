@@ -6,7 +6,9 @@
 #           nodes, the matrices computed for the placed block equal to those rotated by Transform, the same
 #           eigenfrequencies; a 4x4 matrix of HTtranslate is taken as an exu.HT; (2) the 2D quad meshes QuadMeshStrip,
 #           QuadMeshBetweenLines and QuadMeshAxisAlignedPolygon: counterclockwise quads, their areas, the boundary edges,
-#           the errors. The result is the sum of the first four elastic eigenfrequencies of the placed Tet10 block (in
+#           the errors; (3) the extrusion: CreateBlockMesh of Hex8 and Hex20, an L profile extruded straight and a
+#           rectangle of 9-node quads bent along a quarter circle by a screw (Hex20), the closed surfaces, volumes, node
+#           sets and the errors. The result is the sum of the first four elastic eigenfrequencies of the placed Tet10 block (in
 #           kHz) and the number of failed checks.
 #
 # Author:   Johannes Gerstmayr
@@ -101,6 +103,56 @@ def Raises(Function):
     return False
 Check(Raises(lambda: QuadMeshStrip([[0, 0], [1, 0]], 0.1, quadratic=True)), 'an even number of points for quadratic quads')
 Check(Raises(lambda: QuadMeshAxisAlignedPolygon([[0, 0], [1, 0], [1, 1], [0.5, 1.5]], 0.25)), 'a polygon edge not parallel to an axis')
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(3) the extrusion: hexahedral blocks, a straight L profile and a profile bent along a screw
+def SurfaceVolume(fem):
+    """the volume enclosed by the surface triangles (outward) by the divergence theorem, and the largest component of the sum of their normals"""
+    X = fem.nodes['Position']
+    trigs = np.vstack([np.array(s['Trigs']) for s in fem.surface])
+    normals = np.cross(X[trigs[:, 1]] - X[trigs[:, 0]], X[trigs[:, 2]] - X[trigs[:, 0]])
+    return (np.sum(np.einsum('ij,ij->i', X[trigs[:, 0]], normals))/6, np.max(np.abs(np.sum(normals, axis=0))))
+
+for (elementType, nNodes) in [('Hex8', 5*3*2), ('Hex20', 5*3*2 + 4*3*2 + 5*2*2 + 5*3*1)]:
+    block = FEMmodel()
+    block.CreateBlockMesh(size=[2, 1, 0.5], divisions=[4, 2, 1], elementType=elementType, transformation=H)
+    (volume, normalSum) = SurfaceVolume(block)
+    Check(block.NumberOfNodes() == nNodes and len(block.elements[0][elementType]) == 8 and abs(volume - 1) < 1e-14
+          and normalSum < 1e-14, 'CreateBlockMesh of ' + elementType + ': the nodes, the elements and the closed surface')
+
+for (quadratic, elementType) in [(False, 'Hex8'), (True, 'Hex20')]:
+    profile = QuadMeshAxisAlignedPolygon(cornersL, elementSize=0.25, quadratic=quadratic)
+    fem = FEMmodel()
+    fem.CreateExtrudedMesh(profile, layers=3, height=0.6, transformation=H, elementType=elementType)
+    (volume, normalSum) = SurfaceVolume(fem)
+    Check(abs(volume - 1.5*0.6) < 1e-13 and normalSum < 1e-13 and len(fem.elements[0][elementType]) == 24*3,
+          elementType + ': the L profile extruded, its volume')
+    bottom = fem.GetNodeSet('bottom')
+    startPoints = np.column_stack([profile['points'], np.zeros(len(profile['points']))]) @ np.array(H.rotation).T + H.translation
+    distances = np.linalg.norm(fem.nodes['Position'][bottom][:, None, :] - startPoints[None, :, :], axis=2).min(axis=1)
+    nEdge = len(profile['edges']['edge1'])
+    Check(len(bottom) == len(profile['points']) - (24 if quadratic else 0) and np.max(distances) < 1e-14 #Hex20 without the centres
+          and len(fem.GetNodeSet('edge1')) == 4*nEdge + (3*(nEdge + 1)//2 if quadratic else 0),
+          elementType + ': the node sets bottom and edge1 of the extrusion')
+
+#a rectangle of 0.2 x 0.1 bent along a quarter circle of radius 1 about the axis through [1,0,0] in y: from the frame at
+#the origin, extruded along z, to the frame turned by 90 degrees about y at [1,0,1], extruded along x there
+rectangle = QuadMeshBetweenLines([[-0.1, -0.05], [0, -0.05], [0.1, -0.05]], [[-0.1, 0.05], [0, 0.05], [0.1, 0.05]], divisions=2, quadratic=True)
+H1 = exu.HT(rotation=RotationMatrixY(0.5*np.pi), translation=[1, 0, 1])
+bent = FEMmodel()
+bent.CreateExtrudedMesh(rectangle, layers=8, transformation=exu.HT(), endTransformation=H1, elementType='Hex20', setPrefix='bent.')
+X = bent.nodes['Position']
+radius = np.linalg.norm(X[:, [0, 2]] - [1, 0], axis=1) #the distance from the axis
+local = np.column_stack([rectangle['points'], np.zeros(len(rectangle['points']))])
+endPoints = local @ np.array(H1.rotation).T + H1.translation #the 15 points of the rectangle in the end frame
+distances = np.linalg.norm(X[bent.GetNodeSet('bent.top')][:, None, :] - endPoints[None, :, :], axis=2).min(axis=1)
+Check(len(distances) == 13 and np.max(distances) < 1e-14 #without the centre nodes of the quads, which Hex20 has not
+      and abs(np.min(radius) - 0.9) < 1e-12 and abs(np.max(radius) - 1.1) < 1e-12,
+      'the screw extrusion: the last layer in the end frame, all nodes between the radii 0.9 and 1.1 about the axis')
+Check(sorted(entry['Name'] for entry in bent.nodeSets) == ['bent.bottom', 'bent.end', 'bent.line0', 'bent.line1', 'bent.start', 'bent.top'],
+      'the node sets named with setPrefix')
+Check(Raises(lambda: bent.CreateExtrudedMesh(rectangle, layers=2, height=1, elementType='Hex8')), 'Hex8 of 9-node quads')
+Check(Raises(lambda: bent.CreateExtrudedMesh(rectangle, layers=2, elementType='Hex20')), 'neither height nor endTransformation')
 
 exu.Print('femMeshGeneratorsTest: eigenfrequencies (Hz) of the placed Tet10 block', frequencies[0])
 u = 1e-3*np.sum(frequencies[0]) + failed

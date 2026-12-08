@@ -3658,3 +3658,20 @@ FEMredesign.md S1; the details are there.
   edges); the edges 'edge0', ... the nodes on the segment from corner k to k+1, in order.
 - Test: section (2) of femMeshGeneratorsTest.py (areas, the corner of an L strip, a half ring of 9-node quads, the L
   of 24 quads with its edges, the errors); the 2D cross product written out, as numpy 2 deprecates np.cross of 2D vectors.
+
+### RG15.7.16.3 — The extrusion into Hex8 and Hex20 (2026-12-08, #3949)
+
+- The lattice: the points of the quad mesh in every plane of the extrusion, plane after plane (the mid planes of
+  9-node quads included), the point i of plane m at row m*n2D+i; the elements take the lattice nodes they use,
+  numbered by their first use, so that Hex20 drops the centre nodes of the quads and of the mid planes.
+- Straight: z = (0.5*half)*(height/layers) in units of half a layer, then the transformation; screw: each plane in the
+  frame H0.InterpolateSE3(H1, s) (the exponential map of the twist of H0^-1 H1 scaled by s).
+- The orientation from the corner tetrahedron 0, 1, 3, 4 of each hexahedron: all negative (extruded against the normal
+  of the quads) swaps bottom and top, mixed signs raise (folded layers).
+- CreateBlockMesh of Hex8/Hex20: the rectangle in x-y as grid (0.5*half)*h, extruded along z without node sets (two
+  blocks stay mergeable); the tetrahedral blocks keep their code until RG15.7.16.4.
+- Test: section (3) of femMeshGeneratorsTest.py (closed surfaces and volumes by the divergence theorem, node sets, a
+  rectangle bent by 90 degrees with the last layer in the end frame). Raytraced (scratchpad): an L extruded straight, a
+  C strip bent by 90 degrees, a half ring of 9-node quads twisted by 270 degrees along z, a Hex20 block: the intended
+  shapes, no back faces.
+

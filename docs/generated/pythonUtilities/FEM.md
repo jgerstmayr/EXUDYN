@@ -1059,11 +1059,11 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 
 [`CreateBlockMesh(self, size = (1,1,1), divisions = (2,2,2), elementType = 'Tet4', transformation = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L203)
 
-- **class function description**: create a structured mesh of a block, without a mesher, for tests and examples: each of the divisions[0] x divisions[1] x divisions[2] cells is split into six tetrahedra along its diagonal from the corner with the smallest coordinates, in the node order of Abaqus C3D4 or C3D10, with its surface; replaces the nodes and elements of the FEMmodel
+- **class function description**: create a structured mesh of a block, without a mesher, for tests and examples: divisions[0] x divisions[1] x divisions[2] cells, each a hexahedron (Hex8, Hex20) or split into six tetrahedra along its diagonal from the corner with the smallest coordinates (Tet4, Tet10), in the node order of Abaqus C3D8, C3D20, C3D4 or C3D10, with its surface; replaces the mesh of the FEMmodel
 - **input**:
   - `size`: the edge lengths of the block in x, y and z
   - `divisions`: the number of cells in x, y and z
-  - `elementType`: 'Tet4', or 'Tet10' with the mid nodes on the straight edges
+  - `elementType`: 'Tet4', 'Tet10', 'Hex8' or 'Hex20', the quadratic ones with the mid nodes on the straight edges
   - `transformation`: None for the block from the origin to size, or the homogeneous transformation of the block, an exu.HT or a 4x4 matrix (e.g. of HTtranslate), which moves and rotates it from there
 - **output**: the number of nodes; the nodes, the elements and the surface are stored in the FEMmodel
 
@@ -1073,6 +1073,33 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
   fem = FEMmodel()
   fem.CreateBlockMesh(size=[4,1,1], divisions=[8,2,2], elementType='Tet10',
                       transformation=exu.HT(translation=[0,-0.5,-0.5]))
+```
+
+
+
+(sec-fem-femmodel-createextrudedmesh)=
+### Class function: CreateExtrudedMesh
+
+[`CreateExtrudedMesh(self, quadMesh, layers, height = None, transformation = None, endTransformation = None, elementType = 'Hex8', setPrefix = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L263)
+
+- **class function description**: create the mesh of a 2D quad mesh (of QuadMeshStrip, QuadMeshBetweenLines, QuadMeshAxisAlignedPolygon) extruded in layers: straight along the normal of its plane by height, or along the screw motion from the frame transformation to the frame endTransformation, which gives curved bodies (a bent profile, a helix); the plane of the quad mesh is the x-y plane of each frame; replaces the nodes, elements, node sets and surface of the FEMmodel
+- **input**:
+  - `quadMesh`: the dict of a 2D quad mesh, with 4-node quads for Hex8 and 9-node quads (quadratic=True) for Hex20
+  - `layers`: the number of element layers
+  - `height`: the length of the straight extrusion along the local z-axis; None with endTransformation
+  - `transformation`: the frame of the first layer, an exu.HT or a 4x4 matrix; None for the global frame
+  - `endTransformation`: the frame of the last layer for the screw extrusion: the layers lie in the frames H(s) = H0 ExpSE3(s LogSE3(H0^-1 H1)), 0 <= s <= 1, with H0 the transformation and H1 the endTransformation (the motion of constant twist, exu.HT.InterpolateSE3); None with height
+  - `elementType`: 'Hex8' or 'Hex20', in the node order of Abaqus C3D8 or C3D20
+  - `setPrefix`: the start of the names of the node sets, e.g. 'part1.' to merge two extruded meshes
+- **output**: the number of nodes; the node sets 'bottom' (the first layer), 'top' (the last layer) and one per edge of the quad mesh (e.g. 'left', 'edge0') with the nodes of its face are added
+
+*example*:
+
+```python
+  profile = QuadMeshStrip([[0,0.1], [0,0], [0.2,0]], thickness=0.01, divisions=1)
+  fem = FEMmodel()
+  fem.CreateExtrudedMesh(profile, layers=20, transformation=exu.HT(),
+                         endTransformation=exu.HT(rotation=RotationMatrixY(0.5*np.pi), translation=[1,0,1])) #an L bent by 90 degrees
 ```
 
 
