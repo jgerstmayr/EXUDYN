@@ -2,12 +2,16 @@
   "number": 3935,
   "title": "ComputeEigenmodes and ComputeHurtyCraigBamptonModes store all eigenvalues with the dense solver, only those of the computed modes with the sparse one",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "priority": "LOW",
   "effort": "LOW",
   "description": "Found by RG15.7.4: with useSparseSolver=False, eigenValues (and GetEigenFrequenciesHz) hold all n eigenvalues, with the sparse solver those of the modes (ComputeEigenmodes: without the excluded rigid body modes; the free HCB modes: with them). Test models index into the dense list (objectGenericODE2Test.py, solidFEMMassStiffnessTest.py, FEMmaterialArgumentsTest.py), so the change needs a transition for users; with the modal tools of RG15.7.6.",
   "dateRaised": "2026-12-07",
   "deadline": "2027-06-05",
-  "file": "python/exudyn/FEM/CMS.py"
+  "dateResolved": "2026-12-08 14:33",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/CMS.py",
+  "releaseNotes": "FEMmodel.eigenValues holds the eigenvalues of the computed modes also with the dense solver: ComputeEigenmodes(..., useSparseSolver=False) stores those of the modes in modeBasis, no longer all of the mesh, and the free modes of ComputeHurtyCraigBamptonModes those without the rigid body modes; scripts that indexed the dense list take the index of the mode.",
+  "resolvedInVersion": "1.14.174"
 }

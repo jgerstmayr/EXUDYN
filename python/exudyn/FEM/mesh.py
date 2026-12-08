@@ -47,6 +47,11 @@ def _ConvertTetToTrigs(nodeNumbers):
         trigList += [ind]
     return trigList
 
+def _ConvertWedgeToTrigs(nodeNumbers):
+    """convert a Wedge6/C3D6 element (or the corners of a Wedge15/C3D15) into its 8 surface triangles"""
+    localList = [[0,2,1], [3,4,5], [0,1,4], [0,4,3], [1,2,5], [1,5,4], [2,0,3], [2,3,5]]
+    return [[nodeNumbers[i] for i in trig] for trig in localList]
+
 def _SolidElementsSurface(elements):
     """the faces of tetrahedra that belong to one element only, outward for positively oriented elements: 3 columns
     for Tet4, 6 columns for Tet10 - the corners, then the mid nodes of the edges 0-1, 1-2 and 2-0 -, as the
@@ -287,10 +292,22 @@ class _MeshMixin:
                 trigList += self._NumpyArray2ListOfLists(surface['Trigs6'])
         return trigList
 
+    @staticmethod
+    def _OutwardFaces(elementType, elements, faceIndices, positions):
+        """the faces faceIndices of the elements as arrays of their nodes, faces[e, f], pointing outward: the lists point
+        inward of a positively oriented element, as Abaqus numbers C3D4, C3D10, C3D8, C3D20, C3D6 and C3D15 (and outward
+        of a negatively oriented tetrahedron, as NETGEN orients them), so they are reversed for positive elements (#3528)"""
+        faces = elements[:, np.array(faceIndices)]
+        corners = positions[elements[:, [0, 1, 3, 4] if elementType in ('Hex8', 'Hex20') else [0, 1, 2, 3]]]
+        positive = np.einsum('ij,ij->i', np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]),
+                             corners[:, 3] - corners[:, 0]) > 0
+        faces[positive] = faces[positive][:, :, [0, 2, 1] if faces.shape[2] == 3 else [0, 3, 2, 1]]
+        return faces
+
     def VolumeToSurfaceElements(self, verbose=False):
         """generate surface elements from volume elements
         stores the surface in self.surface
-        for the element types 'Hex8', 'Hex20', 'Tet4' and 'Tet10', in one or several element lists: a face is on the surface
+        for the element types 'Hex8', 'Hex20', 'Tet4', 'Tet10', 'Wedge6' and 'Wedge15', in one or several element lists: a face is on the surface
         if no other element has a face with its nodes; the triangles in the order of the elements and of their faces;
         a surface of Tet10 elements also gets its 6-node triangles ('Trigs6', the faces with their mid nodes), which the FFRF
         objects draw curved; a Hex20 face has no node on its diagonals and is drawn by its corners; the triangles point outward, whichever the orientation of the elements
@@ -306,12 +323,18 @@ class _MeshMixin:
         #the mid nodes of the edges of a Tet10 (Abaqus C3D10): 4 on 0-1, 5 on 1-2, 6 on 2-0, 7 on 0-3, 8 on 1-3, 9 on 2-3 (#2709)
         tet10EdgeMid = {(0,1):4, (1,2):5, (0,2):6, (0,3):7, (1,3):8, (2,3):9}
 
-        elementTypes = ['Hex8','Hex20','Tet4','Tet10']
+        #the faces of a wedge (Abaqus C3D6, C3D15 by its corners) as S1 to S5: two triangles and three quads, inward
+        #for a positively oriented wedge as the faces of a hexahedron
+        wedgeTrigIndices = [[0,1,2],[3,5,4]]
+        wedgeQuadIndices = [[0,3,4,1],[1,4,5,2],[2,5,3,0]]
+        elementTypes = ['Hex8','Hex20','Tet4','Tet10','Wedge6','Wedge15']
 
-        element2IndexList = {'Hex8': hex8QuadIndices,
-                             'Hex20':hex20QuadIndices,
-                             'Tet4': tet4TrigIndices,
-                             'Tet10':tet10TrigIndices}
+        element2IndexList = {'Hex8': [hex8QuadIndices],
+                             'Hex20':[hex20QuadIndices],
+                             'Tet4': [tet4TrigIndices],
+                             'Tet10':[tet10TrigIndices],
+                             'Wedge6':[wedgeTrigIndices, wedgeQuadIndices],
+                             'Wedge15':[wedgeTrigIndices, wedgeQuadIndices]}
         surfaceListTrigs = []
         surfaceListTrigs6 = [] #the 6-node triangles of the Tet10 faces, as long as all faces are Tet10 faces
         allTrigs6 = True
@@ -323,22 +346,8 @@ class _MeshMixin:
             for elementType in elementTypes:
                 if elementType in elementDict and len(elementDict[elementType]) != 0:
                     elements = np.array(elementDict[elementType], dtype=int)
-                    faces = elements[:, np.array(element2IndexList[elementType])]
-                    if elementType in ('Tet4', 'Tet10'):
-                        #the faces of the lists point outward of a negatively oriented tet, as NETGEN orients them;
-                        #reversed for a positively oriented one, as Abaqus C3D4 and C3D10 and ImportMeshFromNGsolve (#3528)
-                        corners = positions[elements[:, :4]]
-                        positive = np.einsum('ij,ij->i', np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]),
-                                             corners[:, 3] - corners[:, 0]) > 0
-                        faces[positive] = faces[positive][:, :, [0, 2, 1]]
-                    else:
-                        #the quads point inward of a hexahedron of positive volume, as Abaqus C3D8 and C3D20 number it:
-                        #reversed for it, kept for a negatively oriented one
-                        corners = positions[elements[:, [0, 1, 3, 4]]]
-                        positive = np.einsum('ij,ij->i', np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]),
-                                             corners[:, 3] - corners[:, 0]) > 0
-                        faces[positive] = faces[positive][:, :, [0, 3, 2, 1]]
-                    elementFaces += [(elementType, elements, faces)]
+                    for faceIndices in element2IndexList[elementType]:
+                        elementFaces += [(elementType, elements, self._OutwardFaces(elementType, elements, faceIndices, positions))]
 
         #a face is on the surface if no other face has its nodes: the faces counted by their sorted nodes
         faceCount = {}
@@ -470,6 +479,8 @@ class _MeshMixin:
         import scipy.sparse
         from scipy.spatial import cKDTree
         from scipy.sparse.csgraph import connected_components
+        if self.ties:
+            raise ValueError('FEMmodel.MergeCoincidentNodes: the mesh has ties; merge the nodes before TieSurfaces')
         positions = self._NodePositions('MergeCoincidentNodes')
         n = len(positions)
         pairs = cKDTree(positions).query_pairs(tolerance, p=np.inf, output_type='ndarray')
@@ -539,6 +550,8 @@ class _MeshMixin:
             part0.Merge(part1, tolerance=1e-8) #one block of 4 x 2 x 2 cells
         """
         import scipy.sparse
+        if self.ties or otherFem.ties:
+            raise ValueError('FEMmodel.Merge: a mesh has ties; merge the meshes before TieSurfaces')
         for (attribute, kind) in [('nodeSets', 'node'), ('elementSets', 'element'), ('surfaceSets', 'surface')]:
             common = {entry['Name'] for entry in getattr(self, attribute)} & {entry['Name'] for entry in getattr(otherFem, attribute)}
             if len(common):
@@ -580,6 +593,109 @@ class _MeshMixin:
         if tolerance is not None:
             mapping = self.MergeCoincidentNodes(tolerance)
         return [mapping[:nodeOffset], mapping[nodeOffset:]]
+
+    def TieSurfaces(self, slaveSurfaceSet, masterSurfaceSet, tolerance=1e-6):
+        """tie the nodes of a slave surface to the faces of a master surface, for parts meshed separately whose faces do
+        not match (as the *TIE of Abaqus): each node of the slave faces follows the point of the master faces it lies on,
+        u_s = sum_k N_k u_m,k with the shape functions N_k of the master face, linear for Tet4 and quadratic for Tet10;
+        the tie is stored in ties as constraints, which ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes,
+        ComputeHurtyCraigBamptonModes and CheckStaticResponse add to their sparse solves, so that the modes of the tied
+        parts are those of one body; the mass and stiffness matrices stay those of the separate parts, so that a model of
+        the matrices (ObjectGenericODE2, ObjectFFRF, CreateSolidFEM, ComputeCampbellDiagram) does not see the tie; slave
+        nodes that are nodes of the master faces are not tied; the faces of the slave are usually the finer ones
+
+        Args:
+            slaveSurfaceSet: the name of the surface set of the slave faces (AddSurfaceSet)
+            masterSurfaceSet: the name of the surface set of the master faces
+            tolerance: the largest distance of a slave node from the master faces, in the length unit of the mesh; a
+                node farther away raises a ValueError
+
+        Returns:
+            the number of tied slave nodes
+
+        Example:
+            fem.AddSurfaceSet('fine', fem.GetSolidElementFaces(nodesFine))
+            fem.AddSurfaceSet('coarse', fem.GetSolidElementFaces(nodesCoarse))
+            fem.TieSurfaces('fine', 'coarse', tolerance=1e-6)
+        """
+        from scipy.spatial import cKDTree
+        where = 'FEMmodel.TieSurfaces'
+        positions = self._NodePositions('TieSurfaces')
+        elements = self.GetSolidElements()
+        quadratic = elements.shape[1] == 10
+        corners = np.array([[0, 1, 2], [0, 1, 3], [1, 2, 3], [0, 2, 3]]) #the faces of C3D4 and C3D10
+        midNodes = np.array([[4, 5, 6], [4, 8, 7], [5, 9, 8], [6, 9, 7]]) #their edges a-b, b-c, c-a
+
+        def FaceNodes(name):
+            faces = self.GetSurfaceSet(name)
+            if len(faces) == 0:
+                raise ValueError(where + ': the surface set ' + name + ' has no faces')
+            nodes = elements[faces[:, 0][:, None], corners[faces[:, 1]]]
+            if quadratic:
+                nodes = np.hstack((nodes, elements[faces[:, 0][:, None], midNodes[faces[:, 1]]]))
+            return nodes
+        master = FaceNodes(masterSurfaceSet)
+        slaveNodes = np.setdiff1d(np.unique(FaceNodes(slaveSurfaceSet)), np.unique(master))
+        tiedBefore = np.intersect1d(slaveNodes, np.concatenate([np.array(tie['slaveNodes'], dtype=int) for tie in self.ties] + [[]]))
+        if len(tiedBefore):
+            raise ValueError(where + ': ' + str(len(tiedBefore)) + ' slave nodes are tied already, e.g. node '
+                             + str(tiedBefore[0]) + '; a node is the slave of one tie only')
+
+        X = positions[master[:, 0:3]] #(faces, 3 corners, 3)
+        centers = np.mean(X, axis=1)
+        radius = np.max(np.sqrt(np.sum((X - centers[:, None, :])**2, axis=2))) #the largest distance of a corner from its center
+        tree = cKDTree(centers)
+        (e1, e2) = (X[:, 1] - X[:, 0], X[:, 2] - X[:, 0])
+        gram = np.stack((np.stack((np.sum(e1*e1, axis=1), np.sum(e1*e2, axis=1)), axis=1),
+                         np.stack((np.sum(e1*e2, axis=1), np.sum(e2*e2, axis=1)), axis=1)), axis=1) #(faces, 2, 2)
+        masterNodes = np.zeros((len(slaveNodes), master.shape[1]), dtype=int)
+        weights = np.zeros((len(slaveNodes), master.shape[1]))
+        far = [] #(node, distance) of the slave nodes away from the master faces
+        for (j, (node, candidates)) in enumerate(zip(slaveNodes, tree.query_ball_point(positions[slaveNodes], radius + tolerance))):
+            candidates = np.array(candidates, dtype=int)
+            if len(candidates) == 0:
+                far.append((node, np.inf))
+                continue
+            r = positions[node] - X[candidates, 0]
+            local = np.linalg.solve(gram[candidates], np.stack((np.sum(e1[candidates]*r, axis=1), np.sum(e2[candidates]*r, axis=1)), axis=1)[:, :, None])[:, :, 0]
+            L = np.column_stack((1. - local[:, 0] - local[:, 1], local))
+            L = np.maximum(L, 0.)
+            L /= np.sum(L, axis=1)[:, None] #the nearest point of the face for a point just outside
+            distance = np.sqrt(np.sum((np.einsum('fi,fij->fj', L, X[candidates]) - positions[node])**2, axis=1))
+            best = int(np.argmin(distance))
+            if distance[best] > tolerance:
+                far.append((node, distance[best]))
+                continue
+            Lb = L[best]
+            masterNodes[j] = master[candidates[best]]
+            weights[j] = (np.concatenate((Lb*(2.*Lb - 1.), 4.*Lb*np.roll(Lb, -1))) if quadratic else Lb)
+        if len(far):
+            raise ValueError(where + ': ' + str(len(far)) + ' nodes of ' + slaveSurfaceSet + ' are farther than tolerance='
+                             + str(tolerance) + ' from the faces of ' + masterSurfaceSet + ', e.g. node ' + str(far[0][0])
+                             + ' at distance ' + str(far[0][1]) + '; restrict the slave surface to the master')
+        self.ties.append({'slaveNodes': slaveNodes, 'masterNodes': masterNodes, 'weights': weights})
+        return len(slaveNodes)
+
+    def _TieConstraintMatrix(self):
+        """the constraint rows C u = 0 of the ties of TieSurfaces, three per slave node (u_s - sum_k N_k u_m,k), on the
+        coordinates of all nodes, as a sparse matrix"""
+        import scipy.sparse
+        n = 3*len(self.nodes['Position'])
+        (rows, columns, values) = ([], [], [])
+        row = 0
+        for tie in self.ties:
+            slaveNodes = np.array(tie['slaveNodes'], dtype=int)
+            masterNodes = np.array(tie['masterNodes'], dtype=int)
+            weights = np.array(tie['weights'], dtype=float)
+            for i in range(3):
+                tieRows = row + 3*np.arange(len(slaveNodes)) + i
+                rows += [tieRows, np.repeat(tieRows, masterNodes.shape[1])]
+                columns += [3*slaveNodes + i, (3*masterNodes + i).ravel()]
+                values += [np.ones(len(slaveNodes)), -weights.ravel()]
+            row += 3*len(slaveNodes)
+        if row == 0:
+            return scipy.sparse.csr_matrix((0, n))
+        return scipy.sparse.csr_matrix((np.concatenate(values), (np.concatenate(rows), np.concatenate(columns))), shape=(row, n))
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def GetSolidElements(self, elementSet=None):

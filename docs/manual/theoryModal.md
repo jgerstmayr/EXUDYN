@@ -28,12 +28,22 @@ or imported from ABAQUS with `FEMmodel` functions
 - `ReadStiffnessMatrixFromAbaqus(...)`,
 - `ImportFromAbaqusInputFile(...)`: the nodes, the element blocks and the node sets, element sets and element
   surfaces of one part or instance (also those of the assembly) as the named sets of the `FEMmodel`
-  ([abaqusSetsImportTest.py](../../python/TestModels/abaqusSetsImportTest.py))
+  ([abaqusSetsImportTest.py](../../python/TestModels/abaqusSetsImportTest.py)); with `typeName='Assembly'` the
+  meshes of all instances, placed by their translations and rotations, their sets named `instance.set`; the files of
+  `*Include` are read in its place
+  ([abaqusAssemblyImportTest.py](../../python/TestModels/abaqusAssemblyImportTest.py))
 
 and similar functionality exists for ANSYS.
 Parts meshed separately with matching faces become one mesh by `Merge(otherFem, tolerance)`, which adds the nodes,
 elements, sets and matrices of the other part and joins the nodes at the same position by `MergeCoincidentNodes`
 ([femMergeMeshesTest.py](../../python/TestModels/femMergeMeshesTest.py)).
+Parts whose faces do not match are tied by `TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)`: each node of
+the slave faces follows the point of the master faces it lies on, $\mathbf{u}_s = \sum_k N_k \mathbf{u}_{m,k}$ with
+the shape functions of the master face. The tie is a set of constraints $\mathbf{C}\mathbf{u} = \mathbf{0}$, which
+`ComputeEigenmodes`, `ComputeEigenmodesWithBoundaryNodes`, `ComputeHurtyCraigBamptonModes` and `CheckStaticResponse`
+add to their sparse solves, so that the modes are those of one body; the mass and stiffness matrices remain those of
+the separate parts, and a model built from the matrices (`ObjectGenericODE2`, `CreateSolidFEM`) does not contain the
+tie ([tieSurfacesTest.py](../../python/TestModels/tieSurfacesTest.py)).
 Importing data may be time consuming, which is why all FEMmodel data, including computed modes, can be saved and loaded via
 `SaveToFile` and `LoadFromFile`.
 

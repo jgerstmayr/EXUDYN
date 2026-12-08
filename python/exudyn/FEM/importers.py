@@ -15,7 +15,7 @@ from exudyn.misc.deprecation import Deprecated
 import exudyn as exu
 import numpy as np
 import scipy.sparse
-from .mesh import _ConvertHexToTrigs, _ConvertTetToTrigs
+from .mesh import _ConvertHexToTrigs, _ConvertTetToTrigs, _ConvertWedgeToTrigs
 from .misc import SparseTripletsToScipySparseCSR, _ScipySparseToTriplets
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
@@ -429,12 +429,17 @@ def ReadElementsFromAnsysTxt(fileName, verbose=False):
 #the element types of Abaqus that ImportFromAbaqusInputFile reads: the type of the FEMmodel, the number of nodes
 _abaqusElementTypes = {'C3D4': ('Tet4', 4), 'C3D10': ('Tet10', 10), 'C3D10H': ('Tet10', 10), 'C3D10MH': ('Tet10', 10),
                        'C3D10HS': ('Tet10', 10), 'C3D8': ('Hex8', 8), 'C3D8R': ('Hex8', 8), #R: reduced integration
-                       'C3D20': ('Hex20', 20), 'C3D20R': ('Hex20', 20)}
+                       'C3D20': ('Hex20', 20), 'C3D20R': ('Hex20', 20), 'C3D6': ('Wedge6', 6), 'C3D15': ('Wedge15', 15)}
 
-def _AbaqusKeywords(fileName):
+def _AbaqusKeywords(fileName, includedFrom=None):
     """the keywords of an Abaqus input file as a list of (keyword, options, data, line): the keyword in lower case
     (e.g. 'node', 'end part'), its options as a dict with the keys in lower case ('generate': True for a flag), its data
-    lines and the line number of the keyword (from 1); comment lines (**) are left out"""
+    lines and its line, 'file:number' in an included file; comment lines (**) are left out; the keywords and data lines
+    of a file of *Include, input=... (relative to the directory of the including file) take the place of *Include, its
+    data lines before its first keyword those of the keyword before *Include"""
+    import os
+    if includedFrom is not None and not os.path.isfile(fileName):
+        raise ValueError("ImportFromAbaqusInputFile: the file " + fileName + " of *Include in " + includedFrom + " does not exist")
     with open(fileName, 'r') as file:
         fileLines = file.readlines()
     keywords = []
@@ -451,8 +456,22 @@ def _AbaqusKeywords(fileName):
                     options[key.strip().lower()] = value.strip()
                 elif part != '':
                     options[part.lower()] = True
-            keywords.append((' '.join(parts[0].lower().split()), options, [], k + 1))
-        elif len(keywords):
+            keyword = ' '.join(parts[0].lower().split())
+            line = k + 1 if includedFrom is None else os.path.basename(fileName) + ':' + str(k + 1)
+            if keyword == 'include':
+                inputFile = str(options.get('input', '')).strip('"\'')
+                included = _AbaqusKeywords(os.path.join(os.path.dirname(fileName), inputFile), fileName)
+                if len(included) and included[0][0] == '': #data lines of the keyword before *Include
+                    if len(keywords) == 0:
+                        raise ValueError("ImportFromAbaqusInputFile: the file of *Include in line " + str(line) + " of "
+                                         + fileName + " starts with data lines, but no keyword is before *Include")
+                    keywords[-1][2].extend(included.pop(0)[2])
+                keywords += included
+            else:
+                keywords.append((keyword, options, [], line))
+        else:
+            if len(keywords) == 0: #data lines of an included file before its first keyword
+                keywords.append(('', {}, [], k + 1))
             keywords[-1][2].append(text)
     return keywords
 
@@ -463,6 +482,29 @@ def _AbaqusIntegers(text, line, fileName):
     except ValueError:
         raise ValueError("ImportFromAbaqusInputFile: expected integers in the data of the keyword in line " + str(line)
                          + " of " + fileName) from None
+
+def _AbaqusInstancePositions(positions, data, line, fileName):
+    """the node positions of an instance: the translation of its first data line, then the rotation of its second data
+    line, by the angle in degrees about the axis from point a to point b (a1, a2, a3, b1, b2, b3, angle), as Abaqus
+    applies them"""
+    try:
+        rows = [[float(v) for v in row.split(',') if v.strip() != ''] for row in data[:2]]
+    except ValueError:
+        raise ValueError("ImportFromAbaqusInputFile: expected numbers in the transformation of the *Instance in line "
+                         + str(line) + " of " + fileName) from None
+    if len(rows) and len(rows[0]) != 3 or len(rows) > 1 and len(rows[1]) != 7:
+        raise ValueError("ImportFromAbaqusInputFile: the *Instance in line " + str(line) + " of " + fileName + " needs a "
+                         "translation of 3 values and a rotation of 7 values (two points of the axis and the angle in degrees)")
+    positions = np.array(positions, dtype=float)
+    if len(rows):
+        positions = positions + np.array(rows[0])
+    if len(rows) > 1:
+        (a, b, angle) = (np.array(rows[1][0:3]), np.array(rows[1][3:6]), rows[1][6]*np.pi/180)
+        axis = (b - a)/np.sqrt(np.sum((b - a)**2))
+        K = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+        R = np.eye(3) + exu.cMath.sin(angle)*K + (1 - exu.cMath.cos(angle))*(K @ K) #Rodrigues
+        positions = a + (positions - a) @ R.T
+    return positions
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -476,21 +518,26 @@ class _ImportMixin:
 
     def ImportFromAbaqusInputFile(self, fileName, typeName='Part', name='Part-1', verbose=False,
                                   createSurfaceTrigs=True, surfaceTrigsAll=False):
-        """import the mesh of one part or instance of an Abaqus input file: its nodes, its element blocks
-        (several, also of different types), and its node sets (*Nset), element sets (*Elset) and element surfaces
-        (*Surface) as the sets of the FEMmodel (AddNodeSet, AddElementSet, AddSurfaceSet); the sets of the assembly
-        that refer to this instance (or to an instance of this part) are imported as well, the internal sets of
-        Abaqus (option internal) only through the surfaces built from them. The nodes and elements are numbered from 0 in
-        the order of the file, whatever their labels; each *Element block becomes one entry of elements, so that the
-        element numbers of the sets count the elements of all blocks in the order of the file (the rows of
-        GetSolidElements() for a mesh of tetrahedra); the faces S1, S2, ... of Abaqus are the local faces 0, 1, ...
-        of the surface sets, the numbering of GetSolidElementFaces. A file without *Part and *Instance is read as
-        one mesh. The existing nodes, elements, sets and surface are replaced
+        """import the mesh of one part or instance, or of all instances of the assembly, of an Abaqus input file: the
+        nodes, the element blocks (several, also of different types), and the node sets (*Nset), element sets (*Elset)
+        and element surfaces (*Surface) as the sets of the FEMmodel (AddNodeSet, AddElementSet, AddSurfaceSet). The
+        nodes and elements are numbered from 0 in the order of the file, whatever their labels; each *Element block
+        becomes one entry of elements, so that the element numbers of the sets count the elements of all blocks in the
+        order of the file (the rows of GetSolidElements() for a mesh of tetrahedra); the faces S1, S2, ... of Abaqus are
+        the local faces 0, 1, ... of the surface sets, the numbering of GetSolidElementFaces. The files of *Include are
+        read in its place. A file without *Part and *Instance is read as one mesh. The existing nodes, elements, sets
+        and surface are replaced
 
         Args:
             fileName: file name incl. path
-            typeName: 'Part' or 'Instance': the keyword of the block that holds the nodes and elements
-            name: the name of the part or instance; if no block of typeName has this name, the first one is read
+            typeName: 'Part', 'Instance' or 'Assembly': 'Part' reads the mesh of a part in the coordinates of the part,
+                with the sets of the assembly that refer to an instance of it; 'Instance' the mesh of an instance (its
+                own or that of its part), placed by the translation and rotation of the instance, with the sets of the
+                assembly that refer to it; 'Assembly' the meshes of all instances one after the other, placed, their
+                sets named instance.set as in Abaqus, and the sets of the assembly - the instances are not joined:
+                MergeCoincidentNodes joins matching faces, TieSurfaces ties others
+            name: the name of the part or instance; if no block of typeName has this name, the first one is read;
+                not used for 'Assembly'
             verbose: use True for some debug information
             createSurfaceTrigs: if True, triangles are created for visualization (triangles both for Tet and Hex elements)
             surfaceTrigsAll: if False, visualization triangles are created at the surface; if True, surface triangles are created also for interior elements
@@ -499,96 +546,146 @@ class _ImportMixin:
             the node positions as a numpy array, one row per node
 
         Note:
-            the element types C3D4, C3D10 (also H, MH, HS), C3D8(R) and C3D20(R); *Surface of type ELEMENT; the
-            transformations of instances, *Include and the materials are not read; only meshes of Tet4 or of Tet10
-            elements give the matrices of ComputeMassAndStiffnessMatrices
+            the element types C3D4, C3D10 (also H, MH, HS), C3D8(R), C3D20(R), C3D6 and C3D15; *Surface of type
+            ELEMENT; the internal sets of Abaqus (option internal) only through the surfaces built from them; the
+            materials are not read; only meshes of Tet4 or of Tet10 elements give the matrices of
+            ComputeMassAndStiffnessMatrices
         """
         keywords = _AbaqusKeywords(fileName)
         if verbose: exu.Print("ImportFromAbaqusInputFile: read", len(keywords), "keywords from", fileName)
-
-        #the keywords of the selected part or instance, and the instances whose assembly sets apply to it
         kind = typeName.lower()
-        blocks = [] #(name, part, first, last) of the blocks of typeName
+        if kind not in ('part', 'instance', 'assembly'):
+            raise ValueError("ImportFromAbaqusInputFile: typeName must be 'Part', 'Instance' or 'Assembly', but is " + repr(typeName))
+
+        #the blocks of the parts and instances: (name, options, data, first, last) by the keyword
+        blocks = {'part': [], 'instance': []}
         for (i, (keyword, options, data, line)) in enumerate(keywords):
-            if keyword == kind:
-                last = next((j for j in range(i + 1, len(keywords)) if keywords[j][0] == 'end ' + kind), len(keywords))
-                blocks.append((options.get('name', ''), options.get('part', ''), i + 1, last))
-        if len(blocks) == 0:
-            if any(keyword in ('part', 'instance') for (keyword, options, data, line) in keywords):
-                raise ValueError("ImportFromAbaqusInputFile: did not find keyword '*" + typeName + "'")
-            scope = keywords #a file of one mesh
-            instances = set()
+            if keyword in blocks:
+                last = next((j for j in range(i + 1, len(keywords)) if keywords[j][0] == 'end ' + keyword), len(keywords))
+                blocks[keyword].append((options.get('name', ''), options, data, line, i + 1, last))
+        def Mesh(block):
+            """the keywords of the mesh of a part or of an instance, which is its own or the one of its part"""
+            entries = keywords[block[4]:block[5]]
+            if block in blocks['instance'] and not any(entry[0] == 'node' for entry in entries):
+                parts = [part for part in blocks['part'] if part[0].lower() == str(block[1].get('part', '')).lower()]
+                if len(parts) == 0:
+                    raise ValueError("ImportFromAbaqusInputFile: the *Instance " + block[0] + " in line " + str(block[3])
+                                     + " refers to the part " + str(block[1].get('part', '')) + ", which is not defined")
+                entries = keywords[parts[0][4]:parts[0][5]]
+            return entries
+        def Placed(block):
+            """the placement of the node positions of an instance"""
+            return lambda positions: _AbaqusInstancePositions(positions, block[2], block[3], fileName)
+        assemblyKeywords = [] #the keywords of the sets outside the parts and instances
+        inBlock = False
+        for entry in keywords:
+            if entry[0] in ('part', 'instance'):
+                inBlock = True
+            elif entry[0] in ('end part', 'end instance'):
+                inBlock = False
+            elif not inBlock and entry[0] in ('nset', 'elset', 'surface'):
+                assemblyKeywords.append(entry)
+
+        #the meshes: (prefix of the keys, prefix of the names, keywords, placement); the keywords of the assembly with
+        #the prefix of their instance, and the instances whose names are stripped from 'instance.label' in a single mesh
+        meshes = []
+        assembly = [] #(prefix, keyword entry, from other instances possibly)
+        stripped = set()
+        if len(blocks['part']) + len(blocks['instance']) == 0:
+            if kind == 'assembly':
+                raise ValueError("ImportFromAbaqusInputFile: found no *Instance in " + fileName)
+            meshes.append(('', '', keywords, None)) #a file of one mesh
+        elif kind == 'assembly':
+            if len(blocks['instance']) == 0:
+                raise ValueError("ImportFromAbaqusInputFile: found no *Instance in " + fileName)
+            for block in blocks['instance']:
+                meshes.append((block[0].lower() + '.', block[0] + '.', Mesh(block), Placed(block)))
+            for entry in assemblyKeywords:
+                instance = str(entry[1].get('instance', '')).lower()
+                assembly.append((instance + '.' if instance != '' else '', entry, False))
         else:
-            chosen = [block for block in blocks if block[0].lower() == name.lower()]
-            (blockName, partName, first, last) = chosen[0] if len(chosen) else blocks[0]
-            if verbose: exu.Print("read *" + typeName + ", name=" + blockName)
-            scope = keywords[first:last]
+            if len(blocks[kind]) == 0:
+                raise ValueError("ImportFromAbaqusInputFile: did not find keyword '*" + typeName + "'")
+            chosen = [block for block in blocks[kind] if block[0].lower() == name.lower()]
+            block = chosen[0] if len(chosen) else blocks[kind][0]
+            if verbose: exu.Print("read *" + typeName + ", name=" + block[0])
+            meshes.append(('', '', Mesh(block), Placed(block) if kind == 'instance' else None))
             if kind == 'instance':
-                instances = {blockName.lower()}
+                stripped = {block[0].lower()}
             else:
-                instances = {options.get('name', '').lower() for (keyword, options, data, line) in keywords
-                             if keyword == 'instance' and options.get('part', '').lower() == blockName.lower()}
+                stripped = {instance[0].lower() for instance in blocks['instance']
+                            if str(instance[1].get('part', '')).lower() == block[0].lower()}
             #the sets of the assembly with instance= one of these instances, and its surfaces without instance= whose
             #sets and labels are all those of these instances
-            inBlock = False
-            for (keyword, options, data, line) in keywords:
-                if keyword in ('part', 'instance'):
-                    inBlock = True
-                elif keyword in ('end part', 'end instance'):
-                    inBlock = False
-                elif (not inBlock and keyword in ('nset', 'elset', 'surface')
-                      and options.get('instance', '').lower() in instances):
-                    scope = scope + [(keyword, options, data, line)]
-                elif not inBlock and keyword == 'surface' and 'instance' not in options and len(instances):
-                    options['_assembly'] = True
-                    scope = scope + [(keyword, options, data, line)]
+            for entry in assemblyKeywords:
+                if str(entry[1].get('instance', '')).lower() in stripped:
+                    assembly.append(('', entry, False))
+                elif entry[0] == 'surface' and 'instance' not in entry[1] and len(stripped):
+                    assembly.append(('', entry, True))
 
-        #nodes and elements
-        nodeIndex = {} #label -> node number
+        #the nodes and the elements, by the keys prefix + label
+        nodeIndex = {} #key -> node number
         nodes = []
-        elementIndex = {} #label -> element number
+        elementIndex = {} #key -> element number
         elementBlocks = []
-        for (keyword, options, data, line) in scope:
-            if keyword == 'node':
-                for (k, row) in enumerate(data):
-                    values = [v for v in row.split(',') if v.strip() != '']
-                    if len(values) < 4:
-                        raise ValueError("ImportFromAbaqusInputFile: expected a node label and 3 coordinates in line "
-                                         + str(line + 1 + k) + " of " + fileName)
-                    nodeIndex[int(values[0])] = len(nodes)
-                    nodes.append([float(v) for v in values[1:4]])
-            elif keyword == 'element':
-                typeAbaqus = options.get('type', '').upper()
-                if typeAbaqus not in _abaqusElementTypes:
-                    raise ValueError("ImportFromAbaqusInputFile: element type '" + typeAbaqus + "' in line " + str(line)
-                                     + " can not be imported; available: " + ', '.join(_abaqusElementTypes))
-                (elementType, nNodes) = _abaqusElementTypes[typeAbaqus]
-                values = _AbaqusIntegers(' '.join(data).replace(' ', ','), line, fileName)
-                if len(values) % (nNodes + 1) != 0:
-                    raise ValueError("ImportFromAbaqusInputFile: the *Element block in line " + str(line) + " needs "
-                                     + str(nNodes) + " node labels per element")
-                rows = np.array(values, dtype=int).reshape(-1, nNodes + 1)
-                try:
-                    connectivity = np.array([[nodeIndex[label] for label in row[1:]] for row in rows], dtype=int)
-                except KeyError as error:
-                    raise ValueError("ImportFromAbaqusInputFile: the *Element block in line " + str(line)
-                                     + " refers to node " + str(error) + ", which is not defined before it") from None
-                elementsBefore = len(elementIndex)
-                for (k, label) in enumerate(rows[:, 0]):
-                    elementIndex[int(label)] = elementsBefore + k
-                elementBlocks.append({'Name': options.get('elset', 'elements'), elementType: connectivity})
-                if 'elset' in options and 'internal' not in options:
-                    options['_numbers'] = elementsBefore + np.arange(len(rows)) #added to its set below
+        elementSets = {} #key -> (name, numbers, internal), with the sets of the *Element blocks
+        for (prefix, namePrefix, entries, Place) in meshes:
+            first = len(nodes)
+            for (keyword, options, data, line) in entries:
+                if keyword == 'node':
+                    for (k, row) in enumerate(data):
+                        values = [v for v in row.split(',') if v.strip() != '']
+                        if len(values) < 4:
+                            raise ValueError("ImportFromAbaqusInputFile: expected a node label and 3 coordinates in the data "
+                                             "of the *Node in line " + str(line) + " of " + fileName)
+                        nodeIndex[prefix + str(int(values[0]))] = len(nodes)
+                        nodes.append([float(v) for v in values[1:4]])
+                elif keyword == 'element':
+                    typeAbaqus = str(options.get('type', '')).upper()
+                    if typeAbaqus not in _abaqusElementTypes:
+                        raise ValueError("ImportFromAbaqusInputFile: element type '" + typeAbaqus + "' in line " + str(line)
+                                         + " can not be imported; available: " + ', '.join(_abaqusElementTypes))
+                    (elementType, nNodes) = _abaqusElementTypes[typeAbaqus]
+                    values = _AbaqusIntegers(' '.join(data).replace(' ', ','), line, fileName)
+                    if len(values) % (nNodes + 1) != 0:
+                        raise ValueError("ImportFromAbaqusInputFile: the *Element block in line " + str(line) + " needs "
+                                         + str(nNodes) + " node labels per element")
+                    rows = np.array(values, dtype=int).reshape(-1, nNodes + 1)
+                    try:
+                        connectivity = np.array([[nodeIndex[prefix + str(label)] for label in row[1:]] for row in rows], dtype=int)
+                    except KeyError as error:
+                        raise ValueError("ImportFromAbaqusInputFile: the *Element block in line " + str(line)
+                                         + " refers to node " + str(error)[len(prefix) + 1:-1] + ", which is not defined before it") from None
+                    elementsBefore = len(elementIndex)
+                    for (k, label) in enumerate(rows[:, 0]):
+                        elementIndex[prefix + str(int(label))] = elementsBefore + k
+                    elementBlocks.append({'Name': namePrefix + str(options.get('elset', 'elements')), elementType: connectivity})
+                    if 'elset' in options and 'internal' not in options:
+                        key = prefix + str(options['elset']).lower()
+                        (setName, previous, internal) = elementSets.get(key, (namePrefix + str(options['elset']), [], False))
+                        elementSets[key] = (setName, previous + list(elementsBefore + np.arange(len(rows))), False)
+            if Place is not None and len(nodes) > first:
+                nodes[first:] = Place(nodes[first:]).tolist()
         if len(nodes) == 0:
-            raise ValueError("ImportFromAbaqusInputFile: found no *Node in the " + ("file " if len(blocks) == 0 else
-                             "*" + typeName + " ") + fileName)
+            raise ValueError("ImportFromAbaqusInputFile: found no *Node for *" + typeName + " in " + fileName)
         if verbose: exu.Print("imported", len(nodes), "nodes and", len(elementIndex), "elements in", len(elementBlocks), "blocks")
 
         #sets: by their names (as Abaqus, case-insensitive), the internal ones only to build the surfaces
         nodeSets = {}
-        elementSets = {}
         surfaceSets = {}
-        def Numbers(data, line, index, sets, generate, what):
+        def Key(token, prefix):
+            """the key of a label or set name of the data: instance.name of the assembly, or prefix + name"""
+            token = str(token).strip().lower()
+            if '.' in token:
+                (instance, rest) = token.split('.', 1)
+                token = rest if instance in stripped else token
+            elif prefix != '':
+                token = prefix + token
+            (head, tail) = token.rsplit('.', 1) if '.' in token else ('', token)
+            if tail.lstrip('-').isdigit():
+                return ((head + '.') if head else '') + str(int(tail))
+            return token
+        def Numbers(data, line, index, sets, generate, what, prefix):
             if generate: #rows 'first, last[, increment]'
                 tokens = []
                 for row in data:
@@ -598,38 +695,33 @@ class _ImportMixin:
                 tokens = [v.strip() for v in ','.join(data).split(',') if v.strip() != '']
             result = []
             for token in tokens:
-                if isinstance(token, str) and '.' in token and token.split('.', 1)[0].lower() in instances:
-                    token = token.split('.', 1)[1] #instance.label or instance.set of the assembly
-                if isinstance(token, int) or token.lstrip('-').isdigit():
-                    if int(token) not in index:
+                key = Key(token, prefix)
+                if key.rsplit('.', 1)[-1].lstrip('-').isdigit():
+                    if key not in index:
                         raise ValueError("ImportFromAbaqusInputFile: the set in line " + str(line) + " refers to "
                                          + what + " " + str(token) + ", which is not defined")
-                    result.append(index[int(token)])
-                elif token.lower() in sets:
-                    result += list(sets[token.lower()][1])
+                    result.append(index[key])
+                elif key in sets:
+                    result += list(sets[key][1])
                 else:
                     raise ValueError("ImportFromAbaqusInputFile: the set in line " + str(line) + " refers to "
                                      + repr(token) + ", neither a label nor a set")
             return result
-        for (keyword, options, data, line) in scope:
+        setKeywords = [(prefix, namePrefix, entry, False) for (prefix, namePrefix, entries, Place) in meshes for entry in entries]
+        setKeywords += [(prefix, '', entry, lenient) for (prefix, entry, lenient) in assembly]
+        for (prefix, namePrefix, (keyword, options, data, line), lenient) in setKeywords:
             internal = 'internal' in options
-            if keyword == 'nset':
-                setName = options.get('nset', '')
-                numbers = Numbers(data, line, nodeIndex, nodeSets, 'generate' in options, 'node')
-                previous = list(nodeSets.get(setName.lower(), (setName, [], internal))[1])
-                nodeSets[setName.lower()] = (setName, previous + numbers, internal)
-            elif keyword == 'elset':
-                setName = options.get('elset', '')
-                numbers = Numbers(data, line, elementIndex, elementSets, 'generate' in options, 'element')
-                previous = list(elementSets.get(setName.lower(), (setName, [], internal))[1])
-                elementSets[setName.lower()] = (setName, previous + numbers, internal)
-            elif keyword == 'element' and '_numbers' in options:
-                setName = options['elset']
-                previous = list(elementSets.get(setName.lower(), (setName, [], False))[1])
-                elementSets[setName.lower()] = (setName, previous + list(options['_numbers']), False)
+            if keyword in ('nset', 'elset'):
+                (sets, index) = (nodeSets, nodeIndex) if keyword == 'nset' else (elementSets, elementIndex)
+                setName = str(options.get(keyword, ''))
+                numbers = Numbers(data, line, index, sets, 'generate' in options, 'node' if keyword == 'nset' else 'element', prefix)
+                #the sets of an instance keyed by prefix + name; those of the assembly with instance= by their name
+                key = (prefix if namePrefix != '' else '') + setName.lower()
+                (name0, previous, internal0) = sets.get(key, (namePrefix + setName, [], internal))
+                sets[key] = (name0, previous + numbers, internal)
             elif keyword == 'surface':
-                setName = options.get('name', '')
-                if options.get('type', 'ELEMENT').upper() != 'ELEMENT':
+                setName = str(options.get('name', ''))
+                if str(options.get('type', 'ELEMENT')).upper() != 'ELEMENT':
                     if verbose: exu.Print("ImportFromAbaqusInputFile: *Surface", setName, "of type", options['type'], "not read")
                     continue
                 faces = []
@@ -640,13 +732,13 @@ class _ImportMixin:
                             raise ValueError("ImportFromAbaqusInputFile: expected 'element set or label, S1...' in the "
                                              + "*Surface " + setName + " of line " + str(line))
                         face = int(values[1][1:]) - 1
-                        faces += [[e, face] for e in Numbers([values[0]], line, elementIndex, elementSets, False, 'element')]
+                        faces += [[e, face] for e in Numbers([values[0]], line, elementIndex, elementSets, False, 'element', prefix)]
                 except ValueError:
-                    if '_assembly' not in options:
+                    if not lenient:
                         raise
                     if verbose: exu.Print("ImportFromAbaqusInputFile: *Surface", setName, "of the assembly is of other instances")
                     continue
-                surfaceSets[setName.lower()] = (setName, faces, internal)
+                surfaceSets[(prefix if namePrefix != '' else '') + setName.lower()] = (namePrefix + setName, faces, internal)
 
         #the FEMmodel
         self.nodes['Position'] = np.array(nodes, dtype=float)
@@ -676,7 +768,8 @@ class _ImportMixin:
                 trigList = []
                 for elementsDict in self.elements:
                     for (elementType, Convert) in [('Hex8', _ConvertHexToTrigs), ('Hex20', _ConvertHexToTrigs),
-                                                   ('Tet4', _ConvertTetToTrigs), ('Tet10', _ConvertTetToTrigs)]:
+                                                   ('Tet4', _ConvertTetToTrigs), ('Tet10', _ConvertTetToTrigs),
+                                                   ('Wedge6', _ConvertWedgeToTrigs), ('Wedge15', _ConvertWedgeToTrigs)]:
                         for element in elementsDict.get(elementType, []):
                             trigList += Convert(element) #node numbers are already 0-based
                 self.surface += [{'Name':'meshSurface', 'Trigs':trigList}]    # [{'Name':'identifier', 'Trigs':[[n0,n1,n2],...], 'Quads':[[n0,...,n3],...],  },...]           #surface with faces

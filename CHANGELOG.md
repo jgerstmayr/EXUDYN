@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 172 | 1.14.173 |
+| 1.14 | Parker | 175 | 1.14.176 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.176** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ImportFromAbaqusInputFile: assemblies of placed instances, \*Include, the wedges C3D6 and C3D15 (#3946)
+  - description: typeName='Assembly' reads all instances of the assembly, each placed by its translation and rotation, their sets named instance.set and the sets of the assembly; typeName='Instance' places the instance and reads the mesh of its part if it has none of its own; \*Include, input=... is read in its place; C3D6 and C3D15 become Wedge6 and Wedge15, with their faces in VolumeToSurfaceElements. revision1.15 step RG15.7.10.2.
+  - **notes:** ImportFromAbaqusInputFile(fileName, typeName='Assembly') reads the meshes of all instances of the assembly, each placed by its translation and rotation, with their sets named instance.set and the sets of the assembly; typeName='Instance' places the instance and reads the mesh of its part if it has none of its own; \*Include is read; the wedges C3D6 and C3D15 are imported as Wedge6 and Wedge15 and drawn by their surface.
+  - date resolved: **2026-12-08 14:45**, date raised: 2026-12-08
+- **1.14.175** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.TieSurfaces: surface ties of non-matching meshes as constraints in the modes and the static check (#3945)
+  - description: Parts meshed separately whose faces do not match are tied: each slave node follows the master face it lies on (linear Tet4, quadratic Tet10 faces). The tie is stored as constraint rows in FEMmodel.ties, which ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes, ComputeHurtyCraigBamptonModes (RBE2, RBE3, FlexibleIE, PolynomialIE, in the saddle-point solve of interfaces of different types) and CheckStaticResponse add to their sparse solves; the matrices stay those of the separate parts (FEMredesign.md S4, option a). revision1.15 step RG15.7.12.2.
+  - **notes:** FEMmodel.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance) ties the nodes of a slave surface to the faces of a master surface (Tet4, Tet10) of parts meshed separately whose faces do not match; ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes, ComputeHurtyCraigBamptonModes and CheckStaticResponse add the ties as constraints to their sparse solves; the ties are saved with the FEMmodel.
+  - date resolved: **2026-12-08 14:33**, date raised: 2026-12-08
+- **1.14.174** `CHANGE` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeEigenmodes and ComputeHurtyCraigBamptonModes store all eigenvalues with the dense solver, only those of the computed modes with the sparse one (#3935)
+  - description: Found by RG15.7.4: with useSparseSolver=False, eigenValues (and GetEigenFrequenciesHz) hold all n eigenvalues, with the sparse solver those of the modes (ComputeEigenmodes: without the excluded rigid body modes; the free HCB modes: with them). Test models index into the dense list (objectGenericODE2Test.py, solidFEMMassStiffnessTest.py, FEMmaterialArgumentsTest.py), so the change needs a transition for users; with the modal tools of RG15.7.6.
+  - **notes:** FEMmodel.eigenValues holds the eigenvalues of the computed modes also with the dense solver: ComputeEigenmodes(..., useSparseSolver=False) stores those of the modes in modeBasis, no longer all of the mesh, and the free modes of ComputeHurtyCraigBamptonModes those without the rigid body modes; scripts that indexed the dense list take the index of the mode.
+  - date resolved: **2026-12-08 14:33**, date raised: 2026-12-07
 - **1.14.173** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.Merge and FEMmodel.MergeCoincidentNodes: parts meshed separately with matching faces become one mesh, with their sets and matrices (#3944)
   - description: Merge adds the mesh of another FEMmodel (nodes, element lists, node, element and surface sets shifted, the surface, the mass and stiffness matrices block-diagonally); MergeCoincidentNodes joins the nodes at the same position (elements, node sets with summed weights, matrices by T^T M T). revision1.15 step RG15.7.12.1, FEMredesign.md S4 item 1.
   - **notes:** FEMmodel.Merge adds the mesh of another FEMmodel (nodes, elements, sets, surface, the matrices block-diagonally) and FEMmodel.MergeCoincidentNodes joins the nodes at the same position, so that parts meshed separately with matching faces become one mesh.

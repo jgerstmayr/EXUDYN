@@ -62,10 +62,10 @@ fem.AddElasticSupportAtNode(nRight, springStiffness=[kJoint,kJoint,kJoint])
 
 #+++++++++++ compute eigenmodes for comparison
 nModes = 8
-fem.ComputeEigenmodes(nModes, excludeRigidBodyModes = 6, useSparseSolver = False)
-exu.Print("eigen freq.=", fem.GetEigenFrequenciesHz()[0:6+nModes].round(4)) #mode 0 is rigid body mode (free rotation)!
-exu.Print("eigen freq. first mode =", fem.GetEigenFrequenciesHz()[1])       #mode1 with supports: 57.6317863976366Hz;  free-free mode6: sparse: 104.63701326020315, dense: 104.63701326063597
-accumulatedError += 1e-2*(fem.GetEigenFrequenciesHz()[1]/57.63178639764625 - 1.)   #check mode (with supports); this is subject to small variations between 32 and 64bit! ==>*1e-2
+fem.ComputeEigenmodes(nModes, excludeRigidBodyModes = 1, useSparseSolver = False) #the rigid body mode: the free rotation
+exu.Print("eigen freq.=", fem.GetEigenFrequenciesHz().round(4))
+exu.Print("eigen freq. first mode =", fem.GetEigenFrequenciesHz()[0])       #first mode with supports: 57.6317863976366Hz;  free-free mode6: sparse: 104.63701326020315, dense: 104.63701326063597
+accumulatedError += 1e-2*(fem.GetEigenFrequenciesHz()[0]/57.63178639764625 - 1.)   #check mode (with supports); this is subject to small variations between 32 and 64bit! ==>*1e-2
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #create generic object for rotor:

@@ -1,0 +1,83 @@
+*Heading
+** blockAssembly: an assembly of three instances of a cube of 6 Tet4, placed by translations and a rotation,
+** its nodes by *Include; a cube of two C3D6 and of two C3D15. Written for abaqusAssemblyImportTest.py
+**
+*Part, name=cell
+*Node
+*Include, input=blockAssemblyNodes.inp
+*Element, type=C3D4, elset=tets
+1, 1, 2, 3, 4
+2, 1, 3, 5, 4
+3, 1, 5, 6, 4
+4, 1, 6, 7, 4
+5, 1, 7, 8, 4
+6, 1, 8, 2, 4
+*Nset, nset=leftFace
+1, 5, 6, 7
+*Elset, elset=all, generate
+1, 6, 1
+*End Part
+**
+*Part, name=wedges
+*Node
+1, 0.0, 0.0, 0.0
+2, 1.0, 0.0, 0.0
+3, 0.0, 1.0, 0.0
+4, 1.0, 1.0, 0.0
+5, 0.0, 0.0, 1.0
+6, 1.0, 0.0, 1.0
+7, 0.0, 1.0, 1.0
+8, 1.0, 1.0, 1.0
+*Element, type=C3D6, elset=wedge6
+1, 1, 2, 4, 5, 6, 8
+2, 1, 4, 3, 5, 8, 7
+*End Part
+**
+*Part, name=wedges15
+*Node
+1, 0.0, 0.0, 0.0
+2, 1.0, 0.0, 0.0
+3, 0.0, 1.0, 0.0
+4, 1.0, 1.0, 0.0
+5, 0.0, 0.0, 1.0
+6, 1.0, 0.0, 1.0
+7, 0.0, 1.0, 1.0
+8, 1.0, 1.0, 1.0
+9, 0.5, 0.0, 0.0
+10, 1.0, 0.5, 0.0
+11, 0.5, 0.5, 0.0
+12, 0.5, 0.0, 1.0
+13, 1.0, 0.5, 1.0
+14, 0.5, 0.5, 1.0
+15, 0.0, 0.0, 0.5
+16, 1.0, 0.0, 0.5
+17, 1.0, 1.0, 0.5
+18, 0.5, 1.0, 0.0
+19, 0.0, 0.5, 0.0
+20, 0.5, 1.0, 1.0
+21, 0.0, 0.5, 1.0
+22, 0.0, 1.0, 0.5
+*Element, type=C3D15, elset=wedge15
+1, 1, 2, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17
+2, 1, 4, 3, 5, 8, 7, 11, 18, 19, 14, 20, 21, 15, 17, 22
+*End Part
+**
+*Assembly, name=Assembly
+*Instance, name=cell-1, part=cell
+*End Instance
+*Instance, name=cell-2, part=cell
+ 1., 0., 0.
+*End Instance
+** cell-3: translated, then rotated by 120 degrees about its diagonal, onto itself
+*Instance, name=cell-3, part=cell
+ 2., 0., 0.
+ 2., 0., 0., 3., 1., 1., 120.
+*End Instance
+*Nset, nset=rightEnd, instance=cell-3
+4, 6, 7, 8
+*Nset, nset=bothLeftFaces
+cell-1.leftFace, cell-2.leftFace
+*Surface, type=ELEMENT, name=rightSurface
+cell-3.4, S3
+cell-3.5, S3
+*End Assembly

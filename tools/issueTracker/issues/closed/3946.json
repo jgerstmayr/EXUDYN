@@ -1,0 +1,16 @@
+{
+  "number": 3946,
+  "title": "ImportFromAbaqusInputFile: assemblies of placed instances, *Include, the wedges C3D6 and C3D15",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "typeName='Assembly' reads all instances of the assembly, each placed by its translation and rotation, their sets named instance.set and the sets of the assembly; typeName='Instance' places the instance and reads the mesh of its part if it has none of its own; *Include, input=... is read in its place; C3D6 and C3D15 become Wedge6 and Wedge15, with their faces in VolumeToSurfaceElements. revision1.15 step RG15.7.10.2.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 14:45",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/importers.py",
+  "releaseNotes": "ImportFromAbaqusInputFile(fileName, typeName='Assembly') reads the meshes of all instances of the assembly, each placed by its translation and rotation, with their sets named instance.set and the sets of the assembly; typeName='Instance' places the instance and reads the mesh of its part if it has none of its own; *Include is read; the wedges C3D6 and C3D15 are imported as Wedge6 and Wedge15 and drawn by their surface.",
+  "resolvedInVersion": "1.14.176"
+}

@@ -3574,3 +3574,57 @@ FEMredesign.md S4, item 1; item 2 (TieSurfaces) became RG15.7.12.2 and waits for
   meshed at once: the matrices to 1e-12 after the node permutation, the eigenfrequencies to 1e-10, the surface without
   the common face; the sets of both parts; Merge without tolerance then MergeCoincidentNodes, the same matrices, the
   weights of a set with both coincident nodes summed; the errors.
+
+### RG15.7.15 — The eigenvalues of the modes for both solvers (2026-12-08, #3935)
+
+- `_SmallestEigenvalues` returns k values and vectors for the dense solver as well (all of `eigh`, then the first k:
+  `subset_by_index` takes another LAPACK driver, whose values differed by 5e-13 and moved three test results).
+- `ComputeEigenmodes` stores `eigVals[kept]` for both solvers; the free modes of `ComputeHurtyCraigBamptonModes`
+  (no interfaces) store those without the rigid body modes, as their modeBasis. The NGsolve functions stored those of
+  the modes already.
+- Test models: abaqusSetsImportTest, femMergeMeshesTest, FEMmaterialArgumentsTest and solidFEMMassStiffnessTest take
+  `GetEigenFrequenciesHz()` without the offset 6; objectGenericODE2Test (a rotor on two supports, one rigid body mode)
+  excludes 1 mode and takes `[0]`. All results unchanged. revisions.md lists the change under what can break a script.
+
+### RG15.7.12.2 — TieSurfaces (2026-12-08, #3945)
+
+Decided by the maintainer: constraint rows in the solves (FEMredesign.md S4, option a); the details are there.
+
+- `_SaddlePointSolve` anchors the rigid body motions of K with springs on three nodes, compensated exactly; tied parts
+  are separate components of K, so `_ComponentAnchors` anchors each component (the same anchors as before for one
+  component).
+- A free tied body is singular at 0 also with the tie rows, so the eigenvalues of the free mesh are computed by
+  shift-invert about sigma = -1e-6 max(diag K)/max(diag M) (the shift of the Campbell diagram, squared);
+  `_SmallestEigenvalues` passes sigma to eigsh, whose OPinv is then the solve of K - sigma M.
+- `ComputeHurtyCraigBamptonModes` with ties takes the path of interfaces of different types for all interface types
+  (RBE2 alone included): one saddle-point factorization of the free coordinates with the rows of the averaging
+  interfaces and of the ties; allBoundaryNodes and noStaticModes raise.
+- `CheckStaticResponse`: the full solution with the ties; its relative error is a norm over all nodes, the slave nodes
+  included, so it differs from that of the mesh meshed at once while the displacements agree.
+- Test model tieSurfacesTest.py (0.46 s): matching faces (4 slave nodes; Tet4 and Tet10) against the block meshed at
+  once - the free eigenvalues, with the left face fixed, HCB with RBE2 and RBE3, the static tip deflection full and
+  by the modes, all to 1e-8; non-matching faces (the second block twice as fine, 9 slave nodes): six rigid body modes,
+  the first four frequencies between those of the coarse and of the fine block (the Kuhn subdivision of the block mesh
+  is nested, the tied space lies between both), C Phi = 0 for the eigenmodes and the HCB modes; save and load; the
+  errors.
+
+### RG15.7.10.2 — Abaqus assemblies, *Include, wedges (2026-12-08, #3946)
+
+FEMredesign.md S1; the details are there.
+
+- The reader works on meshes (key prefix, name prefix, keywords, placement) and on the keywords of the assembly
+  with the prefix of their `instance=`: one pass for the nodes and elements, one for the sets. The labels and set
+  names are keys `prefix + label`; in a single part or instance the prefix of the instances read is stripped from
+  `instance.label` of the assembly, as before. The options of the keywords are no longer changed while reading (an
+  instance of a part shares its keywords with the other instances of it).
+- The placement: translation first, then the rotation about the axis through a and b (Abaqus, *INSTANCE).
+- `VolumeToSurfaceElements`: `_OutwardFaces` orients the faces of each type from the volume of its corners (C3D6:
+  nodes 0, 1, 2, 3 as a tetrahedron); the faces of all Abaqus types point inward of a positive element.
+- Test data written by a script (blockAssembly.inp, blockAssemblyNodes.inp): the cube of 6 Tet4 of
+  CreateTetrahedralBlockMesh three times, at x=0, 1 and 2; the third rotated by 120 degrees about its diagonal, which
+  maps the six tetrahedra of the cube onto each other, so that the merged assembly is the block of 3 cells meshed at
+  once (eigenfrequencies to 1e-10) while every node of the third cube moves; a cube of two C3D6 and of two C3D15,
+  whose 12 surface triangles have the area normals summing to 0 and the volume 1 by the divergence theorem.
+- Sample files searched (network announced): meshio's tests/meshes/abaqus (MIT; CAX4P, S3, CPS3, B31 - no solids,
+  wInclude_main.inp the *Include of a beam), CalculiX-Examples (MIT; solve files that *INCLUDE meshes cgx writes at
+  run time). Downloaded to tmp/abaqusSamples (untracked) for the maintainer; none added to the repository.

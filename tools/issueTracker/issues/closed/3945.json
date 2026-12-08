@@ -1,0 +1,16 @@
+{
+  "number": 3945,
+  "title": "FEMmodel.TieSurfaces: surface ties of non-matching meshes as constraints in the modes and the static check",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Parts meshed separately whose faces do not match are tied: each slave node follows the master face it lies on (linear Tet4, quadratic Tet10 faces). The tie is stored as constraint rows in FEMmodel.ties, which ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes, ComputeHurtyCraigBamptonModes (RBE2, RBE3, FlexibleIE, PolynomialIE, in the saddle-point solve of interfaces of different types) and CheckStaticResponse add to their sparse solves; the matrices stay those of the separate parts (FEMredesign.md S4, option a). revision1.15 step RG15.7.12.2.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 14:33",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/mesh.py",
+  "releaseNotes": "FEMmodel.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance) ties the nodes of a slave surface to the faces of a master surface (Tet4, Tet10) of parts meshed separately whose faces do not match; ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes, ComputeHurtyCraigBamptonModes and CheckStaticResponse add the ties as constraints to their sparse solves; the ties are saved with the FEMmodel.",
+  "resolvedInVersion": "1.14.175"
+}

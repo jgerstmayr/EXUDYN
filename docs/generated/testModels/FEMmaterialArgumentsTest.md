@@ -91,14 +91,14 @@ Raises(lambda: FEMmodel().ImportMeshFromNGsolve(mesh, material=MaterialSolidNeoH
 
 #the stress modes: the material item against KirchhoffMaterial, in Python and with NGsolve
 fem.ComputeEigenmodes(4, excludeRigidBodyModes=6, useSparseSolver=False)
-f = np.sort(fem.GetEigenFrequenciesHz())[6:8]
+f = fem.GetEigenFrequenciesHz()[:2]
 exu.Print('the first eigenfrequencies in Hz:', f)
 #the same box as a block mesh: the values of the result, independent of the version of NGsolve
 femBlock = FEMmodel()
 femBlock.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[5, 2, 1])
 femBlock.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(**steel))
 femBlock.ComputeEigenmodes(4, excludeRigidBodyModes=6, useSparseSolver=False)
-fBlock = np.sort(femBlock.GetEigenFrequenciesHz())[6:8]
+fBlock = femBlock.GetEigenFrequenciesHz()[:2]
 exu.Print('the first eigenfrequencies of the block mesh in Hz:', fBlock)
 Check(np.max(np.abs(f - fBlock)/fBlock) < 0.2, 'the eigenfrequencies of the NGsolve mesh against the block mesh')
 fem.ComputePostProcessingModes(material=KirchhoffMaterial(steel['youngsModulus'], steel['poissonsRatio'], steel['density']))

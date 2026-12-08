@@ -64,7 +64,7 @@ Check(np.allclose(fem.GetMassMatrix(sparse=False), M[np.ix_(coordinates, coordin
 frequencies = []
 for mesh in [whole, fem]:
     mesh.ComputeEigenmodes(4, excludeRigidBodyModes=6, useSparseSolver=False)
-    frequencies.append(mesh.GetEigenFrequenciesHz()[6:10])
+    frequencies.append(mesh.GetEigenFrequenciesHz())
 exu.Print('femMergeMeshesTest: eigenfrequencies (Hz)', frequencies[1])
 Check(np.allclose(frequencies[0], frequencies[1], rtol=1e-10), 'the eigenfrequencies of the merged mesh')
 Check(len(fem.surface[0]['Trigs']) == len(whole.surface[0]['Trigs']), 'the surface without the common face')

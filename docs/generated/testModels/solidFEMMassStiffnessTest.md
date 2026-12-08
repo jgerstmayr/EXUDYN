@@ -74,10 +74,10 @@ for meshOrder in ([1, 2] if ngs is not None else []):
 
     #the eigenfrequencies of the free body
     fem.ComputeEigenmodes(nModes, excludeRigidBodyModes=6, useSparseSolver=False)
-    f = np.sort(fem.GetEigenFrequenciesHz())[6:6 + nModes] #the dense solver stores all
+    f = fem.GetEigenFrequenciesHz()
     (fem.massMatrix, fem.stiffnessMatrix) = (Mng, Kng)
     fem.ComputeEigenmodes(nModes, excludeRigidBodyModes=6, useSparseSolver=False)
-    fng = np.sort(fem.GetEigenFrequenciesHz())[6:6 + nModes]
+    fng = fem.GetEigenFrequenciesHz()
     exu.Print('  eigenfrequencies in Hz:', np.round(f, 3))
     Check(np.max(np.abs(f - fng)/fng) < 1e-10, 'the eigenfrequencies of meshOrder ' + str(meshOrder))
 
@@ -107,7 +107,7 @@ for meshOrder in [1, 2]:
     fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[5, 2, 1], meshOrder=meshOrder)
     fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(**steel))
     fem.ComputeEigenmodes(nModes, excludeRigidBodyModes=6, useSparseSolver=False)
-    f = np.sort(fem.GetEigenFrequenciesHz())[6:6 + nModes]
+    f = fem.GetEigenFrequenciesHz()
     exu.Print('block mesh, meshOrder', meshOrder, ': eigenfrequencies in Hz:', np.round(f, 3))
     result += f[0]/1000
 

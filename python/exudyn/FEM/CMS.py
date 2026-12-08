@@ -793,6 +793,30 @@ def _AnchorCoordinates(positions):
     third = int(np.argmax(np.sum(np.cross(r, axis)**2, axis=1))) #the farthest from the line
     return [3*node + i for node in (first, second, third) for i in range(3)]
 
+def _ComponentAnchors(K, positions):
+    """the anchor coordinates of _SaddlePointSolve for a mesh of parts that only constraints join, as the parts of
+    TieSurfaces: those of _AnchorCoordinates in each connected component of the nodes in K"""
+    from scipy import sparse
+    from scipy.sparse.csgraph import connected_components
+    n = K.shape[0]
+    P = sparse.csr_matrix((np.ones(n), (np.arange(n), np.arange(n)//3)), shape=(n, n//3)) #the coordinates to their nodes
+    (count, labels) = connected_components(P.T @ abs(sparse.csr_matrix(K)) @ P, directed=False)
+    anchors = []
+    for component in range(count):
+        nodes = np.nonzero(labels == component)[0]
+        anchors += sorted({3*int(nodes[i//3]) + i % 3 for i in _AnchorCoordinates(positions[nodes])})
+    return anchors
+
+def _TiedEigenmodes(K, M, C, positions, k, shifted):
+    """the k smallest eigenvalues and the eigenvectors of K x = lambda M x with the constraints C x = 0 of ties, of one
+    factorization of the saddle-point matrix of K - sigma M; shifted: sigma on the negative axis, for a free mesh, whose
+    K is singular by the rigid body motions also with the constraints"""
+    from .linearAlgebra import _SaddlePointSolve, _SmallestEigenvalues
+    stiffness = np.max(np.abs(K.diagonal()))
+    sigma = -1e-6*stiffness/np.max(np.abs(M.diagonal())) if shifted else 0. #(1e-3 of the frequency of a node)^2
+    solve = _SaddlePointSolve((K - sigma*M).tocsr(), stiffness*C, _ComponentAnchors(K, positions)) #rows scaled as K
+    return _SmallestEigenvalues(K, M, k, solve=solve, constraints=C.shape[0], sigma=sigma)
+
 def _InterfaceConstraintMatrix(indices, boundaryNodesList, weightsList, centers, nodesPos, interfaces,
                                secondMomentWeighting, FirstColumn, nColumns, where):
     """the sparse constraint rows C of the averaging interfaces of the given indices (RBE3, FlexibleIE), on nColumns
@@ -881,12 +905,13 @@ def _ConstrainedInterfaceModes(K, M, DOFb, DOFi, boundaryNodeIndex, boundaryNode
     return [modeBasis, eigVals]
 
 def _MixedInterfaceModes(K, M, types, boundaryNodesList, weightsList, centers, nodesPos, interfaces, nEigenModes,
-                         excludeRigidBodyMotion, secondMomentWeighting, timer, where):
+                         excludeRigidBodyMotion, secondMomentWeighting, timer, where, ties=None):
     """the modes of interfaces of different types: the coordinates of the nodes of the rigid interfaces (RBE2,
     PolynomialIE) are prescribed, by the rigid motion and the fields of one interface in its static modes and zero in
     all other modes; the averaging interfaces (RBE3, FlexibleIE) are constraint rows C on the other coordinates; one
     factorization of the saddle-point matrix [[Kff, C^T], [C, 0]] of the other coordinates gives the static modes of
-    both kinds and the eigenmodes with the rigid interfaces fixed and C x = 0"""
+    both kinds and the eigenmodes with the rigid interfaces fixed and C x = 0; the constraint rows of ties (on all
+    coordinates) join C, their part on the rigid interfaces prescribed"""
     from .linearAlgebra import _SaddlePointSolve, _SmallestEigenvalues
     n = M.shape[0]
     rigid = [kind in (HCBstaticModeSelection.RBE2, HCBstaticModeSelection.PolynomialIE) for kind in types]
@@ -898,12 +923,25 @@ def _MixedInterfaceModes(K, M, types, boundaryNodesList, weightsList, centers, n
     [C, rowsList, unitValues] = _InterfaceConstraintMatrix(averaging, boundaryNodesList, weightsList, centers, nodesPos,
                                                            interfaces, secondMomentWeighting,
                                                            lambda node: column[3*node], len(DOFf), where)
-    rowsC = C.shape[0]
     Kff = K[DOFf, :][:, DOFf]
     Kfr = K[DOFf, :][:, DOFr]
     scale = np.max(np.abs(Kff.diagonal()))/np.max(np.abs(C.data)) if C.nnz else 1. #as in _ConstrainedInterfaceModes
+    rowsAveraging = C.shape[0]
+    scaledC = scale*C
+    tieR = np.zeros((0, len(DOFr)))
+    if ties is not None: #the rows with coordinates in DOFf; the others hold between the rigid interfaces only
+        from scipy import sparse
+        tieF = ties[:, DOFf].tocsr()
+        tieF.eliminate_zeros()
+        kept = np.diff(tieF.indptr) > 0
+        tieScale = np.max(np.abs(Kff.diagonal()))
+        tieF = tieScale*tieF[kept]
+        tieR = tieScale*ties[:, DOFr].tocsr()[kept]
+        scaledC = sparse.vstack([scaledC, tieF]).tocsr()
+    rowsC = scaledC.shape[0]
     timer.Start('factorize the saddle-point matrix')
-    solve = _SaddlePointSolve(Kff, scale*C, _AnchorCoordinates(nodesPos[DOFf[0::3]//3]))
+    anchors = _AnchorCoordinates(nodesPos[DOFf[0::3]//3]) if ties is None else _ComponentAnchors(Kff, nodesPos[DOFf[0::3]//3])
+    solve = _SaddlePointSolve(Kff, scaledC, anchors)
     timer.Stop()
 
     timer.Start('static modes')
@@ -922,7 +960,7 @@ def _MixedInterfaceModes(K, M, types, boundaryNodesList, weightsList, centers, n
                 uR[rowR:rowR + T.shape[0]] = T
                 modes = np.zeros((n, T.shape[1]))
                 modes[DOFr] = uR
-                modes[DOFf] = solve(np.vstack((-(Kfr @ uR), np.zeros((rowsC, T.shape[1])))))[:len(DOFf)]
+                modes[DOFf] = solve(np.vstack((-(Kfr @ uR), np.zeros((rowsAveraging, T.shape[1])), -(tieR @ uR))))[:len(DOFf)]
             rowR += 3*len(nodes)
         else:
             modes = np.zeros((n, unitValues[averaging.index(k)].shape[0] - 6*int(withoutRigidMotion)))
@@ -1179,10 +1217,10 @@ class _CMSMixin:
         Args:
             nEigenModes: prescribe the number of modes to be computed; total computed modes are  (nEigenModes+excludeRigidBodyModes), but only nEigenModes with smallest absolute eigenvalues are considered and stored
             excludeRigidBodyModes: if rigid body modes are expected (in case of free-free modes), then this number specifies the number of eigenmodes to be excluded in the stored basis (usually 6 modes in 3D)
-            useSparseSolver: for larger systems, the sparse solver needs to be used, which iteratively solves the problem (ARPACK, from a fixed start vector, so the results repeat)
+            useSparseSolver: for larger systems, the sparse solver needs to be used, which iteratively solves the problem (ARPACK, from a fixed start vector, so the results repeat); the ties of TieSurfaces need the sparse solver, which adds them as constraints
 
         Returns:
-            eigenmodes are stored internally in FEMmodel as 'modeBasis' and abs(eigenvalues) as 'eigenValues': those of these modes for the sparse solver, all for the dense one
+            eigenmodes are stored internally in FEMmodel as 'modeBasis' and the abs(eigenvalues) of these modes as 'eigenValues', for both solvers
 
         Note:
             for NGsolve / Netgen meshes, see the according ComputeEigenmodesNGsolve function, which is usually much faster
@@ -1190,10 +1228,15 @@ class _CMSMixin:
         from .linearAlgebra import _SmallestEigenvalues
         K = self.GetStiffnessMatrix(sparse=useSparseSolver)
         M = self.GetMassMatrix(sparse=useSparseSolver)
-        [eigVals, eigVecs] = _SmallestEigenvalues(K, M, nEigenModes + excludeRigidBodyModes)
+        ties = self._TieRows(np.arange(K.shape[0]), 'FEMmodel.ComputeEigenmodes', useSparseSolver)
+        if ties is None:
+            [eigVals, eigVecs] = _SmallestEigenvalues(K, M, nEigenModes + excludeRigidBodyModes)
+        else:
+            [eigVals, eigVecs] = _TiedEigenmodes(K, M, ties, self._NodePositions('ComputeEigenmodes'),
+                                                 nEigenModes + excludeRigidBodyModes, shifted=True)
         kept = slice(excludeRigidBodyModes, excludeRigidBodyModes + nEigenModes)
         self.modeBasis = {'matrix':eigVecs[:, kept], 'type':'NormalModes'}
-        self.eigenValues = eigVals[kept] if useSparseSolver else eigVals
+        self.eigenValues = eigVals[kept]
 
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeEigenmodesWithBoundaryNodes(self, boundaryNodes, nEigenModes, useSparseSolver=True):
@@ -1202,7 +1245,7 @@ class _CMSMixin:
         Args:
             boundaryNodes: a list of boundary node indices, refering to 'Position' type nodes in FEMmodel; all coordinates of these nodes are fixed for the computation of the modes; if empty, the modes of the free mesh
             nEigenModes: prescribe the number of modes to be computed; only nEigenModes with smallest abs(eigenvalues) are considered and stored
-            useSparseSolver: for larger systems, the sparse solver needs to be used, which iteratively solves the problem (ARPACK, from a fixed start vector, so the results repeat)
+            useSparseSolver: for larger systems, the sparse solver needs to be used, which iteratively solves the problem (ARPACK, from a fixed start vector, so the results repeat); the ties of TieSurfaces need the sparse solver
 
         Returns:
             eigenmodes are stored internally in FEMmodel as 'modeBasis' (zero at the boundary nodes) and the abs(eigenvalues) of these modes as 'eigenValues'
@@ -1215,7 +1258,13 @@ class _CMSMixin:
         M = self.GetMassMatrix(sparse=useSparseSolver)
         DOFb = np.sort(np.array([3*int(node) + i for node in boundaryNodes for i in range(3)]))
         DOFi = np.delete(np.arange(M.shape[0]), DOFb)
-        [eigVals, eigVecs] = _SmallestEigenvalues(_SubMatrix(K, DOFi, DOFi), _SubMatrix(M, DOFi, DOFi), nEigenModes)
+        ties = self._TieRows(DOFi, 'FEMmodel.ComputeEigenmodesWithBoundaryNodes', useSparseSolver)
+        if ties is None:
+            [eigVals, eigVecs] = _SmallestEigenvalues(_SubMatrix(K, DOFi, DOFi), _SubMatrix(M, DOFi, DOFi), nEigenModes)
+        else:
+            [eigVals, eigVecs] = _TiedEigenmodes(_SubMatrix(K, DOFi, DOFi), _SubMatrix(M, DOFi, DOFi), ties,
+                                                 self._NodePositions('ComputeEigenmodesWithBoundaryNodes')[DOFi[0::3]//3],
+                                                 nEigenModes, shifted=False)
         modeBasis = np.zeros((M.shape[0], nEigenModes))
         modeBasis[DOFi, :] = eigVecs[:, :nEigenModes]
         self.modeBasis = {'matrix':modeBasis, 'type':'NormalModes'}
@@ -1237,7 +1286,7 @@ class _CMSMixin:
         Args:
             interfaces: [interface0, interface1, ...] the interfaces, each a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created: a list of node numbers, whose nodes are weighted equally, or a dict with 'nodes' and 'weights', e.g. of GetInterface(nodeList, weights), the weights normalized to the sum 1; a dict may carry its own 'type', a HCBstaticModeSelection RBE2, RBE3, FlexibleIE or PolynomialIE or its name, which replaces computationMode for this interface, to mix rigid and averaging interfaces in one basis; with RBE3 and FlexibleIE, interfaces may share nodes, whose displacements then enter the averages of each of them; the rigid interfaces of RBE2, PolynomialIE and allBoundaryNodes may not (a ValueError names the interfaces and nodes); the nodes of an interface must not lie on a line or at one point, which leaves its rotation undetermined (a ValueError; the first interface of RBE2 and PolynomialIE without its rigid motion may)
             nEigenModes: number of eigen modes in addition to static modes (may be zero for RBE2/RBE3 computationMode); eigen modes are computed for the case where all rigid body motions at boundaries are fixed; only smallest nEigenModes absolute eigenvalues are considered
-            useSparseSolver: for more than approx.~500 nodes, it is recommended to use the sparse solver; dense mode not available for RBE3
+            useSparseSolver: for more than approx.~500 nodes, it is recommended to use the sparse solver; dense mode not available for RBE3 and for the ties of TieSurfaces, which join the constraints of interfaces of different types (with RBE2, RBE3, FlexibleIE or PolynomialIE)
             computationMode: see class HCBstaticModeSelection for available modes; select RBE2 / RBE3 as standard, which is both efficient and accurate and which uses rigid-body-interfaces (6 independent modes) per boundary; RBE3 and FlexibleIE solve one sparse saddle-point system of the stiffness matrix and the constraint rows of the interfaces, whose factorization serves the static modes and the eigenmodes; the type of the interfaces without a 'type' of their own; with interfaces of different types, the nodes of the RBE2 and PolynomialIE interfaces are prescribed (by their rigid motion and fields in their static modes, fixed in all other modes) and the RBE3 and FlexibleIE interfaces are constraints on the other coordinates, in one sparse saddle-point system
             excludeRigidBodyMotion: if True (recommended), the first set of boundary modes is eliminated, which defines the reference conditions for the FFRF object
             RBE3secondMomentOfAreaWeighting: if True, the weighting of RBE3 boundaries is done according to second moment of area; if False, the more conventional (but less appropriate) quadratic distance to reference point weighting is used
@@ -1248,7 +1297,7 @@ class _CMSMixin:
                 given as a dict of GetInterface brings its own fields
 
         Returns:
-            stores computed modes in self.modeBasis and abs(eigenvalues) in self.eigenValues (those of the eigenmodes for the sparse solver, all for the dense one); for FlexibleIE and PolynomialIE
+            stores computed modes in self.modeBasis and the abs(eigenvalues) of its eigenmodes in self.eigenValues; for FlexibleIE and PolynomialIE
             the interfaces of GetInterface in self.interfaces (for interfaces of different types all of them, each with its 'type' as a name), the static modes of each interface ordered as its rows of
             'projector', the rigid motion and then the fields (without the rigid motion of the first interface if
             excludeRigidBodyMotion)
@@ -1273,6 +1322,15 @@ class _CMSMixin:
             computationMode = types[0]
         fieldTypes = (HCBstaticModeSelection.FlexibleIE, HCBstaticModeSelection.PolynomialIE)
         constrained = computationMode in (HCBstaticModeSelection.RBE3, HCBstaticModeSelection.FlexibleIE)
+        ties = None
+        if self.ties: #the constraint rows of the ties join those of the averaging interfaces, as for interfaces of different types
+            if not useSparseSolver:
+                raise ValueError(where + ': the ties of TieSurfaces need useSparseSolver=True')
+            if not all(kind in (HCBstaticModeSelection.RBE2, HCBstaticModeSelection.RBE3, HCBstaticModeSelection.FlexibleIE,
+                                HCBstaticModeSelection.PolynomialIE) for kind in types):
+                raise ValueError(where + ': the ties of TieSurfaces need interfaces of type RBE2, RBE3, FlexibleIE or PolynomialIE')
+            ties = self._TieConstraintMatrix()
+            mixed = True
         if not useSparseSolver and (constrained or mixed): #not recommended for more than 2000 nodes (6000 DOF)
             raise ValueError(where + ': RBE3, FlexibleIE and interfaces of different types only available in sparse mode')
         K = self.GetStiffnessMatrix(sparse=useSparseSolver)
@@ -1314,9 +1372,12 @@ class _CMSMixin:
 
         if len(boundaryNodesList) == 0: #the free modes, without the rigid body modes
             nRB = int(excludeRigidBodyMotion)*(6 if numberOfRigidBodyModes is None else numberOfRigidBodyModes)
-            [eigVals, eigVecs] = _SmallestEigenvalues(K, M, nEigenModes)
+            if ties is None:
+                [eigVals, eigVecs] = _SmallestEigenvalues(K, M, nEigenModes)
+            else:
+                [eigVals, eigVecs] = _TiedEigenmodes(K, M, ties, self._NodePositions(where), nEigenModes, shifted=True)
             self.modeBasis = {'matrix':eigVecs[:, nRB:nEigenModes], 'type':'NormalModes'}
-            self.eigenValues = eigVals
+            self.eigenValues = eigVals[nRB:nEigenModes]
             return
 
         if 'Position' not in self.nodes or len(self.nodes) != 1:
@@ -1348,7 +1409,7 @@ class _CMSMixin:
 
         if mixed:
             [modeBasis, eigVals] = _MixedInterfaceModes(K, M, types, boundaryNodesList, BNWlist, centers, nodesPos, self.interfaces,
-                                                        nEigenModes, excludeRigidBodyMotion, RBE3secondMomentOfAreaWeighting, timer, where)
+                                                        nEigenModes, excludeRigidBodyMotion, RBE3secondMomentOfAreaWeighting, timer, where, ties)
         elif constrained:
             [modeBasis, eigVals] = _ConstrainedInterfaceModes(K, M, DOFb, DOFi, boundaryNodeIndex, boundaryNodesList, BNWlist,
                                                              centers, nodesPos, self.interfaces, nEigenModes, excludeRigidBodyMotion,
@@ -1436,7 +1497,7 @@ class _CMSMixin:
         Args:
             forces: the nodal forces, n values (the coordinates, x, y, z per node)
             fixedNodes: the mesh nodes held in all directions; they must hold the mesh statically
-            useSparseSolver: True: the sparse factorization; False: dense
+            useSparseSolver: True: the sparse factorization; False: dense; the ties of TieSurfaces need the sparse one
 
         Returns:
             :dict: 'full' and 'reduced', the displacements (n values, zero at the fixed nodes), and 'relativeError',
@@ -1455,7 +1516,13 @@ class _CMSMixin:
         K = self.GetStiffnessMatrix(sparse=useSparseSolver)
         Kii = _SubMatrix(K, DOFi, DOFi)
         full = np.zeros(n)
-        if useSparseSolver:
+        ties = self._TieRows(DOFi, where, useSparseSolver)
+        if ties is not None:
+            from .linearAlgebra import _SaddlePointSolve
+            solve = _SaddlePointSolve(Kii, np.max(np.abs(Kii.diagonal()))*ties,
+                                      _ComponentAnchors(Kii, self._NodePositions('CheckStaticResponse')[DOFi[0::3]//3]))
+            full[DOFi] = solve(np.concatenate((forces[DOFi], np.zeros(ties.shape[0]))))[:len(DOFi)]
+        elif useSparseSolver:
             from .linearAlgebra import _Factorize
             full[DOFi] = _Factorize(Kii, symmetric=True)(forces[DOFi])
         else:
@@ -1468,6 +1535,17 @@ class _CMSMixin:
         norm = cMath.norm(full)
         return {'full': full, 'reduced': reduced,
                 'relativeError': cMath.norm(reduced - full)/norm if norm > 0 else cMath.norm(reduced)}
+
+    def _TieRows(self, columns, where, useSparseSolver=True):
+        """the constraint rows of the ties of TieSurfaces on the coordinates columns (the others fixed), without the rows
+        that are zero on them; None if the mesh has no ties"""
+        if not self.ties:
+            return None
+        if not useSparseSolver:
+            raise ValueError(where + ': the ties of TieSurfaces need useSparseSolver=True')
+        C = self._TieConstraintMatrix()[:, columns].tocsr()
+        C.eliminate_zeros()
+        return C[np.diff(C.indptr) > 0]
 
     def _ModeBasisMatrix(self, functionName):
         """the matrix of modeBasis, with the message of functionName if there is none"""
@@ -1563,6 +1641,8 @@ class _CMSMixin:
             Hz; for the whirl, damping and tracking information use exudyn.analysis.ComputeCampbellDiagramFromMatrices
         """
         from exudyn.analysis.rotordynamics import ComputeCampbellDiagramFromMatrices
+        if self.ties:
+            raise ValueError('FEMmodel.ComputeCampbellDiagram: the mesh has ties of TieSurfaces, which the matrices do not contain')
         if self.NumberOfCoordinates() > 1000 and not useSparseSolver:
             exu.diagnostics.Warn('FEM.denseSolver', 'ComputeCampbellDiagram(...): system has more than 1000 coordinates, set useSparseSolver=True')
             if self.NumberOfCoordinates() > 5000:

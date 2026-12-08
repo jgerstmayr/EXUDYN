@@ -170,6 +170,11 @@ The development versions after 1.14.6, which lead to 1.15.
   `SC.renderer.Detach` and `MatrixContainer.SetWithSparseMatrixCSR` give their `DeprecationWarning`; `localPosition` of
   `MarkerBodyRigid` and `MarkerKinematicTreeRigid` is deprecated (removed in 2031) and warns: use
   `localHT=exu.HT(translation=p)`; `MarkerRotationMode.Standard` warns on `MarkerSuperElementInterface` as well.
+- **`FEMmodel.eigenValues` holds the eigenvalues of the computed modes, also with the dense solver** (#3935):
+  `ComputeEigenmodes(nModes, excludeRigidBodyModes=6, useSparseSolver=False)` stores the `nModes` eigenvalues of the
+  modes in `modeBasis`, as the sparse solver does, and no longer all eigenvalues of the mesh; `GetEigenFrequenciesHz()[0]`
+  is the first elastic frequency then, where a script took `[6]` before. The free modes of
+  `ComputeHurtyCraigBamptonModes` (no interfaces) store those of their modes without the rigid body modes.
 - **`exudyn.FEM.FEMmodel` takes the place of `FEMinterface`** (#3929): the same data, files and functions, with one
   argument list per function. `ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, ...)` takes the interfaces as
   node lists or as the dicts of `fem.GetInterface(nodes, weights)` - `interfaces=[fem.GetInterface(n, w) for (n, w) in
@@ -317,6 +322,17 @@ The development versions after 1.14.6, which lead to 1.15.
   the labels 1, 2, ... before; it replaces the elements of the `FEMmodel` instead of appending to them, and reads a
   part by its `name`, the first one only if no part has that name
   ([abaqusSetsImportTest.py](../../python/TestModels/abaqusSetsImportTest.py)).
+- **Abaqus assemblies** (#3946): `ImportFromAbaqusInputFile(fileName, typeName='Assembly')` reads the meshes of all
+  instances of the assembly, each placed by its translation and rotation, their sets named `instance.set`, and the
+  sets of the assembly; `MergeCoincidentNodes` or `TieSurfaces` join them. The files of `*Include` are read, and the
+  wedges C3D6 and C3D15 are imported as `Wedge6` and `Wedge15` and drawn by their surface
+  ([abaqusAssemblyImportTest.py](../../python/TestModels/abaqusAssemblyImportTest.py)). `typeName='Instance'` places
+  the instance by its transformation, which it ignored before, and reads the mesh of its part if the instance has
+  none of its own.
+- **Surface ties** (#3945): `FEMmodel.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)` ties the nodes of
+  a slave surface to the faces of a master surface of a mesh whose parts do not match at their common face; the
+  eigenmodes, the Hurty-Craig-Bampton modes and `CheckStaticResponse` fulfill the ties
+  ([tieSurfacesTest.py](../../python/TestModels/tieSurfacesTest.py)).
 - **Merged meshes** (#3944): `FEMmodel.Merge` adds the mesh of another `FEMmodel` (nodes, elements, sets,
   surface, the matrices block-diagonally) and `FEMmodel.MergeCoincidentNodes` joins the nodes at the same position,
   so that parts meshed separately with matching faces become one mesh

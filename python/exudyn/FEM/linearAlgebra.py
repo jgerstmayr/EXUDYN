@@ -64,7 +64,7 @@ def _SaddlePointSolve(K, C, anchors):
         return np.concatenate([y - Z @ mu, mu[:m]])
     return Solve
 
-def _SmallestEigenvalues(K, M, k, solve=None, constraints=0):
+def _SmallestEigenvalues(K, M, k, solve=None, constraints=0, sigma=0.):
     """the k smallest eigenvalues and the eigenvectors of K x = lambda M x, the eigenvectors normalized with M
 
     Args:
@@ -75,16 +75,17 @@ def _SmallestEigenvalues(K, M, k, solve=None, constraints=0):
             serves again; with constraints the solve of the saddle-point matrix [[K, C^T], [C, 0]]
         constraints: the number of rows of C: the eigenvectors then fulfill C x = 0, the eigenvalues are those of
             K and M restricted to the null space of C
+        sigma: sparse only: the shift of shift-invert, the eigenvalues nearest to it; solve is then the one of K - sigma M
 
     Returns:
-        [eigenvalues, eigenvectors], k values (abs; ascending before abs) and n x k vectors; dense: all n values and vectors
+        [eigenvalues, eigenvectors], k values (abs; ascending before abs) and n x k vectors, for both solvers
     """
     if not _IsSparse(K):
         if constraints:
             raise ValueError('FEMmodel: the eigenvalues with constraints need sparse matrices')
         from scipy.linalg import eigh
-        [values, vectors] = eigh(K, M)
-        return [np.abs(values), vectors]
+        [values, vectors] = eigh(K, M) #all, as subset_by_index takes another LAPACK driver, whose values differ by 1e-13
+        return [np.abs(values[:k]), vectors[:, :k]]
 
     from scipy.sparse.linalg import eigsh, LinearOperator
     n = K.shape[0]
@@ -99,5 +100,5 @@ def _SmallestEigenvalues(K, M, k, solve=None, constraints=0):
         OPinv = None if solve is None else LinearOperator((n, n), matvec=lambda v: solve(np.ravel(v)), dtype=float)
         v0 = _ArpackStartVector(n)
     #"LM" (largest magnitude) of the shift-inverted problem about sigma=0: the smallest eigenvalues, also zero ones
-    [values, vectors] = eigsh(A=K, k=k, M=M, v0=v0, which='LM', sigma=0, mode='normal', OPinv=OPinv) #ascending
+    [values, vectors] = eigsh(A=K, k=k, M=M, v0=v0, which='LM', sigma=sigma, mode='normal', OPinv=OPinv) #ascending
     return [np.abs(values), vectors]

@@ -413,6 +413,8 @@ def TestExamplesReferenceSolution():
         'femModalToolsTest.py':0.13280689859463846, #new 2026-12-08: the modal tools of the FEMmodel, modal damping of the reduced body, the Campbell diagram dense and sparse (#3941)
         'abaqusSetsImportTest.py':2.6209525670339886, #new 2026-12-08: the Abaqus import of several element blocks and types, node, element and surface sets of the part and of the assembly, against CreateTetrahedralBlockMesh (#3943)
         'femMergeMeshesTest.py':2.6209525670339917, #new 2026-12-08: two blocks merged by FEMmodel.Merge and MergeCoincidentNodes against the block meshed at once (#3944)
+        'tieSurfacesTest.py':2.203009135669261, #new 2026-12-08: FEMmodel.TieSurfaces, matching and non-matching blocks tied, the modes and the static response (#3945)
+        'abaqusAssemblyImportTest.py':3.7427648842546333, #new 2026-12-08: an Abaqus assembly of placed instances by *Include, merged against the block meshed at once; wedges C3D6, C3D15 (#3946)
         'flexibleRotorSteadyMotionTest.py':1.2544500692291893, #new 2026-12-08: the steady motion of a spinning reduced body against the analytic stretch, the Campbell diagram about it (#3942)
         'femInterfaceLegacyTest.py':58.58775788668843, #new 2026-12-07: the deprecated FEMinterface gives the results of FEMmodel with the earlier names and arguments, warns once and is counted (#3929)
         'libraryDeprecationTest.py':4, #new 2026-10-03: a deprecated function and argument of the Python library warn once per session at the user's line and are counted (#2807)

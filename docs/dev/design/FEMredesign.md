@@ -260,7 +260,7 @@ eigenvalues were 1e-10 off and the static modes of before fulfilled their constr
 code of before: 441 interface nodes 0.3 s and 0.01 GB against 6.7 s and 1.0 GB, 1681 nodes 2.0 s against out of
 memory. RBE2: one factorization of Kii for the static modes and the eigenmodes. The function is split into
 `_InterfaceNodesAndWeights`, `_CheckInterfaceRotation`, `_RigidInterfaceMapping`, `_InterfaceConstraintRows`,
-`_FixedBoundaryModes` and `_ConstrainedInterfaceModes`. The dense solver keeps storing all eigenvalues (#3935).
+`_FixedBoundaryModes` and `_ConstrainedInterfaceModes`. The dense solver kept storing all eigenvalues until #3935.
 
 P2 built 2026-12-07 (#3938): `_InterfaceTypes` reads the `'type'` of each dict (a member or its name, else
 `computationMode`); one type for all takes the code of that type, unchanged. Different types go to
@@ -411,8 +411,8 @@ space of their rows); modal damping as `dampingRatios` of `AddObjectFFRFreducedO
 negative real axis (ARPACK did not converge at speed 0 on the Jordan blocks of a free mesh), one frequency per
 eigenvalue pair (the distinct values merged equal frequencies, the rows differed in length), dense and sparse agree to
 1e-6; the analytic check is the whirl of the free translations at the speed. Mode tracking by `TrackModes` comes with
-decision 8 (RG13.18.5.4), when the function calls `exudyn.analysis.ComputeCampbellDiagram`. The eigenvalues of the
-dense solver (#3935) wait for a decision (RG15.7.15).
+decision 8 (RG13.18.5.4), when the function calls `exudyn.analysis.ComputeCampbellDiagram`. The eigenvalues are those of
+the computed modes for both solvers (#3935, RG15.7.15).
 
 ### L10. Conventions and aliases (merged into L0)
 
@@ -456,6 +456,16 @@ the order of the file), labels of any order mapped, `*Nset`/`*Elset` with `gener
 `GetSolidElementFaces` and of `VolumeToSurfaceElements` for hexahedra), the sets and surfaces of the assembly that
 refer to the instance; internal sets only through the surfaces.
 
+Built 2026-12-08 (#3946): instances, *Include and the wedges. `typeName='Assembly'` reads every `*Instance` in the
+order of the file - its own mesh, else that of its part - with the keys `instance.label` and `instance.set` (the
+names as in Abaqus), placed by `_AbaqusInstancePositions` (the translation of the first data line, then the rotation
+of the second about the axis from a to b, in degrees, as Abaqus applies them); the sets of the assembly by their
+`instance=` or by `instance.name` in the data. The instances are not joined (`MergeCoincidentNodes`, `TieSurfaces`).
+`typeName='Instance'` is placed as well. `_AbaqusKeywords` puts the keywords of the file of `*Include` (relative to
+the including file) in its place, their lines named `file:line`. C3D6 and C3D15 are `Wedge6` and `Wedge15`; their
+faces S1 to S5 (two triangles, three quads) are in `VolumeToSurfaceElements`, oriented with the other types by
+`_OutwardFaces`. Left: the materials (RG15.7.10.3).
+
 ### S2. gmsh, Ansys `.cdb`, Matrix Market
 
 - **gmsh `.msh` version 4 ASCII:** nodes, tetrahedra, and physical groups as sets.
@@ -498,14 +508,25 @@ the nodes of both) and `MergeCoincidentNodes(tolerance)` (cKDTree pairs, connect
 first node; the elements, node sets with summed weights and the matrices by T^T M T; an element whose nodes merge
 raises). Both delete the modes, as they refer to the separate nodes.
 
-Open for item 2 (RG15.7.12.2), a decision: eliminating the slave nodes from M and K breaks the convention of the
+Item 2 decided 2026-12-08 (maintainer): eliminating the slave nodes from M and K would break the convention of the
 `FEMmodel` that the rows of the matrices are the coordinates of all nodes (the modes, the sets, the drawing and the
-markers rely on it). Two ways keep it: (a) the tie as constraint rows C u = 0 (u_s - sum N_k u_m,k = 0) stored in the
-`FEMmodel` and added by `ComputeEigenmodes`, `ComputeEigenmodesWithBoundaryNodes`, `ComputeHurtyCraigBamptonModes` and
-`CheckStaticResponse` to their saddle-point solves (`_SaddlePointSolve`, `_SmallestEigenvalues(constraints=...)`, the
-machinery of the averaging interfaces); (b) u = T u~ inside these solves, the modes expanded by T. (a) reuses the
-existing solves and keeps the dense path out (it needs sparse matrices); (b) is smaller per solve but needs the index
-maps of the boundary nodes in every function.
+markers rely on it), so the tie is a set of constraint rows C u = 0 (u_s - sum N_k u_m,k = 0) in the solves, not an
+elimination u = T u~ inside each of them.
+
+Built 2026-12-08 (#3945): `TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance=1e-6)` stores per tie the slave
+nodes (the nodes of the slave faces that are not nodes of the master faces), the nodes of their master face and the
+shape functions there (Tet4 linear, Tet10 the six quadratic ones) in `fem.ties`, saved with the `FEMmodel`. The
+master face of a slave node: the candidates of a cKDTree of the face centers, the projection on the plane of the
+corners clamped into the triangle, the nearest; a node farther than tolerance raises. `_TieConstraintMatrix` gives
+the rows on all coordinates. The solves: `ComputeEigenmodes` and the free modes of `ComputeHurtyCraigBamptonModes` by
+`_TiedEigenmodes`, the saddle-point matrix of K - sigma M with sigma = -1e-6 max(diag K)/max(diag M) (a free tied body
+is singular at 0 also with the constraints) and `_SmallestEigenvalues(sigma=...)`; `ComputeEigenmodesWithBoundaryNodes`
+and `CheckStaticResponse` on the inner coordinates (the rows zero there dropped), unshifted; the interfaces of
+`ComputeHurtyCraigBamptonModes` take the path of interfaces of different types, `_MixedInterfaceModes`, whose
+saddle-point matrix gets the tie rows after those of the averaging interfaces, their part on the rigid interfaces
+prescribed in the static modes. The parts are separate in K, so `_ComponentAnchors` anchors each connected component of
+the nodes in K for `_SaddlePointSolve`. The dense solver, `ComputeCampbellDiagram` (on the matrices), the NGsolve
+functions, `Merge` and `MergeCoincidentNodes` raise with ties.
 
 ### S5. Free-interface bases and the mean-axis frame
 
@@ -1090,7 +1111,7 @@ and P4 to P11 are decided.
 | RG15.7.3 | `AddObjectFFRFreducedOrder` through the code of `CreateFFRFReducedOrderObject`, its signature kept | L6 | - | S (done 2026-12-07, #3933: found one code already) |
 | RG15.7.4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization in `FEM/linearAlgebra.py` (P4), a fixed start vector, the 400 lines split | L1 | P2 | M (built 2026-12-07, #3934, #3931; P2 #3938) |
 | RG15.7.5 | Stress modes from the element kernel in C++, `ComputePostProcessingModes(backend=...)` | L3 | RG15.7.1 | S-M (built 2026-12-07, #3939) |
-| RG15.7.6 | The modal tools of `exudyn.analysis.modal` and their `FEMmodel` methods, the static check, a tested Campbell diagram, the sparse `GetGyroscopicMatrix` | L9 | analysisMethods.md decision 7 | S-M (built 2026-12-08, #3941; #3935 in RG15.7.15) |
+| RG15.7.6 | The modal tools of `exudyn.analysis.modal` and their `FEMmodel` methods, the static check, a tested Campbell diagram, the sparse `GetGyroscopicMatrix` | L9 | analysisMethods.md decision 7 | S-M (built 2026-12-08, #3941; #3935 by RG15.7.15) |
 | RG15.7.7 | NGsolve as a backend, the `...NGsolve` functions as wrappers | L7 | P1, RG15.7.4, RG15.7.5 | M |
 | RG15.7.8 | the timings of L4 and L8, then L8 with RG5.9 | L4, L8 | P4, RG15.7.4 | S, M |
 | RG15.7.9 | the `KirchhoffMaterial` warning, when the material items cover the regions of the NGsolve import | L11 | - | S |

@@ -80,9 +80,9 @@ that they are cleaned up.
 
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
-   modal tools are built, the Abaqus sets and merged meshes of tier 2 as well; RG15.7.15 (the eigenvalues of the dense
-   solver, #3935) and RG15.7.12.2 (TieSurfaces: constraint rows or elimination) wait for a decision, RG15.7.7 (NGsolve
-   as a backend) is next in the decided order.
+   modal tools are built, the Abaqus sets, merged meshes and surface ties of tier 2 as well; RG15.7.10.3 to
+   RG15.7.10.6 (the formats of the mesh import) and RG15.7.16 (hexahedral and extruded block meshes for tests) follow,
+   RG15.7.7 (NGsolve as a backend) is next in the decided order.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 
@@ -128,7 +128,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (15 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (12 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
@@ -155,7 +155,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 7 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 16 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 13 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1383,9 +1383,9 @@ FEMredesign.md S1.
 
 #3943. Done 2026-12-08: a keyword parser, all element blocks of a part or instance (one entry of elements each), labels in any order, *Nset/*Elset (generate, set names) and *Surface of type ELEMENT of the part and of the assembly into the sets. Test model abaqusSetsImportTest.py with the file testData/abaqus/blockSetsC3D4.inp, written for it, against CreateTetrahedralBlockMesh (nodes, elements, sets, eigenfrequencies). [log](exudynRevisionLog1.15.md#rg15-7-10-1)
 
-##### **OPEN_RG15.7.10.2** Abaqus: assemblies with the transformations of their instances, *Include, the wedges C3D6 and C3D15
+##### **CLOSED_RG15.7.10.2** Abaqus: assemblies with the transformations of their instances, *Include, the wedges C3D6 and C3D15
 
-FEMredesign.md S1.
+FEMredesign.md S1. #3946. Done 2026-12-08: typeName='Assembly' (all instances placed, sets instance.set and of the assembly), the placement of typeName='Instance', *Include, Wedge6 and Wedge15 with their surface. Test model abaqusAssemblyImportTest.py with testData/abaqus/blockAssembly.inp (and blockAssemblyNodes.inp by *Include): three placed cubes, one rotated onto itself, merged against the block meshed at once. Public sample files searched 2026-12-08: the Abaqus files of meshio (MIT) are 2D, shell and beam meshes; CalculiX-Examples (MIT) holds solve files that include meshes generated at run time - none of solid meshes fit; downloads in tmp/abaqusSamples for the maintainer. [log](exudynRevisionLog1.15.md#rg15-7-10-2)
 
 ##### **OPEN_RG15.7.10.3** Abaqus: *Material, *Elastic and *Density as material items per element set in metaData; *MATRIX OUTPUT with constrained nodes mapped to the coordinates
 
@@ -1407,7 +1407,7 @@ FEMredesign.md S2.
 
 FEMredesign.md S3. Needs RG15.7.10; S.
 
-#### **OPEN_RG15.7.12** Merged meshes and surface ties: MergeCoincidentNodes, Merge, TieSurfaces
+#### **CLOSED_RG15.7.12** Merged meshes and surface ties: MergeCoincidentNodes, Merge, TieSurfaces
 
 FEMredesign.md S4. Needs RG15.7.1; M.
 
@@ -1415,9 +1415,9 @@ FEMredesign.md S4. Needs RG15.7.1; M.
 
 #3944. Done 2026-12-08: Merge (nodes, elements, sets shifted, matrices block-diagonal) and MergeCoincidentNodes (the matrices summed by T^T M T, the weights of node sets added). Test model femMergeMeshesTest.py: two blocks merged against the block meshed at once (matrices, eigenfrequencies, surface, sets). [log](exudynRevisionLog1.15.md#rg15-7-12-1)
 
-##### **OPEN_RG15.7.12.2** TieSurfaces: a surface tie of non-matching meshes
+##### **CLOSED_RG15.7.12.2** TieSurfaces: a surface tie of non-matching meshes
 
-Waits for the decision of FEMredesign.md S4 (constraint rows in the solves, or the elimination inside them): the elimination of the slave nodes from M and K breaks the rows of all nodes that the modes, sets and markers rely on. M.
+#3945. Maintainer 2026-12-08: the tie as constraint rows in the solves (FEMredesign.md S4, option a). Done 2026-12-08: TieSurfaces stores the ties (Tet4 and Tet10 master faces); ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes, ComputeHurtyCraigBamptonModes (through the saddle-point solve of mixed interfaces) and CheckStaticResponse add them, sparse only. Test model tieSurfacesTest.py: matching faces against the block meshed at once, non-matching faces between the coarse and the fine block. [log](exudynRevisionLog1.15.md#rg15-7-12-2)
 
 #### **OPEN_RG15.7.13** Mesh tools, one at a time
 
@@ -1427,9 +1427,13 @@ FEMredesign.md S6. Needs RG15.7.1; S each.
 
 FEMredesign.md S5; P5 decided 2026-12-07: ComputeFreeInterfaceModes a function of its own beside the HCB function, ComputeInertiaReliefModes first. Needs RG15.7.4; M.
 
-#### **OPEN_RG15.7.15** The eigenvalues of ComputeEigenmodes alike for the dense and the sparse solver, #3935
+#### **CLOSED_RG15.7.15** The eigenvalues of ComputeEigenmodes alike for the dense and the sparse solver, #3935
 
-#3935 (found by RG15.7.4): the dense solver stores all eigenvalues, the sparse one those of the modes - a transition, as test models index into the dense list. Waits for the maintainer's choice of the transition; the modal tools of RG15.7.6 do not need it (they take the Rayleigh quotients of the modes). S.
+#3935 (found by RG15.7.4): the dense solver stores all eigenvalues, the sparse one those of the modes - a transition, as test models index into the dense list. S. Done 2026-12-08: eigenValues holds the eigenvalues of the modes of modeBasis for both solvers (as the sparse solver and the NGsolve functions did), also for the free modes of ComputeHurtyCraigBamptonModes; the change is listed under what can break a script in revisions.md; five test models take the values of the modes. [log](exudynRevisionLog1.15.md#rg15-7-15)
+
+#### **OPEN_RG15.7.16** Hexahedral and extruded block meshes for tests: CreateHexahedralBlockMesh, an extruded profile
+
+Maintainer 2026-12-08: generators of simple meshes for the tests of the imports and the mesh functions, beside CreateTetrahedralBlockMesh: a block of Hex8 (and Hex20) elements, and a body extruded from a 2D profile (e.g. an L or a ring section). Needs the Hex elements in GetSolidElements, the surface sets and the matrices (ObjectSolidFEM has Tet4 and Tet10); S-M.
 
 ## **OPEN_RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
 

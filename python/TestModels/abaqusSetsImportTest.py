@@ -67,7 +67,7 @@ frequencies = []
 for mesh in [block, fem]:
     mesh.ComputeMassAndStiffnessMatrices(steel)
     mesh.ComputeEigenmodes(4, excludeRigidBodyModes=6, useSparseSolver=False)
-    frequencies.append(mesh.GetEigenFrequenciesHz()[6:10])
+    frequencies.append(mesh.GetEigenFrequenciesHz())
 exu.Print('abaqusSetsImportTest: eigenfrequencies (Hz)', frequencies[1])
 Check(np.allclose(frequencies[0], frequencies[1], rtol=1e-10), 'the eigenfrequencies of the imported mesh')
 

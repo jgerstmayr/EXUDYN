@@ -540,6 +540,8 @@ class _NGsolveMixin:
         Returns:
             eigenmodes are stored internally in FEMmodel as 'modeBasis' and eigenvalues as 'eigenValues'
         """
+        if self.ties:
+            raise ValueError('FEMmodel.ComputeEigenmodesNGsolve: the ties of TieSurfaces need ComputeEigenmodes')
         import ngsolve as ngs
 
         maxIt = maxEigensolveIterations
@@ -587,6 +589,8 @@ class _NGsolveMixin:
         Returns:
             stores computed modes in self.modeBasis and abs(eigenvalues) in self.eigenValues
         """
+        if self.ties:
+            raise ValueError('FEMmodel.ComputeHurtyCraigBamptonModesNGsolve: the ties of TieSurfaces need ComputeHurtyCraigBamptonModes')
 
         import ngsolve as ngs
         import time
