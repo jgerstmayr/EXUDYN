@@ -1,7 +1,7 @@
 # Solid elements beyond the tetrahedra: Hex8, Hex20, Wedge6, Wedge15, Pyramid5
 
-The design note of plan step RG15.8: the hexahedra, wedges and pyramids in C++ for `ObjectSolidFEM` (and the
-`FEMmodel` functions on them), so that the meshes of Abaqus, gmsh, Ansys and of `FEMmodel.CreateExtrudedMesh` are
+The design note of plan step RG15.8: the hexahedra, wedges and pyramids in C++ as the single element
+`ObjectSolidElement` (and the `FEMmodel` functions on them), so that the meshes of Abaqus, gmsh, Ansys and of `FEMmodel.CreateExtrudedMesh` are
 computed as they are, without a split into tetrahedra. Written 2026-12-08 (1.14.184.dev1) from the code of the
 tetrahedra; the sub-steps are in the plan.
 
@@ -10,7 +10,7 @@ tetrahedra; the sub-steps are in the plan.
 | section 2, the folder `src/Solids/` and the table of the element types | the folder and the table of Tet4 and Tet10 built 2026-12-08 (#3955); the sizes designed | RG15.8.1 done, RG15.8.2 |
 | section 3, the elements | designed | RG15.8.3 to RG15.8.6 |
 | section 4, what stays with the tetrahedra | designed | RG15.8.7 |
-| section 5, the `FEMmodel` functions and mixed meshes | **decision 1 open** | RG15.8.8, RG15.8.9 |
+| section 5, the `FEMmodel` functions and mixed meshes | decision 1 taken 2026-12-08: `ObjectSolidElement` | RG15.8.8, RG15.8.9, RG15.8.10 |
 
 ---
 
@@ -79,7 +79,7 @@ modes (C3D8I) and B-bar beyond `meanDilatation` are not planned.
 J2 plasticity, the Maxwell history and the history output raise for the other types (in `PreCompute` and in the
 consistency check, with a message naming the types); thermal strain, the user law without history, mean dilatation,
 initial stress, the distributed loads, pressure and convection are generic. `ObjectSolidTetrahedron` stays a single
-tetrahedron.
+tetrahedron; `ObjectSolidElement` takes the five other types.
 
 ## 5. The FEMmodel functions and mixed meshes
 
@@ -87,7 +87,7 @@ tetrahedron.
 Newton inverse map), `GetEmbeddedPoint`, `CreateSolidFEM`, `ComputeMassAndStiffnessMatrices`,
 `ComputePostProcessingModes` and the surface sets of the generators go per type.
 
-**Decision 1 (open): a mesh of several element types.**
+**Decision 1: a mesh of several element types.**
 
 - (a) One `ObjectSolidFEM` per element type on shared nodes (as several element sets today): `elementNodes` stays a
   rectangular matrix, little C++ change; but the mesh nodes are numbered per object, so the superelement markers, the
@@ -97,7 +97,19 @@ Newton inverse map), `GetEmbeddedPoint`, `CreateSolidFEM`, `ComputeMassAndStiffn
 - (c) (a) now, each object with the full node list (unused nodes without mass accepted), (b) later if markers
   across the types are needed.
 
-Recommended: (c). The sub-steps RG15.8.1 to RG15.8.7 do not depend on it.
+Decided by the maintainer 2026-12-08: the new types are built first as a **single element**, as
+`ObjectSolidTetrahedron`: one new item `ObjectSolidElement` for Hex8, Hex20, Wedge6, Wedge15 and Pyramid5, the type
+from the length of `nodeNumbers` (5, 6, 8, 15, 20). Slower than a mesh object, but needed anyway (single elements on
+the nodes of a mesh, embedded points). `ObjectSolidFEM` stays with Tet4 and Tet10; a mesh of the other types is a set
+of `ObjectSolidElement` on its nodes, added by `CreateSolidFEM` beside an `ObjectSolidFEM` of its tetrahedra, so that
+the matrices and the modes come from `ComputeLinearizedSystem` as today. An `ObjectSolidFEM` of all seven types -
+option (b), with the types per element, an array `elementTypes` and the per-element fields - is sketched in
+FEMredesign.md (RG15.8.10) and built later.
+
+`ObjectSolidElement` follows `ObjectSolidTetrahedron`: `nodeNumbers`, `materialNumber`, `integrationPoints` (0: the
+default of the type), `initialStress`, `meanDilatation`, `linearKinematics`, the convection faces, the outputs; no
+`dataNodeNumber` (plasticity and history stay with the tetrahedra, section 4) and no pressure faces (RG15.10: the
+pressure becomes a load through `MarkerNodesSurface`). Its C++ calls the same kernel with `nNodes`.
 
 ## 6. Tests
 

@@ -81,9 +81,12 @@ that they are cleaned up.
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
    modal tools are built, the Abaqus import and export, merged meshes, surface ties and the generated meshes
-   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.7.10.5 (Ansys .cdb) follows, then RG15.8 (hexahedra, wedges and pyramids in C++, from RG15.8.2); RG15.7.7 (NGsolve as a
-   backend) is next in the decided order.
-2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
+   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement, from RG15.8.2) and RG15.9.1 (the pages of
+   exudyn.FEM per module) are under way, RG15.7.10.5 (Ansys .cdb) follows; RG15.7.7 (NGsolve as a backend) is next in the
+   decided order.
+2. **exudyn.analysis** (RG13.18): the linear analysis, the ride comfort and the Rayleigh damping with modal correction
+   (RG13.18.3, .4, .7) by a sub-agent, then the chapter System, Solvers and Analysis (RG13.18.6).
+3. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
@@ -128,9 +131,10 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (8 open sub-steps)
-  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 in ObjectSolidFEM, in a folder of the solid elements (8 open sub-steps)
-  - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (9 open sub-steps)
+  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (9 open sub-steps)
+  - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements (1 open sub-step)
+  - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (5 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
@@ -157,7 +161,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 8 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 19 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 28 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1186,15 +1190,15 @@ docs/dev/design/analysisMethods.md: scope and line to solver.py, processing and 
 
 #### **OPEN_RG13.18.3** Linear analysis: ComputeLinearStateSpace, frequency response and Bode plot, PSD response
 
-`exudyn.analysis.linear`: ComputeLinearStateSpace (A, B, C, D from ComputeLinearizedSystem, constraints eliminated by the null space, inputs as loads, outputs as markers or sensors; decision 5), ComputeFrequencyResponse (transfer functions over the frequency, with a Bode plot in exudyn.plot), ComputePSDResponse (the response PSD to an input PSD, the RMS values). Tests against an analytic oscillator and a constrained model. Maintainer 2026-12-06: not planned yet - stays in the plan, designed in analysisMethods.md section 5, started only when the maintainer decides.
+`exudyn.analysis.linear`: ComputeLinearStateSpace (A, B, C, D from ComputeLinearizedSystem, constraints eliminated by the null space, inputs as loads, outputs as markers or sensors; decision 5), ComputeFrequencyResponse (transfer functions over the frequency, with a Bode plot in exudyn.plot), ComputePSDResponse (the response PSD to an input PSD, the RMS values). Tests against an analytic oscillator and a constrained model. Maintainer 2026-12-06: not planned yet - stays in the plan, designed in analysisMethods.md section 5, started only when the maintainer decides. Maintainer 2026-12-08: started, by a sub-agent beside RG15.8.
 
 #### **OPEN_RG13.18.4** Ride comfort by ISO 2631
 
-`exudyn.analysis.comfort` (decision 9): ComputeISO2631Comfort - the frequency weightings of ISO 2631-1 (Wk, Wd, Wf, ...) and the weighted RMS values, from a time signal (sensor) and from a PSD of sub-step 3. Test against the tabulated weightings. Maintainer 2026-12-06: not planned yet - stays in the plan, designed in analysisMethods.md section 6, started only when the maintainer decides.
+`exudyn.analysis.comfort` (decision 9): ComputeISO2631Comfort - the frequency weightings of ISO 2631-1 (Wk, Wd, Wf, ...) and the weighted RMS values, from a time signal (sensor) and from a PSD of sub-step 3. Test against the tabulated weightings. Maintainer 2026-12-06: not planned yet - stays in the plan, designed in analysisMethods.md section 6, started only when the maintainer decides. Maintainer 2026-12-08: started, by a sub-agent beside RG15.8.
 
-#### **OPEN_RG13.18.5** Rotordynamics: Campbell diagram, critical speeds, stability threshold, unbalance response
+#### **CLOSED_RG13.18.5** Rotordynamics: Campbell diagram, critical speeds, stability threshold, unbalance response
 
-`exudyn.analysis.rotordynamics` for any rotor modelled in an mbs (rigid bodies, beams, reduced FEM bodies): the Campbell diagram from ComputeLinearizedMotion over the speed, critical speeds as crossings with the order lines, the stability threshold as a Hopf point of the steady rotation (analysis.nonlinear), the unbalance response by the frequency response or by harmonic balance for nonlinear bearings. Rotor models (shafts, disks, bearings) are no analysis and stay outside. The Campbell diagram of a FEMmodel lives in analysis.rotordynamics too, called by FEMmodel.ComputeCampbellDiagram (decision 8, maintainer 2026-12-07). Tests: a Laval rotor against its analytic critical speed and threshold of internal damping. 2026-12-06: designed in analysisMethods.md section 7; the order of its decision 11 needs sub-step 3 only for the linear unbalance response.
+`exudyn.analysis.rotordynamics` for any rotor modelled in an mbs (rigid bodies, beams, reduced FEM bodies): the Campbell diagram from ComputeLinearizedMotion over the speed, critical speeds as crossings with the order lines, the stability threshold as a Hopf point of the steady rotation (analysis.nonlinear), the unbalance response by the frequency response or by harmonic balance for nonlinear bearings. Rotor models (shafts, disks, bearings) are no analysis and stay outside. The Campbell diagram of a FEMmodel lives in analysis.rotordynamics too, called by FEMmodel.ComputeCampbellDiagram (decision 8, maintainer 2026-12-07). Tests: a Laval rotor against its analytic critical speed and threshold of internal damping. 2026-12-06: designed in analysisMethods.md section 7; the order of its decision 11 needs sub-step 3 only for the linear unbalance response. Done 2026-12-08 with its four sub-steps; the linear unbalance response goes with RG13.18.3.
 
 ##### **CLOSED_RG13.18.5.1** analysis.modal: ComputeMAC, ComputeModalMasses, CheckMassOrthogonality, ComputeModalDampingMatrix, TrackModes
 
@@ -1218,7 +1222,11 @@ A spinning reduced FFRF body is no steady motion in its undeformed state (centri
 
 #### **OPEN_RG13.18.6** The chapter System, Solvers and Analysis of the manual: exudyn.analysis in solver.md
 
-Maintainer 2026-12-08: the final docs step of RG13.18: the chapter "Solvers and system equations" (solver.md) becomes "System, Solvers and Analysis" and takes the methods of exudyn.analysis as sections (nonlinear dynamics, modal tools, rotordynamics, later the linear analysis and the comfort), regrouped with the analysis methods already there (the degrees of freedom of a system, the linearized system and its eigenvalues, the linearized motion). General descriptions with links to the functions, the test models and the examples. After the open sub-steps that are started; S-M.
+Maintainer 2026-12-08: the final docs step of RG13.18: the chapter "Solvers and system equations" (solver.md) becomes "System, Solvers and Analysis" and takes the methods of exudyn.analysis as sections (nonlinear dynamics, modal tools, rotordynamics, later the linear analysis and the comfort), regrouped with the analysis methods already there (the degrees of freedom of a system, the linearized system and its eigenvalues, the linearized motion). General descriptions with links to the functions, the test models and the examples. The final sub-step, after the open ones (3, 4, 7); S-M.
+
+#### **OPEN_RG13.18.7** Rayleigh damping with a modal correction in ComputeModalDampingMatrix
+
+Maintainer 2026-12-08: ComputeModalDampingMatrix adds mass- and stiffness-proportional (Rayleigh) damping, so that every mode is damped, and the given dampingRatios correct it in their modes as in the textbooks of modal analysis: D = alpha M + beta K + sum_i 2 (zeta_i - zeta_R,i) (omega_i / mu_i) M phi_i phi_i^T M, zeta_R,i = alpha/(2 omega_i) + beta omega_i/2, so that a given mode gets its ratio exactly and the others keep the Rayleigh value. The dampingRatios of AddObjectFFRFreducedOrder (today added on top of the Rayleigh damping) become the same correction, listed under what can break in revisions.md. Test: the decay per mode of a free and a supported body against zeta_i and zeta_R,i. S.
 
 ## **OPEN_RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
 
@@ -1477,11 +1485,17 @@ Each quad split into two triangles from its lowest node, each prism between two 
 
 #3950. Done 2026-12-08: Tet4, Tet10, Wedge6, Wedge15, Pyramid5 of CreateExtrudedMesh and CreateBlockMesh by the rule of the lowest node, the tetrahedral blocks unchanged to the bit; surface sets for tetrahedra; Pyramid5 in VolumeToSurfaceElements. Test: femMeshGeneratorsTest.py, section (4); raytraced. [log](exudynRevisionLog1.15.md#rg15-7-16-4)
 
-### **OPEN_RG15.8** Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 in ObjectSolidFEM, in a folder of the solid elements
+#### **OPEN_RG15.7.17** Measured free-free damping for reduced bodies
+
+Maintainer 2026-12-08: the damping ratios are measured for the free body (hung on strings), while the Hurty-Craig-Bampton modes of a reduced body have interfaces: the measured ratios are applied to the free-free modes of the reduced matrices (the interfaces free), accurate up to about the highest fixed-interface mode kept. The six rigid-body modes skipped, ratios for the first k flexible modes and Rayleigh for the rest (RG13.18.7), measured and computed modes paired by frequency or MAC, a table of computed against measured frequencies with a warning beyond the accurate range of the basis. Test: the decay per mode of a full ObjectSolidFEM against the reduced body. After RG13.18.7; M.
+
+### **OPEN_RG15.8** Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements
 
 Maintainer 2026-12-08: the meshes imported from Abaqus, Ansys, gmsh and other meshers have hexahedra, wedges and pyramids, and need them in ObjectSolidFEM and in the FEMmodel functions (GetSolidElements, the faces of the sets, ComputeMassAndStiffnessMatrices, ties, the surfaces). The solid elements and their helpers (shape functions, integration rules, faces) go into a folder of their own under src/, reusing the kernel of the tetrahedra; features as the plasticity and the history at the integration points may stay restricted to the tetrahedra (raising for the others), so that the other elements stay simple. Tests per element type: patch test, eigenfrequencies against the tetrahedral meshes of RG15.7.16.4, a mesh imported with mixed types. After RG15.7.16, whose meshes make the tests easy; L.
 
 Design note docs/dev/design/solidElements.md (2026-12-08): the folder src/Solids/, the table of the element types keyed by the number of nodes, the elements, the restrictions, the FEMmodel functions; its decision 1 (a mesh of several element types: one object per type, or one object with blocks) is open and needed only from sub-step 8.
+
+Maintainer 2026-12-08, decision 1: the new elements are built first as a single element, as ObjectSolidTetrahedron - one new item ObjectSolidElement for Hex8, Hex20, Wedge6, Wedge15 and Pyramid5, the type from the number of its nodes; slower than a mesh object, but needed anyway. ObjectSolidFEM stays with Tet4 and Tet10; a mesh of the other types is a set of ObjectSolidElement on the nodes of the mesh. An ObjectSolidFEM of several element types (the types per element in elementNodes, an array elementTypes, the integration points and the other fields per element; the interface and the C++ data) is sketched in FEMredesign.md (sub-step 10) and built later.
 
 #### **CLOSED_RG15.8.1** The folder src/Solids/ and the table of the element types: the kernel of the tetrahedra moved, its rules and tables keyed by the type, the results unchanged to the bit
 
@@ -1495,7 +1509,7 @@ solidElements.md section 2: maxNodes 20, maxCoordinates 60, maxPoints 27, maxFac
 
 #### **OPEN_RG15.8.3** Hex8: trilinear, 2x2x2 points, the quad faces with pressure and convection
 
-solidElements.md section 3; tests of section 6 (patch test, rigid rotation, Jacobians, pressure resultant, eigenfrequencies against the split of CreateExtrudedMesh and a fine reference). M.
+The item ObjectSolidElement with Hex8 as its first type (decision 1). solidElements.md section 3; tests of section 6 (patch test, rigid rotation, Jacobians, pressure resultant, eigenfrequencies against the split of CreateExtrudedMesh and a fine reference). M.
 
 #### **OPEN_RG15.8.4** Hex20: serendipity, 27 or 8 points, the 8-node quad faces
 
@@ -1515,15 +1529,47 @@ solidElements.md section 4: plasticity, Maxwell history and the history output r
 
 #### **OPEN_RG15.8.8** The FEMmodel functions per type and the meshes of several types (decision 1)
 
-solidElements.md section 5: GetSolidElements, GetSolidElementFaces, TieSurfaces with quad faces, GetEmbeddedPoint, CreateSolidFEM, ComputeMassAndStiffnessMatrices, ComputePostProcessingModes, the surface sets of the generators. Needs decision 1. L.
+solidElements.md section 5: GetSolidElements, GetSolidElementFaces, TieSurfaces with quad faces, GetEmbeddedPoint, CreateSolidFEM, ComputeMassAndStiffnessMatrices, ComputePostProcessingModes, the surface sets of the generators. By decision 1, CreateSolidFEM adds an ObjectSolidElement per element of the other types (and an ObjectSolidFEM for the tetrahedra), so that the matrices and the modes come from ComputeLinearizedSystem as today. L.
 
 #### **OPEN_RG15.8.9** A mesh of mixed types from Abaqus or gmsh, and the documentation
 
 solidElements.md section 6: a mesh of hexahedra, wedges and pyramids imported and computed against its all-Hex8 counterpart; the item descriptions, solidTetrahedra.md as solidElements of the internals, the theory section, revisions.md. M.
 
+#### **OPEN_RG15.8.10** Sketch of an ObjectSolidFEM of several element types in FEMredesign.md
+
+Maintainer 2026-12-08 (decision 1): the interface (the types per element: elementNodes of rows of different lengths or padded, an array elementTypes, the integration points per type, the initial stress, the pressure and convection faces and the data nodes per element) and the C++ data (offsets per element into the gradients and weights, the element loops on the type) of an ObjectSolidFEM with all seven types, so that markers and outputs span one imported mesh; written now, built later. S.
+
 ### **OPEN_RG15.9** The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
 
 Maintainer 2026-12-08: exudyn.FEM gets a top-level chapter of the user manual, as Robotics has: the FEMmodel (meshes from the generators and the imports, the sets, merged meshes and ties, the exports), the matrices, the modes and the model order reduction (Hurty-Craig-Bampton, the reduced and the nonlinear bodies), and the finite elements of ObjectSolidTetrahedron and ObjectSolidFEM. The parts of the chapter Theory and formulations on these topics (theoryFEM.md, theorySolids.md, theoryModal.md) move into it, adapted and revised. The description stays general - an entry point for the user - and links to the items, the Python functions and the tutorials for the details. After RG15.7 and RG15.8, whose features it describes; M.
+
+#### **OPEN_RG15.9.1** The generated pages of exudyn.FEM per module, as robotics and analysis have
+
+Maintainer 2026-12-08: the modules of exudyn.FEM are not visible in the generated documentation as those of exudyn.robotics and exudyn.analysis - one page FEM.md holds all of them. A page per module (FEM.mesh, FEM.importAbaqus, ...), the methods of the mixins as the methods of FEMmodel on the page of their module, FEM.md the package with FEMmodel and its own methods; the deprecated legacy module stays on a page of its own or out; the labels unchanged; the source links of the mixin methods with their file. S.
+
+### **OPEN_RG15.10** Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
+
+Maintainer 2026-12-08: the pressure faces of ObjectSolidTetrahedron and ObjectSolidFEM (pressureFaces, pressures, followerPressure) become a load, so that pressure is an entity of its own, applied through markers to different objects as the other loads: a LoadSurfacePressure on a MarkerSuperElementSurface (ObjectSolidFEM, ObjectFFRF, ObjectFFRFreducedOrder, ObjectGenericODE2), with the pressure, a user function and the mode decided in the load: on the reference faces, on the faces turning with the floating frame, or follower (the deformed faces, with the follower stiffness). Single elements (ObjectSolidTetrahedron, ObjectSolidElement) get it through MarkerNodesSurface on their nodes. Tets and their pressure are new and rarely used: the parameters are removed without deprecation, noted in revisions.md. The convection faces stay in the objects for now. Approved 2026-12-08; M-L.
+
+#### **OPEN_RG15.10.1** Design note: the load, the markers, the three modes, the Jacobians
+
+S.
+
+#### **OPEN_RG15.10.2** LoadSurfacePressure on ObjectSolidFEM, the three pressure tests moved to the load with results equal to round-off
+
+M.
+
+#### **OPEN_RG15.10.3** ObjectFFRF and ObjectFFRFreducedOrder: the faces turning with the frame
+
+M.
+
+#### **OPEN_RG15.10.4** MarkerNodesSurface for single elements; the pressure parameters removed from the objects
+
+S-M.
+
+#### **OPEN_RG15.10.5** The quad faces of the elements of RG15.8
+
+S.
 
 ## **OPEN_RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
 
