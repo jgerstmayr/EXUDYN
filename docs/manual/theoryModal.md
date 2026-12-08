@@ -26,7 +26,9 @@ or imported from ABAQUS with `FEMmodel` functions
 
 - `ReadMassMatrixFromAbaqus(...)`,
 - `ReadStiffnessMatrixFromAbaqus(...)`,
-- `ImportFromAbaqusInputFile(...)`
+- `ImportFromAbaqusInputFile(...)`: the nodes, the element blocks and the node sets, element sets and element
+  surfaces of one part or instance (also those of the assembly) as the named sets of the `FEMmodel`
+  ([abaqusSetsImportTest.py](../../python/TestModels/abaqusSetsImportTest.py))
 
 and similar functionality exists for ANSYS.
 Importing data may be time consuming, which is why all FEMmodel data, including computed modes, can be saved and loaded via

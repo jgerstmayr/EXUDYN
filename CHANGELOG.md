@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 170 | 1.14.171 |
+| 1.14 | Parker | 171 | 1.14.172 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.172** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.ImportFromAbaqusInputFile: several element blocks and types, node sets, element sets (generate) and element surfaces into the sets of the FEMmodel, labels of any order (#3943)
+  - description: The Abaqus importer read the nodes and one \*Element block of one part, assuming consecutive labels. It shall read all \*Element blocks of the part or instance (also of different types, each one entry of elements), map arbitrary node and element labels, and import \*Nset, \*Elset (with generate, set names in the data) and \*Surface of type ELEMENT (from element sets or labels with S1, S2, ...) as nodeSets, elementSets and surfaceSets, including the sets and surfaces of the assembly that refer to the instance; revision1.15 step RG15.7.10.1, FEMredesign.md S1.
+  - **notes:** FEMmodel.ImportFromAbaqusInputFile reads all element blocks of a part or instance, also of different types, with node and element labels in any order, and imports \*Nset, \*Elset (also generate) and \*Surface of type ELEMENT of the part and of the assembly as the node, element and surface sets of the FEMmodel; the elements replace those of the FEMmodel.
+  - date resolved: **2026-12-08 11:59**, date raised: 2026-12-08
 - **1.14.171** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.analysis.ComputeSteadyMotion: the steady motion of a spinning flexible rotor deformed by its centrifugal loads, the Campbell diagram about it; ComputeCampbellDiagramFromMatrices, which FEMmodel.ComputeCampbellDiagram calls (#3942)
   - description: A spinning reduced flexible body is no steady motion in its undeformed state. ComputeSteadyMotion finds the coordinates at which the accelerations vanish with the velocities kept, by Newton on the matrices of ComputeLinearizedMotion (now in \_LinearizedMotionMatrices, with the residual vectors), the cyclic coordinates unchanged; ComputeCampbellDiagram(steadyMotion=True) linearizes each speed about it. Decision 8: the Campbell diagram of matrices M, K, G (ComputeCampbellDiagramFromMatrices, dense or sparse, with mode tracking and whirl) in analysis.rotordynamics, called by FEMmodel.ComputeCampbellDiagram (trackModes added; the zero frequencies of rigid body motions left out). Test model flexibleRotorSteadyMotionTest.py.
   - **notes:** exudyn.analysis.ComputeSteadyMotion finds the steady motion of a spinning rotor deformed by its centrifugal loads, e.g. a reduced flexible body, and ComputeCampbellDiagram(steadyMotion=True) linearizes each speed about it; ComputeCampbellDiagramFromMatrices gives the Campbell diagram of M, K, G (whirl, damping ratios, mode tracking), and FEMmodel.ComputeCampbellDiagram calls it, takes trackModes and leaves out the zero frequencies of rigid body motions.

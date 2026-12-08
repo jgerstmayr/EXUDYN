@@ -127,7 +127,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (15 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (14 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
@@ -154,7 +154,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 7 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 16 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 15 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1376,9 +1376,11 @@ FEMredesign.md L11. S.
 
 FEMredesign.md S1 and S2. Needs RG15.7.1; M. Maintainer 2026-12-07: one sub-step per format, each with its test model. Test files: small files of the repository, written for the test or exported by the maintainer; public sample files (e.g. Ansys or gmsh examples) only with a license that allows them in the repository, fetched after announcing it. Each import is checked against the same mesh from CreateTetrahedralBlockMesh (nodes, elements, sets, eigenfrequencies).
 
-##### **OPEN_RG15.7.10.1** Abaqus: several element blocks and types, *Nset, *Elset (generate) and *Surface into the sets of the FEMmodel
+##### **CLOSED_RG15.7.10.1** Abaqus: several element blocks and types, *Nset, *Elset (generate) and *Surface into the sets of the FEMmodel
 
 FEMredesign.md S1.
+
+#3943. Done 2026-12-08: a keyword parser, all element blocks of a part or instance (one entry of elements each), labels in any order, *Nset/*Elset (generate, set names) and *Surface of type ELEMENT of the part and of the assembly into the sets. Test model abaqusSetsImportTest.py with the file testData/abaqus/blockSetsC3D4.inp, written for it, against CreateTetrahedralBlockMesh (nodes, elements, sets, eigenfrequencies). [log](exudynRevisionLog1.15.md#rg15-7-10-1)
 
 ##### **OPEN_RG15.7.10.2** Abaqus: assemblies with the transformations of their instances, *Include, the wedges C3D6 and C3D15
 

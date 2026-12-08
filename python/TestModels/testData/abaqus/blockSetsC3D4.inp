@@ -1,0 +1,129 @@
+*Heading
+** blockSetsC3D4: a block of 4 cells of 6 Tet4, written for abaqusSetsImportTest.py
+**
+*Part, name=block
+*Node
+    10,            4.0,            0.0,            1.0
+    20,            4.0,            1.0,            1.0
+    30,            4.0,            1.0,            0.0
+    40,            4.0,            0.0,            0.0
+    50,            3.0,            0.0,            1.0
+    60,            3.0,            1.0,            1.0
+    70,            3.0,            1.0,            0.0
+    80,            3.0,            0.0,            0.0
+    90,            2.0,            0.0,            1.0
+   100,            2.0,            1.0,            1.0
+   110,            2.0,            1.0,            0.0
+   120,            2.0,            0.0,            0.0
+   130,            1.0,            0.0,            1.0
+   140,            0.0,            0.0,            1.0
+   150,            0.0,            1.0,            1.0
+   160,            0.0,            1.0,            0.0
+   170,            1.0,            1.0,            1.0
+   180,            1.0,            1.0,            0.0
+   190,            1.0,            0.0,            0.0
+   200,            0.0,            0.0,            0.0
+*Element, type=C3D4, elset=left
+  101,  200,  190,  180,  170
+  102,  200,  180,  160,  170
+  103,  200,  160,  150,  170
+  104,  200,  150,  140,  170
+  105,  200,  140,  130,  170
+  106,  200,  130,  190,  170
+  107,  190,  120,  110,  100
+  108,  190,  110,  180,  100
+  109,  190,  180,  170,  100
+  110,  190,  170,  130,  100
+  111,  190,  130,   90,  100
+  112,  190,   90,  120,  100
+** the second block, its element of four nodes over two lines
+*Element, type=C3D4, elset=right
+  201,  120,   80,
+         70,   60
+  202,  120,   70,
+        110,   60
+  203,  120,  110,
+        100,   60
+  204,  120,  100,
+         90,   60
+  205,  120,   90,
+         50,   60
+  206,  120,   50,
+         80,   60
+  207,   80,   40,
+         30,   20
+  208,   80,   30,
+         70,   20
+  209,   80,   70,
+         60,   20
+  210,   80,   60,
+         50,   20
+  211,   80,   50,
+         10,   20
+  212,   80,   10,
+         40,   20
+*Nset, nset=leftEnd
+140, 150, 160,
+200
+*Nset, nset=rightEnd
+10, 20, 30, 40
+*Nset, nset=ends
+leftEnd, rightEnd
+*Nset, nset=allNodes, generate
+10, 200, 10
+*Elset, elset=firstCell, generate
+101, 106, 1
+*Elset, elset=_tip_S3, internal
+212
+*Surface, type=ELEMENT, name=tipSurface
+207, S3
+_tip_S3, S3
+*Solid Section, elset=left, material=steel
+,
+*Solid Section, elset=right, material=steel
+,
+*End Part
+**
+*Part, name=mixed
+*Node
+1, 0., 0., 0.
+2, 1., 0., 0.
+3, 1., 1., 0.
+4, 0., 1., 0.
+5, 0., 0., 1.
+6, 1., 0., 1.
+7, 1., 1., 1.
+8, 0., 1., 1.
+9, 2., 0., 0.
+10, 3., 0., 0.
+11, 2., 1., 0.
+12, 2., 0., 1.
+*Element, type=C3D8, elset=hexa
+1, 1, 2, 3, 4, 5, 6, 7, 8
+*Element, type=C3D4, elset=tetra
+2, 9, 10, 11, 12
+*Surface, type=ELEMENT, name=bottom
+1, S1
+2, S1
+*End Part
+**
+*Assembly, name=Assembly
+*Instance, name=block-1, part=block
+*End Instance
+*Instance, name=mixed-1, part=mixed
+*End Instance
+*Nset, nset=assemblyLeft, instance=block-1
+140, 150, 160, 200
+*Elset, elset=_leftSurface_S1, internal, instance=block-1
+103, 104
+*Surface, type=ELEMENT, name=leftSurface
+_leftSurface_S1, S1
+*Nset, nset=mixedCorner, instance=mixed-1
+1, 9
+*End Assembly
+**
+*Material, name=steel
+*Density
+7800.,
+*Elastic
+2.1e+11, 0.3

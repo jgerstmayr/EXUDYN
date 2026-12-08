@@ -310,6 +310,13 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Steady motion of flexible rotors** (#3942): `exudyn.analysis.ComputeSteadyMotion` finds the state of a spinning
   rotor deformed by its centrifugal loads, and `ComputeCampbellDiagram(steadyMotion=True)` linearizes each speed about
   it, e.g. for a reduced flexible body ([flexibleRotorSteadyMotionTest.py](../../python/TestModels/flexibleRotorSteadyMotionTest.py)).
+- **Abaqus import with sets** (#3943): `FEMmodel.ImportFromAbaqusInputFile` reads all element blocks of a part or
+  instance, also of different types, each as one entry of `elements`, and nodes and elements with labels in any order;
+  `*Nset`, `*Elset` (also `generate`) and `*Surface` (of type ELEMENT) of the part and of the assembly become node,
+  element and surface sets (`GetNodeSet`, `GetElementSet`, `GetSurfaceSet`). It read one element block and assumed
+  the labels 1, 2, ... before; it replaces the elements of the `FEMmodel` instead of appending to them, and reads a
+  part by its `name`, the first one only if no part has that name
+  ([abaqusSetsImportTest.py](../../python/TestModels/abaqusSetsImportTest.py)).
 - **Unbalance response of rotors** (#3940): `exudyn.analysis.ComputeUnbalanceResponse` follows the periodic response
   of a rotor to its unbalances over the speed by harmonic balance, also with nonlinear bearings, through the fold
   points where the amplitude jumps; it returns the amplitudes and peaks of output channels, their stability and the

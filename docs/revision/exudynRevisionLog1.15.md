@@ -3531,3 +3531,26 @@ analysisMethods.md section 7, decision 8; #3937 was the first part (2026-12-07).
   undeformed one; a simulation of 50 steps keeps the modal coordinates to 1e-6; the Campbell diagram about the steady
   motion equal at speed 0. The geometric stiffening of the deformed body (R3/R4, RG16) is not in the linear reduced
   body, so its frequencies change little with the speed.
+
+### RG15.7.10.1 — The Abaqus parser: element blocks, sets and surfaces (2026-12-08, #3943)
+
+FEMredesign.md S1, the first two items.
+
+- `_AbaqusKeywords(fileName)`: the file as (keyword, options, data lines, line); comments left out, the options with
+  lower-case keys. `ImportFromAbaqusInputFile` selects the block of `*Part`/`*Instance` named `name` (the first if
+  none has it, as before), or the whole file if it has neither; adds the `*Nset`, `*Elset` and `*Surface` of the
+  assembly with `instance=` the read instance (or an instance of the read part), and the surfaces of the assembly
+  without `instance=` whose sets and labels all resolve (Abaqus/CAE writes them so: internal element sets per face
+  with `instance=`, the surface by their names).
+- The labels mapped by dicts (the reader assumed 1, 2, ...); an element block read as one list of integers, so that
+  an element may run over any number of lines; each block one dict of `elements`, named by its `elset` - the element
+  numbers of the sets count the blocks in the order of the file.
+- Sets by their names case-insensitively, a set repeated is extended; internal sets (`internal`) only through the
+  surfaces. S1, S2, ... are the faces 0, 1, ...: for C3D4 those of `GetSolidElementFaces`, for C3D8 those of
+  `VolumeToSurfaceElements` - checked on rotorDiscTest.inp: its surface of 104 faces from the internal sets of the
+  assembly is the surface of the mesh.
+- The elements replace those of the FEMmodel; the importer appended to them while it replaced the nodes.
+- Test model abaqusSetsImportTest.py (0.2 s) on testData/abaqus/blockSetsC3D4.inp (129 lines, written by a script
+  from CreateTetrahedralBlockMesh [4, 1, 1]): reversed node labels 10, 20, ..., two blocks, an element over two lines,
+  the sets of all forms, a mixed part of C3D8 and C3D4; the eigenfrequencies equal those of the block to 1e-10.
+  The existing Abaqus test models give their results.

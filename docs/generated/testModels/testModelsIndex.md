@@ -7,6 +7,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | file | what it shows |
 |---|---|
 | {doc}`abaqusImportTest.py <abaqusImportTest>` | Test for FEMmodel with different ABAQUS files |
+| {doc}`abaqusSetsImportTest.py <abaqusSetsImportTest>` | FEMmodel.ImportFromAbaqusInputFile with several element blocks and types and the sets of the file: the file ... |
 | {doc}`accessFunctionsTest.py <accessFunctionsTest>` | A body marker places a force, a torque or a connector at a local position of a body, and the body computes the ... |
 | {doc}`actuatorLoadsCraneTest.py <actuatorLoadsCraneTest>` | Inverse dynamics with an actuator away from the prescribed motion: a luffing boom crane in the vertical plane, the boom ... |
 | {doc}`allExudynModulesTest.py <allExudynModulesTest>` | Test for import of all exudyn modules, like utilities, etc |

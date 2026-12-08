@@ -449,6 +449,13 @@ C3D8(R), C3D20(R)) of one part, and the surface triangles.
 
 `*MATRIX OUTPUT` with constrained nodes or rotational DOFs needs the DOF mapping.
 
+Built 2026-12-08 (#3943): the first two - a keyword parser (`_AbaqusKeywords`: keyword, options, data lines), every
+`*Element` block of the part or instance one entry of `elements` (the element numbers of the sets count the blocks in
+the order of the file), labels of any order mapped, `*Nset`/`*Elset` with `generate` and set names in the data,
+`*Surface` of type ELEMENT from element sets or labels with S1... as the local faces 0... (the numbering of
+`GetSolidElementFaces` and of `VolumeToSurfaceElements` for hexahedra), the sets and surfaces of the assembly that
+refer to the instance; internal sets only through the surfaces.
+
 ### S2. gmsh, Ansys `.cdb`, Matrix Market
 
 - **gmsh `.msh` version 4 ASCII:** nodes, tetrahedra, and physical groups as sets.

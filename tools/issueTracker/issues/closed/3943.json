@@ -1,0 +1,16 @@
+{
+  "number": 3943,
+  "title": "FEMmodel.ImportFromAbaqusInputFile: several element blocks and types, node sets, element sets (generate) and element surfaces into the sets of the FEMmodel, labels of any order",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The Abaqus importer read the nodes and one *Element block of one part, assuming consecutive labels. It shall read all *Element blocks of the part or instance (also of different types, each one entry of elements), map arbitrary node and element labels, and import *Nset, *Elset (with generate, set names in the data) and *Surface of type ELEMENT (from element sets or labels with S1, S2, ...) as nodeSets, elementSets and surfaceSets, including the sets and surfaces of the assembly that refer to the instance; revision1.15 step RG15.7.10.1, FEMredesign.md S1.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 11:59",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/importers.py",
+  "releaseNotes": "FEMmodel.ImportFromAbaqusInputFile reads all element blocks of a part or instance, also of different types, with node and element labels in any order, and imports *Nset, *Elset (also generate) and *Surface of type ELEMENT of the part and of the assembly as the node, element and surface sets of the FEMmodel; the elements replace those of the FEMmodel.",
+  "resolvedInVersion": "1.14.172"
+}

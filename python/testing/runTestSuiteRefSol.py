@@ -411,6 +411,7 @@ def TestExamplesReferenceSolution():
         'postProcessingModesTest.py':1.432948660792267, #new 2026-12-07: the stress and strain modes in C++ against ObjectSolidFEM, materials per element set (#3939)
         'rotorUnbalanceTest.py':6.213357352966861, #2026-12-08: the short version in the suite; new 2026-12-07: the unbalance response of a Jeffcott rotor by harmonic balance, linear and with a cubic bearing through its folds (#3940)
         'femModalToolsTest.py':0.13280689859463846, #new 2026-12-08: the modal tools of the FEMmodel, modal damping of the reduced body, the Campbell diagram dense and sparse (#3941)
+        'abaqusSetsImportTest.py':2.6209525670339886, #new 2026-12-08: the Abaqus import of several element blocks and types, node, element and surface sets of the part and of the assembly, against CreateTetrahedralBlockMesh (#3943)
         'flexibleRotorSteadyMotionTest.py':1.2544500692291893, #new 2026-12-08: the steady motion of a spinning reduced body against the analytic stretch, the Campbell diagram about it (#3942)
         'femInterfaceLegacyTest.py':58.58775788668843, #new 2026-12-07: the deprecated FEMinterface gives the results of FEMmodel with the earlier names and arguments, warns once and is counted (#3929)
         'libraryDeprecationTest.py':4, #new 2026-10-03: a deprecated function and argument of the Python library warn once per session at the user's line and are counted (#2807)
