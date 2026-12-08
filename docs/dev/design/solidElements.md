@@ -1,0 +1,109 @@
+# Solid elements beyond the tetrahedra: Hex8, Hex20, Wedge6, Wedge15, Pyramid5
+
+The design note of plan step RG15.8: the hexahedra, wedges and pyramids in C++ for `ObjectSolidFEM` (and the
+`FEMmodel` functions on them), so that the meshes of Abaqus, gmsh, Ansys and of `FEMmodel.CreateExtrudedMesh` are
+computed as they are, without a split into tetrahedra. Written 2026-12-08 (1.14.184.dev1) from the code of the
+tetrahedra; the sub-steps are in the plan.
+
+| part | state | plan |
+|---|---|---|
+| section 2, the folder `src/Solids/` and the table of the element types | designed | RG15.8.1, RG15.8.2 |
+| section 3, the elements | designed | RG15.8.3 to RG15.8.6 |
+| section 4, what stays with the tetrahedra | designed | RG15.8.7 |
+| section 5, the `FEMmodel` functions and mixed meshes | **decision 1 open** | RG15.8.8, RG15.8.9 |
+
+---
+
+## 1. The tetrahedra today
+
+- `src/ImplObjects/SolidTetrahedronKernel.h` (namespace `SolidTetrahedron`, all inline) is shared by
+  `ObjectSolidTetrahedron` and `ObjectSolidFEM`: the shape functions, the natural coordinates of the nodes, the
+  integration rules (1, 4, 5 points; 14 for the mass), `ReferenceData` (gradients and weights per point, the lumped
+  mass), `ElementForces` (the material laws, thermal strain, J2 plasticity, Maxwell, mean dilatation, analytic
+  Jacobians), the outputs (`PointFieldAt`, `StrainOrStress`), heat conduction, the distributed loads and the faces
+  (`FaceNodes`, pressure and convection on triangles).
+- `ObjectSolidFEM` takes the element type from the number of columns of `elementNodes` (4 or 10) and passes `nNodes`
+  to every kernel call; no templates. `PreCompute` stores the gradients and weights per element; the loops of forces,
+  Jacobians, mass and heat after it do not depend on the type. One type per object; several element sets are several
+  objects on shared nodes.
+- Fixed sizes: `maxNodes = 10`, `maxCoordinates = 30`, `maxPoints = 5` and local arrays sized by them.
+- The checks of `src/System/checkPreAssembleConsistenciesObjects.cpp` accept 4 or 10 columns, the point counts
+  {0, 1, 4, 5}, the faces 0..3.
+- Python: `ComputeMassAndStiffnessMatrices` builds `CreateSolidFEM` objects with `linearKinematics=True` and calls
+  `ComputeLinearizedSystem` - the elements in C++ are all it needs; `ComputePostProcessingModes` uses
+  `exudyn.cUtilities.SolidMeshNodalOutputs` (4/10 columns). `GetSolidElements`, `GetSolidElementFaces`,
+  `TieSurfaces`, `GetEmbeddedPoint` and `CreateSolidFEM` know tetrahedra only; `VolumeToSurfaceElements` and the
+  imports know all seven types.
+
+## 2. The folder and the table of the element types
+
+The number of nodes tells the type (4, 5, 6, 8, 10, 15, 20 are distinct), so `nNodes` stays the key in every kernel
+signature. New folder `src/Solids/`, header-only like the kernel today; the item files stay in `src/ImplObjects/`:
+
+| file | contents |
+|---|---|
+| `SolidElementTypes.h` | `SolidElementType` and per type a `SolidElementInfo`: natural coordinates of the nodes, the corners for the orientation, the faces S1, S2, ... (corners and mid nodes), the default rules of the forces and of the mass, the allowed point counts, whether plasticity and history are allowed |
+| `SolidShapeFunctions.h` | the shape functions and derivatives of the seven types and of the faces (Tri3, Tri6, Quad4, Quad8) |
+| `SolidIntegrationRules.h` | the rules keyed by (type, number of points), with `EXUmath::SetGaussIntegrationRule` for the tensor products |
+| `SolidFaces.h` | the face nodes, face mass and pressure forces for triangles and quads |
+| `SolidKernel.h` | the kernel of today without the above (renamed from `SolidTetrahedronKernel.h`) |
+| `SolidObjects.h` | moved from `src/ImplObjects/` |
+
+The build list is `msvc/cppsrc.vcxproj` (`tools/gen_sources.py` derives `sources.json` from its `ClCompile`
+entries); headers need only their `ClInclude` entries for Visual Studio.
+
+Sizes: `maxNodes = 20`, `maxCoordinates = 60`, `maxPoints = 27`, `maxFaceNodes = 8`. An element matrix grows from 900
+to 3600 values (28.8 kB); 3-4 per call plus the local arrays, about 150 kB of stack per thread - acceptable, but
+measured (RG15.8.2) on a Tet10 mesh, whose results stay the same to the bit.
+
+## 3. The elements (node order of Abaqus)
+
+| type | natural coordinates | force rule (default; others) | mass rule | faces |
+|---|---|---|---|---|
+| Hex8 (C3D8) | [-1, 1]^3, trilinear | 2x2x2 (8); 3x3x3 | 3x3x3 | 6 Quad4, 2x2 |
+| Hex20 (C3D20) | serendipity | 3x3x3 (27); 2x2x2 as C3D20R | 3x3x3 | 6 Quad8, 3x3 |
+| Wedge6 (C3D6) | (L1, L2) x [-1, 1] | 1 triangle point x 2 | 3 x 2 | 2 Tri3, 3 Quad4 |
+| Wedge15 (C3D15) | (L1, L2) x [-1, 1], quadratic | 3 x 3 | 6 x 3 | 2 Tri6, 3 Quad8 |
+| Pyramid5 (C3D5) | the hexahedron collapsed to the apex (Duffy): N_i = (1 + a_i a)(1 + b_i b)(1 - c)/8 for the base, N_4 = (1 + c)/2; linear on the triangles, conforming with Tet4 and Hex8 | 2x2x2 Gauss in (a, b, c) | 3x3x3 | Quad4 base, 4 Tri3 |
+
+The pyramid: det J has the factor (1 - c)^2 and is zero at the apex; for an affine pyramid all integrands are
+polynomial and the rules exact. Nodal outputs at the apex by the point field, not by evaluating there. The face
+numbering of C3D5 (base S1?) is checked against an Abaqus file before the pyramid faces are used (the colleague's
+check of tmp/abaqusExport, RG15.7.10.7).
+
+Hex8 locks in bending with full integration; its tests compare with fine references, not with Hex20. Incompatible
+modes (C3D8I) and B-bar beyond `meanDilatation` are not planned.
+
+## 4. What stays with the tetrahedra
+
+J2 plasticity, the Maxwell history and the history output raise for the other types (in `PreCompute` and in the
+consistency check, with a message naming the types); thermal strain, the user law without history, mean dilatation,
+initial stress, the distributed loads, pressure and convection are generic. `ObjectSolidTetrahedron` stays a single
+tetrahedron.
+
+## 5. The FEMmodel functions and mixed meshes
+
+`GetSolidElements` keeps its result for one type; `GetSolidElementFaces`, `TieSurfaces` (quad master faces by a
+Newton inverse map), `GetEmbeddedPoint`, `CreateSolidFEM`, `ComputeMassAndStiffnessMatrices`,
+`ComputePostProcessingModes` and the surface sets of the generators go per type.
+
+**Decision 1 (open): a mesh of several element types.**
+
+- (a) One `ObjectSolidFEM` per element type on shared nodes (as several element sets today): `elementNodes` stays a
+  rectangular matrix, little C++ change; but the mesh nodes are numbered per object, so the superelement markers, the
+  interfaces of the reduced bodies and the outputs of the body see one part only.
+- (b) One `ObjectSolidFEM` with blocks (offsets per element of the gradients, the initial stress, the node count): the
+  clean model of an imported mesh, markers across all types; more C++ change.
+- (c) (a) now, each object with the full node list (unused nodes without mass accepted), (b) later if markers
+  across the types are needed.
+
+Recommended: (c). The sub-steps RG15.8.1 to RG15.8.7 do not depend on it.
+
+## 6. Tests
+
+Per type: the patch test (a distorted mesh, a linear displacement on the boundary, the stresses constant to 1e-10),
+a rigid rotation without forces, the analytic against the numerical Jacobian, the pressure resultant p A; the
+eigenfrequencies of the meshes of `CreateExtrudedMesh` against those of their tetrahedral splits and of fine
+references; the tetrahedral tests (`solid*`, `fem*`, `userTetrahedronTest`, `materialSolidUser*`,
+`contactSoftSolidSphere`, `NGsolveTetrahedraImportTest`) unchanged to the bit through every sub-step; at the end a
+mesh of mixed types imported from Abaqus or gmsh.
