@@ -110,7 +110,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`netgenSTLte
 (sec-fem-interfacequadrature)=
 ## Function: InterfaceQuadrature
 
-[`InterfaceQuadrature(sectionGeometry, interface, order = 2, subdivisions = 1, normalize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1769)
+[`InterfaceQuadrature(sectionGeometry, interface, order = 2, subdivisions = 1, normalize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1649)
 
 - **function description**: the integration points and weights of a simplified section of an interface, for the layer of ObjectConnectorInterfaceSpringDamper: the section in the plane of the interface, its coordinates along the in-plane axes of the interface from its center; a polygon in triangles (ear clipping), each split into subdivisions^2 triangles, with the rule of the order on each; a circle, ellipse or tube with Gauss points along the radius and equally spaced points along the circumference
 - **input**:
@@ -1307,18 +1307,20 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-computecampbelldiagram)=
 ### Class function: ComputeCampbellDiagram
 
-[`ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies = 10, frequencySteps = 25, rotationAxis = 2, plotDiagram = False, verbose = False, useCorotationalFrame = False, useSparseSolver = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L1539)
+[`ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies = 10, frequencySteps = 25, rotationAxis = 2, plotDiagram = False, verbose = False, useCorotationalFrame = False, useSparseSolver = False, trackModes = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L1539)
 
-- **class function description**: compute Campbell diagram for given mechanical system create a first order system Axd + Bx = 0 with x= [q,qd]' and compute eigenvalues takes mass M, stiffness K and gyroscopic matrix G from FEMmodel currently only uses dense matrices, so it is limited to approx. 5000 unknowns!
+- **class function description**: the Campbell diagram of the mesh rotating about a global axis: the eigenfrequencies of M q'' + f Omega G q' + K q = 0 over the speed Omega, with the gyroscopic matrix G of GetGyroscopicMatrix, by exudyn.analysis.ComputeCampbellDiagramFromMatrices; the zero frequencies of the rigid body motions of a free mesh are left out
 - **input**:
-  - `terminalFrequency`: frequency in Hz, up to which the campbell diagram is computed
-  - `nEigenfrequencies`: the number of eigenfrequencies per speed is nEigenfrequencies+1, the smallest ones, one per pair of eigenvalues +-i omega, including the zero ones of the rigid body motions (each once) of a free mesh
-  - `frequencySteps`: gives the number of increments (gives frequencySteps+1 total points in campbell diagram) rotationAxis:[0,1,2] = [x,y,z] provides rotation axis
-  - `plotDiagram`: if True, plots diagram for nEigenfrequencies befor terminating
-  - `verbose`: if True, shows progress of computation; if verbose=2, prints also eigenfrequencies
-  - `useCorotationalFrame`: if False, the classic rotor dynamics formulation for rotationally-symmetric rotors is used, where the rotor can be understood in a Lagrangian-Eulerian manner: the rotation is represented by an additional (Eulerian) velocity in rotation direction; if True, the corotational frame is used, which gives a factor 2 in the gyroscopic matrix and can be used for non-symmetric rotors as well
-  - `useSparseSolver`: for larger systems, the sparse solver needs to be used for creation of system matrices and for the eigenvalue solver (ARPACK, from a fixed start vector)
-- **output**: [listFrequencies, campbellFrequencies] listFrequencies: list of computed frequencies campbellFrequencies: per speed the list of the eigenfrequencies in Hz, sorted (not tracked over the speed)
+  - `terminalFrequency`: the largest speed in Hz
+  - `nEigenfrequencies`: the number of eigenfrequencies per speed, the lowest ones (one per pair +-i omega)
+  - `frequencySteps`: the number of steps of the speed, frequencySteps+1 speeds from 0 to terminalFrequency
+  - `rotationAxis`: the axis of rotation, 0, 1 or 2 for x, y, z
+  - `plotDiagram`: if True, the diagram is plotted with the speed line
+  - `verbose`: if True, the speeds are printed; if 2, also the eigenfrequencies
+  - `useCorotationalFrame`: if False, f = 1: the formulation of rotationally symmetric rotors, where the rotation is an Eulerian velocity of the material through the mesh; if True, f = 2: the Coriolis terms of the co-rotating frame, also for rotors without symmetry (without the centrifugal terms)
+  - `useSparseSolver`: if True, the sparse eigenvalue solver (ARPACK, shift-invert, from a fixed start vector) for large meshes; if False, dense, for up to about 1000 coordinates
+  - `trackModes`: if True, the columns follow the modes over the speed (by MAC), else sorted by frequency
+- **output**: [listFrequencies, campbellFrequencies]: the speeds in Hz, and per speed the list of the eigenfrequencies in Hz; for the whirl, damping and tracking information use exudyn.analysis.ComputeCampbellDiagramFromMatrices
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleCourse.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourse.py) (Ex), [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`netgenSTLtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/netgenSTLtest.py) (Ex), [`NGsolveCMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py) (Ex), [`NGsolveCraigBampton.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCraigBampton.py) (Ex), [`abaqusImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusImportTest.py) (TM), [`ACFtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ACFtest.py) (TM), [`compareAbaqusAnsysRotorEigenfrequencies.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/compareAbaqusAnsysRotorEigenfrequencies.py) (TM), ...

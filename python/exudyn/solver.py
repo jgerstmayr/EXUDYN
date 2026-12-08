@@ -1435,53 +1435,11 @@ def ComputeODE2Eigenvalues(mbs,
         return [eigenValues, eigenVectors]
 
 
-@extends(exudyn.MainSystem)
-def ComputeLinearizedMotion(mbs,
-                            simulationSettings = None,
-                            leaveOutCyclicCoordinates = True,
-                            leaveOutSteadyMotions = True,
-                            tolerance = 1e-8,
-                            differentiationStep = 1e-6,
-                            autoAssemble = True,
-                            computeEigenvectors = False,
-                            ) -> list:
-    r"""compute the eigenvalues of the motion given by the initial state of mbs, linearized about it - a steady motion, e.g. a vehicle, a bicycle or a rolling disc at constant speed, also with constraints on velocity level (nonholonomic, e.g. ObjectJointRollingDisc), which ComputeLinearizedSystem and ComputeODE2Eigenvalues cannot linearize; the motion must have constant coordinate velocities and no accelerations, so rotations are given by nodes with Tait-Bryan angles (RotationRxyz) or rotation vectors rather than Euler parameters; the linearized equations follow from central differences of the residuals the solver evaluates: M ddq + D dq_t + K dq + C^T dlambda = 0 with K = -dF/dq + d(C^T lambda0)/dq including the reaction forces lambda0 of the motion, D = -dF/dq_t (gyroscopic terms), and the constraints dg/dq dq + dg/dq_t dq_t = 0 of each constraint at its own level; the reaction forces lambda0 follow by least squares from F = C^T lambda0, and a warning is given if the initial state is not a steady motion (accelerations) or does not fulfill the constraints; dense matrices with 4n evaluations of the residuals and 2n of the constraint Jacobian for n ODE2 coordinates, for small systems; needs scipy; the initial state of mbs is not changed
-
-    Args:
-        mbs: the MainSystem containing the system; the motion is its initial state (initial coordinates and velocities)
-        simulationSettings: the settings for the evaluation of the residuals (no solve is done)
-        leaveOutCyclicCoordinates: if True, the cyclic coordinates are left out - the position directions without stiffness K s + C^T mu = 0 that fulfill the constraints, e.g. the translation of a vehicle and the rotation of its wheels; they would give zero eigenvalues
-        leaveOutSteadyMotions: if True, the neighbouring steady motions are left out - the zero eigenvalues of the reduced system, e.g. a slightly different speed or heading; otherwise their zero eigenvalues are returned
-        tolerance: relative tolerance of the singular values that decide the cyclic coordinates, of the matrices scaled by blocks (stiffness, mass, constraints), so that a stiff system keeps its constraints; directions that neither the system matrix nor the mass matrix sees (e.g. the multiplier of a free axis of a joint) are left out; 1e-4*tolerance for the zero eigenvalues of the steady motions; an eigenvalue larger than norm(A)/(sqrt(tolerance) norm(E)) of the system matrices A, E is counted as infinite (those of the constraints, which the central differences only approximate) and left out
-        differentiationStep: the step of the central differences, absolute, in the units of the coordinates and velocities
-        autoAssemble: if True: if mbs.systemIsConsistent=False (system is not assembled), call mbs.Assemble() first
-        computeEigenvectors: if True, data also holds 'eigenvectors', the eigenvectors of the ODE2 coordinates (complex, one column of unit norm per eigenvalue, in its order), e.g. for the mode tracking and the whirl of a Campbell diagram
-
-    Returns:
-        :[ArrayLike, dict]: [eigenvalues, data]: the eigenvalues, a complex numpy array sorted by real part, then by imaginary part, and a dictionary data of the mass matrix 'M', stiffness 'K', damping 'D', the transposed constraint Jacobian 'CT', the derivatives 'Gq', 'Gv' of the constraints by the coordinates and the velocities, the reaction forces 'lambda0', the largest residuals 'steadyResidual' (of F - C^T lambda0) and 'constraintResidual', the cyclic directions 'cyclicDirections' (orthonormal columns), and 'eigenvectors' with computeEigenvectors
-
-    Note:
-        the eigenvalues of the benchmark bicycle of Meijaard et al. 2007 over its speed are computed in the test model bicycleLinearizationTest; the cyclic coordinates of a holonomic system are those of a mechanism without stiffness; with leaveOutCyclicCoordinates=False they remain as zero eigenvalues
-
-    Example:
-        import exudyn as exu
-        from exudyn.utilities import *
-        import numpy as np
-        SC = exu.SystemContainer()
-        mbs = SC.AddSystem()
-        #a mass on a spring, moving with constant velocity along x: the x-direction is cyclic
-        b0 = mbs.CreateMassPoint(referencePosition=[0,0,0], initialVelocity=[2,0,0], mass=2)
-        mbs.CreateCartesianSpringDamper(itemNumbers=[mbs.CreateGround(), b0], stiffness=[0,8,8], damping=[0,0,0.4])
-        mbs.Assemble()
-        [values, data] = mbs.ComputeLinearizedMotion()
-        exu.Print('eigenvalues:', values) #+-2i in y, -0.1+-1.997i in z
-    """
-    import scipy.linalg                                                         # noqa: PLC0415
+def _LinearizedMotionMatrices(mbs, simulationSettings, differentiationStep):
+    """the matrices of ComputeLinearizedMotion about the initial state of the assembled mbs, by central differences of
+    the residuals: the dict data of its Returns without the eigenvectors and the cyclic directions, with the residual
+    F - C^T lambda0 'residual' and the constraints 'constraintValues' as vectors, and the right-hand side F0"""
     if simulationSettings is None: simulationSettings = exudyn.SimulationSettings()
-    if not mbs.systemIsConsistent and autoAssemble:
-        exudyn.diagnostics.Warn('solver.autoAssemble', 'ComputeLinearizedMotion: mbs.systemIsConsistent=False, therefore calling mbs.Assemble() before solving; to avoid this, set autoAssemble=False')
-        mbs.Assemble()
-
     store = DeactivateWritingOfSolvers(simulationSettings)
     solver = exudyn.MainSolverStatic() #only to evaluate the residuals; nothing is solved
     solver.InitializeSolver(mbs, simulationSettings)
@@ -1527,6 +1485,7 @@ def ComputeLinearizedMotion(mbs,
         CT0 = CT(q0, v0) if m else np.zeros((n, 0))
         lambda0 = np.linalg.lstsq(CT0, F0, rcond=None)[0] if m else np.zeros(0)
         data = {'M': M, 'CT': CT0, 'lambda0': lambda0,
+                'residual': F0 - CT0 @ lambda0, 'constraintValues': G0,
                 'steadyResidual': np.max(np.abs(F0 - CT0 @ lambda0), initial=0.),
                 'constraintResidual': np.max(np.abs(G0), initial=0.),
                 'K': -Derivative(F, False) + (Derivative(lambda q, v: CT(q, v) @ lambda0, False) if m else 0.),
@@ -1537,6 +1496,89 @@ def ComputeLinearizedMotion(mbs,
         solver.FinalizeSolver(mbs, simulationSettings)
         RestoreSimulationSettings(simulationSettings, store)
 
+    return (data, F0)
+
+
+def _BlockScaling(A, sizes):
+    """the scaling dl A dr of the rows and the columns by blocks of the given sizes, so that the largest entries of the
+    blocks are near 1 (equilibration of Ruiz by powers of 2); the ranks of ComputeLinearizedMotion are decided on it, as
+    the blocks of stiffness, mass and constraints differ by many orders of magnitude, and the entries of a block keep
+    their relation, which leaves its noise of the differentiation small"""
+    ends = np.cumsum(sizes)
+    blocks = [slice(e - s, e) for (s, e) in zip(sizes, ends)]
+    norms = np.array([[np.max(np.abs(A[i, j]), initial=0.) for j in blocks] for i in blocks])
+    (bl, br) = (np.ones(len(sizes)), np.ones(len(sizes)))
+    for _ in range(20):
+        for axis in [1, 0]:
+            largest = np.max(bl[:, None]*norms*br, axis=axis)
+            factor = np.where(largest > 0, 2.**np.round(-0.5*np.log2(np.where(largest > 0, largest, 1.))), 1.)
+            if axis == 1: bl *= factor
+            else:         br *= factor
+    return (np.repeat(bl, sizes), np.repeat(br, sizes))
+
+
+def _CyclicDirections(K, CT, Gq, tolerance):
+    """the cyclic coordinates of ComputeLinearizedMotion: the position directions s without stiffness, K s + C^T mu = 0
+    and Gq s = 0, as orthonormal columns"""
+    import scipy.linalg                                                         # noqa: PLC0415
+    (n, m) = (K.shape[0], CT.shape[1])
+    B = np.block([[K, CT], [Gq, np.zeros((m, m))]])
+    (dl, dr) = _BlockScaling(B, [n, m])
+    (U, sv, Vh) = np.linalg.svd(dl[:, None]*B*dr)
+    return scipy.linalg.orth((dr[:, None]*Vh[(sv > tolerance*sv[0]).sum():].T)[:n]) if sv[0] > 0 else np.eye(n)
+
+
+@extends(exudyn.MainSystem)
+def ComputeLinearizedMotion(mbs,
+                            simulationSettings = None,
+                            leaveOutCyclicCoordinates = True,
+                            leaveOutSteadyMotions = True,
+                            tolerance = 1e-8,
+                            differentiationStep = 1e-6,
+                            autoAssemble = True,
+                            computeEigenvectors = False,
+                            ) -> list:
+    r"""compute the eigenvalues of the motion given by the initial state of mbs, linearized about it - a steady motion, e.g. a vehicle, a bicycle or a rolling disc at constant speed, also with constraints on velocity level (nonholonomic, e.g. ObjectJointRollingDisc), which ComputeLinearizedSystem and ComputeODE2Eigenvalues cannot linearize; the motion must have constant coordinate velocities and no accelerations, so rotations are given by nodes with Tait-Bryan angles (RotationRxyz) or rotation vectors rather than Euler parameters; the linearized equations follow from central differences of the residuals the solver evaluates: M ddq + D dq_t + K dq + C^T dlambda = 0 with K = -dF/dq + d(C^T lambda0)/dq including the reaction forces lambda0 of the motion, D = -dF/dq_t (gyroscopic terms), and the constraints dg/dq dq + dg/dq_t dq_t = 0 of each constraint at its own level; the reaction forces lambda0 follow by least squares from F = C^T lambda0, and a warning is given if the initial state is not a steady motion (accelerations) or does not fulfill the constraints; dense matrices with 4n evaluations of the residuals and 2n of the constraint Jacobian for n ODE2 coordinates, for small systems; needs scipy; the initial state of mbs is not changed
+
+    Args:
+        mbs: the MainSystem containing the system; the motion is its initial state (initial coordinates and velocities)
+        simulationSettings: the settings for the evaluation of the residuals (no solve is done)
+        leaveOutCyclicCoordinates: if True, the cyclic coordinates are left out - the position directions without stiffness K s + C^T mu = 0 that fulfill the constraints, e.g. the translation of a vehicle and the rotation of its wheels; they would give zero eigenvalues
+        leaveOutSteadyMotions: if True, the neighbouring steady motions are left out - the zero eigenvalues of the reduced system, e.g. a slightly different speed or heading; otherwise their zero eigenvalues are returned
+        tolerance: relative tolerance of the singular values that decide the cyclic coordinates, of the matrices scaled by blocks (stiffness, mass, constraints), so that a stiff system keeps its constraints; directions that neither the system matrix nor the mass matrix sees (e.g. the multiplier of a free axis of a joint) are left out; 1e-4*tolerance for the zero eigenvalues of the steady motions; an eigenvalue larger than norm(A)/(sqrt(tolerance) norm(E)) of the system matrices A, E is counted as infinite (those of the constraints, which the central differences only approximate) and left out
+        differentiationStep: the step of the central differences, absolute, in the units of the coordinates and velocities
+        autoAssemble: if True: if mbs.systemIsConsistent=False (system is not assembled), call mbs.Assemble() first
+        computeEigenvectors: if True, data also holds 'eigenvectors', the eigenvectors of the ODE2 coordinates (complex, one column of unit norm per eigenvalue, in its order), e.g. for the mode tracking and the whirl of a Campbell diagram
+
+    Returns:
+        :[ArrayLike, dict]: [eigenvalues, data]: the eigenvalues, a complex numpy array sorted by real part, then by imaginary part, and a dictionary data of the mass matrix 'M', stiffness 'K', damping 'D', the transposed constraint Jacobian 'CT', the derivatives 'Gq', 'Gv' of the constraints by the coordinates and the velocities, the reaction forces 'lambda0', the largest residuals 'steadyResidual' (of F - C^T lambda0) and 'constraintResidual' and these residuals as vectors 'residual' and 'constraintValues', the cyclic directions 'cyclicDirections' (orthonormal columns), and 'eigenvectors' with computeEigenvectors
+
+    Note:
+        the eigenvalues of the benchmark bicycle of Meijaard et al. 2007 over its speed are computed in the test model bicycleLinearizationTest; the cyclic coordinates of a holonomic system are those of a mechanism without stiffness; with leaveOutCyclicCoordinates=False they remain as zero eigenvalues
+
+    Example:
+        import exudyn as exu
+        from exudyn.utilities import *
+        import numpy as np
+        SC = exu.SystemContainer()
+        mbs = SC.AddSystem()
+        #a mass on a spring, moving with constant velocity along x: the x-direction is cyclic
+        b0 = mbs.CreateMassPoint(referencePosition=[0,0,0], initialVelocity=[2,0,0], mass=2)
+        mbs.CreateCartesianSpringDamper(itemNumbers=[mbs.CreateGround(), b0], stiffness=[0,8,8], damping=[0,0,0.4])
+        mbs.Assemble()
+        [values, data] = mbs.ComputeLinearizedMotion()
+        exu.Print('eigenvalues:', values) #+-2i in y, -0.1+-1.997i in z
+    """
+    import scipy.linalg                                                         # noqa: PLC0415
+    if simulationSettings is None: simulationSettings = exudyn.SimulationSettings()
+    if not mbs.systemIsConsistent and autoAssemble:
+        exudyn.diagnostics.Warn('solver.autoAssemble', 'ComputeLinearizedMotion: mbs.systemIsConsistent=False, therefore calling mbs.Assemble() before solving; to avoid this, set autoAssemble=False')
+        mbs.Assemble()
+
+    (data, F0) = _LinearizedMotionMatrices(mbs, simulationSettings, differentiationStep)
+    (n, m) = (data['M'].shape[0], len(data['lambda0']))
+    CT0 = data['CT']
+
     level = 1e-6*max(1., np.max(np.abs(F0), initial=0.))
     if data['steadyResidual'] > level:
         exudyn.diagnostics.Warn('solver.notSteadyMotion', 'ComputeLinearizedMotion: the initial state is not a steady motion, '
@@ -1546,29 +1588,9 @@ def ComputeLinearizedMotion(mbs,
         exudyn.diagnostics.Warn('solver.notSteadyMotion', 'ComputeLinearizedMotion: the initial state does not fulfill the '
                                 'constraints (largest residual ' + str(data['constraintResidual']) + ')')
 
-    (K, D, Gq, Gv) = (data['K'], data['D'], data['Gq'], data['Gv'])
-    def BlockScaling(A, sizes): #the scaling dl A dr of the rows and the columns by blocks of the given sizes, so that
-        #the largest entries of the blocks are near 1 (equilibration of Ruiz by powers of 2); the ranks are decided on
-        #it, as the blocks of stiffness, mass and constraints differ by many orders of magnitude, and the entries of a
-        #block keep their relation, which leaves its noise of the differentiation small
-        ends = np.cumsum(sizes)
-        blocks = [slice(e - s, e) for (s, e) in zip(sizes, ends)]
-        norms = np.array([[np.max(np.abs(A[i, j]), initial=0.) for j in blocks] for i in blocks])
-        (bl, br) = (np.ones(len(sizes)), np.ones(len(sizes)))
-        for _ in range(20):
-            for axis in [1, 0]:
-                largest = np.max(bl[:, None]*norms*br, axis=axis)
-                factor = np.where(largest > 0, 2.**np.round(-0.5*np.log2(np.where(largest > 0, largest, 1.))), 1.)
-                if axis == 1: bl *= factor
-                else:         br *= factor
-        return (np.repeat(bl, sizes), np.repeat(br, sizes))
+    (M, K, D, Gq, Gv) = (data['M'], data['K'], data['D'], data['Gq'], data['Gv'])
     #1. the cyclic coordinates: the position directions s without stiffness, K s + C^T mu = 0 and Gq s = 0
-    S = np.zeros((n, 0))
-    if leaveOutCyclicCoordinates:
-        B = np.block([[K, CT0], [Gq, np.zeros((m, m))]])
-        (dl, dr) = BlockScaling(B, [n, m])
-        (U, sv, Vh) = np.linalg.svd(dl[:, None]*B*dr)
-        S = scipy.linalg.orth((dr[:, None]*Vh[(sv > tolerance*sv[0]).sum():].T)[:n]) if sv[0] > 0 else np.eye(n)
+    S = _CyclicDirections(K, CT0, Gq, tolerance) if leaveOutCyclicCoordinates else np.zeros((n, 0))
     data['cyclicDirections'] = S
     T = scipy.linalg.null_space(S.T) if S.shape[1] else np.eye(n) #the other coordinates dq = T y; y' = T^T dv
     nr = T.shape[1]
@@ -1580,7 +1602,7 @@ def ComputeLinearizedMotion(mbs,
     #others are the neighbouring steady motions, the zero eigenvalues; the other eigenvectors fulfill Y0^T E x = 0
     #with the left null space Y0, and the pencil is restricted to them; the ranks are decided on the scaled pencil
     N = A.shape[0]
-    (dl, dr) = BlockScaling(A, [nr, n, m])
+    (dl, dr) = _BlockScaling(A, [nr, n, m])
     (Ab, Eb) = (dl[:, None]*A*dr, dl[:, None]*E*dr)
     def Split(N, B): #the columns of N = [the part with B N = 0, the rest], by the singular values of B N
         (u, s, vh) = np.linalg.svd(B @ N)

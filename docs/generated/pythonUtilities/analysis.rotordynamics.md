@@ -7,17 +7,44 @@ The module rotordynamics of exudyn.analysis: the analyses of a rotor modelled in
 reduced flexible bodies, on joints, bearings or spring-dampers) over its speed - the Campbell diagram with
 mode tracking and the whirl direction, the critical speeds where an eigenfrequency crosses an order line,
 the stability threshold of the steady rotation, and the unbalance response by harmonic balance, also of
-nonlinear rotors; for the first three each speed is linearized about the steady rotation by
+nonlinear rotors, and the steady motion of a rotor deformed by its centrifugal loads; for the first three each
+speed is linearized about the steady rotation by
 mbs.ComputeLinearizedMotion, so the rotations of the rotor are given by nodes with Tait-Bryan angles
 (RotationRxyz) or rotation vectors; the rotor models themselves are not part of the module.
 
 - **Author**: Johannes Gerstmayr
 - **Date**: 2026-12-07
 
+(sec-rotordynamics-computesteadymotion)=
+## Function: ComputeSteadyMotion
+
+[`ComputeSteadyMotion(mbs, tolerance = 1e-10, maxIterations = 20, simulationSettings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L36)
+
+- **function description**: the steady motion of mbs near its initial state: the coordinates at which the accelerations vanish with the initial velocities kept, e.g. a spinning flexible rotor deformed by its centrifugal loads, whose undeformed state is no steady motion; by Newton on the matrices of mbs.ComputeLinearizedMotion, with the cyclic coordinates (the angle of rotation) unchanged; the initial coordinates of mbs are set to the steady motion
+- **input**:
+  - `mbs`: the assembled MainSystem; its initial coordinates are the first guess, its initial velocities the motion, e.g. the angular velocity of a rotor
+  - `tolerance`: Newton converged if the step is below tolerance times the largest coordinate (1 at least)
+  - `maxIterations`: the most Newton steps; ValueError if not converged
+  - `simulationSettings`: the settings for the evaluation of the residuals; None: the default settings
+- **output**: (type: dict) 'coordinates', the ODE2 coordinates of the steady motion (also the initial coordinates of mbs now); 'iterations'; 'residuals', the largest residual of the accelerations and of the constraints at the start of each step (the first one that of the initial state)
+
+*example*:
+
+```python
+  SetSpeed(mbs, 2000.)                 #the angular velocity of the rotor, in the initial velocities
+  ComputeSteadyMotion(mbs)             #the rotor deformed by its centrifugal loads
+  [values, data] = mbs.ComputeLinearizedMotion() #linearized about the steady motion
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`flexibleRotorSteadyMotionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/flexibleRotorSteadyMotionTest.py) (TM)
+
+
 (sec-rotordynamics-computecampbelldiagram)=
 ## Function: ComputeCampbellDiagram
 
-[`ComputeCampbellDiagram(mbs, SetSpeed, speeds, numberOfModes = 10, trackModes = True, whirlOutput = None, rotationAxis = 2, simulationSettings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L73)
+[`ComputeCampbellDiagram(mbs, SetSpeed, speeds, numberOfModes = 10, trackModes = True, whirlOutput = None, rotationAxis = 2, simulationSettings = None, steadyMotion = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L127)
 
 - **function description**: the Campbell diagram of a rotor: the eigenfrequencies and damping ratios of the steadily rotating mbs over its speed, from mbs.ComputeLinearizedMotion at each speed (gyroscopic and circulatory terms included); the rotation angle of the rotor is a cyclic coordinate and left out, so the rotations are given by nodes with Tait-Bryan angles (RotationRxyz) or rotation vectors
 - **input**:
@@ -29,6 +56,7 @@ mbs.ComputeLinearizedMotion, so the rotations of the rotor are given by nodes wi
   - `whirlOutput`: None, or a marker on the axis of the rotor (e.g. of a disk): its orbit in the plane normal to the axis gives the whirl direction of each mode
   - `rotationAxis`: the axis of the rotor in global coordinates, 0, 1 or 2; the whirl is forward if the orbit turns in the positive sense about it, as a rotor with a positive speed
   - `simulationSettings`: the settings for the evaluation of the residuals; None: the default settings
+  - `steadyMotion`: if True, each speed is linearized about the steady motion of ComputeSteadyMotion, the rotor deformed by its centrifugal loads (from the state of the previous speed), e.g. for a spinning reduced flexible body, whose undeformed state is no steady motion; if False, about the initial state
 - **output**: (type: dict) 'speeds' [nS]; 'eigenvalues' complex [nS, m]; 'frequenciesHz' [nS, m] = Im(lambda)/(2 pi); 'dampingRatios' [nS, m] = -Re(lambda)/|lambda|; 'whirl' [nS, m], +1 forward, -1 backward, 0 not given or undecided; 'MAC' [nS, m], the MAC of each mode to its predecessor in the tracking (1 at the first speed); a mode that is not found at a speed has nan there
 
 *example*:
@@ -44,13 +72,23 @@ mbs.ComputeLinearizedMotion, so the rotations of the rotor are given by nodes wi
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToolsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femModalToolsTest.py) (TM), [`rotordynamicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rotordynamicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToolsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femModalToolsTest.py) (TM), [`flexibleRotorSteadyMotionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/flexibleRotorSteadyMotionTest.py) (TM), [`rotordynamicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rotordynamicsTest.py) (TM)
+
+
+(sec-rotordynamics-computecampbelldiagramfrommatrices)=
+## Function: ComputeCampbellDiagramFromMatrices
+
+[`ComputeCampbellDiagramFromMatrices(massMatrix, stiffnessMatrix, gyroscopicMatrix, speeds, numberOfModes = 10, trackModes = True, dampingMatrix = None, whirlCoordinates = None, useSparseSolver = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L221)
+
+- **function description**: the Campbell diagram of the linear system M q'' + (D + Omega G) q' + K q = 0 over the speed Omega, e.g. of the mesh of a FEMmodel with its gyroscopic matrix (FEMmodel.ComputeCampbellDiagram calls it); the modes are those of the state space, tracked between the speeds as in ComputeCampbellDiagram; the zero eigenvalues of rigid body motions are left out
+- **input**: massMatrix, stiffnessMatrix, gyroscopicMatrix: M, K, G, n x n, dense or SciPy sparse speeds: the speeds Omega in rad/s, a 1D array numberOfModes: the number of modes kept, the lowest by frequency (one of each complex pair) trackModes: if True, the columns follow the modes by TrackModes between the speeds; if False, by frequency dampingMatrix: D, n x n, or None whirlCoordinates: None, or two index arrays of the coordinates along the two directions normal to the axis (e.g. x and y of all nodes): the whirl of each mode from the sum of their orbits useSparseSolver: if True, scipy.sparse.linalg.eigs by shift-invert (from a fixed start vector) for large systems; if False, the dense eigenvalue problem
+- **output**: (type: dict) as ComputeCampbellDiagram: 'speeds', 'eigenvalues', 'frequenciesHz', 'dampingRatios', 'whirl', 'MAC'
 
 
 (sec-rotordynamics-computecriticalspeeds)=
 ## Function: ComputeCriticalSpeeds
 
-[`ComputeCriticalSpeeds(campbellDiagram, orders = (1,), whirl = 'forward')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L156)
+[`ComputeCriticalSpeeds(campbellDiagram, orders = (1,), whirl = 'forward')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L288)
 
 - **function description**: the critical speeds of a Campbell diagram: the speeds at which an eigenfrequency crosses an order line f = order*speed/(2 pi), by linear interpolation between the speeds of the diagram
 - **input**:
@@ -66,7 +104,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rotordynami
 (sec-rotordynamics-computestabilitythreshold)=
 ## Function: ComputeStabilityThreshold
 
-[`ComputeStabilityThreshold(mbs, SetSpeed, speedStart, speedEnd, numberOfSteps = 20, tolerance = 1e-6, simulationSettings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L194)
+[`ComputeStabilityThreshold(mbs, SetSpeed, speedStart, speedEnd, numberOfSteps = 20, tolerance = 1e-6, simulationSettings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L326)
 
 - **function description**: the lowest speed between speedStart and speedEnd at which the steady rotation of a rotor becomes unstable, e.g. by internal (rotating) damping or by the cross-coupled stiffness of fluid bearings: the largest real part of the eigenvalues of mbs.ComputeLinearizedMotion is scanned over numberOfSteps speeds, and its first change of sign is refined by the secant method; there a complex pair crosses the imaginary axis (a Hopf bifurcation)
 - **input**:
@@ -94,7 +132,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rotordynami
 (sec-rotordynamics-computeunbalanceresponse)=
 ## Function: ComputeUnbalanceResponse
 
-[`ComputeUnbalanceResponse(mbs, SetSpeed, speeds, unbalances, outputs, rotationAxis = 2, numberOfHarmonics = 3, computeStability = True, maxSteps = 1000, coordinateScale = None, simulationSettings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L260)
+[`ComputeUnbalanceResponse(mbs, SetSpeed, speeds, unbalances, outputs, rotationAxis = 2, numberOfHarmonics = 3, computeStability = True, maxSteps = 1000, coordinateScale = None, simulationSettings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L392)
 
 - **function description**: the response of a rotor to its unbalances over the speed by harmonic balance, also with nonlinear bearings, stops or clearances: the branch of periodic solutions of the speed Omega, followed by the pseudo arc length through its fold points (the jumps of a nonlinear rotor), by exudyn.analysis.nonlinear.ContinuationOfHarmonicBalance with the frequency Omega Each unbalance is a force of the size m e Omega^2 that turns with the rotor in the plane normal to rotationAxis, F = m e Omega^2 (cos(Omega t + phase) e1 + sin(Omega t + phase) e2), (e1, e2, rotationAxis) right-handed; it is added as a LoadForceVector for the run and deleted afterwards (mbs is assembled again). Harmonic balance needs coordinates that are periodic over a turn: the rotor is modelled without its angle of rotation, e.g. the disks as mass points or rigid bodies that do not spin, the gyroscopic and the speed-dependent terms by SetSpeed (e.g. in user functions that read mbs.variables).
 - **input**:

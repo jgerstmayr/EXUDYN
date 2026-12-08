@@ -455,9 +455,14 @@ none. For Hurty-Craig-Bampton modes these are the eigenmodes of the body held at
 ([femModalToolsTest.py](../../python/TestModels/femModalToolsTest.py)).
 
 `ComputeCampbellDiagram` of the `FEMmodel` gives the eigenfrequencies of the mesh over the speed about a global
-axis, one per pair of eigenvalues $\pm \mathrm{i}\omega$, sorted at each speed; the free translations normal to the
-axis whirl at the speed. Campbell diagrams of rotors modelled in a `MainSystem`, with mode tracking and whirl
-directions, are computed by `exudyn.analysis.ComputeCampbellDiagram`.
+axis, one per pair of eigenvalues $\pm \mathrm{i}\omega$, without the zero ones of rigid body motions, sorted at
+each speed or with `trackModes=True` following the modes; the free translations normal to the axis whirl at the
+speed. It calls `exudyn.analysis.ComputeCampbellDiagramFromMatrices`, which also gives the whirl directions, damping
+ratios and the MAC of the tracking. Campbell diagrams of rotors modelled in a `MainSystem` are computed by
+`exudyn.analysis.ComputeCampbellDiagram`; a spinning reduced body is linearized about its steady motion, deformed by
+its centrifugal loads, with `steadyMotion=True` (`exudyn.analysis.ComputeSteadyMotion`,
+[flexibleRotorSteadyMotionTest.py](../../python/TestModels/flexibleRotorSteadyMotionTest.py)); the geometric
+stiffening of the deformed body is not in the linear reduced body.
 
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes

@@ -104,10 +104,9 @@ coarse.CreateTetrahedralBlockMesh(size=[h, h, L], divisions=[1, 1, 6], meshOrder
 coarse.ComputeMassAndStiffnessMatrices(steel)
 [speeds, dense] = coarse.ComputeCampbellDiagram(200, nEigenfrequencies=8, frequencySteps=4)
 [speeds, sparse] = coarse.ComputeCampbellDiagram(200, nEigenfrequencies=8, frequencySteps=4, useSparseSolver=True)
-(dense, sparse) = (np.array(dense), np.array(sparse))
-elastic = dense > 1 #the zero frequencies of the rigid body motions are known to 1e-3 Hz only (Jordan blocks)
-Check(dense.shape == sparse.shape and np.max(np.abs(dense - sparse)[elastic]/dense[elastic]) < 1e-5, 'the dense and the sparse Campbell diagram')
-Check(all(np.min(np.abs(row - speed)) < 1e-8*max(speed, 1) for (speed, row) in zip(speeds, dense)), 'the whirl of the free translations at the speed')
+(dense, sparse) = (np.array(dense), np.array(sparse)) #without the zero frequencies of the rigid body motions
+Check(dense.shape == sparse.shape and np.max(np.abs(dense - sparse)/dense) < 1e-5, 'the dense and the sparse Campbell diagram')
+Check(all(np.min(np.abs(row - speed)) < 1e-8*speed for (speed, row) in zip(speeds[1:], dense[1:])), 'the whirl of the free translations at the speed')
 
 u = 1e-3*firstFrequency + failed
 exu.Print('solution of femModalToolsTest=', u)

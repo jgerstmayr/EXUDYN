@@ -1,0 +1,16 @@
+{
+  "number": 3942,
+  "title": "exudyn.analysis.ComputeSteadyMotion: the steady motion of a spinning flexible rotor deformed by its centrifugal loads, the Campbell diagram about it; ComputeCampbellDiagramFromMatrices, which FEMmodel.ComputeCampbellDiagram calls",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "A spinning reduced flexible body is no steady motion in its undeformed state. ComputeSteadyMotion finds the coordinates at which the accelerations vanish with the velocities kept, by Newton on the matrices of ComputeLinearizedMotion (now in _LinearizedMotionMatrices, with the residual vectors), the cyclic coordinates unchanged; ComputeCampbellDiagram(steadyMotion=True) linearizes each speed about it. Decision 8: the Campbell diagram of matrices M, K, G (ComputeCampbellDiagramFromMatrices, dense or sparse, with mode tracking and whirl) in analysis.rotordynamics, called by FEMmodel.ComputeCampbellDiagram (trackModes added; the zero frequencies of rigid body motions left out). Test model flexibleRotorSteadyMotionTest.py.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 11:50",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/analysis/rotordynamics.py",
+  "releaseNotes": "exudyn.analysis.ComputeSteadyMotion finds the steady motion of a spinning rotor deformed by its centrifugal loads, e.g. a reduced flexible body, and ComputeCampbellDiagram(steadyMotion=True) linearizes each speed about it; ComputeCampbellDiagramFromMatrices gives the Campbell diagram of M, K, G (whirl, damping ratios, mode tracking), and FEMmodel.ComputeCampbellDiagram calls it, takes trackModes and leaves out the zero frequencies of rigid body motions.",
+  "resolvedInVersion": "1.14.171"
+}

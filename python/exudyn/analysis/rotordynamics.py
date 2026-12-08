@@ -5,7 +5,8 @@
 #           reduced flexible bodies, on joints, bearings or spring-dampers) over its speed - the Campbell diagram with
 #           mode tracking and the whirl direction, the critical speeds where an eigenfrequency crosses an order line,
 #           the stability threshold of the steady rotation, and the unbalance response by harmonic balance, also of
-#           nonlinear rotors; for the first three each speed is linearized about the steady rotation by
+#           nonlinear rotors, and the steady motion of a rotor deformed by its centrifugal loads; for the first three each
+#           speed is linearized about the steady rotation by
 #           mbs.ComputeLinearizedMotion, so the rotations of the rotor are given by nodes with Tait-Bryan angles
 #           (RotationRxyz) or rotation vectors; the rotor models themselves are not part of the module.
 #
@@ -27,13 +28,66 @@ from exudyn.analysis.modal import ComputeMAC, TrackModes
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'ComputeCampbellDiagram', 'ComputeCriticalSpeeds', 'ComputeStabilityThreshold', 'ComputeUnbalanceResponse',
+    'ComputeSteadyMotion', 'ComputeCampbellDiagram', 'ComputeCampbellDiagramFromMatrices', 'ComputeCriticalSpeeds', 'ComputeStabilityThreshold',
+    'ComputeUnbalanceResponse',
     ]
 
 
-def _LinearizedMotion(mbs, SetSpeed, speed, simulationSettings, computeEigenvectors):
-    """the eigenvalues (and eigenvectors) of mbs linearized about its steady rotation at speed"""
+def ComputeSteadyMotion(mbs, tolerance=1e-10, maxIterations=20, simulationSettings=None):
+    """the steady motion of mbs near its initial state: the coordinates at which the accelerations vanish with the
+    initial velocities kept, e.g. a spinning flexible rotor deformed by its centrifugal loads, whose undeformed state
+    is no steady motion; by Newton on the matrices of mbs.ComputeLinearizedMotion, with the cyclic coordinates (the
+    angle of rotation) unchanged; the initial coordinates of mbs are set to the steady motion
+
+    Args:
+        mbs: the assembled MainSystem; its initial coordinates are the first guess, its initial velocities the motion,
+            e.g. the angular velocity of a rotor
+        tolerance: Newton converged if the step is below tolerance times the largest coordinate (1 at least)
+        maxIterations: the most Newton steps; ValueError if not converged
+        simulationSettings: the settings for the evaluation of the residuals; None: the default settings
+
+    Returns:
+        :dict: 'coordinates', the ODE2 coordinates of the steady motion (also the initial coordinates of mbs now);
+            'iterations'; 'residuals', the largest residual of the accelerations and of the constraints at the start
+            of each step (the first one that of the initial state)
+
+    Example:
+        SetSpeed(mbs, 2000.)                 #the angular velocity of the rotor, in the initial velocities
+        ComputeSteadyMotion(mbs)             #the rotor deformed by its centrifugal loads
+        [values, data] = mbs.ComputeLinearizedMotion() #linearized about the steady motion
+    """
+    from exudyn.solver import _LinearizedMotionMatrices, _CyclicDirections
+    if not mbs.systemIsConsistent:
+        raise ValueError('ComputeSteadyMotion: mbs is not assembled; call mbs.Assemble() first')
+    initial = exudyn.ConfigurationType.Initial
+    q = np.array(mbs.systemData.GetODE2Coordinates(initial))
+    residuals = []
+    for iteration in range(1, maxIterations + 1):
+        (data, F0) = _LinearizedMotionMatrices(mbs, simulationSettings, 1e-6)
+        (K, CT, Gq) = (data['K'], data['CT'], data['Gq'])
+        (n, m) = (K.shape[0], CT.shape[1])
+        S = _CyclicDirections(K, CT, Gq, 1e-8)
+        T = scipy.linalg.null_space(S.T) if S.shape[1] else np.eye(n) #the coordinates that change
+        #K dq + C^T dlambda = F - C^T lambda0, Gq dq = -g; in the coordinates dq = T y
+        A = np.block([[K @ T, CT], [Gq @ T, np.zeros((m, m))]])
+        b = np.concatenate([data['residual'], -data['constraintValues']])
+        x = np.linalg.lstsq(A, b, rcond=None)[0]
+        dq = T @ x[:T.shape[1]]
+        residuals.append(max(data['steadyResidual'], data['constraintResidual']))
+        q = q + dq
+        mbs.systemData.SetODE2Coordinates(q, configuration=initial)
+        if cMath.norm(dq) <= tolerance*max(1., cMath.norm(q)):
+            return {'coordinates': q, 'iterations': iteration, 'residuals': residuals}
+    raise ValueError('ComputeSteadyMotion: no steady motion found in ' + str(maxIterations) + ' Newton steps (last step '
+                     + str(cMath.norm(dq)) + '); a closer initial state or a smaller speed')
+
+
+def _LinearizedMotion(mbs, SetSpeed, speed, simulationSettings, computeEigenvectors, steadyMotion=False):
+    """the eigenvalues (and eigenvectors) of mbs linearized about its steady rotation at speed; with steadyMotion
+    the coordinates of the steady motion first"""
     SetSpeed(mbs, speed)
+    if steadyMotion:
+        ComputeSteadyMotion(mbs, simulationSettings=simulationSettings)
     return mbs.ComputeLinearizedMotion(simulationSettings=simulationSettings, computeEigenvectors=computeEigenvectors)
 
 
@@ -71,7 +125,7 @@ def _OrbitJacobian(mbs, marker, rotationAxis):
 
 
 def ComputeCampbellDiagram(mbs, SetSpeed, speeds, numberOfModes=10, trackModes=True, whirlOutput=None,
-                           rotationAxis=2, simulationSettings=None):
+                           rotationAxis=2, simulationSettings=None, steadyMotion=False):
     """the Campbell diagram of a rotor: the eigenfrequencies and damping ratios of the steadily rotating mbs over its
     speed, from mbs.ComputeLinearizedMotion at each speed (gyroscopic and circulatory terms included); the rotation
     angle of the rotor is a cyclic coordinate and left out, so the rotations are given by nodes with Tait-Bryan angles
@@ -93,6 +147,9 @@ def ComputeCampbellDiagram(mbs, SetSpeed, speeds, numberOfModes=10, trackModes=T
         rotationAxis: the axis of the rotor in global coordinates, 0, 1 or 2; the whirl is forward if the orbit turns
             in the positive sense about it, as a rotor with a positive speed
         simulationSettings: the settings for the evaluation of the residuals; None: the default settings
+        steadyMotion: if True, each speed is linearized about the steady motion of ComputeSteadyMotion, the rotor
+            deformed by its centrifugal loads (from the state of the previous speed), e.g. for a spinning reduced
+            flexible body, whose undeformed state is no steady motion; if False, about the initial state
 
     Returns:
         :dict: 'speeds' [nS]; 'eigenvalues' complex [nS, m]; 'frequenciesHz' [nS, m] = Im(lambda)/(2 pi);
@@ -117,40 +174,115 @@ def ComputeCampbellDiagram(mbs, SetSpeed, speeds, numberOfModes=10, trackModes=T
         raise ValueError('ComputeCampbellDiagram: mbs is not assembled; call mbs.Assemble() first')
 
     initialState = mbs.systemData.GetSystemState(exudyn.ConfigurationType.Initial)
+    def Modes(speed):
+        [values, data] = _LinearizedMotion(mbs, SetSpeed, speed, simulationSettings, True, steadyMotion)
+        return _OscillatingModes(values, data['eigenvectors'], numberOfModes)
+    def Orbit(vectors): #the complex amplitudes of the two directions normal to the axis
+        orbit = _OrbitJacobian(mbs, whirlOutput, rotationAxis) @ vectors
+        return (np.imag(np.conj(orbit[0])*orbit[1]), np.sum(np.abs(orbit)**2, axis=0))
+    try:
+        return _CampbellDiagram(speeds, Modes, numberOfModes, trackModes, None if whirlOutput is None else Orbit)
+    finally:
+        mbs.systemData.SetSystemState(initialState, exudyn.ConfigurationType.Initial)
+
+
+def _CampbellDiagram(speeds, Modes, numberOfModes, trackModes, Orbit):
+    """the dict of a Campbell diagram from Modes(speed), the oscillating eigenvalues and their vectors at a speed,
+    tracked between the speeds; Orbit(vectors): None, or (sense, size) of the modes, the sense Im(conj(x) y) of the
+    amplitudes x, y normal to the axis negative for an orbit that turns positively"""
     m = numberOfModes
     eigenvalues = np.full((len(speeds), m), np.nan + 1j*np.nan)
     whirl = np.zeros((len(speeds), m), dtype=int)
     MAC = np.full((len(speeds), m), np.nan)
     previous = None
-    try:
-        for (k, speed) in enumerate(speeds):
-            [values, data] = _LinearizedMotion(mbs, SetSpeed, speed, simulationSettings, True)
-            (values, vectors) = _OscillatingModes(values, data['eigenvectors'], m)
-            order = np.arange(len(values))
-            if trackModes and previous is not None and len(values):
-                tracked = TrackModes(previous, vectors, minimumMAC=0.)['order']
-                order = np.array([j for j in tracked if j >= 0] + [j for j in range(len(values)) if j not in set(tracked)])
-            (values, vectors) = (values[order], vectors[:, order])
-            n = len(values)
-            eigenvalues[k, :n] = values
-            for j in range(n): #the MAC of each mode to the mode of its column at the previous speed
-                MAC[k, j] = 1. if previous is None else (ComputeMAC(previous[:, j], vectors[:, j])[0, 0]
-                                                         if j < previous.shape[1] else np.nan)
-            if whirlOutput is not None and n:
-                J = _OrbitJacobian(mbs, whirlOutput, rotationAxis)
-                orbit = J @ vectors #the complex amplitudes of the two directions normal to the axis
-                sense = np.imag(np.conj(orbit[0])*orbit[1]) #negative for an orbit that turns positively
-                size = np.sum(np.abs(orbit)**2, axis=0)
-                decided = np.abs(sense) > 1e-6*np.maximum(size, 1e-300)
-                whirl[k, :n] = np.where(decided, -np.sign(sense), 0).astype(int)
-            previous = vectors if n else previous
-    finally:
-        mbs.systemData.SetSystemState(initialState, exudyn.ConfigurationType.Initial)
-
+    for (k, speed) in enumerate(speeds):
+        (values, vectors) = Modes(speed)
+        order = np.arange(len(values))
+        if trackModes and previous is not None and len(values):
+            tracked = TrackModes(previous, vectors, minimumMAC=0.)['order']
+            order = np.array([j for j in tracked if j >= 0] + [j for j in range(len(values)) if j not in set(tracked)])
+        (values, vectors) = (values[order], vectors[:, order])
+        n = len(values)
+        eigenvalues[k, :n] = values
+        for j in range(n): #the MAC of each mode to the mode of its column at the previous speed
+            MAC[k, j] = 1. if previous is None else (ComputeMAC(previous[:, j], vectors[:, j])[0, 0]
+                                                     if j < previous.shape[1] else np.nan)
+        if Orbit is not None and n:
+            (sense, size) = Orbit(vectors)
+            decided = np.abs(sense) > 1e-6*np.maximum(size, 1e-300)
+            whirl[k, :n] = np.where(decided, -np.sign(sense), 0).astype(int)
+        previous = vectors if n else previous
     return {'speeds': speeds, 'eigenvalues': eigenvalues,
             'frequenciesHz': np.abs(eigenvalues.imag)/(2*np.pi),
             'dampingRatios': -eigenvalues.real/np.abs(eigenvalues),
             'whirl': whirl, 'MAC': MAC}
+
+
+def ComputeCampbellDiagramFromMatrices(massMatrix, stiffnessMatrix, gyroscopicMatrix, speeds, numberOfModes=10,
+                                       trackModes=True, dampingMatrix=None, whirlCoordinates=None, useSparseSolver=False):
+    """the Campbell diagram of the linear system M q'' + (D + Omega G) q' + K q = 0 over the speed Omega, e.g. of the
+    mesh of a FEMmodel with its gyroscopic matrix (FEMmodel.ComputeCampbellDiagram calls it); the modes are those of
+    the state space, tracked between the speeds as in ComputeCampbellDiagram; the zero eigenvalues of rigid body
+    motions are left out
+
+    Args:
+        massMatrix, stiffnessMatrix, gyroscopicMatrix: M, K, G, n x n, dense or SciPy sparse
+        speeds: the speeds Omega in rad/s, a 1D array
+        numberOfModes: the number of modes kept, the lowest by frequency (one of each complex pair)
+        trackModes: if True, the columns follow the modes by TrackModes between the speeds; if False, by frequency
+        dampingMatrix: D, n x n, or None
+        whirlCoordinates: None, or two index arrays of the coordinates along the two directions normal to the axis
+            (e.g. x and y of all nodes): the whirl of each mode from the sum of their orbits
+        useSparseSolver: if True, scipy.sparse.linalg.eigs by shift-invert (from a fixed start vector) for large systems;
+            if False, the dense eigenvalue problem
+
+    Returns:
+        :dict: as ComputeCampbellDiagram: 'speeds', 'eigenvalues', 'frequenciesHz', 'dampingRatios', 'whirl', 'MAC'
+    """
+    from scipy import sparse
+    speeds = np.asarray(speeds, dtype=float)
+    if speeds.ndim != 1 or len(speeds) == 0:
+        raise ValueError('ComputeCampbellDiagramFromMatrices: speeds must be a non-empty 1D array')
+    (M, K, G) = (sparse.csr_matrix(massMatrix), sparse.csr_matrix(stiffnessMatrix), sparse.csr_matrix(gyroscopicMatrix))
+    D = sparse.csr_matrix(M.shape) if dampingMatrix is None else sparse.csr_matrix(dampingMatrix)
+    n = M.shape[0]
+    #the frequency of a node: the scale of the shift of shift-invert and of the zero eigenvalues of rigid body motions
+    nodal = np.sqrt(np.max(np.abs(K.diagonal()))/np.max(np.abs(M.diagonal())))
+    E = sparse.bmat([[sparse.identity(n), None], [None, M]], format='csc')
+    Mfactor = None if useSparseSolver else scipy.linalg.cho_factor(M.toarray())
+
+    def Modes(speed): #the first-order system E x' = A x, x = [q, q']
+        A = sparse.bmat([[None, sparse.identity(n)], [-K, -(D + speed*G)]], format='csc')
+        if useSparseSolver:
+            from scipy.sparse.linalg import eigs
+            from exudyn.advancedUtilities import _ArpackStartVector
+            k = min(2*numberOfModes + 12, 2*n - 2) #with the zeros of up to 6 rigid body motions
+            #shift-invert on the negative real axis: a free system is singular at 0, its eigenvalues i omega keep their
+            #order of distance to a real shift
+            [values, vectors] = eigs(A, k=k, M=E, sigma=-1e-3*nodal, which='LM', v0=_ArpackStartVector(2*n))
+        else:
+            #the standard problem of E^-1 A, E = diag(I, M): faster than the generalized one
+            MinvA = A.toarray()
+            MinvA[n:] = scipy.linalg.cho_solve(Mfactor, MinvA[n:])
+            [values, vectors] = scipy.linalg.eig(MinvA)
+        keep = np.isfinite(values)
+        (values, q) = (values[keep], vectors[:n, keep])
+        #each eigenvalue refined as the root next to it of the quadratic Rayleigh quotient of its vector,
+        #lambda^2 q^H M q + lambda q^H Dt q + q^H K q = 0: the Jordan blocks of rigid body motions leave their zero
+        #eigenvalues at 1e-7 of the nodal frequency, the quotient at 1e-8, below the zeros left out
+        (mq, dq, kq) = [np.sum(np.conj(q)*(X @ q), axis=0) for X in (M, D + speed*G, K)]
+        root = np.sqrt(dq**2 - 4*mq*kq + 0j)
+        roots = np.array([(-dq + root)/(2*mq), (-dq - root)/(2*mq)])
+        values = roots[np.argmin(np.abs(roots - values), axis=0), np.arange(len(values))]
+        keep = np.abs(values) > 1e-7*nodal
+        return _OscillatingModes(values[keep], q[:, keep], numberOfModes)
+    Orbit = None
+    if whirlCoordinates is not None: #the orbits of many points: the sums of the sense and of the size over them
+        (i1, i2) = (np.asarray(whirlCoordinates[0], dtype=int), np.asarray(whirlCoordinates[1], dtype=int))
+        def Orbit(vectors):
+            return (np.sum(np.imag(np.conj(vectors[i1])*vectors[i2]), axis=0),
+                    np.sum(np.abs(vectors[i1])**2 + np.abs(vectors[i2])**2, axis=0))
+    return _CampbellDiagram(speeds, Modes, numberOfModes, trackModes, Orbit)
 
 
 def ComputeCriticalSpeeds(campbellDiagram, orders=(1,), whirl='forward'):

@@ -15,7 +15,7 @@ from exudyn.misc.deprecation import DeprecatedArgument
 import exudyn as exu
 from exudyn.basicUtilities import CreateDirectoryForFile
 import exudyn.itemInterface as eii
-from exudyn.advancedUtilities import IsListOrArray, PlotLineCode, RoundMatrix, _ArpackStartVector
+from exudyn.advancedUtilities import IsListOrArray, PlotLineCode, RoundMatrix
 import exudyn.cMath as cMath
 from exudyn.rigidBodyUtilities import AngularVelocity2EulerParameters_t, ComputeSkewMatrix, GetRigidBodyNode, Skew, StrNodeType2NodeType
 import numpy as np
@@ -1536,173 +1536,53 @@ class _CMSMixin:
         self.postProcessingModes = {'matrix': matrix, 'outputVariableType': outputVariableType}
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    def ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies=10, frequencySteps=25, 
-                               rotationAxis=2, plotDiagram=False, verbose=False, 
-                               useCorotationalFrame=False, useSparseSolver=False):
-        """compute Campbell diagram for given mechanical system
-        create a first order system Axd + Bx = 0 with x= [q,qd]' and compute eigenvalues
-        takes mass M, stiffness K and gyroscopic matrix G from FEMmodel
-        currently only uses dense matrices, so it is limited to approx. 5000 unknowns!
+    def ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies=10, frequencySteps=25,
+                               rotationAxis=2, plotDiagram=False, verbose=False,
+                               useCorotationalFrame=False, useSparseSolver=False, trackModes=False):
+        """the Campbell diagram of the mesh rotating about a global axis: the eigenfrequencies of
+        M q'' + f Omega G q' + K q = 0 over the speed Omega, with the gyroscopic matrix G of GetGyroscopicMatrix, by
+        exudyn.analysis.ComputeCampbellDiagramFromMatrices; the zero frequencies of the rigid body motions of a free
+        mesh are left out
 
         Args:
-            terminalFrequency: frequency in Hz, up to which the campbell diagram is computed
-            nEigenfrequencies: the number of eigenfrequencies per speed is nEigenfrequencies+1, the smallest ones, one per
-                pair of eigenvalues +-i omega, including the zero ones of the rigid body motions (each once) of a free mesh
-            frequencySteps: gives the number of increments (gives frequencySteps+1 total points in campbell diagram)
-            rotationAxis:[0,1,2] = [x,y,z] provides rotation axis
-            plotDiagram: if True, plots diagram for nEigenfrequencies befor terminating
-            verbose: if True, shows progress of computation; if verbose=2, prints also eigenfrequencies
-            useCorotationalFrame: if False, the classic rotor dynamics formulation for rotationally-symmetric rotors is used, where the rotor can be understood in a Lagrangian-Eulerian manner: the rotation is represented by an additional (Eulerian) velocity in rotation direction; if True, the corotational frame is used, which gives a factor 2 in the gyroscopic matrix and can be used for non-symmetric rotors as well
-            useSparseSolver: for larger systems, the sparse solver needs to be used for creation of system matrices and for the eigenvalue solver (ARPACK, from a fixed start vector)
+            terminalFrequency: the largest speed in Hz
+            nEigenfrequencies: the number of eigenfrequencies per speed, the lowest ones (one per pair +-i omega)
+            frequencySteps: the number of steps of the speed, frequencySteps+1 speeds from 0 to terminalFrequency
+            rotationAxis: the axis of rotation, 0, 1 or 2 for x, y, z
+            plotDiagram: if True, the diagram is plotted with the speed line
+            verbose: if True, the speeds are printed; if 2, also the eigenfrequencies
+            useCorotationalFrame: if False, f = 1: the formulation of rotationally symmetric rotors, where the rotation
+                is an Eulerian velocity of the material through the mesh; if True, f = 2: the Coriolis terms of the
+                co-rotating frame, also for rotors without symmetry (without the centrifugal terms)
+            useSparseSolver: if True, the sparse eigenvalue solver (ARPACK, shift-invert, from a fixed start vector) for
+                large meshes; if False, dense, for up to about 1000 coordinates
+            trackModes: if True, the columns follow the modes over the speed (by MAC), else sorted by frequency
 
         Returns:
-            [listFrequencies, campbellFrequencies]
-            listFrequencies: list of computed frequencies
-            campbellFrequencies: per speed the list of the eigenfrequencies in Hz, sorted (not tracked over the speed)
+            [listFrequencies, campbellFrequencies]: the speeds in Hz, and per speed the list of the eigenfrequencies in
+            Hz; for the whirl, damping and tracking information use exudyn.analysis.ComputeCampbellDiagramFromMatrices
         """
-        from scipy.linalg import eig #eigh for symmetric matrices, positive definite
-        
-        #create gyroscopic terms
-#        X=np.array([[ 0., -1.,  0.],
-#                    [ 1.,  0.,  0.],
-#                    [ 0.,  0.,  0.]])
-#        xBlock = np.kron(np.eye(nNodes), X) #create big block-diagonal matrix
-#        G=np.dot(xBlock,M)
-        
+        from exudyn.analysis.rotordynamics import ComputeCampbellDiagramFromMatrices
         if self.NumberOfCoordinates() > 1000 and not useSparseSolver:
             exu.diagnostics.Warn('FEM.denseSolver', 'ComputeCampbellDiagram(...): system has more than 1000 coordinates, set useSparseSolver=True')
             if self.NumberOfCoordinates() > 5000:
                 raise ValueError('ComputeCampbellDiagram(...): system has more than 5000 coordinates, MUST set useSparseSolver=True')
+        factorGyro = 2 if useCorotationalFrame else 1
+        speedsHz = np.linspace(0, terminalFrequency, frequencySteps + 1)
+        positions = np.arange(self.NumberOfCoordinates()).reshape((-1, 3))
+        normal = [(rotationAxis + 1) % 3, (rotationAxis + 2) % 3]
+        diagram = ComputeCampbellDiagramFromMatrices(self.GetMassMatrix(sparse=True), self.GetStiffnessMatrix(sparse=True),
+                                                     factorGyro*self.GetGyroscopicMatrix(rotationAxis=rotationAxis),
+                                                     2*np.pi*speedsHz, numberOfModes=nEigenfrequencies,
+                                                     trackModes=trackModes, useSparseSolver=useSparseSolver,
+                                                     whirlCoordinates=[positions[:, normal[0]], positions[:, normal[1]]])
+        listFrequencies = list(speedsHz)
+        campbellFrequencies = [list(row) for row in diagram['frequenciesHz']]
+        if verbose:
+            for (speed, row) in zip(listFrequencies, campbellFrequencies):
+                exu.Print('Campbell diagram at', round(speed, 3), '/', terminalFrequency, 'Hz' +
+                          (': frequencies = ' + str(row) if verbose == 2 else ''))
 
-        #dense matrix version:
-        if not useSparseSolver:        
-            M = self.GetMassMatrix(sparse=False)
-            K = self.GetStiffnessMatrix(sparse=False)
-            G = self.GetGyroscopicMatrix(rotationAxis=rotationAxis, sparse=False)
-    
-            #create system:
-            #A*x_t + B*x=0
-            nODE = self.NumberOfCoordinates()
-            B = np.block([[                    K, np.zeros((nODE,nODE))],
-                          [np.zeros((nODE,nODE)), -M                   ]])
-        
-            factorGyro = 1
-            if useCorotationalFrame:
-                factorGyro = 2 #this is the only difference to between fixed and corotational frame
-    #        terminalFrequencyCampbell = 2*np.pi*225 #rad/s
-            campbellFrequencies = []
-            listFrequencies = []
-    
-            for val in range(frequencySteps+1):
-                
-                omega = val * terminalFrequency * 2*np.pi / frequencySteps
-                if verbose:
-                    exu.Print("compute Campbell for frequency =", round(omega/(2*np.pi),3), " / ", terminalFrequency, '(Hz)')
-
-                if True:
-                    A = np.block([[factorGyro*omega * G, M                    ],
-                                  [                   M, np.zeros((nODE,nODE))]])
-            
-                
-                    Amod = -np.dot(np.linalg.inv(A),B)
-                
-                else:
-                    Minv = np.linalg.inv(M)
-                    #alternative approach:
-                    Amod = np.block([[np.zeros((nODE,nODE)),  np.eye(nODE) ],
-                                     [              -Minv@K, -Minv@(factorGyro*omega * G)]])
-                    
-                
-                #exu.Print("Amod =", Amod)
-                [eigVals, eigVecs] = eig(Amod) #this gives omega^2 ... squared eigen frequencies (rad/s)
-            
-                #one frequency per pair +-i omega, also of equal frequencies, and each rigid body motion once
-                listEigAbs = np.sort(np.abs(eigVals.imag))[::2]/(2*np.pi)
-                if verbose == 2:
-                    exu.Print('  frequencies =',listEigAbs[0:nEigenfrequencies+1])
-            
-                campbellFrequencies += [list(listEigAbs[0:nEigenfrequencies+1])] #+1 for rigid body mode 0
-                listFrequencies += [omega/(2*np.pi)]
-        #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-        #SPARSE version:
-        else: 
-            from scipy import sparse
-            from scipy.sparse.linalg import eigs #, factorized
-            #[M, 0][q_tt] + [omega*G, 0] [q_t] = [0]
-            #[0, 0][q_t ] + [       , K] [q  ] = [0]
- 
-            #M*d(q_t) + omega*G*q_t + K * q = 0
-            #d(q) = q_t
-            #d(q_t) = -Minv*(omega*G*q_t+K*q)
-            
-            #       [0      , I      ]
-            #d(x) = [                ] * x
-            #       [-Minv*K, -omega*Minv*G] 
- 
-            M = self.GetMassMatrix(sparse=True)
-            K = self.GetStiffnessMatrix(sparse=True)
-            G = self.GetGyroscopicMatrix(rotationAxis=rotationAxis, sparse=True) #already in scypi sparse format
-    
-            nODE = self.NumberOfCoordinates()
-
-            # Minv = factorized(M.tocsc()) #factorized expects csc format, otherwise warning
-            # MinvK = sparse.csr_matrix(Minv(-K.toarray())) #slow, but no other way right now
-            # MinvG = sparse.csr_matrix(Minv((-G).toarray())) #this is for omega=1, multiplied with factor hereafter!
-
-            #twice as large mass-matrix:
-            M2 = sparse.bmat([[M   , None],
-                              [None, M   ]]) 
-            #M2inv = factorized(M2.tocsc()) 
-            #the shift of shift-invert on the negative real axis: a free mesh is singular at 0, with the Jordan blocks of
-            #its rigid body motions at speed 0, where ARPACK does not converge; the eigenvalues i omega keep their order
-            #of distance to a real shift, and 1e-3 of the largest frequency of a node keeps the factorization accurate
-            shift = -1e-3*np.sqrt(np.max(np.abs(K.diagonal()))/np.max(np.abs(M.diagonal())))
-
-            factorGyro = 1
-            if useCorotationalFrame:
-                factorGyro = 2 #this is the only difference to between fixed and corotational frame
-
-            campbellFrequencies = []
-            listFrequencies = []
-   
-            minNumberOfEigenvalues = 2*(nEigenfrequencies+1)
-    
-            for val in range(frequencySteps+1):
-                
-                omega = val * terminalFrequency * 2*np.pi / frequencySteps
-                if verbose:
-                    exu.Print("compute Campbell for frequency =", round(omega/(2*np.pi),3), " / ", terminalFrequency, '(Hz)')
-                # exu.Print('nEig:',nEigenfrequencies)
-                # A = sparse.bmat([[None , sparse.eye(nODE)        ],
-                #                  [MinvK, (factorGyro*omega)*MinvG]]) #in fact negative sign included in MinvK and MinvG!!!
-                
-                # [eigVals, eigVecs] = eigs(A=A, k=2*(nEigenfrequencies+1), #M=Mii, 
-                #                           which='LM', sigma=0)
-                A = sparse.bmat([[None , M        ],
-                                  [-K, -(factorGyro*omega)*G]]) #in fact negative sign included in MinvK and MinvG!!!
-                [eigVals, eigVecs] = eigs(A=A, k=2*(nEigenfrequencies+1), M=M2, v0=_ArpackStartVector(A.shape[0]),
-                                          which='LM', sigma=shift)
-            
-                #one frequency per pair +-i omega, also of equal frequencies, and each rigid body motion once
-                listEigAbs = np.sort(np.abs(eigVals.imag))[::2]/(2*np.pi)
-                if verbose == 2:
-                    exu.Print('  frequencies =',listEigAbs[0:nEigenfrequencies+1])
-            
-                minNumberOfEigenvalues = min(minNumberOfEigenvalues, len(listEigAbs))
-                campbellFrequencies += [list(listEigAbs[0:nEigenfrequencies+1])] #+1 for rigid body mode 0
-                    
-                listFrequencies += [omega/(2*np.pi)]
-
-            #sometimes there are several duplicated eigenvalues, therefore need to clean up...
-            cfClean = []
-            for freq in campbellFrequencies:
-                cfClean += [freq[0:minNumberOfEigenvalues]]
-            campbellFrequencies = cfClean
-            # exu.Print('minNumberOfEigenvalues=',minNumberOfEigenvalues)
-            #adjust in case that less results are available
-            nEigenfrequencies = min(nEigenfrequencies,minNumberOfEigenvalues-1)
-
-            
         if plotDiagram:
             import matplotlib.pyplot as plt
             import matplotlib.ticker as ticker
@@ -1714,8 +1594,8 @@ class _CMSMixin:
                 nPlotFrequencies = 27
                 exu.Print("only 27 eigenfrequencies can be plotted!")
             
-            for i in range(nPlotFrequencies): #do not plot rigid body mode 0
-                plt.plot(listFrequencies, campbellFrequencies[:,i+1], PlotLineCode(i+1), label='freq '+str(i))
+            for i in range(nPlotFrequencies):
+                plt.plot(listFrequencies, campbellFrequencies[:,i], PlotLineCode(i+1), label='freq '+str(i))
 
             plt.plot(listFrequencies, listFrequencies, PlotLineCode(0), label='rotor speed (Hz)') 
             

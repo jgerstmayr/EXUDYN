@@ -82,10 +82,7 @@ that they are cleaned up.
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
    modal tools are built; RG15.7.15 (the eigenvalues of the dense solver, #3935) waits for a decision, RG15.7.7 (NGsolve
    as a backend) is next in the decided order.
-2. **Rotordynamics** (analysisMethods.md, section 7; RG13.18.5): the modal tools, the Campbell diagram, critical speeds
-   and threshold and the unbalance response by harmonic balance are built, #3937 (ComputeLinearizedMotion of stiff
-   systems) fixed; RG13.18.5.4 (reduced flexible rotors in their steady deformed state) next.
-3. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
+2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 
 Not suggested as next steps until the maintainer starts them: RG8, RG16 and RG18, with their decisions - large, for
@@ -123,7 +120,7 @@ when there is more time; RG14 is done by someone else.
 - **RG13** Advanced solvers
   - RG13.11 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
-  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (4 open sub-steps)
+  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (3 open sub-steps)
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
@@ -155,7 +152,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 8 | Advanced solvers |
+| RG13 | OPEN | 7 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 16 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1210,9 +1207,11 @@ analysisMethods.md 7.4 and decision 11: the unbalance as a body-fixed load over 
 
 #3940. Done 2026-12-07: the unbalance a force turning with the speed (the rotor without its angle, as harmonic balance needs periodic coordinates), the branch through the folds with amplitudes, peaks and stability, the loads removed afterwards; test model rotorUnbalanceTest.py (Jeffcott rotor, linear against the analytic amplitude, a cubic bearing against the analytic whirl, its folds and HarmonicBalance). [log](exudynRevisionLog1.15.md#rg13-18-5-3)
 
-##### **OPEN_RG13.18.5.4** Reduced flexible rotors in the Campbell diagram: the steady deformed state, #3937
+##### **CLOSED_RG13.18.5.4** Reduced flexible rotors in the Campbell diagram: the steady deformed state, #3937
 
 A spinning reduced FFRF body is no steady motion in its undeformed state (centrifugal loads): the steady state first (a static solve in the co-rotating frame, or the stiffening of FEMredesign.md R3/R4); #3937 fixed 2026-12-07: ComputeLinearizedMotion decides its ranks on the matrices scaled by blocks and leaves out the multipliers of free joint axes (the stiff body had lost its constraints). Then FEMmodel.ComputeCampbellDiagram calls ComputeCampbellDiagram (decision 8). M.
+
+#3942. Done 2026-12-08: ComputeSteadyMotion (Newton on the matrices of ComputeLinearizedMotion, the cyclic coordinates kept), ComputeCampbellDiagram(steadyMotion=True); decision 8 as ComputeCampbellDiagramFromMatrices, called by FEMmodel.ComputeCampbellDiagram (trackModes, rigid body zeros left out). The geometric stiffening stays with R3/R4 (RG16). Test model flexibleRotorSteadyMotionTest.py (a spinning radial bar against the analytic stretch to 0.23 percent). [log](exudynRevisionLog1.15.md#rg13-18-5-4)
 
 ## **OPEN_RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
 

@@ -164,6 +164,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`femVolumeToSurfaceTest.py <femVolumeToSurfaceTest>` | FEMmodel.VolumeToSurfaceElements: the surface triangles of blocks of Tet4, Tet10 and Hex8 elements - their number, on ... |
 | {doc}`fileHeaderThreadsTest.py <fileHeaderThreadsTest>` | The version line of the solution and sensor file headers names the number of threads of the computation (#1450): ... |
 | {doc}`flexiblePendulumBeamComparison.py <flexiblePendulumBeamComparison>` | A highly flexible pendulum, released from horizontal under gravity, modelled three times with 10 elements: ... |
+| {doc}`flexibleRotorSteadyMotionTest.py <flexibleRotorSteadyMotionTest>` | A reduced flexible body spinning about a hinge, exudyn.analysis.ComputeSteadyMotion and the Campbell diagram about the ... |
 | {doc}`flyballGovernorLieGroupTest.py <flyballGovernorLieGroupTest>` | The Lie group integrator of the explicit solvers on the stiff flyball governor (IFToMM benchmark problem, ... |
 | {doc}`fourBarMechanismIftomm.py <fourBarMechanismIftomm>` | double four-bar mechanism according to IFToMM benchmarks |
 | {doc}`fourBarMechanismTest.py <fourBarMechanismTest>` | Test model for four bar mechanism |

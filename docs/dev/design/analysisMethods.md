@@ -11,7 +11,7 @@ checked before anything is implemented.
 | section 4, `analysis.modal` | built 2026-12-07 (#3936); taken over from FEMredesign.md L9 | RG13.18.5.1, done; the `FEMmodel` methods with L9 (RG15.7.6) |
 | section 5, `analysis.linear` | designed, **not planned**: started only when the maintainer decides | RG13.18.3 |
 | section 6, `analysis.comfort` | designed, **not planned**: started only when the maintainer decides | RG13.18.4 |
-| section 7, rotordynamics | 7.1-7.3 built 2026-12-07 (#3936); 7.4 built 2026-12-07 by harmonic balance (#3940) | RG13.18.5.2, RG13.18.5.3 done; RG13.18.5.4 |
+| section 7, rotordynamics | 7.1-7.4 built 2026-12-07 (#3936, #3940), the steady motion and decision 8 2026-12-08 (#3942) | RG13.18.5 done |
 
 Checked against the code on 2026-12-07 (1.14.155.dev1), after the kinematic solver (RG13.13, RG13.14): its outputs,
 its actuator loads and its evaluation solver are the parts that 5.1 reuses (section 8).
@@ -480,6 +480,14 @@ The whirl is +1 when the orbit of `whirlOutput` turns positively about `rotation
 for $e^{\lambda t}$, $\mathrm{Im}\,\lambda > 0$); double modes (speed 0) give 0. The check of the reduced FFRF body found
 two things (RG13.18.5.4): its undeformed spinning state is no steady motion (centrifugal loads), and
 `ComputeLinearizedMotion` failed for it on a `GenericJoint` (#3937, fixed: the ranks on the matrices scaled by blocks).
+
+Built 2026-12-08 (#3942): `ComputeSteadyMotion(mbs)`, Newton on the matrices of `ComputeLinearizedMotion` (the
+residual F - C^T lambda0 and the constraints as vectors in its data) in the coordinates without the cyclic ones,
+and `ComputeCampbellDiagram(..., steadyMotion=True)`. Decision 8: `ComputeCampbellDiagramFromMatrices(M, K, G, speeds,
+...)` for M q'' + (D + Omega G) q' + K q = 0, dense (standard eigenproblem of E^-1 A) or sparse (shift-invert on the
+negative real axis), each eigenvalue refined by the quadratic Rayleigh quotient of its vector so that the zeros of
+rigid body motions are left out, the whirl from the orbits of given coordinates summed; `FEMmodel.ComputeCampbellDiagram`
+calls it.
 
 ### 7.1 `ComputeCampbellDiagram` and `PlotCampbellDiagram`
 

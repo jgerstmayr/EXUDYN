@@ -301,9 +301,15 @@ The development versions after 1.14.6, which lead to 1.15.
   `GetRigidBodyDirections`), `CheckMassOrthogonality`, `ComputeMAC` and `CheckStaticResponse`, the static response of
   the modes against the full mesh; `dampingRatios` of `AddObjectFFRFreducedOrder` and
   `mbs.CreateFFRFReducedOrderObject` damp the reduced body modally, see {ref}`sec-theory-cms-modaltools`
-  ([femModalToolsTest.py](../../python/TestModels/femModalToolsTest.py)). `FEMmodel.ComputeCampbellDiagram` gives one
-  frequency per eigenvalue pair, so the rows have the same length and equal frequencies are kept (the distinct values
-  were listed before), and its sparse solver converges for a free mesh at speed 0.
+  ([femModalToolsTest.py](../../python/TestModels/femModalToolsTest.py)).
+- **Campbell diagram of a FEMmodel** (#3941, #3942): `FEMmodel.ComputeCampbellDiagram` computes through
+  `exudyn.analysis.ComputeCampbellDiagramFromMatrices` (also with whirl, damping ratios and mode tracking, for any
+  matrices M, K, G) and takes `trackModes`; it gives one frequency per eigenvalue pair without the zero ones of rigid
+  body motions - the distinct values were listed before, rigid body modes included, so equal frequencies were merged
+  and the rows differed in length - and its sparse solver converges for a free mesh at speed 0.
+- **Steady motion of flexible rotors** (#3942): `exudyn.analysis.ComputeSteadyMotion` finds the state of a spinning
+  rotor deformed by its centrifugal loads, and `ComputeCampbellDiagram(steadyMotion=True)` linearizes each speed about
+  it, e.g. for a reduced flexible body ([flexibleRotorSteadyMotionTest.py](../../python/TestModels/flexibleRotorSteadyMotionTest.py)).
 - **Unbalance response of rotors** (#3940): `exudyn.analysis.ComputeUnbalanceResponse` follows the periodic response
   of a rotor to its unbalances over the speed by harmonic balance, also with nonlinear bearings, through the fold
   points where the amplitude jumps; it returns the amplitudes and peaks of output channels, their stability and the

@@ -3506,3 +3506,28 @@ FEMredesign.md L9, analysisMethods.md section 4.
   free coordinates move, (M r)_i^T M_ii^-1 (M r)_i, to 1e-10; eigenmodes orthogonal, HCB modes not; MAC sparse against
   dense 1 to 1e-10; the static error of 6 modes 5e-3, exact with the static response as a mode, smaller with HCB modes;
   the damping ratios 0.02 of the clamped reduced body from `ComputeLinearizedMotion` to 1e-6; the Campbell diagram.
+
+### RG13.18.5.4 — The steady motion of flexible rotors, the Campbell diagram of matrices (2026-12-08, #3942)
+
+analysisMethods.md section 7, decision 8; #3937 was the first part (2026-12-07).
+
+- solver.py: the matrices of `ComputeLinearizedMotion` in `_LinearizedMotionMatrices` (data with the vectors
+  `'residual'` = F - C^T lambda0 and `'constraintValues'`), `_BlockScaling` and `_CyclicDirections` at module level;
+  the eigenvalues unchanged to the bit (bicycleLinearizationTest, rotordynamicsTest).
+- `ComputeSteadyMotion(mbs, tolerance, maxIterations)`: Newton [K T, C^T; Gq T, 0] [y; dlambda] = [r; -g] by least
+  squares, dq = T y with T the complement of the cyclic directions, so the angle of rotation stays; the initial
+  coordinates of mbs set to the result; 'residuals' per step. The spinning radial bar converges in 2 steps (its
+  centrifugal load is nearly linear), the residual from 4.6e5 to 9e-10.
+- `ComputeCampbellDiagram(steadyMotion=True)`: each speed from the steady motion of the previous one.
+- Decision 8: `ComputeCampbellDiagramFromMatrices(M, K, G, speeds, numberOfModes, trackModes, dampingMatrix,
+  whirlCoordinates, useSparseSolver)`, the loop of the speeds shared with `ComputeCampbellDiagram` (`_CampbellDiagram`,
+  the whirl as (sense, size)). The zeros of the rigid body motions: their Jordan blocks leave them at 2e-7 of the nodal
+  frequency (sparse, 0.01 Hz on the beam) - each eigenvalue is refined by the root of the quadratic Rayleigh quotient
+  next to it (1e-8), and those below 1e-7 of the nodal frequency are left out. Dense: the standard eigenproblem of
+  E^-1 A with the Cholesky factor of M, 0.8 s against 2.7 s of the generalized one for 297 coordinates.
+  `FEMmodel.ComputeCampbellDiagram` calls it, takes `trackModes`, and its rows no longer hold the rigid body zeros.
+- Test model flexibleRotorSteadyMotionTest.py (0.3 s): a radial bar (Tet4 10x2x2, nu = 0, 12 HCB modes, RotationRxyz)
+  on a hinge at 300 rad/s, the tip stretch against the analytic bar to 0.23 percent; the steady residual 1e-12 of the
+  undeformed one; a simulation of 50 steps keeps the modal coordinates to 1e-6; the Campbell diagram about the steady
+  motion equal at speed 0. The geometric stiffening of the deformed body (R3/R4, RG16) is not in the linear reduced
+  body, so its frequencies change little with the speed.
