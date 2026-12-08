@@ -1,0 +1,15 @@
+{
+  "number": 3965,
+  "title": "ObjectSolidElement: the 20-node hexahedron Hex20 (Abaqus C3D20)",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The serendipity hexahedron with 20 nodes in the Abaqus order, quad faces of 8 nodes, 27 Gauss points or 8 as C3D20R, lumped mass by HRZ; the tables, shape functions and rule in the kernel of src/Solids; the checks of Assemble accept every built type except the tetrahedra.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 00:53",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectSolidElement: the 20-node hexahedron Hex20 (Abaqus C3D20) with 27 or 8 integration points.",
+  "resolvedInVersion": "1.14.195"
+}

@@ -113,6 +113,7 @@ namespace Solids
 		case SolidElementType::Tet10:
 			return TetrahedronRule(numberOfPoints);
 		case SolidElementType::Hex8:
+		case SolidElementType::Hex20:
 			return HexahedronRule(numberOfPoints);
 		default:
 			CHECKandTHROWstring(("solid elements: no integration rule for the element type " + STDstring(ElementInfo(nNodes).name)).c_str(), ExudynNotImplementedError);
@@ -134,8 +135,8 @@ namespace Solids
 		return rules[TypeIndex(nNodes)];
 	}
 
-	//! the number of integration points of the forces: the parameter, or 0 for the default of the type, 1 (TET4) or 4
-	//! (TET10)
+	//! the number of integration points of the forces: the parameter, or 0 for the default of the type (defaultPoints of
+	//! its table)
 	inline Index NumberOfPoints(Index nNodes, Index numberOfIntegrationPoints)
 	{
 		return numberOfIntegrationPoints != 0 ? numberOfIntegrationPoints : ElementInfo(nNodes).defaultPoints;

@@ -610,11 +610,13 @@ The development versions after 1.14.6, which lead to 1.15.
   [parallelMechanismActuatorLoads.py](../../python/Examples/parallelMechanismActuatorLoads.py)).
 - **Transmission ratios** (#3924): `SolveKinematic(..., drives=[...])` returns the velocity of each output per unit
   rate of each drive, e.g. the columns of the Jacobian of a serial arm ({ref}`sec-solver-kinematic`).
-- **The hexahedral solid element `ObjectSolidElement`** (#3963): the trilinear hexahedron with 8 nodes (Hex8, Abaqus C3D8),
-  geometrically nonlinear on the material items of `ObjectSolidTetrahedron`, with 2 x 2 x 2 or 3 x 3 x 3 Gauss points,
-  lumped mass, linear kinematics, mean dilatation and the outputs, markers and drawing of the tetrahedron; a material
-  with a history, a surface pressure and the heat equation stay with the tetrahedra
-  ([solidElementHex8Test.py](../../python/TestModels/solidElementHex8Test.py)).
+- **The hexahedral solid element `ObjectSolidElement`** (#3963): the hexahedra with 8 nodes (Hex8, Abaqus C3D8) and 20
+  nodes (Hex20, the serendipity element of C3D20, also as C3D20R with 2 x 2 x 2 points), the type from the number of
+  nodes, geometrically nonlinear on the material items of `ObjectSolidTetrahedron`, with 2 x 2 x 2 or 3 x 3 x 3 Gauss
+  points, lumped mass, linear kinematics, mean dilatation and the outputs, markers and drawing of the tetrahedron; a
+  material with a history, a surface pressure and the heat equation stay with the tetrahedra
+  ([solidElementHex8Test.py](../../python/TestModels/solidElementHex8Test.py),
+  [solidElementHex20Test.py](../../python/TestModels/solidElementHex20Test.py)).
 
 ### Errors that say more
 

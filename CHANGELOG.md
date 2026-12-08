@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 193 | 1.14.194 |
+| 1.14 | Parker | 194 | 1.14.195 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.195** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidElement: the 20-node hexahedron Hex20 (Abaqus C3D20) (#3965)
+  - description: The serendipity hexahedron with 20 nodes in the Abaqus order, quad faces of 8 nodes, 27 Gauss points or 8 as C3D20R, lumped mass by HRZ; the tables, shape functions and rule in the kernel of src/Solids; the checks of Assemble accept every built type except the tetrahedra.
+  - **notes:** ObjectSolidElement: the 20-node hexahedron Hex20 (Abaqus C3D20) with 27 or 8 integration points.
+  - date resolved: **2026-12-09 00:53**, date raised: 2026-12-09
 - **1.14.194** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEM: damping ratios measured on the free body for the free-free modes of reduced bodies (#3964)
   - description: FEMmodel.ComputeFreeFreeDampingRatios pairs measured damping ratios with the flexible free-free modes of a reduced body (frame plus modes), by frequency or by the MAC of measured shapes (exudyn.analysis.PairModes), with a table and a warning beyond the accurate range of the basis; dampingModes='freeFree' of AddObjectFFRFreducedOrder and CreateFFRFReducedOrderObject applies them. The reduced HCB modes are those of the body held at interface 0.
   - **notes:** FEMmodel.ComputeFreeFreeDampingRatios: damping ratios measured on the free body paired with the free-free modes of a reduced body by frequency or MAC (exudyn.analysis.PairModes), with the table of computed against measured frequencies and a warning beyond the accurate range of the basis; dampingModes='freeFree' of AddObjectFFRFreducedOrder and mbs.CreateFFRFReducedOrderObject applies them, Rayleigh for the other modes.

@@ -3896,6 +3896,17 @@ FEMredesign.md S1; the details are there.
 - Open for the maintainer: 'freeFree' as the default of dampingModes; a basis without eigenmodes gives the accurate
   range 0 Hz, so every paired mode warns.
 
+### RG15.8.4 — Hex20 in ObjectSolidElement (2026-12-09, #3965)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: Hex20 (Abaqus C3D20) in ObjectSolidElement - the
+  20-node serendipity hexahedron, the midside nodes 8..19 in the Abaqus order, the faces as Quad8, 27 Gauss points by
+  default and 8 as an option (C3D20R), the lumped mass by HRZ. The tables, the shape functions and the rule in the
+  kernel; the checks of Assemble accept every built type except the tetrahedra, the error lists the built types.
+- Test model solidElementHex20Test.py: Kronecker property, patch test on distorted cells 7e-12, rigid rotation,
+  analytic against numerical Jacobians, mass 9e-16, zero-energy modes 6 with 27 points and 12 with 8 points as a single
+  element, 6 in a mesh; the cantilever frequency of CreateBlockMesh 0.014 % below TET10 (0.14 % with 8 points).
+- The 670 earlier results of the suite equal as strings.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

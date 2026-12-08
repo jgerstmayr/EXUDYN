@@ -250,6 +250,7 @@ def TestExamplesReferenceSolution():
         'NGsolveTetrahedraImportTest.py':0, #new 2026-11-16: ImportMeshFromNGsolve stores Tet4/Tet10 in the C3D4/C3D10 order, element sets per material, failed checks (#3528)
         'solidTetrahedronTest.py':0, #new 2026-11-16: ObjectSolidTetrahedron TET4/TET10, patch test, Jacobians, mass, view, free and falling cube; failed checks (#3453)
         'solidElementHex8Test.py':0.10748986556621139, #new 2026-12-08: ObjectSolidElement HEX8, patch test on distorted elements, rigid rotation, Jacobians, mass, history refused; failed checks plus the bending eigenfrequency against TET4 and TET10
+        'solidElementHex20Test.py':0.1004801018923741, #new 2026-12-09: ObjectSolidElement HEX20, patch test on distorted straight-edged elements with 27 and 8 points, rigid rotation, Jacobians, the mass of an affine element, zero-energy modes; failed checks plus the bending eigenfrequency of CreateBlockMesh against TET10
         'solidFEMTest.py':0, #new 2026-11-16: ObjectSolidFEM on the Abaqus blocks: against single elements, Abaqus matrices, threads, gravity, view, explicit; failed checks (#3531)
         'solidThermalExpansionTest.py':0, #new 2026-11-16: LawThermalExpansion and the nodal temperatures of the solid tetrahedra: free and clamped cube, bent bar, Jacobians; failed checks (#3533)
         'solidHeatEquationTest.py':0, #new 2026-12-05: the heat equation of ObjectSolidFEM: transient and steady conduction, heat source, convection, thermal expansion by the computed temperature, Jacobians, threads; failed checks (#3916)
@@ -627,6 +628,7 @@ def SerialTests():
         'ansysArchiveImportTest.py': 'the dense eigenfrequencies of the imported mesh, through the linear algebra of numpy',
         'solidElementHex8Test.py': 'the bending eigenfrequency of HEX8, through the linear algebra of numpy',
         'freeFreeDampingTest.py': 'the dense free-free eigenfrequencies of the reduced body, through the linear algebra of numpy',
+        'solidElementHex20Test.py': 'the bending eigenfrequency of HEX20, through the linear algebra of numpy',
         }
 
 

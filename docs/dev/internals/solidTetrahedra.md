@@ -19,7 +19,7 @@ heat equation of the mesh, the decisions and the measurements. For whoever chang
 | `src/System/CMaterialSolid.h` | the solid laws as free functions on `CMaterial`: St. Venant-Kirchhoff (`MaterialSolidBasic`) in closed form, Neo-Hooke and Mooney-Rivlin through the derivatives of $\psi(I_1, I_2, I_3)$, one routine for $\Sm$ and $\mathbb{D}$ |
 | `src/ImplObjects/CObjectSolidFEM.cpp` | the mesh: a `CObjectSuperElement` on NodePoint nodes, the element matrix `elementNodes`, tasks, triplets |
 | `src/ImplObjects/CObjectSolidTetrahedron.cpp` | one element: a body (FiniteElement) on 4 or 10 NodePoint, a dense block; the data node of the history and the pressure faces |
-| `src/ImplObjects/CObjectSolidElement.cpp` | `ObjectSolidElement`, one element of the types beyond the tetrahedra (Hex8), as `ObjectSolidTetrahedron` without history and pressure |
+| `src/ImplObjects/CObjectSolidElement.cpp` | `ObjectSolidElement`, one element of the types beyond the tetrahedra (Hex8, Hex20), as `ObjectSolidTetrahedron` without history and pressure |
 | `src/Solids/SolidSingleElement.h` | namespace `SolidObjects`: the single element as templates on the object - reference data, forces, Jacobians, mass, loads, outputs, drawing -, shared by `ObjectSolidTetrahedron` and `ObjectSolidElement` |
 | `python/exudyn/FEM/` | `FEMmodel.CreateBlockMesh` (`meshGenerators.py`), `GetSolidElements`, `GetSolidElementFaces` (`mesh.py`); `CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`, `InitialStressFromFunction` (`nonlinear.py`, imported as `exudyn.FEM.nonlinear`) |
 

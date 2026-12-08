@@ -6213,16 +6213,16 @@ class VObjectSolidElement:
         return str(dict(self))
 
 class ObjectSolidElement:
-    r"""A solid finite element of the types beyond the tetrahedra, total Lagrangian, geometrically nonlinear, of a material item, on nodes of type NodePoint in the node order of Abaqus: the trilinear hexahedron with 8 nodes (Hex8, C3D8).
+    r"""A solid finite element of the types beyond the tetrahedra, total Lagrangian, geometrically nonlinear, of a material item, on nodes of type NodePoint in the node order of Abaqus: the hexahedra with 8 nodes (Hex8, C3D8) and 20 nodes (Hex20, C3D20).
     
     Args:
         name: objects's unique name; type: str
 
-        nodeNumbers: the NodePoint node numbers in the node order of Abaqus; their number gives the element type: 8 for the trilinear hexahedron (Hex8, C3D8); type: ArrayNodeIndex
+        nodeNumbers: the NodePoint node numbers in the node order of Abaqus; their number gives the element type: 8 (Hex8, C3D8) or 20 (Hex20, C3D20); type: ArrayNodeIndex
 
         materialNumber: the material item, with a solid law and without a history; its density, solid law and damping are used; type: MaterialIndex
 
-        numberOfIntegrationPoints: the points of the integration of the forces: 0 the default, 8 (:math:`2 \times 2 \times 2`) for Hex8; or 8 or 27 (:math:`3 \times 3 \times 3`)
+        numberOfIntegrationPoints: the points of the integration of the forces: 0 the default of the type, 8 (:math:`2 \times 2 \times 2`) for Hex8, 27 (:math:`3 \times 3 \times 3`) for Hex20; or 8 or 27 for both
 
         lumpedMass: True: a diagonal mass matrix, the diagonal of the consistent one scaled to the mass of the element, for explicit integration; False: the consistent mass matrix; type: bool
 

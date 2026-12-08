@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-08  22:55:48 (last modified)
+* @date         2026-12-09  00:05:59 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -28,9 +28,9 @@
 class CObjectSolidElementParameters // AUTO:
 {
 public: // AUTO:
-    ArrayIndex nodeNumbers;                       //!< AUTO: the NodePoint node numbers in the node order of Abaqus; their number gives the element type: 8 for the trilinear hexahedron (Hex8, C3D8)
+    ArrayIndex nodeNumbers;                       //!< AUTO: the NodePoint node numbers in the node order of Abaqus; their number gives the element type: 8 (Hex8, C3D8) or 20 (Hex20, C3D20)
     Index materialNumber;                         //!< AUTO: the material item, with a solid law and without a history; its density, solid law and damping are used
-    Index numberOfIntegrationPoints;              //!< AUTO: must be >= 0; the points of the integration of the forces: 0 the default, 8 (\f$2 \times 2 \times 2\f$) for Hex8; or 8 or 27 (\f$3 \times 3 \times 3\f$)
+    Index numberOfIntegrationPoints;              //!< AUTO: must be >= 0; the points of the integration of the forces: 0 the default of the type, 8 (\f$2 \times 2 \times 2\f$) for Hex8, 27 (\f$3 \times 3 \times 3\f$) for Hex20; or 8 or 27 for both
     bool lumpedMass;                              //!< AUTO: True: a diagonal mass matrix, the diagonal of the consistent one scaled to the mass of the element, for explicit integration; False: the consistent mass matrix
     bool linearKinematics;                        //!< AUTO: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element
     bool meanDilatation;                          //!< AUTO: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics
@@ -57,7 +57,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CObjectSolidElement
-* @brief        A solid finite element of the types beyond the tetrahedra, total Lagrangian, geometrically nonlinear, of a material item, on nodes of type NodePoint in the node order of Abaqus: the trilinear hexahedron with 8 nodes (Hex8, C3D8).
+* @brief        A solid finite element of the types beyond the tetrahedra, total Lagrangian, geometrically nonlinear, of a material item, on nodes of type NodePoint in the node order of Abaqus: the hexahedra with 8 nodes (Hex8, C3D8) and 20 nodes (Hex20, C3D20).
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)

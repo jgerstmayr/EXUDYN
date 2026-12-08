@@ -1,6 +1,6 @@
 /** ***********************************************************************************************
 * @brief        CObjectSolidElement implementation: a solid finite element of the types beyond the tetrahedra on
-*               NodePoint nodes, total Lagrangian, on a material item, the type from the number of nodes (Hex8); the
+*               NodePoint nodes, total Lagrangian, on a material item, the type from the number of nodes (Hex8, Hex20); the
 *               element formulas of Solids/SolidKernel.h and the single element of Solids/SolidSingleElement.h, which
 *               ObjectSolidTetrahedron shares
 *

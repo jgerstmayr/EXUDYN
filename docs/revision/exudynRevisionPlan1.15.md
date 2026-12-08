@@ -129,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (7 open sub-steps)
-  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (6 open sub-steps)
+  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (5 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (5 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
@@ -158,7 +158,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 22 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 21 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1524,9 +1524,11 @@ The item ObjectSolidElement with Hex8 as its first type (decision 1). solidEleme
 
 #3963. Done 2026-12-08: ObjectSolidElement with Hex8 (C3D8 order, the faces S1..S6, 8 or 27 points, mass with 27), the single element shared with ObjectSolidTetrahedron in src/Solids/SolidSingleElement.h; solidElementHex8Test.py (patch test on distorted elements, rigid rotation, Jacobians, mass, the history refused, the bending eigenfrequency against Tet4 and Tet10); the tetrahedra unchanged to the bit. Pressure and convection on the quad faces go with RG15.10 and later. [log](exudynRevisionLog1.15.md#rg15-8-3)
 
-#### **OPEN_RG15.8.4** Hex20: serendipity, 27 or 8 points, the 8-node quad faces
+#### **CLOSED_RG15.8.4** Hex20: serendipity, 27 or 8 points, the 8-node quad faces
 
 solidElements.md section 3; tests as RG15.8.3. M.
+
+#3965. Done 2026-12-09: Hex20 with 27 and 8 points; the patch test, the Jacobians and the mass exact to 1e-11, the cantilever frequency 0.014 % below TET10; solidElementHex20Test.py. [log](exudynRevisionLog1.15.md#rg15-8-4)
 
 #### **OPEN_RG15.8.5** Wedge6 and Wedge15: triangle times line, the triangle and quad faces
 

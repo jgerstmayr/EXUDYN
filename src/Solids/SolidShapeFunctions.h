@@ -65,12 +65,42 @@ namespace Solids
 		}
 	}
 
+	//! the serendipity shape functions of HEX20 (Abaqus C3D20) and their derivatives at natural coordinates p: at a corner
+	//! (xi_i, eta_i, zeta_i) N_i = (1 + xi_i xi)(1 + eta_i eta)(1 + zeta_i zeta)(xi_i xi + eta_i eta + zeta_i zeta - 2)/8,
+	//! at the mid node of an edge along xi N_i = (1 - xi^2)(1 + eta_i eta)(1 + zeta_i zeta)/4, along eta and zeta alike
+	inline void Hexahedron20ShapeFunctions(const Vector3D& p, Real* N, Real dN[][3])
+	{
+		for (Index i = 0; i < 20; i++)
+		{
+			const Real* c = hex20Info.nodes[i];
+			Real f[3], df[3]; //the factors of the coordinates and their derivatives
+			if (i < 8)
+			{
+				for (Index d = 0; d < 3; d++) { f[d] = 1. + c[d] * p[d]; df[d] = c[d]; }
+				const Real s = c[0] * p[0] + c[1] * p[1] + c[2] * p[2] - 2.;
+				N[i] = 0.125 * f[0] * f[1] * f[2] * s;
+				for (Index d = 0; d < 3; d++) { dN[i][d] = 0.125 * f[(d + 1) % 3] * f[(d + 2) % 3] * df[d] * (s + f[d]); }
+				continue;
+			}
+			for (Index d = 0; d < 3; d++)
+			{
+				if (c[d] == 0.) { f[d] = 1. - p[d] * p[d]; df[d] = -2. * p[d]; } //the direction of the edge
+				else { f[d] = 1. + c[d] * p[d]; df[d] = c[d]; }
+			}
+			N[i] = 0.25 * f[0] * f[1] * f[2];
+			dN[i][0] = 0.25 * df[0] * f[1] * f[2];
+			dN[i][1] = 0.25 * f[0] * df[1] * f[2];
+			dN[i][2] = 0.25 * f[0] * f[1] * df[2];
+		}
+	}
+
 	//! the shape functions N and their derivatives dN/d(xi, eta, zeta) at natural coordinates p of an element of nNodes
 	//! nodes, in the node order of Abaqus; N and dN with at least nNodes rows
 	inline void ShapeFunctions(Index nNodes, const Vector3D& p, Real* N, Real dN[][3])
 	{
 		if (nNodes == 4 || nNodes == 10) { TetrahedronShapeFunctions(nNodes, p, N, dN); return; }
 		if (nNodes == 8) { HexahedronShapeFunctions(p, N, dN); return; }
+		if (nNodes == 20) { Hexahedron20ShapeFunctions(p, N, dN); return; }
 		CHECKandTHROWstring(("solid elements: no shape functions for the element type " + STDstring(ElementInfo(nNodes).name)).c_str(), ExudynNotImplementedError);
 	}
 

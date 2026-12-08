@@ -2994,9 +2994,16 @@ bool MainObjectSolidElement::CheckPreAssembleConsistency(const MainSystem& mainS
 	CObjectSolidElement* cObject = (CObjectSolidElement*)GetCObject();
 	const CObjectSolidElementParameters& p = cObject->GetParameters();
 	const Index nNodes = p.nodeNumbers.NumberOfItems();
-	if (nNodes != 8)
+	if (nNodes == 4 || nNodes == 10 || Solids::TypeIndex(nNodes) < 0)
 	{
-		errorString = "ObjectSolidElement: must have 8 nodes (Hex8), the element type available, but received " + EXUstd::ToString(nNodes)
+		STDstring types; //the types of the table beyond the tetrahedra
+		for (Index k = 0; k < Solids::numberOfBuiltTypes; k++)
+		{
+			const Solids::SolidElementInfo& info = *Solids::builtTypes[k];
+			if (info.type == Solids::SolidElementType::Tet4 || info.type == Solids::SolidElementType::Tet10) { continue; }
+			types += (types.empty() ? "" : ", ") + EXUstd::ToString(info.numberOfNodes) + " (" + info.name + ")";
+		}
+		errorString = "ObjectSolidElement: must have the nodes of an element type available, " + types + ", but received " + EXUstd::ToString(nNodes)
 			+ (nNodes == 4 || nNodes == 10 ? "; the tetrahedra are ObjectSolidTetrahedron" : "");
 		return false;
 	}
