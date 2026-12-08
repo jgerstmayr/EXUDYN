@@ -52,8 +52,10 @@ argument goes into `legacy.py` only, where `FEMinterface` converts it; the consu
   that need it (`mbs.CreateFFRFReducedOrderObject`), so the rest keeps numpy as its only mandatory dependency.
 
 **The tooling that knows the package.** `setup.py` lists `exudyn.FEM` among the packages; the documentation generator
-parses `'FEM/'` as one page of all its files and puts the methods of the mixins under `FEMmodel`
-(`utilityDocsModel.py`, `_ParseDocstrings` with `mixins`), so the anchors `sec-fem-...` that item descriptions cite stay;
+parses `'FEM/'` into one page per module of `__init__.py` (`utilityDocsModel.PackagePages`): `FEM.md` with the header
+of `__init__.py`, the list of the module pages and `FEMmodel` with the methods of `FEMcore.py`, and `FEM.mesh.md`,
+`FEM.importAbaqus.md`, ... with the functions and classes of the module and the methods its mixin gives to `FEMmodel`;
+all keep the labels of the package, so the anchors `sec-fem-...` that item descriptions cite stay;
 `tools/checkAll.py` checks the `__all__` of each file; `python/testing/test_femPublicInterface.py` checks the names
 and method signatures - those of `FEMinterface` - against the interface of the release 1.13.6 (`femInterface1136.json`): new parameters come last
 with a default, the names removed on purpose are listed with their replacement in `docs/manual/revisions.md`.

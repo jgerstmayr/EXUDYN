@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 184 | 1.14.185 |
+| 1.14 | Parker | 185 | 1.14.186 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.186** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The modules of exudyn.FEM on pages of their own in the generated documentation (#3956)
+  - description: The generated documentation had one page FEM.md for the whole package exudyn.FEM, so its modules were not visible as those of exudyn.robotics and exudyn.analysis; the source links of the mixin methods lacked their file. Now one page per module of \_\_init\_\_.py, the methods of the mixins on the page of their module, the labels unchanged.
+  - **notes:** The modules of exudyn.FEM have pages of their own in the generated documentation (FEM.mesh, FEM.importAbaqus, ...), with the methods each gives to FEMmodel; FEM.md lists them.
+  - date resolved: **2026-12-08 22:30**, date raised: 2026-12-08
 - **1.14.185** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` C++: the kernel of the solid elements in src/Solids/, its rules and tables keyed by the element type (#3955)
   - description: SolidTetrahedronKernel.h and SolidObjects.h moved to src/Solids/ and split into SolidKernel.h, SolidElementTypes.h (the table of the element types, filled for Tet4 and Tet10), SolidShapeFunctions.h, SolidIntegrationRules.h (rules keyed by the number of nodes and points) and SolidFaces.h, the preparation of the hexahedra, wedges and pyramids; results unchanged to the bit. Revision1.15 step RG15.8.1.
   - **notes:** The kernel of the solid elements is in src/Solids/: SolidKernel.h, SolidElementTypes.h (the table of the element types, filled for Tet4 and Tet10), SolidShapeFunctions.h, SolidIntegrationRules.h (rules keyed by the number of nodes and points), SolidFaces.h and SolidObjects.h; the preparation of the hexahedra, wedges and pyramids, with the results of all test models unchanged to the bit.

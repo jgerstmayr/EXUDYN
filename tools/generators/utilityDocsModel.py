@@ -106,7 +106,7 @@ filesParsed=[
              'curves.py',
              'surfaces.py',
              'demos.py',
-             'FEM/', #a package: one page of all its files, the methods of the mixins under their class
+             'FEM/', #a package: one page per module (PackagePages), the methods of the mixins on the page of their module
              'graphics.py',
              'graphicsDataUtilities.py',
              'misc/GUI.py', 
@@ -146,6 +146,9 @@ filesParsed=[
              'utilities.py',
              #'lieGroupIntegration.py', #Stefan Holzinger
              ]
+
+#the module of a package in filesParsed whose classes go on the page of the package itself
+packageCoreModules = {'FEM/': 'FEMcore'}
 
 docuTags = ['classFunction','class','function','input','output','author','date','notes','example','status','belongsTo']
 headerTags = ['Details','Author','Date','Copyright','References','Notes','Example']
@@ -487,9 +490,12 @@ def _ParsePackage(packageDirectory):
     packageName = os.path.basename(os.path.normpath(packageDirectory))
     functionList, classList, mixins = [], [], {}
     for module in _PackageModules(packageDirectory):
-        [functions, classes] = _ParseDocstrings(os.path.join(packageDirectory, module + '.py'), mixins)
-        for item in functions + classes + [f for c in classes for f in c['functionList']]:
+        moduleMixins = {}
+        [functions, classes] = _ParseDocstrings(os.path.join(packageDirectory, module + '.py'), moduleMixins)
+        for item in (functions + classes + [f for c in classes for f in c['functionList']]
+                     + [f for m in moduleMixins.values() for f in m]):
             item['sourceFile'] = packageName + '/' + module + '.py'
+        mixins.update(moduleMixins)
         functionList += functions
         classList += classes
     for item in classList:
@@ -502,6 +508,48 @@ def _ParsePackage(packageDirectory):
             for b in bases:
                 item['functionList'] += mixins[b]
     return [functionList, classList, _ParseModuleHeader(os.path.join(packageDirectory, '__init__.py'))]
+
+def FirstSentence(text):
+    """the first sentence of a text of a module header, for a list of the modules"""
+    text = ' '.join(text.split())
+    end = text.find('. ')
+    return text if end < 0 else text[:end + 1]
+
+def PackagePages(packageDirectory, coreModule):
+    """the pages of a package, one per module of its __init__.py: [dict(module, functionList, classList, header,
+    mixinClasses)]; the first page is the package itself, with the header of __init__.py and the functions and classes
+    of coreModule (a class composed of mixins there with its own methods only); every other page has the functions
+    and classes of its module and in mixinClasses [(className, functionList)] the methods its mixins give to a class
+    of the package"""
+    packageName = os.path.basename(os.path.normpath(packageDirectory))
+    parsed, mixins = [], {}
+    for module in _PackageModules(packageDirectory):
+        moduleMixins = {}
+        fileName = os.path.join(packageDirectory, module + '.py')
+        [functions, classes] = _ParseDocstrings(fileName, moduleMixins)
+        for item in (functions + classes + [f for c in classes for f in c['functionList']]
+                     + [f for m in moduleMixins.values() for f in m]):
+            item['sourceFile'] = packageName + '/' + module + '.py'
+        for name in moduleMixins:
+            mixins[name] = module
+        parsed.append(dict(module=module, functionList=functions, classList=classes,
+                           header=_ParseModuleHeader(fileName), mixins=moduleMixins, mixinClasses=[]))
+    pages = {page['module']: page for page in parsed}
+    for page in parsed:
+        for item in page['classList']:
+            if '(' not in item['className']:
+                continue
+            name, bases = item['className'][:-1].split('(', 1)
+            bases = [b.strip() for b in bases.split(',')]
+            if all(b in mixins for b in bases):
+                item['className'] = name
+                for b in bases:
+                    other = pages[mixins[b]]
+                    other['mixinClasses'].append((name, other['mixins'][b]))
+    core = pages[coreModule]
+    core['module'] = ''
+    core['header'] = _ParseModuleHeader(os.path.join(packageDirectory, '__init__.py'))
+    return [core] + [page for page in parsed if page is not core]
 
 def ParsePythonFile(fileName):
     """[functionList, classList, headerDict] of a utility module, from its docstrings and its comment header;

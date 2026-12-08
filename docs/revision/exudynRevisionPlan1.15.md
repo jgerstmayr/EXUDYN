@@ -81,8 +81,8 @@ that they are cleaned up.
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
    modal tools are built, the Abaqus import and export, merged meshes, surface ties and the generated meshes
-   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement, from RG15.8.2) and RG15.9.1 (the pages of
-   exudyn.FEM per module) are under way, RG15.7.10.5 (Ansys .cdb) follows; RG15.7.7 (NGsolve as a backend) is next in the
+   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement, from RG15.8.2) and RG15.7.10.5 (Ansys
+   .cdb) are under way; RG15.7.7 (NGsolve as a backend) is next in the
    decided order.
 2. **exudyn.analysis** (RG13.18): the linear analysis, the ride comfort and the Rayleigh damping with modal correction
    (RG13.18.3, .4, .7) by a sub-agent, then the chapter System, Solvers and Analysis (RG13.18.6).
@@ -133,7 +133,7 @@ when there is more time; RG14 is done by someone else.
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (9 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (9 open sub-steps)
-  - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements (1 open sub-step)
+  - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (5 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
@@ -161,7 +161,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 8 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 28 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 27 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1543,9 +1543,11 @@ Maintainer 2026-12-08 (decision 1): the interface (the types per element: elemen
 
 Maintainer 2026-12-08: exudyn.FEM gets a top-level chapter of the user manual, as Robotics has: the FEMmodel (meshes from the generators and the imports, the sets, merged meshes and ties, the exports), the matrices, the modes and the model order reduction (Hurty-Craig-Bampton, the reduced and the nonlinear bodies), and the finite elements of ObjectSolidTetrahedron and ObjectSolidFEM. The parts of the chapter Theory and formulations on these topics (theoryFEM.md, theorySolids.md, theoryModal.md) move into it, adapted and revised. The description stays general - an entry point for the user - and links to the items, the Python functions and the tutorials for the details. After RG15.7 and RG15.8, whose features it describes; M.
 
-#### **OPEN_RG15.9.1** The generated pages of exudyn.FEM per module, as robotics and analysis have
+#### **CLOSED_RG15.9.1** The generated pages of exudyn.FEM per module, as robotics and analysis have
 
 Maintainer 2026-12-08: the modules of exudyn.FEM are not visible in the generated documentation as those of exudyn.robotics and exudyn.analysis - one page FEM.md holds all of them. A page per module (FEM.mesh, FEM.importAbaqus, ...), the methods of the mixins as the methods of FEMmodel on the page of their module, FEM.md the package with FEMmodel and its own methods; the deprecated legacy module stays on a page of its own or out; the labels unchanged; the source links of the mixin methods with their file. S.
+
+#3956. Done 2026-12-08: FEM.md with the package header, the list of the module pages and FEMmodel with the methods of FEMcore; a page per module with its functions, classes and the FEMmodel methods of its mixin; labels unchanged, source links with the file. [log](exudynRevisionLog1.15.md#rg15-9-1)
 
 ### **OPEN_RG15.10** Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
 

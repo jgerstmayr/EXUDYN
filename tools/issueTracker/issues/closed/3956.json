@@ -1,0 +1,15 @@
+{
+  "number": 3956,
+  "title": "The modules of exudyn.FEM on pages of their own in the generated documentation",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "The generated documentation had one page FEM.md for the whole package exudyn.FEM, so its modules were not visible as those of exudyn.robotics and exudyn.analysis; the source links of the mixin methods lacked their file. Now one page per module of __init__.py, the methods of the mixins on the page of their module, the labels unchanged.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 22:30",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The modules of exudyn.FEM have pages of their own in the generated documentation (FEM.mesh, FEM.importAbaqus, ...), with the methods each gives to FEMmodel; FEM.md lists them.",
+  "resolvedInVersion": "1.14.186"
+}

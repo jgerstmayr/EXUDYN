@@ -3766,6 +3766,20 @@ FEMredesign.md S1; the details are there.
 - The three test models of this day wrote to OutputFilePath('solution/testFEM', name), whose second argument is the
   name of the caller: all wrote the file solution/testFEM; they now give one path.
 
+### RG15.9.1 — The pages of exudyn.FEM per module (2026-12-08, #3956)
+
+- The maintainer found the modules of exudyn.FEM missing in the generated documentation, where exudyn.robotics and
+  exudyn.analysis show theirs: `'FEM/'` was parsed into one page of all its files.
+- `utilityDocsModel.PackagePages` gives one page per module of `__init__.py`: `FEM.md` with the header of the
+  package, a list of the module pages (the first sentence of each header) and `FEMmodel` with the methods of
+  `FEMcore.py`; `FEM.mesh.md`, `FEM.importAbaqus.md`, ... with the functions and classes of the module and a section
+  "CLASS FEMmodel (methods in module ...)" of the methods its mixin gives. The labels are those of the package, so the
+  references `sec-fem-...` of the item descriptions and the manual stay. `utilityDocsEmitter.py`: the page body is a
+  function `ModuleMarkdown`, called per file or per page of a package.
+- Found on the way: the source links of the mixin methods lacked their file (`python/exudyn/FEM/#L105`); the
+  mixin functions now carry `sourceFile`. linearAlgebra.py has no public names and no page.
+- Test: regeneration; the html documentation built strictly (`exudev docs`, -W).
+
 ### RG15.8.1 — The kernel of the solid elements in src/Solids/ (2026-12-08, #3955)
 
 - Done by a sub-agent, reviewed: SolidTetrahedronKernel.h and SolidObjects.h moved by git mv to src/Solids/

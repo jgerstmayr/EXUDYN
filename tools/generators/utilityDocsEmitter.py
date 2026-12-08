@@ -33,13 +33,12 @@ def main():
     print('create documentation for exudyn utilities')
     listMarkdown = []   #(moduleName, Markdown)
 
-    for fileName in filesParsed:
+    def ModuleMarkdown(functionList, classList, header, fileName, moduleNameDocu, moduleNamePython,
+                       classLabelModule, mixinClasses=[], pageLinks=[]):
+        """the Markdown of the page of one module; a module of a package keeps the labels of the package
+        (classLabelModule, moduleNamePython) and lists the methods it gives to a class of the package in
+        mixinClasses [(className, functionList)]; pageLinks [(page, description)]: the pages of the modules of a package"""
         sMarkdown = ''
-        [functionList,classList,header] = ParsePythonFile(fileDir+fileName)
-        moduleName, moduleNameDocu, moduleNamePython = ModuleNames(fileName)
-        baseModule = ''
-        if '/' in moduleName:
-            baseModule = moduleName.split('/')[0]
         
     
         sMarkdown += MarkdownLabel('sec:module:'+moduleNameDocu)+'\n'
@@ -59,6 +58,13 @@ def main():
             sMarkdown += ('NOTE: This module only contains links for extensions of C++ classes. '
                           'The description is available in the respective descriptions of the '
                           'C++ interface.\n\n')
+
+        if len(pageLinks) != 0:
+            sMarkdown += ('\nThe modules of the package, each on a page of its own with its functions and classes and '
+                          'the methods it gives to the classes of the package:\n\n')
+            for (page, description) in pageLinks:
+                sMarkdown += '- [' + page + '](' + page + '.md): ' + description + '\n'
+            sMarkdown += '\n'
 
         #*****************************************************
         cnt=0
@@ -119,7 +125,7 @@ def main():
             #print(classDict)
 
         
-            sMarkdown += ('\n' + MarkdownLabel('sec:module:' + moduleNameDocu + ':class:'
+            sMarkdown += ('\n' + MarkdownLabel('sec:module:' + classLabelModule + ':class:'
                                               + classDict['className']) + '\n'
                           + MarkdownHeading('CLASS ' + classDict['className'] + ' (in module '
                                             + moduleNameDocu + ')', 2) + '\n\n'
@@ -142,7 +148,37 @@ def main():
                 sMarkdown += KeywordExamplesMarkdown('UtilityFunction',
                                                      classDict['className'].split('(')[0])
 
-        listMarkdown += [(moduleNameDocu, sMarkdown)]
+        for (className, classFunctions) in mixinClasses:
+            sMarkdown += ('\n' + MarkdownLabel('sec:module:' + moduleNameDocu + ':class:' + className) + '\n'
+                          + MarkdownHeading('CLASS ' + className + ' (methods in module ' + moduleNameDocu + ')', 2)
+                          + '\n\n' + 'The methods of the class ' + className + ' defined in this module; the class is '
+                          + 'described in {ref}`' + MarkdownLabelName('sec:module:' + classLabelModule + ':class:'
+                                                                     + className) + '`.\n\n')
+            for funcDict in classFunctions:
+                SpecialAppend(localListFunctionNames, funcDict['functionName'])
+                sMarkdown += FunctionDescription2Markdown(funcDict, moduleNamePython, fileName,
+                                                         isClassFunction=True, className=className,
+                                                         headingLevel=3)
+        return sMarkdown
+
+    for fileName in filesParsed:
+        if fileName.endswith('/'): #a package: one page per module, the package page first
+            package = fileName[:-1]
+            pages = PackagePages(fileDir + fileName, packageCoreModules[fileName])
+            pageLinks = [(package + '.' + page['module'],
+                          LatexText2Markdown(FirstSentence(page['header'].get('Details', ''))))
+                         for page in pages[1:]]
+            for page in pages:
+                moduleNameDocu = package + ('.' + page['module'] if page['module'] != '' else '')
+                listMarkdown += [(moduleNameDocu, ModuleMarkdown(page['functionList'], page['classList'],
+                                                                 page['header'], fileName, moduleNameDocu,
+                                                                 package, package, page['mixinClasses'],
+                                                                 pageLinks if page['module'] == '' else []))]
+            continue
+        [functionList,classList,header] = ParsePythonFile(fileDir+fileName)
+        moduleName, moduleNameDocu, moduleNamePython = ModuleNames(fileName)
+        listMarkdown += [(moduleNameDocu, ModuleMarkdown(functionList, classList, header, fileName,
+                                                         moduleNameDocu, moduleNamePython, moduleNameDocu))]
 
 
 
