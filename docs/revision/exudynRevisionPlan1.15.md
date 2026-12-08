@@ -1568,7 +1568,7 @@ Maintainer 2026-12-08: the pressure faces of ObjectSolidTetrahedron and ObjectSo
 
 #### **OPEN_RG15.10.1** Design note: the load, the markers, the three modes, the Jacobians
 
-S.
+S. Written 2026-12-09: docs/dev/design/surfacePressure.md; waits for the maintainer on its section 8 (the enum PressureMode, the parameter patches, the name MarkerNodesSurface) and on BodyFixed refused without a floating frame.
 
 #### **OPEN_RG15.10.2** LoadSurfacePressure on ObjectSolidFEM, the three pressure tests moved to the load with results equal to round-off
 
