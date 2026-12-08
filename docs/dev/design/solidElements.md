@@ -8,7 +8,7 @@ tetrahedra; the sub-steps are in the plan.
 | part | state | plan |
 |---|---|---|
 | section 2, the folder `src/Solids/` and the table of the element types | the folder and the table of Tet4 and Tet10 built 2026-12-08 (#3955); the sizes of 20 nodes and 27 points and the checks per type built 2026-12-08 | RG15.8.1, RG15.8.2 done |
-| section 3, the elements | Hex8 as `ObjectSolidElement` built 2026-12-08, the single element shared with the tetrahedron in `src/Solids/SolidSingleElement.h`; Hex20, Wedge6 and Wedge15 built 2026-12-09 | RG15.8.3 to RG15.8.5 done; RG15.8.6 |
+| section 3, the elements | Hex8 as `ObjectSolidElement` built 2026-12-08, the single element shared with the tetrahedron in `src/Solids/SolidSingleElement.h`; Hex20, Wedge6, Wedge15 and Pyramid5 built 2026-12-09 | RG15.8.3 to RG15.8.6 done |
 | section 4, what stays with the tetrahedra | designed | RG15.8.7 |
 | section 5, the `FEMmodel` functions and mixed meshes | decision 1 taken 2026-12-08: `ObjectSolidElement` | RG15.8.8, RG15.8.9, RG15.8.10 |
 
@@ -67,9 +67,10 @@ measured (RG15.8.2) on a Tet10 mesh, whose results stay the same to the bit.
 | Pyramid5 (C3D5) | the hexahedron collapsed to the apex (Duffy): N_i = (1 + a_i a)(1 + b_i b)(1 - c)/8 for the base, N_4 = (1 + c)/2; linear on the triangles, conforming with Tet4 and Hex8 | 2x2x2 Gauss in (a, b, c) | 3x3x3 | Quad4 base, 4 Tri3 |
 
 The pyramid: det J has the factor (1 - c)^2 and is zero at the apex; for an affine pyramid all integrands are
-polynomial and the rules exact. Nodal outputs at the apex by the point field, not by evaluating there. The face
-numbering of C3D5 (base S1?) is checked against an Abaqus file before the pyramid faces are used (the colleague's
-check of tmp/abaqusExport, RG15.7.10.7).
+polynomial and the rules exact (8 and 27 points give the same stiffness). Nodal outputs at the apex by the point
+field, not by evaluating there (`IsSingularPoint`, c = 1 within 1e-12). The faces of C3D5 are numbered as in
+exudyn.FEM, base S1, then the triangles 0-1-4, 1-2-4, 2-3-4, 3-0-4; this is still to be checked against an Abaqus file
+before the pyramid faces are used (the colleague's check of tmp/abaqusExport, RG15.7.10.7).
 
 Hex8 locks in bending with full integration; its tests compare with fine references, not with Hex20. Incompatible
 modes (C3D8I) and B-bar beyond `meanDilatation` are not planned.

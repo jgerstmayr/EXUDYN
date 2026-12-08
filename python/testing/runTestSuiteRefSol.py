@@ -252,6 +252,7 @@ def TestExamplesReferenceSolution():
         'solidElementHex8Test.py':0.10748986556621139, #new 2026-12-08: ObjectSolidElement HEX8, patch test on distorted elements, rigid rotation, Jacobians, mass, history refused; failed checks plus the bending eigenfrequency against TET4 and TET10
         'solidElementHex20Test.py':0.1004801018923741, #new 2026-12-09: ObjectSolidElement HEX20, patch test on distorted straight-edged elements with 27 and 8 points, rigid rotation, Jacobians, the mass of an affine element, zero-energy modes; failed checks plus the bending eigenfrequency of CreateBlockMesh against TET10
         'solidElementWedgeTest.py':0.20471892186327295, #new 2026-12-09: ObjectSolidElement WEDGE6 and WEDGE15, patch test on distorted straight-edged elements with both rules, rigid rotation, Jacobians, the mass of an affine element, zero-energy modes, the initial stress of 2 points; failed checks plus the bending eigenfrequencies of CreateBlockMesh against TET10 and HEX8
+        'solidElementPyramidTest.py':0.11175168062800392, #new 2026-12-09: ObjectSolidElement PYRAMID5, patch test on distorted cells of six pyramids with 8 and 27 points and with HEX8, the stress at the apex, rigid rotation, Jacobians, the mass of an affine element, zero-energy modes; failed checks plus the bending eigenfrequency of CreateBlockMesh against TET10, HEX8 and TET4
         'solidFEMTest.py':0, #new 2026-11-16: ObjectSolidFEM on the Abaqus blocks: against single elements, Abaqus matrices, threads, gravity, view, explicit; failed checks (#3531)
         'solidThermalExpansionTest.py':0, #new 2026-11-16: LawThermalExpansion and the nodal temperatures of the solid tetrahedra: free and clamped cube, bent bar, Jacobians; failed checks (#3533)
         'solidHeatEquationTest.py':0, #new 2026-12-05: the heat equation of ObjectSolidFEM: transient and steady conduction, heat source, convection, thermal expansion by the computed temperature, Jacobians, threads; failed checks (#3916)
@@ -631,6 +632,7 @@ def SerialTests():
         'freeFreeDampingTest.py': 'the dense free-free eigenfrequencies of the reduced body, through the linear algebra of numpy',
         'solidElementHex20Test.py': 'the bending eigenfrequency of HEX20, through the linear algebra of numpy',
         'solidElementWedgeTest.py': 'the bending eigenfrequencies of WEDGE6 and WEDGE15, through the linear algebra of numpy',
+        'solidElementPyramidTest.py': 'the bending eigenfrequency of PYRAMID5, through the linear algebra of numpy',
         }
 
 

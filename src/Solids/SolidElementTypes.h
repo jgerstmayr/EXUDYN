@@ -109,8 +109,16 @@ namespace Solids
 		  {2, 0, 3, 5, 8, 12, 11, 14} },
 		9, 18, 2, { 9, 18 }, false, false };
 
+	//! PYRAMID5, Abaqus C3D5: the hexahedron on [-1, 1]^3 with its face zeta = 1 collapsed into the apex; the corners of
+	//! the base zeta = -1 counterclockwise about the zeta-axis, then the apex (0, 0, 1); the faces S1 (the base), S2 to S5
+	//! the triangles 0-1-4, 1-2-4, 2-3-4, 3-0-4, as in exudyn.FEM (not checked against Abaqus); 8 points (default) or 27
+	inline constexpr SolidElementInfo pyramid5Info = { SolidElementType::Pyramid5, "Pyramid5", "C3D5", 5, 5, { 0, 1, 3, 4 },
+		{ {-1., -1., -1.}, {1., -1., -1.}, {1., 1., -1.}, {-1., 1., -1.}, {0., 0., 1.} },
+		5, { 4, 3, 3, 3, 3 }, { {0, 3, 2, 1}, {0, 1, 4}, {1, 2, 4}, {2, 3, 4}, {3, 0, 4} },
+		8, 27, 2, { 8, 27 }, false, false };
+
 	//! the types built, in the order of their index in the tables of the shape functions and rules
-	inline constexpr const SolidElementInfo* builtTypes[] = { &tet4Info, &tet10Info, &hex8Info, &hex20Info, &wedge6Info, &wedge15Info };
+	inline constexpr const SolidElementInfo* builtTypes[] = { &tet4Info, &tet10Info, &hex8Info, &hex20Info, &wedge6Info, &wedge15Info, &pyramid5Info };
 	static constexpr Index numberOfBuiltTypes = sizeof(builtTypes) / sizeof(builtTypes[0]);
 
 	//! the index of the type of nNodes nodes in builtTypes, -1 if no type built has nNodes nodes
@@ -120,19 +128,13 @@ namespace Solids
 		return -1;
 	}
 
-	//! the table of the element type of nNodes nodes; raises for a number of nodes without a type and for a type not
-	//! built yet
+	//! the table of the element type of nNodes nodes; raises for a number of nodes without a type
 	inline const SolidElementInfo& ElementInfo(Index nNodes)
 	{
 		if (nNodes == 4) { return tet4Info; } //the frequent cases first
 		if (nNodes == 10) { return tet10Info; }
 		const Index k = TypeIndex(nNodes);
 		if (k >= 0) { return *builtTypes[k]; }
-		if (nNodes == 5)
-		{
-			CHECKandTHROWstring(("solid elements: the element type of " + EXUstd::ToString(nNodes)
-				+ " nodes (Pyramid5) is not available yet").c_str(), ExudynNotImplementedError);
-		}
 		CHECKandTHROWstring(("solid elements: no element type has " + EXUstd::ToString(nNodes)
 			+ " nodes; the types have 4 (Tet4), 5 (Pyramid5), 6 (Wedge6), 8 (Hex8), 10 (Tet10), 15 (Wedge15) or 20 (Hex20)").c_str(), ExudynValueError);
 		return tet4Info;

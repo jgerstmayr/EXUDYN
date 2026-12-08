@@ -129,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (7 open sub-steps)
-  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (4 open sub-steps)
+  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (3 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (5 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
@@ -158,7 +158,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 20 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 19 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1536,9 +1536,11 @@ solidElements.md section 3; tests as RG15.8.3, against the Tet4 and Tet10 splits
 
 #3966. Done 2026-12-09: Wedge6 (2 or 6 points) and Wedge15 (9 or 18 points); the patch test and the mass exact to 1e-11; Wedge6 with 2 points has one spurious mode as a single element, none in a mesh; solidElementWedgeTest.py. [log](exudynRevisionLog1.15.md#rg15-8-5)
 
-#### **OPEN_RG15.8.6** Pyramid5: the collapsed hexahedron, the face numbering of C3D5 checked
+#### **CLOSED_RG15.8.6** Pyramid5: the collapsed hexahedron, the face numbering of C3D5 checked
 
 solidElements.md section 3; tests as RG15.8.3, against the Tet4 split and Hex8. M.
+
+#3967. Done 2026-12-09: Pyramid5 with 8 or 27 points; the patch test, also mixed with Hex8, and the mass exact to 1e-11; the outputs at the apex from the field of the points; solidElementPyramidTest.py. [log](exudynRevisionLog1.15.md#rg15-8-6)
 
 #### **OPEN_RG15.8.7** What stays with the tetrahedra, and the outputs per type
 

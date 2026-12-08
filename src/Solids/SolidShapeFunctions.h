@@ -146,6 +146,33 @@ namespace Solids
 		}
 	}
 
+	//! the shape functions of PYRAMID5 (Abaqus C3D5) and their derivatives at natural coordinates p = (a, b, c) of the
+	//! hexahedron [-1, 1]^3 collapsed to the apex at c = 1: N_i = (1 + a_i a)(1 + b_i b)(1 - c)/8 at the corners of the
+	//! base, N_4 = (1 + c)/2 at the apex; linear on the triangles; det J has the factor (1 - c)^2 and is 0 at the apex
+	inline void PyramidShapeFunctions(const Vector3D& p, Real* N, Real dN[][3])
+	{
+		for (Index i = 0; i < 4; i++)
+		{
+			const Real* c = pyramid5Info.nodes[i];
+			const Real a = 1. + c[0] * p[0], b = 1. + c[1] * p[1], d = 1. - p[2];
+			N[i] = 0.125 * a * b * d;
+			dN[i][0] = 0.125 * c[0] * b * d;
+			dN[i][1] = 0.125 * a * c[1] * d;
+			dN[i][2] = -0.125 * a * b;
+		}
+		N[4] = 0.5 * (1. + p[2]);
+		dN[4][0] = 0.;
+		dN[4][1] = 0.;
+		dN[4][2] = 0.5;
+	}
+
+	//! true at the apex of PYRAMID5, where the mapping of the collapsed hexahedron is singular, for nNodes = 5 and c = 1
+	//! within 1e-12; the strains and stresses there are those of the field of the integration points
+	inline bool IsSingularPoint(Index nNodes, const Vector3D& p)
+	{
+		return nNodes == 5 && p[2] >= 1. - 1e-12;
+	}
+
 	//! the shape functions N and their derivatives dN/d(xi, eta, zeta) at natural coordinates p of an element of nNodes
 	//! nodes, in the node order of Abaqus; N and dN with at least nNodes rows
 	inline void ShapeFunctions(Index nNodes, const Vector3D& p, Real* N, Real dN[][3])
@@ -154,6 +181,7 @@ namespace Solids
 		if (nNodes == 8) { HexahedronShapeFunctions(p, N, dN); return; }
 		if (nNodes == 20) { Hexahedron20ShapeFunctions(p, N, dN); return; }
 		if (nNodes == 6 || nNodes == 15) { WedgeShapeFunctions(nNodes, p, N, dN); return; }
+		if (nNodes == 5) { PyramidShapeFunctions(p, N, dN); return; }
 		CHECKandTHROWstring(("solid elements: no shape functions for the element type " + STDstring(ElementInfo(nNodes).name)).c_str(), ExudynNotImplementedError);
 	}
 
@@ -164,11 +192,13 @@ namespace Solids
 		return Vector3D({ node[0], node[1], node[2] });
 	}
 
-	//! the centroid of an element of nNodes nodes with straight edges and parallel opposite faces, in natural coordinates
+	//! the centroid of an element of nNodes nodes with straight edges and parallel opposite faces (a pyramid with a
+	//! parallelogram as base), in natural coordinates
 	inline Vector3D LocalCentroid(Index nNodes)
 	{
 		if (nNodes == 4 || nNodes == 10) { return Vector3D({ 0.25, 0.25, 0.25 }); }
 		if (nNodes == 6 || nNodes == 15) { return Vector3D({ 1. / 3., 1. / 3., 0. }); }
+		if (nNodes == 5) { return Vector3D({ 0., 0., -0.5 }); } //a quarter of the height above the base
 		return Vector3D({ 0., 0., 0. });
 	}
 
@@ -199,7 +229,7 @@ namespace Solids
 			}
 			return list;
 		}();
-		const SolidElementInfo& info = ElementInfo(nNodes); //raises for a type not built
+		const SolidElementInfo& info = ElementInfo(nNodes); //raises for a number of nodes without a type
 		const Index k = TypeIndex(nNodes);
 		for (Index c = 0; c < info.numberOfPointCounts; c++) { if (info.pointCounts[c] == nPoints) { return tables[k][c].data(); } }
 		CHECKandTHROWstring(("solid elements: " + EXUstd::ToString(nPoints) + " integration points are no rule of the forces of "

@@ -6213,16 +6213,16 @@ class VObjectSolidElement:
         return str(dict(self))
 
 class ObjectSolidElement:
-    r"""A solid finite element of the types beyond the tetrahedra, total Lagrangian, geometrically nonlinear, of a material item, on nodes of type NodePoint in the node order of Abaqus: the hexahedra with 8 and 20 nodes (Hex8, Hex20; C3D8, C3D20) and the wedges with 6 and 15 nodes (Wedge6, Wedge15; C3D6, C3D15).
+    r"""A solid finite element of the types beyond the tetrahedra, total Lagrangian, geometrically nonlinear, of a material item, on nodes of type NodePoint in the node order of Abaqus: the hexahedra with 8 and 20 nodes (Hex8, Hex20; C3D8, C3D20) the wedges with 6 and 15 nodes (Wedge6, Wedge15; C3D6, C3D15) and the pyramid with 5 nodes (Pyramid5, C3D5).
     
     Args:
         name: objects's unique name; type: str
 
-        nodeNumbers: the NodePoint node numbers in the node order of Abaqus; their number gives the element type: 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6) or 15 (Wedge15, C3D15); type: ArrayNodeIndex
+        nodeNumbers: the NodePoint node numbers in the node order of Abaqus; their number gives the element type: 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5); type: ArrayNodeIndex
 
         materialNumber: the material item, with a solid law and without a history; its density, solid law and damping are used; type: MaterialIndex
 
-        numberOfIntegrationPoints: the points of the integration of the forces: 0 the default of the type; or one of the numbers of the type: 8 (:math:`2 \times 2 \times 2`) or 27 (:math:`3 \times 3 \times 3`) for the hexahedra, 2 or 6 for Wedge6, 9 or 18 for Wedge15
+        numberOfIntegrationPoints: the points of the integration of the forces: 0 the default of the type; or one of the numbers of the type: 8 (:math:`2 \times 2 \times 2`) or 27 (:math:`3 \times 3 \times 3`) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 9 or 18 for Wedge15
 
         lumpedMass: True: a diagonal mass matrix, the diagonal of the consistent one scaled to the mass of the element, for explicit integration; False: the consistent mass matrix; type: bool
 

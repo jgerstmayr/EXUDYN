@@ -1,0 +1,15 @@
+{
+  "number": 3967,
+  "title": "ObjectSolidElement: the pyramid Pyramid5 (Abaqus C3D5)",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The hexahedron collapsed into the apex, integrated with 8 or 27 points, conforming to Hex8 at its square face; the strain and stress at the singular apex from the field of the points.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 00:55",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectSolidElement: the pyramid Pyramid5 (Abaqus C3D5), conforming to Hex8 at its square face.",
+  "resolvedInVersion": "1.14.197"
+}

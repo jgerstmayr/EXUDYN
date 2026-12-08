@@ -3920,6 +3920,19 @@ FEMredesign.md S1; the details are there.
   TET10.
 - The 670 earlier results of the suite equal as strings.
 
+### RG15.8.6 — Pyramid5 in ObjectSolidElement (2026-12-09, #3967)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: Pyramid5 (Abaqus C3D5) in ObjectSolidElement - the
+  hexahedron collapsed into the apex (base nodes at (+-1, +-1, -1), apex at (0, 0, 1)), integrated with the hexahedron
+  rule, 8 points by default, 27 as an option and for the mass; it shares its square face with a Hex8 and conforms to
+  it. At the apex the mapping is singular: the strain and the stress there come from the field of the points (points
+  with c >= 1-1e-12), the history path unchanged to the bit.
+- Test model solidElementPyramidTest.py: Kronecker property, patch test 1.9e-12, also mixed with Hex8 and at the apex,
+  rigid rotation, Jacobians, mass 9e-16, 6 zero-energy modes; the cantilever frequency 11 % above TET10, between Hex8
+  and Tet4; 8 and 27 points equal to 1e-13.
+- Open: the face numbering of the pyramid follows exudyn.FEM, not checked against Abaqus C3D5 (a limitation in the
+  description). The 673 results of the suite equal as strings.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

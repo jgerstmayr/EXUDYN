@@ -1027,7 +1027,8 @@ namespace Solids
 	//! integration points (nullptr: none, or no plasticity) and the initial stress of the points (nullptr: none); the
 	//! plastic strain and the initial stress at p from the field of the points; with plastic history, the stresses are the
 	//! field of the stresses of the points: at a node, the strain from the displacements minus the fitted plastic strain is
-	//! no elastic strain of the material, and its stress exceeds the yield stress there (#3598)
+	//! no elastic strain of the material, and its stress exceeds the yield stress there (#3598); at the apex of the pyramid
+	//! all strains and stresses are the field of those of the points
 	inline Vector6D StrainOrStressAt(OutputVariableType variableType, const CMaterial& material, Index nNodes, Index nPoints,
 		bool linear, const ElementVector& X, const ElementVector& u, const Vector3D& p, const Real* temperatures,
 		const Real* history, const Real* initialStress, const MaterialSolid::UserLawContext* userContext = nullptr)
@@ -1035,15 +1036,17 @@ namespace Solids
 		Vector6D result;
 		const bool userLaw = material.solidLaw == MaterialSolidLaw::User; //its history is no plastic strain (#3690)
 		const Index nHistory = MaterialNumberOfHistoryVariables(material);
-		if (history && nHistory && (variableType == OutputVariableType::StressLocal || variableType == OutputVariableType::Stress))
+		const bool pointHistory = history && nHistory;
+		if ((pointHistory && (variableType == OutputVariableType::StressLocal || variableType == OutputVariableType::Stress))
+			|| IsSingularPoint(nNodes, p))
 		{
 			const Rule rule = IntegrationRule(nNodes, nPoints);
 			Real values[maxPoints * 6];
 			for (Index g = 0; g < nPoints; g++)
 			{
 				const Vector6D v = StrainOrStress(variableType, material, nNodes, linear, X, u, rule.points[g], temperatures,
-					userLaw ? nullptr : &history[g * nHistory], initialStress ? &initialStress[g * 6] : nullptr, userContext,
-					userLaw ? &history[g * nHistory] : nullptr);
+					(pointHistory && !userLaw) ? &history[g * nHistory] : nullptr, initialStress ? &initialStress[g * 6] : nullptr, userContext,
+					(pointHistory && userLaw) ? &history[g * nHistory] : nullptr);
 				for (Index I = 0; I < 6; I++) { values[g * 6 + I] = v[I]; }
 			}
 			PointFieldAt(nNodes, values, 6, nPoints, p, result.GetDataPointer());

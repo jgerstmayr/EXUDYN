@@ -155,6 +155,7 @@ namespace Solids
 			return TetrahedronRule(numberOfPoints);
 		case SolidElementType::Hex8:
 		case SolidElementType::Hex20:
+		case SolidElementType::Pyramid5: //the collapsed hexahedron, Gauss in (a, b, c)
 			return HexahedronRule(numberOfPoints);
 		case SolidElementType::Wedge6:
 		case SolidElementType::Wedge15:
@@ -175,7 +176,7 @@ namespace Solids
 			for (Index k = 0; k < numberOfBuiltTypes; k++) { list.push_back(IntegrationRule(builtTypes[k]->numberOfNodes, builtTypes[k]->massPoints)); }
 			return list;
 		}();
-		ElementInfo(nNodes); //raises for a type not built
+		ElementInfo(nNodes); //raises for a number of nodes without a type
 		return rules[TypeIndex(nNodes)];
 	}
 

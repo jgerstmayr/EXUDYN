@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 195 | 1.14.196 |
+| 1.14 | Parker | 196 | 1.14.197 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.197** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidElement: the pyramid Pyramid5 (Abaqus C3D5) (#3967)
+  - description: The hexahedron collapsed into the apex, integrated with 8 or 27 points, conforming to Hex8 at its square face; the strain and stress at the singular apex from the field of the points.
+  - **notes:** ObjectSolidElement: the pyramid Pyramid5 (Abaqus C3D5), conforming to Hex8 at its square face.
+  - date resolved: **2026-12-09 00:55**, date raised: 2026-12-09
 - **1.14.196** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidElement: the wedges Wedge6 and Wedge15 (Abaqus C3D6, C3D15) (#3966)
   - description: The triangle times the line, triangle and quad faces outward in the Abaqus order, the rule WedgeRule of 2, 6, 9 or 18 points; Wedge6 with 2 points by default, Wedge15 with 9.
   - **notes:** ObjectSolidElement: the wedges Wedge6 and Wedge15 (Abaqus C3D6, C3D15).

@@ -611,14 +611,15 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Transmission ratios** (#3924): `SolveKinematic(..., drives=[...])` returns the velocity of each output per unit
   rate of each drive, e.g. the columns of the Jacobian of a serial arm ({ref}`sec-solver-kinematic`).
 - **The solid element `ObjectSolidElement`** (#3963): the hexahedra with 8 nodes (Hex8, Abaqus C3D8) and 20 nodes (Hex20,
-  the serendipity element of C3D20, also as C3D20R with 2 x 2 x 2 points) and the wedges with 6 and 15 nodes (Wedge6,
-  Wedge15; C3D6, C3D15), the type from the number of nodes, geometrically nonlinear on the material items of
-  `ObjectSolidTetrahedron`, with Gauss points (of the triangle times the line for the wedges), lumped mass, linear
-  kinematics, mean dilatation and the outputs, markers and drawing of the tetrahedron; a material with a history, a
-  surface pressure and the heat equation stay with the tetrahedra
-  ([solidElementHex8Test.py](../../python/TestModels/solidElementHex8Test.py),
+  the serendipity element of C3D20, also as C3D20R with 2 x 2 x 2 points), the wedges with 6 and 15 nodes (Wedge6,
+  Wedge15; C3D6, C3D15) and the pyramid with 5 nodes (Pyramid5, C3D5, the hexahedron collapsed into the apex), the type
+  from the number of nodes, geometrically nonlinear on the material items of `ObjectSolidTetrahedron`, with Gauss points
+  (of the triangle times the line for the wedges), lumped mass, linear kinematics, mean dilatation and the outputs,
+  markers and drawing of the tetrahedron; a material with a history, a surface pressure and the heat equation stay with
+  the tetrahedra ([solidElementHex8Test.py](../../python/TestModels/solidElementHex8Test.py),
   [solidElementHex20Test.py](../../python/TestModels/solidElementHex20Test.py),
-  [solidElementWedgeTest.py](../../python/TestModels/solidElementWedgeTest.py)).
+  [solidElementWedgeTest.py](../../python/TestModels/solidElementWedgeTest.py),
+  [solidElementPyramidTest.py](../../python/TestModels/solidElementPyramidTest.py)).
 
 ### Errors that say more
 
