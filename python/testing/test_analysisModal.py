@@ -82,6 +82,27 @@ def test_ModalDampingMatrix():
         ComputeModalDampingMatrix(M, K, [0.01, 0.02])
 
 
+def test_RayleighDampingWithModalCorrection():
+    (alpha, beta) = (0.5, 1e-3)
+    omegas = np.sqrt(eigenvalues)
+    rayleigh = alpha + beta*omegas**2 #the modal coefficients 2 zeta_R,i omega_i of the Rayleigh damping
+    #the given modes get their ratio, a mode with None keeps the Rayleigh damping
+    D = ComputeModalDampingMatrix(M, K, [0.01, None, 0.05], massProportionalDamping=alpha, stiffnessProportionalDamping=beta)
+    assert np.allclose(modes.T @ D @ modes, np.diag([2*0.01*omegas[0], rayleigh[1], 2*0.05*omegas[2]]))
+    #None: the Rayleigh damping only
+    assert np.allclose(ComputeModalDampingMatrix(M, K, None, massProportionalDamping=alpha, stiffnessProportionalDamping=beta),
+                       alpha*M + beta*K)
+    #with fewer modes given, the others keep the Rayleigh damping
+    D1 = ComputeModalDampingMatrix(M, K, 0.03, modes=modes[:, 1:2], massProportionalDamping=alpha, stiffnessProportionalDamping=beta)
+    assert np.allclose(modes.T @ D1 @ modes, np.diag([rayleigh[0], 2*0.03*omegas[1], rayleigh[2]]))
+    #a free chain: its rigid-body mode is not corrected and keeps alpha
+    Kfree = np.array([[100., -100., 0.], [-100., 300., -200.], [0., -200., 200.]])
+    (valuesFree, modesFree) = scipy.linalg.eigh(Kfree, M)
+    Dfree = ComputeModalDampingMatrix(M, Kfree, 0.02, massProportionalDamping=alpha)
+    expected = np.diag([alpha] + list(2*0.02*np.sqrt(valuesFree[1:])))
+    assert np.allclose(modesFree.T @ Dfree @ modesFree, expected)
+
+
 def test_PackageNames():
     #the names imported at their first use are those of the modules
     for (module, names) in analysis._scipyModules.items():

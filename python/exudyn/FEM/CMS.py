@@ -405,13 +405,15 @@ class ObjectFFRFreducedOrderInterface:
         stiffnessMatrixMC = exu.MatrixContainer()
         stiffnessMatrixMC.SetWithDenseMatrix(self.stiffnessMatrixReduced,useDenseMatrix=False)
 
-        self.dampingMatrixReduced = massProportionalDamping*self.massMatrixReduced+stiffnessProportionalDamping*self.stiffnessMatrixReduced
-        if dampingRatios is not None: #modal damping on the eigenmodes of the reduced matrices
+        if dampingRatios is None:
+            self.dampingMatrixReduced = massProportionalDamping*self.massMatrixReduced+stiffnessProportionalDamping*self.stiffnessMatrixReduced
+        else: #the Rayleigh damping, corrected in the eigenmodes of the reduced matrices to the given damping ratios
             from exudyn.analysis.modal import ComputeModalDampingMatrix
             if not np.isscalar(dampingRatios) and len(dampingRatios) != self.nModes:
                 raise ValueError('AddObjectFFRFreducedOrder: dampingRatios needs one value or one per mode (' + str(self.nModes) + ')')
-            self.dampingMatrixReduced = self.dampingMatrixReduced + ComputeModalDampingMatrix(self.massMatrixReduced,
-                                                                                              self.stiffnessMatrixReduced, dampingRatios)
+            self.dampingMatrixReduced = ComputeModalDampingMatrix(self.massMatrixReduced, self.stiffnessMatrixReduced, dampingRatios,
+                                                                  massProportionalDamping=massProportionalDamping,
+                                                                  stiffnessProportionalDamping=stiffnessProportionalDamping)
         if (massProportionalDamping != 0 or stiffnessProportionalDamping != 0 or dampingRatios is not None):
             dampingMatrixMC = exu.MatrixContainer()
             dampingMatrixMC.SetWithDenseMatrix(self.dampingMatrixReduced, useDenseMatrix=False)
@@ -456,10 +458,11 @@ class ObjectFFRFreducedOrderInterface:
             gravity: set [0,0,0] if no gravity shall be applied, or to the gravity vector otherwise
             color: provided as list of 4 RGBA values
             name: name string for FFRFreducedOrder object, rigid body node is 'NodeRigidBody:'+name, GenericODE2 node is 'NodeGeneric:'+name
-            dampingRatios: modal damping of the modal coordinates, added to the Rayleigh damping: one damping ratio for all
-                eigenmodes of the reduced mass and stiffness matrices, or a list with one per mode (in the order of their
-                eigenfrequencies); the eigenmodes of the clamped body for Hurty-Craig-Bampton modes, whose static modes
-                are mixed into them; modes of zero frequency get none (exudyn.analysis.modal.ComputeModalDampingMatrix)
+            dampingRatios: modal damping of the modal coordinates, which corrects the Rayleigh damping in the eigenmodes of
+                the reduced mass and stiffness matrices: one damping ratio for all eigenmodes, or a list with one per mode
+                (in the order of their eigenfrequencies), None in the list for a mode that keeps the Rayleigh damping; the
+                eigenmodes of the clamped body for Hurty-Craig-Bampton modes, whose static modes are mixed into them;
+                modes of zero frequency keep the Rayleigh damping (exudyn.analysis.modal.ComputeModalDampingMatrix)
         """
         self._AddNodes(mbs, positionRef, initialVelocity, rotationMatrixRef, initialAngularVelocity, name)
         self.gravity = gravity

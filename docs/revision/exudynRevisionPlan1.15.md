@@ -123,7 +123,7 @@ when there is more time; RG14 is done by someone else.
 - **RG13** Advanced solvers
   - RG13.11 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
-  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (4 open sub-steps)
+  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (3 open sub-steps)
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
@@ -158,7 +158,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 8 | Advanced solvers |
+| RG13 | OPEN | 7 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 25 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1223,9 +1223,11 @@ A spinning reduced FFRF body is no steady motion in its undeformed state (centri
 
 Maintainer 2026-12-08: the final docs step of RG13.18: the chapter "Solvers and system equations" (solver.md) becomes "System, Solvers and Analysis" and takes the methods of exudyn.analysis as sections (nonlinear dynamics, modal tools, rotordynamics, later the linear analysis and the comfort), regrouped with the analysis methods already there (the degrees of freedom of a system, the linearized system and its eigenvalues, the linearized motion). General descriptions with links to the functions, the test models and the examples. The final sub-step, after the open ones (3, 4, 7); S-M.
 
-#### **OPEN_RG13.18.7** Rayleigh damping with a modal correction in ComputeModalDampingMatrix
+#### **CLOSED_RG13.18.7** Rayleigh damping with a modal correction in ComputeModalDampingMatrix
 
 Maintainer 2026-12-08: ComputeModalDampingMatrix adds mass- and stiffness-proportional (Rayleigh) damping, so that every mode is damped, and the given dampingRatios correct it in their modes as in the textbooks of modal analysis: D = alpha M + beta K + sum_i 2 (zeta_i - zeta_R,i) (omega_i / mu_i) M phi_i phi_i^T M, zeta_R,i = alpha/(2 omega_i) + beta omega_i/2, so that a given mode gets its ratio exactly and the others keep the Rayleigh value. The dampingRatios of AddObjectFFRFreducedOrder (today added on top of the Rayleigh damping) become the same correction, listed under what can break in revisions.md. Test: the decay per mode of a free and a supported body against zeta_i and zeta_R,i. S.
+
+#3958. Done 2026-12-08: Rayleigh damping with the modal correction in ComputeModalDampingMatrix, rigid-body modes keep alpha M, None per mode keeps Rayleigh; the reduced bodies use it; test model modalDampingTest.py (free and clamped reduced beam, free chain). [log](exudynRevisionLog1.15.md#rg13-18-7)
 
 ## **OPEN_RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
 

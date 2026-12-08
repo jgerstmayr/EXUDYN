@@ -411,6 +411,7 @@ def TestExamplesReferenceSolution():
         'postProcessingModesTest.py':1.432948660792267, #new 2026-12-07: the stress and strain modes in C++ against ObjectSolidFEM, materials per element set (#3939)
         'rotorUnbalanceTest.py':6.213357352966861, #2026-12-08: the short version in the suite; new 2026-12-07: the unbalance response of a Jeffcott rotor by harmonic balance, linear and with a cubic bearing through its folds (#3940)
         'femModalToolsTest.py':0.13280689859463846, #new 2026-12-08: the modal tools of the FEMmodel, modal damping of the reduced body, the Campbell diagram dense and sparse (#3941)
+        'modalDampingTest.py':0.14129462476557475, #new 2026-12-08: Rayleigh damping corrected in the given modes, of a free and a clamped reduced beam and of a free chain, against zeta_i and the Rayleigh ratios
         'abaqusSetsImportTest.py':2.6209525670339886, #new 2026-12-08: the Abaqus import of several element blocks and types, node, element and surface sets of the part and of the assembly, against CreateBlockMesh (#3943)
         'femMergeMeshesTest.py':2.6209525670339917, #new 2026-12-08: two blocks merged by FEMmodel.Merge and MergeCoincidentNodes against the block meshed at once (#3944)
         'tieSurfacesTest.py':2.203009135669261, #new 2026-12-08: FEMmodel.TieSurfaces, matching and non-matching blocks tied, the modes and the static response (#3945)

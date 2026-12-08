@@ -70,29 +70,37 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToo
 (sec-modal-computemodaldampingmatrix)=
 ## Function: ComputeModalDampingMatrix
 
-[`ComputeModalDampingMatrix(massMatrix, stiffnessMatrix, dampingRatios, modes = None, eigenFrequenciesHz = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L123)
+[`ComputeModalDampingMatrix(massMatrix, stiffnessMatrix, dampingRatios, modes = None, eigenFrequenciesHz = None, massProportionalDamping = 0., stiffnessProportionalDamping = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L123)
 
-- **function description**: the damping matrix that gives mode i the damping ratio dampingRatios[i] (modal damping) D = M Phi diag(2 zeta_i omega_i / mu_i) Phi^T M, with the generalized masses mu_i = phi_i^T M phi_i; with all n modes every mode has its ratio, with m < n modes only these are damped and the others stay undamped; rigid-body modes (omega_i = 0) get no damping
+- **function description**: the damping matrix of Rayleigh damping alpha M + beta K, corrected in the given modes so that mode i has the damping ratio dampingRatios[i] (modal damping): every mode is damped, and the given ones exactly as wanted D = alpha M + beta K + M Phi diag(2 (zeta_i - zeta_R,i) omega_i / mu_i) Phi^T M, with the generalized masses mu_i = phi_i^T M phi_i and the damping ratios of the Rayleigh damping zeta_R,i = alpha/(2 omega_i) + beta omega_i/2; a mode without a given ratio keeps zeta_R,i - with m < n modes the modes not given, and those with None in dampingRatios; rigid-body modes (omega_i = 0, below 1e-6 of the largest omega_i) are not corrected and keep alpha M of the Rayleigh damping; without alpha and beta this is the plain modal damping M Phi diag(2 zeta_i omega_i / mu_i) Phi^T M
 - **input**:
   - `massMatrix`: the mass matrix M, n x n (dense, or SciPy sparse with modes given)
   - `stiffnessMatrix`: the stiffness matrix K, n x n; used for the modes if they are not given
-  - `dampingRatios`: one damping ratio for all modes, or a list with one value per mode
+  - `dampingRatios`: one damping ratio for all modes, a list with one value (or None) per mode, or None for the Rayleigh damping only
   - `modes`: array n x m, one mode per column; None: all modes of the dense problem K phi = omega^2 M phi
   - `eigenFrequenciesHz`: the eigenfrequencies of modes in Hz; None: from the Rayleigh quotients of the modes
+  - `massProportionalDamping`: alpha of the Rayleigh damping, in 1/s
+  - `stiffnessProportionalDamping`: beta of the Rayleigh damping, in s
 - **output**: (type: ArrayLike) the damping matrix D, n x n, dense
 
 *example*:
 
 ```python
   D = ComputeModalDampingMatrix(M, K, dampingRatios=0.02) #2 percent in every mode
+  #1 percent in the first two modes and the Rayleigh damping in the others
+  D = ComputeModalDampingMatrix(M, K, [0.01, 0.01] + [None]*(len(M)-2), massProportionalDamping=0.5,
+                                stiffnessProportionalDamping=1e-4)
 ```
 
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`modalDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/modalDampingTest.py) (TM)
 
 
 (sec-modal-trackmodes)=
 ## Function: TrackModes
 
-[`TrackModes(previousModes, modes, massMatrix = None, minimumMAC = 0.5)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L165)
+[`TrackModes(previousModes, modes, massMatrix = None, minimumMAC = 0.5)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/modal.py#L193)
 
 - **function description**: the order of the columns of modes that continues the columns of previousModes, by the largest MAC: for the modes of neighbouring values of a parameter, e.g. the speeds of a Campbell diagram, whose order by frequency changes where two eigenfrequencies cross; the pairs are taken greedily by the largest remaining MAC
 - **input**:

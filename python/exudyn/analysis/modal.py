@@ -120,26 +120,37 @@ def CheckMassOrthogonality(massMatrix, modes, tolerance=1e-8):
     return {'maxOffDiagonal': value, 'pair': (int(min(i, j)), int(max(i, j))), 'orthogonal': value <= tolerance}
 
 
-def ComputeModalDampingMatrix(massMatrix, stiffnessMatrix, dampingRatios, modes=None, eigenFrequenciesHz=None):
-    """the damping matrix that gives mode i the damping ratio dampingRatios[i] (modal damping)
+def ComputeModalDampingMatrix(massMatrix, stiffnessMatrix, dampingRatios, modes=None, eigenFrequenciesHz=None,
+                              massProportionalDamping=0., stiffnessProportionalDamping=0.):
+    """the damping matrix of Rayleigh damping alpha M + beta K, corrected in the given modes so that mode i has the
+    damping ratio dampingRatios[i] (modal damping): every mode is damped, and the given ones exactly as wanted
 
-    D = M Phi diag(2 zeta_i omega_i / mu_i) Phi^T M, with the generalized masses mu_i = phi_i^T M phi_i; with all n
-    modes every mode has its ratio, with m < n modes only these are damped and the others stay undamped; rigid-body
-    modes (omega_i = 0) get no damping
+    D = alpha M + beta K + M Phi diag(2 (zeta_i - zeta_R,i) omega_i / mu_i) Phi^T M, with the generalized masses
+    mu_i = phi_i^T M phi_i and the damping ratios of the Rayleigh damping zeta_R,i = alpha/(2 omega_i) + beta omega_i/2;
+    a mode without a given ratio keeps zeta_R,i - with m < n modes the modes not given, and those with None in
+    dampingRatios; rigid-body modes (omega_i = 0, below 1e-6 of the largest omega_i) are not corrected and keep alpha M
+    of the Rayleigh damping; without alpha and beta this is the plain modal damping M Phi diag(2 zeta_i omega_i / mu_i) Phi^T M
 
     Args:
         massMatrix: the mass matrix M, n x n (dense, or SciPy sparse with modes given)
         stiffnessMatrix: the stiffness matrix K, n x n; used for the modes if they are not given
-        dampingRatios: one damping ratio for all modes, or a list with one value per mode
+        dampingRatios: one damping ratio for all modes, a list with one value (or None) per mode, or None for the
+            Rayleigh damping only
         modes: array n x m, one mode per column; None: all modes of the dense problem K phi = omega^2 M phi
         eigenFrequenciesHz: the eigenfrequencies of modes in Hz; None: from the Rayleigh quotients of the modes
+        massProportionalDamping: alpha of the Rayleigh damping, in 1/s
+        stiffnessProportionalDamping: beta of the Rayleigh damping, in s
 
     Returns:
         :ArrayLike: the damping matrix D, n x n, dense
 
     Example:
         D = ComputeModalDampingMatrix(M, K, dampingRatios=0.02) #2 percent in every mode
+        #1 percent in the first two modes and the Rayleigh damping in the others
+        D = ComputeModalDampingMatrix(M, K, [0.01, 0.01] + [None]*(len(M)-2), massProportionalDamping=0.5,
+                                      stiffnessProportionalDamping=1e-4)
     """
+    (alpha, beta) = (float(massProportionalDamping), float(stiffnessProportionalDamping))
     if modes is None:
         M = massMatrix.toarray() if hasattr(massMatrix, 'toarray') else np.asarray(massMatrix, dtype=float)
         K = stiffnessMatrix.toarray() if hasattr(stiffnessMatrix, 'toarray') else np.asarray(stiffnessMatrix, dtype=float)
@@ -154,12 +165,29 @@ def ComputeModalDampingMatrix(massMatrix, stiffnessMatrix, dampingRatios, modes=
         else:
             omegas = 2*np.pi*np.asarray(eigenFrequenciesHz, dtype=float)
     m = Phi.shape[1]
-    zeta = np.full(m, float(dampingRatios)) if np.isscalar(dampingRatios) else np.asarray(dampingRatios, dtype=float)
+    if dampingRatios is None:
+        zeta = np.full(m, np.nan)
+    elif np.isscalar(dampingRatios):
+        zeta = np.full(m, float(dampingRatios))
+    else:
+        zeta = np.array([np.nan if value is None else float(value) for value in dampingRatios])
     if len(zeta) != m or len(omegas) != m:
         raise ValueError('ComputeModalDampingMatrix: dampingRatios and eigenFrequenciesHz need one value per mode (' + str(m) + ')')
-    MPhi = np.asarray(massMatrix @ Phi)
-    mu = np.real(np.sum(Phi.conj()*MPhi, axis=0))
-    return np.real((MPhi*(2*zeta*omegas/mu)) @ MPhi.conj().T)
+    #the modal damping coefficient c_i = phi_i^T D phi_i / mu_i is 2 zeta_i omega_i; the Rayleigh damping gives
+    #alpha + beta omega_i^2 = 2 zeta_R,i omega_i, so the correction is the difference, without a division by omega_i
+    rigid = omegas <= 1e-6*np.max(omegas, initial=0.)
+    corrected = ~np.isnan(zeta) & ~rigid
+    coefficients = np.where(corrected, 2*np.nan_to_num(zeta)*omegas - alpha - beta*omegas**2, 0.)
+    D = np.zeros(Phi.shape[0:1]*2)
+    if alpha != 0:
+        D += alpha*(massMatrix.toarray() if hasattr(massMatrix, 'toarray') else np.asarray(massMatrix, dtype=float))
+    if beta != 0:
+        D += beta*(stiffnessMatrix.toarray() if hasattr(stiffnessMatrix, 'toarray') else np.asarray(stiffnessMatrix, dtype=float))
+    if np.any(corrected):
+        MPhi = np.asarray(massMatrix @ Phi[:, corrected])
+        mu = np.real(np.sum(Phi[:, corrected].conj()*MPhi, axis=0))
+        D += np.real((MPhi*(coefficients[corrected]/mu)) @ MPhi.conj().T)
+    return D
 
 
 def TrackModes(previousModes, modes, massMatrix=None, minimumMAC=0.5):

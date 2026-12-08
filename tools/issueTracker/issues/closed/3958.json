@@ -1,0 +1,15 @@
+{
+  "number": 3958,
+  "title": "ComputeModalDampingMatrix with Rayleigh damping corrected in the given modes; reduced bodies alike",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "Maintainer 2026-12-08: ComputeModalDampingMatrix adds mass- and stiffness-proportional (Rayleigh) damping so that every mode is damped, and the given dampingRatios correct it in their modes (D = alpha M + beta K + the modal correction); the dampingRatios of AddObjectFFRFreducedOrder and CreateFFRFReducedOrderObject correct the Rayleigh damping instead of adding to it.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 23:12",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.analysis.ComputeModalDampingMatrix takes massProportionalDamping and stiffnessProportionalDamping and corrects the Rayleigh damping in the modes of dampingRatios, so that each such mode has its ratio exactly; the dampingRatios of AddObjectFFRFreducedOrder and mbs.CreateFFRFReducedOrderObject do the same (modal damping was added on top before).",
+  "resolvedInVersion": "1.14.188"
+}

@@ -4028,7 +4028,7 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
         superElementRigidMarkersLocalHTs: if not None, sets the local homogeneous transformations of the created SuperElementRigid markers: the frame of a marker against the frame of the interface, which the marker computes from the mesh nodes; its translation is a point fixed to the interface (an offset of the joint) and turns with it; if N boundaries are defined in the femInterface, a list of N transformations, each an exu.HT or a 4x4 matrix given as list of lists or np.array, sets one transformation for each added marker; the order of the transformations follows the order in [boundaryName0, boundaryName1, ...] used when setting up the femInterface
         showMarkers: if True, SuperElementRigid markers are drawn
         verbose: if True, additional information will be printed in the console upon calling the function
-        dampingRatios: modal damping of the modal coordinates, added to the Rayleigh damping: one damping ratio for all eigenmodes of the reduced mass and stiffness matrices, or a list with one per mode; None: no modal damping
+        dampingRatios: modal damping of the modal coordinates, which corrects the Rayleigh damping in the eigenmodes of the reduced mass and stiffness matrices so that each has the given damping ratio: one damping ratio for all eigenmodes, or a list with one per mode (None for a mode that keeps the Rayleigh damping); None: the Rayleigh damping only
 
     Returns:
         :dict: dictionary mapping each created SuperElementRigid marker name to its marker number, plus an additional entry under 'FFRFReducedOrderObjectDict' containing information about the created FFRF reduced order object

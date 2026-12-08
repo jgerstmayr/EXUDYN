@@ -456,16 +456,20 @@ The modes of `modeBasis` are checked against the mass and stiffness matrices of 
   this load case - loads on an interface are represented by its static modes, a load elsewhere needs the static
   response as a mode of its own.
 
-The reduced body is damped by `dampingRatios` of `AddObjectFFRFreducedOrder` and `mbs.CreateFFRFReducedOrderObject`,
-in addition to the Rayleigh damping `massProportionalDamping` and `stiffnessProportionalDamping`: with the reduced
-matrices $\Mm_{\mathrm{r}}$, $\Km_{\mathrm{r}}$ and their eigenmodes $\boldsymbol{\phi}_i$ with $\omega_i$, the damping matrix
+The reduced body is damped by the Rayleigh damping $\alpha \Mm_{\mathrm{r}} + \beta \Km_{\mathrm{r}}$
+(`massProportionalDamping` and `stiffnessProportionalDamping` of `AddObjectFFRFreducedOrder` and
+`mbs.CreateFFRFReducedOrderObject`), which damps every mode with the ratio
+$\zeta_{\mathrm{R},i} = \alpha/(2\omega_i) + \beta\omega_i/2$, and `dampingRatios` correct it in the eigenmodes
+$\boldsymbol{\phi}_i$ with $\omega_i$ of the reduced matrices $\Mm_{\mathrm{r}}$, $\Km_{\mathrm{r}}$:
 
 $$
-  \Dm_{\mathrm{r}} = \Mm_{\mathrm{r}} \left(\sum_i \frac{2 \zeta_i \omega_i}{\mu_i} \boldsymbol{\phi}_i \boldsymbol{\phi}_i^T \right) \Mm_{\mathrm{r}}, \quad \mu_i = \boldsymbol{\phi}_i^T \Mm_{\mathrm{r}} \boldsymbol{\phi}_i
+  \Dm_{\mathrm{r}} = \alpha \Mm_{\mathrm{r}} + \beta \Km_{\mathrm{r}} + \Mm_{\mathrm{r}} \left(\sum_i \frac{2 (\zeta_i - \zeta_{\mathrm{R},i}) \omega_i}{\mu_i} \boldsymbol{\phi}_i \boldsymbol{\phi}_i^T \right) \Mm_{\mathrm{r}}, \quad \mu_i = \boldsymbol{\phi}_i^T \Mm_{\mathrm{r}} \boldsymbol{\phi}_i
 $$
 
-gives each eigenmode its damping ratio $\zeta_i$, one value for all or one per mode; modes of zero frequency get
-none. For Hurty-Craig-Bampton modes these are the eigenmodes of the body held at its first interface (with
+gives each eigenmode its damping ratio $\zeta_i$ exactly, one value for all or one per mode; a mode with `None` in the
+list, and a mode of zero frequency, keeps the Rayleigh damping
+([modalDampingTest.py](../../python/TestModels/modalDampingTest.py)); `exudyn.analysis.ComputeModalDampingMatrix`
+computes this matrix for any mass and stiffness matrices. For Hurty-Craig-Bampton modes these are the eigenmodes of the body held at its first interface (with
 `excludeRigidBodyMotion`), into which the static modes are mixed
 ([femModalToolsTest.py](../../python/TestModels/femModalToolsTest.py)).
 

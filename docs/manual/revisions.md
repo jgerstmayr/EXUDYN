@@ -188,6 +188,13 @@ The development versions after 1.14.6, which lead to 1.15.
   `GetNodesInBox`, `ComputeEigenModesWithBoundaryNodes` is `ComputeEigenmodesWithBoundaryNodes`. `FEMinterface` is
   deprecated (removed in 2031): it keeps the earlier names and arguments and warns once, at `FEMinterface()`;
   `exudev scripts` reports it.
+- **`dampingRatios` of reduced bodies correct the Rayleigh damping** (#3958): `AddObjectFFRFreducedOrder` and
+  `mbs.CreateFFRFReducedOrderObject` with `dampingRatios` and `massProportionalDamping` or
+  `stiffnessProportionalDamping` give each eigenmode of the reduced matrices its damping ratio exactly, where the modal
+  damping was added on top of the Rayleigh damping before; a mode with `None` in the list keeps the Rayleigh damping.
+  Models with both kinds of damping change; with one kind alone the results are the same.
+  `exudyn.analysis.ComputeModalDampingMatrix` takes `massProportionalDamping` and `stiffnessProportionalDamping` for
+  this, see {ref}`sec-theory-cms-modaltools` ([modalDampingTest.py](../../python/TestModels/modalDampingTest.py)).
 
 ### What is new to use
 

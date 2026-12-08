@@ -3766,6 +3766,21 @@ FEMredesign.md S1; the details are there.
 - The three test models of this day wrote to OutputFilePath('solution/testFEM', name), whose second argument is the
   name of the caller: all wrote the file solution/testFEM; they now give one path.
 
+### RG13.18.7 — Rayleigh damping with a modal correction in ComputeModalDampingMatrix (2026-12-08, #3958)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `ComputeModalDampingMatrix` gets `massProportionalDamping` and
+  `stiffnessProportionalDamping` (the names of `AddObjectFFRFreducedOrder`, not alpha and beta):
+  D = alpha M + beta K + M Phi diag(2 (zeta_i - zeta_R,i) omega_i / mu_i) Phi^T M, computed as the modal coefficient
+  2 zeta_i omega_i - alpha - beta omega_i^2 without a division by omega_i.
+- Rigid-body modes (omega below 1e-6 of the largest) are not corrected and keep alpha M; a `None` entry in
+  `dampingRatios` keeps the Rayleigh ratio of its mode; `dampingRatios=None` gives Rayleigh damping only.
+- `AddObjectFFRFreducedOrder` and `CreateFFRFReducedOrderObject` correct the Rayleigh damping instead of adding the
+  modal damping on top (under what can break in revisions.md). Found: no test model combined both kinds of damping,
+  so no reference value changed.
+- Test model modalDampingTest.py: the damping ratios of the eigenvalues of `ComputeLinearizedMotion` of a free and a
+  clamped reduced Tet4 beam (modes 0, 2, 4 corrected, the others Rayleigh) to 1e-6, a free 3-mass chain keeping the
+  eigenvalue -alpha of its rigid-body motion; pytest test_RayleighDampingWithModalCorrection.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

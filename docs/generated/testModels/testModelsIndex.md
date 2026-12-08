@@ -302,6 +302,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`matrixContainerTest.py <matrixContainerTest>` | Simple test for MatrixContainer, similar as Examples given in Docu |
 | {doc}`matrixMarketImportTest.py <matrixMarketImportTest>` | FEMmodel.ReadMassMatrixFromMatrixMarket and ReadStiffnessMatrixFromMatrixMarket: the matrices of a block of Tet10 ... |
 | {doc}`mecanumWheelRollingDiscTest.py <mecanumWheelRollingDiscTest>` | mecanum wheels modeled by ObjectConnectorRollingDiscPenalty: the friction angle of the rolling disc models the rolls of ... |
+| {doc}`modalDampingTest.py <modalDampingTest>` | Rayleigh damping with a modal correction (dampingRatios with massProportionalDamping and stiffnessProportionalDamping ... |
 | {doc}`modelLibraryTest.py <modelLibraryTest>` | The models of modelLibrary.py, each by GetModel and simulated with the settings of its fast run (generalized-alpha), ... |
 | {doc}`movingGroundRobotTest.py <movingGroundRobotTest>` | Test Example of a serial robot with redundant coordinates |
 | {doc}`multithreadingUserFunctionTest.py <multithreadingUserFunctionTest>` | Multithreading with connectors that have user functions (#3093): a chain of 100 mass points and spring-dampers, the ... |
