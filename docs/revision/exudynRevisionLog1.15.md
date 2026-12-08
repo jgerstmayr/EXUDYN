@@ -3907,6 +3907,19 @@ FEMredesign.md S1; the details are there.
   element, 6 in a mesh; the cantilever frequency of CreateBlockMesh 0.014 % below TET10 (0.14 % with 8 points).
 - The 670 earlier results of the suite equal as strings.
 
+### RG15.8.5 — Wedge6 and Wedge15 in ObjectSolidElement (2026-12-09, #3966)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: Wedge6 and Wedge15 (Abaqus C3D6, C3D15) in
+  ObjectSolidElement - the triangle in (L1, L2) times the line in zeta, triangle and quad faces outward in the Abaqus
+  order. WedgeRule takes 2, 6, 9 or 18 points (the triangle rule times the Gauss rule, the 6 triangle points Dunavant of
+  degree 4); defaults 2 points for Wedge6 and 9 for Wedge15, 6 and 18 for the mass. The point field of 2 points is
+  projected onto their line.
+- Test model solidElementWedgeTest.py: Kronecker property, patch test 1.5e-12 and 8e-12, rigid rotation, Jacobians,
+  mass 1e-15, initial stress field, zero-energy modes - Wedge6 with 2 points has 7 as a single element (one spurious)
+  and 6 in a mesh; the cantilever frequency +3.8 % for Wedge6 (+7.1 % with 6 points) and -0.07 % for Wedge15 against
+  TET10.
+- The 670 earlier results of the suite equal as strings.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

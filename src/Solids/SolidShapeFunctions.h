@@ -94,6 +94,58 @@ namespace Solids
 		}
 	}
 
+	//! the shape functions of the wedges WEDGE6 and WEDGE15 (Abaqus C3D6, C3D15) for nNodes = 6 or 15 and their derivatives
+	//! at natural coordinates p, with the triangle L0 = 1 - xi - eta, L1 = xi, L2 = eta and zeta in [-1, 1]: WEDGE6
+	//! N = L_k (1 + zeta_k zeta)/2; WEDGE15 at a corner N = L_k (2 L_k - 1)(1 + zeta_k zeta)/2 - L_k (1 - zeta^2)/2, at the
+	//! mid node of a triangle edge a-b N = 2 L_a L_b (1 + zeta_k zeta), at the mid node of the edge k-(k+3) N = L_k (1 - zeta^2)
+	inline void WedgeShapeFunctions(Index nNodes, const Vector3D& p, Real* N, Real dN[][3])
+	{
+		const Real L[3] = { 1. - p[0] - p[1], p[0], p[1] };
+		const Real dL[3][2] = { {-1., -1.}, {1., 0.}, {0., 1.} };
+		const Real z = p[2];
+		const Real side[2] = { -1., 1. }; //zeta of the bottom and the top triangle
+		if (nNodes == 6)
+		{
+			for (Index s = 0; s < 2; s++)
+			{
+				const Real h = 0.5 * (1. + side[s] * z);
+				for (Index k = 0; k < 3; k++)
+				{
+					const Index i = 3 * s + k;
+					N[i] = L[k] * h;
+					dN[i][0] = dL[k][0] * h;
+					dN[i][1] = dL[k][1] * h;
+					dN[i][2] = 0.5 * side[s] * L[k];
+				}
+			}
+			return;
+		}
+		const Real bubble = 1. - z * z; //along zeta
+		for (Index s = 0; s < 2; s++)
+		{
+			const Real h = 1. + side[s] * z;
+			for (Index k = 0; k < 3; k++)
+			{
+				const Index i = 3 * s + k; //the corner
+				N[i] = 0.5 * L[k] * ((2. * L[k] - 1.) * h - bubble);
+				for (Index d = 0; d < 2; d++) { dN[i][d] = 0.5 * dL[k][d] * ((4. * L[k] - 1.) * h - bubble); }
+				dN[i][2] = 0.5 * L[k] * (2. * L[k] - 1.) * side[s] + L[k] * z;
+				const Index l = (k + 1) % 3; //the mid node of the triangle edge k-l
+				const Index m = 6 + 3 * s + k;
+				N[m] = 2. * L[k] * L[l] * h;
+				for (Index d = 0; d < 2; d++) { dN[m][d] = 2. * (dL[k][d] * L[l] + L[k] * dL[l][d]) * h; }
+				dN[m][2] = 2. * L[k] * L[l] * side[s];
+			}
+		}
+		for (Index k = 0; k < 3; k++) //the mid nodes of the edges along zeta
+		{
+			const Index m = 12 + k;
+			N[m] = L[k] * bubble;
+			for (Index d = 0; d < 2; d++) { dN[m][d] = dL[k][d] * bubble; }
+			dN[m][2] = -2. * L[k] * z;
+		}
+	}
+
 	//! the shape functions N and their derivatives dN/d(xi, eta, zeta) at natural coordinates p of an element of nNodes
 	//! nodes, in the node order of Abaqus; N and dN with at least nNodes rows
 	inline void ShapeFunctions(Index nNodes, const Vector3D& p, Real* N, Real dN[][3])
@@ -101,6 +153,7 @@ namespace Solids
 		if (nNodes == 4 || nNodes == 10) { TetrahedronShapeFunctions(nNodes, p, N, dN); return; }
 		if (nNodes == 8) { HexahedronShapeFunctions(p, N, dN); return; }
 		if (nNodes == 20) { Hexahedron20ShapeFunctions(p, N, dN); return; }
+		if (nNodes == 6 || nNodes == 15) { WedgeShapeFunctions(nNodes, p, N, dN); return; }
 		CHECKandTHROWstring(("solid elements: no shape functions for the element type " + STDstring(ElementInfo(nNodes).name)).c_str(), ExudynNotImplementedError);
 	}
 
@@ -109,6 +162,14 @@ namespace Solids
 	{
 		const Real* node = ElementInfo(nNodes).nodes[i];
 		return Vector3D({ node[0], node[1], node[2] });
+	}
+
+	//! the centroid of an element of nNodes nodes with straight edges and parallel opposite faces, in natural coordinates
+	inline Vector3D LocalCentroid(Index nNodes)
+	{
+		if (nNodes == 4 || nNodes == 10) { return Vector3D({ 0.25, 0.25, 0.25 }); }
+		if (nNodes == 6 || nNodes == 15) { return Vector3D({ 1. / 3., 1. / 3., 0. }); }
+		return Vector3D({ 0., 0., 0. });
 	}
 
 	//! the shape functions at the integration points of the forces, nPoints x nNodes, computed once per type and allowed

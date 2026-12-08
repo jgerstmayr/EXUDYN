@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 194 | 1.14.195 |
+| 1.14 | Parker | 195 | 1.14.196 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.196** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidElement: the wedges Wedge6 and Wedge15 (Abaqus C3D6, C3D15) (#3966)
+  - description: The triangle times the line, triangle and quad faces outward in the Abaqus order, the rule WedgeRule of 2, 6, 9 or 18 points; Wedge6 with 2 points by default, Wedge15 with 9.
+  - **notes:** ObjectSolidElement: the wedges Wedge6 and Wedge15 (Abaqus C3D6, C3D15).
+  - date resolved: **2026-12-09 00:54**, date raised: 2026-12-09
 - **1.14.195** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidElement: the 20-node hexahedron Hex20 (Abaqus C3D20) (#3965)
   - description: The serendipity hexahedron with 20 nodes in the Abaqus order, quad faces of 8 nodes, 27 Gauss points or 8 as C3D20R, lumped mass by HRZ; the tables, shape functions and rule in the kernel of src/Solids; the checks of Assemble accept every built type except the tetrahedra.
   - **notes:** ObjectSolidElement: the 20-node hexahedron Hex20 (Abaqus C3D20) with 27 or 8 integration points.

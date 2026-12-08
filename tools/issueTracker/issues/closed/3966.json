@@ -1,0 +1,15 @@
+{
+  "number": 3966,
+  "title": "ObjectSolidElement: the wedges Wedge6 and Wedge15 (Abaqus C3D6, C3D15)",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The triangle times the line, triangle and quad faces outward in the Abaqus order, the rule WedgeRule of 2, 6, 9 or 18 points; Wedge6 with 2 points by default, Wedge15 with 9.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 00:54",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectSolidElement: the wedges Wedge6 and Wedge15 (Abaqus C3D6, C3D15).",
+  "resolvedInVersion": "1.14.196"
+}

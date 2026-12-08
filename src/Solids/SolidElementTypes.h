@@ -90,8 +90,27 @@ namespace Solids
 		  {1, 2, 6, 5, 9, 18, 13, 17}, {2, 3, 7, 6, 10, 19, 14, 18}, {3, 0, 4, 7, 11, 16, 15, 19} },
 		27, 27, 2, { 8, 27 }, false, false };
 
+	//! WEDGE6, Abaqus C3D6: the triangle (L1, L2) = (xi, eta) times zeta in [-1, 1]; the corners of the triangle zeta = -1
+	//! counterclockwise about the zeta-axis, then those of zeta = 1; the faces S1 (zeta = -1), S2 (zeta = 1), S3 (eta = 0),
+	//! S4 (xi + eta = 1), S5 (xi = 0); 2 points (1 of the triangle times 2, default) or 6 (3 times 2, also the mass)
+	inline constexpr SolidElementInfo wedge6Info = { SolidElementType::Wedge6, "Wedge6", "C3D6", 6, 6, { 0, 1, 2, 3 },
+		{ {0., 0., -1.}, {1., 0., -1.}, {0., 1., -1.}, {0., 0., 1.}, {1., 0., 1.}, {0., 1., 1.} },
+		5, { 3, 3, 4, 4, 4 }, { {0, 2, 1}, {3, 4, 5}, {0, 1, 4, 3}, {1, 2, 5, 4}, {2, 0, 3, 5} },
+		2, 6, 2, { 2, 6 }, false, false };
+
+	//! WEDGE15, Abaqus C3D15: the corners of WEDGE6, then the mid nodes of the edges 0-1, 1-2, 2-0, 3-4, 4-5, 5-3, 0-3, 1-4,
+	//! 2-5; the faces of WEDGE6 with their mid nodes; 9 points (3 of the triangle times 3, default) or 18 (6 times 3, also
+	//! the mass)
+	inline constexpr SolidElementInfo wedge15Info = { SolidElementType::Wedge15, "Wedge15", "C3D15", 15, 6, { 0, 1, 2, 3 },
+		{ {0., 0., -1.}, {1., 0., -1.}, {0., 1., -1.}, {0., 0., 1.}, {1., 0., 1.}, {0., 1., 1.},
+		  {0.5, 0., -1.}, {0.5, 0.5, -1.}, {0., 0.5, -1.}, {0.5, 0., 1.}, {0.5, 0.5, 1.}, {0., 0.5, 1.},
+		  {0., 0., 0.}, {1., 0., 0.}, {0., 1., 0.} },
+		5, { 6, 6, 8, 8, 8 }, { {0, 2, 1, 8, 7, 6}, {3, 4, 5, 9, 10, 11}, {0, 1, 4, 3, 6, 13, 9, 12}, {1, 2, 5, 4, 7, 14, 10, 13},
+		  {2, 0, 3, 5, 8, 12, 11, 14} },
+		9, 18, 2, { 9, 18 }, false, false };
+
 	//! the types built, in the order of their index in the tables of the shape functions and rules
-	inline constexpr const SolidElementInfo* builtTypes[] = { &tet4Info, &tet10Info, &hex8Info, &hex20Info };
+	inline constexpr const SolidElementInfo* builtTypes[] = { &tet4Info, &tet10Info, &hex8Info, &hex20Info, &wedge6Info, &wedge15Info };
 	static constexpr Index numberOfBuiltTypes = sizeof(builtTypes) / sizeof(builtTypes[0]);
 
 	//! the index of the type of nNodes nodes in builtTypes, -1 if no type built has nNodes nodes
@@ -109,10 +128,10 @@ namespace Solids
 		if (nNodes == 10) { return tet10Info; }
 		const Index k = TypeIndex(nNodes);
 		if (k >= 0) { return *builtTypes[k]; }
-		if (nNodes == 5 || nNodes == 6 || nNodes == 15)
+		if (nNodes == 5)
 		{
 			CHECKandTHROWstring(("solid elements: the element type of " + EXUstd::ToString(nNodes)
-				+ " nodes (Pyramid5, Wedge6, Wedge15) is not available yet").c_str(), ExudynNotImplementedError);
+				+ " nodes (Pyramid5) is not available yet").c_str(), ExudynNotImplementedError);
 		}
 		CHECKandTHROWstring(("solid elements: no element type has " + EXUstd::ToString(nNodes)
 			+ " nodes; the types have 4 (Tet4), 5 (Pyramid5), 6 (Wedge6), 8 (Hex8), 10 (Tet10), 15 (Wedge15) or 20 (Hex20)").c_str(), ExudynValueError);

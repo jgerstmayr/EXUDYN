@@ -103,6 +103,47 @@ namespace Solids
 		return rule;
 	}
 
+	//! the rule of the wedges, a rule of the triangle (L1, L2) = (xi, eta) times the Gauss rule along zeta in [-1, 1],
+	//! the triangle running fastest: 2 points (1 of the triangle times 2), 6 (3 times 2), 9 (3 times 3) or 18 (6 times 3);
+	//! the triangle rules of degree 1, 2 and 4 (Dunavant), the weights summing to 1/2
+	inline Rule WedgeRule(Index numberOfPoints)
+	{
+		Index nTriangle = 0, nLine = 0;
+		switch (numberOfPoints)
+		{
+		case 2: nTriangle = 1; nLine = 2; break;
+		case 6: nTriangle = 3; nLine = 2; break;
+		case 9: nTriangle = 3; nLine = 3; break;
+		case 18: nTriangle = 6; nLine = 3; break;
+		default:
+			CHECKandTHROWstring(("solid wedges: numberOfIntegrationPoints must be 0, 2 or 6 (Wedge6), 0, 9 or 18 (Wedge15), but received "
+				+ EXUstd::ToString(numberOfPoints)).c_str(), ExudynValueError);
+		}
+		std::vector<Real> a, b, wTriangle; //L1, L2 and the weight of the points of the triangle
+		if (nTriangle == 1) { a = { 1. / 3. }; b = { 1. / 3. }; wTriangle = { 0.5 }; }
+		else if (nTriangle == 3) { a = { 1. / 6., 2. / 3., 1. / 6. }; b = { 1. / 6., 1. / 6., 2. / 3. }; wTriangle = { 1. / 6., 1. / 6., 1. / 6. }; }
+		else
+		{
+			const Real a1 = 0.44594849091596488632, w1 = 0.5 * 0.22338158967801146570; //degree 4
+			const Real a2 = 0.091576213509770743460, w2 = 0.5 * 0.10995174365532186764;
+			a = { a1, 1. - 2. * a1, a1, a2, 1. - 2. * a2, a2 };
+			b = { a1, a1, 1. - 2. * a1, a2, a2, 1. - 2. * a2 };
+			wTriangle = { w1, w1, w1, w2, w2, w2 };
+		}
+		ConstSizeVector<EXUmath::maxIntegrationPoints> x, w;
+		EXUmath::SetGaussIntegrationRule(2 * nLine - 1, x, w);
+		Rule rule;
+		for (Index c = 0; c < nLine; c++)
+		{
+			for (Index t = 0; t < nTriangle; t++)
+			{
+				rule.points.push_back(Vector3D({ a[t], b[t], x[c] }));
+				rule.weights.push_back(wTriangle[t] * w[c]);
+			}
+		}
+		return rule;
+	}
+
 	//! the rule of numberOfPoints points of an element of nNodes nodes: of the forces (the point counts of the type) or of
 	//! the mass (its massPoints)
 	inline Rule IntegrationRule(Index nNodes, Index numberOfPoints)
@@ -115,6 +156,9 @@ namespace Solids
 		case SolidElementType::Hex8:
 		case SolidElementType::Hex20:
 			return HexahedronRule(numberOfPoints);
+		case SolidElementType::Wedge6:
+		case SolidElementType::Wedge15:
+			return WedgeRule(numberOfPoints);
 		default:
 			CHECKandTHROWstring(("solid elements: no integration rule for the element type " + STDstring(ElementInfo(nNodes).name)).c_str(), ExudynNotImplementedError);
 		}

@@ -865,9 +865,9 @@ namespace Solids
 	}
 
 	//! 6 values (Voigt) at natural coordinates p from their values at the nPoints integration points of an element of
-	//! nNodes nodes, the values of point g at values[g * stride]: the value of the one point, else the linear field fitted
-	//! to the points by least squares, which passes through the 4 points of TET10; so that the nodes see the field of the
-	//! points, not their mean (#3596)
+	//! nNodes nodes, the values of point g at values[g * stride]: the value of the one point, the field linear along the
+	//! line of two points (WEDGE6), else the linear field fitted to the points by least squares, which passes through the 4
+	//! points of TET10; so that the nodes see the field of the points, not their mean (#3596)
 	inline void PointFieldAt(Index nNodes, const Real* values, Index stride, Index nPoints, const Vector3D& p, Real* result)
 	{
 		if (nPoints == 1)
@@ -876,6 +876,13 @@ namespace Solids
 			return;
 		}
 		const Rule rule = IntegrationRule(nNodes, nPoints);
+		if (nPoints == 2) //the projection of p onto the line of the points
+		{
+			const Vector3D d = rule.points[1] - rule.points[0];
+			const Real s = ((p - rule.points[0]) * d) / (d * d);
+			for (Index I = 0; I < 6; I++) { result[I] = values[I] + s * (values[stride + I] - values[I]); }
+			return;
+		}
 		Real A[4][4] = {}, b[4][6] = {}; //the normal equations of v = c0 + c1 p0 + c2 p1 + c3 p2
 		for (Index g = 0; g < nPoints; g++)
 		{

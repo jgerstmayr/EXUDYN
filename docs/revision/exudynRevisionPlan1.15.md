@@ -81,7 +81,7 @@ that they are cleaned up.
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
    modal tools are built, the Abaqus import and export, merged meshes, surface ties and the generated meshes
-   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement) is under way, Hex8 built, RG15.8.4 (Hex20) next; RG15.7.7 (NGsolve as a backend) is next in the
+   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement) is under way, Hex8, Hex20, the wedges and the pyramid built, RG15.8.7 (what stays with the tetrahedra) and RG15.8.8 (meshes of several element types) next; RG15.7.7 (NGsolve as a backend) is next in the
    decided order.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
@@ -129,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (7 open sub-steps)
-  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (5 open sub-steps)
+  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (4 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (5 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
@@ -158,7 +158,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 21 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 20 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1530,9 +1530,11 @@ solidElements.md section 3; tests as RG15.8.3. M.
 
 #3965. Done 2026-12-09: Hex20 with 27 and 8 points; the patch test, the Jacobians and the mass exact to 1e-11, the cantilever frequency 0.014 % below TET10; solidElementHex20Test.py. [log](exudynRevisionLog1.15.md#rg15-8-4)
 
-#### **OPEN_RG15.8.5** Wedge6 and Wedge15: triangle times line, the triangle and quad faces
+#### **CLOSED_RG15.8.5** Wedge6 and Wedge15: triangle times line, the triangle and quad faces
 
 solidElements.md section 3; tests as RG15.8.3, against the Tet4 and Tet10 splits. M.
+
+#3966. Done 2026-12-09: Wedge6 (2 or 6 points) and Wedge15 (9 or 18 points); the patch test and the mass exact to 1e-11; Wedge6 with 2 points has one spurious mode as a single element, none in a mesh; solidElementWedgeTest.py. [log](exudynRevisionLog1.15.md#rg15-8-5)
 
 #### **OPEN_RG15.8.6** Pyramid5: the collapsed hexahedron, the face numbering of C3D5 checked
 

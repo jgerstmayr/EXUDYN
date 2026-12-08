@@ -6,7 +6,7 @@
 (sec-item-objectsolidelement)=
 # ObjectSolidElement
 
-A solid finite element of the types beyond the tetrahedra, total Lagrangian, geometrically nonlinear, of a material item, on nodes of type NodePoint in the node order of Abaqus: the hexahedra with 8 nodes (Hex8, C3D8) and 20 nodes (Hex20, C3D20).
+A solid finite element of the types beyond the tetrahedra, total Lagrangian, geometrically nonlinear, of a material item, on nodes of type NodePoint in the node order of Abaqus: the hexahedra with 8 and 20 nodes (Hex8, Hex20; C3D8, C3D20) and the wedges with 6 and 15 nodes (Wedge6, Wedge15; C3D6, C3D15).
 
 ## Interface
 
@@ -20,9 +20,9 @@ The parameters of the item; in a dictionary, its type is 'SolidElement':
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **name** | String |  | '' | objects's unique name |
-| **nodeNumbers** | ArrayNodeIndex |  | [] | the NodePoint node numbers in the node order of Abaqus; their number gives the element type: 8 (Hex8, C3D8) or 20 (Hex20, C3D20) |
+| **nodeNumbers** | ArrayNodeIndex |  | [] | the NodePoint node numbers in the node order of Abaqus; their number gives the element type: 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6) or 15 (Wedge15, C3D15) |
 | **materialNumber** | MaterialIndex |  | invalid (-1) | the material item, with a solid law and without a history; its density, solid law and damping are used |
-| **numberOfIntegrationPoints** | UInt |  | 0 | the points of the integration of the forces: 0 the default of the type, 8 ($2 \times 2 \times 2$) for Hex8, 27 ($3 \times 3 \times 3$) for Hex20; or 8 or 27 for both |
+| **numberOfIntegrationPoints** | UInt |  | 0 | the points of the integration of the forces: 0 the default of the type; or one of the numbers of the type: 8 ($2 \times 2 \times 2$) or 27 ($3 \times 3 \times 3$) for the hexahedra, 2 or 6 for Wedge6, 9 or 18 for Wedge15 |
 | **lumpedMass** | Bool |  | False | True: a diagonal mass matrix, the diagonal of the consistent one scaled to the mass of the element, for explicit integration; False: the consistent mass matrix |
 | **linearKinematics** | Bool |  | False | True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element |
 | **meanDilatation** | Bool |  | False | True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics |
@@ -83,6 +83,10 @@ The number of `nodeNumbers` gives the element type:
 |---|---|---|---|---|
 | Hex8 | 8 | C3D8 | $2 \times 2 \times 2$, $3 \times 3 \times 3$ | $3 \times 3 \times 3$ |
 | Hex20 | 20 | C3D20 | $3 \times 3 \times 3$, $2 \times 2 \times 2$ (as C3D20R) | $3 \times 3 \times 3$ |
+| Wedge6 | 6 | C3D6 | $1 \times 2$, $3 \times 2$ | $3 \times 2$ |
+| Wedge15 | 15 | C3D15 | $3 \times 3$, $6 \times 3$ | $6 \times 3$ |
+
+The points of the wedges are those of the triangle times the Gauss points along $\zeta$.
 
 The hexahedra in the node order of Abaqus: the corners 0, 1, 2, 3 of one face, counterclockwise about the outward
 normal of the opposite face, then the corners 4, 5, 6, 7 of the opposite face, node $k+4$ opposite node $k$; Hex20
@@ -90,11 +94,18 @@ then the mid nodes of the edges 0-1, 1-2, 2-3, 3-0 (nodes 8 to 11), 4-5, 5-6, 6-
 2-6, 3-7 (nodes 16 to 19). The corners 0, 1, 3, 4 are positively oriented,
 $(\pv_1 - \pv_0) \times (\pv_3 - \pv_0) \cdot (\pv_4 - \pv_0) > 0$.
 
+The wedges (prisms) in the node order of Abaqus: the corners 0, 1, 2 of one triangle, counterclockwise about the
+outward normal of the opposite triangle, then the corners 3, 4, 5 of the opposite triangle, node $k+3$ opposite node
+$k$; Wedge15 then the mid nodes of the edges 0-1, 1-2, 2-0 (nodes 6 to 8), 3-4, 4-5, 5-3 (nodes 9 to 11) and 0-3, 1-4,
+2-5 (nodes 12 to 14). The corners 0, 1, 2, 3 are positively oriented,
+$(\pv_1 - \pv_0) \times (\pv_2 - \pv_0) \cdot (\pv_3 - \pv_0) > 0$.
+
 ### Kinematics and interpolation
 
-The local position of the outputs and markers is given in the natural coordinates $(\xi,\,\eta,\,\zeta) \in [-1, 1]^3$;
-node $i$ is at $(\xi_i,\, \eta_i,\, \zeta_i)$, node 0 at $(-1, -1, -1)$, node 6 at $(1, 1, 1)$, a mid node at the
-middle of its edge. Hex8 is trilinear,
+The local position of the outputs and markers is given in the natural coordinates $(\xi,\,\eta,\,\zeta)$; node $i$
+is at $(\xi_i,\, \eta_i,\, \zeta_i)$, a mid node at the middle of its edge.
+
+The hexahedra are given in $[-1, 1]^3$, node 0 at $(-1, -1, -1)$, node 6 at $(1, 1, 1)$. Hex8 is trilinear,
 
 $$
 N_i = \frac{1}{8} (1 + \xi_i \xi)(1 + \eta_i \eta)(1 + \zeta_i \zeta) ,
@@ -107,14 +118,28 @@ N_i = \frac{1}{8} (1 + \xi_i \xi)(1 + \eta_i \eta)(1 + \zeta_i \zeta)(\xi_i \xi 
 N_i = \frac{1}{4} (1 - \xi^2)(1 + \eta_i \eta)(1 + \zeta_i \zeta) .
 $$
 
-The forces are integrated with the Gauss points of the table, the mass and a distributed load with the points of the
-mass. The faces S1 to S6 of Abaqus are the local faces 0 to 5: $\zeta = -1$, $\zeta = 1$, $\eta = -1$, $\xi = 1$,
-$\eta = 1$, $\xi = -1$.
+The wedges are given by the triangle $L_1 = \xi$, $L_2 = \eta$, $L_0 = 1 - \xi - \eta$ times $\zeta \in [-1, 1]$, node 0
+at $(0, 0, -1)$, node 1 at $(1, 0, -1)$, node 2 at $(0, 1, -1)$, node 5 at $(0, 1, 1)$. Wedge6 is linear in the
+triangle and along $\zeta$, $N_i = \frac{1}{2} L_k (1 + \zeta_i \zeta)$ with $L_k$ of the corner of the triangle of
+node $i$; Wedge15 is quadratic: at a corner, at a mid node of the edge $a$-$b$ of a triangle and at a mid node of an
+edge along $\zeta$
+
+$$
+N_i = \frac{1}{2} L_k \left( (2 L_k - 1)(1 + \zeta_i \zeta) - (1 - \zeta^2) \right) , \quad
+N_i = 2 L_a L_b (1 + \zeta_i \zeta) , \quad
+N_i = L_k (1 - \zeta^2) .
+$$
+
+The forces are integrated with the points of the table, the mass and a distributed load with the points of the
+mass. The faces S1, S2, ... of Abaqus are the local faces 0, 1, ...: of the hexahedra $\zeta = -1$, $\zeta = 1$,
+$\eta = -1$, $\xi = 1$, $\eta = 1$, $\xi = -1$; of the wedges $\zeta = -1$, $\zeta = 1$, $\eta = 0$, $\xi + \eta = 1$,
+$\xi = 0$.
 
 ### Limitations
 
 - The trilinear hexahedron locks in bending with full integration: a thin structure in bending needs several elements over its thickness, as in other codes with C3D8.
 - Hex20 with $2 \times 2 \times 2$ points has six zero-energy modes besides the rigid body modes as a single element; a mesh of two elements in each direction has none.
+- Wedge6 with $1 \times 2$ points has one zero-energy mode besides the rigid body modes as a single element; a mesh of two cells of two wedges in each direction has none. It is softer in bending than with $3 \times 2$ points, which lock as Hex8.
 - A material with a history - `LawPlasticityJ2`, `LawViscoelasticMaxwell`, a `MaterialSolidUser` with numberOfHistoryVariables - is available for the tetrahedra (`ObjectSolidTetrahedron`, `ObjectSolidFEM`) only.
 - A surface pressure and the heat equation are available for the tetrahedra only.
 
@@ -149,4 +174,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(oHex, exu.OutputVariableType.Dis
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidElementHex20Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidElementHex20Test.py) (TM), [`solidElementHex8Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidElementHex8Test.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidElementHex20Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidElementHex20Test.py) (TM), [`solidElementHex8Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidElementHex8Test.py) (TM), [`solidElementWedgeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidElementWedgeTest.py) (TM)
