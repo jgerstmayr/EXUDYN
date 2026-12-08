@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 179 | 1.14.180 |
+| 1.14 | Parker | 181 | 1.14.182 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.182** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.FEM: FEMmodel.ExportToAbaqusInputFile writes the mesh, its sets and materials as an Abaqus input file (#3952)
+  - description: ExportToAbaqusInputFile in FEM/meshExport.py (the mixin \_MeshExportMixin) writes a part with the nodes, one \*Element block per element type (C3D4, C3D10, C3D8, C3D20, C3D6, C3D15, C3D5), the node, element and surface sets, the materials of SetMaterial with a \*Solid Section each, an assembly of one instance, and optionally a \*Frequency step and a \*Matrix Generate step, so that meshes of Exudyn are checked in Abaqus; the import reads C3D5 as Pyramid5. Revision1.15 step RG15.7.10.7.
+  - **notes:** FEMmodel.ExportToAbaqusInputFile (FEM/meshExport.py) writes the mesh (Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15, Pyramid5), its node, element and surface sets and materials as an Abaqus input file, optionally with a \*Frequency step and a \*Matrix Generate step; the import reads C3D5 as Pyramid5. Test model abaqusExportTest.py.
+  - date resolved: **2026-12-08 21:12**, date raised: 2026-12-08
+- **1.14.181** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.FEM: Abaqus materials per element set and matrices of \*MATRIX OUTPUT mapped by node labels (#3951)
+  - description: ImportFromAbaqusInputFile reads \*Material with \*Elastic (isotropic) and \*Density and assigns them by \*Solid Section to the element sets (SetMaterial); ReadMassMatrixFromAbaqus and ReadStiffnessMatrixFromAbaqus read FORMAT=COORDINATE and FORMAT=MATRIX INPUT, the latter mapped by the node labels of the import, so that constrained or missing nodes keep their coordinates; the Abaqus reader moves into FEM/importAbaqus.py. Revision1.15 step RG15.7.10.3.
+  - **notes:** ImportFromAbaqusInputFile stores the materials of the sections (\*Material with isotropic \*Elastic and \*Density) as MaterialSolidBasic, one for the mesh or one per element set, and the node labels in metaData\['nodeLabels'\]; ReadMassMatrixFromAbaqus and ReadStiffnessMatrixFromAbaqus read \*MATRIX OUTPUT as FORMAT=MATRIX INPUT mapped by the node labels (meshes with constrained nodes) or as FORMAT=COORDINATE with an optional dofMapping, and complete a matrix of one triangle; the Abaqus reader is in FEM/importAbaqus.py. Test model abaqusMaterialsMatrixTest.py.
+  - date resolved: **2026-12-08 21:12**, date raised: 2026-12-08
 - **1.14.180** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CreateExtrudedMesh and CreateBlockMesh split the hexahedra into Tet4, Tet10, Wedge6, Wedge15 or Pyramid5 (#3950)
   - description: Each quad split into two triangles from its lowest node and each prism into three tetrahedra from its lowest node, so that the faces of neighbouring elements match for any quad mesh (six tetrahedra about the diagonal where the lowest and highest node of the quad are opposite, the split of the earlier CreateTetrahedralBlockMesh); Tet10 with the mid nodes of the lattice; the wedges of these triangles; six pyramids per hexahedron about a centre node, with their faces in VolumeToSurfaceElements; for tetrahedra the surface sets of the node sets. CreateBlockMesh of all types by the extrusion, the tetrahedral blocks unchanged to the bit. revision1.15 step RG15.7.16.4.
   - **notes:** CreateExtrudedMesh and CreateBlockMesh with elementType 'Tet4' or 'Tet10' split the hexahedra into tetrahedra whose faces match for any quad mesh (by the rule of the lowest node), with surface sets of the node sets, so that extruded bodies get their matrices by ComputeMassAndStiffnessMatrices; 'Wedge6', 'Wedge15' and 'Pyramid5' give wedges and pyramids, which VolumeToSurfaceElements draws.

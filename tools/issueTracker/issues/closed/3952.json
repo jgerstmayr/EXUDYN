@@ -1,0 +1,15 @@
+{
+  "number": 3952,
+  "title": "exudyn.FEM: FEMmodel.ExportToAbaqusInputFile writes the mesh, its sets and materials as an Abaqus input file",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "ExportToAbaqusInputFile in FEM/meshExport.py (the mixin _MeshExportMixin) writes a part with the nodes, one *Element block per element type (C3D4, C3D10, C3D8, C3D20, C3D6, C3D15, C3D5), the node, element and surface sets, the materials of SetMaterial with a *Solid Section each, an assembly of one instance, and optionally a *Frequency step and a *Matrix Generate step, so that meshes of Exudyn are checked in Abaqus; the import reads C3D5 as Pyramid5. Revision1.15 step RG15.7.10.7.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 21:12",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel.ExportToAbaqusInputFile (FEM/meshExport.py) writes the mesh (Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15, Pyramid5), its node, element and surface sets and materials as an Abaqus input file, optionally with a *Frequency step and a *Matrix Generate step; the import reads C3D5 as Pyramid5. Test model abaqusExportTest.py.",
+  "resolvedInVersion": "1.14.182"
+}

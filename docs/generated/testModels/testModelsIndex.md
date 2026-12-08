@@ -7,7 +7,9 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | file | what it shows |
 |---|---|
 | {doc}`abaqusAssemblyImportTest.py <abaqusAssemblyImportTest>` | ImportFromAbaqusInputFile of the assembly of testData/abaqus/blockAssembly.inp: three instances of a cube of 6 Tet4, ... |
+| {doc}`abaqusExportTest.py <abaqusExportTest>` | FEMmodel.ExportToAbaqusInputFile, read back by ImportFromAbaqusInputFile: (1) the block of two materials of ... |
 | {doc}`abaqusImportTest.py <abaqusImportTest>` | Test for FEMmodel with different ABAQUS files |
+| {doc}`abaqusMaterialsMatrixTest.py <abaqusMaterialsMatrixTest>` | The materials of an Abaqus input file and the matrices of \*MATRIX OUTPUT: (1) blockSetsC3D4.inp, two sections of the ... |
 | {doc}`abaqusSetsImportTest.py <abaqusSetsImportTest>` | FEMmodel.ImportFromAbaqusInputFile with several element blocks and types and the sets of the file: the file ... |
 | {doc}`accessFunctionsTest.py <accessFunctionsTest>` | A body marker places a force, a torque or a connector at a local position of a body, and the body computes the ... |
 | {doc}`actuatorLoadsCraneTest.py <actuatorLoadsCraneTest>` | Inverse dynamics with an actuator away from the prescribed motion: a luffing boom crane in the vertical plane, the boom ... |

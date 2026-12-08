@@ -3700,3 +3700,39 @@ FEMredesign.md S1; the details are there.
   Tet4 numbered at random exploded, the bent L of Tet10, an L of Wedge15 extruded against its normal: the intended
   pieces, no back faces.
 
+
+### RG15.7.10.3 — Abaqus materials per element set and the matrices of *MATRIX OUTPUT (2026-12-08, #3951)
+
+- The Abaqus reader moved into FEM/importAbaqus.py (`_AbaqusImportMixin`), as decided by the maintainer for a part of
+  importers.py that grows; importers.py keeps the Ansys readers.
+- Materials: `*Material` with isotropic `*Elastic` (E, nu) and `*Density`, other sub-keywords (`*Damping`, ...)
+  skipped, a non-isotropic `*Elastic` a warning and no material; `*Solid Section` of a part assigns them. One material
+  over all elements becomes the material of the mesh (the usual file of Abaqus/CAE, also with several sections),
+  otherwise one per element set; the internal set of a section is then added as an element set, so that the
+  material has a set to refer to.
+- Matrices: FORMAT=MATRIX INPUT (node, direction, node, direction, value) mapped by the node labels of the import
+  (`metaData['nodeLabels']`, `instance.label` in an assembly; a label with an instance is also found in the mesh of
+  one part), only the displacements 1..3; FORMAT=COORDINATE by the equation numbers, with `dofMapping` for files
+  whose equations leave out constrained nodes; a matrix of one written triangle is completed. Whether Abaqus leaves
+  out the constrained equations in COORDINATE was not checked against Abaqus; MATRIX INPUT avoids the question.
+- Test model abaqusMaterialsMatrixTest.py with testData/abaqus/blockMaterialsC3D4.inp (written for it: node labels
+  from 101, steel and aluminium, an internal set, `*Damping` between the keywords): the materials, the mass of the
+  two cells by ComputeMassAndStiffnessMatrices without a material, the stiffness matrix written in both formats and
+  read back exactly.
+
+### RG15.7.10.7 — The Abaqus export (2026-12-08, #3952)
+
+- FEMmodel.ExportToAbaqusInputFile in FEM/meshExport.py (`_MeshExportMixin`, the file of the exports; decision D1 of
+  femPackage.md updated): a part with the nodes and one *Element block per block and type, labels from 1 in the order
+  of GetSolidElements, rows of more than 16 values continued on the next line (C3D20); the node and element sets;
+  a surface set as internal element sets per face and *Surface, type=ELEMENT; a *Solid Section per stored material
+  (`_allElements` for the material of the mesh); an assembly of one instance without transformation; optionally
+  *Frequency (Lanczos, free-free) and *Matrix Generate with *Matrix Output, format=MATRIX INPUT, which
+  ReadMassMatrixFromAbaqus maps by the node labels. The names keep letters, digits, '_' and '-'.
+- C3D5 is imported as Pyramid5 too; the face numbering of C3D5 in *Surface (base first) is not checked against Abaqus.
+- Test model abaqusExportTest.py: the block of two materials with a node and a surface set exported and read back
+  (nodes, elements, sets, materials, the eigenfrequencies to the bit); an L profile extruded into each of the seven
+  element types read back (nodes, elements, node and surface sets).
+- tmp/abaqusExport (not tracked): beams of all seven types, a bent L of Hex20 and Tet10, steel, 16 eigenfrequencies
+  and the matrices requested; README.md with the Exudyn eigenfrequencies of the tetrahedral meshes, for a colleague
+  to run in Abaqus.

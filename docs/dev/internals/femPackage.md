@@ -12,11 +12,13 @@ two ways to add a reduced body. For whoever adds a function to the package; the 
 | file | contents |
 |---|---|
 | `__init__.py` | the check of SciPy, the star imports of the topic files, `__all__` as a literal (for the type checkers), `nonlinear` as a submodule |
-| `FEMcore.py` | `FEMmodel(_MeshMixin, _MeshGeneratorMixin, _ImportMixin, _NGsolveMixin, _CMSMixin)`: `__init__` with all data members, `GetDictionary`/`SetWithDictionary` (checks the one `Position` node list), `SaveToFile`/`LoadFromFile`, the named sets (`Add...Set`, `Get...Set`, `CombineSets`), the materials per element set in `metaData` (`SetMaterial`, `GetMaterial`), `GetMassMatrix`, `GetStiffnessMatrix`, the scaling, node masses and supports, `NumberOfNodes`, `GetNodePositions...`, `GetRigidBodyInertia`, `CreateLinearFEMObjectGenericODE2` |
+| `FEMcore.py` | `FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _MeshExportMixin, _ImportMixin, _NGsolveMixin, _CMSMixin)`: `__init__` with all data members, `GetDictionary`/`SetWithDictionary` (checks the one `Position` node list), `SaveToFile`/`LoadFromFile`, the named sets (`Add...Set`, `Get...Set`, `CombineSets`), the materials per element set in `metaData` (`SetMaterial`, `GetMaterial`), `GetMassMatrix`, `GetStiffnessMatrix`, the scaling, node masses and supports, `NumberOfNodes`, `GetNodePositions...`, `GetRigidBodyInertia`, `CreateLinearFEMObjectGenericODE2` |
 | `mesh.py` | `_MeshMixin`: node selection (`GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnLine`, `GetNodesOnCylinder`, `GetNodesOnCircle`), node weights, surfaces (`GetSurfaceTriangles`, `GetSurfaceTriangles6`, `VolumeToSurfaceElements`), `Transform`, `MergeCoincidentNodes`, `Merge`, `TieSurfaces`, `GetSolidElements`, `GetSolidElementFaces`; `_SolidElementsSurface`, `_ConvertHexToTrigs`, `_ConvertTetToTrigs`, `_ConvertWedgeToTrigs` |
 | `meshGenerators.py` | the meshes made without a mesher, for tests and examples, placed by an `exu.HT`: the 2D quad meshes of profiles (`QuadMeshStrip`, `QuadMeshBetweenLines`, `QuadMeshAxisAlignedPolygon`), `_MeshGeneratorMixin` (`CreateExtrudedMesh`, straight or along a screw, `CreateBlockMesh`; the hexahedra split into tetrahedra, wedges and pyramids by the rule of the lowest node) |
 | `misc.py` | `SparseTripletsToScipySparseCSR`, `CompressedRowSparseToDenseMatrix`, the private sparse and file-mode helpers; numpy, SciPy and exudyn only |
-| `importers.py` | `_ImportMixin` (Abaqus `.inp` and matrices, Ansys exports) and the low-level Ansys readers |
+| `importAbaqus.py` | `_AbaqusImportMixin`: `ImportFromAbaqusInputFile` (the keyword parser, parts, instances and assemblies, *Include, the sets, the materials of the sections), `ReadMassMatrixFromAbaqus`, `ReadStiffnessMatrixFromAbaqus` (*MATRIX OUTPUT as COORDINATE or MATRIX INPUT, mapped by `metaData['nodeLabels']`) |
+| `meshExport.py` | `_MeshExportMixin`: `ExportToAbaqusInputFile` (the mesh, its sets and materials, the steps of the eigenfrequencies and of the matrices); the exports to other programs go here |
+| `importers.py` | `_ImportMixin` (Ansys exports) and the low-level Ansys readers; a format whose reader grows large gets a file of its own, as Abaqus |
 | `ngsolveInterface.py` | `_NGsolveMixin` (`ImportMeshFromNGsolve`, the NGsolve eigenmodes, HCB and postprocessing modes, boundary node sets, `CreateNonlinearFEMObjectGenericODE2NGsolve`), `KirchhoffMaterial`, the conversion of the material arguments; the only module that imports `ngsolve`/`netgen`, inside its functions |
 | `CMS.py` | `_CMSMixin`: `ComputeEigenmodes`, `ComputeEigenmodesWithBoundaryNodes`, `ComputeHurtyCraigBamptonModes` (RBE2, RBE3, FlexibleIE, PolynomialIE), `GetInterface`, `ComputeMassAndStiffnessMatrices`, `ComputePostProcessingModes`, `CurveSamples`, `GetGyroscopicMatrix`, `ComputeCampbellDiagram`; the classes `ObjectFFRFreducedOrderInterface`, `HCBstaticModeSelection`, `CMSObjectComputeNorm`, `InterfaceQuadrature` |
 | `FFRF.py` | `ObjectFFRFinterface` (the full ObjectFFRF), the user-function path of the reduced-order FFRF (section 5) |
@@ -118,7 +120,7 @@ simple way to extend the reduced body, which the community uses - is the functio
 
 | # | decision |
 |---|---|
-| D1 | `importers.py` (`import` is a keyword); an `exporters.py` only with a VTU export. |
+| D1 | `importers.py` (`import` is a keyword); the exports in `meshExport.py` (maintainer 2026-12-08), first Abaqus. |
 | D2 | `misc.py`, imported relatively inside the package, so it does not clash with `exudyn.misc`. |
 | D3 | `CreateSolidFEM(mbs, fem, material, ...)` a function of `nonlinear.py`, `mbs` first as in the `mbs.Create...` functions. |
 | D4 | The internal names of 1.13.6 dropped or made private at the move, not forwarded; `revisions.md` names the replacements. |

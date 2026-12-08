@@ -466,6 +466,13 @@ the including file) in its place, their lines named `file:line`. C3D6 and C3D15 
 faces S1 to S5 (two triangles, three quads) are in `VolumeToSurfaceElements`, oriented with the other types by
 `_OutwardFaces`. Left: the materials (RG15.7.10.3).
 
+Built 2026-12-08 (#3951): the reader in `FEM/importAbaqus.py`. `*Material` with isotropic `*Elastic` and `*Density`
+(other sub-keywords skipped) assigned by `*Solid Section` as `MaterialSolidBasic`: one material of the mesh if one
+material covers all elements, else one per element set, an internal set of a section added as an element set. The
+node labels in `metaData['nodeLabels']` (`instance.label` for an assembly) map `*MATRIX OUTPUT, FORMAT=MATRIX INPUT`
+(node, direction, node, direction, value); `FORMAT=COORDINATE` by the equation numbers, with a `dofMapping` where
+equations are left out; one written triangle is made symmetric.
+
 ### S2. gmsh, Ansys `.cdb`, Matrix Market
 
 - **gmsh `.msh` version 4 ASCII:** nodes, tetrahedra, and physical groups as sets.

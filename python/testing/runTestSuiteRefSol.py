@@ -415,6 +415,8 @@ def TestExamplesReferenceSolution():
         'femMergeMeshesTest.py':2.6209525670339917, #new 2026-12-08: two blocks merged by FEMmodel.Merge and MergeCoincidentNodes against the block meshed at once (#3944)
         'tieSurfacesTest.py':2.203009135669261, #new 2026-12-08: FEMmodel.TieSurfaces, matching and non-matching blocks tied, the modes and the static response (#3945)
         'abaqusAssemblyImportTest.py':3.7427648842546333, #new 2026-12-08: an Abaqus assembly of placed instances by *Include, merged against the block meshed at once; wedges C3D6, C3D15 (#3946)
+        'abaqusMaterialsMatrixTest.py':10550.0, #new 2026-12-08: the Abaqus materials per element set and the matrices of *MATRIX OUTPUT as MATRIX INPUT and COORDINATE with a dofMapping (#3951)
+        'abaqusExportTest.py':5.451992202083431, #new 2026-12-08: FEMmodel.ExportToAbaqusInputFile read back by the import: nodes, elements of all types, sets, materials, eigenfrequencies (#3952)
         'femMeshGeneratorsTest.py':4.421062339361532, #new 2026-12-08: CreateBlockMesh placed by an HT against FEMmodel.Transform (#3947), the 2D quad meshes (#3948), the extrusion (#3949), the hexahedra split (#3950)
         'flexibleRotorSteadyMotionTest.py':1.2544500692291893, #new 2026-12-08: the steady motion of a spinning reduced body against the analytic stretch, the Campbell diagram about it (#3942)
         'femInterfaceLegacyTest.py':58.58775788668843, #new 2026-12-07: the deprecated FEMinterface gives the results of FEMmodel with the earlier names and arguments, warns once and is counted (#3929)

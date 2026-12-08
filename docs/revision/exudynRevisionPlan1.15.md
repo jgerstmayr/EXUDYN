@@ -80,9 +80,9 @@ that they are cleaned up.
 
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
-   modal tools are built, the Abaqus sets, merged meshes, surface ties and the generated meshes (extruded profiles,
-   split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.7.10.3 to RG15.7.10.7 (the formats of the mesh
-   import and the Abaqus export) follow, then RG15.8 (hexahedra, wedges and pyramids in C++); RG15.7.7 (NGsolve as a
+   modal tools are built, the Abaqus import and export, merged meshes, surface ties and the generated meshes
+   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.7.10.4 to RG15.7.10.6 (gmsh,
+   Ansys .cdb, Matrix Market) follow, then RG15.8 (hexahedra, wedges and pyramids in C++); RG15.7.7 (NGsolve as a
    backend) is next in the decided order.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
@@ -122,15 +122,16 @@ when there is more time; RG14 is done by someone else.
 - **RG13** Advanced solvers
   - RG13.11 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
-  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (3 open sub-steps)
+  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first (4 open sub-steps)
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (12 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (10 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 in ObjectSolidFEM, in a folder of the solid elements
+  - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
@@ -155,9 +156,9 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 7 | Advanced solvers |
+| RG13 | OPEN | 8 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 14 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 13 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1216,6 +1217,10 @@ A spinning reduced FFRF body is no steady motion in its undeformed state (centri
 
 #3942. Done 2026-12-08: ComputeSteadyMotion (Newton on the matrices of ComputeLinearizedMotion, the cyclic coordinates kept), ComputeCampbellDiagram(steadyMotion=True); decision 8 as ComputeCampbellDiagramFromMatrices, called by FEMmodel.ComputeCampbellDiagram (trackModes, rigid body zeros left out). The geometric stiffening stays with R3/R4 (RG16). Test model flexibleRotorSteadyMotionTest.py (a spinning radial bar against the analytic stretch to 0.23 percent). [log](exudynRevisionLog1.15.md#rg13-18-5-4)
 
+#### **OPEN_RG13.18.6** The chapter System, Solvers and Analysis of the manual: exudyn.analysis in solver.md
+
+Maintainer 2026-12-08: the final docs step of RG13.18: the chapter "Solvers and system equations" (solver.md) becomes "System, Solvers and Analysis" and takes the methods of exudyn.analysis as sections (nonlinear dynamics, modal tools, rotordynamics, later the linear analysis and the comfort), regrouped with the analysis methods already there (the degrees of freedom of a system, the linearized system and its eigenvalues, the linearized motion). General descriptions with links to the functions, the test models and the examples. After the open sub-steps that are started; S-M.
+
 ## **OPEN_RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
 
 The composed recordings of a symbolic system evaluated as a fixed sequence of uniform array operations - numpy on the
@@ -1377,7 +1382,7 @@ FEMredesign.md L11. S.
 
 #### **OPEN_RG15.7.10** Mesh import: the Abaqus parser completed, gmsh, Ansys .cdb and Matrix Market
 
-FEMredesign.md S1 and S2. Needs RG15.7.1; M. Maintainer 2026-12-07: one sub-step per format, each with its test model. Test files: small files of the repository, written for the test or exported by the maintainer; public sample files (e.g. Ansys or gmsh examples) only with a license that allows them in the repository, fetched after announcing it. Each import is checked against the same mesh from CreateTetrahedralBlockMesh (nodes, elements, sets, eigenfrequencies).
+FEMredesign.md S1 and S2. Needs RG15.7.1; M. Maintainer 2026-12-07: one sub-step per format, each with its test model. Test files: small files of the repository, written for the test or exported by the maintainer; public sample files (e.g. Ansys or gmsh examples) only with a license that allows them in the repository, fetched after announcing it. Each import is checked against the same mesh from CreateTetrahedralBlockMesh (nodes, elements, sets, eigenfrequencies). Maintainer 2026-12-08: importers.py is split by format where a part grows too large (e.g. the Abaqus reader into FEM/importAbaqus.py).
 
 ##### **CLOSED_RG15.7.10.1** Abaqus: several element blocks and types, *Nset, *Elset (generate) and *Surface into the sets of the FEMmodel
 
@@ -1389,9 +1394,11 @@ FEMredesign.md S1.
 
 FEMredesign.md S1. #3946. Done 2026-12-08: typeName='Assembly' (all instances placed, sets instance.set and of the assembly), the placement of typeName='Instance', *Include, Wedge6 and Wedge15 with their surface. Test model abaqusAssemblyImportTest.py with testData/abaqus/blockAssembly.inp (and blockAssemblyNodes.inp by *Include): three placed cubes, one rotated onto itself, merged against the block meshed at once. Public sample files searched 2026-12-08: the Abaqus files of meshio (MIT) are 2D, shell and beam meshes; CalculiX-Examples (MIT) holds solve files that include meshes generated at run time - none of solid meshes fit; downloads in tmp/abaqusSamples for the maintainer. [log](exudynRevisionLog1.15.md#rg15-7-10-2)
 
-##### **OPEN_RG15.7.10.3** Abaqus: *Material, *Elastic and *Density as material items per element set in metaData; *MATRIX OUTPUT with constrained nodes mapped to the coordinates
+##### **CLOSED_RG15.7.10.3** Abaqus: *Material, *Elastic and *Density as material items per element set in metaData; *MATRIX OUTPUT with constrained nodes mapped to the coordinates
 
 FEMredesign.md S1.
+
+#3951. Done 2026-12-08: the reader in FEM/importAbaqus.py; the materials of the sections as MaterialSolidBasic (one for the mesh, or per element set); *MATRIX OUTPUT as MATRIX INPUT mapped by metaData['nodeLabels'] or as COORDINATE with a dofMapping, one triangle completed. Test model abaqusMaterialsMatrixTest.py. [log](exudynRevisionLog1.15.md#rg15-7-10-3)
 
 ##### **OPEN_RG15.7.10.4** gmsh: ImportFromGmsh reads .msh version 4 ASCII - nodes, tetrahedra, the physical groups as sets
 
@@ -1405,9 +1412,11 @@ FEMredesign.md S2; a parser of the package (D7).
 
 FEMredesign.md S2.
 
-##### **OPEN_RG15.7.10.7** Abaqus export: FEMmodel.ExportToAbaqusInputFile in FEM/meshExport.py, for tests by others in Abaqus
+##### **CLOSED_RG15.7.10.7** Abaqus export: FEMmodel.ExportToAbaqusInputFile in FEM/meshExport.py, for tests by others in Abaqus
 
 Maintainer 2026-12-08: a FEMmodel written as an Abaqus input file, so that meshes of the tests can be checked in Abaqus by colleagues; the function in a file of its own (FEM/meshExport.py, a mixin of FEMmodel), as the importers are. *Node, *Element per block and type (C3D4, C3D10, C3D8, C3D20, C3D6, C3D15), the sets as *Nset, *Elset and *Surface, the material per element set as *Material, *Elastic, *Density with a *Solid Section; optionally a *FREQUENCY step and *MATRIX GENERATE, whose results are compared with those of Exudyn. Test: export and import give the same mesh, sets and material. With RG15.7.10.3 (the same keywords read); S-M.
+
+#3952. Done 2026-12-08: ExportToAbaqusInputFile in FEM/meshExport.py (all seven element types, the sets, the materials, the steps *Frequency and *Matrix Generate with format=MATRIX INPUT); the import reads C3D5. Test model abaqusExportTest.py; sample files for a check in Abaqus in tmp/abaqusExport with a README (the Exudyn eigenfrequencies of the tetrahedral meshes). [log](exudynRevisionLog1.15.md#rg15-7-10-7)
 
 #### **OPEN_RG15.7.11** NGsolve-free sister examples of the CMS tutorials, from imported meshes
 
@@ -1468,6 +1477,10 @@ Each quad split into two triangles from its lowest node, each prism between two 
 ### **OPEN_RG15.8** Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 in ObjectSolidFEM, in a folder of the solid elements
 
 Maintainer 2026-12-08: the meshes imported from Abaqus, Ansys, gmsh and other meshers have hexahedra, wedges and pyramids, and need them in ObjectSolidFEM and in the FEMmodel functions (GetSolidElements, the faces of the sets, ComputeMassAndStiffnessMatrices, ties, the surfaces). The solid elements and their helpers (shape functions, integration rules, faces) go into a folder of their own under src/, reusing the kernel of the tetrahedra; features as the plasticity and the history at the integration points may stay restricted to the tetrahedra (raising for the others), so that the other elements stay simple. Tests per element type: patch test, eigenfrequencies against the tetrahedral meshes of RG15.7.16.4, a mesh imported with mixed types. After RG15.7.16, whose meshes make the tests easy; L.
+
+### **OPEN_RG15.9** The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
+
+Maintainer 2026-12-08: exudyn.FEM gets a top-level chapter of the user manual, as Robotics has: the FEMmodel (meshes from the generators and the imports, the sets, merged meshes and ties, the exports), the matrices, the modes and the model order reduction (Hurty-Craig-Bampton, the reduced and the nonlinear bodies), and the finite elements of ObjectSolidTetrahedron and ObjectSolidFEM. The parts of the chapter Theory and formulations on these topics (theoryFEM.md, theorySolids.md, theoryModal.md) move into it, adapted and revised. The description stays general - an entry point for the user - and links to the items, the Python functions and the tutorials for the details. After RG15.7 and RG15.8, whose features it describes; M.
 
 ## **OPEN_RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
 

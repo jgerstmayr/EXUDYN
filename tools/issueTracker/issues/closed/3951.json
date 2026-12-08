@@ -1,0 +1,15 @@
+{
+  "number": 3951,
+  "title": "exudyn.FEM: Abaqus materials per element set and matrices of *MATRIX OUTPUT mapped by node labels",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "ImportFromAbaqusInputFile reads *Material with *Elastic (isotropic) and *Density and assigns them by *Solid Section to the element sets (SetMaterial); ReadMassMatrixFromAbaqus and ReadStiffnessMatrixFromAbaqus read FORMAT=COORDINATE and FORMAT=MATRIX INPUT, the latter mapped by the node labels of the import, so that constrained or missing nodes keep their coordinates; the Abaqus reader moves into FEM/importAbaqus.py. Revision1.15 step RG15.7.10.3.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 21:12",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ImportFromAbaqusInputFile stores the materials of the sections (*Material with isotropic *Elastic and *Density) as MaterialSolidBasic, one for the mesh or one per element set, and the node labels in metaData['nodeLabels']; ReadMassMatrixFromAbaqus and ReadStiffnessMatrixFromAbaqus read *MATRIX OUTPUT as FORMAT=MATRIX INPUT mapped by the node labels (meshes with constrained nodes) or as FORMAT=COORDINATE with an optional dofMapping, and complete a matrix of one triangle; the Abaqus reader is in FEM/importAbaqus.py. Test model abaqusMaterialsMatrixTest.py.",
+  "resolvedInVersion": "1.14.181"
+}

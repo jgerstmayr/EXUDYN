@@ -241,7 +241,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ComputeSens
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFALEtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFALEtest.py) (Ex), [`beltDriveALE.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py) (Ex), [`beltDriveReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py) (Ex), [`beltDrivesComparison.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDrivesComparison.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`abaqusImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusImportTest.py) (TM), [`binarySolutionFileTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/binarySolutionFileTest.py) (TM), [`compareFullModifiedNewton.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/compareFullModifiedNewton.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFALEtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFALEtest.py) (Ex), [`beltDriveALE.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py) (Ex), [`beltDriveReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py) (Ex), [`beltDrivesComparison.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDrivesComparison.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`abaqusExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusExportTest.py) (TM), [`abaqusImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusImportTest.py) (TM), [`abaqusMaterialsMatrixTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusMaterialsMatrixTest.py) (TM), ...
 
 
 (sec-basicutilities-createdirectoryforfile)=
@@ -254,6 +254,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFALEtest
   - `fileName`: file name including its path; a name without any path is left alone
 - **output**: fileName unchanged, so that the call can wrap the file name at the point of use
 - **notes**: Every Exudyn function that writes a file calls this first, so that a path such as 'solution/sensor.txt' - or anything under exudyn.config.outputDirectory - works without the caller having to create the directory. Failure is deliberately ignored: creating a directory can fail for reasons that do not stop the write (a read-only parent on a network share, a race with another process that just created it), and the write itself reports the real problem with a better message (#2493).
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`abaqusMaterialsMatrixTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusMaterialsMatrixTest.py) (TM)
 
 
 (sec-basicutilities-loadsolutionfile)=

@@ -351,6 +351,18 @@ The development versions after 1.14.6, which lead to 1.15.
   ([abaqusAssemblyImportTest.py](../../python/TestModels/abaqusAssemblyImportTest.py)). `typeName='Instance'` places
   the instance by its transformation, which it ignored before, and reads the mesh of its part if the instance has
   none of its own.
+- **Abaqus materials and matrices** (#3951): `ImportFromAbaqusInputFile` stores the materials of the sections
+  (`*Material` with isotropic `*Elastic` and `*Density`) as `MaterialSolidBasic` per element set, so that
+  `ComputeMassAndStiffnessMatrices()` needs no material, and the node labels in `metaData['nodeLabels']`;
+  `ReadMassMatrixFromAbaqus` and `ReadStiffnessMatrixFromAbaqus` read `*MATRIX OUTPUT` also in `FORMAT=MATRIX INPUT`,
+  mapped to the nodes by their labels, which fits meshes with constrained nodes, or in `FORMAT=COORDINATE` with a
+  `dofMapping`, and complete a matrix written as one triangle
+  ([abaqusMaterialsMatrixTest.py](../../python/TestModels/abaqusMaterialsMatrixTest.py)).
+- **Abaqus export** (#3952): `FEMmodel.ExportToAbaqusInputFile(fileName, numberOfFrequencies, matrixOutput)` writes
+  the mesh (Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as C3D4 ... C3D5), its node, element and surface
+  sets and its materials as an Abaqus input file, optionally with a step of the eigenfrequencies and one that writes
+  the mass and stiffness matrices - to compute or check a mesh of Exudyn in Abaqus; the import reads C3D5 as well
+  ([abaqusExportTest.py](../../python/TestModels/abaqusExportTest.py)).
 - **Surface ties** (#3945): `FEMmodel.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)` ties the nodes of
   a slave surface to the faces of a master surface of a mesh whose parts do not match at their common face; the
   eigenmodes, the Hurty-Craig-Bampton modes and `CheckStaticResponse` fulfill the ties

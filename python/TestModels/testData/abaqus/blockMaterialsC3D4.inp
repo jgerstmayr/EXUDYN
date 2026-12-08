@@ -1,0 +1,62 @@
+*Heading
+** blockMaterialsC3D4: a block of 2 cells of 6 Tet4 of two materials, written for abaqusMaterialsMatrixTest.py
+** the node labels 101, 102, ...; the second cell in an internal set
+*Part, name=block
+*Node
+101, 0.0, 0.0, 0.0
+102, 1.0, 0.0, 0.0
+103, 1.0, 1.0, 0.0
+104, 1.0, 1.0, 1.0
+105, 0.0, 1.0, 0.0
+106, 0.0, 1.0, 1.0
+107, 0.0, 0.0, 1.0
+108, 1.0, 0.0, 1.0
+109, 2.0, 0.0, 0.0
+110, 2.0, 1.0, 0.0
+111, 2.0, 1.0, 1.0
+112, 2.0, 0.0, 1.0
+*Element, type=C3D4
+1, 101, 102, 103, 104
+2, 101, 103, 105, 104
+3, 101, 105, 106, 104
+4, 101, 106, 107, 104
+5, 101, 107, 108, 104
+6, 101, 108, 102, 104
+7, 102, 109, 110, 111
+8, 102, 110, 103, 111
+9, 102, 103, 104, 111
+10, 102, 104, 108, 111
+11, 102, 108, 112, 111
+12, 102, 112, 109, 111
+*Elset, elset=steelCell, generate
+1, 6, 1
+*Elset, elset=_aluCell, internal, generate
+7, 12, 1
+** Section: steel
+*Solid Section, elset=steelCell, material=steel
+,
+** Section: aluminium
+*Solid Section, elset=_aluCell, material=aluminium
+,
+*End Part
+**
+*Assembly, name=Assembly
+*Instance, name=block-1, part=block
+*End Instance
+*End Assembly
+**
+*Material, name=steel
+*Density
+7850.,
+*Elastic
+2.1e+11, 0.3
+*Material, name=aluminium
+*Elastic
+7e+10, 0.33
+*Damping, alpha=0.1
+*Density
+2700.,
+*Step, name=matrices
+*Matrix Generate, stiffness, mass
+*Matrix Output, stiffness, mass, format=matrix input
+*End Step
