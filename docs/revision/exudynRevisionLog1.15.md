@@ -3824,6 +3824,24 @@ FEMredesign.md S1; the details are there.
   checks and exudyn.cMath, the results unchanged.
 - Test: the html documentation built strictly; the full suite (542 test models, 130 mini examples), pytest, checkAll.
 
+### RG15.8.2 — The sizes of 20 nodes and 27 points, the checks per type (2026-12-08, #3962)
+
+- Done by a sub-agent in a worktree (venvP315), reviewed and taken over: the kernel sizes come from the table in
+  SolidElementTypes.h (`typeMaxNodes = 20`, `typeMaxFaceNodes = 8`): `maxNodes = 20`, `maxCoordinates = 60`,
+  `maxPoints = 27`, `maxFaceNodes = 8` and every local fixed array of SolidKernel.h and SolidFaces.h;
+  ObjectSolidTetrahedron keeps its stored gradients sized by its own 5 points.
+- The table keyed by all types: `SolidElementInfo` gains `abaqusName` and the four corners of the orientation;
+  `builtTypes`, `TypeIndex`; `ElementInfo(nNodes)` with fast paths for 4 and 10, a type defined but not built raises
+  ExudynNotImplementedError, another count ExudynValueError. `IntegrationRule`, the new `MassRule`, `ShapeFunctions`
+  (the tetrahedra in `TetrahedronShapeFunctions`) and `PointShapeFunctions` dispatch on the type; quadrilateral faces
+  raise in `FaceShapeFunctions`.
+- The checks of Assemble through the table: the allowed point counts per type, the orientation by the corners of the
+  table, the face ranges by `numberOfFaces`, the message of det J with the type and its Abaqus name.
+- Test: the full suite before and after: all results equal as strings. Timing (a Tet10 ObjectSolidFEM of 3456
+  elements and 432 single tetrahedra, full Newton, 1 thread, interleaved A/B): ODE2RHS 0.0732 s before, 0.0710 s
+  after, jacobianODE2 0.426 s and 0.417 s; the single elements equal; the larger stack costs nothing measurable
+  (noise about 15 percent).
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

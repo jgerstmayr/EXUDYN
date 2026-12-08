@@ -7335,15 +7335,16 @@ definitions.append(ItemDefinition(
     drawing=r'Its four faces as flat triangles through the corner nodes, in the current configuration, with the contour colors of `contour.outputVariable` at the corners.',
     drawingSettings=['contour.outputVariable', 'contour.outputVariableComponent'],
     addProtectedC=r"""    static constexpr Index maxNodes = 10; //!< TET10
-    static constexpr Index maxCoordinates = 30; //!< 3 per node
+    static constexpr Index maxPoints = 5; //!< the most integration points of the forces of the tetrahedra
+    static constexpr Index maxCoordinates = SolidTetrahedron::maxCoordinates; //!< the size of the vectors of the kernel
     mutable bool precomputed = false; //!< the integration point data and the mass terms are computed
     mutable Index precomputedMaterial = -1; //!< the material and its change counter of the mass terms (#3522)
     mutable Index precomputedCounter = -1;
     typedef SolidTetrahedron::ElementVector ElementVector;
     typedef SolidTetrahedron::ElementMatrix ElementMatrix;
     mutable Index numberOfPoints = 0; //!< the integration points of the forces
-    mutable ConstSizeVector<SolidTetrahedron::maxPoints*maxNodes*3> gradients; //!< per integration point and node the reference gradient of the shape function
-    mutable ConstSizeVector<SolidTetrahedron::maxPoints> weights; //!< per integration point its weight times det J0
+    mutable ConstSizeVector<maxPoints*maxNodes*3> gradients; //!< per integration point and node the reference gradient of the shape function
+    mutable ConstSizeVector<maxPoints> weights; //!< per integration point its weight times det J0
     mutable ConstSizeVector<maxNodes*maxNodes> nodalMass; //!< the constant nodal mass matrix, nodes x nodes, row by row; the mass matrix is nodalMass times the unit matrix
     mutable ConstSizeVector<maxNodes> massIntegrals; //!< int rho N_i dV
     mutable Real volume = 0.; //!< the reference volume

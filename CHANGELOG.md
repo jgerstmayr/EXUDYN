@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 190 | 1.14.191 |
+| 1.14 | Parker | 191 | 1.14.192 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.192** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The kernel of the solid elements sized for 20 nodes and 27 points, its tables and checks keyed by the element type (#3962)
+  - description: Plan step RG15.8.2 (solidElements.md section 2): maxNodes 20, maxCoordinates 60, maxPoints 27, maxFaceNodes 8 from the table of the element types; the rules, shape functions and the consistency checks of Assemble keyed by the type, with a clear error for a type not built yet; the tetrahedra unchanged to the bit and timed.
+  - **notes:** The kernel of the solid elements is sized for elements of up to 20 nodes and 27 integration points, and the checks of Assemble are keyed by the element type; a type that is not built yet gives a clear error.
+  - date resolved: **2026-12-08 23:37**, date raised: 2026-12-08
 - **1.14.191** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The manual chapter System, Solvers and Analysis with the analysis of a system (#3961)
   - description: Plan step RG13.18.6: solver.md becomes 'System, Solvers and Analysis' with a section on the analysis of a system - degrees of freedom, linearization and eigenvalues, the modules of exudyn.analysis - linked to the functions, test models and examples.
   - **notes:** The manual chapter System, Solvers and Analysis describes the analysis of a system: degrees of freedom, linearization and eigenvalues, state space and frequency response, modal tools, nonlinear dynamics, rotordynamics and ride comfort.

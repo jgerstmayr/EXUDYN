@@ -20,10 +20,10 @@
 
 namespace Solids
 {
-	//! the shape functions N and their derivatives dN/d(xi, eta, zeta) at natural coordinates p, for 4 or 10 nodes;
-	//! barycentric L1 = xi, L2 = eta, L3 = zeta, L0 = 1 - xi - eta - zeta; TET10 in the order of Abaqus C3D10: the
-	//! corners, then the mid nodes of the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3
-	inline void ShapeFunctions(Index nNodes, const Vector3D& p, Real* N, Real dN[][3])
+	//! the shape functions N and their derivatives dN/d(xi, eta, zeta) of the tetrahedra at natural coordinates p, for
+	//! 4 or 10 nodes; barycentric L1 = xi, L2 = eta, L3 = zeta, L0 = 1 - xi - eta - zeta; TET10 in the order of Abaqus
+	//! C3D10: the corners, then the mid nodes of the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3
+	inline void TetrahedronShapeFunctions(Index nNodes, const Vector3D& p, Real* N, Real dN[][3])
 	{
 		const Real L[4] = { 1. - p[0] - p[1] - p[2], p[0], p[1], p[2] };
 		const Real dL[4][3] = { {-1., -1., -1.}, {1., 0., 0.}, {0., 1., 0.}, {0., 0., 1.} };
@@ -50,6 +50,14 @@ namespace Solids
 		}
 	}
 
+	//! the shape functions N and their derivatives dN/d(xi, eta, zeta) at natural coordinates p of an element of nNodes
+	//! nodes, in the node order of Abaqus; N and dN with at least nNodes rows
+	inline void ShapeFunctions(Index nNodes, const Vector3D& p, Real* N, Real dN[][3])
+	{
+		if (nNodes == 4 || nNodes == 10) { TetrahedronShapeFunctions(nNodes, p, N, dN); return; }
+		CHECKandTHROWstring(("solid elements: no shape functions for the element type " + STDstring(ElementInfo(nNodes).name)).c_str(), ExudynNotImplementedError);
+	}
+
 	//! the natural coordinates of node i of an element of nNodes nodes, from the table of the type
 	inline Vector3D NodeLocalPosition(Index nNodes, Index i)
 	{
@@ -57,26 +65,39 @@ namespace Solids
 		return Vector3D({ node[0], node[1], node[2] });
 	}
 
-	//! the shape functions at the integration points of the forces, nPoints x nNodes, computed once per rule; static
-	//! tables, whose initialization is thread-safe
+	//! the shape functions at the integration points of the forces, nPoints x nNodes, computed once per type and allowed
+	//! number of points; static tables, whose initialization is thread-safe
 	inline const Real* PointShapeFunctions(Index nNodes, Index nPoints)
 	{
-		auto Table = [](Index nodes, Index points)
+		typedef std::vector<Real> Table;
+		static const std::vector<std::vector<Table>> tables = []()
 		{
-			std::vector<Real> table(points * nodes);
-			const Rule rule = IntegrationRule(nodes, points);
-			Real N[10], dN[10][3];
-			for (Index g = 0; g < points; g++)
+			std::vector<std::vector<Table>> list(numberOfBuiltTypes);
+			for (Index k = 0; k < numberOfBuiltTypes; k++)
 			{
-				ShapeFunctions(nodes, rule.points[g], N, dN);
-				for (Index i = 0; i < nodes; i++) { table[g * nodes + i] = N[i]; }
+				const Index nodes = builtTypes[k]->numberOfNodes;
+				for (Index c = 0; c < builtTypes[k]->numberOfPointCounts; c++)
+				{
+					const Index points = builtTypes[k]->pointCounts[c];
+					Table table(points * nodes);
+					const Rule rule = IntegrationRule(nodes, points);
+					Real N[typeMaxNodes], dN[typeMaxNodes][3];
+					for (Index g = 0; g < points; g++)
+					{
+						ShapeFunctions(nodes, rule.points[g], N, dN);
+						for (Index i = 0; i < nodes; i++) { table[g * nodes + i] = N[i]; }
+					}
+					list[k].push_back(table);
+				}
 			}
-			return table;
-		};
-		static const std::vector<Real> tables[2][3] = { { Table(4, 1), Table(4, 4), Table(4, 5) },
-														 { Table(10, 1), Table(10, 4), Table(10, 5) } };
-		const Index column = (nPoints == 1) ? 0 : ((nPoints == 4) ? 1 : 2);
-		return tables[nNodes == 4 ? 0 : 1][column].data();
+			return list;
+		}();
+		const SolidElementInfo& info = ElementInfo(nNodes); //raises for a type not built
+		const Index k = TypeIndex(nNodes);
+		for (Index c = 0; c < info.numberOfPointCounts; c++) { if (info.pointCounts[c] == nPoints) { return tables[k][c].data(); } }
+		CHECKandTHROWstring(("solid elements: " + EXUstd::ToString(nPoints) + " integration points are no rule of the forces of "
+			+ STDstring(info.name)).c_str(), ExudynValueError);
+		return nullptr;
 	}
 }
 

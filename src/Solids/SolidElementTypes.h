@@ -41,8 +41,11 @@ namespace Solids
 	{
 		SolidElementType type;
 		const char* name;
+		const char* abaqusName;							//!< the element of Abaqus with this node order
 		Index numberOfNodes;
-		Index numberOfCorners;							//!< the first nodes; the corners 0..3 give the orientation
+		Index numberOfCorners;							//!< the first nodes
+		//! four corners a, b, c, d with (x_b - x_a) x (x_c - x_a) . (x_d - x_a) > 0 for a positively oriented element
+		Index orientation[4];
 		Real nodes[typeMaxNodes][3];					//!< the natural coordinates of the nodes
 		Index numberOfFaces;
 		Index faceNumberOfNodes[typeMaxFaces];
@@ -58,22 +61,64 @@ namespace Solids
 	};
 
 	//! TET4, Abaqus C3D4: barycentric L1 = xi, L2 = eta, L3 = zeta
-	inline constexpr SolidElementInfo tet4Info = { SolidElementType::Tet4, "Tet4", 4, 4,
+	inline constexpr SolidElementInfo tet4Info = { SolidElementType::Tet4, "Tet4", "C3D4", 4, 4, { 0, 1, 2, 3 },
 		{ {0., 0., 0.}, {1., 0., 0.}, {0., 1., 0.}, {0., 0., 1.} },
 		4, { 3, 3, 3, 3 }, { {0, 2, 1}, {0, 1, 3}, {1, 2, 3}, {0, 3, 2} },
 		1, 4, 3, { 1, 4, 5 }, true, true };
 
 	//! TET10, Abaqus C3D10: the corners of TET4, then the mid nodes of the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3
-	inline constexpr SolidElementInfo tet10Info = { SolidElementType::Tet10, "Tet10", 10, 4,
+	inline constexpr SolidElementInfo tet10Info = { SolidElementType::Tet10, "Tet10", "C3D10", 10, 4, { 0, 1, 2, 3 },
 		{ {0., 0., 0.}, {1., 0., 0.}, {0., 1., 0.}, {0., 0., 1.},
 		  {0.5, 0., 0.}, {0.5, 0.5, 0.}, {0., 0.5, 0.}, {0., 0., 0.5}, {0.5, 0., 0.5}, {0., 0.5, 0.5} },
 		4, { 6, 6, 6, 6 }, { {0, 2, 1, 6, 5, 4}, {0, 1, 3, 4, 8, 7}, {1, 2, 3, 5, 9, 8}, {0, 3, 2, 7, 9, 6} },
 		4, 14, 3, { 1, 4, 5 }, true, true };
 
-	//! the table of the element type of nNodes nodes: 4 nodes TET4, else TET10, the number of nodes checked by the callers
+	//! the types built, in the order of their index in the tables of the shape functions and rules
+	inline constexpr const SolidElementInfo* builtTypes[] = { &tet4Info, &tet10Info };
+	static constexpr Index numberOfBuiltTypes = sizeof(builtTypes) / sizeof(builtTypes[0]);
+
+	//! the index of the type of nNodes nodes in builtTypes, -1 if no type built has nNodes nodes
+	inline Index TypeIndex(Index nNodes)
+	{
+		for (Index k = 0; k < numberOfBuiltTypes; k++) { if (builtTypes[k]->numberOfNodes == nNodes) { return k; } }
+		return -1;
+	}
+
+	//! the table of the element type of nNodes nodes; raises for a number of nodes without a type and for a type not
+	//! built yet
 	inline const SolidElementInfo& ElementInfo(Index nNodes)
 	{
-		return nNodes == 4 ? tet4Info : tet10Info;
+		if (nNodes == 4) { return tet4Info; } //the frequent cases first
+		if (nNodes == 10) { return tet10Info; }
+		const Index k = TypeIndex(nNodes);
+		if (k >= 0) { return *builtTypes[k]; }
+		if (nNodes == 5 || nNodes == 6 || nNodes == 8 || nNodes == 15 || nNodes == 20)
+		{
+			CHECKandTHROWstring(("solid elements: the element type of " + EXUstd::ToString(nNodes)
+				+ " nodes (Pyramid5, Wedge6, Hex8, Wedge15, Hex20) is not available yet").c_str(), ExudynNotImplementedError);
+		}
+		CHECKandTHROWstring(("solid elements: no element type has " + EXUstd::ToString(nNodes)
+			+ " nodes; the types have 4 (Tet4), 5 (Pyramid5), 6 (Wedge6), 8 (Hex8), 10 (Tet10), 15 (Wedge15) or 20 (Hex20)").c_str(), ExudynValueError);
+		return tet4Info;
+	}
+
+	//! true if numberOfPoints is an allowed number of integration points of the forces of the type, 0 the default
+	inline bool IsAllowedPointCount(const SolidElementInfo& info, Index numberOfPoints)
+	{
+		if (numberOfPoints == 0) { return true; }
+		for (Index k = 0; k < info.numberOfPointCounts; k++) { if (info.pointCounts[k] == numberOfPoints) { return true; } }
+		return false;
+	}
+
+	//! the allowed numbers of integration points of the type as text, "0 (the default), 1, 4 or 5"
+	inline STDstring AllowedPointCounts(const SolidElementInfo& info)
+	{
+		STDstring text = "0 (the default)";
+		for (Index k = 0; k < info.numberOfPointCounts; k++)
+		{
+			text += (k == info.numberOfPointCounts - 1 ? " or " : ", ") + EXUstd::ToString(info.pointCounts[k]);
+		}
+		return text;
 	}
 }
 

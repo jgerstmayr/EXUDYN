@@ -1,0 +1,15 @@
+{
+  "number": 3962,
+  "title": "The kernel of the solid elements sized for 20 nodes and 27 points, its tables and checks keyed by the element type",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "Plan step RG15.8.2 (solidElements.md section 2): maxNodes 20, maxCoordinates 60, maxPoints 27, maxFaceNodes 8 from the table of the element types; the rules, shape functions and the consistency checks of Assemble keyed by the type, with a clear error for a type not built yet; the tetrahedra unchanged to the bit and timed.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 23:37",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The kernel of the solid elements is sized for elements of up to 20 nodes and 27 integration points, and the checks of Assemble are keyed by the element type; a type that is not built yet gives a clear error.",
+  "resolvedInVersion": "1.14.192"
+}

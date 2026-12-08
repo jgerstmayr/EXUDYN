@@ -129,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (8 open sub-steps)
-  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (8 open sub-steps)
+  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (7 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (5 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
@@ -158,7 +158,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 25 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 24 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1510,9 +1510,11 @@ solidElements.md section 2. SolidTetrahedronKernel.h and SolidObjects.h into src
 
 #3955. Done 2026-12-08: src/Solids/ with SolidKernel.h (namespace Solids, alias SolidTetrahedron), SolidElementTypes.h (Tet4, Tet10 filled), SolidShapeFunctions.h, SolidIntegrationRules.h (keyed by the number of nodes), SolidFaces.h, SolidObjects.h; all 538 test models and 130 mini examples unchanged to the bit. [log](exudynRevisionLog1.15.md#rg15-8-1)
 
-#### **OPEN_RG15.8.2** The sizes of 20 nodes and 27 points, the checks per type
+#### **CLOSED_RG15.8.2** The sizes of 20 nodes and 27 points, the checks per type
 
 solidElements.md section 2: maxNodes 20, maxCoordinates 60, maxPoints 27, maxFaceNodes 8, the local arrays from these constants; the consistency checks per type (columns, point counts, faces, orientation by the corners of the table). The tetrahedra unchanged to the bit, a Tet10 mesh timed before and after. S-M.
+
+#3962. Done 2026-12-08: maxNodes 20, maxCoordinates 60, maxPoints 27, maxFaceNodes 8 from the table, the rules, shape functions and checks keyed by the type (a clear error for a type not built); the suite unchanged to the bit, a Tet10 mesh timed equal before and after. [log](exudynRevisionLog1.15.md#rg15-8-2)
 
 #### **OPEN_RG15.8.3** Hex8: trilinear, 2x2x2 points, the quad faces with pressure and convection
 

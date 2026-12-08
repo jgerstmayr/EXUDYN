@@ -7,7 +7,7 @@ tetrahedra; the sub-steps are in the plan.
 
 | part | state | plan |
 |---|---|---|
-| section 2, the folder `src/Solids/` and the table of the element types | the folder and the table of Tet4 and Tet10 built 2026-12-08 (#3955); the sizes designed | RG15.8.1 done, RG15.8.2 |
+| section 2, the folder `src/Solids/` and the table of the element types | the folder and the table of Tet4 and Tet10 built 2026-12-08 (#3955); the sizes of 20 nodes and 27 points and the checks per type built 2026-12-08 | RG15.8.1, RG15.8.2 done |
 | section 3, the elements | designed | RG15.8.3 to RG15.8.6 |
 | section 4, what stays with the tetrahedra | designed | RG15.8.7 |
 | section 5, the `FEMmodel` functions and mixed meshes | decision 1 taken 2026-12-08: `ObjectSolidElement` | RG15.8.8, RG15.8.9, RG15.8.10 |

@@ -18,13 +18,13 @@
 
 namespace Solids
 {
-	static constexpr Index maxFaceNodes = 6;	//!< a face of TET10
-	static constexpr Index maxFaceCoordinates = 18;	//!< 3 per face node
+	static constexpr Index maxFaceNodes = typeMaxFaceNodes;	//!< the most nodes of a face, Quad8
+	static constexpr Index maxFaceCoordinates = 3 * maxFaceNodes;	//!< 3 per face node
 
-	//! the element nodes of a local face, from the table of the type; the faces of Abaqus C3D4/C3D10 (S1..S4): face 0 the
-	//! corners 0, 1, 2, face 1 0, 1, 3, face 2 1, 2, 3, face 3 0, 2, 3; the corners ordered so that (x1-x0) x (x2-x0)
-	//! points out of a positively oriented element, then (TET10) the mid nodes of the face edges 0-1, 1-2, 2-0; returns
-	//! the number of face nodes
+	//! the element nodes of a local face, from the table of the type; the faces S1, S2, ... of Abaqus as 0, 1, ..., e.g.
+	//! of C3D4/C3D10: face 0 the corners 0, 1, 2, face 1 0, 1, 3, face 2 1, 2, 3, face 3 0, 2, 3; the corners ordered so
+	//! that (x1-x0) x (x2-x0) points out of a positively oriented element, then the mid nodes of the face edges 0-1,
+	//! 1-2, ...; returns the number of face nodes
 	inline Index FaceNodes(Index nNodes, Index face, Index* faceNodes)
 	{
 		const SolidElementInfo& info = ElementInfo(nNodes);
@@ -34,9 +34,10 @@ namespace Solids
 	}
 
 	//! the shape functions of a triangle of 3 or 6 nodes and their derivatives by (xi, eta), the corners at (0,0), (1,0),
-	//! (0,1), the mid nodes of the edges 0-1, 1-2, 2-0
+	//! (0,1), the mid nodes of the edges 0-1, 1-2, 2-0; the quadrilateral faces raise
 	inline void FaceShapeFunctions(Index nf, Real xi, Real eta, Real* N, Real* dNxi, Real* dNeta)
 	{
+		CHECKandTHROW(nf == 3 || nf == 6, "solid elements: the pressure and the convection on quadrilateral faces are not available yet", ExudynNotImplementedError);
 		const Real L[3] = { 1. - xi - eta, xi, eta };
 		const Real dLxi[3] = { -1., 1., 0. };
 		const Real dLeta[3] = { -1., 0., 1. };

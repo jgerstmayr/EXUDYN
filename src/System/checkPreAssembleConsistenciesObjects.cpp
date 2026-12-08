@@ -2857,15 +2857,29 @@ bool MainObjectJointALEMoving2D::CheckPreAssembleConsistency(const MainSystem& m
 	return true;
 }
 
-//! the checks both solid objects share: the number of integration points, and the material with an active solid law
-static bool CheckSolidIntegrationPoints(const char* itemName, Index points, STDstring& errorString)
+//! the checks the solid objects share: the number of integration points allowed by the table of the element type of
+//! nNodes nodes, the orientation of the corners, and the material with an active solid law
+static bool CheckSolidIntegrationPoints(const char* itemName, Index nNodes, Index points, STDstring& errorString)
 {
-	if (points != 0 && points != 1 && points != 4 && points != 5)
+	const Solids::SolidElementInfo& info = Solids::ElementInfo(nNodes);
+	if (!Solids::IsAllowedPointCount(info, points))
 	{
-		errorString = STDstring(itemName) + ": numberOfIntegrationPoints must be 0 (the default), 1, 4 or 5, but received " + EXUstd::ToString(points);
+		errorString = STDstring(itemName) + ": numberOfIntegrationPoints must be " + Solids::AllowedPointCounts(info)
+			+ (info.type == Solids::SolidElementType::Tet4 || info.type == Solids::SolidElementType::Tet10 ? STDstring("") : " for " + STDstring(info.name))
+			+ ", but received " + EXUstd::ToString(points);
 		return false;
 	}
 	return true;
+}
+
+//! true if the corners of an element given by the reference positions of its nodes are positively oriented, by the four
+//! corners a, b, c, d of the table of its type: (x_b - x_a) x (x_c - x_a) . (x_d - x_a) > 0
+static bool SolidCornersPositivelyOriented(Index nNodes, const std::function<Vector3D(Index)>& ReferencePosition)
+{
+	const Index* corners = Solids::ElementInfo(nNodes).orientation;
+	Vector3D p[4];
+	for (Index i = 0; i < 4; i++) { p[i] = ReferencePosition(corners[i]); }
+	return (p[1] - p[0]).CrossProduct(p[2] - p[0]) * (p[3] - p[0]) > 0.;
 }
 
 static bool CheckSolidMaterial(const MainSystem& mainSystem, const char* itemName, Index materialNumber, STDstring& errorString)
@@ -2914,7 +2928,7 @@ bool MainObjectSolidTetrahedron::CheckPreAssembleConsistency(const MainSystem& m
 		return false;
 	}
 	const Index points = cObject->GetParameters().numberOfIntegrationPoints;
-	if (!CheckSolidIntegrationPoints("ObjectSolidTetrahedron", points, errorString)) { return false; }
+	if (!CheckSolidIntegrationPoints("ObjectSolidTetrahedron", nNodes, points, errorString)) { return false; }
 	const Index nPointsUsed = SolidTetrahedron::NumberOfPoints(nNodes, points);
 	//the initial stress: 6 values per integration point (#3597)
 	const Index nInitialStress = cObject->GetParameters().initialStress.NumberOfItems();
@@ -2929,7 +2943,7 @@ bool MainObjectSolidTetrahedron::CheckPreAssembleConsistency(const MainSystem& m
 	const Index nPressures = cObject->GetParameters().pressures.NumberOfItems();
 	for (Index face : pressureFaces)
 	{
-		if (face < 0 || face > 3)
+		if (face < 0 || face >= Solids::ElementInfo(nNodes).numberOfFaces)
 		{
 			errorString = "ObjectSolidTetrahedron: pressureFaces must contain local faces 0, 1, 2 or 3, but contains " + EXUstd::ToString(face);
 			return false;
@@ -2964,12 +2978,7 @@ bool MainObjectSolidTetrahedron::CheckPreAssembleConsistency(const MainSystem& m
 			return false;
 		}
 	}
-	Vector3D corners[4];
-	for (Index i = 0; i < 4; i++)
-	{
-		corners[i] = ((const CNodeODE2*)cObject->GetCNode(i))->GetPosition(ConfigurationType::Reference);
-	}
-	if ((corners[1] - corners[0]).CrossProduct(corners[2] - corners[0]) * (corners[3] - corners[0]) <= 0.)
+	if (!SolidCornersPositivelyOriented(nNodes, [cObject](Index i) { return ((const CNodeODE2*)cObject->GetCNode(i))->GetPosition(ConfigurationType::Reference); }))
 	{
 		errorString = "ObjectSolidTetrahedron: the corners are not positively oriented, (p1-p0) x (p2-p0) . (p3-p0) <= 0; the nodes must be in the order of Abaqus C3D4/C3D10";
 		return false;
@@ -3010,12 +3019,8 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 				return false;
 			}
 		}
-		Vector3D corners[4];
-		for (Index i = 0; i < 4; i++)
-		{
-			corners[i] = ((const CNodeODE2*)cObject->GetCNode(elements(e, i)))->GetPosition(ConfigurationType::Reference);
-		}
-		if ((corners[1] - corners[0]).CrossProduct(corners[2] - corners[0]) * (corners[3] - corners[0]) <= 0.)
+		if (!SolidCornersPositivelyOriented(elements.NumberOfColumns(), [cObject, &elements, e](Index i)
+			{ return ((const CNodeODE2*)cObject->GetCNode(elements(e, i)))->GetPosition(ConfigurationType::Reference); }))
 		{
 			errorString = "ObjectSolidFEM: the corners of element " + EXUstd::ToString(e) + " are not positively oriented, (p1-p0) x (p2-p0) . (p3-p0) <= 0; the nodes must be in the order of Abaqus C3D4/C3D10";
 			return false;
@@ -3029,7 +3034,7 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 		return false;
 	}
 	const Index points = cObject->GetParameters().numberOfIntegrationPoints;
-	if (!CheckSolidIntegrationPoints("ObjectSolidFEM", points, errorString)) { return false; }
+	if (!CheckSolidIntegrationPoints("ObjectSolidFEM", elements.NumberOfColumns(), points, errorString)) { return false; }
 	const Index nPointsUsed = SolidTetrahedron::NumberOfPoints(elements.NumberOfColumns(), points);
 	//the initial stress: one row of 6 values (Voigt) per integration point of the elements (#3597)
 	const Matrix& initialStress = cObject->GetParameters().initialStress;
@@ -3050,7 +3055,7 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 	}
 	for (Index k = 0; k < nFaces; k++)
 	{
-		if (!EXUstd::IndexIsInRange(pressureFaces(k, 0), 0, cObject->GetParameters().elementNodes.NumberOfRows()) || !EXUstd::IndexIsInRange(pressureFaces(k, 1), 0, 4))
+		if (!EXUstd::IndexIsInRange(pressureFaces(k, 0), 0, cObject->GetParameters().elementNodes.NumberOfRows()) || !EXUstd::IndexIsInRange(pressureFaces(k, 1), 0, Solids::ElementInfo(elements.NumberOfColumns()).numberOfFaces))
 		{
 			errorString = "ObjectSolidFEM: row " + EXUstd::ToString(k) + " of pressureFaces must be [element, face] with an element of elementNodes (0.."
 				+ EXUstd::ToString(cObject->GetParameters().elementNodes.NumberOfRows() - 1) + ") and a local face 0..3, but is ["
@@ -3138,7 +3143,7 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 	}
 	for (Index k = 0; k < nConvection; k++)
 	{
-		if (!EXUstd::IndexIsInRange(p.convectionFaces(k, 0), 0, nElements) || !EXUstd::IndexIsInRange(p.convectionFaces(k, 1), 0, 4))
+		if (!EXUstd::IndexIsInRange(p.convectionFaces(k, 0), 0, nElements) || !EXUstd::IndexIsInRange(p.convectionFaces(k, 1), 0, Solids::ElementInfo(elements.NumberOfColumns()).numberOfFaces))
 		{
 			errorString = "ObjectSolidFEM: row " + EXUstd::ToString(k) + " of convectionFaces must be [element, face] with an element of elementNodes (0.."
 				+ EXUstd::ToString(nElements - 1) + ") and a local face 0..3, but is [" + EXUstd::ToString(p.convectionFaces(k, 0)) + ", "

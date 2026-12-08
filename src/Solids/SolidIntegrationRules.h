@@ -89,9 +89,23 @@ namespace Solids
 		case SolidElementType::Tet10:
 			return TetrahedronRule(numberOfPoints);
 		default:
-			CHECKandTHROWstring("solid elements: no integration rule for this element type", ExudynInternalError);
+			CHECKandTHROWstring(("solid elements: no integration rule for the element type " + STDstring(ElementInfo(nNodes).name)).c_str(), ExudynNotImplementedError);
 		}
 		return Rule();
+	}
+
+	//! the rule of the mass and of the distributed loads of the type of nNodes nodes, computed once per type; static,
+	//! whose initialization is thread-safe
+	inline const Rule& MassRule(Index nNodes)
+	{
+		static const std::vector<Rule> rules = []()
+		{
+			std::vector<Rule> list;
+			for (Index k = 0; k < numberOfBuiltTypes; k++) { list.push_back(IntegrationRule(builtTypes[k]->numberOfNodes, builtTypes[k]->massPoints)); }
+			return list;
+		}();
+		ElementInfo(nNodes); //raises for a type not built
+		return rules[TypeIndex(nNodes)];
 	}
 
 	//! the number of integration points of the forces: the parameter, or 0 for the default of the type, 1 (TET4) or 4

@@ -26,9 +26,9 @@
 
 namespace Solids
 {
-	static constexpr Index maxNodes = 10;		//!< TET10
-	static constexpr Index maxCoordinates = 30;	//!< 3 per node
-	static constexpr Index maxPoints = 5;		//!< the most integration points of the forces
+	static constexpr Index maxNodes = typeMaxNodes;		//!< the most nodes of a type, Hex20
+	static constexpr Index maxCoordinates = 3 * maxNodes;	//!< 3 per node
+	static constexpr Index maxPoints = 27;				//!< the most integration points of the forces, 3 x 3 x 3 of the hexahedra
 	typedef ConstSizeMatrix<maxCoordinates * maxCoordinates> ElementMatrix;
 	typedef ConstSizeVector<maxCoordinates> ElementVector;
 
@@ -176,7 +176,7 @@ namespace Solids
 	//! the reference gradients dN/dX of the shape functions at natural coordinates p and det J0, of the reference positions X
 	inline Real ReferenceGradients(Index nNodes, const Vector3D& p, const ElementVector& X, Real* N, Real gradients[][3])
 	{
-		Real dN[10][3];
+		Real dN[maxNodes][3];
 		ShapeFunctions(nNodes, p, N, dN);
 		Matrix3D J0(3, 3, 0.); //J0(a, b) = dX_a/dxi_b
 		for (Index i = 0; i < nNodes; i++)
@@ -187,7 +187,12 @@ namespace Solids
 			}
 		}
 		const Real det = J0.GetDeterminant();
-		CHECKandTHROW(det > 0., "solid tetrahedra: the reference configuration is inverted or degenerate at an integration point; the nodes must be in the order of Abaqus C3D4/C3D10, the corners positively oriented", ExudynModelError);
+		if (det <= 0.)
+		{
+			const SolidElementInfo& info = ElementInfo(nNodes);
+			CHECKandTHROWstring(("solid element " + STDstring(info.name) + ": the reference configuration is inverted or degenerate at an integration point; the nodes must be in the order of Abaqus "
+				+ STDstring(info.abaqusName) + ", the corners positively oriented").c_str(), ExudynModelError);
+		}
 		const Matrix3D inverse = J0.GetInverse();
 		for (Index i = 0; i < nNodes; i++)
 		{
@@ -201,7 +206,7 @@ namespace Solids
 	}
 
 	//! the matrix B (6 x 3n) of the variation of the Green-Lagrange strain, engineering shear, for the deformation gradient F
-	inline void StrainOperator(Index nNodes, const Real* gradients, const Matrix3D& F, Real B[6][30])
+	inline void StrainOperator(Index nNodes, const Real* gradients, const Matrix3D& F, Real B[6][maxCoordinates])
 	{
 		for (Index i = 0; i < nNodes; i++)
 		{
@@ -253,10 +258,10 @@ namespace Solids
 		Real* gradients, Real* weights, Real* nodalMass, Real* massIntegrals, Real& volume)
 	{
 		const Rule rule = IntegrationRule(nNodes, nPoints);
-		Real N[10];
+		Real N[maxNodes];
 		for (size_t g = 0; g < rule.points.size(); g++)
 		{
-			Real grad[10][3];
+			Real grad[maxNodes][3];
 			weights[g] = rule.weights[g] * ReferenceGradients(nNodes, rule.points[g], X, N, grad);
 			for (Index i = 0; i < nNodes; i++) { for (Index b = 0; b < 3; b++) { gradients[(g * nNodes + i) * 3 + b] = grad[i][b]; } }
 		}
@@ -267,7 +272,7 @@ namespace Solids
 		volume = 0.;
 		for (size_t g = 0; g < massRule.points.size(); g++)
 		{
-			Real grad[10][3];
+			Real grad[maxNodes][3];
 			const Real w = massRule.weights[g] * ReferenceGradients(nNodes, massRule.points[g], X, N, grad);
 			volume += w;
 			for (Index i = 0; i < nNodes; i++)
@@ -499,15 +504,15 @@ namespace Solids
 			jacobianV.SetNumberOfRowsAndColumns(n, n);
 			jacobianV.SetAll(0.);
 		}
-		Real B[6][30], Bdot[6][30];
+		Real B[6][maxCoordinates], Bdot[6][maxCoordinates];
 		//mean dilatation (#3544): the law without its volumetric part at the points, the volume and its derivatives
 		const bool dilatation = meanDilatation && !linear;
 		CMaterial isochoricMaterial(material);
 		if (dilatation) { CheckMeanDilatation(material, temperatures); isochoricMaterial.bulkModulus = 0.; }
 		const CMaterial& pointMaterial = dilatation ? isochoricMaterial : material;
 		Real referenceVolume = 0., volume = 0.;
-		Real volume_q[30]; //dv/dq
-		Real volume_qq[30][30]; //d^2 v/dq^2, only with the Jacobian
+		Real volume_q[maxCoordinates]; //dv/dq
+		Real volume_qq[maxCoordinates][maxCoordinates]; //d^2 v/dq^2, only with the Jacobian
 		if (dilatation)
 		{
 			for (Index c = 0; c < n; c++) { volume_q[c] = 0.; }
@@ -595,7 +600,7 @@ namespace Solids
 			{
 				const Real J = F.GetDeterminant();
 				const Matrix3D FinvT = F.GetInverse().GetTransposed();
-				Real h[10][3];
+				Real h[maxNodes][3];
 				for (Index i = 0; i < nNodes; i++)
 				{
 					for (Index a = 0; a < 3; a++)
@@ -634,7 +639,7 @@ namespace Solids
 			if (!computeJacobian) { continue; }
 
 			//the material part B^T D B, the damping part beta B^T D0 B by the velocities
-			Real DB[6][30], D0B[6][30];
+			Real DB[6][maxCoordinates], D0B[6][maxCoordinates];
 			for (Index I = 0; I < 6; I++)
 			{
 				for (Index c = 0; c < n; c++)
@@ -832,7 +837,7 @@ namespace Solids
 	//! the deformation gradient at natural coordinates p, of the reference positions X and the nodal displacements u
 	inline Matrix3D DeformationGradient(Index nNodes, const Vector3D& p, const ElementVector& X, const ElementVector& u)
 	{
-		Real N[10], grad[10][3];
+		Real N[maxNodes], grad[maxNodes][3];
 		ReferenceGradients(nNodes, p, X, N, grad);
 		Matrix3D F(EXUmath::unitMatrix3D);
 		for (Index i = 0; i < nNodes; i++)
@@ -922,7 +927,7 @@ namespace Solids
 		Real theta = 1.; //the thermal stretch at p
 		if (temperatures != nullptr)
 		{
-			Real N[10], dN[10][3];
+			Real N[maxNodes], dN[maxNodes][3];
 			ShapeFunctions(nNodes, p, N, dN);
 			Real temperature = 0.;
 			for (Index i = 0; i < nNodes; i++) { temperature += N[i] * temperatures[i]; }
@@ -941,7 +946,7 @@ namespace Solids
 		else if (userLaw) //the stress at the strain rate 0 (#3688)
 		{
 			E = linear ? 0.5 * (H + H.GetTransposed()) : 0.5 * (F.GetTransposed() * F - EXUmath::unitMatrix3D);
-			Real N[10], dN[10][3];
+			Real N[maxNodes], dN[maxNodes][3];
 			ShapeFunctions(nNodes, p, N, dN);
 			Vector3D Xp(0.);
 			for (Index i = 0; i < nNodes; i++) { for (Index a = 0; a < 3; a++) { Xp[a] += N[i] * X[3 * i + a]; } }
@@ -1044,7 +1049,7 @@ namespace Solids
 			const Vector3D& p = rule.points[g];
 			if (variableType == OutputVariableType::Position || variableType == OutputVariableType::Displacement)
 			{
-				Real N[10], dN[10][3];
+				Real N[maxNodes], dN[maxNodes][3];
 				ShapeFunctions(nNodes, p, N, dN);
 				for (Index a = 0; a < 3; a++)
 				{
@@ -1090,9 +1095,10 @@ namespace Solids
 	//! the volume), so that a uniform field has the same share at every point of the element; of the reference positions X
 	inline void LumpedVolumes(Index nNodes, const ElementVector& X, Real* volumes)
 	{
-		Real gradients[maxNodes * 3], weights[1], nodalVolume[maxNodes * maxNodes], integrals[maxNodes];
+		const Index nPoints = ElementInfo(nNodes).defaultPoints; //the forces are not used
+		Real gradients[maxPoints * maxNodes * 3], weights[maxPoints], nodalVolume[maxNodes * maxNodes], integrals[maxNodes];
 		Real volume;
-		ReferenceData(nNodes, X, 1, 1., true, gradients, weights, nodalVolume, integrals, volume);
+		ReferenceData(nNodes, X, nPoints, 1., true, gradients, weights, nodalVolume, integrals, volume);
 		for (Index i = 0; i < nNodes; i++) { volumes[i] = nodalVolume[i * nNodes + i]; }
 	}
 
@@ -1104,13 +1110,12 @@ namespace Solids
 	inline void AddDistributedLoad(Index nNodes, const ElementVector& X, const ElementVector& u, const ElementVector& v, Real density,
 		const TField& field, Real* Q, ElementMatrix* jacobianX, ElementMatrix* jacobianV)
 	{
-		static const Rule rule4 = IntegrationRule(4, tet4Info.massPoints), rule14 = IntegrationRule(10, tet10Info.massPoints); //thread-safe initialization
-		const Rule& rule = nNodes == 4 ? rule4 : rule14;
+		const Rule& rule = MassRule(nNodes);
 		const bool jacobian = jacobianX != nullptr;
 		for (size_t g = 0; g < rule.points.size(); g++)
 		{
-			Real N[10];
-			Real grad[10][3];
+			Real N[maxNodes];
+			Real grad[maxNodes][3];
 			const Real w = rule.weights[g] * ReferenceGradients(nNodes, rule.points[g], X, N, grad);
 			Vector3D Xg(0.), xg(0.), vg(0.);
 			for (Index i = 0; i < nNodes; i++)

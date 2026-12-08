@@ -11,7 +11,7 @@ heat equation of the mesh, the decisions and the measurements. For whoever chang
 | file | contents |
 |---|---|
 | `src/Solids/SolidKernel.h` | namespace `Solids` (alias `SolidTetrahedron`): reference data, the element forces and their analytic Jacobian, the numerical Jacobian, the strain energy, J2 plasticity and Maxwell branches, the outputs, heat conduction, the distributed loads; includes the four headers below |
-| `src/Solids/SolidElementTypes.h` | `SolidElementType` and per type a `SolidElementInfo` (`ElementInfo(nNodes)`): the natural coordinates of the nodes, the faces S1, S2, ..., the default point counts of the forces and of the mass, the allowed point counts, whether plasticity and history are allowed; filled for TET4 and TET10 |
+| `src/Solids/SolidElementTypes.h` | `SolidElementType` and per type a `SolidElementInfo` (`ElementInfo(nNodes)`, raising for a type not built): the natural coordinates of the nodes, the four corners of the orientation, the faces S1, S2, ..., the default point counts of the forces and of the mass, the allowed point counts, whether plasticity and history are allowed; the sizes `typeMaxNodes = 20`, `typeMaxFaceNodes = 8`, from which the kernel takes `maxNodes`, `maxCoordinates = 60`, `maxPoints = 27` and its local arrays; the built types in `builtTypes` |
 | `src/Solids/SolidShapeFunctions.h` | the shape functions, the natural coordinates of the nodes, the shape functions at the integration points |
 | `src/Solids/SolidIntegrationRules.h` | the integration rules, keyed by the type (its number of nodes) and the number of points; the default number of points |
 | `src/Solids/SolidFaces.h` | the face nodes and shape functions, the face mass matrix, the forces of a pressure and their stiffness |

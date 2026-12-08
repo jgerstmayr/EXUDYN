@@ -300,7 +300,7 @@ void CObjectSolidTetrahedron::ComputeDistributedLoadJacobian(const DistributedLo
 void CObjectSolidTetrahedron::ShapeFunctions(const Vector3D& localPosition, ConstSizeVector<maxNodes>& shapeFunctions) const
 {
 	const Index nNodes = parameters.nodeNumbers.NumberOfItems();
-	Real N[10], dN[10][3];
+	Real N[maxNodes], dN[maxNodes][3];
 	SolidTetrahedron::ShapeFunctions(nNodes, localPosition, N, dN);
 	shapeFunctions.SetNumberOfItems(nNodes);
 	for (Index i = 0; i < nNodes; i++) { shapeFunctions[i] = N[i]; }
@@ -423,7 +423,7 @@ void CObjectSolidTetrahedron::GetOutputVariableBody(OutputVariableType variableT
 		if (const Real* T = NodalTemperatures())
 		{
 			const Index nNodes = parameters.nodeNumbers.NumberOfItems();
-			Real N[10], dN[10][3];
+			Real N[maxNodes], dN[maxNodes][3];
 			SolidTetrahedron::ShapeFunctions(nNodes, localPosition, N, dN);
 			temperature = 0.;
 			for (Index i = 0; i < nNodes; i++) { temperature += N[i] * T[i]; }
