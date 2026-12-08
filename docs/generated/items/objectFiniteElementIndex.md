@@ -15,4 +15,5 @@ ObjectBeamGeometricallyExact2D
 ObjectBeamGeometricallyExact
 ObjectANCFThinPlate
 ObjectSolidTetrahedron
+ObjectSolidElement
 ```

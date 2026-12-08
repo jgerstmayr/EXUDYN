@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  07:56:58 (last modified)
+* @date         2026-12-08  22:55:48 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -174,7 +174,7 @@ public: // AUTO:
             {"minimumImpactVelocity", 12}, {"name", 0}, {"nodeNumber", 2}, {"restitutionCoefficient", 11},
             {"segmentHysteresis", 5}, {"sphereRadius", 3},
         };
-        static const ParameterIDTable table = {67, "ObjectContactSphereCurve", 19, 16, 19, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {68, "ObjectContactSphereCurve", 19, 16, 19, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 

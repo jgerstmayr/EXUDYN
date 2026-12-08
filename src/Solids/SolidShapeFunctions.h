@@ -50,11 +50,27 @@ namespace Solids
 		}
 	}
 
+	//! the trilinear shape functions N_i = (1 + xi_i xi)(1 + eta_i eta)(1 + zeta_i zeta)/8 of HEX8 (Abaqus C3D8) and their
+	//! derivatives at natural coordinates p, (xi_i, eta_i, zeta_i) the natural coordinates of node i
+	inline void HexahedronShapeFunctions(const Vector3D& p, Real* N, Real dN[][3])
+	{
+		for (Index i = 0; i < 8; i++)
+		{
+			const Real* c = hex8Info.nodes[i];
+			const Real a = 1. + c[0] * p[0], b = 1. + c[1] * p[1], d = 1. + c[2] * p[2];
+			N[i] = 0.125 * a * b * d;
+			dN[i][0] = 0.125 * c[0] * b * d;
+			dN[i][1] = 0.125 * a * c[1] * d;
+			dN[i][2] = 0.125 * a * b * c[2];
+		}
+	}
+
 	//! the shape functions N and their derivatives dN/d(xi, eta, zeta) at natural coordinates p of an element of nNodes
 	//! nodes, in the node order of Abaqus; N and dN with at least nNodes rows
 	inline void ShapeFunctions(Index nNodes, const Vector3D& p, Real* N, Real dN[][3])
 	{
 		if (nNodes == 4 || nNodes == 10) { TetrahedronShapeFunctions(nNodes, p, N, dN); return; }
+		if (nNodes == 8) { HexahedronShapeFunctions(p, N, dN); return; }
 		CHECKandTHROWstring(("solid elements: no shape functions for the element type " + STDstring(ElementInfo(nNodes).name)).c_str(), ExudynNotImplementedError);
 	}
 

@@ -73,8 +73,15 @@ namespace Solids
 		4, { 6, 6, 6, 6 }, { {0, 2, 1, 6, 5, 4}, {0, 1, 3, 4, 8, 7}, {1, 2, 3, 5, 9, 8}, {0, 3, 2, 7, 9, 6} },
 		4, 14, 3, { 1, 4, 5 }, true, true };
 
+	//! HEX8, Abaqus C3D8: trilinear on [-1, 1]^3; the corners of the face zeta = -1 counterclockwise about the zeta-axis,
+	//! then those of zeta = 1; the faces S1 (zeta = -1), S2 (zeta = 1), S3 (eta = -1), S4 (xi = 1), S5 (eta = 1), S6 (xi = -1)
+	inline constexpr SolidElementInfo hex8Info = { SolidElementType::Hex8, "Hex8", "C3D8", 8, 8, { 0, 1, 3, 4 },
+		{ {-1., -1., -1.}, {1., -1., -1.}, {1., 1., -1.}, {-1., 1., -1.}, {-1., -1., 1.}, {1., -1., 1.}, {1., 1., 1.}, {-1., 1., 1.} },
+		6, { 4, 4, 4, 4, 4, 4 }, { {0, 3, 2, 1}, {4, 5, 6, 7}, {0, 1, 5, 4}, {1, 2, 6, 5}, {2, 3, 7, 6}, {3, 0, 4, 7} },
+		8, 27, 2, { 8, 27 }, false, false };
+
 	//! the types built, in the order of their index in the tables of the shape functions and rules
-	inline constexpr const SolidElementInfo* builtTypes[] = { &tet4Info, &tet10Info };
+	inline constexpr const SolidElementInfo* builtTypes[] = { &tet4Info, &tet10Info, &hex8Info };
 	static constexpr Index numberOfBuiltTypes = sizeof(builtTypes) / sizeof(builtTypes[0]);
 
 	//! the index of the type of nNodes nodes in builtTypes, -1 if no type built has nNodes nodes
@@ -92,10 +99,10 @@ namespace Solids
 		if (nNodes == 10) { return tet10Info; }
 		const Index k = TypeIndex(nNodes);
 		if (k >= 0) { return *builtTypes[k]; }
-		if (nNodes == 5 || nNodes == 6 || nNodes == 8 || nNodes == 15 || nNodes == 20)
+		if (nNodes == 5 || nNodes == 6 || nNodes == 15 || nNodes == 20)
 		{
 			CHECKandTHROWstring(("solid elements: the element type of " + EXUstd::ToString(nNodes)
-				+ " nodes (Pyramid5, Wedge6, Hex8, Wedge15, Hex20) is not available yet").c_str(), ExudynNotImplementedError);
+				+ " nodes (Pyramid5, Wedge6, Wedge15, Hex20) is not available yet").c_str(), ExudynNotImplementedError);
 		}
 		CHECKandTHROWstring(("solid elements: no element type has " + EXUstd::ToString(nNodes)
 			+ " nodes; the types have 4 (Tet4), 5 (Pyramid5), 6 (Wedge6), 8 (Hex8), 10 (Tet10), 15 (Wedge15) or 20 (Hex20)").c_str(), ExudynValueError);

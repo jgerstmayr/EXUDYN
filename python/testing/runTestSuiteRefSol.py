@@ -249,6 +249,7 @@ def TestExamplesReferenceSolution():
         'solidFEMMassStiffnessTest.py':1.9044362627442486, #2026-11-29: the eigenfrequencies of block meshes, NGsolve only where installed (#3784), before 0.7017871358408011; 2026-11-29: shorter (#3798), before 0.6395952648805404; new 2026-11-25: FEMinterface.ComputeMassAndStiffnessMatrices against NGsolve, Tet4 and Tet10 of two materials, eigenfrequencies and HCB modes (#3729)
         'NGsolveTetrahedraImportTest.py':0, #new 2026-11-16: ImportMeshFromNGsolve stores Tet4/Tet10 in the C3D4/C3D10 order, element sets per material, failed checks (#3528)
         'solidTetrahedronTest.py':0, #new 2026-11-16: ObjectSolidTetrahedron TET4/TET10, patch test, Jacobians, mass, view, free and falling cube; failed checks (#3453)
+        'solidElementHex8Test.py':0.10748986556621139, #new 2026-12-08: ObjectSolidElement HEX8, patch test on distorted elements, rigid rotation, Jacobians, mass, history refused; failed checks plus the bending eigenfrequency against TET4 and TET10
         'solidFEMTest.py':0, #new 2026-11-16: ObjectSolidFEM on the Abaqus blocks: against single elements, Abaqus matrices, threads, gravity, view, explicit; failed checks (#3531)
         'solidThermalExpansionTest.py':0, #new 2026-11-16: LawThermalExpansion and the nodal temperatures of the solid tetrahedra: free and clamped cube, bent bar, Jacobians; failed checks (#3533)
         'solidHeatEquationTest.py':0, #new 2026-12-05: the heat equation of ObjectSolidFEM: transient and steady conduction, heat source, convection, thermal expansion by the computed temperature, Jacobians, threads; failed checks (#3916)
@@ -623,6 +624,7 @@ def SerialTests():
         'gmshImportTest.py': 'the dense eigenfrequencies of the imported mesh, through the linear algebra of numpy',
         'matrixMarketImportTest.py': 'the eigenfrequencies of the read matrices, through the linear algebra of numpy',
         'ansysArchiveImportTest.py': 'the dense eigenfrequencies of the imported mesh, through the linear algebra of numpy',
+        'solidElementHex8Test.py': 'the bending eigenfrequency of HEX8, through the linear algebra of numpy',
         }
 
 
@@ -850,6 +852,7 @@ def MiniExamplesReferenceSolution():
         'ObjectBeamGeometricallyExact.py':-0.33812496093079464,
         'ObjectANCFThinPlate.py':-0.06986346700419381, #2026-10-13: the clamping joints act on the symmetric basis of the slopes (#2228), before -0.06987478663348738; 2026-10-05: material curvature measure, Gauss 5x5 (#2857); before -0.06987553667440825
         'ObjectSolidTetrahedron.py':0.0022812709519621777, #new 2026-11-16: one TET4 of a material item, statically loaded (#3453)
+        'ObjectSolidElement.py':0.00047585077157430433, #new 2026-12-08: one HEX8 of a material item, statically loaded
         'ObjectSolidFEM.py':-0.005084353867814584, #new 2026-11-16: a cube of six TET4 as a mesh of a material item, under gravity, static (#3531)
         'ObjectALEANCFCable2D.py':0.2500092945807542,
         'ObjectJointALEMoving2D.py':0.7249978132591198,

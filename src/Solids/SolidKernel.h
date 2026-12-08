@@ -32,6 +32,23 @@ namespace Solids
 	typedef ConstSizeMatrix<maxCoordinates * maxCoordinates> ElementMatrix;
 	typedef ConstSizeVector<maxCoordinates> ElementVector;
 
+	//! the reference data of a single element (ObjectSolidTetrahedron, ObjectSolidElement), computed by its PreCompute:
+	//! per integration point of the forces and node the reference gradient of the shape function, per point its weight
+	//! times det J0, the nodal mass matrix (nodes x nodes, row by row; the mass matrix is nodalMass times the unit
+	//! matrix), int rho N_i dV, the reference volume
+	struct SingleElementData
+	{
+		bool precomputed = false;
+		Index precomputedMaterial = -1; //!< the material and its change counter of the data (#3522)
+		Index precomputedCounter = -1;
+		Index numberOfPoints = 0; //!< the integration points of the forces
+		std::vector<Real> gradients;
+		std::vector<Real> weights;
+		std::vector<Real> nodalMass;
+		std::vector<Real> massIntegrals;
+		Real volume = 0.;
+	};
+
 	//! the thermal stretch 1 + alpha_T (T - T0) of the material at the temperature T; 1 without thermal expansion (#3533)
 	inline Real ThermalStretch(const CMaterial& material, Real temperature)
 	{

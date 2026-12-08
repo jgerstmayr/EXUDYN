@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  23:40:38 (last modified)
+* @date         2026-12-08  22:55:48 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -149,7 +149,7 @@ public: // AUTO:
             {"useAlternativeApproach", 6, "MarkerSuperElementRigid: the parameter useAlternativeApproach is deprecated since 1.13.796 and removed in 2031; use rotationMode"},
             {"weightingFactors", 5},
         };
-        static const ParameterIDTable table = {108, "MarkerSuperElementRigid", 10, 8, 11, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {109, "MarkerSuperElementRigid", 10, 8, 11, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 

@@ -495,6 +495,17 @@ bool MainObjectSolidTetrahedronIsRegistered = ClassFactoryItemsSystemData<MainOb
 		return object;
 	});
 
+bool MainObjectSolidElementIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("SolidElement", [](CSystemData* cSystemData)
+	{ //AUTO: 
+		CObject* cObject = new CObjectSolidElement();
+		cObject->SetCSystemData(cSystemData);
+		MainObject* object = new MainObjectSolidElement(); //new main object
+		object->SetCObject(cObject);
+		VisualizationObjectSolidElement* vObject = new VisualizationObjectSolidElement();
+		object->SetVisualizationObject(vObject);
+		return object;
+	});
+
 bool MainObjectSolidFEMIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("SolidFEM", [](CSystemData* cSystemData)
 	{ //AUTO: 
 		CObject* cObject = new CObjectSolidFEM();

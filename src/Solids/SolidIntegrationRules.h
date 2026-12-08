@@ -79,6 +79,30 @@ namespace Solids
 		return rule;
 	}
 
+	//! the Gauss rule of n x n x n points on [-1, 1]^3 of the hexahedra, xi running fastest; 8 points (n = 2) for the
+	//! forces, exact for the trilinear stiffness of a parallelepiped, or 27 (n = 3) for the forces and the mass
+	inline Rule HexahedronRule(Index numberOfPoints)
+	{
+		const Index n = (numberOfPoints == 8) ? 2 : ((numberOfPoints == 27) ? 3 : 0);
+		CHECKandTHROW(n != 0, ("solid hexahedra: numberOfIntegrationPoints must be 0, 8 or 27, but received "
+			+ EXUstd::ToString(numberOfPoints)).c_str(), ExudynValueError);
+		ConstSizeVector<EXUmath::maxIntegrationPoints> x, w;
+		EXUmath::SetGaussIntegrationRule(2 * n - 1, x, w);
+		Rule rule;
+		for (Index c = 0; c < n; c++)
+		{
+			for (Index b = 0; b < n; b++)
+			{
+				for (Index a = 0; a < n; a++)
+				{
+					rule.points.push_back(Vector3D({ x[a], x[b], x[c] }));
+					rule.weights.push_back(w[a] * w[b] * w[c]);
+				}
+			}
+		}
+		return rule;
+	}
+
 	//! the rule of numberOfPoints points of an element of nNodes nodes: of the forces (the point counts of the type) or of
 	//! the mass (its massPoints)
 	inline Rule IntegrationRule(Index nNodes, Index numberOfPoints)
@@ -88,6 +112,8 @@ namespace Solids
 		case SolidElementType::Tet4:
 		case SolidElementType::Tet10:
 			return TetrahedronRule(numberOfPoints);
+		case SolidElementType::Hex8:
+			return HexahedronRule(numberOfPoints);
 		default:
 			CHECKandTHROWstring(("solid elements: no integration rule for the element type " + STDstring(ElementInfo(nNodes).name)).c_str(), ExudynNotImplementedError);
 		}

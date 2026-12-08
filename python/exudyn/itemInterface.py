@@ -97,18 +97,18 @@ __all__ = [
     'ObjectANCFBeam', 'ANCFBeam', 'VANCFBeam', 'VObjectBeamGeometricallyExact2D',
     'ObjectBeamGeometricallyExact2D', 'Beam2D', 'VBeam2D', 'VObjectBeamGeometricallyExact',
     'ObjectBeamGeometricallyExact', 'Beam3D', 'VBeam3D', 'VObjectANCFThinPlate',
-    'ObjectANCFThinPlate', 'VObjectSolidTetrahedron', 'ObjectSolidTetrahedron', 'VObjectSolidFEM',
-    'ObjectSolidFEM', 'VObjectConnectorSpringDamper', 'ObjectConnectorSpringDamper', 'SpringDamper',
-    'VSpringDamper', 'VObjectConnectorCartesianSpringDamper',
-    'ObjectConnectorCartesianSpringDamper', 'CartesianSpringDamper', 'VCartesianSpringDamper',
-    'VObjectConnectorRigidBodySpringDamper', 'ObjectConnectorRigidBodySpringDamper',
-    'RigidBodySpringDamper', 'VRigidBodySpringDamper', 'VObjectConnectorInterfaceSpringDamper',
-    'ObjectConnectorInterfaceSpringDamper', 'VObjectJointInterface', 'ObjectJointInterface',
-    'VObjectConnectorLinearSpringDamper', 'ObjectConnectorLinearSpringDamper', 'LinearSpringDamper',
-    'VLinearSpringDamper', 'VObjectConnectorTorsionalSpringDamper',
-    'ObjectConnectorTorsionalSpringDamper', 'TorsionalSpringDamper', 'VTorsionalSpringDamper',
-    'VObjectConnectorCoordinateSpringDamper', 'ObjectConnectorCoordinateSpringDamper',
-    'CoordinateSpringDamper', 'VCoordinateSpringDamper',
+    'ObjectANCFThinPlate', 'VObjectSolidTetrahedron', 'ObjectSolidTetrahedron',
+    'VObjectSolidElement', 'ObjectSolidElement', 'VObjectSolidFEM', 'ObjectSolidFEM',
+    'VObjectConnectorSpringDamper', 'ObjectConnectorSpringDamper', 'SpringDamper', 'VSpringDamper',
+    'VObjectConnectorCartesianSpringDamper', 'ObjectConnectorCartesianSpringDamper',
+    'CartesianSpringDamper', 'VCartesianSpringDamper', 'VObjectConnectorRigidBodySpringDamper',
+    'ObjectConnectorRigidBodySpringDamper', 'RigidBodySpringDamper', 'VRigidBodySpringDamper',
+    'VObjectConnectorInterfaceSpringDamper', 'ObjectConnectorInterfaceSpringDamper',
+    'VObjectJointInterface', 'ObjectJointInterface', 'VObjectConnectorLinearSpringDamper',
+    'ObjectConnectorLinearSpringDamper', 'LinearSpringDamper', 'VLinearSpringDamper',
+    'VObjectConnectorTorsionalSpringDamper', 'ObjectConnectorTorsionalSpringDamper',
+    'TorsionalSpringDamper', 'VTorsionalSpringDamper', 'VObjectConnectorCoordinateSpringDamper',
+    'ObjectConnectorCoordinateSpringDamper', 'CoordinateSpringDamper', 'VCoordinateSpringDamper',
     'VObjectConnectorCoordinateSpringDamperExt', 'ObjectConnectorCoordinateSpringDamperExt',
     'CoordinateSpringDamperExt', 'VCoordinateSpringDamperExt', 'VObjectConnectorGravity',
     'ObjectConnectorGravity', 'ConnectorGravity', 'VConnectorGravity',
@@ -6192,6 +6192,97 @@ class ObjectSolidTetrahedron:
     def __repr__(self):
         return str(dict(self))
 
+class VObjectSolidElement:
+    """Visualization data for ObjectSolidElement.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+        color: RGBA color of the object; if R==-1, use default color; type: [float,float,float,float]
+
+    """
+    def __init__(self, show = True, color = [-1.,-1.,-1.,-1.]):
+        self.show = show
+        self.color = np.array(color)
+
+    def __iter__(self):
+        yield 'show', self.show
+        yield 'color', self.color
+
+    def __repr__(self):
+        return str(dict(self))
+
+class ObjectSolidElement:
+    r"""A solid finite element of the types beyond the tetrahedra, total Lagrangian, geometrically nonlinear, of a material item, on nodes of type NodePoint in the node order of Abaqus: the trilinear hexahedron with 8 nodes (Hex8, C3D8).
+    
+    Args:
+        name: objects's unique name; type: str
+
+        nodeNumbers: the NodePoint node numbers in the node order of Abaqus; their number gives the element type: 8 for the trilinear hexahedron (Hex8, C3D8); type: ArrayNodeIndex
+
+        materialNumber: the material item, with a solid law and without a history; its density, solid law and damping are used; type: MaterialIndex
+
+        numberOfIntegrationPoints: the points of the integration of the forces: 0 the default, 8 (:math:`2 \times 2 \times 2`) for Hex8; or 8 or 27 (:math:`3 \times 3 \times 3`)
+
+        lumpedMass: True: a diagonal mass matrix, the diagonal of the consistent one scaled to the mass of the element, for explicit integration; False: the consistent mass matrix; type: bool
+
+        linearKinematics: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element; type: bool
+
+        meanDilatation: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics; type: bool
+
+        numericalJacobian: True: the Jacobian of the element by central differences of its forces, a check of the analytic one; type: bool
+
+        temperature: [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain; type: array_like
+
+        initialStress: [SI:Pa] the initial stress :math:`\Sm_0` at the integration points, 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, point after point, added to the stress of the law; empty: none; type: array_like
+
+        activeElement: flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh; type: bool
+
+        visualization: visualization data, see VObjectSolidElement
+
+    Notes:
+        Object has/provides the following types: ``Body``, ``MultiNoded``
+
+        Requested Node type: ``Position``
+
+    """
+    class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
+        (name, nodeNumbers, materialNumber, numberOfIntegrationPoints, lumpedMass, linearKinematics,
+         meanDilatation, numericalJacobian, temperature, initialStress, activeElement, Vshow, Vcolor,) = range(40960, 40973)
+
+    def __init__(self, name = '', nodeNumbers = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], initialStress = [], activeElement = True, visualization = None):
+        self.name = name
+        self.nodeNumbers = copy.copy(nodeNumbers)
+        self.materialNumber = materialNumber
+        self.numberOfIntegrationPoints = numberOfIntegrationPoints
+        self.lumpedMass = lumpedMass
+        self.linearKinematics = linearKinematics
+        self.meanDilatation = meanDilatation
+        self.numericalJacobian = numericalJacobian
+        self.temperature = CheckForValidNumpyArray(temperature)
+        self.initialStress = CheckForValidNumpyArray(initialStress)
+        self.activeElement = activeElement
+        self.visualization = _ItemVisualization(visualization, VObjectSolidElement)
+
+    def __iter__(self):
+        yield 'objectType', 'SolidElement'
+        yield 'name', self.name
+        yield 'nodeNumbers', self.nodeNumbers
+        yield 'materialNumber', self.materialNumber
+        yield 'numberOfIntegrationPoints', self.numberOfIntegrationPoints
+        yield 'lumpedMass', self.lumpedMass
+        yield 'linearKinematics', self.linearKinematics
+        yield 'meanDilatation', self.meanDilatation
+        yield 'numericalJacobian', self.numericalJacobian
+        yield 'temperature', self.temperature
+        yield 'initialStress', self.initialStress
+        yield 'activeElement', self.activeElement
+        yield 'Vshow', dict(self.visualization)["show"]
+        yield 'Vcolor', dict(self.visualization)["color"]
+
+    def __repr__(self):
+        return str(dict(self))
+
 class VObjectSolidFEM:
     """Visualization data for ObjectSolidFEM.
     
@@ -6277,7 +6368,7 @@ class ObjectSolidFEM:
          linearKinematics, meanDilatation, numericalJacobian, temperature, initialStress, pressureFaces,
          pressures, followerPressure, elementsPerTask, temperatureNodeNumber, heatSource, convectionFaces,
          convectionCoefficients, ambientTemperatures, dataNodeNumbers, Vshow, Vcolor, VtriangleMesh,
-         VshowNodes,) = range(40960, 40985)
+         VshowNodes,) = range(41984, 42009)
 
     def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], initialStress = [], pressureFaces = [], pressures = [], followerPressure = True, elementsPerTask = 64, temperatureNodeNumber = exudyn.InvalidIndex(), heatSource = [], convectionFaces = [], convectionCoefficients = [], ambientTemperatures = [], dataNodeNumbers = [], visualization = None):
         self.name = name
@@ -6390,7 +6481,7 @@ class ObjectConnectorSpringDamper:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, referenceLength, stiffness, damping, force, velocityOffset, activeConnector,
-         springForceUserFunction, Vshow, VdrawSize, Vcolor,) = range(41984, 41996)
+         springForceUserFunction, Vshow, VdrawSize, Vcolor,) = range(43008, 43020)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], referenceLength = 0., stiffness = 0., damping = 0., force = 0., velocityOffset = 0., activeConnector = True, springForceUserFunction: Union[ObjectConnectorSpringDamperSpringForceUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -6480,7 +6571,7 @@ class ObjectConnectorCartesianSpringDamper:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, stiffness, damping, offset, velocityOffset, springForceUserFunction,
-         activeConnector, Vshow, VdrawSize, Vcolor,) = range(43008, 43019)
+         activeConnector, Vshow, VdrawSize, Vcolor,) = range(44032, 44043)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], stiffness = [0.,0.,0.], damping = [0.,0.,0.], offset = [0.,0.,0.], velocityOffset = [0.,0.,0.], springForceUserFunction: Union[ObjectConnectorCartesianSpringDamperSpringForceUserFunction, int] = 0, activeConnector = True, visualization = None):
         self.name = name
@@ -6585,7 +6676,7 @@ class ObjectConnectorRigidBodySpringDamper:
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, nodeNumber, stiffness, damping, rotationMarker0, rotationMarker1, offset,
          velocityOffset, useIntrinsicFormulation, activeConnector, springForceTorqueUserFunction,
-         postNewtonStepUserFunction, Vshow, VdrawSize, Vcolor,) = range(44032, 44048)
+         postNewtonStepUserFunction, Vshow, VdrawSize, Vcolor,) = range(45056, 45072)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), stiffness = IIDiagMatrix(rowsColumns=6,value=0.), damping = IIDiagMatrix(rowsColumns=6,value=0.), rotationMarker0 = IIDiagMatrix(rowsColumns=3,value=1), rotationMarker1 = IIDiagMatrix(rowsColumns=3,value=1), offset = [0.,0.,0.,0.,0.,0.], velocityOffset = [0.,0.,0.,0.,0.,0.], useIntrinsicFormulation = False, activeConnector = True, springForceTorqueUserFunction: Union[ObjectConnectorRigidBodySpringDamperSpringForceTorqueUserFunction, int] = 0, postNewtonStepUserFunction: Union[ObjectConnectorRigidBodySpringDamperPostNewtonStepUserFunction, int] = 0, intrinsicFormulation = None, visualization = None):
         self.name = name
@@ -6691,7 +6782,7 @@ class ObjectConnectorInterfaceSpringDamper:
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, normalStiffness, tangentialStiffness, normalDamping, tangentialDamping,
          integrationPoints, integrationWeights, tractionUserFunction, activeConnector, Vshow, VdrawSize,
-         Vcolor,) = range(45056, 45069)
+         Vcolor,) = range(46080, 46093)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], normalStiffness = 0., tangentialStiffness = 0., normalDamping = 0., tangentialDamping = 0., integrationPoints = [], integrationWeights = [], tractionUserFunction: Union[ObjectConnectorInterfaceSpringDamperTractionUserFunction, int] = 0, activeConnector = True, visualization = None):
         self.name = name
@@ -6770,7 +6861,7 @@ class ObjectJointInterface:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, markerNumbers, activeConnector, Vshow, VdrawSize, Vcolor,) = range(46080, 46086)
+        (name, markerNumbers, activeConnector, Vshow, VdrawSize, Vcolor,) = range(47104, 47110)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], activeConnector = True, visualization = None):
         self.name = name
@@ -6854,7 +6945,7 @@ class ObjectConnectorLinearSpringDamper:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, stiffness, damping, axisMarker0, offset, velocityOffset, force, activeConnector,
-         springForceUserFunction, Vshow, VdrawSize, VdrawAsCylinder, Vcolor,) = range(47104, 47118)
+         springForceUserFunction, Vshow, VdrawSize, VdrawAsCylinder, Vcolor,) = range(48128, 48142)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], stiffness = 0., damping = 0., axisMarker0 = [1,0,0], offset = 0., velocityOffset = 0., force = 0., activeConnector = True, springForceUserFunction: Union[ObjectConnectorLinearSpringDamperSpringForceUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -6959,7 +7050,7 @@ class ObjectConnectorTorsionalSpringDamper:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, nodeNumber, stiffness, damping, rotationMarker0, rotationMarker1, offset,
-         velocityOffset, torque, activeConnector, springTorqueUserFunction, Vshow, VdrawSize, Vcolor,) = range(48128, 48143)
+         velocityOffset, torque, activeConnector, springTorqueUserFunction, Vshow, VdrawSize, Vcolor,) = range(49152, 49167)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), stiffness = 0., damping = 0., rotationMarker0 = IIDiagMatrix(rowsColumns=3,value=1), rotationMarker1 = IIDiagMatrix(rowsColumns=3,value=1), offset = 0., velocityOffset = 0., torque = 0., activeConnector = True, springTorqueUserFunction: Union[ObjectConnectorTorsionalSpringDamperSpringTorqueUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -7057,7 +7148,7 @@ class ObjectConnectorCoordinateSpringDamper:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, stiffness, damping, offset, velocityOffset, activeConnector,
-         springForceUserFunction, Vshow, VdrawSize, Vcolor,) = range(49152, 49163)
+         springForceUserFunction, Vshow, VdrawSize, Vcolor,) = range(50176, 50187)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], stiffness = 0., damping = 0., offset = 0., velocityOffset = 0., activeConnector = True, springForceUserFunction: Union[ObjectConnectorCoordinateSpringDamperSpringForceUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -7203,7 +7294,7 @@ class ObjectConnectorCoordinateSpringDamperExt:
          exponentialDecayStatic, viscousFrictionFactor, frictionProportionalZone, limitStopsUpper,
          limitStopsLower, limitStopsStiffness, limitStopsDamping, useLimitStops, activeConnector,
          springForceUserFunction, backlash, backlashStiffness, backlashDamping, impactModel,
-         restitutionCoefficient, minimumImpactVelocity, postNewtonStepUserFunction, Vshow, VdrawSize, Vcolor,) = range(50176, 50209)
+         restitutionCoefficient, minimumImpactVelocity, postNewtonStepUserFunction, Vshow, VdrawSize, Vcolor,) = range(51200, 51233)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), stiffness = 0., damping = 0., offset = 0., velocityOffset = 0., factor0 = 1., factor1 = 1., dynamicFrictionForce = 0., staticFrictionOffsetForce = 0., stickingStiffness = 0., stickingDamping = 0., exponentialDecayStatic = 0.001, viscousFrictionFactor = 0., frictionProportionalZone = 0., limitStopsUpper = 0., limitStopsLower = 0., limitStopsStiffness = 0., limitStopsDamping = 0., useLimitStops = False, activeConnector = True, springForceUserFunction: Union[ObjectConnectorCoordinateSpringDamperExtSpringForceUserFunction, int] = 0, backlash = 0., backlashStiffness = 0., backlashDamping = 0., impactModel = exudyn.ContactImpactModel.Linear, restitutionCoefficient = 1., minimumImpactVelocity = 0., postNewtonStepUserFunction: Union[ObjectConnectorCoordinateSpringDamperExtPostNewtonStepUserFunction, int] = 0, fDynamicFriction = None, fStaticFrictionOffset = None, fViscousFriction = None, visualization = None):
         self.name = name
@@ -7340,7 +7431,7 @@ class ObjectConnectorGravity:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, gravitationalConstant, mass0, mass1, minDistanceRegularization, activeConnector,
-         Vshow, Vcolor,) = range(51200, 51209)
+         Vshow, Vcolor,) = range(52224, 52233)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], gravitationalConstant = 6.6743e-11, mass0 = 0., mass1 = 0., minDistanceRegularization = 0., activeConnector = True, visualization = None):
         self.name = name
@@ -7482,7 +7573,7 @@ class ObjectConnectorHydraulicActuatorSimple:
          chamberCrossSection1, hoseVolume0, hoseVolume1, valveOpening0, valveOpening1, actuatorDamping,
          oilBulkModulus, cylinderBulkModulus, hoseBulkModulus, nominalFlow, systemPressure, tankPressure,
          useChamberVolumeChange, activeConnector, Vshow, VcylinderRadius, VrodRadius, VpistonRadius,
-         VpistonLength, VrodMountRadius, VbaseMountRadius, VbaseMountLength, VcolorCylinder, VcolorPiston,) = range(52224, 52254)
+         VpistonLength, VrodMountRadius, VbaseMountRadius, VbaseMountLength, VcolorCylinder, VcolorPiston,) = range(53248, 53278)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumbers = [], offsetLength = 0., strokeLength = 0., chamberCrossSection0 = 0., chamberCrossSection1 = 0., hoseVolume0 = 0., hoseVolume1 = 0., valveOpening0 = 0., valveOpening1 = 0., actuatorDamping = 0., oilBulkModulus = 0., cylinderBulkModulus = 0., hoseBulkModulus = 0., nominalFlow = 0., systemPressure = 0., tankPressure = 0., useChamberVolumeChange = False, activeConnector = True, visualization = None):
         self.name = name
@@ -7603,7 +7694,7 @@ class ObjectConnectorUser:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, requestedMarkerType, nodeNumber, parameters, activeConnector, forceUserFunction,
-         markerAccessUserFunction, postNewtonStepUserFunction, Vshow, VgraphicsDataUserFunction,) = range(53248, 53259)
+         markerAccessUserFunction, postNewtonStepUserFunction, Vshow, VgraphicsDataUserFunction,) = range(54272, 54283)
 
     def __init__(self, name = '', markerNumbers = [], requestedMarkerType = exudyn.MarkerType._None, nodeNumber = exudyn.InvalidIndex(), parameters = [], activeConnector = True, forceUserFunction: Union[ObjectConnectorUserForceUserFunction, int] = 0, markerAccessUserFunction: Union[ObjectConnectorUserMarkerAccessUserFunction, int] = 0, postNewtonStepUserFunction: Union[ObjectConnectorUserPostNewtonStepUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -7684,7 +7775,7 @@ class ObjectJointUser:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, numberOfConstraints, parameters, activeConnector, constraintUserFunction,
-         jacobianUserFunction, Vshow, VgraphicsDataUserFunction,) = range(54272, 54281)
+         jacobianUserFunction, Vshow, VgraphicsDataUserFunction,) = range(55296, 55305)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], numberOfConstraints = 1, parameters = [], activeConnector = True, constraintUserFunction: Union[ObjectJointUserConstraintUserFunction, int] = 0, jacobianUserFunction: Union[ObjectJointUserJacobianUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -7778,7 +7869,7 @@ class ObjectConnectorReevingSystemSprings:
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, hasCoordinateMarkers, coordinateFactors, stiffnessPerLength, dampingPerLength,
          dampingTorsional, dampingShear, regularizationForce, referenceLength, sheavesAxes, sheavesRadii,
-         activeConnector, Vshow, VropeRadius, Vcolor,) = range(55296, 55312)
+         activeConnector, Vshow, VropeRadius, Vcolor,) = range(56320, 56336)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], hasCoordinateMarkers = False, coordinateFactors = [1,1], stiffnessPerLength = 0., dampingPerLength = 0., dampingTorsional = 0., dampingShear = 0., regularizationForce = 0.1, referenceLength = 0., sheavesAxes = None, sheavesRadii = [], activeConnector = True, visualization = None):
         self.name = name
@@ -7867,7 +7958,7 @@ class ObjectConnectorDistance:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, markerNumbers, distance, activeConnector, Vshow, VdrawSize, Vcolor,) = range(56320, 56327)
+        (name, markerNumbers, distance, activeConnector, Vshow, VdrawSize, Vcolor,) = range(57344, 57351)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], distance = 0., activeConnector = True, visualization = None):
         self.name = name
@@ -7951,7 +8042,7 @@ class ObjectConnectorCoordinate:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, offset, factor1, velocityLevel, offsetUserFunction, offsetUserFunction_t,
-         activeConnector, Vshow, VdrawSize, Vcolor,) = range(57344, 57355)
+         activeConnector, Vshow, VdrawSize, Vcolor,) = range(58368, 58379)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], offset = 0., factor1 = 1., velocityLevel = False, offsetUserFunction: Union[ObjectConnectorCoordinateOffsetUserFunction, int] = 0, offsetUserFunction_t: Union[ObjectConnectorCoordinateOffsetUserFunction_t, int] = 0, activeConnector = True, factorValue1 = None, visualization = None):
         self.name = name
@@ -8037,7 +8128,7 @@ class ObjectConnectorCoordinateVector:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, scalingMarker0, scalingMarker1, quadraticTermMarker0, quadraticTermMarker1,
-         offset, velocityLevel, constraintUserFunction, jacobianUserFunction, activeConnector,) = range(58368, 58379)
+         offset, velocityLevel, constraintUserFunction, jacobianUserFunction, activeConnector,) = range(59392, 59403)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], scalingMarker0 = [], scalingMarker1 = [], quadraticTermMarker0 = [], quadraticTermMarker1 = [], offset = [], velocityLevel = False, constraintUserFunction: Union[ObjectConnectorCoordinateVectorConstraintUserFunction, int] = 0, jacobianUserFunction: Union[ObjectConnectorCoordinateVectorJacobianUserFunction, int] = 0, activeConnector = True, visualization = None):
         self.name = name
@@ -8149,7 +8240,7 @@ class ObjectConnectorRollingDiscPenalty:
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, nodeNumber, discRadius, discAxis, planeNormal, dryFrictionAngle,
          contactStiffness, contactDamping, dryFriction, dryFrictionProportionalZone, viscousFriction,
-         rollingViscousFriction, useLinearProportionalZone, activeConnector, Vshow, VdiscWidth, Vcolor,) = range(59392, 59410)
+         rollingViscousFriction, useLinearProportionalZone, activeConnector, Vshow, VdiscWidth, Vcolor,) = range(60416, 60434)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), discRadius = 0., discAxis = [1,0,0], planeNormal = [0,0,1], dryFrictionAngle = 0., contactStiffness = 0., contactDamping = 0., dryFriction = [0,0], dryFrictionProportionalZone = 0., viscousFriction = [0,0], rollingViscousFriction = 0., useLinearProportionalZone = False, activeConnector = True, rollingFrictionViscous = None, visualization = None):
         self.name = name
@@ -8266,7 +8357,7 @@ class ObjectContactConvexRoll:
         (name, markerNumbers, nodeNumber, contactStiffness, contactDamping, dynamicFriction,
          staticFrictionOffset, viscousFriction, exponentialDecayStatic, frictionProportionalZone, rollLength,
          coefficientsHull, coefficientsHullDerivative, coefficientsHullDDerivative, rBoundingSphere, pContact,
-         activeConnector, Vshow, Vcolor,) = range(60416, 60435)
+         activeConnector, Vshow, Vcolor,) = range(61440, 61459)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), contactStiffness = 0., contactDamping = 0., dynamicFriction = 0., staticFrictionOffset = 0., viscousFriction = 0., exponentialDecayStatic = 0.001, frictionProportionalZone = 0.001, rollLength = 0., coefficientsHull = [], activeConnector = True, visualization = None):
         self.name = name
@@ -8368,7 +8459,7 @@ class ObjectContactCoordinate:
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, nodeNumber, contactStiffness, contactDamping, contactStiffnessExponent,
          restitutionCoefficient, minimumImpactVelocity, impactModel, offset, activeConnector, Vshow,
-         VdrawSize, Vcolor,) = range(61440, 61454)
+         VdrawSize, Vcolor,) = range(62464, 62478)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, offset = 0., activeConnector = True, visualization = None):
         self.name = name
@@ -8466,7 +8557,7 @@ class ObjectContactCircleCable2D:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, nodeNumber, numberOfContactSegments, contactStiffness, circleRadius, offset,
-         activeConnector, Vshow, VshowContactCircle, VdrawSize, Vcolor,) = range(62464, 62476)
+         activeConnector, Vshow, VshowContactCircle, VdrawSize, Vcolor,) = range(63488, 63500)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), numberOfContactSegments = 3, contactStiffness = 0., circleRadius = 0., offset = 0., activeConnector = True, visualization = None):
         self.name = name
@@ -8570,7 +8661,7 @@ class ObjectContactFrictionCircleCable2D:
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, nodeNumber, numberOfContactSegments, contactStiffness, contactDamping,
          frictionVelocityPenalty, frictionStiffness, frictionCoefficient, circleRadius, useSegmentNormals,
-         offset, activeConnector, Vshow, VshowContactCircle, VdrawSize, Vcolor,) = range(63488, 63505)
+         offset, activeConnector, Vshow, VshowContactCircle, VdrawSize, Vcolor,) = range(64512, 64529)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), numberOfContactSegments = 3, contactStiffness = 0., contactDamping = 0., frictionVelocityPenalty = 0., frictionStiffness = 0., frictionCoefficient = 0., circleRadius = 0., useSegmentNormals = True, offset = 0., activeConnector = True, visualization = None):
         self.name = name
@@ -8687,7 +8778,7 @@ class ObjectContactSphereSphere:
         (name, markerNumbers, nodeNumber, spheresRadii, isHollowSphere1, dynamicFriction,
          frictionProportionalZone, contactStiffness, contactDamping, contactStiffnessExponent,
          constantPullOffForce, contactPlasticityRatio, adhesionCoefficient, adhesionExponent,
-         restitutionCoefficient, minimumImpactVelocity, impactModel, activeConnector, Vshow, Vcolor,) = range(64512, 64532)
+         restitutionCoefficient, minimumImpactVelocity, impactModel, activeConnector, Vshow, Vcolor,) = range(65536, 65556)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), spheresRadii = [-1.,-1.], isHollowSphere1 = False, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., constantPullOffForce = 0., contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, visualization = None):
         self.name = name
@@ -8825,7 +8916,7 @@ class ObjectContactSphereTorus:
          dynamicFriction, frictionProportionalZone, rollingFriction, rollingViscousFriction, drillingFriction,
          drillingRadius, drillingViscousFriction, frictionStiffness, frictionDamping, contactStiffness,
          contactDamping, contactStiffnessExponent, restitutionCoefficient, minimumImpactVelocity, impactModel,
-         activeConnector, Vshow, Vcolor,) = range(65536, 65561)
+         activeConnector, Vshow, Vcolor,) = range(66560, 66585)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), sphereRadius = 0., torusMajorRadius = 0., torusMinorRadius = 0., torusAxis = [0,0,0], dynamicFriction = 0., frictionProportionalZone = 0.001, rollingFriction = 0., rollingViscousFriction = 0., drillingFriction = 0., drillingRadius = 0., drillingViscousFriction = 0., frictionStiffness = 0., frictionDamping = 0., contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, radiusSphere = None, visualization = None):
         self.name = name
@@ -8978,7 +9069,7 @@ class ObjectContactSphereTriangle:
          dynamicFriction, frictionProportionalZone, rollingFriction, rollingViscousFriction, drillingFriction,
          drillingRadius, drillingViscousFriction, frictionStiffness, frictionDamping, contactStiffness,
          contactDamping, contactStiffnessExponent, restitutionCoefficient, minimumImpactVelocity, impactModel,
-         activeConnector, contactForceUserFunction, Vshow, Vcolor,) = range(66560, 66586)
+         activeConnector, contactForceUserFunction, Vshow, Vcolor,) = range(67584, 67610)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), sphereRadius = 0., trianglePoints = None, includeEdges = 7, infinitePlane = False, dynamicFriction = 0., frictionProportionalZone = 0.001, rollingFriction = 0., rollingViscousFriction = 0., drillingFriction = 0., drillingRadius = 0., drillingViscousFriction = 0., frictionStiffness = 0., frictionDamping = 0., contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactSphereTriangleContactForceUserFunction, int] = 0, radiusSphere = None, visualization = None):
         self.name = name
@@ -9114,7 +9205,7 @@ class ObjectContactSphereCylinder:
         (name, markerNumbers, nodeNumber, sphereRadius, cylinderRadius, cylinderLength, dynamicFriction,
          frictionProportionalZone, contactStiffness, contactDamping, contactStiffnessExponent,
          restitutionCoefficient, minimumImpactVelocity, impactModel, activeConnector,
-         contactForceUserFunction, Vshow, Vcolor,) = range(67584, 67602)
+         contactForceUserFunction, Vshow, Vcolor,) = range(68608, 68626)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), sphereRadius = 0., cylinderRadius = 0., cylinderLength = 0., dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactSphereCylinderContactForceUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -9235,7 +9326,7 @@ class ObjectContactSphereCurve:
         (name, markerNumbers, nodeNumber, sphereRadius, curveRadius, segmentHysteresis, dynamicFriction,
          frictionProportionalZone, contactStiffness, contactDamping, contactStiffnessExponent,
          restitutionCoefficient, minimumImpactVelocity, impactModel, activeConnector,
-         contactForceUserFunction, Vshow, VpointsPerSegment, Vcolor,) = range(68608, 68627)
+         contactForceUserFunction, Vshow, VpointsPerSegment, Vcolor,) = range(69632, 69651)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), sphereRadius = 0., curveRadius = 0., segmentHysteresis = 0, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactSphereCurveContactForceUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -9348,7 +9439,7 @@ class ObjectContactSphereSurface:
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, nodeNumber, sphereRadius, dynamicFriction, frictionProportionalZone,
          contactStiffness, contactDamping, contactStiffnessExponent, restitutionCoefficient,
-         minimumImpactVelocity, impactModel, activeConnector, contactForceUserFunction, Vshow, Vcolor,) = range(69632, 69648)
+         minimumImpactVelocity, impactModel, activeConnector, contactForceUserFunction, Vshow, Vcolor,) = range(70656, 70672)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), sphereRadius = 0., dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactSphereSurfaceContactForceUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -9469,7 +9560,7 @@ class ObjectContactCircleCurve:
         (name, markerNumbers, nodeNumber, circleRadius, circleAxis, rimRadius, curveRadius, segmentHysteresis,
          dynamicFriction, frictionProportionalZone, contactStiffness, contactDamping,
          contactStiffnessExponent, restitutionCoefficient, minimumImpactVelocity, impactModel,
-         activeConnector, contactForceUserFunction, Vshow, VpointsPerSegment, Vcolor,) = range(70656, 70677)
+         activeConnector, contactForceUserFunction, Vshow, VpointsPerSegment, Vcolor,) = range(71680, 71701)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), circleRadius = 0., circleAxis = [0.,0.,1.], rimRadius = 0., curveRadius = 0., segmentHysteresis = 0, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactCircleCurveContactForceUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -9591,7 +9682,7 @@ class ObjectContactCurveTriangle:
         (name, markerNumbers, nodeNumber, curveRadius, trianglePoints, dynamicFriction,
          frictionProportionalZone, contactStiffness, contactDamping, contactStiffnessExponent,
          restitutionCoefficient, minimumImpactVelocity, impactModel, activeConnector, Vshow,
-         VpointsPerSegment, Vcolor,) = range(71680, 71697)
+         VpointsPerSegment, Vcolor,) = range(72704, 72721)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), curveRadius = 0., trianglePoints = None, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, visualization = None):
         self.name = name
@@ -9702,7 +9793,7 @@ class ObjectContactCurveSurface:
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, nodeNumber, curveRadius, dynamicFriction, frictionProportionalZone,
          contactStiffness, contactDamping, contactStiffnessExponent, restitutionCoefficient,
-         minimumImpactVelocity, impactModel, activeConnector, Vshow, VpointsPerSegment, Vcolor,) = range(72704, 72720)
+         minimumImpactVelocity, impactModel, activeConnector, Vshow, VpointsPerSegment, Vcolor,) = range(73728, 73744)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), curveRadius = 0., dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, visualization = None):
         self.name = name
@@ -9809,7 +9900,7 @@ class ObjectContactSurfaceSurface:
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, nodeNumber, patches0, pointsPerPatch, dynamicFriction, frictionProportionalZone,
          contactStiffness, contactDamping, contactStiffnessExponent, restitutionCoefficient,
-         minimumImpactVelocity, impactModel, activeConnector, Vshow, Vcolor,) = range(73728, 73744)
+         minimumImpactVelocity, impactModel, activeConnector, Vshow, Vcolor,) = range(74752, 74768)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), patches0 = [], pointsPerPatch = 3, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, visualization = None):
         self.name = name
@@ -9939,7 +10030,7 @@ class ObjectContactCurveCurve:
          lineContactStiffness, lineContactDamping, lineContactLength, numberOfIntegrationPoints,
          lineContactAngle, pointContactAngle, segmentHysteresis, dynamicFriction, frictionProportionalZone,
          contactStiffnessExponent, restitutionCoefficient, minimumImpactVelocity, impactModel,
-         activeConnector, contactForceUserFunction, Vshow, VpointsPerSegment, Vcolor,) = range(74752, 74777)
+         activeConnector, contactForceUserFunction, Vshow, VpointsPerSegment, Vcolor,) = range(75776, 75801)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), curveRadius0 = 0., curveRadius1 = 0., contactStiffness = 0., contactDamping = 0., lineContactStiffness = 0., lineContactDamping = 0., lineContactLength = 0., numberOfIntegrationPoints = 8, lineContactAngle = 0.1, pointContactAngle = 0.2, segmentHysteresis = 0, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffnessExponent = 1., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactCurveCurveContactForceUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -10091,7 +10182,7 @@ class ObjectContactCylinderCylinder:
          frictionStiffness, frictionDamping, contactStiffness, contactDamping, contactStiffnessExponent,
          contactPlasticityRatio, adhesionCoefficient, adhesionExponent, constantPullOffForce,
          restitutionCoefficient, minimumImpactVelocity, impactModel, activeConnector,
-         contactForceUserFunction, Vshow, Vcolor,) = range(75776, 75804)
+         contactForceUserFunction, Vshow, Vcolor,) = range(76800, 76828)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), cylindersRadii = [0.,0.], cylindersLengths = [0.,0.], isHollowCylinder1 = False, isCapsule0 = False, isCapsule1 = False, dynamicFriction = 0., frictionProportionalZone = 0.001, rollingFriction = 0., rollingViscousFriction = 0., frictionStiffness = 0., frictionDamping = 0., contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactCylinderCylinderContactForceUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -10239,7 +10330,7 @@ class ObjectContactConeCone:
          dynamicFriction, frictionProportionalZone, contactStiffness, contactDamping,
          contactStiffnessExponent, contactPlasticityRatio, adhesionCoefficient, adhesionExponent,
          constantPullOffForce, restitutionCoefficient, minimumImpactVelocity, impactModel, activeConnector,
-         contactForceUserFunction, Vshow, Vcolor,) = range(76800, 76823)
+         contactForceUserFunction, Vshow, Vcolor,) = range(77824, 77847)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), conesRadii0 = [0.,0.], conesRadii1 = [0.,0.], conesLengths = [0.,0.], isHollowCone1 = False, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactConeConeContactForceUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -10377,7 +10468,7 @@ class ObjectContactConeTriangle:
          dynamicFriction, frictionProportionalZone, contactStiffness, contactDamping,
          contactStiffnessExponent, contactPlasticityRatio, adhesionCoefficient, adhesionExponent,
          constantPullOffForce, restitutionCoefficient, minimumImpactVelocity, impactModel, activeConnector,
-         contactForceUserFunction, Vshow, Vcolor,) = range(77824, 77847)
+         contactForceUserFunction, Vshow, Vcolor,) = range(78848, 78871)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), coneRadii = [0.,0.], coneLength = 0., trianglePoints = None, infinitePlane = False, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactConeTriangleContactForceUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -10519,7 +10610,7 @@ class ObjectContactConvexConvex:
          frictionProportionalZone, frictionStiffness, frictionDamping, contactStiffness, contactDamping,
          contactStiffnessExponent, contactPlasticityRatio, adhesionCoefficient, adhesionExponent,
          constantPullOffForce, restitutionCoefficient, minimumImpactVelocity, impactModel, activeConnector,
-         contactForceUserFunction, Vshow, Vcolor,) = range(78848, 78873)
+         contactForceUserFunction, Vshow, Vcolor,) = range(79872, 79897)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), points0 = [], triangles0 = [], points1 = [], triangles1 = [], dynamicFriction = 0., frictionProportionalZone = 0.001, frictionStiffness = 0., frictionDamping = 0., contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactConvexConvexContactForceUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -10665,7 +10756,7 @@ class ObjectContactPrimitiveConvex:
          dynamicFriction, frictionProportionalZone, contactStiffness, contactDamping,
          contactStiffnessExponent, contactPlasticityRatio, adhesionCoefficient, adhesionExponent,
          constantPullOffForce, restitutionCoefficient, minimumImpactVelocity, impactModel, activeConnector,
-         contactForceUserFunction, Vshow, Vcolor,) = range(79872, 79897)
+         contactForceUserFunction, Vshow, Vcolor,) = range(80896, 80921)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), primitiveType = exudyn.ContactPrimitiveType.Sphere, radius = 0., radius1 = 0., length = 0., points1 = [], triangles1 = [], dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactPrimitiveConvexContactForceUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -10816,7 +10907,7 @@ class ObjectContactCylinderTriangle:
          frictionStiffness, frictionDamping, contactStiffness, contactDamping, contactStiffnessExponent,
          contactPlasticityRatio, adhesionCoefficient, adhesionExponent, constantPullOffForce,
          restitutionCoefficient, minimumImpactVelocity, impactModel, activeConnector,
-         contactForceUserFunction, Vshow, Vcolor,) = range(80896, 80923)
+         contactForceUserFunction, Vshow, Vcolor,) = range(81920, 81947)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), cylinderRadius = 0., cylinderLength = 0., trianglePoints = None, infinitePlane = False, dynamicFriction = 0., frictionProportionalZone = 0.001, rollingFriction = 0., rollingViscousFriction = 0., frictionStiffness = 0., frictionDamping = 0., contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1., contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., restitutionCoefficient = 1., minimumImpactVelocity = 0., impactModel = exudyn.ContactImpactModel.Linear, activeConnector = True, contactForceUserFunction: Union[ObjectContactCylinderTriangleContactForceUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -10938,7 +11029,7 @@ class ObjectJournalBearing:
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, journalRadius, bearingRadius, bearingLength, viscosity, bearingModel,
          maximumEccentricityRatio, contactStiffness, contactDamping, activeConnector, forceUserFunction,
-         Vshow, Vcolor,) = range(81920, 81934)
+         Vshow, Vcolor,) = range(82944, 82958)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], journalRadius = 0., bearingRadius = 0., bearingLength = 0., viscosity = 0., bearingModel = exudyn.JournalBearingModel.Short, maximumEccentricityRatio = 0.99, contactStiffness = 0., contactDamping = 0., activeConnector = True, forceUserFunction: Union[ObjectJournalBearingForceUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -11042,7 +11133,7 @@ class ObjectContactCurveCircles:
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, nodeNumber, circlesRadii, segmentsData, polynomialData, dynamicFriction,
          frictionProportionalZone, contactStiffness, contactDamping, contactModel, numberOfIntegrationPoints,
-         maximumContactRegions, activeConnector, circlesForceLocal, circlesTorqueLocal, Vshow, Vcolor,) = range(82944, 82962)
+         maximumContactRegions, activeConnector, circlesForceLocal, circlesTorqueLocal, Vshow, Vcolor,) = range(83968, 83986)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), circlesRadii = [], segmentsData = None, polynomialData = None, dynamicFriction = 0., frictionProportionalZone = 0.001, contactStiffness = 0., contactDamping = 0., contactModel = 1, numberOfIntegrationPoints = 4, maximumContactRegions = 2, activeConnector = True, visualization = None):
         self.name = name
@@ -11152,7 +11243,7 @@ class ObjectJointGeneric:
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, constrainedAxes, rotationMarker0, rotationMarker1, activeConnector,
          offsetUserFunctionParameters, offsetUserFunction, offsetUserFunction_t, alternativeConstraints,
-         Vshow, VaxesRadius, VaxesLength, Vcolor,) = range(83968, 83982)
+         Vshow, VaxesRadius, VaxesLength, Vcolor,) = range(84992, 85006)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], constrainedAxes = [1,1,1,1,1,1], rotationMarker0 = IIDiagMatrix(rowsColumns=3,value=1), rotationMarker1 = IIDiagMatrix(rowsColumns=3,value=1), activeConnector = True, offsetUserFunctionParameters = [0.,0.,0.,0.,0.,0.], offsetUserFunction: Union[ObjectJointGenericOffsetUserFunction, int] = 0, offsetUserFunction_t: Union[ObjectJointGenericOffsetUserFunction_t, int] = 0, alternativeConstraints = False, visualization = None):
         self.name = name
@@ -11245,7 +11336,7 @@ class ObjectJointRevoluteZ:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, rotationMarker0, rotationMarker1, activeConnector, Vshow, VaxisRadius,
-         VaxisLength, Vcolor,) = range(84992, 85001)
+         VaxisLength, Vcolor,) = range(86016, 86025)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], rotationMarker0 = IIDiagMatrix(rowsColumns=3,value=1), rotationMarker1 = IIDiagMatrix(rowsColumns=3,value=1), activeConnector = True, visualization = None):
         self.name = name
@@ -11328,7 +11419,7 @@ class ObjectJointPrismaticX:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, rotationMarker0, rotationMarker1, activeConnector, Vshow, VaxisRadius,
-         VaxisLength, Vcolor,) = range(86016, 86025)
+         VaxisLength, Vcolor,) = range(87040, 87049)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], rotationMarker0 = IIDiagMatrix(rowsColumns=3,value=1), rotationMarker1 = IIDiagMatrix(rowsColumns=3,value=1), activeConnector = True, visualization = None):
         self.name = name
@@ -11411,7 +11502,7 @@ class ObjectJointHelicalZ:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, pitch, constrainedAxes, activeConnector, Vshow, VaxisRadius, VaxisLength,
-         Vcolor,) = range(87040, 87049)
+         Vcolor,) = range(88064, 88073)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], pitch = 0., constrainedAxes = [1,1,1,1,1], activeConnector = True, visualization = None):
         self.name = name
@@ -11485,7 +11576,7 @@ class ObjectJointSpherical:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, markerNumbers, constrainedAxes, activeConnector, Vshow, VjointRadius, Vcolor,) = range(88064, 88071)
+        (name, markerNumbers, constrainedAxes, activeConnector, Vshow, VjointRadius, Vcolor,) = range(89088, 89095)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], constrainedAxes = [1,1,1], activeConnector = True, visualization = None):
         self.name = name
@@ -11565,7 +11656,7 @@ class ObjectJointRollingDisc:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, constrainedAxes, activeConnector, discRadius, discAxis, planeNormal, Vshow,
-         VdiscWidth, Vcolor,) = range(89088, 89098)
+         VdiscWidth, Vcolor,) = range(90112, 90122)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], constrainedAxes = [1,1,1], activeConnector = True, discRadius = 0, discAxis = [1,0,0], planeNormal = [0,0,1], visualization = None):
         self.name = name
@@ -11640,7 +11731,7 @@ class ObjectJointRevolute2D:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, markerNumbers, activeConnector, Vshow, VdrawSize, Vcolor,) = range(90112, 90118)
+        (name, markerNumbers, activeConnector, Vshow, VdrawSize, Vcolor,) = range(91136, 91142)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], activeConnector = True, visualization = None):
         self.name = name
@@ -11714,7 +11805,7 @@ class ObjectJointPrismatic2D:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, axisMarker0, normalMarker1, constrainRotation, activeConnector, Vshow,
-         VdrawSize, Vcolor,) = range(91136, 91145)
+         VdrawSize, Vcolor,) = range(92160, 92169)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], axisMarker0 = [1.,0.,0.], normalMarker1 = [0.,1.,0.], constrainRotation = True, activeConnector = True, visualization = None):
         self.name = name
@@ -11804,7 +11895,7 @@ class ObjectJointCurve:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, nodeNumber, constrainRotations, axialForce, twist, curveCoordinateUserFunction,
-         segmentHysteresis, activeConnector, Vshow, VdrawSize, Vcolor,) = range(92160, 92172)
+         segmentHysteresis, activeConnector, Vshow, VdrawSize, Vcolor,) = range(93184, 93196)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), constrainRotations = [0,0,0], axialForce = 0, twist = 0, curveCoordinateUserFunction: Union[ObjectJointCurveCurveCoordinateUserFunction, int] = 0, segmentHysteresis = 0, activeConnector = True, visualization = None):
         self.name = name
@@ -11898,7 +11989,7 @@ class ObjectJointCurve2D:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, nodeNumber, constrainRotation, axialForce, curveCoordinateUserFunction,
-         segmentHysteresis, activeConnector, Vshow, VdrawSize, Vcolor,) = range(93184, 93195)
+         segmentHysteresis, activeConnector, Vshow, VdrawSize, Vcolor,) = range(94208, 94219)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), constrainRotation = False, axialForce = 0, curveCoordinateUserFunction: Union[ObjectJointCurve2DCurveCoordinateUserFunction, int] = 0, segmentHysteresis = 0, activeConnector = True, visualization = None):
         self.name = name
@@ -11992,7 +12083,7 @@ class ObjectJointSliding2D:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, slidingMarkerNumbers, slidingMarkerOffsets, nodeNumber, useClassicalFormulation,
-         constrainRotation, axialForce, activeConnector, Vshow, VdrawSize, Vcolor,) = range(94208, 94220)
+         constrainRotation, axialForce, activeConnector, Vshow, VdrawSize, Vcolor,) = range(95232, 95244)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], slidingMarkerNumbers = [], slidingMarkerOffsets = [], nodeNumber = exudyn.InvalidIndex(), useClassicalFormulation = True, constrainRotation = False, axialForce = 0, activeConnector = True, classicalFormulation = None, visualization = None):
         self.name = name
@@ -12087,7 +12178,7 @@ class ObjectJointALEMoving2D:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, slidingMarkerNumbers, slidingMarkerOffsets, slidingOffset, nodeNumbers,
-         usePenaltyFormulation, penaltyStiffness, activeConnector, Vshow, VdrawSize, Vcolor,) = range(95232, 95244)
+         usePenaltyFormulation, penaltyStiffness, activeConnector, Vshow, VdrawSize, Vcolor,) = range(96256, 96268)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], slidingMarkerNumbers = [], slidingMarkerOffsets = [], slidingOffset = 0., nodeNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], usePenaltyFormulation = False, penaltyStiffness = 0., activeConnector = True, visualization = None):
         self.name = name
@@ -12156,7 +12247,7 @@ class MarkerBodyMass:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, bodyNumber, Vshow,) = range(96256, 96259)
+        (name, bodyNumber, Vshow,) = range(97280, 97283)
 
     def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), visualization = None):
         self.name = name
@@ -12207,7 +12298,7 @@ class MarkerBodyPosition:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, bodyNumber, localPosition, Vshow,) = range(97280, 97284)
+        (name, bodyNumber, localPosition, Vshow,) = range(98304, 98308)
 
     def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], visualization = None):
         self.name = name
@@ -12262,7 +12353,7 @@ class MarkerBodyRigid:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, bodyNumber, localPosition, localHT, Vshow,) = range(98304, 98309)
+        (name, bodyNumber, localPosition, localHT, Vshow,) = range(99328, 99333)
 
     def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), localPosition = None, localHT = None, visualization = None):
         self.name = name
@@ -12315,7 +12406,7 @@ class MarkerNodePosition:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, nodeNumber, Vshow,) = range(99328, 99331)
+        (name, nodeNumber, Vshow,) = range(100352, 100355)
 
     def __init__(self, name = '', nodeNumber = exudyn.InvalidIndex(), visualization = None):
         self.name = name
@@ -12366,7 +12457,7 @@ class MarkerNodeRigid:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, nodeNumber, localHT, Vshow,) = range(100352, 100356)
+        (name, nodeNumber, localHT, Vshow,) = range(101376, 101380)
 
     def __init__(self, name = '', nodeNumber = exudyn.InvalidIndex(), localHT = None, visualization = None):
         self.name = name
@@ -12414,7 +12505,7 @@ class MarkerNodeCoordinate:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, nodeNumber, coordinate, includeReferenceCoordinate,) = range(101376, 101380)
+        (name, nodeNumber, coordinate, includeReferenceCoordinate,) = range(102400, 102404)
 
     def __init__(self, name = '', nodeNumber = exudyn.InvalidIndex(), coordinate = exudyn.InvalidIndex(), includeReferenceCoordinate = False, visualization = None):
         self.name = name
@@ -12463,7 +12554,7 @@ class MarkerNodeCoordinates:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, nodeNumber, includeReferenceCoordinates,) = range(102400, 102403)
+        (name, nodeNumber, includeReferenceCoordinates,) = range(103424, 103427)
 
     def __init__(self, name = '', nodeNumber = exudyn.InvalidIndex(), includeReferenceCoordinates = True, visualization = None):
         self.name = name
@@ -12510,7 +12601,7 @@ class MarkerNodeODE1Coordinate:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, nodeNumber, coordinate, includeReferenceCoordinate,) = range(103424, 103428)
+        (name, nodeNumber, coordinate, includeReferenceCoordinate,) = range(104448, 104452)
 
     def __init__(self, name = '', nodeNumber = exudyn.InvalidIndex(), coordinate = exudyn.InvalidIndex(), includeReferenceCoordinate = False, visualization = None):
         self.name = name
@@ -12557,7 +12648,7 @@ class MarkerNodeRotationCoordinate:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, nodeNumber, rotationCoordinate,) = range(104448, 104451)
+        (name, nodeNumber, rotationCoordinate,) = range(105472, 105475)
 
     def __init__(self, name = '', nodeNumber = exudyn.InvalidIndex(), rotationCoordinate = exudyn.InvalidIndex(), visualization = None):
         self.name = name
@@ -12615,7 +12706,7 @@ class MarkerBodiesRelativeTranslationCoordinate:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, bodyNumbers, localPosition0, localPosition1, axis0, offset, Vshow,) = range(105472, 105479)
+        (name, bodyNumbers, localPosition0, localPosition1, axis0, offset, Vshow,) = range(106496, 106503)
 
     def __init__(self, name = '', bodyNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], localPosition0 = [0.,0.,0.], localPosition1 = [0.,0.,0.], axis0 = [1.,0.,0.], offset = 0., visualization = None):
         self.name = name
@@ -12687,7 +12778,7 @@ class MarkerBodiesRelativeRotationCoordinate:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, bodyNumbers, nodeNumber, localPosition0, localPosition1, axis0, localRotation0, localRotation1,
-         offset, Vshow,) = range(106496, 106506)
+         offset, Vshow,) = range(107520, 107530)
 
     def __init__(self, name = '', bodyNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), localPosition0 = [0.,0.,0.], localPosition1 = [0.,0.,0.], axis0 = [1.,0.,0.], localRotation0 = IIDiagMatrix(rowsColumns=3,value=1), localRotation1 = IIDiagMatrix(rowsColumns=3,value=1), offset = 0., visualization = None):
         self.name = name
@@ -12754,7 +12845,7 @@ class MarkerRelativeTranslationCoordinate:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, markerNumbers, axis0, offset, Vshow,) = range(107520, 107525)
+        (name, markerNumbers, axis0, offset, Vshow,) = range(108544, 108549)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], axis0 = [1.,0.,0.], offset = 0., visualization = None):
         self.name = name
@@ -12817,7 +12908,7 @@ class MarkerRelativeRotationCoordinate:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, markerNumbers, nodeNumber, axis0, localRotation0, localRotation1, offset, Vshow,) = range(108544, 108552)
+        (name, markerNumbers, nodeNumber, axis0, localRotation0, localRotation1, offset, Vshow,) = range(109568, 109576)
 
     def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], nodeNumber = exudyn.InvalidIndex(), axis0 = [1.,0.,0.], localRotation0 = IIDiagMatrix(rowsColumns=3,value=1), localRotation1 = IIDiagMatrix(rowsColumns=3,value=1), offset = 0., visualization = None):
         self.name = name
@@ -12884,7 +12975,7 @@ class MarkerSuperElementPosition:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, bodyNumber, meshNodeNumbers, weightingFactors, Vshow, VshowMarkerNodes,) = range(109568, 109574)
+        (name, bodyNumber, meshNodeNumbers, weightingFactors, Vshow, VshowMarkerNodes,) = range(110592, 110598)
 
     def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), meshNodeNumbers = [], weightingFactors = [], visualization = None):
         self.name = name
@@ -12957,7 +13048,7 @@ class MarkerSuperElementRigid:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, bodyNumber, offset, localHT, meshNodeNumbers, weightingFactors, rotationMode,
-         rotationsExponentialMap, Vshow, VshowMarkerNodes,) = range(110592, 110602)
+         rotationsExponentialMap, Vshow, VshowMarkerNodes,) = range(111616, 111626)
 
     def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), offset = None, localHT = None, meshNodeNumbers = [], weightingFactors = [], rotationMode = exudyn.MarkerRotationMode.Alternative, rotationsExponentialMap = 2, useAlternativeApproach = None, visualization = None):
         self.name = name
@@ -13039,7 +13130,7 @@ class MarkerSuperElementInterface:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, bodyNumber, meshNodeNumbers, weightingFactors, interfaceFields, interfaceFieldCoefficients,
-         interfaceAxes, interfaceLength, localHT, rotationMode, Vshow,) = range(111616, 111627)
+         interfaceAxes, interfaceLength, localHT, rotationMode, Vshow,) = range(112640, 112651)
 
     def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), meshNodeNumbers = [], weightingFactors = [], interfaceFields = [], interfaceFieldCoefficients = [], interfaceAxes = IIDiagMatrix(rowsColumns=3,value=1), interfaceLength = 0., localHT = None, rotationMode = exudyn.MarkerRotationMode.Alternative, visualization = None):
         self.name = name
@@ -13110,7 +13201,7 @@ class MarkerKinematicTreeRigid:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, objectNumber, linkNumber, localPosition, localHT, Vshow,) = range(112640, 112646)
+        (name, objectNumber, linkNumber, localPosition, localHT, Vshow,) = range(113664, 113670)
 
     def __init__(self, name = '', objectNumber = exudyn.InvalidIndex(), linkNumber = exudyn.InvalidIndex(), localPosition = None, localHT = None, visualization = None):
         self.name = name
@@ -13160,7 +13251,7 @@ class MarkerObjectODE2Coordinates:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, objectNumber,) = range(113664, 113666)
+        (name, objectNumber,) = range(114688, 114690)
 
     def __init__(self, name = '', objectNumber = exudyn.InvalidIndex(), visualization = None):
         self.name = name
@@ -13210,7 +13301,7 @@ class MarkerBodyCable2DShape:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, bodyNumber, numberOfSegments, verticalOffset, Vshow,) = range(114688, 114693)
+        (name, bodyNumber, numberOfSegments, verticalOffset, Vshow,) = range(115712, 115717)
 
     def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), numberOfSegments = 3, verticalOffset = 0., visualization = None):
         self.name = name
@@ -13261,7 +13352,7 @@ class MarkerBodyCable2DCoordinates:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, bodyNumber, Vshow,) = range(115712, 115715)
+        (name, bodyNumber, Vshow,) = range(116736, 116739)
 
     def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), visualization = None):
         self.name = name
@@ -13323,7 +13414,7 @@ class MarkerBodyUser:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, bodyNumbers, providedMarkerType, parameters, positionUserFunction,
-         positionJacobianUserFunction, rotationMatrixUserFunction, rotationJacobianUserFunction, Vshow,) = range(116736, 116745)
+         positionJacobianUserFunction, rotationMatrixUserFunction, rotationJacobianUserFunction, Vshow,) = range(117760, 117769)
 
     def __init__(self, name = '', bodyNumbers = [], providedMarkerType = exudyn.MarkerType.Position, parameters = [], positionUserFunction: Union[MarkerBodyUserPositionUserFunction, int] = 0, positionJacobianUserFunction: Union[MarkerBodyUserPositionJacobianUserFunction, int] = 0, rotationMatrixUserFunction: Union[MarkerBodyUserRotationMatrixUserFunction, int] = 0, rotationJacobianUserFunction: Union[MarkerBodyUserRotationJacobianUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -13388,7 +13479,7 @@ class MarkerNodeUser:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, nodeNumbers, parameters, coordinateUserFunction, coordinateJacobianUserFunction, Vshow,) = range(117760, 117766)
+        (name, nodeNumbers, parameters, coordinateUserFunction, coordinateJacobianUserFunction, Vshow,) = range(118784, 118790)
 
     def __init__(self, name = '', nodeNumbers = [], parameters = [], coordinateUserFunction: Union[MarkerNodeUserCoordinateUserFunction, int] = 0, coordinateJacobianUserFunction: Union[MarkerNodeUserCoordinateJacobianUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -13450,7 +13541,7 @@ class MarkerRigidCurve:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, markerNumber, segments, Vshow, VpointsPerSegment, Vcolor,) = range(118784, 118790)
+        (name, markerNumber, segments, Vshow, VpointsPerSegment, Vcolor,) = range(119808, 119814)
 
     def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), segments = [], visualization = None):
         self.name = name
@@ -13510,7 +13601,7 @@ class MarkerRigidSurface:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, markerNumber, patches, twoSided, thickness, Vshow, Vcolor,) = range(119808, 119815)
+        (name, markerNumber, patches, twoSided, thickness, Vshow, Vcolor,) = range(120832, 120839)
 
     def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), patches = [], twoSided = False, thickness = 0., visualization = None):
         self.name = name
@@ -13573,7 +13664,7 @@ class MarkerShellSurface:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, bodyNumbers, offset, twoSided, thickness, Vshow, Vcolor,) = range(120832, 120839)
+        (name, bodyNumbers, offset, twoSided, thickness, Vshow, Vcolor,) = range(121856, 121863)
 
     def __init__(self, name = '', bodyNumbers = [], offset = 0., twoSided = True, thickness = 0., visualization = None):
         self.name = name
@@ -13638,7 +13729,7 @@ class MarkerSuperElementSurface:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, bodyNumber, faces, patchType, twoSided, thickness, Vshow, Vcolor,) = range(121856, 121864)
+        (name, bodyNumber, faces, patchType, twoSided, thickness, Vshow, Vcolor,) = range(122880, 122888)
 
     def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), faces = [], patchType = 0, twoSided = False, thickness = 0., visualization = None):
         self.name = name
@@ -13712,7 +13803,7 @@ class MarkerBeamCurve:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, bodyNumbers, closed, elementShape, director, sectionOffset, referenceSegments, Vshow,
-         VpointsPerSegment, Vcolor,) = range(122880, 122890)
+         VpointsPerSegment, Vcolor,) = range(123904, 123914)
 
     def __init__(self, name = '', bodyNumbers = [], closed = False, elementShape = False, director = [0.,0.,1.], sectionOffset = [0.,0.], referenceSegments = [], visualization = None):
         self.name = name
@@ -13793,7 +13884,7 @@ class MarkerSuperElementCurve:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, bodyNumber, sampleParameters, meshNodeNumbers, numberOfMeshNodes, weightingFactors, closed,
-         director, referenceSegments, Vshow, VpointsPerSegment, Vcolor,) = range(123904, 123916)
+         director, referenceSegments, Vshow, VpointsPerSegment, Vcolor,) = range(124928, 124940)
 
     def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), sampleParameters = [], meshNodeNumbers = [], numberOfMeshNodes = [], weightingFactors = [], closed = False, director = [0.,0.,1.], referenceSegments = [], visualization = None):
         self.name = name
@@ -13864,7 +13955,7 @@ class LoadForceVector:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, markerNumber, loadVector, bodyFixed, loadVectorUserFunction, Vshow,) = range(124928, 124934)
+        (name, markerNumber, loadVector, bodyFixed, loadVectorUserFunction, Vshow,) = range(125952, 125958)
 
     def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), loadVector = [0.,0.,0.], bodyFixed = False, loadVectorUserFunction: Union[LoadForceVectorLoadVectorUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -13927,7 +14018,7 @@ class LoadTorqueVector:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, markerNumber, loadVector, bodyFixed, loadVectorUserFunction, Vshow,) = range(125952, 125958)
+        (name, markerNumber, loadVector, bodyFixed, loadVectorUserFunction, Vshow,) = range(126976, 126982)
 
     def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), loadVector = [0.,0.,0.], bodyFixed = False, loadVectorUserFunction: Union[LoadTorqueVectorLoadVectorUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -13988,7 +14079,7 @@ class LoadMassProportional:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, markerNumber, loadVector, loadVectorUserFunction, Vshow,) = range(126976, 126981)
+        (name, markerNumber, loadVector, loadVectorUserFunction, Vshow,) = range(128000, 128005)
 
     def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), loadVector = [0.,0.,0.], loadVectorUserFunction: Union[LoadMassProportionalLoadVectorUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -14042,7 +14133,7 @@ class LoadCoordinate:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, markerNumber, load, loadUserFunction,) = range(128000, 128004)
+        (name, markerNumber, load, loadUserFunction,) = range(129024, 129028)
 
     def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), load = 0., loadUserFunction: Union[LoadCoordinateLoadUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -14103,7 +14194,7 @@ class LoadDistributed:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumber, distributedLoadType, parameters, pointWeight, densityWeighted, loadUserFunction,
-         Vshow,) = range(129024, 129032)
+         Vshow,) = range(130048, 130056)
 
     def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), distributedLoadType = exudyn.DistributedLoadType.Acceleration, parameters = [], pointWeight = 1., densityWeighted = False, loadUserFunction: Union[LoadDistributedLoadUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -14167,7 +14258,7 @@ class SensorNode:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, nodeNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(130048, 130055)
+        (name, nodeNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(131072, 131079)
 
     def __init__(self, name = '', nodeNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
         self.name = name
@@ -14227,7 +14318,7 @@ class SensorObject:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, objectNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(131072, 131079)
+        (name, objectNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(132096, 132103)
 
     def __init__(self, name = '', objectNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
         self.name = name
@@ -14292,7 +14383,7 @@ class SensorBody:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, bodyNumber, localPosition, writeToFile, fileName, outputVariableType, storeInternal,
-         forceSources, Vshow,) = range(132096, 132105)
+         forceSources, Vshow,) = range(133120, 133129)
 
     def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, forceSources = 15, visualization = None):
         self.name = name
@@ -14358,7 +14449,7 @@ class SensorSuperElement:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, bodyNumber, meshNodeNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(133120, 133128)
+        (name, bodyNumber, meshNodeNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(134144, 134152)
 
     def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), meshNodeNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
         self.name = name
@@ -14427,7 +14518,7 @@ class SensorKinematicTree:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, objectNumber, linkNumber, localPosition, writeToFile, fileName, outputVariableType,
-         storeInternal, jointReaction, Vshow,) = range(134144, 134154)
+         storeInternal, jointReaction, Vshow,) = range(135168, 135178)
 
     def __init__(self, name = '', objectNumber = exudyn.InvalidIndex(), linkNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, jointReaction = True, visualization = None):
         self.name = name
@@ -14493,7 +14584,7 @@ class SensorMarker:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, markerNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(135168, 135175)
+        (name, markerNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(136192, 136199)
 
     def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
         self.name = name
@@ -14551,7 +14642,7 @@ class SensorLoad:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, loadNumber, writeToFile, fileName, storeInternal, Vshow,) = range(136192, 136198)
+        (name, loadNumber, writeToFile, fileName, storeInternal, Vshow,) = range(137216, 137222)
 
     def __init__(self, name = '', loadNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', storeInternal = False, visualization = None):
         self.name = name
@@ -14610,7 +14701,7 @@ class SensorUserFunction:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, sensorNumbers, itemNumbers, factors, writeToFile, fileName, sensorUserFunction, storeInternal,) = range(137216, 137224)
+        (name, sensorNumbers, itemNumbers, factors, writeToFile, fileName, sensorUserFunction, storeInternal,) = range(138240, 138248)
 
     def __init__(self, name = '', sensorNumbers = [], itemNumbers = [], factors = [], writeToFile = True, fileName = '', sensorUserFunction: Union[SensorUserFunctionSensorUserFunction, int] = 0, storeInternal = False, visualization = None):
         self.name = name
@@ -14804,19 +14895,19 @@ class MaterialSolidBasic:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/SetMaterialParameter; a class per group with the ID of the whole group, group, and those of its parameters
-        (name, density, youngsModulus, poissonsRatio,) = range(138240, 138244)
+        (name, density, youngsModulus, poissonsRatio,) = range(139264, 139268)
         class damping:
-            (group, alpha, beta,) = range(138244, 138247)
+            (group, alpha, beta,) = range(139268, 139271)
         class thermalExpansion:
-            (group, coefficient, referenceTemperature,) = range(138247, 138250)
+            (group, coefficient, referenceTemperature,) = range(139271, 139274)
         class plasticity:
-            (group, yieldStress, hardeningModulus,) = range(138250, 138253)
+            (group, yieldStress, hardeningModulus,) = range(139274, 139277)
         class viscoelasticity:
-            (group, shearModuli, relaxationTimes,) = range(138253, 138256)
+            (group, shearModuli, relaxationTimes,) = range(139277, 139280)
         class thermalConduction:
-            (group, conductivity,) = range(138256, 138258)
+            (group, conductivity,) = range(139280, 139282)
         class thermalCapacity:
-            (group, specificHeat,) = range(138258, 138260)
+            (group, specificHeat,) = range(139282, 139284)
 
     def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None, thermalConduction = None, thermalCapacity = None):
         self.name = name
@@ -14875,19 +14966,19 @@ class MaterialSolidNeoHooke:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/SetMaterialParameter; a class per group with the ID of the whole group, group, and those of its parameters
-        (name, density, youngsModulus, poissonsRatio,) = range(139264, 139268)
+        (name, density, youngsModulus, poissonsRatio,) = range(140288, 140292)
         class damping:
-            (group, alpha, beta,) = range(139268, 139271)
+            (group, alpha, beta,) = range(140292, 140295)
         class thermalExpansion:
-            (group, coefficient, referenceTemperature,) = range(139271, 139274)
+            (group, coefficient, referenceTemperature,) = range(140295, 140298)
         class plasticity:
-            (group, yieldStress, hardeningModulus,) = range(139274, 139277)
+            (group, yieldStress, hardeningModulus,) = range(140298, 140301)
         class viscoelasticity:
-            (group, shearModuli, relaxationTimes,) = range(139277, 139280)
+            (group, shearModuli, relaxationTimes,) = range(140301, 140304)
         class thermalConduction:
-            (group, conductivity,) = range(139280, 139282)
+            (group, conductivity,) = range(140304, 140306)
         class thermalCapacity:
-            (group, specificHeat,) = range(139282, 139284)
+            (group, specificHeat,) = range(140306, 140308)
 
     def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None, thermalConduction = None, thermalCapacity = None):
         self.name = name
@@ -14948,19 +15039,19 @@ class MaterialSolidMooneyRivlin:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/SetMaterialParameter; a class per group with the ID of the whole group, group, and those of its parameters
-        (name, density, c10, c01, bulkModulus,) = range(140288, 140293)
+        (name, density, c10, c01, bulkModulus,) = range(141312, 141317)
         class damping:
-            (group, alpha, beta,) = range(140293, 140296)
+            (group, alpha, beta,) = range(141317, 141320)
         class thermalExpansion:
-            (group, coefficient, referenceTemperature,) = range(140296, 140299)
+            (group, coefficient, referenceTemperature,) = range(141320, 141323)
         class plasticity:
-            (group, yieldStress, hardeningModulus,) = range(140299, 140302)
+            (group, yieldStress, hardeningModulus,) = range(141323, 141326)
         class viscoelasticity:
-            (group, shearModuli, relaxationTimes,) = range(140302, 140305)
+            (group, shearModuli, relaxationTimes,) = range(141326, 141329)
         class thermalConduction:
-            (group, conductivity,) = range(140305, 140307)
+            (group, conductivity,) = range(141329, 141331)
         class thermalCapacity:
-            (group, specificHeat,) = range(140307, 140309)
+            (group, specificHeat,) = range(141331, 141333)
 
     def __init__(self, name = '', density = 0., c10 = 0., c01 = 0., bulkModulus = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None, thermalConduction = None, thermalCapacity = None):
         self.name = name
@@ -15025,19 +15116,19 @@ class MaterialSolidUser:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/SetMaterialParameter; a class per group with the ID of the whole group, group, and those of its parameters
-        (name, density, stressUserFunction, postNewtonUserFunction, userParameters, numberOfHistoryVariables,) = range(141312, 141318)
+        (name, density, stressUserFunction, postNewtonUserFunction, userParameters, numberOfHistoryVariables,) = range(142336, 142342)
         class damping:
-            (group, alpha, beta,) = range(141318, 141321)
+            (group, alpha, beta,) = range(142342, 142345)
         class thermalExpansion:
-            (group, coefficient, referenceTemperature,) = range(141321, 141324)
+            (group, coefficient, referenceTemperature,) = range(142345, 142348)
         class plasticity:
-            (group, yieldStress, hardeningModulus,) = range(141324, 141327)
+            (group, yieldStress, hardeningModulus,) = range(142348, 142351)
         class viscoelasticity:
-            (group, shearModuli, relaxationTimes,) = range(141327, 141330)
+            (group, shearModuli, relaxationTimes,) = range(142351, 142354)
         class thermalConduction:
-            (group, conductivity,) = range(141330, 141332)
+            (group, conductivity,) = range(142354, 142356)
         class thermalCapacity:
-            (group, specificHeat,) = range(141332, 141334)
+            (group, specificHeat,) = range(142356, 142358)
 
     def __init__(self, name = '', density = 0., stressUserFunction = 0, postNewtonUserFunction = 0, userParameters = [], numberOfHistoryVariables = 0, damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None, thermalConduction = None, thermalCapacity = None):
         self.name = name

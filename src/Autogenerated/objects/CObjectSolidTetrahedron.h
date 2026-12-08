@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-08  22:42:01 (last modified)
+* @date         2026-12-08  22:55:48 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -22,7 +22,7 @@
 #include "Utilities/BasicDefinitions.h"
 #include "System/ItemIndices.h"
 
-#include "Solids/SolidKernel.h" //the element formulas, shared with ObjectSolidFEM (#3531)
+#include "Solids/SolidKernel.h" //the element formulas, shared with ObjectSolidFEM and ObjectSolidElement (#3531)
 
 //! AUTO: Parameters for class CObjectSolidTetrahedronParameters
 class CObjectSolidTetrahedronParameters // AUTO:
@@ -88,47 +88,29 @@ class CObjectSolidTetrahedron: public CObjectBody // AUTO:
 {
 protected: // AUTO:
     static constexpr Index maxNodes = 10; //!< TET10
-    static constexpr Index maxPoints = 5; //!< the most integration points of the forces of the tetrahedra
     static constexpr Index maxCoordinates = SolidTetrahedron::maxCoordinates; //!< the size of the vectors of the kernel
-    mutable bool precomputed = false; //!< the integration point data and the mass terms are computed
-    mutable Index precomputedMaterial = -1; //!< the material and its change counter of the mass terms (#3522)
-    mutable Index precomputedCounter = -1;
     typedef SolidTetrahedron::ElementVector ElementVector;
     typedef SolidTetrahedron::ElementMatrix ElementMatrix;
-    mutable Index numberOfPoints = 0; //!< the integration points of the forces
-    mutable ConstSizeVector<maxPoints*maxNodes*3> gradients; //!< per integration point and node the reference gradient of the shape function
-    mutable ConstSizeVector<maxPoints> weights; //!< per integration point its weight times det J0
-    mutable ConstSizeVector<maxNodes*maxNodes> nodalMass; //!< the constant nodal mass matrix, nodes x nodes, row by row; the mass matrix is nodalMass times the unit matrix
-    mutable ConstSizeVector<maxNodes> massIntegrals; //!< int rho N_i dV
-    mutable Real volume = 0.; //!< the reference volume
+    mutable SolidTetrahedron::SingleElementData elementData; //!< the reference data of the element, of PreCompute
     CObjectSolidTetrahedronParameters parameters; //! AUTO: contains all parameters for CObjectSolidTetrahedron
 
 public: // AUTO:
-    //! the element forces (elastic and damping, left-hand side) of the nodal displacements u and velocities v (3 per
-    //! node); with computeJacobian the derivatives by the positions (jacobianX) and by v (jacobianV)
-    void ComputeElementForces(const ConstSizeVector<maxCoordinates>& u, const ConstSizeVector<maxCoordinates>& v,
-        ConstSizeVector<maxCoordinates>& forces, bool computeJacobian, ConstSizeMatrix<maxCoordinates*maxCoordinates>& jacobianX,
-        ConstSizeMatrix<maxCoordinates*maxCoordinates>& jacobianV) const;
-    //! the reference gradients, the weights, the mass matrix and the mass integrals, if not done or the material changed
+    //! the reference data of the element: the integration point data and the mass terms, computed by PreCompute
+    SolidTetrahedron::SingleElementData& ElementData() const { return elementData; }
+    //! the reference data, if not done or the material changed
     void PreCompute() const;
     //! the material of the object
     const CMaterial& GetMaterial() const;
+    //! the history of the integration points in the data node, of the configuration (#3545); nullptr without data node
+    const Real* History(ConfigurationType configuration) const;
     //! what the stressUserFunction of a MaterialSolidUser gets, with the reference positions of the nodes of an element (#3688)
     MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions, const Real* history = nullptr) const;
     //! the stressUserFunction of a MaterialSolidUser, for the parallel computation (#3688)
     virtual void GetUserFunctions(ResizableArray<const UserFunctionBase*>& list) const override;
     //! true with a MaterialSolidUser: the stresses call its user function, so the object is drawn in the main thread (#3688)
     virtual bool AccessFunctionsCallUserFunctions() const override;
-    //! the nodal positions (3 per node) in a configuration; reference: the reference positions
-    void GetNodalPositions(ConstSizeVector<maxCoordinates>& x, ConfigurationType configuration) const;
     //! the nodal temperatures, or nullptr without temperatures (#3533)
     const Real* NodalTemperatures() const { return parameters.temperature.NumberOfItems() != 0 ? parameters.temperature.GetDataPointer() : nullptr; }
-    //! the nodal displacements (3 per node), the coordinates of the nodes, in a configuration; zero in the reference one
-    void GetNodalDisplacements(ConstSizeVector<maxCoordinates>& u, ConfigurationType configuration) const;
-    //! the nodal velocities (3 per node) in a configuration
-    void GetNodalVelocities(ConstSizeVector<maxCoordinates>& v, ConfigurationType configuration) const;
-    //! the strain energy of the configuration, integrated with the rule of the forces
-    Real ComputeStrainEnergy(ConfigurationType configuration) const;
     //! the output variable at the integration points, one row per point (#3597)
     bool GetOutputVariableIntegrationPoints(OutputVariableType variableType, ConfigurationType configuration, Matrix& value) const override;
     //! subtracts the nodal forces of the pressures of pressureFaces, times the load factor, from the left-hand side
@@ -258,7 +240,7 @@ public: // AUTO:
     //! AUTO:  This flag is reset upon change of parameters; says that mass matrix (future: other pre-computed values) need to be recomputed
     virtual void ParametersHaveChanged() override
     {
-        precomputed = false;
+        elementData.precomputed = false;
     }
 
     virtual OutputVariableType GetOutputVariableTypes() const override

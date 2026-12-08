@@ -3842,6 +3842,33 @@ FEMredesign.md S1; the details are there.
   after, jacobianODE2 0.426 s and 0.417 s; the single elements equal; the larger stack costs nothing measurable
   (noise about 15 percent).
 
+### RG15.8.3 — Hex8 as ObjectSolidElement (2026-12-08, #3963)
+
+- Done by a sub-agent in a worktree (venvP315), reviewed and taken over. By decision 1 of solidElements.md the new
+  types are the single element `ObjectSolidElement`, the type from the number of nodes; Hex8 first.
+- The kernel: `hex8Info` (Abaqus C3D8 order, the faces S1..S6 as Quad4 outward, the orientation corners 0, 1, 3, 4,
+  8 (default) or 27 points, the mass with 27), `HexahedronRule` (the tensor Gauss rules through
+  `EXUmath::SetGaussIntegrationRule`), `HexahedronShapeFunctions` (trilinear on [-1, 1]^3).
+- One implementation of the single element, `src/Solids/SolidSingleElement.h` (namespace SolidObjects, templates on
+  the object): reference data, forces, analytic and numerical Jacobians, mass and its inverse, distributed loads,
+  shape functions, interpolation, strain energy, the outputs at the points and at a local position, the drawing of
+  the faces of the table. CObjectSolidTetrahedron.cpp delegates to it and keeps the data node of the history,
+  PostNewtonStep, the pressure faces and HistoryLocal; CObjectSolidElement.cpp is thin wrappers.
+- The item: the parameters of ObjectSolidTetrahedron without the data node and the pressure faces, its outputs
+  without HistoryLocal, local positions in natural coordinates. Assemble refuses another node count (4 or 10 point to
+  ObjectSolidTetrahedron), a material with history ("available for the tetrahedra only", RG15.8.7 decides) and a
+  negative orientation. Pressure and convection on the quad faces are not built (pressure as a load in RG15.10).
+- The item is inserted before ObjectSolidFEM, so the generated type numbers of the parameter IDs of the items after it
+  move by one (about 140 generated headers); they are not stored anywhere, scripts use the named IDs.
+- Test model solidElementHex8Test.py: the patch test on 2x2x2 distorted Hex8 (constant stress to 1.3e-12 relative for
+  MaterialSolidBasic, Neo-Hooke and linearKinematics, 8 and 27 points), a rigid rotation without energy, stress or
+  residual, the analytic against the numerical Jacobian to 1e-7 for six material cases, the kinetic energy of the
+  consistent and lumped mass, a history refused, the first bending eigenfrequency of a clamped block 1 x 0.2 x 0.2
+  on 10x2x2 cells: Hex8 +7 percent and the Tet4 split +28 percent against TET10 (Hex8 locks in bending; +2 percent on
+  20x4x4); mini example ObjectSolidElement.py; raytraced (the patch, a cantilever under gravity).
+- Timing of the tetrahedra through the shared templates, interleaved A/B: no cost. The full suite: all earlier
+  results equal as strings; after the takeover the full suite, pytest, docs and checkAll in venvExuP313.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

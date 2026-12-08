@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  07:56:59 (last modified)
+* @date         2026-12-08  22:55:48 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -130,7 +130,7 @@ public: // AUTO:
         static const ParameterIDEntry entries[] = {
             {"includeReferenceCoordinates", 2}, {"name", 0}, {"nodeNumber", 1},
         };
-        static const ParameterIDTable table = {100, "MarkerNodeCoordinates", 3, 3, 3, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {101, "MarkerNodeCoordinates", 3, 3, 3, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 

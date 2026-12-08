@@ -412,6 +412,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`slidingJointReactionTest.py <slidingJointReactionTest>` | The reaction forces of a sliding joint on a moving cable, ObjectJointCurve on the curve of the elements ... |
 | {doc}`smoothMeshSurfaceTest.py <smoothMeshSurfaceTest>` | MarkerSuperElementSurface with patchType = 1: smooth triangles over the faces of a mesh, the Gregory triangles of their ... |
 | {doc}`smoothTriangleMeshTest.py <smoothTriangleMeshTest>` | The smooth surface over a triangle mesh, surfaces.SmoothTriangleMesh: one Gregory triangle per triangle, through the ... |
+| {doc}`solidElementHex8Test.py <solidElementHex8Test>` | ObjectSolidElement with the trilinear hexahedron HEX8 (Abaqus C3D8): the patch test on a cube of 2 x 2 x 2 distorted ... |
 | {doc}`solidFEMInterfaceWeightsTest.py <solidFEMInterfaceWeightsTest>` | The node weights of an interface, FEMmodel.GetNodeWeightsFromSurfaceAreas: on the face of a Tet10 mesh every node ... |
 | {doc}`solidFEMLinearStiffnessTest.py <solidFEMLinearStiffnessTest>` | ObjectSolidFEM with linearKinematics and a material without history: the stiffness and damping matrices of the elements ... |
 | {doc}`solidFEMMassStiffnessTest.py <solidFEMMassStiffnessTest>` | FEMmodel.ComputeMassAndStiffnessMatrices: the mass and stiffness matrices of a tetrahedral mesh from the elements of ... |

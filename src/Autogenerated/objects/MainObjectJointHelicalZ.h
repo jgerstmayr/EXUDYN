@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  07:56:59 (last modified)
+* @date         2026-12-08  22:55:48 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -143,7 +143,7 @@ public: // AUTO:
             {"VaxisLength", 7}, {"VaxisRadius", 6}, {"Vcolor", 8}, {"Vshow", 5}, {"activeConnector", 4},
             {"constrainedAxes", 3}, {"markerNumbers", 1}, {"name", 0}, {"pitch", 2},
         };
-        static const ParameterIDTable table = {85, "ObjectJointHelicalZ", 9, 5, 9, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {86, "ObjectJointHelicalZ", 9, 5, 9, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 

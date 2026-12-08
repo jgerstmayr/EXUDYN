@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  23:40:39 (last modified)
+* @date         2026-12-08  22:55:48 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -142,7 +142,7 @@ public: // AUTO:
             {"Vshow", 8}, {"bodyNumber", 1}, {"fileName", 4}, {"forceSources", 7}, {"localPosition", 2},
             {"name", 0}, {"outputVariableType", 5}, {"storeInternal", 6}, {"writeToFile", 3},
         };
-        static const ParameterIDTable table = {129, "SensorBody", 9, 8, 9, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {130, "SensorBody", 9, 8, 9, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 

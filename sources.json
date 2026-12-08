@@ -132,6 +132,7 @@
         "src/ImplObjects/CObjectRigidBody.cpp",
         "src/ImplObjects/CObjectRigidBody2D.cpp",
         "src/ImplObjects/CObjectRotationalMass1D.cpp",
+        "src/ImplObjects/CObjectSolidElement.cpp",
         "src/ImplObjects/CObjectSolidFEM.cpp",
         "src/ImplObjects/CObjectSolidTetrahedron.cpp",
         "src/ImplObjects/CObjectSuperElement.cpp",

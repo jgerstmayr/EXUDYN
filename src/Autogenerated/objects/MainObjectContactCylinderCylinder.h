@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  07:56:59 (last modified)
+* @date         2026-12-08  22:55:48 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -195,7 +195,7 @@ public: // AUTO:
             {"nodeNumber", 2}, {"restitutionCoefficient", 21}, {"rollingFriction", 10},
             {"rollingViscousFriction", 11},
         };
-        static const ParameterIDTable table = {74, "ObjectContactCylinderCylinder", 28, 26, 28, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {75, "ObjectContactCylinderCylinder", 28, 26, 28, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 

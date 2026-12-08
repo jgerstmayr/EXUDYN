@@ -81,7 +81,7 @@ that they are cleaned up.
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
    modal tools are built, the Abaqus import and export, merged meshes, surface ties and the generated meshes
-   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement, from RG15.8.2) is under way; RG15.7.7 (NGsolve as a backend) is next in the
+   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement) is under way, Hex8 built, RG15.8.4 (Hex20) next; RG15.7.7 (NGsolve as a backend) is next in the
    decided order.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
@@ -129,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (8 open sub-steps)
-  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (7 open sub-steps)
+  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (6 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (5 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
@@ -158,7 +158,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 24 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 23 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1516,9 +1516,11 @@ solidElements.md section 2: maxNodes 20, maxCoordinates 60, maxPoints 27, maxFac
 
 #3962. Done 2026-12-08: maxNodes 20, maxCoordinates 60, maxPoints 27, maxFaceNodes 8 from the table, the rules, shape functions and checks keyed by the type (a clear error for a type not built); the suite unchanged to the bit, a Tet10 mesh timed equal before and after. [log](exudynRevisionLog1.15.md#rg15-8-2)
 
-#### **OPEN_RG15.8.3** Hex8: trilinear, 2x2x2 points, the quad faces with pressure and convection
+#### **CLOSED_RG15.8.3** Hex8 as ObjectSolidElement: trilinear, 2x2x2 or 3x3x3 points, the quad faces in the table
 
 The item ObjectSolidElement with Hex8 as its first type (decision 1). solidElements.md section 3; tests of section 6 (patch test, rigid rotation, Jacobians, pressure resultant, eigenfrequencies against the split of CreateExtrudedMesh and a fine reference). M.
+
+#3963. Done 2026-12-08: ObjectSolidElement with Hex8 (C3D8 order, the faces S1..S6, 8 or 27 points, mass with 27), the single element shared with ObjectSolidTetrahedron in src/Solids/SolidSingleElement.h; solidElementHex8Test.py (patch test on distorted elements, rigid rotation, Jacobians, mass, the history refused, the bending eigenfrequency against Tet4 and Tet10); the tetrahedra unchanged to the bit. Pressure and convection on the quad faces go with RG15.10 and later. [log](exudynRevisionLog1.15.md#rg15-8-3)
 
 #### **OPEN_RG15.8.4** Hex20: serendipity, 27 or 8 points, the 8-node quad faces
 

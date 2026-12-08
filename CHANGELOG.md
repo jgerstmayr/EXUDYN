@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 191 | 1.14.192 |
+| 1.14 | Parker | 192 | 1.14.193 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.193** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidElement: the hexahedron Hex8 as a single solid element (#3963)
+  - description: Plan step RG15.8.3 with decision 1 of solidElements.md (maintainer 2026-12-08): the new solid types are built first as the single element ObjectSolidElement, type from the number of nodes; Hex8 (Abaqus C3D8) first, trilinear, 8 or 27 points, on the kernel of the tetrahedra; the single-element code shared with ObjectSolidTetrahedron in src/Solids/SolidSingleElement.h.
+  - **notes:** ObjectSolidElement: the trilinear hexahedron Hex8 (Abaqus C3D8) as a geometrically nonlinear solid element on the material items, with 8 or 27 integration points, lumped mass, linear kinematics, mean dilatation and the outputs, markers and drawing of ObjectSolidTetrahedron.
+  - date resolved: **2026-12-08 23:38**, date raised: 2026-12-08
 - **1.14.192** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The kernel of the solid elements sized for 20 nodes and 27 points, its tables and checks keyed by the element type (#3962)
   - description: Plan step RG15.8.2 (solidElements.md section 2): maxNodes 20, maxCoordinates 60, maxPoints 27, maxFaceNodes 8 from the table of the element types; the rules, shape functions and the consistency checks of Assemble keyed by the type, with a clear error for a type not built yet; the tetrahedra unchanged to the bit and timed.
   - **notes:** The kernel of the solid elements is sized for elements of up to 20 nodes and 27 integration points, and the checks of Assemble are keyed by the element type; a type that is not built yet gives a clear error.
