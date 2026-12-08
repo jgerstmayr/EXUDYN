@@ -166,6 +166,7 @@ In addition to Euler's theorem, we mention **Chasles's theorem**, which reads as
 
 Therefore, the general motion of the rigid body follows from Euler's theorem plus a translation of the point which was originally fixed.
 
+(sec-theory-dof)=
 ## Degree of freedom -- {ref}`DOF <DOF>`
 
 According to Nikravesh, "The minimum number of coordinates required to fully describe the configuration of a system

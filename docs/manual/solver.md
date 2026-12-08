@@ -1,8 +1,10 @@
 (sec-solvers)=
-# Solvers and system equations
+# System, Solvers and Analysis
 
-This chapter describes the equations of motion that the system assembles from its items, their Jacobian, and the
-solvers that integrate them: the explicit and implicit dynamic solvers, the static solver and the optimizers.
+This chapter describes the equations of motion that the system assembles from its items, their Jacobian, the
+solvers that integrate them - the explicit and implicit dynamic solvers, the static and the kinematic solver -, the
+analysis of a system - its degrees of freedom, linearization and eigenvalues, frequency response, modal tools,
+nonlinear dynamics, rotordynamics and ride comfort - and the optimizers.
 
 ## Solvers in Exudyn
 
@@ -16,6 +18,8 @@ The user has a couple of basic solvers available in Exudyn , see {numref}`fig-av
 - `mbs.ComputeODE2Eigenvalues(...)`: computes the eigenvalues of the linearized system of equations, at the same states; constraints by the projection into their nullspace; uses scipy to compute eigenvalues
 - `mbs.ComputeLinearizedMotion(...)`: computes the eigenvalues of the equations linearized about a steady motion, e.g. a
   vehicle at constant speed, also with constraints on velocity level, see {ref}`sec-solver-linearizedmotion`
+- `mbs.ComputeSystemDegreeOfFreedom(...)` and the procedures of `exudyn.analysis` (state space and frequency response,
+  modal tools, nonlinear dynamics, rotordynamics, ride comfort), see {ref}`sec-solver-analysis`
 
 (fig-available-solvers)=
 ```{figure} /docs/figures/solversAvailableSolvers.*
@@ -1540,8 +1544,60 @@ slider-crank with a flexible rod, both with sliders and scopes in the render win
 [kinematicSolverSliderCrankTest.py](../../python/TestModels/kinematicSolverSliderCrankTest.py) and
 [kinematicSolverCompliantTest.py](../../python/TestModels/kinematicSolverCompliantTest.py).
 
+(sec-solver-analysis)=
+## Analysis of a system
+
+Besides its motion, Exudyn computes what a model does in general: its degrees of freedom, its linearized equations
+and eigenvalues, transfer functions and the response to random excitation, modal measures, nonlinear dynamics,
+rotordynamics and ride comfort. The matrices and numbers of one system at one state are the `mbs.Compute...`
+functions of `exudyn.solver`; the procedures built on them are in the package `exudyn.analysis`, one module per kind
+of analysis - {ref}`nonlinear <sec-module-analysis.nonlinear>`, {ref}`modal <sec-module-analysis.modal>`,
+{ref}`linear <sec-module-analysis.linear>`, {ref}`comfort <sec-module-analysis.comfort>` and
+{ref}`rotordynamics <sec-module-analysis.rotordynamics>` -, whose functions are also imported from the package,
+`from exudyn.analysis import ComputeLinearStateSpace`. The modules modal, linear and rotordynamics need SciPy. Their
+results are dicts with fixed keys; frequencies are in Hz with the unit in the name (`frequenciesHz`), the speed of a
+rotor and the frequency $\omega$ of the nonlinear methods in rad/s. Repeated runs of a model over parameters and
+optimization are in `exudyn.processing`, see {ref}`sec-parametervariation`.
+
+(sec-solver-dof)=
+### Degrees of freedom of a system
+
+`mbs.ComputeSystemDegreeOfFreedom(verbose=True)` gives the number of ODE2 coordinates, of the constraints, of the
+redundant constraints and of the constraints that act on algebraic variables only, and from them the degree of
+freedom by the extended Grübler-Kutzbach criterion of {ref}`sec-theory-dof`, from the rank of the constraint
+Jacobian at the initial state. Redundant constraints make the multipliers not unique; the kinematic solver
+({ref}`sec-solver-kinematic`) needs a degree of freedom of zero. Test models
+[bricardMechanism.py](../../python/TestModels/bricardMechanism.py) and
+[mainSystemExtensionsTests.py](../../python/TestModels/mainSystemExtensionsTests.py), example
+[fourBarMechanism3D.py](../../python/Examples/fourBarMechanism3D.py).
+
+(sec-solver-linearizedsystem)=
+### Linearized system and eigenvalues
+
+`mbs.ComputeLinearizedSystem(...)` gives the matrices of the ODE2 equations linearized at the initial state,
+```{math}
+  \Mm \Delta \ddot \qv + \Dm \Delta \dot \qv + \Km \Delta \qv = \Null,
+```
+from the Jacobians the solvers compute, or with `computeAtStaticEquilibrium=True` at the static equilibrium of the
+loads, which `SolveStatic` computes first, with the stiffness of all loads and of the reaction forces (e.g. of a
+pendulum under gravity). At the initial state the loads are not applied, so constant loads give no stiffness; loads
+with a user function and the couplings they add are included. With `projectIntoConstraintNullspace=True` the
+constraints are eliminated by the null space $\mathbf{N}$ of their Jacobian, $\qv = \qv_0 + \mathbf{N}\tp \mathbf{z}$,
+and the matrices are those of the coordinates $\mathbf{z}$, e.g. $\mathbf{N} \Mm \mathbf{N}\tp$; the basis
+$\mathbf{N}$ is not unique. `useSparseMatrices=True` gives sparse matrices for large systems without constraints.
+
+`mbs.ComputeODE2Eigenvalues(...)` computes the eigenvalues and eigenvectors of these matrices: undamped, or with the
+damping and gyroscopic terms complex (`computeComplexEigenvalues=True`), dense, or sparse for the lowest ones of a
+large system, as frequencies in Hz with `convert2Frequencies=True`. Test models
+[computeODE2EigenvaluesTest.py](../../python/TestModels/computeODE2EigenvaluesTest.py),
+[computeODE2AEeigenvaluesTest.py](../../python/TestModels/computeODE2AEeigenvaluesTest.py),
+[complexEigenvaluesTest.py](../../python/TestModels/complexEigenvaluesTest.py) and
+[linearizedSystemLoadsTest.py](../../python/TestModels/linearizedSystemLoadsTest.py), examples
+[nMassOscillatorEigenmodes.py](../../python/Examples/nMassOscillatorEigenmodes.py) and
+[solverFunctionsTestEigenvalues.py](../../python/Examples/solverFunctionsTestEigenvalues.py).
+
 (sec-solver-linearizedmotion)=
-## Linearization about a steady motion
+### Linearization about a steady motion
 
 `mbs.ComputeLinearizedSystem` and `mbs.ComputeODE2Eigenvalues` linearize about a state at rest, a static equilibrium
 or the initial state. A vehicle, a bicycle or a rolling disc at constant speed is in a **steady motion**: its
@@ -1584,6 +1640,122 @@ warning is given if the initial state is not a steady motion (its accelerations 
 constraints. The matrices are dense, which suits small systems. The test model `bicycleLinearizationTest.py` computes
 the eigenvalues of the benchmark bicycle of Meijaard et al. 2007 over its speed and agrees with the benchmark to
 $10^{-10}$.
+
+(sec-solver-linearanalysis)=
+### Linear analysis: state space, frequency response and random response
+
+`exudyn.analysis.ComputeLinearStateSpace(mbs, inputs, outputs, ...)` gives the linear model of a system from loads to
+measured quantities, linearized as `ComputeLinearizedSystem` at the initial state or at the static equilibrium, the
+constraints eliminated by their null space:
+```{math}
+  \Mm_z \ddot{\mathbf{z}} + \Dm_z \dot{\mathbf{z}} + \Km_z \mathbf{z} = \mathbf{B}_z \mathbf{u}, \quad
+  \mathbf{y} = \mathbf{C}_p \mathbf{z} + \mathbf{C}_v \dot{\mathbf{z}},
+```
+and the state space $\dot{\mathbf{x}} = \mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{u}$,
+$\mathbf{y} = \mathbf{C}\mathbf{x} + \mathbf{D}\mathbf{u}$ with $\mathbf{x} = [\mathbf{z}, \dot{\mathbf{z}}]$, or
+with `numberOfModes` in the lowest undamped modes, mass-normalized, optionally with modal damping ratios.
+
+- An **input** is a load; its load vector gives the direction and the unit of the input $u_i$, and it is zero at the
+  linearization point. The column of $\mathbf{B}_z$ is the change of the generalized forces by the load.
+- An **output** is a sensor or a marker with an output variable type, with selected components, as the outputs of
+  `mbs.SolveKinematic`; $\mathbf{C}_p$ and $\mathbf{C}_v$ are central differences by the coordinates and the
+  velocities. With `'derivative'` 1 or 2 an output is its velocity or acceleration in the linear model, e.g. the
+  acceleration of a position, with the feedthrough $\mathbf{D}$ of the inputs.
+- The basis of the null space is not unique, but the transfer functions are.
+
+`ComputeFrequencyResponse(stateSpace, frequenciesHz)` gives the transfer functions
+$\mathbf{H}(f) = \mathbf{C}(\mathrm{j}\omega\mathbf{I} - \mathbf{A})^{-1}\mathbf{B} + \mathbf{D}$, $\omega = 2\pi f$,
+with magnitude and phase; `exudyn.plot.PlotFrequencyResponse` draws them as a Bode plot.
+`ComputePSDResponse(frequencyResponse, inputPSD)` gives the response to stationary random inputs, the power
+spectral densities $\mathbf{S}_{yy}(f) = \mathbf{H}(f)\,\mathbf{S}_{uu}(f)\,\mathbf{H}(f)^H$ of the outputs for
+uncorrelated or correlated inputs and their RMS values $\sqrt{\int S_{yy,ii}\,df}$, all PSDs one-sided. Test model
+[linearStateSpaceTest.py](../../python/TestModels/linearStateSpaceTest.py): an oscillator against the analytic
+transfer function and the RMS value under white noise, two masses in the coordinates and in the modes, a pendulum
+at its static equilibrium.
+
+(sec-solver-modaltools)=
+### Modal tools
+
+`exudyn.analysis.modal` works on matrices and modes, dense or sparse, from `ComputeLinearizedSystem`, from a
+`FEMmodel` or from elsewhere:
+
+- `ComputeMAC`: the modal assurance criterion between two sets of modes, mass-weighted on request;
+- `ComputeModalMasses`: participation factors and effective modal masses for rigid-body directions;
+- `CheckMassOrthogonality`: the largest off-diagonal entry of the modal mass matrix;
+- `ComputeModalDampingMatrix`: the Rayleigh damping $\alpha \Mm + \beta \Km$, corrected in the given modes so that
+  each has its damping ratio $\zeta_i$ exactly, while the other modes keep
+  $\zeta_{\mathrm{R},i} = \alpha/(2\omega_i) + \beta\omega_i/2$;
+- `TrackModes`: the order of modes that continues those of a neighbouring parameter value, by the largest MAC.
+
+The `FEMmodel` has methods of the same names on its mesh and modes, and the reduced bodies take damping ratios, see
+{ref}`sec-theory-cms-modaltools`. Test models
+[femModalToolsTest.py](../../python/TestModels/femModalToolsTest.py) and
+[modalDampingTest.py](../../python/TestModels/modalDampingTest.py).
+
+(sec-solver-nonlineardynamics)=
+### Nonlinear dynamics
+
+`exudyn.analysis.nonlinear` analyses nonlinear dynamics, by simulation and by continuation, with a parameter set by
+a function `SetParameter(mbs, value)`:
+
+- `BifurcationDiagram`: the Poincaré section values of a sensor over a parameter, by simulation;
+- `LargestLyapunovExponent`: whether a motion is chaotic;
+- `ContinuationOfEquilibria`: a branch of static equilibria with its stability, folds and Hopf points, and
+  `FirstLyapunovCoefficient`, whether a Hopf point is super- or subcritical;
+- `PeriodicSolution` (shooting) and `HarmonicBalance`: periodic solutions with their Floquet multipliers, and
+  `ContinuationOfPeriodicSolutions`, `ContinuationOfHarmonicBalance`: their branches over a parameter or the
+  frequency, also the unstable ones, e.g. the frequency response of a nonlinear oscillator.
+
+Test models [bifurcationDiagramTest.py](../../python/TestModels/bifurcationDiagramTest.py),
+[lyapunovExponentTest.py](../../python/TestModels/lyapunovExponentTest.py),
+[continuationEquilibriaTest.py](../../python/TestModels/continuationEquilibriaTest.py),
+[hopfBifurcationTest.py](../../python/TestModels/hopfBifurcationTest.py),
+[periodicSolutionsTest.py](../../python/TestModels/periodicSolutionsTest.py) and
+[harmonicBalanceTest.py](../../python/TestModels/harmonicBalanceTest.py), example
+[frictionBeltChaos.py](../../python/Examples/frictionBeltChaos.py).
+
+(sec-solver-rotordynamics)=
+### Rotordynamics
+
+`exudyn.analysis.rotordynamics` analyses a rotor modelled in an `mbs` - rigid bodies, beams or reduced flexible
+bodies on joints, bearings or spring-dampers - over its speed, set by a function `SetSpeed(mbs, speed)`. Each speed
+is linearized about the steady rotation by `mbs.ComputeLinearizedMotion` ({ref}`sec-solver-linearizedmotion`), so the
+rotations of the rotor are given by Tait-Bryan angles or rotation vectors:
+
+- `ComputeCampbellDiagram`: the eigenfrequencies, damping ratios and whirl directions over the speed, the modes
+  tracked across crossings; `exudyn.plot.PlotCampbellDiagram` draws it with the order lines;
+  `ComputeCampbellDiagramFromMatrices` does the same for given mass, stiffness and gyroscopic matrices, e.g. of a
+  `FEMmodel`;
+- `ComputeCriticalSpeeds`: the speeds at which an eigenfrequency crosses an order line;
+- `ComputeStabilityThreshold`: the lowest speed at which the steady rotation becomes unstable, e.g. by internal
+  damping;
+- `ComputeSteadyMotion`: the state of a spinning flexible rotor deformed by its centrifugal loads, about which
+  `ComputeCampbellDiagram(steadyMotion=True)` linearizes;
+- `ComputeUnbalanceResponse`: the response to unbalances over the speed by harmonic balance, also of nonlinear
+  bearings, through the folds of the branch.
+
+Test models [rotordynamicsTest.py](../../python/TestModels/rotordynamicsTest.py),
+[rotorUnbalanceTest.py](../../python/TestModels/rotorUnbalanceTest.py) and
+[flexibleRotorSteadyMotionTest.py](../../python/TestModels/flexibleRotorSteadyMotionTest.py); rotors simulated in the
+examples [lavalRotor2Dtest.py](../../python/Examples/lavalRotor2Dtest.py),
+[rigidRotor3DFWBW.py](../../python/Examples/rigidRotor3DFWBW.py) and
+[flexibleRotor3Dtest.py](../../python/Examples/flexibleRotor3Dtest.py).
+
+(sec-solver-comfort)=
+### Ride comfort by ISO 2631-1
+
+`exudyn.analysis.ComputeISO2631Comfort(acceleration, ...)` evaluates the whole-body vibration of a seated person by
+ISO 2631-1 from the accelerations at the seat over time, e.g. the stored data of a sensor, for the health, the
+comfort or motion sickness. Each axis is weighted in the frequency domain by the weighting $W(f)$ of the standard -
+Wk for the vertical, Wd for the horizontal axes, Wf for motion sickness -, the product of the band-limiting high-pass
+and low-pass filters, the acceleration-velocity transition and the upward step of its Annex A. From the weighted
+signal $a_w(t)$ follow the weighted RMS value $a_w$ per axis, the total value
+$a_v = \sqrt{\sum_i (k_i a_{w,i})^2}$ with the factors $k_i$ of the evaluation, the vibration dose value
+$\mathrm{VDV} = (\int a_w^4\,dt)^{1/4}$, the maximum transient vibration value (the largest running RMS value over
+1 s) and the crest factor. `ISO2631Weighting(frequenciesHz, weighting)` gives $W(f)$, also for the PSD of an
+acceleration from `ComputePSDResponse`, $a_w = \sqrt{\int |W(f)|^2 S_{aa}(f)\,df}$. Test model
+[iso2631ComfortTest.py](../../python/TestModels/iso2631ComfortTest.py): a simulated seat, sines against the analytic
+values, and a random signal from the time signal and from its PSD.
 
 ## Optimization and parameter variation
 

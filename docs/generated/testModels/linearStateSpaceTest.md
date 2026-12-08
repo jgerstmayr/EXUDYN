@@ -30,6 +30,7 @@ import exudyn as exu
 from exudyn.utilities import *
 from exudyn.analysis import ComputeLinearStateSpace, ComputeFrequencyResponse, ComputePSDResponse
 import numpy as np
+from exudyn import cMath #the functions of the C++ code, the same bits on every platform
 
 testIsActive = exu.sys.get('testIsActive', False)
 
@@ -134,7 +135,7 @@ Check(np.allclose(correlated['autoPSD'], np.abs(full['H'][:, :, 0] + full['H'][:
 (m, L, g) = (0.5, 0.8, 9.81)
 mbs.Reset()
 oGround = mbs.AddObject(ObjectGround())
-nPoint = mbs.AddNode(NodePoint2D(referenceCoordinates=[L*np.sin(0.3), -L*np.cos(0.3)]))
+nPoint = mbs.AddNode(NodePoint2D(referenceCoordinates=[L*cMath.sin(0.3), -L*cMath.cos(0.3)]))
 mbs.AddObject(ObjectMassPoint2D(nodeNumber=nPoint, mass=m))
 mPoint = mbs.AddMarker(MarkerNodePosition(nodeNumber=nPoint))
 mbs.AddObject(ObjectConnectorDistance(markerNumbers=[mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround)), mPoint], distance=L))
@@ -150,7 +151,7 @@ Check(np.allclose(mbs.systemData.GetODE2Coordinates(exu.ConfigurationType.Initia
 values = np.linalg.eigvals(pendulum['A'])
 Check(len(values) == 2 and np.allclose(np.sort(values.imag), [-np.sqrt(g/L), np.sqrt(g/L)], rtol=1e-6)
       and np.max(np.abs(values.real)) < 1e-6, 'the eigenvalues of the pendulum: ' + str(values))
-Check(abs(pendulum['referenceCoordinates'][0] + L*np.sin(0.3)) < 1e-8, 'the static equilibrium: ' + str(pendulum['referenceCoordinates']))
+Check(abs(pendulum['referenceCoordinates'][0] + L*cMath.sin(0.3)) < 1e-8, 'the static equilibrium: ' + str(pendulum['referenceCoordinates']))
 frequencies = np.array([0.1, 1., 5.])
 omega = 2*np.pi*frequencies
 H = 1/(m*g/L - m*omega**2)

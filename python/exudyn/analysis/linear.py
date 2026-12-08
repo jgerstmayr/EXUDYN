@@ -43,7 +43,7 @@ def _InputChannels(mbs, inputs, functionName):
             raise ValueError(functionName + ': the input ' + str(load) + ' of type ' + str(parameters['loadType']) +
                              " has no parameter 'loadVector' or 'load'")
         value = parameters[key]
-        if np.linalg.norm(np.atleast_1d(value)) == 0:
+        if not np.any(np.atleast_1d(value)):
             raise ValueError(functionName + ': the input ' + str(load) + ' has a zero ' + key +
                              '; its vector gives the direction and the unit of the input')
         channels.append((load, key, value, entry.get('name', parameters['name'])))
@@ -184,7 +184,7 @@ def ComputeLinearStateSpace(mbs, inputs, outputs, simulationSettings=None, compu
         nz = len(M)
         if numberOfModes > nz:
             raise ValueError(functionName + ': numberOfModes (' + str(numberOfModes) + ') is larger than the number of coordinates (' + str(nz) + ')')
-        if np.linalg.norm(K - K.T) > 1e-8*np.linalg.norm(K):
+        if np.max(np.abs(K - K.T), initial=0.) > 1e-8*np.max(np.abs(K), initial=0.):
             raise ValueError(functionName + ': the modes need a symmetric stiffness matrix; use numberOfModes=0')
         (values, Phi) = scipy.linalg.eigh(0.5*(K + K.T), M)
         (values, Phi) = (values[:numberOfModes], Phi[:, :numberOfModes])

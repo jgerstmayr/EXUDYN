@@ -39,7 +39,7 @@ Python parts, see {numref}`fig-exudyn-candpython`.
   - `SimulationSettings`: contains the systems (most important), solvers (static, dynamics, ...), visualization settings
 
 - **Python parts** (this list is continuously extended, see {ref}`sec-pythonutilityfunctions`):
-  - `exudyn.analysis`: the analysis methods of a model; `exudyn.analysis.nonlinear` the analysis of nonlinear dynamics - bifurcation diagrams over a parameter by simulation, the largest Lyapunov exponent, the continuation of static equilibria with their limit, branch and Hopf points, periodic solutions by shooting and by harmonic balance with their Floquet multipliers and their continuation
+  - `exudyn.analysis`: the analysis methods of a model; `exudyn.analysis.nonlinear` the analysis of nonlinear dynamics - bifurcation diagrams over a parameter by simulation, the largest Lyapunov exponent, the continuation of static equilibria with their limit, branch and Hopf points, periodic solutions by shooting and by harmonic balance with their Floquet multipliers and their continuation; `exudyn.analysis.linear` the state space, frequency response and random response, `exudyn.analysis.modal` the modal tools, `exudyn.analysis.rotordynamics` Campbell diagrams, critical speeds, stability thresholds and unbalance responses, `exudyn.analysis.comfort` the ride comfort by ISO 2631-1, see {ref}`sec-solver-analysis`
   - `exudyn.artificialIntelligence`: interface to stablebaselines, interface to pytorch training (coming soon)
   - `exudyn.basicUtilities`: contains basic helper classes, without importing numpy
   - `exudyn.beams`: helper functions for creation of beams along straight lines and curves, sliding joints, etc.

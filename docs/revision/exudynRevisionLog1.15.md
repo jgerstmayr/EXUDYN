@@ -3812,6 +3812,18 @@ FEMredesign.md S1; the details are there.
   analytic aw and VDV, health on three axes, motion sickness, a multisine from the time signal against its PSD;
   raytraced.
 
+### RG13.18.6 — The chapter System, Solvers and Analysis of the manual (2026-12-08, #3961)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: solver.md becomes 'System, Solvers and Analysis'; a
+  section 'Analysis of a system' (sec-solver-analysis) takes the degrees of freedom, the linearized system and its
+  eigenvalues, the linearization about a steady motion (moved, its label kept) and the modules of exudyn.analysis
+  (linear, modal, nonlinear, rotordynamics, comfort), each with links to the function pages, the test models and the
+  examples; the label sec-theory-dof in theoryMultibody.md; introduction.md names all modules.
+- Found at the takeover: the sub-agent's environment had no pytest, so test_checkPythonMath had not run on the new files:
+  comfort.py used **0.25 and linear.py np.linalg.norm, the test models np.sin and np.cos; now np.sqrt twice, max-abs
+  checks and exudyn.cMath, the results unchanged.
+- Test: the html documentation built strictly; the full suite (542 test models, 130 mini examples), pytest, checkAll.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

@@ -153,7 +153,7 @@ def ComputeISO2631Comfort(acceleration, timeStep=None, directions=None, evaluati
         weighted[:, i] = np.fft.irfft(spectrum[:, i]*W, nPadded)[:n]
 
     aw = np.sqrt(np.mean(weighted**2, axis=0))
-    VDV = (np.sum(weighted**4, axis=0)*timeStep)**0.25
+    VDV = np.sqrt(np.sqrt(np.sum(weighted**4, axis=0)*timeStep)) #the fourth root
     window = int(round(1./timeStep)) #the integration time of the MTVV, 1 s
     if 1 <= window <= n:
         cumulative = np.vstack([np.zeros((1, k)), np.cumsum(weighted**2, axis=0)])

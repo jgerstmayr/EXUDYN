@@ -30,6 +30,7 @@ from exudyn.utilities import *
 from exudyn.analysis import ComputeISO2631Comfort, ISO2631Weighting
 import exudyn.graphics as graphics
 import numpy as np
+from exudyn import cMath #the functions of the C++ code, the same bits on every platform
 
 testIsActive = exu.sys.get('testIsActive', False)
 
@@ -52,7 +53,7 @@ mbs.AddObject(ObjectMass1D(nodeNumber=nSeat, mass=m, referenceRotation=RotationM
                            visualization=VObjectMass1D(graphicsData=[graphics.Brick(size=[0.4, 0.4, 0.4], color=graphics.color.steelblue)])))
 mSeat = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nSeat, coordinate=0))
 mbs.AddObject(ObjectConnectorCoordinateSpringDamper(markerNumbers=[mGround, mSeat], stiffness=k, damping=d))
-mbs.AddLoad(LoadCoordinate(markerNumber=mSeat, loadUserFunction=lambda mbs, t, load: F0*np.sin(2*np.pi*fF*t)))
+mbs.AddLoad(LoadCoordinate(markerNumber=mSeat, loadUserFunction=lambda mbs, t, load: F0*cMath.sin(2*np.pi*fF*t)))
 sAcceleration = mbs.AddSensor(SensorNode(nodeNumber=nSeat, outputVariableType=exu.OutputVariableType.Coordinates_tt,
                                          storeInternal=True))
 mbs.Assemble()
@@ -80,13 +81,13 @@ awSeat = result['aw'][0]
 #(2) a sine of 4 Hz over 60 s
 (a, f, T, h) = (1.5, 4., 60., 1e-3)
 t = np.arange(int(round(T/h)))*h
-result = ComputeISO2631Comfort(a*np.sin(2*np.pi*f*t), timeStep=h)
+result = ComputeISO2631Comfort(a*cMath.sin(2*np.pi*f*t), timeStep=h)
 W = ISO2631Weighting(f, 'Wk')
 steady = (t > 10) & (t < 50) #the filter starts at rest
-Check(np.max(np.abs(result['weightedSignal'][steady, 0] - abs(W)*a*np.sin(2*np.pi*f*t[steady] + np.angle(W)))) < 1e-6,
+Check(np.max(np.abs(result['weightedSignal'][steady, 0] - abs(W)*a*cMath.sin(2*np.pi*f*t[steady] + np.angle(W)))) < 1e-6,
       'the steady weighted signal of a sine')
 for (name, value, expected, tolerance) in [('a_w', result['aw'][0], abs(W)*a/np.sqrt(2), 1e-3),
-                                           ('VDV', result['VDV'][0], abs(W)*a*(3*T/8)**0.25, 1e-3),
+                                           ('VDV', result['VDV'][0], abs(W)*a*np.sqrt(np.sqrt(3*T/8)), 1e-3),
                                            ('MTVV', result['MTVV'][0], abs(W)*a/np.sqrt(2), 2e-2),
                                            ('crest factor', result['crestFactor'][0], np.sqrt(2), 4e-2)]: #the filter overshoots at the start
     exu.Print('iso2631ComfortTest: sine:', name, value, ', analytic', expected)
@@ -95,14 +96,14 @@ Check(not result['crestFactorAbove9'][0], 'a sine needs no VDV or MTVV')
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(3) three axes for the health, as sensor data with the time in the first column
-data = np.column_stack([t, a*np.sin(2*np.pi*1.*t), 0.5*a*np.sin(2*np.pi*2.*t), a*np.sin(2*np.pi*f*t)])
+data = np.column_stack([t, a*cMath.sin(2*np.pi*1.*t), 0.5*a*cMath.sin(2*np.pi*2.*t), a*cMath.sin(2*np.pi*f*t)])
 health = ComputeISO2631Comfort(data, evaluation='health')
 Check(health['weightings'] == ['Wd', 'Wd', 'Wk'] and np.allclose(health['factors'], [1.4, 1.4, 1.]), 'the weightings of the health')
 Check(abs(health['av'] - np.sqrt(np.sum((health['factors']*health['aw'])**2))) < 1e-14 and abs(health['aw'][2] - result['aw'][0]) < 1e-14,
       'the total value of the health')
 Check(abs(health['aw'][0]/(abs(ISO2631Weighting(1., 'Wd'))*a/np.sqrt(2)) - 1) < 5e-3, 'a_w of x for the health: ' + str(health['aw'][0]/(abs(ISO2631Weighting(1., 'Wd'))*a/np.sqrt(2))))
 tSickness = np.arange(0, 1200, 0.05) #20 minutes
-sickness = ComputeISO2631Comfort(np.sin(2*np.pi*0.2*tSickness), timeStep=0.05, evaluation='motionSickness')
+sickness = ComputeISO2631Comfort(cMath.sin(2*np.pi*0.2*tSickness), timeStep=0.05, evaluation='motionSickness')
 Check(sickness['weightings'] == ['Wf'] and abs(sickness['aw'][0]/(abs(ISO2631Weighting(0.2, 'Wf'))/np.sqrt(2)) - 1) < 1e-2,
       'motion sickness: ' + str(sickness['aw']))
 try:
@@ -119,7 +120,7 @@ df = 1/T
 t = np.arange(int(round(T/h)))*h
 lines = np.arange(int(round(0.5/df)), int(round(40/df)) + 1)*df
 phases = np.random.default_rng(1).uniform(0, 2*np.pi, len(lines))
-signal = np.sqrt(2*S0*df)*np.sin(2*np.pi*np.outer(t, lines) + phases).sum(axis=1)
+signal = np.sqrt(2*S0*df)*cMath.sin(2*np.pi*np.outer(t, lines) + phases).sum(axis=1)
 fromTime = ComputeISO2631Comfort(signal, timeStep=h)['aw'][0]
 fromPSD = np.sqrt(np.sum(np.abs(ISO2631Weighting(lines, 'Wk'))**2*S0)*df)
 exu.Print('iso2631ComfortTest: random: a_w of the time signal', fromTime, ', of the PSD', fromPSD)

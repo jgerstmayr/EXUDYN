@@ -1,0 +1,15 @@
+{
+  "number": 3961,
+  "title": "The manual chapter System, Solvers and Analysis with the analysis of a system",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "MEDIUM",
+  "description": "Plan step RG13.18.6: solver.md becomes 'System, Solvers and Analysis' with a section on the analysis of a system - degrees of freedom, linearization and eigenvalues, the modules of exudyn.analysis - linked to the functions, test models and examples.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 23:36",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The manual chapter System, Solvers and Analysis describes the analysis of a system: degrees of freedom, linearization and eigenvalues, state space and frequency response, modal tools, nonlinear dynamics, rotordynamics and ride comfort.",
+  "resolvedInVersion": "1.14.191"
+}

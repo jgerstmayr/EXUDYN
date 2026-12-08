@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 189 | 1.14.190 |
+| 1.14 | Parker | 190 | 1.14.191 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.191** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The manual chapter System, Solvers and Analysis with the analysis of a system (#3961)
+  - description: Plan step RG13.18.6: solver.md becomes 'System, Solvers and Analysis' with a section on the analysis of a system - degrees of freedom, linearization and eigenvalues, the modules of exudyn.analysis - linked to the functions, test models and examples.
+  - **notes:** The manual chapter System, Solvers and Analysis describes the analysis of a system: degrees of freedom, linearization and eigenvalues, state space and frequency response, modal tools, nonlinear dynamics, rotordynamics and ride comfort.
+  - date resolved: **2026-12-08 23:36**, date raised: 2026-12-08
 - **1.14.190** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.analysis.comfort: ride comfort by ISO 2631-1 (#3960)
   - description: Plan step RG13.18.4 (analysisMethods.md section 6), started by the maintainer 2026-12-08: ISO2631Weighting (Wk, Wd, Wf, Wc, We, Wj) and ComputeISO2631Comfort (weighted RMS per axis and total, VDV, MTVV, crest factor) for health, comfort and motion sickness. The constants of Table A.1 of the standard are still to be checked against a copy of it.
   - **notes:** exudyn.analysis.comfort: ComputeISO2631Comfort evaluates accelerations at a seat by ISO 2631-1 (weighted RMS per axis and total value, VDV, MTVV, crest factor) for health, comfort and motion sickness; ISO2631Weighting gives the weightings Wk, Wd, Wf, Wc, We, Wj.
