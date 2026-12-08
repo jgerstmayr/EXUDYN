@@ -57,7 +57,7 @@ def Relaxation(linearKinematics):
     mbs = SC.AddSystem()
     material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=E, poissonsRatio=nu, viscoelasticity=maxwell))
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=1, position=[0, 0, 0])
+    fem.CreateBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], elementType='Tet4')
     nodes = [mbs.AddNode(NodePoint(referenceCoordinates=list(p), initialCoordinates=[eps*p[0], 0, 0])) for p in fem.GetNodePositionsAsArray()]
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, nodeNumbers=nodes, linearKinematics=linearKinematics)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))

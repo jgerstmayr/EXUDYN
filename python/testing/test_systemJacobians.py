@@ -498,7 +498,7 @@ def test_aConstantMassProportionalLoadAddsNothingToTheJacobian(gravityOn):
         mbs = SC.AddSystem()
         material = mbs.AddMaterial(MaterialSolidBasic(youngsModulus=1e5, poissonsRatio=0.3, density=1000))
         fem = FEMmodel()
-        fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.2], divisions=[2, 1, 1], meshOrder=1)
+        fem.CreateBlockMesh(size=[1, 0.2, 0.2], divisions=[2, 1, 1], elementType='Tet4')
         [oMesh, nodes] = CreateSolidFEM(mbs, fem, material)
         body = mbs.CreateRigidBody(inertia=InertiaCuboid(1000, [0.4, 0.2, 0.1]).Translated([0.1, 0.05, 0]),
                                    referencePosition=[2, 0, 0], gravity=[0, 0, 0], create2D=False)

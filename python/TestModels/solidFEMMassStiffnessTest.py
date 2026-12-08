@@ -86,7 +86,7 @@ for meshOrder in ([1, 2] if ngs is not None else []):
 
 #one material item for the whole mesh, Tet4 of the steel box alone
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[5, 2, 1])
+fem.CreateBlockMesh(size=[1, 0.2, 0.1], divisions=[5, 2, 1])
 [M, K] = fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(**steel))
 [M2, K2] = fem.ComputeMassAndStiffnessMatrices(dict(MaterialSolidBasic(**steel)))
 Check(RelativeDifference(M, M2) == 0 and RelativeDifference(K, K2) == 0, 'a material item and its dict')
@@ -95,7 +95,7 @@ Check(abs(M.sum()/3 - 7850*0.02) < 1e-12*7850*0.02, 'the mass of the block')
 #the values of the result: the first eigenfrequencies of the steel box as block meshes, Tet4 and Tet10
 for meshOrder in [1, 2]:
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[5, 2, 1], meshOrder=meshOrder)
+    fem.CreateBlockMesh(size=[1, 0.2, 0.1], divisions=[5, 2, 1], elementType=('Tet4' if meshOrder == 1 else 'Tet10'))
     fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(**steel))
     fem.ComputeEigenmodes(nModes, excludeRigidBodyModes=6, useSparseSolver=False)
     f = fem.GetEigenFrequenciesHz()

@@ -46,7 +46,7 @@ forceZ = -1.  #a small end load
 
 def Block(meshOrder):
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[10, 2, 2], meshOrder=meshOrder, position=[0, -0.5*h, -0.5*h])
+    fem.CreateBlockMesh(size=[L, h, h], divisions=[10, 2, 2], elementType=('Tet4' if meshOrder == 1 else 'Tet10'), transformation=exu.HT(translation=[0, -0.5*h, -0.5*h]))
     return fem
 
 #the geometry: the weighted nodes give the point, for Tet4 and Tet10

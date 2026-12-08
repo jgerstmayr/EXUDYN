@@ -136,7 +136,7 @@ def TipDeflection(meanDilatation, show=False):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[L, a, a], divisions=[16, 2, 2], meshOrder=2, position=[0, -a/2, -a/2])
+    fem.CreateBlockMesh(size=[L, a, a], divisions=[16, 2, 2], elementType='Tet10', transformation=exu.HT(translation=[0, -a/2, -a/2]))
     material = mbs.AddMaterial(MaterialSolidMooneyRivlin(density=density, c10=c10, c01=0, bulkModulus=1000*mu))
     [oBar, nodes] = CreateSolidFEM(mbs, fem, material, meanDilatation=meanDilatation)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))

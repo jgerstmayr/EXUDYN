@@ -47,7 +47,7 @@ fieldDegree = 2
 
 def Block(x0, length, cells):
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[length, h, h], divisions=[cells, 2, 2], meshOrder=2, position=[x0, -0.5*h, -0.5*h])
+    fem.CreateBlockMesh(size=[length, h, h], divisions=[cells, 2, 2], elementType='Tet10', transformation=exu.HT(translation=[x0, -0.5*h, -0.5*h]))
     fem.ComputeMassAndStiffnessMatrices(material)
     return fem
 

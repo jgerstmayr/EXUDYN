@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN python utility library
 #
-# Details:  Node selection, surfaces, node weights, solid elements and faces, block meshes: the methods of FEMmodel
+# Details:  Node selection, surfaces, node weights, solid elements and faces, placing, merging and tying meshes: the methods of FEMmodel
 #           (the mixin _MeshMixin) and the surface helpers.
 #
 # Author:   Johannes Gerstmayr
@@ -399,54 +399,6 @@ class _MeshMixin:
         
         self._ConvertSurfaceLists2Numpy()
 
-    def CreateTetrahedralBlockMesh(self, size=(1,1,1), divisions=(2,2,2), meshOrder=1, position=(0,0,0)):
-        """create a structured mesh of a block of tetrahedra, without a mesher: each of the divisions[0] x
-        divisions[1] x divisions[2] cells is split into six tetrahedra along its diagonal, Tet4 (meshOrder=1) or Tet10
-        (meshOrder=2) in the node order of Abaqus C3D4 or C3D10, with its surface; for tests and examples of
-        ObjectSolidFEM
-
-        Args:
-            size: the edge lengths of the block in x, y and z
-            divisions: the number of cells in x, y and z
-            meshOrder: 1 for Tet4, 2 for Tet10 with the mid nodes on the straight edges
-            position: the corner of the block with the smallest coordinates
-
-        Returns:
-            the number of nodes; the nodes, the elements and the surface are stored in the FEMmodel
-
-        Example:
-            fem = FEMmodel()
-            fem.CreateTetrahedralBlockMesh(size=[4,1,1], divisions=[8,2,2], meshOrder=2)
-        """
-        (nx, ny, nz) = divisions
-        h = np.array(size, dtype=float)/np.array(divisions)
-        nodeIndex = {}
-        positions = []
-        def Node(key): #key: twice the grid index, so that the mid nodes are integers as well
-            if key not in nodeIndex:
-                nodeIndex[key] = len(positions)
-                positions.append(np.array(position, dtype=float) + 0.5*np.array(key)*h)
-            return nodeIndex[key]
-        def Corner(i): #the corner i of a cell, as grid offsets
-            return (i % 2, (i//2) % 2, i//4)
-        cellTets = [[0,1,3,7], [0,3,2,7], [0,2,6,7], [0,6,4,7], [0,4,5,7], [0,5,1,7]] #positively oriented, conforming
-        edges = [(0,1), (1,2), (2,0), (0,3), (1,3), (2,3)] #the mid nodes of C3D10
-        elements = []
-        for k in range(nz):
-            for j in range(ny):
-                for i in range(nx):
-                    for tet in cellTets:
-                        keys = [tuple(2*(np.array([i, j, k]) + np.array(Corner(c)))) for c in tet]
-                        element = [Node(key) for key in keys]
-                        if meshOrder == 2:
-                            element += [Node(tuple((np.array(keys[a]) + np.array(keys[b]))//2)) for (a, b) in edges]
-                        elements.append(element)
-        self.nodes = {'Position': np.array(positions)}
-        self.elements = [{'Name': 'block', ('Tet4' if meshOrder == 1 else 'Tet10'): np.array(elements, dtype=int)}]
-        self.elementSets = []
-        self.VolumeToSurfaceElements()
-        return len(positions)
-
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def _NumberOfAllElements(self):
         """the number of elements of all entries of elements, the count of the element numbers of the sets"""
@@ -458,6 +410,31 @@ class _MeshMixin:
         self.eigenValues = []
         self.postProcessingModes = {}
         self.interfaces = []
+
+    def Transform(self, transformation):
+        """move and rotate the mesh by a homogeneous transformation: the node positions p become A p + t, the mass and
+        stiffness matrices are rotated with the nodes (T M T^T, T the block-diagonal of the rotations A); the elements,
+        sets, surfaces and ties stay; the modes and interfaces are deleted, as they refer to the earlier positions;
+        e.g. to place a part before Merge
+
+        Args:
+            transformation: the homogeneous transformation, an exu.HT or a 4x4 matrix (e.g. of HTtranslate)
+
+        Example:
+            part = FEMmodel()
+            part.CreateBlockMesh(size=[1,1,1], divisions=[2,2,2])
+            part.Transform(exu.HT(rotation=RotationMatrixZ(0.5*np.pi), translation=[1,0,0])) #rotated about z, then moved
+        """
+        import scipy.sparse
+        H = exu.HT(transformation)
+        A = np.array(H.rotation)
+        self.nodes['Position'] = self._NodePositions('Transform') @ A.T + np.array(H.translation)
+        if not H.HasNoRotation():
+            T = scipy.sparse.kron(scipy.sparse.identity(len(self.nodes['Position']), format='csr'), A, format='csr')
+            for name in ['massMatrix', 'stiffnessMatrix']:
+                if getattr(self, name) is not None:
+                    setattr(self, name, (T @ getattr(self, name) @ T.T).tocsr())
+        self._ClearModes()
 
     def MergeCoincidentNodes(self, tolerance=1e-8):
         """merge the nodes at the same position into one node, e.g. of parts meshed separately with matching faces
@@ -545,8 +522,8 @@ class _MeshMixin:
             merged mesh
 
         Example:
-            part0 = FEMmodel(); part0.CreateTetrahedralBlockMesh(size=[1,1,1], divisions=[2,2,2])
-            part1 = FEMmodel(); part1.CreateTetrahedralBlockMesh(size=[1,1,1], divisions=[2,2,2], position=[1,0,0])
+            part0 = FEMmodel(); part0.CreateBlockMesh(size=[1,1,1], divisions=[2,2,2])
+            part1 = FEMmodel(); part1.CreateBlockMesh(size=[1,1,1], divisions=[2,2,2], transformation=exu.HT(translation=[1,0,0]))
             part0.Merge(part1, tolerance=1e-8) #one block of 4 x 2 x 2 cells
         """
         import scipy.sparse

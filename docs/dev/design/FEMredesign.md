@@ -56,7 +56,7 @@ saved and loaded with the `FEMinterface` (both fixed after checking this note, #
 
 | path | mesh | matrices | modes | stress modes | body |
 |---|---|---|---|---|---|
-| **FEMinterface** (own or imported) | `CreateTetrahedralBlockMesh`, `ImportFromAbaqusInputFile`, `ReadNodalCoordinatesFromAnsys`, `ReadElementsFromAnsys` | imported (`ReadMassMatrixFromAbaqus`, ..., `...FromAnsys`) or `ComputeMassAndStiffnessMatrices(material)` from the element kernel | `ComputeEigenmodes`, `ComputeEigenModesWithBoundaryNodes` (dense), `ComputeHurtyCraigBamptonModes` (RBE2, RBE3, FlexibleIE, PolynomialIE) | `ComputePostProcessingModes` (Tet4 in a Python loop with a pool, Tet10 vectorized) | `mbs.CreateFFRFReducedOrderObject`, `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`, `CreateLinearFEMObjectGenericODE2` |
+| **FEMinterface** (own or imported) | `CreateBlockMesh`, `ImportFromAbaqusInputFile`, `ReadNodalCoordinatesFromAnsys`, `ReadElementsFromAnsys` | imported (`ReadMassMatrixFromAbaqus`, ..., `...FromAnsys`) or `ComputeMassAndStiffnessMatrices(material)` from the element kernel | `ComputeEigenmodes`, `ComputeEigenModesWithBoundaryNodes` (dense), `ComputeHurtyCraigBamptonModes` (RBE2, RBE3, FlexibleIE, PolynomialIE) | `ComputePostProcessingModes` (Tet4 in a Python loop with a pool, Tet10 vectorized) | `mbs.CreateFFRFReducedOrderObject`, `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`, `CreateLinearFEMObjectGenericODE2` |
 | **NGsolve** | `ImportMeshFromNGsolve` (boundary node sets from the boundary names) | from NGsolve's bilinear forms | `ComputeEigenmodesNGsolve`, `ComputeHurtyCraigBamptonModesNGsolve` (RBE2 only) | `ComputePostProcessingModesNGsolve` | the same; `CreateNonlinearFEMObjectGenericODE2NGsolve` (nonlinear, user function) |
 | **SolidFEM** | any `FEMinterface` with TET4/TET10 | the kernel, as above | the same | none of its own | `nonlinear.CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`, `InitialStressFromFunction` |
 
@@ -76,7 +76,7 @@ Every path ends in the same data, and every function after it takes only the `FE
 ```
 mesh source                          the seam (FEMmodel)                             path-independent functions
 -------------------------            -----------------------------------------       ----------------------------------
-CreateTetrahedralBlockMesh, S6  -->  nodes['Position'], elements (TET4/TET10, ...)   GetNodesIn..., GetInterface (L2)
+CreateBlockMesh, S6  -->  nodes['Position'], elements (TET4/TET10, ...)   GetNodesIn..., GetInterface (L2)
 Abaqus, Ansys, gmsh (S1, S2)    -->  nodeSets, elementSets, surfaceSets (L5)    -->  ComputeEigenmodes (L7)
 ImportMeshFromNGsolve           -->  metaData: units, material per element set      ComputeHurtyCraigBamptonModes (L1)
                                      massMatrix, stiffnessMatrix (CSR)               ComputeFreeInterfaceModes (S5)
@@ -482,7 +482,7 @@ fem.ImportFromAnsysArchive(fileName, verbose=False)
 ### S3. NGsolve-free sister examples
 
 `NGsolveCMStutorial.py` and `CMSexampleCourse.py` each get a sister without NGsolve:
-`CreateTetrahedralBlockMesh` or an Abaqus/gmsh file, `ComputeMassAndStiffnessMatrices`, the same modes. The demos
+`CreateBlockMesh` or an Abaqus/gmsh file, `ComputeMassAndStiffnessMatrices`, the same modes. The demos
 `flexBodyDemoSlidingRails.py` and `flexBodyDemoTiedBodies.py` already run without NGsolve.
 
 ### S4. Merged meshes and ties

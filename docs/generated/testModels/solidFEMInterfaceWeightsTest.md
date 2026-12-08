@@ -45,7 +45,7 @@ def Check(condition, message):
 #one cell of the block mesh: its face x = 1 is two triangles of area 1/2, split along a diagonal
 for meshOrder in [1, 2]:
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], meshOrder=meshOrder)
+    fem.CreateBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], elementType=('Tet4' if meshOrder == 1 else 'Tet10'))
     face = fem.GetNodesInPlane([1, 0, 0], [1, 0, 0])
     weights = np.sort(fem.GetNodeWeightsFromSurfaceAreas(face, normalizeWeights=False))
     if meshOrder == 1: #the corners of the diagonal in both triangles
@@ -58,7 +58,7 @@ for meshOrder in [1, 2]:
 def NGsolveMesh():
     return ngs.Mesh(occ.OCCGeometry(occ.Box(occ.Pnt(0, 0, 0), occ.Pnt(1, 0.2, 0.1))).GenerateMesh(maxh=0.05))
 femBlock = FEMmodel()
-femBlock.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[10, 4, 2], meshOrder=2)
+femBlock.CreateBlockMesh(size=[1, 0.2, 0.1], divisions=[10, 4, 2], elementType='Tet10')
 meshes = [('block mesh', femBlock)]
 if ngs is not None:
     femNG = FEMmodel()
@@ -76,7 +76,7 @@ for (name, fem) in meshes:
 #a cantilever 1 x 0.1 x 0.1 of Tet10, clamped at x = 0, a moment about z on the face x = L by the RBE3 weights
 (L, h, E) = (1., 0.1, 1e9)
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[10, 2, 2], meshOrder=2)
+fem.CreateBlockMesh(size=[L, h, h], divisions=[10, 2, 2], elementType='Tet10')
 [M, K] = fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=1000, youngsModulus=E, poissonsRatio=0))
 positions = fem.GetNodePositionsAsArray()
 n = fem.NumberOfNodes()

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 175 | 1.14.176 |
+| 1.14 | Parker | 176 | 1.14.177 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.177** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.CreateBlockMesh with an HT replaces CreateTetrahedralBlockMesh; FEMmodel.Transform (#3947)
+  - description: The meshes made without a mesher go into FEM/meshGenerators.py (a mixin of FEMmodel): CreateBlockMesh(size, divisions, elementType='Tet4' or 'Tet10', transformation=None) gives the meshes of CreateTetrahedralBlockMesh, its position replaced by a homogeneous transformation (exu.HT or 4x4 matrix); CreateTetrahedralBlockMesh (new in 1.14.6) is removed. FEMmodel.Transform(HT) moves and rotates a mesh with its mass and stiffness matrices. revision1.15 step RG15.7.16.1.
+  - **notes:** FEMmodel.CreateBlockMesh(size, divisions, elementType='Tet4' or 'Tet10', transformation) replaces CreateTetrahedralBlockMesh, which is removed: the same meshes, placed by a homogeneous transformation (exu.HT or 4x4 matrix) in place of position; FEMmodel.Transform(HT) moves and rotates a mesh with its mass and stiffness matrices.
+  - date resolved: **2026-12-08 19:26**, date raised: 2026-12-08
 - **1.14.176** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ImportFromAbaqusInputFile: assemblies of placed instances, \*Include, the wedges C3D6 and C3D15 (#3946)
   - description: typeName='Assembly' reads all instances of the assembly, each placed by its translation and rotation, their sets named instance.set and the sets of the assembly; typeName='Instance' places the instance and reads the mesh of its part if it has none of its own; \*Include, input=... is read in its place; C3D6 and C3D15 become Wedge6 and Wedge15, with their faces in VolumeToSurfaceElements. revision1.15 step RG15.7.10.2.
   - **notes:** ImportFromAbaqusInputFile(fileName, typeName='Assembly') reads the meshes of all instances of the assembly, each placed by its translation and rotation, with their sets named instance.set and the sets of the assembly; typeName='Instance' places the instance and reads the mesh of its part if it has none of its own; \*Include is read; the wedges C3D6 and C3D15 are imported as Wedge6 and Wedge15 and drawn by their surface.

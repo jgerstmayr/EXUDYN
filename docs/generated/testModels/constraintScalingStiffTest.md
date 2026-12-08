@@ -51,7 +51,7 @@ def System():
     mbs = SC.AddSystem()
     material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=E, poissonsRatio=nu))
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[L, W, H], divisions=[8, 2, 2], meshOrder=2, position=[0, -0.5*W, -0.5*H])
+    fem.CreateBlockMesh(size=[L, W, H], divisions=[8, 2, 2], elementType='Tet10', transformation=exu.HT(translation=[0, -0.5*W, -0.5*H]))
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, linearKinematics=True)
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=oMesh)), loadVector=g))
     tip = nodes[fem.GetNodeAtPoint([L, 0.5*W, 0.5*H])]

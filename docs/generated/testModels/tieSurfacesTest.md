@@ -10,7 +10,7 @@ You can view and download this file on Github: [tieSurfacesTest.py](https://gith
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  FEMmodel.TieSurfaces: two blocks of CreateTetrahedralBlockMesh (Tet4, Tet10 in (1)), merged without joining their nodes
+# Details:  FEMmodel.TieSurfaces: two blocks of CreateBlockMesh (Tet4, Tet10 in (1)), merged without joining their nodes
 #           and tied at their common face; (1) matching faces: the eigenmodes of the free body, with boundary nodes,
 #           the Hurty-Craig-Bampton modes of RBE2 and RBE3 interfaces and the static response against the block meshed
 #           at once; (2) non-matching faces, the second block twice as fine: six rigid body modes, the eigenfrequencies
@@ -45,7 +45,7 @@ steel = MaterialSolidBasic(density=7800, youngsModulus=2.1e11, poissonsRatio=0.3
 def Block(x0, length, divisions, meshOrder=1):
     """a block [x0, x0+length] x [0,1] x [0,1] with its matrices"""
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[length, 1, 1], divisions=divisions, position=[x0, 0, 0], meshOrder=meshOrder)
+    fem.CreateBlockMesh(size=[length, 1, 1], divisions=divisions, transformation=exu.HT(translation=[x0, 0, 0]), elementType=('Tet4' if meshOrder == 1 else 'Tet10'))
     fem.ComputeMassAndStiffnessMatrices(steel)
     return fem
 

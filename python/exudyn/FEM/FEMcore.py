@@ -19,6 +19,7 @@ import scipy.sparse
 from .CMS import _PostProcessingModesFromStorage, _PostProcessingModesToStorage, _CMSMixin
 from .importers import _ImportMixin
 from .mesh import _MeshMixin
+from .meshGenerators import _MeshGeneratorMixin
 from .misc import CompressedRowSparseToDenseMatrix, _FileNameToMode
 from .ngsolveInterface import _NGsolveMixin
 
@@ -27,7 +28,7 @@ __all__ = [
     'FEMmodel',
     ]
 
-class FEMmodel(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
+class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
     """a finite element model: the mesh, its node and element sets, the mass and stiffness matrices, the modes and the
     interfaces; it imports meshes from meshing or FEM programs (NETGEN/NGsolve [NGsolve2022], ABAQUS, ANSYS, ..) or
     creates them, computes the matrices, eigenmodes and reduced bases, stores and loads the data with SaveToFile(...)

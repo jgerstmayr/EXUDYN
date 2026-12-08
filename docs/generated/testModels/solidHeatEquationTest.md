@@ -62,7 +62,7 @@ def Bar(order, divisions, initialTemperature, expansion=0., **parameters):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[divisions, 1, 1], meshOrder=order)
+    fem.CreateBlockMesh(size=[L, h, h], divisions=[divisions, 1, 1], elementType=('Tet4' if order == 1 else 'Tet10'))
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, Material(expansion), initialTemperature=initialTemperature, **parameters)
     nTemperature = mbs.GetObjectParameter(oMesh, 'temperatureNodeNumber')
     return (SC, mbs, fem, oMesh, nodes, nTemperature)
@@ -101,7 +101,7 @@ def Mode(x):
 #the cross-section of one element, which decays and converges with the mesh over the cross-section
 for (order, divisions) in [(1, 16), (2, 8)]:
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[divisions, 1, 1], meshOrder=order)
+    fem.CreateBlockMesh(size=[L, h, h], divisions=[divisions, 1, 1], elementType=('Tet4' if order == 1 else 'Tet10'))
     x = fem.GetNodePositionsAsArray()[:, 0]
     (SC, mbs, fem, oMesh, nodes, nTemperature) = Bar(order, divisions, T0 + amplitude*Mode(x))
     mbs.Assemble()
@@ -132,7 +132,7 @@ Check(error < 1e-10, 'the uniform heating by the heat source')
 #(3) the steady state with convection at both ends, and the thermal expansion of the bar, TET10, linearKinematics
 Ta0, TaL, hc = 400., 300., 500.
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[4, 1, 1], meshOrder=2)
+fem.CreateBlockMesh(size=[L, h, h], divisions=[4, 1, 1], elementType='Tet10')
 faces = np.vstack([fem.GetSolidElementFaces(fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])),
                    fem.GetSolidElementFaces(fem.GetNodesInPlane([L, 0, 0], [1, 0, 0]))])
 nFaces0 = len(fem.GetSolidElementFaces(fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])))
@@ -167,7 +167,7 @@ Check(abs(elongation - elongationExact) < 1e-12*L, 'the elongation by the comput
 #(4) the Jacobians at a deformed state against the numerical differentiation of the system
 def Jacobian(order, linear, numerical):
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[2, 1, 1], meshOrder=order)
+    fem.CreateBlockMesh(size=[L, h, h], divisions=[2, 1, 1], elementType=('Tet4' if order == 1 else 'Tet10'))
     positions = fem.GetNodePositionsAsArray()
     temperatures = Tref + 50*positions[:, 0] + 200*positions[:, 1]
     faces = fem.GetSolidElementFaces(fem.GetNodesInPlane([L, 0, 0], [1, 0, 0]))
@@ -207,7 +207,7 @@ for (order, linear) in [(1, False), (2, False), (2, True)]:
 results = []
 for threads in [1, 4]:
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[8, 1, 1], meshOrder=1)
+    fem.CreateBlockMesh(size=[L, h, h], divisions=[8, 1, 1], elementType='Tet4')
     x = fem.GetNodePositionsAsArray()[:, 0]
     (SC, mbs, fem, oMesh, nodes, nTemperature) = Bar(1, 8, Tref + 100*x, expansion=alpha, elementsPerTask=8)
     for i in fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]):

@@ -56,7 +56,7 @@ sampleParameters = [L*i/10 for i in range(11)]
 
 def Mesh():
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[L, a, a], divisions=[5, 1, 1], meshOrder=2, position=[0, -a/2, -a/2])
+    fem.CreateBlockMesh(size=[L, a, a], divisions=[5, 1, 1], elementType='Tet10', transformation=exu.HT(translation=[0, -a/2, -a/2]))
     return fem
 
 def Deflection(x):

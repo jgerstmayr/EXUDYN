@@ -43,7 +43,7 @@ def Check(condition, message):
 
 fileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'abaqus', 'blockAssembly.inp')
 cell = FEMmodel() #the part as written to the file
-cell.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1])
+cell.CreateBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1])
 P = cell.nodes['Position']
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -63,7 +63,7 @@ Check(np.array_equal(np.sort(X[fem.GetNodeSet('rightEnd'), 0]), [3, 3, 3, 3])
       'the node sets of the assembly, by instance= and by instance.set')
 mapping = fem.MergeCoincidentNodes()
 block = FEMmodel()
-block.CreateTetrahedralBlockMesh(size=[3, 1, 1], divisions=[3, 1, 1])
+block.CreateBlockMesh(size=[3, 1, 1], divisions=[3, 1, 1])
 Check(fem.NumberOfNodes() == 16, 'the merged instances')
 Check(np.array_equal(fem.GetSurfaceSet('rightSurface'), fem.GetSolidElementFaces(fem.GetNodesInPlane([3, 0, 0], [1, 0, 0]))),
       'the surface of the assembly')

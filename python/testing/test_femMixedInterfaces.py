@@ -17,6 +17,7 @@ import numpy as np
 import pytest
 
 pytest.importorskip('scipy')
+import exudyn as exu                                                        # noqa: E402
 from exudyn.utilities import MaterialSolidBasic                             # noqa: E402
 from exudyn.FEM import FEMmodel, HCBstaticModeSelection                     # noqa: E402
 from exudyn.FEM import CMS                                                  # noqa: E402
@@ -28,7 +29,7 @@ nEigenModes = 4
 def block():
     (L, h) = (1., 0.2)
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[6, 2, 2], meshOrder=1, position=[0, -h/2, -h/2])
+    fem.CreateBlockMesh(size=[L, h, h], divisions=[6, 2, 2], elementType='Tet4', transformation=exu.HT(translation=[0, -h/2, -h/2]))
     fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3))
     faces = [list(fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])), list(fem.GetNodesInPlane([L, 0, 0], [1, 0, 0]))]
     return (fem, faces)

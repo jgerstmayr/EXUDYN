@@ -36,7 +36,7 @@ def Check(condition, message):
 (L, h) = (1., 0.1)
 steel = MaterialSolidBasic(density=7800, youngsModulus=2.1e11, poissonsRatio=0.3)
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[h, h, L], divisions=[2, 2, 10], meshOrder=1, position=[-h/2, -h/2, 0])
+fem.CreateBlockMesh(size=[h, h, L], divisions=[2, 2, 10], elementType='Tet4', transformation=exu.HT(translation=[-h/2, -h/2, 0]))
 fem.ComputeMassAndStiffnessMatrices(steel)
 n = fem.NumberOfCoordinates()
 left = fem.GetNodesInPlane([0, 0, 0], [0, 0, 1])
@@ -100,7 +100,7 @@ exu.Print('femModalToolsTest: first eigenfrequency of the clamped reduced body (
 #(4) the Campbell diagram of a free coarse beam about its axis z, dense and sparse alike; the free translations
 #    normal to the axis whirl at the speed
 coarse = FEMmodel()
-coarse.CreateTetrahedralBlockMesh(size=[h, h, L], divisions=[1, 1, 6], meshOrder=1, position=[-h/2, -h/2, 0])
+coarse.CreateBlockMesh(size=[h, h, L], divisions=[1, 1, 6], elementType='Tet4', transformation=exu.HT(translation=[-h/2, -h/2, 0]))
 coarse.ComputeMassAndStiffnessMatrices(steel)
 [speeds, dense] = coarse.ComputeCampbellDiagram(200, nEigenfrequencies=8, frequencySteps=4)
 [speeds, sparse] = coarse.ComputeCampbellDiagram(200, nEigenfrequencies=8, frequencySteps=4, useSparseSolver=True)

@@ -94,7 +94,7 @@ from exudyn.FEM.nonlinear import CreateSolidFEM
 SC2 = exu.SystemContainer()
 mbs2 = SC2.AddSystem()
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], meshOrder=2, position=[0, 0, 0])
+fem.CreateBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], elementType='Tet10')
 [oBlock, blockNodes] = CreateSolidFEM(mbs2, fem, mbs2.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e6, poissonsRatio=0.3)))
 for n in blockNodes: #the mid-side nodes move, the corners do not
     p = mbs2.GetNodeParameter(n, 'referenceCoordinates')

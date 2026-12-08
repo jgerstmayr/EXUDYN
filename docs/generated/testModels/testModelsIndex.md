@@ -161,7 +161,8 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`femEmbeddedPointTest.py <femEmbeddedPointTest>` | FEMmodel.GetEmbeddedPoint: a point inside a mesh as MarkerSuperElementPosition, with the nodes of the tetrahedron that ... |
 | {doc}`femInterfaceLegacyTest.py <femInterfaceLegacyTest>` | The deprecated exudyn.FEM.FEMinterface, the subclass of FEMmodel with the earlier names and arguments, gives the ... |
 | {doc}`FEMmaterialArgumentsTest.py <FEMmaterialArgumentsTest>` | The material arguments of exudyn.FEM: ImportMeshFromNGsolve, ComputePostProcessingModes, ... |
-| {doc}`femMergeMeshesTest.py <femMergeMeshesTest>` | FEMmodel.Merge and MergeCoincidentNodes: two blocks of CreateTetrahedralBlockMesh (2 cells of 6 Tet4 each), meshed ... |
+| {doc}`femMergeMeshesTest.py <femMergeMeshesTest>` | FEMmodel.Merge and MergeCoincidentNodes: two blocks of CreateBlockMesh (2 cells of 6 Tet4 each), meshed separately with ... |
+| {doc}`femMeshGeneratorsTest.py <femMeshGeneratorsTest>` | The meshes of FEM/meshGenerators.py placed by a homogeneous transformation: (1) CreateBlockMesh of Tet4 and Tet10 with ... |
 | {doc}`femModalToolsTest.py <femModalToolsTest>` | The modal tools of the FEMmodel on a clamped beam of Tet4: (1) ComputeModalMasses with the rigid-body directions of ... |
 | {doc}`femModelSetsTest.py <femModelSetsTest>` | The data of a FEMmodel: named node, element and surface sets (AddNodeSet, AddElementSet, AddSurfaceSet, GetNodeSet, ... |
 | {doc}`femVolumeToSurfaceTest.py <femVolumeToSurfaceTest>` | FEMmodel.VolumeToSurfaceElements: the surface triangles of blocks of Tet4, Tet10 and Hex8 elements - their number, on ... |
@@ -506,7 +507,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`textureGraphicsTest.py <textureGraphicsTest>` | Textures in the raytracer and in exudyn.graphics (#3031, #3034, #3035, #3036): the raytracer samples a texture with ... |
 | {doc}`textureTest.py <textureTest>` | Textures (#2154, #2155, #3029, #3030): SC.renderer.AddTexture with images of uint8 and of floats, grey, RGB and RGBA, ... |
 | {doc}`threadPlacementTest.py <threadPlacementTest>` | The placement and the waiting of the threads of a multithreaded simulation (#3494): ... |
-| {doc}`tieSurfacesTest.py <tieSurfacesTest>` | FEMmodel.TieSurfaces: two blocks of CreateTetrahedralBlockMesh (Tet4, Tet10 in (1)), merged without joining their nodes ... |
+| {doc}`tieSurfacesTest.py <tieSurfacesTest>` | FEMmodel.TieSurfaces: two blocks of CreateBlockMesh (Tet4, Tet10 in (1)), merged without joining their nodes and tied ... |
 | {doc}`trajectoryBlendingCartesianTest.py <trajectoryBlendingCartesianTest>` | The blend times chosen by Trajectory, the check of the blended velocities and the blending in Cartesian space (#3283): ... |
 | {doc}`trajectoryBlendingTest.py <trajectoryBlendingTest>` | The blending of the profiles of exudyn.robotics.motion.Trajectory (#3274): Trajectory.Add(profile, blendTimeWithNext) ... |
 | {doc}`typeInformationTest.py <typeInformationTest>` | Test of exudyn.types: the generated type information agrees with the C++ module (enum values, item parameters), and the ... |

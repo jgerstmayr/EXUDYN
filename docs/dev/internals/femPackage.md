@@ -12,8 +12,9 @@ two ways to add a reduced body. For whoever adds a function to the package; the 
 | file | contents |
 |---|---|
 | `__init__.py` | the check of SciPy, the star imports of the topic files, `__all__` as a literal (for the type checkers), `nonlinear` as a submodule |
-| `FEMcore.py` | `FEMmodel(_MeshMixin, _ImportMixin, _NGsolveMixin, _CMSMixin)`: `__init__` with all data members, `GetDictionary`/`SetWithDictionary` (checks the one `Position` node list), `SaveToFile`/`LoadFromFile`, the named sets (`Add...Set`, `Get...Set`, `CombineSets`), the materials per element set in `metaData` (`SetMaterial`, `GetMaterial`), `GetMassMatrix`, `GetStiffnessMatrix`, the scaling, node masses and supports, `NumberOfNodes`, `GetNodePositions...`, `GetRigidBodyInertia`, `CreateLinearFEMObjectGenericODE2` |
-| `mesh.py` | `_MeshMixin`: node selection (`GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnLine`, `GetNodesOnCylinder`, `GetNodesOnCircle`), node weights, surfaces (`GetSurfaceTriangles`, `GetSurfaceTriangles6`, `VolumeToSurfaceElements`), `CreateTetrahedralBlockMesh`, `GetSolidElements`, `GetSolidElementFaces`; `_SolidElementsSurface`, `_ConvertHexToTrigs`, `_ConvertTetToTrigs` |
+| `FEMcore.py` | `FEMmodel(_MeshMixin, _MeshGeneratorMixin, _ImportMixin, _NGsolveMixin, _CMSMixin)`: `__init__` with all data members, `GetDictionary`/`SetWithDictionary` (checks the one `Position` node list), `SaveToFile`/`LoadFromFile`, the named sets (`Add...Set`, `Get...Set`, `CombineSets`), the materials per element set in `metaData` (`SetMaterial`, `GetMaterial`), `GetMassMatrix`, `GetStiffnessMatrix`, the scaling, node masses and supports, `NumberOfNodes`, `GetNodePositions...`, `GetRigidBodyInertia`, `CreateLinearFEMObjectGenericODE2` |
+| `mesh.py` | `_MeshMixin`: node selection (`GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnLine`, `GetNodesOnCylinder`, `GetNodesOnCircle`), node weights, surfaces (`GetSurfaceTriangles`, `GetSurfaceTriangles6`, `VolumeToSurfaceElements`), `Transform`, `MergeCoincidentNodes`, `Merge`, `TieSurfaces`, `GetSolidElements`, `GetSolidElementFaces`; `_SolidElementsSurface`, `_ConvertHexToTrigs`, `_ConvertTetToTrigs`, `_ConvertWedgeToTrigs` |
+| `meshGenerators.py` | `_MeshGeneratorMixin`: the meshes made without a mesher, for tests and examples (`CreateBlockMesh`), placed by an `exu.HT` |
 | `misc.py` | `SparseTripletsToScipySparseCSR`, `CompressedRowSparseToDenseMatrix`, the private sparse and file-mode helpers; numpy, SciPy and exudyn only |
 | `importers.py` | `_ImportMixin` (Abaqus `.inp` and matrices, Ansys exports) and the low-level Ansys readers |
 | `ngsolveInterface.py` | `_NGsolveMixin` (`ImportMeshFromNGsolve`, the NGsolve eigenmodes, HCB and postprocessing modes, boundary node sets, `CreateNonlinearFEMObjectGenericODE2NGsolve`), `KirchhoffMaterial`, the conversion of the material arguments; the only module that imports `ngsolve`/`netgen`, inside its functions |
@@ -74,7 +75,7 @@ the Abaqus stiffness of C3D4/C3D10 to 1e-15).
 ## 3. The weights of the interface nodes
 
 `GetNodeWeightsFromSurfaceAreas` gives each 3-node surface triangle's area $A$ by a third to its corners. A quadratic
-mesh has its 6-node faces in `surface[0]['Trigs6']` for every source - the NGsolve import, `CreateTetrahedralBlockMesh`,
+mesh has its 6-node faces in `surface[0]['Trigs6']` for every source - the NGsolve import, `CreateBlockMesh`,
 the Abaqus import through `VolumeToSurfaceElements` - and a 6-node face gives $A/19$ to each corner and $16A/57$ to each
 mid node (#3730): the lumped (HRZ) mass of the face, its diagonal scaled to the area. The consistent integral of the
 quadratic shape functions - 0 at the corners, $A/3$ at the mid nodes - would leave the corners without weight, and the

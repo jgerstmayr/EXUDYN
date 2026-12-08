@@ -85,7 +85,7 @@ coordinates of the new segment. The curve is drawn with pointsPerSegment points 
 from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[2, 0.2, 0.2], divisions=[8, 1, 1], position=[0, -0.1, -0.1])
+fem.CreateBlockMesh(size=[2, 0.2, 0.2], divisions=[8, 1, 1], transformation=exu.HT(translation=[0, -0.1, -0.1]))
 [body, meshNodes] = CreateSolidFEM(mbs, fem, mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3)))
 positions = fem.GetNodePositionsAsArray()
 edge = sorted(fem.GetNodesOnLine([0, -0.1, -0.1], [2, -0.1, -0.1]), key=lambda i: positions[i][0])

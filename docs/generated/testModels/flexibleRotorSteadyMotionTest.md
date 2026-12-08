@@ -44,7 +44,7 @@ def Check(condition, message):
 
 (L, h, rho, E) = (1., 0.1, 7800., 2.1e11)
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[10, 2, 2], meshOrder=1, position=[0, -h/2, -h/2])
+fem.CreateBlockMesh(size=[L, h, h], divisions=[10, 2, 2], elementType='Tet4', transformation=exu.HT(translation=[0, -h/2, -h/2]))
 fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=0.)) #a bar without lateral contraction
 root = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])
 tipNodes = fem.GetNodesInPlane([L, 0, 0], [1, 0, 0])

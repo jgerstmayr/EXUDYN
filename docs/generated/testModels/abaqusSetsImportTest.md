@@ -11,7 +11,7 @@ You can view and download this file on Github: [abaqusSetsImportTest.py](https:/
 # This is an EXUDYN example
 #
 # Details:  FEMmodel.ImportFromAbaqusInputFile with several element blocks and types and the sets of the file: the
-#           file testData/abaqus/blockSetsC3D4.inp holds the block of CreateTetrahedralBlockMesh (4 cells of 6 Tet4) as
+#           file testData/abaqus/blockSetsC3D4.inp holds the block of CreateBlockMesh (4 cells of 6 Tet4) as
 #           the part 'block', its nodes in reverse order with the labels 10, 20, ..., its elements in two blocks
 #           (elset left and right, the second with the nodes of an element over two lines), node sets (a list over
 #           several lines, generate, the names of sets), an element set (generate), a surface of element labels and
@@ -48,7 +48,7 @@ fileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(1) the imported block against the block mesh: the nodes in reverse order
 block = FEMmodel()
-block.CreateTetrahedralBlockMesh(size=[4, 1, 1], divisions=[4, 1, 1], meshOrder=1)
+block.CreateBlockMesh(size=[4, 1, 1], divisions=[4, 1, 1], elementType='Tet4')
 fem = FEMmodel()
 fem.ImportFromAbaqusInputFile(fileName, typeName='Part', name='block')
 n = block.NumberOfNodes()

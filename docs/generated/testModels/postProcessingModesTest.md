@@ -54,7 +54,7 @@ result = 0.
 for meshOrder in [1, 2]:
     name = 'Tet4' if meshOrder == 1 else 'Tet10'
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[6, 2, 2], meshOrder=meshOrder, position=[0, -h/2, -h/2])
+    fem.CreateBlockMesh(size=[L, h, h], divisions=[6, 2, 2], elementType=('Tet4' if meshOrder == 1 else 'Tet10'), transformation=exu.HT(translation=[0, -h/2, -h/2]))
     fem.ComputeMassAndStiffnessMatrices(steel)
     positions = fem.GetNodePositionsAsArray()
     elements = fem.GetSolidElements()

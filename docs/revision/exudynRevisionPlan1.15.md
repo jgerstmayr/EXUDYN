@@ -81,7 +81,7 @@ that they are cleaned up.
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
    modal tools are built, the Abaqus sets, merged meshes and surface ties of tier 2 as well; RG15.7.10.3 to
-   RG15.7.10.6 (the formats of the mesh import) and RG15.7.16 (hexahedral and extruded block meshes for tests) follow,
+   RG15.7.16.2 to RG15.7.16.4 (meshes of profiles, extruded and split into tetrahedra) are next, RG15.7.10.3 to RG15.7.10.7 (the formats of the mesh import and the Abaqus export) and RG15.8 (hexahedra, wedges and pyramids in C++) follow,
    RG15.7.7 (NGsolve as a backend) is next in the decided order.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
@@ -128,7 +128,8 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (12 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (16 open sub-steps)
+  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 in ObjectSolidFEM, in a folder of the solid elements
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
@@ -155,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 7 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 13 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 18 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1403,6 +1404,10 @@ FEMredesign.md S2; a parser of the package (D7).
 
 FEMredesign.md S2.
 
+##### **OPEN_RG15.7.10.7** Abaqus export: FEMmodel.ExportToAbaqusInputFile in FEM/meshExport.py, for tests by others in Abaqus
+
+Maintainer 2026-12-08: a FEMmodel written as an Abaqus input file, so that meshes of the tests can be checked in Abaqus by colleagues; the function in a file of its own (FEM/meshExport.py, a mixin of FEMmodel), as the importers are. *Node, *Element per block and type (C3D4, C3D10, C3D8, C3D20, C3D6, C3D15), the sets as *Nset, *Elset and *Surface, the material per element set as *Material, *Elastic, *Density with a *Solid Section; optionally a *FREQUENCY step and *MATRIX GENERATE, whose results are compared with those of Exudyn. Test: export and import give the same mesh, sets and material. With RG15.7.10.3 (the same keywords read); S-M.
+
 #### **OPEN_RG15.7.11** NGsolve-free sister examples of the CMS tutorials, from imported meshes
 
 FEMredesign.md S3. Needs RG15.7.10; S.
@@ -1431,9 +1436,31 @@ FEMredesign.md S5; P5 decided 2026-12-07: ComputeFreeInterfaceModes a function o
 
 #3935 (found by RG15.7.4): the dense solver stores all eigenvalues, the sparse one those of the modes - a transition, as test models index into the dense list. S. Done 2026-12-08: eigenValues holds the eigenvalues of the modes of modeBasis for both solvers (as the sparse solver and the NGsolve functions did), also for the free modes of ComputeHurtyCraigBamptonModes; the change is listed under what can break a script in revisions.md; five test models take the values of the modes. [log](exudynRevisionLog1.15.md#rg15-7-15)
 
-#### **OPEN_RG15.7.16** Hexahedral and extruded block meshes for tests: CreateHexahedralBlockMesh, an extruded profile
+#### **OPEN_RG15.7.16** Hexahedral and extruded meshes for tests: quad meshes of profiles extruded straight or along a screw, split into tetrahedra, placed by an HT
 
-Maintainer 2026-12-08: generators of simple meshes for the tests of the imports and the mesh functions, beside CreateTetrahedralBlockMesh: a block of Hex8 (and Hex20) elements, and a body extruded from a 2D profile (e.g. an L or a ring section). Needs the Hex elements in GetSolidElements, the surface sets and the matrices (ObjectSolidFEM has Tet4 and Tet10); S-M.
+Maintainer 2026-12-08: generators of simple meshes for the tests of the imports and the mesh functions: a block of Hex8 (and Hex20) elements, and a body extruded from a 2D profile (e.g. an L or a ring section). Maintainer 2026-12-08, the sub-steps: the generators in a new file FEM/meshGenerators.py (a mixin of FEMmodel and the functions of the 2D quad meshes); every transformation of a mesh is an HT (exudyn.rigidBodyUtilities); CreateTetrahedralBlockMesh (new in V1.14.6) is replaced and removed, noted in revisions.md. The matrices of hexahedra, wedges and pyramids need their elements in C++ (RG15.8); until then the meshes of the tests are split into tetrahedra. S-M each.
+
+##### **CLOSED_RG15.7.16.1** Meshes placed by an HT: CreateBlockMesh with transformation in FEM/meshGenerators.py replaces CreateTetrahedralBlockMesh; FEMmodel.Transform
+
+CreateBlockMesh(size, divisions, elementType='Tet4', transformation=None) gives the meshes of CreateTetrahedralBlockMesh with the same numbers of nodes and elements, its position an HT; FEMmodel.Transform(HT) moves and rotates the nodes of a mesh (with the stored matrices rotated). The callers (test models, examples, mini examples) move to it; revisions.md lists the removal.
+
+#3947. Done 2026-12-08: CreateBlockMesh in meshGenerators.py (Tet4, Tet10, transformation), CreateTetrahedralBlockMesh removed and its callers moved without a change of results; Transform in mesh.py. Test model femMeshGeneratorsTest.py. [log](exudynRevisionLog1.15.md#rg15-7-16-1)
+
+##### **OPEN_RG15.7.16.2** 2D quad meshes: a strip along a polyline, between two polylines, an axis-aligned polygon
+
+Functions of FEM/meshGenerators.py that return the points, the quads and the named boundary edges of a 2D mesh: (a) a strip of constant thickness about a polyline, the normal at a point perpendicular to the line through its two neighbours (at the first and the last point to the first and the last segment), divisions across; (b) the quads between two polylines with the same number of points; (c) an axis-aligned polygon on the grid of its corner coordinates, with an element size. With quadratic=True three adjacent points of a line make the edge of a 9-node quad (raises for an even number of points).
+
+##### **OPEN_RG15.7.16.3** Extrusion: CreateExtrudedMesh of a quad mesh along the plane normal or along a screw, Hex8 and Hex20
+
+The layers of a quad mesh extruded by a height along its normal, or along the screw between two frames H0 and H1, the frames H(s) = H0 ExpSE3(s LogSE3(H0^-1 H1)) (a curved C-profile, a helix); Hex8 and Hex20 in the node order of Abaqus C3D8 and C3D20, the node sets bottom, top and one per boundary edge of the profile. CreateBlockMesh of hexahedra is a rectangle extruded straight.
+
+##### **OPEN_RG15.7.16.4** Hexahedra split into tetrahedra, wedges and pyramids for the tests
+
+Each quad split into two triangles from its lowest node, each prism between two layers into three tetrahedra from its lowest node: conforming for any quad mesh, Tet4 and Tet10 (Hex8 and Hex20 meshes get their matrices by the tetrahedra); Wedge6 and Wedge15 from the triangles; Pyramid5, six per hexahedron about a node at its centre, mostly for the tests of the imports and of RG15.8. CreateBlockMesh of tetrahedra then comes from the extrusion, with the numbering of 15.7.16.1.
+
+### **OPEN_RG15.8** Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 in ObjectSolidFEM, in a folder of the solid elements
+
+Maintainer 2026-12-08: the meshes imported from Abaqus, Ansys, gmsh and other meshers have hexahedra, wedges and pyramids, and need them in ObjectSolidFEM and in the FEMmodel functions (GetSolidElements, the faces of the sets, ComputeMassAndStiffnessMatrices, ties, the surfaces). The solid elements and their helpers (shape functions, integration rules, faces) go into a folder of their own under src/, reusing the kernel of the tetrahedra; features as the plasticity and the history at the integration points may stay restricted to the tetrahedra (raising for the others), so that the other elements stay simple. Tests per element type: patch test, eigenfrequencies against the tetrahedral meshes of RG15.7.16.4, a mesh imported with mixed types. After RG15.7.16, whose meshes make the tests easy; L.
 
 ## **OPEN_RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
 

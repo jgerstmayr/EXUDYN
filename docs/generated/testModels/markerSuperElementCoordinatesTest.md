@@ -56,7 +56,7 @@ def Solve(onView, storeSolution=False):
     markers = []
     for k in range(2):
         fem = FEMmodel()
-        fem.CreateTetrahedralBlockMesh(size=[L/2, h, h], divisions=divisions, meshOrder=2, position=[k*L/2, -h/2, -h/2])
+        fem.CreateBlockMesh(size=[L/2, h, h], divisions=divisions, elementType='Tet10', transformation=exu.HT(translation=[k*L/2, -h/2, -h/2]))
         [oMesh, nodes] = CreateSolidFEM(mbs, fem, material)
         for x in [k*L/2, (k+1)*L/2]:
             face = list(fem.GetNodesInPlane([x, 0, 0], [1, 0, 0]))

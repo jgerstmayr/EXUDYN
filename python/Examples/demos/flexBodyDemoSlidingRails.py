@@ -48,8 +48,7 @@ ground = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0, 0, -
 arcLength = R*arcAngle
 topRadius = R - 0.5*height
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[arcLength, width, height], divisions=divisions, meshOrder=2,
-                               position=[0, -0.5*width, -0.5*height])
+fem.CreateBlockMesh(size=[arcLength, width, height], divisions=divisions, elementType='Tet10', transformation=exu.HT(translation=[0, -0.5*width, -0.5*height]))
 ends = [fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]), fem.GetNodesInPlane([arcLength, 0, 0], [1, 0, 0])]
 block = fem.nodes['Position'].copy()
 angle = -0.5*arcAngle + block[:, 0]/R

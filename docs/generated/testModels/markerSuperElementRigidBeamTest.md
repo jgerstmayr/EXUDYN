@@ -67,8 +67,7 @@ def BoxMesh(box):
     """a TET10 mesh of the box [x0, x1, y0, y1, z0, z1]"""
     fem = FEMmodel()
     size = [box[1] - box[0], box[3] - box[2], box[5] - box[4]]
-    fem.CreateTetrahedralBlockMesh(size=size, divisions=[max(1, int(round(s/cellSize))) for s in size], meshOrder=2,
-                                   position=[box[0], box[2], box[4]])
+    fem.CreateBlockMesh(size=size, divisions=[max(1, int(round(s/cellSize))) for s in size], elementType='Tet10', transformation=exu.HT(translation=[box[0], box[2], box[4]]))
     return fem
 
 def FaceNodes(fem, rectangle):

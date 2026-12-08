@@ -10,7 +10,7 @@ You can view and download this file on Github: [femMergeMeshesTest.py](https://g
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  FEMmodel.Merge and MergeCoincidentNodes: two blocks of CreateTetrahedralBlockMesh (2 cells of 6 Tet4 each),
+# Details:  FEMmodel.Merge and MergeCoincidentNodes: two blocks of CreateBlockMesh (2 cells of 6 Tet4 each),
 #           meshed separately with their mass and stiffness matrices and sets, merged into one block of 4 cells;
 #           (1) the merged mesh against the block meshed at once: the nodes, the matrices (summed at the common face) and
 #           the eigenfrequencies, the surface without the common face; (2) the sets of the second part with its numbers
@@ -41,13 +41,13 @@ def Check(condition, message):
 
 steel = MaterialSolidBasic(density=7800, youngsModulus=2.1e11, poissonsRatio=0.3)
 whole = FEMmodel()
-whole.CreateTetrahedralBlockMesh(size=[4, 1, 1], divisions=[4, 1, 1])
+whole.CreateBlockMesh(size=[4, 1, 1], divisions=[4, 1, 1])
 whole.ComputeMassAndStiffnessMatrices(steel)
 
 def Part(x0, name):
     """a block of 2 cells at x0 with its matrices, a node set at its far end, an element set and the faces there"""
     part = FEMmodel()
-    part.CreateTetrahedralBlockMesh(size=[2, 1, 1], divisions=[2, 1, 1], position=[x0, 0, 0])
+    part.CreateBlockMesh(size=[2, 1, 1], divisions=[2, 1, 1], transformation=exu.HT(translation=[x0, 0, 0]))
     part.ComputeMassAndStiffnessMatrices(steel)
     end = part.GetNodesInPlane([x0 + 2, 0, 0], [1, 0, 0])
     part.AddNodeSet('end' + name, end)

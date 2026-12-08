@@ -62,7 +62,7 @@ def StaticSettings():
 
 def Mesh(mbs, size, divisions, material, **parameters):
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=size, divisions=divisions, meshOrder=2, position=[0, 0, 0])
+    fem.CreateBlockMesh(size=size, divisions=divisions, elementType='Tet10')
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, **parameters)
     return fem, oMesh, nodes
 
@@ -146,7 +146,7 @@ SCring = exu.SystemContainer()
 mbsRing = SCring.AddSystem()
 material = mbsRing.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=E, poissonsRatio=nu))
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[arcAngle, width, thickness], divisions=[40, 1, 1], meshOrder=2, position=[0, 0, -0.5*thickness])
+fem.CreateBlockMesh(size=[arcAngle, width, thickness], divisions=[40, 1, 1], elementType='Tet10', transformation=exu.HT(translation=[0, 0, -0.5*thickness]))
 block = fem.nodes['Position'].copy()
 fem.nodes['Position'] = np.column_stack([(radius + block[:, 2])*cMath.cos(block[:, 0]), (radius + block[:, 2])*cMath.sin(block[:, 0]), block[:, 1]])
 [oRing, nodesRing] = CreateSolidFEM(mbsRing, fem, material)

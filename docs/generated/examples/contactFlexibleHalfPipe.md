@@ -41,7 +41,7 @@ g = 9.81
 #the half-pipe from -angle to angle about the bottom: a block x along the arc, y across, z outward from the radius R
 (R, thickness, width, angle) = (0.5, 0.04, 0.4, 1.1)
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[2*angle*R, width, thickness], divisions=[22, 4, 1], position=[-angle*R, -0.5*width, 0])
+fem.CreateBlockMesh(size=[2*angle*R, width, thickness], divisions=[22, 4, 1], transformation=exu.HT(translation=[-angle*R, -0.5*width, 0]))
 block = fem.GetNodePositionsAsArray().copy()
 fem.nodes['Position'] = np.array([[(R + z)*cMath.sin(-x/R), y, R - (R + z)*cMath.cos(x/R)] for (x, y, z) in block])
 [oPipe, nodes] = CreateSolidFEM(mbs, fem, MaterialSolidBasic(density=1000, youngsModulus=5e6, poissonsRatio=0.3),

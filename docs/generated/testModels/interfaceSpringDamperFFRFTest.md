@@ -52,7 +52,7 @@ def CProfile(length, cellsX, x0=0.):
     """a C profile along x, open towards +y: the web y in [0, t], z in [0, 4t], the flanges z in [0, t] and [3t, 4t],
     y in [0, 3t]; the block mesh of Tet10 without the cells of the opening"""
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[length, 3*t, 4*t], divisions=[cellsX, 3, 4], meshOrder=2, position=[x0, 0, 0])
+    fem.CreateBlockMesh(size=[length, 3*t, 4*t], divisions=[cellsX, 3, 4], elementType='Tet10', transformation=exu.HT(translation=[x0, 0, 0]))
     elements = fem.elements[0]['Tet10']
     positions = fem.GetNodePositionsAsArray()
     centers = np.mean(positions[elements[:, :4]], axis=1)

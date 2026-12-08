@@ -170,6 +170,10 @@ The development versions after 1.14.6, which lead to 1.15.
   `SC.renderer.Detach` and `MatrixContainer.SetWithSparseMatrixCSR` give their `DeprecationWarning`; `localPosition` of
   `MarkerBodyRigid` and `MarkerKinematicTreeRigid` is deprecated (removed in 2031) and warns: use
   `localHT=exu.HT(translation=p)`; `MarkerRotationMode.Standard` warns on `MarkerSuperElementInterface` as well.
+- **`FEMmodel.CreateBlockMesh` replaces `CreateTetrahedralBlockMesh`** (#3947): the same meshes, with
+  `elementType='Tet4'` or `'Tet10'` in place of `meshOrder=1` or `2`, and the block placed by a homogeneous
+  transformation, `transformation=exu.HT(translation=p)` in place of `position=p`; `CreateTetrahedralBlockMesh`
+  (new in 1.14.6) is removed.
 - **`FEMmodel.eigenValues` holds the eigenvalues of the computed modes, also with the dense solver** (#3935):
   `ComputeEigenmodes(nModes, excludeRigidBodyModes=6, useSparseSolver=False)` stores the `nModes` eigenvalues of the
   modes in `modeBasis`, as the sparse solver does, and no longer all eigenvalues of the mesh; `GetEigenFrequenciesHz()[0]`
@@ -315,6 +319,10 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Steady motion of flexible rotors** (#3942): `exudyn.analysis.ComputeSteadyMotion` finds the state of a spinning
   rotor deformed by its centrifugal loads, and `ComputeCampbellDiagram(steadyMotion=True)` linearizes each speed about
   it, e.g. for a reduced flexible body ([flexibleRotorSteadyMotionTest.py](../../python/TestModels/flexibleRotorSteadyMotionTest.py)).
+- **Meshes placed by an HT** (#3947): `FEMmodel.CreateBlockMesh(size, divisions, elementType, transformation)`
+  makes the mesh of a block without a mesher, moved and rotated by an `exu.HT` or a 4x4 matrix, and
+  `FEMmodel.Transform(HT)` moves and rotates a mesh with its mass and stiffness matrices, e.g. a part before `Merge`
+  ([femMeshGeneratorsTest.py](../../python/TestModels/femMeshGeneratorsTest.py)).
 - **Abaqus import with sets** (#3943): `FEMmodel.ImportFromAbaqusInputFile` reads all element blocks of a part or
   instance, also of different types, each as one entry of `elements`, and nodes and elements with labels in any order;
   `*Nset`, `*Elset` (also `generate`) and `*Surface` (of type ELEMENT) of the part and of the assembly become node,

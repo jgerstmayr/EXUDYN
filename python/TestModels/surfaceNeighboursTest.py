@@ -78,7 +78,7 @@ mDrum = mbs.AddMarker(MarkerRigidSurface(markerNumber=mGround, patches=surfaces.
 
 #(3) the faces of a block of Tet4, a closed surface
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2])
+fem.CreateBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2])
 fem.VolumeToSurfaceElements()
 [block, meshNodes] = CreateSolidFEM(mbs, fem, mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3)))
 faces = fem.GetSurfaceTriangles()

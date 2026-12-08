@@ -17,7 +17,7 @@ contact of the mesh nodes and other nonlinear effects.
 ## The workflow: a mesh and its objects
 
 A mesh comes from `FEMmodel` (`exudyn.FEM`): `ImportMeshFromNGsolve` (with `meshOrder=2` for TET10), the import of
-an Abaqus input file `ImportFromAbaqusInputFile`, or `CreateTetrahedralBlockMesh` for a block. `CreateSolidFEM(mbs,
+an Abaqus input file `ImportFromAbaqusInputFile`, or `CreateBlockMesh` for a block. `CreateSolidFEM(mbs,
 fem, material, elementSet, ...)` of `exudyn.FEM.nonlinear` then adds the nodes (`NodePoint`), the object `ObjectSolidFEM` with the elements of an
 element set and, for a material with a history, one data node per element. A mesh of several materials is several
 objects on shared nodes, one per element set. The material is a material item or the number of one,

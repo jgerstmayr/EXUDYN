@@ -56,7 +56,7 @@ Check(MaterialSolidBasic().thermalExpansion.coefficient == 0, 'no thermal expans
 def Block(mbs, materialClass, order, size, divisions, temperature, **parameters):
     """a block of tetrahedra as ObjectSolidFEM; temperature: a function of the reference position"""
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=size, divisions=divisions, meshOrder=order)
+    fem.CreateBlockMesh(size=size, divisions=divisions, elementType=('Tet4' if order == 1 else 'Tet10'))
     material = mbs.AddMaterial(materialClass(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio,
                                              thermalExpansion=expansion))
     temperatures = [temperature(p) for p in fem.GetNodePositionsAsArray()]
@@ -162,7 +162,7 @@ def TemperatureField(p):
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], meshOrder=2)
+fem.CreateBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], elementType='Tet10')
 material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio,
                                               thermalExpansion=expansion))
 positions = fem.GetNodePositionsAsArray()
@@ -188,7 +188,7 @@ def Jacobians(order, materialClass, single, numericalJacobian):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], meshOrder=order)
+    fem.CreateBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1], elementType=('Tet4' if order == 1 else 'Tet10'))
     material = mbs.AddMaterial(materialClass(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio,
                                              thermalExpansion=expansion, damping=LawDampingRayleigh(beta=0.02)))
     positions = fem.GetNodePositionsAsArray()

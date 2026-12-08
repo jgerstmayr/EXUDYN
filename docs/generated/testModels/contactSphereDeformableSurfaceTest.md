@@ -175,7 +175,7 @@ checks += [abs(travelB - expectedB) < 1e-3*expectedB, abs(travelB - travel["rigi
 #the solid blocks: Tet10, the bottom z = 0 fixed; the faces of the upper side z = height
 def Block(mbs, youngsModulus, size, divisions):
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=size, divisions=divisions, meshOrder=2)
+    fem.CreateBlockMesh(size=size, divisions=divisions, elementType='Tet10')
     fem.VolumeToSurfaceElements()
     material = mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=youngsModulus, poissonsRatio=0.3))
     [body, nodes] = CreateSolidFEM(mbs, fem, material)
@@ -235,7 +235,7 @@ checks += [errorsD[0] < 1e-3]
 #(e) a ball hitting a free reduced body (no gravity): the momentum of ball and body
 mbs, ground = NewSystem([0.2, 0.1, -0.5], 1.4)
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[0.4, 0.2, 0.1], divisions=[4, 2, 1], meshOrder=2)
+fem.CreateBlockMesh(size=[0.4, 0.2, 0.1], divisions=[4, 2, 1], elementType='Tet10')
 fem.VolumeToSurfaceElements()
 fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=1000, youngsModulus=1e8, poissonsRatio=0.3))
 fem.ComputeEigenmodes(10, excludeRigidBodyModes=6)

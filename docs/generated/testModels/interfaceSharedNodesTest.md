@@ -44,7 +44,7 @@ forceTop = [0, 0, -40.]  #on the strip of the top face, normal to it
 material = MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu)
 
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=divisions, meshOrder=2, position=[0, -h/2, -h/2])
+fem.CreateBlockMesh(size=[L, h, h], divisions=divisions, elementType='Tet10', transformation=exu.HT(translation=[0, -h/2, -h/2]))
 fem.ComputeMassAndStiffnessMatrices(material)
 positions = fem.nodes['Position']
 

@@ -121,7 +121,7 @@ def Cantilever(material, linearKinematics=False, temperature=False, numberOfThre
     mbs = SC.AddSystem()
     nMaterial = mbs.AddMaterial(material)
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.2], divisions=[4, 1, 1], meshOrder=2, position=[0, 0, 0])
+    fem.CreateBlockMesh(size=[1, 0.2, 0.2], divisions=[4, 1, 1], elementType='Tet10')
     positions = fem.GetNodePositionsAsArray()
     parameters = dict(linearKinematics=linearKinematics, elementsPerTask=1) #a task per element, for the threads
     if temperature: #a temperature linear in x

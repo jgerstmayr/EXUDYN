@@ -52,7 +52,7 @@ def System(meshOrder, kind, initial=False, clamped=False, **parameters):
     mbs = SC.AddSystem()
     material = mbs.AddMaterial(Material())
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[L, W, H], divisions=[5, 2, 2], meshOrder=meshOrder, position=[0, -0.5*W, -0.5*H])
+    fem.CreateBlockMesh(size=[L, W, H], divisions=[5, 2, 2], elementType=('Tet4' if meshOrder == 1 else 'Tet10'), transformation=exu.HT(translation=[0, -0.5*W, -0.5*H]))
     positions = fem.GetNodePositionsAsArray()
     temperatures = [Temperature(p) for p in positions]
     nPoints = 1 if meshOrder == 1 else 4

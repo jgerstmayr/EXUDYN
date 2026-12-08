@@ -1180,7 +1180,7 @@ class _CMSMixin:
 
         Example:
             fem = FEMmodel()
-            fem.CreateTetrahedralBlockMesh(size=[1,0.1,0.1], divisions=[20,2,2], meshOrder=2)
+            fem.CreateBlockMesh(size=[1,0.1,0.1], divisions=[20,2,2], elementType='Tet10')
             fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
             fem.ComputeEigenmodes(nEigenModes=8, excludeRigidBodyModes=6)
         """

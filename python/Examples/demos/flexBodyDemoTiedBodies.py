@@ -50,7 +50,7 @@ def BoxPiece(x0):
     the cells of the hollow; the reduced pieces have their frames at the hinge [0, 0, z0]"""
     n = int(round(a/t))
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[L, a, a], divisions=[cellsX, n, n], meshOrder=2, position=[x0, -0.5*a, -0.5*a])
+    fem.CreateBlockMesh(size=[L, a, a], divisions=[cellsX, n, n], elementType='Tet10', transformation=exu.HT(translation=[x0, -0.5*a, -0.5*a]))
     elements = fem.elements[0]['Tet10']
     positions = fem.GetNodePositionsAsArray()
     centers = np.mean(positions[elements[:, :4]], axis=1)

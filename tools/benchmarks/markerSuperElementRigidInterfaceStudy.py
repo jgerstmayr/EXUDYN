@@ -78,8 +78,7 @@ def BlockMesh(box, cellSize, keepBoxes=None):
     """a TET10 mesh of the box [x0, x1, y0, y1, z0, z1]; with keepBoxes only the cells inside one of them"""
     fem = FEMmodel()
     size = [box[1] - box[0], box[3] - box[2], box[5] - box[4]]
-    fem.CreateTetrahedralBlockMesh(size=size, divisions=[int(round(s/cellSize)) for s in size], meshOrder=2,
-                                   position=[box[0], box[2], box[4]])
+    fem.CreateBlockMesh(size=size, divisions=[int(round(s/cellSize)) for s in size], elementType='Tet10', transformation=exu.HT(translation=[box[0], box[2], box[4]]))
     if keepBoxes is not None:
         nodes = fem.nodes['Position']
         elements = fem.elements[0]['Tet10']

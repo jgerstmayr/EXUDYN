@@ -40,7 +40,7 @@ def Check(condition, message):
 (L, h) = (1., 0.2)
 material = MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3)
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[6, 2, 2], meshOrder=1, position=[0, -h/2, -h/2])
+fem.CreateBlockMesh(size=[L, h, h], divisions=[6, 2, 2], elementType='Tet4', transformation=exu.HT(translation=[0, -h/2, -h/2]))
 fem.ComputeMassAndStiffnessMatrices(material)
 faces = [list(fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])), list(fem.GetNodesInPlane([L, 0, 0], [1, 0, 0]))]
 

@@ -122,7 +122,7 @@ SCview, mbsView = SC, mbs
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[1., 0.4, 0.1], divisions=[6, 2, 1], position=[-0.5, -0.2, -0.1])
+fem.CreateBlockMesh(size=[1., 0.4, 0.1], divisions=[6, 2, 1], transformation=exu.HT(translation=[-0.5, -0.2, -0.1]))
 [oBlock, nodes] = CreateSolidFEM(mbs, fem, MaterialSolidBasic(density=1000, youngsModulus=1e9, poissonsRatio=0.3), color=[0.6, 0.6, 0.8, 1])
 positions = fem.GetNodePositionsAsArray()
 triangles = np.array(fem.GetSurfaceTriangles(), dtype=int)

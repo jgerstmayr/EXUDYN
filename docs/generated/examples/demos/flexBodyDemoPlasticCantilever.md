@@ -51,8 +51,7 @@ ground = mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(point=[0.3, 0.
 aluminium = mbs.AddMaterial(MaterialSolidBasic(density=2700, youngsModulus=7e10, poissonsRatio=0.33,
                                                plasticity=LawPlasticityJ2(yieldStress=1e8, hardeningModulus=5e8)))
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[length, side, side], divisions=divisions, meshOrder=2,
-                               position=[0, -0.5*side, -0.5*side])
+fem.CreateBlockMesh(size=[length, side, side], divisions=divisions, elementType='Tet10', transformation=exu.HT(translation=[0, -0.5*side, -0.5*side]))
 [oBar, meshNodes] = CreateSolidFEM(mbs, fem, aluminium, color=[0.7, 0.7, 0.75, 1.])
 mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=oBar)), loadVector=[0, 0, -9.81]))
 mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))

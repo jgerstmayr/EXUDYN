@@ -56,7 +56,7 @@ def Raises(function):
 #the mesh: a block of 1 x 0.2 x 0.2 with 8 x 2 x 2 cells of six TET4
 (L, h) = (1., 0.2)
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[L, h, h], divisions=[8, 2, 2], meshOrder=1, position=[0, -h/2, -h/2])
+fem.CreateBlockMesh(size=[L, h, h], divisions=[8, 2, 2], elementType='Tet4', transformation=exu.HT(translation=[0, -h/2, -h/2]))
 nElements = len(fem.GetSolidElements())
 
 #node sets: the end faces as boundary sets with weights, the lower edge of the left face by set operations

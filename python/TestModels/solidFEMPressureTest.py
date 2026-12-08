@@ -52,7 +52,7 @@ def Cube(meshOrder, material, linearKinematics, allFaces, pressure, initialDefor
     mbs = SC.AddSystem()
     nMaterial = mbs.AddMaterial(material)
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=meshOrder, position=[0, 0, 0])
+    fem.CreateBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], elementType=('Tet4' if meshOrder == 1 else 'Tet10'))
     positions = fem.GetNodePositionsAsArray()
     if allFaces:
         nodesOfFaces = [fem.GetNodesInPlane(list(v*np.eye(3)[k]), list(np.eye(3)[k])) for k in range(3) for v in [0, 1]]
@@ -131,7 +131,7 @@ SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 nMaterial = mbs.AddMaterial(MaterialSolidBasic(youngsModulus=E, poissonsRatio=nu))
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[0.5*np.pi, height, b - a], divisions=[8, 1, 4], meshOrder=2, position=[0, 0, 0])
+fem.CreateBlockMesh(size=[0.5*np.pi, height, b - a], divisions=[8, 1, 4], elementType='Tet10')
 inner = fem.GetNodesInPlane([0, 0, 0], [0, 0, 1])
 (symmetryY, symmetryX) = (fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]), fem.GetNodesInPlane([0.5*np.pi, 0, 0], [1, 0, 0]))
 #the block onto the quarter ring: x is the angle, z the radial coordinate, y the axis

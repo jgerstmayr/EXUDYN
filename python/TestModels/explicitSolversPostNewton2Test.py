@@ -173,7 +173,7 @@ def Cube(solverType, numberOfSteps, plastic):
         strain, T = 0.01, 0.2 #pulled, then held and relaxing
     material = mbs.AddMaterial(MaterialSolidBasic(density=100., youngsModulus=1000., poissonsRatio=0.3, **law))
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=1, position=[0, 0, 0])
+    fem.CreateBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], elementType='Tet4')
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, linearKinematics=True)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for k in range(3):

@@ -14,7 +14,7 @@ heat equation of the mesh, the decisions and the measurements. For whoever chang
 | `src/System/CMaterialSolid.h` | the solid laws as free functions on `CMaterial`: St. Venant-Kirchhoff (`MaterialSolidBasic`) in closed form, Neo-Hooke and Mooney-Rivlin through the derivatives of $\psi(I_1, I_2, I_3)$, one routine for $\Sm$ and $\mathbb{D}$ |
 | `src/ImplObjects/CObjectSolidFEM.cpp` | the mesh: a `CObjectSuperElement` on NodePoint nodes, the element matrix `elementNodes`, tasks, triplets |
 | `src/ImplObjects/CObjectSolidTetrahedron.cpp` | one element: a body (FiniteElement) on 4 or 10 NodePoint, a dense block |
-| `python/exudyn/FEM/` | `FEMmodel.CreateTetrahedralBlockMesh`, `GetSolidElements`, `GetSolidElementFaces` (`mesh.py`); `CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`, `InitialStressFromFunction` (`nonlinear.py`, imported as `exudyn.FEM.nonlinear`) |
+| `python/exudyn/FEM/` | `FEMmodel.CreateBlockMesh` (`meshGenerators.py`), `GetSolidElements`, `GetSolidElementFaces` (`mesh.py`); `CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`, `InitialStressFromFunction` (`nonlinear.py`, imported as `exudyn.FEM.nonlinear`) |
 
 Both objects call the same kernel functions with the same parameters, so that a mesh and the same mesh of single
 elements agree to round-off (`solidFEMTest.py`). TET4 and TET10 are one object each; the number of nodes decides

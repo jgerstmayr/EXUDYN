@@ -66,7 +66,7 @@ def Model(meshOrder, dataNodeNumbers=None, density=density):
     material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=E, poissonsRatio=nu,
                                                   plasticity=LawPlasticityJ2(yieldStress=yieldStress, hardeningModulus=H)))
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=meshOrder, position=[0, 0, 0])
+    fem.CreateBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], elementType=('Tet4' if meshOrder == 1 else 'Tet10'))
     parameters = {} if dataNodeNumbers is None else {'dataNodeNumbers': dataNodeNumbers}
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, linearKinematics=True, **parameters)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))

@@ -49,7 +49,7 @@ def Block(variant, show=False):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[4, 2, 1])
+    fem.CreateBlockMesh(size=[1, 0.2, 0.1], divisions=[4, 2, 1])
     fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3))
     ends = [fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]), fem.GetNodesInPlane([1, 0, 0], [1, 0, 0])]
     fem.ComputeHurtyCraigBamptonModes(ends, 2, computationMode=HCBstaticModeSelection.FlexibleIE, interfaceFields=fields)

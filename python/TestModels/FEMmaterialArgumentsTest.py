@@ -86,7 +86,7 @@ f = fem.GetEigenFrequenciesHz()[:2]
 exu.Print('the first eigenfrequencies in Hz:', f)
 #the same box as a block mesh: the values of the result, independent of the version of NGsolve
 femBlock = FEMmodel()
-femBlock.CreateTetrahedralBlockMesh(size=[1, 0.2, 0.1], divisions=[5, 2, 1])
+femBlock.CreateBlockMesh(size=[1, 0.2, 0.1], divisions=[5, 2, 1])
 femBlock.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(**steel))
 femBlock.ComputeEigenmodes(4, excludeRigidBodyModes=6, useSparseSolver=False)
 fBlock = femBlock.GetEigenFrequenciesHz()[:2]

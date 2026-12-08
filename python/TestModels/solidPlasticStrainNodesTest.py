@@ -42,7 +42,7 @@ mbs = SC.AddSystem()
 material = mbs.AddMaterial(MaterialSolidBasic(density=100, youngsModulus=1000, poissonsRatio=0.3,
                                               plasticity=LawPlasticityJ2(yieldStress=10, hardeningModulus=100)))
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[length, height, height], divisions=[16, 2, 2], meshOrder=2, position=[0, 0, 0])
+fem.CreateBlockMesh(size=[length, height, height], divisions=[16, 2, 2], elementType='Tet10')
 [oMesh, nodes] = CreateSolidFEM(mbs, fem, material)
 mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
 for i in fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]): #clamped

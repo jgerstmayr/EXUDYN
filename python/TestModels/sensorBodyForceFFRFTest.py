@@ -101,7 +101,7 @@ checks += [cMath.norm(force - f) < 1e-8, cMath.norm(torque - np.cross(xTip, f)) 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 femBlock = FEMmodel()
-femBlock.CreateTetrahedralBlockMesh(size=[0.4, 0.1, 0.1], divisions=[4, 1, 1])
+femBlock.CreateBlockMesh(size=[0.4, 0.1, 0.1], divisions=[4, 1, 1])
 femBlock.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=1000, youngsModulus=1e9, poissonsRatio=0.3))
 [oBlock, nodes] = femBlock.CreateLinearFEMObjectGenericODE2(mbs)
 k = 5

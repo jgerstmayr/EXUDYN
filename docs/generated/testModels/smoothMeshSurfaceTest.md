@@ -48,7 +48,7 @@ def BoreMesh():
     """a block of Tet4 bent to a part of a ring about the y-axis: x along the arc, z outward from the radius R; the inner
     faces (z = 0) of its surface, outward of the solid, towards the axis"""
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[2*angle*R, width, thickness], divisions=[12, 2, 1], position=[-angle*R, -0.5*width, 0])
+    fem.CreateBlockMesh(size=[2*angle*R, width, thickness], divisions=[12, 2, 1], transformation=exu.HT(translation=[-angle*R, -0.5*width, 0]))
     block = fem.GetNodePositionsAsArray().copy()
     bent = np.array([[(R + z)*cMath.sin(-x/R), y, -(R + z)*cMath.cos(-x/R)] for (x, y, z) in block])
     fem.nodes['Position'] = bent

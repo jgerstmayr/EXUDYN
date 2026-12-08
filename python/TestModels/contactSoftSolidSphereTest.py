@@ -74,7 +74,7 @@ mbs = SC.AddSystem()
 #the mat: 0.2 x 0.12 x 0.04 m of 5 x 3 x 2 blocks of Tet10, soft rubber, its bottom fixed
 size = [0.2, 0.12, 0.04]
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=size, divisions=[5, 3, 2], meshOrder=2)
+fem.CreateBlockMesh(size=size, divisions=[5, 3, 2], elementType='Tet10')
 material = mbs.AddMaterial(MaterialSolidNeoHooke(density=1100, youngsModulus=2e5, poissonsRatio=0.45, damping=LawDampingRayleigh(beta=2e-3)))
 [oMat, matNodes] = CreateSolidFEM(mbs, fem, material, color=(0.25, 0.25, 0.3, 1.0))
 mGroundCoordinate = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))

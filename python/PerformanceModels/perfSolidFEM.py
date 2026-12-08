@@ -32,7 +32,7 @@ for mesh in meshes:
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[4, 1, 1], divisions=mesh['divisions'], meshOrder=mesh['order'])
+    fem.CreateBlockMesh(size=[4, 1, 1], divisions=mesh['divisions'], elementType=('Tet4' if mesh['order'] == 1 else 'Tet10'))
     aluminium = mbs.AddMaterial(MaterialSolidNeoHooke(density=2700, youngsModulus=7e10, poissonsRatio=0.33))
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, aluminium)
     mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=oMesh)), loadVector=[0, 0, -9.81]))

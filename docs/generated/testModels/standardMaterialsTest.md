@@ -69,7 +69,7 @@ for materialName in [MaterialName.Copper, MaterialName.Titanium]:
     mbs = SC.AddSystem()
     nMaterial = mbs.AddMaterial(StandardMaterial(materialName))
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[0.2, 0.02, 0.02], divisions=[8, 1, 1], meshOrder=2, position=[0, 0, 0])
+    fem.CreateBlockMesh(size=[0.2, 0.02, 0.02], divisions=[8, 1, 1], elementType='Tet10')
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=True)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for i in fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]):

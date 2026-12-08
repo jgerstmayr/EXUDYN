@@ -71,7 +71,7 @@ def Strip(pzt, eigenstress):
     steel = mbs.AddMaterial(MaterialSolidBasic(density=rhoSteel, youngsModulus=Esteel, poissonsRatio=nuSteel))
     nPzt = mbs.AddMaterial(pzt)
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[L, b, tSteel + tPZT], divisions=[10, 2, 3], meshOrder=2, position=[0, 0, 0])
+    fem.CreateBlockMesh(size=[L, b, tSteel + tPZT], divisions=[10, 2, 3], elementType='Tet10')
     elements = fem.GetSolidElements()
     positions = fem.GetNodePositionsAsArray()
     centroids = np.array([np.mean(positions[element[0:4]], axis=0) for element in elements])

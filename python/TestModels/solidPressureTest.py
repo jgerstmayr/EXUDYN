@@ -64,7 +64,7 @@ def Cube(meshOrder, useMesh=False, material=None, linearKinematics=True, allFace
         material = MaterialSolidBasic(youngsModulus=E, poissonsRatio=nu)
     nMaterial = mbs.AddMaterial(material)
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], meshOrder=meshOrder, position=[0, 0, 0])
+    fem.CreateBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], elementType=('Tet4' if meshOrder == 1 else 'Tet10'))
     positions = fem.GetNodePositionsAsArray()
     elements = fem.GetSolidElements()
     if useMesh:

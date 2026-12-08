@@ -119,7 +119,7 @@ Check(mSteel == nSteel and mSteel != mRubber and mSteel == 0 and hash(mSteel) ==
 
 #a block of tetrahedra under gravity, clamped at x = 0, solved again with the stiffness doubled through the handle
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=(1, 0.2, 0.2), divisions=(4, 1, 1))
+fem.CreateBlockMesh(size=(1, 0.2, 0.2), divisions=(4, 1, 1))
 mBlock = mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3))
 [oMesh, nodes] = CreateSolidFEM(mbs, fem, mBlock)
 Check(oMesh.materialNumber.typeName == 'MaterialSolidBasic' and oMesh.materialNumber.youngsModulus == 1e7,

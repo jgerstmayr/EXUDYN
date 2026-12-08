@@ -59,12 +59,12 @@ def CheckBlockSurface(name, fem, size, divisions, checkOutward=True):
     return trigs
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#blocks of tetrahedra: the surface computed by CreateTetrahedralBlockMesh
+#blocks of tetrahedra: the surface computed by CreateBlockMesh
 size = [1.2, 0.8, 0.5]
 divisions = (3, 2, 2)
 for meshOrder in [1, 2]:
     fem = FEMmodel()
-    fem.CreateTetrahedralBlockMesh(size=size, divisions=divisions, meshOrder=meshOrder)
+    fem.CreateBlockMesh(size=size, divisions=divisions, elementType=('Tet4' if meshOrder == 1 else 'Tet10'))
     trigs = CheckBlockSurface('Tet' + ('4' if meshOrder == 1 else '10'), fem, size, divisions)
     surface = fem.surface[0]
     if meshOrder == 2: #the mid nodes of the 6-node triangles are those of their edges
@@ -113,7 +113,7 @@ CheckBlockSurface('Hex8 negative', fem, size, (nx, ny, nz))
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #a large block: the faces are counted by their nodes, the time grows linearly
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=size, divisions=(20, 20, 10), meshOrder=1)
+fem.CreateBlockMesh(size=size, divisions=(20, 20, 10), elementType='Tet4')
 timeStart = time.time()
 fem.VolumeToSurfaceElements()
 duration = time.time() - timeStart

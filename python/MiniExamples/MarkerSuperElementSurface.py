@@ -24,7 +24,7 @@ nGround = mbs.AddNode(NodePointGround(referenceCoordinates=[0,0,0]))
 from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 fem = FEMmodel()
-fem.CreateTetrahedralBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2])
+fem.CreateBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2])
 fem.VolumeToSurfaceElements()
 [body, meshNodes] = CreateSolidFEM(mbs, fem, mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3)))
 mSurface = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=body, faces=fem.GetSurfaceTriangles()))

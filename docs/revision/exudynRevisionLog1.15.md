@@ -3628,3 +3628,19 @@ FEMredesign.md S1; the details are there.
 - Sample files searched (network announced): meshio's tests/meshes/abaqus (MIT; CAX4P, S3, CPS3, B31 - no solids,
   wInclude_main.inp the *Include of a beam), CalculiX-Examples (MIT; solve files that *INCLUDE meshes cgx writes at
   run time). Downloaded to tmp/abaqusSamples (untracked) for the maintainer; none added to the repository.
+- Raytraced afterwards (maintainer 2026-12-08), back faces in magenta: the two wedge parts closed and pulled apart
+  along their split plane, from eight directions, and the assembly pulled apart and merged: all faces outward (0 to 2
+  magenta pixels at silhouettes without the edge lines), the cubes and diagonals as the file places them.
+
+### RG15.7.16.1 — CreateBlockMesh placed by an HT, FEMmodel.Transform (2026-12-08, #3947)
+
+- Maintainer 2026-12-08: the generators in FEM/meshGenerators.py (`_MeshGeneratorMixin`), every transformation an
+  HT; `CreateTetrahedralBlockMesh` (new in 1.14.6) removed rather than kept beside the new function.
+- `CreateBlockMesh(size, divisions, elementType='Tet4'|'Tet10', transformation=None)`: the code of the earlier function,
+  the positions transformed at the end by `A p + t` (exu.HT or a 4x4 matrix); a translation alone gives the same
+  floating point numbers as `position + p` did, so the 55 callers (test models, examples, mini examples, the item
+  definitions, pytest, benchmarks) moved by a script without a change of results: the serial suite unchanged.
+- `FEMmodel.Transform(HT)` (mesh.py): positions, and the mass and stiffness matrices by T M T^T with the block
+  diagonal of the rotation; modes and interfaces deleted.
+- Test model femMeshGeneratorsTest.py: a block placed by a rotated HT against the block at the origin moved by
+  Transform (nodes, matrices to 1e-12, eigenfrequencies), for Tet4 and Tet10; a 4x4 matrix of HTtranslate.
