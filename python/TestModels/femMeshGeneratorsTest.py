@@ -8,8 +8,11 @@
 #           QuadMeshBetweenLines and QuadMeshAxisAlignedPolygon: counterclockwise quads, their areas, the boundary edges,
 #           the errors; (3) the extrusion: CreateBlockMesh of Hex8 and Hex20, an L profile extruded straight and a
 #           rectangle of 9-node quads bent along a quarter circle by a screw (Hex20), the closed surfaces, volumes, node
-#           sets and the errors. The result is the sum of the first four elastic eigenfrequencies of the placed Tet10 block (in
-#           kHz) and the number of failed checks.
+#           sets and the errors; (4) the hexahedra split into Tet4, Tet10, Wedge6, Wedge15 and Pyramid5, also of a quad
+#           mesh numbered at random: the faces of neighbouring elements match, closed surfaces, volumes, the mid nodes, the
+#           surface sets; the eigenfrequencies of an L of Tet10 bent by 90 degrees. The result is the sum of the first
+#           four elastic eigenfrequencies of the placed Tet10 block and of the bent L (in kHz) and the number of failed
+#           checks.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-08
@@ -154,8 +157,62 @@ Check(sorted(entry['Name'] for entry in bent.nodeSets) == ['bent.bottom', 'bent.
 Check(Raises(lambda: bent.CreateExtrudedMesh(rectangle, layers=2, height=1, elementType='Hex8')), 'Hex8 of 9-node quads')
 Check(Raises(lambda: bent.CreateExtrudedMesh(rectangle, layers=2, elementType='Hex20')), 'neither height nor endTransformation')
 
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(4) the hexahedra split: tetrahedra, wedges, pyramids; matching faces for any numbering of the quad mesh
+def FaceCounts(fem, elementType):
+    """how often each face (by its sorted corner nodes) occurs among the elements"""
+    faces = {'Tet4': [[0,1,2], [0,1,3], [1,2,3], [0,2,3]], 'Tet10': [[0,1,2], [0,1,3], [1,2,3], [0,2,3]],
+             'Wedge6': [[0,1,2], [3,4,5], [0,1,4,3], [1,2,5,4], [2,0,3,5]], 'Wedge15': [[0,1,2], [3,4,5], [0,1,4,3], [1,2,5,4], [2,0,3,5]],
+             'Pyramid5': [[0,1,2,3], [0,1,4], [1,2,4], [2,3,4], [3,0,4]]}[elementType]
+    counts = {}
+    for element in fem.elements[0][elementType]:
+        for face in faces:
+            key = tuple(sorted(element[face]))
+            counts[key] = counts.get(key, 0) + 1
+    return np.array(list(counts.values()))
+
+profile = QuadMeshAxisAlignedPolygon(cornersL, elementSize=0.25)
+hexMesh = FEMmodel()
+hexMesh.CreateExtrudedMesh(profile, layers=3, height=0.6, elementType='Hex8')
+boundaryQuads = len(hexMesh.surface[0]['Trigs'])//2
+permutation = np.random.default_rng(1).permutation(len(profile['points'])) #any numbering: other diagonals and prisms
+permuted = {'points': np.zeros_like(profile['points']), 'quads': permutation[profile['quads']], 'edges': {}}
+permuted['points'][permutation] = profile['points']
+for (name, mesh) in [('the L', profile), ('the L numbered at random', permuted)]:
+    for (elementType, nElements, boundaryFaces) in [('Tet4', 6*72, 2*boundaryQuads), ('Wedge6', 2*72, boundaryQuads + 2*24),
+                                                    ('Pyramid5', 6*72, boundaryQuads)]:
+        fem = FEMmodel()
+        fem.CreateExtrudedMesh(mesh, layers=3, height=0.6, transformation=H, elementType=elementType)
+        (volume, normalSum) = SurfaceVolume(fem)
+        counts = FaceCounts(fem, elementType)
+        Check(len(fem.elements[0][elementType]) == nElements and abs(volume - 0.9) < 1e-13 and normalSum < 1e-13
+              and np.sum(counts == 1) == boundaryFaces and np.max(counts) == 2,
+              elementType + ' of ' + name + ': the elements, matching faces and the closed surface')
+
+for elementType in ['Tet10', 'Wedge15']:
+    fem = FEMmodel()
+    fem.CreateExtrudedMesh(QuadMeshAxisAlignedPolygon(cornersL, elementSize=0.25, quadratic=True), layers=3, height=0.6, elementType=elementType)
+    X = fem.nodes['Position']
+    elements = fem.elements[0][elementType]
+    edges = [(0,1), (1,2), (2,0), (0,3), (1,3), (2,3)] if elementType == 'Tet10' else [(0,1), (1,2), (2,0), (3,4), (4,5), (5,3), (0,3), (1,4), (2,5)]
+    firstMid = 4 if elementType == 'Tet10' else 6
+    midError = max(np.max(np.abs(X[elements[:, firstMid + k]] - 0.5*(X[elements[:, a]] + X[elements[:, b]]))) for (k, (a, b)) in enumerate(edges))
+    counts = FaceCounts(fem, elementType)
+    Check(midError < 1e-15 and np.max(counts) == 2, elementType + ': the mid nodes on the straight edges, matching faces')
+
+#the sets of the tetrahedra and the eigenfrequencies of a bent L of Tet10
+bentL = FEMmodel()
+bentL.CreateExtrudedMesh(QuadMeshStrip([[0, 0.1], [0, 0.05], [0, 0], [0.05, 0], [0.1, 0]], thickness=0.02, quadratic=True), layers=12,
+                         transformation=exu.HT(), endTransformation=H1, elementType='Tet10')
+Check(len(bentL.GetSurfaceSet('top')) == 2*2 and len(bentL.GetSurfaceSet('left')) == 2*2*12, 'Tet10: the surface sets top and left')
+bentL.ComputeMassAndStiffnessMatrices(steel)
+bentL.ComputeEigenmodes(10, useSparseSolver=False)
+Check(np.all(np.abs(bentL.eigenValues[:6]) < 1e-6*bentL.eigenValues[6]), 'Tet10: six rigid body modes of the bent L')
+bentL.ComputeEigenmodes(4, excludeRigidBodyModes=6, useSparseSolver=False)
+exu.Print('femMeshGeneratorsTest: eigenfrequencies (Hz) of the bent L of Tet10', bentL.GetEigenFrequenciesHz())
+
 exu.Print('femMeshGeneratorsTest: eigenfrequencies (Hz) of the placed Tet10 block', frequencies[0])
-u = 1e-3*np.sum(frequencies[0]) + failed
+u = 1e-3*np.sum(frequencies[0]) + 1e-3*np.sum(bentL.GetEigenFrequenciesHz()) + failed
 exu.Print('solution of femMeshGeneratorsTest=', u)
 exu.sys['testResult'] = u
 exu.sys['testTolerance'] = 1e-10 #the eigenvalues of the dense solver

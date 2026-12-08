@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 178 | 1.14.179 |
+| 1.14 | Parker | 179 | 1.14.180 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.180** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CreateExtrudedMesh and CreateBlockMesh split the hexahedra into Tet4, Tet10, Wedge6, Wedge15 or Pyramid5 (#3950)
+  - description: Each quad split into two triangles from its lowest node and each prism into three tetrahedra from its lowest node, so that the faces of neighbouring elements match for any quad mesh (six tetrahedra about the diagonal where the lowest and highest node of the quad are opposite, the split of the earlier CreateTetrahedralBlockMesh); Tet10 with the mid nodes of the lattice; the wedges of these triangles; six pyramids per hexahedron about a centre node, with their faces in VolumeToSurfaceElements; for tetrahedra the surface sets of the node sets. CreateBlockMesh of all types by the extrusion, the tetrahedral blocks unchanged to the bit. revision1.15 step RG15.7.16.4.
+  - **notes:** CreateExtrudedMesh and CreateBlockMesh with elementType 'Tet4' or 'Tet10' split the hexahedra into tetrahedra whose faces match for any quad mesh (by the rule of the lowest node), with surface sets of the node sets, so that extruded bodies get their matrices by ComputeMassAndStiffnessMatrices; 'Wedge6', 'Wedge15' and 'Pyramid5' give wedges and pyramids, which VolumeToSurfaceElements draws.
+  - date resolved: **2026-12-08 20:17**, date raised: 2026-12-08
 - **1.14.179** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.CreateExtrudedMesh: a 2D quad mesh extruded straight or along a screw into Hex8 and Hex20; CreateBlockMesh of Hex8 and Hex20 (#3949)
   - description: CreateExtrudedMesh(quadMesh, layers, height or endTransformation, transformation, elementType='Hex8'\|'Hex20', setPrefix): the layers of a quad mesh of QuadMeshStrip, QuadMeshBetweenLines or QuadMeshAxisAlignedPolygon, straight along the normal or in the frames of the screw motion between two HTs (exu.HT.InterpolateSE3), in the node order of Abaqus C3D8/C3D20, with the node sets bottom, top and one per edge of the profile; CreateBlockMesh gives Hex8 and Hex20 as a rectangle extruded. revision1.15 step RG15.7.16.3.
   - **notes:** FEMmodel.CreateExtrudedMesh(quadMesh, layers, height or endTransformation, transformation, elementType='Hex8' or 'Hex20') extrudes a 2D quad mesh in layers, straight or along the screw motion between two frames (a bent profile, a helix), with the node sets bottom, top and one per edge of the profile; CreateBlockMesh gives blocks of Hex8 and Hex20 as well.

@@ -1,0 +1,16 @@
+{
+  "number": 3950,
+  "title": "CreateExtrudedMesh and CreateBlockMesh split the hexahedra into Tet4, Tet10, Wedge6, Wedge15 or Pyramid5",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Each quad split into two triangles from its lowest node and each prism into three tetrahedra from its lowest node, so that the faces of neighbouring elements match for any quad mesh (six tetrahedra about the diagonal where the lowest and highest node of the quad are opposite, the split of the earlier CreateTetrahedralBlockMesh); Tet10 with the mid nodes of the lattice; the wedges of these triangles; six pyramids per hexahedron about a centre node, with their faces in VolumeToSurfaceElements; for tetrahedra the surface sets of the node sets. CreateBlockMesh of all types by the extrusion, the tetrahedral blocks unchanged to the bit. revision1.15 step RG15.7.16.4.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 20:17",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/meshGenerators.py",
+  "releaseNotes": "CreateExtrudedMesh and CreateBlockMesh with elementType 'Tet4' or 'Tet10' split the hexahedra into tetrahedra whose faces match for any quad mesh (by the rule of the lowest node), with surface sets of the node sets, so that extruded bodies get their matrices by ComputeMassAndStiffnessMatrices; 'Wedge6', 'Wedge15' and 'Pyramid5' give wedges and pyramids, which VolumeToSurfaceElements draws.",
+  "resolvedInVersion": "1.14.180"
+}

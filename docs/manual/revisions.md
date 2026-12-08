@@ -332,8 +332,11 @@ The development versions after 1.14.6, which lead to 1.15.
   extrudes a 2D quad mesh in layers, straight along its normal or, with `endTransformation`, along the screw motion
   between two frames (`exu.HT.InterpolateSE3`) - a bent profile or a helix -, into Hex8 or Hex20 elements with the
   node sets `bottom`, `top` and one per edge of the profile; `CreateBlockMesh` gives blocks of Hex8 and Hex20 as well
-  ([femMeshGeneratorsTest.py](../../python/TestModels/femMeshGeneratorsTest.py)). The matrices of hexahedra are not
-  computed yet (`ComputeMassAndStiffnessMatrices` takes tetrahedra).
+  ([femMeshGeneratorsTest.py](../../python/TestModels/femMeshGeneratorsTest.py)). With `elementType='Tet4'` or
+  `'Tet10'` the hexahedra are split into tetrahedra whose faces match for any quad mesh (#3950), with surface sets of
+  the same names, so that an extruded body gets its matrices by `ComputeMassAndStiffnessMatrices`, which takes
+  tetrahedra; `'Wedge6'`, `'Wedge15'` and `'Pyramid5'` give the wedges and pyramids of the hexahedra, for tests of
+  meshes of mixed elements, as `CreateBlockMesh` does.
 - **Abaqus import with sets** (#3943): `FEMmodel.ImportFromAbaqusInputFile` reads all element blocks of a part or
   instance, also of different types, each as one entry of `elements`, and nodes and elements with labels in any order;
   `*Nset`, `*Elset` (also `generate`) and `*Surface` (of type ELEMENT) of the part and of the assembly become node,

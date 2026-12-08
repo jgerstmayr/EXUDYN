@@ -3675,3 +3675,28 @@ FEMredesign.md S1; the details are there.
   C strip bent by 90 degrees, a half ring of 9-node quads twisted by 270 degrees along z, a Hex20 block: the intended
   shapes, no back faces.
 
+### RG15.7.16.4 — The hexahedra split into tetrahedra, wedges and pyramids (2026-12-08, #3950)
+
+- The rule of the lowest node (Dompierre et al.): each quad into two triangles from its lowest node, each prism of
+  two triangles into three tetrahedra from its lowest node; the diagonal of every face passes through its lowest node,
+  so that neighbouring elements match for any numbering of the quad mesh, without extra nodes. The lattice numbers
+  the planes one after the other, so the lowest node of a prism is at its bottom and the vertical faces decide by the
+  2D numbers.
+- Where the lowest and the highest node of a quad are opposite corners, the six tetrahedra of the hexahedron about the
+  diagonal from the lowest node are those of the two prisms; they are written in the order of the earlier
+  CreateTetrahedralBlockMesh, which makes CreateBlockMesh of tetrahedra the extrusion of the rectangle and keeps its
+  meshes to the bit (nodes, elements and surface compared for 4 blocks, also rotated and Tet10; the serial suite
+  unchanged).
+- Tet10: the mid node of an edge is in the middle plane at the 2D node between the two (itself, the mid node of the
+  quad edge, or the centre for a diagonal); every edge of the split lies on a face of a prism, so all are in the lattice.
+- Wedge15 by the triangles 012 and 023 with the mid nodes 4, 5, 8 and 8, 6, 7 of the turned quad; Pyramid5: the bases
+  the inward faces of the hexahedron (oriented first) and its centre, which is added to the lattice; VolumeToSurfaceElements
+  and _OutwardFaces know Pyramid5 (the corners 0, 1, 3, 4 for the orientation).
+- The tetrahedra are oriented one by one (vertices 1 and 2 swapped, with their mid nodes); the other types as a whole.
+- Test: section (4) of femMeshGeneratorsTest.py: an L of Tet4, Wedge6 and Pyramid5, also with its quad mesh numbered
+  at random (every face twice or once, the boundary faces counted against the hexahedra, closed surfaces, volume),
+  Tet10 and Wedge15 with the mid nodes on the edges, the surface sets and the eigenfrequencies of an L of Tet10 bent
+  by 90 degrees (six rigid body modes). Raytraced: exploded cubes of 6 pyramids, 2 wedges and 6 tetrahedra, the L of
+  Tet4 numbered at random exploded, the bent L of Tet10, an L of Wedge15 extruded against its normal: the intended
+  pieces, no back faces.
+

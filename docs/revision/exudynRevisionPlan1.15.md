@@ -80,9 +80,10 @@ that they are cleaned up.
 
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
-   modal tools are built, the Abaqus sets, merged meshes and surface ties of tier 2 as well; RG15.7.10.3 to
-   RG15.7.16.4 (the extruded meshes split into tetrahedra, wedges and pyramids) is next, RG15.7.10.3 to RG15.7.10.7 (the formats of the mesh import and the Abaqus export) and RG15.8 (hexahedra, wedges and pyramids in C++) follow,
-   RG15.7.7 (NGsolve as a backend) is next in the decided order.
+   modal tools are built, the Abaqus sets, merged meshes, surface ties and the generated meshes (extruded profiles,
+   split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.7.10.3 to RG15.7.10.7 (the formats of the mesh
+   import and the Abaqus export) follow, then RG15.8 (hexahedra, wedges and pyramids in C++); RG15.7.7 (NGsolve as a
+   backend) is next in the decided order.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 
@@ -128,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (14 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (12 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 in ObjectSolidFEM, in a folder of the solid elements
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
@@ -156,7 +157,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 7 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 16 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 14 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1436,7 +1437,7 @@ FEMredesign.md S5; P5 decided 2026-12-07: ComputeFreeInterfaceModes a function o
 
 #3935 (found by RG15.7.4): the dense solver stores all eigenvalues, the sparse one those of the modes - a transition, as test models index into the dense list. S. Done 2026-12-08: eigenValues holds the eigenvalues of the modes of modeBasis for both solvers (as the sparse solver and the NGsolve functions did), also for the free modes of ComputeHurtyCraigBamptonModes; the change is listed under what can break a script in revisions.md; five test models take the values of the modes. [log](exudynRevisionLog1.15.md#rg15-7-15)
 
-#### **OPEN_RG15.7.16** Hexahedral and extruded meshes for tests: quad meshes of profiles extruded straight or along a screw, split into tetrahedra, placed by an HT
+#### **CLOSED_RG15.7.16** Hexahedral and extruded meshes for tests: quad meshes of profiles extruded straight or along a screw, split into tetrahedra, placed by an HT
 
 Maintainer 2026-12-08: generators of simple meshes for the tests of the imports and the mesh functions: a block of Hex8 (and Hex20) elements, and a body extruded from a 2D profile (e.g. an L or a ring section). Maintainer 2026-12-08, the sub-steps: the generators in a new file FEM/meshGenerators.py (a mixin of FEMmodel and the functions of the 2D quad meshes); every transformation of a mesh is an HT (exudyn.rigidBodyUtilities); CreateTetrahedralBlockMesh (new in V1.14.6) is replaced and removed, noted in revisions.md. The matrices of hexahedra, wedges and pyramids need their elements in C++ (RG15.8); until then the meshes of the tests are split into tetrahedra. S-M each.
 
@@ -1458,9 +1459,11 @@ The layers of a quad mesh extruded by a height along its normal, or along the sc
 
 #3949. Done 2026-12-08: CreateExtrudedMesh (straight or screw, Hex8, Hex20, node sets with setPrefix), CreateBlockMesh of Hex8 and Hex20. Test: femMeshGeneratorsTest.py, section (3); raytraced. [log](exudynRevisionLog1.15.md#rg15-7-16-3)
 
-##### **OPEN_RG15.7.16.4** Hexahedra split into tetrahedra, wedges and pyramids for the tests
+##### **CLOSED_RG15.7.16.4** Hexahedra split into tetrahedra, wedges and pyramids for the tests
 
 Each quad split into two triangles from its lowest node, each prism between two layers into three tetrahedra from its lowest node: conforming for any quad mesh, Tet4 and Tet10 (Hex8 and Hex20 meshes get their matrices by the tetrahedra); Wedge6 and Wedge15 from the triangles; Pyramid5, six per hexahedron about a node at its centre, mostly for the tests of the imports and of RG15.8. CreateBlockMesh of tetrahedra then comes from the extrusion, with the numbering of 15.7.16.1.
+
+#3950. Done 2026-12-08: Tet4, Tet10, Wedge6, Wedge15, Pyramid5 of CreateExtrudedMesh and CreateBlockMesh by the rule of the lowest node, the tetrahedral blocks unchanged to the bit; surface sets for tetrahedra; Pyramid5 in VolumeToSurfaceElements. Test: femMeshGeneratorsTest.py, section (4); raytraced. [log](exudynRevisionLog1.15.md#rg15-7-16-4)
 
 ### **OPEN_RG15.8** Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 in ObjectSolidFEM, in a folder of the solid elements
 

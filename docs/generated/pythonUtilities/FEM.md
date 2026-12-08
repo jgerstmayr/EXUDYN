@@ -924,13 +924,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 
 [`VolumeToSurfaceElements(self, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L307)
 
-- **class function description**: generate surface elements from volume elements stores the surface in self.surface for the element types 'Hex8', 'Hex20', 'Tet4', 'Tet10', 'Wedge6' and 'Wedge15', in one or several element lists: a face is on the surface if no other element has a face with its nodes; the triangles in the order of the elements and of their faces; a surface of Tet10 elements also gets its 6-node triangles ('Trigs6', the faces with their mid nodes), which the FFRF objects draw curved; a Hex20 face has no node on its diagonals and is drawn by its corners; the triangles point outward, whichever the orientation of the elements
+- **class function description**: generate surface elements from volume elements stores the surface in self.surface for the element types 'Hex8', 'Hex20', 'Tet4', 'Tet10', 'Wedge6', 'Wedge15' and 'Pyramid5', in one or several element lists: a face is on the surface if no other element has a face with its nodes; the triangles in the order of the elements and of their faces; a surface of Tet10 elements also gets its 6-node triangles ('Trigs6', the faces with their mid nodes), which the FFRF objects draw curved; a Hex20 face has no node on its diagonals and is drawn by its corners; the triangles point outward, whichever the orientation of the elements
 
 
 (sec-fem-femmodel-transform)=
 ### Class function: Transform
 
-[`Transform(self, transformation)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L414)
+[`Transform(self, transformation)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L418)
 
 - **class function description**: move and rotate the mesh by a homogeneous transformation: the node positions p become A p + t, the mass and stiffness matrices are rotated with the nodes (T M T^T, T the block-diagonal of the rotations A); the elements, sets, surfaces and ties stay; the modes and interfaces are deleted, as they refer to the earlier positions; e.g. to place a part before Merge
 - **input**:
@@ -949,7 +949,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-mergecoincidentnodes)=
 ### Class function: MergeCoincidentNodes
 
-[`MergeCoincidentNodes(self, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L439)
+[`MergeCoincidentNodes(self, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L443)
 
 - **class function description**: merge the nodes at the same position into one node, e.g. of parts meshed separately with matching faces (see Merge): the elements, the node sets (the weights of merged nodes added) and the mass and stiffness matrices (summed) take the merged nodes, the surface is recomputed from the elements; the nodes are numbered in the order of their first one. The modes, post processing modes and interfaces are deleted, as they refer to the separate nodes
 - **input**:
@@ -968,7 +968,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-merge)=
 ### Class function: Merge
 
-[`Merge(self, otherFem, tolerance = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L508)
+[`Merge(self, otherFem, tolerance = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L512)
 
 - **class function description**: add the mesh of another FEMmodel to this one: its nodes after those of this mesh, its element lists after those of this mesh (the element numbers of its element and surface sets shifted), its sets (the names must differ from those of this mesh) and its surface; the mass and stiffness matrices are joined block-diagonally if both meshes have them, else deleted; the materials are kept if both meshes have the same ones, else deleted (set them again with SetMaterial); with tolerance, MergeCoincidentNodes joins the nodes at the same position, so that parts meshed separately with matching faces become one mesh
 - **input**:
@@ -989,7 +989,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-tiesurfaces)=
 ### Class function: TieSurfaces
 
-[`TieSurfaces(self, slaveSurfaceSet, masterSurfaceSet, tolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L574)
+[`TieSurfaces(self, slaveSurfaceSet, masterSurfaceSet, tolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L578)
 
 - **class function description**: tie the nodes of a slave surface to the faces of a master surface, for parts meshed separately whose faces do not match (as the *TIE of Abaqus): each node of the slave faces follows the point of the master faces it lies on, u_s = sum_k N_k u_m,k with the shape functions N_k of the master face, linear for Tet4 and quadratic for Tet10; the tie is stored in ties as constraints, which ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes, ComputeHurtyCraigBamptonModes and CheckStaticResponse add to their sparse solves, so that the modes of the tied parts are those of one body; the mass and stiffness matrices stay those of the separate parts, so that a model of the matrices (ObjectGenericODE2, ObjectFFRF, CreateSolidFEM, ComputeCampbellDiagram) does not see the tie; slave nodes that are nodes of the master faces are not tied; the faces of the slave are usually the finer ones
 - **input**:
@@ -1011,7 +1011,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getsolidelements)=
 ### Class function: GetSolidElements
 
-[`GetSolidElements(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L678)
+[`GetSolidElements(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L682)
 
 - **class function description**: the tetrahedra of the mesh as one array, one element per row in the node order of Abaqus C3D4 or C3D10, as ImportMeshFromNGsolve and ImportFromAbaqusInputFile store them; with elementSet only the elements of that set
 - **input**:
@@ -1022,7 +1022,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getsolidelementfaces)=
 ### Class function: GetSolidElementFaces
 
-[`GetSolidElementFaces(self, nodeNumbers, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L704)
+[`GetSolidElementFaces(self, nodeNumbers, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L708)
 
 - **class function description**: the faces of the tetrahedra whose three corner nodes are all in nodeNumbers, as rows [element, face] for pressureFaces of ObjectSolidFEM: the element a row of GetSolidElements(elementSet), the local face 0..3 in the numbering of Abaqus C3D4/C3D10 (face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3); with the nodes of a surface, e.g. of GetNodesInPlane, the faces of that surface
 - **input**:
@@ -1034,7 +1034,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getembeddedpoint)=
 ### Class function: GetEmbeddedPoint
 
-[`GetEmbeddedPoint(self, point, elementSet = None, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L727)
+[`GetEmbeddedPoint(self, point, elementSet = None, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L731)
 
 - **class function description**: the tetrahedron that contains a point of the reference configuration, the natural coordinates of the point in it and the values of the shape functions there: as meshNodeNumbers and weightingFactors of MarkerSuperElementPosition, a point at fixed local coordinates inside the mesh, which moves with the deformed body - for a sensor, a load or a joint inside a body, on ObjectFFRFreducedOrder, ObjectSolidFEM and ObjectGenericODE2; the weights sum to 1, and some are negative for Tet10
 - **input**:
@@ -1059,11 +1059,11 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 
 [`CreateBlockMesh(self, size = (1,1,1), divisions = (2,2,2), elementType = 'Tet4', transformation = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L203)
 
-- **class function description**: create a structured mesh of a block, without a mesher, for tests and examples: divisions[0] x divisions[1] x divisions[2] cells, each a hexahedron (Hex8, Hex20) or split into six tetrahedra along its diagonal from the corner with the smallest coordinates (Tet4, Tet10), in the node order of Abaqus C3D8, C3D20, C3D4 or C3D10, with its surface; replaces the mesh of the FEMmodel
+- **class function description**: create a structured mesh of a block, without a mesher, for tests and examples: divisions[0] x divisions[1] x divisions[2] cells, each a hexahedron or split as in CreateExtrudedMesh - into six tetrahedra along its diagonal from the corner with the smallest coordinates, two wedges or six pyramids -, with its surface; the rectangle in x-y extruded along z; replaces the mesh of the FEMmodel
 - **input**:
   - `size`: the edge lengths of the block in x, y and z
   - `divisions`: the number of cells in x, y and z
-  - `elementType`: 'Tet4', 'Tet10', 'Hex8' or 'Hex20', the quadratic ones with the mid nodes on the straight edges
+  - `elementType`: 'Tet4', 'Tet10', 'Hex8', 'Hex20', 'Wedge6', 'Wedge15' or 'Pyramid5' as in CreateExtrudedMesh, the quadratic ones with the mid nodes on the straight edges
   - `transformation`: None for the block from the origin to size, or the homogeneous transformation of the block, an exu.HT or a 4x4 matrix (e.g. of HTtranslate), which moves and rotates it from there
 - **output**: the number of nodes; the nodes, the elements and the surface are stored in the FEMmodel
 
@@ -1080,18 +1080,18 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-createextrudedmesh)=
 ### Class function: CreateExtrudedMesh
 
-[`CreateExtrudedMesh(self, quadMesh, layers, height = None, transformation = None, endTransformation = None, elementType = 'Hex8', setPrefix = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L263)
+[`CreateExtrudedMesh(self, quadMesh, layers, height = None, transformation = None, endTransformation = None, elementType = 'Hex8', setPrefix = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L239)
 
-- **class function description**: create the mesh of a 2D quad mesh (of QuadMeshStrip, QuadMeshBetweenLines, QuadMeshAxisAlignedPolygon) extruded in layers: straight along the normal of its plane by height, or along the screw motion from the frame transformation to the frame endTransformation, which gives curved bodies (a bent profile, a helix); the plane of the quad mesh is the x-y plane of each frame; replaces the nodes, elements, node sets and surface of the FEMmodel
+- **class function description**: create the mesh of a 2D quad mesh (of QuadMeshStrip, QuadMeshBetweenLines, QuadMeshAxisAlignedPolygon) extruded in layers: straight along the normal of its plane by height, or along the screw motion from the frame transformation to the frame endTransformation, which gives curved bodies (a bent profile, a helix); the plane of the quad mesh is the x-y plane of each frame; the hexahedra between the layers are elements or split into tetrahedra, wedges or pyramids; replaces the nodes, elements, sets and surface of the FEMmodel
 - **input**:
-  - `quadMesh`: the dict of a 2D quad mesh, with 4-node quads for Hex8 and 9-node quads (quadratic=True) for Hex20
+  - `quadMesh`: the dict of a 2D quad mesh, with 9-node quads (quadratic=True) for Hex20, Tet10 and Wedge15, else with 4-node quads
   - `layers`: the number of element layers
   - `height`: the length of the straight extrusion along the local z-axis; None with endTransformation
   - `transformation`: the frame of the first layer, an exu.HT or a 4x4 matrix; None for the global frame
   - `endTransformation`: the frame of the last layer for the screw extrusion: the layers lie in the frames H(s) = H0 ExpSE3(s LogSE3(H0^-1 H1)), 0 <= s <= 1, with H0 the transformation and H1 the endTransformation (the motion of constant twist, exu.HT.InterpolateSE3); None with height
-  - `elementType`: 'Hex8' or 'Hex20', in the node order of Abaqus C3D8 or C3D20
+  - `elementType`: in the node order of Abaqus: 'Hex8' (C3D8) or 'Hex20' (C3D20); 'Tet4' (C3D4) or 'Tet10' (C3D10), each quad split into two triangles from its lowest node and each prism of two triangles into three tetrahedra from its lowest node, so that the faces of neighbouring elements match for any quad mesh; 'Wedge6' (C3D6) or 'Wedge15' (C3D15), the prisms of these triangles; 'Pyramid5' (C3D5), six pyramids per hexahedron about a node at its centre, the base first; the matrices (ComputeMassAndStiffnessMatrices) take Tet4 and Tet10
   - `setPrefix`: the start of the names of the node sets, e.g. 'part1.' to merge two extruded meshes
-- **output**: the number of nodes; the node sets 'bottom' (the first layer), 'top' (the last layer) and one per edge of the quad mesh (e.g. 'left', 'edge0') with the nodes of its face are added
+- **output**: the number of nodes; the node sets 'bottom' (the first layer), 'top' (the last layer) and one per edge of the quad mesh (e.g. 'left', 'edge0') with the nodes of its face are added, for Tet4 and Tet10 also the surface sets of their faces, of the same names
 
 *example*:
 

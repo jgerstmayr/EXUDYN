@@ -295,10 +295,10 @@ class _MeshMixin:
     @staticmethod
     def _OutwardFaces(elementType, elements, faceIndices, positions):
         """the faces faceIndices of the elements as arrays of their nodes, faces[e, f], pointing outward: the lists point
-        inward of a positively oriented element, as Abaqus numbers C3D4, C3D10, C3D8, C3D20, C3D6 and C3D15 (and outward
+        inward of a positively oriented element, as Abaqus numbers C3D4, C3D10, C3D8, C3D20, C3D6, C3D15 and C3D5 (and outward
         of a negatively oriented tetrahedron, as NETGEN orients them), so they are reversed for positive elements (#3528)"""
         faces = elements[:, np.array(faceIndices)]
-        corners = positions[elements[:, [0, 1, 3, 4] if elementType in ('Hex8', 'Hex20') else [0, 1, 2, 3]]]
+        corners = positions[elements[:, [0, 1, 3, 4] if elementType in ('Hex8', 'Hex20', 'Pyramid5') else [0, 1, 2, 3]]]
         positive = np.einsum('ij,ij->i', np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]),
                              corners[:, 3] - corners[:, 0]) > 0
         faces[positive] = faces[positive][:, :, [0, 2, 1] if faces.shape[2] == 3 else [0, 3, 2, 1]]
@@ -307,7 +307,7 @@ class _MeshMixin:
     def VolumeToSurfaceElements(self, verbose=False):
         """generate surface elements from volume elements
         stores the surface in self.surface
-        for the element types 'Hex8', 'Hex20', 'Tet4', 'Tet10', 'Wedge6' and 'Wedge15', in one or several element lists: a face is on the surface
+        for the element types 'Hex8', 'Hex20', 'Tet4', 'Tet10', 'Wedge6', 'Wedge15' and 'Pyramid5', in one or several element lists: a face is on the surface
         if no other element has a face with its nodes; the triangles in the order of the elements and of their faces;
         a surface of Tet10 elements also gets its 6-node triangles ('Trigs6', the faces with their mid nodes), which the FFRF
         objects draw curved; a Hex20 face has no node on its diagonals and is drawn by its corners; the triangles point outward, whichever the orientation of the elements
@@ -327,14 +327,18 @@ class _MeshMixin:
         #for a positively oriented wedge as the faces of a hexahedron
         wedgeTrigIndices = [[0,1,2],[3,5,4]]
         wedgeQuadIndices = [[0,3,4,1],[1,4,5,2],[2,5,3,0]]
-        elementTypes = ['Hex8','Hex20','Tet4','Tet10','Wedge6','Wedge15']
+        #the faces of a pyramid (Abaqus C3D5: the base, then the apex): the base and four triangles, inward
+        pyramidTrigIndices = [[0,4,1],[1,4,2],[2,4,3],[3,4,0]]
+        pyramidQuadIndices = [[0,1,2,3]]
+        elementTypes = ['Hex8','Hex20','Tet4','Tet10','Wedge6','Wedge15','Pyramid5']
 
         element2IndexList = {'Hex8': [hex8QuadIndices],
                              'Hex20':[hex20QuadIndices],
                              'Tet4': [tet4TrigIndices],
                              'Tet10':[tet10TrigIndices],
                              'Wedge6':[wedgeTrigIndices, wedgeQuadIndices],
-                             'Wedge15':[wedgeTrigIndices, wedgeQuadIndices]}
+                             'Wedge15':[wedgeTrigIndices, wedgeQuadIndices],
+                             'Pyramid5':[pyramidTrigIndices, pyramidQuadIndices]}
         surfaceListTrigs = []
         surfaceListTrigs6 = [] #the 6-node triangles of the Tet10 faces, as long as all faces are Tet10 faces
         allTrigs6 = True
