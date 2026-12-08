@@ -417,6 +417,8 @@ def TestExamplesReferenceSolution():
         'abaqusAssemblyImportTest.py':3.7427648842546333, #new 2026-12-08: an Abaqus assembly of placed instances by *Include, merged against the block meshed at once; wedges C3D6, C3D15 (#3946)
         'abaqusMaterialsMatrixTest.py':10550.0, #new 2026-12-08: the Abaqus materials per element set and the matrices of *MATRIX OUTPUT as MATRIX INPUT and COORDINATE with a dofMapping (#3951)
         'abaqusExportTest.py':5.451992202083431, #new 2026-12-08: FEMmodel.ExportToAbaqusInputFile read back by the import: nodes, elements of all types, sets, materials, eigenfrequencies (#3952)
+        'gmshImportTest.py':15.541947530123192, #new 2026-12-08: FEMmodel.ImportFromGmsh of files of gmsh 4.15: Tet10, Hex20 and Wedge15 with their mid nodes, the physical groups as sets (#3953)
+        'matrixMarketImportTest.py':16.179943914767378, #new 2026-12-08: mass and stiffness matrices read from Matrix Market files, symmetric and general with a dofMapping (#3954)
         'femMeshGeneratorsTest.py':4.421062339361532, #new 2026-12-08: CreateBlockMesh placed by an HT against FEMmodel.Transform (#3947), the 2D quad meshes (#3948), the extrusion (#3949), the hexahedra split (#3950)
         'flexibleRotorSteadyMotionTest.py':1.2544500692291893, #new 2026-12-08: the steady motion of a spinning reduced body against the analytic stretch, the Campbell diagram about it (#3942)
         'femInterfaceLegacyTest.py':58.58775788668843, #new 2026-12-07: the deprecated FEMinterface gives the results of FEMmodel with the earlier names and arguments, warns once and is counted (#3929)

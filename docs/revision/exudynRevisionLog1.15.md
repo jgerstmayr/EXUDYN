@@ -3736,3 +3736,32 @@ FEMredesign.md S1; the details are there.
 - tmp/abaqusExport (not tracked): beams of all seven types, a bent L of Hex20 and Tet10, steel, 16 eigenfrequencies
   and the matrices requested; README.md with the Exudyn eigenfrequencies of the tetrahedral meshes, for a colleague
   to run in Abaqus.
+
+### RG15.7.10.4 — The gmsh import (2026-12-08, #3953)
+
+- FEMmodel.ImportFromGmsh in FEM/importGmsh.py (`_GmshImportMixin`): version 4 ASCII only (2.2 and binary raise
+  with the options to write 4.1); the nodes in the order of the file with their tags in metaData['nodeLabels']; one
+  entry of elements per entity block, named volume + tag; gmsh types 4, 11, 5, 17, 6, 18, 7; the mid nodes permuted to
+  the order of Abaqus (Tet10 swaps 8 and 9; Hex20 and Wedge15 by their edge tables); the 27-node hexahedra and
+  18-node prisms are not read.
+- Physical groups: volumes become element sets, surfaces surface sets (the faces of the solid elements found by their
+  sorted corners, S-numbering as the Abaqus import) and node sets, points and curves node sets; unnamed groups are
+  named physical + dimension + _ + tag.
+- The test files were written by gmsh 4.15.2 (pip install gmsh in venvP313test, PyPI announced), with
+  testData/gmsh/makeGmshTestMeshes.py: real files of gmsh verify the permutations - the mid nodes are in the middle
+  of the edges of the Abaqus tables to 1e-12 for Tet10, Hex20 and Wedge15. Test model gmshImportTest.py also checks
+  the volumes, the sets against the node selection, the faces S1 of the bottom of both types and the eigenfrequencies
+  against a coarser block of CreateBlockMesh (2 percent; the torsion differs by 1.3 percent). Raytraced: the block of
+  Tet10 and the two blocks of Hex20 and Wedge15, closed, no back faces.
+
+### RG15.7.10.6 — Matrix Market matrices (2026-12-08, #3954)
+
+- FEMmodel.ReadMassMatrixFromMatrixMarket and ReadStiffnessMatrixFromMatrixMarket in importers.py: scipy.io.mmread
+  (coordinate or array, general or symmetric), an optional dofMapping from the rows of the file to the coordinates
+  3 node + direction (e.g. the mapping vector of Ansys), the size checked against the nodes. The Ansys readers keep
+  their own MMF parser (ReadMatrixFromAnsysMMF), not changed in this step.
+- Test model matrixMarketImportTest.py: the matrices of a block of Tet10 written by scipy.io.mmwrite, the mass
+  symmetric (its lower triangle: the computed mass matrix is symmetric to round-off only, 3e-17), the stiffness
+  general in the order of a mapping (nodes reversed, directions z, y, x), read back exactly; a wrong mapping raises.
+- The three test models of this day wrote to OutputFilePath('solution/testFEM', name), whose second argument is the
+  name of the caller: all wrote the file solution/testFEM; they now give one path.

@@ -206,6 +206,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`geometricallyExactBeamOutputTest.py <geometricallyExactBeamOutputTest>` | The section forces, moments and strains of ObjectBeamGeometricallyExact (#2753): a cantilever bent by large tip loads |
 | {doc}`geometricallyExactBeamRightAngleFrame.py <geometricallyExactBeamRightAngleFrame>` | Lateral buckling of the right-angle frame (Argyris et al |
 | {doc}`geometricallyExactBeamTest.py <geometricallyExactBeamTest>` | Test models for GeometricallyExactBeam (2-node shear deformable beam, Lie group formulation for work of elastic forces) |
+| {doc}`gmshImportTest.py <gmshImportTest>` | FEMmodel.ImportFromGmsh with two files written by gmsh 4.15 (version 4.1 ASCII): (1) testData/gmsh/ blockTet10.msh, a ... |
 | {doc}`graphicsDataErrorsTest.py <graphicsDataErrorsTest>` | What graphics data refuses, and how the message says where (#2304, #2305): an error names the item - AddObject, ... |
 | {doc}`GraphicsDataTest.py <GraphicsDataTest>` | Builds an ObjectGround carrying graphics data - a textured background and a rigid body assembled from primitives - ... |
 | {doc}`gridGeomExactBeam2D.py <gridGeomExactBeam2D>` | Test model for GeometricallyExactBeam2D, evaluating a grid of beams |
@@ -298,6 +299,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`materialSolidUserTest.py <materialSolidUserTest>` | The user material law MaterialSolidUser (#3688): the second Piola-Kirchhoff stress of a stressUserFunction of the ... |
 | {doc}`MathematicalPendulumTest.py <MathematicalPendulumTest>` | A point mass on a massless rod of length L under gravity, modelled twice: once with a DistanceConstraint and once ... |
 | {doc}`matrixContainerTest.py <matrixContainerTest>` | Simple test for MatrixContainer, similar as Examples given in Docu |
+| {doc}`matrixMarketImportTest.py <matrixMarketImportTest>` | FEMmodel.ReadMassMatrixFromMatrixMarket and ReadStiffnessMatrixFromMatrixMarket: the matrices of a block of Tet10 ... |
 | {doc}`mecanumWheelRollingDiscTest.py <mecanumWheelRollingDiscTest>` | mecanum wheels modeled by ObjectConnectorRollingDiscPenalty: the friction angle of the rolling disc models the rolls of ... |
 | {doc}`modelLibraryTest.py <modelLibraryTest>` | The models of modelLibrary.py, each by GetModel and simulated with the settings of its fast run (generalized-alpha), ... |
 | {doc}`movingGroundRobotTest.py <movingGroundRobotTest>` | Test Example of a serial robot with redundant coordinates |

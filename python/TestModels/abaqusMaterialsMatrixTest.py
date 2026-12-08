@@ -62,7 +62,7 @@ Check(abs(mass - (7850. + 2700.)) < 1e-9*mass, 'the mass of the two materials')
 #(3) the stiffness matrix written in the formats of *MATRIX OUTPUT and read back
 K = fem.GetStiffnessMatrix().tocoo()
 n = fem.NumberOfNodes()
-fileName = OutputFilePath('solution/testFEM', 'abaqusMaterialsMatrixTest_STIF1.mtx')
+fileName = OutputFilePath('solution/testFEM/abaqusMaterialsMatrixTest_STIF1.mtx')
 CreateDirectoryForFile(fileName)
 with open(fileName, 'w') as file: #MATRIX INPUT: node label, direction, node label, direction, value; lower triangle
     for (i, j, value) in zip(K.row, K.col, K.data):

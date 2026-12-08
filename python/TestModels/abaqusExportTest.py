@@ -32,7 +32,7 @@ def Check(condition, message):
         failed += 1
 
 folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'abaqus')
-fileName = OutputFilePath('solution/testFEM', 'abaqusExportTest.inp')
+fileName = OutputFilePath('solution/testFEM/abaqusExportTest.inp')
 
 def Frequencies(fem):
     """the first four elastic eigenfrequencies in kHz of the materials stored in fem"""

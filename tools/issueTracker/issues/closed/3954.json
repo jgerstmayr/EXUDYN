@@ -1,0 +1,15 @@
+{
+  "number": 3954,
+  "title": "exudyn.FEM: mass and stiffness matrices read from Matrix Market files",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "FEMmodel.ReadMassMatrixFromMatrixMarket and ReadStiffnessMatrixFromMatrixMarket read .mtx files (coordinate or array, general or symmetric) by scipy.io.mmread, with an optional dofMapping from the rows of the file to the coordinates of the nodes. Revision1.15 step RG15.7.10.6.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 21:31",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel.ReadMassMatrixFromMatrixMarket and ReadStiffnessMatrixFromMatrixMarket read Matrix Market files (coordinate or array, general or symmetric) by scipy.io.mmread, with an optional dofMapping of their rows to the coordinates of the nodes. Test model matrixMarketImportTest.py.",
+  "resolvedInVersion": "1.14.184"
+}

@@ -5,7 +5,7 @@
 
 Support functions and helper classes for import of meshes, finite element models (ABAQUS, ANSYS, NETGEN) and for generation of FFRF (floating frame of reference) objects.
 The mass and stiffness matrices of FEMmodel are None or SciPy sparse CSR matrices; the module needs SciPy.
-The package consists of FEMcore (the class FEMmodel), mesh, meshGenerators, misc, importAbaqus, meshExport, importers, ngsolveInterface, CMS, FFRF, nonlinear and
+The package consists of FEMcore (the class FEMmodel), mesh, meshGenerators, misc, importAbaqus, importGmsh, meshExport, importers, ngsolveInterface, CMS, FFRF, nonlinear and
 legacy (the deprecated FEMinterface); FEMmodel is composed of the mixins of the topic files.
 
 - **Author**: Johannes Gerstmayr; Stefan Holzinger (Abaqus and Ansys import utilities); Joachim Schöberl (support for Netgen and NGsolve [Schoeberl1997; NGsolve2014; NGsolve2022] import and eigen computations)
@@ -529,7 +529,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel---init--)=
 ### Class function: __init__
 
-[`__init__(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L39)
+[`__init__(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L40)
 
 - **class function description**: initalize all data of the FEMmodel by, e.g., `fem = FEMmodel()`
 
@@ -572,7 +572,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getdictionary)=
 ### Class function: GetDictionary
 
-[`GetDictionary(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L117)
+[`GetDictionary(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L118)
 
 - **class function description**: get dictionary containing current data of FEMmodel
 
@@ -580,7 +580,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-setwithdictionary)=
 ### Class function: SetWithDictionary
 
-[`SetWithDictionary(self, dictData, warn = True, fromNPZ = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L138)
+[`SetWithDictionary(self, dictData, warn = True, fromNPZ = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L139)
 
 - **class function description**: set dictionary containing current data for FEMmodel; used internally
 
@@ -588,7 +588,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-savetofile)=
 ### Class function: SaveToFile
 
-[`SaveToFile(self, fileName, fileVersion = 4, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L181)
+[`SaveToFile(self, fileName, fileVersion = 4, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L182)
 
 - **class function description**: save all data (nodes, elements, ...) to a data filename; this function is much faster than the text-based import functions; note that HDF5 and PKL formats lead to smaller files
 - **input**:
@@ -602,7 +602,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-loadfromfile)=
 ### Class function: LoadFromFile
 
-[`LoadFromFile(self, fileName, forceVersion = None, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L218)
+[`LoadFromFile(self, fileName, forceVersion = None, mode = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L219)
 
 - **class function description**: load all data (nodes, elements, ...) from a data filename previously stored with SaveToFile(...). this function is much faster than the text-based import functions
 - **input**:
@@ -615,7 +615,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-addnodeset)=
 ### Class function: AddNodeSet
 
-[`AddNodeSet(self, name, nodeNumbers, weights = None, boundary = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L287)
+[`AddNodeSet(self, name, nodeNumbers, weights = None, boundary = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L288)
 
 - **class function description**: add a named set of mesh nodes to nodeSets, e.g. of GetNodesInPlane, for loads, supports or interfaces
 - **input**:
@@ -629,7 +629,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-addelementset)=
 ### Class function: AddElementSet
 
-[`AddElementSet(self, name, elementNumbers)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L315)
+[`AddElementSet(self, name, elementNumbers)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L316)
 
 - **class function description**: add a named set of elements to elementSets, e.g. a region of one material
 - **input**:
@@ -641,7 +641,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-addsurfaceset)=
 ### Class function: AddSurfaceSet
 
-[`AddSurfaceSet(self, name, faces)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L327)
+[`AddSurfaceSet(self, name, faces)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L328)
 
 - **class function description**: add a named set of element faces to surfaceSets, for pressures, ties and interfaces
 - **input**:
@@ -653,7 +653,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getnodeset)=
 ### Class function: GetNodeSet
 
-[`GetNodeSet(self, name)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L341)
+[`GetNodeSet(self, name)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L342)
 
 - **class function description**: the mesh node numbers of the node set named name, as a numpy array of int; its weights, if it has them, are nodeSets[...]['NodeWeights']
 
@@ -661,7 +661,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getelementset)=
 ### Class function: GetElementSet
 
-[`GetElementSet(self, name)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L346)
+[`GetElementSet(self, name)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L347)
 
 - **class function description**: the element numbers of the element set named name, rows of GetSolidElements(), as a numpy array of int
 
@@ -669,7 +669,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getsurfaceset)=
 ### Class function: GetSurfaceSet
 
-[`GetSurfaceSet(self, name)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L350)
+[`GetSurfaceSet(self, name)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L351)
 
 - **class function description**: the faces of the surface set named name, rows [element, face] as in AddSurfaceSet, as a numpy array of int
 
@@ -677,7 +677,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-combinesets)=
 ### Class function: CombineSets
 
-[`CombineSets(self, name, setNames, operation = 'union', kind = 'node')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L354)
+[`CombineSets(self, name, setNames, operation = 'union', kind = 'node')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L355)
 
 - **class function description**: add a set that combines named sets of one kind: their union, their intersection, or the first set without the others; the weights of node sets are not combined
 - **input**:
@@ -698,7 +698,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-setmaterial)=
 ### Class function: SetMaterial
 
-[`SetMaterial(self, material, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L402)
+[`SetMaterial(self, material, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L403)
 
 - **class function description**: store the material of the mesh or of one element set in metaData['materials'], saved with the file; used by ComputeMassAndStiffnessMatrices and CreateSolidFEM when they are given no material. The material of the whole mesh replaces those of the element sets, and the material of an element set that of the whole mesh
 - **input**:
@@ -709,7 +709,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getmaterial)=
 ### Class function: GetMaterial
 
-[`GetMaterial(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L429)
+[`GetMaterial(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L430)
 
 - **class function description**: the material dict stored by SetMaterial (or ComputeMassAndStiffnessMatrices) for the whole mesh or for one element set; the material of the whole mesh also for an element set
 - **input**:
@@ -720,7 +720,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getmassmatrix)=
 ### Class function: GetMassMatrix
 
-[`GetMassMatrix(self, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L462)
+[`GetMassMatrix(self, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L463)
 
 - **class function description**: get sparse mass matrix in according format
 
@@ -728,7 +728,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getstiffnessmatrix)=
 ### Class function: GetStiffnessMatrix
 
-[`GetStiffnessMatrix(self, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L470)
+[`GetStiffnessMatrix(self, sparse = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L471)
 
 - **class function description**: get sparse stiffness matrix in according format
 
@@ -736,7 +736,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-numberofnodes)=
 ### Class function: NumberOfNodes
 
-[`NumberOfNodes(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L478)
+[`NumberOfNodes(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L479)
 
 - **class function description**: get total number of nodes
 
@@ -744,7 +744,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getnodepositionsasarray)=
 ### Class function: GetNodePositionsAsArray
 
-[`GetNodePositionsAsArray(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L486)
+[`GetNodePositionsAsArray(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L487)
 
 - **class function description**: get node points as array; only possible, if there exists only one type of Position nodes
 - **notes**: in order to obtain a list of certain node positions, see example
@@ -762,7 +762,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getnodepositionsmean)=
 ### Class function: GetNodePositionsMean
 
-[`GetNodePositionsMean(self, nodeNumberList)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L503)
+[`GetNodePositionsMean(self, nodeNumberList)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L504)
 
 - **class function description**: get mean (average) position of nodes defined by list of node numbers
 
@@ -770,7 +770,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-numberofcoordinates)=
 ### Class function: NumberOfCoordinates
 
-[`NumberOfCoordinates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L511)
+[`NumberOfCoordinates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L512)
 
 - **class function description**: get number of total nodal coordinates
 
@@ -778,7 +778,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-getrigidbodyinertia)=
 ### Class function: GetRigidBodyInertia
 
-[`GetRigidBodyInertia(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L520)
+[`GetRigidBodyInertia(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L521)
 
 - **class function description**: get rigid body inertia parameters according to Exudyn's internal RigidBodyInertia class, to be used e.g. for CreateRigidBody
 
@@ -786,7 +786,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-scalemassmatrix)=
 ### Class function: ScaleMassMatrix
 
-[`ScaleMassMatrix(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L544)
+[`ScaleMassMatrix(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L545)
 
 - **class function description**: scale (=multiply) mass matrix with factor
 
@@ -794,7 +794,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-scalestiffnessmatrix)=
 ### Class function: ScaleStiffnessMatrix
 
-[`ScaleStiffnessMatrix(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L550)
+[`ScaleStiffnessMatrix(self, factor)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L551)
 
 - **class function description**: scale (=multiply) stiffness matrix with factor
 
@@ -802,7 +802,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-addelasticsupportatnode)=
 ### Class function: AddElasticSupportAtNode
 
-[`AddElasticSupportAtNode(self, nodeNumber, springStiffness = (1e8,1e8,1e8))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L556)
+[`AddElasticSupportAtNode(self, nodeNumber, springStiffness = (1e8,1e8,1e8))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L557)
 
 - **class function description**: modify stiffness matrix to add elastic support (joint, etc.) to a node; nodeNumber zero based (as everywhere in the code...) springStiffness must have length according to the node size
 
@@ -810,7 +810,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-addnodemass)=
 ### Class function: AddNodeMass
 
-[`AddNodeMass(self, nodeNumber, addedMass)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L572)
+[`AddNodeMass(self, nodeNumber, addedMass)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L573)
 
 - **class function description**: modify mass matrix by adding a mass to a certain node, modifying directly the mass matrix
 
@@ -818,7 +818,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-createlinearfemobjectgenericode2)=
 ### Class function: CreateLinearFEMObjectGenericODE2
 
-[`CreateLinearFEMObjectGenericODE2(self, mbs, color = (0.9,0.4,0.4,1.))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L588)
+[`CreateLinearFEMObjectGenericODE2(self, mbs, color = (0.9,0.4,0.4,1.))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FEMcore.py#L589)
 
 - **class function description**: create GenericODE2 object out of (linear) FEM model; uses always the sparse matrix mode, independent of the solver settings; this model can be directly used inside the multibody system as a static or dynamic FEM subsystem undergoing small deformations; computation is several magnitudes slower than ObjectFFRFreducedOrder; the same linear model with elements - stresses, pressures on faces, contact, materials per element set - is an ObjectSolidFEM with linearKinematics=True (CreateSolidFEM), whose constant element matrices are computed once
 - **input**:
@@ -1145,6 +1145,28 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
   - `dofMapping`: for FORMAT=COORDINATE, the coordinate of each equation (0-based); None: equation k is coordinate k-1
 
 
+(sec-fem-femmodel-importfromgmsh)=
+### Class function: ImportFromGmsh
+
+[`ImportFromGmsh(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L57)
+
+- **class function description**: import the mesh of a gmsh file (.msh, version 4 ASCII): the nodes, the solid elements and the physical groups as sets - a group of volumes as an element set, a group of surfaces as a surface set (the faces of the solid elements with the corners of its triangles and quads) and a node set, a group of points or curves as a node set, by the names of the groups (else 'physical' + dimension + '_' + tag). The nodes are numbered from 0 in the order of the file, their tags in metaData['nodeLabels']; each block of solid elements of the file (an entity of gmsh) becomes one entry of elements, named 'volume' + tag; the mid nodes of the quadratic elements are put into the node order of Abaqus (C3D10, C3D20, C3D15). The existing nodes, elements, sets, materials and surface are replaced
+- **input**:
+  - `fileName`: the file name incl. path
+  - `verbose`: if True, some information on the import is printed
+- **output**: the node positions as a numpy array, one row per node
+- **notes**: the element types 4 (Tet4), 11 (Tet10), 5 (Hex8), 17 (Hex20), 6 (Wedge6), 18 (Wedge15) and 7 (Pyramid5); the 27-node hexahedra and 18-node prisms of gmsh (Mesh.SecondOrderIncomplete=0) are not read; a file of the binary format or of version 2 raises
+
+*example*:
+
+```python
+  fem = FEMmodel()
+  fem.ImportFromGmsh('part.msh')
+  fixed = fem.GetNodeSet('clamped') #a physical surface named clamped
+```
+
+
+
 (sec-fem-femmodel-exporttoabaqusinputfile)=
 ### Class function: ExportToAbaqusInputFile
 
@@ -1170,10 +1192,40 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 
 
 
+(sec-fem-femmodel-readmassmatrixfrommatrixmarket)=
+### Class function: ReadMassMatrixFromMatrixMarket
+
+[`ReadMassMatrixFromMatrixMarket(self, fileName, dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L437)
+
+- **class function description**: read the mass matrix of a Matrix Market file (.mtx, coordinate or array, general or symmetric; as Ansys *EXPORT, MMF and many FEM programs write it) by scipy.io.mmread into massMatrix
+- **input**:
+  - `fileName`: the Matrix Market file
+  - `dofMapping`: the coordinate of the FEMmodel (3 node + direction) of each row of the file, 0-based, e.g. the mapping vector of Ansys (ReadMatrixDOFmappingVectorFromAnsysTxt); None: row k is coordinate k
+
+*example*:
+
+```python
+  fem.ReadMassMatrixFromMatrixMarket('mass.mtx')
+  fem.ReadStiffnessMatrixFromMatrixMarket('stiffness.mtx')
+```
+
+
+
+(sec-fem-femmodel-readstiffnessmatrixfrommatrixmarket)=
+### Class function: ReadStiffnessMatrixFromMatrixMarket
+
+[`ReadStiffnessMatrixFromMatrixMarket(self, fileName, dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L452)
+
+- **class function description**: read the stiffness matrix of a Matrix Market file by scipy.io.mmread into stiffnessMatrix, as ReadMassMatrixFromMatrixMarket
+- **input**:
+  - `fileName`: the Matrix Market file
+  - `dofMapping`: the coordinate of the FEMmodel of each row of the file, 0-based; None: row k is coordinate k
+
+
 (sec-fem-femmodel-readmassmatrixfromansys)=
 ### Class function: ReadMassMatrixFromAnsys
 
-[`ReadMassMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse = True, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L437)
+[`ReadMassMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse = True, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L483)
 
 - **class function description**: read mass matrix from CSV format (exported from Ansys)
 
@@ -1181,7 +1233,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-readstiffnessmatrixfromansys)=
 ### Class function: ReadStiffnessMatrixFromAnsys
 
-[`ReadStiffnessMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse = True, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L455)
+[`ReadStiffnessMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse = True, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L501)
 
 - **class function description**: read stiffness matrix from CSV format (exported from Ansys)
 
@@ -1189,7 +1241,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-readnodalcoordinatesfromansys)=
 ### Class function: ReadNodalCoordinatesFromAnsys
 
-[`ReadNodalCoordinatesFromAnsys(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L473)
+[`ReadNodalCoordinatesFromAnsys(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L519)
 
 - **class function description**: read nodal coordinates (exported from Ansys as .txt-File)
 
@@ -1197,7 +1249,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`markerSuper
 (sec-fem-femmodel-readelementsfromansys)=
 ### Class function: ReadElementsFromAnsys
 
-[`ReadElementsFromAnsys(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L480)
+[`ReadElementsFromAnsys(self, fileName, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/#L526)
 
 - **class function description**: read elements (exported from Ansys as .txt-File)
 

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 181 | 1.14.182 |
+| 1.14 | Parker | 183 | 1.14.184 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.184** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.FEM: mass and stiffness matrices read from Matrix Market files (#3954)
+  - description: FEMmodel.ReadMassMatrixFromMatrixMarket and ReadStiffnessMatrixFromMatrixMarket read .mtx files (coordinate or array, general or symmetric) by scipy.io.mmread, with an optional dofMapping from the rows of the file to the coordinates of the nodes. Revision1.15 step RG15.7.10.6.
+  - **notes:** FEMmodel.ReadMassMatrixFromMatrixMarket and ReadStiffnessMatrixFromMatrixMarket read Matrix Market files (coordinate or array, general or symmetric) by scipy.io.mmread, with an optional dofMapping of their rows to the coordinates of the nodes. Test model matrixMarketImportTest.py.
+  - date resolved: **2026-12-08 21:31**, date raised: 2026-12-08
+- **1.14.183** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.FEM: FEMmodel.ImportFromGmsh reads gmsh meshes of version 4 with their physical groups as sets (#3953)
+  - description: ImportFromGmsh in FEM/importGmsh.py reads .msh files of version 4 ASCII: the nodes, the solid elements (Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15, Pyramid5, the mid nodes put into the order of Abaqus) and the physical groups as element, surface and node sets. Revision1.15 step RG15.7.10.4.
+  - **notes:** FEMmodel.ImportFromGmsh (FEM/importGmsh.py) reads gmsh meshes of version 4 ASCII: the nodes, Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 with the mid nodes put into the order of Abaqus, the physical groups of volumes as element sets, of surfaces as surface and node sets, of points and curves as node sets. Test model gmshImportTest.py with files written by gmsh.
+  - date resolved: **2026-12-08 21:31**, date raised: 2026-12-08
 - **1.14.182** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.FEM: FEMmodel.ExportToAbaqusInputFile writes the mesh, its sets and materials as an Abaqus input file (#3952)
   - description: ExportToAbaqusInputFile in FEM/meshExport.py (the mixin \_MeshExportMixin) writes a part with the nodes, one \*Element block per element type (C3D4, C3D10, C3D8, C3D20, C3D6, C3D15, C3D5), the node, element and surface sets, the materials of SetMaterial with a \*Solid Section each, an assembly of one instance, and optionally a \*Frequency step and a \*Matrix Generate step, so that meshes of Exudyn are checked in Abaqus; the import reads C3D5 as Pyramid5. Revision1.15 step RG15.7.10.7.
   - **notes:** FEMmodel.ExportToAbaqusInputFile (FEM/meshExport.py) writes the mesh (Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15, Pyramid5), its node, element and surface sets and materials as an Abaqus input file, optionally with a \*Frequency step and a \*Matrix Generate step; the import reads C3D5 as Pyramid5. Test model abaqusExportTest.py.

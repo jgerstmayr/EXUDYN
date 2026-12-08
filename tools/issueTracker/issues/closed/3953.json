@@ -1,0 +1,15 @@
+{
+  "number": 3953,
+  "title": "exudyn.FEM: FEMmodel.ImportFromGmsh reads gmsh meshes of version 4 with their physical groups as sets",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "ImportFromGmsh in FEM/importGmsh.py reads .msh files of version 4 ASCII: the nodes, the solid elements (Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15, Pyramid5, the mid nodes put into the order of Abaqus) and the physical groups as element, surface and node sets. Revision1.15 step RG15.7.10.4.",
+  "dateRaised": "2026-12-08",
+  "deadline": "2027-06-06",
+  "dateResolved": "2026-12-08 21:31",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel.ImportFromGmsh (FEM/importGmsh.py) reads gmsh meshes of version 4 ASCII: the nodes, Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 with the mid nodes put into the order of Abaqus, the physical groups of volumes as element sets, of surfaces as surface and node sets, of points and curves as node sets. Test model gmshImportTest.py with files written by gmsh.",
+  "resolvedInVersion": "1.14.183"
+}

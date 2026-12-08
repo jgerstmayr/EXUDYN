@@ -363,6 +363,14 @@ The development versions after 1.14.6, which lead to 1.15.
   sets and its materials as an Abaqus input file, optionally with a step of the eigenfrequencies and one that writes
   the mass and stiffness matrices - to compute or check a mesh of Exudyn in Abaqus; the import reads C3D5 as well
   ([abaqusExportTest.py](../../python/TestModels/abaqusExportTest.py)).
+- **gmsh import** (#3953): `FEMmodel.ImportFromGmsh(fileName)` reads meshes of gmsh (.msh version 4 ASCII) of
+  tetrahedra, hexahedra, wedges and pyramids, linear and quadratic, the mid nodes in the order of Abaqus, and the
+  physical groups as element, surface and node sets by their names
+  ([gmshImportTest.py](../../python/TestModels/gmshImportTest.py)).
+- **Matrix Market** (#3954): `FEMmodel.ReadMassMatrixFromMatrixMarket(fileName, dofMapping)` and
+  `ReadStiffnessMatrixFromMatrixMarket` read the matrices of `.mtx` files, symmetric or general, as many FEM programs
+  write them, with an optional mapping of their rows to the coordinates of the nodes
+  ([matrixMarketImportTest.py](../../python/TestModels/matrixMarketImportTest.py)).
 - **Surface ties** (#3945): `FEMmodel.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)` ties the nodes of
   a slave surface to the faces of a master surface of a mesh whose parts do not match at their common face; the
   eigenmodes, the Hurty-Craig-Bampton modes and `CheckStaticResponse` fulfill the ties

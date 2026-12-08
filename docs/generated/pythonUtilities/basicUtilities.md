@@ -256,7 +256,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFALEtest
 - **notes**: Every Exudyn function that writes a file calls this first, so that a path such as 'solution/sensor.txt' - or anything under exudyn.config.outputDirectory - works without the caller having to create the directory. Failure is deliberately ignored: creating a directory can fail for reasons that do not stop the write (a read-only parent on a network share, a race with another process that just created it), and the write itself reports the real problem with a better message (#2493).
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`abaqusMaterialsMatrixTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusMaterialsMatrixTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`abaqusMaterialsMatrixTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusMaterialsMatrixTest.py) (TM), [`matrixMarketImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/matrixMarketImportTest.py) (TM)
 
 
 (sec-basicutilities-loadsolutionfile)=

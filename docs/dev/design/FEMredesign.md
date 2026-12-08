@@ -475,6 +475,11 @@ equations are left out; one written triangle is made symmetric.
 
 ### S2. gmsh, Ansys `.cdb`, Matrix Market
 
+Built 2026-12-08 (#3953): `ImportFromGmsh` in `FEM/importGmsh.py`: `$Nodes`, `$Elements` by entity blocks, the
+physical groups through `$Entities`; each block of solid elements one entry of `elements`; the mid nodes of Tet10,
+Hex20 and Wedge15 permuted to the order of Abaqus; a group of volumes an element set, of surfaces a surface set (the
+faces found by their corners) and a node set, of points or curves a node set.
+
 - **gmsh `.msh` version 4 ASCII:** nodes, tetrahedra, and physical groups as sets.
 - **Ansys `.cdb`:** `NBLOCK`/`EBLOCK`, and the components as sets.
 - **Matrix Market:** through `scipy.io.mmread`.

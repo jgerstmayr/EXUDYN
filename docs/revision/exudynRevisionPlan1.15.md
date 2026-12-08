@@ -81,8 +81,7 @@ that they are cleaned up.
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
    modal tools are built, the Abaqus import and export, merged meshes, surface ties and the generated meshes
-   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.7.10.4 to RG15.7.10.6 (gmsh,
-   Ansys .cdb, Matrix Market) follow, then RG15.8 (hexahedra, wedges and pyramids in C++); RG15.7.7 (NGsolve as a
+   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.7.10.5 (Ansys .cdb) follows, then RG15.8 (hexahedra, wedges and pyramids in C++); RG15.7.7 (NGsolve as a
    backend) is next in the decided order.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
@@ -129,7 +128,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (10 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (8 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 in ObjectSolidFEM, in a folder of the solid elements
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
@@ -158,7 +157,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 8 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 13 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 11 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1400,17 +1399,21 @@ FEMredesign.md S1.
 
 #3951. Done 2026-12-08: the reader in FEM/importAbaqus.py; the materials of the sections as MaterialSolidBasic (one for the mesh, or per element set); *MATRIX OUTPUT as MATRIX INPUT mapped by metaData['nodeLabels'] or as COORDINATE with a dofMapping, one triangle completed. Test model abaqusMaterialsMatrixTest.py. [log](exudynRevisionLog1.15.md#rg15-7-10-3)
 
-##### **OPEN_RG15.7.10.4** gmsh: ImportFromGmsh reads .msh version 4 ASCII - nodes, tetrahedra, the physical groups as sets
+##### **CLOSED_RG15.7.10.4** gmsh: ImportFromGmsh reads .msh version 4 ASCII - nodes, tetrahedra, the physical groups as sets
 
 FEMredesign.md S2; a parser of the package (D7).
+
+#3953. Done 2026-12-08: ImportFromGmsh in FEM/importGmsh.py (all seven solid types, the mid nodes permuted to Abaqus, physical groups as element, surface and node sets). Test model gmshImportTest.py with two files written by gmsh 4.15.2 (testData/gmsh, with the script that wrote them); raytraced. [log](exudynRevisionLog1.15.md#rg15-7-10-4)
 
 ##### **OPEN_RG15.7.10.5** Ansys: ImportFromAnsysArchive reads .cdb - NBLOCK, EBLOCK, the components as sets
 
 FEMredesign.md S2; a parser of the package (D7).
 
-##### **OPEN_RG15.7.10.6** Matrix Market: mass and stiffness matrices read by scipy.io.mmread
+##### **CLOSED_RG15.7.10.6** Matrix Market: mass and stiffness matrices read by scipy.io.mmread
 
 FEMredesign.md S2.
+
+#3954. Done 2026-12-08: ReadMassMatrixFromMatrixMarket and ReadStiffnessMatrixFromMatrixMarket in importers.py, with a dofMapping. Test model matrixMarketImportTest.py. [log](exudynRevisionLog1.15.md#rg15-7-10-6)
 
 ##### **CLOSED_RG15.7.10.7** Abaqus export: FEMmodel.ExportToAbaqusInputFile in FEM/meshExport.py, for tests by others in Abaqus
 

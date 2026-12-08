@@ -1,8 +1,8 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN python utility library
 #
-# Details:  The import of meshes and matrices from Ansys files: the readers and the methods of FEMmodel (the mixin
-#           _ImportMixin); the deprecated reader of Abaqus nodes. The Abaqus import is in importAbaqus.py.
+# Details:  The import of meshes and matrices from Ansys files and of Matrix Market matrices: the readers and the
+#           methods of FEMmodel (the mixin _ImportMixin); the deprecated reader of Abaqus nodes. The Abaqus import is in importAbaqus.py.
 #
 # Author:   Johannes Gerstmayr; Stefan Holzinger (Abaqus and Ansys import utilities)
 # Date:     2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
@@ -427,13 +427,59 @@ def ReadElementsFromAnsysTxt(fileName, verbose=False):
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class _ImportMixin:
-    """the import of meshes and matrices from Ansys files; a part of FEMmodel, which holds the data"""
+    """the import of meshes and matrices from Ansys and Matrix Market files; a part of FEMmodel, which holds the data"""
 
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     # Ansys    
     
+    def ReadMassMatrixFromMatrixMarket(self, fileName, dofMapping=None):
+        """read the mass matrix of a Matrix Market file (.mtx, coordinate or array, general or symmetric; as Ansys
+        *EXPORT, MMF and many FEM programs write it) by scipy.io.mmread into massMatrix
+
+        Args:
+            fileName: the Matrix Market file
+            dofMapping: the coordinate of the FEMmodel (3 node + direction) of each row of the file, 0-based, e.g. the
+                mapping vector of Ansys (ReadMatrixDOFmappingVectorFromAnsysTxt); None: row k is coordinate k
+
+        Example:
+            fem.ReadMassMatrixFromMatrixMarket('mass.mtx')
+            fem.ReadStiffnessMatrixFromMatrixMarket('stiffness.mtx')
+        """
+        self.massMatrix = self._ReadMatrixMarket(fileName, dofMapping, 'ReadMassMatrixFromMatrixMarket')
+
+    def ReadStiffnessMatrixFromMatrixMarket(self, fileName, dofMapping=None):
+        """read the stiffness matrix of a Matrix Market file by scipy.io.mmread into stiffnessMatrix, as
+        ReadMassMatrixFromMatrixMarket
+
+        Args:
+            fileName: the Matrix Market file
+            dofMapping: the coordinate of the FEMmodel of each row of the file, 0-based; None: row k is coordinate k
+        """
+        self.stiffnessMatrix = self._ReadMatrixMarket(fileName, dofMapping, 'ReadStiffnessMatrixFromMatrixMarket')
+
+    def _ReadMatrixMarket(self, fileName, dofMapping, caller):
+        """the sparse matrix of a Matrix Market file on the coordinates of the nodes"""
+        import scipy.io
+        name = 'FEMmodel.' + caller
+        matrix = scipy.sparse.coo_matrix(scipy.io.mmread(fileName))
+        if matrix.shape[0] != matrix.shape[1]:
+            raise ValueError(name + ': the matrix of ' + fileName + ' is not square: ' + str(matrix.shape))
+        (rows, cols) = (matrix.row, matrix.col)
+        if dofMapping is not None:
+            dofMapping = np.array(dofMapping, dtype=int)
+            if len(dofMapping) != matrix.shape[0]:
+                raise ValueError(name + ': dofMapping has ' + str(len(dofMapping)) + ' entries, but the matrix of '
+                                 + fileName + ' has ' + str(matrix.shape[0]) + ' rows')
+            (rows, cols) = (dofMapping[rows], dofMapping[cols])
+        nNodes = self.NumberOfNodes()
+        size = max(3*nNodes, matrix.shape[0], int(np.max(rows)) + 1 if len(rows) else 0)
+        if nNodes != 0 and size > 3*nNodes:
+            raise ValueError(name + ': the matrix of ' + fileName + ' has ' + str(size) + ' rows, more than 3 per node ('
+                             + str(nNodes) + ' nodes); give dofMapping')
+        return scipy.sparse.csr_matrix((matrix.data, (rows, cols)), shape=(size, size))
+
     def ReadMassMatrixFromAnsys(self, fileName, dofMappingVectorFile, sparse=True, verbose=False):
         """read mass matrix from CSV format (exported from Ansys)
         """
