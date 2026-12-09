@@ -1,0 +1,11 @@
+{
+  "number": 4003,
+  "title": "PardisoMKL of the solvers refines every solve twice",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "pardisoinit sets iparm[7]=2, so the PardisoMKL solver of the Jacobians refines every back-substitution twice even without perturbed pivots, a single solve about three times slower (0.045 against 0.015 s at 53k coordinates); measure whether iparm[7]=0 with refinement only after perturbed pivots keeps the results of the suite and speeds up the solvers (sparseSolvers.md section 3).",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08"
+}

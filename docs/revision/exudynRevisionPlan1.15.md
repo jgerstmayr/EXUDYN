@@ -100,7 +100,7 @@ when there is more time; RG14 is done by someone else.
   - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG5** Performance
-  - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
+  - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
 - **RG6** Graphics and rendering
@@ -149,7 +149,7 @@ when there is more time; RG14 is done by someone else.
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG4 | CLOSED | 0 | Implementation problems and bugs |
-| RG5 | OPEN | 3 | Performance |
+| RG5 | OPEN | 4 | Performance |
 | RG6 | OPEN | 1 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
@@ -487,6 +487,10 @@ Done 2026-12-03: the analysis is kept while the index arrays equal the analyzed 
 #3863. Found by RG15.6: 2e-6 to 3e-5 relative with EigenSparse, 1e-13 with EXUdense; Newton converged in one step.
 
 Done 2026-12-03: not Eigen - the saddle point matrix of the static solver mixes a stiffness of 1e10 with constraint rows of 1, and the column ordering of the sparse LU fulfils the constraints only to 1e-8; the static solver now scales the algebraic rows and the multipliers by a power of 2 (exact), 1e-14 between the systems; four references moved towards PARDISO and EXUdense. [log](exudynRevisionLog1.15.md#rg5-9-16)
+
+#### **OPEN_RG5.9.17** PardisoMKL of the solvers without the two refinement steps of every solve
+
+#4003. Found in RG15.7.22: iparm[7]=2 of pardisoinit refines every solve twice; measured first. S.
 
 ### **OPEN_RG5.10** Solve the systems of one SystemContainer in parallel, each on its own thread
 
