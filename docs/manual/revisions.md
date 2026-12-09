@@ -188,13 +188,6 @@ The development versions after 1.14.6, which lead to 1.15.
   `GetNodesInBox`, `ComputeEigenModesWithBoundaryNodes` is `ComputeEigenmodesWithBoundaryNodes`. `FEMinterface` is
   deprecated (removed in 2031): it keeps the earlier names and arguments and warns once, at `FEMinterface()`;
   `exudev scripts` reports it.
-- **`dampingRatios` of reduced bodies correct the Rayleigh damping** (#3958): `AddObjectFFRFreducedOrder` and
-  `mbs.CreateFFRFReducedOrderObject` with `dampingRatios` and `massProportionalDamping` or
-  `stiffnessProportionalDamping` give each eigenmode of the reduced matrices its damping ratio exactly, where the modal
-  damping was added on top of the Rayleigh damping before; a mode with `None` in the list keeps the Rayleigh damping.
-  Models with both kinds of damping change; with one kind alone the results are the same.
-  `exudyn.analysis.ComputeModalDampingMatrix` takes `massProportionalDamping` and `stiffnessProportionalDamping` for
-  this, see {ref}`sec-theory-cms-modaltools` ([modalDampingTest.py](../../python/TestModels/modalDampingTest.py)).
 
 ### What is new to use
 
@@ -316,14 +309,22 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Modal tools of the FEMmodel** (#3941): `ComputeModalMasses` (effective masses for the rigid-body directions of
   `GetRigidBodyDirections`), `CheckMassOrthogonality`, `ComputeMAC` and `CheckStaticResponse`, the static response of
   the modes against the full mesh; `dampingRatios` of `AddObjectFFRFreducedOrder` and
-  `mbs.CreateFFRFReducedOrderObject` damp the reduced body modally, see {ref}`sec-theory-cms-modaltools`
-  ([femModalToolsTest.py](../../python/TestModels/femModalToolsTest.py)).
+  `mbs.CreateFFRFReducedOrderObject` give each mode of the reduced body its damping ratio exactly, correcting the
+  Rayleigh damping of `massProportionalDamping` and `stiffnessProportionalDamping` (#3958) - by default in the
+  free-free modes of the body (`dampingModes='freeFree'`, #3972), with `dampingModes='reduced'` in the eigenmodes of
+  the reduced matrices, for Hurty-Craig-Bampton modes those of the body held at its first interface; a mode with
+  `None` keeps the Rayleigh damping. `exudyn.analysis.ComputeModalDampingMatrix` takes `massProportionalDamping` and
+  `stiffnessProportionalDamping` for this, see {ref}`sec-theory-cms-modaltools`
+  ([femModalToolsTest.py](../../python/TestModels/femModalToolsTest.py),
+  [modalDampingTest.py](../../python/TestModels/modalDampingTest.py)).
 - **Measured damping of the free body on reduced bodies** (#3964): `FEMmodel.ComputeFreeFreeDampingRatios` pairs
   damping ratios measured on the free body with the free-free modes of the reduced body - its rigid-body motions with
   the modes of the basis, e.g. Hurty-Craig-Bampton modes - by the frequency or by the MAC of measured mode shapes
   (`exudyn.analysis.PairModes`), gives the table of computed against measured frequencies and warns above the accurate
-  range of the basis; `dampingModes='freeFree'` of `AddObjectFFRFreducedOrder` and `mbs.CreateFFRFReducedOrderObject`
-  applies them to the free-free modes, the Rayleigh ratio to the others, see {ref}`sec-theory-cms-modaltools`
+  range of the basis - for a basis of static modes only, estimated from the residuals of the free-free modes in the
+  full matrices, which it returns as `'residuals'` (#3972); `dampingModes='freeFree'`, the default of
+  `AddObjectFFRFreducedOrder` and `mbs.CreateFFRFReducedOrderObject`, applies them to the free-free modes, the Rayleigh
+  ratio to the others, see {ref}`sec-theory-cms-modaltools`
   ([freeFreeDampingTest.py](../../python/TestModels/freeFreeDampingTest.py)).
 - **Campbell diagram of a FEMmodel** (#3941, #3942): `FEMmodel.ComputeCampbellDiagram` computes through
   `exudyn.analysis.ComputeCampbellDiagramFromMatrices` (also with whirl, damping ratios and mode tracking, for any

@@ -3960,6 +3960,20 @@ FEMredesign.md S1; the details are there.
   does: Markdown `- ` and `1. ` lists, flat because the indentation outside code is removed - an indented line
   continues the item, a sub-list joins the list, a display formula or a code block ends it (checked with ConvertText).
 
+### RG15.7.19 — dampingModes='freeFree' as the default; the accurate range of a basis without eigenmodes (2026-12-09, #3972)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `dampingModes='freeFree'` is the default of
+  AddObjectFFRFreducedOrder and CreateFFRFReducedOrderObject; modalDampingTest and femModalToolsTest pass
+  `'reduced'`, results unchanged. No result of 1.14.6 changes: dampingRatios came after it.
+- ComputeFreeFreeDampingRatios returns `'residuals'`, the residual of each free-free mode in the full matrices in the
+  energy norm, r^2 = f^T (K + sigma M)^-1 f / (x^T K x) with f = K x - omega^2 M x (ties as constraints, one sparse
+  factorization per call). Found: the Euclidean residual proposed is 0.55 to 1.0 for every mode on the test beam, as
+  the rigid RBE2 faces put large forces into K x; r^2/2 estimates the relative frequency error to about 10 % of it
+  (HCB: 0.11-2.44 % true against 0.11-2.02 % estimated; static modes only: 1.13, 1.93, 25.5 % against 1.11, 1.90, 25.7 %).
+- Without eigenmodes, the accurate range ends at the last of the lowest modes estimated within 5 % (about the
+  uncertainty of measured damping ratios), said so in the table and the warning; freeFreeDampingTest case (4), its
+  result unchanged.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

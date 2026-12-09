@@ -4010,7 +4010,7 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
                                            showMarkers=True,
                                            verbose=False,
                                            dampingRatios=None,
-                                           dampingModes='reduced') -> dict:
+                                           dampingModes='freeFree') -> dict:
     """Create an FFRF reduced order object; the function adds SuperElementRigid markers if boundaries are defined in the given femInterface and thus enables straightforward integration of flexible bodies into a multibody system
 
     Args:
@@ -4029,8 +4029,8 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
         superElementRigidMarkersLocalHTs: if not None, sets the local homogeneous transformations of the created SuperElementRigid markers: the frame of a marker against the frame of the interface, which the marker computes from the mesh nodes; its translation is a point fixed to the interface (an offset of the joint) and turns with it; if N boundaries are defined in the femInterface, a list of N transformations, each an exu.HT or a 4x4 matrix given as list of lists or np.array, sets one transformation for each added marker; the order of the transformations follows the order in [boundaryName0, boundaryName1, ...] used when setting up the femInterface
         showMarkers: if True, SuperElementRigid markers are drawn
         verbose: if True, additional information will be printed in the console upon calling the function
-        dampingRatios: modal damping of the modal coordinates, which corrects the Rayleigh damping in the eigenmodes of the reduced mass and stiffness matrices so that each has the given damping ratio: one damping ratio for all eigenmodes, or a list with one per mode (None for a mode that keeps the Rayleigh damping); None: the Rayleigh damping only
-        dampingModes: the modes of dampingRatios: 'reduced', the eigenmodes of the reduced matrices, for Hurty-Craig-Bampton modes those of the body held at its first interface; 'freeFree', the flexible modes of the free body, its floating frame with the modal coordinates, e.g. for damping ratios measured on the free body by femInterface.ComputeFreeFreeDampingRatios: a mode with None gets the Rayleigh ratio alpha/(2 omega) + beta omega/2
+        dampingRatios: modal damping of the modal coordinates, which gives each mode of dampingModes the given damping ratio: one damping ratio for all modes, or a list with one per mode in the order of their eigenfrequencies (None for a mode that keeps the Rayleigh damping); None: the Rayleigh damping only
+        dampingModes: the modes of dampingRatios: 'freeFree', the flexible modes of the free body, its floating frame with the modal coordinates, e.g. for damping ratios measured on the free body by femInterface.ComputeFreeFreeDampingRatios: a mode with None gets the Rayleigh ratio alpha/(2 omega) + beta omega/2; 'reduced', the eigenmodes of the reduced matrices, for Hurty-Craig-Bampton modes those of the body held at its first interface; both are the same for free-free eigenmodes as the basis
 
     Returns:
         :dict: dictionary mapping each created SuperElementRigid marker name to its marker number, plus an additional entry under 'FFRFReducedOrderObjectDict' containing information about the created FFRF reduced order object

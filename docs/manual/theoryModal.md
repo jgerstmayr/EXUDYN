@@ -459,7 +459,7 @@ The modes of `modeBasis` are checked against the mass and stiffness matrices of 
 The reduced body is damped by the Rayleigh damping $\alpha \Mm_{\mathrm{r}} + \beta \Km_{\mathrm{r}}$
 (`massProportionalDamping` and `stiffnessProportionalDamping` of `AddObjectFFRFreducedOrder` and
 `mbs.CreateFFRFReducedOrderObject`), which damps every mode with the ratio
-$\zeta_{\mathrm{R},i} = \alpha/(2\omega_i) + \beta\omega_i/2$, and `dampingRatios` correct it in the eigenmodes
+$\zeta_{\mathrm{R},i} = \alpha/(2\omega_i) + \beta\omega_i/2$, and `dampingRatios` with `dampingModes='reduced'` correct it in the eigenmodes
 $\boldsymbol{\phi}_i$ with $\omega_i$ of the reduced matrices $\Mm_{\mathrm{r}}$, $\Km_{\mathrm{r}}$:
 
 $$
@@ -483,8 +483,8 @@ $$
   \bar{\Km} = \left[\begin{array}{cc} \mathbf{0} & \mathbf{0} \\ \mathbf{0} & \Km_{\mathrm{r}} \end{array}\right]
 $$
 
-Its six rigid-body modes have no modal part. With `dampingModes='freeFree'` of `AddObjectFFRFreducedOrder` and
-`mbs.CreateFFRFReducedOrderObject`, `dampingRatios` are those of the free-free modes, in the order of their
+Its six rigid-body modes have no modal part. With `dampingModes='freeFree'`, the default of `AddObjectFFRFreducedOrder`
+and `mbs.CreateFFRFReducedOrderObject`, `dampingRatios` are those of the free-free modes, in the order of their
 frequencies, and the damping matrix of the modal coordinates is
 
 $$
@@ -508,7 +508,17 @@ mbs.CreateFFRFReducedOrderObject('body', fem, dampingRatios=damping['dampingRati
 
 The free-free modes of Hurty-Craig-Bampton modes are accurate up to about the highest eigenfrequency of the
 fixed-interface modes kept, `'accurateFrequencyHz'`; a paired measured mode above it gives a warning, and more
-eigenmodes extend the range. Rigid RBE2 interfaces stiffen the free-free modes of a coarse mesh in addition, some
+eigenmodes extend the range. A basis of static modes only has no such frequency: the range is estimated from the
+residual of each free-free mode $\mathbf{x}_j$ with $\omega_j$ in the full matrices, in the energy norm,
+
+$$
+  r_j^2 = \frac{\mathbf{f}_j^T (\Km + \sigma \Mm)^{-1} \mathbf{f}_j}{\mathbf{x}_j^T \Km \mathbf{x}_j}, \quad \mathbf{f}_j = \Km \mathbf{x}_j - \omega_j^2 \Mm \mathbf{x}_j
+$$
+
+with $\sigma$ the square of the lowest $\omega_j$ (and the ties of `TieSurfaces` as constraints); the error of an
+approximate mode lies mostly in the higher modes, so $r_j^2/2$ estimates the relative error of its frequency, and
+the range ends at the last of the lowest modes estimated within 5 percent, about the uncertainty of measured damping
+ratios. The residuals of all free-free modes are returned as `'residuals'`. Rigid RBE2 interfaces stiffen the free-free modes of a coarse mesh in addition, some
 percent in the higher modes of the test ([freeFreeDampingTest.py](../../python/TestModels/freeFreeDampingTest.py)).
 The same ratios on the eigenmodes of the reduced matrices, those of the body held at its first interface, give the
 free body of the test up to almost four times the measured damping ratios.

@@ -127,7 +127,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (9 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (8 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (4 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (4 open sub-steps)
@@ -157,7 +157,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 3 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 21 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 20 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1521,7 +1521,9 @@ Maintainer 2026-12-08: the damping ratios are measured for the free body (hung o
 
 #3971. Maintainer 2026-12-09: excludeRigidBodyMotion=True leaves out the static modes of the first interface, so the frame is attached to it (found in RG15.7.17); an enum, as for the RBE2/RBE3 interfaces, chooses the frame - the first interface fixed, the mean axis frame with RG15.7.14, others if needed; the boolean an alias of the first. Needs RG15.7.14 for the mean axis; M.
 
-#### **OPEN_RG15.7.19** dampingModes='freeFree' as the default; the accurate range of a basis without eigenmodes
+#### **CLOSED_RG15.7.19** dampingModes='freeFree' as the default; the accurate range of a basis without eigenmodes
+
+#3972. Done 2026-12-09: 'freeFree' the default of dampingModes; ComputeFreeFreeDampingRatios estimates the accurate range of a basis without eigenmodes from the energy-norm residuals of the free-free modes in the full matrices (r^2/2 about the relative frequency error, limit 5 %). [log](exudynRevisionLog1.15.md#rg15-7-19)
 
 #3972. Maintainer 2026-12-09: 'freeFree' the default of AddObjectFFRFreducedOrder and CreateFFRFReducedOrderObject (no result of 1.14.6 changes: dampingRatios came after it, and without them both modes give the Rayleigh damping; modalDampingTest passes 'reduced'). ComputeFreeFreeDampingRatios: for a basis without eigenmodes an estimate of the accurate range from the static modes, said as such in the table and the warning - proposed: the residual of each reduced free-free mode in the full matrices. S-M.
 

@@ -82,7 +82,7 @@ zeta = 0.02
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 cms = ObjectFFRFreducedOrderInterface(fem, rigidBodyNodeType=exu.NodeType.RotationRxyz)
-body = cms.AddObjectFFRFreducedOrder(mbs, dampingRatios=zeta)
+body = cms.AddObjectFFRFreducedOrder(mbs, dampingRatios=zeta, dampingModes='reduced')
 weights = np.ones(len(left))/len(left)
 mLeft = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=body['oFFRFreducedOrder'], meshNodeNumbers=np.array(left),
                                               weightingFactors=weights))

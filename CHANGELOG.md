@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 200 | 1.14.201 |
+| 1.14 | Parker | 201 | 1.14.202 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.202** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` dampingModes='freeFree' as the default; the accurate range of a basis without eigenmodes (#3972)
+  - description: dampingModes of AddObjectFFRFreducedOrder and CreateFFRFReducedOrderObject defaults to 'freeFree' (no result of 1.14.6 changes: dampingRatios came later, and without them the damping is Rayleigh in both modes). ComputeFreeFreeDampingRatios gives 0 Hz as the accurate range of a basis without eigenmodes, so every paired mode warns; an estimate from the static modes is wanted, said as such - e.g. the residual of each reduced free-free mode in the full matrices. Maintainer 2026-12-09.
+  - **notes:** dampingRatios of reduced bodies apply to the free-free modes by default (dampingModes='freeFree'); ComputeFreeFreeDampingRatios returns the residuals of the free-free modes and estimates from them the accurate range of a basis of static modes only.
+  - date resolved: **2026-12-09 08:03**, date raised: 2026-12-09
 - **1.14.201** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` definitions/README.md: the lists of a description (#3969)
   - description: checkDefinitions refuses the LaTeX lists (\\bi, \\item) in a description and the descriptions use Markdown lists with '- '; the section Writing a description of definitions/README.md does not say how a list is written, so the converter's rule for lists is found only by the check (found in RG15.8.4).
   - **notes:** definitions/README.md says how a description writes a list: a flat Markdown list.

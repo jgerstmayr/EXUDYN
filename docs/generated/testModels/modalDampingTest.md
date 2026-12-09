@@ -75,7 +75,8 @@ fem.ComputeEigenmodes(len(zetaGiven), excludeRigidBodyModes=6, useSparseSolver=F
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 cms = ObjectFFRFreducedOrderInterface(fem, rigidBodyNodeType=exu.NodeType.RotationRxyz)
-cms.AddObjectFFRFreducedOrder(mbs, massProportionalDamping=alpha, stiffnessProportionalDamping=beta, dampingRatios=zetaGiven)
+cms.AddObjectFFRFreducedOrder(mbs, massProportionalDamping=alpha, stiffnessProportionalDamping=beta, dampingRatios=zetaGiven,
+                              dampingModes='reduced')
 mbs.Assemble()
 CheckRatios(OscillatingEigenvalues(mbs), 'free')
 
@@ -84,7 +85,8 @@ CheckRatios(OscillatingEigenvalues(mbs), 'free')
 fem.ComputeEigenmodesWithBoundaryNodes(left, len(zetaGiven), useSparseSolver=False)
 mbs.Reset()
 cms = ObjectFFRFreducedOrderInterface(fem, rigidBodyNodeType=exu.NodeType.RotationRxyz)
-body = cms.AddObjectFFRFreducedOrder(mbs, massProportionalDamping=alpha, stiffnessProportionalDamping=beta, dampingRatios=zetaGiven)
+body = cms.AddObjectFFRFreducedOrder(mbs, massProportionalDamping=alpha, stiffnessProportionalDamping=beta, dampingRatios=zetaGiven,
+                                     dampingModes='reduced')
 mLeft = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=body['oFFRFreducedOrder'], meshNodeNumbers=np.array(left),
                                               weightingFactors=np.ones(len(left))/len(left)))
 mGround = mbs.AddMarker(MarkerBodyRigid(bodyNumber=mbs.CreateGround(), localHT=exu.HT(translation=[0, 0, 0])))

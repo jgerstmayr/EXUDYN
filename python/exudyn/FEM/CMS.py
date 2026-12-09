@@ -409,7 +409,7 @@ class ObjectFFRFreducedOrderInterface:
 
     #the matrix containers of the reduced mass, stiffness and damping matrices
     def _MatrixContainers(self, massProportionalDamping, stiffnessProportionalDamping, dampingRatios=None,
-                          dampingModes='reduced'):
+                          dampingModes='freeFree'):
         stiffnessMatrixMC = exu.MatrixContainer()
         stiffnessMatrixMC.SetWithDenseMatrix(self.stiffnessMatrixReduced,useDenseMatrix=False)
 
@@ -463,7 +463,7 @@ class ObjectFFRFreducedOrderInterface:
                                   rotationMatrixRef=(), initialAngularVelocity=(0,0,0),
                                   massProportionalDamping = 0, stiffnessProportionalDamping = 0,
                                   gravity = (0,0,0),
-                                  color=(0.1,0.9,0.1,1.), name='', dampingRatios=None, dampingModes='reduced'):
+                                  color=(0.1,0.9,0.1,1.), name='', dampingRatios=None, dampingModes='freeFree'):
         """add according nodes, objects and constraints for ObjectFFRFreducedOrder object to MainSystem mbs; the FFRF terms are computed in C++, approx. 10x faster than with AddObjectFFRFreducedOrderWithUserFunctions(...); mbs.CreateFFRFReducedOrderObject(...) builds the body with this function and adds the markers of the boundary node sets
 
         Args:
@@ -477,16 +477,17 @@ class ObjectFFRFreducedOrderInterface:
             gravity: set [0,0,0] if no gravity shall be applied, or to the gravity vector otherwise
             color: provided as list of 4 RGBA values
             name: name string for FFRFreducedOrder object, rigid body node is 'NodeRigidBody:'+name, GenericODE2 node is 'NodeGeneric:'+name
-            dampingRatios: modal damping of the modal coordinates, which corrects the Rayleigh damping in the eigenmodes of
-                the reduced mass and stiffness matrices: one damping ratio for all eigenmodes, or a list with one per mode
-                (in the order of their eigenfrequencies), None in the list for a mode that keeps the Rayleigh damping; the
-                eigenmodes of the clamped body for Hurty-Craig-Bampton modes, whose static modes are mixed into them;
-                modes of zero frequency keep the Rayleigh damping (exudyn.analysis.modal.ComputeModalDampingMatrix)
-            dampingModes: the modes of dampingRatios: 'reduced', the eigenmodes of the reduced matrices; 'freeFree', the
-                flexible modes of the free body, the frame with the modal coordinates, in the order of their
-                eigenfrequencies, e.g. for damping ratios measured on the free body (FEMmodel.ComputeFreeFreeDampingRatios):
-                every free-free mode gets its ratio, a mode with None the Rayleigh ratio alpha/(2 omega) + beta omega/2,
-                and the modes stay uncoupled; the same as 'reduced' for free-free eigenmodes as the basis
+            dampingRatios: modal damping of the modal coordinates, which gives each mode of dampingModes its damping ratio:
+                one damping ratio for all modes, or a list with one per mode (in the order of their eigenfrequencies), None
+                in the list for a mode that keeps the Rayleigh damping
+            dampingModes: the modes of dampingRatios: 'freeFree', the flexible modes of the free body, the frame with the
+                modal coordinates, in the order of their eigenfrequencies, e.g. for damping ratios measured on the free
+                body (FEMmodel.ComputeFreeFreeDampingRatios): every free-free mode gets its ratio, a mode with None the
+                Rayleigh ratio alpha/(2 omega) + beta omega/2, and the modes stay uncoupled; 'reduced', the eigenmodes of
+                the reduced mass and stiffness matrices, the Rayleigh damping corrected in them: the eigenmodes of the
+                clamped body for Hurty-Craig-Bampton modes, whose static modes are mixed into them; modes of zero
+                frequency keep the Rayleigh damping (exudyn.analysis.modal.ComputeModalDampingMatrix); both are the same
+                for free-free eigenmodes as the basis
         """
         self._AddNodes(mbs, positionRef, initialVelocity, rotationMatrixRef, initialAngularVelocity, name)
         self.gravity = gravity
@@ -699,6 +700,28 @@ def _FreeFreeModes(massRigid, massCoupling, massModal, stiffnessModal):
     stiffnessMatrix[nRigid:, nRigid:] = np.asarray(stiffnessModal)
     [values, modes] = scipy.linalg.eigh(stiffnessMatrix, massMatrix)
     return [np.sqrt(np.maximum(values[nRigid:], 0.)), modes[:, nRigid:], massMatrix, stiffnessMatrix]
+
+def _FreeFreeResiduals(M, K, C, modes, omegas):
+    """the relative residuals of approximate free-free modes in the full mass and stiffness matrices M, K (sparse), with
+    the constraint rows C of ties (sparse, possibly without rows): for mode x_j (column j of modes, all coordinates) and
+    omega_j, r_j = |K x_j - omega_j^2 M x_j| / |K x_j| in the energy norm, |f|^2 = f^T (K + sigma M)^-1 f on the
+    displacements that fulfill C, sigma the square of the lowest omega, and |K x_j|^2 = x_j^T K x_j; the error of an
+    approximate mode lies mostly in the higher modes, so r_j^2/2 estimates the relative error of its frequency"""
+    import scipy.sparse
+    import scipy.sparse.linalg
+    n = M.shape[0]
+    sigma = max(omegas[0]**2, 1e-12*omegas[-1]**2) if len(omegas) else 1.
+    system = scipy.sparse.bmat([[K + sigma*M, C.T], [C, None]], format='csc')
+    factorization = scipy.sparse.linalg.splu(system)
+    residuals = np.zeros(len(omegas))
+    for j in range(len(omegas)):
+        x = modes[:, j]
+        Kx = K @ x
+        r = Kx - omegas[j]**2*(M @ x)
+        y = factorization.solve(np.concatenate([r, np.zeros(C.shape[0])]))[0:n]
+        energy = np.dot(x, Kx)
+        residuals[j] = np.sqrt(max(np.dot(r, y), 0.)/energy) if energy > 0 else np.inf
+    return residuals
 
 def _InterfaceNodesAndWeights(interfaces, where):
     """the node lists and the weights of the interfaces of ComputeHurtyCraigBamptonModes, given as node lists or as dicts
@@ -1534,14 +1557,16 @@ class _CMSMixin:
     def ComputeFreeFreeDampingRatios(self, measuredFrequenciesHz, measuredDampingRatios, measuredNodes=None,
                                      measuredModes=None, minimumMAC=0.5, frequencyTolerance=0.2, verbose=False):
         """the damping ratios of the reduced body of modeBasis from damping ratios measured on the free body, e.g. hung
-        on strings, for dampingRatios of mbs.CreateFFRFReducedOrderObject with dampingModes='freeFree': the measured
+        on strings, for dampingRatios of mbs.CreateFFRFReducedOrderObject (dampingModes='freeFree'): the measured
         modes are paired with the flexible free-free modes of the reduced body, the six rigid-body motions of its frame
         with modeBasis, which has no rigid-body motion (Hurty-Craig-Bampton modes with excludeRigidBodyMotion, whose
         reduced matrices alone are those of the body held at its first interface, or free-free eigenmodes without the
         rigid ones); paired by the frequency or, with measured mode shapes, by the MAC (exudyn.analysis.modal.PairModes);
         a free-free mode without a measured one gets None, the Rayleigh damping; the free-free modes are accurate up to
         about the highest eigenfrequency of the eigenmodes of the basis, the fixed-interface modes of Hurty-Craig-Bampton
-        modes: a paired measured mode above it gives a warning
+        modes; for a basis without eigenmodes (only static modes) the range is estimated from the residuals of the
+        free-free modes in the full matrices, up to the last of the lowest modes whose estimated frequency error is at
+        most 5 percent; a paired measured mode above the range gives a warning
 
         Args:
             measuredFrequenciesHz: the measured eigenfrequencies in Hz, k values, without the rigid-body modes, in any order
@@ -1560,15 +1585,16 @@ class _CMSMixin:
             :dict: 'dampingRatios' [m], one per free-free mode, m the number of modes of modeBasis, None where no
                 measured mode is paired; 'eigenFrequenciesHz' [m], the free-free eigenfrequencies of the reduced body;
                 'order' [k], the free-free mode per measured mode, -1 if unpaired; 'MAC' [k] (nan without measuredModes)
-                and 'frequencyDeviations' [k], f_computed/f_measured - 1, of the pairs; 'accurateFrequencyHz', the
-                highest eigenfrequency of the eigenmodes of the basis; 'beyondAccurateRange' [k], True for a measured
-                mode above it
+                and 'frequencyDeviations' [k], f_computed/f_measured - 1, of the pairs; 'residuals' [m], the relative
+                residual r of each free-free mode x with omega in the full matrices, |K x - omega^2 M x| / |K x| in the
+                energy norm, r^2/2 estimates the relative error of its frequency; 'accurateFrequencyHz', the highest
+                eigenfrequency of the eigenmodes of the basis, or without eigenmodes the estimate from the residuals;
+                'beyondAccurateRange' [k], True for a measured mode above it
 
         Example:
             fem.ComputeHurtyCraigBamptonModes(interfaces, nEigenModes=12)
             damping = fem.ComputeFreeFreeDampingRatios([412., 1130., 1610.], [0.004, 0.006, 0.009], verbose=True)
-            mbs.CreateFFRFReducedOrderObject('body', fem, dampingRatios=damping['dampingRatios'], dampingModes='freeFree',
-                                             stiffnessProportionalDamping=2e-6)
+            mbs.CreateFFRFReducedOrderObject('body', fem, dampingRatios=damping['dampingRatios'], stiffnessProportionalDamping=2e-6)
         """
         from exudyn.analysis.modal import PairModes
         where = 'FEMmodel.ComputeFreeFreeDampingRatios'
@@ -1580,11 +1606,13 @@ class _CMSMixin:
         if (measuredModes is None) != (measuredNodes is None):
             raise ValueError(where + ': measuredModes and measuredNodes must be given both or none of them')
         M = self.GetMassMatrix(sparse=True)
+        K = self.GetStiffnessMatrix(sparse=True)
         R = self.GetRigidBodyDirections()
         MPsi = M @ Psi
-        [omegas, modes, _, _] = _FreeFreeModes(R.T @ (M @ R), R.T @ MPsi, Psi.T @ MPsi,
-                                               Psi.T @ (self.GetStiffnessMatrix(sparse=True) @ Psi))
+        [omegas, modes, _, _] = _FreeFreeModes(R.T @ (M @ R), R.T @ MPsi, Psi.T @ MPsi, Psi.T @ (K @ Psi))
         computedHz = omegas/(2*np.pi)
+        residuals = _FreeFreeResiduals(M, K, self._TieConstraintMatrix(), np.column_stack([R, Psi]) @ modes, omegas)
+        estimatedErrors = residuals**2/2
         shapes = None
         if measuredModes is not None: #the free-free modes at the coordinates of the measured nodes
             rows = (3*np.asarray(measuredNodes, dtype=int)[:, None] + np.arange(3)).ravel()
@@ -1597,25 +1625,33 @@ class _CMSMixin:
                 ratios[j] = float(measuredZeta[i])
         eigenValues = np.abs(np.asarray(getattr(self, 'eigenValues', []), dtype=float))
         accurateHz = float(np.sqrt(np.max(eigenValues, initial=0.))/(2*np.pi))
+        rangeText = 'the highest eigenfrequency of the eigenmodes of the basis'
+        if accurateHz == 0: #only static modes: the lowest modes up to an estimated frequency error of 5 percent, which
+            #the decay of a mode inherits - about the uncertainty of measured damping ratios
+            accurate = np.cumprod(estimatedErrors <= 0.05) > 0
+            accurateHz = float(computedHz[np.sum(accurate) - 1]) if np.any(accurate) else 0.
+            rangeText = ('estimated from the residuals of the free-free modes in the full matrices, as the basis has no '
+                         'eigenmodes')
         beyond = measuredHz > accurateHz
         if verbose:
-            exu.Print(where + ': free-free modes accurate up to about ' + str(round(accurateHz, 3)) + ' Hz')
-            exu.Print('  measured: f / Hz, zeta | free-free mode: f / Hz, deviation, MAC')
+            exu.Print(where + ': free-free modes accurate up to about ' + str(round(accurateHz, 3)) + ' Hz (' + rangeText + ')')
+            exu.Print('  measured: f / Hz, zeta | free-free mode: f / Hz, deviation, MAC, estimated frequency error')
             for i in range(len(measuredHz)):
                 text = '  ' + str(i) + ': ' + str(round(measuredHz[i], 3)) + ', ' + str(measuredZeta[i]) + ' | '
                 if order[i] < 0:
                     text += 'unpaired'
                 else:
                     text += (str(order[i]) + ': ' + str(round(computedHz[order[i]], 3)) + ', '
-                             + str(round(100*pairs['frequencyDeviations'][i], 2)) + '%, ' + str(round(pairs['MAC'][i], 4)))
+                             + str(round(100*pairs['frequencyDeviations'][i], 2)) + '%, ' + str(round(pairs['MAC'][i], 4))
+                             + ', ' + str(round(100*estimatedErrors[order[i]], 2)) + '%')
                 exu.Print(text + (', beyond the accurate range' if beyond[i] else ''))
         warned = [i for i in range(len(measuredHz)) if beyond[i] and order[i] >= 0]
         if len(warned):
             exu.diagnostics.Warn('FEM.freeFreeDampingRange', where + ': the measured modes ' + str(warned) + ' lie above '
-                                 + str(round(accurateHz, 3)) + ' Hz, the highest eigenfrequency of the eigenmodes of the basis, '
-                                 'which may represent their free-free modes poorly; more eigenmodes extend the range')
+                                 + str(round(accurateHz, 3)) + ' Hz, the end of the accurate range (' + rangeText + '); '
+                                 'the basis may represent their free-free modes poorly, and more eigenmodes extend the range')
         return {'dampingRatios': ratios, 'eigenFrequenciesHz': computedHz, 'order': order, 'MAC': pairs['MAC'],
-                'frequencyDeviations': pairs['frequencyDeviations'], 'accurateFrequencyHz': accurateHz,
+                'frequencyDeviations': pairs['frequencyDeviations'], 'residuals': residuals, 'accurateFrequencyHz': accurateHz,
                 'beyondAccurateRange': beyond}
 
     def CheckStaticResponse(self, forces, fixedNodes, useSparseSolver=True):

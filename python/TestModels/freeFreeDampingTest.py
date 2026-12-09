@@ -9,7 +9,8 @@
 #           the accuracy of its frequencies; the same ratios on the eigenmodes of the reduced matrices, the body held at
 #           its first interface, miss them; (2) measured mode shapes in another order and with a frequency error are
 #           paired by the MAC, where the frequencies alone pair them wrongly; (3) a basis with few eigenmodes warns
-#           for the measured modes above its accurate range.
+#           for the measured modes above its accurate range; (4) a basis of static modes only estimates its accurate
+#           range from the residuals of the free-free modes in the full matrices.
 #           The result is the first free-free eigenfrequency (in kHz) of the reduced body and the number of failed checks.
 #
 # Author:   Johannes Gerstmayr
@@ -78,6 +79,10 @@ Check(not np.any(damping['beyondAccurateRange']) and exu.diagnostics.warnings.co
 #the rigid end faces of the RBE2 interfaces stiffen the higher modes of the coarse mesh
 Check(np.max(np.abs(damping['frequencyDeviations'])) < 0.03, 'the free-free frequencies of the basis against the measured ones: '
       + str(damping['frequencyDeviations']))
+#half the square of the residual in the full matrices estimates the relative frequency error of a free-free mode
+estimatedErrors = damping['residuals'][0:nMeasured]**2/2
+Check(np.max(np.abs(estimatedErrors/damping['frequencyDeviations'] - 1)) < 0.25, 'the frequency errors estimated from the '
+      'residuals: ' + str(estimatedErrors) + ' against ' + str(damping['frequencyDeviations']))
 
 def ReducedBody(dampingModes):
     mbs.Reset()
@@ -135,6 +140,23 @@ exu.config.suppressWarnings = suppressWarnings
 Check(list(few['beyondAccurateRange']) == [False, True, True, True] and few['accurateFrequencyHz'] < measuredHz[1],
       'the accurate range of two eigenmodes, up to ' + str(few['accurateFrequencyHz']) + ' Hz')
 Check(exu.diagnostics.warnings.counts.get('FEM.freeFreeDampingRange', 0) == warnings0 + 1, 'the warning beyond the accurate range')
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(4) static modes only, of three interfaces: the accurate range is estimated from the residuals of the free-free modes,
+#    up to the last of the lowest modes with an estimated frequency error of at most 5 percent
+middle = fem.GetNodesInPlane([0, 0, L/2], [0, 0, 1])
+fem.ComputeHurtyCraigBamptonModes([left, middle, right], 0, computationMode=HCBstaticModeSelection.RBE2, useSparseSolver=False)
+exu.config.suppressWarnings = suppressWarnings or testIsActive
+static = fem.ComputeFreeFreeDampingRatios(measuredHz, measuredZeta, verbose=not testIsActive)
+exu.config.suppressWarnings = suppressWarnings
+staticErrors = static['residuals']**2/2
+Check(len(fem.eigenValues) == 0 and list(staticErrors[0:3] <= 0.05) == [True, True, False]
+      and static['accurateFrequencyHz'] == static['eigenFrequenciesHz'][1],
+      'the accurate range of the static modes, up to ' + str(static['accurateFrequencyHz']) + ' Hz, estimated errors '
+      + str(staticErrors))
+Check(list(static['beyondAccurateRange']) == [False, False, True, True]
+      and exu.diagnostics.warnings.counts.get('FEM.freeFreeDampingRange', 0) == warnings0 + 2,
+      'the measured modes beyond the accurate range of the static modes: ' + str(static['beyondAccurateRange']))
 
 firstFrequency = damping['eigenFrequenciesHz'][0]
 exu.Print('freeFreeDampingTest: first free-free eigenfrequency of the reduced body (Hz):', firstFrequency)
