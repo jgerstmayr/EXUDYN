@@ -1085,14 +1085,22 @@ the offset by the time from `offsetUserFunction`, by differences, and need no `o
 ### Warnings about the convergence
 
 Some combinations of the model and the settings run, but the Newton iterations of the static solver and of the implicit
-time integrators converge slowly or diverge with them. At its start, the solver gives a warning for each such
-combination (event `solver.loadsJacobian` of `exudyn.diagnostics.warnings`), saying what is wrong and what to set:
+time integrators converge slowly or diverge with them. At its start, the solver gives one warning (event
+`solver.loadsJacobian` of `exudyn.diagnostics.warnings`) listing the loads whose forces depend on the coordinates while
+the solver does not compute the Jacobian of the loads - `timeIntegration.computeLoadsJacobian` is 0 by default (or 3 and
+4 for a load without user function), `staticSolver.computeLoadsJacobian` is True by default -, and says what to set:
 
-- a `LoadSurfacePressure` with `pressureMode` `Follower` or `BodyFixed`, whose forces depend on the coordinates, while
-  the solver does not compute the Jacobian of the loads: `timeIntegration.computeLoadsJacobian` is 0 by default (or 3
-  and 4 for a load without user function), `staticSolver.computeLoadsJacobian` is True by default. Without the
-  follower stiffness, the iterations need many more Jacobians or diverge once the pressure is not small against the
-  stiffness of the body, in a slow, nearly static loading.
+- a `LoadSurfacePressure` with `pressureMode` `Follower` or `BodyFixed`: without the follower stiffness, the iterations
+  need many more Jacobians or diverge once the pressure is not small against the stiffness of the body, in a slow,
+  nearly static loading;
+- a `LoadDistributed` with the `Centrifugal` field, which acts at the current position: without its stiffness (spin
+  softening) a mass point on a spring with $m \omega^2 = 0.3 k$ to $0.9 k$ needs three to four times the Newton
+  iterations in small steps, and fifteen to a hundred times, with many Jacobians, in steps of the order of its period;
+  the static solver of a cantilever of solid elements 1.5 to 3.3 times.
+
+A `LoadMassProportional` on a body with a rotation - a rigid body, `ObjectFFRF`, `ObjectFFRFreducedOrder` - depends on
+the orientation as well, but its stiffness, of the order of the weight times the distance of the center of mass, is
+small against the inertia in the time integration and gives no warning.
 
 `simulationSettings.convergenceWarnings = False` switches these warnings off, `exudyn.config.suppressWarnings` all
 warnings. The explicit solvers have no Newton iteration and give none of them.

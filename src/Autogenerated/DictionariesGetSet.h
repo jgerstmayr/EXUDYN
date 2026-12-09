@@ -2060,7 +2060,7 @@ inline py::dict GetDictionaryWithTypeInfo(const SimulationSettings& data) {
     d["value"] = data.convergenceWarnings;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: at the start, the static solver and the implicit time integrators warn about a combination of the model and the settings that runs but likely converges badly, e.g. a LoadSurfacePressure with pressureMode Follower or BodyFixed while the solver does not compute the Jacobian of the loads (computeLoadsJacobian); the warning says what is wrong and what to set; False: no such warnings; see [](#sec-solver-convergencewarnings)";
+    d["description"] = "True: at the start, the static solver and the implicit time integrators warn about a combination of the model and the settings that runs but likely converges badly, e.g. a LoadSurfacePressure with pressureMode Follower or BodyFixed or a LoadDistributed with a Centrifugal field while the solver does not compute the Jacobian of the loads (computeLoadsJacobian); the warning says what is wrong and what to set; False: no such warnings; see [](#sec-solver-convergencewarnings)";
     structureDict["convergenceWarnings"] = d;
 
     d = py::dict(); //reset local dict

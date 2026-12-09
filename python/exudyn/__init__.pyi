@@ -1857,7 +1857,7 @@ class SimulationSettings:
     consolePrecision: int
     """precision for floating point numbers written to the console, e.g. the values written by the solver; the precision of the solution and sensor files is solution.precision."""
     convergenceWarnings: bool
-    """True: at the start, the static solver and the implicit time integrators warn about a combination of the model and the settings that runs but likely converges badly, e.g. a LoadSurfacePressure with pressureMode Follower or BodyFixed while the solver does not compute the Jacobian of the loads (computeLoadsJacobian); the warning says what is wrong and what to set; False: no such warnings; see sec-solver-convergencewarnings."""
+    """True: at the start, the static solver and the implicit time integrators warn about a combination of the model and the settings that runs but likely converges badly, e.g. a LoadSurfacePressure with pressureMode Follower or BodyFixed or a LoadDistributed with a Centrifugal field while the solver does not compute the Jacobian of the loads (computeLoadsJacobian); the warning says what is wrong and what to set; False: no such warnings; see sec-solver-convergencewarnings."""
     pauseAfterEachStep: bool
     """pause after every time step or static load step(user press SPACE)."""
     def GetDictionary(self) -> dict: ...

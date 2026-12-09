@@ -1346,7 +1346,7 @@ definitions.append(StructureDefinition(
         StructureParameter(type=Tbool,
             pythonName='convergenceWarnings',
             defaultValue=True,
-            description=r'True: at the start, the static solver and the implicit time integrators warn about a combination of the model and the settings that runs but likely converges badly, e.g. a LoadSurfacePressure with pressureMode Follower or BodyFixed while the solver does not compute the Jacobian of the loads (computeLoadsJacobian); the warning says what is wrong and what to set; False: no such warnings; see [](#sec-solver-convergencewarnings)'),
+            description=r'True: at the start, the static solver and the implicit time integrators warn about a combination of the model and the settings that runs but likely converges badly, e.g. a LoadSurfacePressure with pressureMode Follower or BodyFixed or a LoadDistributed with a Centrifugal field while the solver does not compute the Jacobian of the loads (computeLoadsJacobian); the warning says what is wrong and what to set; False: no such warnings; see [](#sec-solver-convergencewarnings)'),
         StructureParameter(type='LinearSolverSettingsDeprecated', cFlags=SFDeprecated,
             pythonName='linearSolverSettings',
             deprecated=Deprecated('1.12.256', 2031),

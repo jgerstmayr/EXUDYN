@@ -573,7 +573,9 @@ definitions.append(ItemDefinition(
     that integrate a field are `ObjectSolidTetrahedron` and `ObjectSolidFEM`; on another body `Assemble` refuses
     the load. The body computes the derivatives $\partial \Qm / \partial \qv$ and $\partial \Qm / \partial \dot \qv$,
     analytically for the built-in fields and by central differences at each point for a user function, if the
-    solver includes the Jacobian of the loads (`computeLoadsJacobian`).
+    solver includes the Jacobian of the loads (`computeLoadsJacobian`). The centrifugal field depends on the
+    position, and its stiffness is missing in the Newton iteration without that Jacobian: the static solver and the
+    implicit time integrators then warn at their start, see [](#sec-solver-convergencewarnings).
 
     On a marker with a position - `MarkerNodePosition`, `MarkerBodyPosition`, any marker that provides a
     position - the field acts at the point of the marker only, with $\rho$ = `pointWeight`, usually the mass

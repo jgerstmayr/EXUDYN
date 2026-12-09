@@ -123,7 +123,6 @@ when there is more time; RG14 is done by someone else.
   - RG13.11 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
   - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first
-  - RG13.19 The solvers warn at the start about combinations that run but likely converge badly; a setting to switch the warnings off (1 open sub-step)
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
@@ -158,7 +157,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 6 | Advanced solvers |
+| RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 12 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1273,13 +1272,15 @@ Maintainer 2026-12-08: ComputeModalDampingMatrix adds mass- and stiffness-propor
 
 #3978. Maintainer 2026-12-09: the parameters checked against the table of the standard from the literature; the result key renamed, saying relative to what.
 
-### **OPEN_RG13.19** The solvers warn at the start about combinations that run but likely converge badly; a setting to switch the warnings off
+### **CLOSED_RG13.19** The solvers warn at the start about combinations that run but likely converge badly; a setting to switch the warnings off
 
 #3981. Done 2026-12-09: simulationSettings.convergenceWarnings; the solvers warn at the start about a Follower or BodyFixed LoadSurfacePressure that they do not differentiate; the other cases listed as proposals. [log](exudynRevisionLog1.15.md#rg13-19)
 
 #3981. Maintainer 2026-12-09: e.g. a dynamic Follower LoadSurfacePressure without computeLoadsJacobian; the warning says what is wrong, how to fix it and how to switch it off; the other cases of this kind found and listed first.
 
-#### **OPEN_RG13.19.1** The convergence warnings also for LoadDistributed with a centrifugal field and LoadMassProportional on floating-frame bodies
+#### **CLOSED_RG13.19.1** The convergence warnings also for LoadDistributed with a centrifugal field and LoadMassProportional on floating-frame bodies
+
+#3991. Done 2026-12-09: the solvers warn also about a LoadDistributed with the Centrifugal field without computeLoadsJacobian (a mass point needs 3 to 100 times the Newton iterations); LoadMassProportional on floating-frame bodies measured without harm and not warned about. [log](exudynRevisionLog1.15.md#rg13-19-1)
 
 #3991. Maintainer 2026-12-09: the two cases recommended by RG13.19, the same mechanism; config.suppressWarnings already silences every warning, convergenceWarnings these checks alone. S.
 

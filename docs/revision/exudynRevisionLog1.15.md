@@ -4514,6 +4514,47 @@ __all__ order. Commit 543287eaf on rg15-7-13-meshtools.
 - Gates in venvP311: build ok; regenerate clean after the commit; runTestSuite --parallel all but the three
   numpy-sensitive solidElement tests of SerialTests() (as in RG15.8.13); pytest: the same 5 failures as in RG15.8.13 (three solidElement models, two of Python 3.11), a deprecated MarkerBodyRigid(localPosition) of the new test found by test_modelsUseCurrentNames and fixed (localHT), rerun passed; checkAll only the known solver.py order (the order of cUtilities.__all__ against its assignments fixed).
 
+### RG13.19.1 — The convergence warnings also for LoadDistributed with a centrifugal field; not for LoadMassProportional on floating-frame bodies (2026-12-09, #3991)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: first measured whether the missing Jacobian hurts, on a small model each
+  (scripts expCentrifugal.py, expCentrifugalPoint.py, expFFRF.py in `C:\DATA\cpp\ClaudeTemp_nosync\wt_RG13.19.1_out`).
+- `LoadDistributed` with `Centrifugal` - it hurts:
+  - a mass point (m = 1) on a spring (k = 100) in the field of a rotation about z (`pointWeight` 1), generalized-alpha,
+    10 s: Newton iterations computeLoadsJacobian 0 / 1 for m omega^2 / k = 0.3, 0.6, 0.9 - at h = 0.01 3000 / 1000,
+    3000 / 1000, 4000 / 1000; at h = 0.1 700 / 100, 900 / 100, 1100 / 100 (201 Jacobians against 1 at 0.9); at
+    h = 1 (above the period 0.63 s) 150 / 10, 810 / 10, 1195 / 10 with 61, 447, 470 Jacobians against 1, and step
+    reductions that change the result (0.6: 2.98 against 0.103). The same with full Newton.
+  - a cantilever [1 x 0.1 x 0.1] of Tet10 (8 x 1 x 1 cells, E = 1e7, rho = 1000, first bending frequency omega1 =
+    10.1 rad/s), clamped at x = 0, field about z at the origin: the static solver (10 load steps) with
+    `staticSolver.computeLoadsJacobian` False / True needs 44 / 30, 70 / 34, 100 / 40, 137 / 41 Newton iterations for
+    omega / omega1 = 0.3, 0.6, 0.9, 1.2; dynamically (2 s, h = 1e-3 to 0.5) the counts are within a few percent with
+    and without - the nonlinear solid needs several iterations per step anyway, and the mass term dominates.
+- `LoadMassProportional` on `ObjectFFRFreducedOrder` - it does not hurt: a flexible pendulum [1 x 0.1 x 0.1] of Hex8
+  (10 x 2 x 2 cells, rho = 1000, 4 Hurty-Craig-Bampton modes of the interface at x = 0, spherical joint there,
+  gravity -9.81 y, started at 0.3 rad), 2 s, with E = 1e7 (1.9 Hz) and E = 1e5 (0.19 Hz): Newton iterations
+  computeLoadsJacobian 0 / 1 at h = 1e-3 12664 / 12499 and 13052 / 13063, at h = 0.01 1330 / 1392 and 1524 / 1571,
+  at h = 0.05 473 / 574 and 720 / 731, at h = 0.2 351 / 624 and 770 / 781 - without the Jacobian of gravity never
+  more, often fewer. The stiffness of gravity, of the order of m g L, is small against the inertia m L^2 / (beta h^2)
+  in any reasonable step - as for rigid bodies with gravity, which were never warned about. No warning for this case
+  (the static solver differentiates the loads by default; ObjectFFRF has the same mass load and was not measured
+  separately).
+- `CSolverBase::CheckConvergenceWarnings` lists the loads of both kinds in the one warning of the event
+  `solver.loadsJacobian` (one event: the cause and the remedy are the same): "loads 0 (LoadSurfacePressure with
+  pressureMode Follower or BodyFixed) and 1 (LoadDistributed with distributedLoadType Centrifugal)"; the text says
+  "unless these loads are small ... set ... to add their stiffness". A Centrifugal field with a user function does not
+  exist (the field is UserFunction then), so computeLoadsJacobian 3 and 4 warn for it as for a pressure without user
+  function. The Acceleration and UserFunction fields are not warned about (constant, resp. not detectable).
+- convergenceWarningsTest.py: (4) the cube with a Centrifugal field on its MarkerBodyMass warns once naming the load;
+  with the Follower pressure one warning naming both; none with computeLoadsJacobian = 1, the Acceleration field or a
+  LoadMassProportional. Result unchanged.
+- Descriptions: `simulationSettings.convergenceWarnings` names the centrifugal field; LoadDistributed says that the
+  centrifugal field depends on the position and that the solvers warn without the Jacobian; the manual section
+  sec-solver-convergencewarnings lists both kinds with the numbers above and why LoadMassProportional on a rotating
+  body gives no warning; revisions.md extends the entry of #3981.
+- The suite (parallel): all 557 test models and 133 mini examples pass; `warnings.solver.loadsJacobian` 5, all of
+  convergenceWarningsTest (3 before, + the two new cases) - no false alarm: the other models with a Centrifugal field
+  (loadDistributedTest, MiniExamples/LoadDistributed) solve statically, where the Jacobian is computed by default.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

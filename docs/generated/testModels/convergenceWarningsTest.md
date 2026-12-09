@@ -16,8 +16,10 @@ You can view and download this file on Github: [convergenceWarningsTest.py](http
 #           warns once (event solver.loadsJacobian), naming the load and the setting; (2) no warning with
 #           computeLoadsJacobian = 1, with 3 for a load with a user function, with convergenceWarnings = False, with
 #           pressureMode = Reference, for the static solver (its default) and for the explicit solver; (3) the static
-#           solver with staticSolver.computeLoadsJacobian = False warns. The result is the number of failed checks
-#           plus the displacement of the loaded face after the dynamic run.
+#           solver with staticSolver.computeLoadsJacobian = False warns; (4) a LoadDistributed with the Centrifugal
+#           field warns as well, together with the pressure in one warning listing both loads; the Acceleration field
+#           and a LoadMassProportional do not. The result is the number of failed checks plus the displacement of the
+#           loaded face after the dynamic run.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-09
@@ -42,8 +44,9 @@ def Check(condition, message):
         exu.Print('convergenceWarningsTest: FAILED: ' + message)
         failed += 1
 
-def Cube(pressureMode=exu.PressureMode.Follower, loadUserFunction=0):
-    """the unit cube, clamped at z = 0, under the pressure on its face z = 1"""
+def Cube(pressureMode=exu.PressureMode.Follower, loadUserFunction=0, pressure=True, field=None, gravity=False):
+    """the unit cube, clamped at z = 0, under the pressure on its face z = 1; with field a LoadDistributed of that
+    type on the cube, with gravity a LoadMassProportional"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     fem = FEMmodel()
@@ -51,7 +54,13 @@ def Cube(pressureMode=exu.PressureMode.Follower, loadUserFunction=0):
     [oMesh, nodes] = CreateSolidFEM(mbs, fem, mbs.AddMaterial(MaterialSolidBasic(density=100, youngsModulus=1e4, poissonsRatio=0.3)))
     faces = fem.GetSolidElementFaceNodes(fem.GetSolidElementFaces(fem.GetNodesInPlane([0, 0, 1], [0, 0, 1])))
     marker = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=oMesh, faces=faces))
-    mbs.AddLoad(LoadSurfacePressure(markerNumber=marker, pressure=10, pressureMode=pressureMode, loadUserFunction=loadUserFunction))
+    if pressure:
+        mbs.AddLoad(LoadSurfacePressure(markerNumber=marker, pressure=10, pressureMode=pressureMode, loadUserFunction=loadUserFunction))
+    if field is not None: #the centrifugal field of a rotation about the z axis, or an acceleration
+        mbs.AddLoad(LoadDistributed(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=oMesh)), distributedLoadType=field,
+                                    parameters=[0, 0, 0, 0, 0, 2] if field == exu.DistributedLoadType.Centrifugal else [0, 0, -1]))
+    if gravity:
+        mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=oMesh)), loadVector=[0, 0, -1]))
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for i in fem.GetNodesInPlane([0, 0, 0], [0, 0, 1]):
         for k in range(3):
@@ -122,6 +131,23 @@ Check(count == 1, 'a warning with computeLoadsJacobian = 3 without user function
 #(3) the static solver without the Jacobian of the loads
 (count, text, value) = Warnings(lambda: Static(staticLoadsJacobian=False))
 Check(count == 1 and 'staticSolver.computeLoadsJacobian = True' in text, 'the warning of the static solver: ' + str(count) + ', ' + text)
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(4) the centrifugal field acts at the current position: a warning, one for the pressure and the field together
+(count, text, value) = Warnings(lambda: Dynamic(cube={'pressure': False, 'field': exu.DistributedLoadType.Centrifugal}))
+Check(count == 1 and 'load 0 (LoadDistributed with distributedLoadType Centrifugal)' in text, 'the warning of the centrifugal field: '
+      + str(count) + ', ' + text)
+(count, text, value) = Warnings(lambda: Dynamic(cube={'field': exu.DistributedLoadType.Centrifugal}))
+Check(count == 1 and 'loads 0 (LoadSurfacePressure with pressureMode Follower or BodyFixed) and 1 (LoadDistributed' in text,
+      'one warning of the pressure and the centrifugal field: ' + str(count) + ', ' + text)
+cases = {'the centrifugal field with computeLoadsJacobian = 1': lambda: Dynamic(computeLoadsJacobian=1,
+             cube={'pressure': False, 'field': exu.DistributedLoadType.Centrifugal}),
+         'the Acceleration field': lambda: Dynamic(cube={'pressure': False, 'field': exu.DistributedLoadType.Acceleration}),
+         'LoadMassProportional': lambda: Dynamic(cube={'pressure': False, 'gravity': True}),
+         }
+for name, run in cases.items():
+    count = Warnings(run)[0]
+    Check(count == 0, 'no warning with ' + name + ': ' + str(count))
 
 exu.Print('convergenceWarningsTest: failed checks =', failed)
 result = failed + result

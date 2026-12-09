@@ -700,9 +700,10 @@ The development versions after 1.14.6, which lead to 1.15.
 ### Errors that say more
 
 - **The solvers warn about combinations that likely converge badly** (#3981): at the start, the static solver and the
-  implicit time integrators warn about a `LoadSurfacePressure` with `pressureMode` `Follower` or `BodyFixed` while they
-  do not compute the Jacobian of the loads (`timeIntegration.computeLoadsJacobian = 0`, the default), saying what to
-  set; `simulationSettings.convergenceWarnings = False` switches these warnings off ({ref}`sec-solver-convergencewarnings`,
+  implicit time integrators warn about a `LoadSurfacePressure` with `pressureMode` `Follower` or `BodyFixed` and about a
+  `LoadDistributed` with the `Centrifugal` field (#3991) while they do not compute the Jacobian of the loads
+  (`timeIntegration.computeLoadsJacobian = 0`, the default), saying what to set;
+  `simulationSettings.convergenceWarnings = False` switches these warnings off ({ref}`sec-solver-convergencewarnings`,
   [convergenceWarningsTest.py](../../python/TestModels/convergenceWarningsTest.py)).
 - **A restitution coefficient of zero** with the impact model `GonthierCarvalhoMartins` (in
   `ObjectConnectorCoordinateSpringDamperExt` and the contact items) is refused at `Assemble` also with
