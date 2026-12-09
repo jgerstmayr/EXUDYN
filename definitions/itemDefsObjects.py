@@ -7679,7 +7679,8 @@ definitions.append(ItemDefinition(
     - The reduced rules have zero-energy modes besides the rigid body modes as a single element: six of Hex20, one of
       Wedge6, three of Wedge15. Hex20 with its default rule keeps three to five of them in a row of elements, one
       element in two of the directions, and none in a mesh of at least two elements in two directions; a single
-      Hex20 or a row of them needs `enforceFullIntegration`. Wedge6 with the reduced rule (`numberOfIntegrationPoints`
+      Hex20 or a row of them needs `enforceFullIntegration`, and `CreateSolidFEM` warns about the Hex20 elements with a
+      neighbour across a face in fewer than two of their three directions. Wedge6 with the reduced rule (`numberOfIntegrationPoints`
       = 2) is softer in bending than with the full rule, which locks as Hex8.
     - A material with a history - `LawPlasticityJ2`, `LawViscoelasticMaxwell`, a `MaterialSolidUser` with
       numberOfHistoryVariables - is available for the tetrahedra (`ObjectSolidTetrahedron`, `ObjectSolidFEM`) only.
@@ -7745,7 +7746,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='enforceFullIntegration',
             defaultValue=False,
-            description=r'False: the forces with the default rule of the type, the reduced rule $2 \times 2 \times 2$ of Hex20 (C3D20R) and the full rule of the other types; True: with the full rule of every type, $3 \times 3 \times 3$ points of Hex20 (C3D20) - refused together with a numberOfIntegrationPoints other than 0'),
+            description=r'False: the forces with the default rule of the type, the reduced rule $2 \times 2 \times 2$ of Hex20 (C3D20R) and the full rule of the other types; True: with the full rule of every type, $3 \times 3 \times 3$ points of Hex20 (C3D20) - refused together with a numberOfIntegrationPoints other than 0; a single Hex20 element or one row of them needs True, the reduced rule has spurious zero-energy modes there'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='lumpedMass',
             defaultValue=False,

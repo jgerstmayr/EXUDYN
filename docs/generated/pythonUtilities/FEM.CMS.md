@@ -241,7 +241,7 @@ The methods of the class FEMmodel defined in this module; the class is described
   - `material`: a material item, e.g. MaterialSolidBasic(...), or its dict; or a dict {elementSet: material} with the names or indices of the element sets (GetSolidElements) for several regions; stored with SetMaterial, so that CreateSolidFEM takes the same material without one; None: the materials stored (SetMaterial)
   - `numberOfIntegrationPoints`: of the tetrahedra, as in ObjectSolidFEM: 0 for the default, 1 for Tet4 and 4 for Tet10
   - `lumpedMass`: as in ObjectSolidFEM and ObjectSolidElement: True for the lumped (HRZ) mass matrix
-  - `enforceFullIntegration`: of the other types, as in ObjectSolidElement: True for the full rule of each type, e.g. 3 x 3 x 3 points of Hex20
+  - `enforceFullIntegration`: of the other types, as in ObjectSolidElement: True for the full rule of each type, e.g. 3 x 3 x 3 points of Hex20, which a single Hex20 element or a row of them needs (CreateSolidFEM warns)
 - **output**: [M, K]: the mass and the stiffness matrix as SciPy CSR matrices
 
 *example*:

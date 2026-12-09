@@ -130,7 +130,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (6 open sub-steps)
-  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (2 open sub-steps)
+  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (1 open sub-step)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
@@ -159,7 +159,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 12 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 11 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1679,7 +1679,9 @@ Done 2026-12-08: FEMredesign.md S7 (elementNodes padded with -1 and elementTypes
 
 #3990. Left over from RG15.8.8.
 
-#### **OPEN_RG15.8.15** A warning for Hex20 elements with the reduced rule in a row one element thick in two directions
+#### **CLOSED_RG15.8.15** A warning for Hex20 elements with the reduced rule in a row one element thick in two directions
+
+#3992. Done 2026-12-09: CreateSolidFEM and ComputeMassAndStiffnessMatrices warn (FEM.hex20SpuriousModes) about Hex20 elements with the reduced rule that have a face neighbour in fewer than two directions; criterion checked against the zero-energy modes of single elements, straight, distorted and L-shaped rows, a row on a block, blocks and plates. [log](exudynRevisionLog1.15.md#rg15-8-15)
 
 #3992. Maintainer 2026-12-09: the default stays the reduced rule of Hex20, as Abaqus recommends C3D20R; where its spurious modes appear - a single element, a beam modelled by one row of elements - the user is told to set enforceFullIntegration=True. S.
 

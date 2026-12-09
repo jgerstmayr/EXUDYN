@@ -2,10 +2,14 @@
   "number": 3992,
   "title": "Warning for Hex20 elements with reduced integration in a row one element thick in two directions",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "LOW",
   "description": "ObjectSolidElement Hex20 with the reduced 2x2x2 rule (C3D20R, the default as Abaqus recommends) has spurious zero-energy modes as a single element and in a row of elements that is one element thick in two directions, e.g. a beam modelled by one layer; the FEM functions that create the elements detect such elements and warn, naming enforceFullIntegration=True.",
   "dateRaised": "2026-12-09",
-  "deadline": "2027-06-07"
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 21:36",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "CreateSolidFEM and FEMmodel.ComputeMassAndStiffnessMatrices warn about Hex20 elements with the default reduced rule that form a single element or a row one element thick in two directions, where the rule has spurious zero-energy modes, and recommend enforceFullIntegration=True.",
+  "resolvedInVersion": "1.14.224"
 }

@@ -15,7 +15,7 @@ exudyn.FEM.
 
 [`CreateSolidFEM(mbs, fem, material = None, elementSet = None, nodeNumbers = None, color = (0.9,0.4,0.4,1.), initialTemperature = None, **parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L39)
 
-- **function description**: add the solid elements of a mesh on NodePoint nodes with a material item, geometrically nonlinear: the tetrahedra as an ObjectSolidFEM of TET4 or TET10, with its surface as triangleMesh, curved for TET10, and the elements of the other types (Hex8, Hex20, Wedge6, Wedge15, Pyramid5) as one ObjectSolidElement each, on the same nodes; further keyword arguments are parameters of the objects: lumpedMass, linearKinematics, meanDilatation and numericalJacobian of both, enforceFullIntegration and activeElement of ObjectSolidElement, the others, e.g. numberOfIntegrationPoints=5, of ObjectSolidFEM; for a material with plasticity, viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per tetrahedron for the history, as dataNodeNumbers; with initialTemperature the heat equation of the tetrahedra, a NodeGenericODE1 of the temperatures of their mesh nodes as temperatureNodeNumber; the history, the heat equation and the parameters per element or node of ObjectSolidFEM (initialStress, temperature, convectionFaces, ...) are refused for a mesh with other types
+- **function description**: add the solid elements of a mesh on NodePoint nodes with a material item, geometrically nonlinear: the tetrahedra as an ObjectSolidFEM of TET4 or TET10, with its surface as triangleMesh, curved for TET10, and the elements of the other types (Hex8, Hex20, Wedge6, Wedge15, Pyramid5) as one ObjectSolidElement each, on the same nodes; further keyword arguments are parameters of the objects: lumpedMass, linearKinematics, meanDilatation and numericalJacobian of both, enforceFullIntegration and activeElement of ObjectSolidElement, the others, e.g. numberOfIntegrationPoints=5, of ObjectSolidFEM; for a material with plasticity, viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per tetrahedron for the history, as dataNodeNumbers; with initialTemperature the heat equation of the tetrahedra, a NodeGenericODE1 of the temperatures of their mesh nodes as temperatureNodeNumber; the history, the heat equation and the parameters per element or node of ObjectSolidFEM (initialStress, temperature, convectionFaces, ...) are refused for a mesh with other types; Hex20 elements with their default reduced rule that have a neighbour across a face in fewer than two of their three directions - a single element, a row of elements one element thick in two directions - give a warning, as the rule has spurious zero-energy modes there, which enforceFullIntegration=True avoids
 - **input**:
   - `mbs`: the system to which the nodes and the object are added
   - `fem`: the FEMmodel with the mesh
@@ -44,7 +44,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlex
 (sec-fem-createsolidtetrahedrafromfem)=
 ## Function: CreateSolidTetrahedraFromFEM
 
-[`CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements = None, point = None, activeElement = False, show = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L139)
+[`CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements = None, point = None, activeElement = False, show = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L170)
 
 - **function description**: add single ObjectSolidTetrahedron on the nodes of elements of an ObjectSolidFEM, with its parameters: inactive, as views where a sensor or marker inside an element is needed - its forces go to the nodes of the mesh -, or active, the whole mesh as single elements; the parameters are copied once, the objects stay independent; each takes the data node of the history of its element, the temperatures of its nodes and the initial stress of its integration points, if the mesh has them
 - **input**:
@@ -63,7 +63,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTes
 (sec-fem-initialstressfromfunction)=
 ## Function: InitialStressFromFunction
 
-[`InitialStressFromFunction(mbs, objectNumber, function)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L206)
+[`InitialStressFromFunction(mbs, objectNumber, function)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L237)
 
 - **function description**: the initial stress of an ObjectSolidFEM or ObjectSolidTetrahedron from a stress field given by a function of the reference position, evaluated once at the integration points of the object, in the form of its parameter initialStress
 - **input**:

@@ -6233,7 +6233,7 @@ class ObjectSolidElement:
 
         numberOfIntegrationPoints: the points of the integration of the forces: 0 the default rule of the type, or its full rule with enforceFullIntegration; or one of the numbers of the type: 8 (:math:`2 \times 2 \times 2`) or 27 (:math:`3 \times 3 \times 3`) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15
 
-        enforceFullIntegration: False: the forces with the default rule of the type, the reduced rule :math:`2 \times 2 \times 2` of Hex20 (C3D20R) and the full rule of the other types; True: with the full rule of every type, :math:`3 \times 3 \times 3` points of Hex20 (C3D20) - refused together with a numberOfIntegrationPoints other than 0; type: bool
+        enforceFullIntegration: False: the forces with the default rule of the type, the reduced rule :math:`2 \times 2 \times 2` of Hex20 (C3D20R) and the full rule of the other types; True: with the full rule of every type, :math:`3 \times 3 \times 3` points of Hex20 (C3D20) - refused together with a numberOfIntegrationPoints other than 0; a single Hex20 element or one row of them needs True, the reduced rule has spurious zero-energy modes there; type: bool
 
         lumpedMass: True: a diagonal mass matrix, the diagonal of the consistent one scaled to the mass of the element, for explicit integration; False: the consistent mass matrix; type: bool
 

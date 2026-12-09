@@ -1316,7 +1316,7 @@ class _CMSMixin:
             numberOfIntegrationPoints: of the tetrahedra, as in ObjectSolidFEM: 0 for the default, 1 for Tet4 and 4 for Tet10
             lumpedMass: as in ObjectSolidFEM and ObjectSolidElement: True for the lumped (HRZ) mass matrix
             enforceFullIntegration: of the other types, as in ObjectSolidElement: True for the full rule of each type,
-                e.g. 3 x 3 x 3 points of Hex20
+                e.g. 3 x 3 x 3 points of Hex20, which a single Hex20 element or a row of them needs (CreateSolidFEM warns)
 
         Returns:
             [M, K]: the mass and the stiffness matrix as SciPy CSR matrices

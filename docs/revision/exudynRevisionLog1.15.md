@@ -4555,6 +4555,42 @@ __all__ order. Commit 543287eaf on rg15-7-13-meshtools.
   convergenceWarningsTest (3 before, + the two new cases) - no false alarm: the other models with a Centrifugal field
   (loadDistributedTest, MiniExamples/LoadDistributed) solve statically, where the Jacobian is computed by default.
 
+### RG15.8.15 — A warning for Hex20 elements with the reduced rule in a row one element thick in two directions (2026-12-09, #3992)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `CreateSolidFEM` (exudyn.FEM.nonlinear) checks its Hex20 elements unless
+  `enforceFullIntegration=True`: an element with a neighbour across a face in fewer than two of its three local
+  directions (the opposite faces S1-S2, S3-S5, S4-S6; the neighbours of the whole mesh, every type with a quadrilateral
+  face, also of other element sets) is counted, and one `exudyn.diagnostics.Warn` of the class
+  `FEM.hex20SpuriousModes` names the count, the number of Hex20 elements and `enforceFullIntegration=True`.
+  `FEMmodel.ComputeMassAndStiffnessMatrices` builds its matrices with `CreateSolidFEM` and warns the same way; no other
+  function of the library creates Hex20 elements (`ObjectSolidElement` added by hand is not checked).
+- The criterion against the zero eigenvalues of the stiffness (reduced / full rule, CreateBlockMesh with cells of 1 or
+  0.5, merged blocks):
+
+  | mesh | elements | warned | zero modes reduced | full |
+  |---|---|---|---|---|
+  | single element | 1 | 1 | 12 | 6 |
+  | row 2, 3, 4 x 1 x 1 | 2, 3, 4 | all | 9, 10, 11 | 6 |
+  | row of 3, distorted (y += 0.1 x^2, z += 0.05 x y) | 3 | 3 | 7 | 6 |
+  | L-shaped row 3 + 3 (the corner element has neighbours in two directions) | 6 | 5 | 11 | 6 |
+  | row of 3 attached to a block 2 x 2 x 2 | 11 | 3 | 9 | 6 |
+  | 2 x 2 x 1, 3 x 3 x 1, 4 x 4 x 1 (one-layer plates), 2 x 2 x 2, 2 x 2 x 4, 5 x 1 x 2 | | 0 | 6 | 6 |
+
+  Every mesh with a warned element has spurious modes, none without; the plate of one layer has none, as the design
+  note's 2 x 2 x 1 and 3 x 3 x 1.
+- The description of `enforceFullIntegration` of ObjectSolidElement says that a single Hex20 element or one row of
+  them needs True; the limitations of the element say that CreateSolidFEM warns.
+- solidElementReducedIntegrationTest.py: the meshes single element, row of 3, L-shaped row, row on a block (warned
+  with the count in the message, spurious modes, no warning and 6 zero modes with enforceFullIntegration), block
+  2 x 2 x 3 and plate 4 x 4 x 1 (no warning, 6 zero modes); the warnings are read from
+  `exudyn.diagnostics.warnings.counts` and `GetRecords()` with `config.suppressWarnings` set and restored. Result
+  unchanged.
+- The suite (parallel): all 557 test models and 133 mini examples pass; `warnings.FEM.hex20SpuriousModes` 7: 4 of
+  solidElementReducedIntegrationTest, 3 of solidQuadPressureTest, whose part (3) builds a row of 2 x 1 x 1 Hex20 cells
+  to compare the follower stiffness with the numerical Jacobian - a correct warning (the row has 9 zero modes), which
+  does not matter for that comparison; left unchanged. The docstrings of CreateSolidFEM and of
+  ComputeMassAndStiffnessMatrices (enforceFullIntegration) say it as well.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

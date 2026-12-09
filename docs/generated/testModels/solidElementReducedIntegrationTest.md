@@ -15,7 +15,10 @@ You can view and download this file on Github: [solidElementReducedIntegrationTe
 #           2 x 2 x 2 points), the full rule of every type with enforceFullIntegration=True (HEX20 3 x 3 x 3), and the
 #           reduced rules by numberOfIntegrationPoints (HEX20 8, WEDGE6 2, WEDGE15 6): the number of points, the
 #           zero-energy modes of the stiffness of a single affine element, of a row of HEX20 and of blocks of 2 x 2 x 2
-#           cells, the default rule of HEX20 against numberOfIntegrationPoints=8, and the refusal of
+#           cells, the default rule of HEX20 against numberOfIntegrationPoints=8, the warning of CreateSolidFEM about
+#           HEX20 elements with a face neighbour in fewer than two directions (a single element, a straight or an
+#           L-shaped row, a row on a block; none for a block or a plate, none with enforceFullIntegration) against the
+#           zero-energy modes of the mesh, and the refusal of
 #           enforceFullIntegration together with numberOfIntegrationPoints. The result is the number of failed checks
 #           plus the first bending eigenfrequency of a clamped block of HEX20 with its default rule.
 #
@@ -33,6 +36,7 @@ from exudyn.FEM import FEMmodel
 import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the mode shapes of the zero-energy modes are drawn
+warnings = exu.diagnostics.warnings
 
 youngsModulus, poissonsRatio, density = 1000., 0.3, 100.
 
@@ -149,6 +153,52 @@ exu.Print('HEX20, default rule: zero-energy modes of the blocks of 3 x 1 x 1, 2 
           '; of 3 x 1 x 1 cells with enforceFullIntegration:', zeroModesRowFull)
 Check(zeroModesRow[0] > 6 and zeroModesRow[1:] == [6, 6], 'HEX20, the zero-energy modes of the blocks: ' + str(zeroModesRow))
 Check(zeroModesRowFull == 6, 'HEX20 with enforceFullIntegration, a row of cells: ' + str(zeroModesRowFull) + ' zero-energy modes')
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#the warning of CreateSolidFEM (here inside ComputeMassAndStiffnessMatrices) about the HEX20 elements with the default
+#rule that have a neighbour across a face in fewer than two of their three directions; the zero-energy modes of the mesh
+#show the spurious modes where it warns
+def Hex20Mesh(blocks):
+    """a mesh of HEX20 blocks of CreateBlockMesh with cells of size 0.5, [(divisions, offset in cells), ...], merged at
+    their common faces"""
+    fem = FEMmodel()
+    for (k, (divisions, offset)) in enumerate(blocks):
+        part = FEMmodel()
+        part.CreateBlockMesh(size=[0.5*d for d in divisions], divisions=divisions, elementType='Hex20',
+                             transformation=exu.HT(translation=[0.5*x for x in offset]))
+        if k == 0:
+            fem = part
+        else:
+            fem.Merge(part, tolerance=1e-10)
+    return fem
+
+warningEvent = 'FEM.hex20SpuriousModes'
+suppressWarnings = exu.config.suppressWarnings #the warnings are expected; they are counted also when suppressed
+exu.config.suppressWarnings = True
+#per mesh: the blocks, the number of elements warned about, the number of elements, spurious modes with the default rule
+meshes = {'a single element': ([([1, 1, 1], [0, 0, 0])], 1, 1, True),
+          'a row of 3 cells': ([([3, 1, 1], [0, 0, 0])], 3, 3, True),
+          'an L-shaped row': ([([3, 1, 1], [0, 0, 0]), ([1, 3, 1], [2, 1, 0])], 5, 6, True),
+          'a row of 3 cells on a block of 2 x 2 x 2': ([([2, 2, 2], [0, 0, 0]), ([3, 1, 1], [2, 0, 0])], 3, 11, True),
+          'a block of 2 x 2 x 3': ([([2, 2, 3], [0, 0, 0])], 0, 12, False),
+          'a plate of 4 x 4 x 1': ([([4, 4, 1], [0, 0, 0])], 0, 16, False)}
+materialBlock = MaterialSolidBasic(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio)
+for (name, (blocks, nWarned, nElements, spurious)) in meshes.items():
+    fem = Hex20Mesh(blocks)
+    count = warnings.counts.get(warningEvent, 0)
+    [M, K] = fem.ComputeMassAndStiffnessMatrices(materialBlock)
+    warned = warnings.counts.get(warningEvent, 0) - count
+    message = warnings.GetRecords()[-1]['message'] if warned else ''
+    zeroModes = ZeroModes(K.toarray())
+    exu.Print('HEX20, ' + name + ':', zeroModes, 'zero-energy modes,', warned, 'warning:', message[:30])
+    Check(warned == (1 if nWarned else 0) and message.startswith(str(nWarned) + ' of the ' + str(nElements) + ' Hex20' if nWarned else ''),
+          'HEX20, ' + name + ': the warning ' + str(warned) + ', ' + message)
+    Check((zeroModes > 6) == spurious, 'HEX20, ' + name + ': ' + str(zeroModes) + ' zero-energy modes')
+    if spurious: #no warning and no spurious modes with the full rule
+        [M, K] = fem.ComputeMassAndStiffnessMatrices(materialBlock, enforceFullIntegration=True)
+        Check(warnings.counts.get(warningEvent, 0) - count == 1 and ZeroModes(K.toarray()) == 6,
+              'HEX20 with enforceFullIntegration, ' + name)
+exu.config.suppressWarnings = suppressWarnings
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #refused at Assemble: enforceFullIntegration together with numberOfIntegrationPoints

@@ -14,7 +14,7 @@
 import exudyn as exu
 import exudyn.itemInterface as eii
 import numpy as np
-from .mesh import _SolidElementsSurface
+from .mesh import _SolidElementsSurface, _solidElementFaces, _FaceCorners
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
@@ -47,7 +47,10 @@ def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, c
     MaterialSolidUser, one NodeGenericData per tetrahedron for the history, as dataNodeNumbers; with initialTemperature
     the heat equation of the tetrahedra, a NodeGenericODE1 of the temperatures of their mesh nodes as
     temperatureNodeNumber; the history, the heat equation and the parameters per element or node of ObjectSolidFEM
-    (initialStress, temperature, convectionFaces, ...) are refused for a mesh with other types
+    (initialStress, temperature, convectionFaces, ...) are refused for a mesh with other types; Hex20 elements with
+    their default reduced rule that have a neighbour across a face in fewer than two of their three directions - a
+    single element, a row of elements one element thick in two directions - give a warning, as the rule has spurious
+    zero-energy modes there, which enforceFullIntegration=True avoids
 
     Args:
         mbs: the system to which the nodes and the object are added
@@ -103,6 +106,8 @@ def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, c
                for elementType in ['Tet4', 'Tet10'] if elementType in byType]
     if len(others) == 0:
         return [objects[0] if len(objects) == 1 else objects, list(nodeNumbers)]
+    if 'Hex20' in byType and not elementParameters.get('enforceFullIntegration', False):
+        _WarnHex20InRows(fem, byType['Hex20'][1])
     numbers = np.concatenate([byType[elementType][0] for elementType in others])
     elements = [row for elementType in others for row in byType[elementType][1]]
     for k in np.argsort(numbers, kind='stable'):
@@ -111,6 +116,32 @@ def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, c
                                                             visualization=eii.VObjectSolidElement(color=list(color)),
                                                             **elementParameters)))
     return [objects, list(nodeNumbers)]
+
+#the criterion counted against the zero-energy modes of the stiffness, see docs/dev/design/solidElements.md (#3992)
+def _WarnHex20InRows(fem, elements):
+    """warn about the Hex20 elements of CreateSolidFEM with the reduced rule that have a neighbour across a face in
+    fewer than two of their three local directions - a single element, a row of elements one element thick in two
+    directions: the 2 x 2 x 2 points leave spurious zero-energy modes there; the neighbours are those in the whole
+    mesh, also of other element sets"""
+    shared = {} #the sorted corners of each quadrilateral face of the mesh: the number of elements with the face
+    for (elementType, (numbers, typeElements)) in fem.GetSolidElementsByType().items():
+        for face in _solidElementFaces[elementType]:
+            corners = _FaceCorners(face)
+            if len(corners) == 4:
+                for row in np.sort(typeElements[:, corners], axis=1):
+                    key = tuple(row)
+                    shared[key] = shared.get(key, 0) + 1
+    hasNeighbour = np.array([[shared[tuple(row)] > 1 for row in np.sort(elements[:, _FaceCorners(face)], axis=1)]
+                             for face in _solidElementFaces['Hex20']]).T #per element and face
+    directions = ((hasNeighbour[:, 0] | hasNeighbour[:, 1]).astype(int) + (hasNeighbour[:, 2] | hasNeighbour[:, 4])
+                  + (hasNeighbour[:, 3] | hasNeighbour[:, 5])) #S1-S2, S3-S5 and S4-S6 are the opposite faces
+    count = int(np.sum(directions < 2))
+    if count:
+        exu.diagnostics.Warn('FEM.hex20SpuriousModes', str(count) + ' of the ' + str(len(elements)) + ' Hex20 elements '
+                             'have a neighbour across a face in fewer than two of their three directions, as a single '
+                             'element or a row of elements one element thick in two directions: the reduced rule of '
+                             '2 x 2 x 2 points, the default of Hex20, leaves spurious zero-energy modes there; set '
+                             'enforceFullIntegration=True for the full rule of 3 x 3 x 3 points')
 
 def _CreateSolidFEMtetrahedra(mbs, fem, elements, materialNumber, nodeNumbers, color, initialTemperature, parameters):
     """the ObjectSolidFEM of the tetrahedra elements of one type of CreateSolidFEM; returns its object number"""

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.223.dev1
+- Exudyn version = 1.14.224.dev1
 - last change = 2026-12-09
 - Number of issues = 3998
-- Number of resolved issues = 3976 (223 in current version)
+- Number of resolved issues = 3977 (224 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12618,9 +12618,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-09
 - `CHANGE` `LOW EFF` `raised by: Claude-JG` The ...NGsolve functions of FEMmodel and the argument excludeRigidBodyMotion deprecated (#3993)
   - description: ComputeEigenmodesNGsolve, ComputeHurtyCraigBamptonModesNGsolve and ComputePostProcessingModesNGsolve forward to backend='ngsolve' of the common functions and are deprecated, kept as wrappers of FEMinterface as the FEM redesign decided; the examples use the backend, one test keeps the old calls; excludeRigidBodyMotion of ComputeHurtyCraigBamptonModes is deprecated in favour of frame (HCBframe).
-  - date raised: 2026-12-09
-- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` Warning for Hex20 elements with reduced integration in a row one element thick in two directions (#3992)
-  - description: ObjectSolidElement Hex20 with the reduced 2x2x2 rule (C3D20R, the default as Abaqus recommends) has spurious zero-energy modes as a single element and in a row of elements that is one element thick in two directions, e.g. a beam modelled by one layer; the FEM functions that create the elements detect such elements and warn, naming enforceFullIntegration=True.
   - date raised: 2026-12-09
 - `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` One helper for the thread limits of the parallel child processes of the test runners (#3927)
   - description: RunModelsInParallel sets OMP, OPENBLAS and MKL threads to 1 by hand (\#3497), while the examples use ParallelProcessEnvironment, which divides the cores among the processes and covers NGsolve too (\#3019); one helper for both. Found by the cleanup review of group RG2.

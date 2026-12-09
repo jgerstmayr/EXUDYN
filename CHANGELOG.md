@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 222 | 1.14.223 |
+| 1.14 | Parker | 223 | 1.14.224 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.224** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Warning for Hex20 elements with reduced integration in a row one element thick in two directions (#3992)
+  - description: ObjectSolidElement Hex20 with the reduced 2x2x2 rule (C3D20R, the default as Abaqus recommends) has spurious zero-energy modes as a single element and in a row of elements that is one element thick in two directions, e.g. a beam modelled by one layer; the FEM functions that create the elements detect such elements and warn, naming enforceFullIntegration=True.
+  - **notes:** CreateSolidFEM and FEMmodel.ComputeMassAndStiffnessMatrices warn about Hex20 elements with the default reduced rule that form a single element or a row one element thick in two directions, where the rule has spurious zero-energy modes, and recommend enforceFullIntegration=True.
+  - date resolved: **2026-12-09 21:36**, date raised: 2026-12-09
 - **1.14.223** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Convergence warnings also for LoadDistributed with a centrifugal field and LoadMassProportional on floating-frame bodies (#3991)
   - description: simulationSettings.convergenceWarnings: the solvers also warn at the start when a LoadDistributed with a centrifugal field, or a LoadMassProportional on ObjectFFRF or ObjectFFRFreducedOrder whose mass load is not constant, is not differentiated by the Newton iteration (computeLoadsJacobian); the same mechanism as for the follower pressure.
   - **notes:** The static solver and the implicit time integrators warn at their start also about a LoadDistributed with the Centrifugal field while they do not compute the Jacobian of the loads.

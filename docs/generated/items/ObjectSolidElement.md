@@ -23,7 +23,7 @@ The parameters of the item; in a dictionary, its type is 'SolidElement':
 | **nodeNumbers** | ArrayNodeIndex |  | [] | the NodePoint node numbers in the node order of Abaqus; their number gives the element type: 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5) |
 | **materialNumber** | MaterialIndex |  | invalid (-1) | the material item, with a solid law and without a history; its density, solid law and damping are used |
 | **numberOfIntegrationPoints** | UInt |  | 0 | the points of the integration of the forces: 0 the default rule of the type, or its full rule with enforceFullIntegration; or one of the numbers of the type: 8 ($2 \times 2 \times 2$) or 27 ($3 \times 3 \times 3$) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15 |
-| **enforceFullIntegration** | Bool |  | False | False: the forces with the default rule of the type, the reduced rule $2 \times 2 \times 2$ of Hex20 (C3D20R) and the full rule of the other types; True: with the full rule of every type, $3 \times 3 \times 3$ points of Hex20 (C3D20) - refused together with a numberOfIntegrationPoints other than 0 |
+| **enforceFullIntegration** | Bool |  | False | False: the forces with the default rule of the type, the reduced rule $2 \times 2 \times 2$ of Hex20 (C3D20R) and the full rule of the other types; True: with the full rule of every type, $3 \times 3 \times 3$ points of Hex20 (C3D20) - refused together with a numberOfIntegrationPoints other than 0; a single Hex20 element or one row of them needs True, the reduced rule has spurious zero-energy modes there |
 | **lumpedMass** | Bool |  | False | True: a diagonal mass matrix, the diagonal of the consistent one scaled to the mass of the element, for explicit integration; False: the consistent mass matrix |
 | **linearKinematics** | Bool |  | False | True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element |
 | **meanDilatation** | Bool |  | False | True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics |
@@ -167,7 +167,8 @@ element does not have.
 - The reduced rules have zero-energy modes besides the rigid body modes as a single element: six of Hex20, one of
 Wedge6, three of Wedge15. Hex20 with its default rule keeps three to five of them in a row of elements, one
 element in two of the directions, and none in a mesh of at least two elements in two directions; a single
-Hex20 or a row of them needs `enforceFullIntegration`. Wedge6 with the reduced rule (`numberOfIntegrationPoints`
+Hex20 or a row of them needs `enforceFullIntegration`, and `CreateSolidFEM` warns about the Hex20 elements with a
+neighbour across a face in fewer than two of their three directions. Wedge6 with the reduced rule (`numberOfIntegrationPoints`
 = 2) is softer in bending than with the full rule, which locks as Hex8.
 - A material with a history - `LawPlasticityJ2`, `LawViscoelasticMaxwell`, a `MaterialSolidUser` with
 numberOfHistoryVariables - is available for the tetrahedra (`ObjectSolidTetrahedron`, `ObjectSolidFEM`) only.

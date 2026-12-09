@@ -705,6 +705,12 @@ The development versions after 1.14.6, which lead to 1.15.
   (`timeIntegration.computeLoadsJacobian = 0`, the default), saying what to set;
   `simulationSettings.convergenceWarnings = False` switches these warnings off ({ref}`sec-solver-convergencewarnings`,
   [convergenceWarningsTest.py](../../python/TestModels/convergenceWarningsTest.py)).
+- **Hex20 elements with spurious modes** (#3992): `CreateSolidFEM` and `FEMmodel.ComputeMassAndStiffnessMatrices` warn
+  (`FEM.hex20SpuriousModes`) about the Hex20 elements with the default reduced rule of 2 x 2 x 2 points that have a
+  neighbour across a face in fewer than two of their three directions - a single element, a row of elements one element
+  thick in two directions -, where the rule leaves spurious zero-energy modes, and recommend
+  `enforceFullIntegration=True`
+  ([solidElementReducedIntegrationTest.py](../../python/TestModels/solidElementReducedIntegrationTest.py)).
 - **A restitution coefficient of zero** with the impact model `GonthierCarvalhoMartins` (in
   `ObjectConnectorCoordinateSpringDamperExt` and the contact items) is refused at `Assemble` also with
   `exu.special.exceptions.parameterRangeChecks=False`; the damping divides by it (#3898).
