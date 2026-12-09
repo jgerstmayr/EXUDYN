@@ -1612,7 +1612,7 @@ solidElements.md section 4: plasticity, Maxwell history and the history output r
 
 #### **CLOSED_RG15.8.8** The FEMmodel functions per type and the meshes of several types (decision 1)
 
-#3984. Done 2026-12-09 (first part): element numbers of the mesh over all blocks and types, GetSolidElementsByType, GetSolidElements and GetSolidElementFaces per type, CreateSolidFEM with an ObjectSolidElement per element of the other types, ComputeMassAndStiffnessMatrices (enforceFullIntegration) and ComputePostProcessingModes for meshes of several types, the surface sets of the generators for every type; GetEmbeddedPoint and TieSurfaces left as RG15.8.8.1, RG15.8.8.2. [log](exudynRevisionLog1.15.md#rg15-8-8)
+#3984. Done 2026-12-09: element numbers of the mesh over all blocks and types, GetSolidElementsByType, GetSolidElements and GetSolidElementFaces per type, CreateSolidFEM with an ObjectSolidElement per element of the other types, ComputeMassAndStiffnessMatrices (enforceFullIntegration) and ComputePostProcessingModes for meshes of several types, the surface sets of the generators for every type; GetEmbeddedPoint and TieSurfaces left as RG15.8.13, RG15.8.14. [log](exudynRevisionLog1.15.md#rg15-8-8)
 
 #3984. solidElements.md section 5: GetSolidElements, GetSolidElementFaces, TieSurfaces with quad faces, GetEmbeddedPoint, CreateSolidFEM, ComputeMassAndStiffnessMatrices, ComputePostProcessingModes, the surface sets of the generators. By decision 1, CreateSolidFEM adds an ObjectSolidElement per element of the other types (and an ObjectSolidFEM for the tetrahedra), so that the matrices and the modes come from ComputeLinearizedSystem as today. L.
 

@@ -4172,8 +4172,8 @@ Done:
   numpy-sensitive solidElement tests of SerialTests() off by 2e-13 to 4e-12 as in step RG15.8.12 (numpy 2.4.6 /
   OpenBLAS 0.3.31 of venvP311 against 2.5.5 / 0.3.34 of the reference environments, which reproduce them exactly);
   checkAll only the known solver.py order; pytest not installed in venvP311.
-- Open, proposed as sub-steps: RG15.8.8.1 - `GetEmbeddedPoint` for Hex8, Hex20, Wedge6, Wedge15, Pyramid5 (the shape
-  functions of `SolidShapeFunctions.h` bound in `exudyn.cUtilities`, a Newton inverse map); RG15.8.8.2 -
+- Open, the steps RG15.8.13 - `GetEmbeddedPoint` for Hex8, Hex20, Wedge6, Wedge15, Pyramid5 (the shape
+  functions of `SolidShapeFunctions.h` bound in `exudyn.cUtilities`, a Newton inverse map); RG15.8.14 -
   `TieSurfaces` with quad master faces (Quad4, Quad8 shape functions, Newton inverse map on the face).
 
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
