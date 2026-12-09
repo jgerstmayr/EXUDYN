@@ -1,0 +1,11 @@
+{
+  "number": 4001,
+  "title": "NGsolve-free sister examples of the CMS tutorials",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXAMPLE",
+  "effort": "LOW",
+  "description": "NGsolveCMStutorial.py and CMSexampleCourse.py each get a sister without NGsolve, from CreateBlockMesh, the structured generators or an imported mesh, with ComputeMassAndStiffnessMatrices and the same modes.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07"
+}

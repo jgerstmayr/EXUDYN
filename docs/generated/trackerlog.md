@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.227.dev1
 - last change = 2026-12-09
-- Number of issues = 4001
+- Number of issues = 4002
 - Number of resolved issues = 3980 (227 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXAMPLE` `LOW EFF` `raised by: Claude-JG` NGsolve-free sister examples of the CMS tutorials (#4001)
+  - description: NGsolveCMStutorial.py and CMSexampleCourse.py each get a sister without NGsolve, from CreateBlockMesh, the structured generators or an imported mesh, with ComputeMassAndStiffnessMatrices and the same modes.
+  - date raised: 2026-12-09
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Structured meshes of cylinders, tubes and axisymmetric rotors from an axis-parallel contour (#4000)
   - description: FEMmodel mesh generators for a cylinder and a tube, and for an axisymmetric rotor of shafts and disks given by an axis-parallel contour (radius over the axis, steps for shoulders and disks, an inner radius for hollow shafts), in hexahedra (Hex8, Hex20) and wedges at the axis, or tetrahedra; with node sets of the faces and the bearing seats; for the rotordynamics tests and the FFRF rotors.
   - date raised: 2026-12-09
