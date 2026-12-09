@@ -4,8 +4,8 @@ The package of the analysis methods of a model: its scope against its neighbours
 conventions of its functions, what it reuses from the solvers, and the decisions behind them. What each function
 does and returns is in its docstring (the generated pages `analysis.*.md`) and in the chapter *System, Solvers and
 Analysis* of the manual ([solver.md](../../manual/solver.md)); the methods of `analysis.nonlinear` are in
-[nonlinearDynamicsTools.md](../design/nonlinearDynamicsTools.md). What is not built is in
-[analysisMethods.md](../design/analysisMethods.md).
+the design note `docs/dev/design/nonlinearDynamicsTools.md`. What is not built is in
+`docs/dev/design/analysisMethods.md`.
 
 ## 1. Scope
 
