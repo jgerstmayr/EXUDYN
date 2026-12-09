@@ -1,0 +1,15 @@
+{
+  "number": 3989,
+  "title": "FEMmodel.GetEmbeddedPoint for the hexahedra, wedges and pyramids",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The shape functions of SolidShapeFunctions.h bound in cUtilities and a Newton inverse map, so that GetEmbeddedPoint works in meshes of all seven element types; left over from RG15.8.8.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 21:32",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel.GetEmbeddedPoint finds points in meshes of every solid element type (Hex8, Hex20, Wedge6, Wedge15, Pyramid5 besides the tetrahedra), also of several types, by the new exudyn.cUtilities.SolidShapeFunctions and the Newton inverse map SolidLocalPosition.",
+  "resolvedInVersion": "1.14.221"
+}

@@ -131,7 +131,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (6 open sub-steps)
-  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (4 open sub-steps)
+  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (3 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
@@ -160,7 +160,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 6 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 14 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 13 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1666,7 +1666,9 @@ Done 2026-12-08: FEMredesign.md S7 (elementNodes padded with -1 and elementTypes
 
 #3982. Maintainer 2026-12-09: no common rule fits all types; enforceFullIntegration=True switches every type to its full rule.
 
-#### **OPEN_RG15.8.13** GetEmbeddedPoint for the hexahedra, wedges and pyramids
+#### **CLOSED_RG15.8.13** GetEmbeddedPoint for the hexahedra, wedges and pyramids
+
+#3989. Done 2026-12-09: GetEmbeddedPoint for every type and mixed meshes, cUtilities.SolidShapeFunctions and SolidLocalPosition (Newton inverse map), femEmbeddedPointTypesTest.py. [log](exudynRevisionLog1.15.md#rg15-8-13)
 
 #3989. Left over from RG15.8.8: the shape functions of SolidShapeFunctions.h in cUtilities, a Newton inverse map.
 

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.220.dev1
+- Exudyn version = 1.14.221.dev1
 - last change = 2026-12-09
 - Number of issues = 3998
-- Number of resolved issues = 3973 (220 in current version)
+- Number of resolved issues = 3974 (221 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12627,9 +12627,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-09
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` TieSurfaces with quadrilateral master faces (#3990)
   - description: TieSurfaces ties slave nodes to master faces of 4 and 8 nodes of the hexahedra, wedges and pyramids; left over from RG15.8.8.
-  - date raised: 2026-12-09
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` FEMmodel.GetEmbeddedPoint for the hexahedra, wedges and pyramids (#3989)
-  - description: The shape functions of SolidShapeFunctions.h bound in cUtilities and a Newton inverse map, so that GetEmbeddedPoint works in meshes of all seven element types; left over from RG15.8.8.
   - date raised: 2026-12-09
 - `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` One helper for the thread limits of the parallel child processes of the test runners (#3927)
   - description: RunModelsInParallel sets OMP, OPENBLAS and MKL threads to 1 by hand (\#3497), while the examples use ParallelProcessEnvironment, which divides the cores among the processes and covers NGsolve too (\#3019); one helper for both. Found by the cleanup review of group RG2.

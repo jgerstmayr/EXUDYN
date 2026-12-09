@@ -617,8 +617,11 @@ node sets from geometrical operations, specifically (Note that these functions p
 - `GetNodesOnCircle`: returns all nodes lying on a circle defined by point, normal and radius, with certain tolerance
 
 A point inside the mesh, which moves with the deformed body, is `MarkerSuperElementPosition` with the nodes of the
-tetrahedron containing the point and the values of its shape functions there as weights; `GetEmbeddedPoint` returns
-them, for a sensor, a load or a joint inside a body ([femEmbeddedPointTest.py](../../python/TestModels/femEmbeddedPointTest.py)).
+element containing the point and the values of its shape functions there as weights; `GetEmbeddedPoint` returns
+them, for a sensor, a load or a joint inside a body, for every element type: the natural coordinates of the point
+come from the Newton inverse map of the element, `exudyn.cUtilities.SolidLocalPosition`, the weights from
+`exudyn.cUtilities.SolidShapeFunctions` ([femEmbeddedPointTest.py](../../python/TestModels/femEmbeddedPointTest.py),
+[femEmbeddedPointTypesTest.py](../../python/TestModels/femEmbeddedPointTypesTest.py)).
 
 In order to compute according weighting factors, surface elements need to exist, either importing them the finite element code, or by using the `FEMmodel` member `surface`.
 The surface of tetrahedral or hexahedral meshes, which follow a standard node numbering, can be computed using

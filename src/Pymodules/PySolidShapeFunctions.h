@@ -1,0 +1,140 @@
+/** ***********************************************************************************************
+* @brief		exudyn.cUtilities.SolidShapeFunctions and SolidLocalPosition: the shape functions of the solid
+*				elements (Solids/SolidShapeFunctions.h) for Python, and their inverse map, the natural coordinates of a
+*				point in an element
+* @details		Details:
+*				- stateless: the node positions in, the natural coordinates out; no MainSystem
+*				- bound in definitions/pybindCUtilities.py; FEMmodel.GetEmbeddedPoint calls them
+*
+* @author		Gerstmayr Johannes
+* @date			2026-12-09
+*
+* @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
+*
+************************************************************************************************ */
+#ifndef PYSOLIDSHAPEFUNCTIONS__H
+#define PYSOLIDSHAPEFUNCTIONS__H
+
+#include "Pymodules/PyCUtilities.h"
+#include "Solids/SolidShapeFunctions.h"
+
+namespace PyCUtilities {
+
+	//! the number of nodes of an element type, or raises
+	inline void CheckElementNodes(Index nNodes, const char* where)
+	{
+		if (Solids::TypeIndex(nNodes) < 0)
+		{
+			PyError(STDstring(where) + ": an element has 4 (Tet4), 5 (Pyramid5), 6 (Wedge6), 8 (Hex8), 10 (Tet10), 15 (Wedge15) or 20 (Hex20) nodes, not "
+				+ EXUstd::ToString(nNodes), PyErrorType::valueError);
+		}
+	}
+
+	//! the node positions of one element (n x 3) or of several elements of the same type (m x n x 3); returns m, n and
+	//! whether one element was given
+	inline ArrayReal NodePositionsOfElements(const py::object& nodePositions, Index& m, Index& n, bool& single, const char* where)
+	{
+		ArrayReal X = ToArray(nodePositions, where, "nodePositions");
+		single = (X.ndim() == 2);
+		if ((X.ndim() != 2 && X.ndim() != 3) || X.shape(X.ndim() - 1) != 3)
+		{
+			PyError(STDstring(where) + ": nodePositions must have the shape (nodes, 3) or (elements, nodes, 3); received shape " + ShapeString(X),
+				PyErrorType::valueError);
+		}
+		m = single ? 1 : (Index)X.shape(0);
+		n = (Index)X.shape(X.ndim() - 2);
+		return X;
+	}
+
+	//! the shape functions N (n,) and their derivatives dN/d(xi, eta, zeta) (n, 3) of an element of n nodes at its natural
+	//! coordinates localPosition
+	inline py::tuple SolidShapeFunctions(Index numberOfNodes, const py::object& localPosition)
+	{
+		const char* where = "SolidShapeFunctions";
+		CheckElementNodes(numberOfNodes, where);
+		const Vector3D p = GetVector<3>(localPosition, where, "localPosition");
+		Real N[Solids::typeMaxNodes], dN[Solids::typeMaxNodes][3];
+		Solids::ShapeFunctions(numberOfNodes, p, N, dN);
+		py::array_t<Real> resultN(numberOfNodes, N);
+		py::array_t<Real> resultdN(std::vector<py::ssize_t>({ (py::ssize_t)numberOfNodes, (py::ssize_t)3 }), &dN[0][0]);
+		return py::make_tuple(resultN, resultdN);
+	}
+
+	//! the largest distance of the nodes X (n x 3) from the first one, the length scale of the tolerances
+	inline Real ElementSize(const Real* X, Index n)
+	{
+		Real size = 0.;
+		for (Index i = 1; i < n; i++)
+		{
+			Vector3D d({ X[3 * i] - X[0], X[3 * i + 1] - X[1], X[3 * i + 2] - X[2] });
+			size = EXUstd::Maximum(size, d.GetL2Norm());
+		}
+		return size;
+	}
+
+	//! the natural coordinates p of point in the element of the n nodes X (n x 3), by Newton from the centroid of the
+	//! element; the coordinates relative to the first node, so that the rounding is that of the element size; once the
+	//! residual is below tolerance times the size of the element one more step, which brings it to the rounding; returns
+	//! the iterations, -1 if the residual is not below the tolerance in maxIterations or the Jacobian is singular before
+	inline Index LocalPositionOfPoint(const Real* X, Index n, const Vector3D& point, Real tolerance, Index maxIterations, Vector3D& p)
+	{
+		const Real size = ElementSize(X, n);
+		const Vector3D x0({ X[0], X[1], X[2] });
+		const Vector3D target = point - x0;
+		p = Solids::LocalCentroid(n);
+		Real N[Solids::typeMaxNodes], dN[Solids::typeMaxNodes][3];
+		bool converged = false;
+		for (Index iteration = 0; iteration <= maxIterations; iteration++)
+		{
+			Solids::ShapeFunctions(n, p, N, dN);
+			Vector3D r = -target;
+			Vector3D J[3] = { Vector3D(0.), Vector3D(0.), Vector3D(0.) }; //the columns dx/dxi, dx/deta, dx/dzeta
+			for (Index i = 0; i < n; i++)
+			{
+				const Vector3D Xi({ X[3 * i] - x0[0], X[3 * i + 1] - x0[1], X[3 * i + 2] - x0[2] });
+				r += N[i] * Xi;
+				for (Index d = 0; d < 3; d++) { J[d] += dN[i][d] * Xi; }
+			}
+			if (converged) { return iteration; }
+			converged = (r.GetL2Norm() <= tolerance * size);
+			if (iteration == maxIterations) { return converged ? iteration : -1; }
+			//J dp = r by Cramer's rule, the rows of the inverse the cross products of the columns
+			const Vector3D c0 = J[1].CrossProduct(J[2]), c1 = J[2].CrossProduct(J[0]), c2 = J[0].CrossProduct(J[1]);
+			const Real det = J[0] * c0;
+			if (std::fabs(det) <= 1e-14 * size * size * size) { return converged ? iteration : -1; } //e.g. at the apex of a pyramid
+			p -= (1. / det) * Vector3D({ c0 * r, c1 * r, c2 * r });
+			if (p.GetL2Norm() > 1e3) { return -1; } //far outside, diverging
+		}
+		return -1;
+	}
+
+	//! the natural coordinates of a point in elements of one type: the local positions (m x 3), their depths (m) and the
+	//! Newton iterations (m), or for nodePositions of one element a tuple (localPosition, depth, iterations)
+	inline py::tuple SolidLocalPosition(const py::object& nodePositions, const py::object& point, Real tolerance, Index maxIterations)
+	{
+		const char* where = "SolidLocalPosition";
+		Index m, n;
+		bool single;
+		ArrayReal X = NodePositionsOfElements(nodePositions, m, n, single, where);
+		CheckElementNodes(n, where);
+		const Vector3D x = GetVector<3>(point, where, "point");
+		py::array_t<Real> local(std::vector<py::ssize_t>({ (py::ssize_t)m, (py::ssize_t)3 }));
+		py::array_t<Real> depth(m);
+		py::array_t<Index> iterations(m);
+		for (Index e = 0; e < m; e++)
+		{
+			Vector3D p;
+			iterations.mutable_data()[e] = LocalPositionOfPoint(X.data() + 3 * n * e, n, x, tolerance, maxIterations, p);
+			for (Index d = 0; d < 3; d++) { local.mutable_data()[3 * e + d] = p[d]; }
+			depth.mutable_data()[e] = Solids::LocalDepth(n, p);
+		}
+		if (single)
+		{
+			return py::make_tuple(py::array_t<Real>(3, local.data()), depth.data()[0], iterations.data()[0]);
+		}
+		return py::make_tuple(local, depth, iterations);
+	}
+
+} //namespace PyCUtilities
+
+#endif

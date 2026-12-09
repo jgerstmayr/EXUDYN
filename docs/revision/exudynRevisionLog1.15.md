@@ -4440,6 +4440,39 @@ python/testing: 5 failures, all of a missing optional package (ngsolve: FEMmater
 NGsolveTetrahedraImportTest; h5py: robotFromURDFdataTest, urdfRobotHDF5Test); checkAll: only the known solver.py
 __all__ order. Commit 543287eaf on rg15-7-13-meshtools.
 
+### RG15.8.13 — GetEmbeddedPoint for the hexahedra, wedges and pyramids (2026-12-09, #3989)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `FEMmodel.GetEmbeddedPoint` takes every element type and meshes of several types
+  (`GetSolidElementsByType`), the tetrahedra included on the same path. The shape functions of
+  `src/Solids/SolidShapeFunctions.h` are bound as `exudyn.cUtilities.SolidShapeFunctions(numberOfNodes, localPosition)`
+  -> (N, dN), the inverse map as `exudyn.cUtilities.SolidLocalPosition(nodePositions, point, tolerance=1e-13,
+  maxIterations=30)` (new header `src/Pymodules/PySolidShapeFunctions.h`): Newton from the centroid of the element
+  (`LocalCentroid`), in coordinates relative to the first node (rounding of the element size, not of the position),
+  converged when |x(xi) - point| <= tolerance times the element size, then one more step to the rounding; -1 for a
+  singular Jacobian or no convergence; nodePositions n x 3 (one element, scalars back) or m x n x 3 (the candidates
+  at once, arrays back). Returns also the depth of the point, new `Solids::LocalDepth(nNodes, p)`: the smallest
+  distance from the faces of the reference element in barycentric coordinates and in [-1,1] halved, of the pyramid
+  the side distances scaled by (1 - c)/2 (zero at the apex, where a and b are arbitrary); negative outside.
+- GetEmbeddedPoint: candidates by the bounding boxes of all nodes of the elements (curved quadratic elements
+  included), per type one call of SolidLocalPosition, the deepest element with depth >= -tolerance; the error names
+  the elements where the inverse map did not converge. Returns 'element' (the number of GetSolidElementsByType, the
+  row of GetSolidElements for one type, as before), new 'elementType', 'naturalCoordinates' of the type. The Python
+  `_Tet10Shape` and the Tet10 Newton of mesh.py are gone (the shape functions live once, in C++).
+- Test femEmbeddedPointTypesTest.py (0.60 s in the suite): (1) blocks of all seven types with inner nodes moved by up
+  to 8 % of the cell (quadratic ones curved): 12 points per type at random natural coordinates found in their element,
+  natural coordinates to 2.3e-15, the weighted nodes to 2.8e-16; a point at an inner node gets the weight 1, also at
+  the apex of the pyramids; a point outside raises; (2) Hex8, Wedge6 and Pyramid5 blocks merged: the type found;
+  (3) SolidLocalPosition outside (negative depth) and of two elements; (4) a Hex20 cantilever (8x2x2) as
+  ObjectGenericODE2 with four embedded MarkerSuperElementPosition sensors: deflection over end deflection against
+  the bending line within 0.7 %. Result: 1.6001106031236039 (sum of the four ratios, failed 0).
+- femEmbeddedPointTest.py: 1.5974730206665089 against the reference 1.597473020666507 (1.8e-15, the Tet10 weights
+  now from the C++ Newton; within the tolerance, reference kept).
+- Docs: definitions/pybindCUtilities.py (the two functions), cUtilities.py, the GetEmbeddedPoint docstring,
+  theoryModal.md, revisions.md (the ObjectSolidElement/FEMmodel entry, #3989), solidElements.md, internals/solidTetrahedra.md.
+- Gates in venvP311: build ok; regenerate clean after the commit; runTestSuite --parallel 543 of 546, the three
+  numpy-sensitive solidElement tests of SerialTests() as in RG15.8.8/RG15.8.12 (Hex20 4.3e-12, Wedge 2.3e-12,
+  ReducedIntegration 2.3e-13); pytest (now installed in venvP311) 5 failed: the same three solidElement tests, and two failures of Python 3.11 not of this step (test_graphicsRegression.testTheMostUsedSettings: `eval` in a dict comprehension does not see the local SC before Python 3.12; test_exceptions.test_theCauseKeepsTheTracebackIntoTheUserFunction: the cause has no __traceback__) - both fail in isolation as well; checkAll only the known solver.py order. Raytraced: the Hex20 cantilever with the embedded markers at the start and deflected (x40), looked at.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

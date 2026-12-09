@@ -673,7 +673,10 @@ The development versions after 1.14.6, which lead to 1.15.
   every type, the mesh generators the surface sets of their node sets for every type; `CreateSolidFEM` adds an
   `ObjectSolidElement` per element of the other types beside the `ObjectSolidFEM` of the tetrahedra, so that
   `ComputeMassAndStiffnessMatrices` and `ComputePostProcessingModes` take such meshes
-  ([femSolidElementTypesTest.py](../../python/TestModels/femSolidElementTypesTest.py)).
+  ([femSolidElementTypesTest.py](../../python/TestModels/femSolidElementTypesTest.py)). `GetEmbeddedPoint` finds a
+  point in the elements of every type (#3989), with the shape functions of the elements bound as
+  `exudyn.cUtilities.SolidShapeFunctions` and their Newton inverse map `SolidLocalPosition`, also in distorted and
+  curved elements ([femEmbeddedPointTypesTest.py](../../python/TestModels/femEmbeddedPointTypesTest.py)).
 - **`LoadSurfacePressure`** (#3976): a pressure on the faces of a `MarkerSuperElementSurface` of `ObjectSolidFEM` or
   `ObjectGenericODE2`, or of a `MarkerNodesSurface` of point nodes - the nodes of single `ObjectSolidTetrahedron` or
   `ObjectSolidElement` -, triangles of 3 or 6 nodes and quadrilaterals of 4 or 8 nodes, the faces of the hexahedra,

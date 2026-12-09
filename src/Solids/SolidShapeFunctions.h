@@ -202,6 +202,19 @@ namespace Solids
 		return Vector3D({ 0., 0., 0. });
 	}
 
+	//! the depth of natural coordinates p in the element of nNodes nodes: the smallest distance from the faces of the
+	//! reference element, in the barycentric coordinates and in the coordinates of [-1, 1] halved, so that it is at most
+	//! 1/4 (tetrahedra), 1/3 (wedges) or 1/2 (hexahedra, pyramids); of the pyramid the distances from the triangles
+	//! scaled by (1 - c)/2, which vanishes at the apex, where a and b are arbitrary; negative outside, zero on a face
+	inline Real LocalDepth(Index nNodes, const Vector3D& p)
+	{
+		if (nNodes == 4 || nNodes == 10) { return EXUstd::Minimum(EXUstd::Minimum(1. - p[0] - p[1] - p[2], p[0]), EXUstd::Minimum(p[1], p[2])); }
+		const Real depthZeta = 0.5 * (1. - std::fabs(p[2]));
+		if (nNodes == 6 || nNodes == 15) { return EXUstd::Minimum(EXUstd::Minimum(1. - p[0] - p[1], p[0]), EXUstd::Minimum(p[1], depthZeta)); }
+		const Real scale = (nNodes == 5) ? 0.5 * (1. - p[2]) : 1.;
+		return EXUstd::Minimum(EXUstd::Minimum(0.5 * scale * (1. - std::fabs(p[0])), 0.5 * scale * (1. - std::fabs(p[1]))), depthZeta);
+	}
+
 	//! the shape functions at the integration points of the forces, nPoints x nNodes, computed once per type and allowed
 	//! number of points; static tables, whose initialization is thread-safe
 	inline const Real* PointShapeFunctions(Index nNodes, Index nPoints)

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 219 | 1.14.220 |
+| 1.14 | Parker | 220 | 1.14.221 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.221** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.GetEmbeddedPoint for the hexahedra, wedges and pyramids (#3989)
+  - description: The shape functions of SolidShapeFunctions.h bound in cUtilities and a Newton inverse map, so that GetEmbeddedPoint works in meshes of all seven element types; left over from RG15.8.8.
+  - **notes:** FEMmodel.GetEmbeddedPoint finds points in meshes of every solid element type (Hex8, Hex20, Wedge6, Wedge15, Pyramid5 besides the tetrahedra), also of several types, by the new exudyn.cUtilities.SolidShapeFunctions and the Newton inverse map SolidLocalPosition.
+  - date resolved: **2026-12-09 21:32**, date raised: 2026-12-09
 - **1.14.220** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.ScaleGeometry for meshes in other units (#3997)
   - description: fem.ScaleGeometry(factor) scales the node positions of a mesh, e.g. from mm to m; the docstring says what is and what is not scaled.
   - **notes:** FEMmodel.ScaleGeometry scales the node positions of a mesh, e.g. from mm to m; meshes with mass or stiffness matrices need keepMatrices=True, as their units are converted by ScaleMassMatrix and ScaleStiffnessMatrix.
