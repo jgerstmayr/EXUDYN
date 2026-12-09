@@ -899,8 +899,9 @@ class SparseFactorization:
         parameters: dict {index: value} of PARDISO's iparm, written after the defaults: those of
             simulationSettings.linearSolver.pardiso (iparm[23] = 0, the one-level factorization) with the ordering
             of METIS, iparm[1] = 2, and iterative refinement only after perturbed pivots, iparm[7] = 0 (MKL refines
-            every solve twice by default, which makes a single solve three times slower); e.g. {1: 0} for the minimum
-            degree ordering
+            every solve twice by default, which makes a single solve three times slower), for type -2 the minimum degree
+            ordering, iparm[1] = 0, and the scaling and weighted matching, iparm[10] = iparm[12] = 1, without which
+            perturbed pivots spoiled the counts of the eigenvalues; e.g. {1: 0} for the minimum degree ordering
         numberOfThreads: the threads of MKL; 0: as MKL is set, which is all cores unless a solver of Exudyn set
             simulationSettings.linearSolver.numberOfThreads
 
@@ -918,11 +919,15 @@ class SparseFactorization:
         info = exudyn.special.solver.PardisoInfo()
         if not info['available']:
             raise ValueError('SparseFactorization: ' + info['message'])
+        matrixType = (2 if positiveDefinite else -2) if symmetric else 11
         allParameters = {1: 2, 7: 0} #the nested dissection of METIS; refinement only after perturbed pivots
+        if matrixType == -2:
+            #the minimum degree ordering, scaling and weighted matching: with METIS, PARDISO perturbed pivots of K - sigma M on one
+            #thread (pivoting only within its supernodes), and the counts of the eigenvalues were wrong
+            allParameters.update({1: 0, 10: 1, 12: 1})
         allParameters.update(parameters)
         self.symmetric = symmetric
         self.positiveDefinite = positiveDefinite
-        matrixType = (2 if positiveDefinite else -2) if symmetric else 11
         self._factorization = exudyn._compiledModule._PardisoFactorization(matrixType, allParameters, numberOfThreads)
         self.shape = (0, 0)
         self.Factorize(A)
