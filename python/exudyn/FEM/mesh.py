@@ -79,35 +79,142 @@ def _OrientationCorners(elementType):
     """the corners a, b, c, d of an element type with (b - a) x (c - a) . (d - a) > 0 for a positively oriented element"""
     return [0, 1, 3, 4] if elementType in ('Hex8', 'Hex20', 'Pyramid5') else [0, 1, 2, 3]
 
-def _SolidElementsSurface(elements):
-    """the faces of tetrahedra that belong to one element only, outward for positively oriented elements: 3 columns
-    for Tet4, 6 columns for Tet10 - the corners, then the mid nodes of the edges 0-1, 1-2 and 2-0 -, as the
-    triangleMesh of ObjectSolidFEM takes them
+#the reversed cycle of the corners of a face of _solidElementFaces, and of the mid nodes of their edges, per number of nodes
+_reversedFace = {3: [0, 2, 1], 4: [0, 3, 2, 1], 6: [0, 2, 1, 5, 4, 3], 8: [0, 3, 2, 1, 7, 6, 5, 4]}
+#the corner of a quadrilateral face of _solidElementFaces at which its two triangles for drawing start, if not its first
+#one: the top face of the hexahedra, whose triangles keep the diagonal they always had (also in the node weights)
+_quadSplitCorner = {('Hex8', 1): 3, ('Hex20', 1): 3}
 
-    Args:
-        elements: one element per row in the node order of Abaqus C3D4 or C3D10
+def _PositiveElements(elementType, elements, positions):
+    """True for the elements with (b - a) x (c - a) . (d - a) > 0 of their corners a, b, c, d of _OrientationCorners"""
+    corners = positions[elements[:, _OrientationCorners(elementType)]]
+    return np.einsum('ij,ij->i', np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]),
+                     corners[:, 3] - corners[:, 0]) > 0
+
+def _SolidFaceCounts(blocks):
+    """the number of elements that have each face of the elements of blocks [(elementType, elements)], elements the
+    rows of mesh node numbers: a list of one int array [element, face] per block, 1 for a face of the surface, 2 for a
+    face between two elements; the faces are counted by their sorted corners with one sort of all faces"""
+    keys = []
+    for (elementType, elements) in blocks:
+        for face in _solidElementFaces[elementType]:
+            corners = np.sort(elements[:, _FaceCorners(face)], axis=1)
+            if corners.shape[1] == 3: #-1 first: a triangle never has the corners of a quadrilateral
+                corners = np.hstack([np.full((len(elements), 1), -1, dtype=corners.dtype), corners])
+            keys.append(corners)
+    if len(keys) == 0:
+        return []
+    keys = np.vstack(keys)
+    order = np.lexsort(keys.T[::-1])
+    sortedKeys = keys[order]
+    newKey = np.ones(len(keys), dtype=bool)
+    newKey[1:] = np.any(sortedKeys[1:] != sortedKeys[:-1], axis=1)
+    group = np.cumsum(newKey) - 1
+    counts = np.empty(len(keys), dtype=int)
+    counts[order] = np.bincount(group)[group]
+    result = []
+    first = 0
+    for (elementType, elements) in blocks:
+        nFaces = len(_solidElementFaces[elementType])
+        result.append(counts[first:first + nFaces*len(elements)].reshape(nFaces, len(elements)).T)
+        first += nFaces*len(elements)
+    return result
+
+def _SolidMeshSurface(blocks, positions):
+    """the faces of the solid elements of blocks [(elementType, elements)] that belong to one element only, the
+    surface of the elements of all blocks together; their nodes as GetSolidElementFaceNodes gives them, outward
+    whatever the orientation of the elements: the corners counterclockwise seen from outside, then the mid nodes of the
+    face edges 0-1, 1-2, ...; an element that is not positively oriented counts as negatively oriented
 
     Returns:
-        a numpy array of the faces, one per row
+        a list per block of a dict {number of face nodes: (rows, faces, nodes)}: the element rows in the block, the
+        local faces of _solidElementFaces and the face nodes, one row per face in the order of the elements and of
+        their faces
     """
-    elements = np.array(elements, dtype=int)
-    faces = [(0, 2, 1), (0, 1, 3), (1, 2, 3), (2, 0, 3)] #outward for (p1-p0) x (p2-p0) . (p3-p0) > 0
-    midNode = {(0, 1): 4, (1, 2): 5, (0, 2): 6, (0, 3): 7, (1, 3): 8, (2, 3): 9}
-    count = {}
-    for element in elements:
-        for face in faces:
-            key = tuple(sorted(element[list(face)]))
-            count[key] = count.get(key, 0) + 1
-    surface = []
-    for element in elements:
-        for (a, b, c) in faces:
-            if count[tuple(sorted(element[[a, b, c]]))] != 1:
-                continue
-            row = [element[a], element[b], element[c]]
-            if elements.shape[1] == 10:
-                row += [element[midNode[tuple(sorted(edge))]] for edge in [(a, b), (b, c), (c, a)]]
-            surface.append(row)
-    return np.array(surface, dtype=int).reshape(-1, 6 if elements.shape[1] == 10 else 3)
+    result = []
+    for ((elementType, elements), counts) in zip(blocks, _SolidFaceCounts(blocks)):
+        table = _solidElementFaces[elementType]
+        negative = ~_PositiveElements(elementType, elements, positions)
+        faceSizes = {}
+        for (face, faceNodes) in enumerate(table):
+            faceSizes.setdefault(len(faceNodes), []).append(face)
+        surface = {}
+        for (size, faces) in faceSizes.items():
+            nodes = elements[:, np.array([table[face] for face in faces])] #element, face, node
+            nodes[negative] = nodes[negative][:, :, _reversedFace[size]]
+            isSurface = counts[:, faces] == 1
+            (rows, k) = np.nonzero(isSurface)
+            surface[size] = (rows, np.array(faces, dtype=int)[k], nodes[isSurface])
+        result.append(surface)
+    return result
+
+def _SurfaceTriangles(elementType, elements, surface):
+    """the triangles for drawing of the faces surface of one block of _SolidMeshSurface: (triangles, quadTriangles),
+    the triangular faces by their corners, and each quadrilateral as two triangles from its first corner (or that of
+    _quadSplitCorner), in the order of the faces"""
+    triangles = [np.zeros((0, 3), dtype=int)]
+    quads = [np.zeros((0, 4), dtype=int)]
+    for (size, (rows, faces, nodes)) in surface.items():
+        if size in (3, 6):
+            triangles.append(nodes[:, :3])
+            continue
+        corners = nodes[:, :4].copy()
+        for ((splitType, splitFace), corner) in _quadSplitCorner.items():
+            selected = np.nonzero(faces == splitFace)[0] if splitType == elementType else []
+            if len(selected):
+                first = elements[rows[selected], _solidElementFaces[elementType][splitFace][corner]]
+                start = np.argmax(corners[selected] == first[:, None], axis=1)
+                corners[selected] = np.take_along_axis(corners[selected], (start[:, None] + np.arange(4)) % 4, axis=1)
+        quads.append(corners)
+    quads = np.vstack(quads)
+    return (np.vstack(triangles), np.stack([quads[:, [0, 1, 2]], quads[:, [0, 2, 3]]], axis=1).reshape(-1, 3))
+
+def _SolidElementsSurface(elementType, elements, positions):
+    """the faces of the solid elements of one type that belong to one element only, outward, as the triangleMesh of
+    ObjectSolidFEM takes them: of tetrahedra 3 columns for Tet4, 6 columns for Tet10 - the corners, then the mid nodes of
+    the edges 0-1, 1-2 and 2-0 -; of the other types the triangles of the corners; one row per face"""
+    elements = np.asarray(elements, dtype=int).reshape(-1, _solidElementNodes[elementType])
+    surface = _SolidMeshSurface([(elementType, elements)], positions)[0]
+    if elementType == 'Tet10':
+        return surface[6][2]
+    return np.vstack(_SurfaceTriangles(elementType, elements, surface))
+
+def _SurfacePatches(numbers, faces, nodes, positions, featureAngle):
+    """the connected patches of surface faces: numbers, faces the [element, face] of each face, nodes its corners (-1
+    for the fourth of a triangle); two faces are connected over a shared edge, if their normals differ by no more than
+    featureAngle (None: always); a list of arrays of [element, face] rows, each sorted, ordered by their first row"""
+    order = np.lexsort((faces, numbers))
+    (numbers, faces, nodes) = (numbers[order], faces[order], nodes[order])
+    isQuad = nodes[:, 3] >= 0
+    cycle = np.where(isQuad[:, None], nodes, nodes[:, [0, 1, 2, 0]]) #a triangle with a repeated corner: a zero edge
+    edges = np.stack([cycle, np.roll(cycle, -1, axis=1)], axis=2).reshape(-1, 2) #4 edges per face
+    owner = np.repeat(np.arange(len(nodes)), 4)
+    valid = edges[:, 0] != edges[:, 1]
+    (edges, owner) = (np.sort(edges[valid], axis=1), owner[valid])
+    edgeOrder = np.lexsort((edges[:, 1], edges[:, 0]))
+    (edges, owner) = (edges[edgeOrder], owner[edgeOrder])
+    same = np.all(edges[1:] == edges[:-1], axis=1) #consecutive faces at the same edge
+    (i, j) = (owner[:-1][same], owner[1:][same])
+    if featureAngle is not None:
+        p = positions[cycle]
+        normals = np.cross(p[:, 2] - p[:, 0], p[:, 3] - p[:, 1]) #of a triangle (p2 - p0) x (p0 - p1)
+        normals /= np.linalg.norm(normals, axis=1)[:, None]
+        smooth = np.einsum('ij,ij->i', normals[i], normals[j]) >= cMath.cos(featureAngle)
+        (i, j) = (i[smooth], j[smooth])
+    #the connected components by the joining of labels to their smallest connected face
+    labels = np.arange(len(nodes))
+    while True:
+        lower = np.minimum(labels[i], labels[j])
+        newLabels = labels.copy()
+        np.minimum.at(newLabels, i, lower)
+        np.minimum.at(newLabels, j, lower)
+        newLabels = newLabels[newLabels] #pointer jumping
+        if np.array_equal(newLabels, labels):
+            break
+        labels = newLabels
+    rows = np.column_stack([numbers, faces])
+    byLabel = np.argsort(labels, kind='stable') #a label is the first face of its patch
+    return np.split(rows[byLabel], np.nonzero(np.diff(labels[byLabel]))[0] + 1) if len(rows) else []
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -319,105 +426,44 @@ class _MeshMixin:
                 trigList += self._NumpyArray2ListOfLists(surface['Trigs6'])
         return trigList
 
-    @staticmethod
-    def _OutwardFaces(elementType, elements, faceIndices, positions):
-        """the faces faceIndices of the elements as arrays of their nodes, faces[e, f], pointing outward: the lists point
-        inward of a positively oriented element, as Abaqus numbers C3D4, C3D10, C3D8, C3D20, C3D6, C3D15 and C3D5 (and outward
-        of a negatively oriented tetrahedron, as NETGEN orients them), so they are reversed for positive elements (#3528)"""
-        faces = elements[:, np.array(faceIndices)]
-        corners = positions[elements[:, [0, 1, 3, 4] if elementType in ('Hex8', 'Hex20', 'Pyramid5') else [0, 1, 2, 3]]]
-        positive = np.einsum('ij,ij->i', np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]),
-                             corners[:, 3] - corners[:, 0]) > 0
-        faces[positive] = faces[positive][:, :, [0, 2, 1] if faces.shape[2] == 3 else [0, 3, 2, 1]]
-        return faces
-
     def VolumeToSurfaceElements(self, verbose=False):
         """generate surface elements from volume elements
         stores the surface in self.surface
         for the element types 'Hex8', 'Hex20', 'Tet4', 'Tet10', 'Wedge6', 'Wedge15' and 'Pyramid5', in one or several element lists: a face is on the surface
-        if no other element has a face with its nodes; the triangles in the order of the elements and of their faces;
-        a surface of Tet10 elements also gets its 6-node triangles ('Trigs6', the faces with their mid nodes), which the FFRF
-        objects draw curved; a Hex20 face has no node on its diagonals and is drawn by its corners; the triangles point outward, whichever the orientation of the elements
+        if no other element has a face with its corners; the triangles in the order of the element lists, in a list of
+        the types in the order above, of the elements and of their faces, and then the quadrilaterals, each as two
+        triangles, in the same order; a surface of Tet10 elements also gets its 6-node triangles ('Trigs6', the faces with
+        their mid nodes), which the FFRF objects draw curved; a Hex20 face has no node on its diagonals and is drawn by
+        its corners; the triangles point outward, whichever the orientation of the elements; the faces of the surface as
+        rows [element, face] give GetSolidSurfaceFaces, their connected patches GetSolidSurfacePatches
         """
         if verbose: exu.Print("create surface from volume elements")
-#        self.elements = []              # [{'Name':'identifier', 'Tet4':[[n0,n1,n2,n3],...], 'Hex8':[[n0,...,n7],...],  },...]        #there may be several element sets
-#        self.surface = []               # [{'Name':'identifier', 'Trigs':[[n0,n1,n2],...], 'Quads':[[n0,...,n3],...],  },...]           #surface with faces
-        positions = self.GetNodePositionsAsArray()
-        hex8QuadIndices = [[0,1,2,3],[7,6,5,4],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]]
-        hex20QuadIndices = [[0,1,2,3],[7,6,5,4],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]] #without midnodes, works for now
-        tet4TrigIndices = [[0,1,2],[0,3,1],[1,3,2],[2,3,0]]
-        tet10TrigIndices = [[0,1,2],[0,3,1],[1,3,2],[2,3,0]]
-        #the mid nodes of the edges of a Tet10 (Abaqus C3D10): 4 on 0-1, 5 on 1-2, 6 on 2-0, 7 on 0-3, 8 on 1-3, 9 on 2-3 (#2709)
-        tet10EdgeMid = {(0,1):4, (1,2):5, (0,2):6, (0,3):7, (1,3):8, (2,3):9}
-
-        #the faces of a wedge (Abaqus C3D6, C3D15 by its corners) as S1 to S5: two triangles and three quads, inward
-        #for a positively oriented wedge as the faces of a hexahedron
-        wedgeTrigIndices = [[0,1,2],[3,5,4]]
-        wedgeQuadIndices = [[0,3,4,1],[1,4,5,2],[2,5,3,0]]
-        #the faces of a pyramid (Abaqus C3D5: the base, then the apex): the base and four triangles, inward
-        pyramidTrigIndices = [[0,4,1],[1,4,2],[2,4,3],[3,4,0]]
-        pyramidQuadIndices = [[0,1,2,3]]
         elementTypes = ['Hex8','Hex20','Tet4','Tet10','Wedge6','Wedge15','Pyramid5']
-
-        element2IndexList = {'Hex8': [hex8QuadIndices],
-                             'Hex20':[hex20QuadIndices],
-                             'Tet4': [tet4TrigIndices],
-                             'Tet10':[tet10TrigIndices],
-                             'Wedge6':[wedgeTrigIndices, wedgeQuadIndices],
-                             'Wedge15':[wedgeTrigIndices, wedgeQuadIndices],
-                             'Pyramid5':[pyramidTrigIndices, pyramidQuadIndices]}
-        surfaceListTrigs = []
-        surfaceListTrigs6 = [] #the 6-node triangles of the Tet10 faces, as long as all faces are Tet10 faces
-        allTrigs6 = True
-        surfaceListQuads = [] #list of surface quads, will be converted to trigs
-
-        #the faces of all elements as arrays of their nodes, per element list and type
-        elementFaces = [] #(elementType, elements, faces): faces[e, f] the nodes of face f of element e
-        for elementDict in self.elements:
-            for elementType in elementTypes:
-                if elementType in elementDict and len(elementDict[elementType]) != 0:
-                    elements = np.array(elementDict[elementType], dtype=int)
-                    for faceIndices in element2IndexList[elementType]:
-                        elementFaces += [(elementType, elements, self._OutwardFaces(elementType, elements, faceIndices, positions))]
-
-        #a face is on the surface if no other face has its nodes: the faces counted by their sorted nodes
-        faceCount = {}
-        for (elementType, elements, faces) in elementFaces:
-            for key in map(tuple, np.sort(faces.reshape(-1, faces.shape[2]), axis=1).tolist()):
-                faceCount[key] = faceCount.get(key, 0) + 1
-
-        for (elementType, elements, faces) in elementFaces:
+        blocks = [(elementType, np.asarray(elementDict[elementType], dtype=int).reshape(-1, _solidElementNodes[elementType]))
+                  for elementDict in self.elements for elementType in elementTypes
+                  if elementType in elementDict and len(elementDict[elementType]) != 0]
+        surfaces = _SolidMeshSurface(blocks, self.GetNodePositionsAsArray())
+        triangles = [np.zeros((0, 3), dtype=int)]
+        quadTriangles = [np.zeros((0, 3), dtype=int)]
+        for ((elementType, elements), surface) in zip(blocks, surfaces):
             if verbose: exu.Print("process", len(elements), elementType, "elements")
-            isSurface = np.array([faceCount[key] == 1 for key in
-                                  map(tuple, np.sort(faces.reshape(-1, faces.shape[2]), axis=1).tolist())]).reshape(faces.shape[:2])
-            for (e, f) in zip(*np.nonzero(isSurface)): #in the order of the elements and of their faces
-                actSurface = faces[e, f].tolist()
-                if len(actSurface) == 4:
-                    surfaceListQuads += [actSurface]
-                    allTrigs6 = False
-                else:
-                    surfaceListTrigs += [actSurface]
-                    if elementType == 'Tet10':
-                        element = elements[e]
-                        surface = [element.tolist().index(n) for n in actSurface] #the local corners of the face
-                        mids = [int(element[tet10EdgeMid[tuple(sorted((surface[a], surface[b])))]]) for (a, b) in [(0, 1), (1, 2), (2, 0)]]
-                        surfaceListTrigs6 += [actSurface + mids]
-                    else:
-                        allTrigs6 = False
+            (blockTriangles, blockQuadTriangles) = _SurfaceTriangles(elementType, elements, surface)
+            triangles.append(blockTriangles)
+            quadTriangles.append(blockQuadTriangles)
+        surfaceListTrigs = np.vstack(triangles + quadTriangles)
+        #the 6-node triangles if all faces are faces of Tet10
+        allTet10 = all(elementType == 'Tet10' or sum(len(rows) for (rows, faces, nodes) in surface.values()) == 0
+                       for ((elementType, elements), surface) in zip(blocks, surfaces))
+        surfaceListTrigs6 = (np.vstack([surface[6][2] for ((elementType, elements), surface) in zip(blocks, surfaces)
+                                        if elementType == 'Tet10']) if allTet10 and len(surfaceListTrigs) != 0 else None)
+        if verbose: exu.Print("surface quads:", sum(len(t) for t in quadTriangles)//2)
 
-        if verbose: exu.Print("surfaceListQuad length=",len(surfaceListQuads))
-        for quad in surfaceListQuads:
-            surfaceListTrigs += [[quad[0],quad[1],quad[2]]]
-            surfaceListTrigs += [[quad[0],quad[2],quad[3]]]
-
-        #exu.Print("surfaceListTrigs",surfaceListTrigs)
-        #find if surface exists:
         surfaceExists = False
         for surf in self.surface:
             if surf['Name'] == 'meshSurface':
                 surfaceExists = True
                 surf['Trigs'] = surfaceListTrigs
-                if allTrigs6 and len(surfaceListTrigs6) != 0:
+                if surfaceListTrigs6 is not None:
                     surf['Trigs6'] = surfaceListTrigs6
                 elif 'Trigs6' in surf:
                     del surf['Trigs6']
@@ -425,10 +471,65 @@ class _MeshMixin:
         #otherwise add new surface
         if not surfaceExists:
             self.surface += [{'Name':'meshSurface', 'Trigs':surfaceListTrigs}]
-            if allTrigs6 and len(surfaceListTrigs6) != 0:
+            if surfaceListTrigs6 is not None:
                 self.surface[-1]['Trigs6'] = surfaceListTrigs6
-        
+
         self._ConvertSurfaceLists2Numpy()
+
+    def GetSolidSurfaceFaces(self, elementSet=None):
+        """the faces of the solid elements that belong to one element only - the surface of the mesh, or of the element
+        set alone -, as rows [element, face] as GetSolidElementFaces gives them, for GetSolidElementFaceNodes, the surface
+        sets and convectionFaces of ObjectSolidFEM; for every element type and for meshes of several types
+
+        Args:
+            elementSet: None for the whole mesh, or the name or the index of an element set; then the faces between
+                an element of the set and one outside the set belong to the surface as well
+
+        Returns:
+            a numpy array of int with 2 columns, one row [element, face] per face, sorted
+        """
+        (numbers, faces, corners) = self._SolidSurface(elementSet)
+        return np.column_stack([numbers, faces])[np.lexsort((faces, numbers))].reshape(-1, 2)
+
+    def GetSolidSurfacePatches(self, elementSet=None, featureAngle=0.25*np.pi):
+        """the connected patches of the surface of GetSolidSurfaceFaces, as candidates for interfaces and surface sets,
+        e.g. a cylindrical bore, a plane face or the surface of each separate body: two faces of the surface are
+        connected if they share an edge and their outward normals differ by no more than featureAngle; with
+        featureAngle=None all faces that share an edge, such as the whole closed surface of a body
+
+        Args:
+            elementSet: as in GetSolidSurfaceFaces
+            featureAngle: the largest angle in radians between the normals of two connected faces, the faces of a
+                curved surface meshed by facets; an edge with a larger angle separates two patches; None: no limit
+
+        Returns:
+            a list of numpy arrays of int with 2 columns, one per patch, the rows [element, face] of its faces, sorted;
+            the patches in the order of their first row
+
+        Example:
+            patches = fem.GetSolidSurfacePatches()
+            points = fem.GetNodePositionsAsArray()
+            #the patch of the bore of radius 0.3 about the z-axis
+            bore = [faces for faces in patches if np.allclose(np.linalg.norm(points[np.unique(
+                    fem.GetSolidElementFaceNodes(faces))][:, :2], axis=1), 0.3)][0]
+            fem.AddSurfaceSet('bore', bore)
+        """
+        (numbers, faces, corners) = self._SolidSurface(elementSet)
+        return _SurfacePatches(numbers, faces, corners, self.GetNodePositionsAsArray(), featureAngle)
+
+    def _SolidSurface(self, elementSet):
+        """the faces of the surface of GetSolidSurfaceFaces: (numbers, faces, corners), the element numbers, the local
+        faces and the outward corners, -1 as the fourth of a triangle"""
+        byType = self.GetSolidElementsByType(elementSet)
+        blocks = [(elementType, elements) for (elementType, (numbers, elements)) in byType.items()]
+        (numbers, faces, corners) = ([np.zeros(0, dtype=int)], [np.zeros(0, dtype=int)], [np.zeros((0, 4), dtype=int)])
+        for ((elementType, (elementNumbers, elements)), surface) in zip(byType.items(),
+                                                                        _SolidMeshSurface(blocks, self.GetNodePositionsAsArray())):
+            for (size, (rows, blockFaces, nodes)) in surface.items():
+                numbers.append(elementNumbers[rows])
+                faces.append(blockFaces)
+                corners.append(nodes[:, :4] if size in (4, 8) else np.column_stack([nodes[:, :3], np.full(len(nodes), -1)]))
+        return (np.concatenate(numbers), np.concatenate(faces), np.vstack(corners))
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def _NumberOfAllElements(self):
@@ -883,8 +984,6 @@ class _MeshMixin:
                              '0..' + str(nElements - 1) + ' of GetSolidElementsByType and a face of its type')
         positions = self.GetNodePositionsAsArray()
         rows = [None] * len(faces)
-        #the reversed cycle of the corners, and of the mid nodes of their edges
-        reverse = {3: [0, 2, 1], 4: [0, 3, 2, 1], 6: [0, 2, 1, 5, 4, 3], 8: [0, 3, 2, 1, 7, 6, 5, 4]}
         for (elementType, (numbers, elements)) in byType.items():
             table = _solidElementFaces[elementType]
             position = np.full(nElements, -1)
@@ -898,7 +997,7 @@ class _MeshMixin:
                 corners = positions[nodes[_OrientationCorners(elementType)]]
                 row = nodes[table[face]]
                 if np.dot(np.cross(corners[1] - corners[0], corners[2] - corners[0]), corners[3] - corners[0]) < 0:
-                    row = row[reverse[len(row)]]
+                    row = row[_reversedFace[len(row)]]
                 rows[i] = row
         sizes = sorted(set(len(row) for row in rows))
         if nodesPerFace is not None:

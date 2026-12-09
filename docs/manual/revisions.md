@@ -476,6 +476,13 @@ The development versions after 1.14.6, which lead to 1.15.
   surface, the matrices block-diagonally) and `FEMmodel.MergeCoincidentNodes` joins the nodes at the same position,
   so that parts meshed separately with matching faces become one mesh
   ([femMergeMeshesTest.py](../../python/TestModels/femMergeMeshesTest.py)).
+- **Surface faces and patches** (#3999): `FEMmodel.GetSolidSurfaceFaces` gives the faces of the surface of a solid
+  mesh (or of an element set) as rows `[element, face]`, for every element type and for meshes of several types, and
+  `GetSolidSurfacePatches` its connected patches - faces sharing an edge whose normals differ by no more than
+  `featureAngle` -, the candidates for interfaces and surface sets, e.g. a cylindrical bore
+  ([femSurfacePatchesTest.py](../../python/TestModels/femSurfacePatchesTest.py)). `VolumeToSurfaceElements` and the
+  surface of `CreateSolidFEM` are one extraction, about 10 times faster: 0.02 s instead of 0.21 s for a mesh of 212k
+  coordinates; the triangles are the same.
 - **Unbalance response of rotors** (#3940): `exudyn.analysis.ComputeUnbalanceResponse` follows the periodic response
   of a rotor to its unbalances over the speed by harmonic balance, also with nonlinear bearings, through the fold
   points where the amplitude jumps; it returns the amplitudes and peaks of output channels, their stability and the

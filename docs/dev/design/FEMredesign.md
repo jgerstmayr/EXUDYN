@@ -334,6 +334,10 @@ weights = exudyn.cUtilities.SurfaceNodeWeights(positions, trigs, nodeList)   #in
   same mesh. Both are linear and take less than 5 % of the matrices. **No C++ needed:** L4 is the merge onto the
   code of `VolumeToSurfaceElements` (3-4 times faster than `_SolidElementsSurface`) plus the patches.
 
+Built 2026-12-09 (#3999): one numpy implementation `_SolidMeshSurface` in mesh.py for `VolumeToSurfaceElements`,
+`CreateSolidFEM` and the Hex20 warning, the triangles unchanged to the bit and 10-20 times faster; the patches as
+`GetSolidSurfacePatches(elementSet, featureAngle)`, the faces as `GetSolidSurfaceFaces`. No C++.
+
 ### L5. The data of the `FEMmodel`
 
 - `nodes` has exactly one `'Position'` set. This is documented and checked where the mesh is set, not in every

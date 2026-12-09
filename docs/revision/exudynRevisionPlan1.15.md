@@ -129,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (5 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (4 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (1 open sub-step)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
@@ -159,7 +159,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 10 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 9 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1605,7 +1605,9 @@ Maintainer 2026-12-08: the damping ratios are measured for the free body (hung o
 
 #3998. Left over from RG15.7.8 (FEMredesign.md L8, with RG5.9): SuperLU ends between 50k and 200k coordinates. M.
 
-#### **OPEN_RG15.7.23** One surface extraction of solid meshes, on VolumeToSurfaceElements, with the connected patches
+#### **CLOSED_RG15.7.23** One surface extraction of solid meshes, on VolumeToSurfaceElements, with the connected patches
+
+#3999. Done 2026-12-09: one surface extraction (`_SolidMeshSurface`, numpy) for VolumeToSurfaceElements, CreateSolidFEM and the Hex20 warning, results bitwise unchanged, 10-20 times faster (0.023 s at 212k coordinates); new `GetSolidSurfaceFaces` and `GetSolidSurfacePatches(featureAngle)`; test model femSurfacePatchesTest.py. [log](exudynRevisionLog1.15.md#rg15-7-23)
 
 #3999. Left over from RG15.7.8 (FEMredesign.md L4): no C++ needed. S.
 

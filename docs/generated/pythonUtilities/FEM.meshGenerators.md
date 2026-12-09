@@ -56,7 +56,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGene
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femMeshGeneratorsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femMeshGeneratorsTest.py) (TM), [`femSurfacePatchesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femSurfacePatchesTest.py) (TM)
 
 
 (sec-fem-quadmeshaxisalignedpolygon)=

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.228.dev1
+- Exudyn version = 1.14.229.dev1
 - last change = 2026-12-09
 - Number of issues = 4002
-- Number of resolved issues = 3981 (228 in current version)
+- Number of resolved issues = 3982 (229 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12612,9 +12612,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - `EXAMPLE` `LOW EFF` `raised by: Claude-JG` NGsolve-free sister examples of the CMS tutorials (#4001)
   - description: NGsolveCMStutorial.py and CMSexampleCourse.py each get a sister without NGsolve, from CreateBlockMesh, the structured generators or an imported mesh, with ComputeMassAndStiffnessMatrices and the same modes.
-  - date raised: 2026-12-09
-- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` One surface extraction of solid meshes: \_SolidElementsSurface onto VolumeToSurfaceElements, with the connected patches (#3999)
-  - description: The timing showed that the surface extraction needs no C++ (under 5 % of the matrices); the two Python codes become one, on VolumeToSurfaceElements (3 to 4 times faster), returning also the connected patches as candidates of interfaces (FEMredesign.md L4).
   - date raised: 2026-12-09
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` A sparse factorization of Exudyn for exudyn.FEM: PARDISO with METIS and the symmetric matrix types (#3998)
   - description: The native backend of exudyn.FEM factorizes by scipy SuperLU, which ends between 50k and 200k coordinates (16 GB); PARDISO with METIS ordering is 10 times faster at 53k and reaches 209k in 36 s. A SparseFactorization of Exudyn (FEMredesign.md L8, with RG5.9) used by FEM/linearAlgebra.py for the static modes and the shift-invert eigensolve.

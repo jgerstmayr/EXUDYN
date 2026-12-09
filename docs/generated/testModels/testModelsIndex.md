@@ -174,6 +174,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`femRotorMeshTest.py <femRotorMeshTest>` | The structured meshes of cylinders, tubes and rotors, FEMmodel.CreateCylinderMesh and CreateRotorMesh: (1) full ... |
 | {doc}`femScaleGeometryTest.py <femScaleGeometryTest>` | FEMmodel.ScaleGeometry for meshes in mm: (1) a block in mm scaled by 1e-3 has the nodes of the block in m, its sets are ... |
 | {doc}`femSolidElementTypesTest.py <femSolidElementTypesTest>` | A FEMmodel of several solid element types: a bar of a HEX8, a WEDGE6 and a PYRAMID5 block of CreateBlockMesh merged at ... |
+| {doc}`femSurfacePatchesTest.py <femSurfacePatchesTest>` | FEMmodel.GetSolidSurfaceFaces and GetSolidSurfacePatches: the faces of the surface and its connected patches, for a ... |
 | {doc}`femVolumeToSurfaceTest.py <femVolumeToSurfaceTest>` | FEMmodel.VolumeToSurfaceElements: the surface triangles of blocks of Tet4, Tet10 and Hex8 elements - their number, on ... |
 | {doc}`fileHeaderThreadsTest.py <fileHeaderThreadsTest>` | The version line of the solution and sensor file headers names the number of threads of the computation (#1450): ... |
 | {doc}`flexiblePendulumBeamComparison.py <flexiblePendulumBeamComparison>` | A highly flexible pendulum, released from horizontal under gravity, modelled three times with 10 elements: ... |

@@ -5,7 +5,8 @@
 #           of its stiffness matrix, on Tet10 block meshes of about 50k, 200k and 500k coordinates. A clamped block
 #           (the nodes at x = 0 removed) gives the symmetric positive definite K and M of the static modes and of the
 #           shift-invert eigensolve of the Hurty-Craig-Bampton modes. Timed:
-#             surface:  FEMmodel.VolumeToSurfaceElements and FEM.mesh._SolidElementsSurface (Python, today);
+#             surface:  FEMmodel.VolumeToSurfaceElements, the triangleMesh of CreateSolidFEM (FEM.mesh._SolidElementsSurface)
+#                       and GetSolidSurfacePatches, in Python on one surface extraction;
 #             superlu:  scipy's SuperLU (FEM/linearAlgebra._Factorize, backend 'native'): factorization, 12 solves
 #                       (the static modes of two interfaces), the shift-invert eigensolve (eigsh, 20 modes, sigma 0);
 #             ngsolve:  the sparse Cholesky of NGsolve (backend 'ngsolve'), the same;
@@ -79,10 +80,12 @@ def RunSurface(fem, K, M, result):
     t0 = time.perf_counter()
     fem.VolumeToSurfaceElements()
     t1 = time.perf_counter()
-    surface = _SolidElementsSurface(elements)
+    surface = _SolidElementsSurface('Tet10', elements, fem.GetNodePositionsAsArray())
     t2 = time.perf_counter()
-    result.update({'VolumeToSurfaceElements': t1 - t0, '_SolidElementsSurface': t2 - t1, 'elements': len(elements),
-                   'surfaceTrigs': len(surface)})
+    patches = fem.GetSolidSurfacePatches()
+    t3 = time.perf_counter()
+    result.update({'VolumeToSurfaceElements': t1 - t0, '_SolidElementsSurface': t2 - t1, 'GetSolidSurfacePatches': t3 - t2,
+                   'elements': len(elements), 'surfaceTrigs': len(surface), 'patches': len(patches)})
 
 
 def RunScipyOrNGsolve(backend, K, M, result):

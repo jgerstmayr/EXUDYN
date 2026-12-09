@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 227 | 1.14.228 |
+| 1.14 | Parker | 228 | 1.14.229 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.229** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` One surface extraction of solid meshes: \_SolidElementsSurface onto VolumeToSurfaceElements, with the connected patches (#3999)
+  - description: The timing showed that the surface extraction needs no C++ (under 5 % of the matrices); the two Python codes become one, on VolumeToSurfaceElements (3 to 4 times faster), returning also the connected patches as candidates of interfaces (FEMredesign.md L4).
+  - **notes:** FEMmodel.GetSolidSurfaceFaces gives the faces of the surface of a solid mesh as rows \[element, face\] and GetSolidSurfacePatches its connected patches separated at edges sharper than featureAngle, e.g. a bore as an interface candidate; VolumeToSurfaceElements and the surface of CreateSolidFEM are one extraction, about 10 times faster, with the same triangles.
+  - date resolved: **2026-12-09 23:35**, date raised: 2026-12-09
 - **1.14.228** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Structured meshes of cylinders, tubes and axisymmetric rotors from an axis-parallel contour (#4000)
   - description: FEMmodel mesh generators for a cylinder and a tube, and for an axisymmetric rotor of shafts and disks given by an axis-parallel contour (radius over the axis, steps for shoulders and disks, an inner radius for hollow shafts), in hexahedra (Hex8, Hex20) and wedges at the axis, or tetrahedra; with node sets of the faces and the bearing seats; for the rotordynamics tests and the FFRF rotors.
   - **notes:** FEMmodel.CreateCylinderMesh and FEMmodel.CreateRotorMesh create structured meshes of cylinders, tubes and axisymmetric rotors of shafts, disks and hollow shafts from a contour along the axis, of Hex8, Hex20, Tet4 or Tet10 elements, with the element set of each segment and the node and surface sets of its cylindrical faces, e.g. for the interfaces of bearings.

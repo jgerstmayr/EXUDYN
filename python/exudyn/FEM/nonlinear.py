@@ -14,7 +14,7 @@
 import exudyn as exu
 import exudyn.itemInterface as eii
 import numpy as np
-from .mesh import _SolidElementsSurface, _solidElementFaces, _FaceCorners
+from .mesh import _SolidElementsSurface, _SolidFaceCounts
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
@@ -123,16 +123,8 @@ def _WarnHex20InRows(fem, elements):
     fewer than two of their three local directions - a single element, a row of elements one element thick in two
     directions: the 2 x 2 x 2 points leave spurious zero-energy modes there; the neighbours are those in the whole
     mesh, also of other element sets"""
-    shared = {} #the sorted corners of each quadrilateral face of the mesh: the number of elements with the face
-    for (elementType, (numbers, typeElements)) in fem.GetSolidElementsByType().items():
-        for face in _solidElementFaces[elementType]:
-            corners = _FaceCorners(face)
-            if len(corners) == 4:
-                for row in np.sort(typeElements[:, corners], axis=1):
-                    key = tuple(row)
-                    shared[key] = shared.get(key, 0) + 1
-    hasNeighbour = np.array([[shared[tuple(row)] > 1 for row in np.sort(elements[:, _FaceCorners(face)], axis=1)]
-                             for face in _solidElementFaces['Hex20']]).T #per element and face
+    blocks = [(elementType, typeElements) for (elementType, (numbers, typeElements)) in fem.GetSolidElementsByType().items()]
+    hasNeighbour = _SolidFaceCounts(blocks + [('Hex20', elements)])[-1] > 2 #per element and face; elements counted twice
     directions = ((hasNeighbour[:, 0] | hasNeighbour[:, 1]).astype(int) + (hasNeighbour[:, 2] | hasNeighbour[:, 4])
                   + (hasNeighbour[:, 3] | hasNeighbour[:, 5])) #S1-S2, S3-S5 and S4-S6 are the opposite faces
     count = int(np.sum(directions < 2))
@@ -148,7 +140,7 @@ def _CreateSolidFEMtetrahedra(mbs, fem, elements, materialNumber, nodeNumbers, c
     used = np.unique(elements)                       #the mesh nodes of the object
     local = -np.ones(fem.NumberOfNodes(), dtype=int)
     local[used] = np.arange(len(used))
-    triangles = _SolidElementsSurface(elements)
+    triangles = _SolidElementsSurface('Tet4' if elements.shape[1] == 4 else 'Tet10', elements, fem.GetNodePositionsAsArray())
     if 'dataNodeNumbers' not in parameters:
         nHistory = mbs.GetMaterialHistorySize(materialNumber) #per integration point
         if nHistory != 0:

@@ -4747,6 +4747,48 @@ __all__ order. Commit 543287eaf on rg15-7-13-meshtools.
   ratio < 1), (4) the RBE3 interfaces of the bearing seats, (5) six errors. Result 0.7692757965593203.
 - Documentation: the docstrings, theorySolids.md (where a mesh comes from), revisions.md, femPackage.md.
 
+### RG15.7.23 — one surface extraction of solid meshes, with the connected patches (2026-12-09, #3999)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: the surface code of `VolumeToSurfaceElements`, of `CreateSolidFEM`
+  (`_SolidElementsSurface`) and the face count of the Hex20 warning of `CreateSolidFEM` (`_WarnHex20InRows`) became
+  one implementation in `FEM/mesh.py`, numpy only, no C++:
+  - `_SolidFaceCounts`: the faces of all elements of all types counted by their sorted corners (a triangle padded by
+    -1) with one `lexsort` instead of a dict of tuples; `_SolidMeshSurface`: the faces of one element only, outward by
+    the face table `_solidElementFaces` of `GetSolidElementFaces` (the Abaqus faces S1, S2, ...) reversed for elements
+    that are not positively oriented; `_SurfaceTriangles`: the drawing triangles; `_SurfacePatches`: the patches.
+  - The two local face lists of `VolumeToSurfaceElements` are gone; it had the top face of the hexahedra start at node 7
+    instead of 4, so `_quadSplitCorner` keeps that diagonal (else the triangles and the node weights of
+    `GetNodeWeightsFromSurfaceAreas` on the top faces of hexahedra would change).
+- New public methods of `FEMmodel` (names in the style of `GetSolidElementFaces`): `GetSolidSurfaceFaces(elementSet=None)`,
+  the faces of the surface as rows `[element, face]`; `GetSolidSurfacePatches(elementSet=None, featureAngle=0.25*np.pi)`,
+  the connected patches: faces sharing an edge whose outward normals differ by no more than `featureAngle` (None: plain
+  connectivity, the closed surface of each body). Connected components by label propagation with pointer jumping (no
+  scipy). Default pi/4: a bore of more than 8 facets is one patch, the 90-degree edges of a block separate.
+- Results unchanged, checked bitwise before/after on 25 meshes (blocks, bores, mixed orientation in two element lists,
+  five mixed-type meshes, all seven types): the `Trigs` and `Trigs6` of `VolumeToSurfaceElements`, the
+  `triangleMesh` of `CreateSolidFEM`, the Hex20 warning, the node weights of the top faces. The only difference: the
+  surface of `CreateSolidFEM` now orients negatively oriented tetrahedra outward as well (the old code assumed positive
+  ones); `ObjectSolidFEM` refuses such elements anyway. An empty mesh gives `Trigs` of shape (0, 3) instead of (0,).
+- Timing (venvP311, best of 3, before / after):
+
+  | mesh | coordinates | `VolumeToSurfaceElements` | `_SolidElementsSurface` | `GetSolidSurfacePatches` |
+  |---|---|---|---|---|
+  | Tet10 20 x 10 x 10 | 54k | 0.039 / 0.005 s | 0.111 / 0.005 s | 0.007 s |
+  | Tet10 32 x 16 x 16 | 212k | 0.214 / 0.023 s | 0.512 / 0.027 s | 0.031 s |
+  | Hex20 60 x 30 x 30 | 689k | 0.756 / 0.047 s | - | 0.061 s |
+  | Tet4 80 x 40 x 40 (768k elements) | 408k | 5.80 / 0.50 s | 10.0 / 0.41 s | 0.49 s |
+
+- Test model `femSurfacePatchesTest.py` (0.4 s): a 2 x 2 x 1 block with a bore of radius 0.3 (an extruded ring
+  between a circle of 16 segments and a square, seam merged) of each of the seven types: faces per type and size, 7
+  patches (bore, 4 sides, bottom, top), the bore found by its radius and pointing into the bore, 1 patch without a
+  feature angle, the patches together the surface, the triangles of `VolumeToSurfaceElements`; two separate Hex8 blocks
+  (12 patches, 2 without angle), an element set, Hex8 joined to Wedge6 (no faces at the joint, 6 patches). Raytraced
+  images of the patches of the Tet10, Hex8, Wedge6 and Pyramid5 bores checked by eye.
+- `tools/benchmarks/femFactorizationTiming.py` times `_SolidElementsSurface` by its new signature and the patches.
+- Left: `importAbaqus.py` with `surfaceTrigsAll=True` draws all faces of all elements by its own lists
+  (`_ConvertHexToTrigs`, `_ConvertTetToTrigs`, `_ConvertWedgeToTrigs`; no pyramids) - not a surface extraction, so not
+  merged here.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

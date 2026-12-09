@@ -13,7 +13,7 @@ two ways to add a reduced body. For whoever adds a function to the package; the 
 |---|---|
 | `__init__.py` | the check of SciPy, the star imports of the topic files, `__all__` as a literal (for the type checkers), `nonlinear` as a submodule |
 | `FEMcore.py` | `FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImportMixin, _GmshImportMixin, _MeshExportMixin, _ImportMixin, _NGsolveMixin, _CMSMixin)`: `__init__` with all data members, `GetDictionary`/`SetWithDictionary` (checks the one `Position` node list), `SaveToFile`/`LoadFromFile`, the named sets (`Add...Set`, `Get...Set`, `CombineSets`), the materials per element set in `metaData` (`SetMaterial`, `GetMaterial`), `GetMassMatrix`, `GetStiffnessMatrix`, the scaling, node masses and supports, `NumberOfNodes`, `GetNodePositions...`, `GetRigidBodyInertia`, `CreateLinearFEMObjectGenericODE2` |
-| `mesh.py` | `_MeshMixin`: node selection (`GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnLine`, `GetNodesOnCylinder`, `GetNodesOnCircle`), node weights, surfaces (`GetSurfaceTriangles`, `GetSurfaceTriangles6`, `VolumeToSurfaceElements`), `Transform`, `ScaleGeometry`, `MergeCoincidentNodes`, `Merge`, `TieSurfaces`, `GetSolidElements`, `GetSolidElementFaces`, `CheckMesh` (the Jacobians from `exudyn.cUtilities.SolidMeshJacobians`); `_SolidElementsSurface`, `_ConvertHexToTrigs`, `_ConvertTetToTrigs`, `_ConvertWedgeToTrigs` |
+| `mesh.py` | `_MeshMixin`: node selection (`GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnLine`, `GetNodesOnCylinder`, `GetNodesOnCircle`), node weights, surfaces (`GetSurfaceTriangles`, `GetSurfaceTriangles6`, `VolumeToSurfaceElements`, `GetSolidSurfaceFaces`, `GetSolidSurfacePatches`), `Transform`, `ScaleGeometry`, `MergeCoincidentNodes`, `Merge`, `TieSurfaces`, `GetSolidElements`, `GetSolidElementFaces`, `CheckMesh` (the Jacobians from `exudyn.cUtilities.SolidMeshJacobians`); `_SolidMeshSurface`, `_SolidElementsSurface`, `_ConvertHexToTrigs`, `_ConvertTetToTrigs`, `_ConvertWedgeToTrigs` |
 | `meshGenerators.py` | the meshes made without a mesher, for tests and examples, placed by an `exu.HT`: the 2D quad meshes of profiles (`QuadMeshStrip`, `QuadMeshBetweenLines`, `QuadMeshAxisAlignedPolygon`), `_MeshGeneratorMixin` (`CreateExtrudedMesh`, straight or along a screw, `CreateBlockMesh`; the hexahedra split into tetrahedra, wedges and pyramids by the rule of the lowest node; `CreateCylinderMesh` and `CreateRotorMesh`: one 2D mesh of rings with a square core for the whole cross-section, each segment of the contour the extrusion of the rings within its radii) |
 | `misc.py` | `SparseTripletsToScipySparseCSR`, `CompressedRowSparseToDenseMatrix`, the private sparse and file-mode helpers; numpy, SciPy and exudyn only |
 | `importAbaqus.py` | `_AbaqusImportMixin`: `ImportFromAbaqusInputFile` (the keyword parser, parts, instances and assemblies, *Include, the sets, the materials of the sections), `ReadMassMatrixFromAbaqus`, `ReadStiffnessMatrixFromAbaqus` (*MATRIX OUTPUT as COORDINATE or MATRIX INPUT, mapped by `metaData['nodeLabels']`) |
@@ -92,9 +92,15 @@ pure bending is exact in TET10) gives the end rotation to 0.2 %, the corner tria
 RBE3 modes and to `GetInterface` (#3732), whose interfaces the interface elements FlexibleIE and PolynomialIE and
 their markers take ([superElements.md](superElements.md)).
 
-`VolumeToSurfaceElements` finds the faces of one element only by counting the faces by their sorted nodes, in linear
-time, and orients them outward whatever the orientation of the elements (#3753, #3758); `_SolidElementsSurface` gives the
-surface of `CreateSolidFEM` in the same way.
+One extraction of the surface, `_SolidMeshSurface` in `mesh.py`, serves `VolumeToSurfaceElements`, the
+`triangleMesh` of `CreateSolidFEM` (`_SolidElementsSurface`), `GetSolidSurfaceFaces` and `GetSolidSurfacePatches`:
+`_SolidFaceCounts` counts the faces of all elements by their sorted corners with one sort (also the neighbours of
+the Hex20 warning of `CreateSolidFEM`), and the faces of one element only are oriented outward whatever the
+orientation of the elements, by the face table `_solidElementFaces` of `GetSolidElementFaces` (#3753, #3758, #3999).
+For drawing, a quadrilateral becomes two triangles from its first corner, the top face of the hexahedra from corner 7
+(`_quadSplitCorner`), the diagonal it always had. The patches join faces over shared edges whose normals differ by no
+more than the feature angle, by labels propagated to the smallest face of each patch; numpy only, about 0.03 s for
+the surface and the patches of a Tet10 mesh of 212k coordinates.
 
 ## 4. Materials
 
