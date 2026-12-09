@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.199.dev1
+- Exudyn version = 1.14.200.dev1
 - last change = 2026-12-09
 - Number of issues = 3975
-- Number of resolved issues = 3952 (199 in current version)
+- Number of resolved issues = 3953 (200 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12621,9 +12621,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-09
 - `DOCU` `LOW EFF` `raised by: Claude-JG` definitions/README.md: the lists of a description (#3969)
   - description: checkDefinitions refuses the LaTeX lists (\\bi, \\item) in a description and the descriptions use Markdown lists with '- '; the section Writing a description of definitions/README.md does not say how a list is written, so the converter's rule for lists is found only by the check (found in RG15.8.4).
-  - date raised: 2026-12-09
-- `TESTING` `LOW EFF` `raised by: Claude-JG` test\_extensionAnnotations fails on Python 3.14 and 3.15: union annotations print as dict \| ObjectIndex (#3968)
-  - description: The two cases CreateMassPoint and CreateRigidBody of test\_extensionAnnotations compare the printed annotations with Union\[...\]; Python 3.14 and later print the union of typing as dict \| ObjectIndex, so the test fails there while the annotations are right. The comparison should normalize both forms (found by the sub-agents of RG15.7.17 and RG15.8 in venvP314 and venvP315).
   - date raised: 2026-12-09
 - `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` One helper for the thread limits of the parallel child processes of the test runners (#3927)
   - description: RunModelsInParallel sets OMP, OPENBLAS and MKL threads to 1 by hand (\#3497), while the examples use ParallelProcessEnvironment, which divides the cores among the processes and covers NGsolve too (\#3019); one helper for both. Found by the cleanup review of group RG2.

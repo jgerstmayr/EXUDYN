@@ -2,11 +2,15 @@
   "number": 3968,
   "title": "test_extensionAnnotations fails on Python 3.14 and 3.15: union annotations print as dict | ObjectIndex",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "TESTING",
   "effort": "LOW",
   "description": "The two cases CreateMassPoint and CreateRigidBody of test_extensionAnnotations compare the printed annotations with Union[...]; Python 3.14 and later print the union of typing as dict | ObjectIndex, so the test fails there while the annotations are right. The comparison should normalize both forms (found by the sub-agents of RG15.7.17 and RG15.8 in venvP314 and venvP315).",
   "dateRaised": "2026-12-09",
   "deadline": "2027-06-07",
-  "file": "python/testing/test_extensionAnnotations.py"
+  "dateResolved": "2026-12-09 07:48",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/testing/test_extensionAnnotations.py",
+  "releaseNotes": "test_extensionAnnotations passes on Python 3.14 and later, which print a union as A | B.",
+  "resolvedInVersion": "1.14.200"
 }

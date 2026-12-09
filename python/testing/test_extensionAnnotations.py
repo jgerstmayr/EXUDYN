@@ -25,6 +25,20 @@ from exudyn.misc.extensionRegistry import _registry
 registered = [(cls.__name__ + '.' + methodName, function) for (cls, methodName, function) in _registry]
 
 
+def UnionForm(text):
+    '''a union in the form Union[A, B], into which the form A | B, printed by Python 3.14 and later, is turned'''
+    if text.startswith('Union[') or ' | ' not in text:
+        return text
+    return 'Union[' + ', '.join(text.split(' | ')) + ']'
+
+
+def test_unionForm():
+    assert UnionForm('dict | ObjectIndex') == 'Union[dict, ObjectIndex]'
+    assert UnionForm('Union[dict, ObjectIndex]') == 'Union[dict, ObjectIndex]'
+    assert UnionForm('ObjectIndex') == 'ObjectIndex'
+    assert UnionForm('dict | ObjectIndex') != UnionForm('Union[ObjectIndex, dict]')
+
+
 def test_extensionsAreRegistered():
     assert len(registered) >= 30
 
@@ -42,4 +56,5 @@ def test_everyAddedFunctionHasItsReturnAnnotation(name, function):
     elif documented == 'None':
         assert annotation is None, name + ': ' + text + ' for ' + documented
     else:
-        assert text.replace('exudyn.exudynCPP.', '').replace('typing.', '') == documented, name + ': ' + text + ' for ' + documented
+        text = UnionForm(text.replace('exudyn.exudynCPP.', '').replace('typing.', ''))
+        assert text == UnionForm(documented), name + ': ' + text + ' for ' + documented

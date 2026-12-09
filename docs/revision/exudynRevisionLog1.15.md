@@ -3947,6 +3947,12 @@ FEMredesign.md S1; the details are there.
   docs/dev/internals/analysisPackage.md; the links of FEMredesign.md, kinematicsInverseDynamics.md and
   nonlinearDynamicsTools.md point there. RG13.18 closed.
 
+### RG1.9.8 — test_extensionAnnotations on Python 3.14 and later (2026-12-09, #3968)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: test_extensionAnnotations compares the return
+  annotations after turning `A | B`, as Python 3.14 and later print a union, into `Union[A, B]`; a unit case checks
+  both forms and that the order still counts. Checked in 3.12, 3.14 and 3.15; the full test passes in venvP314.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

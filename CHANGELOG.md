@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 198 | 1.14.199 |
+| 1.14 | Parker | 199 | 1.14.200 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.200** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` test\_extensionAnnotations fails on Python 3.14 and 3.15: union annotations print as dict \| ObjectIndex (#3968)
+  - description: The two cases CreateMassPoint and CreateRigidBody of test\_extensionAnnotations compare the printed annotations with Union\[...\]; Python 3.14 and later print the union of typing as dict \| ObjectIndex, so the test fails there while the annotations are right. The comparison should normalize both forms (found by the sub-agents of RG15.7.17 and RG15.8 in venvP314 and venvP315).
+  - **notes:** test\_extensionAnnotations passes on Python 3.14 and later, which print a union as A \| B.
+  - date resolved: **2026-12-09 07:48**, date raised: 2026-12-09
 - **1.14.199** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` One parser of the input loads for analysis.linear and the kinematic solver (#3974)
   - description: \_InputChannels of analysis.linear and \_ActuatorLoads of solver.py parsed and checked the loads (number or dict, the key loadVector or load, the zero vector) with the same code; found in the cleanup review of RG13.18. One function \_LoadChannels in solver.py serves both; ComputeActuatorLoads and SolveKinematic accept the key 'name' in the dict form as the inputs do.
   - **notes:** exudyn.analysis.linear and the kinematic solver share one parser of the input loads; ComputeActuatorLoads and SolveKinematic accept 'name' in the dict form of a load.
