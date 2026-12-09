@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 199 | 1.14.200 |
+| 1.14 | Parker | 200 | 1.14.201 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.201** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` definitions/README.md: the lists of a description (#3969)
+  - description: checkDefinitions refuses the LaTeX lists (\\bi, \\item) in a description and the descriptions use Markdown lists with '- '; the section Writing a description of definitions/README.md does not say how a list is written, so the converter's rule for lists is found only by the check (found in RG15.8.4).
+  - **notes:** definitions/README.md says how a description writes a list: a flat Markdown list.
+  - date resolved: **2026-12-09 07:49**, date raised: 2026-12-09
 - **1.14.200** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` test\_extensionAnnotations fails on Python 3.14 and 3.15: union annotations print as dict \| ObjectIndex (#3968)
   - description: The two cases CreateMassPoint and CreateRigidBody of test\_extensionAnnotations compare the printed annotations with Union\[...\]; Python 3.14 and later print the union of typing as dict \| ObjectIndex, so the test fails there while the annotations are right. The comparison should normalize both forms (found by the sub-agents of RG15.7.17 and RG15.8 in venvP314 and venvP315).
   - **notes:** test\_extensionAnnotations passes on Python 3.14 and later, which print a union as A \| B.

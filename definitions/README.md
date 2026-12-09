@@ -178,7 +178,11 @@ not in the list below reaches the page as itself and is a defect.
   `tools/checkDefinitions.py`, which rejects both a wrong level and a recurring title spelled
   differently.
 - **Inline code** - a parameter name, a Python call, a type - is a backtick span, `mbs.Assemble()`. `tools/checkDefinitions.py` rejects a `\texttt{...}` outside mathematics.
-- **A list** is `\bi ... \item ... \ei` (bulleted) or `\ben ... \item ... \een` (numbered).
+- **A list** is a Markdown list, one item per line starting with `- ` (bulleted) or `1. `, `2. `, ...
+  (numbered). The converter removes the indentation of every line outside a code block, so a list is
+  flat: an indented line continues the item above it, a sub-list becomes items of the same list, and
+  a display formula or a code block ends the list. The LaTeX lists `\bi`, `\ben` and `\item` are
+  LaTeX commands outside mathematics, which `tools/checkDefinitions.py` rejects.
 - **An abbreviation** is `ABRV:ODE2` - no backslash, no braces - which links to the list of
   abbreviations. The key ends where the word ends. The keys are the `abbreviations` dict in
   `tools/generators/examplesDocsEmitter.py`, which also writes the list; add one there before using

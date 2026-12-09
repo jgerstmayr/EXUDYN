@@ -3953,6 +3953,13 @@ FEMredesign.md S1; the details are there.
   annotations after turning `A | B`, as Python 3.14 and later print a union, into `Union[A, B]`; a unit case checks
   both forms and that the order still counts. Checked in 3.12, 3.14 and 3.15; the full test passes in venvP314.
 
+### RG1.9.7 — definitions/README.md: the lists of a description (2026-12-09, #3969)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: the list rule of definitions/README.md, *Writing a
+  description*, still said `\bi ... \item ... \ei`, which checkDefinitions rejects. It now says what the converter
+  does: Markdown `- ` and `1. ` lists, flat because the indentation outside code is removed - an indented line
+  continues the item, a sub-list joins the list, a display formula or a code block ends it (checked with ConvertText).
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,
