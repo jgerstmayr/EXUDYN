@@ -48,6 +48,10 @@ tie ([tieSurfacesTest.py](../../python/TestModels/tieSurfacesTest.py)).
 elements (by the scaled Jacobian at their corners and centroid), nodes of no element, coincident nodes that were not
 merged and the parts of the mesh that are not connected, which would give additional rigid-body modes
 ([femCheckMeshTest.py](../../python/TestModels/femCheckMeshTest.py)).
+A mesh in mm, as of a model in mm-t-s, is scaled to m by `ScaleGeometry(1e-3)` before its matrices are computed with
+a material in SI; matrices imported in mm-t-s are kept with `keepMatrices=True` and converted by
+`ScaleMassMatrix(1e3)` and `ScaleStiffnessMatrix(1e3)`
+([femScaleGeometryTest.py](../../python/TestModels/femScaleGeometryTest.py)).
 Importing data may be time consuming, which is why all FEMmodel data, including computed modes, can be saved and loaded via
 `SaveToFile` and `LoadFromFile`.
 

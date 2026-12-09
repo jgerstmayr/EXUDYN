@@ -1,0 +1,15 @@
+{
+  "number": 3997,
+  "title": "FEMmodel.ScaleGeometry for meshes in other units",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "fem.ScaleGeometry(factor) scales the node positions of a mesh, e.g. from mm to m; the docstring says what is and what is not scaled.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 21:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel.ScaleGeometry scales the node positions of a mesh, e.g. from mm to m; meshes with mass or stiffness matrices need keepMatrices=True, as their units are converted by ScaleMassMatrix and ScaleStiffnessMatrix.",
+  "resolvedInVersion": "1.14.220"
+}

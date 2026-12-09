@@ -4411,6 +4411,35 @@ python/testing: 5 failures, all of a missing optional package (ngsolve: FEMmater
 NGsolveTetrahedraImportTest; h5py: robotFromURDFdataTest, urdfRobotHDF5Test); checkAll: only the known solver.py
 __all__ order. Commit dba4f266e on rg15-7-13-meshtools.
 
+### RG15.7.13.2 — FEMmodel.ScaleGeometry (2026-12-09, #3997)
+
+- Done by a sub-agent in a worktree, reviewed and taken over.
+
+Found: a geometry factor does not convert the mass and stiffness matrices. Scaling the same material by s scales M by
+s^3 and K by s, whereas the change of units mm-t-s to SI multiplies both M (t to kg) and K (N/mm to N/m) by 1e3. Which
+of the two a user means cannot be read from the call, so the function does not touch the matrices.
+
+Done:
+- `FEMmodel.ScaleGeometry(factor, keepMatrices=False)` in mesh.py, beside `Transform` (the design note names
+  FEMcore.py; mesh.py holds the other geometric operations and `_ClearModes`): the node positions times factor (a new
+  array, so that `backend='ngsolve'` sees the mesh as changed), the modes, eigenvalues, post processing modes and
+  interfaces deleted as in `Transform`; elements, sets, surfaces, node weights and ties kept; materials and
+  metaData['units'] not changed. A mesh with mass or stiffness matrices raises a ValueError naming the two ways: scale
+  before `ComputeMassAndStiffnessMatrices`, or `keepMatrices=True` and convert by `ScaleMassMatrix`,
+  `ScaleStiffnessMatrix`. A factor that is not positive (or not finite) raises a ValueError.
+- Test model femScaleGeometryTest.py: a Tet4 block 1200 x 100 x 100 mm scaled by 1e-3 has the nodes of the block in m
+  (1e-15) and keeps its node set; its eigenfrequencies with steel in SI equal those of the block in m (938.66 Hz first,
+  rtol 1e-10); the block in mm-t-s (rho 7.85e-9 t/mm^3, E 2.1e5 MPa) has the same eigenfrequencies, is refused by
+  ScaleGeometry, and with keepMatrices=True, ScaleMassMatrix(1e3), ScaleStiffnessMatrix(1e3) has the nodes and matrices
+  of SI to 1e-12; factors 0 and -1e-3 are refused. Result 0.9386566747459575 (failed checks + first frequency in kHz).
+- Documentation: the docstring, a paragraph in theoryModal.md, revisions.md, femPackage.md.
+
+Gates (venvP315): build ok; regeneration clean after the commit; runTestSuite --parallel all 554 test models and 133
+mini examples pass (urdfRobotHDF5Test skipped, h5py not installable for 3.15), no reference value changed; pytest in
+python/testing: 5 failures, all of a missing optional package (ngsolve: FEMmaterialArgumentsTest, NGsolveBackendTest,
+NGsolveTetrahedraImportTest; h5py: robotFromURDFdataTest, urdfRobotHDF5Test); checkAll: only the known solver.py
+__all__ order. Commit 543287eaf on rg15-7-13-meshtools.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

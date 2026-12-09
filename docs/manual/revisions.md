@@ -441,6 +441,10 @@ The development versions after 1.14.6, which lead to 1.15.
   (`exudyn.cUtilities.SolidMeshJacobians`, with the shape functions of `ObjectSolidFEM`), nodes of no element,
   coincident nodes and the parts of the mesh that are not connected; it returns True for a mesh without findings, or
   the dict of the findings ([femCheckMeshTest.py](../../python/TestModels/femCheckMeshTest.py)).
+- **Meshes in mm** (#3997): `FEMmodel.ScaleGeometry(factor)` scales the node positions, e.g. by 1e-3 for a mesh of a
+  model in mm-t-s, and deletes the modes; the materials are not changed, and a mesh with mass or stiffness matrices
+  is refused unless `keepMatrices=True`, as their units of mass and force need `ScaleMassMatrix` and
+  `ScaleStiffnessMatrix` ([femScaleGeometryTest.py](../../python/TestModels/femScaleGeometryTest.py)).
 - **Surface ties** (#3945): `FEMmodel.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)` ties the nodes of
   a slave surface to the faces of a master surface of a mesh whose parts do not match at their common face; the
   eigenmodes, the Hurty-Craig-Bampton modes and `CheckStaticResponse` fulfill the ties

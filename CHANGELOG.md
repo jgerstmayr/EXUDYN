@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 218 | 1.14.219 |
+| 1.14 | Parker | 219 | 1.14.220 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.220** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.ScaleGeometry for meshes in other units (#3997)
+  - description: fem.ScaleGeometry(factor) scales the node positions of a mesh, e.g. from mm to m; the docstring says what is and what is not scaled.
+  - **notes:** FEMmodel.ScaleGeometry scales the node positions of a mesh, e.g. from mm to m; meshes with mass or stiffness matrices need keepMatrices=True, as their units are converted by ScaleMassMatrix and ScaleStiffnessMatrix.
+  - date resolved: **2026-12-09 21:10**, date raised: 2026-12-09
 - **1.14.219** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.CheckMesh: inverted and degenerate elements, unused and duplicate nodes, connected components (#3996)
   - description: A check of the mesh of a FEMmodel for all solid element types, returning True if the mesh is clean, with a short report and the details on request.
   - **notes:** FEMmodel.CheckMesh finds inverted and degenerate elements of all solid element types, unused and duplicate nodes and disconnected parts of a mesh, and exudyn.cUtilities.SolidMeshJacobians gives the Jacobians of the elements at their corners and centroid.

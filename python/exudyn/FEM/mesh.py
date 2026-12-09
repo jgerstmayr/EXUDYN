@@ -467,6 +467,37 @@ class _MeshMixin:
                     setattr(self, name, (T @ getattr(self, name) @ T.T).tocsr())
         self._ClearModes()
 
+    def ScaleGeometry(self, factor, keepMatrices=False):
+        """scale the mesh by factor about the origin, e.g. factor=1e-3 for a mesh in mm (as of a model in mm-t-s) in a
+        model in m: the node positions p become factor*p; the elements, the sets, the surfaces and the ties stay, as
+        they do not depend on the size, and so do the node weights (normalized weights do not depend on it, the areas of
+        GetNodeWeightsFromSurfaceAreas(normalizeWeights=False) are those of the earlier size); the modes, eigenvalues, post processing modes and interfaces
+        are deleted, as they belong to the earlier geometry; the materials in metaData and metaData['units'] are not
+        changed - set the materials in the units of the scaled mesh (SetMaterial). The mass and stiffness matrices
+        depend on the units of mass and force as well, so that no factor of the geometry converts them: a mesh with
+        matrices raises a ValueError, unless keepMatrices=True keeps them unchanged, e.g. to convert imported matrices
+        of mm-t-s to SI by ScaleMassMatrix(1e3) (t to kg) and ScaleStiffnessMatrix(1e3) (N/mm to N/m); scale the
+        geometry before ComputeMassAndStiffnessMatrices otherwise
+
+        Args:
+            factor: the scale factor of the node positions, positive
+            keepMatrices: True to keep mass and stiffness matrices unchanged; False to refuse a mesh with matrices
+
+        Example:
+            fem.ImportFromAbaqusInputFile('partInMillimeters.inp') #with the materials of mm-t-s
+            fem.ScaleGeometry(1e-3)                                 #the mesh in m
+            fem.SetMaterial(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
+            fem.ComputeMassAndStiffnessMatrices()
+        """
+        if not np.isfinite(factor) or factor <= 0:
+            raise ValueError('FEMmodel.ScaleGeometry: factor must be positive, not ' + str(factor))
+        if not keepMatrices and (self.massMatrix is not None or self.stiffnessMatrix is not None):
+            raise ValueError('FEMmodel.ScaleGeometry: the mesh has mass or stiffness matrices, which the geometry factor '
+                             'does not convert; scale the geometry before ComputeMassAndStiffnessMatrices, or give '
+                             'keepMatrices=True and convert their units by ScaleMassMatrix and ScaleStiffnessMatrix')
+        self.nodes['Position'] = self._NodePositions('ScaleGeometry')*float(factor)
+        self._ClearModes()
+
     def MergeCoincidentNodes(self, tolerance=1e-8):
         """merge the nodes at the same position into one node, e.g. of parts meshed separately with matching faces
         (see Merge): the elements, the node sets (the weights of merged nodes added) and the mass and stiffness matrices
