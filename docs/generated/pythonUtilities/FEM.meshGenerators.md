@@ -91,7 +91,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-createblockmesh)=
 ### Class function: CreateBlockMesh
 
-[`CreateBlockMesh(self, size = (1,1,1), divisions = (2,2,2), elementType = 'Tet4', transformation = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L203)
+[`CreateBlockMesh(self, size = (1,1,1), divisions = (2,2,2), elementType = 'Tet4', transformation = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L326)
 
 - **class function description**: create a structured mesh of a block, without a mesher, for tests and examples: divisions[0] x divisions[1] x divisions[2] cells, each a hexahedron or split as in CreateExtrudedMesh - into six tetrahedra along its diagonal from the corner with the smallest coordinates, two wedges or six pyramids -, with its surface; the rectangle in x-y extruded along z; replaces the mesh of the FEMmodel
 - **input**:
@@ -114,7 +114,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-createextrudedmesh)=
 ### Class function: CreateExtrudedMesh
 
-[`CreateExtrudedMesh(self, quadMesh, layers, height = None, transformation = None, endTransformation = None, elementType = 'Hex8', setPrefix = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L239)
+[`CreateExtrudedMesh(self, quadMesh, layers, height = None, transformation = None, endTransformation = None, elementType = 'Hex8', setPrefix = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L362)
 
 - **class function description**: create the mesh of a 2D quad mesh (of QuadMeshStrip, QuadMeshBetweenLines, QuadMeshAxisAlignedPolygon) extruded in layers: straight along the normal of its plane by height, or along the screw motion from the frame transformation to the frame endTransformation, which gives curved bodies (a bent profile, a helix); the plane of the quad mesh is the x-y plane of each frame; the hexahedra between the layers are elements or split into tetrahedra, wedges or pyramids; replaces the nodes, elements, sets and surface of the FEMmodel
 - **input**:
@@ -134,4 +134,60 @@ The methods of the class FEMmodel defined in this module; the class is described
   fem = FEMmodel()
   fem.CreateExtrudedMesh(profile, layers=20, transformation=exu.HT(),
                          endTransformation=exu.HT(rotation=RotationMatrixY(0.5*np.pi), translation=[1,0,1])) #an L bent by 90 degrees
+```
+
+
+
+(sec-fem-femmodel-createcylindermesh)=
+### Class function: CreateCylinderMesh
+
+[`CreateCylinderMesh(self, length = 1, radius = 0.1, innerRadius = 0, divisions = (16, 2, 8), elementType = 'Hex8', transformation = None, setPrefix = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L403)
+
+- **class function description**: create the structured mesh of a cylinder, or of a tube with innerRadius > 0, along the local z-axis from 0 to length; the cross-section is a ring of quads, with a square core in a full cylinder (an O-grid, no element degenerates at the axis), extruded along the axis; CreateRotorMesh of one segment; replaces the nodes, elements, sets and surface of the FEMmodel
+- **input**:
+  - `length`: the length of the cylinder along the axis
+  - `radius`: the outer radius
+  - `innerRadius`: 0 for a full cylinder, else the inner radius of the tube
+  - `divisions`: the number of elements (circumferential, radial, axial): around the axis (a multiple of 4 for a full cylinder), along the radius (in a full cylinder the core counts with circumferential/8 of them) and along the axis
+  - `elementType`: 'Hex8', 'Hex20', 'Tet4' or 'Tet10' as in CreateExtrudedMesh; the quadratic ones with the mid nodes on the circles
+  - `transformation`: None for the axis along z from the origin, or the homogeneous transformation of the cylinder, an exu.HT or a 4x4 matrix, e.g. exu.HT(rotation=RotationMatrixY(0.5*np.pi)) for the axis along x
+  - `setPrefix`: the start of the names of the sets, e.g. 'part1.' to merge two meshes
+- **output**: the number of nodes; the node sets and the surface sets of their element faces (GetSolidElementFaces), of the same names, are added: 'start' and 'end' (the end faces at z=0 and z=length), 'outer' and, for a tube, 'inner' (the cylindrical faces)
+
+*example*:
+
+```python
+  fem = FEMmodel()
+  fem.CreateCylinderMesh(length=1, radius=0.05, divisions=(16, 2, 20), elementType='Hex20')
+  fem.CheckMesh(verbose=True)
+```
+
+
+
+(sec-fem-femmodel-createrotormesh)=
+### Class function: CreateRotorMesh
+
+[`CreateRotorMesh(self, contour, circumferentialDivisions = 16, elementSize = None, radialDivisions = None, elementType = 'Hex8', transformation = None, setPrefix = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/meshGenerators.py#L441)
+
+- **class function description**: create the structured mesh of an axisymmetric rotor of shafts, shoulders, disks and hollow shafts from its contour, segments along the local z-axis each with an outer and an inner radius: the cross-section of the rotor is one 2D mesh of rings between all radii of the contour, with a square core where a segment reaches the axis (an O-grid, no element degenerates at the axis); each segment is the extrusion of the rings within its radii, so that the elements of neighbouring segments share their nodes; replaces the nodes, elements, sets and surface of the FEMmodel
+- **input**:
+  - `contour`: the segments in order along the axis, each starting where the previous one ends: [zStart, zEnd, radius], [zStart, zEnd, radius, innerRadius] (innerRadius > 0 for a hollow segment), or a dict {'axialRange': [zStart, zEnd], 'radius': ..., 'innerRadius': 0, 'axialDivisions': n, 'name': ...}; neighbouring segments must have a common range of radii; the names default to 'segment0', 'segment1', ...
+  - `circumferentialDivisions`: the number of elements around the axis, the same for all segments; a multiple of 4 if a segment reaches the axis
+  - `elementSize`: the target edge length along the radius and the axis; None: the circumferential edge length at the largest radius
+  - `radialDivisions`: None for elementSize, else the number of elements between neighbouring radii of the contour (in the interval from the axis the core counts with circumferentialDivisions/8 of them)
+  - `elementType`: 'Hex8', 'Hex20', 'Tet4' or 'Tet10' as in CreateExtrudedMesh; the quadratic ones with the mid nodes on the circles
+  - `transformation`: None for the axis along z, or the homogeneous transformation of the rotor, an exu.HT or a 4x4 matrix, e.g. exu.HT(rotation=RotationMatrixY(0.5*np.pi)) for the axis along x
+  - `setPrefix`: the start of the names of the sets, e.g. 'part1.' to merge two meshes
+- **output**: the number of nodes; added are the element set of each segment, named as the segment (for several materials), and the node sets and the surface sets of their element faces (GetSolidElementFaces), of the same names: 'start' and 'end' (the end faces at the first zStart and the last zEnd), for each segment name + '.outer' (its outer cylindrical face, e.g. a bearing seat, for GetInterface) and, for a hollow segment, name + '.inner'; the faces of the shoulders are found with GetNodesInPlane
+
+*example*:
+
+```python
+  fem = FEMmodel()
+  fem.CreateRotorMesh([{'axialRange': [0, 0.05], 'radius': 0.02, 'name': 'bearing0'},
+                       [0.05, 0.4, 0.025], [0.4, 0.45, 0.15], [0.45, 0.8, 0.025],
+                       {'axialRange': [0.8, 0.85], 'radius': 0.02, 'name': 'bearing1'}],
+                      circumferentialDivisions=16, elementSize=0.025, elementType='Hex20')
+  seat = fem.GetNodeSet('bearing0.outer')
+  interface = fem.GetInterface(seat) #its center is on the axis
 ```

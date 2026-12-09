@@ -17,7 +17,8 @@ contact of the mesh nodes and other nonlinear effects.
 ## The workflow: a mesh and its objects
 
 A mesh comes from `FEMmodel` (`exudyn.FEM`): `ImportMeshFromNGsolve` (with `meshOrder=2` for TET10), the import of
-an Abaqus input file `ImportFromAbaqusInputFile`, or `CreateBlockMesh` for a block. `CreateSolidFEM(mbs,
+an Abaqus input file `ImportFromAbaqusInputFile`, `CreateBlockMesh` for a block, or `CreateCylinderMesh` and
+`CreateRotorMesh` for cylinders, tubes and rotors of shafts and disks. `CreateSolidFEM(mbs,
 fem, material, elementSet, ...)` of `exudyn.FEM.nonlinear` then adds the nodes (`NodePoint`), the object `ObjectSolidFEM` with the tetrahedra of an
 element set and, for a material with a history, one data node per element; the elements of the other types - hexahedra,
 wedges, pyramids, also in a mesh of several types - become one [](#sec-item-objectsolidelement) each, on the same

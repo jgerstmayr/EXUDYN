@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 226 | 1.14.227 |
+| 1.14 | Parker | 227 | 1.14.228 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.228** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Structured meshes of cylinders, tubes and axisymmetric rotors from an axis-parallel contour (#4000)
+  - description: FEMmodel mesh generators for a cylinder and a tube, and for an axisymmetric rotor of shafts and disks given by an axis-parallel contour (radius over the axis, steps for shoulders and disks, an inner radius for hollow shafts), in hexahedra (Hex8, Hex20) and wedges at the axis, or tetrahedra; with node sets of the faces and the bearing seats; for the rotordynamics tests and the FFRF rotors.
+  - **notes:** FEMmodel.CreateCylinderMesh and FEMmodel.CreateRotorMesh create structured meshes of cylinders, tubes and axisymmetric rotors of shafts, disks and hollow shafts from a contour along the axis, of Hex8, Hex20, Tet4 or Tet10 elements, with the element set of each segment and the node and surface sets of its cylindrical faces, e.g. for the interfaces of bearings.
+  - date resolved: **2026-12-09 23:28**, date raised: 2026-12-09
 - **1.14.227** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Timing of the surface extraction and of the sparse factorizations of exudyn.FEM on large meshes (#3994)
   - description: VolumeToSurfaceElements and the surface of the solid elements, and the factorization for the static modes and the shift-invert eigensolve (SuperLU, NGsolve, EigenSparse, PARDISO) timed on meshes of about 50k, 200k and 500k coordinates, to decide whether the surface goes into C++ and whether a common SparseFactorization is needed.
   - **notes:** tools/benchmarks/femFactorizationTiming.py times the surface extraction and the sparse factorizations (SuperLU, NGsolve, EigenSparse, PARDISO) of FEM meshes up to 500k coordinates.

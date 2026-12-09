@@ -197,6 +197,129 @@ def QuadMeshAxisAlignedPolygon(points, elementSize, quadratic=False):
         edges['edge' + str(k)] = onEdge[np.argsort(t[onEdge])]
     return {'points': newPoints, 'quads': renumber[quads], 'edges': edges}
 
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#the meshes of rotors: a 2D quad mesh of the full cross-section, its quads used by each segment of the contour
+
+def _RotorSegments(contour, functionName):
+    """the segments of a rotor contour as dicts with 'z0', 'z1', 'radius', 'innerRadius', 'axialDivisions', 'name',
+    checked: contiguous along the axis, each connected to the next one by a common range of radii"""
+    keys = ('axialRange', 'radius', 'innerRadius', 'axialDivisions', 'name')
+    segments = []
+    for (k, s) in enumerate(contour):
+        if isinstance(s, dict):
+            if len(set(s) - set(keys)) or 'axialRange' not in s or 'radius' not in s:
+                raise ValueError(functionName + ': a segment dict needs axialRange and radius and may have '
+                                 + str(list(keys[2:])) + '; segment ' + str(k) + ' has ' + str(sorted(s)))
+            (z0, z1) = s['axialRange']
+            segment = {'z0': float(z0), 'z1': float(z1), 'radius': float(s['radius']),
+                       'innerRadius': float(s.get('innerRadius', 0.)), 'axialDivisions': s.get('axialDivisions', None),
+                       'name': s.get('name', 'segment' + str(k))}
+        else:
+            values = [float(v) for v in s]
+            if len(values) not in (3, 4):
+                raise ValueError(functionName + ': a segment is [zStart, zEnd, radius], [zStart, zEnd, radius, '
+                                 'innerRadius] or a dict; segment ' + str(k) + ' is ' + str(s))
+            segment = {'z0': values[0], 'z1': values[1], 'radius': values[2],
+                       'innerRadius': values[3] if len(values) == 4 else 0., 'axialDivisions': None,
+                       'name': 'segment' + str(k)}
+        if not segment['z1'] > segment['z0']:
+            raise ValueError(functionName + ': segment ' + str(k) + ' must have zEnd > zStart')
+        if not segment['radius'] > segment['innerRadius'] >= 0:
+            raise ValueError(functionName + ': segment ' + str(k) + ' must have radius > innerRadius >= 0')
+        n = segment['axialDivisions']
+        if n is not None and (int(n) != n or n < 1):
+            raise ValueError(functionName + ': axialDivisions of segment ' + str(k) + ' must be a positive integer')
+        segments.append(segment)
+    if len(segments) == 0:
+        raise ValueError(functionName + ': the contour has no segment')
+    names = [s['name'] for s in segments]
+    if len(set(names)) != len(names):
+        raise ValueError(functionName + ': the names of the segments must differ')
+    scale = max(max(s['radius'] for s in segments), segments[-1]['z1'] - segments[0]['z0'])
+    for (k, (a, b)) in enumerate(zip(segments[:-1], segments[1:])):
+        if abs(b['z0'] - a['z1']) > 1e-12*scale:
+            raise ValueError(functionName + ': segment ' + str(k + 1) + ' must start where segment ' + str(k) + ' ends')
+        b['z0'] = a['z1']
+        if max(a['innerRadius'], b['innerRadius']) >= min(a['radius'], b['radius']):
+            raise ValueError(functionName + ': the segments ' + str(k) + ' and ' + str(k + 1)
+                             + ' have no common range of radii')
+    return segments
+
+def _RotorCrossSection(segments, circumferentialDivisions, elementSize, radialDivisions, quadratic, functionName):
+    """the 2D quad mesh of the full cross-section of the segments, as (points, quads, bands), bands the range of radii
+    [rIn, rOut] of each quad: rings between the radii of the contour, each interval divided radially; a section to the
+    axis has a square core and a ring blended from the square to the first circle (an O-grid), so that no element
+    degenerates at the axis"""
+    nCirc = circumferentialDivisions
+    radii = [s['radius'] for s in segments] + [s['innerRadius'] for s in segments]
+    hasCore = min(radii) == 0
+    if int(nCirc) != nCirc or nCirc < 4 or (hasCore and nCirc % 4 != 0):
+        raise ValueError(functionName + ': circumferentialDivisions must be an integer >= 4, a multiple of 4 for a '
+                         'section to the axis, not ' + str(nCirc))
+    if radialDivisions is not None and (int(radialDivisions) != radialDivisions or radialDivisions < 1):
+        raise ValueError(functionName + ': radialDivisions must be a positive integer')
+    nCirc = int(nCirc)
+    tolerance = 1e-10*max(radii)
+    breaks = []
+    for r in sorted(radii):
+        if len(breaks) == 0 or r - breaks[-1] > tolerance:
+            breaks.append(r)
+    def Divisions(a, b):
+        if radialDivisions is not None:
+            return int(radialDivisions)
+        return max(1, int(np.ceil((b - a)/elementSize - 1e-10)))
+    Q = 2 if quadratic else 1
+    N = Q*nCirc                      #the points along a circle
+    mQ = N//4                        #the points along a side of the square core, without one corner
+    angles = -0.25*np.pi + 2*np.pi*np.arange(N + 1)/N
+    circle = np.column_stack([np.cos(angles), np.sin(angles)])
+    lines = []                       #the 2D points of the closed lines around the axis, from the inside out
+    bands = []                       #the range of radii of the cells between the lines
+    if hasCore:
+        rCore = breaks[1]
+        m = nCirc//4
+        layers = max(1, Divisions(0, rCore) - m//2) #the layers blended from the square to the circle rCore
+        a = rCore*min(0.6, max(0.35, m/(2*layers + m))) #the half width of the square: its cells about as wide as the layers
+        t = np.arange(mQ)/mQ
+        square = np.vstack([np.column_stack([a + 0*t, -a + 2*a*t]), np.column_stack([a - 2*a*t, a + 0*t]),
+                            np.column_stack([-a + 0*t, a - 2*a*t]), np.column_stack([-a + 2*a*t, -a + 0*t])])
+        square = np.vstack([square, square[:1]])
+        for j in range(Q*layers + 1):
+            s = j/(Q*layers)
+            lines.append((1 - s)*square + s*rCore*circle)
+        bands += [(0., rCore)]*layers
+        breaks = breaks[1:]
+    for (r0, r1) in zip(breaks[:-1], breaks[1:]):
+        n = Divisions(r0, r1)
+        for j in range(0 if len(lines) == 0 else 1, Q*n + 1):
+            lines.append((r0 + (r1 - r0)*j/(Q*n))*circle)
+        bands += [(r0 + (r1 - r0)*j/n, r0 + (r1 - r0)*(j + 1)/n) for j in range(n)]
+    grid = np.stack(lines, axis=1)   #(N+1) x nJ x 2, numbered j*(N+1) + i; the point N of each line repeats its point 0
+    ring = _QuadMeshFromGrid(grid, quadratic, {}, functionName)
+    (nI, nJ) = grid.shape[:2]
+    numbers = np.arange(nI*nJ)
+    target = np.where(numbers % nI == N, numbers - N, numbers)
+    points = [ring['points']]
+    quads = [ring['quads']]
+    quadBands = [np.repeat(np.array(bands), nCirc, axis=0)] #the quads of _QuadMeshFromGrid run around first
+    if hasCore: #the square of (mQ+1)^2 points, numbered v*(mQ+1) + u; its boundary is the first line
+        u = -a + 2*a*np.arange(mQ + 1)/mQ
+        core = _QuadMeshFromGrid(np.stack(np.meshgrid(u, u, indexing='ij'), axis=2), quadratic, {}, functionName)
+        coreTarget = nI*nJ + np.arange((mQ + 1)**2)
+        for t in range(mQ):
+            for (side, (bu, bv)) in enumerate([(mQ, t), (mQ - t, mQ), (0, mQ - t), (t, 0)]):
+                coreTarget[bv*(mQ + 1) + bu] = side*mQ + t
+        target = np.concatenate([target, coreTarget])
+        points.append(core['points'])
+        quads.append(core['quads'] + nI*nJ)
+        quadBands.append(np.tile([0., rCore], (len(core['quads']), 1)))
+    points = np.vstack(points)
+    quads = target[np.vstack(quads)]
+    used = np.unique(quads)
+    renumber = np.full(len(points), -1, dtype=int)
+    renumber[used] = np.arange(len(used))
+    return (points[used], renumber[quads], np.vstack(quadBands))
+
 class _MeshGeneratorMixin:
     """the methods of FEMmodel that create meshes; see FEMcore.FEMmodel"""
 
@@ -276,6 +399,148 @@ class _MeshGeneratorMixin:
         (lattice, n2D, planes) = self._ExtrusionLattice(quadMesh, layers, height, transformation, endTransformation)
         (blocks, lattice) = self._ExtrusionElements(quadMesh, layers, lattice, n2D, elementType, 'FEMmodel.CreateExtrudedMesh')
         return self._StoreExtrudedMesh(quadMesh, lattice, n2D, planes, blocks, setPrefix)
+
+    def CreateCylinderMesh(self, length=1, radius=0.1, innerRadius=0, divisions=(16, 2, 8), elementType='Hex8',
+                           transformation=None, setPrefix=''):
+        """create the structured mesh of a cylinder, or of a tube with innerRadius > 0, along the local z-axis from 0 to
+        length; the cross-section is a ring of quads, with a square core in a full cylinder (an O-grid, no element
+        degenerates at the axis), extruded along the axis; CreateRotorMesh of one segment; replaces the nodes,
+        elements, sets and surface of the FEMmodel
+
+        Args:
+            length: the length of the cylinder along the axis
+            radius: the outer radius
+            innerRadius: 0 for a full cylinder, else the inner radius of the tube
+            divisions: the number of elements (circumferential, radial, axial): around the axis (a multiple of 4 for
+                a full cylinder), along the radius (in a full cylinder the core counts with circumferential/8 of them)
+                and along the axis
+            elementType: 'Hex8', 'Hex20', 'Tet4' or 'Tet10' as in CreateExtrudedMesh; the quadratic ones with the mid
+                nodes on the circles
+            transformation: None for the axis along z from the origin, or the homogeneous transformation of the
+                cylinder, an exu.HT or a 4x4 matrix, e.g. exu.HT(rotation=RotationMatrixY(0.5*np.pi)) for the axis
+                along x
+            setPrefix: the start of the names of the sets, e.g. 'part1.' to merge two meshes
+
+        Returns:
+            the number of nodes; the node sets and the surface sets of their element faces (GetSolidElementFaces), of
+            the same names, are added: 'start' and 'end' (the end faces at z=0 and z=length), 'outer' and, for a tube,
+            'inner' (the cylindrical faces)
+
+        Example:
+            fem = FEMmodel()
+            fem.CreateCylinderMesh(length=1, radius=0.05, divisions=(16, 2, 20), elementType='Hex20')
+            fem.CheckMesh(verbose=True)
+        """
+        if len(divisions) != 3:
+            raise ValueError('FEMmodel.CreateCylinderMesh: divisions must be (circumferential, radial, axial)')
+        segment = {'axialRange': [0, length], 'radius': radius, 'innerRadius': innerRadius,
+                   'axialDivisions': divisions[2], 'name': ''}
+        return self._CreateRevolvedMesh([segment], divisions[0], None, divisions[1], elementType, transformation,
+                                        setPrefix, 'FEMmodel.CreateCylinderMesh')
+
+    def CreateRotorMesh(self, contour, circumferentialDivisions=16, elementSize=None, radialDivisions=None,
+                        elementType='Hex8', transformation=None, setPrefix=''):
+        """create the structured mesh of an axisymmetric rotor of shafts, shoulders, disks and hollow shafts from its
+        contour, segments along the local z-axis each with an outer and an inner radius: the cross-section of the
+        rotor is one 2D mesh of rings between all radii of the contour, with a square core where a segment reaches the
+        axis (an O-grid, no element degenerates at the axis); each segment is the extrusion of the rings within its
+        radii, so that the elements of neighbouring segments share their nodes; replaces the nodes, elements, sets and
+        surface of the FEMmodel
+
+        Args:
+            contour: the segments in order along the axis, each starting where the previous one ends:
+                [zStart, zEnd, radius], [zStart, zEnd, radius, innerRadius] (innerRadius > 0 for a hollow segment), or a
+                dict {'axialRange': [zStart, zEnd], 'radius': ..., 'innerRadius': 0, 'axialDivisions': n, 'name': ...};
+                neighbouring segments must have a common range of radii; the names default to 'segment0', 'segment1', ...
+            circumferentialDivisions: the number of elements around the axis, the same for all segments; a multiple of
+                4 if a segment reaches the axis
+            elementSize: the target edge length along the radius and the axis; None: the circumferential edge length at
+                the largest radius
+            radialDivisions: None for elementSize, else the number of elements between neighbouring radii of the contour
+                (in the interval from the axis the core counts with circumferentialDivisions/8 of them)
+            elementType: 'Hex8', 'Hex20', 'Tet4' or 'Tet10' as in CreateExtrudedMesh; the quadratic ones with the mid
+                nodes on the circles
+            transformation: None for the axis along z, or the homogeneous transformation of the rotor, an exu.HT or a
+                4x4 matrix, e.g. exu.HT(rotation=RotationMatrixY(0.5*np.pi)) for the axis along x
+            setPrefix: the start of the names of the sets, e.g. 'part1.' to merge two meshes
+
+        Returns:
+            the number of nodes; added are the element set of each segment, named as the segment (for several
+            materials), and the node sets and the surface sets of their element faces (GetSolidElementFaces), of the
+            same names: 'start' and 'end' (the end faces at the first zStart and the last zEnd), for each segment
+            name + '.outer' (its outer cylindrical face, e.g. a bearing seat, for GetInterface) and, for a hollow
+            segment, name + '.inner'; the faces of the shoulders are found with GetNodesInPlane
+
+        Example:
+            fem = FEMmodel()
+            fem.CreateRotorMesh([{'axialRange': [0, 0.05], 'radius': 0.02, 'name': 'bearing0'},
+                                 [0.05, 0.4, 0.025], [0.4, 0.45, 0.15], [0.45, 0.8, 0.025],
+                                 {'axialRange': [0.8, 0.85], 'radius': 0.02, 'name': 'bearing1'}],
+                                circumferentialDivisions=16, elementSize=0.025, elementType='Hex20')
+            seat = fem.GetNodeSet('bearing0.outer')
+            interface = fem.GetInterface(seat) #its center is on the axis
+        """
+        return self._CreateRevolvedMesh(contour, circumferentialDivisions, elementSize, radialDivisions, elementType,
+                                        transformation, setPrefix, 'FEMmodel.CreateRotorMesh')
+
+    def _CreateRevolvedMesh(self, contour, circumferentialDivisions, elementSize, radialDivisions, elementType,
+                            transformation, setPrefix, functionName):
+        """the mesh of CreateRotorMesh and CreateCylinderMesh"""
+        types = ('Hex8', 'Hex20', 'Tet4', 'Tet10')
+        if elementType not in types:
+            raise ValueError(functionName + ': elementType must be one of ' + str(list(types)) + ', not ' + str(elementType))
+        segments = _RotorSegments(contour, functionName)
+        rMax = max(s['radius'] for s in segments)
+        if elementSize is None:
+            elementSize = 2*np.pi*rMax/max(4, circumferentialDivisions)
+        if not elementSize > 0:
+            raise ValueError(functionName + ': elementSize must be positive')
+        quadratic = elementType in ('Hex20', 'Tet10')
+        Q = 2 if quadratic else 1
+        (points, quads, bands) = _RotorCrossSection(segments, circumferentialDivisions, elementSize, radialDivisions,
+                                                    quadratic, functionName)
+        n2D = len(points)
+        #the planes along the axis, with the mid planes of quadratic elements; each segment from its plane start
+        zPlanes = [segments[0]['z0']]
+        for s in segments:
+            n = s['axialDivisions']
+            s['layers'] = int(n) if n is not None else max(1, int(np.ceil((s['z1'] - s['z0'])/elementSize - 1e-10)))
+            s['start'] = len(zPlanes) - 1
+            zPlanes += list(s['z0'] + (s['z1'] - s['z0'])*np.arange(1, Q*s['layers'] + 1)/(Q*s['layers']))
+            zPlanes[-1] = s['z1']
+        zPlanes = np.array(zPlanes)
+        local = np.hstack([np.tile(points, (len(zPlanes), 1)), np.repeat(zPlanes, n2D)[:, None]])
+        tolerance = 1e-10*max(rMax, zPlanes[-1] - zPlanes[0])
+        elements = []
+        segmentElements = []
+        for s in segments:
+            inside = (bands[:, 0] >= s['innerRadius'] - tolerance) & (bands[:, 1] <= s['radius'] + tolerance)
+            planes = slice(s['start']*n2D, (s['start'] + Q*s['layers'] + 1)*n2D)
+            (blocks, _) = self._ExtrusionElements({'quads': quads[inside]}, s['layers'], local[planes], n2D,
+                                                  elementType, functionName)
+            first = sum(len(e) for e in elements)
+            elements.append(blocks[0][1] + s['start']*n2D)
+            segmentElements.append(np.arange(first, first + len(elements[-1])))
+        renumber = self._StoreLatticeMesh(_TransformPoints(local, transformation),
+                                          [(elementType, np.vstack(elements))], 'rotor')
+        r = np.linalg.norm(local[:, :2], axis=1)
+        z = local[:, 2]
+        sets = {'start': z == zPlanes[0], 'end': z == zPlanes[-1]}
+        for s in segments:
+            prefix = s['name'] + '.' if s['name'] != '' else ''
+            onSegment = (z >= s['z0'] - tolerance) & (z <= s['z1'] + tolerance)
+            sets[prefix + 'outer'] = onSegment & (np.abs(r - s['radius']) <= tolerance)
+            if s['innerRadius'] > 0:
+                sets[prefix + 'inner'] = onSegment & (np.abs(r - s['innerRadius']) <= tolerance)
+        for (s, numbers) in zip(segments, segmentElements):
+            if s['name'] != '':
+                self.AddElementSet(setPrefix + s['name'], numbers)
+        for (name, selected) in sets.items():
+            nodes = renumber[np.nonzero(selected)[0]]
+            nodes = self.AddNodeSet(setPrefix + name, nodes[nodes >= 0])
+            self.AddSurfaceSet(setPrefix + name, self.GetSolidElementFaces(nodes))
+        self.VolumeToSurfaceElements()
+        return int(np.sum(renumber >= 0))
 
     def _ExtrusionElements(self, quadMesh, layers, lattice, n2D, elementType, functionName):
         """the elements between the planes of the lattice, as ([(elementType, elements)], lattice) - the lattice extended
@@ -416,23 +681,10 @@ class _MeshGeneratorMixin:
         """store the elements of blocks [(elementType, elements of lattice nodes), ...] with the lattice nodes they use,
         numbered in the order in which the elements use them, the node sets of the extrusion (none for setPrefix=None)
         and the surface"""
-        allNodes = np.concatenate([elements.ravel() for (kind, elements) in blocks])
-        (used, first) = np.unique(allNodes, return_index=True)
-        order = used[np.argsort(first)]
-        renumber = np.full(len(lattice), -1, dtype=int)
-        renumber[order] = np.arange(len(order))
-        self.nodes = {'Position': lattice[order]}
-        self.elements = [{'Name': 'extrusion', kind: renumber[elements]} for (kind, elements) in blocks]
-        self.elementSets = []
-        self.nodeSets = []
-        self.surfaceSets = []
-        self.ties = []
-        self.massMatrix = None
-        self.stiffnessMatrix = None
-        self._ClearModes()
+        renumber = self._StoreLatticeMesh(lattice, blocks, 'extrusion')
         if setPrefix is None:
             self.VolumeToSurfaceElements()
-            return len(order)
+            return int(np.sum(renumber >= 0))
         sets = {'bottom': renumber[np.arange(n2D)], 'top': renumber[(planes - 1)*n2D + np.arange(n2D)]}
         for (name, nodes) in quadMesh['edges'].items():
             sets[name] = renumber[(np.arange(planes)[:, None]*n2D + np.array(nodes, dtype=int)[None, :]).ravel()]
@@ -440,4 +692,24 @@ class _MeshGeneratorMixin:
             nodes = self.AddNodeSet(setPrefix + name, nodes[nodes >= 0])
             self.AddSurfaceSet(setPrefix + name, self.GetSolidElementFaces(nodes))
         self.VolumeToSurfaceElements()
-        return len(order)
+        return int(np.sum(renumber >= 0))
+
+    def _StoreLatticeMesh(self, lattice, blocks, name):
+        """replace the mesh by the elements of blocks [(elementType, elements of lattice nodes), ...] with the lattice
+        nodes they use, numbered in the order in which the elements use them, without sets; returns the new number of
+        each lattice node, -1 for the unused ones"""
+        allNodes = np.concatenate([elements.ravel() for (kind, elements) in blocks])
+        (used, first) = np.unique(allNodes, return_index=True)
+        order = used[np.argsort(first)]
+        renumber = np.full(len(lattice), -1, dtype=int)
+        renumber[order] = np.arange(len(order))
+        self.nodes = {'Position': lattice[order]}
+        self.elements = [{'Name': name, kind: renumber[elements]} for (kind, elements) in blocks]
+        self.elementSets = []
+        self.nodeSets = []
+        self.surfaceSets = []
+        self.ties = []
+        self.massMatrix = None
+        self.stiffnessMatrix = None
+        self._ClearModes()
+        return renumber

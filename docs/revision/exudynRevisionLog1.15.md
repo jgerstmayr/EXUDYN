@@ -4708,6 +4708,45 @@ __all__ order. Commit 543287eaf on rg15-7-13-meshtools.
 - Gates (venvP314): regenerate leaves no diff; checkAll shows only the solver.py `__all__` order. No library code
   changed, so no build or suite run was needed.
 
+### RG15.7.13.3 — Structured meshes of cylinders, tubes and rotors (2026-12-09, #4000)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `FEMmodel.CreateCylinderMesh(length, radius, innerRadius=0, divisions=(16, 2, 8),
+  elementType, transformation, setPrefix)` and `FEMmodel.CreateRotorMesh(contour, circumferentialDivisions=16,
+  elementSize=None, radialDivisions=None, elementType, transformation, setPrefix)` in meshGenerators.py; the cylinder is
+  the rotor of one segment.
+- Design: the whole cross-section of the rotor is ONE 2D quad mesh - rings between all radii of the contour (each
+  interval divided by elementSize or radialDivisions), and, if a segment reaches the axis, a square core of
+  (circumferentialDivisions/4)^2 quads with layers blended from the square to the first circle (an O-grid; the half
+  width of the square 0.35-0.6 of that radius, its cells about as wide as the layers); each segment is the extrusion of
+  the quads whose range of radii lies within its inner and outer radius, by the existing `_ExtrusionElements` of
+  CreateExtrudedMesh on the planes of the segment. So neighbouring segments share their nodes in the common plane
+  without merging, and the split into Tet4/Tet10 is conforming across segments (the rule of the lowest node depends only
+  on the 2D numbering). Hex8, Hex20, Tet4, Tet10; the quadratic mid nodes on the circles (Hex20 mass error 5e-5 with 16
+  elements around, 8e-4 with 8). `_StoreLatticeMesh` split off `_StoreExtrudedMesh` and used by both. Wedges and
+  pyramids not offered (Pyramid5 extends the lattice by centre nodes; not needed for rotors).
+- Contour: segments [zStart, zEnd, radius(, innerRadius)] or dicts {'axialRange', 'radius', 'innerRadius',
+  'axialDivisions', 'name'}; contiguous along the axis and each with a common range of radii with the next, else a
+  ValueError; circumferentialDivisions a multiple of 4 with a core, >= 4 for hollow rotors.
+- Sets: an element set per segment (its name, default 'segment0', ...; for several materials), node and surface sets
+  'start', 'end' (the end faces), '<segment>.outer' (bearing seats) and '<segment>.inner' (hollow segments); the
+  cylinder has 'start', 'end', 'outer', 'inner'. Shoulder faces are left to GetNodesInPlane.
+- Checked: CheckMesh passes for all four types, cylinders, tubes and rotors (smallest scaled Jacobian of Hex8 0.707 at
+  the corners of the core; of the tetrahedra 0.007-0.04, the slender split of elongated hexahedra). Mass of linear
+  elements equals the regular polygon to 1e-12. Free shaft L = 1, D = 0.05 (L/D = 20), Hex20 with 8 elements around and
+  elementSize 0.05 (1285 nodes): 229.39 Hz and 625.02 Hz against 229.42 and 624.76 Hz of a Timoshenko beam (Cowper
+  shear coefficient, 40 elements; Euler-Bernoulli 230.95 Hz), 1.4e-4 and 4e-4. Shaft with a disk (R 0.12, 50 mm wide)
+  and bearing seats: 269.4 Hz against 279.9 Hz of the beam, 4% softer (the shoulders deform; finer meshes give 268.0
+  Hz). Hex8 is 6% too stiff in bending (286 Hz), as expected. The bearing seats as RBE3 interfaces (GetInterface of
+  'bearing0.outer'): centers on the axis at the middle of the seat (1e-18), the reduced free rotor (frame 'none', 4
+  eigenmodes) 270.5 Hz against 269.4 Hz of the full one.
+- Raytraced (no window) the rotor of the test of Hex20 and Tet10, its first bending mode, an end view of the O-grid,
+  a tube of Tet4 and a rotor with a hollow shaft and bearing seat; the geometry and the core as intended.
+- Test model femRotorMeshTest.py (3 s): (1) cylinders and tubes of all four types (mass, sets, faces, axis along x by
+  a transformation), (2) the stepped rotor with a hollow shaft for all four types (mass per segment by its element set,
+  the sets of the hollow bearing seat), (3) the shaft and the disk rotor against the Timoshenko beam (1e-3 and 0.9 <
+  ratio < 1), (4) the RBE3 interfaces of the bearing seats, (5) six errors. Result 0.7692757965593203.
+- Documentation: the docstrings, theorySolids.md (where a mesh comes from), revisions.md, femPackage.md.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

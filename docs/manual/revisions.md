@@ -458,6 +458,13 @@ The development versions after 1.14.6, which lead to 1.15.
   model in mm-t-s, and deletes the modes; the materials are not changed, and a mesh with mass or stiffness matrices
   is refused unless `keepMatrices=True`, as their units of mass and force need `ScaleMassMatrix` and
   `ScaleStiffnessMatrix` ([femScaleGeometryTest.py](../../python/TestModels/femScaleGeometryTest.py)).
+- **Meshes of cylinders and rotors** (#4000): `FEMmodel.CreateCylinderMesh(length, radius, innerRadius, divisions)`
+  makes the structured mesh of a cylinder or a tube, and `FEMmodel.CreateRotorMesh(contour, circumferentialDivisions,
+  elementSize)` that of an axisymmetric rotor from a contour of segments along the axis, each with an outer and an
+  inner radius - shafts, shoulders, disks, hollow shafts -, of Hex8, Hex20, Tet4 or Tet10 elements, a full section
+  with a square core so that no element degenerates at the axis; each segment gets an element set and the node and
+  surface sets of its cylindrical faces, e.g. a bearing seat for `GetInterface`, and the end faces the sets `start`
+  and `end` ([femRotorMeshTest.py](../../python/TestModels/femRotorMeshTest.py)).
 - **Surface ties** (#3945): `FEMmodel.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)` ties the nodes of
   a slave surface to the faces of a master surface of a mesh whose parts do not match at their common face; the
   eigenmodes, the Hurty-Craig-Bampton modes and `CheckStaticResponse` fulfill the ties
