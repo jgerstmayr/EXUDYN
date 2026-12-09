@@ -6222,7 +6222,9 @@ class ObjectSolidElement:
 
         materialNumber: the material item, with a solid law and without a history; its density, solid law and damping are used; type: MaterialIndex
 
-        numberOfIntegrationPoints: the points of the integration of the forces: 0 the default of the type; or one of the numbers of the type: 8 (:math:`2 \times 2 \times 2`) or 27 (:math:`3 \times 3 \times 3`) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 9 or 18 for Wedge15
+        numberOfIntegrationPoints: the points of the integration of the forces: 0 the rule of reducedIntegration; or one of the numbers of the type: 8 (:math:`2 \times 2 \times 2`) or 27 (:math:`3 \times 3 \times 3`) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15
+
+        reducedIntegration: False: the forces with the default rule of the type, the full one; True: with its reduced rule, :math:`2 \times 2 \times 2` points of Hex20 (C3D20R), :math:`1 \times 2` of Wedge6, :math:`3 \times 2` of Wedge15 - refused for Hex8 and Pyramid5, which have none, and together with a numberOfIntegrationPoints other than 0; type: bool
 
         lumpedMass: True: a diagonal mass matrix, the diagonal of the consistent one scaled to the mass of the element, for explicit integration; False: the consistent mass matrix; type: bool
 
@@ -6247,14 +6249,16 @@ class ObjectSolidElement:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, nodeNumbers, materialNumber, numberOfIntegrationPoints, lumpedMass, linearKinematics,
-         meanDilatation, numericalJacobian, temperature, initialStress, activeElement, Vshow, Vcolor,) = range(40960, 40973)
+        (name, nodeNumbers, materialNumber, numberOfIntegrationPoints, reducedIntegration, lumpedMass,
+         linearKinematics, meanDilatation, numericalJacobian, temperature, initialStress, activeElement,
+         Vshow, Vcolor,) = range(40960, 40974)
 
-    def __init__(self, name = '', nodeNumbers = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], initialStress = [], activeElement = True, visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, reducedIntegration = False, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], initialStress = [], activeElement = True, visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.materialNumber = materialNumber
         self.numberOfIntegrationPoints = numberOfIntegrationPoints
+        self.reducedIntegration = reducedIntegration
         self.lumpedMass = lumpedMass
         self.linearKinematics = linearKinematics
         self.meanDilatation = meanDilatation
@@ -6270,6 +6274,7 @@ class ObjectSolidElement:
         yield 'nodeNumbers', self.nodeNumbers
         yield 'materialNumber', self.materialNumber
         yield 'numberOfIntegrationPoints', self.numberOfIntegrationPoints
+        yield 'reducedIntegration', self.reducedIntegration
         yield 'lumpedMass', self.lumpedMass
         yield 'linearKinematics', self.linearKinematics
         yield 'meanDilatation', self.meanDilatation

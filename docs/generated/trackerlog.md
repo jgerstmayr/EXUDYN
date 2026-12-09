@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.202.dev1
+- Exudyn version = 1.14.203.dev1
 - last change = 2026-12-09
 - Number of issues = 3975
-- Number of resolved issues = 3955 (202 in current version)
+- Number of resolved issues = 3956 (203 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` reducedIntegration of the single solid elements (#3973)
-  - description: A flag reducedIntegration of ObjectSolidElement (and ObjectSolidTetrahedron where a reduced rule exists) selects the reduced rule of the type - Hex8 1 or 2x2x2 with hourglass control decided, Hex20 2x2x2 (C3D20R), Wedge6 1x2 - and the full rule is the default, so that Wedge6 has no spurious mode by default; numberOfIntegrationPoints stays for the explicit choice. For ObjectSolidFEM the flag comes per element type with the meshes of several types (FEMredesign.md S7), not now. Maintainer 2026-12-09.
-  - date raised: 2026-12-09
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Reduced bodies: the frame of the Hurty-Craig-Bampton modes as an enum instead of excludeRigidBodyMotion (#3971)
   - description: excludeRigidBodyMotion=True leaves out the static modes of the first interface, so the floating frame is attached to it. An enum (as for the RBE2/RBE3 interfaces) chooses the frame: the first interface fixed, the mean axis frame (with the inertia relief of RG15.7.14), and possibly others; the boolean stays as an alias of the first. Maintainer 2026-12-09.
   - date raised: 2026-12-09

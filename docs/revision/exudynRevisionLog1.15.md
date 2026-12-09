@@ -3974,6 +3974,20 @@ FEMredesign.md S1; the details are there.
   uncertainty of measured damping ratios), said so in the table and the warning; freeFreeDampingTest case (4), its
   result unchanged.
 
+### RG15.8.11 — reducedIntegration of ObjectSolidElement (2026-12-09, #3973)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `ObjectSolidElement.reducedIntegration`, with
+  `reducedPoints` in the table of the types and the precedence numberOfIntegrationPoints > reducedIntegration >
+  default. The full rule is the default of every type (maintainer): Wedge6 now 3x2 points; the reduced rules Hex20
+  2x2x2 (C3D20R), Wedge6 1x2, Wedge15 3x2, Wedge15 keeping 3x3 as its full rule. Hex8 and Pyramid5 refuse the flag (no
+  hourglass control), the flag together with numberOfIntegrationPoints is refused at Assemble; ObjectSolidTetrahedron
+  unchanged.
+- Spurious modes of a single element with the reduced rule: Hex20 6, Wedge6 1, Wedge15 3; none in a 2x2x2 block (a
+  Hex20 block with one cell over its height keeps them, in the limitations). Hex20 reduced: cantilever frequency
+  0.10036 against 0.10048.
+- solidElementWedgeTest.py changes from 0.20471892186327295 to 0.20808458612671016 with the default of Wedge6, as
+  intended; new test solidElementReducedIntegrationTest.py.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

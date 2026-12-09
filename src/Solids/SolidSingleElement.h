@@ -6,7 +6,7 @@
 *               - templates on the object, which has GetParameters() (nodeNumbers, materialNumber,
 *                 numberOfIntegrationPoints, lumpedMass, linearKinematics, meanDilatation, numericalJacobian,
 *                 initialStress, activeElement), GetCNode(i), GetMaterial(), ElementData(), History(configuration),
-*                 NodalTemperatures() and UserLawContext(...); what is particular to an object (the data node of
+*                 NodalTemperatures(), ReducedIntegration() and UserLawContext(...); what is particular to an object (the data node of
 *                 the tetrahedron, its pressure faces) stays in its .cpp file
 *
 * @author       Gerstmayr Johannes
@@ -98,7 +98,7 @@ namespace SolidObjects
 		ElementVector X;
 		NodalPositions(object, X, ConfigurationType::Reference);
 
-		data.numberOfPoints = Solids::NumberOfPoints(nNodes, parameters.numberOfIntegrationPoints);
+		data.numberOfPoints = Solids::NumberOfPoints(nNodes, parameters.numberOfIntegrationPoints, object.ReducedIntegration());
 		Solids::IntegrationRule(nNodes, data.numberOfPoints); //refuses a wrong number
 		data.gradients.assign(data.numberOfPoints * nNodes * 3, 0.);
 		data.weights.assign(data.numberOfPoints, 0.);

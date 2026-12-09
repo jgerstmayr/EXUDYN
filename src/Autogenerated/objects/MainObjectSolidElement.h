@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-09  00:35:11 (last modified)
+* @date         2026-12-09  07:32:04 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -117,6 +117,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "nodeNumbers")) { EPyUtils::ItemIndexFromPython<NodeIndex>(d["nodeNumbers"], cObjectSolidElement->GetParameters().nodeNumbers); }
         if (EPyUtils::DictItemExists(d, "materialNumber")) { EPyUtils::ItemIndexFromPython<MaterialIndex>(d["materialNumber"], cObjectSolidElement->GetParameters().materialNumber); }
         if (EPyUtils::DictItemExists(d, "numberOfIntegrationPoints")) { EPyUtils::FromPython(d["numberOfIntegrationPoints"], cObjectSolidElement->GetParameters().numberOfIntegrationPoints, EPyUtils::RangeCheck::nonNegative, "ObjectSolidElement.numberOfIntegrationPoints"); }
+        if (EPyUtils::DictItemExists(d, "reducedIntegration")) { EPyUtils::FromPython(d["reducedIntegration"], cObjectSolidElement->GetParameters().reducedIntegration, "ObjectSolidElement.reducedIntegration"); }
         if (EPyUtils::DictItemExists(d, "lumpedMass")) { EPyUtils::FromPython(d["lumpedMass"], cObjectSolidElement->GetParameters().lumpedMass, "ObjectSolidElement.lumpedMass"); }
         if (EPyUtils::DictItemExists(d, "linearKinematics")) { EPyUtils::FromPython(d["linearKinematics"], cObjectSolidElement->GetParameters().linearKinematics, "ObjectSolidElement.linearKinematics"); }
         if (EPyUtils::DictItemExists(d, "meanDilatation")) { EPyUtils::FromPython(d["meanDilatation"], cObjectSolidElement->GetParameters().meanDilatation, "ObjectSolidElement.meanDilatation"); }
@@ -138,6 +139,7 @@ public: // AUTO:
         d["nodeNumbers"] = EPyUtils::ItemIndexToPython<NodeIndex>(cObjectSolidElement->GetParameters().nodeNumbers);
         d["materialNumber"] = (MaterialIndex)cObjectSolidElement->GetParameters().materialNumber;
         d["numberOfIntegrationPoints"] = (Index)cObjectSolidElement->GetParameters().numberOfIntegrationPoints;
+        d["reducedIntegration"] = (bool)cObjectSolidElement->GetParameters().reducedIntegration;
         d["lumpedMass"] = (bool)cObjectSolidElement->GetParameters().lumpedMass;
         d["linearKinematics"] = (bool)cObjectSolidElement->GetParameters().linearKinematics;
         d["meanDilatation"] = (bool)cObjectSolidElement->GetParameters().meanDilatation;
@@ -154,11 +156,12 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"Vcolor", 12}, {"Vshow", 11}, {"activeElement", 10}, {"initialStress", 9}, {"linearKinematics", 5},
-            {"lumpedMass", 4}, {"materialNumber", 2}, {"meanDilatation", 6}, {"name", 0}, {"nodeNumbers", 1},
-            {"numberOfIntegrationPoints", 3}, {"numericalJacobian", 7}, {"temperature", 8},
+            {"Vcolor", 13}, {"Vshow", 12}, {"activeElement", 11}, {"initialStress", 10}, {"linearKinematics", 6},
+            {"lumpedMass", 5}, {"materialNumber", 2}, {"meanDilatation", 7}, {"name", 0}, {"nodeNumbers", 1},
+            {"numberOfIntegrationPoints", 3}, {"numericalJacobian", 8}, {"reducedIntegration", 4},
+            {"temperature", 9},
         };
-        static const ParameterIDTable table = {40, "ObjectSolidElement", 13, 11, 13, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {40, "ObjectSolidElement", 14, 12, 14, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -171,15 +174,16 @@ public: // AUTO:
         case 1: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectSolidElement->GetParameters().nodeNumbers)); //nodeNumbers
         case 2: return py::cast((MaterialIndex)cObjectSolidElement->GetParameters().materialNumber); //materialNumber
         case 3: return py::cast((Index)cObjectSolidElement->GetParameters().numberOfIntegrationPoints); //numberOfIntegrationPoints
-        case 4: return py::cast((bool)cObjectSolidElement->GetParameters().lumpedMass); //lumpedMass
-        case 5: return py::cast((bool)cObjectSolidElement->GetParameters().linearKinematics); //linearKinematics
-        case 6: return py::cast((bool)cObjectSolidElement->GetParameters().meanDilatation); //meanDilatation
-        case 7: return py::cast((bool)cObjectSolidElement->GetParameters().numericalJacobian); //numericalJacobian
-        case 8: return EPyUtils::ToPython(cObjectSolidElement->GetParameters().temperature); //temperature
-        case 9: return EPyUtils::ToPython(cObjectSolidElement->GetParameters().initialStress); //initialStress
-        case 10: return py::cast((bool)cObjectSolidElement->GetParameters().activeElement); //activeElement
-        case 11: return py::cast((bool)visualizationObjectSolidElement->GetShow()); //Vshow
-        case 12: return py::cast(EPyUtils::ToPythonMember(visualizationObjectSolidElement->GetColor())); //Vcolor
+        case 4: return py::cast((bool)cObjectSolidElement->GetParameters().reducedIntegration); //reducedIntegration
+        case 5: return py::cast((bool)cObjectSolidElement->GetParameters().lumpedMass); //lumpedMass
+        case 6: return py::cast((bool)cObjectSolidElement->GetParameters().linearKinematics); //linearKinematics
+        case 7: return py::cast((bool)cObjectSolidElement->GetParameters().meanDilatation); //meanDilatation
+        case 8: return py::cast((bool)cObjectSolidElement->GetParameters().numericalJacobian); //numericalJacobian
+        case 9: return EPyUtils::ToPython(cObjectSolidElement->GetParameters().temperature); //temperature
+        case 10: return EPyUtils::ToPython(cObjectSolidElement->GetParameters().initialStress); //initialStress
+        case 11: return py::cast((bool)cObjectSolidElement->GetParameters().activeElement); //activeElement
+        case 12: return py::cast((bool)visualizationObjectSolidElement->GetShow()); //Vshow
+        case 13: return py::cast(EPyUtils::ToPythonMember(visualizationObjectSolidElement->GetColor())); //Vcolor
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -194,15 +198,16 @@ public: // AUTO:
         case 1: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidElement->GetParameters().nodeNumbers); break; //nodeNumbers
         case 2: EPyUtils::ItemIndexFromPython<MaterialIndex>(value, cObjectSolidElement->GetParameters().materialNumber); break; //materialNumber
         case 3: EPyUtils::FromPython(value, cObjectSolidElement->GetParameters().numberOfIntegrationPoints, EPyUtils::RangeCheck::nonNegative, "ObjectSolidElement.numberOfIntegrationPoints"); break; //numberOfIntegrationPoints
-        case 4: EPyUtils::FromPython(value, cObjectSolidElement->GetParameters().lumpedMass, "ObjectSolidElement.lumpedMass"); break; //lumpedMass
-        case 5: EPyUtils::FromPython(value, cObjectSolidElement->GetParameters().linearKinematics, "ObjectSolidElement.linearKinematics"); break; //linearKinematics
-        case 6: EPyUtils::FromPython(value, cObjectSolidElement->GetParameters().meanDilatation, "ObjectSolidElement.meanDilatation"); break; //meanDilatation
-        case 7: EPyUtils::FromPython(value, cObjectSolidElement->GetParameters().numericalJacobian, "ObjectSolidElement.numericalJacobian"); break; //numericalJacobian
-        case 8: EPyUtils::FromPython(value, cObjectSolidElement->GetParameters().temperature); break; //temperature
-        case 9: EPyUtils::FromPython(value, cObjectSolidElement->GetParameters().initialStress); break; //initialStress
-        case 10: EPyUtils::FromPython(value, cObjectSolidElement->GetParameters().activeElement, "ObjectSolidElement.activeElement"); break; //activeElement
-        case 11: EPyUtils::FromPython(value, visualizationObjectSolidElement->GetShow(), "ObjectSolidElement.Vshow"); break; //Vshow
-        case 12: EPyUtils::FromPython(value, visualizationObjectSolidElement->GetColor(), "ObjectSolidElement.Vcolor"); break; //Vcolor
+        case 4: EPyUtils::FromPython(value, cObjectSolidElement->GetParameters().reducedIntegration, "ObjectSolidElement.reducedIntegration"); break; //reducedIntegration
+        case 5: EPyUtils::FromPython(value, cObjectSolidElement->GetParameters().lumpedMass, "ObjectSolidElement.lumpedMass"); break; //lumpedMass
+        case 6: EPyUtils::FromPython(value, cObjectSolidElement->GetParameters().linearKinematics, "ObjectSolidElement.linearKinematics"); break; //linearKinematics
+        case 7: EPyUtils::FromPython(value, cObjectSolidElement->GetParameters().meanDilatation, "ObjectSolidElement.meanDilatation"); break; //meanDilatation
+        case 8: EPyUtils::FromPython(value, cObjectSolidElement->GetParameters().numericalJacobian, "ObjectSolidElement.numericalJacobian"); break; //numericalJacobian
+        case 9: EPyUtils::FromPython(value, cObjectSolidElement->GetParameters().temperature); break; //temperature
+        case 10: EPyUtils::FromPython(value, cObjectSolidElement->GetParameters().initialStress); break; //initialStress
+        case 11: EPyUtils::FromPython(value, cObjectSolidElement->GetParameters().activeElement, "ObjectSolidElement.activeElement"); break; //activeElement
+        case 12: EPyUtils::FromPython(value, visualizationObjectSolidElement->GetShow(), "ObjectSolidElement.Vshow"); break; //Vshow
+        case 13: EPyUtils::FromPython(value, visualizationObjectSolidElement->GetColor(), "ObjectSolidElement.Vcolor"); break; //Vcolor
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
         GetCObject()->ParametersHaveChanged();

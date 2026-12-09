@@ -22,7 +22,8 @@ The parameters of the item; in a dictionary, its type is 'SolidElement':
 | **name** | String |  | '' | objects's unique name |
 | **nodeNumbers** | ArrayNodeIndex |  | [] | the NodePoint node numbers in the node order of Abaqus; their number gives the element type: 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5) |
 | **materialNumber** | MaterialIndex |  | invalid (-1) | the material item, with a solid law and without a history; its density, solid law and damping are used |
-| **numberOfIntegrationPoints** | UInt |  | 0 | the points of the integration of the forces: 0 the default of the type; or one of the numbers of the type: 8 ($2 \times 2 \times 2$) or 27 ($3 \times 3 \times 3$) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 9 or 18 for Wedge15 |
+| **numberOfIntegrationPoints** | UInt |  | 0 | the points of the integration of the forces: 0 the rule of reducedIntegration; or one of the numbers of the type: 8 ($2 \times 2 \times 2$) or 27 ($3 \times 3 \times 3$) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15 |
+| **reducedIntegration** | Bool |  | False | False: the forces with the default rule of the type, the full one; True: with its reduced rule, $2 \times 2 \times 2$ points of Hex20 (C3D20R), $1 \times 2$ of Wedge6, $3 \times 2$ of Wedge15 - refused for Hex8 and Pyramid5, which have none, and together with a numberOfIntegrationPoints other than 0 |
 | **lumpedMass** | Bool |  | False | True: a diagonal mass matrix, the diagonal of the consistent one scaled to the mass of the element, for explicit integration; False: the consistent mass matrix |
 | **linearKinematics** | Bool |  | False | True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element |
 | **meanDilatation** | Bool |  | False | True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics |
@@ -79,16 +80,18 @@ gives what is particular to the element; it computes with the formulas of `Objec
 
 The number of `nodeNumbers` gives the element type:
 
-| type | nodes | Abaqus | points of the forces (default first) | points of the mass |
-|---|---|---|---|---|
-| Hex8 | 8 | C3D8 | $2 \times 2 \times 2$, $3 \times 3 \times 3$ | $3 \times 3 \times 3$ |
-| Hex20 | 20 | C3D20 | $3 \times 3 \times 3$, $2 \times 2 \times 2$ (as C3D20R) | $3 \times 3 \times 3$ |
-| Wedge6 | 6 | C3D6 | $1 \times 2$, $3 \times 2$ | $3 \times 2$ |
-| Wedge15 | 15 | C3D15 | $3 \times 3$, $6 \times 3$ | $6 \times 3$ |
-| Pyramid5 | 5 | C3D5 | $2 \times 2 \times 2$, $3 \times 3 \times 3$ | $3 \times 3 \times 3$ |
+| type | nodes | Abaqus | points of the forces: the default, full | reduced | other | points of the mass |
+|---|---|---|---|---|---|---|
+| Hex8 | 8 | C3D8 | $2 \times 2 \times 2$ | none | $3 \times 3 \times 3$ | $3 \times 3 \times 3$ |
+| Hex20 | 20 | C3D20 | $3 \times 3 \times 3$ | $2 \times 2 \times 2$ (C3D20R) | | $3 \times 3 \times 3$ |
+| Wedge6 | 6 | C3D6 | $3 \times 2$ | $1 \times 2$ | | $3 \times 2$ |
+| Wedge15 | 15 | C3D15 | $3 \times 3$ | $3 \times 2$ | $6 \times 3$ | $6 \times 3$ |
+| Pyramid5 | 5 | C3D5 | $2 \times 2 \times 2$ | none | $3 \times 3 \times 3$ | $3 \times 3 \times 3$ |
 
 The points of the wedges are those of the triangle times the Gauss points along $\zeta$, those of the pyramid the
-Gauss points of the hexahedron it is collapsed from.
+Gauss points of the hexahedron it is collapsed from. The default rule of each type has no zero-energy modes
+besides the rigid body modes, also as a single element. `reducedIntegration` chooses the reduced rule, and
+`numberOfIntegrationPoints` any rule of the type by its number of points; the two together are refused.
 
 The hexahedra in the node order of Abaqus: the corners 0, 1, 2, 3 of one face, counterclockwise about the outward
 normal of the opposite face, then the corners 4, 5, 6, 7 of the opposite face, node $k+4$ opposite node $k$; Hex20
@@ -157,11 +160,11 @@ $\xi = 0$; of the pyramid the base, then the triangles 0-1-4, 1-2-4, 2-3-4, 3-0-
 
 - The trilinear hexahedron locks in bending with full integration: a thin structure in bending needs several
 elements over its thickness, as in other codes with C3D8.
-- Hex20 with $2 \times 2 \times 2$ points has six zero-energy modes besides the rigid body modes as a single
-element; a mesh of two elements in each direction has none.
-- Wedge6 with $1 \times 2$ points has one zero-energy mode besides the rigid body modes as a single element; a
-mesh of two cells of two wedges in each direction has none. It is softer in bending than with $3 \times 2$ points,
-which lock as Hex8.
+- Hex8 and Pyramid5 have no reduced rule: their rule of one point would need an hourglass control, which the
+element does not have; `reducedIntegration` is refused for them.
+- The reduced rules have zero-energy modes besides the rigid body modes as a single element: six of Hex20, one of
+Wedge6, three of Wedge15; a block of two cells in each direction (a cell of two wedges) has none, a block of
+Hex20 with one cell over its height keeps them. Wedge6 with the reduced rule is softer in bending than with the default rule, which locks as Hex8.
 - A material with a history - `LawPlasticityJ2`, `LawViscoelasticMaxwell`, a `MaterialSolidUser` with
 numberOfHistoryVariables - is available for the tetrahedra (`ObjectSolidTetrahedron`, `ObjectSolidFEM`) only.
 - A surface pressure and the heat equation are available for the tetrahedra only.
@@ -197,4 +200,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(oHex, exu.OutputVariableType.Dis
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidElementHex20Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidElementHex20Test.py) (TM), [`solidElementHex8Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidElementHex8Test.py) (TM), [`solidElementPyramidTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidElementPyramidTest.py) (TM), [`solidElementWedgeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidElementWedgeTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidElementHex20Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidElementHex20Test.py) (TM), [`solidElementHex8Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidElementHex8Test.py) (TM), [`solidElementPyramidTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidElementPyramidTest.py) (TM), [`solidElementReducedIntegrationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidElementReducedIntegrationTest.py) (TM), [`solidElementWedgeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidElementWedgeTest.py) (TM)

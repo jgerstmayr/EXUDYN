@@ -620,7 +620,10 @@ The development versions after 1.14.6, which lead to 1.15.
   the tetrahedra ([solidElementHex8Test.py](../../python/TestModels/solidElementHex8Test.py),
   [solidElementHex20Test.py](../../python/TestModels/solidElementHex20Test.py),
   [solidElementWedgeTest.py](../../python/TestModels/solidElementWedgeTest.py),
-  [solidElementPyramidTest.py](../../python/TestModels/solidElementPyramidTest.py)).
+  [solidElementPyramidTest.py](../../python/TestModels/solidElementPyramidTest.py)). The default rule of every type is
+  the full one, without spurious zero-energy modes; `reducedIntegration` chooses the reduced rule of Hex20 (C3D20R),
+  Wedge6 and Wedge15 (#3973,
+  [solidElementReducedIntegrationTest.py](../../python/TestModels/solidElementReducedIntegrationTest.py)).
 
 ### Errors that say more
 

@@ -4,12 +4,13 @@
 # Details:  ObjectSolidElement with the wedges WEDGE6 and WEDGE15 (Abaqus C3D6, C3D15): the shape functions at the nodes,
 #           the patch test on a cube of 2 x 2 x 2 distorted cells of two wedges each, with straight edges - a
 #           homogeneous deformation prescribed at the boundary nodes, the inner nodes free, a constant stress for
-#           MaterialSolidBasic, MaterialSolidNeoHooke and linearKinematics, with both rules of the forces of each type -,
+#           MaterialSolidBasic, MaterialSolidNeoHooke and linearKinematics, with every rule of the forces of each type -,
 #           a rigid rotation without strain energy, stress and forces, the analytic Jacobian against
 #           numericalJacobian=True at a deformed, moving state, the consistent mass matrix of an affine element against a
-#           finer integration, the kinetic energy of the consistent and the lumped mass, the zero-energy modes, and the
-#           first bending eigenfrequency of a clamped block of FEMmodel.CreateBlockMesh against TET10 and HEX8. The
-#           result is the number of failed checks plus the eigenfrequencies of WEDGE6 and WEDGE15.
+#           finer integration, the kinetic energy of the consistent and the lumped mass, the zero-energy modes, the
+#           initial stress of the reduced rule of WEDGE6, and the first bending eigenfrequency of a clamped block of
+#           FEMmodel.CreateBlockMesh against TET10 and HEX8. The result is the number of failed checks plus the
+#           eigenfrequencies of WEDGE6 and WEDGE15 with their default rules.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-09
@@ -43,7 +44,7 @@ cellWedges = [[0, 1, 2, 4, 5, 6], [0, 2, 3, 4, 6, 7]] #the two wedges of a cell,
 wedgeEdges = [(0, 1), (1, 2), (2, 0), (3, 4), (4, 5), (5, 3), (0, 3), (1, 4), (2, 5)] #the mid nodes 6..14 of C3D15
 naturalNodes = [np.array(c, dtype=float) for c in [(0, 0, -1), (1, 0, -1), (0, 1, -1), (0, 0, 1), (1, 0, 1), (0, 1, 1)]]
 naturalNodes += [0.5*(naturalNodes[a] + naturalNodes[b]) for (a, b) in wedgeEdges]
-pointCounts = {'Wedge6': [2, 6], 'Wedge15': [9, 18]} #the default first
+pointCounts = {'Wedge6': [6, 2], 'Wedge15': [9, 18, 6]} #the default first, the reduced rule last
 
 def ShapeFunctions(nNodes, p):
     """the shape functions of WEDGE6 or WEDGE15 at the natural coordinates p, for the check of the mass matrix"""
@@ -218,7 +219,7 @@ damping = LawDampingRayleigh(alpha=0.3, beta=0.02)
 mooneyRivlin = MaterialSolidMooneyRivlin(density=density, c10=200, c01=50, bulkModulus=3000)
 for elementType in ['Wedge6', 'Wedge15']:
     cases = [('Basic', MaterialSolidBasic(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio), {}),
-             ('NeoHooke, more points', MaterialSolidNeoHooke(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio),
+             ('NeoHooke, the second rule', MaterialSolidNeoHooke(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio),
               {'numberOfIntegrationPoints': pointCounts[elementType][1]}),
              ('MooneyRivlin', mooneyRivlin, {}),
              ('MooneyRivlin, meanDilatation', mooneyRivlin, {'meanDilatation': True}),
@@ -274,7 +275,8 @@ for elementType in ['Wedge6', 'Wedge15']:
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the zero-energy modes of the stiffness of a single element and of a block of 2 x 2 x 2 cells: the six rigid body modes
-#for each rule, and one more of a single WEDGE6 with 2 points, whose triangle has one point
+#for each rule; with the reduced rules of a single element one more of WEDGE6 (2 points, its triangle has one point)
+#and three more of WEDGE15 (6 points)
 def ZeroModes(elementType, points, single):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
@@ -292,17 +294,17 @@ def ZeroModes(elementType, points, single):
 zeroModes = [ZeroModes(elementType, points, single) for elementType in ['Wedge6', 'Wedge15']
              for points in pointCounts[elementType] for single in [True, False]]
 exu.Print('zero-energy modes, WEDGE6 and WEDGE15, each rule, a single element and 2 x 2 x 2 cells:', zeroModes)
-Check(zeroModes == [7, 6] + [6]*6, 'the zero-energy modes: ' + str(zeroModes))
+Check(zeroModes == [6, 6, 7, 6] + [6, 6, 6, 6, 9, 6], 'the zero-energy modes: ' + str(zeroModes))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#the initial stress of the two points of WEDGE6 (zeta = -1/sqrt(3), 1/sqrt(3)) in the undeformed element: the stress at a
-#local position is the field linear along the line of the points, constant in the triangle
+#the initial stress of the two points of the reduced rule of WEDGE6 (zeta = -1/sqrt(3), 1/sqrt(3)) in the undeformed
+#element: the stress at a local position is the field linear along the line of the points, constant in the triangle
 S0 = np.array([[1., 2., 3., 4., 5., 6.], [3., 1., -2., 0.5, 2., -1.]])
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio))
 oWedge = mbs.AddObject(ObjectSolidElement(nodeNumbers=[mbs.AddNode(NodePoint(referenceCoordinates=list(A @ c))) for c in naturalNodes[:6]],
-                                          materialNumber=material, initialStress=S0.flatten()))
+                                          materialNumber=material, reducedIntegration=True, initialStress=S0.flatten()))
 mbs.Assemble()
 zetaPoint = 1/np.sqrt(3)
 fieldError = 0.
@@ -316,8 +318,8 @@ Check(fieldError < 1e-13, 'the initial stress of WEDGE6 with 2 points as a field
 #the first bending eigenfrequency of the block [1 x 0.2 x 0.2] clamped at x = 0, linear kinematics, the mesh of
 #FEMmodel.CreateBlockMesh on 10 x 2 x 2 cells, against TET10 on the same cells (0.1005 in solidElementHex8Test.py; 0.1002
 #on 15 x 3 x 3 cells; Euler-Bernoulli 0.1022) and HEX8 (0.1075, 7 percent above): the quadratic wedge lies 0.07 percent
-#below TET10 (0.01 percent with 18 points); the linear wedge locks, 3.8 percent above TET10 with 2 points and 7.1 percent,
-#as HEX8, with 6 points
+#below TET10 (0.01 percent with 18 points); the linear wedge locks, 7.1 percent above TET10, as HEX8, with its default
+#rule of 6 points and 3.8 percent with the reduced rule of 2 points
 def BendingFrequency(elementType, divisions, **parameters):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
@@ -344,15 +346,15 @@ fHex8 = 0.10748986556621139 #HEX8 on the cells [10, 2, 2] of solidElementHex8Tes
 if not testIsActive:
     exu.Print('TET10 and HEX8 of CreateBlockMesh:', BendingFrequency('Tet10', [10, 2, 2]), BendingFrequency('Hex8', [10, 2, 2]))
 fWedge6 = BendingFrequency('Wedge6', [10, 2, 2])
-fWedge6points6 = BendingFrequency('Wedge6', [10, 2, 2], numberOfIntegrationPoints=6)
+fWedge6reduced = BendingFrequency('Wedge6', [10, 2, 2], reducedIntegration=True)
 fWedge15 = BendingFrequency('Wedge15', [10, 2, 2])
 fWedge15points18 = BendingFrequency('Wedge15', [10, 2, 2], numberOfIntegrationPoints=18)
-exu.Print('first bending eigenfrequency: WEDGE6', fWedge6, ', with 6 points', fWedge6points6, ', WEDGE15', fWedge15,
+exu.Print('first bending eigenfrequency: WEDGE6', fWedge6, ', reduced', fWedge6reduced, ', WEDGE15', fWedge15,
           ', with 18 points', fWedge15points18, ', TET10', fReference, ', HEX8', fHex8)
 Check(abs(fWedge15/fReference - 1) < 0.001, 'WEDGE15 within 0.1 percent of TET10: ' + str(fWedge15/fReference))
 Check(abs(fWedge15points18/fWedge15 - 1) < 0.001, 'WEDGE15 with 9 and 18 points: ' + str(fWedge15points18/fWedge15))
-Check(fReference < fWedge6 < 1.05*fReference, 'WEDGE6 within 5 percent above TET10: ' + str(fWedge6/fReference))
-Check(fWedge6 < fWedge6points6 < 1.1*fReference, 'WEDGE6 with 6 points stiffer than with 2, within 10 percent of TET10: ' + str(fWedge6points6/fReference))
+Check(fReference < fWedge6reduced < 1.05*fReference, 'WEDGE6 reduced within 5 percent above TET10: ' + str(fWedge6reduced/fReference))
+Check(fWedge6reduced < fWedge6 < 1.1*fReference, 'WEDGE6 stiffer than reduced, within 10 percent of TET10: ' + str(fWedge6/fReference))
 
 if not testIsActive: #the deformed patches: the constant stress in the distorted elements
     for SC in patchSC:

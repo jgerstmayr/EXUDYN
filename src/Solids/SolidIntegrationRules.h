@@ -116,7 +116,7 @@ namespace Solids
 		case 9: nTriangle = 3; nLine = 3; break;
 		case 18: nTriangle = 6; nLine = 3; break;
 		default:
-			CHECKandTHROWstring(("solid wedges: numberOfIntegrationPoints must be 0, 2 or 6 (Wedge6), 0, 9 or 18 (Wedge15), but received "
+			CHECKandTHROWstring(("solid wedges: numberOfIntegrationPoints must be 0, 2 or 6 (Wedge6), 0, 6, 9 or 18 (Wedge15), but received "
 				+ EXUstd::ToString(numberOfPoints)).c_str(), ExudynValueError);
 		}
 		std::vector<Real> a, b, wTriangle; //L1, L2 and the weight of the points of the triangle
@@ -180,11 +180,17 @@ namespace Solids
 		return rules[TypeIndex(nNodes)];
 	}
 
-	//! the number of integration points of the forces: the parameter, or 0 for the default of the type (defaultPoints of
-	//! its table)
-	inline Index NumberOfPoints(Index nNodes, Index numberOfIntegrationPoints)
+	//! the number of integration points of the forces: the parameter if not 0, else with reducedIntegration the reduced
+	//! rule of the type (reducedPoints of its table, raising for a type without one), else the default, the full rule
+	//! (defaultPoints)
+	inline Index NumberOfPoints(Index nNodes, Index numberOfIntegrationPoints, bool reducedIntegration = false)
 	{
-		return numberOfIntegrationPoints != 0 ? numberOfIntegrationPoints : ElementInfo(nNodes).defaultPoints;
+		if (numberOfIntegrationPoints != 0) { return numberOfIntegrationPoints; }
+		const SolidElementInfo& info = ElementInfo(nNodes);
+		if (!reducedIntegration) { return info.defaultPoints; }
+		CHECKandTHROW(info.reducedPoints != 0, ("solid elements: " + STDstring(info.name)
+			+ " has no reduced integration rule; its rule of one point would need an hourglass control").c_str(), ExudynNotImplementedError);
+		return info.reducedPoints;
 	}
 }
 

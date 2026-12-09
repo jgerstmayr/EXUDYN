@@ -128,7 +128,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (8 open sub-steps)
-  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (4 open sub-steps)
+  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (3 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (4 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
@@ -157,7 +157,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 3 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 20 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 19 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1591,7 +1591,9 @@ Maintainer 2026-12-08 (decision 1): the interface (the types per element: elemen
 
 Done 2026-12-08: FEMredesign.md S7 (elementNodes padded with -1 and elementTypes, the integration points per type, the per-element offsets of the C++ data, the strides of today for a mesh of one type, the FEMmodel functions, the open points); work package S7 in section 7.
 
-#### **OPEN_RG15.8.11** reducedIntegration of the single solid elements
+#### **CLOSED_RG15.8.11** reducedIntegration of the single solid elements
+
+#3973. Done 2026-12-09: reducedIntegration of ObjectSolidElement (Hex20 2x2x2, Wedge6 1x2, Wedge15 3x2; refused for Hex8 and Pyramid5 and with numberOfIntegrationPoints); the full rule the default of every type, Wedge6 3x2. [log](exudynRevisionLog1.15.md#rg15-8-11)
 
 #3973. Maintainer 2026-12-09: a flag reducedIntegration of ObjectSolidElement (and ObjectSolidTetrahedron where a reduced rule exists) chooses the reduced rule of the type (Hex20 2x2x2 as C3D20R, Wedge6 1x2, Hex8 with an hourglass control or not - decided in the step); the full rule the default for every type, as for Hex8 (maintainer 2026-12-09: Wedge6 with 3x2 points by default, no spurious mode; the tetrahedra are other objects and stay as they are); numberOfIntegrationPoints stays for the explicit choice. For ObjectSolidFEM the flag comes per element type with the meshes of several types (FEMredesign.md S7). M.
 
