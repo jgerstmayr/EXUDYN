@@ -4339,6 +4339,32 @@ Done:
   changed; pytest as before (four models of optional packages missing in venvP315 fail at their import); checkAll
   (solver.py `__all__` order).
 
+### RG15.7.18 — The frame of the Hurty-Craig-Bampton modes as an enum (2026-12-09, #3971)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `HCBframe(Enum)` in FEM/CMS.py beside HCBstaticModeSelection (exported from
+  exudyn.FEM): `firstInterface`, `meanAxis`, `none`; `ComputeHurtyCraigBamptonModes(..., frame=None)`, the last
+  argument, takes a member or its name (as the 'type' of the interfaces); None is firstInterface.
+  `excludeRigidBodyMotion` (default now None) is the alias: True firstInterface, False none; both given and
+  contradicting is a ValueError. The frame none needs no other value than before (all static modes).
+- meanAxis: the modes of firstInterface with their rigid-body part removed (`_WithoutRigidBodyMotion` of RG15.7.14,
+  x - R (R^T M R)^-1 R^T M x). As the static modes of all interfaces contain the rigid motions, the span of [R, Psi] is
+  that of firstInterface, so the reduced body moves in the same space and every linear result is the same - on the
+  test block (RBE3, 4 eigenmodes) the free and the clamped frequencies of the reduced body to 1.3e-11 and 3.3e-10;
+  CheckMeanAxisConditions 1e-14 (RBE3 and RBE2), against 0.998 for firstInterface. In the mean-axis frame the
+  eigenmodes of the reduced matrices alone are the free-free modes, so `dampingModes='reduced'` and 'freeFree' agree
+  there (theoryModal.md says so). eigenValues unchanged (the fixed-interface eigenvalues). meanAxis is refused for
+  allBoundaryNodes, whose static modes keep the rigid-body motion; without interfaces it projects the free-free
+  eigenmodes (no change beyond round-off).
+- Test: freeInterfaceModesTest.py part (4): firstInterface not mean-axis, excludeRigidBodyMotion=True equal to the bit;
+  meanAxis mean-axis to 1e-12, free and clamped frequencies of the reduced body (ObjectFFRFreducedOrder) equal those
+  of firstInterface to 1e-8 and the full mesh within 11 % (6th mode) and 2 %; the free-free frequencies from the
+  reduced matrices alone; none with six rigid-body motions in the modes; the contradiction refused. Result unchanged.
+- Docs: theoryModal.md *Reference conditions* and the modal damping paragraph, interfaceElements.md, revisions.md.
+  Examples with excludeRigidBodyMotion (flexBodyDemoTiedBodies, NGsolve examples - the latter on the NGsolve
+  function, which keeps its own argument) unchanged.
+- Gates (venvP315): build; regenerate; suite --parallel all 547 test models and 133 mini examples successful, no
+  reference changed; pytest (four models of optional packages missing in venvP315); checkAll (solver.py `__all__`).
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 216 | 1.14.217 |
+| 1.14 | Parker | 217 | 1.14.218 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.218** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Reduced bodies: the frame of the Hurty-Craig-Bampton modes as an enum instead of excludeRigidBodyMotion (#3971)
+  - description: excludeRigidBodyMotion=True leaves out the static modes of the first interface, so the floating frame is attached to it. An enum (as for the RBE2/RBE3 interfaces) chooses the frame: the first interface fixed, the mean axis frame (with the inertia relief of RG15.7.14), and possibly others; the boolean stays as an alias of the first. Maintainer 2026-12-09.
+  - **notes:** ComputeHurtyCraigBamptonModes takes frame=HCBframe.firstInterface, meanAxis or none; the mean-axis frame gives modes mass-orthogonal to the rigid-body motions with the same linear results, and excludeRigidBodyMotion is the alias of firstInterface and none.
+  - date resolved: **2026-12-09 18:06**, date raised: 2026-12-09
 - **1.14.217** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeInertiaReliefModes, ComputeFreeInterfaceModes and CheckMeanAxisConditions for the mean-axis frame (#3987)
   - description: FEMredesign.md S5, decided 2026-12-07: the inertia relief modes first, then free-interface modes as a function of their own beside the HCB function, and a check of the mean axis conditions.
   - **notes:** FEMmodel.ComputeInertiaReliefModes and ComputeFreeInterfaceModes give inertia-relief and free-interface (Herting/Rubin) modes in the mean-axis frame, and CheckMeanAxisConditions checks the mean-axis conditions of any modes.

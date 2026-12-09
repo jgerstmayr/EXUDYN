@@ -129,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (6 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (5 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (3 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
@@ -159,7 +159,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 13 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 12 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1547,7 +1547,9 @@ Maintainer 2026-12-08: the damping ratios are measured for the free body (hung o
 
 #3964. Done 2026-12-09: FEMmodel.ComputeFreeFreeDampingRatios (pairing by frequency or MAC through exudyn.analysis.PairModes, table, warning beyond the highest eigenmode of the basis) and dampingModes='freeFree' of AddObjectFFRFreducedOrder and CreateFFRFReducedOrderObject (modal damping in the free-free modes of frame plus modes, Rayleigh ratio for the rest, uncoupled); the 'reduced' modes of HCB are those of the body held at interface 0; test freeFreeDampingTest.py. [log](exudynRevisionLog1.15.md#rg15-7-17)
 
-#### **OPEN_RG15.7.18** The frame of the Hurty-Craig-Bampton modes as an enum: the first interface fixed, the mean axis frame
+#### **CLOSED_RG15.7.18** The frame of the Hurty-Craig-Bampton modes as an enum: the first interface fixed, the mean axis frame
+
+#3971. Done 2026-12-09: HCBframe (firstInterface, meanAxis, none) as frame of ComputeHurtyCraigBamptonModes, excludeRigidBodyMotion its alias. [log](exudynRevisionLog1.15.md#rg15-7-18)
 
 #3971. Maintainer 2026-12-09: excludeRigidBodyMotion=True leaves out the static modes of the first interface, so the frame is attached to it (found in RG15.7.17); an enum, as for the RBE2/RBE3 interfaces, chooses the frame - the first interface fixed, the mean axis frame with RG15.7.14, others if needed; the boolean an alias of the first. Needs RG15.7.14 for the mean axis; M.
 

@@ -47,7 +47,7 @@ __all__ = [
     #ngsolveInterface
     'KirchhoffMaterial',
     #CMS
-    'CMSObjectComputeNorm', 'ObjectFFRFreducedOrderInterface', 'HCBstaticModeSelection', 'InterfaceQuadrature',
+    'CMSObjectComputeNorm', 'ObjectFFRFreducedOrderInterface', 'HCBstaticModeSelection', 'HCBframe', 'InterfaceQuadrature',
     #FFRF
     'ObjectFFRFinterface',
     #FEMcore

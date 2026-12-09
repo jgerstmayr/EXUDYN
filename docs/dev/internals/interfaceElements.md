@@ -55,8 +55,8 @@ FlexibleIE and PolynomialIE (and refuses `interfaceFields` with the other modes)
   the others zero. The interface is otherwise free; the eigenmodes are computed in the null space of the
   constraints of all interfaces (by the SVD of $\mathbf{C}$), so they leave all amplitudes zero.
 
-With `excludeRigidBodyMotion` the rigid motion of the first interface, which defines the frame, is left out; its fields
-stay. Without fields FlexibleIE is RBE3 and PolynomialIE RBE2.
+With the frames `firstInterface` and `meanAxis` (`HCBframe`) the rigid motion of the first interface is left out; its
+fields stay. `meanAxis` then removes the rigid body part of all modes. Without fields FlexibleIE is RBE3 and PolynomialIE RBE2.
 
 ## 4. MarkerSuperElementInterface
 

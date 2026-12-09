@@ -27,7 +27,7 @@ from .FFRF import _AddObjectFFRFreducedOrderWithUserFunctions, _UFmassFFRFreduce
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'CMSObjectComputeNorm', 'ObjectFFRFreducedOrderInterface', 'HCBstaticModeSelection', 'InterfaceQuadrature',
+    'CMSObjectComputeNorm', 'ObjectFFRFreducedOrderInterface', 'HCBstaticModeSelection', 'HCBframe', 'InterfaceQuadrature',
     ]
 
 #the edges of a Tet10 in the node order of Abaqus C3D10, whose mid nodes follow the four corners
@@ -630,6 +630,36 @@ class HCBstaticModeSelection(Enum):
     noStaticModes = 4       #no static modes, only the eigen modes with the boundary nodes fixed (usually only for tests)
     FlexibleIE = 5          #RBE3 plus the weighted projections on the polynomial fields of each interface: one static mode per field
     PolynomialIE = 6        #RBE2 plus the polynomial fields of each interface: one static mode per field
+
+class HCBframe(Enum):
+    """the frame of the modes of ComputeHurtyCraigBamptonModes, the reference frame of the reduced body (ObjectFFRFreducedOrder),
+    see [Section](#sec-theory-cms-referenceconditions):
+    - firstInterface:   the frame attached to the first interface: its rigid motion is left out of the static modes, so that the
+                        frame follows it
+    - meanAxis:         the mean-axis frame: the modes of firstInterface without their rigid-body part, mass-orthogonal to the
+                        rigid-body motions (the linearized Tisserand conditions, FEMmodel.CheckMeanAxisConditions); the same motions
+                        of the body as with firstInterface, as the span with the frame is the same, and the same linear results;
+                        suits a body without a natural reference interface, e.g. a free rotor disk
+    - none:             all static modes, with the rigid-body motion of the body in them; the frame needs constraints on the modal
+                        coordinates of the reduced body, e.g. for a modal analysis of the basis
+    """
+    firstInterface = 1      #the frame at the first interface; excludeRigidBodyMotion=True
+    meanAxis = 2            #the mean-axis frame, the modes mass-orthogonal to the rigid-body motions
+    none = 3                #the rigid-body motion in the modes; excludeRigidBodyMotion=False
+
+def _HCBframeOf(frame, excludeRigidBodyMotion, where):
+    """the HCBframe of frame (a member, its name or None) and of excludeRigidBodyMotion, its alias for firstInterface
+    (True) and none (False); both given must agree"""
+    if frame is None:
+        return HCBframe.none if excludeRigidBodyMotion is False else HCBframe.firstInterface
+    if isinstance(frame, str) and frame in HCBframe.__members__:
+        frame = HCBframe[frame]
+    if not isinstance(frame, HCBframe):
+        raise ValueError(where + ': frame must be a HCBframe or its name, but is ' + str(frame))
+    if excludeRigidBodyMotion is not None and bool(excludeRigidBodyMotion) != (frame != HCBframe.none):
+        raise ValueError(where + ': excludeRigidBodyMotion=' + str(excludeRigidBodyMotion) + ' contradicts frame=' + frame.name
+                         + '; give only frame')
+    return frame
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1399,12 +1429,12 @@ class _CMSMixin:
                                       nEigenModes,
                                       useSparseSolver=True,
                                       computationMode=HCBstaticModeSelection.RBE2,
-                                      excludeRigidBodyMotion=True,
+                                      excludeRigidBodyMotion=None,
                                       RBE3secondMomentOfAreaWeighting=True,
                                       numberOfRigidBodyModes=None,
                                       verbose=False,
                                       interfaceFields=(),
-                                      backend='native'):
+                                      backend='native', frame=None):
         """compute static  and eigen modes based on Hurty-Craig-Bampton, for details see theory part [Section](#sec:theory:CMS). Note that this function may need significant time, depending on your hardware, but 50.000 nodes will require approx. 1-2 minutes and more nodes typically raise time more than linearly.
 
         Args:
@@ -1412,7 +1442,7 @@ class _CMSMixin:
             nEigenModes: number of eigen modes in addition to static modes (may be zero for RBE2/RBE3 computationMode); eigen modes are computed for the case where all rigid body motions at boundaries are fixed; only smallest nEigenModes absolute eigenvalues are considered
             useSparseSolver: for more than approx.~500 nodes, it is recommended to use the sparse solver; dense mode not available for RBE3 and for the ties of TieSurfaces, which join the constraints of interfaces of different types (with RBE2, RBE3, FlexibleIE or PolynomialIE)
             computationMode: see class HCBstaticModeSelection for available modes; select RBE2 / RBE3 as standard, which is both efficient and accurate and which uses rigid-body-interfaces (6 independent modes) per boundary; RBE3 and FlexibleIE solve one sparse saddle-point system of the stiffness matrix and the constraint rows of the interfaces, whose factorization serves the static modes and the eigenmodes; the type of the interfaces without a 'type' of their own; with interfaces of different types, the nodes of the RBE2 and PolynomialIE interfaces are prescribed (by their rigid motion and fields in their static modes, fixed in all other modes) and the RBE3 and FlexibleIE interfaces are constraints on the other coordinates, in one sparse saddle-point system
-            excludeRigidBodyMotion: if True (recommended), the first set of boundary modes is eliminated, which defines the reference conditions for the FFRF object
+            excludeRigidBodyMotion: the alias of frame: True for HCBframe.firstInterface, False for HCBframe.none; None: given by frame
             RBE3secondMomentOfAreaWeighting: if True, the weighting of RBE3 boundaries is done according to second moment of area; if False, the more conventional (but less appropriate) quadratic distance to reference point weighting is used
             numberOfRigidBodyModes: only used in case that no boundary interfaces (node lists) exist, then the rigid body motion can be excluded using this number of rigid body modes (in 3D usually)
             verbose: if True, the steps and their CPU times are printed
@@ -1423,12 +1453,17 @@ class _CMSMixin:
                 Cholesky factorization of NGsolve, in parallel and several times faster for large meshes, for all
                 interface types and for any mesh; the eigenmodes by ARPACK with this factorization, so the results
                 agree with 'native' to rounding; always sparse
+            frame: the frame of the modes, the reference frame of the reduced body, a HCBframe or its name: firstInterface
+                (the default with excludeRigidBodyMotion None), the frame attached to the first interface, whose rigid motion
+                is left out of the static modes; meanAxis, the same modes without their rigid-body part, mass-orthogonal to
+                the rigid-body motions; none, all static modes with the rigid-body motion; not for allBoundaryNodes, whose
+                static modes keep the rigid-body motion
 
         Returns:
             stores computed modes in self.modeBasis and the abs(eigenvalues) of its eigenmodes in self.eigenValues; for FlexibleIE and PolynomialIE
             the interfaces of GetInterface in self.interfaces (for interfaces of different types all of them, each with its 'type' as a name), the static modes of each interface ordered as its rows of
-            'projector', the rigid motion and then the fields (without the rigid motion of the first interface if
-            excludeRigidBodyMotion)
+            'projector', the rigid motion and then the fields (without the rigid motion of the first interface for the
+            frames firstInterface and meanAxis)
 
         Example:
             left = fem.GetNodesInPlane([0,0,0], [1,0,0])
@@ -1442,6 +1477,8 @@ class _CMSMixin:
         _CheckBackend(backend, where)
         if backend == 'ngsolve':
             useSparseSolver = True
+        frame = _HCBframeOf(frame, excludeRigidBodyMotion, where)
+        excludeRigidBodyMotion = frame != HCBframe.none #the rigid motion of the first interface left out
         [boundaryNodesList, BNWlist] = _InterfaceNodesAndWeights(interfaces, where)
         #the type of each interface: its own 'type', else computationMode; one type for all takes the code of that type
         types = _InterfaceTypes(interfaces, computationMode, where)
@@ -1504,10 +1541,16 @@ class _CMSMixin:
                 [eigVals, eigVecs] = _SmallestEigenvalues(K, M, nEigenModes, backend=backend)
             else:
                 [eigVals, eigVecs] = _TiedEigenmodes(K, M, ties, self._NodePositions(where), nEigenModes, shifted=True, backend=backend)
-            self.modeBasis = {'matrix':eigVecs[:, nRB:nEigenModes], 'type':'NormalModes'}
+            modes = eigVecs[:, nRB:nEigenModes]
+            if frame == HCBframe.meanAxis:
+                modes = _WithoutRigidBodyMotion(M, self.GetRigidBodyDirections(), modes)
+            self.modeBasis = {'matrix':modes, 'type':'NormalModes'}
             self.eigenValues = eigVals[nRB:nEigenModes]
             return
 
+        if frame == HCBframe.meanAxis and HCBstaticModeSelection.allBoundaryNodes in types:
+            raise ValueError(where + ': frame meanAxis needs static modes without the rigid-body motion, which '
+                             'allBoundaryNodes keeps; use frame none and constraints of the frame')
         if 'Position' not in self.nodes or len(self.nodes) != 1:
             raise ValueError(where + ': nodes in FEMmodel must be of position type!')
         nodesPos = np.asarray(self.nodes['Position'], dtype=float)
@@ -1548,6 +1591,8 @@ class _CMSMixin:
 
         if modeBasis.shape[1] == 0:
             exu.diagnostics.Warn('FEM.noModes', where + ' computed 0 modes, check the interfaces and settings')
+        if frame == HCBframe.meanAxis: #the same span with the frame as firstInterface, without the rigid-body part
+            modeBasis = _WithoutRigidBodyMotion(M, self.GetRigidBodyDirections(), modeBasis)
         self.modeBasis = {'matrix':modeBasis, 'type':'HCBmodes'}
         self.eigenValues = eigVals
 
@@ -1771,9 +1816,9 @@ class _CMSMixin:
         """the damping ratios of the reduced body of modeBasis from damping ratios measured on the free body, e.g. hung
         on strings, for dampingRatios of mbs.CreateFFRFReducedOrderObject (dampingModes='freeFree'): the measured
         modes are paired with the flexible free-free modes of the reduced body, the six rigid-body motions of its frame
-        with modeBasis, which has no rigid-body motion (Hurty-Craig-Bampton modes with excludeRigidBodyMotion, whose
-        reduced matrices alone are those of the body held at its first interface, or free-free eigenmodes without the
-        rigid ones); paired by the frequency or, with measured mode shapes, by the MAC (exudyn.analysis.modal.PairModes);
+        with modeBasis, which has no rigid-body motion (Hurty-Craig-Bampton modes with the frame at the first interface,
+        whose reduced matrices alone are those of the body held there, or in the mean-axis frame, free-interface modes,
+        or free-free eigenmodes without the rigid ones); paired by the frequency or, with measured mode shapes, by the MAC (exudyn.analysis.modal.PairModes);
         a free-free mode without a measured one gets None, the Rayleigh damping; the free-free modes are accurate up to
         about the highest eigenfrequency of the eigenmodes of the basis, the fixed-interface modes of Hurty-Craig-Bampton
         modes; for a basis without eigenmodes (only static modes) the range is estimated from the residuals of the

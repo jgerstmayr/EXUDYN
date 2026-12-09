@@ -353,6 +353,11 @@ The development versions after 1.14.6, which lead to 1.15.
   attached to an interface; `CheckMeanAxisConditions` checks the mean-axis conditions of any modes, see
   {ref}`sec-theory-cms-referenceconditions`
   ([freeInterfaceModesTest.py](../../python/TestModels/freeInterfaceModesTest.py)).
+- **The frame of Hurty-Craig-Bampton modes** (#3971): `frame` of `FEMmodel.ComputeHurtyCraigBamptonModes`, a
+  `HCBframe` or its name, chooses the frame of the reduced body: `firstInterface` (the default) attached to the first
+  interface, `meanAxis` the same modes without their rigid body part, which fulfill the mean-axis conditions and give
+  the same linear results, or `none` with the rigid body motion in the modes. `excludeRigidBodyMotion` is the alias
+  of `firstInterface` (True) and `none` (False); results of existing models are unchanged.
 - **Campbell diagram of a FEMmodel** (#3941, #3942): `FEMmodel.ComputeCampbellDiagram` computes through
   `exudyn.analysis.ComputeCampbellDiagramFromMatrices` (also with whirl, damping ratios and mode tracking, for any
   matrices M, K, G) and takes `trackModes`; it gives one frequency per eigenvalue pair without the zero ones of rigid

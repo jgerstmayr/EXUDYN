@@ -18,8 +18,10 @@ You can view and download this file on Github: [freeInterfaceModesTest.py](https
 #           refused; (3) the free-interface modes of two RBE3 interfaces: the reduced body has the free-free
 #           eigenfrequencies of the full mesh of its eigenmodes exactly, and the next one approximately; as
 #           ObjectFFRFreducedOrder, free and with one interface clamped by a joint, against the full mesh; the
-#           residual modes of the fields of a FlexibleIE interface; rigid interfaces refused; the Hurty-Craig-Bampton
-#           modes with the frame at the first interface do not fulfill the mean-axis conditions.
+#           residual modes of the fields of a FlexibleIE interface; rigid interfaces refused; (4) the frame of
+#           Hurty-Craig-Bampton modes (HCBframe): the modes with the frame at the first interface do not fulfill the
+#           mean-axis conditions, those of the mean-axis frame do, and give the reduced body the same frequencies,
+#           free and clamped, as the same span; excludeRigidBodyMotion as the alias of the frames firstInterface and none.
 #           The result is the first free-free eigenfrequency (in kHz) of the beam of (1) and the number of failed checks.
 #
 # Author:   Johannes Gerstmayr
@@ -31,7 +33,7 @@ You can view and download this file on Github: [freeInterfaceModesTest.py](https
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMmodel, HCBstaticModeSelection, ObjectFFRFreducedOrderInterface
+from exudyn.FEM import FEMmodel, HCBstaticModeSelection, HCBframe, ObjectFFRFreducedOrderInterface
 import exudyn.cMath as cMath
 import numpy as np
 
@@ -161,9 +163,40 @@ try:
 except ValueError as e:
     exu.Print('freeInterfaceModesTest: refused as expected:', str(e)[:90] + '...')
 
-#Hurty-Craig-Bampton modes with the frame at the first interface: their static modes move against the frame
-fem.ComputeHurtyCraigBamptonModes([left, right], 4, computationMode=HCBstaticModeSelection.RBE3)
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(4) Hurty-Craig-Bampton modes with the frame at the first interface: their static modes move against the frame
+fem.ComputeHurtyCraigBamptonModes([left, right], 4, computationMode=HCBstaticModeSelection.RBE3, frame=HCBframe.firstInterface)
 Check(fem.CheckMeanAxisConditions() > 0.1, 'the Hurty-Craig-Bampton modes are not in the mean-axis frame: ' + str(fem.CheckMeanAxisConditions()))
+firstInterface = np.array(fem.modeBasis['matrix'])
+firstInterfaceHz = [ReducedFrequencies(False), ReducedFrequencies(True)]
+fem.ComputeHurtyCraigBamptonModes([left, right], 4, computationMode=HCBstaticModeSelection.RBE3, excludeRigidBodyMotion=True)
+Check(np.array_equal(fem.modeBasis['matrix'], firstInterface), 'excludeRigidBodyMotion=True is the frame firstInterface')
+#the mean-axis frame: the same span with the frame, without the rigid-body part of the modes
+fem.ComputeHurtyCraigBamptonModes([left, right], 4, computationMode=HCBstaticModeSelection.RBE3, frame='meanAxis')
+Check(fem.CheckMeanAxisConditions() < 1e-12, 'the Hurty-Craig-Bampton modes in the mean-axis frame: ' + str(fem.CheckMeanAxisConditions()))
+meanAxisHz = [ReducedFrequencies(False), ReducedFrequencies(True)]
+exu.Print('freeInterfaceModesTest: Hurty-Craig-Bampton modes in the mean-axis frame, free (Hz)', meanAxisHz[0][:6].round(2),
+          'clamped', meanAxisHz[1][:4].round(2))
+for (k, case) in enumerate(['free', 'clamped']):
+    Check(len(meanAxisHz[k]) == len(firstInterfaceHz[k]) and np.max(np.abs(meanAxisHz[k]/firstInterfaceHz[k] - 1)) < 1e-8,
+          'the reduced body ' + case + ' in both frames: ' + str(meanAxisHz[k]/firstInterfaceHz[k] - 1))
+Check(np.max(np.abs(meanAxisHz[0][:6]/fullHz[:6] - 1)) < 0.11 and np.max(np.abs(meanAxisHz[1][:4]/clampedFullHz - 1)) < 0.02,
+      'the reduced body in the mean-axis frame against the full mesh: ' + str(meanAxisHz[0][:6]/fullHz[:6] - 1))
+#the free-free modes are the eigenmodes of the reduced matrices in the mean-axis frame
+Psi = fem.modeBasis['matrix']
+values = np.sort(np.linalg.eigvals(np.linalg.solve(Psi.T @ (M @ Psi), Psi.T @ (K @ Psi))).real)
+Check(np.max(np.abs(np.sqrt(values)/(2*np.pi)/meanAxisHz[0] - 1)) < 1e-8, 'the free-free frequencies from the reduced matrices alone')
+fem.ComputeHurtyCraigBamptonModes([left, right], 4, computationMode=HCBstaticModeSelection.RBE3, frame=HCBframe.none)
+Psi = fem.modeBasis['matrix'] #six combinations of the modes are rigid-body motions: zero eigenvalues of the reduced matrices
+values = np.sort(np.abs(np.linalg.eigvals(np.linalg.solve(Psi.T @ (M @ Psi), Psi.T @ (K @ Psi)))))
+Check(Psi.shape[1] == firstInterface.shape[1] + 6 and np.max(values[0:6]) < 1e-8*values[6],
+      'the frame none keeps the rigid-body motion in the modes: ' + str(values[0:7]))
+try:
+    fem.ComputeHurtyCraigBamptonModes([left, right], 4, computationMode=HCBstaticModeSelection.RBE3, excludeRigidBodyMotion=False,
+                                      frame=HCBframe.meanAxis)
+    Check(False, 'excludeRigidBodyMotion=False and frame meanAxis refused')
+except ValueError as e:
+    exu.Print('freeInterfaceModesTest: refused as expected:', str(e)[:90] + '...')
 
 firstFrequency = beam.GetEigenFrequenciesHz()[0]
 u = 1e-3*firstFrequency + failed

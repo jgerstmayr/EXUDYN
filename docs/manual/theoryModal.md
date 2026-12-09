@@ -472,8 +472,9 @@ $$
 gives each eigenmode its damping ratio $\zeta_i$ exactly, one value for all or one per mode; a mode with `None` in the
 list, and a mode of zero frequency, keeps the Rayleigh damping
 ([modalDampingTest.py](../../python/TestModels/modalDampingTest.py)); `exudyn.analysis.ComputeModalDampingMatrix`
-computes this matrix for any mass and stiffness matrices. For Hurty-Craig-Bampton modes these are the eigenmodes of the body held at its first interface (with
-`excludeRigidBodyMotion`), into which the static modes are mixed
+computes this matrix for any mass and stiffness matrices. For Hurty-Craig-Bampton modes with the frame at the first
+interface (`HCBframe.firstInterface`) these are the eigenmodes of the body held there, into which the static modes are
+mixed; in the mean-axis frame they are the free-free modes
 ([femModalToolsTest.py](../../python/TestModels/femModalToolsTest.py)).
 
 Damping ratios are usually measured on the free body, hung on soft strings, and its modes are not the eigenmodes of
@@ -797,8 +798,10 @@ The modes of an `ObjectFFRFreducedOrder` must not contain a rigid body motion, o
 Which deformations the modes leave out defines the reference frame of the body, its reference conditions. In the
 `ObjectFFRF`, an `ObjectConnectorCoordinateVector` constrains the coordinates of the mesh to a Tisserand frame.
 
-- **The frame attached to an interface**: `excludeRigidBodyMotion=True` of `ComputeHurtyCraigBamptonModes` leaves out
-  the rigid motion of the first interface, which then moves with the frame.
+- **The frame attached to an interface**: `frame=HCBframe.firstInterface` of `ComputeHurtyCraigBamptonModes`, the
+  default (and `excludeRigidBodyMotion=True`), leaves out the rigid motion of the first interface, which then moves
+  with the frame. `frame=HCBframe.none` (and `excludeRigidBodyMotion=False`) keeps it, with the rigid body motion in
+  the modes.
 - **The mean-axis frame**: modes $\tPsi$ that are mass-orthogonal to the six rigid body motions $\boldsymbol{\Phi}_r$,
   the linearized Tisserand (Buckens) conditions
 
@@ -809,7 +812,11 @@ Which deformations the modes leave out defines the reference frame of the body, 
   The conditions are linear in the modal coordinates, so the frame keeps them in every deformation, and they do not
   depend on the point about which the rotations are taken. The free-free eigenmodes without the rigid ones
   (`ComputeEigenmodes` with `excludeRigidBodyModes=6`), the modes of `ComputeInertiaReliefModes` and of
-  `ComputeFreeInterfaceModes` fulfill them. `CheckMeanAxisConditions` gives the largest cosine, in the inner product
+  `ComputeFreeInterfaceModes` fulfill them, and the Hurty-Craig-Bampton modes with `frame=HCBframe.meanAxis`: the
+  modes of the frame at the first interface without their rigid body part. The reduced body with them moves in the
+  same space as with the frame at the first interface, so its linear results are the same, e.g. its eigenfrequencies,
+  free and in joints, and the eigenmodes of its reduced matrices alone are the free-free modes.
+  `CheckMeanAxisConditions` gives the largest cosine, in the inner product
   of $\Mm$, between a mode and the rigid body motions: of round-off size in the mean-axis frame, almost 1 for the
   Hurty-Craig-Bampton modes with the frame at an interface, whose static modes move against the frame.
 - **Modes with rigid body motions**, kept or imported from elsewhere, need constraints of the frame, e.g., an

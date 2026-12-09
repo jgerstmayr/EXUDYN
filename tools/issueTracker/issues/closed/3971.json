@@ -2,11 +2,15 @@
   "number": 3971,
   "title": "Reduced bodies: the frame of the Hurty-Craig-Bampton modes as an enum instead of excludeRigidBodyMotion",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "excludeRigidBodyMotion=True leaves out the static modes of the first interface, so the floating frame is attached to it. An enum (as for the RBE2/RBE3 interfaces) chooses the frame: the first interface fixed, the mean axis frame (with the inertia relief of RG15.7.14), and possibly others; the boolean stays as an alias of the first. Maintainer 2026-12-09.",
   "dateRaised": "2026-12-09",
   "deadline": "2027-06-07",
-  "file": "python/exudyn/FEM/CMS.py"
+  "dateResolved": "2026-12-09 18:06",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/CMS.py",
+  "releaseNotes": "ComputeHurtyCraigBamptonModes takes frame=HCBframe.firstInterface, meanAxis or none; the mean-axis frame gives modes mass-orthogonal to the rigid-body motions with the same linear results, and excludeRigidBodyMotion is the alias of firstInterface and none.",
+  "resolvedInVersion": "1.14.218"
 }
