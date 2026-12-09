@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 210 | 1.14.211 |
+| 1.14 | Parker | 211 | 1.14.212 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.212** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel functions per element type and meshes of several types: CreateSolidFEM adds ObjectSolidElement for the hexahedra, wedges and pyramids (#3984)
+  - description: solidElements.md section 5 and decision 1: GetSolidElements, GetSolidElementFaces, TieSurfaces with quad faces, GetEmbeddedPoint, CreateSolidFEM, ComputeMassAndStiffnessMatrices, ComputePostProcessingModes and the surface sets of the generators work for meshes of all seven element types.
+  - **notes:** FEMmodel takes meshes of hexahedra, wedges and pyramids, also mixed with tetrahedra: GetSolidElementsByType, GetSolidElements and GetSolidElementFaces per type, CreateSolidFEM adds an ObjectSolidElement per element of the other types, and ComputeMassAndStiffnessMatrices and ComputePostProcessingModes work on such meshes.
+  - date resolved: **2026-12-09 17:14**, date raised: 2026-12-09
 - **1.14.211** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidElement: enforceFullIntegration=False instead of reducedIntegration; the reduced rule by default where it is possible and useful (#3982)
   - description: Maintainer 2026-12-09: no common rule fits all types, so the flag is enforceFullIntegration (default False): by default each type uses its reduced rule where one is possible and useful (Hex20 C3D20R, the wedges as decided after checking for spurious modes), the others the full rule; enforceFullIntegration=True switches every type to the full rule. Replaces reducedIntegration of \#3973.
   - **notes:** ObjectSolidElement integrates Hex20 by default with its reduced rule of 2 x 2 x 2 points (C3D20R) and the other types with their full rule; enforceFullIntegration=True chooses the full rule of every type (reducedIntegration removed).

@@ -3,8 +3,9 @@
 (sec-module-fem.nonlinear)=
 # Module: FEM.nonlinear
 
-ObjectSolidFEM: the solid elements of a mesh as one object, its tetrahedra as single objects, the
-initial stress; imported as exudyn.FEM.nonlinear, not by the star import of exudyn.FEM.
+ObjectSolidFEM: the tetrahedra of a mesh as one object, the other solid elements as ObjectSolidElement, the
+tetrahedra as single objects, the initial stress; imported as exudyn.FEM.nonlinear, not by the star import of
+exudyn.FEM.
 
 - **Author**: Johannes Gerstmayr
 - **Date**: 2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
@@ -12,9 +13,9 @@ initial stress; imported as exudyn.FEM.nonlinear, not by the star import of exud
 (sec-fem-createsolidfem)=
 ## Function: CreateSolidFEM
 
-[`CreateSolidFEM(mbs, fem, material = None, elementSet = None, nodeNumbers = None, color = (0.9,0.4,0.4,1.), initialTemperature = None, **parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L33)
+[`CreateSolidFEM(mbs, fem, material = None, elementSet = None, nodeNumbers = None, color = (0.9,0.4,0.4,1.), initialTemperature = None, **parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L39)
 
-- **function description**: add the tetrahedra of a mesh as an ObjectSolidFEM, a geometrically nonlinear mesh of TET4 or TET10 on NodePoint nodes with a material item; with its surface as triangleMesh, curved for TET10; further keyword arguments are parameters of ObjectSolidFEM, e.g. lumpedMass=True or numberOfIntegrationPoints=5; for a material with plasticity, viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per element for the history, as dataNodeNumbers; with initialTemperature the heat equation of the mesh, a NodeGenericODE1 of the temperatures of its mesh nodes as temperatureNodeNumber
+- **function description**: add the solid elements of a mesh on NodePoint nodes with a material item, geometrically nonlinear: the tetrahedra as an ObjectSolidFEM of TET4 or TET10, with its surface as triangleMesh, curved for TET10, and the elements of the other types (Hex8, Hex20, Wedge6, Wedge15, Pyramid5) as one ObjectSolidElement each, on the same nodes; further keyword arguments are parameters of the objects: lumpedMass, linearKinematics, meanDilatation and numericalJacobian of both, enforceFullIntegration and activeElement of ObjectSolidElement, the others, e.g. numberOfIntegrationPoints=5, of ObjectSolidFEM; for a material with plasticity, viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per tetrahedron for the history, as dataNodeNumbers; with initialTemperature the heat equation of the tetrahedra, a NodeGenericODE1 of the temperatures of their mesh nodes as temperatureNodeNumber; the history, the heat equation and the parameters per element or node of ObjectSolidFEM (initialStress, temperature, convectionFaces, ...) are refused for a mesh with other types
 - **input**:
   - `mbs`: the system to which the nodes and the object are added
   - `fem`: the FEMmodel with the mesh
@@ -23,7 +24,7 @@ initial stress; imported as exudyn.FEM.nonlinear, not by the star import of exud
   - `nodeNumbers`: None: a NodePoint is added for every node of the mesh; or the node list a former call returned, so that the objects share their nodes
   - `color`: the color of the drawn surface
   - `initialTemperature`: None: no heat equation; else the initial temperature, one value or one per node of the mesh in the order of fem.nodes['Position']: a NodeGenericODE1 is added with one coordinate per mesh node of the object, the reference coordinates zero, so that its coordinates are the temperatures
-- **output**: [objectNumber, nodeList]: the number of the ObjectSolidFEM and the mbs node numbers of all mesh nodes, in the order of fem.nodes['Position']
+- **output**: [objectNumber, nodeList]: the number of the ObjectSolidFEM and the mbs node numbers of all mesh nodes, in the order of fem.nodes['Position']; for a mesh with other types than the tetrahedra objectNumber is the list of the objects: the ObjectSolidFEM of the tetrahedra, if any (one per type, Tet4 before Tet10), then the ObjectSolidElement in the order of the element numbers (GetSolidElementsByType)
 
 *example*:
 
@@ -43,7 +44,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlex
 (sec-fem-createsolidtetrahedrafromfem)=
 ## Function: CreateSolidTetrahedraFromFEM
 
-[`CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements = None, point = None, activeElement = False, show = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L99)
+[`CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements = None, point = None, activeElement = False, show = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L139)
 
 - **function description**: add single ObjectSolidTetrahedron on the nodes of elements of an ObjectSolidFEM, with its parameters: inactive, as views where a sensor or marker inside an element is needed - its forces go to the nodes of the mesh -, or active, the whole mesh as single elements; the parameters are copied once, the objects stay independent; each takes the data node of the history of its element, the temperatures of its nodes and the initial stress of its integration points, if the mesh has them
 - **input**:
@@ -62,7 +63,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTes
 (sec-fem-initialstressfromfunction)=
 ## Function: InitialStressFromFunction
 
-[`InitialStressFromFunction(mbs, objectNumber, function)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L166)
+[`InitialStressFromFunction(mbs, objectNumber, function)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L206)
 
 - **function description**: the initial stress of an ObjectSolidFEM or ObjectSolidTetrahedron from a stress field given by a function of the reference position, evaluated once at the integration points of the object, in the form of its parameter initialStress
 - **input**:

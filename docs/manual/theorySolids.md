@@ -18,8 +18,10 @@ contact of the mesh nodes and other nonlinear effects.
 
 A mesh comes from `FEMmodel` (`exudyn.FEM`): `ImportMeshFromNGsolve` (with `meshOrder=2` for TET10), the import of
 an Abaqus input file `ImportFromAbaqusInputFile`, or `CreateBlockMesh` for a block. `CreateSolidFEM(mbs,
-fem, material, elementSet, ...)` of `exudyn.FEM.nonlinear` then adds the nodes (`NodePoint`), the object `ObjectSolidFEM` with the elements of an
-element set and, for a material with a history, one data node per element. A mesh of several materials is several
+fem, material, elementSet, ...)` of `exudyn.FEM.nonlinear` then adds the nodes (`NodePoint`), the object `ObjectSolidFEM` with the tetrahedra of an
+element set and, for a material with a history, one data node per element; the elements of the other types - hexahedra,
+wedges, pyramids, also in a mesh of several types - become one [](#sec-item-objectsolidelement) each, on the same
+nodes. A mesh of several materials is several
 objects on shared nodes, one per element set. The material is a material item or the number of one,
 `mbs.AddMaterial(...)` ([](#sec-item-materialsolidbasic) and the other material types). `CreateSolidTetrahedraFromFEM` adds single elements
 on the nodes of mesh elements, e.g. an inactive element as a view of one element of the mesh (section

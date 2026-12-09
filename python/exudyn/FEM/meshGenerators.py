@@ -257,14 +257,13 @@ class _MeshGeneratorMixin:
                 each quad split into two triangles from its lowest node and each prism of two triangles into three
                 tetrahedra from its lowest node, so that the faces of neighbouring elements match for any quad mesh;
                 'Wedge6' (C3D6) or 'Wedge15' (C3D15), the prisms of these triangles; 'Pyramid5' (C3D5), six pyramids per
-                hexahedron about a node at its centre, the base first; the matrices (ComputeMassAndStiffnessMatrices)
-                take Tet4 and Tet10
+                hexahedron about a node at its centre, the base first
             setPrefix: the start of the names of the node sets, e.g. 'part1.' to merge two extruded meshes
 
         Returns:
             the number of nodes; the node sets 'bottom' (the first layer), 'top' (the last layer) and one per edge of
-            the quad mesh (e.g. 'left', 'edge0') with the nodes of its face are added, for Tet4 and Tet10 also the
-            surface sets of their faces, of the same names
+            the quad mesh (e.g. 'left', 'edge0') with the nodes of its face are added, and the surface sets of their
+            element faces (GetSolidElementFaces), of the same names
 
         Example:
             profile = QuadMeshStrip([[0,0.1], [0,0], [0.2,0]], thickness=0.01, divisions=1)
@@ -439,7 +438,6 @@ class _MeshGeneratorMixin:
             sets[name] = renumber[(np.arange(planes)[:, None]*n2D + np.array(nodes, dtype=int)[None, :]).ravel()]
         for (name, nodes) in sets.items():
             nodes = self.AddNodeSet(setPrefix + name, nodes[nodes >= 0])
-            if blocks[0][0] in ('Tet4', 'Tet10'):
-                self.AddSurfaceSet(setPrefix + name, self.GetSolidElementFaces(nodes))
+            self.AddSurfaceSet(setPrefix + name, self.GetSolidElementFaces(nodes))
         self.VolumeToSurfaceElements()
         return len(order)

@@ -1227,18 +1227,22 @@ class _CMSMixin:
                 'fields': fieldMatrix, 'coefficients': coefficients, 'projector': projector}
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    def ComputeMassAndStiffnessMatrices(self, material=None, numberOfIntegrationPoints=0, lumpedMass=False):
-        """the mass and stiffness matrices of the tetrahedral mesh from the elements of ObjectSolidFEM (linear kinematics,
-        at the reference configuration), without NGsolve; stored in massMatrix and stiffnessMatrix, so that the eigenmodes,
-        the Hurty-Craig-Bampton modes and the other computations of the FEMmodel follow; the rows are the coordinates
-        x, y, z of the nodes in the order of nodes['Position']
+    def ComputeMassAndStiffnessMatrices(self, material=None, numberOfIntegrationPoints=0, lumpedMass=False,
+                                        enforceFullIntegration=False):
+        """the mass and stiffness matrices of the mesh from the elements of ObjectSolidFEM (the tetrahedra) and
+        ObjectSolidElement (the other types, also in a mesh of several types), with linear kinematics, at the reference
+        configuration, without NGsolve (CreateSolidFEM); stored in massMatrix and stiffnessMatrix, so that the
+        eigenmodes, the Hurty-Craig-Bampton modes and the other computations of the FEMmodel follow; the rows are the
+        coordinates x, y, z of the nodes in the order of nodes['Position']
 
         Args:
             material: a material item, e.g. MaterialSolidBasic(...), or its dict; or a dict {elementSet: material} with the
                 names or indices of the element sets (GetSolidElements) for several regions; stored with SetMaterial, so
                 that CreateSolidFEM takes the same material without one; None: the materials stored (SetMaterial)
-            numberOfIntegrationPoints: as in ObjectSolidFEM: 0 for the default, 1 for Tet4 and 4 for Tet10
-            lumpedMass: as in ObjectSolidFEM: True for the lumped (HRZ) mass matrix
+            numberOfIntegrationPoints: of the tetrahedra, as in ObjectSolidFEM: 0 for the default, 1 for Tet4 and 4 for Tet10
+            lumpedMass: as in ObjectSolidFEM and ObjectSolidElement: True for the lumped (HRZ) mass matrix
+            enforceFullIntegration: of the other types, as in ObjectSolidElement: True for the full rule of each type,
+                e.g. 3 x 3 x 3 points of Hex20
 
         Returns:
             [M, K]: the mass and the stiffness matrix as SciPy CSR matrices
@@ -1268,7 +1272,8 @@ class _CMSMixin:
         for (elementSet, regionMaterial) in regions:
             [_, nodeNumbers] = CreateSolidFEM(mbs, self, mbs.AddMaterial(regionMaterial), elementSet=elementSet,
                                               nodeNumbers=nodeNumbers, linearKinematics=True, lumpedMass=lumpedMass,
-                                              numberOfIntegrationPoints=numberOfIntegrationPoints)
+                                              numberOfIntegrationPoints=numberOfIntegrationPoints,
+                                              enforceFullIntegration=enforceFullIntegration)
         mbs.Assemble()
         [M, K, _] = mbs.ComputeLinearizedSystem(useSparseMatrices=True)
         self.massMatrix = M
@@ -1738,9 +1743,10 @@ class _CMSMixin:
                                    numberOfThreads=0,
                                    backend='native'):
         """compute the stress or strain modes of the modes of modeBasis, for the stresses and strains of ObjectFFRFreducedOrder:
-        the linearized strains or stresses at the mesh nodes, each averaged over the elements of the node, with the element
-        formulas of ObjectSolidFEM in C++ (exudyn.cUtilities.SolidMeshNodalOutputs): constant in a Tet4, from the quadratic
-        shape functions at the ten nodes of a Tet10
+        the linearized strains or stresses at the mesh nodes, each averaged over the elements of the node, also of
+        several element types, with the element formulas of ObjectSolidFEM and ObjectSolidElement in C++
+        (exudyn.cUtilities.SolidMeshNodalOutputs, the default rule of each type): constant in a Tet4, from the quadratic
+        shape functions at the ten nodes of a Tet10, the field fitted to the integration points of the other types
 
         Args:
             material: the material of the stresses: a MaterialSolidBasic item or its dict, or a KirchhoffMaterial; None: the
@@ -1764,6 +1770,11 @@ class _CMSMixin:
         if 'matrix' not in self.modeBasis:
             raise ValueError(where + ': modeBasis needs to be computed in FEMmodel prior to calling ComputePostProcessingModes; use e.g. ComputeEigenmodes(...)')
         _CheckBackend(backend, where)
+        byType = self.GetSolidElementsByType()
+        if len(byType) == 0:
+            raise ValueError(where + ': the mesh has no solid elements')
+        nElements = sum(len(numbers) for (numbers, elements) in byType.values())
+        elementMaterials = None
         if isinstance(material, int) and material == 0: #the earlier value for no material
             material = None
         if backend == 'ngsolve':
@@ -1773,8 +1784,6 @@ class _CMSMixin:
                 material = self.GetMaterial(names[0]) if len(names) == 1 else {name: self.GetMaterial(name) for name in names}
             self._NGsolvePostProcessingModes(fes, material, outputVariableType, False, where)
             return
-        elements = self.GetSolidElements()
-        elementMaterials = None
         if material is None:
             stored = self.metaData.get('materials', [])
             if len(stored) == 0:
@@ -1784,9 +1793,9 @@ class _CMSMixin:
                 material = stored[0]['material']
             else: #a material per element set; the elements of no set have none
                 material = [entry['material'] for entry in stored]
-                elementMaterials = np.full(len(elements), -1)
+                elementMaterials = np.full(nElements, -1)
                 for (k, entry) in enumerate(stored):
-                    rows = np.arange(len(elements)) if entry['elementSet'] == '' else self.GetElementSet(entry['elementSet'])
+                    rows = np.arange(nElements) if entry['elementSet'] == '' else self.GetElementSet(entry['elementSet'])
                     elementMaterials[rows] = k
                 if np.any(elementMaterials < 0):
                     raise ValueError(where + ': ' + str(int(np.sum(elementMaterials < 0))) + ' elements are in no element set '
@@ -1794,13 +1803,23 @@ class _CMSMixin:
         else:
             material = _SolidMaterialOf(material, where)
         nodes = self.GetNodePositionsAsArray()
-        count = np.bincount(elements.ravel(), minlength=len(nodes))
+        counts = {elementType: np.bincount(elements.ravel(), minlength=len(nodes)) for (elementType, (numbers, elements)) in byType.items()}
+        count = sum(counts.values())
         if np.any(count == 0):
             exu.diagnostics.Warn('FEM.nodeAveraging', where + ': ' + str(int(np.sum(count == 0)))
                                  + ' nodes are not connected to elements; their stresses and strains are zero')
         from exudyn.cUtilities import SolidMeshNodalOutputs
-        matrix = SolidMeshNodalOutputs(nodes, _PositivelyOrientedTets(nodes, elements), self.modeBasis['matrix'], material, outputVariableType,
-                                       elementMaterials, max(int(numberOfThreads), 0))
+        matrix = 0.
+        for (elementType, (numbers, elements)) in byType.items(): #the averages of the types, weighted by their elements at each node
+            if elementType in ('Tet4', 'Tet10'):
+                elements = _PositivelyOrientedTets(nodes, elements)
+            values = SolidMeshNodalOutputs(nodes, elements, self.modeBasis['matrix'], material, outputVariableType,
+                                           None if elementMaterials is None else elementMaterials[numbers],
+                                           max(int(numberOfThreads), 0))
+            if len(byType) == 1:
+                matrix = values
+                break
+            matrix = matrix + (counts[elementType]/np.maximum(count, 1))[:, None]*values
         self.postProcessingModes = {'matrix': matrix, 'outputVariableType': outputVariableType}
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

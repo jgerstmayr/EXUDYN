@@ -30,7 +30,7 @@ placed by a homogeneous transformation; the methods of FEMmodel (the mixin _Mesh
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femMeshGeneratorsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femMeshGeneratorsTest.py) (TM), [`femSolidElementTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femSolidElementTypesTest.py) (TM)
 
 
 (sec-fem-quadmeshbetweenlines)=
@@ -123,9 +123,9 @@ The methods of the class FEMmodel defined in this module; the class is described
   - `height`: the length of the straight extrusion along the local z-axis; None with endTransformation
   - `transformation`: the frame of the first layer, an exu.HT or a 4x4 matrix; None for the global frame
   - `endTransformation`: the frame of the last layer for the screw extrusion: the layers lie in the frames H(s) = H0 ExpSE3(s LogSE3(H0^-1 H1)), 0 <= s <= 1, with H0 the transformation and H1 the endTransformation (the motion of constant twist, exu.HT.InterpolateSE3); None with height
-  - `elementType`: in the node order of Abaqus: 'Hex8' (C3D8) or 'Hex20' (C3D20); 'Tet4' (C3D4) or 'Tet10' (C3D10), each quad split into two triangles from its lowest node and each prism of two triangles into three tetrahedra from its lowest node, so that the faces of neighbouring elements match for any quad mesh; 'Wedge6' (C3D6) or 'Wedge15' (C3D15), the prisms of these triangles; 'Pyramid5' (C3D5), six pyramids per hexahedron about a node at its centre, the base first; the matrices (ComputeMassAndStiffnessMatrices) take Tet4 and Tet10
+  - `elementType`: in the node order of Abaqus: 'Hex8' (C3D8) or 'Hex20' (C3D20); 'Tet4' (C3D4) or 'Tet10' (C3D10), each quad split into two triangles from its lowest node and each prism of two triangles into three tetrahedra from its lowest node, so that the faces of neighbouring elements match for any quad mesh; 'Wedge6' (C3D6) or 'Wedge15' (C3D15), the prisms of these triangles; 'Pyramid5' (C3D5), six pyramids per hexahedron about a node at its centre, the base first
   - `setPrefix`: the start of the names of the node sets, e.g. 'part1.' to merge two extruded meshes
-- **output**: the number of nodes; the node sets 'bottom' (the first layer), 'top' (the last layer) and one per edge of the quad mesh (e.g. 'left', 'edge0') with the nodes of its face are added, for Tet4 and Tet10 also the surface sets of their faces, of the same names
+- **output**: the number of nodes; the node sets 'bottom' (the first layer), 'top' (the last layer) and one per edge of the quad mesh (e.g. 'left', 'edge0') with the nodes of its face are added, and the surface sets of their element faces (GetSolidElementFaces), of the same names
 
 *example*:
 

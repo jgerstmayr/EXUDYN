@@ -52,6 +52,31 @@ def _ConvertWedgeToTrigs(nodeNumbers):
     localList = [[0,2,1], [3,4,5], [0,1,4], [0,4,3], [1,2,5], [1,5,4], [2,0,3], [2,3,5]]
     return [[nodeNumbers[i] for i in trig] for trig in localList]
 
+#the solid element types of the meshes, in the node order of Abaqus; per type the faces S1, S2, ... of Abaqus as the local
+#faces 0, 1, ...: the corners counterclockwise seen from outside a positively oriented element, then the mid nodes of
+#the face edges 0-1, 1-2, ...; the table of the types in C++ (src/Solids/SolidElementTypes.h) is the same
+_solidElementFaces = {
+    'Tet4': [[0, 2, 1], [0, 1, 3], [1, 2, 3], [0, 3, 2]],
+    'Tet10': [[0, 2, 1, 6, 5, 4], [0, 1, 3, 4, 8, 7], [1, 2, 3, 5, 9, 8], [0, 3, 2, 7, 9, 6]],
+    'Hex8': [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]],
+    'Hex20': [[0, 3, 2, 1, 11, 10, 9, 8], [4, 5, 6, 7, 12, 13, 14, 15], [0, 1, 5, 4, 8, 17, 12, 16],
+              [1, 2, 6, 5, 9, 18, 13, 17], [2, 3, 7, 6, 10, 19, 14, 18], [3, 0, 4, 7, 11, 16, 15, 19]],
+    'Wedge6': [[0, 2, 1], [3, 4, 5], [0, 1, 4, 3], [1, 2, 5, 4], [2, 0, 3, 5]],
+    'Wedge15': [[0, 2, 1, 8, 7, 6], [3, 4, 5, 9, 10, 11], [0, 1, 4, 3, 6, 13, 9, 12], [1, 2, 5, 4, 7, 14, 10, 13],
+                [2, 0, 3, 5, 8, 12, 11, 14]],
+    'Pyramid5': [[0, 3, 2, 1], [0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]],
+    }
+#the number of nodes of each type
+_solidElementNodes = {'Tet4': 4, 'Tet10': 10, 'Hex8': 8, 'Hex20': 20, 'Wedge6': 6, 'Wedge15': 15, 'Pyramid5': 5}
+
+def _FaceCorners(face):
+    """the corners of a face of _solidElementFaces: 3 of a triangle (3 or 6 nodes), 4 of a quadrilateral (4 or 8 nodes)"""
+    return face[:3] if len(face) in (3, 6) else face[:4]
+
+def _OrientationCorners(elementType):
+    """the corners a, b, c, d of an element type with (b - a) x (c - a) . (d - a) > 0 for a positively oriented element"""
+    return [0, 1, 3, 4] if elementType in ('Hex8', 'Hex20', 'Pyramid5') else [0, 1, 2, 3]
+
 def _SolidElementsSurface(elements):
     """the faces of tetrahedra that belong to one element only, outward for positively oriented elements: 3 columns
     for Tet4, 6 columns for Tet10 - the corners, then the mid nodes of the edges 0-1, 1-2 and 2-0 -, as the
@@ -603,6 +628,8 @@ class _MeshMixin:
         where = 'FEMmodel.TieSurfaces'
         positions = self._NodePositions('TieSurfaces')
         elements = self.GetSolidElements()
+        if elements.shape[1] not in (4, 10):
+            raise ValueError(where + ': the faces of Tet4 and Tet10 meshes only')
         quadratic = elements.shape[1] == 10
         corners = np.array([[0, 1, 2], [0, 1, 3], [1, 2, 3], [0, 2, 3]]) #the faces of C3D4 and C3D10
         midNodes = np.array([[4, 5, 6], [4, 8, 7], [5, 9, 8], [6, 9, 7]]) #their edges a-b, b-c, c-a
@@ -679,53 +706,120 @@ class _MeshMixin:
         return scipy.sparse.csr_matrix((np.concatenate(values), (np.concatenate(rows), np.concatenate(columns))), shape=(row, n))
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    def GetSolidElements(self, elementSet=None):
-        """the tetrahedra of the mesh as one array, one element per row in the node order of Abaqus C3D4 or C3D10, as
-        ImportMeshFromNGsolve and ImportFromAbaqusInputFile store them; with elementSet only the elements of that set
+    def _SolidElementBlocks(self):
+        """the solid elements of the mesh as [(elementType, elements, first)]: the blocks of elements in their order, in a
+        block the element types in their order, with the element number of the first element of each; the element
+        numbers of the mesh count the elements in this order, as ImportFromAbaqusInputFile numbers them"""
+        blocks = []
+        first = 0
+        for block in self.elements:
+            for (elementType, elements) in block.items():
+                if elementType not in _solidElementNodes:
+                    continue
+                elements = np.array(elements, dtype=int).reshape(-1, _solidElementNodes[elementType])
+                blocks.append((elementType, elements, first))
+                first += len(elements)
+        return blocks
+
+    def GetSolidElementsByType(self, elementSet=None):
+        """the solid elements of the mesh per element type, with their element numbers: the element numbers of the mesh
+        count the elements of all blocks of elements in their order, in a block the types in their order (the numbering
+        of the element sets, of the surface sets and of ImportFromAbaqusInputFile); with elementSet the elements of that
+        set, numbered by their position in the set
 
         Args:
-            elementSet: None for all elements, or the name or the index of an element set of fem.elementSets, whose
-                ElementNumbers are rows of the tetrahedra
+            elementSet: None for all elements, or the name or the index of an element set of fem.elementSets
 
         Returns:
-            a numpy array of the mesh node numbers, 4 columns (Tet4) or 10 columns (Tet10)
+            a dict {elementType: (elementNumbers, elements)} of the types of the mesh (of the set), in the order in which
+            they first occur: elementNumbers a numpy array of the element numbers (of the mesh, or the positions in the
+            set), elements the rows of the mesh node numbers in the node order of Abaqus, 4 (Tet4), 10 (Tet10), 8 (Hex8),
+            20 (Hex20), 6 (Wedge6), 15 (Wedge15) or 5 (Pyramid5) columns
+
+        Example:
+            for (elementType, (numbers, elements)) in fem.GetSolidElementsByType().items():
+                print(elementType, len(elements), 'elements')
         """
-        blocks = [np.array(block[kind]) for block in self.elements for kind in ['Tet4', 'Tet10'] if kind in block]
-        if len(blocks) == 0:
-            raise ValueError('FEMmodel.GetSolidElements: the mesh has no Tet4 or Tet10 elements')
-        if len(set(block.shape[1] for block in blocks)) != 1:
-            raise ValueError('FEMmodel.GetSolidElements: the mesh mixes Tet4 and Tet10 elements')
-        elements = np.vstack(blocks).astype(int)
-        if elementSet is None:
-            return elements
-        if isinstance(elementSet, str):
-            sets = [s for s in self.elementSets if s['Name'] == elementSet]
-            if len(sets) != 1:
-                raise ValueError('FEMmodel.GetSolidElements: no element set named ' + elementSet)
-            elementSet = self.elementSets.index(sets[0])
-        return elements[np.array(self.elementSets[elementSet]['ElementNumbers'], dtype=int)]
+        blocks = self._SolidElementBlocks()
+        nElements = sum(len(elements) for (elementType, elements, first) in blocks)
+        local = np.arange(nElements)
+        name = self._ElementSetName(elementSet, 'GetSolidElements')
+        if name is not None:
+            members = self.GetElementSet(name)
+            if len(members) and (members.min() < 0 or members.max() >= nElements):
+                raise ValueError('FEMmodel.GetSolidElements: the element set ' + name + ' has element numbers outside 0..'
+                                 + str(nElements - 1))
+            local = np.full(nElements, -1)
+            local[members] = np.arange(len(members))
+        result = {}
+        for (elementType, elements, first) in blocks:
+            numbers = local[first:first + len(elements)]
+            inSet = numbers >= 0
+            (previousNumbers, previousElements) = result.get(elementType, (np.zeros(0, dtype=int),
+                                                                          np.zeros((0, elements.shape[1]), dtype=int)))
+            result[elementType] = (np.concatenate([previousNumbers, numbers[inSet]]), np.vstack([previousElements, elements[inSet]]))
+        for (elementType, (numbers, elements)) in list(result.items()):
+            if len(numbers) == 0:
+                del result[elementType]
+                continue
+            order = np.argsort(numbers, kind='stable') #in the order of the set
+            result[elementType] = (numbers[order], elements[order])
+        return result
+
+    def GetSolidElements(self, elementSet=None, elementType=None):
+        """the solid elements of a mesh of one element type as one array, one element per row in the node order of
+        Abaqus, as the importers and the mesh generators store them; the rows are the element numbers of the mesh (of
+        the element sets and the surface sets, GetSolidElementsByType); with elementSet only the elements of that set,
+        in its order; a mesh of several types gives the elements of one of them by elementType
+
+        Args:
+            elementSet: None for all elements, or the name or the index of an element set of fem.elementSets
+            elementType: None for a mesh (or a set) of one type; else 'Tet4', 'Tet10', 'Hex8', 'Hex20', 'Wedge6',
+                'Wedge15' or 'Pyramid5', the elements of that type, whose element numbers are those of
+                GetSolidElementsByType
+
+        Returns:
+            a numpy array of the mesh node numbers, 4 columns (Tet4, C3D4), 10 (Tet10, C3D10), 8 (Hex8, C3D8), 20 (Hex20,
+            C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5)
+        """
+        byType = self.GetSolidElementsByType(elementSet)
+        if elementType is not None:
+            if elementType not in _solidElementNodes:
+                raise ValueError('FEMmodel.GetSolidElements: elementType must be one of ' + str(list(_solidElementNodes))
+                                 + ', not ' + repr(elementType))
+            return byType.get(elementType, (None, np.zeros((0, _solidElementNodes[elementType]), dtype=int)))[1]
+        if len(byType) == 0:
+            raise ValueError('FEMmodel.GetSolidElements: the mesh' + ('' if elementSet is None else ' (its element set)')
+                             + ' has no solid elements')
+        if len(byType) > 1:
+            raise ValueError('FEMmodel.GetSolidElements: the mesh' + ('' if elementSet is None else ' (its element set)')
+                             + ' has the element types ' + ', '.join(byType) + '; give elementType, or use GetSolidElementsByType')
+        return next(iter(byType.values()))[1]
 
     def GetSolidElementFaces(self, nodeNumbers, elementSet=None):
-        """the faces of the tetrahedra whose three corner nodes are all in nodeNumbers, as rows [element, face], for
-        GetSolidElementFaceNodes and convectionFaces of ObjectSolidFEM: the element a row of GetSolidElements(elementSet),
-        the local face 0..3 in the numbering of Abaqus C3D4/C3D10 (face 0 through the corners 0, 1, 2, face 1 through
-        0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3); with the nodes of a surface, e.g. of GetNodesInPlane,
-        the faces of that surface
+        """the faces of the solid elements whose corner nodes are all in nodeNumbers, as rows [element, face], for
+        GetSolidElementFaceNodes, the surface sets and convectionFaces of ObjectSolidFEM: the element number (of the
+        mesh, or of the set, GetSolidElementsByType; for a mesh of one type the row of GetSolidElements(elementSet)), the
+        local face 0, 1, ... of its type as the faces S1, S2, ... of Abaqus: of Tet4 and Tet10 face 0 through the corners
+        0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; of Hex8 and Hex20 the faces of
+        the corners 0-3, 4-7, 0-1-5-4, 1-2-6-5, 2-3-7-6, 3-0-4-7; of Wedge6 and Wedge15 the triangles 0-1-2, 3-4-5, then
+        the quadrilaterals 0-1-4-3, 1-2-5-4, 2-0-3-5; of Pyramid5 the base, then the triangles 0-1-4, 1-2-4, 2-3-4, 3-0-4;
+        with the nodes of a surface, e.g. of GetNodesInPlane, the faces of that surface
 
         Args:
             nodeNumbers: the mesh node numbers of the surface
             elementSet: as in GetSolidElements, the same as for CreateSolidFEM
 
         Returns:
-            a numpy array of int with 2 columns, one row [element, face] per face; empty (0 x 2) if no face is found
+            a numpy array of int with 2 columns, one row [element, face] per face, sorted; empty (0 x 2) if no face is found
         """
-        elements = self.GetSolidElements(elementSet)
         inSet = np.zeros(len(self.nodes['Position']), dtype=bool)
         inSet[np.array(nodeNumbers, dtype=int)] = True
         faces = []
-        for (face, corners) in enumerate([[0, 1, 2], [0, 1, 3], [1, 2, 3], [0, 2, 3]]):
-            for e in np.nonzero(np.all(inSet[elements[:, corners]], axis=1))[0]:
-                faces.append([int(e), face])
+        for (elementType, (numbers, elements)) in self.GetSolidElementsByType(elementSet).items():
+            for (face, faceNodes) in enumerate(_solidElementFaces[elementType]):
+                for e in np.nonzero(np.all(inSet[elements[:, _FaceCorners(faceNodes)]], axis=1))[0]:
+                    faces.append([int(numbers[e]), face])
         faces.sort()
         return np.array(faces, dtype=int).reshape(-1, 2)
 
@@ -752,6 +846,8 @@ class _MeshMixin:
                 mbs.AddLoad(LoadSurfacePressure(markerNumber=mTop, pressure=1e5))
         """
         elements = self.GetSolidElements(elementSet)
+        if elements.shape[1] not in (4, 10):
+            raise ValueError('FEMmodel.GetSolidElementFaceNodes: the faces of Tet4 and Tet10 meshes only')
         faces = np.array(faces, dtype=int).reshape(-1, 2)
         if len(faces) != 0 and (faces[:, 0].min() < 0 or faces[:, 0].max() >= len(elements) or faces[:, 1].min() < 0
                                 or faces[:, 1].max() > 3):
@@ -794,6 +890,8 @@ class _MeshMixin:
         """
         from .CMS import _Tet10ShapeDerivatives #the quadratic shape functions, in the node order of C3D10
         elements = self.GetSolidElements(elementSet)
+        if elements.shape[1] not in (4, 10):
+            raise ValueError('FEMmodel.GetEmbeddedPoint: the points in Tet4 and Tet10 meshes only')
         nodes = np.array(self.nodes['Position'], dtype=float)
         point = np.array(point, dtype=float)
         corners = nodes[elements[:, 0:4]] #(e, 4, 3)

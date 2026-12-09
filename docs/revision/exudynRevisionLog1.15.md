@@ -4134,6 +4134,48 @@ Done:
   (the numpy 2.4.6 / OpenBLAS 0.3.31 of venvP311 against 2.5.5 / 0.3.34 of the reference environments, which
   reproduce the references exactly); checkAll: only the known solver.py __all__ order; pytest not installed in venvP311.
 
+### RG15.8.8 — the FEMmodel functions per type and meshes of several types, first part (2026-12-09, #3984)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: the element numbers of a mesh count the elements of all
+  blocks of `fem.elements` in their order, in a block the types in their order - the numbering that
+  `ImportFromAbaqusInputFile`, `ExportToAbaqusInputFile`, `Merge` and the element and surface sets used already.
+  New `FEMmodel.GetSolidElementsByType(elementSet)` -> `{type: (elementNumbers, elements)}`; in an element set the
+  numbers are the positions in the set (as the rows of `GetSolidElements(elementSet)` were). `GetSolidElements` takes
+  every type for a mesh of one type (before: Tet4 and Tet10 only), raises for several types naming them, and takes
+  `elementType`. `GetSolidElementFaces` gives the faces S1, S2, ... of every type, from a Python table
+  `_solidElementFaces` in `mesh.py` (the same as `SolidElementTypes.h`; corners then mid nodes, outward of a
+  positive element). The tetrahedral results are the same as before (the same faces, rows and order).
+- `CreateSolidFEM`: one `ObjectSolidFEM` per tetrahedral type (as before for a tetrahedral mesh, same return value)
+  and one `ObjectSolidElement` per element of the other types on the same nodes; for a mesh with other types it
+  returns the list of the objects (the ObjectSolidFEM first, then the elements in the order of the element numbers);
+  lumpedMass, linearKinematics, meanDilatation, numericalJacobian go to both, enforceFullIntegration and activeElement
+  to the elements, numberOfIntegrationPoints to the ObjectSolidFEM; the parameters of the tetrahedra only (history
+  nodes, initialTemperature, initialStress, temperature, convection) are refused for a mesh with other types.
+- `ComputeMassAndStiffnessMatrices` takes such meshes through CreateSolidFEM, with a new argument
+  `enforceFullIntegration`; `ComputePostProcessingModes` calls `SolidMeshNodalOutputs` per type and weights the nodal
+  averages of the types by their number of elements at the node (the element materials per type by the element
+  numbers). The mesh generators (`CreateExtrudedMesh`) add the surface sets of their node sets for every type (before
+  for Tet4 and Tet10 only).
+- `GetSolidElementFaceNodes`, `TieSurfaces` and `GetEmbeddedPoint` refuse the other types explicitly (before they
+  raised "no Tet4 or Tet10 elements"); GetSolidElementFaceNodes follows in RG15.10.5.
+- Test femSolidElementTypesTest.py (0.37 s): a bar of a Hex8, a Wedge6 and a Pyramid5 block merged at their common
+  quad faces (71 nodes, 72 elements): the elements per type and their numbers, the faces per type and in an element
+  set, the mass of the matrices to 1e-12, 6 zero-energy modes, the patch test of a homogeneous deformation at the 13
+  inner nodes (relative force 1.1e-14, also across the faces between the types), the first bending eigenfrequency
+  1.147 Hz against Euler-Bernoulli 0.914 Hz (coarse, Hex8 and Wedge6 lock), the postprocessing modes of the
+  homogeneous deformation against Hooke's law (2e-13), CreateSolidFEM with 72 ObjectSolidElement: the static tip
+  deflection against the matrices to 4e-13; a mesh of Tet4 and Hex8 apart: ObjectSolidFEM + 2 ObjectSolidElement,
+  mass, 12 zero modes, the heat equation refused; the surface sets bottom/top (S1/S2) of an extruded Hex20 mesh.
+  Result: the tip deflection of the static solver, 0.005060184827540782 (not an eigenfrequency, which moves by 1e-12
+  between numpy builds). Raytraced: the deflected bar, deformation x20, looked at.
+- Gates in venvP311: build ok; regenerate clean after the commit; runTestSuite --parallel 548 of 551, the three
+  numpy-sensitive solidElement tests of SerialTests() off by 2e-13 to 4e-12 as in step RG15.8.12 (numpy 2.4.6 /
+  OpenBLAS 0.3.31 of venvP311 against 2.5.5 / 0.3.34 of the reference environments, which reproduce them exactly);
+  checkAll only the known solver.py order; pytest not installed in venvP311.
+- Open, proposed as sub-steps: RG15.8.8.1 - `GetEmbeddedPoint` for Hex8, Hex20, Wedge6, Wedge15, Pyramid5 (the shape
+  functions of `SolidShapeFunctions.h` bound in `exudyn.cUtilities`, a Newton inverse map); RG15.8.8.2 -
+  `TieSurfaces` with quad master faces (Quad4, Quad8 shape functions, Newton inverse map on the face).
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

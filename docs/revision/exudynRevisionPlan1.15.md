@@ -131,7 +131,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (8 open sub-steps)
-  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (2 open sub-steps)
+  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (3 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (2 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
@@ -160,7 +160,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 16 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 17 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1610,7 +1610,9 @@ solidElements.md section 4: plasticity, Maxwell history and the history output r
 
 #3975. Done 2026-12-09: the history materials and StrainPlasticLocal refused for every type, also at the integration points, with the type named; all outputs tested per type and rule; SolidMeshNodalOutputs for the seven types. [log](exudynRevisionLog1.15.md#rg15-8-7)
 
-#### **OPEN_RG15.8.8** The FEMmodel functions per type and the meshes of several types (decision 1)
+#### **CLOSED_RG15.8.8** The FEMmodel functions per type and the meshes of several types (decision 1)
+
+#3984. Done 2026-12-09 (first part): element numbers of the mesh over all blocks and types, GetSolidElementsByType, GetSolidElements and GetSolidElementFaces per type, CreateSolidFEM with an ObjectSolidElement per element of the other types, ComputeMassAndStiffnessMatrices (enforceFullIntegration) and ComputePostProcessingModes for meshes of several types, the surface sets of the generators for every type; GetEmbeddedPoint and TieSurfaces left as RG15.8.8.1, RG15.8.8.2. [log](exudynRevisionLog1.15.md#rg15-8-8)
 
 #3984. solidElements.md section 5: GetSolidElements, GetSolidElementFaces, TieSurfaces with quad faces, GetEmbeddedPoint, CreateSolidFEM, ComputeMassAndStiffnessMatrices, ComputePostProcessingModes, the surface sets of the generators. By decision 1, CreateSolidFEM adds an ObjectSolidElement per element of the other types (and an ObjectSolidFEM for the tetrahedra), so that the matrices and the modes come from ComputeLinearizedSystem as today. L.
 
@@ -1635,6 +1637,14 @@ Done 2026-12-08: FEMredesign.md S7 (elementNodes padded with -1 and elementTypes
 #3982. Done 2026-12-09: `enforceFullIntegration` of ObjectSolidElement replaces `reducedIntegration` (removed, never released); the default rule of Hex20 is 2x2x2 (C3D20R), of the others the full rule (Wedge6 and Wedge15 keep spurious modes of their reduced rules as single elements); the zero-energy modes counted per type and mesh in solidElements.md section 3. [log](exudynRevisionLog1.15.md#rg15-8-12)
 
 #3982. Maintainer 2026-12-09: no common rule fits all types; enforceFullIntegration=True switches every type to its full rule.
+
+#### **OPEN_RG15.8.13** GetEmbeddedPoint for the hexahedra, wedges and pyramids
+
+#3989. Left over from RG15.8.8: the shape functions of SolidShapeFunctions.h in cUtilities, a Newton inverse map.
+
+#### **OPEN_RG15.8.14** TieSurfaces with quadrilateral master faces
+
+#3990. Left over from RG15.8.8.
 
 ### **OPEN_RG15.9** The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
 

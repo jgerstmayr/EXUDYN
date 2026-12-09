@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.211.dev1
+- Exudyn version = 1.14.212.dev1
 - last change = 2026-12-09
-- Number of issues = 3989
-- Number of resolved issues = 3964 (211 in current version)
+- Number of issues = 3991
+- Number of resolved issues = 3965 (212 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` TieSurfaces with quadrilateral master faces (#3990)
+  - description: TieSurfaces ties slave nodes to master faces of 4 and 8 nodes of the hexahedra, wedges and pyramids; left over from RG15.8.8.
+  - date raised: 2026-12-09
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` FEMmodel.GetEmbeddedPoint for the hexahedra, wedges and pyramids (#3989)
+  - description: The shape functions of SolidShapeFunctions.h bound in cUtilities and a Newton inverse map, so that GetEmbeddedPoint works in meshes of all seven element types; left over from RG15.8.8.
+  - date raised: 2026-12-09
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ComputeInertiaReliefModes, ComputeFreeInterfaceModes and CheckMeanAxisConditions for the mean-axis frame (#3987)
   - description: FEMredesign.md S5, decided 2026-12-07: the inertia relief modes first, then free-interface modes as a function of their own beside the HCB function, and a check of the mean axis conditions.
   - date raised: 2026-12-09
@@ -12618,9 +12624,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-09
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` LoadSurfacePressure on the quad faces of the hexahedra, wedges and pyramids (#3985)
   - description: Faces of 4 and 8 nodes for MarkerSuperElementSurface and MarkerNodesSurface and the pressure forces and follower stiffness on them, so that a pressure acts on meshes of ObjectSolidElement; surfacePressure.md section 6.
-  - date raised: 2026-12-09
-- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` FEMmodel functions per element type and meshes of several types: CreateSolidFEM adds ObjectSolidElement for the hexahedra, wedges and pyramids (#3984)
-  - description: solidElements.md section 5 and decision 1: GetSolidElements, GetSolidElementFaces, TieSurfaces with quad faces, GetEmbeddedPoint, CreateSolidFEM, ComputeMassAndStiffnessMatrices, ComputePostProcessingModes and the surface sets of the generators work for meshes of all seven element types.
   - date raised: 2026-12-09
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` ComputeFreeFreeDampingRatios: the accuracy limit of the estimated frequency error as the parameter accuracyTolerance (#3983)
   - description: Maintainer 2026-12-09: the fixed 5 percent limit of the estimated relative frequency error that sets the accurate range of a basis of static modes (\#3972) becomes the parameter accuracyTolerance=0.05.

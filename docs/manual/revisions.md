@@ -381,9 +381,8 @@ The development versions after 1.14.6, which lead to 1.15.
   node sets `bottom`, `top` and one per edge of the profile; `CreateBlockMesh` gives blocks of Hex8 and Hex20 as well
   ([femMeshGeneratorsTest.py](../../python/TestModels/femMeshGeneratorsTest.py)). With `elementType='Tet4'` or
   `'Tet10'` the hexahedra are split into tetrahedra whose faces match for any quad mesh (#3950), with surface sets of
-  the same names, so that an extruded body gets its matrices by `ComputeMassAndStiffnessMatrices`, which takes
-  tetrahedra; `'Wedge6'`, `'Wedge15'` and `'Pyramid5'` give the wedges and pyramids of the hexahedra, for tests of
-  meshes of mixed elements, as `CreateBlockMesh` does.
+  the same names, so that an extruded body gets its matrices by `ComputeMassAndStiffnessMatrices`; `'Wedge6'`,
+  `'Wedge15'` and `'Pyramid5'` give the wedges and pyramids of the hexahedra, as `CreateBlockMesh` does.
 - **Abaqus import with sets** (#3943): `FEMmodel.ImportFromAbaqusInputFile` reads all element blocks of a part or
   instance, also of different types, each as one entry of `elements`, and nodes and elements with labels in any order;
   `*Nset`, `*Elset` (also `generate`) and `*Surface` (of type ELEMENT) of the part and of the assembly become node,
@@ -646,7 +645,13 @@ The development versions after 1.14.6, which lead to 1.15.
   [solidElementReducedIntegrationTest.py](../../python/TestModels/solidElementReducedIntegrationTest.py)). Every
   output of the element works for every type, at the nodes, at the apex of the pyramid and at the integration points,
   and `exudyn.cUtilities.SolidMeshNodalOutputs` takes meshes of each of the seven types (#3975,
-  [solidElementOutputsTest.py](../../python/TestModels/solidElementOutputsTest.py)).
+  [solidElementOutputsTest.py](../../python/TestModels/solidElementOutputsTest.py)). A `FEMmodel` of these types, also
+  of several types in one mesh (#3984): `GetSolidElementsByType` gives the elements of each type with their element
+  numbers, `GetSolidElements` those of a mesh of one type or of one type given, `GetSolidElementFaces` the faces of
+  every type, the mesh generators the surface sets of their node sets for every type; `CreateSolidFEM` adds an
+  `ObjectSolidElement` per element of the other types beside the `ObjectSolidFEM` of the tetrahedra, so that
+  `ComputeMassAndStiffnessMatrices` and `ComputePostProcessingModes` take such meshes
+  ([femSolidElementTypesTest.py](../../python/TestModels/femSolidElementTypesTest.py)).
 - **`LoadSurfacePressure`** (#3976): a pressure on the faces of a `MarkerSuperElementSurface` of `ObjectSolidFEM` or
   `ObjectGenericODE2`, or of a `MarkerNodesSurface` of point nodes - the nodes of single `ObjectSolidTetrahedron` or
   `ObjectSolidElement` -, faces of 3 or 6 nodes, with `pressureMode` of `exu.PressureMode`: `Reference`, a constant load

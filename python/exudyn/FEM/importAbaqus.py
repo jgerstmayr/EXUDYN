@@ -110,7 +110,7 @@ class _AbaqusImportMixin:
         and element surfaces (*Surface) as the sets of the FEMmodel (AddNodeSet, AddElementSet, AddSurfaceSet). The
         nodes and elements are numbered from 0 in the order of the file, whatever their labels; each *Element block
         becomes one entry of elements, so that the element numbers of the sets count the elements of all blocks in the
-        order of the file (the rows of GetSolidElements() for a mesh of tetrahedra); the faces S1, S2, ... of Abaqus are
+        order of the file (the rows of GetSolidElements() for a mesh of one type); the faces S1, S2, ... of Abaqus are
         the local faces 0, 1, ... of the surface sets, the numbering of GetSolidElementFaces. The files of *Include are
         read in its place. A file without *Part and *Instance is read as one mesh. The materials (*Material with
         *Elastic and *Density) of the *Solid Section of the elements are stored as MaterialSolidBasic per element set

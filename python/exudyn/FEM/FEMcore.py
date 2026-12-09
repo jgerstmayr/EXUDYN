@@ -55,7 +55,7 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
                                            # a quadratic mesh adds 'Trigs6':np.array([[n0,n1,n2,m01,m12,m20],...]), the 6-node triangles drawn curved
             node sets for boundary conditions, etc. (AddNodeSet, GetNodeSet):
             fem.nodeSets = []              # [{'Name':'identifier', 'NodeNumbers':np.array([n_0,...,n_ns]), 'NodeWeights':np.array([w_0,...,w_ns])},...]
-            element sets, e.g., for different domains, etc. (AddElementSet, GetElementSet); the rows of GetSolidElements():
+            element sets, e.g., for different domains, etc. (AddElementSet, GetElementSet); the element numbers of the mesh (GetSolidElementsByType):
             fem.elementSets = []           # [{'Name':'identifier', 'ElementNumbers':np.array([n_0,...,n_ns])},...]
             surface sets of element faces, for pressures, ties and interfaces (AddSurfaceSet, GetSurfaceSet):
             fem.surfaceSets = []           # [{'Name':'identifier', 'Faces':np.array([[element, face],...])},...]
@@ -320,7 +320,8 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
 
         Args:
             name: the name of the set, unique among the element sets
-            elementNumbers: the rows of GetSolidElements() (of all elements)
+            elementNumbers: the element numbers of the mesh, the rows of GetSolidElements() for a mesh of one type
+                (GetSolidElementsByType)
 
         Returns:
             the element numbers as a numpy array of int, sorted and without repetitions
@@ -332,9 +333,9 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
 
         Args:
             name: the name of the set, unique among the surface sets
-            faces: rows [element, face], as GetSolidElementFaces(nodeNumbers) gives them for all elements: the element a
-                row of GetSolidElements(), the local face 0..3; GetSolidElementFaceNodes turns them into the faces of
-                MarkerSuperElementSurface and MarkerNodesSurface
+            faces: rows [element, face], as GetSolidElementFaces(nodeNumbers) gives them for all elements: the element
+                number of the mesh, the local face 0, 1, ... of its type (S1, S2, ... of Abaqus); GetSolidElementFaceNodes
+                turns them into the faces of MarkerSuperElementSurface and MarkerNodesSurface
 
         Returns:
             the faces as a numpy array of int with 2 columns, sorted and without repetitions
@@ -348,7 +349,8 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
         return np.array(self._SetEntry('node', name, 'GetNodeSet')['NodeNumbers'], dtype=int)
 
     def GetElementSet(self, name):
-        """the element numbers of the element set named name, rows of GetSolidElements(), as a numpy array of int"""
+        """the element numbers of the element set named name, element numbers of the mesh (GetSolidElementsByType), as a
+        numpy array of int"""
         return np.array(self._SetEntry('element', name, 'GetElementSet')['ElementNumbers'], dtype=int)
 
     def GetSurfaceSet(self, name):
