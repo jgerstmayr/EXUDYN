@@ -129,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (4 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (3 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (1 open sub-step)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
@@ -159,7 +159,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 9 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 8 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1437,7 +1437,9 @@ FEMredesign.md L9; the modal tools of analysisMethods.md section 4 came with RG1
 
 #3988. FEMredesign.md L7 (P1). Needs RG15.7.4 and RG15.7.5; M.
 
-#### **OPEN_RG15.7.8** The surface extraction and the sparse factorization timed; a common SparseFactorization with RG5.9 if the timing asks
+#### **CLOSED_RG15.7.8** The surface extraction and the sparse factorization timed; a common SparseFactorization with RG5.9 if the timing asks
+
+#3994. Done 2026-12-09: the timing of L4 and L8 (tools/benchmarks/femFactorizationTiming.py). The surface extraction takes under 5 % of the matrices, so L4 needs no C++. The factorization dominates and SuperLU ends between 50k and 200k coordinates, so L8 is needed, through PARDISO with METIS and the symmetric types. [log](exudynRevisionLog1.15.md#rg15-7-8)
 
 #3994. FEMredesign.md L4 and L8. Needs RG15.7.4; S, M.
 

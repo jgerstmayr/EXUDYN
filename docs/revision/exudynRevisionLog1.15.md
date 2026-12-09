@@ -4661,6 +4661,53 @@ __all__ order. Commit 543287eaf on rg15-7-13-meshtools.
   reference changed; pytest without test_testModels.py (see report); checkAll (solver.py `__all__` order);
   checkDeprecations --check clean; the notebook tutorialFFRF re-run (exudev notebooks).
 
+### RG15.7.8 — the timings of L4 and L8 (2026-12-09, #3994)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: a measurement only, nothing built.
+- Tool: `tools/benchmarks/femFactorizationTiming.py`. It sits beside avx2Benchmark.py and the other maintainer timing
+  tools. A case runs minutes and needs NGsolve and MKL, so it is not a PerformanceModels item.
+  - Mesh: Tet10 blocks 2 x 1 x 1, clamped at x = 0, steel.
+  - Each case runs in its own process, stopped above 16 GB or 600 s; the results are written as JSON.
+  - SuperLU and NGsolve go through FEM/linearAlgebra `_Factorize`: the factorization, 12 solves (the static modes
+    of two interfaces) and the shift-invert `eigsh` (20 modes, 100 solves).
+  - EigenSparse and PardisoMKL run a linear static solve of the block as ObjectSolidFEM (linearKinematics, clamped
+    by springs). Their numbers are the timers `factorization` and `newtonIncrement`, because Exudyn has no Python
+    access to its factorization.
+  - Machine: Ryzen 9 9950X, 16 cores, 61 GB; venvP314 with scipy 1.18.1, NGsolve 6.2.2608, the mkl_rt of Anaconda
+    (EXUDYN_MKL_LIBRARY).
+- Surface extraction (L4), at 54k / 212k / 471k coordinates (12k / 49k / 111k elements):
+
+  | function | 54k | 212k | 471k |
+  |---|---|---|---|
+  | `VolumeToSurfaceElements` | 0.035 s | 0.23 s | 0.50 s |
+  | `_SolidElementsSurface` | 0.13 s | 0.68 s | 1.7 s |
+  | the mass and stiffness matrices, for comparison | 1.1 s | 5.4 s | 11.7 s |
+
+- Factorization (L8), in seconds, at 52,920 / 209,088 / 465,948 free coordinates:
+
+  | solver | factorization | 12 solves | eigensolve | peak memory |
+  |---|---|---|---|---|
+  | SuperLU (native) | 27.7 / >16 GB / >16 GB | 0.52 / - / - | 35.0 / - / - | 2.0 GB / - / - |
+  | NGsolve | 2.1 / 20.9 / >16 GB | 0.45 / 2.8 / - | 6.7 / 45.3 / - | 1.2 / 8.0 GB / - |
+  | EigenSparse | 20.6 / >16 GB / >16 GB | 0.09 (1 solve) / - / - | - | 3.9 GB / - / - |
+  | PardisoMKL (minimum degree) | 6.8 / 151.4 / >16 GB | 0.11 / 0.92 (1 solve) / - | - | 2.2 / 12.9 GB / - |
+  | PardisoMKL, METIS (`{1: 2}`) | 2.9 / 36.4 / not run | 0.07 / 0.44 (1 solve) / - | - | 1.8 / 8.7 GB / - |
+
+  - SuperLU with `permc_spec='MMD_AT_PLUS_A'` takes 17.6 s at 53k.
+  - At 466k coordinates every case stopped above 16 GB, partly because the mesh and the Python assembly of K and M
+    already take 11 GB.
+- Recommendation:
+  - **L4 needs no C++.** The extraction is linear and takes less than 5 % of the matrices. L4 is the merge onto
+    `VolumeToSurfaceElements`, 3-4 times faster than `_SolidElementsSurface`, plus the patches.
+  - **L8 is needed.** The factorization dominates: the solves are cheap, and the eigensolve costs 1.3-3 times the
+    factorization. Without NGsolve, the native backend (SuperLU) ends between 50k and 200k coordinates.
+    `SparseFactorization` (with RG5.9) goes through PARDISO with METIS and the symmetric matrix types (2 or -2).
+    Exudyn uses type 11 with minimum degree today, 2-4 times slower. EigenSparse is no candidate; a Cholesky of Eigen
+    was not measured.
+- Docs: FEMredesign.md L4 and L8 ("Measured 2026-12-09").
+- Gates (venvP314): regenerate leaves no diff; checkAll shows only the solver.py `__all__` order. No library code
+  changed, so no build or suite run was needed.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

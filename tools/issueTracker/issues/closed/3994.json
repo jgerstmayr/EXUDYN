@@ -2,10 +2,14 @@
   "number": 3994,
   "title": "Timing of the surface extraction and of the sparse factorizations of exudyn.FEM on large meshes",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "TESTING",
   "effort": "MEDIUM",
   "description": "VolumeToSurfaceElements and the surface of the solid elements, and the factorization for the static modes and the shift-invert eigensolve (SuperLU, NGsolve, EigenSparse, PARDISO) timed on meshes of about 50k, 200k and 500k coordinates, to decide whether the surface goes into C++ and whether a common SparseFactorization is needed.",
   "dateRaised": "2026-12-09",
-  "deadline": "2027-06-07"
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 21:57",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "tools/benchmarks/femFactorizationTiming.py times the surface extraction and the sparse factorizations (SuperLU, NGsolve, EigenSparse, PARDISO) of FEM meshes up to 500k coordinates.",
+  "resolvedInVersion": "1.14.227"
 }

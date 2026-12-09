@@ -328,6 +328,11 @@ weights = exudyn.cUtilities.SurfaceNodeWeights(positions, trigs, nodeList)   #in
 - The connected patches are candidates for interfaces, e.g. cylindrical bores.
 - Measure first: if `VolumeToSurfaceElements` is fast enough, L4 is only the merge of the two Python codes plus the
   patches. C++ only when the timing asks for it.
+- **Measured 2026-12-09** (#3994, `tools/benchmarks/femFactorizationTiming.py`, Tet10 blocks, Ryzen 9 9950X):
+  `VolumeToSurfaceElements` 0.035 / 0.23 / 0.50 s and `_SolidElementsSurface` 0.13 / 0.68 / 1.7 s at 54k / 212k / 471k
+  coordinates (12k / 49k / 111k elements), against 1.1 / 5.4 / 11.7 s for the mass and stiffness matrices of the
+  same mesh. Both are linear and take less than 5 % of the matrices. **No C++ needed:** L4 is the merge onto the
+  code of `VolumeToSurfaceElements` (3-4 times faster than `_SolidElementsSurface`) plus the patches.
 
 ### L5. The data of the `FEMmodel`
 
@@ -406,6 +411,30 @@ X = F.Solve(B)     #many right-hand sides; used in L1 and as OPinv of eigsh
 Until then, and as its seam, the factorization and the eigenvalue problems of `exudyn.FEM` go through one private
 module, `FEM/linearAlgebra.py` (P4); L8 adds Exudyn's solvers there. This goes with revision1.15 step RG5.9. The static modes need $6 n_\mathrm{interfaces}$ solves, the modal
 derivatives of N1 many more, so the factorization is the central cost and is reused.
+
+**Measured 2026-12-09** (#3994, `tools/benchmarks/femFactorizationTiming.py`; Tet10 block 2 x 1 x 1 clamped at
+x = 0, steel; Ryzen 9 9950X, 16 cores, 61 GB; scipy 1.18.1, NGsolve 6.2.2608, MKL of Anaconda; each case in its own
+process, stopped above 16 GB or 600 s). Seconds; the free coordinates 52,920 / 209,088 / 465,948:
+
+| solver | factorization | 12 solves | eigensolve (20 modes, 100 solves) | peak memory |
+|---|---|---|---|---|
+| SuperLU (scipy `factorized`, backend native) | 27.7 / above 16 GB / above 16 GB | 0.52 / - / - | 35.0 / - / - | 2.0 GB / - / - |
+| NGsolve sparse Cholesky (backend ngsolve) | 2.1 / 20.9 / above 16 GB | 0.45 / 2.8 / - | 6.7 / 45.3 / - | 1.2 / 8.0 GB / - |
+| EigenSparse (SparseLU, static solve) | 20.6 / above 16 GB / above 16 GB | 0.09 (1 solve) / - / - | - | 3.9 GB / - / - |
+| PardisoMKL, Exudyn's defaults (minimum degree) | 6.8 / 151.4 / above 16 GB | 0.11 (1 solve) / 0.92 / - | - | 2.2 / 12.9 GB / - |
+| PardisoMKL with METIS (`pardiso.parameters = {1: 2}`) | 2.9 / 36.4 / not run | 0.07 / 0.44 (1 solve) / - | - | 1.8 / 8.7 GB / - |
+
+- The factorization dominates: the 12 solves of the static modes cost 2-13 % of it, the eigensolve 1.3-3.2 times it.
+- SuperLU, today's native backend, and EigenSparse end between 50k and 200k coordinates, by memory and time
+  (SuperLU with `permc_spec='MMD_AT_PLUS_A'` 17.6 s at 50k: better, not enough).
+- At 466k coordinates every case stopped above 16 GB, partly because the mesh and the Python assembly of K and M
+  already take 11 GB.
+- **L8 is needed**, because the native backend has no factorization beyond about 100k coordinates without NGsolve. It
+  goes through PARDISO with the nested dissection (METIS) and, for the symmetric K and saddle-point systems, the
+  symmetric matrix types (2, -2). Exudyn uses type 11 (unsymmetric) and minimum degree today, 2-4 times slower than
+  METIS here. EigenSparse (SparseLU) is no candidate; a Cholesky of Eigen (SimplicialLLT) was not measured, as
+  `EigenSparseSymmetric` is not available in the static solver. Without MKL, the fallback is SuperLU up to about
+  50k coordinates, with NGsolve recommended above.
 
 ### L9. Modal tools and a tested Campbell diagram
 

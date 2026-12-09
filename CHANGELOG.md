@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 225 | 1.14.226 |
+| 1.14 | Parker | 226 | 1.14.227 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.227** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Timing of the surface extraction and of the sparse factorizations of exudyn.FEM on large meshes (#3994)
+  - description: VolumeToSurfaceElements and the surface of the solid elements, and the factorization for the static modes and the shift-invert eigensolve (SuperLU, NGsolve, EigenSparse, PARDISO) timed on meshes of about 50k, 200k and 500k coordinates, to decide whether the surface goes into C++ and whether a common SparseFactorization is needed.
+  - **notes:** tools/benchmarks/femFactorizationTiming.py times the surface extraction and the sparse factorizations (SuperLU, NGsolve, EigenSparse, PARDISO) of FEM meshes up to 500k coordinates.
+  - date resolved: **2026-12-09 21:57**, date raised: 2026-12-09
 - **1.14.226** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` KirchhoffMaterial deprecated (#3995)
   - description: KirchhoffMaterial of exudyn.FEM gives a DeprecationWarning (expiry 2031) once the material items cover all its uses, including the regions of the NGsolve import; the examples use the material items.
   - **notes:** exudyn.FEM.KirchhoffMaterial is deprecated (removed in 2031): the FEMmodel functions take MaterialSolidBasic(youngsModulus=E, poissonsRatio=nu, density=rho), for the regions of an NGsolve mesh {name: material} or no material, the materials stored by ImportMeshFromNGsolve.
