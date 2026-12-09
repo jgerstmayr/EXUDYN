@@ -45,9 +45,10 @@ def Material(youngsModulus=E):
 def Temperature(p): #a field along the block
     return T0 + 50*p[0] + 20*cMath.sin(10*p[1])
 
-def System(meshOrder, kind, initial=False, clamped=False, **parameters):
+def System(meshOrder, kind, initial=False, clamped=False, pressureFaces=None, **parameters):
     """the block as mesh ('mesh') or as active single elements ('elements'); with initial a deformed, moving state;
-    with clamped the face x = 0 fixed and gravity on the bodies"""
+    with clamped the face x = 0 fixed and gravity on the bodies; pressureFaces, rows [element, face], under a
+    follower pressure of 1e6 on the mesh"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     material = mbs.AddMaterial(Material())
@@ -62,6 +63,9 @@ def System(meshOrder, kind, initial=False, clamped=False, **parameters):
         [oMesh, nodes] = CreateSolidFEM(mbs, fem, material, linearKinematics=True, temperature=temperatures,
                                         initialStress=[S0]*(nPoints*len(elements)), **parameters)
         bodies = [oMesh]
+        if pressureFaces is not None:
+            mSurface = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=oMesh, faces=fem.GetSolidElementFaceNodes(pressureFaces)))
+            mbs.AddLoad(LoadSurfacePressure(markerNumber=mSurface, pressure=1e6, pressureMode=exu.PressureMode.Follower))
     else: #the same elements as single ObjectSolidTetrahedron, which evaluate their integration points
         oMesh = None
         nodes = [mbs.AddNode(NodePoint(referenceCoordinates=list(p))) for p in positions]
@@ -95,7 +99,8 @@ def Matrices(mbs):
     solver.ComputeODE2RHS(mbs)
     result = [np.array(solver.GetSystemResidual())[:n]]
     for (factorODE2, factorODE2_t) in [(1, 0), (0, 1)]:
-        solver.ComputeJacobianODE2RHS(mbs, scalarFactor_ODE2=factorODE2, scalarFactor_ODE2_t=factorODE2_t, scalarFactor_ODE1=0)
+        solver.ComputeJacobianODE2RHS(mbs, scalarFactor_ODE2=factorODE2, scalarFactor_ODE2_t=factorODE2_t, scalarFactor_ODE1=0,
+                                      computeLoadsJacobian=1)
         result.append(np.array(solver.GetSystemJacobian())[:n, :n])
     solver.ComputeMassMatrix(mbs)
     result.append(np.array(solver.GetSystemMassMatrix())[:n, :n])
@@ -118,7 +123,7 @@ for meshOrder in [1, 2]:
     #(2) a follower pressure on the face x = L: the residual against the evaluation at the points (numericalJacobian)
     fem = System(meshOrder, 'mesh')[4]
     faces = fem.GetSolidElementFaces(fem.GetNodesInPlane([L, 0, 0], [1, 0, 0]))
-    [constant, points] = [Matrices(System(meshOrder, 'mesh', initial=True, pressureFaces=faces, pressures=[1e6],
+    [constant, points] = [Matrices(System(meshOrder, 'mesh', initial=True, pressureFaces=faces,
                                           numericalJacobian=numerical)[1]) for numerical in [False, True]]
     differences = Differences(constant, points)
     exu.Print(name + ': with pressure, against numericalJacobian, relative differences of residual, Jacobians, mass matrix', differences)

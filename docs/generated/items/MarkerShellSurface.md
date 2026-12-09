@@ -8,6 +8,10 @@
 
 A surface on elements of ObjectANCFThinPlate, a plate or shell: each element is a patch, its midsurface - the shape of the element, cubic and continuous with the tangent across the elements - or a surface parallel to it at a distance along the normal; two-sided by default, so that a contact acts on both faces of the plate, at half its thickness. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, which act on the coordinates of the element of the patch. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces, which take the coordinates of their patch. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
 
+## Interface
+
+- Connectors, constraints and loads that can use it: [](#sec-item-loadsurfacepressure)
+
 ## Parameters
 
 The parameters of the item; in a dictionary, its type is 'ShellSurface':

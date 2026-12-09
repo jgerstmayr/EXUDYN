@@ -330,6 +330,25 @@ public: //
 	//! none (a free edge, the collapsed edge of a triangle); built at Assemble
 	virtual void SurfacePatchNeighbours(Index patch, Index neighbours[4]) const { for (Index k = 0; k < 4; k++) { neighbours[k] = -1; } }
 
+	//! true if a surface marker gives the forces of a pressure on its faces in the mode, ComputeSurfacePressure; false
+	//! with the reason in errorString
+	virtual bool GivesSurfacePressure(const CSystemData& cSystemData, PressureMode mode, STDstring& errorString) const {
+		errorString = "the marker does not give the forces of a surface pressure"; return false;
+	}
+	//! the generalized forces of a pressure on the faces of a surface marker, positive against their outward normals, on
+	//! the coordinates of GetSurfaceODE2Coordinates(-1), into generalizedLoad if not nullptr; with jacobian, factor times
+	//! their derivative by these coordinates appended to jacobian, with the global indices ltg of these coordinates
+	virtual void ComputeSurfacePressure(const CSystemData& cSystemData, Real pressure, PressureMode mode, Vector* generalizedLoad,
+		SparseTripletVector* jacobian, const ArrayIndex* ltg, Real factor) const {
+		CHECKandTHROWstring("Invalid call to CMarker::ComputeSurfacePressure");
+	}
+	//! the positions of the nodes of a face of a surface marker in the configuration, the displacements of the
+	//! Visualization configuration scaled by deformationScaleFactor; returns the number of nodes of the face
+	virtual Index GetSurfaceFacePositions(const CSystemData& cSystemData, Index face, ConfigurationType configuration,
+		Real deformationScaleFactor, Vector3D* positions) const {
+		CHECKandTHROWstring("Invalid call to CMarker::GetSurfaceFacePositions"); return 0;
+	}
+
 	//! GetOutputVariable with type; writes values into value and returns true, if successful
 	virtual bool GetOutputVariable(const CSystemData& cSystemData, OutputVariableType variableType, ConfigurationType configuration, Vector& value) const;
 

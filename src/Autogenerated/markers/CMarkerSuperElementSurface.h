@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-07  12:16:41 (last modified)
+* @date         2026-12-09  07:40:40 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -50,7 +50,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CMarkerSuperElementSurface
-* @brief        A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, or with patchType = 1 a smooth triangle over its corners, tangent plane continuous across the edges, which deforms with the body. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes the triangle depends on where the mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
+* @brief        A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, or with patchType = 1 a smooth triangle over its corners, tangent plane continuous across the edges, which deforms with the body. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes the triangle depends on where the mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces and LoadSurfacePressure, a pressure on its faces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -82,6 +82,8 @@ public: // AUTO:
     mutable std::vector<std::array<Index, 4>> patchNeighbours;    //!< per face the faces across its edges u = 0 (corners 0-2), u = 1 (1-2), v = 0 (0-1) and v = 1 (none, corner 2), -1: none; at Assemble
     mutable std::vector<ArrayIndex> faceRing;    //!< patchType 1: per face the mesh nodes it depends on, its corners first, then the other nodes of the faces at its corners
     mutable std::vector<ArrayIndex> faceRingTriangles;    //!< patchType 1: per face, per face at one of its corners, [corner 0..2, the 3 corners of that face as indices into faceRing]
+    mutable std::vector<SuperElementMarkerInterface> pressureNodeInterfaces;    //!< per mesh node of the faces (meshNodeIndex) the interface of the node alone with the coordinates it depends on, for the pressure; after Assemble
+    mutable std::vector<ArrayIndex> pressureNodeColumns;    //!< per mesh node of the faces the coordinates of the superelement of the columns of its Jacobian, empty: all coordinates in their order; after Assemble
     //! the mesh nodes of the faces a patch depends on: its own (3 or 6), or its 1-ring for smooth triangles
     const ArrayIndex& PatchMeshNodes(Index patch) const;
     //! patchType 1: the control points of the Gregory triangle of a patch from the positions of the mesh nodes of faceRing[patch]
@@ -127,6 +129,15 @@ public: // AUTO:
     {
         return coordinatesDependOnPatch;
     }
+
+    //! AUTO:  true if a surface marker gives the forces of a pressure on its faces in the mode; false with the reason in errorString
+    virtual bool GivesSurfacePressure(const CSystemData& cSystemData, PressureMode mode, STDstring& errorString) const override;
+
+    //! AUTO:  the generalized forces of a pressure on the faces of a surface marker on the coordinates of GetSurfaceODE2Coordinates(-1), into generalizedLoad if not nullptr; with jacobian, factor times their derivative by these coordinates appended with the global indices ltg
+    virtual void ComputeSurfacePressure(const CSystemData& cSystemData, Real pressure, PressureMode mode, Vector* generalizedLoad, SparseTripletVector* jacobian, const ArrayIndex* ltg, Real factor) const override;
+
+    //! AUTO:  the positions of the nodes of a face of a surface marker in the configuration, the displacements of the Visualization configuration scaled by deformationScaleFactor; returns the number of nodes of the face
+    virtual Index GetSurfaceFacePositions(const CSystemData& cSystemData, Index face, ConfigurationType configuration, Real deformationScaleFactor, Vector3D* positions) const override;
 
     //! AUTO:  Compute marker data (e.g. position and positionJacobian) for a marker
     virtual void ComputeMarkerData(const CSystemData& cSystemData, bool computeJacobian, MarkerData& markerData) const override;

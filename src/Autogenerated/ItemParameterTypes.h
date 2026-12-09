@@ -25,10 +25,10 @@ static const char* const itemParameterTypeNames[] = {"",
     "MarkerSuperElementRigid", "MarkerSuperElementInterface", "MarkerKinematicTreeRigid", "MarkerObjectODE2Coordinates", "MarkerBodyCable2DShape", "MarkerBodyCable2DCoordinates",
     "MarkerBodyUser", "MarkerNodeUser", "MarkerRigidCurve", "MarkerRigidSurface", "MarkerShellSurface", "MarkerSuperElementSurface",
     "MarkerBeamCurve", "MarkerSuperElementCurve", "LoadForceVector", "LoadTorqueVector", "LoadMassProportional", "LoadCoordinate",
-    "LoadDistributed", "SensorNode", "SensorObject", "SensorBody", "SensorSuperElement", "SensorKinematicTree",
-    "SensorMarker", "SensorLoad", "SensorUserFunction", "MaterialSolidBasic", "MaterialSolidNeoHooke", "MaterialSolidMooneyRivlin",
-    "MaterialSolidUser",
+    "LoadDistributed", "LoadSurfacePressure", "SensorNode", "SensorObject", "SensorBody", "SensorSuperElement",
+    "SensorKinematicTree", "SensorMarker", "SensorLoad", "SensorUserFunction", "MaterialSolidBasic", "MaterialSolidNeoHooke",
+    "MaterialSolidMooneyRivlin", "MaterialSolidUser",
 };
-static const Index numberOfItemParameterTypes = 140;
+static const Index numberOfItemParameterTypes = 141;
 
 #endif //ITEMPARAMETERTYPES__H

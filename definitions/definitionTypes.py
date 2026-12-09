@@ -179,6 +179,7 @@ namedDefaultValues = {
     'ContactPrimitiveType::Sphere': ('exudyn.ContactPrimitiveType.Sphere', 'ContactPrimitiveType.Sphere'),
     'DistributedLoadType::Acceleration': ('exudyn.DistributedLoadType.Acceleration', 'DistributedLoadType.Acceleration'),
     'MarkerRotationMode::Alternative': ('exudyn.MarkerRotationMode.Alternative', 'MarkerRotationMode.Alternative'),
+    'PressureMode::Reference': ('exudyn.PressureMode.Reference', 'PressureMode.Reference'),
     #a C++ pointer member; it is not in the Python interface, and the page says what the C++ says
     'nullptr': ('nullptr', 'nullptr'),
 }
@@ -471,6 +472,7 @@ TJournalBearingModel               = TypeSpec('JournalBearingModel')   #exu.Jour
 TContactPrimitiveType              = TypeSpec('ContactPrimitiveType')  #exu.ContactPrimitiveType or the int 0 to 3 (#3364)
 TDistributedLoadType               = TypeSpec('DistributedLoadType')   #exu.DistributedLoadType or the int 0 to 2 (#3600)
 TMarkerRotationMode                = TypeSpec('MarkerRotationMode')    #exu.MarkerRotationMode or the int 0 to 2 (#3613)
+TPressureMode                      = TypeSpec('PressureMode')          #exu.PressureMode or the int 0 to 2 (#3976)
 TMarkerType                        = TypeSpec('MarkerType')    #exu.MarkerType or the int of a combination by |, as Marker::Type (#3103)
 TResizableVector                   = TypeSpec('ResizableVector')
 

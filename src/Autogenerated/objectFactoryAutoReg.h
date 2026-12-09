@@ -1399,6 +1399,16 @@ bool MainLoadDistributedIsRegistered = ClassFactoryItem<MainLoad>::Get().Registe
 		return item;
 	});
 
+bool MainLoadSurfacePressureIsRegistered = ClassFactoryItem<MainLoad>::Get().RegisterClass("SurfacePressure", []
+	{ //AUTO: 
+		CLoadSurfacePressure* cItem = new CLoadSurfacePressure();							//new point Load
+		MainLoad* item = new MainLoadSurfacePressure(); //new main item
+		item->SetCLoad(cItem);
+		VisualizationLoadSurfacePressure* vItem = new VisualizationLoadSurfacePressure();
+		item->SetVisualizationLoad(vItem);
+		return item;
+	});
+
 bool MainSensorObjectIsRegistered = ClassFactoryItem<MainSensor>::Get().RegisterClass("Object", []
 	{ //AUTO: 
 		CSensorObject* cItem = new CSensorObject();							//new point Sensor

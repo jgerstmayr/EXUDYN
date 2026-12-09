@@ -134,7 +134,7 @@ def ParameterWriteStatement(parameter, typeCastStr, destStr, pyName, fromDiction
     if typeCastStr == 'OutputVariableType' and fromDictionary:
         #Index64: the bits of OutputVariableType go beyond 32 (KineticEnergy is bit 32, #2766)
         return destStr + ' = (OutputVariableType)py::cast<Index64>(' + source + ');'
-    if typeName in ['ContactImpactModel', 'JournalBearingModel', 'ContactPrimitiveType', 'DistributedLoadType', 'MarkerRotationMode',
+    if typeName in ['ContactImpactModel', 'JournalBearingModel', 'ContactPrimitiveType', 'DistributedLoadType', 'MarkerRotationMode', 'PressureMode',
                     'MarkerType']: #an enumeration value or its int, for MarkerType also the int that | gives for a combination
         return ('EPyUtils::EnumFromPython(' + source + ', ' + destStr + ', ' + EnumMaximumValue(typeName)
                 + ', "' + context + '");')

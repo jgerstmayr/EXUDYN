@@ -10,14 +10,14 @@ You can view and download this file on Github: [solidFEMPressureTest.py](https:/
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  The surface pressure of ObjectSolidFEM (#3599): pressureFaces as rows [element, face], from
-#           FEMmodel.GetSolidElementFaces. (1) A unit cube of 2 x 2 x 2 cells of TET4 and of TET10, linearKinematics,
+# Details:  The surface pressure on ObjectSolidFEM by LoadSurfacePressure on a MarkerSuperElementSurface, the faces
+#           from FEMmodel.GetSolidElementFaces and GetSolidElementFaceNodes. (1) A unit cube of 2 x 2 x 2 cells of TET4 and of TET10, linearKinematics,
 #           on symmetry conditions, a pressure on the face z = 1: the displacement -p/E and the stress -p, exactly.
 #           (2) A free cube of Neo-Hooke under a follower pressure on all six faces: the Cauchy stress -p at the nodes.
 #           (3) The analytic follower stiffness against the numerical Jacobian of a deformed mesh. (4) A thick-walled
 #           cylinder of TET10 under an internal pressure, a quarter in plane strain: the radial displacement of the
-#           inner surface against the solution of Lame. (5) A wrong row, a wrong face and a wrong number of pressures
-#           are refused. The result is the number of failed checks plus the radial displacement of (4).
+#           inner surface against the solution of Lame. (5) The pressure parameters of the object: a wrong row, a
+#           wrong face and a wrong number of pressures are refused. The result is the number of failed checks plus the radial displacement of (4).
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-19
@@ -54,7 +54,13 @@ def StaticSettings():
 def Fix(mbs, mGround, node, k):
     mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=node, coordinate=k))]))
 
-def Cube(meshOrder, material, linearKinematics, allFaces, pressure, initialDeformation=0., numericalJacobian=False, followerPressure=True):
+def Pressure(mbs, oMesh, fem, faces, pressure, pressureMode):
+    """the pressure on the faces, rows [element, face], of the mesh of CreateSolidFEM"""
+    mSurface = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=oMesh, faces=fem.GetSolidElementFaceNodes(faces)))
+    mbs.AddLoad(LoadSurfacePressure(markerNumber=mSurface, pressure=pressure, pressureMode=pressureMode))
+
+def Cube(meshOrder, material, linearKinematics, allFaces, pressure, initialDeformation=0., numericalJacobian=False,
+         pressureMode=exu.PressureMode.Follower):
     """the unit cube of 2 x 2 x 2 cells as ObjectSolidFEM with the pressure on its faces of z = 1 on symmetry
     conditions, or on all faces, free (3-2-1)"""
     SC = exu.SystemContainer()
@@ -68,9 +74,8 @@ def Cube(meshOrder, material, linearKinematics, allFaces, pressure, initialDefor
     else:
         nodesOfFaces = [fem.GetNodesInPlane([0, 0, 1], [0, 0, 1])]
     faces = np.vstack([fem.GetSolidElementFaces(nodes) for nodes in nodesOfFaces])
-    [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=linearKinematics, pressureFaces=faces,
-                                        pressures=[pressure], numericalJacobian=numericalJacobian,
-                                        followerPressure=followerPressure)
+    [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=linearKinematics, numericalJacobian=numericalJacobian)
+    Pressure(mbs, oMesh, fem, faces, pressure, pressureMode)
     if initialDeformation != 0: #a deformed mesh, for the Jacobian
         rng = np.random.default_rng(1)
         for n in nodes:
@@ -93,7 +98,7 @@ def Cube(meshOrder, material, linearKinematics, allFaces, pressure, initialDefor
 #(1) uniaxial stress under the pressure on z = 1, on the reference face as for the linear solution
 for meshOrder in [1, 2]:
     SC, mbs, oMesh, nodes, corner, nFaces = Cube(meshOrder, MaterialSolidBasic(youngsModulus=E, poissonsRatio=nu),
-                                                 linearKinematics=True, allFaces=False, pressure=p, followerPressure=False)
+                                                 linearKinematics=True, allFaces=False, pressure=p, pressureMode=exu.PressureMode.Reference)
     mbs.SolveStatic(StaticSettings())
     u = mbs.GetNodeOutput(nodes[corner], exu.OutputVariableType.Displacement)
     stress = np.array([mbs.GetObjectOutputSuperElement(oMesh, exu.OutputVariableType.StressLocal, k) for k in range(len(nodes))])
@@ -118,20 +123,22 @@ exu.Print('Neo-Hooke under the follower pressure:', nFaces, 'faces, stretch', 1 
 Check(nFaces == 48 and error < 1e-8, 'the Cauchy stress -p under the pressure on all faces: ' + str(error))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(3) the analytic follower stiffness against the numerical Jacobian, a deformed mesh of TET10
+#(3) the analytic follower stiffness against the numerical Jacobian of the whole system (by its larger steps 1e-7 apart), a deformed mesh of TET10
 def Jacobian(numericalJacobian):
     SC, mbs, oMesh, nodes, corner, nFaces = Cube(2, MaterialSolidNeoHooke(youngsModulus=E, poissonsRatio=nu), linearKinematics=False,
                                                  allFaces=True, pressure=30., initialDeformation=0.03, numericalJacobian=numericalJacobian)
     solver = exu.MainSolverStatic()
-    solver.InitializeSolver(mbs, StaticSettings())
+    settings = StaticSettings()
+    settings.staticSolver.newton.numericalDifferentiation.doSystemWideDifferentiation = numericalJacobian #the loads included
+    solver.InitializeSolver(mbs, settings)
     n = mbs.systemData.ODE2Size()
-    solver.ComputeJacobianODE2RHS(mbs, scalarFactor_ODE2=1, scalarFactor_ODE2_t=0, scalarFactor_ODE1=0)
+    solver.ComputeJacobianODE2RHS(mbs, scalarFactor_ODE2=1, scalarFactor_ODE2_t=0, scalarFactor_ODE1=0, computeLoadsJacobian=1)
     return np.array(solver.GetSystemJacobian())[:n, :n]
 
 numericalJacobian = Jacobian(True)
 difference = np.max(np.abs(Jacobian(False) - numericalJacobian))/np.max(np.abs(numericalJacobian))
 exu.Print('the Jacobian with the follower pressure against the numerical one:', difference)
-Check(difference < 1e-7, 'the follower stiffness against the numerical Jacobian: ' + str(difference))
+Check(difference < 1e-6, 'the follower stiffness against the numerical Jacobian: ' + str(difference))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(4) a thick-walled cylinder under internal pressure, a quarter in plane strain, against Lame
@@ -148,8 +155,8 @@ block = fem.nodes['Position'].copy()
 r = a + block[:, 2]
 fem.nodes['Position'] = np.column_stack([r*cMath.cos(block[:, 0]), r*cMath.sin(block[:, 0]), block[:, 1]])
 faces = fem.GetSolidElementFaces(inner)
-[oCylinder, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=True, pressureFaces=faces, pressures=[p],
-                                        followerPressure=False) #linear: on the reference faces
+[oCylinder, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=True)
+Pressure(mbs, oCylinder, fem, faces, p, exu.PressureMode.Reference) #linear: on the reference faces
 mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
 for n in nodes:
     Fix(mbs, mGround, n, 2) #plane strain

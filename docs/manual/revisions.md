@@ -627,6 +627,12 @@ The development versions after 1.14.6, which lead to 1.15.
   output of the element works for every type, at the nodes, at the apex of the pyramid and at the integration points,
   and `exudyn.cUtilities.SolidMeshNodalOutputs` takes meshes of each of the seven types (#3975,
   [solidElementOutputsTest.py](../../python/TestModels/solidElementOutputsTest.py)).
+- **`LoadSurfacePressure`** (#3976): a pressure on the faces of a `MarkerSuperElementSurface` of `ObjectSolidFEM` or
+  `ObjectGenericODE2`, faces of 3 or 6 nodes, with `pressureMode` of `exu.PressureMode`: `Reference`, a constant load
+  on the reference faces, or `Follower`, on the deformed faces with the analytic follower stiffness in the Jacobian
+  (`computeLoadsJacobian`). The `loadUserFunction` returns the pressure, which the static solver does not scale by
+  its load factor. `FEMmodel.GetSolidElementFaceNodes` turns the rows `[element, face]` of `GetSolidElementFaces` into
+  the faces of the marker ([loadSurfacePressureTest.py](../../python/TestModels/loadSurfacePressureTest.py)).
 
 ### Errors that say more
 

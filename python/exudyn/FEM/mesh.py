@@ -728,6 +728,43 @@ class _MeshMixin:
         faces.sort()
         return np.array(faces, dtype=int).reshape(-1, 2)
 
+    def GetSolidElementFaceNodes(self, faces, elementSet=None):
+        """the mesh node numbers of element faces, as the faces of MarkerSuperElementSurface for a LoadSurfacePressure:
+        the corners counterclockwise seen from outside the element, whichever its orientation, then for Tet10 the mid
+        nodes of the edges 0-1, 1-2 and 2-0
+
+        Args:
+            faces: rows [element, face] as GetSolidElementFaces and GetSurfaceSet give them, the element a row of
+                GetSolidElements(elementSet), the local face 0..3
+            elementSet: as in GetSolidElements
+
+        Returns:
+            a numpy array of int, one row of 3 (Tet4) or 6 (Tet10) mesh node numbers per face
+
+        Example:
+            .. code-block:: python
+
+                [oMesh, nodes] = CreateSolidFEM(mbs, fem, material)
+                top = fem.GetSolidElementFaceNodes(fem.GetSolidElementFaces(fem.GetNodesInPlane([0, 0, 1], [0, 0, 1])))
+                mTop = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=oMesh, faces=top))
+                mbs.AddLoad(LoadSurfacePressure(markerNumber=mTop, pressure=1e5))
+        """
+        elements = self.GetSolidElements(elementSet)
+        faces = np.array(faces, dtype=int).reshape(-1, 2)
+        if len(faces) != 0 and (faces[:, 0].min() < 0 or faces[:, 0].max() >= len(elements) or faces[:, 1].min() < 0
+                                or faces[:, 1].max() > 3):
+            raise ValueError('FEMmodel.GetSolidElementFaceNodes: faces must be rows [element, face] with an element of '
+                             'GetSolidElements (0..' + str(len(elements) - 1) + ') and a face 0..3')
+        #the faces of Abaqus C3D4/C3D10 outward of a positively oriented element, the corners then the mid nodes of their edges
+        nFaceNodes = 3 if elements.shape[1] == 4 else 6
+        table = np.array([[0, 2, 1, 6, 5, 4], [0, 1, 3, 4, 8, 7], [1, 2, 3, 5, 9, 8], [0, 3, 2, 7, 9, 6]])[:, :nFaceNodes]
+        rows = elements[faces[:, 0][:, None], table[faces[:, 1]]]
+        corners = self.GetNodePositionsAsArray()[elements[faces[:, 0]][:, 0:4]]
+        negative = np.einsum('ij,ij->i', np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]),
+                             corners[:, 3] - corners[:, 0]) < 0
+        rows[negative] = rows[negative][:, [0, 2, 1, 5, 4, 3][:nFaceNodes]]
+        return rows
+
     def GetEmbeddedPoint(self, point, elementSet=None, tolerance=1e-8):
         """the tetrahedron that contains a point of the reference configuration, the natural coordinates of the point in it
         and the values of the shape functions there: as meshNodeNumbers and weightingFactors of MarkerSuperElementPosition,

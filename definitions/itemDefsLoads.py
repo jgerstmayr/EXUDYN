@@ -20,7 +20,7 @@
 #           description", before writing or changing one - what the text may
 #           contain, and how it is checked.
 #
-# Contents: LoadForceVector, LoadTorqueVector, LoadMassProportional, LoadCoordinate, LoadDistributed
+# Contents: LoadForceVector, LoadTorqueVector, LoadMassProportional, LoadCoordinate, LoadDistributed, LoadSurfacePressure
 #
 # Copyright:This file is part of Exudyn. Exudyn is free software: see 'LICENSE.txt'
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -647,6 +647,175 @@ mbs.AddLoad(LoadDistributed(markerNumber=mBodyMass, distributedLoadType=exu.Dist
         ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
             pythonName='GetTypeName',
             implementation='return "Distributed";',
+            description=r"Get type name of load (without keyword 'Load'...!); could also be realized via a string -> type conversion?"),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemFunctionDef('UpdateGraphics'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   LoadSurfacePressure   +++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+def LoadSurfacePressure_loadUserFunction(mbs: MainSystem, t: Real, loadNumber: Index, pressure: Real) -> Real:
+    r"""A user function, which computes the pressure depending on time and the parameter `pressure` of the load.
+
+    The pressure of a user function is not scaled by the load factor of a static computation.
+
+    Args:
+        mbs: provides MainSystem mbs to which load belongs
+        t: current time in mbs
+        loadNumber: integer number of the load in mbs
+        pressure: $p$ copied from the load
+    Returns:
+        the pressure $p$, positive pushing into the body
+    """
+
+definitions.append(ItemDefinition(
+    className='LoadSurfacePressure',
+    drawing=r'An arrow of the size `loads.defaultSize` at the center of each face, in the direction of the force of a positive pressure, against the outward normal of the face; the faces are drawn with the displacements scaled by `bodies.deformationScaleFactor`.',
+    drawingSettings=['bodies.deformationScaleFactor'],
+    addIncludesC=r"""class MainSystem; //AUTO; for std::function / userFunction; avoid including MainSystem.h
+""",
+    cParentClass=ParentClassCLoad,
+    overallDescription=r'Load of a pressure on the faces of a surface marker, MarkerSuperElementSurface on ObjectSolidFEM or ObjectGenericODE2: on the faces of the reference configuration, a constant load, or on the current faces, a follower load with its stiffness.',
+    classType=ClassTypeLoad,
+    miniExample=r"""    #a cube of tetrahedra on symmetry conditions under a pressure on its top face z = 1: a uniaxial stress -p
+    from exudyn.FEM import FEMmodel
+    from exudyn.FEM.nonlinear import CreateSolidFEM
+    fem = FEMmodel()
+    fem.CreateBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1])
+    [body, nodes] = CreateSolidFEM(mbs, fem, mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1000, poissonsRatio=0.3)),
+                                   linearKinematics=True)
+    top = fem.GetSolidElementFaceNodes(fem.GetSolidElementFaces(fem.GetNodesInPlane([0, 0, 1], [0, 0, 1])))
+    mTop = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=body, faces=top))
+    mbs.AddLoad(LoadSurfacePressure(markerNumber=mTop, pressure=2))
+    mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0))
+    for k in range(3): #the planes x = 0, y = 0 and z = 0 fixed in their normal direction
+        for i in fem.GetNodesInPlane([0, 0, 0], np.eye(3)[k]):
+            mNode = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[i], coordinate=k))
+            mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mNode]))
+
+    mbs.Assemble()
+    mbs.SolveStatic()
+
+    #the top face moves by -p/E
+    exu.sys['testResult'] = mbs.GetNodeOutput(nodes[fem.GetNodeAtPoint([1, 1, 1])], exu.OutputVariableType.Displacement)[2] #-0.002
+    """,
+    miniExamplePerformanceTest={'skip': True},
+    examples=['TestModels/solidFEMPressureTest.py', 'TestModels/loadSurfacePressureTest.py'],
+    detailedDescription=r"""    #### Load and its faces
+
+    The pressure $p$ = `pressure`, or the return value of `loadUserFunction`, acts on the faces of the surface marker:
+    triangles of 3 or 6 nodes, the corners counterclockwise seen from outside, so that their normal points outward,
+    and for 6 nodes the mid nodes of the edges 0-1, 1-2 and 2-0. A positive pressure pushes into the body, against
+    the outward normal. `pressureMode` selects the faces:
+
+    | pressureMode | faces | Jacobian |
+    |---|---|---|
+    | `Reference` | the positions of the nodes in the reference configuration | none, the forces are constant |
+    | `Follower` | the current positions of the nodes | the follower stiffness, unsymmetric |
+    | `BodyFixed` | the faces of the reference configuration turning with the floating frame of the body | |
+
+    A body allows the modes intended for it, and `Assemble` refuses the others: `ObjectSolidFEM` and
+    `ObjectGenericODE2` take `Reference` and `Follower`; `ObjectFFRF` and `ObjectFFRFreducedOrder` take `BodyFixed`
+    only, which is not available yet. A pressure that differs over the surface is several markers, one per region,
+    each with its load.
+
+    #### Generalized forces
+
+    A face with the global positions $\LU{0}{\pv}_k$ of its nodes and the linear (3 nodes) or quadratic (6 nodes)
+    shape functions $N_k(\xi, \eta)$ of the triangle, with $\xi$ and $\eta$ along the edges 0-1 and 0-2, is
+    $\LU{0}{\rv}(\xi, \eta) = \sum_k N_k\, \LU{0}{\pv}_k$. The force on its node $i$ is
+
+    $$
+    \LU{0}{\fv}_i = -p \int_0^1 \int_0^{1 - \eta} N_i \left( \LU{0}{\rv}_{,\xi} \times \LU{0}{\rv}_{,\eta} \right) d\xi\, d\eta ,
+    $$
+
+    as $\left| \LU{0}{\rv}_{,\xi} \times \LU{0}{\rv}_{,\eta} \right| d\xi\, d\eta$ is the area element; the integral
+    is exact with one point for 3 nodes and with the 6 points of degree 4 for 6 nodes. The nodal forces of all faces
+    act through the position Jacobians $\LU{0}{\Jm}_i = \partial \LU{0}{\pv}_i / \partial \qv$ of the nodes,
+
+    $$
+    \Qm = \sum_i \LU{0}{\Jm}_i\tp\, \LU{0}{\fv}_i ,
+    $$
+
+    on the coordinates of the surface, for the mesh nodes of `ObjectSolidFEM` the coordinates of the nodes. The load
+    factor of a static computation scales $\Qm$, unless a user function gives the pressure. `GetLoadValues` and
+    `SensorLoad` give the pressure $p$.
+
+    #### Jacobian
+
+    With `Follower`, the forces depend on the current positions; their derivatives follow from
+    $d(\av \times \bv) = \av \times d\bv - \bv \times d\av$,
+
+    $$
+    \frac{\partial \LU{0}{\fv}_i}{\partial \LU{0}{\pv}_j} = -p \int_0^1 \int_0^{1 - \eta} N_i \left(
+    N_{j,\eta}\, \LU{0}{\tilde \rv}_{,\xi} - N_{j,\xi}\, \LU{0}{\tilde \rv}_{,\eta} \right) d\xi\, d\eta ,
+    $$
+
+    with the skew-symmetric matrix $\tilde \av$ of $\tilde \av\, \bv = \av \times \bv$; the follower stiffness
+    $\Km = -\partial \Qm / \partial \qv$ is not symmetric. It is added analytically to the Jacobian of the system if
+    the solver computes the Jacobian of the loads, `computeLoadsJacobian` of `staticSolver` (on by default) or of
+    `timeIntegration`. With `Reference` the forces are constant and have no Jacobian.
+    """,
+    mainParentClass=MainParentClassMainLoad,
+    visuParentClass=VisuParentClassVisualizationLoad,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"load's unique name"),
+        ItemParameter(type=TIndex(ItemMarker), destination=DestComp+DestParam,
+            pythonName='markerNumber',
+            defaultValue=DVInvalidIndex,
+            description=r"marker's number to which load is applied: a surface marker that gives the forces of a pressure, MarkerSuperElementSurface"),
+        ItemParameter(type=TReal, destination=DestComp+DestParam,
+            pythonName='pressure',
+            defaultValue=0.,
+            description=r'$p$the pressure, positive pushing into the body against the outward normals of the faces [SI:Pa]; in case of a user function, this value is passed to it'),
+        ItemParameter(type=TPressureMode, destination=DestComp+DestParam,
+            pythonName='pressureMode',
+            defaultValue='PressureMode::Reference',
+            description=r'the faces on which the pressure acts, see PressureMode: Reference (the faces of the reference configuration), Follower (the current faces) or BodyFixed (the reference faces turning with the floating frame); the integers 0 to 2 are accepted as well'),
+        ItemParameter(destination=DestComp+DestParam,
+            pythonName='loadUserFunction',
+            defaultValue=0,
+            description=r"""$\mathrm{UF} \in \Rcal$A Python function which defines the time-dependent pressure and replaces pressure; see description below""",
+            userFunction=LoadSurfacePressure_loadUserFunction,
+            userFunctionExample=r'''
+#a pressure rising linearly to its value at t = 1
+def UFpressure(mbs, t, loadNumber, pressure):
+    return pressure*min(t, 1)
+
+mbs.AddLoad(LoadSurfacePressure(markerNumber=mSurface, pressure=1e5, pressureMode=exu.PressureMode.Follower,
+                                loadUserFunction=UFpressure))
+'''),
+        ItemFunctionDef('GetMarkerNumber',
+            implementation='return parameters.markerNumber;'),
+        ItemFunctionDef('SetMarkerNumber',
+            implementation='parameters.markerNumber = markerNumberInit;'),
+        ItemRequestedTypes('Marker', ['Surface']),
+        ItemFunction(type=TLoadType, destination=DestComp, cFlags=CFConst,
+            pythonName='GetType',
+            implementation='return LoadType::SurfacePressure;',
+            description=r'return load type'),
+        ItemFunctionDef('IsVector',
+            implementation='return false;'),
+        ItemFunctionDef('HasUserFunction',
+            implementation='return parameters.loadUserFunction != 0;'),
+        ItemFunctionDef('GetLoadValue'),
+        ItemFunction(type=TReal, destination=DestComp, cFlags=CFConst,
+            pythonName='GetPressure',
+            args='const MainSystemBase& mbs, Real t, Index loadNumber',
+            description=r'the pressure of the load with the number loadNumber: pressure, or the value of the user function', isVirtual=False),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "SurfacePressure";',
             description=r"Get type name of load (without keyword 'Load'...!); could also be realized via a string -> type conversion?"),
         ItemFunctionDef('CheckPreAssembleConsistency'),
         ItemParameter(type=TBool, destination=DestVisu, fromParent=True,

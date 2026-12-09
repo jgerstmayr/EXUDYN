@@ -2794,6 +2794,22 @@ items = {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
     },
   },
+  'LoadSurfacePressure': {
+    'kind': 'Load',
+    'types': ['SurfacePressure'],
+    'requestedMarkerTypes': ['Surface'],
+    'outputVariables': [],
+    'parameters': {
+      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "load's unique name"},
+      'markerNumber': {'type': 'MarkerIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': "marker's number to which load is applied: a surface marker that gives the forces of a pressure, MarkerSuperElementSurface"},
+      'pressure': {'type': 'Real', 'size': '', 'range': '', 'default': '0.', 'mustBeGiven': False, 'description': 'the pressure, positive pushing into the body against the outward normals of the faces [SI:Pa]; in case of a user function, this value is passed to it'},
+      'pressureMode': {'type': 'PressureMode', 'size': '', 'range': '', 'default': 'exudyn.PressureMode.Reference', 'mustBeGiven': False, 'description': 'the faces on which the pressure acts, see PressureMode: Reference (the faces of the reference configuration), Follower (the current faces) or BodyFixed (the reference faces turning with the floating frame); the integers 0 to 2 are accepted as well'},
+      'loadUserFunction': {'type': 'LoadSurfacePressureLoadUserFunction', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'A Python function which defines the time-dependent pressure and replaces pressure; see description below'},
+    },
+    'visualization': {
+      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
+    },
+  },
   'SensorNode': {
     'kind': 'Sensor',
     'types': ['Node'],

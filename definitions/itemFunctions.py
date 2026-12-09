@@ -948,6 +948,24 @@ markerFunctions = [
         args='Index patch, Index neighbours[4]',
         description='the patches of a surface marker across the four edges u = 0, u = 1, v = 0, v = 1 of patch, -1 where there is none'),
 
+    ItemFunctionLib(classType='Marker', pythonName='GivesSurfacePressure',
+        type=TBool, destination=DestComp,
+        cFlags=CFConst,
+        args='const CSystemData& cSystemData, PressureMode mode, STDstring& errorString',
+        description='true if a surface marker gives the forces of a pressure on its faces in the mode; false with the reason in errorString'),
+
+    ItemFunctionLib(classType='Marker', pythonName='ComputeSurfacePressure',
+        type=Tvoid, destination=DestComp,
+        cFlags=CFConst,
+        args='const CSystemData& cSystemData, Real pressure, PressureMode mode, Vector* generalizedLoad, SparseTripletVector* jacobian, const ArrayIndex* ltg, Real factor',
+        description='the generalized forces of a pressure on the faces of a surface marker on the coordinates of GetSurfaceODE2Coordinates(-1), into generalizedLoad if not nullptr; with jacobian, factor times their derivative by these coordinates appended with the global indices ltg'),
+
+    ItemFunctionLib(classType='Marker', pythonName='GetSurfaceFacePositions',
+        type=TIndex, destination=DestComp,
+        cFlags=CFConst,
+        args='const CSystemData& cSystemData, Index face, ConfigurationType configuration, Real deformationScaleFactor, Vector3D* positions',
+        description='the positions of the nodes of a face of a surface marker in the configuration, the displacements of the Visualization configuration scaled by deformationScaleFactor; returns the number of nodes of the face'),
+
     ItemFunctionLib(classType='Marker', pythonName='GetCarrierMarkerNumber',
         type=TIndex, destination=DestComp,
         cFlags=CFConst,

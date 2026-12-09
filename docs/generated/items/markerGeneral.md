@@ -97,8 +97,8 @@ The settings: [`markers.show`](#sec-vsettingsmarkers), [`markers.defaultSize`](#
 | [](#sec-item-markerbodyuser) | a body | `Position`, `Orientation` | 35 items |
 | [](#sec-item-markernodeuser) | a node | `Coordinate` | 5 items |
 | [](#sec-item-markerrigidcurve) | a node | - | the items that name it |
-| [](#sec-item-markerrigidsurface) | a node | - | the items that name it |
-| [](#sec-item-markershellsurface) | a node | - | the items that name it |
-| [](#sec-item-markersuperelementsurface) | a node | - | the items that name it |
+| [](#sec-item-markerrigidsurface) | a node | - | 1 item |
+| [](#sec-item-markershellsurface) | a node | - | 1 item |
+| [](#sec-item-markersuperelementsurface) | a node | - | 1 item |
 | [](#sec-item-markerbeamcurve) | a node | - | the items that name it |
 | [](#sec-item-markersuperelementcurve) | a node | - | the items that name it |

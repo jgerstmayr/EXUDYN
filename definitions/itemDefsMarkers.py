@@ -3208,7 +3208,7 @@ definitions.append(ItemDefinition(
     cParentClass=ParentClassCMarker,
     drawing=r'The mesh nodes of its faces, deformed with `bodies.deformationScaleFactor`, of the size `markers.defaultSize`; the contact items draw the surface with `contact.show.surfaces`.',
     drawingSettings=['bodies.deformationScaleFactor', 'markers.defaultSize', 'markers.drawSimplified', 'markers.showNumbers'],
-    overallDescription=r"""A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, or with patchType = 1 a smooth triangle over its corners, tangent plane continuous across the edges, which deforms with the body. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes the triangle depends on where the mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.""",
+    overallDescription=r"""A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, or with patchType = 1 a smooth triangle over its corners, tangent plane continuous across the edges, which deforms with the body. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes the triangle depends on where the mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces and LoadSurfacePressure, a pressure on its faces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.""",
     classType=ClassTypeMarker,
     miniExample=r"""    #the surface of a cube of tetrahedra (ObjectSolidFEM), its triangles outward
     from exudyn.FEM import FEMmodel
@@ -3285,6 +3285,8 @@ definitions.append(ItemDefinition(
     mutable std::vector<std::array<Index, 4>> patchNeighbours;    //!< per face the faces across its edges u = 0 (corners 0-2), u = 1 (1-2), v = 0 (0-1) and v = 1 (none, corner 2), -1: none; at Assemble
     mutable std::vector<ArrayIndex> faceRing;    //!< patchType 1: per face the mesh nodes it depends on, its corners first, then the other nodes of the faces at its corners
     mutable std::vector<ArrayIndex> faceRingTriangles;    //!< patchType 1: per face, per face at one of its corners, [corner 0..2, the 3 corners of that face as indices into faceRing]
+    mutable std::vector<SuperElementMarkerInterface> pressureNodeInterfaces;    //!< per mesh node of the faces (meshNodeIndex) the interface of the node alone with the coordinates it depends on, for the pressure; after Assemble
+    mutable std::vector<ArrayIndex> pressureNodeColumns;    //!< per mesh node of the faces the coordinates of the superelement of the columns of its Jacobian, empty: all coordinates in their order; after Assemble
     //! the mesh nodes of the faces a patch depends on: its own (3 or 6), or its 1-ring for smooth triangles
     const ArrayIndex& PatchMeshNodes(Index patch) const;
     //! patchType 1: the control points of the Gregory triangle of a patch from the positions of the mesh nodes of faceRing[patch]
@@ -3329,6 +3331,9 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('GetSurfaceODE2Coordinates'),
         ItemFunctionDef('SurfaceCoordinatesDependOnPatch',
             implementation='return coordinatesDependOnPatch;'),
+        ItemFunctionDef('GivesSurfacePressure'),
+        ItemFunctionDef('ComputeSurfacePressure'),
+        ItemFunctionDef('GetSurfaceFacePositions'),
         ItemFunctionDef('ComputeMarkerData'),
         ItemTypes('Marker', ['Surface'],
             description=r'return marker type'),

@@ -220,10 +220,33 @@ The methods of the class FEMmodel defined in this module; the class is described
 - **output**: a numpy array of int with 2 columns, one row [element, face] per face; empty (0 x 2) if no face is found
 
 
+(sec-fem-femmodel-getsolidelementfacenodes)=
+### Class function: GetSolidElementFaceNodes
+
+[`GetSolidElementFaceNodes(self, faces, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L731)
+
+- **class function description**: the mesh node numbers of element faces, as the faces of MarkerSuperElementSurface for a LoadSurfacePressure: the corners counterclockwise seen from outside the element, whichever its orientation, then for Tet10 the mid nodes of the edges 0-1, 1-2 and 2-0
+- **input**:
+  - `faces`: rows [element, face] as GetSolidElementFaces and GetSurfaceSet give them, the element a row of GetSolidElements(elementSet), the local face 0..3
+  - `elementSet`: as in GetSolidElements
+- **output**: a numpy array of int, one row of 3 (Tet4) or 6 (Tet10) mesh node numbers per face
+
+*example*:
+
+```python
+  .. code-block:: python
+      [oMesh, nodes] = CreateSolidFEM(mbs, fem, material)
+      top = fem.GetSolidElementFaceNodes(fem.GetSolidElementFaces(fem.GetNodesInPlane([0, 0, 1], [0, 0, 1])))
+      mTop = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=oMesh, faces=top))
+      mbs.AddLoad(LoadSurfacePressure(markerNumber=mTop, pressure=1e5))
+```
+
+
+
 (sec-fem-femmodel-getembeddedpoint)=
 ### Class function: GetEmbeddedPoint
 
-[`GetEmbeddedPoint(self, point, elementSet = None, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L731)
+[`GetEmbeddedPoint(self, point, elementSet = None, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L768)
 
 - **class function description**: the tetrahedron that contains a point of the reference configuration, the natural coordinates of the point in it and the values of the shape functions there: as meshNodeNumbers and weightingFactors of MarkerSuperElementPosition, a point at fixed local coordinates inside the mesh, which moves with the deformed body - for a sensor, a load or a joint inside a body, on ObjectFFRFreducedOrder, ObjectSolidFEM and ObjectGenericODE2; the weights sum to 1, and some are negative for Tet10
 - **input**:

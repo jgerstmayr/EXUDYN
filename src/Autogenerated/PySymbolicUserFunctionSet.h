@@ -613,6 +613,13 @@ public:
                     return this->EvaluateStdVector3D(mainSystem, arg0, arg1, arg2, arg3, arg4, arg5, arg6);
                 };
         }
+        else if (itemTypeName == "LoadSurfacePressure" && userFunctionName == "loadUserFunction")
+        {            //define the user function as lambda function of this
+            objectConnectorCoordinateOffsetUserFunction = [this](const MainSystem& mainSystem, Real arg0, Index arg1, Real arg2)
+                {
+                    return this->EvaluateReal(mainSystem, arg0, arg1, arg2);
+                };
+        }
         else if (itemTypeName == "MaterialSolidUser" && userFunctionName == "stressUserFunction")
         {            //define the user function as lambda function of this
             materialSolidUserStressUserFunction = [this](const MainSystem& mainSystem, Real arg0, Index arg1, StdVector3D arg2, StdVector6D arg3, StdVector6D arg4, const StdVector& arg5, const StdVector& arg6, const StdVector& arg7)

@@ -307,6 +307,12 @@
 		.value("BestFit", MarkerRotationMode::BestFit, "the best-fit rotation of the nodes, the rotation of the polar decomposition of their weighted positions; for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM")
 		;
 
+  py::enum_<PressureMode>(m, "PressureMode")
+		.value("Reference", PressureMode::Reference, "the faces of the reference configuration, a constant load")
+		.value("BodyFixed", PressureMode::BodyFixed, "the faces of the reference configuration turning and moving with the floating frame of the body, for ObjectFFRF and ObjectFFRFreducedOrder")
+		.value("Follower", PressureMode::Follower, "the faces of the current configuration: the load follows the deformed faces")
+		;
+
 
         m.def("Help", &PyHelp, "Show basic help information");
         m.def("StartRenderer", &PyStartOpenGLRenderer, "DEPRECATED (since 1.11.0, removed in 2029): Start OpenGL rendering engine (in separate thread) for visualization of rigid or flexible multibody system; use verbose=1 to output information during OpenGL window creation; verbose=2 produces more output and verbose=3 gives a debug level; some of the information will only be seen in windows command (powershell) windows or linux shell, but not inside iPython of e.g., Spyder", py::arg("verbose") = 0, py::arg("deprecationWarning") = true);

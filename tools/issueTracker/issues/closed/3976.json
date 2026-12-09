@@ -1,0 +1,15 @@
+{
+  "number": 3976,
+  "title": "LoadSurfacePressure: a pressure on the faces of MarkerSuperElementSurface, Reference or Follower",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "A load item for a surface pressure on the faces of a MarkerSuperElementSurface of ObjectSolidFEM or ObjectGenericODE2, with pressureMode Reference (the reference faces) or Follower (the deformed faces, with the analytic follower stiffness), a loadUserFunction for the pressure, and FEMmodel.GetSolidElementFaceNodes for the faces; the FEM pressure tests move to the load. Design: docs/dev/design/surfacePressure.md.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 09:01",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "LoadSurfacePressure: a pressure on the faces of a MarkerSuperElementSurface (ObjectSolidFEM, ObjectGenericODE2), on the reference faces or as a follower load with its analytic stiffness, with a loadUserFunction for the pressure; FEMmodel.GetSolidElementFaceNodes gives the faces.",
+  "resolvedInVersion": "1.14.205"
+}

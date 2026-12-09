@@ -468,6 +468,7 @@ outcome: !ExudynTypeError int=0.0 !ExudynTypeError !ExudynTypeError !ExudynTypeE
   LoadDistributed: loadUserFunction(class,dict,set)
   LoadForceVector: loadVectorUserFunction(class,dict,set)
   LoadMassProportional: loadVectorUserFunction(class,dict,set)
+  LoadSurfacePressure: loadUserFunction(class,dict,set)
   LoadTorqueVector: loadVectorUserFunction(class,dict,set)
   MarkerBodyUser: positionJacobianUserFunction(class,dict,set) positionUserFunction(class,dict,set) rotationJacobianUserFunction(class,dict,set) rotationMatrixUserFunction(class,dict,set)
   MarkerNodeUser: coordinateJacobianUserFunction(class,dict,set) coordinateUserFunction(class,dict,set)
@@ -707,6 +708,9 @@ outcome: !ExudynValueError MarkerRotationMode MarkerRotationMode !ExudynTypeErro
 outcome: !ExudynValueError MarkerType MarkerType !ExudynTypeError !ExudynTypeError MarkerType !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
   MarkerBodyUser: providedMarkerType(class,dict,set)
   ObjectConnectorUser: requestedMarkerType(class,dict,set)
+
+outcome: !ExudynValueError PressureMode PressureMode !ExudynTypeError !ExudynTypeError PressureMode !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
+  LoadSurfacePressure: pressureMode(class,dict,set)
 
 outcome: !ExudynValueError float=0.0 float=2.0 float=2.5 !ExudynTypeError float=1.0 !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
   LoadDistributed: pointWeight(class,dict,set)
@@ -961,6 +965,7 @@ outcome: LoadIndex LoadIndex
   LoadDistributed: (defaults)
   LoadForceVector: (defaults)
   LoadMassProportional: (defaults)
+  LoadSurfacePressure: (defaults)
   LoadTorqueVector: (defaults)
 
 outcome: LoadIndex LoadIndex LoadIndex !ExudynTypeError !ExudynTypeError LoadIndex !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
@@ -997,6 +1002,7 @@ outcome: MarkerIndex MarkerIndex MarkerIndex !ExudynTypeError !ExudynTypeError M
   LoadDistributed: markerNumber(class,dict,set)
   LoadForceVector: markerNumber(class,dict,set)
   LoadMassProportional: markerNumber(class,dict,set)
+  LoadSurfacePressure: markerNumber(class,dict,set)
   LoadTorqueVector: markerNumber(class,dict,set)
   MarkerRigidCurve: markerNumber(class,dict,set)
   MarkerRigidSurface: markerNumber(class,dict,set)
@@ -1170,6 +1176,7 @@ outcome: bool=1.0 bool=0.0 bool=1.0 bool=1.0 !ExudynTypeError bool=1.0 !ExudynTy
   LoadDistributed: Vshow(class,dict,set) densityWeighted(class,dict,set)
   LoadForceVector: Vshow(class,dict,set) bodyFixed(class,dict,set)
   LoadMassProportional: Vshow(class,dict,set)
+  LoadSurfacePressure: Vshow(class,dict,set)
   LoadTorqueVector: Vshow(class,dict,set) bodyFixed(class,dict,set)
   MarkerBeamCurve: Vshow(class,dict,set) closed(class,dict,set) elementShape(class,dict,set)
   MarkerBodiesRelativeRotationCoordinate: Vshow(class,dict,set)
@@ -1383,6 +1390,7 @@ outcome: bool=1.0 bool=1.0 bool=1.0 bool=1.0 !ExudynTypeError bool=1.0 !ExudynTy
 
 outcome: float=-1.0 float=0.0 float=2.0 float=2.5 !ExudynTypeError float=1.0 !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
   LoadCoordinate: load(class,dict,set)
+  LoadSurfacePressure: pressure(class,dict,set)
   MarkerBodiesRelativeRotationCoordinate: offset(class,dict,set)
   MarkerBodiesRelativeTranslationCoordinate: offset(class,dict,set)
   MarkerBodyCable2DShape: verticalOffset(class,dict,set)
@@ -1646,6 +1654,7 @@ outcome: str=default
   LoadDistributed: Vshow(omit) densityWeighted(omit) distributedLoadType(omit) loadUserFunction(omit) markerNumber(omit) parameters(omit) pointWeight(omit)
   LoadForceVector: Vshow(omit) bodyFixed(omit) loadVector(omit) loadVectorUserFunction(omit) markerNumber(omit)
   LoadMassProportional: Vshow(omit) loadVector(omit) loadVectorUserFunction(omit) markerNumber(omit)
+  LoadSurfacePressure: Vshow(omit) loadUserFunction(omit) markerNumber(omit) pressure(omit) pressureMode(omit)
   LoadTorqueVector: Vshow(omit) bodyFixed(omit) loadVector(omit) loadVectorUserFunction(omit) markerNumber(omit)
   MarkerBeamCurve: Vcolor(omit) VpointsPerSegment(omit) Vshow(omit) bodyNumbers(omit) closed(omit) director(omit) elementShape(omit) referenceSegments(omit) sectionOffset(omit)
   MarkerBodiesRelativeRotationCoordinate: Vshow(omit) axis0(omit) bodyNumbers(omit) localPosition0(omit) localPosition1(omit) localRotation0(omit) localRotation1(omit) nodeNumber(omit) offset(omit)

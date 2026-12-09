@@ -358,4 +358,11 @@ enumTypes = [
               EnumValue('BestFit', 2, 'the best-fit rotation of the nodes, the rotation of the polar decomposition of their weighted positions; for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM'),
               ],
              cppNote='the rotation of MarkerSuperElementRigid (#3613)'),
+    EnumType('PressureMode', 'PressureMode',
+             'The enumeration type PressureMode selects the faces on which LoadSurfacePressure acts, the parameter pressureMode; the integers 0 to 2 are accepted for it as well.\n\n',
+             [EnumValue('Reference', 0, 'the faces of the reference configuration, a constant load'),
+              EnumValue('BodyFixed', 1, 'the faces of the reference configuration turning and moving with the floating frame of the body, for ObjectFFRF and ObjectFFRFreducedOrder'),
+              EnumValue('Follower', 2, 'the faces of the current configuration: the load follows the deformed faces'),
+              ],
+             cppNote='the faces of LoadSurfacePressure (#3976)'),
     ]

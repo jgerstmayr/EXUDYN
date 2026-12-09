@@ -71,26 +71,26 @@ __all__ = [
     'MarkerNodeUserCoordinateJacobianUserFunction', 'LoadForceVectorLoadVectorUserFunction',
     'LoadTorqueVectorLoadVectorUserFunction', 'LoadMassProportionalLoadVectorUserFunction',
     'LoadCoordinateLoadUserFunction', 'LoadDistributedLoadUserFunction',
-    'SensorUserFunctionSensorUserFunction', 'MaterialSolidUserStressUserFunction',
-    'MaterialSolidUserPostNewtonUserFunction', 'VNodePoint', 'NodePoint', 'Point', 'VPoint',
-    'VNodePoint2D', 'NodePoint2D', 'Point2D', 'VPoint2D', 'VNodeRigidBodyEP', 'NodeRigidBodyEP',
-    'RigidEP', 'VRigidEP', 'VNodeRigidBodyRxyz', 'NodeRigidBodyRxyz', 'RigidRxyz', 'VRigidRxyz',
-    'VNodeRigidBodyRotVecLG', 'NodeRigidBodyRotVecLG', 'RigidRotVecLG', 'VRigidRotVecLG',
-    'VNodeRigidBody2D', 'NodeRigidBody2D', 'Rigid2D', 'VRigid2D', 'VNode1D', 'Node1D',
-    'VNodePoint2DSlope1', 'NodePoint2DSlope1', 'Point2DS1', 'VPoint2DS1', 'VNodePointSlope1',
-    'NodePointSlope1', 'VNodePointSlope12', 'NodePointSlope12', 'VNodePointSlope23',
-    'NodePointSlope23', 'VNodeGenericODE2', 'NodeGenericODE2', 'VNodeGenericODE1',
-    'NodeGenericODE1', 'VNodeGenericAE', 'NodeGenericAE', 'VNodeGenericData', 'NodeGenericData',
-    'VNodePointGround', 'NodePointGround', 'PointGround', 'VPointGround', 'VNodeUser', 'NodeUser',
-    'VObjectGround', 'ObjectGround', 'VObjectMassPoint', 'ObjectMassPoint', 'MassPoint',
-    'VMassPoint', 'VObjectMassPoint2D', 'ObjectMassPoint2D', 'MassPoint2D', 'VMassPoint2D',
-    'VObjectMass1D', 'ObjectMass1D', 'Mass1D', 'VMass1D', 'VObjectRotationalMass1D',
-    'ObjectRotationalMass1D', 'Rotor1D', 'VRotor1D', 'VObjectRigidBody', 'ObjectRigidBody',
-    'RigidBody', 'VRigidBody', 'VObjectRigidBody2D', 'ObjectRigidBody2D', 'RigidBody2D',
-    'VRigidBody2D', 'VObjectGenericODE2', 'ObjectGenericODE2', 'VObjectGenericODE1',
-    'ObjectGenericODE1', 'VObjectGenericDAE', 'ObjectGenericDAE', 'VObjectUserBody',
-    'ObjectUserBody', 'VObjectKinematicTree', 'ObjectKinematicTree', 'KinematicTree',
-    'VKinematicTree', 'VObjectFFRF', 'ObjectFFRF', 'VObjectFFRFreducedOrder',
+    'LoadSurfacePressureLoadUserFunction', 'SensorUserFunctionSensorUserFunction',
+    'MaterialSolidUserStressUserFunction', 'MaterialSolidUserPostNewtonUserFunction', 'VNodePoint',
+    'NodePoint', 'Point', 'VPoint', 'VNodePoint2D', 'NodePoint2D', 'Point2D', 'VPoint2D',
+    'VNodeRigidBodyEP', 'NodeRigidBodyEP', 'RigidEP', 'VRigidEP', 'VNodeRigidBodyRxyz',
+    'NodeRigidBodyRxyz', 'RigidRxyz', 'VRigidRxyz', 'VNodeRigidBodyRotVecLG',
+    'NodeRigidBodyRotVecLG', 'RigidRotVecLG', 'VRigidRotVecLG', 'VNodeRigidBody2D',
+    'NodeRigidBody2D', 'Rigid2D', 'VRigid2D', 'VNode1D', 'Node1D', 'VNodePoint2DSlope1',
+    'NodePoint2DSlope1', 'Point2DS1', 'VPoint2DS1', 'VNodePointSlope1', 'NodePointSlope1',
+    'VNodePointSlope12', 'NodePointSlope12', 'VNodePointSlope23', 'NodePointSlope23',
+    'VNodeGenericODE2', 'NodeGenericODE2', 'VNodeGenericODE1', 'NodeGenericODE1', 'VNodeGenericAE',
+    'NodeGenericAE', 'VNodeGenericData', 'NodeGenericData', 'VNodePointGround', 'NodePointGround',
+    'PointGround', 'VPointGround', 'VNodeUser', 'NodeUser', 'VObjectGround', 'ObjectGround',
+    'VObjectMassPoint', 'ObjectMassPoint', 'MassPoint', 'VMassPoint', 'VObjectMassPoint2D',
+    'ObjectMassPoint2D', 'MassPoint2D', 'VMassPoint2D', 'VObjectMass1D', 'ObjectMass1D', 'Mass1D',
+    'VMass1D', 'VObjectRotationalMass1D', 'ObjectRotationalMass1D', 'Rotor1D', 'VRotor1D',
+    'VObjectRigidBody', 'ObjectRigidBody', 'RigidBody', 'VRigidBody', 'VObjectRigidBody2D',
+    'ObjectRigidBody2D', 'RigidBody2D', 'VRigidBody2D', 'VObjectGenericODE2', 'ObjectGenericODE2',
+    'VObjectGenericODE1', 'ObjectGenericODE1', 'VObjectGenericDAE', 'ObjectGenericDAE',
+    'VObjectUserBody', 'ObjectUserBody', 'VObjectKinematicTree', 'ObjectKinematicTree',
+    'KinematicTree', 'VKinematicTree', 'VObjectFFRF', 'ObjectFFRF', 'VObjectFFRFreducedOrder',
     'ObjectFFRFreducedOrder', 'CMSobject', 'VCMSobject', 'VObjectANCFCable', 'ObjectANCFCable',
     'Cable', 'VCable', 'VObjectANCFCable2D', 'ObjectANCFCable2D', 'Cable2D', 'VCable2D',
     'VObjectALEANCFCable2D', 'ObjectALEANCFCable2D', 'ALECable2D', 'VALECable2D', 'VObjectANCFBeam',
@@ -171,13 +171,14 @@ __all__ = [
     'MarkerBeamCurve', 'VMarkerSuperElementCurve', 'MarkerSuperElementCurve', 'VLoadForceVector',
     'LoadForceVector', 'Force', 'VForce', 'VLoadTorqueVector', 'LoadTorqueVector', 'Torque',
     'VTorque', 'VLoadMassProportional', 'LoadMassProportional', 'Gravity', 'VGravity',
-    'VLoadCoordinate', 'LoadCoordinate', 'VLoadDistributed', 'LoadDistributed', 'VSensorNode',
-    'SensorNode', 'VSensorObject', 'SensorObject', 'VSensorBody', 'SensorBody',
-    'VSensorSuperElement', 'SensorSuperElement', 'VSensorKinematicTree', 'SensorKinematicTree',
-    'VSensorMarker', 'SensorMarker', 'VSensorLoad', 'SensorLoad', 'VSensorUserFunction',
-    'SensorUserFunction', 'LawDampingRayleigh', 'LawThermalExpansion', 'LawPlasticityJ2',
-    'LawViscoelasticMaxwell', 'LawThermalConduction', 'LawThermalCapacity', 'MaterialSolidBasic',
-    'MaterialSolidNeoHooke', 'MaterialSolidMooneyRivlin', 'MaterialSolidUser',
+    'VLoadCoordinate', 'LoadCoordinate', 'VLoadDistributed', 'LoadDistributed',
+    'VLoadSurfacePressure', 'LoadSurfacePressure', 'VSensorNode', 'SensorNode', 'VSensorObject',
+    'SensorObject', 'VSensorBody', 'SensorBody', 'VSensorSuperElement', 'SensorSuperElement',
+    'VSensorKinematicTree', 'SensorKinematicTree', 'VSensorMarker', 'SensorMarker', 'VSensorLoad',
+    'SensorLoad', 'VSensorUserFunction', 'SensorUserFunction', 'LawDampingRayleigh',
+    'LawThermalExpansion', 'LawPlasticityJ2', 'LawViscoelasticMaxwell', 'LawThermalConduction',
+    'LawThermalCapacity', 'MaterialSolidBasic', 'MaterialSolidNeoHooke',
+    'MaterialSolidMooneyRivlin', 'MaterialSolidUser',
     ]
 
 
@@ -379,6 +380,7 @@ userFunctionArgsDict = {'MainSystem,preStepUserFunction': [['MainSystem', 'Real'
         'LoadMassProportional,loadVectorUserFunction': [['MainSystem', 'Real', 'StdVector3D'], ['mbs', 't', 'loadVector'], ['StdVector3D'], ['LoadMassProportionalLoadVectorUserFunction']],
         'LoadCoordinate,loadUserFunction': [['MainSystem', 'Real', 'Real'], ['mbs', 't', 'load'], ['Real'], ['LoadCoordinateLoadUserFunction']],
         'LoadDistributed,loadUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector3D', 'StdVector3D', 'StdVector3D', 'Real', 'StdVector'], ['mbs', 't', 'loadNumber', 'position', 'referencePosition', 'velocity', 'density', 'parameters'], ['StdVector3D'], ['LoadDistributedLoadUserFunction']],
+        'LoadSurfacePressure,loadUserFunction': [['MainSystem', 'Real', 'Index', 'Real'], ['mbs', 't', 'loadNumber', 'pressure'], ['Real'], ['LoadSurfacePressureLoadUserFunction']],
         'SensorUserFunction,sensorUserFunction': [['MainSystem', 'Real', 'StdArrayIndex', 'StdVector', 'ConfigurationType'], ['mbs', 't', 'numbers', 'factors', 'configuration'], ['StdVector'], ['SensorUserFunctionSensorUserFunction']],
         'MaterialSolidUser,stressUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector3D', 'StdVector6D', 'StdVector6D', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'X', 'E', 'E_t', 'h0', 'h', 'parameters'], ['StdVector'], ['MaterialSolidUserStressUserFunction']],
         'MaterialSolidUser,postNewtonUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector3D', 'StdVector6D', 'StdVector6D', 'StdVector', 'StdVector', 'StdVector'], ['mbs', 't', 'itemNumber', 'X', 'E', 'E_t', 'h0', 'h', 'parameters'], ['StdVector'], ['MaterialSolidUserPostNewtonUserFunction']]}
@@ -2553,6 +2555,25 @@ class LoadDistributedLoadUserFunction(Protocol):
         np.ndarray: :math:`{}^{0}{\bv} \in \Rcal^3`, the force per reference volume - for a position marker the force -, or with densityWeighted the acceleration, which is multiplied by the density
     """
     def __call__(self, mbs: exudyn.MainSystem, t: float, loadNumber: int, position: np.ndarray, referencePosition: np.ndarray, velocity: np.ndarray, density: float, parameters: np.ndarray) -> np.ndarray: ...
+
+class LoadSurfacePressureLoadUserFunction(Protocol):
+    """A user function, which computes the pressure depending on time and the parameter ``pressure`` of the load.
+    
+    The pressure of a user function is not scaled by the load factor of a static computation.
+    
+    Args:
+        mbs (exudyn.MainSystem): provides MainSystem mbs to which load belongs
+
+        t (float): current time in mbs
+
+        loadNumber (int): integer number of the load in mbs
+
+        pressure (float): :math:`p` copied from the load
+
+    Returns:
+        float: the pressure :math:`p`, positive pushing into the body
+    """
+    def __call__(self, mbs: exudyn.MainSystem, t: float, loadNumber: int, pressure: float) -> float: ...
 
 class SensorUserFunctionSensorUserFunction(Protocol):
     """A user function, which computes a sensor output from other sensor outputs, from items of the system, or from generic time dependent functions.
@@ -13715,7 +13736,7 @@ class VMarkerSuperElementSurface:
 class MarkerSuperElementSurface:
     """A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, or with patchType = 1 a smooth triangle over its corners, tangent plane continuous across the edges, which deforms with the body.
     
-    The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes the triangle depends on where the mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
+    The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes the triangle depends on where the mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces and LoadSurfacePressure, a pressure on its faces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.
     
     Args:
         name: marker's unique name; type: str
@@ -14225,6 +14246,62 @@ class LoadDistributed:
     def __repr__(self):
         return str(dict(self))
 
+class VLoadSurfacePressure:
+    """Visualization data for LoadSurfacePressure.
+    
+    Args:
+        show: set true, if item is shown in visualization and false if it is not shown; type: bool
+
+    """
+    def __init__(self, show = True):
+        self.show = show
+
+    def __iter__(self):
+        yield 'show', self.show
+
+    def __repr__(self):
+        return str(dict(self))
+
+class LoadSurfacePressure:
+    """Load of a pressure on the faces of a surface marker, MarkerSuperElementSurface on ObjectSolidFEM or ObjectGenericODE2: on the faces of the reference configuration, a constant load, or on the current faces, a follower load with its stiffness.
+    
+    Args:
+        name: load's unique name; type: str
+
+        markerNumber: marker's number to which load is applied: a surface marker that gives the forces of a pressure, MarkerSuperElementSurface; type: MarkerIndex
+
+        pressure: the pressure, positive pushing into the body against the outward normals of the faces [SI:Pa]; in case of a user function, this value is passed to it; type: float
+
+        pressureMode: the faces on which the pressure acts, see PressureMode: Reference (the faces of the reference configuration), Follower (the current faces) or BodyFixed (the reference faces turning with the floating frame); the integers 0 to 2 are accepted as well
+
+        loadUserFunction: A Python function which defines the time-dependent pressure and replaces pressure; see description below; type: LoadSurfacePressureLoadUserFunction
+
+        visualization: visualization data, see VLoadSurfacePressure
+
+    """
+    class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
+        (name, markerNumber, pressure, pressureMode, loadUserFunction, Vshow,) = range(131072, 131078)
+
+    def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), pressure = 0., pressureMode = exudyn.PressureMode.Reference, loadUserFunction: Union[LoadSurfacePressureLoadUserFunction, int] = 0, visualization = None):
+        self.name = name
+        self.markerNumber = markerNumber
+        self.pressure = pressure
+        self.pressureMode = pressureMode
+        self.loadUserFunction = loadUserFunction
+        self.visualization = _ItemVisualization(visualization, VLoadSurfacePressure)
+
+    def __iter__(self):
+        yield 'loadType', 'SurfacePressure'
+        yield 'name', self.name
+        yield 'markerNumber', self.markerNumber
+        yield 'pressure', self.pressure
+        yield 'pressureMode', self.pressureMode
+        yield 'loadUserFunction', self.loadUserFunction
+        yield 'Vshow', dict(self.visualization)["show"]
+
+    def __repr__(self):
+        return str(dict(self))
+
 #+++++++++++++++++++++++++++++++
 #SENSOR
 class VSensorNode:
@@ -14263,7 +14340,7 @@ class SensorNode:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, nodeNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(131072, 131079)
+        (name, nodeNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(132096, 132103)
 
     def __init__(self, name = '', nodeNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
         self.name = name
@@ -14323,7 +14400,7 @@ class SensorObject:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, objectNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(132096, 132103)
+        (name, objectNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(133120, 133127)
 
     def __init__(self, name = '', objectNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
         self.name = name
@@ -14388,7 +14465,7 @@ class SensorBody:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, bodyNumber, localPosition, writeToFile, fileName, outputVariableType, storeInternal,
-         forceSources, Vshow,) = range(133120, 133129)
+         forceSources, Vshow,) = range(134144, 134153)
 
     def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, forceSources = 15, visualization = None):
         self.name = name
@@ -14454,7 +14531,7 @@ class SensorSuperElement:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, bodyNumber, meshNodeNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(134144, 134152)
+        (name, bodyNumber, meshNodeNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(135168, 135176)
 
     def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), meshNodeNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
         self.name = name
@@ -14523,7 +14600,7 @@ class SensorKinematicTree:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, objectNumber, linkNumber, localPosition, writeToFile, fileName, outputVariableType,
-         storeInternal, jointReaction, Vshow,) = range(135168, 135178)
+         storeInternal, jointReaction, Vshow,) = range(136192, 136202)
 
     def __init__(self, name = '', objectNumber = exudyn.InvalidIndex(), linkNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, jointReaction = True, visualization = None):
         self.name = name
@@ -14589,7 +14666,7 @@ class SensorMarker:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, markerNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(136192, 136199)
+        (name, markerNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(137216, 137223)
 
     def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
         self.name = name
@@ -14647,7 +14724,7 @@ class SensorLoad:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, loadNumber, writeToFile, fileName, storeInternal, Vshow,) = range(137216, 137222)
+        (name, loadNumber, writeToFile, fileName, storeInternal, Vshow,) = range(138240, 138246)
 
     def __init__(self, name = '', loadNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', storeInternal = False, visualization = None):
         self.name = name
@@ -14706,7 +14783,7 @@ class SensorUserFunction:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, sensorNumbers, itemNumbers, factors, writeToFile, fileName, sensorUserFunction, storeInternal,) = range(138240, 138248)
+        (name, sensorNumbers, itemNumbers, factors, writeToFile, fileName, sensorUserFunction, storeInternal,) = range(139264, 139272)
 
     def __init__(self, name = '', sensorNumbers = [], itemNumbers = [], factors = [], writeToFile = True, fileName = '', sensorUserFunction: Union[SensorUserFunctionSensorUserFunction, int] = 0, storeInternal = False, visualization = None):
         self.name = name
@@ -14900,19 +14977,19 @@ class MaterialSolidBasic:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/SetMaterialParameter; a class per group with the ID of the whole group, group, and those of its parameters
-        (name, density, youngsModulus, poissonsRatio,) = range(139264, 139268)
+        (name, density, youngsModulus, poissonsRatio,) = range(140288, 140292)
         class damping:
-            (group, alpha, beta,) = range(139268, 139271)
+            (group, alpha, beta,) = range(140292, 140295)
         class thermalExpansion:
-            (group, coefficient, referenceTemperature,) = range(139271, 139274)
+            (group, coefficient, referenceTemperature,) = range(140295, 140298)
         class plasticity:
-            (group, yieldStress, hardeningModulus,) = range(139274, 139277)
+            (group, yieldStress, hardeningModulus,) = range(140298, 140301)
         class viscoelasticity:
-            (group, shearModuli, relaxationTimes,) = range(139277, 139280)
+            (group, shearModuli, relaxationTimes,) = range(140301, 140304)
         class thermalConduction:
-            (group, conductivity,) = range(139280, 139282)
+            (group, conductivity,) = range(140304, 140306)
         class thermalCapacity:
-            (group, specificHeat,) = range(139282, 139284)
+            (group, specificHeat,) = range(140306, 140308)
 
     def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None, thermalConduction = None, thermalCapacity = None):
         self.name = name
@@ -14971,19 +15048,19 @@ class MaterialSolidNeoHooke:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/SetMaterialParameter; a class per group with the ID of the whole group, group, and those of its parameters
-        (name, density, youngsModulus, poissonsRatio,) = range(140288, 140292)
+        (name, density, youngsModulus, poissonsRatio,) = range(141312, 141316)
         class damping:
-            (group, alpha, beta,) = range(140292, 140295)
+            (group, alpha, beta,) = range(141316, 141319)
         class thermalExpansion:
-            (group, coefficient, referenceTemperature,) = range(140295, 140298)
+            (group, coefficient, referenceTemperature,) = range(141319, 141322)
         class plasticity:
-            (group, yieldStress, hardeningModulus,) = range(140298, 140301)
+            (group, yieldStress, hardeningModulus,) = range(141322, 141325)
         class viscoelasticity:
-            (group, shearModuli, relaxationTimes,) = range(140301, 140304)
+            (group, shearModuli, relaxationTimes,) = range(141325, 141328)
         class thermalConduction:
-            (group, conductivity,) = range(140304, 140306)
+            (group, conductivity,) = range(141328, 141330)
         class thermalCapacity:
-            (group, specificHeat,) = range(140306, 140308)
+            (group, specificHeat,) = range(141330, 141332)
 
     def __init__(self, name = '', density = 0., youngsModulus = 0., poissonsRatio = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None, thermalConduction = None, thermalCapacity = None):
         self.name = name
@@ -15044,19 +15121,19 @@ class MaterialSolidMooneyRivlin:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/SetMaterialParameter; a class per group with the ID of the whole group, group, and those of its parameters
-        (name, density, c10, c01, bulkModulus,) = range(141312, 141317)
+        (name, density, c10, c01, bulkModulus,) = range(142336, 142341)
         class damping:
-            (group, alpha, beta,) = range(141317, 141320)
+            (group, alpha, beta,) = range(142341, 142344)
         class thermalExpansion:
-            (group, coefficient, referenceTemperature,) = range(141320, 141323)
+            (group, coefficient, referenceTemperature,) = range(142344, 142347)
         class plasticity:
-            (group, yieldStress, hardeningModulus,) = range(141323, 141326)
+            (group, yieldStress, hardeningModulus,) = range(142347, 142350)
         class viscoelasticity:
-            (group, shearModuli, relaxationTimes,) = range(141326, 141329)
+            (group, shearModuli, relaxationTimes,) = range(142350, 142353)
         class thermalConduction:
-            (group, conductivity,) = range(141329, 141331)
+            (group, conductivity,) = range(142353, 142355)
         class thermalCapacity:
-            (group, specificHeat,) = range(141331, 141333)
+            (group, specificHeat,) = range(142355, 142357)
 
     def __init__(self, name = '', density = 0., c10 = 0., c01 = 0., bulkModulus = 0., damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None, thermalConduction = None, thermalCapacity = None):
         self.name = name
@@ -15121,19 +15198,19 @@ class MaterialSolidUser:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/SetMaterialParameter; a class per group with the ID of the whole group, group, and those of its parameters
-        (name, density, stressUserFunction, postNewtonUserFunction, userParameters, numberOfHistoryVariables,) = range(142336, 142342)
+        (name, density, stressUserFunction, postNewtonUserFunction, userParameters, numberOfHistoryVariables,) = range(143360, 143366)
         class damping:
-            (group, alpha, beta,) = range(142342, 142345)
+            (group, alpha, beta,) = range(143366, 143369)
         class thermalExpansion:
-            (group, coefficient, referenceTemperature,) = range(142345, 142348)
+            (group, coefficient, referenceTemperature,) = range(143369, 143372)
         class plasticity:
-            (group, yieldStress, hardeningModulus,) = range(142348, 142351)
+            (group, yieldStress, hardeningModulus,) = range(143372, 143375)
         class viscoelasticity:
-            (group, shearModuli, relaxationTimes,) = range(142351, 142354)
+            (group, shearModuli, relaxationTimes,) = range(143375, 143378)
         class thermalConduction:
-            (group, conductivity,) = range(142354, 142356)
+            (group, conductivity,) = range(143378, 143380)
         class thermalCapacity:
-            (group, specificHeat,) = range(142356, 142358)
+            (group, specificHeat,) = range(143380, 143382)
 
     def __init__(self, name = '', density = 0., stressUserFunction = 0, postNewtonUserFunction = 0, userParameters = [], numberOfHistoryVariables = 0, damping = None, thermalExpansion = None, plasticity = None, viscoelasticity = None, thermalConduction = None, thermalCapacity = None):
         self.name = name

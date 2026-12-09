@@ -4001,6 +4001,22 @@ FEMredesign.md S1; the details are there.
   outputs to 1e-13; the refusals. All other results unchanged. The comment of PYRAMID5 in SolidElementTypes.h says
   the faces are those of Abaqus (#3970).
 
+### RG15.10.2 — LoadSurfacePressure on MarkerSuperElementSurface (2026-12-09, #3976)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: LoadSurfacePressure with `exu.PressureMode` (Reference,
+  BodyFixed, Follower) and a loadUserFunction that returns the pressure, not scaled by the load factor; `GetLoadValues`
+  and SensorLoad give the pressure without the load factor, as LoadCoordinate does.
+- New CMarker virtuals `GivesSurfacePressure` (a reason string for the error at Assemble), `ComputeSurfacePressure` and
+  `GetSurfaceFacePositions`, implemented in MarkerSuperElementSurface for faces of 3 or 6 nodes through
+  `Solids::FacePressureForces`; the forces come from new branches in CSystem, the follower stiffness is added
+  analytically as triplets in JacobianODE2Loads, its sign checked against a finite difference and against the
+  system-wide numerical Jacobian (3e-8).
+- BodyFixed on ObjectFFRF and ObjectFFRFreducedOrder is refused as a ModelError until RG15.10.3.
+- `FEMmodel.GetSolidElementFaceNodes` turns `[element, face]` rows into outward faces of 3 or 6 nodes.
+  solidFEMPressureTest and solidFEMLinearStiffnessTest moved to the load (5.5e-15 relative, the sum in another order).
+- New loadSurfacePressureTest (modes, Jacobian, load factor, refusals) and the mini example LoadSurfacePressure.py;
+  symbolicUserFunctionSignaturesTest +1 for the new signature. All other results unchanged.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

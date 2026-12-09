@@ -277,6 +277,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`linearSolverDropThresholdTest.py <linearSolverDropThresholdTest>` | simulationSettings.linearSolver.dropThreshold (#3448): a chain of 20 rigid bodies on rigid body spring-dampers, falling ... |
 | {doc}`linearStateSpaceTest.py <linearStateSpaceTest>` | The linear analysis of exudyn.analysis.linear: (1) ComputeLinearStateSpace of a mass on a spring-damper against the ... |
 | {doc}`loadDistributedTest.py <loadDistributedTest>` | LoadDistributed (#3600), a field of force density of the position and the velocity |
+| {doc}`loadSurfacePressureTest.py <loadSurfacePressureTest>` | LoadSurfacePressure on a MarkerSuperElementSurface of ObjectSolidFEM, a unit cube of TET10 and Neo-Hooke: (1) at the ... |
 | {doc}`loadUserFunctionTest.py <loadUserFunctionTest>` | Test sensor with user function |
 | {doc}`LShapeGeomExactBeam2D.py <LShapeGeomExactBeam2D>` | Test model for GeometricallyExactBeam2D, evaluating behavior of rotated beam |
 | {doc}`lyapunovExponentTest.py <lyapunovExponentTest>` | exudyn.analysis.nonlinear.LargestLyapunovExponent and exudyn.signalProcessing.ZeroOneTestForChaos: the Lorenz system ... |
@@ -423,7 +424,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`solidFEMLinearStiffnessTest.py <solidFEMLinearStiffnessTest>` | ObjectSolidFEM with linearKinematics and a material without history: the stiffness and damping matrices of the elements ... |
 | {doc}`solidFEMMassStiffnessTest.py <solidFEMMassStiffnessTest>` | FEMmodel.ComputeMassAndStiffnessMatrices: the mass and stiffness matrices of a tetrahedral mesh from the elements of ... |
 | {doc}`solidFEMPlasticityTest.py <solidFEMPlasticityTest>` | J2 plasticity of ObjectSolidFEM (#3550): MaterialSolidBasic with LawPlasticityJ2, the history of each element in its ... |
-| {doc}`solidFEMPressureTest.py <solidFEMPressureTest>` | The surface pressure of ObjectSolidFEM (#3599): pressureFaces as rows (element, face), from ... |
+| {doc}`solidFEMPressureTest.py <solidFEMPressureTest>` | The surface pressure on ObjectSolidFEM by LoadSurfacePressure on a MarkerSuperElementSurface, the faces from ... |
 | {doc}`solidFEMTest.py <solidFEMTest>` | ObjectSolidFEM (#3531), the mesh of solid tetrahedra, on the Abaqus block meshes C3D4 and C3D10 (4 x 1 x 1, steel): the ... |
 | {doc}`solidHeatEquationTest.py <solidHeatEquationTest>` | The heat equation of ObjectSolidFEM (#3916): the temperatures of the mesh nodes are the ODE1 coordinates of a ... |
 | {doc}`solidInitialStressTest.py <solidInitialStressTest>` | The initial stress of the solid tetrahedra (#3597): initialStress of ObjectSolidFEM, one row of 6 values (Voigt) per ... |

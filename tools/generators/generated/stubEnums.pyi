@@ -562,6 +562,15 @@ class MarkerRotationMode(Enum):
     BestFit = int
     """the best-fit rotation of the nodes, the rotation of the polar decomposition of their weighted positions; for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM"""
 
+class PressureMode(Enum):
+    """The enumeration type PressureMode selects the faces on which LoadSurfacePressure acts, the parameter pressureMode; the integers 0 to 2 are accepted for it as well."""
+    Reference = int
+    """the faces of the reference configuration, a constant load"""
+    BodyFixed = int
+    """the faces of the reference configuration turning and moving with the floating frame of the body, for ObjectFFRF and ObjectFFRFreducedOrder"""
+    Follower = int
+    """the faces of the current configuration: the load follows the deformed faces"""
+
 #stub information for class MatrixContainer functions
 class MatrixContainer:
     """The MatrixContainer is a versatile representation for dense and sparse matrices.

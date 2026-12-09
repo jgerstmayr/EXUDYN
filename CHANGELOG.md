@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 203 | 1.14.204 |
+| 1.14 | Parker | 204 | 1.14.205 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.205** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` LoadSurfacePressure: a pressure on the faces of MarkerSuperElementSurface, Reference or Follower (#3976)
+  - description: A load item for a surface pressure on the faces of a MarkerSuperElementSurface of ObjectSolidFEM or ObjectGenericODE2, with pressureMode Reference (the reference faces) or Follower (the deformed faces, with the analytic follower stiffness), a loadUserFunction for the pressure, and FEMmodel.GetSolidElementFaceNodes for the faces; the FEM pressure tests move to the load. Design: docs/dev/design/surfacePressure.md.
+  - **notes:** LoadSurfacePressure: a pressure on the faces of a MarkerSuperElementSurface (ObjectSolidFEM, ObjectGenericODE2), on the reference faces or as a follower load with its analytic stiffness, with a loadUserFunction for the pressure; FEMmodel.GetSolidElementFaceNodes gives the faces.
+  - date resolved: **2026-12-09 09:01**, date raised: 2026-12-09
 - **1.14.204** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidElement: the outputs per type and what stays with the tetrahedra (#3975)
   - description: Every output of ObjectSolidElement checked for each type and rule; StrainPlasticLocal at the integration points refused for objects without that output (it returned zeros); the history refusal names the type; SolidMeshNodalOutputs for meshes of all seven types.
   - **notes:** exudyn.cUtilities.SolidMeshNodalOutputs takes meshes of Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 as well as the tetrahedra; the outputs of ObjectSolidElement are checked for every type.
