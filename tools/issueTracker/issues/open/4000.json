@@ -1,0 +1,11 @@
+{
+  "number": 4000,
+  "title": "Structured meshes of cylinders, tubes and axisymmetric rotors from an axis-parallel contour",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "FEMmodel mesh generators for a cylinder and a tube, and for an axisymmetric rotor of shafts and disks given by an axis-parallel contour (radius over the axis, steps for shoulders and disks, an inner radius for hollow shafts), in hexahedra (Hex8, Hex20) and wedges at the axis, or tetrahedra; with node sets of the faces and the bearing seats; for the rotordynamics tests and the FFRF rotors.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07"
+}
