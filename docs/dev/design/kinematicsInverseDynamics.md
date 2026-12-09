@@ -429,9 +429,9 @@ def SolveKinematic(mbs, simulationSettings=None,
 | argument | type | default | meaning |
 |---|---|---|---|
 | `simulationSettings` | SimulationSettings | `exu.SimulationSettings()` | its `kinematicSolver` sets the time points (9.1) |
-| `outputs` | list or None | None | the measured quantities (O3): sensor numbers or dicts with the keys of [analysisMethods.md](analysisMethods.md) 2.2 - `'sensor'`, or `'marker'` and `'variableType'`, and `'components'`, `'name'`; `'derivative'` is not accepted (use the variable type `Velocity`, `Acceleration`, ...) |
+| `outputs` | list or None | None | the measured quantities (O3): sensor numbers or dicts with the keys of [internals/analysisPackage.md](../internals/analysisPackage.md) section 3 - `'sensor'`, or `'marker'` and `'variableType'`, and `'components'`, `'name'`; `'derivative'` is not accepted (use the variable type `Velocity`, `Acceleration`, ...) |
 | `drives` | list or None | None | O5: constraint numbers, or dicts `{'constraint': n, 'component': k}` (`k` the row among the AE coordinates of the constraint, default 0); with drives, the transmission ratios of the outputs are computed (9.4) |
-| `actuators` | list or None | None | RG13.14.2, N1: load numbers whose magnitudes are the unknown actuator loads; the load vector at the call gives direction and unit (as the inputs of analysisMethods.md 2.2) |
+| `actuators` | list or None | None | RG13.14.2, N1: load numbers whose magnitudes are the unknown actuator loads; the load vector at the call gives direction and unit (as the inputs of internals/analysisPackage.md section 3) |
 | `servoConstraints` | list or None | None | RG13.14.2, N1: the constraint numbers whose motion is prescribed but whose multipliers are no forces of the model; needed with `actuators` |
 | `checkDegreeOfFreedom` | bool | True | `ComputeSystemDegreeOfFreedom` before the run (dense: set False for large models); redundant constraints raise `exudyn.ModelError` with their number; a degree of freedom > 0 is accepted (flexible components) and named in the error if the solver later stops at a singular Jacobian |
 | `updateInitialValues` | bool | False | as in `SolveStatic`: the state of the last time point becomes the initial state |
@@ -450,7 +450,7 @@ solution file and the sensors hold the time points up to the failure. No load ve
 |---|---|---|
 | `'time'` | $(n+1,)$ | the time points |
 | `'outputs'` | $(n+1, n_\mathrm{out})$ | one column per output channel; absent without `outputs` |
-| `'outputNames'` | list of $n_\mathrm{out}$ | `'sensorTip.y'`, as in analysisMethods.md 2.2 |
+| `'outputNames'` | list of $n_\mathrm{out}$ | `'sensorTip.y'`, as in internals/analysisPackage.md section 3 |
 | `'transmissionRatios'` | $(n+1, n_\mathrm{out}, n_\mathrm{drives})$ | with `drives` (9.4); NaN for channels without a velocity variable type |
 | `'driveNames'` | list | with `drives` |
 | `'actuatorLoads'` | $(n+1, n_\mathrm{act})$ | with `actuators` (9.5) |

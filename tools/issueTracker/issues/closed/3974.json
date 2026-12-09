@@ -1,0 +1,16 @@
+{
+  "number": 3974,
+  "title": "One parser of the input loads for analysis.linear and the kinematic solver",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "_InputChannels of analysis.linear and _ActuatorLoads of solver.py parsed and checked the loads (number or dict, the key loadVector or load, the zero vector) with the same code; found in the cleanup review of RG13.18. One function _LoadChannels in solver.py serves both; ComputeActuatorLoads and SolveKinematic accept the key 'name' in the dict form as the inputs do.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 07:31",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/analysis/linear.py",
+  "releaseNotes": "exudyn.analysis.linear and the kinematic solver share one parser of the input loads; ComputeActuatorLoads and SolveKinematic accept 'name' in the dict form of a load.",
+  "resolvedInVersion": "1.14.199"
+}

@@ -14,8 +14,8 @@ what it builds on, its function interface, and a triage. What is built is descri
 
 The analysis of nonlinear dynamics (bifurcation diagrams, Lyapunov exponents, continuation) is a separate note,
 [nonlinearDynamicsTools.md](nonlinearDynamicsTools.md). The modal tools on matrices (MAC, effective masses, modal
-damping, mode tracking) and the rotordynamics of any model are designed for `exudyn.analysis` in
-[analysisMethods.md](analysisMethods.md). Checked against the code on 2026-12-07; the sub-steps are those of
+damping, mode tracking) and the rotordynamics of any model are in `exudyn.analysis`
+([internals/analysisPackage.md](../internals/analysisPackage.md)). Checked against the code on 2026-12-07; the sub-steps are those of
 RG15.7, in the order of section 7.
 
 The new functions live in the class `FEMmodel`, which takes the place of `FEMinterface`. `FEMinterface` becomes its
@@ -132,7 +132,7 @@ These are in internals/femPackage.md:
 - **D7:** no added dependency. No `meshio`, `gmsh` or `pypardiso`; the importers are parsers of the package.
 - **D8:** no `rotordynamics.py` in `exudyn.FEM`; the gyroscopic matrix stays in CMS.py. The Campbell diagram of a
   `FEMmodel` is computed by `exudyn.analysis.rotordynamics`, which `FEMmodel.ComputeCampbellDiagram` calls
-  (analysisMethods.md, decision 8; with L9).
+  (internals/analysisPackage.md, decision 8; with L9).
 - **D10:** a VTU export is an option, not planned.
 - **D12:** SciPy is required by `exudyn.FEM`.
 
@@ -388,15 +388,15 @@ derivatives of N1 many more, so the factorization is the central cost and is reu
 ### L9. Modal tools and a tested Campbell diagram
 
 - **Modal tools:** MAC, participation factors and effective masses, the check of mass orthogonality, the modal
-  damping matrix and the mode tracking are functions on matrices of `exudyn.analysis.modal`, designed in
-  [analysisMethods.md](analysisMethods.md) section 4. Here come the `FEMmodel` methods that call them with the
+  damping matrix and the mode tracking are functions on matrices of `exudyn.analysis.modal`
+  ([internals/analysisPackage.md](../internals/analysisPackage.md)). Here come the `FEMmodel` methods that call them with the
   matrices of the mesh or of the reduced body, e.g. `fem.ComputeModalDampingMatrix(dampingRatios)`, which stores
   `dampingMatrixReduced` (today Rayleigh only), and the rigid-body directions built from the node positions.
 - **Static check** of a reduced model against the full matrices: the static response to interface loads.
 - **Campbell diagram:**
   - `ComputeCampbellDiagram` has a dense and a sparse (`eigs`) branch and no test.
   - Add a test against the analytic splitting of a disk rotor, and mode tracking by MAC between speeds
-    (`TrackModes` of analysisMethods.md).
+    (`TrackModes` of `analysis.modal`).
   - `GetGyroscopicMatrix` uses `np.dot` on a sparse matrix; replace it by `@`.
   - The reduced version is R5.
 
@@ -910,7 +910,7 @@ mbs.CreateFFRFReducedOrderObject(..., geometricStiffening=True)   #takes fem.geo
 - **Method:**
   - projection on the reduced basis;
   - a dense first-order eigenproblem of size $2m$ per speed, with $\bar{\mathbf{K}}(\Omega)$ of R3;
-  - mode tracking by MAC (`TrackModes`, analysisMethods.md).
+  - mode tracking by MAC (`TrackModes` of `analysis.modal`).
 - **Interface:** `fem.ComputeCampbellDiagram(..., reduced=True, geometricStiffening=True)`. An alternative is
   `ComputeODE2Eigenvalues` of the rotating reduced system at several speeds.
 - **Test:** against the full-mesh diagram (L9) and the prestressed full mesh (R2).
@@ -1122,7 +1122,7 @@ documentation.
 | **L6** | `AddObjectFFRFreducedOrder` through `CreateFFRFReducedOrderObject` | - | S |
 | **L7** | NGsolve as a backend; the `...NGsolve` functions as wrappers | L1, L3 | M |
 | L8 | timing table; `SparseFactorization` if needed (RG5.9) | L1 | M |
-| **L9** | the `FEMmodel` methods of the modal tools (analysisMethods.md), static check; Campbell test, sparse `GetGyroscopicMatrix` | modal tools of analysisMethods.md | S-M |
+| **L9** | the `FEMmodel` methods of the modal tools (`analysis.modal`), static check; Campbell test, sparse `GetGyroscopicMatrix` | modal tools of `analysis.modal` | S-M |
 | L10 | merged into L0 | - | - |
 | L11 | `KirchhoffMaterial` deprecation warning | material items cover the NGsolve regions | S |
 | S1 | Abaqus parser completed | L5 | M |
@@ -1165,7 +1165,7 @@ and P4 to P11 are decided.
 | RG15.7.3 | `AddObjectFFRFreducedOrder` through the code of `CreateFFRFReducedOrderObject`, its signature kept | L6 | - | S (done 2026-12-07, #3933: found one code already) |
 | RG15.7.4 | Hurty-Craig-Bampton on interface dicts: sparse constraint rows, one factorization in `FEM/linearAlgebra.py` (P4), a fixed start vector, the 400 lines split | L1 | P2 | M (built 2026-12-07, #3934, #3931; P2 #3938) |
 | RG15.7.5 | Stress modes from the element kernel in C++, `ComputePostProcessingModes(backend=...)` | L3 | RG15.7.1 | S-M (built 2026-12-07, #3939) |
-| RG15.7.6 | The modal tools of `exudyn.analysis.modal` and their `FEMmodel` methods, the static check, a tested Campbell diagram, the sparse `GetGyroscopicMatrix` | L9 | analysisMethods.md decision 7 | S-M (built 2026-12-08, #3941; #3935 by RG15.7.15) |
+| RG15.7.6 | The modal tools of `exudyn.analysis.modal` and their `FEMmodel` methods, the static check, a tested Campbell diagram, the sparse `GetGyroscopicMatrix` | L9 | internals/analysisPackage.md decision 7 | S-M (built 2026-12-08, #3941; #3935 by RG15.7.15) |
 | RG15.7.7 | NGsolve as a backend, the `...NGsolve` functions as wrappers | L7 | P1, RG15.7.4, RG15.7.5 | M |
 | RG15.7.8 | the timings of L4 and L8, then L8 with RG5.9 | L4, L8 | P4, RG15.7.4 | S, M |
 | RG15.7.9 | the `KirchhoffMaterial` warning, when the material items cover the regions of the NGsolve import | L11 | - | S |
@@ -1192,7 +1192,7 @@ and P4 to P11 are decided.
 - P1, P2 and P3 as recommended, P4 with one place for the sparse linear algebra now (below);
 - the order of the sub-steps 0-11 of section 7;
 - methods for larger systems require scipy right away; the dense path is the one of the tests, as its results repeat
-  (analysisMethods.md 2.1);
+  (internals/analysisPackage.md section 2);
 - P5, P6, P7, P8, P9 and P11 as recommended; P10 with SVK and the hyperelastic laws, no history materials planned now.
 
 **The questions, with the decision or the recommendation:**

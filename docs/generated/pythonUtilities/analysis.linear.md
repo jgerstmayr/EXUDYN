@@ -15,7 +15,7 @@ response to stationary random inputs given by their power spectral densities (PS
 (sec-linear-computelinearstatespace)=
 ## Function: ComputeLinearStateSpace
 
-[`ComputeLinearStateSpace(mbs, inputs, outputs, simulationSettings = None, computeAtStaticEquilibrium = False, numberOfModes = 0, modalDampingRatios = None, singularValuesTolerance = 1e-12, relativeEpsilon = 1e-7, autoAssemble = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/linear.py#L118)
+[`ComputeLinearStateSpace(mbs, inputs, outputs, simulationSettings = None, computeAtStaticEquilibrium = False, numberOfModes = 0, modalDampingRatios = None, singularValuesTolerance = 1e-12, relativeEpsilon = 1e-7, autoAssemble = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/linear.py#L97)
 
 - **function description**: the linear state-space model x_t = A x + B u, y = C x + D u of mbs, from loads (inputs u) to sensors or marker outputs (outputs y), linearized at the initial state or at the static equilibrium: M_z z_tt + D_z z_t + K_z z = B_z u in the coordinates z of the null space N of the constraints, q = q0 + N^T z (N = I without constraints), and the states x = [z, z_t]; with numberOfModes > 0 the states are the amplitudes of the lowest undamped modes instead, mass-normalized. The basis N is not unique, but the transfer functions are. The inputs are loads whose vector ('loadVector', or 'load' of a LoadCoordinate) gives the direction and the unit of the input; they are zero at the linearization point - also in the static equilibrium - and restored afterwards; a load user function must be linear in the load vector it receives. The outputs are differentiated numerically by the coordinates and by the velocities; an output with 'derivative' 1 or 2 is its first or second time derivative in the linear model, which gives e.g. the acceleration of a position (with the feedthrough D of the inputs). Position-level constraints and ODE2 coordinates only, dense matrices; the initial state of mbs and its current state are restored
 - **input**:
@@ -48,7 +48,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearState
 (sec-linear-computefrequencyresponse)=
 ## Function: ComputeFrequencyResponse
 
-[`ComputeFrequencyResponse(stateSpace, frequenciesHz)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/linear.py#L229)
+[`ComputeFrequencyResponse(stateSpace, frequenciesHz)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/linear.py#L208)
 
 - **function description**: the complex frequency response H(f) = C (j omega I - A)^-1 B + D, omega = 2 pi f, from the inputs to the outputs of a state-space model of ComputeLinearStateSpace; computed in its second-order form, one solve of (K - omega^2 M + j omega D) Z = B_z per frequency, the outputs (j omega)^d (C_p + j omega C_v) Z for the derivative d
 - **input**:
@@ -71,7 +71,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearState
 (sec-linear-computepsdresponse)=
 ## Function: ComputePSDResponse
 
-[`ComputePSDResponse(frequencyResponse, inputPSD, frequencyRange = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/linear.py#L264)
+[`ComputePSDResponse(frequencyResponse, inputPSD, frequencyRange = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/linear.py#L243)
 
 - **function description**: the power spectral densities (PSD) of the outputs and their RMS values for stationary random inputs: S_yy(f) = H(f) S_uu(f) H(f)^H, the RMS value of an output sqrt(int S_yy,ii df) by the trapezoidal rule over the frequencies of the frequency response; all PSDs one-sided, in units^2/Hz
 - **input**:

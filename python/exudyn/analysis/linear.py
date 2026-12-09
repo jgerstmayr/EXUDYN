@@ -20,34 +20,13 @@ try:
     import scipy.linalg
 except ImportError:
     raise ImportError('exudyn.analysis.linear needs SciPy, which is not installed: pip install scipy') from None
-from exudyn.solver import _KinematicOutputChannels, _EvaluationSolver, _AtStaticEquilibrium
+from exudyn.solver import _KinematicOutputChannels, _EvaluationSolver, _AtStaticEquilibrium, _LoadChannels
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
     'ComputeLinearStateSpace', 'ComputeFrequencyResponse', 'ComputePSDResponse',
     ]
 
-
-def _InputChannels(mbs, inputs, functionName):
-    """the inputs as (load, key of its vector, the vector, name)"""
-    channels = []
-    for entry in inputs:
-        if isinstance(entry, (int, np.integer)) or type(entry).__name__ == 'LoadIndex':
-            entry = {'load': entry}
-        if not isinstance(entry, dict) or 'load' not in entry or set(entry) - {'load', 'name'}:
-            raise ValueError(functionName + ": an input is a load number or a dict with 'load' and optionally 'name', but received " + str(entry))
-        load = entry['load']
-        parameters = mbs.GetLoad(load)
-        key = 'loadVector' if 'loadVector' in parameters else ('load' if 'load' in parameters else None)
-        if key is None:
-            raise ValueError(functionName + ': the input ' + str(load) + ' of type ' + str(parameters['loadType']) +
-                             " has no parameter 'loadVector' or 'load'")
-        value = parameters[key]
-        if not np.any(np.atleast_1d(value)):
-            raise ValueError(functionName + ': the input ' + str(load) + ' has a zero ' + key +
-                             '; its vector gives the direction and the unit of the input')
-        channels.append((load, key, value, entry.get('name', parameters['name'])))
-    return channels
 
 def _SetLoad(mbs, channel, factor):
     (load, key, value, name) = channel
@@ -158,7 +137,7 @@ def ComputeLinearStateSpace(mbs, inputs, outputs, simulationSettings=None, compu
     if numberOfModes < 0 or (numberOfModes == 0 and modalDampingRatios is not None):
         raise ValueError(functionName + ': numberOfModes must be 0 or positive, and modalDampingRatios needs numberOfModes > 0')
     settings = exudyn.SimulationSettings() if simulationSettings is None else simulationSettings
-    inputChannels = _InputChannels(mbs, inputs, functionName)
+    inputChannels = _LoadChannels(mbs, inputs, functionName, 'input')
     (outputChannels, channelDerivatives) = _OutputChannels(mbs, outputs, functionName)
 
     current = exudyn.ConfigurationType.Current

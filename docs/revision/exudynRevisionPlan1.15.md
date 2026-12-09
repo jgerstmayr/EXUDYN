@@ -121,7 +121,6 @@ when there is more time; RG14 is done by someone else.
 - **RG13** Advanced solvers
   - RG13.11 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
-  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
@@ -156,7 +155,7 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 4 | Advanced solvers |
+| RG13 | OPEN | 3 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
 | RG15 | OPEN | 21 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
@@ -1179,9 +1178,11 @@ Design section 3 F, redefined by the maintainer 2026-12-06: the symbolic system 
 
 Done 2026-12-06: ContinuationOfEquilibria(dynamicStability=True) - the eigenvalues of [0 I; -M^-1 K, -M^-1 D] in the null space of the constraints, special points 'hopf' with frequency, eigenvalue slope, firstLyapunovCoefficient, cycleAmplitude and cycleSide; exudyn.nonlinearDynamics.FirstLyapunovCoefficient by Kuznetsov's formula on SymbolicSystem(mbs, composeSystem=False) with f(q0 + s0 U0 + s1 U1 + s2 U2) and three esym.Jacobian by s. SymbolicSystem calls the recordings with mbs, so that user functions that read mbs.symbolicVariables work (#3919 for the composed system). hopfBifurcationTest.py: Rayleigh-van der Pol l1 = beta/4 to 1e-15, super- and subcritical, the cycle amplitude against shooting to 1%; a block on a belt with Stribeck friction, two Hopf points over the belt speed, l1 = -F'''/8 to 1e-15 at the analytic points, the cycles against shooting to 1.3%. [log](exudynRevisionLog1.15.md#rg13-17-7)
 
-### **OPEN_RG13.18** exudyn.analysis: one package for the analysis methods, nonlinear dynamics first
+### **CLOSED_RG13.18** exudyn.analysis: one package for the analysis methods, nonlinear dynamics first
 
 #3920. Proposed 2026-12-06 by the maintainer: one package for the methods that analyse what a model does in general, rather than compute one motion - `exudyn.analysis`, beside `solver` (the motion), `processing` (repeated runs: ParameterVariation, GeneticOptimization, Minimize, ComputeSensitivities) and `signalProcessing` (a measured signal). A subpackage like `robotics/`, one module per kind of analysis, the public functions re-exported by `analysis/__init__.py` (`from exudyn.analysis import HarmonicBalance`). Functions that return the matrices of one system stay `mbs.Compute...` in solver.py (ComputeLinearizedSystem, ComputeODE2Eigenvalues, ComputeLinearizedMotion, later ComputeLinearStateSpace); the package holds the procedures on top of them (sweeps over a frequency or a parameter, continuation, comfort measures). Optional dependencies (scipy) stay imported at the point of use. Sub-step 1 before the release 1.15 (no deprecated alias while nonlinearDynamics is unreleased); the further modules after the design note of sub-step 2 is decided. 2026-12-06: #3920 resolved with sub-step 1 (1.14.150); the further modules get issues of their own when they start.
+
+Done 2026-12-09: the modules nonlinear, modal, linear, comfort and rotordynamics; the cleanup review with RG13.18.8 - the design note reduced to what is open, the package described in docs/dev/internals/analysisPackage.md. Open in analysisMethods.md: the second version of the state space (ODE1, base excitation, steady motion and with it the linear unbalance response), the check of the ISO 2631 tables. [log](exudynRevisionLog1.15.md#rg13-18-8)
 
 #### **CLOSED_RG13.18.1** exudyn.nonlinearDynamics renamed to exudyn.analysis.nonlinear before the release
 
@@ -1240,6 +1241,12 @@ Maintainer 2026-12-08: the final docs step of RG13.18: the chapter "Solvers and 
 Maintainer 2026-12-08: ComputeModalDampingMatrix adds mass- and stiffness-proportional (Rayleigh) damping, so that every mode is damped, and the given dampingRatios correct it in their modes as in the textbooks of modal analysis: D = alpha M + beta K + sum_i 2 (zeta_i - zeta_R,i) (omega_i / mu_i) M phi_i phi_i^T M, zeta_R,i = alpha/(2 omega_i) + beta omega_i/2, so that a given mode gets its ratio exactly and the others keep the Rayleigh value. The dampingRatios of AddObjectFFRFreducedOrder (today added on top of the Rayleigh damping) become the same correction, listed under what can break in revisions.md. Test: the decay per mode of a free and a supported body against zeta_i and zeta_R,i. S.
 
 #3958. Done 2026-12-08: Rayleigh damping with the modal correction in ComputeModalDampingMatrix, rigid-body modes keep alpha M, None per mode keeps Rayleigh; the reduced bodies use it; test model modalDampingTest.py (free and clamped reduced beam, free chain). [log](exudynRevisionLog1.15.md#rg13-18-7)
+
+#### **CLOSED_RG13.18.8** The cleanup review of the package: one parser of the input loads, the design note to internals
+
+#3974. Done 2026-12-09: one _LoadChannels for analysis.linear and the kinematic solver; analysisMethods.md reduced to what is open, docs/dev/internals/analysisPackage.md for the rest. [log](exudynRevisionLog1.15.md#rg13-18-8)
+
+#3974, found in the cleanup review of RG13.18: analysis.linear and the kinematic solver parse the input loads with the same code. S.
 
 ## **OPEN_RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
 

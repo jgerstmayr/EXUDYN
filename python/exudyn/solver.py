@@ -525,6 +525,29 @@ class _TransmissionRatios:
         return ratios
 
 
+def _LoadChannels(mbs, loads, functionName, what):
+    """(internal) the loads that are the inputs of a linear model or the actuators of the kinematic solver, as
+    (load, key of its vector, the vector, name): a load number or a dict with 'load' and optionally 'name'; the
+    vector at the call, not zero, gives the direction and the unit; what names the entries in the errors"""
+    channels = []
+    for entry in loads:
+        if not isinstance(entry, dict):
+            entry = {'load': entry}
+        if 'load' not in entry or set(entry) - {'load', 'name'}:
+            raise ValueError(functionName + ': an ' + what + " is a load number or a dict with 'load' and optionally 'name', but received " + str(entry))
+        load = entry['load']
+        parameters = mbs.GetLoad(load)
+        key = 'loadVector' if 'loadVector' in parameters else ('load' if 'load' in parameters else None)
+        if key is None:
+            raise ValueError(functionName + ': the ' + what + ' ' + str(load) + ' of type ' + str(parameters['loadType']) +
+                             " has no parameter 'loadVector' or 'load'")
+        value = parameters[key]
+        if not np.any(np.atleast_1d(value)):
+            raise ValueError(functionName + ': the ' + what + ' ' + str(load) + ' has a zero ' + key +
+                             '; its vector gives the direction and the unit of the ' + what)
+        channels.append((load, key, value, entry.get('name', parameters['name'])))
+    return channels
+
 class _ActuatorLoads:
     """(internal) the actuator loads at the current state: M, f and the constraint Jacobian from a MainSolverStatic,
     which is initialized once, here, as its initialization sets the current state to the initial state"""
@@ -533,26 +556,12 @@ class _ActuatorLoads:
     def __init__(self, mbs, actuators, servoConstraints, simulationSettings, functionName):
         self.mbs = mbs
         self.functionName = functionName
-        self.actuators = list(actuators) if actuators is not None else []
-        for (i, load) in enumerate(self.actuators): #the dict form of the inputs of exudyn.analysis.linear
-            if isinstance(load, dict):
-                if set(load) != {'load'}:
-                    raise ValueError(functionName + ": an actuator is a load number or a dict {'load': n}, but received " + str(load))
-                self.actuators[i] = load['load']
         self.servoConstraints = list(servoConstraints) if servoConstraints is not None else []
-        if len(self.actuators) == 0:
+        if actuators is None or len(actuators) == 0:
             raise ValueError(functionName + ': actuators needs at least one load number')
-        self.loadKeys = []
-        for load in self.actuators:
-            parameters = mbs.GetLoad(load)
-            key = 'loadVector' if 'loadVector' in parameters else ('load' if 'load' in parameters else None)
-            if key is None:
-                raise ValueError(functionName + ': the actuator ' + str(load) + ' of type ' + str(parameters['loadType']) +
-                                 " has no parameter 'loadVector' or 'load'")
-            if cMath.norm(np.atleast_1d(parameters[key])) == 0:
-                raise ValueError(functionName + ': the actuator ' + str(load) + ' has a zero ' + key +
-                                 '; its vector gives the direction and the unit of the actuator load')
-            self.loadKeys.append(key)
+        channels = _LoadChannels(mbs, actuators, functionName, 'actuator')
+        self.actuators = [channel[0] for channel in channels]
+        self.loadKeys = [channel[1] for channel in channels]
         servoRows = []
         for constraint in self.servoConstraints:
             ltgAE = mbs.systemData.GetObjectLTGAE(constraint)

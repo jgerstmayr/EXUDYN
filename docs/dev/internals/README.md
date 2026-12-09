@@ -30,6 +30,7 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 | [surfaces.md](surfaces.md) | the surface markers inside: EGeometry::Surface and its patches, the closest point, MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface and the deformable patches, ObjectContactSphereSurface with the patch switching, the decisions, the tests, the options not planned |
 | [interfaceElements.md](interfaceElements.md) | the interface elements inside: GetInterface and the polynomial fields, the FlexibleIE and PolynomialIE modes, MarkerSuperElementInterface, ObjectJointInterface, ObjectConnectorInterfaceSpringDamper as a layer, InterfaceQuadrature, the decisions, the tests |
 | [materials.md](materials.md) | the material items inside: CMaterial and MainMaterial, the dictionary interface, the generated classes and pages, active groups and the change counter, the beam and plate sections, the section helpers and standard materials of exudyn.materials, the decisions |
+| [analysisPackage.md](analysisPackage.md) | the package exudyn.analysis inside: the scope against solver.py, processing and signalProcessing, the files and the lazy scipy imports, the conventions of the inputs, outputs, results and units, what it reuses, how the modules work, the decisions |
 | [femPackage.md](femPackage.md) | the package exudyn.FEM inside: the modules, FEMmodel of mixins, the dependency rules, the matrices from ObjectSolidFEM, the TET10 interface weights, the material arguments, the two ways to add a reduced body, the decisions |
 | [ancfBeam.md](ancfBeam.md) | ObjectANCFBeam inside: the kernel for 2 or 3 nodes, the deformations of the slopes, the Jacobian by nested AD, the integration rules, the stress-free reference, the tests |
 | [diagnostics.md](diagnostics.md) | exudyn.diagnostics inside: the categories, counts and records, events from threads, PyWarning and diagnostics.Warn as one path, the deprecations, the suppression, the baseline of the test runners |
@@ -68,6 +69,7 @@ How parts of Exudyn work inside: written for whoever changes them, after the use
 /docs/dev/internals/surfaces
 /docs/dev/internals/interfaceElements
 /docs/dev/internals/materials
+/docs/dev/internals/analysisPackage
 /docs/dev/internals/femPackage
 /docs/dev/internals/ancfBeam
 /docs/dev/internals/diagnostics

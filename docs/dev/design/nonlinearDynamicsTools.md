@@ -4,8 +4,8 @@ A design note, proposed 2026-11-29: what Exudyn could offer for the analysis of 
 diagrams, the continuation of equilibria and periodic solutions with their stability - by shooting and by harmonic
 balance -, and a numerical measure of chaos. Decided by the maintainer 2026-12-05 (section 6), step RG13.17 of the
 plan 1.15. The linearization about a steady motion is `mbs.ComputeLinearizedMotion` (#3811); this note builds on it
-but does not need it. The package `exudyn.analysis`, of which this is the module `nonlinear`, is designed in
-[analysisMethods.md](analysisMethods.md).
+but does not need it. The package `exudyn.analysis`, of which this is the module `nonlinear`, is described in
+[internals/analysisPackage.md](../internals/analysisPackage.md).
 
 ## 1. What exists
 

@@ -3933,6 +3933,20 @@ FEMredesign.md S1; the details are there.
 - Open: the face numbering of the pyramid follows exudyn.FEM, not checked against Abaqus C3D5 (a limitation in the
   description). The 673 results of the suite equal as strings.
 
+### RG13.18.8 — The cleanup review of exudyn.analysis (2026-12-09, #3974)
+
+- The cleanup review of RG13.18 (CODING_STYLE.md, Working principles): no dead private functions, no stale
+  remarks in the modules. Found: `_InputChannels` of analysis.linear and `_ActuatorLoads` of solver.py parsed and
+  checked the input loads with the same code - now one `_LoadChannels` in solver.py; ComputeActuatorLoads and
+  SolveKinematic accept `'name'` in the dict form, as the inputs of the linear analysis. The 678 results of the suite
+  equal as strings.
+- The design note analysisMethods.md (672 lines, the specification of every function, now in the docstrings) reduced
+  to what is open: the second version of the state space (ODE1 coordinates, base excitation, the steady motion and
+  with it the linear unbalance response), the check of the ISO 2631 tables, what is not proposed. The scope, the
+  files, the conventions, what the package reuses, how the modules work and the decisions moved to
+  docs/dev/internals/analysisPackage.md; the links of FEMredesign.md, kinematicsInverseDynamics.md and
+  nonlinearDynamicsTools.md point there. RG13.18 closed.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,
