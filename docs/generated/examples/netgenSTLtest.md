@@ -113,8 +113,8 @@ if True: #now import mesh as mechanical model to EXUDYN
         varType = exu.OutputVariableType.StressLocal
         print("ComputePostProcessingModes ... (may take a while)")
         start_time = time.time()
-        fem.ComputePostProcessingModesNGsolve(fes, material=mat,
-                                       outputVariableType=varType)
+        fem.ComputePostProcessingModes(material=mat,
+                                       outputVariableType=varType, backend='ngsolve')
         SC.visualizationSettings.contour.reduceRange=False
         SC.visualizationSettings.contour.outputVariable = varType
         SC.visualizationSettings.contour.outputVariableComponent = -1 #norm

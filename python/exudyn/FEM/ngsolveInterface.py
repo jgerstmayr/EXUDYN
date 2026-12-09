@@ -11,6 +11,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 from exudyn.misc.docmeta import docmeta
+from exudyn.misc.deprecation import Deprecated
 import exudyn as exu
 import exudyn.itemInterface as eii
 from exudyn.advancedUtilities import IsValidURealInt
@@ -616,15 +617,17 @@ class _NGsolveMixin:
                                     'outputVariableType': outputVariableType}
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    #the computations with NGsolve as functions of their own, the same as backend='ngsolve' of the FEMmodel functions
+    #the computations with NGsolve as functions of their own, deprecated wrappers of backend='ngsolve' of the FEMmodel
+    #functions, removed with FEMinterface (#3993)
+    @Deprecated('1.14.225', 2031, use="ComputeEigenmodes(nEigenModes, excludeRigidBodyModes, backend='ngsolve')",
+                name='FEMmodel.ComputeEigenmodesNGsolve')
     @docmeta(author='Johannes Gerstmayr, Joachim Schöberl')
     def ComputeEigenmodesNGsolve(self, bfM, bfK,
                                  nEigenModes,
                                  maxEigensolveIterations=40,
                                  excludeRigidBodyModes=0,
                                  verbose=False):
-        """ComputeEigenmodes(nEigenModes, excludeRigidBodyModes, backend='ngsolve'): the nEigenModes smallest
-        eigenvalues and their eigenmodes with the sparse Cholesky factorization of NGsolve
+        """DEPRECATED: calls ComputeEigenmodes(nEigenModes, excludeRigidBodyModes, backend='ngsolve'): the nEigenModes smallest eigenvalues and their eigenmodes with the sparse Cholesky factorization of NGsolve
 
         Args:
             bfM: the bilinear form of the mass matrix, as returned by ImportMeshFromNGsolve(...); not used, the mass matrix of the FEMmodel is the same
@@ -639,6 +642,8 @@ class _NGsolveMixin:
         """
         self.ComputeEigenmodes(nEigenModes, excludeRigidBodyModes=excludeRigidBodyModes, backend='ngsolve', verbose=verbose)
 
+    @Deprecated('1.14.225', 2031, use="ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, backend='ngsolve')",
+                name='FEMmodel.ComputeHurtyCraigBamptonModesNGsolve')
     @docmeta(author='Johannes Gerstmayr, Joachim Schöberl')
     def ComputeHurtyCraigBamptonModesNGsolve(self,
                                       bfM, bfK,
@@ -646,9 +651,9 @@ class _NGsolveMixin:
                                       nEigenModes,
                                       maxEigensolveIterations=40,
                                       verbose=False):
-        """ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, computationMode=HCBstaticModeSelection.RBE2,
-        backend='ngsolve'): the Hurty-Craig-Bampton modes of rigid interfaces with the sparse Cholesky factorization of
-        NGsolve; see ComputeHurtyCraigBamptonModes for the other interface types with NGsolve
+        """DEPRECATED: calls ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, backend='ngsolve') with
+        computationMode=HCBstaticModeSelection.RBE2: the Hurty-Craig-Bampton modes of rigid interfaces with the
+        sparse Cholesky factorization of NGsolve; ComputeHurtyCraigBamptonModes takes the other interface types as well
 
         Args:
             bfM: the bilinear form of the mass matrix, as returned by ImportMeshFromNGsolve(...); not used, the mass matrix of the FEMmodel is the same
@@ -665,12 +670,15 @@ class _NGsolveMixin:
         self.ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, computationMode=HCBstaticModeSelection.RBE2,
                                            verbose=verbose, backend='ngsolve')
 
+    @Deprecated('1.14.225', 2031, use="ComputePostProcessingModes(material, outputVariableType, backend='ngsolve')",
+                name='FEMmodel.ComputePostProcessingModesNGsolve')
     @docmeta(author='Johannes Gerstmayr, Joachim Schöberl')
     def ComputePostProcessingModesNGsolve(self, fes, material = 0,
                                           outputVariableType = 'OutputVariableType.StressLocal',
                                           verbose = False):
-        """ComputePostProcessingModes(material, outputVariableType, backend='ngsolve') with the finite element space of
-        ImportMeshFromNGsolve given: the stress or strain modes of modeBasis, set into the nodal space of fes by NGsolve
+        """DEPRECATED: ComputePostProcessingModes(material, outputVariableType, backend='ngsolve') with the finite element
+        space fes given (the backend takes the one stored by ImportMeshFromNGsolve): the stress or strain modes of modeBasis, set into the nodal
+        space of fes by NGsolve
 
         Args:
             fes: finite element space as returned by ImportMeshFromNGsolve(...)

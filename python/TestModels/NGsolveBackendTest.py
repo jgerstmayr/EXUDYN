@@ -7,7 +7,8 @@
 #           come from ComputeMassAndStiffnessMatrices, agree to the accuracy of the eigensolver; on a mesh of two
 #           materials imported from NGsolve, the stress modes of NGsolve agree with those of the C++ code, the
 #           eigenfrequencies of the matrices of NGsolve with those of ComputeMassAndStiffnessMatrices on the same
-#           elements, and the ...NGsolve functions give the results of the backend. A wrong backend and a mesh that
+#           elements, and the deprecated ...NGsolve functions still give the results of the backend, each use counted
+#           in exu.diagnostics.deprecation. A wrong backend and a mesh that
 #           NGsolve did not make raise a ValueError. The result is the sum of the first four elastic eigenfrequencies
 #           of the block mesh in kHz plus the number of failed checks.
 #
@@ -18,6 +19,7 @@
 #
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#uses deprecated names on purpose: it tests that the deprecated ...NGsolve functions still work
 import exudyn as exu
 from exudyn.itemInterface import MaterialSolidBasic
 from exudyn.FEM import FEMmodel, HCBstaticModeSelection
@@ -103,10 +105,21 @@ for backend in ['native', 'ngsolve']:
     stress[backend] = femNG.postProcessingModes['matrix']
 Check(RelativeDifference(stress['ngsolve'], stress['native']) < 1e-12, 'the stress modes of both backends')
 
+#the deprecated ...NGsolve functions: the backend, each use counted
+def Uses(name):
+    return exu.diagnostics.deprecation.counts.get('library.FEMmodel.' + name, 0)
+deprecatedNames = ['ComputeEigenmodesNGsolve', 'ComputeHurtyCraigBamptonModesNGsolve', 'ComputePostProcessingModesNGsolve']
+used = [Uses(name) for name in deprecatedNames]
+facesNG = [femNG.GetNodesInPlane([0, 0, 0], [1, 0, 0]), femNG.GetNodesInPlane([1.6, 0, 0], [1, 0, 0])]
+femNG.ComputeHurtyCraigBamptonModes(facesNG, nEigenModes=2, backend='ngsolve')
+modesHCB = femNG.modeBasis['matrix']
+femNG.ComputeHurtyCraigBamptonModesNGsolve(bfM, bfK, facesNG, nEigenModes=2)
+Check(RelativeDifference(femNG.modeBasis['matrix'], modesHCB) < 1e-11, 'ComputeHurtyCraigBamptonModesNGsolve is the backend')
 femNG.ComputeEigenmodesNGsolve(bfM, bfK, nEigenModes=4, excludeRigidBodyModes=6)
 Check(RelativeDifference(femNG.GetEigenFrequenciesHz(), frequenciesNG) < 1e-11, 'ComputeEigenmodesNGsolve is the backend')
 femNG.ComputePostProcessingModesNGsolve(fes, material={'steel': steel, 'aluminium': aluminium})
 Check(RelativeDifference(femNG.postProcessingModes['matrix'], stress['ngsolve']) < 1e-11, 'ComputePostProcessingModesNGsolve is the backend')
+Check([Uses(name) for name in deprecatedNames] == [n + 1 for n in used], 'each use of the ...NGsolve functions is counted')
 
 #the same elements with the matrices of ComputeMassAndStiffnessMatrices, from the materials stored by the import
 femKernel = FEMmodel()

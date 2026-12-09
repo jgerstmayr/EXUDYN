@@ -2,10 +2,14 @@
   "number": 3993,
   "title": "The ...NGsolve functions of FEMmodel and the argument excludeRigidBodyMotion deprecated",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "LOW",
   "description": "ComputeEigenmodesNGsolve, ComputeHurtyCraigBamptonModesNGsolve and ComputePostProcessingModesNGsolve forward to backend='ngsolve' of the common functions and are deprecated, kept as wrappers of FEMinterface as the FEM redesign decided; the examples use the backend, one test keeps the old calls; excludeRigidBodyMotion of ComputeHurtyCraigBamptonModes is deprecated in favour of frame (HCBframe).",
   "dateRaised": "2026-12-09",
-  "deadline": "2027-06-07"
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 21:54",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ComputeEigenmodesNGsolve, ComputeHurtyCraigBamptonModesNGsolve and ComputePostProcessingModesNGsolve are deprecated (removed in 2031): use backend='ngsolve' of ComputeEigenmodes, ComputeHurtyCraigBamptonModes and ComputePostProcessingModes; excludeRigidBodyMotion is deprecated in favour of frame=HCBframe.firstInterface or HCBframe.none.",
+  "resolvedInVersion": "1.14.225"
 }

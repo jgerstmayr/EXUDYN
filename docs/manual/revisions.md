@@ -195,6 +195,14 @@ The development versions after 1.14.6, which lead to 1.15.
   `GetNodesInBox`, `ComputeEigenModesWithBoundaryNodes` is `ComputeEigenmodesWithBoundaryNodes`. `FEMinterface` is
   deprecated (removed in 2031): it keeps the earlier names and arguments and warns once, at `FEMinterface()`;
   `exudev scripts` reports it.
+- **The `...NGsolve` computations of the FEMmodel and `excludeRigidBodyMotion` are deprecated** (#3993, removed in
+  2031, with `FEMinterface`): `ComputeEigenmodesNGsolve(bfM, bfK, nEigenModes, ...)`,
+  `ComputeHurtyCraigBamptonModesNGsolve(bfM, bfK, interfaces, nEigenModes)` and
+  `ComputePostProcessingModesNGsolve(fes, material, ...)` are `ComputeEigenmodes(nEigenModes, ..., backend='ngsolve')`,
+  `ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, backend='ngsolve')` and
+  `ComputePostProcessingModes(material, ..., backend='ngsolve')`, which they call; `excludeRigidBodyMotion=True` of
+  `ComputeHurtyCraigBamptonModes` is `frame=HCBframe.firstInterface` (the default), `False` is `frame=HCBframe.none`.
+  They warn and are counted in `exudyn.diagnostics.deprecation`; the examples use the new calls.
 
 ### What is new to use
 
@@ -356,8 +364,8 @@ The development versions after 1.14.6, which lead to 1.15.
 - **The frame of Hurty-Craig-Bampton modes** (#3971): `frame` of `FEMmodel.ComputeHurtyCraigBamptonModes`, a
   `HCBframe` or its name, chooses the frame of the reduced body: `firstInterface` (the default) attached to the first
   interface, `meanAxis` the same modes without their rigid body part, which fulfill the mean-axis conditions and give
-  the same linear results, or `none` with the rigid body motion in the modes. `excludeRigidBodyMotion` is the alias
-  of `firstInterface` (True) and `none` (False); results of existing models are unchanged.
+  the same linear results, or `none` with the rigid body motion in the modes. `excludeRigidBodyMotion`, deprecated,
+  gives `firstInterface` (True) and `none` (False); results of existing models are unchanged.
 - **Campbell diagram of a FEMmodel** (#3941, #3942): `FEMmodel.ComputeCampbellDiagram` computes through
   `exudyn.analysis.ComputeCampbellDiagramFromMatrices` (also with whirl, damping ratios and mode tracking, for any
   matrices M, K, G) and takes `trackModes`; it gives one frequency per eigenvalue pair without the zero ones of rigid

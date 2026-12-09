@@ -123,11 +123,10 @@ if True:
     [boundaryNodesList, boundaryWeightsList] = femInterface.GetBoundaryNodeSetsAsLists()
     femInterface.ComputeHurtyCraigBamptonModes(interfaces=[femInterface.GetInterface(nodes, weights) for (nodes, weights) in zip(boundaryNodesList, boundaryWeightsList)],
                                                nEigenModes=8,
-                                               excludeRigidBodyMotion=True,
                                                computationMode=HCBstaticModeSelection.RBE2)
     
     print('eigenfrequencies frame (Hz):\n',np.round(femInterface.GetEigenFrequenciesHz(),2),sep='')
-    femInterface.ComputePostProcessingModesNGsolve(fes, materialAlu)
+    femInterface.ComputePostProcessingModes(materialAlu, backend='ngsolve')
     
     
     createFFRFObjectDict0 = mbs.CreateFFRFReducedOrderObject(name='frame',
@@ -228,10 +227,9 @@ print('nNodesC=', femInterfaceC.NumberOfNodes())
 [boundaryNodesListC, boundaryWeightsListC] = femInterfaceC.GetBoundaryNodeSetsAsLists()
 femInterfaceC.ComputeHurtyCraigBamptonModes(interfaces=[femInterfaceC.GetInterface(nodes, weights) for (nodes, weights) in zip(boundaryNodesListC, boundaryWeightsListC)],
                                             nEigenModes=8,
-                                            excludeRigidBodyMotion=True,
                                             computationMode=HCBstaticModeSelection.RBE2)
 
-femInterfaceC.ComputePostProcessingModesNGsolve(fes, materialAlu)
+femInterfaceC.ComputePostProcessingModes(materialAlu, backend='ngsolve')
 
 print('eigenfrequencies carrier (Hz):\n',np.round(femInterfaceC.GetEigenFrequenciesHz(),2),sep='')
 

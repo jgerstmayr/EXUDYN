@@ -156,7 +156,7 @@ if True:
     fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryNodesList, #use boundaryNodesList[:-1] to exclude boundary of arm tip surface!
                                   nEigenModes=nModes, 
                                   useSparseSolver=True,
-                                  excludeRigidBodyMotion=False, #for modal analysis, we must set this to False
+                                  frame=HCBframe.none, #the rigid body motion in the modes, for the modal analysis
                                   computationMode = HCBstaticModeSelection.RBE2)
     print("HCB modes needed %.3f seconds" % (time.time() - start_time))
     
@@ -177,9 +177,9 @@ if True:
         #varType = exu.OutputVariableType.StrainLocal
         print("ComputePostProcessingModes ... (may take a while)")
         start_time = time.time()
-        if True: #faster with ngsolve; requires fes
-            fem.ComputePostProcessingModesNGsolve(fes, material=mat,
-                                           outputVariableType=varType)
+        if True: #with NGsolve, which needs the mesh of ImportMeshFromNGsolve; backend='native' (the default) is faster
+            fem.ComputePostProcessingModes(material=mat,
+                                           outputVariableType=varType, backend='ngsolve')
         else:
             fem.ComputePostProcessingModes(material=mat, 
                                             outputVariableType=varType)

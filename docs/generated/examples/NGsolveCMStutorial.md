@@ -141,8 +141,8 @@ if True: #now import mesh as mechanical model to EXUDYN
         exu.Print("compute eigen modes... ")
         start_time = time.time()
         
-        if False: #faster but not so accurate
-            fem.ComputeEigenmodesNGsolve(bfM, bfK, nModes, excludeRigidBodyModes = 6)
+        if False: #with NGsolve, faster for large meshes
+            fem.ComputeEigenmodes(nModes, excludeRigidBodyModes = 6, backend='ngsolve')
         else:
             fem.ComputeEigenmodes(nModes, excludeRigidBodyModes = 6, useSparseSolver = True)
         exu.Print("eigen modes computation needed %.3f seconds" % (time.time() - start_time))
@@ -174,9 +174,9 @@ if True: #now import mesh as mechanical model to EXUDYN
         exu.Print("ComputePostProcessingModes ... (may take a while)")
         start_time = time.time()
         #without NGsolve:
-        if True: #faster with ngsolve
-            fem.ComputePostProcessingModesNGsolve(fes, material=mat,
-                                           outputVariableType=varType)
+        if True: #with NGsolve; backend='native' (the default) is faster
+            fem.ComputePostProcessingModes(material=mat,
+                                           outputVariableType=varType, backend='ngsolve')
         else:
             fem.ComputePostProcessingModes(material=mat, 
                                             outputVariableType=varType)

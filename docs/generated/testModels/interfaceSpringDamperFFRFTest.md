@@ -28,7 +28,7 @@ You can view and download this file on Github: [interfaceSpringDamperFFRFTest.py
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection, HCBframe
 from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 from exudyn import cMath
@@ -127,7 +127,7 @@ def Reduced(moment, cut, mode=HCBstaticModeSelection.FlexibleIE, dynamic=False):
         fem = CProfile(L, cells)
         Clamped(fem)
         end = fem.GetNodesInPlane([L, 0, 0], [1, 0, 0])
-        fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(end, fem.GetNodeWeightsFromSurfaceAreas(end))], nEigenModes, computationMode=mode, excludeRigidBodyMotion=False, interfaceFields=interfaceFields)
+        fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(end, fem.GetNodeWeightsFromSurfaceAreas(end))], nEigenModes, computationMode=mode, frame=HCBframe.none, interfaceFields=interfaceFields)
         body = ObjectFFRFreducedOrderInterface(fem).AddObjectFFRFreducedOrder(mbs)
         FixFrame(mbs, body)
         (femEnd, bodyEnd) = (fem, body)
@@ -135,7 +135,7 @@ def Reduced(moment, cut, mode=HCBstaticModeSelection.FlexibleIE, dynamic=False):
         femA = CProfile(L/2, cells//2)
         Clamped(femA)
         cutA = femA.GetNodesInPlane([L/2, 0, 0], [1, 0, 0])
-        femA.ComputeHurtyCraigBamptonModes([femA.GetInterface(cutA, femA.GetNodeWeightsFromSurfaceAreas(cutA))], nEigenModes, computationMode=mode, excludeRigidBodyMotion=False, interfaceFields=interfaceFields)
+        femA.ComputeHurtyCraigBamptonModes([femA.GetInterface(cutA, femA.GetNodeWeightsFromSurfaceAreas(cutA))], nEigenModes, computationMode=mode, frame=HCBframe.none, interfaceFields=interfaceFields)
         bodyA = ObjectFFRFreducedOrderInterface(femA).AddObjectFFRFreducedOrder(mbs)
         FixFrame(mbs, bodyA)
         femB = CProfile(L/2, cells//2, x0=L/2)
@@ -177,7 +177,7 @@ def ReducedAndSolid(moment):
     femA = CProfile(L/2, cells//2)
     Clamped(femA)
     cutA = femA.GetNodesInPlane([L/2, 0, 0], [1, 0, 0])
-    femA.ComputeHurtyCraigBamptonModes([femA.GetInterface(cutA, femA.GetNodeWeightsFromSurfaceAreas(cutA))], nEigenModes, computationMode=HCBstaticModeSelection.FlexibleIE, excludeRigidBodyMotion=False, interfaceFields=fields)
+    femA.ComputeHurtyCraigBamptonModes([femA.GetInterface(cutA, femA.GetNodeWeightsFromSurfaceAreas(cutA))], nEigenModes, computationMode=HCBstaticModeSelection.FlexibleIE, frame=HCBframe.none, interfaceFields=fields)
     bodyA = ObjectFFRFreducedOrderInterface(femA).AddObjectFFRFreducedOrder(mbs)
     FixFrame(mbs, bodyA)
     femB = CProfile(L/2, cells//2, x0=L/2)

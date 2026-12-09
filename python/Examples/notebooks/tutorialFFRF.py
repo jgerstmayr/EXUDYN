@@ -75,7 +75,7 @@ print("HCB modes needed %.3f seconds" % (time.time() - start_time))
 # Stress modes for the postprocessing - not needed for the simulation, but they show the stresses:
 mat = KirchhoffMaterial(Emodulus, nu, rho)
 varType = exu.OutputVariableType.StressLocal
-fem.ComputePostProcessingModesNGsolve(fes, material=mat, outputVariableType=varType)
+fem.ComputePostProcessingModes(material=mat, outputVariableType=varType, backend='ngsolve')
 SC.visualizationSettings.contour.reduceRange = False
 SC.visualizationSettings.contour.outputVariable = varType
 SC.visualizationSettings.contour.outputVariableComponent = 0  # x-component

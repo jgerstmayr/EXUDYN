@@ -164,8 +164,8 @@ if True:
     # varType = exu.OutputVariableType.StrainLocal
     print("ComputePostProcessingModes ... (may take a while)")
     start_time = time.time()
-    fem.ComputePostProcessingModesNGsolve(fes, material=mat,
-                                   outputVariableType=varType)
+    fem.ComputePostProcessingModes(material=mat,
+                                   outputVariableType=varType, backend='ngsolve')
     print("   ... needed %.3f seconds" % (time.time() - start_time))
     SC.visualizationSettings.contour.reduceRange=True
     SC.visualizationSettings.contour.outputVariable = varType

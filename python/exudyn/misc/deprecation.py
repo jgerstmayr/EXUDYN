@@ -40,14 +40,16 @@ class Deprecated:
     """decorator of a deprecated function or class of the library: @Deprecated('1.11.0', 2029, use='mbs.CreateRigidBody');
     each call - for a class: each object created - reports the use, the function or class itself is unchanged, so that a
     deprecated class stays a class (isinstance, subclasses); its docstring starts with DEPRECATED, which
-    tools/checkDeprecations.py checks"""
-    def __init__(self, since, expires, use=''):
+    tools/checkDeprecations.py checks; name is the name it is reported under (default: the module and the qualified
+    name), e.g. 'FEMmodel.ComputeEigenmodesNGsolve' for a method of a mixin of FEMmodel"""
+    def __init__(self, since, expires, use='', name=None):
         self.since = since
         self.expires = expires
         self.use = use
+        self.name = name
 
     def __call__(self, function):
-        name = _LibraryName(function.__module__, function.__qualname__)
+        name = self.name if self.name is not None else _LibraryName(function.__module__, function.__qualname__)
         message = _Message(name, self.since, self.expires, self.use)
 
         if isinstance(function, type): #a class: its constructor reports, also for an object of a subclass

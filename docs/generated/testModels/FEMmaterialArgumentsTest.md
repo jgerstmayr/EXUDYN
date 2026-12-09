@@ -10,8 +10,8 @@ You can view and download this file on Github: [FEMmaterialArgumentsTest.py](htt
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  The material arguments of exudyn.FEM: ImportMeshFromNGsolve, ComputePostProcessingModes,
-#           ComputePostProcessingModesNGsolve and CreateNonlinearFEMObjectGenericODE2NGsolve take a material item, its
+# Details:  The material arguments of exudyn.FEM: ImportMeshFromNGsolve, ComputePostProcessingModes (also with
+#           backend='ngsolve') and CreateNonlinearFEMObjectGenericODE2NGsolve take a material item, its
 #           dict or, for the regions of an NGsolve mesh, {name: material}, with the same results as the old arguments
 #           (density, youngsModulus, poissonsRatio, materials, KirchhoffMaterial); a material that is not linear elastic
 #           and two ways at once raise a ValueError. The eigenfrequencies of the NGsolve mesh are checked against those of
@@ -107,10 +107,10 @@ fem.ComputePostProcessingModes(material=MaterialSolidBasic(**steel))
 Check(Equal(fem.postProcessingModes['matrix'], modesOld), 'ComputePostProcessingModes with a material item')
 
 fem2.ComputeEigenmodes(4, excludeRigidBodyModes=6, useSparseSolver=False)
-fem2.ComputePostProcessingModesNGsolve(fes2, material=KirchhoffMaterial(materials={'steel': steel, 'aluminium': aluminium}, fes=fes2))
+fem2.ComputePostProcessingModes(material=KirchhoffMaterial(materials={'steel': steel, 'aluminium': aluminium}, fes=fes2), backend='ngsolve')
 modesOld = fem2.postProcessingModes['matrix']
-fem2.ComputePostProcessingModesNGsolve(fes2, material={'steel': MaterialSolidBasic(**steel), 'aluminium': MaterialSolidBasic(**aluminium)})
-Check(Equal(fem2.postProcessingModes['matrix'], modesOld), 'ComputePostProcessingModesNGsolve with a material per region')
+fem2.ComputePostProcessingModes(material={'steel': MaterialSolidBasic(**steel), 'aluminium': MaterialSolidBasic(**aluminium)}, backend='ngsolve')
+Check(Equal(fem2.postProcessingModes['matrix'], modesOld), "ComputePostProcessingModes(backend='ngsolve') with a material per region")
 
 #the nonlinear NGsolve object: a material number of mbs against the old arguments
 def LinearizedStiffness(**arguments):

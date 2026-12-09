@@ -124,8 +124,8 @@ if __name__ == '__main__': #needed to use multiprocessing for mode computation
                                        )
     else:
         #with ngsolve, only works for netgen-meshes!
-        fem.ComputePostProcessingModesNGsolve(fes, material=mat,
-                                              outputVariableType=varType)
+        fem.ComputePostProcessingModes(material=mat,
+                                              outputVariableType=varType, backend='ngsolve')
 
     print("--- %s seconds ---" % (time.time() - start_time))
     

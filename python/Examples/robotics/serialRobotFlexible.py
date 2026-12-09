@@ -173,10 +173,7 @@ for i in range(nFlexBodies):
         print("ComputePostProcessingModes ... (may take a while)")
         start_time = time.time()
         
-        #without NGsolve, but only for linear elements
-        # fem.ComputePostProcessingModes(material=mat, 
-        #                                outputVariableType=varType)
-        fem.ComputePostProcessingModesNGsolve(fes, material=mat, 
+        fem.ComputePostProcessingModes(material=mat, 
                                        outputVariableType=varType)
 
         print("   ... needed %.3f seconds" % (time.time() - start_time))

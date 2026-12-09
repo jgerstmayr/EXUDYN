@@ -416,8 +416,8 @@ if True:
         print("\ncrank eigen analysis time=", stopCrank-startCrank)
     else:
         start_time = time.time()
-        femCrank.ComputeEigenmodesNGsolve(bfM, bfK, nEigenModes=nModes, 
-                                          excludeRigidBodyModes=excludeRigidBodyModes,  maxEigensolveIterations=20)
+        femCrank.ComputeEigenmodes(nEigenModes=nModes, 
+                                          excludeRigidBodyModes=excludeRigidBodyModes, backend='ngsolve')
         print("NGsolve mode computation needed %.3f seconds" % (time.time() - start_time))
     
     totalFEcoordinates+=femCrank.NumberOfCoordinates()
@@ -433,8 +433,8 @@ if True:
         print("ComputePostProcessingModes femCrank ... ")
         start_time = time.time()
         varType = exu.OutputVariableType.StressLocal
-        femCrank.ComputePostProcessingModesNGsolve(fes, material=mat, 
-                                       outputVariableType=varType)
+        femCrank.ComputePostProcessingModes(material=mat, 
+                                       outputVariableType=varType, backend='ngsolve')
         print("--- %s seconds ---" % (time.time() - start_time))
     
     SC.visualizationSettings.contour.outputVariable = varType
@@ -487,7 +487,7 @@ if True:
     if not eigenModesNGsolve:
         femConrod.ComputeEigenmodes(nModes, excludeRigidBodyModes = excludeRigidBodyModes, useSparseSolver = True)
     else:
-        femConrod.ComputeEigenmodesNGsolve(bfM, bfK, nEigenModes=nModes, excludeRigidBodyModes=excludeRigidBodyModes)
+        femConrod.ComputeEigenmodes(nEigenModes=nModes, excludeRigidBodyModes=excludeRigidBodyModes, backend='ngsolve')
 
     totalFEcoordinates+=femConrod.NumberOfCoordinates()
     if verbose: print("eigen freq. conrod=", femConrod.GetEigenFrequenciesHz()[0:nModes])
@@ -495,8 +495,8 @@ if True:
     if showStresses:
         print("ComputePostProcessingModes femConrod ... ")
         start_time = time.time()
-        femConrod.ComputePostProcessingModesNGsolve(fes, material=mat, 
-                                       outputVariableType=varType)
+        femConrod.ComputePostProcessingModes(material=mat, 
+                                       outputVariableType=varType, backend='ngsolve')
         print("--- %s seconds ---" % (time.time() - start_time))
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -511,7 +511,7 @@ if True:
     if not eigenModesNGsolve:
         femPiston.ComputeEigenmodes(nModes, excludeRigidBodyModes = excludeRigidBodyModes, useSparseSolver = True)
     else:
-        femPiston.ComputeEigenmodesNGsolve(bfM, bfK, nEigenModes=nModes, excludeRigidBodyModes=excludeRigidBodyModes)
+        femPiston.ComputeEigenmodes(nEigenModes=nModes, excludeRigidBodyModes=excludeRigidBodyModes, backend='ngsolve')
 
     totalFEcoordinates+=femPiston.NumberOfCoordinates()
     if verbose: print("eigen freq. Piston=", femPiston.GetEigenFrequenciesHz()[0:nModes])
@@ -519,8 +519,8 @@ if True:
     if showStresses:
         print("ComputePostProcessingModes femPiston ... ")
         start_time = time.time()
-        femPiston.ComputePostProcessingModesNGsolve(fes, material=mat, 
-                                       outputVariableType=varType)
+        femPiston.ComputePostProcessingModes(material=mat, 
+                                       outputVariableType=varType, backend='ngsolve')
         print("--- %s seconds ---" % (time.time() - start_time))
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

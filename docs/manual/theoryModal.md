@@ -814,9 +814,8 @@ Which deformations the modes leave out defines the reference frame of the body, 
 `ObjectFFRF`, an `ObjectConnectorCoordinateVector` constrains the coordinates of the mesh to a Tisserand frame.
 
 - **The frame attached to an interface**: `frame=HCBframe.firstInterface` of `ComputeHurtyCraigBamptonModes`, the
-  default (and `excludeRigidBodyMotion=True`), leaves out the rigid motion of the first interface, which then moves
-  with the frame. `frame=HCBframe.none` (and `excludeRigidBodyMotion=False`) keeps it, with the rigid body motion in
-  the modes.
+  default, leaves out the rigid motion of the first interface, which then moves with the frame. `frame=HCBframe.none`
+  keeps it, with the rigid body motion in the modes.
 - **The mean-axis frame**: modes $\tPsi$ that are mass-orthogonal to the six rigid body motions $\boldsymbol{\Phi}_r$,
   the linearized Tisserand (Buckens) conditions
 

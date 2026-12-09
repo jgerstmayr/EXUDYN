@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 223 | 1.14.224 |
+| 1.14 | Parker | 224 | 1.14.225 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.225** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The ...NGsolve functions of FEMmodel and the argument excludeRigidBodyMotion deprecated (#3993)
+  - description: ComputeEigenmodesNGsolve, ComputeHurtyCraigBamptonModesNGsolve and ComputePostProcessingModesNGsolve forward to backend='ngsolve' of the common functions and are deprecated, kept as wrappers of FEMinterface as the FEM redesign decided; the examples use the backend, one test keeps the old calls; excludeRigidBodyMotion of ComputeHurtyCraigBamptonModes is deprecated in favour of frame (HCBframe).
+  - **notes:** ComputeEigenmodesNGsolve, ComputeHurtyCraigBamptonModesNGsolve and ComputePostProcessingModesNGsolve are deprecated (removed in 2031): use backend='ngsolve' of ComputeEigenmodes, ComputeHurtyCraigBamptonModes and ComputePostProcessingModes; excludeRigidBodyMotion is deprecated in favour of frame=HCBframe.firstInterface or HCBframe.none.
+  - date resolved: **2026-12-09 21:54**, date raised: 2026-12-09
 - **1.14.224** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Warning for Hex20 elements with reduced integration in a row one element thick in two directions (#3992)
   - description: ObjectSolidElement Hex20 with the reduced 2x2x2 rule (C3D20R, the default as Abaqus recommends) has spurious zero-energy modes as a single element and in a row of elements that is one element thick in two directions, e.g. a beam modelled by one layer; the FEM functions that create the elements detect such elements and warn, naming enforceFullIntegration=True.
   - **notes:** CreateSolidFEM and FEMmodel.ComputeMassAndStiffnessMatrices warn about Hex20 elements with the default reduced rule that form a single element or a row one element thick in two directions, where the rule has spurious zero-energy modes, and recommend enforceFullIntegration=True.

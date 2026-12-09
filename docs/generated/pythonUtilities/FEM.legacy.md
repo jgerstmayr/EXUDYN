@@ -85,15 +85,15 @@ functions are those of FEMmodel. The file is removed with the class.
 
 [`ComputeEigenmodesNGsolve(self, bfM, bfK, nModes, maxEigensolveIterations = 40, excludeRigidBodyModes = 0, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/legacy.py#L97)
 
-- **class function description**: FEMmodel.ComputeEigenmodesNGsolve with nModes in place of nEigenModes
+- **class function description**: FEMmodel.ComputeEigenmodes(nModes, excludeRigidBodyModes, backend='ngsolve'); bfM, bfK and maxEigensolveIterations are not used
 
 
 (sec-fem-feminterface(femmodel)-computehurtycraigbamptonmodesngsolve)=
 ### Class function: ComputeHurtyCraigBamptonModesNGsolve
 
-[`ComputeHurtyCraigBamptonModesNGsolve(self, bfM, bfK, boundaryNodesList, nEigenModes, maxEigensolveIterations = 40, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/legacy.py#L102)
+[`ComputeHurtyCraigBamptonModesNGsolve(self, bfM, bfK, boundaryNodesList, nEigenModes, maxEigensolveIterations = 40, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/legacy.py#L103)
 
-- **class function description**: FEMmodel.ComputeHurtyCraigBamptonModesNGsolve with the node lists boundaryNodesList in place of interfaces
+- **class function description**: FEMmodel.ComputeHurtyCraigBamptonModes(boundaryNodesList, nEigenModes, backend='ngsolve') with rigid (RBE2) interfaces, the node lists boundaryNodesList; bfM, bfK and maxEigensolveIterations are not used
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femInterfaceLegacyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femInterfaceLegacyTest.py) (TM)

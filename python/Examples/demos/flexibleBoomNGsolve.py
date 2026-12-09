@@ -74,7 +74,7 @@ fem.ComputeHurtyCraigBamptonModes(interfaces=[boreNodes['root'], boreNodes['tip'
                                   useSparseSolver=True, computationMode=HCBstaticModeSelection.RBE2)
 exu.Print('the boom: %d nodes, %d modes; the first eigenfrequencies with the bores fixed (Hz):' % (fem.NumberOfNodes(), fem.modeBasis['matrix'].shape[1]),
           np.round(fem.GetEigenFrequenciesHz()[:3], 1))
-fem.ComputePostProcessingModesNGsolve(fes, material=aluminium, outputVariableType=exu.OutputVariableType.StressLocal)
+fem.ComputePostProcessingModes(material=aluminium, outputVariableType=exu.OutputVariableType.StressLocal, backend='ngsolve')
 
 #the boom on its pivot at the origin, at the angle tilt0 about -y (negative: the tip down)
 tilt0 = -0.15

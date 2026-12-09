@@ -29,7 +29,7 @@ You can view and download this file on Github: [interfaceElementsTorsionTest.py]
 
 import exudyn as exu
 from exudyn.itemInterface import MaterialSolidBasic
-from exudyn.FEM import FEMmodel, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, HCBstaticModeSelection, HCBframe
 import numpy as np
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
@@ -101,9 +101,9 @@ def TwistRatio(mode, fields):
     """the twist of the two reduced bodies, tied at the cut by the amplitudes of their interfaces"""
     interfaceElement = mode in (HCBstaticModeSelection.FlexibleIE, HCBstaticModeSelection.PolynomialIE)
     femA.ComputeHurtyCraigBamptonModes([femA.GetInterface(nodes, weights) for (nodes, weights) in zip([cutA], weightsA)], 0, computationMode=mode,
-                                       excludeRigidBodyMotion=False, interfaceFields=fields)
+                                       frame=HCBframe.none, interfaceFields=fields)
     femB.ComputeHurtyCraigBamptonModes([femB.GetInterface(nodes, weights) for (nodes, weights) in zip([cutB, endB], weightsB)], 0, computationMode=mode,
-                                       excludeRigidBodyMotion=False, interfaceFields=fields)
+                                       frame=HCBframe.none, interfaceFields=fields)
     (PhiA, PhiB) = (femA.modeBasis['matrix'], femB.modeBasis['matrix'])
     (iA, iB) = (femA.interfaces[0], femB.interfaces[0]) if interfaceElement else (femA.GetInterface(cutA, weightsA[0]),
                                                                                     femB.GetInterface(cutB, weightsB[0]))

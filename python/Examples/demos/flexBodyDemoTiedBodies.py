@@ -21,7 +21,7 @@
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
-from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection, HCBframe
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath
 import numpy as np
@@ -87,7 +87,7 @@ def Reduced(x0, interfaces, color):
         fem.stiffnessMatrix = fem.stiffnessMatrix + sparse.diags(springs)
     faces = [Face(fem, x) for x in interfaces]
     fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(f, fem.GetNodeWeightsFromSurfaceAreas(f)) for f in faces], nEigenModes, computationMode=FlexibleIE, interfaceFields=fields,
-                                      excludeRigidBodyMotion=(x0 != 0))
+                                      frame=HCBframe.firstInterface if x0 != 0 else HCBframe.none)
     fem.ComputePostProcessingModes(aluminium)
     body = ObjectFFRFreducedOrderInterface(fem).AddObjectFFRFreducedOrder(mbs, positionRef=[0, 0, z0], gravity=g, color=color)
     return (body, fem)

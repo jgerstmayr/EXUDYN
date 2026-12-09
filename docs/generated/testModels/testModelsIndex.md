@@ -166,7 +166,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`femEmbeddedPointTest.py <femEmbeddedPointTest>` | FEMmodel.GetEmbeddedPoint: a point inside a mesh as MarkerSuperElementPosition, with the nodes of the tetrahedron that ... |
 | {doc}`femEmbeddedPointTypesTest.py <femEmbeddedPointTypesTest>` | FEMmodel.GetEmbeddedPoint for every element type: (1) blocks of Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 ... |
 | {doc}`femInterfaceLegacyTest.py <femInterfaceLegacyTest>` | The deprecated exudyn.FEM.FEMinterface, the subclass of FEMmodel with the earlier names and arguments, gives the ... |
-| {doc}`FEMmaterialArgumentsTest.py <FEMmaterialArgumentsTest>` | The material arguments of exudyn.FEM: ImportMeshFromNGsolve, ComputePostProcessingModes, ... |
+| {doc}`FEMmaterialArgumentsTest.py <FEMmaterialArgumentsTest>` | The material arguments of exudyn.FEM: ImportMeshFromNGsolve, ComputePostProcessingModes (also with backend='ngsolve') ... |
 | {doc}`femMergeMeshesTest.py <femMergeMeshesTest>` | FEMmodel.Merge and MergeCoincidentNodes: two blocks of CreateBlockMesh (2 cells of 6 Tet4 each), meshed separately with ... |
 | {doc}`femMeshGeneratorsTest.py <femMeshGeneratorsTest>` | The meshes of FEM/meshGenerators.py placed by a homogeneous transformation: (1) CreateBlockMesh of Tet4 and Tet10 with ... |
 | {doc}`femModalToolsTest.py <femModalToolsTest>` | The modal tools of the FEMmodel on a clamped beam of Tet4: (1) ComputeModalMasses with the rigid-body directions of ... |

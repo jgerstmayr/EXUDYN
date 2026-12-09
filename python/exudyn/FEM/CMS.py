@@ -1442,7 +1442,7 @@ class _CMSMixin:
             nEigenModes: number of eigen modes in addition to static modes (may be zero for RBE2/RBE3 computationMode); eigen modes are computed for the case where all rigid body motions at boundaries are fixed; only smallest nEigenModes absolute eigenvalues are considered
             useSparseSolver: for more than approx.~500 nodes, it is recommended to use the sparse solver; dense mode not available for RBE3 and for the ties of TieSurfaces, which join the constraints of interfaces of different types (with RBE2, RBE3, FlexibleIE or PolynomialIE)
             computationMode: see class HCBstaticModeSelection for available modes; select RBE2 / RBE3 as standard, which is both efficient and accurate and which uses rigid-body-interfaces (6 independent modes) per boundary; RBE3 and FlexibleIE solve one sparse saddle-point system of the stiffness matrix and the constraint rows of the interfaces, whose factorization serves the static modes and the eigenmodes; the type of the interfaces without a 'type' of their own; with interfaces of different types, the nodes of the RBE2 and PolynomialIE interfaces are prescribed (by their rigid motion and fields in their static modes, fixed in all other modes) and the RBE3 and FlexibleIE interfaces are constraints on the other coordinates, in one sparse saddle-point system
-            excludeRigidBodyMotion: the alias of frame: True for HCBframe.firstInterface, False for HCBframe.none; None: given by frame
+            excludeRigidBodyMotion: True is frame=HCBframe.firstInterface, False is frame=HCBframe.none; None: given by frame
             RBE3secondMomentOfAreaWeighting: if True, the weighting of RBE3 boundaries is done according to second moment of area; if False, the more conventional (but less appropriate) quadratic distance to reference point weighting is used
             numberOfRigidBodyModes: only used in case that no boundary interfaces (node lists) exist, then the rigid body motion can be excluded using this number of rigid body modes (in 3D usually)
             verbose: if True, the steps and their CPU times are printed
@@ -1454,7 +1454,7 @@ class _CMSMixin:
                 interface types and for any mesh; the eigenmodes by ARPACK with this factorization, so the results
                 agree with 'native' to rounding; always sparse
             frame: the frame of the modes, the reference frame of the reduced body, a HCBframe or its name: firstInterface
-                (the default with excludeRigidBodyMotion None), the frame attached to the first interface, whose rigid motion
+                (the default), the frame attached to the first interface, whose rigid motion
                 is left out of the static modes; meanAxis, the same modes without their rigid-body part, mass-orthogonal to
                 the rigid-body motions; none, all static modes with the rigid-body motion; not for allBoundaryNodes, whose
                 static modes keep the rigid-body motion
@@ -1477,6 +1477,9 @@ class _CMSMixin:
         _CheckBackend(backend, where)
         if backend == 'ngsolve':
             useSparseSolver = True
+        if excludeRigidBodyMotion is not None:
+            DeprecatedArgument('excludeRigidBodyMotion', '1.14.225', 2031, use='frame=HCBframe.firstInterface or HCBframe.none',
+                               function='FEMmodel.ComputeHurtyCraigBamptonModes')
         frame = _HCBframeOf(frame, excludeRigidBodyMotion, where)
         excludeRigidBodyMotion = frame != HCBframe.none #the rigid motion of the first interface left out
         [boundaryNodesList, BNWlist] = _InterfaceNodesAndWeights(interfaces, where)

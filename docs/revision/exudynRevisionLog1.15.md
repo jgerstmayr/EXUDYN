@@ -4591,6 +4591,46 @@ __all__ order. Commit 543287eaf on rg15-7-13-meshtools.
   does not matter for that comparison; left unchanged. The docstrings of CreateSolidFEM and of
   ComputeMassAndStiffnessMatrices (enforceFullIntegration) say it as well.
 
+### RG15.7.21 — The ...NGsolve functions of FEMmodel and excludeRigidBodyMotion deprecated (2026-12-09, #3993)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `ComputeEigenmodesNGsolve`, `ComputeHurtyCraigBamptonModesNGsolve` and
+  `ComputePostProcessingModesNGsolve` are decorated `@Deprecated('1.14.225', 2031, use=..., name='FEMmodel....')` in
+  `_NGsolveMixin` (ngsolveInterface.py): they stay callable on a `FEMmodel` (P1 as amended by RG15.7.7: the wrappers
+  stay in FEMmodel, as all examples called them there) and are removed with `FEMinterface` in 2031. Their docstrings
+  start with DEPRECATED and name the backend call; the unused arguments (`bfM`, `bfK`, `maxEigensolveIterations`)
+  were already documented as "not used".
+- `excludeRigidBodyMotion` of `FEMmodel.ComputeHurtyCraigBamptonModes`: `DeprecatedArgument(..., '1.14.225', 2031,
+  use='frame=HCBframe.firstInterface or HCBframe.none', function='FEMmodel.ComputeHurtyCraigBamptonModes')` when it is
+  not None; the behaviour (alias, contradiction refused) unchanged.
+- `exudyn.misc.deprecation.Deprecated` got `name=`: the name a deprecation is reported under. Without it a method of a
+  mixin was reported as `FEM.ngsolveInterface._NGsolveMixin.ComputeEigenmodesNGsolve`; with it as
+  `FEMmodel.ComputeEigenmodesNGsolve` (counter key `library.FEMmodel.ComputeEigenmodesNGsolve`), like the
+  `function=` of `DeprecatedArgument`. `tools/generators/deprecationModel.py` reads the keyword, so
+  `docs/generated/deprecations.md` lists the same name.
+- `FEMinterface` (legacy.py) converts without going through the deprecated names: its `ComputeEigenmodesNGsolve` and
+  `ComputeHurtyCraigBamptonModesNGsolve` call the backend directly, its `ComputeHurtyCraigBamptonModes` maps
+  `excludeRigidBodyMotion` to `frame` - so a FEMinterface script gets only the class warning, as before.
+- Callers switched: 13 examples (NGsolveCMStutorial, NGsolveCraigBampton, NGsolveFFRF, NGsolveFFRFSlidingJoint,
+  NGsolveModalAnalysis, NGsolveOCCboundaries(2), NGsolvePistonEngine, NGsolvePostProcessingStresses,
+  demos/flexibleBoomNGsolve, demos/flexBodyDemoTiedBodies, netgenSTLtest, publications/paperPistonEngine), the
+  notebooks tutorialFFRF.ipynb (its .py regenerated) and CMSexampleCourseJupyter.ipynb, the test models
+  FEMmaterialArgumentsTest, interfaceElementsTorsionTest, interfaceJointFFRFTest, interfaceSpringDamperFFRFTest,
+  freeInterfaceModesTest. `excludeRigidBodyMotion=True` dropped (the default frame), False became `frame=HCBframe.none`.
+  robotics/serialRobotFlexible.py calls the native `ComputePostProcessingModes`: it loads every mesh by `LoadFromFile`,
+  after which `backend='ngsolve'` refuses (the nodes replaced); the comment "only for linear elements" was outdated.
+  The comments "faster with ngsolve" at the stress modes now say that the native backend (C++) is faster (0.07 s
+  against 1.6 s in the timing of RG15.7.7).
+- Tests: NGsolveBackendTest.py keeps all three old calls (`#uses deprecated names on purpose`), adds
+  ComputeHurtyCraigBamptonModesNGsolve against the backend on the two-material NGsolve mesh (1e-11) and checks that each
+  use is counted. The excludeRigidBodyMotion checks moved from freeInterfaceModesTest.py (now on `frame` only) to
+  femInterfaceLegacyTest.py (already exempt, deleted with the 2031 deprecations): True and False equal to the frames
+  bit by bit, the contradiction refused, three uses counted. No reference value changed.
+- Docs: revisions.md (a "What can break a script" entry, the entry of #3971 updated), theoryModal.md (reference
+  conditions without the alias), internals/femPackage.md, FEMredesign.md L7.
+- Gates (venvP314): build; regenerate; suite --parallel all 557 test models and 133 mini examples successful, no
+  reference changed; runTestExamples all 236 successful; pytest without test_testModels.py (the suite covers it) all pass after re-running the notebook tutorialFFRF; checkAll (solver.py `__all__` order);
+  checkDeprecations --check clean.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

@@ -13,7 +13,7 @@
 
 from exudyn.advancedUtilities import IsListOrArray
 from exudyn.misc.deprecation import Deprecated
-from .CMS import HCBstaticModeSelection
+from .CMS import HCBframe, HCBstaticModeSelection
 from .FEMcore import FEMmodel
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
@@ -61,7 +61,7 @@ class FEMinterface(FEMmodel):
         verbose = verboseMode or self.NumberOfCoordinates() > timerTreshold
         return FEMmodel.ComputeHurtyCraigBamptonModes(self, interfaces, nEigenModes, useSparseSolver=useSparseSolver,
                                                       computationMode=computationMode,
-                                                      excludeRigidBodyMotion=excludeRigidBodyMotion,
+                                                      frame=HCBframe.firstInterface if excludeRigidBodyMotion else HCBframe.none,
                                                       RBE3secondMomentOfAreaWeighting=RBE3secondMomentOfAreaWeighting,
                                                       numberOfRigidBodyModes=numberOfRigidBodyModes, verbose=verbose,
                                                       interfaceFields=interfaceFields)
@@ -95,12 +95,15 @@ class FEMinterface(FEMmodel):
         return self._NumpyArray2ListOfLists(matrix)
 
     def ComputeEigenmodesNGsolve(self, bfM, bfK, nModes, maxEigensolveIterations=40, excludeRigidBodyModes=0, verbose=False):
-        """FEMmodel.ComputeEigenmodesNGsolve with nModes in place of nEigenModes"""
-        return FEMmodel.ComputeEigenmodesNGsolve(self, bfM, bfK, nModes, maxEigensolveIterations=maxEigensolveIterations,
-                                                 excludeRigidBodyModes=excludeRigidBodyModes, verbose=verbose)
+        """FEMmodel.ComputeEigenmodes(nModes, excludeRigidBodyModes, backend='ngsolve'); bfM, bfK and
+        maxEigensolveIterations are not used"""
+        return FEMmodel.ComputeEigenmodes(self, nModes, excludeRigidBodyModes=excludeRigidBodyModes, backend='ngsolve',
+                                          verbose=verbose)
 
     def ComputeHurtyCraigBamptonModesNGsolve(self, bfM, bfK, boundaryNodesList, nEigenModes, maxEigensolveIterations=40,
                                              verbose=False):
-        """FEMmodel.ComputeHurtyCraigBamptonModesNGsolve with the node lists boundaryNodesList in place of interfaces"""
-        return FEMmodel.ComputeHurtyCraigBamptonModesNGsolve(self, bfM, bfK, list(boundaryNodesList), nEigenModes,
-                                                             maxEigensolveIterations=maxEigensolveIterations, verbose=verbose)
+        """FEMmodel.ComputeHurtyCraigBamptonModes(boundaryNodesList, nEigenModes, backend='ngsolve') with rigid (RBE2)
+        interfaces, the node lists boundaryNodesList; bfM, bfK and maxEigensolveIterations are not used"""
+        return FEMmodel.ComputeHurtyCraigBamptonModes(self, list(boundaryNodesList), nEigenModes,
+                                                      computationMode=HCBstaticModeSelection.RBE2, verbose=verbose,
+                                                      backend='ngsolve')

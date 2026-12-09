@@ -199,13 +199,13 @@ def CreateFEMdata():
         fem = FEMmodel()
         [bfM, bfK, fes] = fem.ImportMeshFromNGsolve(mesh, density, youngsModulus, poissonsRatio, verbose=False, meshOrder=meshOrder)
         t1 = time.perf_counter()
-        fem.ComputeEigenmodesNGsolve(bfM, bfK, nEigenModes=nModes, excludeRigidBodyModes=6, maxEigensolveIterations=maxIt)
+        fem.ComputeEigenmodes(nEigenModes=nModes, excludeRigidBodyModes=6, backend='ngsolve')
         timing['eigenmodes'] += time.perf_counter()-t1
         print(name, ': FE coordinates', fem.NumberOfCoordinates(), ', eigenfrequencies (Hz)', np.round(fem.GetEigenFrequenciesHz()[0:4],1), flush=True)
         totalFEcoordinates += count*fem.NumberOfCoordinates()
         if args.stressModes:
             t1 = time.perf_counter()
-            fem.ComputePostProcessingModesNGsolve(fes, material=mat, outputVariableType=varType)
+            fem.ComputePostProcessingModes(material=mat, outputVariableType=varType, backend='ngsolve')
             timing['stressModes'] += time.perf_counter()-t1
         fem.SaveToFile(femFileName+name)
     timing['total'] = time.perf_counter()-t0

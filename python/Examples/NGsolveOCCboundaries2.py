@@ -136,7 +136,6 @@ femInterface = FEMmodel()
 [boundaryNodesList, boundaryWeightsList] = femInterface.GetBoundaryNodeSetsAsLists()
 femInterface.ComputeHurtyCraigBamptonModes(interfaces=[femInterface.GetInterface(nodes, weights) for (nodes, weights) in zip(boundaryNodesList, boundaryWeightsList)],
                                            nEigenModes=24,
-                                           excludeRigidBodyMotion=True,
                                            computationMode=HCBstaticModeSelection.RBE2)
 
 print('eigenfrequencies (Hz):\n',femInterface.GetEigenFrequenciesHz(),sep='')

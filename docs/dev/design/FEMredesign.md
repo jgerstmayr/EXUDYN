@@ -386,7 +386,8 @@ and `ComputePostProcessingModes`; `'native'` and not `'scipy'`, as the stress mo
   the regions of one material name are one element set (NGsolveFFRF.py has two regions 'filling', which gave two sets
   of one name).
 - The three `...NGsolve` functions stay in `FEMmodel` as wrappers of the backend, not only in `FEMinterface` as P1
-  says: all NGsolve examples call them on a `FEMmodel`. Their deprecation is open.
+  says: all NGsolve examples call them on a `FEMmodel`. Deprecated 2026-12-09 (#3993, removed in 2031 with `FEMinterface`),
+  as `excludeRigidBodyMotion`; the examples call the backend.
 
 ### L8. A factorization of Exudyn's sparse solvers, measured first
 

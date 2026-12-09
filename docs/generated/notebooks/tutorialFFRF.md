@@ -45,7 +45,7 @@ mesh.Curve(1)
 ```
 
 ```text
-<ngsolve.comp.Mesh object at 0x0000021C1F982270>
+<ngsolve.comp.Mesh object at 0x00000275D7CBDE80>
 ```
 
 The `FEMmodel` imports the mesh from NGsolve, with the mechanical properties of the material, and holds the finite
@@ -81,7 +81,7 @@ print("HCB modes needed %.3f seconds" % (time.time() - start_time))
 ```
 
 ```text
-HCB modes needed 0.153 seconds
+HCB modes needed 0.121 seconds
 ```
 
 Stress modes for the postprocessing - not needed for the simulation, but they show the stresses:
@@ -89,7 +89,7 @@ Stress modes for the postprocessing - not needed for the simulation, but they sh
 ```python
 mat = KirchhoffMaterial(Emodulus, nu, rho)
 varType = exu.OutputVariableType.StressLocal
-fem.ComputePostProcessingModesNGsolve(fes, material=mat, outputVariableType=varType)
+fem.ComputePostProcessingModes(material=mat, outputVariableType=varType, backend='ngsolve')
 SC.visualizationSettings.contour.reduceRange = False
 SC.visualizationSettings.contour.outputVariable = varType
 SC.visualizationSettings.contour.outputVariableComponent = 0  # x-component
@@ -151,7 +151,7 @@ print("nModes=", nModes, ", tip displacement=", uTip)
 ```
 
 ```text
-nModes= 8 , tip displacement= [-1.02332099e-02 -1.21177798e-01 -3.89491833e-06]
+nModes= 8 , tip displacement= [-1.02332099e-02 -1.21177798e-01 -3.89491832e-06]
 ```
 
 The pendulum at the end, with the stresses $\sigma_{xx}$:

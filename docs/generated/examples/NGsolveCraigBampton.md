@@ -149,9 +149,9 @@ if True:
         #varType = exu.OutputVariableType.StrainLocal
         print("ComputePostProcessingModes ... (may take a while)")
         start_time = time.time()
-        if True: #faster with ngsolve; requires fes
-            fem.ComputePostProcessingModesNGsolve(fes, material=mat,
-                                           outputVariableType=varType)
+        if True: #with NGsolve, which needs the mesh of ImportMeshFromNGsolve; backend='native' (the default) is faster
+            fem.ComputePostProcessingModes(material=mat,
+                                           outputVariableType=varType, backend='ngsolve')
         else:
             fem.ComputePostProcessingModes(material=mat, 
                                             outputVariableType=varType)

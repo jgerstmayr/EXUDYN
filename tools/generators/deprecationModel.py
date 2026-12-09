@@ -180,7 +180,8 @@ def LibraryDeclarations():
             for decorator in node.decorator_list:
                 if isinstance(decorator, ast.Call) and getattr(decorator.func, 'id', '') == 'Deprecated':
                     (since, expires, use, _) = _Arguments(decorator)
-                    found.append((Entry('library', moduleName + '.' + node.name, where + ':' + str(node.lineno),
+                    names = [_Literal(keyword.value) for keyword in decorator.keywords if keyword.arg == 'name']
+                    found.append((Entry('library', names[0] if names else moduleName + '.' + node.name, where + ':' + str(node.lineno),
                                         since=since, expires=expires, use=use), 'function', node.name, '', None))
                     found[-1][0]['functionLine'] = node.lineno
             if isinstance(node, ast.ClassDef):

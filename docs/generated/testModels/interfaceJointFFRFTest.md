@@ -30,7 +30,7 @@ You can view and download this file on Github: [interfaceJointFFRFTest.py](https
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, HCBstaticModeSelection, HCBframe
 from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
 from exudyn import cMath
@@ -118,7 +118,7 @@ def HalfA(mbs):
     femA = CProfile(L/2, cells//2)
     Clamped(femA)
     cutA = femA.GetNodesInPlane([L/2, 0, 0], [1, 0, 0])
-    femA.ComputeHurtyCraigBamptonModes([femA.GetInterface(cutA, femA.GetNodeWeightsFromSurfaceAreas(cutA))], nEigenModes, computationMode=FlexibleIE, excludeRigidBodyMotion=False, interfaceFields=fields)
+    femA.ComputeHurtyCraigBamptonModes([femA.GetInterface(cutA, femA.GetNodeWeightsFromSurfaceAreas(cutA))], nEigenModes, computationMode=FlexibleIE, frame=HCBframe.none, interfaceFields=fields)
     femA.ComputePostProcessingModes(material)
     bodyA = ObjectFFRFreducedOrderInterface(femA).AddObjectFFRFreducedOrder(mbs)
     FixFrame(mbs, bodyA)
@@ -145,7 +145,7 @@ def Model(moment, kind, dynamic=False):
         fem = CProfile(L, cells)
         Clamped(fem)
         end = fem.GetNodesInPlane([L, 0, 0], [1, 0, 0])
-        fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(end, fem.GetNodeWeightsFromSurfaceAreas(end))], nEigenModes, computationMode=FlexibleIE, excludeRigidBodyMotion=False, interfaceFields=fields)
+        fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(end, fem.GetNodeWeightsFromSurfaceAreas(end))], nEigenModes, computationMode=FlexibleIE, frame=HCBframe.none, interfaceFields=fields)
         fem.ComputePostProcessingModes(material)
         body = ObjectFFRFreducedOrderInterface(fem).AddObjectFFRFreducedOrder(mbs)
         FixFrame(mbs, body)
