@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.218.dev1
 - last change = 2026-12-09
-- Number of issues = 3991
+- Number of issues = 3994
 - Number of resolved issues = 3971 (218 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` The ...NGsolve functions of FEMmodel and the argument excludeRigidBodyMotion deprecated (#3993)
+  - description: ComputeEigenmodesNGsolve, ComputeHurtyCraigBamptonModesNGsolve and ComputePostProcessingModesNGsolve forward to backend='ngsolve' of the common functions and are deprecated, kept as wrappers of FEMinterface as the FEM redesign decided; the examples use the backend, one test keeps the old calls; excludeRigidBodyMotion of ComputeHurtyCraigBamptonModes is deprecated in favour of frame (HCBframe).
+  - date raised: 2026-12-09
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` Warning for Hex20 elements with reduced integration in a row one element thick in two directions (#3992)
+  - description: ObjectSolidElement Hex20 with the reduced 2x2x2 rule (C3D20R, the default as Abaqus recommends) has spurious zero-energy modes as a single element and in a row of elements that is one element thick in two directions, e.g. a beam modelled by one layer; the FEM functions that create the elements detect such elements and warn, naming enforceFullIntegration=True.
+  - date raised: 2026-12-09
+- `EXTENSION` `LOW EFF` `raised by: Claude-JG` Convergence warnings also for LoadDistributed with a centrifugal field and LoadMassProportional on floating-frame bodies (#3991)
+  - description: simulationSettings.convergenceWarnings: the solvers also warn at the start when a LoadDistributed with a centrifugal field, or a LoadMassProportional on ObjectFFRF or ObjectFFRFreducedOrder whose mass load is not constant, is not differentiated by the Newton iteration (computeLoadsJacobian); the same mechanism as for the follower pressure.
+  - date raised: 2026-12-09
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` TieSurfaces with quadrilateral master faces (#3990)
   - description: TieSurfaces ties slave nodes to master faces of 4 and 8 nodes of the hexahedra, wedges and pyramids; left over from RG15.8.8.
   - date raised: 2026-12-09

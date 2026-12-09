@@ -1,0 +1,11 @@
+{
+  "number": 3991,
+  "title": "Convergence warnings also for LoadDistributed with a centrifugal field and LoadMassProportional on floating-frame bodies",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "simulationSettings.convergenceWarnings: the solvers also warn at the start when a LoadDistributed with a centrifugal field, or a LoadMassProportional on ObjectFFRF or ObjectFFRFreducedOrder whose mass load is not constant, is not differentiated by the Newton iteration (computeLoadsJacobian); the same mechanism as for the follower pressure.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07"
+}
