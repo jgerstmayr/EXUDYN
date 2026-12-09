@@ -4227,7 +4227,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     cParentClass=ParentClassCObjectSuperElement,
     overallDescription=r"""This object is used to represent modally reduced flexible bodies using the ABRV:FFRF and the ABRV:CMS. It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the `FEMmodel` in [](#sec-fem-femmodel---init--). It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. The object computes the mass matrix and the quadratic velocity vector of the ABRV:FFRF in C++ (`computeFFRFterms = True`); it is created with its nodes and markers by `mbs.CreateFFRFReducedOrderObject`, [](#sec-mainsystemextensions-createffrfreducedorderobject), or by `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder). The user functions `UFmassFFRFreducedOrder` and `UFforceFFRFreducedOrder` of the FEM module compute the same terms in Python, about ten times slower, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions).""",
     classType=ClassTypeObject,
-    examples=['Examples/NGsolveCMStutorial.py', 'TestModels/objectFFRFreducedOrderTest.py', 'Examples/NGsolvePistonEngine.py', 'Examples/objectFFRFreducedOrderNetgen.py', 'TestModels/objectFFRFreducedOrderAccelerations.py', 'TestModels/objectFFRFreducedOrderShowModes.py', 'TestModels/objectFFRFreducedOrderStressModesTest.py', 'TestModels/superElementRigidJointTest.py'],
+    examples=['Examples/NGsolveCMStutorial.py', 'Examples/CMStutorial.py', 'TestModels/objectFFRFreducedOrderTest.py', 'Examples/NGsolvePistonEngine.py', 'Examples/objectFFRFreducedOrderNetgen.py', 'TestModels/objectFFRFreducedOrderAccelerations.py', 'TestModels/objectFFRFreducedOrderShowModes.py', 'TestModels/objectFFRFreducedOrderStressModesTest.py', 'TestModels/superElementRigidJointTest.py'],
     detailedDescription=r"""    <!--+++++++++++++++++++++++++++++++++++++ -->
 
     (sec-objectffrfreducedorder-superelementoutput)=
@@ -4537,8 +4537,9 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
 
 
     This object has no MiniExample, because it needs a finite element mesh and its modes; complete
-    models are `NGsolveCMStutorial.py`, with NGsolve, and `objectFFRFreducedOrderTest.py`, with a mesh and
-    matrices from Abaqus files; both are in the examples below.
+    models are `NGsolveCMStutorial.py`, with NGsolve, the same model in `CMStutorial.py`, meshed by
+    `CreateExtrudedMesh`, and `objectFFRFreducedOrderTest.py`, with a mesh and matrices from Abaqus files; all are in
+    the examples below.
 """,
     mainParentClass=MainParentClassMainObjectBody,
     objectType=ObjectTypeSuperElement,

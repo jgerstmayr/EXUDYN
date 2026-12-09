@@ -1,7 +1,8 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  Create flexible multibody system
+# Details:  Create flexible multibody system, meshed with Netgen; CMSexampleCourseNative.py is the same model without
+#           NGsolve
 #
 # Author:   Johannes Gerstmayr 
 # Date:     2021-09-10

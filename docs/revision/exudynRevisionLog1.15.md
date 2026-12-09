@@ -4838,6 +4838,47 @@ __all__ order. Commit 543287eaf on rg15-7-13-meshtools.
   has MKL). Documentation: solver.md (generated), theoryModal.md, performanceErrors.md, revisions.md,
   internals/sparseSolvers.md (section 3, the decisions), internals/femPackage.md, FEMredesign.md L8 "Built".
 
+### RG15.7.11 — NGsolve-free sister examples of the CMS tutorials (2026-12-09, #4001)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `python/Examples/CMStutorial.py` (sister of `NGsolveCMStutorial.py`, the hinge)
+  and `python/Examples/CMSexampleCourseNative.py` (sister of `CMSexampleCourse.py`, the link of the course), both
+  without NGsolve: a 2D quad mesh of 9-node quads from `QuadMeshBetweenLines` - at each pin a core (a square of
+  n x n quads and four patches up to the circle of the bolt) and a ring up to the outline, the bar between the rings
+  -, the 2D pieces joined in the example (`np.unique` of the rounded points, so that the tetrahedra split of
+  `CreateExtrudedMesh` is the same in every extrusion), two `CreateExtrudedMesh(..., elementType='Tet10')` (the plate
+  and the pins) and `Merge(tolerance=1e-8)`; then `ComputeMassAndStiffnessMatrices`, the modes of the original, the
+  same joint, loads, sensors and simulation. No library change; the mesh generators were enough (the structured
+  rotor/cylinder generator of the parallel step was not used).
+- Hinge: the geometry is exact up to the quadratic arcs (the round end of radius 1.6h, the bolt, the bushing with its
+  hole only below the plate, as the CSG of the original). 5335 nodes; mass 5.13708 kg against 5.13722 kg of the
+  NGsolve mesh of second order. Free-free eigenfrequencies (Hz) sister 11.356, 20.296, 25.763, 34.187, 56.595,
+  66.622, 91.461, 111.172; NGsolve maxh=0.005 Tet10 (32606 nodes) 11.345, 20.279, 25.193, 34.038, 56.349, 66.126,
+  90.600, 109.887 (0.1 % to 2.3 %); a finer sister (18379 nodes) 11.347, 20.283, 25.257, 34.062, 56.414, 66.221,
+  90.877, 110.132 (within 0.3 %): the remaining difference is discretization. The original as it is (Tet4, maxh=0.01,
+  1138 nodes) gives 20.79, 21.83, 40.32, ... - far too stiff. Bushing position at t = 2 s: sister
+  [-0.398266, -0.024688, -0.037944], NGsolve Tet10 [-0.398292, -0.024652, -0.037757]; max von Mises 3.07e5 against
+  3.23e5 (Tet4 original 3.05e4); the bushing position history differs by 0.03 % (x) and 1 % (y) of its range.
+- Course link: the outline (circles ra, fillets f, bar) is exact up to the quadratic arcs; the 2 mm rounding at the
+  bolt base and the 2 mm chamfers at the bolt end and the hole are not meshed (no extrusion gives them); the
+  interfaces are the cylinders without the 2 mm at each end, which is the cylindrical part they have in the original
+  (with the full 20 mm the HCB frequencies were 4 % higher: 107.35, 109.62, ...). Layers of 4 mm put the nodes there;
+  14970 nodes, mass 0.121572 kg against 0.121243 kg (+0.27 %, the chamfers and the rounding). HCB frequencies (Hz)
+  sister 103.50, 104.45, 271.30, 272.31, 373.45, 487.92, 499.56, 590.86; NGsolve Tet10 (40715 nodes) 102.64, 104.16,
+  268.95, 271.34, 371.10, 482.25, 497.35, 586.28 (0.3 % to 0.9 %); original as it is (Tet4, 6143 nodes) 107.25,
+  108.16, 280.99, ... With 10 layers the sister gives 101.91, 102.85, ... - the frequencies of the rigid RBE2
+  interfaces still move by 1 % to 2 % with the mesh at their edges. Pendulum angle of the frame: within 0.015 rad over
+  2 s (-1.5984 / -1.6013 rad at 0.25 s, -1.7104 / -1.7251 rad at 1.25 s); the elastic displacements of the tip
+  (0.1 mm to 0.3 mm, at about 100 Hz) differ in phase.
+- Found: the original `CMSexampleCourse.py` takes its sensor nodes by `GetNodeAtPoint(p, tolerance=1e-2)`, which
+  returns the first node within 1 cm, not the nearest (`nTip` at [0.2635, -0.0086] instead of [0.266, 0]); the sister
+  has nodes at both points and uses the default tolerance.
+- The originals' headers name their sisters and vice versa; `theoryModal.md` and the description of
+  `ObjectFFRFreducedOrder` name `CMStutorial.py`; the examples are found by `runTestExamples.py` by their folder (no
+  registration), the docs pages are generated. Raytraced start and end of both sisters looked at (the bolt and the
+  bushing tube below the plate of the hinge, the fillets, the bolt and the hole of the link, the swing).
+- Times: CMStutorial.py 2 s in all (eigenmodes 0.7 s); CMSexampleCourseNative.py 11 s (HCB modes 7.6 s, from the
+  432 interface nodes per interface).
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

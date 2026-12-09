@@ -44,7 +44,9 @@ FurtherExamples/FurtherExamplesIndex
 | {doc}`chainDriveExample.py <chainDriveExample>` | A roller chain drive of chain 08B: a driver of 17 teeth, a driven sprocket of 25 teeth with a viscous load, and a ... |
 | {doc}`chatGPTupdate.py <chatGPTupdate>` | this file serves as a list of examples that shall be used by ChatGPT to update information on its internal knowledge of ... |
 | {doc}`chatGPTupdate2.py <chatGPTupdate2>` | this file serves as a documented example that shall be used by ChatGPT to update information on its internal knowledge ... |
-| {doc}`CMSexampleCourse.py <CMSexampleCourse>` | Create flexible multibody system |
+| {doc}`CMSexampleCourse.py <CMSexampleCourse>` | Create flexible multibody system, meshed with Netgen |
+| {doc}`CMSexampleCourseNative.py <CMSexampleCourseNative>` | The flexible link of CMSexampleCourse.py without NGsolve: the link with the bolt at one end and the hole at the other ... |
+| {doc}`CMStutorial.py <CMStutorial>` | The flexible hinge of NGsolveCMStutorial.py without NGsolve: the plate with the round end, the bolt and the bushing ... |
 | {doc}`ComputeSensitivitiesExample.py <ComputeSensitivitiesExample>` | This example calculates the sensitivities of a mass-spring-damper-system by varying mass, spring,  |
 | {doc}`contactCurvePolynomial.py <contactCurvePolynomial>` | Test for ObjectContactCurveCircles with polynomial enhancement |
 | {doc}`contactCurveWithLongCurve.py <contactCurveWithLongCurve>` | Test for ObjectContactCurveCircles, curves generated from reeving system functionality |

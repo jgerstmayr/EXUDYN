@@ -409,6 +409,11 @@ The development versions after 1.14.6, which lead to 1.15.
   `'Tet10'` the hexahedra are split into tetrahedra whose faces match for any quad mesh (#3950), with surface sets of
   the same names, so that an extruded body gets its matrices by `ComputeMassAndStiffnessMatrices`; `'Wedge6'`,
   `'Wedge15'` and `'Pyramid5'` give the wedges and pyramids of the hexahedra, as `CreateBlockMesh` does.
+- **The CMS tutorials without NGsolve** (#4001): [CMStutorial.py](../../python/Examples/CMStutorial.py) and
+  [CMSexampleCourseNative.py](../../python/Examples/CMSexampleCourseNative.py) are the models of
+  `NGsolveCMStutorial.py` and `CMSexampleCourse.py` meshed by `QuadMeshBetweenLines` and `CreateExtrudedMesh` with
+  Tet10 elements and merged by `Merge`, with the matrices of `ComputeMassAndStiffnessMatrices`, the same modes, joint
+  and simulation; their eigenfrequencies are within a few percent of those of the NGsolve meshes of second order.
 - **Abaqus import with sets** (#3943): `FEMmodel.ImportFromAbaqusInputFile` reads all element blocks of a part or
   instance, also of different types, each as one entry of `elements`, and nodes and elements with labels in any order;
   `*Nset`, `*Elset` (also `generate`) and `*Surface` (of type ELEMENT) of the part and of the assembly become node,

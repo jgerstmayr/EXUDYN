@@ -10,7 +10,8 @@ You can view and download this file on Github: [NGsolveCMStutorial.py](https://g
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen
+# Details:  Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen; CMStutorial.py is the
+#           same model without NGsolve
 #
 # Author:   Johannes Gerstmayr 
 # Date:     2021-04-20

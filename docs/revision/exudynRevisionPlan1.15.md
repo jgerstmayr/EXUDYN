@@ -129,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (3 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (2 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (1 open sub-step)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
@@ -159,7 +159,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 8 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 7 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1493,7 +1493,9 @@ Maintainer 2026-12-08: a FEMmodel written as an Abaqus input file, so that meshe
 
 #3952. Done 2026-12-08: ExportToAbaqusInputFile in FEM/meshExport.py (all seven element types, the sets, the materials, the steps *Frequency and *Matrix Generate with format=MATRIX INPUT); the import reads C3D5. Test model abaqusExportTest.py; sample files for a check in Abaqus in tmp/abaqusExport with a README (the Exudyn eigenfrequencies of the tetrahedral meshes). [log](exudynRevisionLog1.15.md#rg15-7-10-7)
 
-#### **OPEN_RG15.7.11** NGsolve-free sister examples of the CMS tutorials, from imported meshes
+#### **CLOSED_RG15.7.11** NGsolve-free sister examples of the CMS tutorials, from imported meshes
+
+#4001. Done 2026-12-09: CMStutorial.py and CMSexampleCourseNative.py, the CMS tutorials meshed by QuadMeshBetweenLines and CreateExtrudedMesh (Tet10) and Merge, with ComputeMassAndStiffnessMatrices; eigenfrequencies within 0.1-2.3 % (hinge) and 0.3-0.9 % (link, HCB) of the NGsolve meshes of second order. [log](exudynRevisionLog1.15.md#rg15-7-11)
 
 #4001. FEMredesign.md S3. Needs RG15.7.10; S.
 

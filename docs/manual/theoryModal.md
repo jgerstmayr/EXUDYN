@@ -100,7 +100,7 @@ Finally, `elements` need to be included for visualization, and a surface needs t
 Test model and mesh for hinge created with Netgen (linear tetrahedral elements).
 ```
 
-As an example, we consider a part denoted as 'hinge' in the following, see {numref}`fig-hingepartmesh`. The test example can be found in `Examples/NGsolveCMStutorial.py` with lots of additional features.
+As an example, we consider a part denoted as 'hinge' in the following, see {numref}`fig-hingepartmesh`. The test example can be found in `Examples/NGsolveCMStutorial.py` with lots of additional features; `Examples/CMStutorial.py` is the same model without NGsolve, meshed by `CreateExtrudedMesh`.
 
 After import of mass and stiffness matrix, eigenmodes and eigenfrequencies can be computed using `fem.ComputeEigenmodes(...)`,
 which computes the quantities `fem.modeBasis` and `fem.eigenValues`.

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 229 | 1.14.230 |
+| 1.14 | Parker | 230 | 1.14.231 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.231** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` NGsolve-free sister examples of the CMS tutorials (#4001)
+  - description: NGsolveCMStutorial.py and CMSexampleCourse.py each get a sister without NGsolve, from CreateBlockMesh, the structured generators or an imported mesh, with ComputeMassAndStiffnessMatrices and the same modes.
+  - **notes:** The examples CMStutorial.py and CMSexampleCourseNative.py are the CMS tutorials NGsolveCMStutorial.py and CMSexampleCourse.py without NGsolve, meshed by QuadMeshBetweenLines and CreateExtrudedMesh with Tet10 elements.
+  - date resolved: **2026-12-09 23:57**, date raised: 2026-12-09
 - **1.14.230** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A sparse factorization of Exudyn for exudyn.FEM: PARDISO with METIS and the symmetric matrix types (#3998)
   - description: The native backend of exudyn.FEM factorizes by scipy SuperLU, which ends between 50k and 200k coordinates (16 GB); PARDISO with METIS ordering is 10 times faster at 53k and reaches 209k in 36 s. A SparseFactorization of Exudyn (FEMredesign.md L8, with RG5.9) used by FEM/linearAlgebra.py for the static modes and the shift-invert eigensolve.
   - **notes:** exudyn.solver.SparseFactorization factorizes a sparse matrix with Intel MKL PARDISO for many right-hand sides, and linearSolver='pardiso' of FEMmodel.ComputeEigenmodes and ComputeHurtyCraigBamptonModes computes the modes of large meshes many times faster than scipy (0.7 instead of 22 s for the factorization of 53k coordinates).

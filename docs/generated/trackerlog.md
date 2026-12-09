@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.230.dev1
+- Exudyn version = 1.14.231.dev1
 - last change = 2026-12-09
 - Number of issues = 4002
-- Number of resolved issues = 3983 (230 in current version)
+- Number of resolved issues = 3984 (231 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXAMPLE` `LOW EFF` `raised by: Claude-JG` NGsolve-free sister examples of the CMS tutorials (#4001)
-  - description: NGsolveCMStutorial.py and CMSexampleCourse.py each get a sister without NGsolve, from CreateBlockMesh, the structured generators or an imported mesh, with ComputeMassAndStiffnessMatrices and the same modes.
-  - date raised: 2026-12-09
 - `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` One helper for the thread limits of the parallel child processes of the test runners (#3927)
   - description: RunModelsInParallel sets OMP, OPENBLAS and MKL threads to 1 by hand (\#3497), while the examples use ParallelProcessEnvironment, which divides the cores among the processes and covers NGsolve too (\#3019); one helper for both. Found by the cleanup review of group RG2.
   - date raised: 2026-12-07
