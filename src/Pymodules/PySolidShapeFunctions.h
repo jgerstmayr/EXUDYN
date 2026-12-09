@@ -1,10 +1,11 @@
 /** ***********************************************************************************************
-* @brief		exudyn.cUtilities.SolidShapeFunctions and SolidLocalPosition: the shape functions of the solid
-*				elements (Solids/SolidShapeFunctions.h) for Python, and their inverse map, the natural coordinates of a
-*				point in an element
+* @brief		exudyn.cUtilities.SolidShapeFunctions, SolidFaceShapeFunctions, SolidLocalPosition and
+*				SolidFaceClosestPoint: the shape functions of the solid elements and of their faces
+*				(Solids/SolidShapeFunctions.h, Solids/SolidFaces.h) for Python, and their inverse maps, the natural
+*				coordinates of a point in an element and the closest point of a face
 * @details		Details:
 *				- stateless: the node positions in, the natural coordinates out; no MainSystem
-*				- bound in definitions/pybindCUtilities.py; FEMmodel.GetEmbeddedPoint calls them
+*				- bound in definitions/pybindCUtilities.py; FEMmodel.GetEmbeddedPoint and FEMmodel.TieSurfaces call them
 *
 * @author		Gerstmayr Johannes
 * @date			2026-12-09
@@ -17,6 +18,7 @@
 
 #include "Pymodules/PyCUtilities.h"
 #include "Solids/SolidShapeFunctions.h"
+#include "Solids/SolidFaces.h"
 
 namespace PyCUtilities {
 
@@ -27,6 +29,15 @@ namespace PyCUtilities {
 		{
 			PyError(STDstring(where) + ": an element has 4 (Tet4), 5 (Pyramid5), 6 (Wedge6), 8 (Hex8), 10 (Tet10), 15 (Wedge15) or 20 (Hex20) nodes, not "
 				+ EXUstd::ToString(nNodes), PyErrorType::valueError);
+		}
+	}
+
+	//! the number of nodes of a face, or raises
+	inline void CheckFaceNodes(Index nNodes, const char* where)
+	{
+		if (nNodes != 3 && nNodes != 4 && nNodes != 6 && nNodes != 8)
+		{
+			PyError(STDstring(where) + ": a face has 3 (Tri3), 4 (Quad4), 6 (Tri6) or 8 (Quad8) nodes, not " + EXUstd::ToString(nNodes), PyErrorType::valueError);
 		}
 	}
 
@@ -57,6 +68,21 @@ namespace PyCUtilities {
 		Solids::ShapeFunctions(numberOfNodes, p, N, dN);
 		py::array_t<Real> resultN(numberOfNodes, N);
 		py::array_t<Real> resultdN(std::vector<py::ssize_t>({ (py::ssize_t)numberOfNodes, (py::ssize_t)3 }), &dN[0][0]);
+		return py::make_tuple(resultN, resultdN);
+	}
+
+	//! the shape functions N (n,) and their derivatives dN/d(xi, eta) (n, 2) of a face of n nodes at its natural
+	//! coordinates localPosition
+	inline py::tuple SolidFaceShapeFunctions(Index numberOfNodes, const py::object& localPosition)
+	{
+		const char* where = "SolidFaceShapeFunctions";
+		CheckFaceNodes(numberOfNodes, where);
+		const Vector2D p = GetVector<2>(localPosition, where, "localPosition");
+		Real N[Solids::maxFaceNodes], dNxi[Solids::maxFaceNodes], dNeta[Solids::maxFaceNodes], dN[Solids::maxFaceNodes][2];
+		Solids::FaceShapeFunctions(numberOfNodes, p[0], p[1], N, dNxi, dNeta);
+		for (Index k = 0; k < numberOfNodes; k++) { dN[k][0] = dNxi[k]; dN[k][1] = dNeta[k]; }
+		py::array_t<Real> resultN(numberOfNodes, N);
+		py::array_t<Real> resultdN(std::vector<py::ssize_t>({ (py::ssize_t)numberOfNodes, (py::ssize_t)2 }), &dN[0][0]);
 		return py::make_tuple(resultN, resultdN);
 	}
 
@@ -133,6 +159,96 @@ namespace PyCUtilities {
 			return py::make_tuple(py::array_t<Real>(3, local.data()), depth.data()[0], iterations.data()[0]);
 		}
 		return py::make_tuple(local, depth, iterations);
+	}
+
+	//! the natural coordinates (xi, eta) moved into the face: [-1, 1]^2 for a quadrilateral, the triangle xi, eta >= 0,
+	//! xi + eta <= 1 by the nearest point in (xi, eta)
+	inline void IntoFace(Index nf, Real& xi, Real& eta)
+	{
+		if (nf == 4 || nf == 8)
+		{
+			xi = EXUstd::Minimum(1., EXUstd::Maximum(-1., xi));
+			eta = EXUstd::Minimum(1., EXUstd::Maximum(-1., eta));
+			return;
+		}
+		if (xi + eta > 1.)
+		{
+			const Real s = EXUstd::Minimum(1., EXUstd::Maximum(0., 0.5 * (xi - eta + 1.)));
+			xi = s;
+			eta = 1. - s;
+		}
+		xi = EXUstd::Maximum(0., xi);
+		eta = EXUstd::Maximum(0., eta);
+	}
+
+	//! the natural coordinates (xi, eta) of the point of the face of nf nodes X (nf x 3) closest to point, by Gauss-Newton
+	//! from the centre of the face, each step moved into the face; the step limited to 1; returns the iterations until
+	//! the step is below tolerance, -1 if not in maxIterations; distance the distance of the point from the face point
+	inline Index FaceClosestPoint(const Real* X, Index nf, const Vector3D& point, Real tolerance, Index maxIterations,
+		Real& xi, Real& eta, Real& distance)
+	{
+		const Vector3D x0({ X[0], X[1], X[2] });
+		const Vector3D target = point - x0;
+		const bool quad = (nf == 4 || nf == 8);
+		xi = quad ? 0. : 1. / 3.;
+		eta = xi;
+		Real N[Solids::maxFaceNodes], dNxi[Solids::maxFaceNodes], dNeta[Solids::maxFaceNodes];
+		Index result = -1;
+		for (Index iteration = 0; iteration <= maxIterations; iteration++)
+		{
+			Solids::FaceShapeFunctions(nf, xi, eta, N, dNxi, dNeta);
+			Vector3D r = -target, a(0.), b(0.); //the residual and the tangents dx/dxi, dx/deta
+			for (Index k = 0; k < nf; k++)
+			{
+				const Vector3D Xk({ X[3 * k] - x0[0], X[3 * k + 1] - x0[1], X[3 * k + 2] - x0[2] });
+				r += N[k] * Xk;
+				a += dNxi[k] * Xk;
+				b += dNeta[k] * Xk;
+			}
+			distance = r.GetL2Norm();
+			if (result >= 0 || iteration == maxIterations) { break; } //the distance at the converged point
+			const Real aa = a * a, ab = a * b, bb = b * b;
+			const Real det = aa * bb - ab * ab;
+			if (det <= 1e-28 * aa * bb) { break; } //a degenerate face
+			Real dxi = (bb * (a * r) - ab * (b * r)) / det;
+			Real deta = (aa * (b * r) - ab * (a * r)) / det;
+			const Real step = std::sqrt(dxi * dxi + deta * deta);
+			if (step > 1.) { dxi /= step; deta /= step; }
+			const Real xiOld = xi, etaOld = eta;
+			xi -= dxi;
+			eta -= deta;
+			IntoFace(nf, xi, eta);
+			if (std::sqrt((xi - xiOld) * (xi - xiOld) + (eta - etaOld) * (eta - etaOld)) <= tolerance) { result = iteration + 1; }
+		}
+		return result;
+	}
+
+	//! the points of faces of one size closest to a point: the local positions (m x 2), the distances (m) and the
+	//! iterations (m), or for nodePositions of one face a tuple (localPosition, distance, iterations)
+	inline py::tuple SolidFaceClosestPoint(const py::object& nodePositions, const py::object& point, Real tolerance, Index maxIterations)
+	{
+		const char* where = "SolidFaceClosestPoint";
+		Index m, n;
+		bool single;
+		ArrayReal X = NodePositionsOfElements(nodePositions, m, n, single, where);
+		CheckFaceNodes(n, where);
+		const Vector3D x = GetVector<3>(point, where, "point");
+		py::array_t<Real> local(std::vector<py::ssize_t>({ (py::ssize_t)m, (py::ssize_t)2 }));
+		py::array_t<Real> distance(m);
+		py::array_t<Index> iterations(m);
+		for (Index e = 0; e < m; e++)
+		{
+			Real xi, eta, d;
+			iterations.mutable_data()[e] = FaceClosestPoint(X.data() + 3 * n * e, n, x, tolerance, maxIterations, xi, eta, d);
+			local.mutable_data()[2 * e] = xi;
+			local.mutable_data()[2 * e + 1] = eta;
+			distance.mutable_data()[e] = d;
+		}
+		if (single)
+		{
+			return py::make_tuple(py::array_t<Real>(2, local.data()), distance.data()[0], iterations.data()[0]);
+		}
+		return py::make_tuple(local, distance, iterations);
 	}
 
 } //namespace PyCUtilities

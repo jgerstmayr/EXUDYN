@@ -430,6 +430,7 @@ def TestExamplesReferenceSolution():
         'abaqusSetsImportTest.py':2.6209525670339886, #new 2026-12-08: the Abaqus import of several element blocks and types, node, element and surface sets of the part and of the assembly, against CreateBlockMesh (#3943)
         'femMergeMeshesTest.py':2.6209525670339917, #new 2026-12-08: two blocks merged by FEMmodel.Merge and MergeCoincidentNodes against the block meshed at once (#3944)
         'tieSurfacesTest.py':2.203009135669261, #new 2026-12-08: FEMmodel.TieSurfaces, matching and non-matching blocks tied, the modes and the static response (#3945)
+        'tieSurfacesQuadTest.py':0.9994152960687486, #new 2026-12-09: FEMmodel.TieSurfaces with the quadrilateral master faces of every type, linear fields, the patch test of subdivided faces, Hex20 tied to Tet10 against the bars meshed at once, nested Hex8, ObjectFFRFreducedOrder of the tied bar; failed checks plus the deflection ratio (#3990)
         'abaqusAssemblyImportTest.py':3.7427648842546333, #new 2026-12-08: an Abaqus assembly of placed instances by *Include, merged against the block meshed at once; wedges C3D6, C3D15 (#3946)
         'abaqusMaterialsMatrixTest.py':10550.0, #new 2026-12-08: the Abaqus materials per element set and the matrices of *MATRIX OUTPUT as MATRIX INPUT and COORDINATE with a dofMapping (#3951)
         'abaqusExportTest.py':5.451992202083431, #new 2026-12-08: FEMmodel.ExportToAbaqusInputFile read back by the import: nodes, elements of all types, sets, materials, eigenfrequencies (#3952)

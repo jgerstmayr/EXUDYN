@@ -71,7 +71,7 @@ The modules of the package, each on a page of its own with its functions and cla
   fem.postProcessingModes = {}   # {'matrix':<matrix (np.array) containing stress components (xx,yy,zz,yz,xz,xy) in each column, rows are for every mesh node>,'outputVariableType':exudyn.OutputVariableType.StressLocal}
   the interfaces of the Craig-Bampton modes of FlexibleIE and PolynomialIE, as returned by GetInterface:
   fem.interfaces = []            # [{'nodes':..., 'weights':..., 'projector':..., ...}, ...]
-  the ties of TieSurfaces, each slave node on the shape functions (weights) of a master face:
+  the ties of TieSurfaces, each slave node on the shape functions (weights) of a master face, one entry per size of the master faces (3, 4, 6 or 8 nodes):
   fem.ties = []                  # [{'slaveNodes':np.array([s0,...]), 'masterNodes':np.array([[m00,m01,m02],...]), 'weights':np.array([[w00,w01,w02],...])},...]
 ```
 

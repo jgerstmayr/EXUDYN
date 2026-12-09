@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 220 | 1.14.221 |
+| 1.14 | Parker | 221 | 1.14.222 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.222** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` TieSurfaces with quadrilateral master faces (#3990)
+  - description: TieSurfaces ties slave nodes to master faces of 4 and 8 nodes of the hexahedra, wedges and pyramids; left over from RG15.8.8.
+  - **notes:** FEMmodel.TieSurfaces ties to master faces of every solid element type - the quadrilaterals of Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 as well as the triangles -, e.g. a hexahedral part to a tetrahedral one, with the new exudyn.cUtilities.SolidFaceShapeFunctions and SolidFaceClosestPoint.
+  - date resolved: **2026-12-09 21:34**, date raised: 2026-12-09
 - **1.14.221** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.GetEmbeddedPoint for the hexahedra, wedges and pyramids (#3989)
   - description: The shape functions of SolidShapeFunctions.h bound in cUtilities and a Newton inverse map, so that GetEmbeddedPoint works in meshes of all seven element types; left over from RG15.8.8.
   - **notes:** FEMmodel.GetEmbeddedPoint finds points in meshes of every solid element type (Hex8, Hex20, Wedge6, Wedge15, Pyramid5 besides the tetrahedra), also of several types, by the new exudyn.cUtilities.SolidShapeFunctions and the Newton inverse map SolidLocalPosition.

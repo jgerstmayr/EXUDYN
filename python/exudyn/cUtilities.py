@@ -30,7 +30,7 @@ __all__ = [
     'RotationMatrixY', 'RotationMatrixZ', 'RotationMatrix2D', 'PointVelocity', 'LocalTwist', 'RelativeTwist',
     'KinematicChain', 'ConvexShape', 'CollisionModel', 'Distance', 'Curve', 'Surface', 'SolidMeshNodalOutputs',
     'SolidMeshJacobians',
-    'SolidShapeFunctions', 'SolidLocalPosition',
+    'SolidShapeFunctions', 'SolidFaceShapeFunctions', 'SolidLocalPosition', 'SolidFaceClosestPoint',
     ]
 
 _cUtilities = _compiledModule._cUtilities
@@ -77,4 +77,6 @@ Surface = _cUtilities.Surface #the surfaces of the surface markers (#3745)
 SolidMeshNodalOutputs = _cUtilities.SolidMeshNodalOutputs #the postprocessing modes of FEMmodel (#3939)
 SolidMeshJacobians = _cUtilities.SolidMeshJacobians #the checks of FEMmodel.CheckMesh (#3996)
 SolidShapeFunctions = _cUtilities.SolidShapeFunctions #the shape functions of the solid elements, GetEmbeddedPoint (#3989)
+SolidFaceShapeFunctions = _cUtilities.SolidFaceShapeFunctions #the shape functions of their faces, TieSurfaces (#3990)
 SolidLocalPosition = _cUtilities.SolidLocalPosition
+SolidFaceClosestPoint = _cUtilities.SolidFaceClosestPoint

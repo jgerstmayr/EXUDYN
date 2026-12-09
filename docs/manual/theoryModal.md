@@ -39,11 +39,15 @@ elements, sets and matrices of the other part and joins the nodes at the same po
 ([femMergeMeshesTest.py](../../python/TestModels/femMergeMeshesTest.py)).
 Parts whose faces do not match are tied by `TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)`: each node of
 the slave faces follows the point of the master faces it lies on, $\mathbf{u}_s = \sum_k N_k \mathbf{u}_{m,k}$ with
-the shape functions of the master face. The tie is a set of constraints $\mathbf{C}\mathbf{u} = \mathbf{0}$, which
+the shape functions of the master face - the triangles and quadrilaterals of every element type, the point found by
+`exudyn.cUtilities.SolidFaceClosestPoint`. A linear field is reproduced; a constant stress across the tie (the patch
+test) only where the slave faces subdivide the master faces, as the tie of the nodes transfers the forces of the
+slave faces approximately otherwise. The tie is a set of constraints $\mathbf{C}\mathbf{u} = \mathbf{0}$, which
 `ComputeEigenmodes`, `ComputeEigenmodesWithBoundaryNodes`, `ComputeHurtyCraigBamptonModes` and `CheckStaticResponse`
 add to their sparse solves, so that the modes are those of one body; the mass and stiffness matrices remain those of
 the separate parts, and a model built from the matrices (`ObjectGenericODE2`, `CreateSolidFEM`) does not contain the
-tie ([tieSurfacesTest.py](../../python/TestModels/tieSurfacesTest.py)).
+tie ([tieSurfacesTest.py](../../python/TestModels/tieSurfacesTest.py),
+[tieSurfacesQuadTest.py](../../python/TestModels/tieSurfacesQuadTest.py)).
 `CheckMesh(verbose=True)` checks an imported or merged mesh before its matrices are computed: inverted and degenerate
 elements (by the scaled Jacobian at their corners and centroid), nodes of no element, coincident nodes that were not
 merged and the parts of the mesh that are not connected, which would give additional rigid-body modes

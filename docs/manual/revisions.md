@@ -448,7 +448,10 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Surface ties** (#3945): `FEMmodel.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)` ties the nodes of
   a slave surface to the faces of a master surface of a mesh whose parts do not match at their common face; the
   eigenmodes, the Hurty-Craig-Bampton modes and `CheckStaticResponse` fulfill the ties
-  ([tieSurfacesTest.py](../../python/TestModels/tieSurfacesTest.py)).
+  ([tieSurfacesTest.py](../../python/TestModels/tieSurfacesTest.py)). The master faces are the triangles and the
+  quadrilaterals of 4 and 8 nodes of every element type (#3990), e.g. a hexahedral part tied to a tetrahedral one,
+  with the face shape functions `exudyn.cUtilities.SolidFaceShapeFunctions` and the closest point
+  `SolidFaceClosestPoint` ([tieSurfacesQuadTest.py](../../python/TestModels/tieSurfacesQuadTest.py)).
 - **Merged meshes** (#3944): `FEMmodel.Merge` adds the mesh of another `FEMmodel` (nodes, elements, sets,
   surface, the matrices block-diagonally) and `FEMmodel.MergeCoincidentNodes` joins the nodes at the same position,
   so that parts meshed separately with matching faces become one mesh

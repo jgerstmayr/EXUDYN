@@ -10,7 +10,7 @@ tetrahedra; the sub-steps are in the plan.
 | section 2, the folder `src/Solids/` and the table of the element types | the folder and the table of Tet4 and Tet10 built 2026-12-08 (#3955); the sizes of 20 nodes and 27 points and the checks per type built 2026-12-08 | RG15.8.1, RG15.8.2 done |
 | section 3, the elements | Hex8 as `ObjectSolidElement` built 2026-12-08, the single element shared with the tetrahedron in `src/Solids/SolidSingleElement.h`; Hex20, Wedge6, Wedge15 and Pyramid5 built 2026-12-09; the default rules and `enforceFullIntegration` built 2026-12-09 | RG15.8.3 to RG15.8.6, RG15.8.11, RG15.8.12 done |
 | section 4, what stays with the tetrahedra | built 2026-12-09: the history refused at `Assemble` naming the type, `StrainPlasticLocal` refused also at the integration points, every output tested per type and rule, `SolidMeshNodalOutputs` per type | RG15.8.7 done |
-| section 5, the `FEMmodel` functions and mixed meshes | decision 1 taken 2026-12-08: `ObjectSolidElement`; built 2026-12-09: the element numbers and the elements per type, the faces per type, `CreateSolidFEM`, the matrices, the postprocessing modes, the surface sets of the generators; `GetEmbeddedPoint` for every type built 2026-12-09; open: `TieSurfaces` with quadrilateral master faces | RG15.8.8 (part), RG15.8.9, RG15.8.10, RG15.8.13 done, RG15.8.14 |
+| section 5, the `FEMmodel` functions and mixed meshes | decision 1 taken 2026-12-08: `ObjectSolidElement`; built 2026-12-09: the element numbers and the elements per type, the faces per type, `CreateSolidFEM`, the matrices, the postprocessing modes, the surface sets of the generators; `GetEmbeddedPoint` and `TieSurfaces` for every type built 2026-12-09 | RG15.8.8 (part), RG15.8.9, RG15.8.10, RG15.8.13, RG15.8.14 done |
 
 ---
 
@@ -127,8 +127,12 @@ for such a mesh; `ComputeMassAndStiffnessMatrices` with `enforceFullIntegration`
 `GetEmbeddedPoint` takes every type (2026-12-09, #3989): the shape functions of `SolidShapeFunctions.h` bound as
 `exudyn.cUtilities.SolidShapeFunctions`, the Newton inverse map from the centroid of the element as
 `SolidLocalPosition` (`src/Pymodules/PySolidShapeFunctions.h`), with the depth of the point in the element
-(`Solids::LocalDepth`) to choose among the elements of a face; the tetrahedra go the same way. `TieSurfaces` refuses
-the other types until it is built: it needs the face shape functions in Python and the closest point of a quad face.
+(`Solids::LocalDepth`) to choose among the elements of a face; the tetrahedra go the same way. `TieSurfaces` takes
+the master faces of every type (2026-12-09, #3990): the rows of `GetSolidElementFaceNodes` per face size, the closest
+point of a face by Gauss-Newton kept in the face, `exudyn.cUtilities.SolidFaceClosestPoint`, the weights by
+`SolidFaceShapeFunctions` (the face shape functions of the pressure, `Solids::FaceShapeFunctions`); one entry of `ties`
+per face size, so that `masterNodes` and `weights` stay rectangular. The tie of the nodes passes the patch test only
+where the slave faces subdivide the master faces (a tie of the face integrals, mortar, would pass it always).
 
 **Decision 1: a mesh of several element types.**
 

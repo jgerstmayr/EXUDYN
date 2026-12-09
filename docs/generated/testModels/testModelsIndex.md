@@ -533,6 +533,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`textureGraphicsTest.py <textureGraphicsTest>` | Textures in the raytracer and in exudyn.graphics (#3031, #3034, #3035, #3036): the raytracer samples a texture with ... |
 | {doc}`textureTest.py <textureTest>` | Textures (#2154, #2155, #3029, #3030): SC.renderer.AddTexture with images of uint8 and of floats, grey, RGB and RGBA, ... |
 | {doc}`threadPlacementTest.py <threadPlacementTest>` | The placement and the waiting of the threads of a multithreaded simulation (#3494): ... |
+| {doc}`tieSurfacesQuadTest.py <tieSurfacesQuadTest>` | FEMmodel.TieSurfaces with quadrilateral master faces: a bar of 4 x 1 x 1, its half x = 0..2 meshed with hexahedra, ... |
 | {doc}`tieSurfacesTest.py <tieSurfacesTest>` | FEMmodel.TieSurfaces: two blocks of CreateBlockMesh (Tet4, Tet10 in (1)), merged without joining their nodes and tied ... |
 | {doc}`trajectoryBlendingCartesianTest.py <trajectoryBlendingCartesianTest>` | The blend times chosen by Trajectory, the check of the blended velocities and the blending in Cartesian space (#3283): ... |
 | {doc}`trajectoryBlendingTest.py <trajectoryBlendingTest>` | The blending of the profiles of exudyn.robotics.motion.Trajectory (#3274): Trajectory.Add(profile, blendTimeWithNext) ... |

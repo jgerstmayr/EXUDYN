@@ -1,0 +1,15 @@
+{
+  "number": 3990,
+  "title": "TieSurfaces with quadrilateral master faces",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "TieSurfaces ties slave nodes to master faces of 4 and 8 nodes of the hexahedra, wedges and pyramids; left over from RG15.8.8.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 21:34",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel.TieSurfaces ties to master faces of every solid element type - the quadrilaterals of Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 as well as the triangles -, e.g. a hexahedral part to a tetrahedral one, with the new exudyn.cUtilities.SolidFaceShapeFunctions and SolidFaceClosestPoint.",
+  "resolvedInVersion": "1.14.222"
+}

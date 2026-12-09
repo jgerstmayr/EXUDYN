@@ -635,13 +635,17 @@ class _MeshMixin:
 
     def TieSurfaces(self, slaveSurfaceSet, masterSurfaceSet, tolerance=1e-6):
         """tie the nodes of a slave surface to the faces of a master surface, for parts meshed separately whose faces do
-        not match (as the *TIE of Abaqus): each node of the slave faces follows the point of the master faces it lies on,
-        u_s = sum_k N_k u_m,k with the shape functions N_k of the master face, linear for Tet4 and quadratic for Tet10;
-        the tie is stored in ties as constraints, which ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes,
-        ComputeHurtyCraigBamptonModes and CheckStaticResponse add to their sparse solves, so that the modes of the tied
-        parts are those of one body; the mass and stiffness matrices stay those of the separate parts, so that a model of
-        the matrices (ObjectGenericODE2, ObjectFFRF, CreateSolidFEM, ComputeCampbellDiagram) does not see the tie; slave
-        nodes that are nodes of the master faces are not tied; the faces of the slave are usually the finer ones
+        not match (as the *TIE of Abaqus): each node of the slave faces follows the point of the master faces closest to
+        it, u_s = sum_k N_k u_m,k with the shape functions N_k of the master face, triangles of 3 or 6 nodes and
+        quadrilaterals of 4 or 8 nodes of every element type (exudyn.cUtilities.SolidFaceShapeFunctions), the point by
+        SolidFaceClosestPoint, also on curved faces; the tie is stored in ties as constraints, one entry per size of the
+        master faces, which ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes, ComputeHurtyCraigBamptonModes and
+        CheckStaticResponse add to their sparse solves, so that the modes of the tied parts are those of one body; the
+        mass and stiffness matrices stay those of the separate parts, so that a model of the matrices
+        (ObjectGenericODE2, ObjectFFRF, CreateSolidFEM, ComputeCampbellDiagram) does not see the tie; slave nodes that
+        are nodes of the master faces are not tied; the faces of the slave are usually the finer ones; the tie of the
+        nodes reproduces a linear field, but passes the patch test of a constant stress across the tie only where the
+        slave faces subdivide the master faces, otherwise the stress near the tie is approximate
 
         Args:
             slaveSurfaceSet: the name of the surface set of the slave faces (AddSurfaceSet)
@@ -658,63 +662,49 @@ class _MeshMixin:
             fem.TieSurfaces('fine', 'coarse', tolerance=1e-6)
         """
         from scipy.spatial import cKDTree
+        from exudyn.cUtilities import SolidFaceShapeFunctions, SolidFaceClosestPoint
         where = 'FEMmodel.TieSurfaces'
         positions = self._NodePositions('TieSurfaces')
-        elements = self.GetSolidElements()
-        if elements.shape[1] not in (4, 10):
-            raise ValueError(where + ': the faces of Tet4 and Tet10 meshes only')
-        quadratic = elements.shape[1] == 10
-        corners = np.array([[0, 1, 2], [0, 1, 3], [1, 2, 3], [0, 2, 3]]) #the faces of C3D4 and C3D10
-        midNodes = np.array([[4, 5, 6], [4, 8, 7], [5, 9, 8], [6, 9, 7]]) #their edges a-b, b-c, c-a
 
         def FaceNodes(name):
+            """the node rows of the faces of a surface set, per number of face nodes"""
             faces = self.GetSurfaceSet(name)
             if len(faces) == 0:
                 raise ValueError(where + ': the surface set ' + name + ' has no faces')
-            nodes = elements[faces[:, 0][:, None], corners[faces[:, 1]]]
-            if quadratic:
-                nodes = np.hstack((nodes, elements[faces[:, 0][:, None], midNodes[faces[:, 1]]]))
-            return nodes
+            rows = {nodesPerFace: self.GetSolidElementFaceNodes(faces, nodesPerFace=nodesPerFace) for nodesPerFace in (3, 4, 6, 8)}
+            return {nodesPerFace: nodes for (nodesPerFace, nodes) in rows.items() if len(nodes)}
         master = FaceNodes(masterSurfaceSet)
-        slaveNodes = np.setdiff1d(np.unique(FaceNodes(slaveSurfaceSet)), np.unique(master))
+        masterAll = np.unique(np.concatenate([nodes.ravel() for nodes in master.values()]))
+        slaveNodes = np.setdiff1d(np.unique(np.concatenate([nodes.ravel() for nodes in FaceNodes(slaveSurfaceSet).values()])), masterAll)
         tiedBefore = np.intersect1d(slaveNodes, np.concatenate([np.array(tie['slaveNodes'], dtype=int) for tie in self.ties] + [[]]))
         if len(tiedBefore):
             raise ValueError(where + ': ' + str(len(tiedBefore)) + ' slave nodes are tied already, e.g. node '
                              + str(tiedBefore[0]) + '; a node is the slave of one tie only')
 
-        X = positions[master[:, 0:3]] #(faces, 3 corners, 3)
-        centers = np.mean(X, axis=1)
-        radius = np.max(np.sqrt(np.sum((X - centers[:, None, :])**2, axis=2))) #the largest distance of a corner from its center
-        tree = cKDTree(centers)
-        (e1, e2) = (X[:, 1] - X[:, 0], X[:, 2] - X[:, 0])
-        gram = np.stack((np.stack((np.sum(e1*e1, axis=1), np.sum(e1*e2, axis=1)), axis=1),
-                         np.stack((np.sum(e1*e2, axis=1), np.sum(e2*e2, axis=1)), axis=1)), axis=1) #(faces, 2, 2)
-        masterNodes = np.zeros((len(slaveNodes), master.shape[1]), dtype=int)
-        weights = np.zeros((len(slaveNodes), master.shape[1]))
-        far = [] #(node, distance) of the slave nodes away from the master faces
-        for (j, (node, candidates)) in enumerate(zip(slaveNodes, tree.query_ball_point(positions[slaveNodes], radius + tolerance))):
-            candidates = np.array(candidates, dtype=int)
-            if len(candidates) == 0:
-                far.append((node, np.inf))
-                continue
-            r = positions[node] - X[candidates, 0]
-            local = np.linalg.solve(gram[candidates], np.stack((np.sum(e1[candidates]*r, axis=1), np.sum(e2[candidates]*r, axis=1)), axis=1)[:, :, None])[:, :, 0]
-            L = np.column_stack((1. - local[:, 0] - local[:, 1], local))
-            L = np.maximum(L, 0.)
-            L /= np.sum(L, axis=1)[:, None] #the nearest point of the face for a point just outside
-            distance = np.sqrt(np.sum((np.einsum('fi,fij->fj', L, X[candidates]) - positions[node])**2, axis=1))
-            best = int(np.argmin(distance))
-            if distance[best] > tolerance:
-                far.append((node, distance[best]))
-                continue
-            Lb = L[best]
-            masterNodes[j] = master[candidates[best]]
-            weights[j] = (np.concatenate((Lb*(2.*Lb - 1.), 4.*Lb*np.roll(Lb, -1))) if quadratic else Lb)
+        best = [(np.inf, 0, None, None)] * len(slaveNodes) #(distance, nodesPerFace, master face nodes, local coordinates)
+        for (nodesPerFace, nodes) in master.items():
+            X = positions[nodes] #(faces, nodes, 3)
+            centers = np.mean(X, axis=1)
+            radius = np.max(np.sqrt(np.sum((X - centers[:, None, :])**2, axis=2))) #the largest distance of a node from its center
+            for (j, candidates) in enumerate(cKDTree(centers).query_ball_point(positions[slaveNodes], radius + tolerance)):
+                if len(candidates) == 0:
+                    continue
+                candidates = np.array(candidates, dtype=int)
+                (local, distance, iterations) = SolidFaceClosestPoint(X[candidates], positions[slaveNodes[j]])
+                k = int(np.argmin(distance))
+                if distance[k] < best[j][0]:
+                    best[j] = (distance[k], nodesPerFace, nodes[candidates[k]], local[k])
+        far = [(node, b[0]) for (node, b) in zip(slaveNodes, best) if not b[0] <= tolerance]
         if len(far):
             raise ValueError(where + ': ' + str(len(far)) + ' nodes of ' + slaveSurfaceSet + ' are farther than tolerance='
                              + str(tolerance) + ' from the faces of ' + masterSurfaceSet + ', e.g. node ' + str(far[0][0])
                              + ' at distance ' + str(far[0][1]) + '; restrict the slave surface to the master')
-        self.ties.append({'slaveNodes': slaveNodes, 'masterNodes': masterNodes, 'weights': weights})
+        for nodesPerFace in master:
+            tied = [j for j in range(len(slaveNodes)) if best[j][1] == nodesPerFace]
+            if len(tied):
+                self.ties.append({'slaveNodes': slaveNodes[tied],
+                                  'masterNodes': np.array([best[j][2] for j in tied], dtype=int),
+                                  'weights': np.array([SolidFaceShapeFunctions(nodesPerFace, best[j][3])[0] for j in tied])})
         return len(slaveNodes)
 
     def _TieConstraintMatrix(self):

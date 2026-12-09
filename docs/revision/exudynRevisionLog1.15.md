@@ -4473,6 +4473,47 @@ __all__ order. Commit 543287eaf on rg15-7-13-meshtools.
   numpy-sensitive solidElement tests of SerialTests() as in RG15.8.8/RG15.8.12 (Hex20 4.3e-12, Wedge 2.3e-12,
   ReducedIntegration 2.3e-13); pytest (now installed in venvP311) 5 failed: the same three solidElement tests, and two failures of Python 3.11 not of this step (test_graphicsRegression.testTheMostUsedSettings: `eval` in a dict comprehension does not see the local SC before Python 3.12; test_exceptions.test_theCauseKeepsTheTracebackIntoTheUserFunction: the cause has no __traceback__) - both fail in isolation as well; checkAll only the known solver.py order. Raytraced: the Hex20 cantilever with the embedded markers at the start and deflected (x40), looked at.
 
+### RG15.8.14 — TieSurfaces with quadrilateral master faces (2026-12-09, #3990)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `FEMmodel.TieSurfaces` takes the master faces of every element type - triangles
+  of 3 and 6 nodes, quadrilaterals of 4 and 8 nodes, also mixed in one surface set - so that a hexahedral, wedge or
+  pyramid part is tied to a tetrahedral (or another) part. The master faces come from `GetSolidElementFaceNodes` per
+  face size; per size a KD-tree of the face centres (radius: the largest node distance from a centre + tolerance)
+  and one call per slave node of the new `exudyn.cUtilities.SolidFaceClosestPoint(nodePositions, point,
+  tolerance=1e-13, maxIterations=30)`: Gauss-Newton from the face centre on |x(xi, eta) - point|, the step limited to
+  1 and moved into the face ([-1,1]^2, the triangle by the nearest point in (xi, eta)), m x n x 3 candidates at once;
+  the closest face over all sizes wins; weights by the new `SolidFaceShapeFunctions(numberOfNodes, localPosition)`, the
+  binding of `Solids::FaceShapeFunctions` that RG15.10.5 added for the quad pressure (no second implementation).
+- `ties` gets one entry per size of the master faces, so that masterNodes/weights stay rectangular and
+  `_TieConstraintMatrix`, SaveToFile/LoadFromFile are unchanged (FEMcore docstring says so). The tetrahedra take the
+  same path: before, a planar projection on the corner triangle (also for curved Tet10 faces), now the closest point
+  of the curved face; tieSurfacesTest.py unchanged to the bit (2.203009135669261).
+- Found: a tie of the nodes (node-to-surface, as before for the tetrahedra) reproduces a linear field but passes the
+  patch test of a constant stress only where the slave faces subdivide the master faces; Tet4 2x2 master with a
+  Tet4 3x3 slave misses u = sigma x/E by 1.5 %, Hex8 2x2 with Tet4 3x3 by 2 % (the transfer of the slave forces
+  sum_s N_m(x_s) F_s is exact only if N_m lies in the slave space). Documented in the docstring and theoryModal.md as
+  a limitation; a mortar tie (face integrals) would remove it - a candidate issue if wanted.
+- Test tieSurfacesQuadTest.py (0.74 s in the suite --parallel, 0.48 s alone): (1) Tet4 slave (3x3) on masters Hex8, Hex20, Wedge6,
+  Wedge15, Pyramid5 and Hex8 beside Tet4 (ties of 3 and 4 nodes): sizes, 16 slave nodes, C u = 0 for a linear field
+  to 1e-14; (2) patch test with nu = 0, end forces K u_exact on the end nodes: Hex8 slave (4x4) on Hex8, Wedge6,
+  Pyramid5, Hex20 slave on Hex20, Wedge15: relative error 1.1e-14 to 2.6e-13; (3) bar 4x1x1 under its weight M g, the
+  deflection at the centre of the end face by GetEmbeddedPoint: Hex20 (4x2x2) 1.43514e-4, Tet10 (6x2x2) 1.42966e-4,
+  tied Hex20 (2x2x2) + Tet10 (3x2x2) 1.43430e-4 - between the two (required) and 0.06 % from Hex20 (required < 0.5 %);
+  (4) Hex8 coarse / tied to finer Hex8 / fine: the first four elastic frequencies ordered (nested spaces);
+  (5) the tied bar as ObjectFFRFreducedOrder of its HCB modes (RBE2 at both ends, which fulfill the ties to 1e-12),
+  clamped by GenericJoint, 1 MN at the end: 1.2408595964231717e-3 against CheckStaticResponse in the modes to 1.1e-13
+  (full mesh 1.2426e-3). Result: 0.9994152960687486 (the deflection ratio of (3), failed 0).
+- Found on the way: Hex20 with one element through the thickness (4x1x1, the reduced rule 2x2x2) makes the reduced
+  matrices of ObjectFFRFreducedOrder singular and a static solve of an 8x1x1 cantilever fail - the spurious modes of
+  C3D20R in a single row (#3993, the Hex20 warning already planned); the test uses 2x2 elements in the cross section.
+- Raytraced: the tied bar (Hex20 left, Tet10 right) as ObjectFFRFreducedOrder before and after the static solve
+  (x300), the bending continuous through the tie at x = 2, looked at.
+- Docs: definitions/pybindCUtilities.py (the two face functions), cUtilities.py, the TieSurfaces docstring (faces of
+  every type, one tie per face size, the patch-test limitation), FEMcore docstring of ties, theoryModal.md,
+  revisions.md (the surface-tie entry, #3990), solidElements.md, internals/solidTetrahedra.md.
+- Gates in venvP311: build ok; regenerate clean after the commit; runTestSuite --parallel all but the three
+  numpy-sensitive solidElement tests of SerialTests() (as in RG15.8.13); pytest: the same 5 failures as in RG15.8.13 (three solidElement models, two of Python 3.11), a deprecated MarkerBodyRigid(localPosition) of the new test found by test_modelsUseCurrentNames and fixed (localHT), rerun passed; checkAll only the known solver.py order (the order of cUtilities.__all__ against its assignments fixed).
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,
