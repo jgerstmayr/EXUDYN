@@ -123,8 +123,8 @@ and an `ObjectSolidElement` per other element, returning the list of the objects
 refusing the parameters of the tetrahedra only (history nodes, heat equation, initial stress, temperatures, convection)
 for such a mesh; `ComputeMassAndStiffnessMatrices` with `enforceFullIntegration`; `ComputePostProcessingModes` by
 `SolidMeshNodalOutputs` per type, the nodal averages of the types weighted by their elements at the node.
-`GetSolidElementFaceNodes`, `TieSurfaces` and `GetEmbeddedPoint` refuse the other types until they are built:
-`GetSolidElementFaceNodes` with the quad faces (RG15.10.5); `GetEmbeddedPoint` and `TieSurfaces` need the shape
+`GetSolidElementFaceNodes` gives the faces of every type, of one size per array (RG15.10.5, #3985).
+`TieSurfaces` and `GetEmbeddedPoint` refuse the other types until they are built: they need the shape
 functions of the types in Python (a binding of those of `SolidShapeFunctions.h` in `exudyn.cUtilities` rather than a
 second implementation) and a Newton inverse map of the hexahedra, wedges, pyramids and of the quad faces.
 

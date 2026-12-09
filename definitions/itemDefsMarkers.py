@@ -3220,7 +3220,7 @@ definitions.append(ItemDefinition(
     cParentClass=ParentClassCMarker,
     drawing=r'The mesh nodes of its faces, deformed with `bodies.deformationScaleFactor`, of the size `markers.defaultSize`; the contact items draw the surface with `contact.show.surfaces`.',
     drawingSettings=['bodies.deformationScaleFactor', 'markers.defaultSize', 'markers.drawSimplified', 'markers.showNumbers'],
-    overallDescription=r"""A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, or with patchType = 1 a smooth triangle over its corners, tangent plane continuous across the edges, which deforms with the body. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes the triangle depends on where the mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces and LoadSurfacePressure, a pressure on its faces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.""",
+    overallDescription=r"""A surface of triangles on the mesh nodes of a superelement (ObjectSolidFEM, ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2): each triangle is a patch, flat between 3 mesh nodes or curved between 6 - the faces of the tetrahedra (Tet4, Tet10), continuous across their edges -, or with patchType = 1 a smooth triangle over its corners, tangent plane continuous across the edges, which deforms with the body; faces of 4 or 8 mesh nodes, the quadrilaterals of the hexahedra, wedges and pyramids, give the faces of LoadSurfacePressure only, no patches for the contacts. The marker is evaluated at the parameters (u, v) of a patch, which its user gives: the position, its derivatives, the unit normal and its derivatives, the velocities and the Jacobians, on the coordinates of the mesh nodes the triangle depends on where the mesh nodes are nodes (ObjectSolidFEM, ObjectGenericODE2), else on all coordinates of the superelement. It has no position of its own for connectors and loads of a point; its users are the contacts on surfaces and LoadSurfacePressure, a pressure on its faces. From Python, mbs.GetMarkerSurfaceOutput evaluates it.""",
     classType=ClassTypeMarker,
     miniExample=r"""    #the surface of a cube of tetrahedra (ObjectSolidFEM), its triangles outward
     from exudyn.FEM import FEMmodel
@@ -3303,7 +3303,7 @@ definitions.append(ItemDefinition(
     const ArrayIndex& PatchMeshNodes(Index patch) const;
     //! patchType 1: the control points of the Gregory triangle of a patch from the positions of the mesh nodes of faceRing[patch]
     void SmoothControlPoints(Index patch, const Vector3D* x, Vector3D* controlPoints) const;
-    //! the number of nodes per face, 3 or 6
+    //! the number of nodes per face, 3 or 6 (triangles), 4 or 8 (quadrilaterals, for the pressure only)
     Index NodesPerFace() const { return parameters.faces.NumberOfColumns(); }
 """,
     members=[
@@ -3318,7 +3318,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TNumpyMatrixI, destination=DestComp+DestParam,
             pythonName='faces',
             defaultValue='MatrixI()',
-            description=r'one triangle per row, the mesh node numbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMmodel.GetSurfaceTriangles() and GetSurfaceTriangles6() give them'),
+            description=r'one face per row, the mesh node numbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMmodel.GetSurfaceTriangles() and GetSurfaceTriangles6() give them; for LoadSurfacePressure only also 4 or 8 columns for quadrilaterals, the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, 2-3 and 3-0, as FEMmodel.GetSolidElementFaceNodes gives them'),
         ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
             pythonName='patchType',
             defaultValue=0,
@@ -3716,7 +3716,7 @@ definitions.append(ItemDefinition(
     cParentClass=ParentClassCMarker,
     drawing=r'The nodes of its faces, deformed with `bodies.deformationScaleFactor`, of the size `markers.defaultSize`.',
     drawingSettings=['bodies.deformationScaleFactor', 'markers.defaultSize', 'markers.drawSimplified', 'markers.showNumbers'],
-    overallDescription=r"""The faces of 3 or 6 point nodes (NodePoint), for LoadSurfacePressure, a pressure on them: the nodes of single solid elements (ObjectSolidTetrahedron, ObjectSolidElement) or any other point nodes. Each face is a triangle, flat between 3 nodes or curved between 6. The marker has no position of its own and no surface for the contacts, which take MarkerSuperElementSurface.""",
+    overallDescription=r"""The faces of 3, 4, 6 or 8 point nodes (NodePoint), for LoadSurfacePressure, a pressure on them: the nodes of single solid elements (ObjectSolidTetrahedron, ObjectSolidElement) or any other point nodes. Each face is a triangle, flat between 3 nodes or curved between 6, or a quadrilateral, between 4 nodes (bilinear) or 8 (serendipity), as the faces of the hexahedra, wedges and pyramids; all faces of a marker have the same number of nodes. The marker has no position of its own and no surface for the contacts, which take MarkerSuperElementSurface.""",
     classType=ClassTypeMarker,
     miniExample=r"""    #a cube of single tetrahedra under a pressure on its top face z = 1, on symmetry conditions: a uniaxial stress -p
     from exudyn.FEM import FEMmodel
@@ -3751,15 +3751,16 @@ definitions.append(ItemDefinition(
 
     `nodeNumbers` are the nodes, `faces` the rows of indices into `nodeNumbers`, one face per row: the corners
     counterclockwise seen from outside, so that the normal points outward, and for 6 nodes the mid nodes of the edges
-    0-1, 1-2 and 2-0. The face is
+    0-1, 1-2 and 2-0, for 8 nodes those of the edges 0-1, 1-2, 2-3 and 3-0. The face is
 
     $$
     \rv(\xi, \eta) = \sum_k N_k(\xi, \eta)\, \pv_k ,
     $$
 
-    with the positions $\pv_k$ of its nodes and the linear (3 nodes) or quadratic (6 nodes) shape functions $N_k$ of the
-    triangle, as the triangles of MarkerSuperElementSurface. With `nodeNumbers` the nodes in the order of the mesh
-    nodes of a FEMmodel, the rows of `FEMmodel.GetSolidElementFaceNodes` are the faces as they are, see the example.
+    with the positions $\pv_k$ of its nodes and the shape functions $N_k$ of the face, as the faces of
+    MarkerSuperElementSurface (LoadSurfacePressure). With `nodeNumbers` the nodes in the order of the mesh nodes of a
+    FEMmodel, the rows of `FEMmodel.GetSolidElementFaceNodes` are the faces as they are, see the example; the
+    triangles and the quadrilaterals of the same surface, e.g. of wedges, are two markers.
 
     #### Coordinates
 
@@ -3769,7 +3770,7 @@ definitions.append(ItemDefinition(
     """,
     mainParentClass=MainParentClassMainMarker,
     visuParentClass=VisuParentClassVisualizationMarker,
-    addPublicC=r"""    //! the number of nodes per face, 3 or 6
+    addPublicC=r"""    //! the number of nodes per face, 3, 4, 6 or 8
     Index NodesPerFace() const { return parameters.faces.NumberOfColumns(); }
 """,
     members=[
@@ -3784,7 +3785,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TNumpyMatrixI, destination=DestComp+DestParam,
             pythonName='faces',
             defaultValue='MatrixI()',
-            description=r'one triangle per row, indices into nodeNumbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMmodel.GetSolidElementFaceNodes gives them'),
+            description=r'one face per row, indices into nodeNumbers: 3 columns for flat triangles, 6 for curved ones, 4 or 8 for quadrilaterals - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, ..., as FEMmodel.GetSolidElementFaceNodes gives them'),
         ItemFunctionDef('GetSurfaceODE2Coordinates'),
         ItemFunctionDef('NumberOfSurfacePatches'),
         ItemFunctionDef('ComputeSurfaceData'),

@@ -654,12 +654,15 @@ The development versions after 1.14.6, which lead to 1.15.
   ([femSolidElementTypesTest.py](../../python/TestModels/femSolidElementTypesTest.py)).
 - **`LoadSurfacePressure`** (#3976): a pressure on the faces of a `MarkerSuperElementSurface` of `ObjectSolidFEM` or
   `ObjectGenericODE2`, or of a `MarkerNodesSurface` of point nodes - the nodes of single `ObjectSolidTetrahedron` or
-  `ObjectSolidElement` -, faces of 3 or 6 nodes, with `pressureMode` of `exu.PressureMode`: `Reference`, a constant load
+  `ObjectSolidElement` -, triangles of 3 or 6 nodes and quadrilaterals of 4 or 8 nodes, the faces of the hexahedra,
+  wedges and pyramids (#3985), with `pressureMode` of `exu.PressureMode`: `Reference`, a constant load
   on the reference faces, or `Follower`, on the deformed faces with the analytic follower stiffness in the Jacobian
   (`computeLoadsJacobian`). The `loadUserFunction` returns the pressure, which the static solver does not scale by
   its load factor. `FEMmodel.GetSolidElementFaceNodes` turns the rows `[element, face]` of `GetSolidElementFaces` into
-  the faces of the markers ([loadSurfacePressureTest.py](../../python/TestModels/loadSurfacePressureTest.py),
-  [solidPressureTest.py](../../python/TestModels/solidPressureTest.py)).
+  the faces of the markers, of one size per marker, by `nodesPerFace` for a surface of triangles and quadrilaterals
+  ([loadSurfacePressureTest.py](../../python/TestModels/loadSurfacePressureTest.py),
+  [solidPressureTest.py](../../python/TestModels/solidPressureTest.py),
+  [solidQuadPressureTest.py](../../python/TestModels/solidQuadPressureTest.py)).
 
 ### Errors that say more
 

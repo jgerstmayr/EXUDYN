@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.212.dev1
+- Exudyn version = 1.14.213.dev1
 - last change = 2026-12-09
 - Number of issues = 3991
-- Number of resolved issues = 3965 (212 in current version)
+- Number of resolved issues = 3966 (213 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12621,9 +12621,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-09
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` LoadSurfacePressure BodyFixed on ObjectFFRF and ObjectFFRFreducedOrder (#3986)
   - description: The faces at their reference positions turning and moving with the floating frame, with the frame part of the stiffness; the only mode of the floating frame bodies (small deformation); surfacePressure.md section 3.
-  - date raised: 2026-12-09
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` LoadSurfacePressure on the quad faces of the hexahedra, wedges and pyramids (#3985)
-  - description: Faces of 4 and 8 nodes for MarkerSuperElementSurface and MarkerNodesSurface and the pressure forces and follower stiffness on them, so that a pressure acts on meshes of ObjectSolidElement; surfacePressure.md section 6.
   - date raised: 2026-12-09
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` ComputeFreeFreeDampingRatios: the accuracy limit of the estimated frequency error as the parameter accuracyTolerance (#3983)
   - description: Maintainer 2026-12-09: the fixed 5 percent limit of the estimated relative frequency error that sets the accurate range of a basis of static modes (\#3972) becomes the parameter accuracyTolerance=0.05.

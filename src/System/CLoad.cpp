@@ -566,9 +566,11 @@ void VisualizationLoadSurfacePressure::UpdateGraphics(const VisualizationSetting
 	Vector3D positions[Solids::maxFaceNodes];
 	for (Index i = 0; i < cMarker->NumberOfSurfacePatches(); i++)
 	{
-		cMarker->GetSurfaceFacePositions(cSystemData, i, ConfigurationType::Visualization, visualizationSettings.bodies.deformationScaleFactor, positions);
-		const Vector3D center = (1. / 3.) * (positions[0] + positions[1] + positions[2]);
-		Vector3D normal = (positions[1] - positions[0]).CrossProduct(positions[2] - positions[0]);
+		const Index nf = cMarker->GetSurfaceFacePositions(cSystemData, i, ConfigurationType::Visualization, visualizationSettings.bodies.deformationScaleFactor, positions);
+		const bool quadrilateral = (nf == 4 || nf == 8); //the corners 0..3, the normal along the cross product of the diagonals
+		const Vector3D center = quadrilateral ? 0.25 * (positions[0] + positions[1] + positions[2] + positions[3]) : (1. / 3.) * (positions[0] + positions[1] + positions[2]);
+		Vector3D normal = quadrilateral ? (positions[2] - positions[0]).CrossProduct(positions[3] - positions[1]) :
+			(positions[1] - positions[0]).CrossProduct(positions[2] - positions[0]);
 		const Real length = normal.GetL2Norm();
 		if (length == 0.) { continue; }
 		normal *= direction * size / length;

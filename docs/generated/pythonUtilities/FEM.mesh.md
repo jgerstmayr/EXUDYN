@@ -243,13 +243,14 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getsolidelementfacenodes)=
 ### Class function: GetSolidElementFaceNodes
 
-[`GetSolidElementFaceNodes(self, faces, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L826)
+[`GetSolidElementFaceNodes(self, faces, elementSet = None, nodesPerFace = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L826)
 
-- **class function description**: the mesh node numbers of element faces, as the faces of MarkerSuperElementSurface, or of MarkerNodesSurface with nodeNumbers the nodes in the order of the mesh nodes, for a LoadSurfacePressure: the corners counterclockwise seen from outside the element, whichever its orientation, then for Tet10 the mid nodes of the edges 0-1, 1-2 and 2-0
+- **class function description**: the mesh node numbers of element faces, as the faces of MarkerSuperElementSurface, or of MarkerNodesSurface with nodeNumbers the nodes in the order of the mesh nodes, for a LoadSurfacePressure: the corners counterclockwise seen from outside the element, whichever its orientation, then the mid nodes of the face edges 0-1, 1-2, ... (Tet10, Hex20, Wedge15); one array has faces of one size, so the triangles and the quadrilaterals of a surface of wedges or pyramids, or of a mesh of several types, go into two markers, by nodesPerFace
 - **input**:
-  - `faces`: rows [element, face] as GetSolidElementFaces and GetSurfaceSet give them, the element a row of GetSolidElements(elementSet), the local face 0..3
+  - `faces`: rows [element, face] as GetSolidElementFaces and GetSurfaceSet give them, the element number of GetSolidElementsByType(elementSet) (for a mesh of one type the row of GetSolidElements(elementSet)), the local face 0, 1, ... of its type
   - `elementSet`: as in GetSolidElements
-- **output**: a numpy array of int, one row of 3 (Tet4) or 6 (Tet10) mesh node numbers per face
+  - `nodesPerFace`: None if all faces have the same number of nodes; else 3, 4, 6 or 8, the faces of that size only
+- **output**: a numpy array of int, one row of mesh node numbers per face: 3 (Tet4, the triangles of Wedge6 and Pyramid5), 4 (Hex8, the quadrilaterals of Wedge6 and Pyramid5), 6 (Tet10, the triangles of Wedge15) or 8 columns (Hex20, the quadrilaterals of Wedge15)
 
 *example*:
 
@@ -266,7 +267,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getembeddedpoint)=
 ### Class function: GetEmbeddedPoint
 
-[`GetEmbeddedPoint(self, point, elementSet = None, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L866)
+[`GetEmbeddedPoint(self, point, elementSet = None, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L889)
 
 - **class function description**: the tetrahedron that contains a point of the reference configuration, the natural coordinates of the point in it and the values of the shape functions there: as meshNodeNumbers and weightingFactors of MarkerSuperElementPosition, a point at fixed local coordinates inside the mesh, which moves with the deformed body - for a sensor, a load or a joint inside a body, on ObjectFFRFreducedOrder, ObjectSolidFEM and ObjectGenericODE2; the weights sum to 1, and some are negative for Tet10
 - **input**:

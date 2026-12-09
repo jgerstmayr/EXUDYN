@@ -823,19 +823,24 @@ class _MeshMixin:
         faces.sort()
         return np.array(faces, dtype=int).reshape(-1, 2)
 
-    def GetSolidElementFaceNodes(self, faces, elementSet=None):
+    def GetSolidElementFaceNodes(self, faces, elementSet=None, nodesPerFace=None):
         """the mesh node numbers of element faces, as the faces of MarkerSuperElementSurface, or of MarkerNodesSurface
         with nodeNumbers the nodes in the order of the mesh nodes, for a LoadSurfacePressure: the corners
-        counterclockwise seen from outside the element, whichever its orientation, then for Tet10 the mid nodes of the
-        edges 0-1, 1-2 and 2-0
+        counterclockwise seen from outside the element, whichever its orientation, then the mid nodes of the face edges
+        0-1, 1-2, ... (Tet10, Hex20, Wedge15); one array has faces of one size, so the triangles and the quadrilaterals
+        of a surface of wedges or pyramids, or of a mesh of several types, go into two markers, by nodesPerFace
 
         Args:
-            faces: rows [element, face] as GetSolidElementFaces and GetSurfaceSet give them, the element a row of
-                GetSolidElements(elementSet), the local face 0..3
+            faces: rows [element, face] as GetSolidElementFaces and GetSurfaceSet give them, the element number of
+                GetSolidElementsByType(elementSet) (for a mesh of one type the row of GetSolidElements(elementSet)), the
+                local face 0, 1, ... of its type
             elementSet: as in GetSolidElements
+            nodesPerFace: None if all faces have the same number of nodes; else 3, 4, 6 or 8, the faces of that size only
 
         Returns:
-            a numpy array of int, one row of 3 (Tet4) or 6 (Tet10) mesh node numbers per face
+            a numpy array of int, one row of mesh node numbers per face: 3 (Tet4, the triangles of Wedge6 and Pyramid5),
+            4 (Hex8, the quadrilaterals of Wedge6 and Pyramid5), 6 (Tet10, the triangles of Wedge15) or 8 columns (Hex20,
+            the quadrilaterals of Wedge15)
 
         Example:
             .. code-block:: python
@@ -845,23 +850,41 @@ class _MeshMixin:
                 mTop = mbs.AddMarker(MarkerSuperElementSurface(bodyNumber=oMesh, faces=top))
                 mbs.AddLoad(LoadSurfacePressure(markerNumber=mTop, pressure=1e5))
         """
-        elements = self.GetSolidElements(elementSet)
-        if elements.shape[1] not in (4, 10):
-            raise ValueError('FEMmodel.GetSolidElementFaceNodes: the faces of Tet4 and Tet10 meshes only')
+        if nodesPerFace is not None and nodesPerFace not in (3, 4, 6, 8):
+            raise ValueError('FEMmodel.GetSolidElementFaceNodes: nodesPerFace must be None, 3, 4, 6 or 8, not ' + repr(nodesPerFace))
+        byType = self.GetSolidElementsByType(elementSet)
+        nElements = sum(len(numbers) for (numbers, elements) in byType.values())
         faces = np.array(faces, dtype=int).reshape(-1, 2)
-        if len(faces) != 0 and (faces[:, 0].min() < 0 or faces[:, 0].max() >= len(elements) or faces[:, 1].min() < 0
-                                or faces[:, 1].max() > 3):
-            raise ValueError('FEMmodel.GetSolidElementFaceNodes: faces must be rows [element, face] with an element of '
-                             'GetSolidElements (0..' + str(len(elements) - 1) + ') and a face 0..3')
-        #the faces of Abaqus C3D4/C3D10 outward of a positively oriented element, the corners then the mid nodes of their edges
-        nFaceNodes = 3 if elements.shape[1] == 4 else 6
-        table = np.array([[0, 2, 1, 6, 5, 4], [0, 1, 3, 4, 8, 7], [1, 2, 3, 5, 9, 8], [0, 3, 2, 7, 9, 6]])[:, :nFaceNodes]
-        rows = elements[faces[:, 0][:, None], table[faces[:, 1]]]
-        corners = self.GetNodePositionsAsArray()[elements[faces[:, 0]][:, 0:4]]
-        negative = np.einsum('ij,ij->i', np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]),
-                             corners[:, 3] - corners[:, 0]) < 0
-        rows[negative] = rows[negative][:, [0, 2, 1, 5, 4, 3][:nFaceNodes]]
-        return rows
+        if len(faces) != 0 and (faces[:, 0].min() < 0 or faces[:, 0].max() >= nElements or faces[:, 1].min() < 0):
+            raise ValueError('FEMmodel.GetSolidElementFaceNodes: faces must be rows [element, face] with an element number '
+                             '0..' + str(nElements - 1) + ' of GetSolidElementsByType and a face of its type')
+        positions = self.GetNodePositionsAsArray()
+        rows = [None] * len(faces)
+        #the reversed cycle of the corners, and of the mid nodes of their edges
+        reverse = {3: [0, 2, 1], 4: [0, 3, 2, 1], 6: [0, 2, 1, 5, 4, 3], 8: [0, 3, 2, 1, 7, 6, 5, 4]}
+        for (elementType, (numbers, elements)) in byType.items():
+            table = _solidElementFaces[elementType]
+            position = np.full(nElements, -1)
+            position[numbers] = np.arange(len(numbers))
+            for i in np.nonzero(position[faces[:, 0]] >= 0)[0]:
+                (element, face) = faces[i]
+                if face >= len(table):
+                    raise ValueError('FEMmodel.GetSolidElementFaceNodes: the element ' + str(element) + ' is a ' + elementType
+                                     + ' with the faces 0..' + str(len(table) - 1) + ', not ' + str(face))
+                nodes = elements[position[element]]
+                corners = positions[nodes[_OrientationCorners(elementType)]]
+                row = nodes[table[face]]
+                if np.dot(np.cross(corners[1] - corners[0], corners[2] - corners[0]), corners[3] - corners[0]) < 0:
+                    row = row[reverse[len(row)]]
+                rows[i] = row
+        sizes = sorted(set(len(row) for row in rows))
+        if nodesPerFace is not None:
+            rows = [row for row in rows if len(row) == nodesPerFace]
+        elif len(sizes) > 1:
+            raise ValueError('FEMmodel.GetSolidElementFaceNodes: the faces have ' + ' and '.join(str(size) for size in sizes)
+                             + ' nodes; give nodesPerFace for the faces of one size, one marker each')
+        nColumns = nodesPerFace if nodesPerFace is not None else (sizes[0] if sizes else 3)
+        return np.array(rows, dtype=int).reshape(-1, nColumns)
 
     def GetEmbeddedPoint(self, point, elementSet=None, tolerance=1e-8):
         """the tetrahedron that contains a point of the reference configuration, the natural coordinates of the point in it

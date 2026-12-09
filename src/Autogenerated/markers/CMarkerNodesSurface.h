@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-09  08:26:42 (last modified)
+* @date         2026-12-09  16:34:20 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -28,7 +28,7 @@ class CMarkerNodesSurfaceParameters // AUTO:
 {
 public: // AUTO:
     ArrayIndex nodeNumbers;                       //!< AUTO: the nodes of the faces, NodePoint or another node of 3 position coordinates; the faces refer to them by their index in this list
-    MatrixI faces;                                //!< AUTO: one triangle per row, indices into nodeNumbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMmodel.GetSolidElementFaceNodes gives them
+    MatrixI faces;                                //!< AUTO: one face per row, indices into nodeNumbers: 3 columns for flat triangles, 6 for curved ones, 4 or 8 for quadrilaterals - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, ..., as FEMmodel.GetSolidElementFaceNodes gives them
     //! AUTO: default constructor with parameter initialization
     CMarkerNodesSurfaceParameters()
     {
@@ -40,7 +40,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CMarkerNodesSurface
-* @brief        The faces of 3 or 6 point nodes (NodePoint), for LoadSurfacePressure, a pressure on them: the nodes of single solid elements (ObjectSolidTetrahedron, ObjectSolidElement) or any other point nodes. Each face is a triangle, flat between 3 nodes or curved between 6. The marker has no position of its own and no surface for the contacts, which take MarkerSuperElementSurface.
+* @brief        The faces of 3, 4, 6 or 8 point nodes (NodePoint), for LoadSurfacePressure, a pressure on them: the nodes of single solid elements (ObjectSolidTetrahedron, ObjectSolidElement) or any other point nodes. Each face is a triangle, flat between 3 nodes or curved between 6, or a quadrilateral, between 4 nodes (bilinear) or 8 (serendipity), as the faces of the hexahedra, wedges and pyramids; all faces of a marker have the same number of nodes. The marker has no position of its own and no surface for the contacts, which take MarkerSuperElementSurface.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -65,7 +65,7 @@ protected: // AUTO:
     CMarkerNodesSurfaceParameters parameters; //! AUTO: contains all parameters for CMarkerNodesSurface
 
 public: // AUTO:
-    //! the number of nodes per face, 3 or 6
+    //! the number of nodes per face, 3, 4, 6 or 8
     Index NodesPerFace() const { return parameters.faces.NumberOfColumns(); }
 
     // AUTO: access functions

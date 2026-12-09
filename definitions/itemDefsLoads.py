@@ -711,8 +711,8 @@ definitions.append(ItemDefinition(
     detailedDescription=r"""    #### Load and its faces
 
     The pressure $p$ = `pressure`, or the return value of `loadUserFunction`, acts on the faces of the surface marker:
-    triangles of 3 or 6 nodes, the corners counterclockwise seen from outside, so that their normal points outward,
-    and for 6 nodes the mid nodes of the edges 0-1, 1-2 and 2-0. A positive pressure pushes into the body, against
+    triangles of 3 or 6 nodes or quadrilaterals of 4 or 8 nodes, the corners counterclockwise seen from outside, so
+    that their normal points outward, then the mid nodes of the edges 0-1, 1-2, ... A positive pressure pushes into the body, against
     the outward normal. `pressureMode` selects the faces:
 
     | pressureMode | faces | Jacobian |
@@ -730,14 +730,17 @@ definitions.append(ItemDefinition(
 
     A face with the global positions $\LU{0}{\pv}_k$ of its nodes and the linear (3 nodes) or quadratic (6 nodes)
     shape functions $N_k(\xi, \eta)$ of the triangle, with $\xi$ and $\eta$ along the edges 0-1 and 0-2, is
-    $\LU{0}{\rv}(\xi, \eta) = \sum_k N_k\, \LU{0}{\pv}_k$. The force on its node $i$ is
+    $\LU{0}{\rv}(\xi, \eta) = \sum_k N_k\, \LU{0}{\pv}_k$; a quadrilateral has the bilinear (4 nodes) or serendipity
+    (8 nodes) shape functions on $-1 \le \xi, \eta \le 1$, $\xi$ from corner 0 to 1, $\eta$ from 0 to 3, and its
+    integrals below run over this square. The force on its node $i$ is, for a triangle,
 
     $$
     \LU{0}{\fv}_i = -p \int_0^1 \int_0^{1 - \eta} N_i \left( \LU{0}{\rv}_{,\xi} \times \LU{0}{\rv}_{,\eta} \right) d\xi\, d\eta ,
     $$
 
     as $\left| \LU{0}{\rv}_{,\xi} \times \LU{0}{\rv}_{,\eta} \right| d\xi\, d\eta$ is the area element; the integral
-    is exact with one point for 3 nodes and with the 6 points of degree 4 for 6 nodes. The nodal forces of all faces
+    is exact with one point for 3 nodes and with the 6 points of degree 4 for 6 nodes; the quadrilaterals take 2x2
+    (4 nodes) and 3x3 Gauss points (8 nodes), exact also for the warped or curved ones. The nodal forces of all faces
     act through the position Jacobians $\LU{0}{\Jm}_i = \partial \LU{0}{\pv}_i / \partial \qv$ of the nodes,
 
     $$

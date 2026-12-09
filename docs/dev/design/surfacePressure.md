@@ -3,7 +3,8 @@
 The design note of plan step RG15.10: a pressure on the faces of a body is a load of its own, applied through a surface
 marker; it replaced the parameters `pressureFaces`, `pressures` and `followerPressure` of `ObjectSolidTetrahedron` and
 `ObjectSolidFEM`. Written 2026-12-08 (1.14.193.dev1) from the code of the pressure faces; RG15.10.2 and RG15.10.4 are
-built (2026-12-09, #3976, #3977), section 1 describes the code before them; the open sub-steps are in the plan.
+built (2026-12-09, #3976, #3977), and RG15.10.5 (2026-12-09, #3985); section 1 describes the code before them; the
+open sub-steps are in the plan.
 
 | part | state | plan |
 |---|---|---|
@@ -11,7 +12,7 @@ built (2026-12-09, #3976, #3977), section 1 describes the code before them; the 
 | section 3, the three modes | `Reference`, `Follower` built; `BodyFixed` open | RG15.10.2, RG15.10.3 |
 | section 4, `MarkerNodesSurface` | built (#3977) | RG15.10.4 |
 | section 5, the Jacobians | built for `Reference`, `Follower` | RG15.10.2 to RG15.10.4 |
-| section 6, quad faces | designed | RG15.10.5, after RG15.8 |
+| section 6, quad faces | built for the pressure (#3985) | RG15.10.5 |
 
 ## 1. What was there (before RG15.10.2)
 
@@ -133,13 +134,24 @@ them is a surface on their nodes, not on a body.
 
 ## 6. Quad faces
 
-The faces of the hexahedra and of the wedges are quadrilaterals of 4 or 8 nodes (and the pyramid has one); today
-`AddFacePressure` refuses them. RG15.10.5 adds the bilinear and the serendipity quad to `FacePressureForces` (2x2 or
-3x3 Gauss points), the rows of 4 or 8 nodes to `MarkerNodesSurface.faces`, and to `MarkerSuperElementSurface` once
-`ObjectSolidFEM` has other element types (FEMredesign.md S7); a quad patch of the contact interface is separate.
-`FEMmodel.GetSurfaceTriangles()` splits the quads into triangles; for the pressure the faces stay quads, from a new
-`GetSurfaceFaces()` with rows of 3, 4, 6 or 8 nodes (padded with -1 in one array, or one array per face type - decided
-in RG15.10.5).
+The faces of the hexahedra and of the wedges are quadrilaterals of 4 or 8 nodes (and the pyramid has one).
+`Solids::FaceShapeFunctions` has the bilinear and the serendipity quadrilateral on $[-1,1]^2$, the corners
+counterclockwise from outside, then the mid nodes of the edges 0-1, 1-2, 2-3, 3-0; `FacePressureForces` integrates them
+with 2x2 and 3x3 Gauss points (`FacePoints`), exact also for warped and curved faces (the integrand is a polynomial of
+degree 2 and 5 in each direction), and its follower stiffness is the one of the triangles. `MarkerNodesSurface` and
+`MarkerSuperElementSurface` take faces of 3, 4, 6 or 8 columns; on `MarkerSuperElementSurface` the quadrilaterals are
+for the pressure only - `ComputeSurfaceData` and `ClosestSurfacePoint` refuse them, and `Assemble` refuses them with
+`patchType = 1`; a quad patch of the contact interface is separate. The load draws its arrow at the centre of the
+corners, along the cross product of the diagonals.
+
+**Decision (2026-12-09): one face size per marker.** `faces` stays a rectangular `MatrixI`, so that `NodesPerFace()`
+is its number of columns, and a surface of triangles and quadrilaterals - of wedges, pyramids, or a mesh of several
+types - is two markers with a load each. `FEMmodel.GetSolidElementFaceNodes(faces, elementSet, nodesPerFace)` takes
+the faces of every type and gives one array; for faces of several sizes it refuses without `nodesPerFace`, which
+selects the faces of one size. Padding with -1 in one array would have kept one marker per surface, but every user of
+`faces` (the drawing of the markers, the patches of the contacts, the Jacobians) would have needed the size per row,
+and a pressure on a mixed surface is rare; `FEMmodel.GetSurfaceTriangles()` still splits the quads into triangles for
+the drawing and the contacts.
 
 ## 7. Migration
 

@@ -1,0 +1,15 @@
+{
+  "number": 3985,
+  "title": "LoadSurfacePressure on the quad faces of the hexahedra, wedges and pyramids",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Faces of 4 and 8 nodes for MarkerSuperElementSurface and MarkerNodesSurface and the pressure forces and follower stiffness on them, so that a pressure acts on meshes of ObjectSolidElement; surfacePressure.md section 6.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 17:20",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "LoadSurfacePressure acts on the quadrilateral faces of 4 and 8 nodes of the hexahedra, wedges and pyramids, through MarkerNodesSurface and MarkerSuperElementSurface, with the follower stiffness; FEMmodel.GetSolidElementFaceNodes gives the faces of every element type, of one size per marker (nodesPerFace).",
+  "resolvedInVersion": "1.14.213"
+}

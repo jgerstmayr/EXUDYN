@@ -1,6 +1,6 @@
 /** ***********************************************************************************************
 * @brief        The faces of the solid elements: their nodes, shape functions, the face mass matrix and the forces
-*               of a pressure with their stiffness (#3559, #3916); docs/dev/internals/solidTetrahedra.md
+*               of a pressure with their stiffness (#3559, #3916, #3985); docs/dev/internals/solidTetrahedra.md
 *
 * @author       Gerstmayr Johannes
 * @date         2026-12-08 (created)
@@ -33,11 +33,51 @@ namespace Solids
 		return nf;
 	}
 
-	//! the shape functions of a triangle of 3 or 6 nodes and their derivatives by (xi, eta), the corners at (0,0), (1,0),
-	//! (0,1), the mid nodes of the edges 0-1, 1-2, 2-0; the quadrilateral faces raise
+	//! the shape functions of a face of nf nodes and their derivatives by (xi, eta): the triangle of 3 or 6 nodes, the
+	//! corners at (0,0), (1,0), (0,1), the mid nodes of the edges 0-1, 1-2, 2-0; the quadrilateral of 4 nodes (bilinear)
+	//! or 8 nodes (serendipity), the corners at (-1,-1), (1,-1), (1,1), (-1,1), the mid nodes of the edges 0-1, 1-2, 2-3,
+	//! 3-0
 	inline void FaceShapeFunctions(Index nf, Real xi, Real eta, Real* N, Real* dNxi, Real* dNeta)
 	{
-		CHECKandTHROW(nf == 3 || nf == 6, "solid elements: the pressure and the convection on quadrilateral faces are not available yet", ExudynNotImplementedError);
+		CHECKandTHROW(nf == 3 || nf == 4 || nf == 6 || nf == 8, "solid elements: a face has 3, 4, 6 or 8 nodes");
+		if (nf == 4 || nf == 8)
+		{
+			static const Real cornerXi[4] = { -1., 1., 1., -1. };
+			static const Real cornerEta[4] = { -1., -1., 1., 1. };
+			for (Index k = 0; k < 4; k++)
+			{
+				const Real a = 1. + xi * cornerXi[k], b = 1. + eta * cornerEta[k];
+				if (nf == 4)
+				{
+					N[k] = 0.25 * a * b;
+					dNxi[k] = 0.25 * cornerXi[k] * b;
+					dNeta[k] = 0.25 * a * cornerEta[k];
+				}
+				else
+				{
+					const Real c = xi * cornerXi[k] + eta * cornerEta[k] - 1.;
+					N[k] = 0.25 * a * b * c;
+					dNxi[k] = 0.25 * cornerXi[k] * b * (c + a);
+					dNeta[k] = 0.25 * cornerEta[k] * a * (c + b);
+				}
+			}
+			if (nf == 4) { return; }
+			for (Index k = 4; k < 8; k += 2) //the mid nodes at (0, -1) and (0, 1)
+			{
+				const Real e = (k == 4) ? -1. : 1.;
+				N[k] = 0.5 * (1. - xi * xi) * (1. + eta * e);
+				dNxi[k] = -xi * (1. + eta * e);
+				dNeta[k] = 0.5 * e * (1. - xi * xi);
+			}
+			for (Index k = 5; k < 8; k += 2) //the mid nodes at (1, 0) and (-1, 0)
+			{
+				const Real e = (k == 5) ? 1. : -1.;
+				N[k] = 0.5 * (1. + xi * e) * (1. - eta * eta);
+				dNxi[k] = 0.5 * e * (1. - eta * eta);
+				dNeta[k] = -eta * (1. + xi * e);
+			}
+			return;
+		}
 		const Real L[3] = { 1. - xi - eta, xi, eta };
 		const Real dLxi[3] = { -1., 1., 0. };
 		const Real dLeta[3] = { -1., 0., 1. };
@@ -64,35 +104,59 @@ namespace Solids
 	static const Real facePoints6[6][3] = { {facePointsA1, facePointsA1, faceWeight1}, {1. - 2. * facePointsA1, facePointsA1, faceWeight1},
 		{facePointsA1, 1. - 2. * facePointsA1, faceWeight1}, {facePointsA2, facePointsA2, faceWeight2},
 		{1. - 2. * facePointsA2, facePointsA2, faceWeight2}, {facePointsA2, 1. - 2. * facePointsA2, faceWeight2} };
+	//! the centre of the triangle, degree 1
+	static const Real facePoints1[1][3] = { {1. / 3., 1. / 3., 0.5} };
+	//! the 2x2 and 3x3 Gauss points of the quadrilateral, degree 3 and 5 in each direction, the weights summing to 4
+	static const Real faceGauss2 = 0.577350269189625764509148780502; //1/sqrt(3)
+	static const Real faceGauss3 = 0.774596669241483377035853079956; //sqrt(3/5)
+	static const Real faceQuadPoints4[4][3] = { {-faceGauss2, -faceGauss2, 1.}, {faceGauss2, -faceGauss2, 1.},
+		{faceGauss2, faceGauss2, 1.}, {-faceGauss2, faceGauss2, 1.} };
+	static const Real faceQuadPoints9[9][3] = {
+		{-faceGauss3, -faceGauss3, 25. / 81.}, {0., -faceGauss3, 40. / 81.}, {faceGauss3, -faceGauss3, 25. / 81.},
+		{-faceGauss3, 0., 40. / 81.}, {0., 0., 64. / 81.}, {faceGauss3, 0., 40. / 81.},
+		{-faceGauss3, faceGauss3, 25. / 81.}, {0., faceGauss3, 40. / 81.}, {faceGauss3, faceGauss3, 25. / 81.} };
 
-	//! the matrix int N_i N_j dA of a face of nf = 3 or 6 nodes at the positions x (3 per face node), nf x nf row by row,
-	//! with the 6 points of degree 4, exact for flat faces; for the convection on the faces (#3916)
+	//! the points of a face of nf nodes for the pressure (degree 1 for the flat triangle, 4 for the curved one, 2x2 and
+	//! 3x3 Gauss points for the quadrilaterals of 4 and 8 nodes) or, with massMatrix, for int N_i N_j dA (6 points for
+	//! both triangles); returns the number of points
+	inline Index FacePoints(Index nf, bool massMatrix, const Real(*&points)[3])
+	{
+		if (nf == 4) { points = faceQuadPoints4; return 4; }
+		if (nf == 8) { points = faceQuadPoints9; return 9; }
+		if (nf == 3 && !massMatrix) { points = facePoints1; return 1; }
+		points = facePoints6;
+		return 6;
+	}
+
+	//! the matrix int N_i N_j dA of a face of nf = 3, 4, 6 or 8 nodes at the positions x (3 per face node), nf x nf row
+	//! by row, exact for flat triangles and parallelograms; for the convection on the faces (#3916)
 	inline void FaceMassMatrix(Index nf, const Real* x, Real* matrix)
 	{
 		for (Index k = 0; k < nf * nf; k++) { matrix[k] = 0.; }
-		for (Index g = 0; g < 6; g++)
+		const Real(*points)[3];
+		const Index nPoints = FacePoints(nf, true, points);
+		for (Index g = 0; g < nPoints; g++)
 		{
 			Real N[maxFaceNodes], dNxi[maxFaceNodes], dNeta[maxFaceNodes];
-			FaceShapeFunctions(nf, facePoints6[g][0], facePoints6[g][1], N, dNxi, dNeta);
+			FaceShapeFunctions(nf, points[g][0], points[g][1], N, dNxi, dNeta);
 			Vector3D xXi(0.), xEta(0.);
 			for (Index j = 0; j < nf; j++)
 			{
 				for (Index a = 0; a < 3; a++) { xXi[a] += dNxi[j] * x[3 * j + a]; xEta[a] += dNeta[j] * x[3 * j + a]; }
 			}
-			const Real w = facePoints6[g][2] * xXi.CrossProduct(xEta).GetL2Norm();
+			const Real w = points[g][2] * xXi.CrossProduct(xEta).GetL2Norm();
 			for (Index i = 0; i < nf; i++) { for (Index j = 0; j < nf; j++) { matrix[i * nf + j] += w * N[i] * N[j]; } }
 		}
 	}
 
-	//! the nodal forces of a pressure p on a face of nf = 3 or 6 nodes at the positions x (3 per face node),
+	//! the nodal forces of a pressure p on a face of nf = 3, 4, 6 or 8 nodes at the positions x (3 per face node),
 	//! f_i = -p int N_i (x_xi x x_eta) dxi deta, a positive pressure pushing into the body (the face oriented outward);
-	//! exact for the flat 3-node face (1 point) and the 6-node face (6 points, degree 4); with stiffness != nullptr also
-	//! df_i/dx_j, 3nf x 3nf row by row, from d(a x b) = -[b]x da + [a]x db
+	//! exact for the flat faces of 3 nodes and for all faces of 4, 6 and 8 nodes (FacePoints); with stiffness !=
+	//! nullptr also df_i/dx_j, 3nf x 3nf row by row, from d(a x b) = -[b]x da + [a]x db
 	inline void FacePressureForces(Index nf, const Real* x, Real p, Real* f, Real* stiffness)
 	{
-		static const Real points1[1][3] = { {1. / 3., 1. / 3., 0.5} };
-		const Index nPoints = (nf == 3) ? 1 : 6;
-		const Real(*points)[3] = (nf == 3) ? points1 : facePoints6;
+		const Real(*points)[3];
+		const Index nPoints = FacePoints(nf, false, points);
 		const Index n = 3 * nf;
 		for (Index k = 0; k < n; k++) { f[k] = 0.; }
 		if (stiffness) { for (Index k = 0; k < n * n; k++) { stiffness[k] = 0.; } }

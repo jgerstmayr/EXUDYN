@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 211 | 1.14.212 |
+| 1.14 | Parker | 212 | 1.14.213 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.213** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` LoadSurfacePressure on the quad faces of the hexahedra, wedges and pyramids (#3985)
+  - description: Faces of 4 and 8 nodes for MarkerSuperElementSurface and MarkerNodesSurface and the pressure forces and follower stiffness on them, so that a pressure acts on meshes of ObjectSolidElement; surfacePressure.md section 6.
+  - **notes:** LoadSurfacePressure acts on the quadrilateral faces of 4 and 8 nodes of the hexahedra, wedges and pyramids, through MarkerNodesSurface and MarkerSuperElementSurface, with the follower stiffness; FEMmodel.GetSolidElementFaceNodes gives the faces of every element type, of one size per marker (nodesPerFace).
+  - date resolved: **2026-12-09 17:20**, date raised: 2026-12-09
 - **1.14.212** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel functions per element type and meshes of several types: CreateSolidFEM adds ObjectSolidElement for the hexahedra, wedges and pyramids (#3984)
   - description: solidElements.md section 5 and decision 1: GetSolidElements, GetSolidElementFaces, TieSurfaces with quad faces, GetEmbeddedPoint, CreateSolidFEM, ComputeMassAndStiffnessMatrices, ComputePostProcessingModes and the surface sets of the generators work for meshes of all seven element types.
   - **notes:** FEMmodel takes meshes of hexahedra, wedges and pyramids, also mixed with tetrahedra: GetSolidElementsByType, GetSolidElements and GetSolidElementFaces per type, CreateSolidFEM adds an ObjectSolidElement per element of the other types, and ComputeMassAndStiffnessMatrices and ComputePostProcessingModes work on such meshes.

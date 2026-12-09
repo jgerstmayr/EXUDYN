@@ -767,10 +767,11 @@ bool MainMarkerSuperElementSurface::CheckPreAssembleConsistency(const MainSystem
 		return false;
 	}
 	const MatrixI& faces = parameters.faces;
-	if (faces.NumberOfRows() == 0 || (faces.NumberOfColumns() != 3 && faces.NumberOfColumns() != 6))
+	const Index nf = faces.NumberOfColumns();
+	if (faces.NumberOfRows() == 0 || (nf != 3 && nf != 4 && nf != 6 && nf != 8))
 	{
-		errorString = "MarkerSuperElementSurface: faces must have at least one row, of 3 or 6 mesh node numbers (found " +
-			EXUstd::ToString(faces.NumberOfRows()) + " rows of " + EXUstd::ToString(faces.NumberOfColumns()) + ")";
+		errorString = "MarkerSuperElementSurface: faces must have at least one row, of 3 or 6 (triangles) or 4 or 8 (quadrilaterals) mesh node numbers (found " +
+			EXUstd::ToString(faces.NumberOfRows()) + " rows of " + EXUstd::ToString(nf) + ")";
 		return false;
 	}
 	for (Index i = 0; i < faces.NumberOfRows(); i++)
@@ -790,10 +791,15 @@ bool MainMarkerSuperElementSurface::CheckPreAssembleConsistency(const MainSystem
 		errorString = "MarkerSuperElementSurface: patchType must be 0 (the triangles of the mesh nodes) or 1 (smooth triangles), not " + EXUstd::ToString(parameters.patchType);
 		return false;
 	}
+	if ((nf == 4 || nf == 8) && parameters.patchType != 0)
+	{
+		errorString = "MarkerSuperElementSurface: faces of 4 or 8 mesh nodes (quadrilaterals) are for LoadSurfacePressure only and need patchType = 0";
+		return false;
+	}
 	return true;
 }
 
-//! the faces of 3 or 6 indices into nodeNumbers, of nodes with 3 position coordinates
+//! the faces of 3, 4, 6 or 8 indices into nodeNumbers, of nodes with 3 position coordinates
 bool MainMarkerNodesSurface::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
 	const CMarkerNodesSurface* cMarker = (const CMarkerNodesSurface*)GetCMarker();
@@ -817,10 +823,11 @@ bool MainMarkerNodesSurface::CheckPreAssembleConsistency(const MainSystem& mainS
 		}
 	}
 	const MatrixI& faces = parameters.faces;
-	if (faces.NumberOfRows() == 0 || (faces.NumberOfColumns() != 3 && faces.NumberOfColumns() != 6))
+	const Index nf = faces.NumberOfColumns();
+	if (faces.NumberOfRows() == 0 || (nf != 3 && nf != 4 && nf != 6 && nf != 8))
 	{
-		errorString = "MarkerNodesSurface: faces must have at least one row, of 3 or 6 indices into nodeNumbers (found " +
-			EXUstd::ToString(faces.NumberOfRows()) + " rows of " + EXUstd::ToString(faces.NumberOfColumns()) + "); faces of 4 or 8 nodes are not available";
+		errorString = "MarkerNodesSurface: faces must have at least one row, of 3 or 6 (triangles) or 4 or 8 (quadrilaterals) indices into nodeNumbers (found " +
+			EXUstd::ToString(faces.NumberOfRows()) + " rows of " + EXUstd::ToString(nf) + ")";
 		return false;
 	}
 	for (Index i = 0; i < faces.NumberOfRows(); i++)

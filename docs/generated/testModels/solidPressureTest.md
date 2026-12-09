@@ -19,7 +19,7 @@ You can view and download this file on Github: [solidPressureTest.py](https://gi
 #           Cauchy stress is -p, on the reference faces it is -p/lambda^2. (5) The analytic follower stiffness against
 #           the numerical Jacobian of the system, a deformed TET10 with three pressures on three faces; the same
 #           pressure on its four curved faces, a closed surface, gives forces and moments summing to zero. (6) Refused:
-#           a face of 4 nodes, an index outside nodeNumbers, a node with rotations, BodyFixed, the surface of a contact.
+#           a face of 5 nodes, an index outside nodeNumbers, a node with rotations, BodyFixed, the surface of a contact.
 #           The result is the number of failed checks plus the displacement of (1).
 #
 # Author:   Johannes Gerstmayr
@@ -203,7 +203,7 @@ exu.Print('the forces and moments of the pressure on the closed, curved surface:
 Check(closed < 1e-12, 'the pressure on a closed curved surface sums to zero: ' + str(closed))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(6) refused at Assemble: a face of 4 nodes, an index outside nodeNumbers, a node with rotations, BodyFixed
+#(6) refused at Assemble: a face of 5 nodes, an index outside nodeNumbers, a node with rotations, BodyFixed
 def Refused(faces, rigidNode=False, pressureMode=exu.PressureMode.Reference):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
@@ -221,7 +221,7 @@ def Refused(faces, rigidNode=False, pressureMode=exu.PressureMode.Reference):
     exu.config.printToConsole = printToConsole
     Check(refused, 'refused: faces ' + str(faces) + ', rigid node ' + str(rigidNode) + ', ' + str(pressureMode))
 
-Refused([[0, 1, 2, 3]])
+Refused([[0, 1, 2, 3, 0]])
 Refused([[0, 2, 4]])
 Refused([[0, 1, 3]], rigidNode=True)
 Refused([[0, 2, 1]], pressureMode=exu.PressureMode.BodyFixed)

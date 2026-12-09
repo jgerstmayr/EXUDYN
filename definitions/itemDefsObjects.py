@@ -7683,8 +7683,7 @@ definitions.append(ItemDefinition(
       = 2) is softer in bending than with the full rule, which locks as Hex8.
     - A material with a history - `LawPlasticityJ2`, `LawViscoelasticMaxwell`, a `MaterialSolidUser` with
       numberOfHistoryVariables - is available for the tetrahedra (`ObjectSolidTetrahedron`, `ObjectSolidFEM`) only.
-    - The heat equation is available for the tetrahedra only; a pressure on the faces of the nodes is
-      `LoadSurfacePressure` on a `MarkerNodesSurface` of triangular faces.
+    - The heat equation is available for the tetrahedra only.
 
     #### A body of one element
 

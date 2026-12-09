@@ -126,9 +126,10 @@ themselves - the category, the active groups, the change counter - are in [mater
 A load item, `LoadSurfacePressure`, on a surface marker that gives the forces of a pressure (`CMarker::GivesSurfacePressure`,
 `ComputeSurfacePressure`): `MarkerSuperElementSurface` on the mesh nodes of a superelement, through the Jacobians of its
 mesh nodes, and `MarkerNodesSurface` on point nodes, the nodes of single elements. The faces of the elements are those of
-Abaqus C3D4/C3D10 (S1..S4 as 0..3), oriented outward by `FaceNodes`; `FEMmodel.GetSolidElementFaceNodes` gives them as
-rows of nodes. `FacePressureForces` integrates $\fv_i = -p\int N_i(\xv_{,\xi}\times\xv_{,\eta})\,d\xi\,d\eta$ with 1
-point (3-node face) or 6 points (6-node face, degree 4), exact, and the follower stiffness from
+Abaqus (S1, S2, ... as 0, 1, ...), oriented outward by `FaceNodes`; `FEMmodel.GetSolidElementFaceNodes` gives them as
+rows of nodes, one face size per array and marker. `FacePressureForces` integrates
+$\fv_i = -p\int N_i(\xv_{,\xi}\times\xv_{,\eta})\,d\xi\,d\eta$ with 1 point (3-node face), 6 points (6-node face, degree
+4), 2x2 or 3x3 Gauss points (4- and 8-node quadrilaterals), exact, and the follower stiffness from
 $d(\mathbf{a}\times\mathbf{b}) = -\tilde{\mathbf{b}}\,d\mathbf{a} + \tilde{\mathbf{a}}\,d\mathbf{b}$. The system adds the
 follower stiffness of the faces as triplets in `CSystem::JacobianODE2Loads`, analytic, instead of differentiating the load
 numerically by all coordinates of its marker. The static solver's load factor scales the pressure, unless a

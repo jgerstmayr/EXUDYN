@@ -6,7 +6,7 @@
 (sec-item-markernodessurface)=
 # MarkerNodesSurface
 
-The faces of 3 or 6 point nodes (NodePoint), for LoadSurfacePressure, a pressure on them: the nodes of single solid elements (ObjectSolidTetrahedron, ObjectSolidElement) or any other point nodes. Each face is a triangle, flat between 3 nodes or curved between 6. The marker has no position of its own and no surface for the contacts, which take MarkerSuperElementSurface.
+The faces of 3, 4, 6 or 8 point nodes (NodePoint), for LoadSurfacePressure, a pressure on them: the nodes of single solid elements (ObjectSolidTetrahedron, ObjectSolidElement) or any other point nodes. Each face is a triangle, flat between 3 nodes or curved between 6, or a quadrilateral, between 4 nodes (bilinear) or 8 (serendipity), as the faces of the hexahedra, wedges and pyramids; all faces of a marker have the same number of nodes. The marker has no position of its own and no surface for the contacts, which take MarkerSuperElementSurface.
 
 ## Interface
 
@@ -20,7 +20,7 @@ The parameters of the item; in a dictionary, its type is 'NodesSurface':
 |---|---|---|---|---|
 | **name** | String |  | '' | marker's unique name |
 | **nodeNumbers** | ArrayNodeIndex |  | [] | the nodes of the faces, NodePoint or another node of 3 position coordinates; the faces refer to them by their index in this list |
-| **faces** | NumpyMatrixI |  | [] | one triangle per row, indices into nodeNumbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMmodel.GetSolidElementFaceNodes gives them |
+| **faces** | NumpyMatrixI |  | [] | one face per row, indices into nodeNumbers: 3 columns for flat triangles, 6 for curved ones, 4 or 8 for quadrilaterals - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, ..., as FEMmodel.GetSolidElementFaceNodes gives them |
 | **visualization** | VMarkerNodesSurface |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -46,15 +46,16 @@ The pressure on the faces: LoadSurfacePressure.
 
 `nodeNumbers` are the nodes, `faces` the rows of indices into `nodeNumbers`, one face per row: the corners
 counterclockwise seen from outside, so that the normal points outward, and for 6 nodes the mid nodes of the edges
-0-1, 1-2 and 2-0. The face is
+0-1, 1-2 and 2-0, for 8 nodes those of the edges 0-1, 1-2, 2-3 and 3-0. The face is
 
 $$
 \rv(\xi, \eta) = \sum_k N_k(\xi, \eta)\, \pv_k ,
 $$
 
-with the positions $\pv_k$ of its nodes and the linear (3 nodes) or quadratic (6 nodes) shape functions $N_k$ of the
-triangle, as the triangles of MarkerSuperElementSurface. With `nodeNumbers` the nodes in the order of the mesh
-nodes of a FEMmodel, the rows of `FEMmodel.GetSolidElementFaceNodes` are the faces as they are, see the example.
+with the positions $\pv_k$ of its nodes and the shape functions $N_k$ of the face, as the faces of
+MarkerSuperElementSurface (LoadSurfacePressure). With `nodeNumbers` the nodes in the order of the mesh nodes of a
+FEMmodel, the rows of `FEMmodel.GetSolidElementFaceNodes` are the faces as they are, see the example; the
+triangles and the quadrilaterals of the same surface, e.g. of wedges, are two markers.
 
 ### Coordinates
 

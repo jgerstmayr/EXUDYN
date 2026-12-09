@@ -4176,6 +4176,44 @@ Done:
   functions of `SolidShapeFunctions.h` bound in `exudyn.cUtilities`, a Newton inverse map); RG15.8.14 -
   `TieSurfaces` with quad master faces (Quad4, Quad8 shape functions, Newton inverse map on the face).
 
+### RG15.10.5 — LoadSurfacePressure on the quadrilateral faces (2026-12-09, #3985)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `Solids::FaceShapeFunctions` has the bilinear (4 nodes) and
+  serendipity (8 nodes) quadrilateral on [-1,1]^2, corners counterclockwise from outside, then the mid nodes of the edges
+  0-1, 1-2, 2-3, 3-0 (the order of the face table of `SolidElementTypes.h`); `FacePoints(nf, massMatrix)` chooses the
+  rule: 1 point (Tri3), 6 Dunavant points (Tri6), 2x2 Gauss (Quad4), 3x3 Gauss (Quad8) - exact for every face of 4, 6
+  and 8 nodes, also warped or curved (the integrand of the force is of degree 2 and 5 in each direction for Quad4 and
+  Quad8); `FacePressureForces` and `FaceMassMatrix` use it, the follower stiffness is the same formula as for the
+  triangles. The ExudynNotImplementedError for quad faces is gone.
+- The markers: `MarkerNodesSurface` and `MarkerSuperElementSurface` accept faces of 3, 4, 6 or 8 columns. On
+  `MarkerSuperElementSurface` the quadrilaterals are for the pressure only: `ComputeSurfaceData` and
+  `ClosestSurfacePoint` refuse them (the contacts), `Assemble` refuses them with patchType = 1. The load draws its
+  arrow of a quad at the centre of the corners, normal along the cross product of the diagonals.
+- Decision on the face storage (surfacePressure.md section 6): one face size per marker - `faces` stays a rectangular
+  MatrixI, `NodesPerFace()` its columns; a surface of triangles and quadrilaterals (wedges, pyramids, mixed meshes) is
+  two markers with a load each. Padding with -1 would have needed the size per row in every user of `faces` (drawing,
+  contact patches, Jacobians) for a rare case.
+- `FEMmodel.GetSolidElementFaceNodes(faces, elementSet=None, nodesPerFace=None)` works for every element type (the
+  rows [element, face] with the element numbers of GetSolidElementsByType), reverses the cycle for negatively oriented
+  elements (corners and mid nodes), refuses faces of several sizes without `nodesPerFace`, which selects one size.
+- Test solidQuadPressureTest.py (0.33 s): (1) blocks 2x2x2 of Hex8, Hex20, Wedge6, Wedge15, Pyramid5 (MarkerNodesSurface
+  on ObjectSolidElement, by face size) and Tet10 (MarkerSuperElementSurface on ObjectSolidFEM), pressure on x = L,
+  symmetry conditions: the uniaxial-stress displacement field at all nodes to 4e-17; (2) the pressure on all faces of
+  a single Hex20 and Wedge15 (tri6 + quad8 markers), undistorted, mirrored (negatively oriented, the reversed faces),
+  distorted: resultant and moment below 6e-16, sum x.f = -3 p V to 1e-15 (V = 1, 0.5); (3) the follower stiffness of
+  deformed Neo-Hooke blocks of Hex8, Hex20, Wedge15 and of quadrilaterals on the mesh nodes of a Tet4 ObjectSolidFEM
+  against doSystemWideDifferentiation: difference 1.6e-6 to 2.8e-6 relative to the follower stiffness, which is 1 to 6
+  percent of the Jacobian; (4) refusals (quads with patchType = 1, two face sizes without nodesPerFace). Result: failed
+  + u_x of the Hex20 block at x = L, -0.0023999999999999577 (= -p L / E). Raytraced: a Hex20 and a Wedge15 cantilever
+  under a follower pressure on their top faces (quad8 and tri6) before and after the static solve, looked at.
+- solidPressureTest.py: its refusal of "a face of 4 nodes" is now one of 5 nodes; result unchanged.
+- Docs: definitions of MarkerNodesSurface, MarkerSuperElementSurface, LoadSurfacePressure, the limitation of
+  ObjectSolidElement (no pressure clause), theorySolids.md, revisions.md (the LoadSurfacePressure entry, #3985),
+  surfacePressure.md section 6 (built, the decision), solidElements.md, internals/solidTetrahedra.md.
+- Gates in venvP311: build ok; regenerate clean after the commit; runTestSuite --parallel 549 of 552, the three
+  numpy-sensitive solidElement tests of SerialTests() as in RG15.8.12; checkAll only the known solver.py order; pytest
+  not installed in venvP311.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

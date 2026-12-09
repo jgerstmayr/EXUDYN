@@ -276,11 +276,14 @@ $$
 \fv_i = -p \int_A N_i\, \nv\, \mathrm{d}A = -p \int N_i \left( \xv_{,\xi} \times \xv_{,\eta} \right) \mathrm{d}\xi\, \mathrm{d}\eta ,
 $$
 
-with the shape functions $N_i$ of the 3-node or 6-node face and the outward normal $\nv$; a positive pressure pushes
-into the body. The faces of the elements are those of Abaqus C3D4 and C3D10: face 0 through the corners 0, 1, 2, face 1
-through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3, with the mid nodes of their edges for TET10;
-`FEMmodel.GetSolidElementFaces` and `GetSolidElementFaceNodes` give them as rows of nodes for the markers. The integral is exact,
-with 1 point for a 3-node and 6 points for a 6-node face; for a flat 3-node face
+with the shape functions $N_i$ of the face - a triangle of 3 or 6 nodes, a quadrilateral of 4 nodes (bilinear) or 8
+nodes (serendipity) - and the outward normal $\nv$; a positive pressure pushes into the body. The faces of the elements
+are those of Abaqus, S1, S2, ... as 0, 1, ...: of C3D4 and C3D10 face 0 through the corners 0, 1, 2, face 1 through 0, 1,
+3, face 2 through 1, 2, 3, face 3 through 0, 2, 3, with the mid nodes of their edges for TET10; the quadrilaterals of
+the hexahedra and wedges and the base of the pyramid as `FEMmodel.GetSolidElementFaces` lists them.
+`GetSolidElementFaceNodes` gives them as rows of nodes for the markers, of one face size per marker. The integral is
+exact, with 1 point for a 3-node and 6 points for a 6-node face, 2x2 and 3x3 Gauss points for the quadrilaterals of 4
+and 8 nodes; for a flat 3-node face
 $\fv_i = -\frac{p}{6}(\xv_1 - \xv_0) \times (\xv_2 - \xv_0)$ at each corner, for a flat 6-node face the corners get
 nothing and the mid nodes a third each. With `pressureMode = Follower` the pressure acts on the current face and the
 Jacobian contains its derivative, the follower stiffness; with `Reference` on the reference face, as constant forces.
