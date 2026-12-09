@@ -50,7 +50,7 @@ for elementType in ['Hex8', 'Hex20', 'Tet4', 'Tet10']:
         Check(fem.CheckMesh(), what + ': CheckMesh')
         fem.ComputeMassAndStiffnessMatrices(steel)
         if elementType in ['Hex8', 'Tet4']: #straight edges: the regular polygon of nCirc corners, exact
-            area = 0.5*nCirc*np.sin(2*np.pi/nCirc)*(R**2 - innerRadius**2)
+            area = 0.5*nCirc*exu.cMath.sin(2*np.pi/nCirc)*(R**2 - innerRadius**2)
             Check(abs(Mass(fem)/(rho*L*area) - 1) < 1e-12, what + ': the mass of the polygon')
         else: #the mid nodes on the circles: the circle up to 5e-5 with 16 elements around
             Check(abs(Mass(fem)/(rho*L*np.pi*(R**2 - innerRadius**2)) - 1) < 1e-4, what + ': the mass of the circle')
@@ -91,7 +91,7 @@ for elementType in ['Hex8', 'Hex20', 'Tet4', 'Tet10']:
     Check(fem.CheckMesh(), elementType + ' rotor: CheckMesh')
     Check([s['Name'] for s in fem.elementSets] == names, elementType + ' rotor: the element sets of the segments')
     fem.ComputeMassAndStiffnessMatrices(steel)
-    polygon = 0.5*8*np.sin(2*np.pi/8) if elementType in ['Hex8', 'Tet4'] else np.pi #the 8 straight edges, or the circle
+    polygon = 0.5*8*exu.cMath.sin(2*np.pi/8) if elementType in ['Hex8', 'Tet4'] else np.pi #the 8 straight edges, or the circle
     masses = []
     for (name, (z0, z1, r, ri)) in zip(names, segments): #the mass of each segment of its element set
         part = FEMmodel()

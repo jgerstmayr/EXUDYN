@@ -12,6 +12,7 @@
 
 import exudyn as exu
 import numpy as np
+import exudyn.cMath as cMath
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
@@ -272,7 +273,7 @@ def _RotorCrossSection(segments, circumferentialDivisions, elementSize, radialDi
     N = Q*nCirc                      #the points along a circle
     mQ = N//4                        #the points along a side of the square core, without one corner
     angles = -0.25*np.pi + 2*np.pi*np.arange(N + 1)/N
-    circle = np.column_stack([np.cos(angles), np.sin(angles)])
+    circle = np.array([[cMath.cos(a), cMath.sin(a)] for a in angles])
     lines = []                       #the 2D points of the closed lines around the axis, from the inside out
     bands = []                       #the range of radii of the cells between the lines
     if hasCore:
