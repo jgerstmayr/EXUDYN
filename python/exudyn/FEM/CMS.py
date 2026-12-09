@@ -1046,6 +1046,50 @@ def _MixedInterfaceModes(K, M, types, boundaryNodesList, weightsList, centers, n
         modeBasis[DOFf, nStatic:] = eigVecs
     return [modeBasis, eigVals]
 
+def _WithoutRigidBodyMotion(M, R, modes):
+    """the modes without their rigid-body part, x - R (R^T M R)^-1 R^T M x for the rigid-body directions R (n x 6):
+    mass-orthogonal to R, the linearized mean-axis (Tisserand) conditions R^T M x = 0"""
+    return modes - R @ np.linalg.solve(R.T @ (M @ R), R.T @ (M @ modes))
+
+def _InertiaRelief(K, M, R, loads, ties, positions, where):
+    """the deformations x of the free body under the loads F (n x k) balanced by the inertia of its rigid-body motion
+    R (n x 6), K x = P F with P F = F - M R (R^T M R)^-1 R^T F, and R^T M x = 0: one sparse saddle-point solve of K with
+    the six rows R^T M and the constraint rows ties of TieSurfaces (or None); the result does not depend on a support
+    of the body"""
+    from scipy import sparse
+    from .linearAlgebra import _SaddlePointSolve
+    loads = np.asarray(loads, dtype=float)
+    MR = M @ R
+    balanced = loads - MR @ np.linalg.solve(R.T @ MR, R.T @ loads)
+    norms = np.linalg.norm(loads, axis=0)
+    zero = [j for j in range(loads.shape[1]) if cMath.norm(balanced[:, j]) <= 1e-12*norms[j]]
+    if len(zero):
+        raise ValueError(where + ': the load vectors ' + str(zero) + ' are balanced by the inertia of the rigid-body motion '
+                         'alone, as a uniform acceleration such as gravity, and do not deform the free body')
+    stiffness = np.max(np.abs(K.diagonal()))
+    C = sparse.csr_matrix(MR.T)
+    C = (stiffness/np.max(np.abs(MR)))*C #the rows scaled to the size of the stiffness, as in _ConstrainedInterfaceModes
+    if ties is not None and ties.shape[0]:
+        C = sparse.vstack([C, stiffness*ties]).tocsr()
+        anchors = _ComponentAnchors(K, positions)
+    else:
+        anchors = _AnchorCoordinates(positions)
+    solve = _SaddlePointSolve(sparse.csr_matrix(K), C, anchors)
+    x = solve(np.vstack([balanced, np.zeros((C.shape[0], loads.shape[1]))]))[:K.shape[0]]
+    return _WithoutRigidBodyMotion(M, R, x) #the rigid part of the solve is round-off
+
+def _MassOrthonormalResiduals(M, K, modes, residuals):
+    """the part of residuals (n x k) mass-orthogonal to the mass-orthonormal modes, mass-orthonormalized and
+    stiffness-orthogonal (the Ritz vectors of their span); dependent columns are left out"""
+    import scipy.linalg
+    X = residuals - modes @ (modes.T @ (M @ residuals))
+    X = X - modes @ (modes.T @ (M @ X)) #once more, for round-off
+    [d, V] = np.linalg.eigh(X.T @ (M @ X))
+    kept = d > 1e-10*np.max(d, initial=0.)
+    X = X @ (V[:, kept]/np.sqrt(d[kept]))
+    [_, Q] = scipy.linalg.eigh(X.T @ (K @ X), X.T @ (M @ X))
+    return X @ Q
+
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class _CMSMixin:
@@ -1507,6 +1551,154 @@ class _CMSMixin:
         self.modeBasis = {'matrix':modeBasis, 'type':'HCBmodes'}
         self.eigenValues = eigVals
 
+    #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def ComputeInertiaReliefModes(self, loadVectors, appendToBasis=True):
+        """the inertia-relief modes of load vectors: the static deformation of the free body under each load, balanced
+        by the inertia of the rigid-body motion it causes, K x = P F with P F = F - M R (R^T M R)^-1 R^T F, R the
+        rigid-body directions of GetRigidBodyDirections; the modes fulfill the mean-axis conditions R^T M x = 0 and do
+        not depend on a support of the body; e.g. the deformation of a free body by a centrifugal field, by loads at its
+        interfaces or at single nodes, for a basis of the mean-axis frame, see [Section](#sec-theory-cms-referenceconditions);
+        the ties of TieSurfaces are constraints
+
+        Args:
+            loadVectors: the loads, n x k, one load vector of the n coordinates of the mesh per column (or one vector);
+                a uniform acceleration such as gravity is balanced by the rigid-body inertia alone and refused
+            appendToBasis: if True, the modes are appended to the columns of modeBasis, otherwise (or without a
+                modeBasis) they become modeBasis, without eigenvalues; the modes must be independent of the columns of
+                modeBasis, otherwise the reduced mass matrix is singular
+
+        Returns:
+            :ArrayLike: the modes, n x k, each scaled to the largest displacement 1
+
+        Example:
+            fem.ComputeEigenmodes(8, excludeRigidBodyModes=6)
+            omega = np.array([0, 0, 1.])            #the centrifugal field of a rotation about z
+            loads = -fem.GetMassMatrix() @ np.cross(omega, np.cross(omega, fem.GetNodePositionsAsArray())).flatten()
+            fem.ComputeInertiaReliefModes(loads)
+        """
+        where = 'FEMmodel.ComputeInertiaReliefModes'
+        loads = np.asarray(loadVectors, dtype=float)
+        if loads.ndim == 1:
+            loads = loads[:, None]
+        M = self.GetMassMatrix(sparse=True)
+        K = self.GetStiffnessMatrix(sparse=True)
+        if loads.ndim != 2 or loads.shape[0] != K.shape[0]:
+            raise ValueError(where + ': loadVectors must have ' + str(K.shape[0]) + ' rows, one per coordinate, but has the '
+                             'shape ' + str(loads.shape))
+        modes = _InertiaRelief(K, M, self.GetRigidBodyDirections(), loads, self._TieRows(np.arange(K.shape[0]), where),
+                               self._NodePositions('ComputeInertiaReliefModes'), where)
+        modes = modes/np.max(np.abs(modes), axis=0)
+        if appendToBasis and 'matrix' in self.modeBasis:
+            self.modeBasis = {'matrix':np.hstack([np.asarray(self.modeBasis['matrix']), modes]),
+                              'type':self.modeBasis.get('type', 'InertiaReliefModes')}
+        else:
+            self.modeBasis = {'matrix':modes, 'type':'InertiaReliefModes'}
+            self.eigenValues = np.array([])
+        return modes
+
+    #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def ComputeFreeInterfaceModes(self, interfaces, nEigenModes, computationMode=HCBstaticModeSelection.RBE3,
+                                  useSparseSolver=True, interfaceFields=(), verbose=False):
+        """the free-interface modes of Herting and Rubin, for a reduced body in the mean-axis frame: the free-free
+        eigenmodes without the six rigid-body modes, and the residual modes of the interfaces - the inertia-relief modes
+        (ComputeInertiaReliefModes) of the unit loads of each interface, distributed to its nodes by the weights as the
+        loads of a MarkerSuperElementRigid (RBE3) and, for FlexibleIE, of its fields, without their part in the
+        eigenmodes; all modes are mass-orthonormal, stiffness-orthogonal and fulfill the mean-axis conditions, so
+        that the free-free eigenfrequencies of the reduced body include those of the eigenmodes exactly; the
+        interfaces stay free in all modes, which suits interfaces loaded by forces or soft joints, while the
+        fixed-interface modes of ComputeHurtyCraigBamptonModes suit interfaces held by stiff joints, see
+        [Section](#sec-theory-cms-referenceconditions)
+
+        Args:
+            interfaces: the interfaces as in ComputeHurtyCraigBamptonModes, node lists or dicts of GetInterface; may be
+                empty, which gives the free-free eigenmodes alone
+            nEigenModes: the number of free-free eigenmodes, without the six rigid-body modes
+            computationMode: HCBstaticModeSelection.RBE3 (six residual modes per interface) or FlexibleIE (six plus one
+                per field); a dict of interfaces may carry its own 'type' of these two
+            useSparseSolver: the eigenmodes by the sparse solver (the ties of TieSurfaces need it); the residual modes
+                are always solved sparse
+            interfaceFields: for FlexibleIE, the fields of every interface, as in ComputeHurtyCraigBamptonModes
+            verbose: if True, the number of modes is printed
+
+        Returns:
+            stores the modes in self.modeBasis, the eigenmodes first, then the residual modes, of which dependent
+            ones are left out; the eigenvalues of the eigenmodes in self.eigenValues; for FlexibleIE the interfaces
+            of GetInterface in self.interfaces
+
+        Example:
+            left = fem.GetNodesInPlane([0,0,0], [1,0,0])
+            right = fem.GetNodesInPlane([1,0,0], [1,0,0])
+            fem.ComputeFreeInterfaceModes([fem.GetInterface(left), fem.GetInterface(right)], nEigenModes=8)
+        """
+        where = 'FEMmodel.ComputeFreeInterfaceModes'
+        [boundaryNodesList, BNWlist] = _InterfaceNodesAndWeights(interfaces, where)
+        types = _InterfaceTypes(interfaces, computationMode, where)
+        averaging = (HCBstaticModeSelection.RBE3, HCBstaticModeSelection.FlexibleIE)
+        if not all(kind in averaging for kind in types) or (not len(types) and computationMode not in averaging):
+            raise ValueError(where + ': the free interfaces must be of type RBE3 or FlexibleIE, whose loads are '
+                             'distributed by the weights; RBE2 and PolynomialIE would make the interfaces rigid')
+        fieldsGiven = not (isinstance(interfaceFields, (list, tuple)) and len(interfaceFields) == 0)
+        if fieldsGiven and HCBstaticModeSelection.FlexibleIE not in types:
+            raise ValueError(where + ': interfaceFields needs an interface of type FlexibleIE')
+        self.interfaces = []
+        for (interface, nodes, weights, kind) in zip(interfaces, boundaryNodesList, BNWlist, types):
+            if kind == HCBstaticModeSelection.FlexibleIE and isinstance(interface, dict) and 'projector' in interface and not fieldsGiven:
+                self.interfaces.append(interface)
+            else:
+                self.interfaces.append(self.GetInterface(nodes, weights, interfaceFields if kind == HCBstaticModeSelection.FlexibleIE else ()))
+        nodesPos = self._NodePositions('ComputeFreeInterfaceModes')
+        centers = [weights @ nodesPos[nodes] for (nodes, weights) in zip(boundaryNodesList, BNWlist)]
+        for (k, nodes) in enumerate(boundaryNodesList):
+            _CheckInterfaceRotation(nodesPos[nodes] - centers[k], BNWlist[k], k, where)
+        #the fields only of the FlexibleIE interfaces; the rows of the others are those of RBE3
+        fieldInterfaces = [interface if kind == HCBstaticModeSelection.FlexibleIE else {'projector':interface['projector'][0:6]}
+                           for (interface, kind) in zip(self.interfaces, types)]
+
+        K = self.GetStiffnessMatrix(sparse=True)
+        M = self.GetMassMatrix(sparse=True)
+        R = self.GetRigidBodyDirections()
+        self.ComputeEigenmodes(nEigenModes, excludeRigidBodyModes=6, useSparseSolver=useSparseSolver)
+        eigVals = self.eigenValues
+        eigenmodes = _WithoutRigidBodyMotion(M, R, np.asarray(self.modeBasis['matrix']))
+        residualModes = np.zeros((K.shape[0], 0))
+        if len(boundaryNodesList):
+            [C, _, _] = _InterfaceConstraintMatrix(range(len(boundaryNodesList)), boundaryNodesList, BNWlist, centers, nodesPos,
+                                                   fieldInterfaces, True, lambda node: 3*node, K.shape[0], where)
+            loads = C.T.toarray() #the nodal loads of unit forces, moments and field loads of each interface
+            relief = _InertiaRelief(K, M, R, loads, self._TieRows(np.arange(K.shape[0]), where), nodesPos, where)
+            residualModes = _WithoutRigidBodyMotion(M, R, _MassOrthonormalResiduals(M, K, eigenmodes, relief))
+        if verbose:
+            exu.Print(where + ': ' + str(eigenmodes.shape[1]) + ' free-free eigenmodes and ' + str(residualModes.shape[1])
+                      + ' residual modes of the interfaces')
+        self.modeBasis = {'matrix':np.hstack([eigenmodes, residualModes]), 'type':'FreeInterfaceModes'}
+        self.eigenValues = eigVals
+
+    #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def CheckMeanAxisConditions(self, modes=None):
+        """how far modes are from the mean-axis frame, whose linearized (Tisserand, Buckens) conditions R^T M x = 0
+        hold for each mode x, R the rigid-body directions of GetRigidBodyDirections: the largest cosine, in the inner
+        product of the mass matrix, between a mode and the space of the rigid-body motions; 0 for the modes of
+        ComputeFreeInterfaceModes and ComputeInertiaReliefModes, the free-free eigenmodes and the Hurty-Craig-Bampton
+        modes in the mean-axis frame, larger for a frame attached to an interface, up to 1 for a rigid-body motion
+
+        Args:
+            modes: the modes, n x m; None: those of modeBasis
+
+        Returns:
+            :float: the largest cosine, between 0 and 1, of round-off size if the mean-axis conditions hold
+        """
+        modes = self._ModeBasisMatrix('CheckMeanAxisConditions') if modes is None else np.asarray(modes, dtype=float)
+        if modes.ndim == 1:
+            modes = modes[:, None]
+        M = self.GetMassMatrix(sparse=True)
+        R = self.GetRigidBodyDirections()
+        Q = R @ np.linalg.inv(np.linalg.cholesky(R.T @ (M @ R))).T #mass-orthonormal rigid-body directions
+        MX = M @ modes
+        norms = np.sqrt(np.maximum(np.einsum('ij,ij->j', modes, MX), 0.))
+        if modes.shape[1] == 0 or np.max(norms) == 0:
+            return 0.
+        cosines = np.linalg.norm(Q.T @ MX, axis=0)/np.where(norms > 0, norms, 1.)
+        return float(np.max(cosines))
 
     def GetEigenFrequenciesHz(self):
         """return list of eigenvalues in Hz of previously computed eigenmodes

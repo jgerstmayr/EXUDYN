@@ -178,6 +178,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`fourBarMechanismIftomm.py <fourBarMechanismIftomm>` | double four-bar mechanism according to IFToMM benchmarks |
 | {doc}`fourBarMechanismTest.py <fourBarMechanismTest>` | Test model for four bar mechanism |
 | {doc}`freeFreeDampingTest.py <freeFreeDampingTest>` | Damping ratios measured on the free body applied to a reduced body of Hurty-Craig-Bampton modes ... |
+| {doc}`freeInterfaceModesTest.py <freeInterfaceModesTest>` | Inertia-relief and free-interface modes in the mean-axis frame (FEMmodel.ComputeInertiaReliefModes, ... |
 | {doc}`frictionBeltChaosTest.py <frictionBeltChaosTest>` | The nonlinear analysis of a friction oscillator on a moving belt, as in Examples/frictionBeltChaos.py: a block on a ... |
 | {doc}`generalContactCylinderTest.py <generalContactCylinderTest>` | model with GeneralContact of a cylinder modelled by spheres rolling on triangle ground mesh |
 | {doc}`generalContactCylinderTrigsTest.py <generalContactCylinderTrigsTest>` | model with GeneralContact of a cylinder modelled by triangles rolling on a bed of spherical markers |

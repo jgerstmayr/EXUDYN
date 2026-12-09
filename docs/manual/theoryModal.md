@@ -793,12 +793,57 @@ rotation, and shows how large the deformation at that level is.
 (sec-theory-cms-referenceconditions)=
 ## Reference conditions
 
-Currently, there is no specific functionality to define reference conditions for {ref}`FFRF <FFRF>` objects in Exudyn.
-In the `ObjectFFRF`, a `ObjectConnectorCoordinateVector` needs to be used to define constraints of a so-called Tisserand frame.
+The modes of an `ObjectFFRFreducedOrder` must not contain a rigid body motion, otherwise its mass matrix is singular.
+Which deformations the modes leave out defines the reference frame of the body, its reference conditions. In the
+`ObjectFFRF`, an `ObjectConnectorCoordinateVector` constrains the coordinates of the mesh to a Tisserand frame.
 
-In the `ObjectFFRFreducedOrder`, there are in general two approaches:
+- **The frame attached to an interface**: `excludeRigidBodyMotion=True` of `ComputeHurtyCraigBamptonModes` leaves out
+  the rigid motion of the first interface, which then moves with the frame.
+- **The mean-axis frame**: modes $\tPsi$ that are mass-orthogonal to the six rigid body motions $\boldsymbol{\Phi}_r$,
+  the linearized Tisserand (Buckens) conditions
 
-- The computed modes do not include rigid body motions, by `excludeRigidBodyModes = 6` of `ComputeEigenmodes` or `excludeRigidBodyMotion = True` of `ComputeHurtyCraigBamptonModes`; in this case, the reference conditions are defined such that the reference node positions of the mesh are rigidly attached to the reference frame. In case of Hurty-Craig-Bampton modes, one boundary set (the first one) is attached to the reference frame.
-- Alternatively, the rigid body modes can be kept, or arbitrary modes can be imported from elsewhere. In this case, rigid body motion must be excluded by appropriate constraints, e.g., a `ObjectConnectorCoordinateVector` applied to the `NodeGenericODE2` of `ObjectFFRFreducedOrder`. This task is completely left to the user.
+  $$
+    \boldsymbol{\Phi}_r^T \Mm \tPsi = \Null \, .
+  $$
 
-It should be noted that regarding efficiency or highest accuracy, better reference conditions may exists, which are not fully supported in the current code and may only be applied with user functions.
+  The conditions are linear in the modal coordinates, so the frame keeps them in every deformation, and they do not
+  depend on the point about which the rotations are taken. The free-free eigenmodes without the rigid ones
+  (`ComputeEigenmodes` with `excludeRigidBodyModes=6`), the modes of `ComputeInertiaReliefModes` and of
+  `ComputeFreeInterfaceModes` fulfill them. `CheckMeanAxisConditions` gives the largest cosine, in the inner product
+  of $\Mm$, between a mode and the rigid body motions: of round-off size in the mean-axis frame, almost 1 for the
+  Hurty-Craig-Bampton modes with the frame at an interface, whose static modes move against the frame.
+- **Modes with rigid body motions**, kept or imported from elsewhere, need constraints of the frame, e.g., an
+  `ObjectConnectorCoordinateVector` on the `NodeGenericODE2` of the `ObjectFFRFreducedOrder`, which are left to the user.
+
+**Inertia relief.** A load $\fv$ on a free body accelerates it as a rigid body; the inertia of this motion balances
+the part $\Mm \boldsymbol{\Phi}_r (\boldsymbol{\Phi}_r^T \Mm \boldsymbol{\Phi}_r)^{-1} \boldsymbol{\Phi}_r^T \fv$ of
+the load, and the rest deforms the body:
+
+$$
+  \Km \xv = \Pm \fv, \quad \Pm = \Im - \Mm \boldsymbol{\Phi}_r (\boldsymbol{\Phi}_r^T \Mm \boldsymbol{\Phi}_r)^{-1} \boldsymbol{\Phi}_r^T, \quad \boldsymbol{\Phi}_r^T \Mm \xv = \Null \, .
+$$
+
+`ComputeInertiaReliefModes` solves this with the six rows $\boldsymbol{\Phi}_r^T \Mm$ as constraints in one sparse
+saddle-point system, so the result does not depend on a support of the body; with any statically determinate
+support and the rigid part removed afterwards it is the same. A uniform acceleration such as gravity is balanced
+completely and does not deform the free body. Typical loads are a centrifugal field, loads at interfaces or at single
+nodes.
+
+**Free-interface modes.** `ComputeFreeInterfaceModes` gives the bases of Herting and Rubin: the free-free eigenmodes
+$\boldsymbol{\Phi}_n$ without the rigid ones, and the residual modes of the interfaces - the inertia-relief modes of
+the unit forces and moments of each interface, distributed to its nodes by the weights as the loads of a
+`MarkerSuperElementRigid` (RBE3), and of the fields of a FlexibleIE interface, without their part in
+$\boldsymbol{\Phi}_n$. The residual attachment modes of Rubin differ from the inertia-relief modes of Herting only by
+a part in the span of $\boldsymbol{\Phi}_n$, so both give the same basis. All modes are mass-orthonormal and
+stiffness-orthogonal, so the reduced body has the free-free eigenfrequencies of $\boldsymbol{\Phi}_n$ exactly, and they
+fulfill the mean-axis conditions.
+
+**Which basis.** The fixed-interface modes of Hurty-Craig-Bampton contain the deformation of the body held at its
+interfaces, the free-interface modes that of the free body and, by the residual modes, the static response to the
+loads of its interfaces. In [freeInterfaceModesTest.py](../../python/TestModels/freeInterfaceModesTest.py), a block of
+$0.06 \times 0.1 \times 1$ with RBE3 interfaces at both ends, 4 eigenmodes and 12 residual modes give the first 4
+free-free frequencies of the mesh exactly and the 5th 9 percent too high, and, with one interface clamped by a joint,
+the first 4 frequencies to $2 \cdot 10^{-6}$; Hurty-Craig-Bampton modes with 4 eigenmodes and the frame at the first
+interface give 0.9 to 2.5 percent free and up to 1.5 percent clamped. The free-interface modes need no reference
+interface, e.g., for a free rotor disk; the Hurty-Craig-Bampton modes need no free-free eigenmodes, whose computation
+needs more time for a large mesh.

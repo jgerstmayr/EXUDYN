@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.216.dev1
+- Exudyn version = 1.14.217.dev1
 - last change = 2026-12-09
 - Number of issues = 3991
-- Number of resolved issues = 3969 (216 in current version)
+- Number of resolved issues = 3970 (217 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12615,9 +12615,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-09
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` FEMmodel.GetEmbeddedPoint for the hexahedra, wedges and pyramids (#3989)
   - description: The shape functions of SolidShapeFunctions.h bound in cUtilities and a Newton inverse map, so that GetEmbeddedPoint works in meshes of all seven element types; left over from RG15.8.8.
-  - date raised: 2026-12-09
-- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ComputeInertiaReliefModes, ComputeFreeInterfaceModes and CheckMeanAxisConditions for the mean-axis frame (#3987)
-  - description: FEMredesign.md S5, decided 2026-12-07: the inertia relief modes first, then free-interface modes as a function of their own beside the HCB function, and a check of the mean axis conditions.
   - date raised: 2026-12-09
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Reduced bodies: the frame of the Hurty-Craig-Bampton modes as an enum instead of excludeRigidBodyMotion (#3971)
   - description: excludeRigidBodyMotion=True leaves out the static modes of the first interface, so the floating frame is attached to it. An enum (as for the RBE2/RBE3 interfaces) chooses the frame: the first interface fixed, the mean axis frame (with the inertia relief of RG15.7.14), and possibly others; the boolean stays as an alias of the first. Maintainer 2026-12-09.

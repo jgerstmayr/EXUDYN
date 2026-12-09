@@ -4296,6 +4296,49 @@ Done:
 - Gates (venvP315): build; suite --parallel all 546 test models and 133 mini examples successful; pytest all pass
   except four models of optional packages missing in venvP315 (ngsolve, h5py); checkAll (solver.py `__all__` order).
 
+### RG15.7.14 — Inertia relief, free-interface modes and the mean-axis conditions (2026-12-09, #3987)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: three methods of the FEMmodel (CMS.py), on the machinery of RG15.7.4:
+  - `ComputeInertiaReliefModes(loadVectors, appendToBasis=True)`: K x = P F, P F = F - M R (R^T M R)^-1 R^T F, with the
+    six rows R^T M as constraints in one `_SaddlePointSolve` (rows scaled to max|diag K|, as for RBE3), so no support
+    is needed - the design's `support` is left out; against the solution with a statically determinate support (3 + 2
+    + 1 coordinates of three corners) freed from its rigid part: 1.2e-13. A load balanced by the rigid-body inertia
+    alone (gravity, |P F| <= 1e-12 |F|) is refused. The ties of TieSurfaces join the constraints (`_ComponentAnchors`);
+    checked by hand on the tied mesh of tieSurfacesTest: the same frequencies as the mesh of one piece, ties fulfilled.
+    The modes are scaled to the largest displacement 1, appended to modeBasis or becoming it (type
+    'InertiaReliefModes', no eigenvalues).
+  - `ComputeFreeInterfaceModes(interfaces, nEigenModes, computationMode=RBE3, useSparseSolver=True,
+    interfaceFields=(), verbose=False)`: the free-free eigenmodes of ComputeEigenmodes (6 excluded) and the residual
+    modes: the inertia relief of the columns of C^T of `_InterfaceConstraintMatrix` (the RBE3 rows, the field rows of
+    FlexibleIE), mass-orthogonalized against the eigenmodes (twice), dependent ones left out (1e-10), and turned into
+    the Ritz vectors of their span - all modes mass-orthonormal and stiffness-orthogonal, so the reduced body has the
+    free-free frequencies of the eigenmodes exactly; the rigid part removed once more for round-off. Herting and Rubin
+    span the same space (S5), one function serves both. `useSparseSolver` instead of the design's `backend`; RBE2 and
+    PolynomialIE refused (a rigid interface is not free). The eigenmodes come first, then the residual modes;
+    eigenValues are those of the eigenmodes (the accurate range of ComputeFreeFreeDampingRatios).
+  - `CheckMeanAxisConditions(modes=None)`: the largest cosine in the M inner product between a mode and the span of
+    the rigid-body directions (M-orthonormalized by Cholesky), independent of the origin; `modes` as in ComputeMAC
+    instead of the design's `basis`.
+- Found: on a block 0.06 x 0.1 x 1 of Tet4 with RBE3 interfaces at both ends, 4 eigenmodes + 12 residual modes give
+  the free body exactly for 4 modes (the 5th +8.9 %), and the body clamped at one interface by a GenericJoint on
+  MarkerSuperElementRigid to 2e-6; HCB with 4 eigenmodes and the frame at the first interface: 0.9-2.5 % free and
+  0.02-1.5 % clamped. The statement of S5 that free-interface bases converge slower for interfaces held by joints does
+  not show here; theoryModal.md states the measured numbers only.
+- CheckMeanAxisConditions: free-free eigenmodes 8e-16, inertia relief 1e-16, free-interface 3e-16 (FlexibleIE 4e-16),
+  HCB with the frame at the first interface 0.998.
+- Test model freeInterfaceModesTest.py (0.3 s serial): free-free frequencies of a Tet10 beam 0.02 x 0.02 x 1 against
+  Euler-Bernoulli within 0.22 %; inertia relief against the supported solution, K x = P F, gravity refused, appended
+  to the basis; the free-interface basis exact in the eigenmodes, as ObjectFFRFreducedOrder free and clamped against
+  the full mesh (the clamped full mesh from the fixed-interface eigenvalues of RBE3 HCB); FlexibleIE with fields; RBE2
+  refused.
+- Docs: theoryModal.md *Reference conditions* rewritten (the frames, inertia relief, free-interface modes, which
+  basis); revisions.md; FEMredesign.md S5 says what is built and the deviations.
+- Not done, proposed as sub-steps: `frameOrigin='centerOfMass'` of CreateFFRFReducedOrderObject; the momentum check
+  of the elastic part in a simulation with the mean-axis frame.
+- Gates (venvP315): build; suite --parallel all 547 test models and 133 mini examples successful, no reference
+  changed; pytest as before (four models of optional packages missing in venvP315 fail at their import); checkAll
+  (solver.py `__all__` order).
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

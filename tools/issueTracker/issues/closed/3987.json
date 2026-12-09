@@ -2,10 +2,14 @@
   "number": 3987,
   "title": "ComputeInertiaReliefModes, ComputeFreeInterfaceModes and CheckMeanAxisConditions for the mean-axis frame",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "HIGH",
   "description": "FEMredesign.md S5, decided 2026-12-07: the inertia relief modes first, then free-interface modes as a function of their own beside the HCB function, and a check of the mean axis conditions.",
   "dateRaised": "2026-12-09",
-  "deadline": "2027-06-07"
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 17:50",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel.ComputeInertiaReliefModes and ComputeFreeInterfaceModes give inertia-relief and free-interface (Herting/Rubin) modes in the mean-axis frame, and CheckMeanAxisConditions checks the mean-axis conditions of any modes.",
+  "resolvedInVersion": "1.14.217"
 }

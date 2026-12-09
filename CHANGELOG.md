@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 215 | 1.14.216 |
+| 1.14 | Parker | 216 | 1.14.217 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.217** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeInertiaReliefModes, ComputeFreeInterfaceModes and CheckMeanAxisConditions for the mean-axis frame (#3987)
+  - description: FEMredesign.md S5, decided 2026-12-07: the inertia relief modes first, then free-interface modes as a function of their own beside the HCB function, and a check of the mean axis conditions.
+  - **notes:** FEMmodel.ComputeInertiaReliefModes and ComputeFreeInterfaceModes give inertia-relief and free-interface (Herting/Rubin) modes in the mean-axis frame, and CheckMeanAxisConditions checks the mean-axis conditions of any modes.
+  - date resolved: **2026-12-09 17:50**, date raised: 2026-12-09
 - **1.14.216** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeFreeFreeDampingRatios: the accuracy limit of the estimated frequency error as the parameter accuracyTolerance (#3983)
   - description: Maintainer 2026-12-09: the fixed 5 percent limit of the estimated relative frequency error that sets the accurate range of a basis of static modes (\#3972) becomes the parameter accuracyTolerance=0.05.
   - **notes:** ComputeFreeFreeDampingRatios takes accuracyTolerance, the estimated frequency error up to which the free-free modes of a basis of static modes only count as accurate (default 0.05).

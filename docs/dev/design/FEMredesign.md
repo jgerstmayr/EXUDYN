@@ -573,6 +573,13 @@ commercial codes that Exudyn lacks (maintainer 2026-11-30).
 - `ComputeHurtyCraigBamptonModes` gives fixed-interface modes with the frame at interface 0
   (`excludeRigidBodyMotion=True`).
 - `ComputeEigenmodes` gives free-free modes.
+- Built (RG15.7.14): `ComputeInertiaReliefModes(loadVectors, appendToBasis=True)`,
+  `ComputeFreeInterfaceModes(interfaces, nEigenModes, computationMode=RBE3, useSparseSolver=True, interfaceFields=())`
+  and `CheckMeanAxisConditions(modes=None)`, documented in theoryModal.md, *Reference conditions*. Deviations from the
+  interface below: no `support` (the inertia relief is one saddle-point solve with the six rows
+  $\boldsymbol{\Phi}_r^\mathrm{T}\mathbf{M}$, which needs none), `useSparseSolver` instead of `backend` (one backend),
+  only RBE3 and FlexibleIE interfaces (a rigid interface is not free). Open: `frameOrigin` of
+  `CreateFFRFReducedOrderObject`, the momentum check in a simulation.
 
 **Not considered:** the global boundary coordinate formulation (GBCF). Its coordinates are the global poses of the
 interfaces and the frame is built from them, so it is a new C++ superelement beside `ObjectFFRFreducedOrder`.

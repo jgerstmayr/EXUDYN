@@ -346,6 +346,13 @@ The development versions after 1.14.6, which lead to 1.15.
   `AddObjectFFRFreducedOrder` and `mbs.CreateFFRFReducedOrderObject`, applies them to the free-free modes, the Rayleigh
   ratio to the others, see {ref}`sec-theory-cms-modaltools`
   ([freeFreeDampingTest.py](../../python/TestModels/freeFreeDampingTest.py)).
+- **Inertia relief and free-interface modes in the mean-axis frame** (#3987): `FEMmodel.ComputeInertiaReliefModes`
+  gives the static deformation of the free body under load vectors, balanced by the inertia of its rigid body motion,
+  e.g. of a centrifugal field; `ComputeFreeInterfaceModes` the free-interface bases of Herting and Rubin, the
+  free-free eigenmodes and the residual modes of RBE3 or FlexibleIE interfaces, for a reduced body whose frame is not
+  attached to an interface; `CheckMeanAxisConditions` checks the mean-axis conditions of any modes, see
+  {ref}`sec-theory-cms-referenceconditions`
+  ([freeInterfaceModesTest.py](../../python/TestModels/freeInterfaceModesTest.py)).
 - **Campbell diagram of a FEMmodel** (#3941, #3942): `FEMmodel.ComputeCampbellDiagram` computes through
   `exudyn.analysis.ComputeCampbellDiagramFromMatrices` (also with whirl, damping ratios and mode tracking, for any
   matrices M, K, G) and takes `trackModes`; it gives one frequency per eigenvalue pair without the zero ones of rigid
