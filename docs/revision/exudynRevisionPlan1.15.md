@@ -81,8 +81,9 @@ that they are cleaned up.
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
    modal tools are built, the Abaqus import and export, merged meshes, surface ties and the generated meshes
-   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement) is under way, Hex8, Hex20, the wedges and the pyramid built with their outputs, RG15.8.8 (meshes of several element types) next; the surface pressure is a load on MarkerSuperElementSurface and MarkerNodesSurface, RG15.10.3 (BodyFixed on FFRF) open; RG15.7.7 (NGsolve as a backend) is next in the
-   decided order.
+   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement) and RG15.10 (the surface pressure as a load)
+   are under way, NGsolve is a backend of the FEMmodel functions; RG15.8.9 (meshes of mixed types from Abaqus or gmsh)
+   is next.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 
