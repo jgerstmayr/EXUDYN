@@ -860,7 +860,7 @@ def _FixedBoundaryModes(K, M, DOFb, DOFi, boundaryNodesList, centers, nodesPos, 
     nStatic = Tall.shape[1]
 
     timer.Start('factorize Kii')
-    solve = _Factorize(Kii, symmetric=True, backend=backend) if _IsSparse(Kii) else None
+    solve = _Factorize(Kii, symmetric=True, backend=backend, positiveDefinite=True) if _IsSparse(Kii) else None
     timer.Stop()
     modeBasis = np.zeros((n, nStatic + nEigenModes))
     eigVals = np.array([])
@@ -1355,7 +1355,8 @@ class _CMSMixin:
         return [M, K]
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    def ComputeEigenmodes(self, nEigenModes, excludeRigidBodyModes=0, useSparseSolver=True, backend='native', verbose=False):
+    def ComputeEigenmodes(self, nEigenModes, excludeRigidBodyModes=0, useSparseSolver=True, backend='native', verbose=False,
+                          linearSolver='scipy'):
         """compute nEigenModes smallest eigenvalues and eigenmodes from mass and stiffnessMatrix; store mode vectors in modeBasis, but exclude a number of 'excludeRigidBodyModes' rigid body modes from modeBasis; uses scipy for solution of generalized eigenvalue problem
 
         Args:
@@ -1364,6 +1365,7 @@ class _CMSMixin:
             useSparseSolver: for larger systems, the sparse solver needs to be used, which iteratively solves the problem (ARPACK, from a fixed start vector, so the results repeat); the ties of TieSurfaces need the sparse solver, which adds them as constraints; backend='ngsolve' is always sparse
             backend: 'native' (the sparse LU factorization of scipy) or 'ngsolve': the same computation with the sparse Cholesky factorization of NGsolve, in parallel and several times faster for large meshes, for any mesh; the free mesh shifted on the negative axis, as its stiffness matrix is singular; the results agree with 'native' within the accuracy of the eigensolver (1e-8 relative for the free modes of 70000 coordinates, rounding with fixed nodes)
             verbose: print the eigenfrequencies
+            linearSolver: the factorization of backend='native': 'scipy' (SuperLU) or 'pardiso': Intel MKL PARDISO with the ordering of METIS (exudyn.solver.SparseFactorization), in parallel and for large meshes many times faster (0.7 instead of 22 s for 53k coordinates of a Tet10 mesh), which needs MKL installed (pip install mkl); always sparse, the free mesh shifted as with 'ngsolve'; the results agree with 'scipy' within the accuracy of the eigensolver
 
         Returns:
             eigenmodes are stored internally in FEMmodel as 'modeBasis' and the abs(eigenvalues) of these modes as 'eigenValues', for both solvers and both backends
@@ -1374,8 +1376,8 @@ class _CMSMixin:
             fem.ComputeEigenmodes(nEigenModes=8, excludeRigidBodyModes=6, backend='ngsolve')
         """
         from .linearAlgebra import _SmallestEigenvalues, _CheckBackend
-        _CheckBackend(backend, 'FEMmodel.ComputeEigenmodes')
-        if backend == 'ngsolve':
+        backend = _CheckBackend(backend, 'FEMmodel.ComputeEigenmodes', linearSolver) #'pardiso' for linearSolver='pardiso'
+        if backend != 'native':
             useSparseSolver = True
         K = self.GetStiffnessMatrix(sparse=useSparseSolver)
         M = self.GetMassMatrix(sparse=useSparseSolver)
@@ -1434,7 +1436,7 @@ class _CMSMixin:
                                       numberOfRigidBodyModes=None,
                                       verbose=False,
                                       interfaceFields=(),
-                                      backend='native', frame=None):
+                                      backend='native', frame=None, linearSolver='scipy'):
         """compute static  and eigen modes based on Hurty-Craig-Bampton, for details see theory part [Section](#sec:theory:CMS). Note that this function may need significant time, depending on your hardware, but 50.000 nodes will require approx. 1-2 minutes and more nodes typically raise time more than linearly.
 
         Args:
@@ -1453,6 +1455,10 @@ class _CMSMixin:
                 Cholesky factorization of NGsolve, in parallel and several times faster for large meshes, for all
                 interface types and for any mesh; the eigenmodes by ARPACK with this factorization, so the results
                 agree with 'native' to rounding; always sparse
+            linearSolver: the factorization of backend='native': 'scipy' (SuperLU) or 'pardiso': Intel MKL PARDISO with
+                the ordering of METIS (exudyn.solver.SparseFactorization), in parallel and for large meshes many times
+                faster, which needs MKL installed (pip install mkl); for the static modes and the eigenmodes, always
+                sparse; the results agree with 'scipy' to rounding
             frame: the frame of the modes, the reference frame of the reduced body, a HCBframe or its name: firstInterface
                 (the default), the frame attached to the first interface, whose rigid motion
                 is left out of the static modes; meanAxis, the same modes without their rigid-body part, mass-orthogonal to
@@ -1474,8 +1480,8 @@ class _CMSMixin:
         """
         from .linearAlgebra import _SmallestEigenvalues, _CheckBackend
         where = 'FEMmodel.ComputeHurtyCraigBamptonModes'
-        _CheckBackend(backend, where)
-        if backend == 'ngsolve':
+        backend = _CheckBackend(backend, where, linearSolver) #'pardiso' for linearSolver='pardiso'
+        if backend != 'native':
             useSparseSolver = True
         if excludeRigidBodyMotion is not None:
             DeprecatedArgument('excludeRigidBodyMotion', '1.14.225', 2031, use='frame=HCBframe.firstInterface or HCBframe.none',

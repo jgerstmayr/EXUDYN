@@ -7,9 +7,12 @@
 #           shift-invert eigensolve of the Hurty-Craig-Bampton modes. Timed:
 #             surface:  FEMmodel.VolumeToSurfaceElements, the triangleMesh of CreateSolidFEM (FEM.mesh._SolidElementsSurface)
 #                       and GetSolidSurfacePatches, in Python on one surface extraction;
-#             superlu:  scipy's SuperLU (FEM/linearAlgebra._Factorize, backend 'native'): factorization, 12 solves
-#                       (the static modes of two interfaces), the shift-invert eigensolve (eigsh, 20 modes, sigma 0);
+#             superlu:  scipy's SuperLU (FEM/linearAlgebra._Factorize, backend 'native', ordered by the minimum
+#                       degree of A^T + A): factorization, 12 solves (the static modes of two interfaces), the
+#                       shift-invert eigensolve (eigsh, 20 modes, sigma 0);
 #             ngsolve:  the sparse Cholesky of NGsolve (backend 'ngsolve'), the same;
+#             pardiso:  exudyn.solver.SparseFactorization, PARDISO with METIS as symmetric positive definite matrix
+#                       (linearSolver='pardiso' of exudyn.FEM), the same;
 #             EigenSparse, PardisoMKL, PardisoMKLmetis (iparm[1] = 2): Exudyn's solvers (EigenSparseSymmetric is
 #                       not available for the static solver), through a linear static solve of the block as
 #                       ObjectSolidFEM with linearKinematics, clamped by stiff springs, as Exudyn has no Python access
@@ -34,7 +37,7 @@ import subprocess
 import sys
 import time
 
-allCases = ['surface', 'superlu', 'ngsolve', 'EigenSparse', 'PardisoMKL', 'PardisoMKLmetis']
+allCases = ['surface', 'superlu', 'ngsolve', 'pardiso', 'EigenSparse', 'PardisoMKL', 'PardisoMKLmetis']
 numberOfRightHandSides = 12     #the static modes of two interfaces
 numberOfEigenModes = 20
 
@@ -96,7 +99,7 @@ def RunScipyOrNGsolve(backend, K, M, result):
     n = K.shape[0]
     B = RightHandSides(n)
     t0 = time.perf_counter()
-    solve = _Factorize(K, symmetric=True, backend=backend)
+    solve = _Factorize(K, symmetric=True, backend=backend, positiveDefinite=True)
     t1 = time.perf_counter()
     X = solve(B)
     t2 = time.perf_counter()
@@ -170,8 +173,8 @@ def RunCase(case, targetCoordinates, output):
     result.update({'case': case, 'target': targetCoordinates, 'divisions': divisions})
     if case == 'surface':
         RunSurface(fem, K, M, result)
-    elif case in ('superlu', 'ngsolve'):
-        RunScipyOrNGsolve('native' if case == 'superlu' else 'ngsolve', K, M, result)
+    elif case in ('superlu', 'ngsolve', 'pardiso'):
+        RunScipyOrNGsolve({'superlu': 'native'}.get(case, case), K, M, result)
     else:
         RunExudyn(case, fem, result)
     memory = psutil.Process().memory_info()

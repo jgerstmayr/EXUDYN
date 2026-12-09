@@ -5,7 +5,8 @@
 #           its solves with many right-hand sides, and the smallest eigenvalues of K x = lambda M x, also with
 #           constraints C x = 0, by shift-invert from a fixed start vector, so that the results repeat; the dense
 #           eigenvalues for small systems. The backend 'ngsolve' factorizes with the sparse Cholesky factorization of
-#           NGsolve. Private: the functions of FEMmodel call it.
+#           NGsolve, the backend 'pardiso' (linearSolver='pardiso' of the functions of FEMmodel) with Intel MKL PARDISO
+#           through exudyn.solver.SparseFactorization. Private: the functions of FEMmodel call it.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-07
@@ -32,13 +33,25 @@ def _ImportNGsolve(where):
                           '(pip install ngsolve)') from None
     return ngsolve
 
-def _CheckBackend(backend, where):
-    """a ValueError for a backend other than 'native' and 'ngsolve'; for 'ngsolve' the ImportError of _ImportNGsolve
-    if ngsolve is missing"""
+def _CheckBackend(backend, where, linearSolver='scipy'):
+    """a ValueError for a backend other than 'native' and 'ngsolve' or a linearSolver other than 'scipy' and
+    'pardiso'; for 'ngsolve' the ImportError of _ImportNGsolve if ngsolve is missing, for 'pardiso' a ValueError if
+    MKL is missing; returns the backend of the factorizations: 'native' (scipy), 'ngsolve' or 'pardiso'"""
     if backend not in ('native', 'ngsolve'):
         raise ValueError(where + ": backend must be 'native' or 'ngsolve', not " + repr(backend))
+    if linearSolver not in ('scipy', 'pardiso'):
+        raise ValueError(where + ": linearSolver must be 'scipy' or 'pardiso', not " + repr(linearSolver))
     if backend == 'ngsolve':
+        if linearSolver != 'scipy':
+            raise ValueError(where + ": linearSolver='pardiso' is a solver of backend='native'; backend='ngsolve' factorizes with NGsolve")
         _ImportNGsolve(where)
+    if linearSolver == 'pardiso':
+        import exudyn
+        info = exudyn.special.solver.PardisoInfo()
+        if not info['available']:
+            raise ValueError(where + ": linearSolver='pardiso' needs Intel MKL PARDISO: " + info['message'])
+        return 'pardiso'
+    return backend
 
 def _NGsolveFactorize(A):
     """the sparse Cholesky factorization of NGsolve of the symmetric positive definite sparse matrix A; returns a
@@ -70,20 +83,28 @@ def _NGsolveFactorize(A):
         return X.reshape(B.shape)
     return Solve
 
-def _Factorize(A, symmetric=False, backend='native'):
+def _Factorize(A, symmetric=False, backend='native', positiveDefinite=False):
     """the sparse factorization (SuperLU of scipy) of the square sparse matrix A; returns a function that solves A X = B
     for a vector or a matrix B of many right-hand sides; symmetric: A is symmetric, and a CSR matrix is factorized as
-    its transpose in CSC, without a copy, as the shift-invert of scipy's eigsh does, so that this factorization gives
-    the same eigenvectors there; backend 'ngsolve': the sparse Cholesky factorization of NGsolve, for a symmetric
-    positive definite A"""
+    its transpose in CSC, without a copy, ordered by the minimum degree of A^T + A (for these matrices faster than
+    the default COLAMD: 22 instead of 32 s for 53k coordinates of a Tet10 mesh); backend 'ngsolve': the sparse Cholesky
+    factorization of NGsolve, for a symmetric positive definite A; backend 'pardiso': Intel MKL PARDISO
+    (exudyn.solver.SparseFactorization) for a symmetric A, by Cholesky if positiveDefinite, else symmetric indefinite"""
+    if backend in ('ngsolve', 'pardiso') and not symmetric:
+        raise ValueError("FEMmodel: backend='" + backend + "' factorizes symmetric matrices only")
     if backend == 'ngsolve':
-        if not symmetric:
-            raise ValueError("FEMmodel: backend='ngsolve' factorizes symmetric matrices only")
         return _NGsolveFactorize(A)
+    if backend == 'pardiso':
+        from exudyn.solver import SparseFactorization
+        return SparseFactorization(A, symmetric=True, positiveDefinite=positiveDefinite).Solve
     from scipy import sparse
-    from scipy.sparse.linalg import factorized
-    solve = factorized(A.T if (symmetric and A.format == 'csr') else A.tocsc()) #factorized expects csc format
-    return lambda B: solve(B.toarray() if sparse.issparse(B) else np.asarray(B))
+    from scipy.sparse.linalg import splu
+    symmetricCSR = symmetric and A.format == 'csr'
+    factorization = splu(A.T if symmetricCSR else A.tocsc(), permc_spec='MMD_AT_PLUS_A' if symmetric else 'COLAMD')
+    def Solve(B):
+        B = B.toarray() if sparse.issparse(B) else np.asarray(B, dtype=float)
+        return factorization.solve(B)
+    return Solve
 
 def _SaddlePointSolve(K, C, anchors, backend='native'):
     """the solve of the saddle-point matrix [[K, C^T], [C, 0]] of the static problem with the m constraints C x = g, for
@@ -91,7 +112,7 @@ def _SaddlePointSolve(K, C, anchors, backend='native'):
     weighted means over an interface of thousands of nodes; a sparse LU of the whole matrix fills in along them)
 
     K + U U^T, with springs of the size of the stiffness on the coordinates anchors (those of three nodes not on a
-    line hold the rigid body motions), is factorized sparse (_Factorize with backend); C and U enter by the Schur
+    line hold the rigid body motions), is factorized sparse (_Factorize with backend, positive definite); C and U enter by the Schur
     complement of their m + a columns, so that the solution is that of K, exactly
 
     Returns:
@@ -103,7 +124,7 @@ def _SaddlePointSolve(K, C, anchors, backend='native'):
     m = C.shape[0]
     a = len(anchors)
     U = sparse.csr_matrix((np.full(a, np.sqrt(np.max(np.abs(K.diagonal())))), (np.asarray(anchors), np.arange(a))), shape=(n, a))
-    solveK = _Factorize(sparse.csr_matrix(K + U @ U.T), symmetric=True, backend=backend)
+    solveK = _Factorize(sparse.csr_matrix(K + U @ U.T), symmetric=True, backend=backend, positiveDefinite=True)
     B2 = sparse.vstack([sparse.csr_matrix(C), U.T]).tocsr() #the rows of the constraints and of U^T x
     Z = solveK(sparse.hstack([sparse.csr_matrix(C).T, -U]).toarray()) #(K + U U^T)^-1 [C^T, -U]
     D = np.zeros((m + a, m + a))
@@ -129,9 +150,9 @@ def _SmallestEigenvalues(K, M, k, solve=None, constraints=0, sigma=0., backend='
         constraints: the number of rows of C: the eigenvectors then fulfill C x = 0, the eigenvalues are those of
             K and M restricted to the null space of C
         sigma: sparse only: the shift of shift-invert, the eigenvalues nearest to it; solve is then the one of K - sigma M
-        backend: sparse only, without solve: 'ngsolve' factorizes K - sigma M with NGsolve, sigma shifted on the
-            negative axis if it is 0 (K may be singular by the rigid body motions, which the Cholesky factorization
-            does not take)
+        backend: sparse only, without solve: 'ngsolve' factorizes K - sigma M with NGsolve, 'pardiso' with PARDISO
+            (by Cholesky for sigma < 0, else symmetric indefinite), sigma shifted on the negative axis if it is 0 (K
+            may be singular by the rigid body motions, which these factorizations do not take)
 
     Returns:
         [eigenvalues, eigenvectors], k values (abs; ascending before abs) and n x k vectors, for both solvers
@@ -145,10 +166,10 @@ def _SmallestEigenvalues(K, M, k, solve=None, constraints=0, sigma=0., backend='
 
     from scipy.sparse.linalg import eigsh, LinearOperator
     n = K.shape[0]
-    if solve is None and backend == 'ngsolve':
+    if solve is None and backend in ('ngsolve', 'pardiso'):
         if sigma == 0.:
             sigma = -1e-6*np.max(np.abs(K.diagonal()))/np.max(np.abs(M.diagonal())) #(1e-3 of the frequency of a node)^2
-        solve = _Factorize((K - sigma*M).tocsr(), symmetric=True, backend=backend)
+        solve = _Factorize((K - sigma*M).tocsr(), symmetric=True, backend=backend, positiveDefinite=sigma < 0)
     if constraints:
         if solve is None:
             raise ValueError('FEMmodel: the eigenvalues with constraints need the solve of the saddle-point matrix')

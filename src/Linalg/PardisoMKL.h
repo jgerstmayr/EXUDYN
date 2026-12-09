@@ -39,11 +39,18 @@ namespace PardisoLibrary
 	void RunOnThread(const std::function<void()>& function);
 };
 
-//! one PARDISO handle for one real unsymmetric matrix in compressed column storage (#3431)
+//! one PARDISO handle for one real matrix in compressed column storage (#3431): unsymmetric (the type 11 of the solvers),
+//! or symmetric (the types 2 and -2 of exudyn.solver.SparseFactorization, #3998)
 class PardisoSolver
 {
 public:
 	PardisoSolver();
+
+	//! the matrix type of PARDISO: 11 real unsymmetric (default), 2 real symmetric positive definite, -2 real symmetric
+	//! indefinite; a symmetric type takes the lower triangle in compressed columns, which is the upper triangle in
+	//! compressed rows; a changed type releases the analysis
+	void SetMatrixType(int type);
+	int GetMatrixType() const { return matrixType; }
 	~PardisoSolver();
 	PardisoSolver(const PardisoSolver&) = delete;
 	PardisoSolver& operator=(const PardisoSolver&) = delete;
@@ -55,7 +62,9 @@ public:
 		int numberOfThreads, const std::map<Index, Index>& parameters);
 
 	//! solve A*x = b with the last factorization; returns PARDISO's error code
-	int Solve(const double* rhs, double* solution);
+	int Solve(const double* rhs, double* solution) { return Solve(rhs, solution, 1); }
+	//! solve A*X = B for numberOfRhs right-hand sides, the columns of B and X stored one after the other
+	int Solve(const double* rhs, double* solution, int numberOfRhs);
 
 	//! release the memory of PARDISO and the pattern; the next Factorize does the analysis
 	void Release();
@@ -72,6 +81,9 @@ public:
 	const double* LastRhs() const { return rhsCopy.data(); }
 	//! number of iterative refinement steps of the last solve (iparm[6])
 	int RefinementSteps() const { return iparm[6]; }
+	//! the positive and the negative eigenvalues of a symmetric indefinite matrix (type -2) by its factorization (iparm[21], iparm[22])
+	int PositiveEigenvalues() const { return iparm[21]; }
+	int NegativeEigenvalues() const { return iparm[22]; }
 
 private:
 	int Call(int phase, const int* columnStarts, const int* rowIndices, const double* values, double* rhs, double* solution, int nrhs = 1);
@@ -84,6 +96,7 @@ private:
 
 	void* pt[64];		//!< PARDISO's internal handle
 	int iparm[64];		//!< PARDISO's parameters
+	int matrixType;		//!< the matrix type of PARDISO (mtype)
 	int n;				//!< size of the analyzed matrix
 	bool analyzed;		//!< true if pt holds an analysis
 	bool patternChanged;

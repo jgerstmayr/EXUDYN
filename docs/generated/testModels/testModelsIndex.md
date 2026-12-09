@@ -453,6 +453,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`solverExplicitODE1ODE2test.py <solverExplicitODE1ODE2test>` | test model for ODE1 and ODE2 coordinates test explicit integrators |
 | {doc}`solverFailureMessageTest.py <solverFailureMessageTest>` | The exception of a failed SolveDynamic or SolveStatic carries the whole message (#1977): a solver that stops without an ... |
 | {doc}`solverOutputWithinStepTest.py <solverOutputWithinStepTest>` | The output of the C++ solvers at the multiples of the write periods, interpolated within the step (#3286): a mass on a ... |
+| {doc}`sparseFactorizationTest.py <sparseFactorizationTest>` | exudyn.solver.SparseFactorization, the factorization of a sparse matrix by Intel MKL PARDISO for many right-hand sides, ... |
 | {doc}`sparseMatrixSpringDamperTest.py <sparseMatrixSpringDamperTest>` | Spring damper model for test of sparse matrix and sparse solver |
 | {doc}`sparseSystemMatricesTest.py <sparseSystemMatricesTest>` | System matrices as scipy sparse matrices, for systems too large for dense ones (#1529): the solver's ... |
 | {doc}`sphereCylinderContactTest.py <sphereCylinderContactTest>` | ObjectContactSphereCylinder (#3320): the output Distance of a deactivated contact against exudyn.cUtilities.Distance ... |

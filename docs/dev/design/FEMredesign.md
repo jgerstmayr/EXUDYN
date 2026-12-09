@@ -440,6 +440,16 @@ process, stopped above 16 GB or 600 s). Seconds; the free coordinates 52,920 / 2
   `EigenSparseSymmetric` is not available in the static solver. Without MKL, the fallback is SuperLU up to about
   50k coordinates, with NGsolve recommended above.
 
+**Built 2026-12-09** (RG15.7.22, #3998; internals/sparseSolvers.md section 3): `exudyn.solver.SparseFactorization(A,
+symmetric, positiveDefinite, parameters)`, `Solve(B)`, `Factorize(A)` and `Info()`, PARDISO only (`solverType` keeps
+the place for others), METIS and `iparm[7] = 0`; in `exudyn.FEM` selected by `linearSolver='pardiso'` of
+`ComputeEigenmodes` and `ComputeHurtyCraigBamptonModes` - an argument of its own rather than a third backend, as it is
+a factorization inside `backend='native'` (the maintainer: PARDISO an option next to scipy) and means nothing for
+`ComputePostProcessingModes`, whose `backend` chooses the space of the stresses. Type 2 for $K_{ii}$, $K + U U^T$ and
+the negatively shifted free mesh, -2 for a positive shift. 53k / 209k / 466k coordinates: factorization 0.67 / 6.4 /
+28.4 s, eigensolve 2.6 / 18.1 / 61.2 s, 1.4 / 5.3 / 11.1 GB. The default path, SuperLU, orders by
+`permc_spec='MMD_AT_PLUS_A'` now: 21.7 instead of 32 s at 53k, and 209k is reached (360 s, 10.4 GB).
+
 ### L9. Modal tools and a tested Campbell diagram
 
 - **Modal tools:** MAC, participation factors and effective masses, the check of mass orthogonality, the modal

@@ -723,6 +723,17 @@ The development versions after 1.14.6, which lead to 1.15.
   with the frame part of the Jacobian by numerical differentiation of the load; `Reference` and `Follower` are
   refused there, as `BodyFixed` on the bodies without a floating frame
   ([loadSurfacePressureFFRFTest.py](../../python/TestModels/loadSurfacePressureFFRFTest.py)).
+- **A sparse factorization by PARDISO for `exudyn.FEM`** (#3998): `exudyn.solver.SparseFactorization(A, symmetric=...,
+  positiveDefinite=...)` factorizes a sparse matrix once with Intel MKL PARDISO, which the user installs (`pip install
+  mkl`), ordered by METIS, as symmetric positive definite (Cholesky), symmetric indefinite (with the inertia, for a
+  shift-invert) or unsymmetric, and `Solve(B)` solves for many right-hand sides. `ComputeEigenmodes` and
+  `ComputeHurtyCraigBamptonModes` take `linearSolver='pardiso'` next to `'scipy'`, the default, for the static modes and
+  the eigensolver of `backend='native'`: for a Tet10 mesh of 53k coordinates the factorization takes 0.7 instead of 22
+  s and 20 eigenmodes 2.6 instead of 37 s, for 209k coordinates 6 instead of 360 s and 18 instead of 410 s, and 466k
+  coordinates take 61 s in 11 GB; the modes agree with those of scipy to rounding. The SuperLU factorization of
+  `exudyn.FEM` orders by the minimum degree of $A^T + A$, 22 instead of 32 s at 53k coordinates, and reaches 209k
+  coordinates in 10 GB, where it ran out of 16 GB; the modes change by rounding
+  ([sparseFactorizationTest.py](../../python/TestModels/sparseFactorizationTest.py)).
 
 ### Errors that say more
 

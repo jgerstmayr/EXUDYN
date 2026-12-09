@@ -12,7 +12,8 @@ the Newton loop that calls the solver [solvers.md](solvers.md).
 |---|---|
 | `src/Linalg/LinearSolver.h/.cpp` | `GeneralMatrixEigenSparse`: triplets, `setFromTriplets`, `FactorizeNew`, `Solve`; the choice between the solvers below, the PARDISO check and fallback |
 | `src/Linalg/ParallelSubstitution.h/.cpp` | `SparseLURows<Ordering>` (SparseLU with its factors copied into rows), `NestedDissection`, `NestedDissectionOrdering`, `SparseLUParallel` |
-| `src/Linalg/PardisoMKL.h/.cpp` | `PardisoLibrary` (loading `mkl_rt`, the MKL thread), `PardisoSolver` (one PARDISO handle) |
+| `src/Linalg/PardisoMKL.h/.cpp` | `PardisoLibrary` (loading `mkl_rt`, the MKL thread), `PardisoSolver` (one PARDISO handle; the matrix types 11, 2, -2) |
+| `src/Pymodules/PyPardisoFactorization.h`, `python/exudyn/solver.py` | `exudyn.solver.SparseFactorization` on the private `_PardisoFactorization`: one matrix factorized by PARDISO for Python, used by `exudyn.FEM` (`linearSolver='pardiso'`, `FEM/linearAlgebra.py`) |
 | `src/Solver/CSolver.cpp` | `SolverLocalData::SetLinearSolverType`: `UsePardiso` for the Jacobian, the mass matrix and the AE Jacobian |
 | `src/Solver/CSolverBase.cpp` | the structural groups for the parallel substitution, `AcquireWorkers` / `ReleaseWorkers` |
 | `src/Utilities/Threading.h/.cpp` | `TaskManager::SuspendWorkers`, `ResumeWorkers`, the persistent workers |
@@ -125,6 +126,29 @@ revolute chain 4e3 / 2e7 / 2e11 for 10 / 100 / 1000 bodies, spring chain of 1000
 
   METIS with the two-level factorization would be another 3-5 times faster where it works; `pardiso.parameters` keeps
   it reachable, guarded by the check. Hence the default tolerance 1e-6: the wrong solves had 1e-2 and more.
+- **`exudyn.solver.SparseFactorization`** (#3998) factorizes one matrix for Python, for the static modes and the
+  shift-invert eigensolves of `exudyn.FEM` - symmetric matrices of meshes, not Jacobians: type 2 (Cholesky) for
+  `Kii`, $K + U U^T$ of the saddle-point solve and $K - \sigma M$ with $\sigma < 0$, the shift of the free mesh;
+  type -2 (Bunch-Kaufman) for a shift between eigenvalues, which gives the inertia in `iparm[21]`, `iparm[22]`;
+  type 11 for unsymmetric matrices. On top of the defaults above: the ordering of METIS (`iparm[1] = 2`) and
+  `iparm[7] = 0`, iterative refinement only after perturbed pivots - `pardisoinit` sets 2, and MKL then refines every
+  solve twice also without perturbed pivots, three times the time of a single solve (0.045 instead of 0.015 s at 53k
+  coordinates; residual 3e-13 instead of 1e-12). `Solve` takes many right-hand sides in one call of phase 33. Python
+  passes the lower triangle in compressed columns, which are the rows of the upper triangle that PARDISO takes, so
+  `iparm[11]` is 0 for the symmetric types; no residual check, as these matrices are factorized without perturbed
+  pivots. The solvers of Exudyn keep type 11 and minimum degree. Tet10 block 2 x 1 x 1 clamped at one end
+  (`tools/benchmarks/femFactorizationTiming.py`, the machine of FEMredesign.md L8, 16 cores), seconds for 52,920 /
+  209,088 / 465,948 free coordinates:
+
+  | solver | factorization | 12 solves | eigensolve (20 modes, 100 solves) | peak memory |
+  |---|---|---|---|---|
+  | SuperLU, minimum degree of $A^T + A$ (`linearSolver='scipy'`) | 21.7 / 360 / - | 1.5 / 7.5 / - | 37.5 / 410 / - | 1.6 / 10.4 GB / - |
+  | PARDISO, `SparseFactorization`, type 2, METIS (`'pardiso'`) | 0.67 / 6.4 / 28.4 | 0.035 / 0.36 / 1.8 | 2.6 / 18.1 / 61.2 | 1.4 / 5.3 / 11.1 GB |
+
+  The SuperLU case of 209k ran beside a build of Exudyn. With the free mesh of 53k, `ComputeEigenmodes` (10 modes) takes
+  22.8 / 2.5 s with scipy / PARDISO, `ComputeHurtyCraigBamptonModes` with two RBE2 interfaces 16.2 / 2.0 s, with two
+  RBE3 interfaces 50.8 / 3.2 s; with PARDISO at 212k 19.9, 15.9 and 21.2 s. The eigensolve is then the larger part:
+  100 single solves, which ARPACK asks one after the other.
 - **What it gains** (Exudyn 1.13.563, 100 steps, wall time, CPU time on 8 threads in brackets):
 
 | model | Newton | EigenSparse 1 thread | EigenSparse 8 | PardisoMKL 1 thread | PardisoMKL 8 |
@@ -214,6 +238,7 @@ solver whose `parallel.numberOfThreads` is `n` and otherwise starts a task manag
 | every MKL call on its own thread | MKL 2025.0 corrupted the caller's registers on Windows (section 3) |
 | PARDISO on the union pattern | exact zeros come and go; a new analysis per pattern costs more than the zeros |
 | minimum degree, one-level factorization | the only setting reliable on all 18 Jacobians (#3430) |
+| METIS, the symmetric types and `iparm[7] = 0` in `SparseFactorization` | the matrices of meshes are symmetric and positive definite or shifted; METIS factorized the Tet10 meshes 2-4 times faster than minimum degree, the symmetric type 2 another 4 times; the solves without refinement 3 times faster (#3998) |
 | residual check with a fallback to SparseLU | a wrong solve must not reach Newton unnoticed |
 | `PardisoMKL` and `parallelSubstitution` experimental | they pay only for some models (sections 3, 4.2) |
 | substitution by rows on by default | faster for every model measured (#3441) |

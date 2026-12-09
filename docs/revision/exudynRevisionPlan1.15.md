@@ -129,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (4 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (3 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (1 open sub-step)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
@@ -159,7 +159,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 9 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 8 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1599,7 +1599,9 @@ Maintainer 2026-12-08: the damping ratios are measured for the free body (hung o
 
 #3993. Maintainer 2026-12-09: the three ...NGsolve functions deprecated, wrappers of backend='ngsolve' kept with FEMinterface as P1 decided; the examples use the backend, at least one test keeps the old calls so that they are seen to run; excludeRigidBodyMotion deprecated in favour of frame; RBE2 interfaces in ComputeFreeInterfaceModes not needed. S.
 
-#### **OPEN_RG15.7.22** A sparse factorization of Exudyn for exudyn.FEM: PARDISO with METIS and the symmetric types
+#### **CLOSED_RG15.7.22** A sparse factorization of Exudyn for exudyn.FEM: PARDISO with METIS and the symmetric types
+
+#3998. Done 2026-12-09: exudyn.solver.SparseFactorization (PARDISO, METIS, types 2/-2/11, many right-hand sides) and linearSolver='pardiso' of ComputeEigenmodes and ComputeHurtyCraigBamptonModes; 53k coordinates 0.67 s factorization (SuperLU 22 s), 466k in 28 s and 11 GB; SuperLU of exudyn.FEM ordered by MMD_AT_PLUS_A (32 -> 22 s, 209k reached). [log](exudynRevisionLog1.15.md#rg15-7-22)
 
 #3998. Maintainer 2026-12-09: PARDISO as an option next to scipy, the native backend keeps scipy as its default.
 

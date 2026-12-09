@@ -417,6 +417,7 @@ void PyDoRendererIdleTasks(Real waitSeconds, bool deprecationWarning = false)
 #include "Main/Experimental.h"
 #include "Main/Diagnostics.h"	//exudyn.diagnostics (#3638)
 #include "Linalg/PardisoMKL.h"	//exudyn.special.solver.PardisoInfo (#3431)
+#include "Pymodules/PyPardisoFactorization.h"	//exudyn.solver.SparseFactorization (#3998)
 #include "Utilities/MathFunctions.h"	//exudyn.experimental.EvaluateMathFunction (#2947)
 #include "Pymodules/PyCUtilities.h"	//exudyn.cUtilities (#2960)
 #include "Pymodules/PyKinematicChain.h"	//exudyn.cUtilities.KinematicChain (#3259)
@@ -725,6 +726,15 @@ void Init_Pybind_manual_classes(py::module& m) {
 		.def("__repr__", [](const PySpecialSolver& item) {
 		return STDstring(EXUstd::ToString(item));
 			}, "return the string representation of SpecialSolver class")
+		;
+
+	//the factorization of exudyn.solver.SparseFactorization by PARDISO (#3998); private, the Python class documents it
+	py::class_<PyPardisoFactorization>(m, "_PardisoFactorization", "the factorization of one sparse matrix by Intel MKL PARDISO; use exudyn.solver.SparseFactorization")
+		.def(py::init<int, const py::dict&, int>(), py::arg("matrixType"), py::arg("parameters"), py::arg("numberOfThreads"))
+		.def("Factorize", &PyPardisoFactorization::Factorize, "the analysis and the factorization of the matrix in compressed columns (the lower triangle for a symmetric type)",
+			py::arg("columnStarts"), py::arg("rowIndices"), py::arg("values"))
+		.def("Solve", &PyPardisoFactorization::Solve, "the solution of A X = B for a vector or matrix B", py::arg("rhs"))
+		.def("Info", &PyPardisoFactorization::Info, "what PARDISO reports of the last factorization")
 		;
 
 	//Python version of SpecialSolver class

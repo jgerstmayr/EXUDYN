@@ -4789,6 +4789,55 @@ __all__ order. Commit 543287eaf on rg15-7-13-meshtools.
   (`_ConvertHexToTrigs`, `_ConvertTetToTrigs`, `_ConvertWedgeToTrigs`; no pyramids) - not a surface extraction, so not
   merged here.
 
+### RG15.7.22 — A sparse factorization of Exudyn for exudyn.FEM: PARDISO with METIS and the symmetric types (2026-12-09, #3998)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `exudyn.solver.SparseFactorization(A, solverType=PardisoMKL, symmetric,
+  positiveDefinite, parameters, numberOfThreads)` with `Solve(B)` (vector or many right-hand sides in one call of
+  phase 33), `Factorize(A)` (a new matrix, the analysis kept while the pattern stays within it) and `Info()` (perturbed
+  pivots, nonzeros, memory, refinement steps, the inertia for type -2) - the name and place of decision P4. Backed by
+  `PardisoSolver` (src/Linalg/PardisoMKL), which got a matrix type (11 default, 2, -2; a symmetric type takes the lower
+  triangle in compressed columns = the upper triangle in rows, `iparm[11] = 0`) and a solve for many right-hand sides;
+  bound as the private `_PardisoFactorization` (src/Pymodules/PyPardisoFactorization.h, by hand in
+  Pybind_manual_classes.cpp), the Python class documents it. The defaults of the solvers of Exudyn for the Jacobians
+  (type 11, minimum degree, one-level) are unchanged.
+- SparseFactorization sets METIS (`iparm[1] = 2`) and `iparm[7] = 0`: `pardisoinit` sets `iparm[7] = 2`, and MKL then
+  refines EVERY solve twice, also without perturbed pivots (`iparm[6]` = 2 after each solve): a single solve takes
+  0.045 instead of 0.015 s at 53k coordinates (residual 3e-13 instead of 1e-12). With 0 it refines only after
+  perturbed pivots. Finding for the solvers of Exudyn: `PardisoSolver` keeps `iparm[7] = 2` for the Jacobians as
+  well, which may be part of "the solve 2-4 times slower than Eigen's" of sparseSolvers.md section 3 - not changed
+  here (one step at a time), to be measured in an issue of its own.
+- In exudyn.FEM: `linearSolver='scipy'` (default) or `'pardiso'` on `ComputeEigenmodes` and
+  `ComputeHurtyCraigBamptonModes` - an argument of its own rather than `backend='pardiso'`, as PARDISO is a
+  factorization inside `backend='native'` (maintainer: an option next to scipy) and would mean nothing for
+  `ComputePostProcessingModes`, whose backend chooses the space of the stresses; `'pardiso'` with `backend='ngsolve'`
+  raises a ValueError, and without MKL a ValueError with the message of `PardisoInfo()` (pip install mkl).
+  `_CheckBackend` returns the internal backend `'pardiso'` to the private functions of `FEM/linearAlgebra.py` (P4).
+  Type 2 (Cholesky) for `Kii`, `K + U U^T` of the saddle-point solve and `K - sigma M` with the negative shift of the
+  free mesh (as for ngsolve); -2 only for a positive shift (none in exudyn.FEM today): measured 2 against -2 on the
+  same matrices, the factorization equal, the single solve 20-45 % slower with -2, and all these matrices are
+  positive definite.
+- The cheap gain of the timing: `_Factorize` of the native path is `splu(..., permc_spec='MMD_AT_PLUS_A')` for the
+  symmetric matrices (COLAMD for unsymmetric ones, as before): 21.7 instead of 32.5 s at 53k, and 209k coordinates
+  now finish (360 s, 10.4 GB; with COLAMD above 16 GB). `SymmetricMode` with `diag_pivot_thresh=0` gave nothing more
+  (20.3 s). The ordering changes the static modes by rounding: four reference values changed, all confirmed by
+  running them with COLAMD patched back - jointAxisFeaturesMarkersTest 1.797523939641772 -> 1.7975239395584628
+  (5e-11 relative), femModalToolsTest 0.13280689859463846 -> 0.13280689912230556 (4e-9, the first frequency of
+  ComputeLinearizedMotion of the reduced body), tieSurfacesQuadTest 0.9994152960687486 -> 0.9994152960690355,
+  femInterfaceLegacyTest 58.58775788668843 -> 58.587757886688586.
+- Timing (`tools/benchmarks/femFactorizationTiming.py`, new case `pardiso`; Tet10 block 2 x 1 x 1 clamped; seconds for
+  52,920 / 209,088 / 465,948 free coordinates): SuperLU (MMD) factorization 21.7 / 360 / -, 12 solves 1.5 / 7.5 / -,
+  eigensolve 20 modes 37.5 / 410 / -, 1.6 / 10.4 GB / -; PARDISO type 2 METIS factorization 0.67 / 6.4 / 28.4, 12
+  solves 0.035 / 0.36 / 1.8, eigensolve 2.6 / 18.1 / 61.2, 1.4 / 5.3 / 11.1 GB (NGsolve before: 2.1 / 20.9 / above
+  16 GB, eigensolve 6.7 / 45.3). The SuperLU case of 209k ran beside a build. End to end at 53k (free mesh, 10
+  modes), scipy / PARDISO: ComputeEigenmodes 22.8 / 2.5 s, HCB with two RBE2 interfaces 16.2 / 2.0 s, with two RBE3
+  interfaces 50.8 / 3.2 s, frequencies equal to 3e-14 and modes to 3e-10; with PARDISO at 212k 19.9, 15.9, 21.2 s.
+  The eigensolve is now the larger part: 100 single solves that ARPACK asks one after the other.
+- Test: sparseFactorizationTest.py (types 2, -2, 11 against scipy, the inertia of K - sigma M, Factorize with a new
+  shift, the refusals; linearSolver='pardiso' against 'scipy' for the free modes and the HCB modes of RBE2, RBE3 and
+  both); the same result with and without MKL (the path without MKL checks the ValueErrors; not run here, as venvP312
+  has MKL). Documentation: solver.md (generated), theoryModal.md, performanceErrors.md, revisions.md,
+  internals/sparseSolvers.md (section 3, the decisions), internals/femPackage.md, FEMredesign.md L8 "Built".
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

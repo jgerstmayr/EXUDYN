@@ -23,7 +23,7 @@ from exudyn.misc.extensionRegistry import extends
 __all__ = [
     'solverCheckMemoryAllocations', 'solverCheckMemoryAllocationsThreshold', 'SolverErrorMessage',
     'SolveStatic', 'SolveKinematic', 'SolveDynamic', 'SolverSuccess', 'DeactivateWritingOfSolvers',
-    'RestoreSimulationSettings', 'UseSparseLinearSolver', 'ComputeActuatorLoads', 'ComputeLinearizedSystem',
+    'RestoreSimulationSettings', 'UseSparseLinearSolver', 'SparseFactorization', 'ComputeActuatorLoads', 'ComputeLinearizedSystem',
     'ComputeODE2Eigenvalues', 'ComputeLinearizedMotion', 'ComputeSystemDegreeOfFreedom',
     'CheckSolverInfoStatistics',
     ]
@@ -875,6 +875,92 @@ def UseSparseLinearSolver(simulationSettings, sparse):
     if sparse and stored not in [exudyn.LinearSolverType.EigenSparse, exudyn.LinearSolverType.EigenSparseSymmetric]:
         simulationSettings.linearSolver.solverType = exudyn.LinearSolverType.EigenSparse
     return stored
+
+
+class SparseFactorization:
+    """the sparse direct factorization of a square matrix A by a linear solver of Exudyn, for many solves A X = B
+    with one factorization, e.g. the static modes of a mesh and the shift-invert of an eigensolver (scipy's eigsh with
+    OPinv); exudyn.FEM uses it with linearSolver='pardiso'. The only solverType is PardisoMKL, Intel MKL PARDISO, which
+    the user installs into the Python environment (pip install mkl, or conda install mkl; x86-64 only) and which
+    Exudyn loads at run time (exudyn.special.solver.PardisoInfo()); without MKL, a ValueError says how to install it.
+    PARDISO orders by the nested dissection of METIS here, faster for meshes than the minimum degree ordering that the
+    solvers of Exudyn take for the Jacobians of multibody systems (simulationSettings.linearSolver.pardiso), and
+    factorizes on the threads of MKL
+
+    Args:
+        A: the square matrix, sparse (scipy.sparse) or dense
+        solverType: exudyn.LinearSolverType.PardisoMKL
+        symmetric: True: A is symmetric, and only its upper triangle is read (PARDISO's symmetric types, about half the
+            memory and time of the unsymmetric factorization); False: A is factorized as unsymmetric (type 11)
+        positiveDefinite: with symmetric: True: A is positive definite, factorized by Cholesky (type 2), which raises a
+            ValueError if A is not; False: symmetric indefinite (type -2, with Bunch-Kaufman pivoting), e.g. a matrix
+            K - sigma M of shift-invert about a shift sigma between eigenvalues; Info() then gives the numbers of the
+            positive and the negative eigenvalues of A
+        parameters: dict {index: value} of PARDISO's iparm, written after the defaults: those of
+            simulationSettings.linearSolver.pardiso (iparm[23] = 0, the one-level factorization) with the ordering
+            of METIS, iparm[1] = 2, and iterative refinement only after perturbed pivots, iparm[7] = 0 (MKL refines
+            every solve twice by default, which makes a single solve three times slower); e.g. {1: 0} for the minimum
+            degree ordering
+        numberOfThreads: the threads of MKL; 0: as MKL is set, which is all cores unless a solver of Exudyn set
+            simulationSettings.linearSolver.numberOfThreads
+
+    Example:
+        from exudyn.solver import SparseFactorization
+        F = SparseFactorization(K, symmetric=True, positiveDefinite=True) #K: scipy.sparse, e.g. of FEMmodel
+        X = F.Solve(B)  #B: n x m, the m right-hand sides as columns
+    """
+    def __init__(self, A, solverType=exudyn.LinearSolverType.PardisoMKL, symmetric=False, positiveDefinite=False,
+                 parameters={}, numberOfThreads=0):
+        if solverType != exudyn.LinearSolverType.PardisoMKL:
+            raise ValueError('SparseFactorization: solverType must be exudyn.LinearSolverType.PardisoMKL, not ' + str(solverType))
+        if positiveDefinite and not symmetric:
+            raise ValueError('SparseFactorization: positiveDefinite needs symmetric=True')
+        info = exudyn.special.solver.PardisoInfo()
+        if not info['available']:
+            raise ValueError('SparseFactorization: ' + info['message'])
+        allParameters = {1: 2, 7: 0} #the nested dissection of METIS; refinement only after perturbed pivots
+        allParameters.update(parameters)
+        self.symmetric = symmetric
+        self.positiveDefinite = positiveDefinite
+        matrixType = (2 if positiveDefinite else -2) if symmetric else 11
+        self._factorization = exudyn._compiledModule._PardisoFactorization(matrixType, allParameters, numberOfThreads)
+        self.shape = (0, 0)
+        self.Factorize(A)
+
+    def Factorize(self, A):
+        """factorize a new matrix A of the size and kind given at the start, e.g. a matrix K - sigma M of another shift;
+        the analysis of the pattern (the ordering) is reused while the pattern of A stays within the pattern
+        analyzed before"""
+        from scipy import sparse
+        if not sparse.issparse(A):
+            A = sparse.csc_matrix(np.asarray(A, dtype=float))
+        if len(A.shape) != 2 or A.shape[0] != A.shape[1] or A.shape[0] == 0:
+            raise ValueError('SparseFactorization: A must be a square matrix, got shape ' + str(A.shape))
+        if self.shape[0] and A.shape != self.shape:
+            raise ValueError('SparseFactorization.Factorize: A must have the shape ' + str(self.shape) + ', got ' + str(A.shape))
+        n = A.shape[0]
+        if self.symmetric: #the lower triangle in compressed columns, which are the rows of the upper triangle, with every diagonal entry
+            U = sparse.triu(A, format='coo')
+            A = sparse.coo_matrix((np.concatenate((U.data, np.zeros(n))), (np.concatenate((U.col, np.arange(n))),
+                                   np.concatenate((U.row, np.arange(n))))), shape=(n, n)).tocsc() #sums the duplicates, keeps the zeros
+        else:
+            A = sparse.csc_matrix(A)
+        A.sum_duplicates() #sorted indices
+        self._factorization.Factorize(A.indptr.astype(np.int32), A.indices.astype(np.int32), A.data.astype(float))
+        self.shape = (n, n)
+
+    def Solve(self, B):
+        """the solution X of A X = B, B a vector of n values or a matrix of n rows, the right-hand sides as columns
+        (dense or sparse); X has the shape of B"""
+        from scipy import sparse
+        B = B.toarray() if sparse.issparse(B) else np.asarray(B, dtype=float)
+        return self._factorization.Solve(B)
+
+    def Info(self):
+        """what PARDISO reports of the last factorization, as a dict: 'size', 'matrixType' (11, 2 or -2),
+        'perturbedPivots', 'nonzerosInFactors', 'peakMemoryKB', 'refinementSteps' (of the last solve), and for
+        symmetric indefinite A 'positiveEigenvalues' and 'negativeEigenvalues', the inertia of A"""
+        return self._factorization.Info()
 
 _allLoadsInLinearization = False #True while _AtStaticEquilibrium linearizes at the static equilibrium (#3800)
 

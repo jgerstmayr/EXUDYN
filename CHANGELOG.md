@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 228 | 1.14.229 |
+| 1.14 | Parker | 229 | 1.14.230 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.230** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A sparse factorization of Exudyn for exudyn.FEM: PARDISO with METIS and the symmetric matrix types (#3998)
+  - description: The native backend of exudyn.FEM factorizes by scipy SuperLU, which ends between 50k and 200k coordinates (16 GB); PARDISO with METIS ordering is 10 times faster at 53k and reaches 209k in 36 s. A SparseFactorization of Exudyn (FEMredesign.md L8, with RG5.9) used by FEM/linearAlgebra.py for the static modes and the shift-invert eigensolve.
+  - **notes:** exudyn.solver.SparseFactorization factorizes a sparse matrix with Intel MKL PARDISO for many right-hand sides, and linearSolver='pardiso' of FEMmodel.ComputeEigenmodes and ComputeHurtyCraigBamptonModes computes the modes of large meshes many times faster than scipy (0.7 instead of 22 s for the factorization of 53k coordinates).
+  - date resolved: **2026-12-09 23:55**, date raised: 2026-12-09
 - **1.14.229** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` One surface extraction of solid meshes: \_SolidElementsSurface onto VolumeToSurfaceElements, with the connected patches (#3999)
   - description: The timing showed that the surface extraction needs no C++ (under 5 % of the matrices); the two Python codes become one, on VolumeToSurfaceElements (3 to 4 times faster), returning also the connected patches as candidates of interfaces (FEMredesign.md L4).
   - **notes:** FEMmodel.GetSolidSurfaceFaces gives the faces of the surface of a solid mesh as rows \[element, face\] and GetSolidSurfacePatches its connected patches separated at edges sharper than featureAngle, e.g. a bore as an interface candidate; VolumeToSurfaceElements and the surface of CreateSolidFEM are one extraction, about 10 times faster, with the same triangles.

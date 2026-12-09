@@ -187,11 +187,10 @@ namespace PardisoLibrary
 };
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-static const int pardisoMatrixType = 11; //real and unsymmetric
-
 PardisoSolver::PardisoSolver()
 {
 	for (Index i = 0; i < 64; i++) { pt[i] = nullptr; iparm[i] = 0; }
+	matrixType = 11; //real and unsymmetric
 	n = 0;
 	analyzed = false;
 	patternChanged = false;
@@ -202,11 +201,21 @@ PardisoSolver::~PardisoSolver()
 	Release();
 }
 
+void PardisoSolver::SetMatrixType(int type)
+{
+	if (type != 11 && type != 2 && type != -2)
+	{
+		PyError("PardisoSolver: the matrix type must be 11 (unsymmetric), 2 (symmetric positive definite) or -2 (symmetric indefinite), got " + std::to_string(type), PyErrorType::valueError);
+	}
+	if (type != matrixType) { Release(); }
+	matrixType = type;
+}
+
 int PardisoSolver::Call(int phase, const int* columnStarts, const int* rowIndices, const double* values, double* rhs, double* solution, int nrhs)
 {
 	int maxfct = 1, mnum = 1, msglvl = 0, error = 0;
 	PardisoLibrary::RunOnThread([&]() {
-		PardisoLibrary::pardiso(pt, &maxfct, &mnum, &pardisoMatrixType, &phase, &n, values, columnStarts, rowIndices,
+		PardisoLibrary::pardiso(pt, &maxfct, &mnum, &matrixType, &phase, &n, values, columnStarts, rowIndices,
 			nullptr, &nrhs, iparm, &msglvl, rhs, solution, &error);
 		});
 	return error;
@@ -293,7 +302,7 @@ int PardisoSolver::Factorize(int nInit, const int* matrixColumnStarts, const int
 		ReleaseHandle();
 		UnitePattern(nInit, matrixColumnStarts, matrixRowIndices, matrixValues);
 		for (Index i = 0; i < 64; i++) { pt[i] = nullptr; iparm[i] = 0; }
-		PardisoLibrary::RunOnThread([this]() { PardisoLibrary::pardisoinit(pt, &pardisoMatrixType, iparm); });
+		PardisoLibrary::RunOnThread([this]() { PardisoLibrary::pardisoinit(pt, &matrixType, iparm); });
 		//the defaults of Exudyn (docs/dev/internals/sparseSolvers.md section 3): minimum degree ordering and the one-level factorization were
 		//reliable on all Jacobians studied; METIS with the two-level factorization failed or crashed on the chain of 1000 bodies
 		iparm[1] = 0;	//ordering: minimum degree
@@ -303,7 +312,9 @@ int PardisoSolver::Factorize(int nInit, const int* matrixColumnStarts, const int
 			if (item.first < 0 || item.first >= 64) { PyError("simulationSettings.linearSolver.pardiso.parameters: the index must be in 0 ... 63, got " + std::to_string(item.first), PyErrorType::valueError); }
 			iparm[item.first] = (int)item.second;
 		}
-		iparm[11] = 2;	//the compressed columns of A are the compressed rows of A^T: solve with the transposed
+		//the compressed columns of A are the compressed rows of A^T: solve with the transposed; a symmetric type gets the
+		//lower triangle in columns, which is the upper triangle in rows that PARDISO takes, and solves with A itself
+		iparm[11] = matrixType == 11 ? 2 : 0;
 		iparm[34] = 1;	//zero-based indices
 		storedParameters = parameters;
 		rhsCopy.assign(n, 0.);
@@ -319,9 +330,9 @@ int PardisoSolver::Factorize(int nInit, const int* matrixColumnStarts, const int
 	return Call(22, columnStarts.data(), rowIndices.data(), values.data(), rhsCopy.data(), work.data());
 }
 
-int PardisoSolver::Solve(const double* rhs, double* solution)
+int PardisoSolver::Solve(const double* rhs, double* solution, int numberOfRhs)
 {
 	if (!analyzed) { SysError("PardisoSolver::Solve: the matrix is not factorized"); }
-	rhsCopy.assign(rhs, rhs + n); //rhs and solution may be the same vector, which PARDISO does not allow
-	return Call(33, columnStarts.data(), rowIndices.data(), values.data(), rhsCopy.data(), solution);
+	rhsCopy.assign(rhs, rhs + (size_t)n*numberOfRhs); //rhs and solution may be the same vector, which PARDISO does not allow
+	return Call(33, columnStarts.data(), rowIndices.data(), values.data(), rhsCopy.data(), solution, numberOfRhs);
 }

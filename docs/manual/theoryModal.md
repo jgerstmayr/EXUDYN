@@ -83,6 +83,10 @@ The import procedure, which can also be done manually, needs to include `massMat
 `ComputeEigenmodes` and `ComputeHurtyCraigBamptonModes` factorize these matrices with scipy (`backend='native'`) or,
 with `backend='ngsolve'`, with the sparse Cholesky factorization of NGsolve, in parallel and several times faster for
 large meshes, for any mesh; the modes are the same ([NGsolveBackendTest.py](../../python/TestModels/NGsolveBackendTest.py)).
+With `linearSolver='pardiso'` and MKL installed (`pip install mkl`), `backend='native'` factorizes with Intel MKL
+PARDISO, ordered by METIS and in parallel (`exudyn.solver.SparseFactorization`), many times faster than scipy and for
+meshes of some 100k coordinates, where the factorization of scipy runs out of memory; the modes are again the same
+([sparseFactorizationTest.py](../../python/TestModels/sparseFactorizationTest.py)).
 Note that many functions are based on the requirement that nodes are 3D displacement-based nodes, without rotation or other coordinates.
 
 For any functionality with `ObjectFFRFreducedOrder` and for the computation of Hurty-Craig-Bampton modes as described in the next section, `nodes`
