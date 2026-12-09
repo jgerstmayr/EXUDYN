@@ -1,0 +1,16 @@
+{
+  "number": 3970,
+  "title": "ObjectSolidElement: the face numbering of Pyramid5 agrees with Abaqus C3D5",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "The faces of Pyramid5 - the base 1-4-3-2, then 1-2-5, 2-3-5, 3-4-5, 1-5-4 - agree with the Abaqus documentation (section Three-dimensional solid element library), orientation included; the limitation in the description and the open remark in solidElements.md go.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 07:15",
+  "resolvedAuthor": "Claude-JG",
+  "file": "definitions/itemDefsObjects.py",
+  "releaseNotes": "The faces of Pyramid5 in ObjectSolidElement agree with Abaqus C3D5, orientation included; the limitation in the description removed.",
+  "resolvedInVersion": "1.14.198"
+}

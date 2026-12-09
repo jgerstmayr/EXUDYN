@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.197.dev1
+- Exudyn version = 1.14.198.dev1
 - last change = 2026-12-09
-- Number of issues = 3968
-- Number of resolved issues = 3950 (197 in current version)
+- Number of issues = 3974
+- Number of resolved issues = 3951 (198 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,21 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` reducedIntegration of the single solid elements (#3973)
+  - description: A flag reducedIntegration of ObjectSolidElement (and ObjectSolidTetrahedron where a reduced rule exists) selects the reduced rule of the type - Hex8 1 or 2x2x2 with hourglass control decided, Hex20 2x2x2 (C3D20R), Wedge6 1x2 - and the full rule is the default, so that Wedge6 has no spurious mode by default; numberOfIntegrationPoints stays for the explicit choice. For ObjectSolidFEM the flag comes per element type with the meshes of several types (FEMredesign.md S7), not now. Maintainer 2026-12-09.
+  - date raised: 2026-12-09
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` dampingModes='freeFree' as the default; the accurate range of a basis without eigenmodes (#3972)
+  - description: dampingModes of AddObjectFFRFreducedOrder and CreateFFRFReducedOrderObject defaults to 'freeFree' (no result of 1.14.6 changes: dampingRatios came later, and without them the damping is Rayleigh in both modes). ComputeFreeFreeDampingRatios gives 0 Hz as the accurate range of a basis without eigenmodes, so every paired mode warns; an estimate from the static modes is wanted, said as such - e.g. the residual of each reduced free-free mode in the full matrices. Maintainer 2026-12-09.
+  - date raised: 2026-12-09
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Reduced bodies: the frame of the Hurty-Craig-Bampton modes as an enum instead of excludeRigidBodyMotion (#3971)
+  - description: excludeRigidBodyMotion=True leaves out the static modes of the first interface, so the floating frame is attached to it. An enum (as for the RBE2/RBE3 interfaces) chooses the frame: the first interface fixed, the mean axis frame (with the inertia relief of RG15.7.14), and possibly others; the boolean stays as an alias of the first. Maintainer 2026-12-09.
+  - date raised: 2026-12-09
+- `DOCU` `LOW EFF` `raised by: Claude-JG` definitions/README.md: the lists of a description (#3969)
+  - description: checkDefinitions refuses the LaTeX lists (\\bi, \\item) in a description and the descriptions use Markdown lists with '- '; the section Writing a description of definitions/README.md does not say how a list is written, so the converter's rule for lists is found only by the check (found in RG15.8.4).
+  - date raised: 2026-12-09
+- `TESTING` `LOW EFF` `raised by: Claude-JG` test\_extensionAnnotations fails on Python 3.14 and 3.15: union annotations print as dict \| ObjectIndex (#3968)
+  - description: The two cases CreateMassPoint and CreateRigidBody of test\_extensionAnnotations compare the printed annotations with Union\[...\]; Python 3.14 and later print the union of typing as dict \| ObjectIndex, so the test fails there while the annotations are right. The comparison should normalize both forms (found by the sub-agents of RG15.7.17 and RG15.8 in venvP314 and venvP315).
+  - date raised: 2026-12-09
 - `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` One helper for the thread limits of the parallel child processes of the test runners (#3927)
   - description: RunModelsInParallel sets OMP, OPENBLAS and MKL threads to 1 by hand (\#3497), while the examples use ParallelProcessEnvironment, which divides the cores among the processes and covers NGsolve too (\#3019); one helper for both. Found by the cleanup review of group RG2.
   - date raised: 2026-12-07

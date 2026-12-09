@@ -1,0 +1,12 @@
+{
+  "number": 3969,
+  "title": "definitions/README.md: the lists of a description",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "checkDefinitions refuses the LaTeX lists (\\bi, \\item) in a description and the descriptions use Markdown lists with '- '; the section Writing a description of definitions/README.md does not say how a list is written, so the converter's rule for lists is found only by the check (found in RG15.8.4).",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "file": "definitions/README.md"
+}

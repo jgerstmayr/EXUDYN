@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 196 | 1.14.197 |
+| 1.14 | Parker | 197 | 1.14.198 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.198** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidElement: the face numbering of Pyramid5 agrees with Abaqus C3D5 (#3970)
+  - description: The faces of Pyramid5 - the base 1-4-3-2, then 1-2-5, 2-3-5, 3-4-5, 1-5-4 - agree with the Abaqus documentation (section Three-dimensional solid element library), orientation included; the limitation in the description and the open remark in solidElements.md go.
+  - **notes:** The faces of Pyramid5 in ObjectSolidElement agree with Abaqus C3D5, orientation included; the limitation in the description removed.
+  - date resolved: **2026-12-09 07:15**, date raised: 2026-12-09
 - **1.14.197** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidElement: the pyramid Pyramid5 (Abaqus C3D5) (#3967)
   - description: The hexahedron collapsed into the apex, integrated with 8 or 27 points, conforming to Hex8 at its square face; the strain and stress at the singular apex from the field of the points.
   - **notes:** ObjectSolidElement: the pyramid Pyramid5 (Abaqus C3D5), conforming to Hex8 at its square face.

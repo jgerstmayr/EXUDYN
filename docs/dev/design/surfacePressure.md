@@ -6,7 +6,7 @@ marker, instead of the parameters `pressureFaces`, `pressures` and `followerPres
 
 | part | state | plan |
 |---|---|---|
-| section 2, the load | designed | RG15.10.2 |
+| section 2, the load | designed, decided 2026-12-09 (section 8) | RG15.10.2 |
 | section 3, the three modes | designed | RG15.10.2, RG15.10.3 |
 | section 4, `MarkerNodesSurface` | designed | RG15.10.4 |
 | section 5, the Jacobians | designed | RG15.10.2 to RG15.10.4 |
@@ -40,18 +40,17 @@ marker, instead of the parameters `pressureFaces`, `pressures` and `followerPres
 | `markerNumber` | MarkerIndex | a surface marker: `MarkerSuperElementSurface` or `MarkerNodesSurface` |
 | `pressure` | Real | the pressure, positive pushing into the body against the outward normal; times the load factor in the static solver |
 | `pressureMode` | `exu.PressureMode` | `Reference`, `BodyFixed` or `Follower`, section 3 |
-| `patches` | ArrayIndex | the patches of the marker that are loaded; empty: all |
 | `loadUserFunction` | | `UF(mbs, t, load, pressure)` returns the pressure, as the scalar loads (no load factor) |
 | `visualization` | | `show`; an arrow at the center of each loaded face, of `loads.defaultSize`, against the normal |
 
-- A pressure that varies over the surface is several markers (or one marker with `patches`) and several loads; a
+- A pressure that varies over the surface is several markers, one per loaded region, and several loads; a
   pressure as a function of the position (hydrostatic) is a later `pressureUserFunction(mbs, t, load, position,
   normal)` evaluated at the points of the face rule, not part of RG15.10.
 - One value per load, not one per face: different pressures are different loads (two tests use `pressures` per
   face; they become one load per value).
 - `GetLoadValues` and `SensorLoad` give the pressure (times the load factor), as for `LoadCoordinate`.
 - The load type is the existing `LoadType::SurfacePressure`; Assemble refuses a marker that is not of type `Surface`
-  or does not give the pressure forces (section 5), and a `patches` entry out of range.
+  or does not give the pressure forces (section 5), and a mode its object does not allow (section 3).
 
 ## 3. The three modes
 
@@ -62,14 +61,22 @@ marker, instead of the parameters `pressureFaces`, `pressures` and `followerPres
 | `Follower` | the current positions of the mesh nodes | follows the deformed faces | follower stiffness, unsymmetric |
 
 - `Reference` and `Follower` are `followerPressure=False` and `True` of today.
+- Each object allows only the modes intended for it; Assemble refuses the others with the object and the mode named:
+
+  | object | modes |
+  |---|---|
+  | `ObjectSolidFEM`, `ObjectGenericODE2`, the single elements (`MarkerNodesSurface`) | `Reference`, `Follower` |
+  | `ObjectFFRF`, `ObjectFFRFreducedOrder` | `BodyFixed`, `Follower` |
+
 - `BodyFixed` is for the bodies with a floating frame, `ObjectFFRF` and `ObjectFFRFreducedOrder`: the pressure of a
   fluid on a rotating part with small deformation, the faces taken as undeformed in the frame, so that the force is
   linear in the pressure and turns with the body. The marker gives the faces by
   $\LU{0}{\xv}_i = \LU{0}{\pv}_\mathrm{ref} + \LU{0b}{\Am}\, \LU{b}{\xv}_{i,0}$ of the frame node. On a body without a
-  floating frame (`ObjectSolidFEM`, `ObjectGenericODE2`, single elements) Assemble refuses it: there it would mean
+  floating frame (`ObjectSolidFEM`, `ObjectGenericODE2`, single elements) it is refused: there it would mean
   the same as `Reference`, and a silent equality hides a wrong model.
-- On `ObjectFFRFreducedOrder`, `Follower` takes the current mesh node positions with the modes; `Reference` takes the
-  reference positions in the global frame (a pressure that does not turn with the body - rarely wanted, allowed).
+- On `ObjectFFRFreducedOrder`, `Follower` takes the current mesh node positions with the modes. `Reference`, the
+  reference faces in the global frame, is refused on the floating frame bodies: a pressure that does not turn with
+  the body is not what a reduced body is for.
 - The generalized forces are the nodal forces of `FacePressureForces` projected by the Jacobians of the mesh nodes,
   $\fv_q = \sum_i \Jm_i^\mathrm{T} \fv_i$: for `ObjectSolidFEM` and `ObjectGenericODE2` (mesh nodes are nodes) the
   forces go to the node coordinates directly; for the floating frame bodies through `GetAccessFunctionSuperElement`,
@@ -100,7 +107,7 @@ them is a surface on their nodes, not on a body.
 ## 5. The force and the Jacobian
 
 - **The marker computes, the load selects.** A new virtual of `CMarker`,
-  `ComputeSurfacePressure(cSystemData, pressure, mode, patches, generalizedLoad, jacobian)`, the forces on the
+  `ComputeSurfacePressure(cSystemData, pressure, mode, generalizedLoad, jacobian)`, the forces on the
   coordinates of `GetSurfaceODE2Coordinates(-1)` (all coordinates of the surface) and, with a jacobian, their
   derivatives by these coordinates. The default throws; Assemble checks with `Marker::Surface` and a
   `GivesSurfacePressure()` flag, so that `MarkerRigidSurface` and `MarkerShellSurface` are refused with the item
@@ -146,10 +153,11 @@ in RG15.10.5).
   instead of `pressureFaces`; their docstrings change with them.
 - The convection faces (`convectionFaces` of the thermal elements) stay in the objects.
 
-## 8. Open points
+## 8. Decisions
 
-- `pressureMode` as an enum `exu.PressureMode` (proposed) or a string; the enum matches `DistributedLoadType`.
-- Whether `patches` is needed at all, or one marker per loaded region is enough (it saves markers when a pressure
-  switches between regions over time, a user function per load).
-- The name `MarkerNodesSurface`: no marker on several nodes exists yet (`MarkerNodeCoordinates` is one node); the
-  plural says it, as `MarkerBodiesRelative...` does for two bodies.
+Decided by the maintainer 2026-12-09:
+
+- `pressureMode` is the enum `exu.PressureMode`, as `DistributedLoadType`.
+- No parameter `patches` for now: one marker per loaded region; `patches` may come later if needed.
+- The name `MarkerNodesSurface`.
+- Each object allows only its intended modes (section 3); `BodyFixed` is refused without a floating frame.

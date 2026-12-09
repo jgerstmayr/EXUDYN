@@ -1,0 +1,12 @@
+{
+  "number": 3973,
+  "title": "reducedIntegration of the single solid elements",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "A flag reducedIntegration of ObjectSolidElement (and ObjectSolidTetrahedron where a reduced rule exists) selects the reduced rule of the type - Hex8 1 or 2x2x2 with hourglass control decided, Hex20 2x2x2 (C3D20R), Wedge6 1x2 - and the full rule is the default, so that Wedge6 has no spurious mode by default; numberOfIntegrationPoints stays for the explicit choice. For ObjectSolidFEM the flag comes per element type with the meshes of several types (FEMredesign.md S7), not now. Maintainer 2026-12-09.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "file": "definitions/itemDefsObjects.py"
+}

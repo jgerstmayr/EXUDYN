@@ -1,0 +1,12 @@
+{
+  "number": 3972,
+  "title": "dampingModes='freeFree' as the default; the accurate range of a basis without eigenmodes",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "dampingModes of AddObjectFFRFreducedOrder and CreateFFRFReducedOrderObject defaults to 'freeFree' (no result of 1.14.6 changes: dampingRatios came later, and without them the damping is Rayleigh in both modes). ComputeFreeFreeDampingRatios gives 0 Hz as the accurate range of a basis without eigenmodes, so every paired mode warns; an estimate from the static modes is wanted, said as such - e.g. the residual of each reduced free-free mode in the full matrices. Maintainer 2026-12-09.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "file": "python/exudyn/FEM/CMS.py"
+}

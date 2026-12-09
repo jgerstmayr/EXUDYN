@@ -151,7 +151,7 @@ those of the linear field fitted to the integration points.
 The forces are integrated with the points of the table, the mass and a distributed load with the points of the
 mass. The faces S1, S2, ... of Abaqus are the local faces 0, 1, ...: of the hexahedra $\zeta = -1$, $\zeta = 1$,
 $\eta = -1$, $\xi = 1$, $\eta = 1$, $\xi = -1$; of the wedges $\zeta = -1$, $\zeta = 1$, $\eta = 0$, $\xi + \eta = 1$,
-$\xi = 0$; of the pyramid the base, then the triangles 0-1-4, 1-2-4, 2-3-4, 3-0-4, as in `exudyn.FEM`.
+$\xi = 0$; of the pyramid the base, then the triangles 0-1-4, 1-2-4, 2-3-4, 3-0-4.
 
 ### Limitations
 
@@ -162,8 +162,6 @@ element; a mesh of two elements in each direction has none.
 - Wedge6 with $1 \times 2$ points has one zero-energy mode besides the rigid body modes as a single element; a
 mesh of two cells of two wedges in each direction has none. It is softer in bending than with $3 \times 2$ points,
 which lock as Hex8.
-- The faces of Pyramid5 are numbered as in `exudyn.FEM`, the base first; this numbering is not checked against
-Abaqus.
 - A material with a history - `LawPlasticityJ2`, `LawViscoelasticMaxwell`, a `MaterialSolidUser` with
 numberOfHistoryVariables - is available for the tetrahedra (`ObjectSolidTetrahedron`, `ObjectSolidFEM`) only.
 - A surface pressure and the heat equation are available for the tetrahedra only.
