@@ -133,7 +133,7 @@ when there is more time; RG14 is done by someone else.
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (8 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (3 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
-  - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (1 open sub-step)
+  - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
@@ -160,7 +160,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 16 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 15 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1672,7 +1672,9 @@ M.
 
 #3976. Done 2026-12-09: LoadSurfacePressure with PressureMode Reference/Follower on MarkerSuperElementSurface, the analytic follower stiffness, the FEM pressure tests on the load. [log](exudynRevisionLog1.15.md#rg15-10-2)
 
-#### **OPEN_RG15.10.3** ObjectFFRF and ObjectFFRFreducedOrder: the faces turning with the frame
+#### **CLOSED_RG15.10.3** ObjectFFRF and ObjectFFRFreducedOrder: the faces turning with the frame
+
+#3986. Done 2026-12-09: BodyFixed on ObjectFFRF and ObjectFFRFreducedOrder, the frame part of the Jacobian by the numerical path of the loads; Reference and Follower refused there; loadSurfacePressureFFRFTest.py. [log](exudynRevisionLog1.15.md#rg15-10-3)
 
 #3986. Maintainer 2026-12-09: the floating frame bodies take BodyFixed only - small deformation, no follower pressure, no Reference. M.
 

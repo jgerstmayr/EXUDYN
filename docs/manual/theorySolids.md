@@ -286,7 +286,10 @@ exact, with 1 point for a 3-node and 6 points for a 6-node face, 2x2 and 3x3 Gau
 and 8 nodes; for a flat 3-node face
 $\fv_i = -\frac{p}{6}(\xv_1 - \xv_0) \times (\xv_2 - \xv_0)$ at each corner, for a flat 6-node face the corners get
 nothing and the mid nodes a third each. With `pressureMode = Follower` the pressure acts on the current face and the
-Jacobian contains its derivative, the follower stiffness; with `Reference` on the reference face, as constant forces.
+Jacobian contains its derivative, the follower stiffness - in a dynamic simulation with
+`timeIntegration.computeLoadsJacobian = 1`, which is off by default; with `Reference` on the reference face, as constant
+forces. On the floating frame bodies `ObjectFFRF` and `ObjectFFRFreducedOrder` the pressure acts with `BodyFixed` on the
+reference faces turning and moving with the frame.
 The static solver scales the pressure with its load factor, as it scales the other loads; a `loadUserFunction` gives
 the pressure in time.
 

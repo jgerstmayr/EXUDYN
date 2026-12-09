@@ -3,15 +3,15 @@
 The design note of plan step RG15.10: a pressure on the faces of a body is a load of its own, applied through a surface
 marker; it replaced the parameters `pressureFaces`, `pressures` and `followerPressure` of `ObjectSolidTetrahedron` and
 `ObjectSolidFEM`. Written 2026-12-08 (1.14.193.dev1) from the code of the pressure faces; RG15.10.2 and RG15.10.4 are
-built (2026-12-09, #3976, #3977), and RG15.10.5 (2026-12-09, #3985); section 1 describes the code before them; the
-open sub-steps are in the plan.
+built (2026-12-09, #3976, #3977), RG15.10.3 (#3986) and RG15.10.5 (#3985); section 1 describes the code before them;
+the open sub-steps are in the plan.
 
 | part | state | plan |
 |---|---|---|
 | section 2, the load | built (#3976) | RG15.10.2 |
-| section 3, the three modes | `Reference`, `Follower` built; `BodyFixed` open | RG15.10.2, RG15.10.3 |
+| section 3, the three modes | built (#3976, #3986) | RG15.10.2, RG15.10.3 |
 | section 4, `MarkerNodesSurface` | built (#3977) | RG15.10.4 |
-| section 5, the Jacobians | built for `Reference`, `Follower` | RG15.10.2 to RG15.10.4 |
+| section 5, the Jacobians | built; `BodyFixed` by numerical differentiation of the load | RG15.10.2 to RG15.10.4 |
 | section 6, quad faces | built for the pressure (#3985) | RG15.10.5 |
 
 ## 1. What was there (before RG15.10.2)
@@ -157,8 +157,8 @@ the drawing and the contacts.
 
 - RG15.10.2: the load and `MarkerSuperElementSurface`; `solidFEMPressureTest.py` and `solidFEMLinearStiffnessTest.py`
   move to the load, results to round-off; the parameters of `ObjectSolidFEM` stay until RG15.10.4.
-- RG15.10.3: `BodyFixed` and `Follower` on `ObjectFFRF` and `ObjectFFRFreducedOrder`, a new test of a rotating disc
-  under pressure against `ObjectSolidFEM` with `Follower`.
+- RG15.10.3: `BodyFixed` on `ObjectFFRF` and `ObjectFFRFreducedOrder`, a new test of a spinning block under pressure
+  against `ObjectSolidFEM` with `Follower` (built, #3986).
 - RG15.10.4: `MarkerNodesSurface`; `solidPressureTest.py` moves; `pressureFaces`, `pressures`, `followerPressure`
   are removed from both objects without deprecation (new and rarely used, the plan), with the checks in
   `checkPreAssembleConsistenciesObjects.cpp`, `elementFacesStart` and `AddElementPressures` of `ObjectSolidFEM`; a line

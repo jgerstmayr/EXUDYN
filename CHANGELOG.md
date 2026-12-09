@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 212 | 1.14.213 |
+| 1.14 | Parker | 213 | 1.14.214 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.214** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` LoadSurfacePressure BodyFixed on ObjectFFRF and ObjectFFRFreducedOrder (#3986)
+  - description: The faces at their reference positions turning and moving with the floating frame, with the frame part of the stiffness; the only mode of the floating frame bodies (small deformation); surfacePressure.md section 3.
+  - **notes:** LoadSurfacePressure acts on ObjectFFRF and ObjectFFRFreducedOrder with pressureMode BodyFixed, the faces of the reference configuration turning and moving with the floating frame, for the pressure on rotating parts of small deformation.
+  - date resolved: **2026-12-09 17:25**, date raised: 2026-12-09
 - **1.14.213** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` LoadSurfacePressure on the quad faces of the hexahedra, wedges and pyramids (#3985)
   - description: Faces of 4 and 8 nodes for MarkerSuperElementSurface and MarkerNodesSurface and the pressure forces and follower stiffness on them, so that a pressure acts on meshes of ObjectSolidElement; surfacePressure.md section 6.
   - **notes:** LoadSurfacePressure acts on the quadrilateral faces of 4 and 8 nodes of the hexahedra, wedges and pyramids, through MarkerNodesSurface and MarkerSuperElementSurface, with the follower stiffness; FEMmodel.GetSolidElementFaceNodes gives the faces of every element type, of one size per marker (nodesPerFace).

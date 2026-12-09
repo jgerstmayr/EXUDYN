@@ -707,7 +707,8 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetNodeOutput(nodes[fem.GetNodeAtPoint([1, 1, 1])], exu.OutputVariableType.Displacement)[2] #-0.002
     """,
     miniExamplePerformanceTest={'skip': True},
-    examples=['TestModels/solidFEMPressureTest.py', 'TestModels/solidPressureTest.py', 'TestModels/loadSurfacePressureTest.py'],
+    examples=['TestModels/solidFEMPressureTest.py', 'TestModels/solidPressureTest.py', 'TestModels/loadSurfacePressureTest.py',
+              'TestModels/loadSurfacePressureFFRFTest.py'],
     detailedDescription=r"""    #### Load and its faces
 
     The pressure $p$ = `pressure`, or the return value of `loadUserFunction`, acts on the faces of the surface marker:
@@ -719,12 +720,14 @@ definitions.append(ItemDefinition(
     |---|---|---|
     | `Reference` | the positions of the nodes in the reference configuration | none, the forces are constant |
     | `Follower` | the current positions of the nodes | the follower stiffness, unsymmetric |
-    | `BodyFixed` | the faces of the reference configuration turning with the floating frame of the body | |
+    | `BodyFixed` | the faces of the reference configuration turning and moving with the floating frame of the body | the frame part, numerical |
 
     A body allows the modes intended for it, and `Assemble` refuses the others: `ObjectSolidFEM` and
     `ObjectGenericODE2` take `Reference` and `Follower`, as do the nodes of `MarkerNodesSurface`; `ObjectFFRF` and
-    `ObjectFFRFreducedOrder` take `BodyFixed` only, which is not available yet. A pressure that differs over the surface is several markers, one per region,
-    each with its load.
+    `ObjectFFRFreducedOrder` take `BodyFixed` only - they are bodies of small deformation, so that the change of the
+    faces by the deformation is of the order of the neglected terms, and the force is linear in the pressure and turns
+    with the body, as the pressure of a fluid on a rotating part. A pressure that differs over the surface is several
+    markers, one per region, each with its load.
 
     #### Generalized forces
 
@@ -748,7 +751,11 @@ definitions.append(ItemDefinition(
     $$
 
     on the coordinates of the surface, for the mesh nodes of `ObjectSolidFEM` and for `MarkerNodesSurface` the
-    coordinates of the nodes. The load
+    coordinates of the nodes. With `BodyFixed`, the faces are those of the reference positions $\LU{b}{\xv}_{k}$ of the
+    mesh nodes in the floating frame, $\LU{0}{\pv}_k = \LU{0}{\pv}_\mathrm{f} + \LU{0b}{\Rot}\, \LU{b}{\xv}_{k}$ with the
+    position $\LU{0}{\pv}_\mathrm{f}$ and the rotation $\LU{0b}{\Rot}$ of the frame, and $\LU{0}{\Jm}_i$ are the
+    Jacobians of the current mesh node positions, which give the forces and torques on the frame and the modal
+    forces. The load
     factor of a static computation scales $\Qm$, unless a user function gives the pressure. `GetLoadValues` and
     `SensorLoad` give the pressure $p$.
 
@@ -763,9 +770,16 @@ definitions.append(ItemDefinition(
     $$
 
     with the skew-symmetric matrix $\tilde \av$ of $\tilde \av\, \bv = \av \times \bv$; the follower stiffness
-    $\Km = -\partial \Qm / \partial \qv$ is not symmetric. It is added analytically to the Jacobian of the system if
-    the solver computes the Jacobian of the loads, `computeLoadsJacobian` of `staticSolver` (on by default) or of
-    `timeIntegration`. With `Reference` the forces are constant and have no Jacobian.
+    $\Km = -\partial \Qm / \partial \qv$ is not symmetric; it is added analytically to the Jacobian of the system.
+    With `BodyFixed`, the forces turn with the floating frame and act through the Jacobians $\LU{0}{\Jm}_i$ of the
+    mesh nodes, which depend on the rotation of the frame and on the modal coordinates; this frame part is the numerical
+    derivative of $\Qm$ by the coordinates of the body. With `Reference` the forces are constant and have no Jacobian.
+
+    Both Jacobians are added only if the solver computes the Jacobian of the loads: `computeLoadsJacobian` of
+    `staticSolver` is on by default, `computeLoadsJacobian` of `timeIntegration` is off by default. A dynamic
+    simulation with `Follower` or `BodyFixed` needs `timeIntegration.computeLoadsJacobian = 1`; without it the Newton
+    iterations converge slowly or diverge as soon as the pressure stiffness is not small against the mass and the
+    stiffness of the body, e.g. a pressure close to the elastic stiffness or a slow, nearly static loading.
     """,
     mainParentClass=MainParentClassMainLoad,
     visuParentClass=VisuParentClassVisualizationLoad,

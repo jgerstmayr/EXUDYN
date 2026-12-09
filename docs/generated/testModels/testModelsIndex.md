@@ -278,6 +278,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`linearSolverDropThresholdTest.py <linearSolverDropThresholdTest>` | simulationSettings.linearSolver.dropThreshold (#3448): a chain of 20 rigid bodies on rigid body spring-dampers, falling ... |
 | {doc}`linearStateSpaceTest.py <linearStateSpaceTest>` | The linear analysis of exudyn.analysis.linear: (1) ComputeLinearStateSpace of a mass on a spring-damper against the ... |
 | {doc}`loadDistributedTest.py <loadDistributedTest>` | LoadDistributed (#3600), a field of force density of the position and the velocity |
+| {doc}`loadSurfacePressureFFRFTest.py <loadSurfacePressureFFRFTest>` | LoadSurfacePressure with pressureMode = BodyFixed on the floating frame bodies: a free block of TET10, spinning about ... |
 | {doc}`loadSurfacePressureTest.py <loadSurfacePressureTest>` | LoadSurfacePressure on a MarkerSuperElementSurface of ObjectSolidFEM, a unit cube of TET10 and Neo-Hooke: (1) at the ... |
 | {doc}`loadUserFunctionTest.py <loadUserFunctionTest>` | Test sensor with user function |
 | {doc}`LShapeGeomExactBeam2D.py <LShapeGeomExactBeam2D>` | Test model for GeometricallyExactBeam2D, evaluating behavior of rotated beam |

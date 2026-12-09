@@ -132,8 +132,10 @@ void CSystem::JacobianODE2Loads(TemporaryComputationDataArray& tempArray, const 
             continue;
         }
 
-        //the pressure on the current faces: the follower stiffness of the marker; on the reference faces constant
-        if (cLoadJ->GetType() == LoadType::SurfacePressure)
+        //the pressure on the current faces: the follower stiffness of the marker; on the reference faces constant;
+        //BodyFixed, on a floating frame, by the numerical path below over the coordinates of the body
+        if (cLoadJ->GetType() == LoadType::SurfacePressure &&
+            ((const CLoadSurfacePressure*)cLoadJ)->GetParameters().pressureMode != PressureMode::BodyFixed)
         {
             const CLoadSurfacePressure* load = (const CLoadSurfacePressure*)cLoadJ;
             if (load->GetParameters().pressureMode == PressureMode::Reference) { continue; }

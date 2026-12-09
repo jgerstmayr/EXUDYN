@@ -4214,6 +4214,35 @@ Done:
   numpy-sensitive solidElement tests of SerialTests() as in RG15.8.12; checkAll only the known solver.py order; pytest
   not installed in venvP311.
 
+### RG15.10.3 — BodyFixed pressure on ObjectFFRF and ObjectFFRFreducedOrder (2026-12-09, #3986)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `MarkerSuperElementSurface` gives the pressure with `pressureMode = BodyFixed` on
+  the floating frame bodies, the faces at $\pv_\mathrm{f} + \Am_\mathrm{f} \xv_{k,\mathrm{ref}}$ of the reference
+  mesh node positions in the frame, through the Jacobians of the current mesh node positions (frame force, torque and
+  modal forces), as the contacts use them. `Reference` and `Follower` are refused there at Assemble with the object and
+  the mode named (maintainer 2026-12-09: small deformation), `BodyFixed` stays refused on the bodies without a frame.
+- The Jacobian of `BodyFixed` is the numerical path of the loads in `JacobianODE2Loads` (forward differences of
+  `numericalDifferentiation`, with the Lie group handling of the rotation nodes), not a central difference inside the
+  marker: the branch of the analytic follower stiffness is skipped for `BodyFixed`. At a frame turned by 30 degrees
+  it agrees with the system-wide numerical Jacobian to 1.7e-12 (ObjectFFRFreducedOrder) and 4.8e-13 (ObjectFFRF),
+  relative; the frame part is 6.5e-3 and 2.2e-4 of the largest entry. No analytic version - the load is one task of
+  the load loop and was not measured slow.
+- loadSurfacePressureFFRFTest.py: a free block 1 x 0.2 x 0.4 of 48 TET10, E = 1e7, spinning at pi rad/s about z,
+  p = 2000 on the face y = h/2, so that the force turns with the block and drives its center of mass on
+  $(a/\omega)(t - \sin\omega t/\omega, -(1 - \cos\omega t)/\omega)$. At t = 1 the deviation from this rigid curve is
+  9.1e-4 (ObjectFFRFreducedOrder, 8 modes), 8.9e-4 (ObjectFFRF) and 1.4e-3 (ObjectSolidFEM with Follower) of a path of
+  3.8 m; with E = 1e8 it is 10 times smaller (9.3e-5, 9.2e-5, 1.4e-4) and with a 4 times smaller step it stays, so it
+  is the deformation (the spin of the undeformed block starts a centrifugal vibration and changes its inertia), not
+  the time integration. Newton: no difference with and without computeLoadsJacobian in this model (1409 iterations,
+  12 Jacobians, the mass dominates). Raytraced at t = 0 and t = 1: after the half turn the arrows sit on the bottom face
+  pointing into the block.
+- The description of LoadSurfacePressure said that the follower stiffness needs computeLoadsJacobian, with the static
+  solver on by default. Checked on the clamped Neo-Hooke cube (Follower, the pressure ramped in 1 s, 2 s): with
+  `timeIntegration.computeLoadsJacobian = 0` p = 100 and density 1e-3 needs 1744 Newton iterations and 200 Jacobians
+  against 918 and 2; p = 300 to 500 diverges to 6.6e4 to 1.8e8 while the solver does not stop, with 1 it converges in
+  930 to 1430 iterations. The description now says that a dynamic Follower or BodyFixed pressure needs
+  `timeIntegration.computeLoadsJacobian = 1` (off by default) and why; the warning is RG13.19.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

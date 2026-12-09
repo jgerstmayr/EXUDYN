@@ -663,6 +663,11 @@ The development versions after 1.14.6, which lead to 1.15.
   ([loadSurfacePressureTest.py](../../python/TestModels/loadSurfacePressureTest.py),
   [solidPressureTest.py](../../python/TestModels/solidPressureTest.py),
   [solidQuadPressureTest.py](../../python/TestModels/solidQuadPressureTest.py)).
+  On `ObjectFFRF` and `ObjectFFRFreducedOrder` the pressure takes `pressureMode = BodyFixed` only (#3986): the
+  faces of the reference configuration turning and moving with the floating frame, for bodies of small deformation,
+  with the frame part of the Jacobian by numerical differentiation of the load; `Reference` and `Follower` are
+  refused there, as `BodyFixed` on the bodies without a floating frame
+  ([loadSurfacePressureFFRFTest.py](../../python/TestModels/loadSurfacePressureFFRFTest.py)).
 
 ### Errors that say more
 

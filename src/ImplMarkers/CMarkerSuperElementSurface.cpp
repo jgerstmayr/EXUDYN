@@ -339,16 +339,17 @@ Index CMarkerSuperElementSurface::GetSurfaceFacePositions(const CSystemData& cSy
 	return NodesPerFace();
 }
 
-//! Reference and Follower on a superelement without a floating frame; the floating frame bodies take BodyFixed only,
-//! which is not available yet
+//! Reference and Follower on a superelement without a floating frame; BodyFixed only on the floating frame bodies,
+//! which are bodies of small deformation
 bool CMarkerSuperElementSurface::GivesSurfacePressure(const CSystemData& cSystemData, PressureMode mode, STDstring& errorString) const
 {
 	const CObjectSuperElement& cObject = (const CObjectSuperElement&)(cSystemData.GetCObjectBody(parameters.bodyNumber));
 	Index frameNode;
 	if (cObject.HasReferenceFrame(frameNode))
 	{
-		errorString = "the body " + EXUstd::ToString(parameters.bodyNumber) + " has a floating frame (ObjectFFRF, ObjectFFRFreducedOrder), "
-			"on which a pressure takes pressureMode = BodyFixed only, which is not available yet";
+		if (mode == PressureMode::BodyFixed) { return true; }
+		errorString = "the body " + EXUstd::ToString(parameters.bodyNumber) + " has a floating frame (ObjectFFRF, ObjectFFRFreducedOrder) and small "
+			"deformation, on which a pressure takes pressureMode = BodyFixed only: the faces of the reference configuration turning with the frame";
 		return false;
 	}
 	if (mode != PressureMode::Reference && mode != PressureMode::Follower)
@@ -361,7 +362,9 @@ bool CMarkerSuperElementSurface::GivesSurfacePressure(const CSystemData& cSystem
 }
 
 //! the nodal forces of each face (Solids::FacePressureForces) through the Jacobians of its mesh nodes, on the reference
-//! or the current faces; the Jacobian J_i^T K_ij J_j of the follower stiffness K_ij of the face
+//! or the current faces, or with BodyFixed the reference faces in the floating frame, p_frame + A_frame x_i,ref; the
+//! Jacobian J_i^T K_ij J_j of the follower stiffness K_ij of the face for Follower; the Jacobian of BodyFixed, with the
+//! derivatives of the frame and of J_i, is the numerical one of the load (CSystem::JacobianODE2Loads)
 void CMarkerSuperElementSurface::ComputeSurfacePressure(const CSystemData& cSystemData, Real pressure, PressureMode mode, Vector* generalizedLoad,
 	SparseTripletVector* jacobian, const ArrayIndex* ltg, Real factor) const
 {
@@ -369,7 +372,11 @@ void CMarkerSuperElementSurface::ComputeSurfacePressure(const CSystemData& cSyst
 	CHECKandTHROW(pressureNodeColumns.size() == meshNodeInterfaces.size() && meshNodeIndex.NumberOfItems() == cObject.GetNumberOfMeshNodes(),
 		"CMarkerSuperElementSurface::ComputeSurfacePressure: call mbs.Assemble() first");
 	const bool follower = (mode == PressureMode::Follower);
+	const bool bodyFixed = (mode == PressureMode::BodyFixed);
 	if (!follower) { jacobian = nullptr; } //the forces on the reference faces are constant
+	Vector3D framePosition, frameVelocity, frameAngularVelocityLocal;
+	Matrix3D frameRotation;
+	if (bodyFixed) { cObject.GetReferenceFrame(framePosition, frameRotation, frameVelocity, frameAngularVelocityLocal, ConfigurationType::Current); }
 	if (generalizedLoad)
 	{
 		generalizedLoad->SetNumberOfItems(cObject.GetODE2Size());
@@ -390,7 +397,14 @@ void CMarkerSuperElementSurface::ComputeSurfacePressure(const CSystemData& cSyst
 	auto Column = [&columns](Index k, Index c) { return columns[k]->NumberOfItems() ? (*columns[k])[c] : c; };
 	for (Index i = 0; i < parameters.faces.NumberOfRows(); i++)
 	{
-		GetSurfaceFacePositions(cSystemData, i, follower ? ConfigurationType::Current : ConfigurationType::Reference, 1., positions);
+		if (bodyFixed)
+		{
+			for (Index k = 0; k < nf; k++)
+			{
+				positions[k] = framePosition + frameRotation * cObject.GetMeshNodeLocalPosition(parameters.faces(i, k), ConfigurationType::Reference);
+			}
+		}
+		else { GetSurfaceFacePositions(cSystemData, i, follower ? ConfigurationType::Current : ConfigurationType::Reference, 1., positions); }
 		for (Index k = 0; k < nf; k++) { for (Index a = 0; a < 3; a++) { x[3 * k + a] = positions[k][a]; } }
 		Solids::FacePressureForces(nf, x, pressure, f, jacobian ? K : nullptr);
 		for (Index k = 0; k < nf; k++)
