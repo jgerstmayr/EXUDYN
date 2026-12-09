@@ -130,7 +130,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (6 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (8 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (4 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
@@ -160,7 +160,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 6 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 14 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 16 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1438,11 +1438,11 @@ FEMredesign.md L9; the modal tools of analysisMethods.md section 4 came with RG1
 
 #### **OPEN_RG15.7.8** The surface extraction and the sparse factorization timed; a common SparseFactorization with RG5.9 if the timing asks
 
-FEMredesign.md L4 and L8. Needs RG15.7.4; S, M.
+#3994. FEMredesign.md L4 and L8. Needs RG15.7.4; S, M.
 
 #### **OPEN_RG15.7.9** KirchhoffMaterial deprecated once the material items cover the regions of the NGsolve import
 
-FEMredesign.md L11. S.
+#3995. FEMredesign.md L11. S.
 
 #### **OPEN_RG15.7.10** Mesh import: the Abaqus parser completed, gmsh, Ansys .cdb and Matrix Market
 
@@ -1507,6 +1507,14 @@ FEMredesign.md S4. Needs RG15.7.1; M.
 #### **OPEN_RG15.7.13** Mesh tools, one at a time
 
 FEMredesign.md S6. Needs RG15.7.1; S each.
+
+##### **OPEN_RG15.7.13.1** FEMmodel.CheckMesh: inverted and degenerate elements, unused and duplicate nodes, connected components
+
+#3996. S6 mesh checks. S.
+
+##### **OPEN_RG15.7.13.2** FEMmodel.ScaleGeometry for meshes in other units
+
+#3997. S6 units. S.
 
 #### **CLOSED_RG15.7.14** Inertia relief and free-interface modes with the mean-axis frame: ComputeInertiaReliefModes first, ComputeFreeInterfaceModes, CheckMeanAxisConditions
 

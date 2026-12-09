@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.218.dev1
 - last change = 2026-12-09
-- Number of issues = 3994
+- Number of issues = 3998
 - Number of resolved issues = 3971 (218 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,18 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `LOW EFF` `raised by: Claude-JG` FEMmodel.ScaleGeometry for meshes in other units (#3997)
+  - description: fem.ScaleGeometry(factor) scales the node positions of a mesh, e.g. from mm to m; the docstring says what is and what is not scaled.
+  - date raised: 2026-12-09
+- `EXTENSION` `LOW EFF` `raised by: Claude-JG` FEMmodel.CheckMesh: inverted and degenerate elements, unused and duplicate nodes, connected components (#3996)
+  - description: A check of the mesh of a FEMmodel for all solid element types, returning True if the mesh is clean, with a short report and the details on request.
+  - date raised: 2026-12-09
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` KirchhoffMaterial deprecated (#3995)
+  - description: KirchhoffMaterial of exudyn.FEM gives a DeprecationWarning (expiry 2031) once the material items cover all its uses, including the regions of the NGsolve import; the examples use the material items.
+  - date raised: 2026-12-09
+- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Timing of the surface extraction and of the sparse factorizations of exudyn.FEM on large meshes (#3994)
+  - description: VolumeToSurfaceElements and the surface of the solid elements, and the factorization for the static modes and the shift-invert eigensolve (SuperLU, NGsolve, EigenSparse, PARDISO) timed on meshes of about 50k, 200k and 500k coordinates, to decide whether the surface goes into C++ and whether a common SparseFactorization is needed.
+  - date raised: 2026-12-09
 - `CHANGE` `LOW EFF` `raised by: Claude-JG` The ...NGsolve functions of FEMmodel and the argument excludeRigidBodyMotion deprecated (#3993)
   - description: ComputeEigenmodesNGsolve, ComputeHurtyCraigBamptonModesNGsolve and ComputePostProcessingModesNGsolve forward to backend='ngsolve' of the common functions and are deprecated, kept as wrappers of FEMinterface as the FEM redesign decided; the examples use the backend, one test keeps the old calls; excludeRigidBodyMotion of ComputeHurtyCraigBamptonModes is deprecated in favour of frame (HCBframe).
   - date raised: 2026-12-09
