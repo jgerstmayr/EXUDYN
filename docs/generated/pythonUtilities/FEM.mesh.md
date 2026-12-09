@@ -213,7 +213,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 
 [`GetSolidElementFaces(self, nodeNumbers, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L708)
 
-- **class function description**: the faces of the tetrahedra whose three corner nodes are all in nodeNumbers, as rows [element, face] for pressureFaces of ObjectSolidFEM: the element a row of GetSolidElements(elementSet), the local face 0..3 in the numbering of Abaqus C3D4/C3D10 (face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3); with the nodes of a surface, e.g. of GetNodesInPlane, the faces of that surface
+- **class function description**: the faces of the tetrahedra whose three corner nodes are all in nodeNumbers, as rows [element, face], for GetSolidElementFaceNodes and convectionFaces of ObjectSolidFEM: the element a row of GetSolidElements(elementSet), the local face 0..3 in the numbering of Abaqus C3D4/C3D10 (face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3); with the nodes of a surface, e.g. of GetNodesInPlane, the faces of that surface
 - **input**:
   - `nodeNumbers`: the mesh node numbers of the surface
   - `elementSet`: as in GetSolidElements, the same as for CreateSolidFEM
@@ -223,9 +223,9 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getsolidelementfacenodes)=
 ### Class function: GetSolidElementFaceNodes
 
-[`GetSolidElementFaceNodes(self, faces, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L731)
+[`GetSolidElementFaceNodes(self, faces, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L732)
 
-- **class function description**: the mesh node numbers of element faces, as the faces of MarkerSuperElementSurface for a LoadSurfacePressure: the corners counterclockwise seen from outside the element, whichever its orientation, then for Tet10 the mid nodes of the edges 0-1, 1-2 and 2-0
+- **class function description**: the mesh node numbers of element faces, as the faces of MarkerSuperElementSurface, or of MarkerNodesSurface with nodeNumbers the nodes in the order of the mesh nodes, for a LoadSurfacePressure: the corners counterclockwise seen from outside the element, whichever its orientation, then for Tet10 the mid nodes of the edges 0-1, 1-2 and 2-0
 - **input**:
   - `faces`: rows [element, face] as GetSolidElementFaces and GetSurfaceSet give them, the element a row of GetSolidElements(elementSet), the local face 0..3
   - `elementSet`: as in GetSolidElements
@@ -246,7 +246,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getembeddedpoint)=
 ### Class function: GetEmbeddedPoint
 
-[`GetEmbeddedPoint(self, point, elementSet = None, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L768)
+[`GetEmbeddedPoint(self, point, elementSet = None, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L770)
 
 - **class function description**: the tetrahedron that contains a point of the reference configuration, the natural coordinates of the point in it and the values of the shape functions there: as meshNodeNumbers and weightingFactors of MarkerSuperElementPosition, a point at fixed local coordinates inside the mesh, which moves with the deformed body - for a sensor, a load or a joint inside a body, on ObjectFFRFreducedOrder, ObjectSolidFEM and ObjectGenericODE2; the weights sum to 1, and some are negative for Tet10
 - **input**:

@@ -123,20 +123,18 @@ themselves - the category, the active groups, the change counter - are in [mater
 
 ## 5. Surface pressure
 
-A parameter of the objects, not a load item (#3559, #3599): `pressureFaces` (the single element: local faces 0..3,
-the mesh: rows `[element, face]`), `pressures`, `followerPressure`. The faces are those of Abaqus C3D4/C3D10 (S1..S4 as
-0..3), oriented outward by `FaceNodes`. `FacePressureForces` integrates $\fv_i = -p\int N_i(\xv_{,\xi}\times\xv_{,\eta})
-\,d\xi\,d\eta$ with 1 point (3-node face) or 6 points (6-node face, degree 4), exact, and the follower stiffness from
-$d(\mathbf{a}\times\mathbf{b}) = -\tilde{\mathbf{b}}\,d\mathbf{a} + \tilde{\mathbf{a}}\,d\mathbf{b}$; `AddFacePressure`
-adds one face into the element vector and matrix. The mesh sorts its faces by element at `PreCompute`, so that the
-faces run in the task of their element. The static solver's load factor scales the pressures.
-
-Why not a load item (`MarkerBodySurface` and `LoadSurfacePressure`): the system
-differentiates every load numerically by the coordinates of its marker (`CSystem::JacobianODE2Loads`), one evaluation of
-the whole face list per coordinate, and evaluates loads in a serial loop; as parameters the faces are parallel and
-analytic without a new system interface. Plates and beams carry a surface or line load already as follower forces at
-their integration points (`LoadForceVector(bodyFixed=True)` on `MarkerBodyRigid`), checked against constant forces in
-the final directions to 1e-11 for ObjectANCFCable2D, ObjectBeamGeometricallyExact2D and ObjectANCFThinPlate.
+A load item, `LoadSurfacePressure`, on a surface marker that gives the forces of a pressure (`CMarker::GivesSurfacePressure`,
+`ComputeSurfacePressure`): `MarkerSuperElementSurface` on the mesh nodes of a superelement, through the Jacobians of its
+mesh nodes, and `MarkerNodesSurface` on point nodes, the nodes of single elements. The faces of the elements are those of
+Abaqus C3D4/C3D10 (S1..S4 as 0..3), oriented outward by `FaceNodes`; `FEMmodel.GetSolidElementFaceNodes` gives them as
+rows of nodes. `FacePressureForces` integrates $\fv_i = -p\int N_i(\xv_{,\xi}\times\xv_{,\eta})\,d\xi\,d\eta$ with 1
+point (3-node face) or 6 points (6-node face, degree 4), exact, and the follower stiffness from
+$d(\mathbf{a}\times\mathbf{b}) = -\tilde{\mathbf{b}}\,d\mathbf{a} + \tilde{\mathbf{a}}\,d\mathbf{b}$. The system adds the
+follower stiffness of the faces as triplets in `CSystem::JacobianODE2Loads`, analytic, instead of differentiating the load
+numerically by all coordinates of its marker. The static solver's load factor scales the pressure, unless a
+`loadUserFunction` gives it. Plates and beams carry a surface or line load as follower forces at their integration
+points (`LoadForceVector(bodyFixed=True)` on `MarkerBodyRigid`), checked against constant forces in the final
+directions to 1e-11 for ObjectANCFCable2D, ObjectBeamGeometricallyExact2D and ObjectANCFThinPlate.
 
 ## 6. The mesh in the parallel loops
 

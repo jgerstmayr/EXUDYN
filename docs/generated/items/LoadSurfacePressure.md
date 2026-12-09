@@ -6,11 +6,11 @@
 (sec-item-loadsurfacepressure)=
 # LoadSurfacePressure
 
-Load of a pressure on the faces of a surface marker, MarkerSuperElementSurface on ObjectSolidFEM or ObjectGenericODE2: on the faces of the reference configuration, a constant load, or on the current faces, a follower load with its stiffness.
+Load of a pressure on the faces of a surface marker, MarkerSuperElementSurface on ObjectSolidFEM or ObjectGenericODE2, or MarkerNodesSurface on point nodes such as those of ObjectSolidTetrahedron and ObjectSolidElement: on the faces of the reference configuration, a constant load, or on the current faces, a follower load with its stiffness.
 
 ## Interface
 
-- Markers it acts on: those providing `Surface`: [](#sec-item-markerrigidsurface), [](#sec-item-markershellsurface), [](#sec-item-markersuperelementsurface)
+- Markers it acts on: those providing `Surface`: [](#sec-item-markerrigidsurface), [](#sec-item-markershellsurface), [](#sec-item-markersuperelementsurface), [](#sec-item-markernodessurface)
 
 ## Parameters
 
@@ -19,7 +19,7 @@ The parameters of the item; in a dictionary, its type is 'SurfacePressure':
 | name | type | size | default | description |
 |---|---|---|---|---|
 | **name** | String |  | '' | load's unique name |
-| **markerNumber** | MarkerIndex |  | invalid (-1) | marker's number to which load is applied: a surface marker that gives the forces of a pressure, MarkerSuperElementSurface |
+| **markerNumber** | MarkerIndex |  | invalid (-1) | marker's number to which load is applied: a surface marker that gives the forces of a pressure, MarkerSuperElementSurface or MarkerNodesSurface |
 | **pressure** | Real |  | 0. | (symbol: $p$) the pressure, positive pushing into the body against the outward normals of the faces [SI:Pa]; in case of a user function, this value is passed to it |
 | **pressureMode** | PressureMode |  | PressureMode.Reference | the faces on which the pressure acts, see PressureMode: Reference (the faces of the reference configuration), Follower (the current faces) or BodyFixed (the reference faces turning with the floating frame); the integers 0 to 2 are accepted as well |
 | **loadUserFunction** | LoadSurfacePressureLoadUserFunction |  | 0 | (symbol: $\mathrm{UF} \in \Rcal$) A Python function which defines the time-dependent pressure and replaces pressure; see description below |
@@ -55,8 +55,8 @@ the outward normal. `pressureMode` selects the faces:
 | `BodyFixed` | the faces of the reference configuration turning with the floating frame of the body | |
 
 A body allows the modes intended for it, and `Assemble` refuses the others: `ObjectSolidFEM` and
-`ObjectGenericODE2` take `Reference` and `Follower`; `ObjectFFRF` and `ObjectFFRFreducedOrder` take `BodyFixed`
-only, which is not available yet. A pressure that differs over the surface is several markers, one per region,
+`ObjectGenericODE2` take `Reference` and `Follower`, as do the nodes of `MarkerNodesSurface`; `ObjectFFRF` and
+`ObjectFFRFreducedOrder` take `BodyFixed` only, which is not available yet. A pressure that differs over the surface is several markers, one per region,
 each with its load.
 
 ### Generalized forces
@@ -77,7 +77,8 @@ $$
 \Qm = \sum_i \LU{0}{\Jm}_i\tp\, \LU{0}{\fv}_i ,
 $$
 
-on the coordinates of the surface, for the mesh nodes of `ObjectSolidFEM` the coordinates of the nodes. The load
+on the coordinates of the surface, for the mesh nodes of `ObjectSolidFEM` and for `MarkerNodesSurface` the
+coordinates of the nodes. The load
 factor of a static computation scales $\Qm$, unless a user function gives the pressure. `GetLoadValues` and
 `SensorLoad` give the pressure $p$.
 
@@ -148,4 +149,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nodes[fem.GetNodeAtPoint([1, 1, 1])], 
 ```
 
 
-Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`solidFEMPressureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMPressureTest.py) (TM), [`loadSurfacePressureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/loadSurfacePressureTest.py) (TM)
+Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`solidFEMPressureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMPressureTest.py) (TM), [`solidPressureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPressureTest.py) (TM), [`loadSurfacePressureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/loadSurfacePressureTest.py) (TM)

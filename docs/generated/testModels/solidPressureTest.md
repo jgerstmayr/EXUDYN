@@ -10,16 +10,17 @@ You can view and download this file on Github: [solidPressureTest.py](https://gi
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  The surface pressure of ObjectSolidTetrahedron (#3559): pressureFaces, pressures, followerPressure. (1) A
-#           unit cube of 2 x 2 x 2 cells of TET4 and of TET10, linearKinematics, on symmetry conditions, a pressure on
-#           the face z = 1: the stress -p in z everywhere and the displacement -p/E, exactly. (2) The static solver
-#           ramps the pressure with its load factor. (3) The same cube as an ObjectSolidFEM, the pressure carried by
-#           single tetrahedra with activeElement=False on its top: the same displacement. (4) A free cube of
-#           Neo-Hooke under a pressure on all six faces, nonlinear: with followerPressure the Cauchy stress is -p, on
-#           the reference faces it is -p/lambda^2. (5) The analytic follower stiffness against the numerical one, a
-#           deformed TET10; the same pressure on its four curved faces, a closed surface, gives forces and moments
-#           summing to zero. (6) A wrong face and a wrong number of pressures are refused. The result is the number of
-#           failed checks plus the displacement of (1).
+# Details:  A surface pressure on the nodes of single ObjectSolidTetrahedron by LoadSurfacePressure on a
+#           MarkerNodesSurface, whose nodeNumbers and faces are the lists of the FEMmodel as they are. (1) A unit cube
+#           of 2 x 2 x 2 cells of TET4 and of TET10, linearKinematics, on symmetry conditions, a pressure on the face
+#           z = 1: the stress -p in z everywhere and the displacement -p/E, exactly. (2) The static solver ramps the
+#           pressure with its load factor. (3) The same cube as an ObjectSolidFEM, the pressure on its nodes: the same
+#           displacement. (4) A free cube of Neo-Hooke under a pressure on all six faces, nonlinear: with Follower the
+#           Cauchy stress is -p, on the reference faces it is -p/lambda^2. (5) The analytic follower stiffness against
+#           the numerical Jacobian of the system, a deformed TET10 with three pressures on three faces; the same
+#           pressure on its four curved faces, a closed surface, gives forces and moments summing to zero. (6) Refused:
+#           a face of 4 nodes, an index outside nodeNumbers, a node with rotations, BodyFixed, the surface of a contact.
+#           The result is the number of failed checks plus the displacement of (1).
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-17
@@ -35,6 +36,7 @@ from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the cube under pressure
+printToConsole = exu.config.printToConsole #restored after each refusal, whose message is not printed
 
 failed = 0  #the number of failed checks
 def Check(condition, message):
@@ -44,17 +46,7 @@ def Check(condition, message):
         failed += 1
 
 E, nu, p = 1000., 0.3, 2.
-faceCorners = [[0, 1, 2], [0, 1, 3], [1, 2, 3], [0, 2, 3]] #the local faces, numbering of Abaqus C3D4/C3D10
-
-def FacesInPlanes(positions, elements, planes):
-    """the pairs (element, local face) whose corners lie in one of the planes, given as (coordinate, value)"""
-    result = []
-    for e, element in enumerate(elements):
-        for k, corners in enumerate(faceCorners):
-            for (c, value) in planes:
-                if all(abs(positions[element[i]][c] - value) < 1e-10 for i in corners):
-                    result.append((e, k))
-    return result
+tet10Faces = [[0, 2, 1, 6, 5, 4], [0, 1, 3, 4, 8, 7], [1, 2, 3, 5, 9, 8], [0, 3, 2, 7, 9, 6]] #the local faces of Abaqus C3D10, outward
 
 def StaticSettings():
     settings = exu.SimulationSettings()
@@ -63,10 +55,9 @@ def StaticSettings():
     settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
     return settings
 
-def Cube(meshOrder, useMesh=False, material=None, linearKinematics=True, allFaces=False, followerPressure=False, pressure=p):
-    """the unit cube of 2 x 2 x 2 cells; single tetrahedra or, with useMesh, an ObjectSolidFEM with inactive
-    tetrahedra carrying the pressure; on symmetry conditions with the pressure on z = 1, or free (3-2-1) with the
-    pressure on all faces"""
+def Cube(meshOrder, useMesh=False, material=None, linearKinematics=True, allFaces=False, pressureMode=exu.PressureMode.Reference, pressure=p):
+    """the unit cube of 2 x 2 x 2 cells; single tetrahedra or, with useMesh, an ObjectSolidFEM; the pressure on the
+    faces of its nodes; on symmetry conditions with the pressure on z = 1, or free (3-2-1) with the pressure on all faces"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     if material is None:
@@ -75,23 +66,17 @@ def Cube(meshOrder, useMesh=False, material=None, linearKinematics=True, allFace
     fem = FEMmodel()
     fem.CreateBlockMesh(size=[1, 1, 1], divisions=[2, 2, 2], elementType=('Tet4' if meshOrder == 1 else 'Tet10'))
     positions = fem.GetNodePositionsAsArray()
-    elements = fem.GetSolidElements()
     if useMesh:
         [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=linearKinematics)
     else:
         nodes = [mbs.AddNode(NodePoint(referenceCoordinates=list(x))) for x in positions]
-    planes = [(2, 1.)] if not allFaces else [(c, v) for c in range(3) for v in [0., 1.]]
-    pressureFaces = {}
-    for (e, k) in FacesInPlanes(positions, elements, planes):
-        pressureFaces.setdefault(e, []).append(k)
-    for e, element in enumerate(elements):
-        faces = pressureFaces.get(e, [])
-        if useMesh and len(faces) == 0:
-            continue
-        mbs.AddObject(ObjectSolidTetrahedron(nodeNumbers=[nodes[i] for i in element], materialNumber=nMaterial,
-                                             linearKinematics=linearKinematics, activeElement=not useMesh,
-                                             pressureFaces=faces, pressures=[pressure] if len(faces) else [],
-                                             followerPressure=followerPressure))
+        for element in fem.GetSolidElements():
+            mbs.AddObject(ObjectSolidTetrahedron(nodeNumbers=[nodes[i] for i in element], materialNumber=nMaterial,
+                                                 linearKinematics=linearKinematics))
+    planes = [([0, 0, 1], [0, 0, 1])] if not allFaces else [(list(v*np.eye(3)[c]), list(np.eye(3)[c])) for c in range(3) for v in [0, 1]]
+    faces = np.vstack([fem.GetSolidElementFaceNodes(fem.GetSolidElementFaces(fem.GetNodesInPlane(*plane))) for plane in planes])
+    mSurface = mbs.AddMarker(MarkerNodesSurface(nodeNumbers=nodes, faces=faces))
+    mbs.AddLoad(LoadSurfacePressure(markerNumber=mSurface, pressure=pressure, pressureMode=pressureMode))
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     def Fix(i, k):
         mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[i], coordinate=k))]))
@@ -139,12 +124,12 @@ exu.Print('the displacement over the load steps, divided by the final one:', ram
 Check(np.max(np.abs(ramp - np.array([0.25, 0.5, 0.75, 1.]))) < 1e-10, 'the ramp of the load factor: ' + str(ramp))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(3) ObjectSolidFEM, the pressure on inactive tetrahedra
+#(3) ObjectSolidFEM, the pressure on its nodes
 for meshOrder in [1, 2]:
     SC, mbs, corner, tets = Cube(meshOrder, useMesh=True)
     mbs.SolveStatic(StaticSettings())
     u = mbs.GetNodeOutput(corner, exu.OutputVariableType.Displacement)
-    Check(abs(u[2] + p/E) < 1e-12 and abs(u[0] - nu*p/E) < 1e-12, 'the mesh with inactive tetrahedra, mesh order ' + str(meshOrder) + ': ' + str(u))
+    Check(abs(u[2] + p/E) < 1e-12 and abs(u[0] - nu*p/E) < 1e-12, 'the mesh with the pressure on its nodes, mesh order ' + str(meshOrder) + ': ' + str(u))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(4) a free cube of Neo-Hooke under a pressure on all faces: follower against reference faces
@@ -152,7 +137,8 @@ pLarge = 100.
 for meshOrder in [1, 2]:
     for follower in [True, False]:
         SC, mbs, corner, tets = Cube(meshOrder, material=MaterialSolidNeoHooke(youngsModulus=E, poissonsRatio=nu), linearKinematics=False,
-                                     allFaces=True, followerPressure=follower, pressure=pLarge)
+                                     allFaces=True, pressureMode=exu.PressureMode.Follower if follower else exu.PressureMode.Reference,
+                                     pressure=pLarge)
         settings = StaticSettings()
         settings.staticSolver.numberOfLoadSteps = 4
         mbs.SolveStatic(settings)
@@ -166,41 +152,46 @@ for meshOrder in [1, 2]:
               + str(follower) + ': ' + str(error))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(5) the analytic follower stiffness against the numerical one, a deformed TET10 with a pressure on three faces
+#(5) the analytic follower stiffness against the numerical Jacobian of the system, a deformed TET10 with a pressure
+#on three faces
+corners = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], dtype=float)
+X = list(corners) + [0.5*(corners[a] + corners[b]) for (a, b) in [(0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3)]]
+U = 0.05*np.random.default_rng(1).standard_normal((10, 3))
+
+def Tetrahedron(mbs, activeElement=True):
+    nMaterial = mbs.AddMaterial(MaterialSolidNeoHooke(youngsModulus=E, poissonsRatio=nu))
+    nodes = [mbs.AddNode(NodePoint(referenceCoordinates=list(X[i]), initialCoordinates=list(U[i]))) for i in range(10)]
+    mbs.AddObject(ObjectSolidTetrahedron(nodeNumbers=nodes, materialNumber=nMaterial, activeElement=activeElement))
+    return nodes
+
 def Jacobian(numericalJacobian):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    nMaterial = mbs.AddMaterial(MaterialSolidNeoHooke(youngsModulus=E, poissonsRatio=nu))
-    corners = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], dtype=float)
-    edges = [(0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3)]
-    X = list(corners) + [0.5*(corners[a] + corners[b]) for (a, b) in edges]
-    rng = np.random.default_rng(1)
-    nodes = [mbs.AddNode(NodePoint(referenceCoordinates=list(x), initialCoordinates=list(0.05*rng.standard_normal(3)))) for x in X]
-    mbs.AddObject(ObjectSolidTetrahedron(nodeNumbers=nodes, materialNumber=nMaterial, numericalJacobian=numericalJacobian,
-                                         pressureFaces=[0, 2, 3], pressures=[30., -20., 50.]))
+    nodes = Tetrahedron(mbs)
+    for (face, pressure) in [(0, 30.), (2, -20.), (3, 50.)]:
+        mFace = mbs.AddMarker(MarkerNodesSurface(nodeNumbers=nodes, faces=[tet10Faces[face]]))
+        mbs.AddLoad(LoadSurfacePressure(markerNumber=mFace, pressure=pressure, pressureMode=exu.PressureMode.Follower))
     mbs.Assemble()
     solver = exu.MainSolverStatic()
-    solver.InitializeSolver(mbs, StaticSettings())
+    settings = StaticSettings()
+    settings.staticSolver.newton.numericalDifferentiation.doSystemWideDifferentiation = numericalJacobian
+    solver.InitializeSolver(mbs, settings)
     n = mbs.systemData.ODE2Size()
-    solver.ComputeJacobianODE2RHS(mbs, scalarFactor_ODE2=1, scalarFactor_ODE2_t=0, scalarFactor_ODE1=0)
+    solver.ComputeJacobianODE2RHS(mbs, scalarFactor_ODE2=1, scalarFactor_ODE2_t=0, scalarFactor_ODE1=0, computeLoadsJacobian=1)
     return np.array(solver.GetSystemJacobian())[:n, :n]
 
 numericalJacobian = Jacobian(True)
 difference = np.max(np.abs(Jacobian(False) - numericalJacobian))/np.max(np.abs(numericalJacobian))
 exu.Print('the Jacobian with the follower pressure against the numerical one:', difference)
-Check(difference < 1e-7, 'the follower stiffness against the numerical Jacobian: ' + str(difference))
+Check(difference < 1e-6, 'the follower stiffness against the numerical Jacobian: ' + str(difference))
 
 #the same element, inactive, the same pressure on all four curved faces: a closed surface, the forces and their
 #moments sum to zero
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-nMaterial = mbs.AddMaterial(MaterialSolidNeoHooke(youngsModulus=E, poissonsRatio=nu))
-corners = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]], dtype=float)
-X = list(corners) + [0.5*(corners[a] + corners[b]) for (a, b) in [(0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3)]]
-U = 0.05*np.random.default_rng(1).standard_normal((10, 3))
-nodes = [mbs.AddNode(NodePoint(referenceCoordinates=list(X[i]), initialCoordinates=list(U[i]))) for i in range(10)]
-mbs.AddObject(ObjectSolidTetrahedron(nodeNumbers=nodes, materialNumber=nMaterial, activeElement=False,
-                                     pressureFaces=[0, 1, 2, 3], pressures=[30.]))
+nodes = Tetrahedron(mbs, activeElement=False)
+mbs.AddLoad(LoadSurfacePressure(markerNumber=mbs.AddMarker(MarkerNodesSurface(nodeNumbers=nodes, faces=tet10Faces)), pressure=30.,
+                                pressureMode=exu.PressureMode.Follower))
 mbs.Assemble()
 solver = exu.MainSolverStatic()
 solver.InitializeSolver(mbs, StaticSettings())
@@ -212,24 +203,48 @@ exu.Print('the forces and moments of the pressure on the closed, curved surface:
 Check(closed < 1e-12, 'the pressure on a closed curved surface sums to zero: ' + str(closed))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(6) refused: a face out of 0..3, a wrong number of pressures
-for (faces, pressures) in [([4], [1.]), ([0, 1], [1., 2., 3.]), ([], [1.])]:
+#(6) refused at Assemble: a face of 4 nodes, an index outside nodeNumbers, a node with rotations, BodyFixed
+def Refused(faces, rigidNode=False, pressureMode=exu.PressureMode.Reference):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    nMaterial = mbs.AddMaterial(MaterialSolidBasic(youngsModulus=E, poissonsRatio=nu))
     nodes = [mbs.AddNode(NodePoint(referenceCoordinates=x)) for x in [[0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]]]
-    mbs.AddObject(ObjectSolidTetrahedron(nodeNumbers=nodes, materialNumber=nMaterial, pressureFaces=faces, pressures=pressures))
+    if rigidNode:
+        nodes[3] = mbs.AddNode(NodeRigidBodyEP(referenceCoordinates=[0, 0, 1] + list(eulerParameters0)))
+    mbs.AddLoad(LoadSurfacePressure(markerNumber=mbs.AddMarker(MarkerNodesSurface(nodeNumbers=nodes, faces=faces)), pressure=p,
+                                    pressureMode=pressureMode))
     refused = False
+    exu.config.printToConsole = False #the message of the refusal
     try:
         mbs.Assemble()
-    except Exception:
-        refused = True
-    Check(refused, 'refused: pressureFaces ' + str(faces) + ', pressures ' + str(pressures))
+    except exu.ExudynError as error:
+        refused = 'NodesSurface' in str(error) or 'SurfacePressure' in str(error)
+    exu.config.printToConsole = printToConsole
+    Check(refused, 'refused: faces ' + str(faces) + ', rigid node ' + str(rigidNode) + ', ' + str(pressureMode))
+
+Refused([[0, 1, 2, 3]])
+Refused([[0, 2, 4]])
+Refused([[0, 1, 3]], rigidNode=True)
+Refused([[0, 2, 1]], pressureMode=exu.PressureMode.BodyFixed)
+
+#no surface for the contacts: the evaluation of a patch is refused with a message naming the marker
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+nodes = [mbs.AddNode(NodePoint(referenceCoordinates=x)) for x in [[0, 0, 0], [1, 0, 0], [0, 1, 0]]]
+mNodes = mbs.AddMarker(MarkerNodesSurface(nodeNumbers=nodes, faces=[[0, 1, 2]]))
+mbs.Assemble()
+refused = False
+exu.config.printToConsole = False
+try:
+    mbs.GetMarkerSurfaceOutput(mNodes, patch=0, u=0.5, v=0.5)
+except exu.ExudynError as error:
+    refused = 'MarkerNodesSurface' in str(error)
+exu.config.printToConsole = printToConsole
+Check(refused, 'no surface for the contacts')
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 if not testIsActive: #run alone: the free cube of Neo-Hooke under the follower pressure, a larger pressure
     SC, mbs, corner, tets = Cube(2, material=MaterialSolidNeoHooke(youngsModulus=E, poissonsRatio=nu), linearKinematics=False,
-                                 allFaces=True, followerPressure=True, pressure=300.)
+                                 allFaces=True, pressureMode=exu.PressureMode.Follower, pressure=300.)
     settings = StaticSettings()
     settings.staticSolver.numberOfLoadSteps = 10
     settings.solution.storeInternal = True #for the SolutionViewer

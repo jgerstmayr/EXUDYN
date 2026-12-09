@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-08  21:36:47 (last modified)
+* @date         2026-12-09  08:26:42 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -38,13 +38,10 @@ public: // AUTO:
     bool numericalJacobian;                       //!< AUTO: True: the Jacobian of each element by central differences of its forces, a check of the analytic one; the forces are evaluated at the integration points also with linearKinematics
     Vector temperature;                           //!< AUTO: [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain, or the temperatures of temperatureNodeNumber
     Matrix initialStress;                         //!< AUTO: [SI:Pa] the initial stress \f$\Sm_0\f$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none
-    MatrixI pressureFaces;                        //!< AUTO: the faces with a surface pressure, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as pressureFaces of ObjectSolidTetrahedron; empty: no pressure
-    Vector pressures;                             //!< AUTO: [SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver
-    bool followerPressure;                        //!< AUTO: True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces
     Index elementsPerTask;                        //!< AUTO: must be >= 0; the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task
     Index temperatureNodeNumber;                  //!< AUTO: a NodeGenericODE1 with one coordinate per mesh node, the temperatures \f$T_k\f$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature
     Vector heatSource;                            //!< AUTO: [SI:W/m^3] the heat generated per unit reference volume, one value per mesh node or one for the whole mesh; empty: none; needs temperatureNodeNumber
-    MatrixI convectionFaces;                      //!< AUTO: the faces with a heat exchange by convection, one row [element, face] per face as in pressureFaces; empty: none, the surface is insulated; needs temperatureNodeNumber
+    MatrixI convectionFaces;                      //!< AUTO: the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber
     Vector convectionCoefficients;                //!< AUTO: [SI:W/(m^2 K)] the heat transfer coefficients \f$h\f$ of convectionFaces, one per face or one for all faces
     Vector ambientTemperatures;                   //!< AUTO: [SI:K] the ambient temperatures \f$T_a\f$ of convectionFaces, one per face or one for all faces
     ArrayIndex dataNodeNumbers;                   //!< AUTO: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law
@@ -61,9 +58,6 @@ public: // AUTO:
         numericalJacobian = false;
         temperature = Vector();
         initialStress = Matrix();
-        pressureFaces = MatrixI();
-        pressures = Vector();
-        followerPressure = true;
         elementsPerTask = 64;
         temperatureNodeNumber = EXUstd::InvalidIndex;
         heatSource = Vector();
@@ -112,8 +106,6 @@ protected: // AUTO:
     mutable std::vector<Real> massIntegrals; //!< per mesh node int rho N_i dV over the mesh
     mutable std::vector<Index> nodeElementsStart; //!< the elements of mesh node k are nodeElements[nodeElementsStart[k]] ... nodeElements[nodeElementsStart[k+1]-1]
     mutable std::vector<Index> nodeElements; //!< per mesh node its elements, as element * maxNodes + local node
-    mutable std::vector<Index> elementFacesStart; //!< the pressure faces of element e are the rows elementFaces[elementFacesStart[e]] ... of pressureFaces (#3599)
-    mutable std::vector<Index> elementFaces; //!< the rows of pressureFaces, ordered by element
     mutable Real volume = 0.; //!< the reference volume of the mesh
     mutable bool constantStiffness = false; //!< linearKinematics with a material linear in the linearized strain: the element forces are f0 + K u + D v (#3857)
     mutable std::vector<Real> elementStiffness; //!< with constantStiffness per element its stiffness matrix K, 3 n x 3 n of its n nodes, row by row
@@ -141,8 +133,6 @@ public: // AUTO:
     void GetElementCoordinates(Index element, ElementVector& X, ElementVector& u, ElementVector* v, ConfigurationType configuration) const;
     //! the forces of an element and, with computeJacobian, their derivatives by the positions and the velocities
     void ComputeElementForces(Index element, ElementVector& forces, bool computeJacobian, ElementMatrix& jacobianX, ElementMatrix& jacobianV) const;
-    //! subtracts the forces of the pressure faces of an element from its forces; with jacobianX, adds the follower stiffness (#3599)
-    void AddElementPressures(Index element, const ElementVector& X, const ElementVector& u, ElementVector& forces, ElementMatrix* jacobianX) const;
     //! M_e q_tt of an element added to its forces
     void AddElementMassTimesAcceleration(Index element, const Vector& systemAccelerations, const ArrayIndex& ltg, ElementVector& forces) const;
     //! the Jacobian of an element as triplets in global indices

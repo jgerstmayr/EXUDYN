@@ -132,49 +132,6 @@ namespace Solids
 			}
 		}
 	}
-
-	//! subtracts the forces of a pressure p on the local face of an element of nNodes nodes, at the nodal positions x
-	//! (3 per node), from lhs (3 per node); with jacobian != nullptr, adds factor times the derivative of -f by x, the
-	//! follower stiffness, analytic or, with numerical, by central differences of the face forces (#3559, #3599)
-	template<class TMatrix>
-	inline void AddFacePressure(Index nNodes, Index face, Real p, const Real* x, Real* lhs, TMatrix* jacobian, Real factor,
-		bool numerical = false)
-	{
-		Index faceNodes[maxFaceNodes];
-		Real xFace[maxFaceCoordinates], fFace[maxFaceCoordinates], kFace[maxFaceCoordinates * maxFaceCoordinates];
-		const Index nf = FaceNodes(nNodes, face, faceNodes);
-		const Index nfc = 3 * nf;
-		for (Index i = 0; i < nf; i++) { for (Index a = 0; a < 3; a++) { xFace[3 * i + a] = x[3 * faceNodes[i] + a]; } }
-		FacePressureForces(nf, xFace, p, fFace, (jacobian && !numerical) ? kFace : nullptr);
-		for (Index i = 0; i < nf; i++) { for (Index a = 0; a < 3; a++) { lhs[3 * faceNodes[i] + a] -= fFace[3 * i + a]; } }
-		if (!jacobian) { return; }
-		if (numerical) //the derivative of the face forces by the coordinates of the face nodes, a check of the analytic one
-		{
-			Real fPlus[maxFaceCoordinates], fMinus[maxFaceCoordinates];
-			for (Index c = 0; c < nfc; c++)
-			{
-				const Real xc = xFace[c];
-				const Real h = 1e-6 * EXUstd::Maximum(1., fabs(xc));
-				xFace[c] = xc + h; FacePressureForces(nf, xFace, p, fPlus, nullptr);
-				xFace[c] = xc - h; FacePressureForces(nf, xFace, p, fMinus, nullptr);
-				xFace[c] = xc;
-				for (Index r = 0; r < nfc; r++) { kFace[r * nfc + c] = (fPlus[r] - fMinus[r]) / (2. * h); }
-			}
-		}
-		for (Index i = 0; i < nf; i++)
-		{
-			for (Index j = 0; j < nf; j++)
-			{
-				for (Index a = 0; a < 3; a++)
-				{
-					for (Index b = 0; b < 3; b++)
-					{
-						(*jacobian)(3 * faceNodes[i] + a, 3 * faceNodes[j] + b) -= factor * kFace[(3 * i + a) * nfc + 3 * j + b];
-					}
-				}
-			}
-		}
-	}
 }
 
 #endif

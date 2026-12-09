@@ -333,8 +333,8 @@ weights = exudyn.cUtilities.SurfaceNodeWeights(positions, trigs, nodeList)   #in
 
 - `nodes` has exactly one `'Position'` set. This is documented and checked where the mesh is set, not in every
   function.
-- `surfaceSets`: faces as `[element, face]` rows, the form of `GetSolidElementFaces` and of `pressureFaces` of
-  `ObjectSolidFEM`. Used for pressures, ties and interfaces.
+- `surfaceSets`: faces as `[element, face]` rows, the form of `GetSolidElementFaces` and of `convectionFaces` of
+  `ObjectSolidFEM`. Used for pressures (through `GetSolidElementFaceNodes`), ties and interfaces.
 - `GetNodeSet(name)`, `GetElementSet(name)`, and set operations (union, intersection, difference).
 - `metaData`: units (SI), the source file, the material per element set. The importers (S1) and `CreateSolidFEM`
   fill and read it.
@@ -652,7 +652,7 @@ the whole mesh.
 | `elementTypes` (new) | - | `ArrayIndex`, the number of nodes per row (4, 5, 6, 8, 10, 15, 20); empty: every row has the type of the column count, as today. The number of nodes is the key of the type, as in the kernel |
 | `numberOfIntegrationPoints` | one count for all elements | 0: the default of each type; a count other than 0 must be allowed for every type present (else an error); a count per type later only if asked |
 | `initialStress` | one row per integration point, element by element | the same, the rows of an element starting at its point offset |
-| `pressureFaces`, `convectionFaces` | [element, face 0..3] | [element, face of its type]; the pressure moves to the load of RG15.10 |
+| `convectionFaces` | [element, face 0..3] | [element, face of its type]; the pressure is `LoadSurfacePressure` on a surface marker |
 | `dataNodeNumbers` | one per element | the same; a material with history requires all elements to be tetrahedra (solidElements.md section 4) |
 | outputs at the integration points | one row per point | the same, by the point offsets |
 

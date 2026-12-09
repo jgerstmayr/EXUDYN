@@ -706,10 +706,11 @@ class _MeshMixin:
         return elements[np.array(self.elementSets[elementSet]['ElementNumbers'], dtype=int)]
 
     def GetSolidElementFaces(self, nodeNumbers, elementSet=None):
-        """the faces of the tetrahedra whose three corner nodes are all in nodeNumbers, as rows [element, face] for
-        pressureFaces of ObjectSolidFEM: the element a row of GetSolidElements(elementSet), the local face 0..3 in the
-        numbering of Abaqus C3D4/C3D10 (face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3,
-        face 3 through 0, 2, 3); with the nodes of a surface, e.g. of GetNodesInPlane, the faces of that surface
+        """the faces of the tetrahedra whose three corner nodes are all in nodeNumbers, as rows [element, face], for
+        GetSolidElementFaceNodes and convectionFaces of ObjectSolidFEM: the element a row of GetSolidElements(elementSet),
+        the local face 0..3 in the numbering of Abaqus C3D4/C3D10 (face 0 through the corners 0, 1, 2, face 1 through
+        0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3); with the nodes of a surface, e.g. of GetNodesInPlane,
+        the faces of that surface
 
         Args:
             nodeNumbers: the mesh node numbers of the surface
@@ -729,9 +730,10 @@ class _MeshMixin:
         return np.array(faces, dtype=int).reshape(-1, 2)
 
     def GetSolidElementFaceNodes(self, faces, elementSet=None):
-        """the mesh node numbers of element faces, as the faces of MarkerSuperElementSurface for a LoadSurfacePressure:
-        the corners counterclockwise seen from outside the element, whichever its orientation, then for Tet10 the mid
-        nodes of the edges 0-1, 1-2 and 2-0
+        """the mesh node numbers of element faces, as the faces of MarkerSuperElementSurface, or of MarkerNodesSurface
+        with nodeNumbers the nodes in the order of the mesh nodes, for a LoadSurfacePressure: the corners
+        counterclockwise seen from outside the element, whichever its orientation, then for Tet10 the mid nodes of the
+        edges 0-1, 1-2 and 2-0
 
         Args:
             faces: rows [element, face] as GetSolidElementFaces and GetSurfaceSet give them, the element a row of

@@ -1359,6 +1359,16 @@ bool MainMarkerSuperElementCurveIsRegistered = ClassFactoryItem<MainMarker>::Get
 		return item;
 	});
 
+bool MainMarkerNodesSurfaceIsRegistered = ClassFactoryItem<MainMarker>::Get().RegisterClass("NodesSurface", []
+	{ //AUTO: 
+		CMarkerNodesSurface* cItem = new CMarkerNodesSurface();							//new point Marker
+		MainMarker* item = new MainMarkerNodesSurface(); //new main item
+		item->SetCMarker(cItem);
+		VisualizationMarkerNodesSurface* vItem = new VisualizationMarkerNodesSurface();
+		item->SetVisualizationMarker(vItem);
+		return item;
+	});
+
 bool MainLoadTorqueVectorIsRegistered = ClassFactoryItem<MainLoad>::Get().RegisterClass("TorqueVector", []
 	{ //AUTO: 
 		CLoadTorqueVector* cItem = new CLoadTorqueVector();							//new point Load

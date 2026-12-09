@@ -682,7 +682,7 @@ definitions.append(ItemDefinition(
     addIncludesC=r"""class MainSystem; //AUTO; for std::function / userFunction; avoid including MainSystem.h
 """,
     cParentClass=ParentClassCLoad,
-    overallDescription=r'Load of a pressure on the faces of a surface marker, MarkerSuperElementSurface on ObjectSolidFEM or ObjectGenericODE2: on the faces of the reference configuration, a constant load, or on the current faces, a follower load with its stiffness.',
+    overallDescription=r'Load of a pressure on the faces of a surface marker, MarkerSuperElementSurface on ObjectSolidFEM or ObjectGenericODE2, or MarkerNodesSurface on point nodes such as those of ObjectSolidTetrahedron and ObjectSolidElement: on the faces of the reference configuration, a constant load, or on the current faces, a follower load with its stiffness.',
     classType=ClassTypeLoad,
     miniExample=r"""    #a cube of tetrahedra on symmetry conditions under a pressure on its top face z = 1: a uniaxial stress -p
     from exudyn.FEM import FEMmodel
@@ -707,7 +707,7 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetNodeOutput(nodes[fem.GetNodeAtPoint([1, 1, 1])], exu.OutputVariableType.Displacement)[2] #-0.002
     """,
     miniExamplePerformanceTest={'skip': True},
-    examples=['TestModels/solidFEMPressureTest.py', 'TestModels/loadSurfacePressureTest.py'],
+    examples=['TestModels/solidFEMPressureTest.py', 'TestModels/solidPressureTest.py', 'TestModels/loadSurfacePressureTest.py'],
     detailedDescription=r"""    #### Load and its faces
 
     The pressure $p$ = `pressure`, or the return value of `loadUserFunction`, acts on the faces of the surface marker:
@@ -722,8 +722,8 @@ definitions.append(ItemDefinition(
     | `BodyFixed` | the faces of the reference configuration turning with the floating frame of the body | |
 
     A body allows the modes intended for it, and `Assemble` refuses the others: `ObjectSolidFEM` and
-    `ObjectGenericODE2` take `Reference` and `Follower`; `ObjectFFRF` and `ObjectFFRFreducedOrder` take `BodyFixed`
-    only, which is not available yet. A pressure that differs over the surface is several markers, one per region,
+    `ObjectGenericODE2` take `Reference` and `Follower`, as do the nodes of `MarkerNodesSurface`; `ObjectFFRF` and
+    `ObjectFFRFreducedOrder` take `BodyFixed` only, which is not available yet. A pressure that differs over the surface is several markers, one per region,
     each with its load.
 
     #### Generalized forces
@@ -744,7 +744,8 @@ definitions.append(ItemDefinition(
     \Qm = \sum_i \LU{0}{\Jm}_i\tp\, \LU{0}{\fv}_i ,
     $$
 
-    on the coordinates of the surface, for the mesh nodes of `ObjectSolidFEM` the coordinates of the nodes. The load
+    on the coordinates of the surface, for the mesh nodes of `ObjectSolidFEM` and for `MarkerNodesSurface` the
+    coordinates of the nodes. The load
     factor of a static computation scales $\Qm$, unless a user function gives the pressure. `GetLoadValues` and
     `SensorLoad` give the pressure $p$.
 
@@ -773,7 +774,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(ItemMarker), destination=DestComp+DestParam,
             pythonName='markerNumber',
             defaultValue=DVInvalidIndex,
-            description=r"marker's number to which load is applied: a surface marker that gives the forces of a pressure, MarkerSuperElementSurface"),
+            description=r"marker's number to which load is applied: a surface marker that gives the forces of a pressure, MarkerSuperElementSurface or MarkerNodesSurface"),
         ItemParameter(type=TReal, destination=DestComp+DestParam,
             pythonName='pressure',
             defaultValue=0.,

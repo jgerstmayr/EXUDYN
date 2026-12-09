@@ -7360,9 +7360,6 @@ definitions.append(ItemDefinition(
     const Real* NodalTemperatures() const { return parameters.temperature.NumberOfItems() != 0 ? parameters.temperature.GetDataPointer() : nullptr; }
     //! the output variable at the integration points, one row per point (#3597)
     bool GetOutputVariableIntegrationPoints(OutputVariableType variableType, ConfigurationType configuration, Matrix& value) const override;
-    //! subtracts the nodal forces of the pressures of pressureFaces, times the load factor, from the left-hand side
-    //! forces; with jacobian != nullptr adds factor times the derivative of these terms by the positions (#3559)
-    void AddPressureTerms(ConstSizeVector<maxCoordinates>& lhs, ConstSizeMatrix<maxCoordinates*maxCoordinates>* jacobian, Real factor) const;
 """,
     cParentClass=ParentClassCObjectBody,
     overallDescription=r'A solid tetrahedral finite element with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item.',
@@ -7387,15 +7384,14 @@ definitions.append(ItemDefinition(
       [](#sec-theory-solids-history)).
     - `initialStress`: 6 values per integration point in Voigt form $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]$,
       point after point; empty: none.
-    - `pressureFaces`: the local faces 0..3 with a pressure, in the numbering of Abaqus C3D4 and C3D10; `pressures` one
-      pressure per face or one for all.
 
     #### A body of one element
 
     As a body, the element takes `MarkerBodyPosition`, `MarkerBodyRigid`, `MarkerBodyMass` and `SensorBody` at any local
     position. With `activeElement = False` it contributes nothing to the equations - no mass, no elastic forces, no
     distributed load -, while its outputs, markers and drawing work on the coordinates of its nodes: a view of an
-    element of a mesh, for a point inside an `ObjectSolidFEM`; its surface pressure still acts.
+    element of a mesh, for a point inside an `ObjectSolidFEM`. A pressure on the faces of its nodes is
+    `LoadSurfacePressure` on a `MarkerNodesSurface`.
     """,
     mainParentClass=MainParentClassMainObjectBody,
     miniExample=r"""    #one TET4 of steel, the face z = 0 clamped, pulled at its top corner
@@ -7476,25 +7472,13 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='activeElement',
             defaultValue=True,
-            description=r'flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces - but its surface pressure, while its outputs, markers and drawing work as before; a view of an element of a mesh'),
+            description=r'flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh'),
         ItemParameter(type=TIndex(itemKind=ItemNode), destination=DestComp+DestParam,
             pythonName='dataNodeNumber',
             defaultValue=DVInvalidIndex,
             description=r'a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law'),
-        ItemParameter(type=TArrayIndex, destination=DestComp+DestParam,
-            pythonName='pressureFaces',
-            defaultValue='ArrayIndex()',
-            description=r'the local faces 0..3 with a surface pressure, in the face numbering of Abaqus C3D4/C3D10: face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; empty: no pressure'),
-        ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
-            pythonName='pressures',
-            defaultValue='Vector()',
-            description=r'[SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver'),
-        ItemParameter(type=TBool, destination=DestComp+DestParam,
-            pythonName='followerPressure',
-            defaultValue=True,
-            description=r'True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces'),
         ItemFunctionDef('IsActive',
-            implementation='return parameters.activeElement || parameters.pressureFaces.NumberOfItems() != 0;'),
+            implementation='return parameters.activeElement;'),
         ItemFunctionDef('ComputeMassMatrix'),
         ItemFunctionDef('ComputeODE2LHS'),
         ItemFunctionDef('GetAvailableJacobians',
@@ -7695,7 +7679,8 @@ definitions.append(ItemDefinition(
       Hex20 with one cell over its height keeps them. Wedge6 with the reduced rule is softer in bending than with the default rule, which locks as Hex8.
     - A material with a history - `LawPlasticityJ2`, `LawViscoelasticMaxwell`, a `MaterialSolidUser` with
       numberOfHistoryVariables - is available for the tetrahedra (`ObjectSolidTetrahedron`, `ObjectSolidFEM`) only.
-    - A surface pressure and the heat equation are available for the tetrahedra only.
+    - The heat equation is available for the tetrahedra only; a pressure on the faces of the nodes is
+      `LoadSurfacePressure` on a `MarkerNodesSurface` of triangular faces.
 
     #### A body of one element
 
@@ -7869,8 +7854,6 @@ definitions.append(ItemDefinition(
     mutable std::vector<Real> massIntegrals; //!< per mesh node int rho N_i dV over the mesh
     mutable std::vector<Index> nodeElementsStart; //!< the elements of mesh node k are nodeElements[nodeElementsStart[k]] ... nodeElements[nodeElementsStart[k+1]-1]
     mutable std::vector<Index> nodeElements; //!< per mesh node its elements, as element * maxNodes + local node
-    mutable std::vector<Index> elementFacesStart; //!< the pressure faces of element e are the rows elementFaces[elementFacesStart[e]] ... of pressureFaces (#3599)
-    mutable std::vector<Index> elementFaces; //!< the rows of pressureFaces, ordered by element
     mutable Real volume = 0.; //!< the reference volume of the mesh
     mutable bool constantStiffness = false; //!< linearKinematics with a material linear in the linearized strain: the element forces are f0 + K u + D v (#3857)
     mutable std::vector<Real> elementStiffness; //!< with constantStiffness per element its stiffness matrix K, 3 n x 3 n of its n nodes, row by row
@@ -7896,8 +7879,6 @@ definitions.append(ItemDefinition(
     void GetElementCoordinates(Index element, ElementVector& X, ElementVector& u, ElementVector* v, ConfigurationType configuration) const;
     //! the forces of an element and, with computeJacobian, their derivatives by the positions and the velocities
     void ComputeElementForces(Index element, ElementVector& forces, bool computeJacobian, ElementMatrix& jacobianX, ElementMatrix& jacobianV) const;
-    //! subtracts the forces of the pressure faces of an element from its forces; with jacobianX, adds the follower stiffness (#3599)
-    void AddElementPressures(Index element, const ElementVector& X, const ElementVector& u, ElementVector& forces, ElementMatrix* jacobianX) const;
     //! M_e q_tt of an element added to its forces
     void AddElementMassTimesAcceleration(Index element, const Vector& systemAccelerations, const ArrayIndex& ltg, ElementVector& forces) const;
     //! the Jacobian of an element as triplets in global indices
@@ -7965,10 +7946,8 @@ definitions.append(ItemDefinition(
     - `initialStress`: a matrix of one row per integration point of the elements - the points of element 0, then those
       of element 1, ... -, with 6 columns in Voigt form; empty: none. `mbs.GetObjectOutputIntegrationPoints` gives the
       points and their stresses in this order.
-    - `pressureFaces`: one row `[element, face]` per face, the row of `elementNodes` and the local face 0..3 of Abaqus
-      C3D4 and C3D10 - the element faces of a surface of an Abaqus input file; `FEMmodel.GetSolidElementFaces` gives
-      the faces whose corners are in a list of nodes, e.g. of `GetNodesInPlane`. `pressures` one pressure per face or
-      one for all.
+    - A pressure on faces of the mesh is `LoadSurfacePressure` on a `MarkerSuperElementSurface` of the object, its
+      faces the rows of `FEMmodel.GetSolidElementFaceNodes`.
     - `elementsPerTask`: the elements of one task of the parallel loops of the residual, the Jacobian and the mass
       matrix, so that one mesh is computed on all threads.
 
@@ -7978,7 +7957,7 @@ definitions.append(ItemDefinition(
     nodes are unknowns: the reference coordinate of the node plus its coordinate, solved together with the motion in one
     system. They follow the heat equation in the reference configuration, section [](#sec-theory-solids-heat), of the
     groups `thermalConduction` and `thermalCapacity` of the material, with the heat source `heatSource` and the
-    convection on the faces `convectionFaces`, in the rows `[element, face]` of `pressureFaces`; the remaining surface is
+    convection on the faces `convectionFaces`, rows `[element, face]` of `FEMmodel.GetSolidElementFaces`; the remaining surface is
     insulated. The heat capacity is lumped to the nodes as the mass is with `lumpedMass`, so that the temperatures are
     first order equations $\dot \mathbf{T} = \Cm^{-1}(\mathbf{Q} - \Km_T \mathbf{T} - \Hm(\mathbf{T} - \mathbf{T}_a))$, and the thermal expansion of the
     material acts with these temperatures. The Jacobians by the temperatures - of the heat equation and of the forces
@@ -8075,18 +8054,6 @@ definitions.append(ItemDefinition(
             pythonName='initialStress',
             defaultValue='Matrix()',
             description=r'[SI:Pa] the initial stress $\Sm_0$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none'),
-        ItemParameter(type=TNumpyMatrixI, destination=DestComp+DestParam,
-            pythonName='pressureFaces',
-            defaultValue='MatrixI()',
-            description=r'the faces with a surface pressure, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as pressureFaces of ObjectSolidTetrahedron; empty: no pressure'),
-        ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
-            pythonName='pressures',
-            defaultValue='Vector()',
-            description=r'[SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver'),
-        ItemParameter(type=TBool, destination=DestComp+DestParam,
-            pythonName='followerPressure',
-            defaultValue=True,
-            description=r'True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces'),
         ItemParameter(type=TIndex(minimum=1), destination=DestComp+DestParam,
             pythonName='elementsPerTask',
             defaultValue=64,
@@ -8102,7 +8069,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TNumpyMatrixI, destination=DestComp+DestParam,
             pythonName='convectionFaces',
             defaultValue='MatrixI()',
-            description=r'the faces with a heat exchange by convection, one row [element, face] per face as in pressureFaces; empty: none, the surface is insulated; needs temperatureNodeNumber'),
+            description=r'the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber'),
         ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
             pythonName='convectionCoefficients',
             defaultValue='Vector()',

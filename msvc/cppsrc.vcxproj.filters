@@ -111,6 +111,9 @@
     <ClCompile Include="..\src\ImplMarkers\CMarkerSuperElementSurface.cpp">
       <Filter>CPPitems</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\ImplMarkers\CMarkerNodesSurface.cpp">
+      <Filter>CPPitems</Filter>
+    </ClCompile>
     <ClCompile Include="..\src\ImplMarkers\CMarkerBeamCurve.cpp">
       <Filter>CPPitems</Filter>
     </ClCompile>

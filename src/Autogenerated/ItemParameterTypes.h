@@ -24,11 +24,11 @@ static const char* const itemParameterTypeNames[] = {"",
     "MarkerNodeRotationCoordinate", "MarkerBodiesRelativeTranslationCoordinate", "MarkerBodiesRelativeRotationCoordinate", "MarkerRelativeTranslationCoordinate", "MarkerRelativeRotationCoordinate", "MarkerSuperElementPosition",
     "MarkerSuperElementRigid", "MarkerSuperElementInterface", "MarkerKinematicTreeRigid", "MarkerObjectODE2Coordinates", "MarkerBodyCable2DShape", "MarkerBodyCable2DCoordinates",
     "MarkerBodyUser", "MarkerNodeUser", "MarkerRigidCurve", "MarkerRigidSurface", "MarkerShellSurface", "MarkerSuperElementSurface",
-    "MarkerBeamCurve", "MarkerSuperElementCurve", "LoadForceVector", "LoadTorqueVector", "LoadMassProportional", "LoadCoordinate",
-    "LoadDistributed", "LoadSurfacePressure", "SensorNode", "SensorObject", "SensorBody", "SensorSuperElement",
-    "SensorKinematicTree", "SensorMarker", "SensorLoad", "SensorUserFunction", "MaterialSolidBasic", "MaterialSolidNeoHooke",
-    "MaterialSolidMooneyRivlin", "MaterialSolidUser",
+    "MarkerBeamCurve", "MarkerSuperElementCurve", "MarkerNodesSurface", "LoadForceVector", "LoadTorqueVector", "LoadMassProportional",
+    "LoadCoordinate", "LoadDistributed", "LoadSurfacePressure", "SensorNode", "SensorObject", "SensorBody",
+    "SensorSuperElement", "SensorKinematicTree", "SensorMarker", "SensorLoad", "SensorUserFunction", "MaterialSolidBasic",
+    "MaterialSolidNeoHooke", "MaterialSolidMooneyRivlin", "MaterialSolidUser",
 };
-static const Index numberOfItemParameterTypes = 141;
+static const Index numberOfItemParameterTypes = 142;
 
 #endif //ITEMPARAMETERTYPES__H

@@ -102,3 +102,4 @@ The settings: [`markers.show`](#sec-vsettingsmarkers), [`markers.defaultSize`](#
 | [](#sec-item-markersuperelementsurface) | a node | - | 1 item |
 | [](#sec-item-markerbeamcurve) | a node | - | the items that name it |
 | [](#sec-item-markersuperelementcurve) | a node | - | the items that name it |
+| [](#sec-item-markernodessurface) | a node | - | 1 item |

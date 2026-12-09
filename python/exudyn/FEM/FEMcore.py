@@ -332,7 +332,8 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
         Args:
             name: the name of the set, unique among the surface sets
             faces: rows [element, face], as GetSolidElementFaces(nodeNumbers) gives them for all elements: the element a
-                row of GetSolidElements(), the local face 0..3; the form of pressureFaces of ObjectSolidFEM
+                row of GetSolidElements(), the local face 0..3; GetSolidElementFaceNodes turns them into the faces of
+                MarkerSuperElementSurface and MarkerNodesSurface
 
         Returns:
             the faces as a numpy array of int with 2 columns, sorted and without repetitions

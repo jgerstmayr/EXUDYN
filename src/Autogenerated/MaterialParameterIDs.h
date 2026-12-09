@@ -17,7 +17,7 @@ inline const ParameterIDTable* MaterialParameterIDTable(const STDstring& materia
         {"viscoelasticity", 13}, {"viscoelasticity.relaxationTimes", 15},
         {"viscoelasticity.shearModuli", 14}, {"youngsModulus", 2},
     };
-    static const ParameterIDTable tableSolidBasic = {137, "MaterialSolidBasic", 20, 20, 20, entriesSolidBasic}; //typeNumber, typeName, numberOfParameters, firstVisualizationParameter (none), numberOfEntries, entries
+    static const ParameterIDTable tableSolidBasic = {138, "MaterialSolidBasic", 20, 20, 20, entriesSolidBasic}; //typeNumber, typeName, numberOfParameters, firstVisualizationParameter (none), numberOfEntries, entries
     static const ParameterIDEntry entriesSolidNeoHooke[] = {
         {"damping", 4}, {"damping.alpha", 5}, {"damping.beta", 6}, {"density", 1}, {"name", 0},
         {"plasticity", 10}, {"plasticity.hardeningModulus", 12}, {"plasticity.yieldStress", 11},
@@ -27,7 +27,7 @@ inline const ParameterIDTable* MaterialParameterIDTable(const STDstring& materia
         {"viscoelasticity", 13}, {"viscoelasticity.relaxationTimes", 15},
         {"viscoelasticity.shearModuli", 14}, {"youngsModulus", 2},
     };
-    static const ParameterIDTable tableSolidNeoHooke = {138, "MaterialSolidNeoHooke", 20, 20, 20, entriesSolidNeoHooke}; //typeNumber, typeName, numberOfParameters, firstVisualizationParameter (none), numberOfEntries, entries
+    static const ParameterIDTable tableSolidNeoHooke = {139, "MaterialSolidNeoHooke", 20, 20, 20, entriesSolidNeoHooke}; //typeNumber, typeName, numberOfParameters, firstVisualizationParameter (none), numberOfEntries, entries
     static const ParameterIDEntry entriesSolidMooneyRivlin[] = {
         {"bulkModulus", 4}, {"c01", 3}, {"c10", 2}, {"damping", 5}, {"damping.alpha", 6},
         {"damping.beta", 7}, {"density", 1}, {"name", 0}, {"plasticity", 11},
@@ -37,7 +37,7 @@ inline const ParameterIDTable* MaterialParameterIDTable(const STDstring& materia
         {"thermalExpansion.referenceTemperature", 10}, {"viscoelasticity", 14},
         {"viscoelasticity.relaxationTimes", 16}, {"viscoelasticity.shearModuli", 15},
     };
-    static const ParameterIDTable tableSolidMooneyRivlin = {139, "MaterialSolidMooneyRivlin", 21, 21, 21, entriesSolidMooneyRivlin}; //typeNumber, typeName, numberOfParameters, firstVisualizationParameter (none), numberOfEntries, entries
+    static const ParameterIDTable tableSolidMooneyRivlin = {140, "MaterialSolidMooneyRivlin", 21, 21, 21, entriesSolidMooneyRivlin}; //typeNumber, typeName, numberOfParameters, firstVisualizationParameter (none), numberOfEntries, entries
     static const ParameterIDEntry entriesSolidUser[] = {
         {"damping", 6}, {"damping.alpha", 7}, {"damping.beta", 8}, {"density", 1}, {"name", 0},
         {"numberOfHistoryVariables", 5}, {"plasticity", 12}, {"plasticity.hardeningModulus", 14},
@@ -48,7 +48,7 @@ inline const ParameterIDTable* MaterialParameterIDTable(const STDstring& materia
         {"userParameters", 4}, {"viscoelasticity", 15}, {"viscoelasticity.relaxationTimes", 17},
         {"viscoelasticity.shearModuli", 16},
     };
-    static const ParameterIDTable tableSolidUser = {140, "MaterialSolidUser", 22, 22, 22, entriesSolidUser}; //typeNumber, typeName, numberOfParameters, firstVisualizationParameter (none), numberOfEntries, entries
+    static const ParameterIDTable tableSolidUser = {141, "MaterialSolidUser", 22, 22, 22, entriesSolidUser}; //typeNumber, typeName, numberOfParameters, firstVisualizationParameter (none), numberOfEntries, entries
     if (materialType == "SolidBasic") { return &tableSolidBasic; }
     if (materialType == "SolidNeoHooke") { return &tableSolidNeoHooke; }
     if (materialType == "SolidMooneyRivlin") { return &tableSolidMooneyRivlin; }

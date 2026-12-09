@@ -30,13 +30,10 @@ The parameters of the item; in a dictionary, its type is 'SolidFEM':
 | **numericalJacobian** | Bool |  | False | True: the Jacobian of each element by central differences of its forces, a check of the analytic one; the forces are evaluated at the integration points also with linearKinematics |
 | **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain, or the temperatures of temperatureNodeNumber |
 | **initialStress** | NumpyMatrix |  | [] | [SI:Pa] the initial stress $\Sm_0$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none |
-| **pressureFaces** | NumpyMatrixI |  | [] | the faces with a surface pressure, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as pressureFaces of ObjectSolidTetrahedron; empty: no pressure |
-| **pressures** | NumpyVector |  | [] | [SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver |
-| **followerPressure** | Bool |  | True | True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces |
 | **elementsPerTask** | UInt |  | 64 | the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task |
 | **temperatureNodeNumber** | NodeIndex |  | invalid (-1) | a NodeGenericODE1 with one coordinate per mesh node, the temperatures $T_k$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature |
 | **heatSource** | NumpyVector |  | [] | [SI:W/m^3] the heat generated per unit reference volume, one value per mesh node or one for the whole mesh; empty: none; needs temperatureNodeNumber |
-| **convectionFaces** | NumpyMatrixI |  | [] | the faces with a heat exchange by convection, one row [element, face] per face as in pressureFaces; empty: none, the surface is insulated; needs temperatureNodeNumber |
+| **convectionFaces** | NumpyMatrixI |  | [] | the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber |
 | **convectionCoefficients** | NumpyVector |  | [] | [SI:W/(m^2 K)] the heat transfer coefficients $h$ of convectionFaces, one per face or one for all faces |
 | **ambientTemperatures** | NumpyVector |  | [] | [SI:K] the ambient temperatures $T_a$ of convectionFaces, one per face or one for all faces |
 | **dataNodeNumbers** | ArrayNodeIndex |  | [] | one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law |
@@ -112,10 +109,8 @@ numbers of the markers, the outputs and `elementNodes` count only the mesh nodes
 - `initialStress`: a matrix of one row per integration point of the elements - the points of element 0, then those
 of element 1, ... -, with 6 columns in Voigt form; empty: none. `mbs.GetObjectOutputIntegrationPoints` gives the
 points and their stresses in this order.
-- `pressureFaces`: one row `[element, face]` per face, the row of `elementNodes` and the local face 0..3 of Abaqus
-C3D4 and C3D10 - the element faces of a surface of an Abaqus input file; `FEMmodel.GetSolidElementFaces` gives
-the faces whose corners are in a list of nodes, e.g. of `GetNodesInPlane`. `pressures` one pressure per face or
-one for all.
+- A pressure on faces of the mesh is `LoadSurfacePressure` on a `MarkerSuperElementSurface` of the object, its
+faces the rows of `FEMmodel.GetSolidElementFaceNodes`.
 - `elementsPerTask`: the elements of one task of the parallel loops of the residual, the Jacobian and the mass
 matrix, so that one mesh is computed on all threads.
 
@@ -125,7 +120,7 @@ With `temperatureNodeNumber`, a `NodeGenericODE1` with one coordinate per mesh n
 nodes are unknowns: the reference coordinate of the node plus its coordinate, solved together with the motion in one
 system. They follow the heat equation in the reference configuration, section [](#sec-theory-solids-heat), of the
 groups `thermalConduction` and `thermalCapacity` of the material, with the heat source `heatSource` and the
-convection on the faces `convectionFaces`, in the rows `[element, face]` of `pressureFaces`; the remaining surface is
+convection on the faces `convectionFaces`, rows `[element, face]` of `FEMmodel.GetSolidElementFaces`; the remaining surface is
 insulated. The heat capacity is lumped to the nodes as the mass is with `lumpedMass`, so that the temperatures are
 first order equations $\dot \mathbf{T} = \Cm^{-1}(\mathbf{Q} - \Km_T \mathbf{T} - \Hm(\mathbf{T} - \mathbf{T}_a))$, and the thermal expansion of the
 material acts with these temperatures. The Jacobians by the temperatures - of the heat equation and of the forces
@@ -172,6 +167,3 @@ mbs.SolveStatic(settings)
 #the vertical displacement of the top corner
 exu.sys['testResult'] = mbs.GetNodeOutput(nodes[7], exu.OutputVariableType.Displacement)[2]
 ```
-
-
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMPressureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMPressureTest.py) (TM)

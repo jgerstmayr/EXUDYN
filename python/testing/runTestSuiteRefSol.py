@@ -932,6 +932,7 @@ def MiniExamplesReferenceSolution():
         'MarkerRigidCurve.py':0.5,
         'MarkerShellSurface.py':1.25, #2026-12-02: renamed from MarkerPlateSurface, two-sided on the midsurface (#3837), before 1.26; new 2026-11-26 (#3749)
         'MarkerSuperElementSurface.py':2., #new 2026-11-26 (#3749)
+        'MarkerNodesSurface.py':-0.0020000000000000018, #new 2026-12-09 (#3977)
         'MarkerRigidSurface.py':1.5, #new 2026-11-26 (#3746)
         'MarkerObjectODE2Coordinates.py':0.49999999999999795,
         'MarkerBodyCable2DCoordinates.py':1.0999999999999979,

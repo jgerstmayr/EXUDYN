@@ -2939,23 +2939,6 @@ bool MainObjectSolidTetrahedron::CheckPreAssembleConsistency(const MainSystem& m
 			+ ", but has " + EXUstd::ToString(nInitialStress);
 		return false;
 	}
-	//the surface pressure: local faces 0..3, one pressure per face or one for all (#3559)
-	const ArrayIndex& pressureFaces = cObject->GetParameters().pressureFaces;
-	const Index nPressures = cObject->GetParameters().pressures.NumberOfItems();
-	for (Index face : pressureFaces)
-	{
-		if (face < 0 || face >= Solids::ElementInfo(nNodes).numberOfFaces)
-		{
-			errorString = "ObjectSolidTetrahedron: pressureFaces must contain local faces 0, 1, 2 or 3, but contains " + EXUstd::ToString(face);
-			return false;
-		}
-	}
-	if ((pressureFaces.NumberOfItems() == 0 && nPressures != 0) || (pressureFaces.NumberOfItems() != 0 && nPressures != 1 && nPressures != pressureFaces.NumberOfItems()))
-	{
-		errorString = "ObjectSolidTetrahedron: pressures must have one value per face of pressureFaces (" + EXUstd::ToString(pressureFaces.NumberOfItems())
-			+ ") or one value for all faces, and be empty without pressureFaces, but has " + EXUstd::ToString(nPressures) + " values";
-		return false;
-	}
 	const Index materialNumber = cObject->GetParameters().materialNumber;
 	if (!CheckSolidMaterial(mainSystem, "ObjectSolidTetrahedron", materialNumber, errorString)) { return false; }
 	//the history in the data node: NodeGenericData of numberOfIntegrationPoints x nHistory coordinates (#3545, #3551)
@@ -3121,31 +3104,6 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 	{
 		errorString = "ObjectSolidFEM: initialStress must be empty or have one row of 6 values (Voigt) per integration point of the elements, "
 			+ EXUstd::ToString(rowsFEM) + " x 6, but has " + EXUstd::ToString(initialStress.NumberOfRows()) + " x " + EXUstd::ToString(initialStress.NumberOfColumns());
-		return false;
-	}
-	//the surface pressure: rows [element, face], one pressure per face or one for all (#3599)
-	const MatrixI& pressureFaces = cObject->GetParameters().pressureFaces;
-	const Index nFaces = pressureFaces.NumberOfRows() * pressureFaces.NumberOfColumns() != 0 ? pressureFaces.NumberOfRows() : 0;
-	if (nFaces != 0 && pressureFaces.NumberOfColumns() != 2)
-	{
-		errorString = "ObjectSolidFEM: pressureFaces must have one row [element, face] per face, 2 columns, but has " + EXUstd::ToString(pressureFaces.NumberOfColumns());
-		return false;
-	}
-	for (Index k = 0; k < nFaces; k++)
-	{
-		if (!EXUstd::IndexIsInRange(pressureFaces(k, 0), 0, cObject->GetParameters().elementNodes.NumberOfRows()) || !EXUstd::IndexIsInRange(pressureFaces(k, 1), 0, Solids::ElementInfo(elements.NumberOfColumns()).numberOfFaces))
-		{
-			errorString = "ObjectSolidFEM: row " + EXUstd::ToString(k) + " of pressureFaces must be [element, face] with an element of elementNodes (0.."
-				+ EXUstd::ToString(cObject->GetParameters().elementNodes.NumberOfRows() - 1) + ") and a local face 0..3, but is ["
-				+ EXUstd::ToString(pressureFaces(k, 0)) + ", " + EXUstd::ToString(pressureFaces(k, 1)) + "]";
-			return false;
-		}
-	}
-	const Index nPressures = cObject->GetParameters().pressures.NumberOfItems();
-	if ((nFaces == 0 && nPressures != 0) || (nFaces != 0 && nPressures != 1 && nPressures != nFaces))
-	{
-		errorString = "ObjectSolidFEM: pressures must have one value per face of pressureFaces (" + EXUstd::ToString(nFaces)
-			+ ") or one value for all faces, and be empty without pressureFaces, but has " + EXUstd::ToString(nPressures) + " values";
 		return false;
 	}
 	const Index materialNumber = cObject->GetParameters().materialNumber;

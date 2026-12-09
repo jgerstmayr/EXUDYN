@@ -2,8 +2,7 @@
 * @brief        CObjectSolidTetrahedron implementation: a solid tetrahedral finite element with 4 or 10 NodePoint
 *               nodes (TET4, TET10), total Lagrangian, on a material item (#3453, #3522); the element formulas are
 *               those of Solids/SolidKernel.h, which ObjectSolidFEM shares, the single element those of
-*               Solids/SolidSingleElement.h, which ObjectSolidElement shares; here the data node of the history and the
-*               pressure faces
+*               Solids/SolidSingleElement.h, which ObjectSolidElement shares; here the data node of the history
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-16 (created)
@@ -86,7 +85,6 @@ void CObjectSolidTetrahedron::ComputeODE2LHS(Vector& ode2Lhs) const
 {
 	ElementVector forces;
 	SolidObjects::ODE2LHS(*this, forces);
-	AddPressureTerms(forces, nullptr, 0.);
 	ode2Lhs.SetNumberOfItems(forces.NumberOfItems());
 	for (Index c = 0; c < forces.NumberOfItems(); c++) { ode2Lhs[c] = forces[c]; }
 }
@@ -97,29 +95,7 @@ void CObjectSolidTetrahedron::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 	const Index n = GetODE2Size();
 	ElementMatrix jacobianX, jacobianV;
 	SolidObjects::JacobiansODE2(*this, jacobianX, jacobianV);
-	ElementVector forces; //not used here, only the stiffness of the pressure
-	forces.SetNumberOfItems(n);
-	forces.SetAll(0.);
-	AddPressureTerms(forces, &jacobianX, 1.);
 	SolidObjects::SetJacobianODE2(jacobianODE2, n, factorODE2, factorODE2_t, jacobianX, jacobianV);
-}
-
-//! the forces of the surface pressures of pressureFaces times the load factor, subtracted from the left-hand side lhs;
-//! with jacobian, factor times the derivative of -f by the positions, the follower stiffness (#3559)
-void CObjectSolidTetrahedron::AddPressureTerms(ConstSizeVector<maxCoordinates>& lhs, ConstSizeMatrix<maxCoordinates*maxCoordinates>* jacobian, Real factor) const
-{
-	const Index nFaces = parameters.pressureFaces.NumberOfItems();
-	if (nFaces == 0) { return; }
-	const Real loadFactor = GetCSystemData()->GetLoadFactor();
-	const bool follower = parameters.followerPressure;
-	ConstSizeVector<maxCoordinates> x;
-	SolidObjects::NodalPositions(*this, x, follower ? ConfigurationType::Current : ConfigurationType::Reference);
-	for (Index k = 0; k < nFaces; k++)
-	{
-		const Real p = loadFactor * parameters.pressures[parameters.pressures.NumberOfItems() == 1 ? 0 : k];
-		SolidTetrahedron::AddFacePressure(parameters.nodeNumbers.NumberOfItems(), parameters.pressureFaces[k], p, x.GetDataPointer(),
-			lhs.GetDataPointer(), follower ? jacobian : nullptr, factor, parameters.numericalJacobian); //constant forces have no stiffness
-	}
 }
 
 //! the field of a LoadDistributed, integrated at the points of the mass rule (#3600); zero for an inactive element

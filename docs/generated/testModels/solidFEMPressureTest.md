@@ -11,13 +11,13 @@ You can view and download this file on Github: [solidFEMPressureTest.py](https:/
 # This is an EXUDYN example
 #
 # Details:  The surface pressure on ObjectSolidFEM by LoadSurfacePressure on a MarkerSuperElementSurface, the faces
-#           from FEMmodel.GetSolidElementFaces and GetSolidElementFaceNodes. (1) A unit cube of 2 x 2 x 2 cells of TET4 and of TET10, linearKinematics,
-#           on symmetry conditions, a pressure on the face z = 1: the displacement -p/E and the stress -p, exactly.
-#           (2) A free cube of Neo-Hooke under a follower pressure on all six faces: the Cauchy stress -p at the nodes.
-#           (3) The analytic follower stiffness against the numerical Jacobian of a deformed mesh. (4) A thick-walled
-#           cylinder of TET10 under an internal pressure, a quarter in plane strain: the radial displacement of the
-#           inner surface against the solution of Lame. (5) The pressure parameters of the object: a wrong row, a
-#           wrong face and a wrong number of pressures are refused. The result is the number of failed checks plus the radial displacement of (4).
+#           from FEMmodel.GetSolidElementFaces and GetSolidElementFaceNodes. (1) A unit cube of 2 x 2 x 2 cells of
+#           TET4 and of TET10, linearKinematics, on symmetry conditions, a pressure on the face z = 1: the displacement
+#           -p/E and the stress -p, exactly. (2) A free cube of Neo-Hooke under a follower pressure on all six faces:
+#           the Cauchy stress -p at the nodes. (3) The analytic follower stiffness against the numerical Jacobian of a
+#           deformed mesh. (4) A thick-walled cylinder of TET10 under an internal pressure, a quarter in plane strain:
+#           the radial displacement of the inner surface against the solution of Lame. The result is the number of
+#           failed checks plus the radial displacement of (4).
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-19
@@ -187,23 +187,6 @@ if not testIsActive: #the cylinder under the pressure, deformed, with the radial
     SC.visualizationSettings.nodes.show = False
     SC.visualizationSettings.connectors.show = False
     mbs.SolutionViewer()
-
-#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(5) refused: a row of three columns, an element out of range, a face out of 0..3, a wrong number of pressures
-for (faces, pressures) in [([[0, 1, 2]], [1.]), ([[6, 0]], [1.]), ([[0, 4]], [1.]), ([[0, 1], [1, 2]], [1., 2., 3.]), ([], [1.])]:
-    SC = exu.SystemContainer()
-    mbs = SC.AddSystem()
-    nMaterial = mbs.AddMaterial(MaterialSolidBasic(youngsModulus=E, poissonsRatio=nu))
-    corners = [[i % 2, (i//2) % 2, i//4] for i in range(8)]
-    nodes = [mbs.AddNode(NodePoint(referenceCoordinates=x)) for x in corners]
-    elements = [[0,1,3,7], [0,3,2,7], [0,2,6,7], [0,6,4,7], [0,4,5,7], [0,5,1,7]]
-    mbs.AddObject(ObjectSolidFEM(nodeNumbers=nodes, elementNodes=elements, materialNumber=nMaterial, pressureFaces=faces, pressures=pressures))
-    refused = False
-    try:
-        mbs.Assemble()
-    except Exception:
-        refused = True
-    Check(refused, 'refused: pressureFaces ' + str(faces) + ', pressures ' + str(pressures))
 
 exu.Print('solidFEMPressureTest: failed checks =', failed)
 result += failed

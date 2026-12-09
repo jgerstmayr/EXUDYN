@@ -1,0 +1,15 @@
+{
+  "number": 3977,
+  "title": "MarkerNodesSurface for LoadSurfacePressure on point nodes; the pressure parameters of ObjectSolidTetrahedron and ObjectSolidFEM removed",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "A marker of faces of 3 or 6 point nodes, as indices into its nodeNumbers, so that LoadSurfacePressure (Reference, Follower) acts on single ObjectSolidTetrahedron and ObjectSolidElement; pressureFaces, pressures and followerPressure of ObjectSolidTetrahedron and ObjectSolidFEM are removed with their C++ and checks, their tests move to the load. Design: docs/dev/design/surfacePressure.md.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 09:16",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "MarkerNodesSurface gives LoadSurfacePressure the faces of point nodes, e.g. of single ObjectSolidTetrahedron or ObjectSolidElement; pressureFaces, pressures and followerPressure of ObjectSolidTetrahedron and ObjectSolidFEM are removed - use LoadSurfacePressure on MarkerSuperElementSurface or MarkerNodesSurface.",
+  "resolvedInVersion": "1.14.206"
+}

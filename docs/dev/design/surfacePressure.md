@@ -1,18 +1,19 @@
 # Surface pressure as a load: LoadSurfacePressure on surface markers
 
 The design note of plan step RG15.10: a pressure on the faces of a body is a load of its own, applied through a surface
-marker, instead of the parameters `pressureFaces`, `pressures` and `followerPressure` of `ObjectSolidTetrahedron` and
-`ObjectSolidFEM`. Written 2026-12-08 (1.14.193.dev1) from the code of the pressure faces; the sub-steps are in the plan.
+marker; it replaced the parameters `pressureFaces`, `pressures` and `followerPressure` of `ObjectSolidTetrahedron` and
+`ObjectSolidFEM`. Written 2026-12-08 (1.14.193.dev1) from the code of the pressure faces; RG15.10.2 and RG15.10.4 are
+built (2026-12-09, #3976, #3977), section 1 describes the code before them; the open sub-steps are in the plan.
 
 | part | state | plan |
 |---|---|---|
-| section 2, the load | designed, decided 2026-12-09 (section 8) | RG15.10.2 |
-| section 3, the three modes | designed | RG15.10.2, RG15.10.3 |
-| section 4, `MarkerNodesSurface` | designed | RG15.10.4 |
-| section 5, the Jacobians | designed | RG15.10.2 to RG15.10.4 |
+| section 2, the load | built (#3976) | RG15.10.2 |
+| section 3, the three modes | `Reference`, `Follower` built; `BodyFixed` open | RG15.10.2, RG15.10.3 |
+| section 4, `MarkerNodesSurface` | built (#3977) | RG15.10.4 |
+| section 5, the Jacobians | built for `Reference`, `Follower` | RG15.10.2 to RG15.10.4 |
 | section 6, quad faces | designed | RG15.10.5, after RG15.8 |
 
-## 1. What is there
+## 1. What was there (before RG15.10.2)
 
 - **The pressure faces of the objects.** `ObjectSolidTetrahedron` has `pressureFaces` (local faces 0..3), `pressures`
   (one per face, or one for all) and `followerPressure`; `ObjectSolidFEM` has `pressureFaces` as rows

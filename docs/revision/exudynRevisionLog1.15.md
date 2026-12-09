@@ -4017,6 +4017,22 @@ FEMredesign.md S1; the details are there.
 - New loadSurfacePressureTest (modes, Jacobian, load factor, refusals) and the mini example LoadSurfacePressure.py;
   symbolicUserFunctionSignaturesTest +1 for the new signature. All other results unchanged.
 
+### RG15.10.4 — MarkerNodesSurface; the pressure parameters of the solids removed (2026-12-09, #3977)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: MarkerNodesSurface, faces of 3 or 6 point nodes (Position
+  nodes with 3 ODE2 coordinates) as indices into `nodeNumbers`, so that the FEMmodel node list and the rows of
+  `GetSolidElementFaceNodes` are usable as they are; LoadSurfacePressure with Reference and Follower and the analytic
+  follower stiffness on it, BodyFixed and faces of 4 or 8 nodes refused.
+- No contact surface: `ComputeSurfaceData` and `ClosestSurfacePoint` refuse with a clear message;
+  `NumberOfSurfacePatches` gives the face count for the drawing of the load.
+- `pressureFaces`, `pressures` and `followerPressure` removed from ObjectSolidTetrahedron and ObjectSolidFEM:
+  definitions, C++ (`elementFacesStart`, `AddElementPressures`, `AddPressureTerms`, `Solids::AddFacePressure`, the
+  checks) and docs; the convection faces unchanged. revisions.md has the break entry with the migration.
+- solidPressureTest moved to the marker, its result unchanged, with a part for the refusals; the single tetrahedron
+  under a follower pressure matches the ObjectSolidFEM version. New mini example MarkerNodesSurface.py. The design
+  note surfacePressure.md says what is built.
+- Found: `mbs.GetMarker` fails for MarkerSuperElementSurface and five other markers without `GetTypeName`.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

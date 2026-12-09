@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  07:56:58 (last modified)
+* @date         2026-12-09  08:26:42 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -125,9 +125,6 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "initialStress")) { EPyUtils::FromPython(d["initialStress"], cObjectSolidTetrahedron->GetParameters().initialStress); }
         if (EPyUtils::DictItemExists(d, "activeElement")) { EPyUtils::FromPython(d["activeElement"], cObjectSolidTetrahedron->GetParameters().activeElement, "ObjectSolidTetrahedron.activeElement"); }
         if (EPyUtils::DictItemExists(d, "dataNodeNumber")) { EPyUtils::ItemIndexFromPython<NodeIndex>(d["dataNodeNumber"], cObjectSolidTetrahedron->GetParameters().dataNodeNumber); }
-        if (EPyUtils::DictItemExists(d, "pressureFaces")) { EPyUtils::FromPython(d["pressureFaces"], cObjectSolidTetrahedron->GetParameters().pressureFaces, "ObjectSolidTetrahedron.pressureFaces"); }
-        if (EPyUtils::DictItemExists(d, "pressures")) { EPyUtils::FromPython(d["pressures"], cObjectSolidTetrahedron->GetParameters().pressures); }
-        if (EPyUtils::DictItemExists(d, "followerPressure")) { EPyUtils::FromPython(d["followerPressure"], cObjectSolidTetrahedron->GetParameters().followerPressure, "ObjectSolidTetrahedron.followerPressure"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationObjectSolidTetrahedron->GetShow(), "ObjectSolidTetrahedron.Vshow"); }
         if (EPyUtils::DictItemExists(d, "Vcolor")) { EPyUtils::FromPython(d["Vcolor"], visualizationObjectSolidTetrahedron->GetColor(), "ObjectSolidTetrahedron.Vcolor"); }
@@ -150,9 +147,6 @@ public: // AUTO:
         d["initialStress"] = EPyUtils::ToPython(cObjectSolidTetrahedron->GetParameters().initialStress);
         d["activeElement"] = (bool)cObjectSolidTetrahedron->GetParameters().activeElement;
         d["dataNodeNumber"] = (NodeIndex)cObjectSolidTetrahedron->GetParameters().dataNodeNumber;
-        d["pressureFaces"] = EPyUtils::ToPythonMember(cObjectSolidTetrahedron->GetParameters().pressureFaces);
-        d["pressures"] = EPyUtils::ToPython(cObjectSolidTetrahedron->GetParameters().pressures);
-        d["followerPressure"] = (bool)cObjectSolidTetrahedron->GetParameters().followerPressure;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationObjectSolidTetrahedron->GetShow();
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectSolidTetrahedron->GetColor());
@@ -162,13 +156,12 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"Vcolor", 16}, {"Vshow", 15}, {"activeElement", 10}, {"dataNodeNumber", 11},
-            {"followerPressure", 14}, {"initialStress", 9}, {"linearKinematics", 5}, {"lumpedMass", 4},
-            {"materialNumber", 2}, {"meanDilatation", 6}, {"name", 0}, {"nodeNumbers", 1},
-            {"numberOfIntegrationPoints", 3}, {"numericalJacobian", 7}, {"pressureFaces", 12}, {"pressures", 13},
+            {"Vcolor", 13}, {"Vshow", 12}, {"activeElement", 10}, {"dataNodeNumber", 11}, {"initialStress", 9},
+            {"linearKinematics", 5}, {"lumpedMass", 4}, {"materialNumber", 2}, {"meanDilatation", 6},
+            {"name", 0}, {"nodeNumbers", 1}, {"numberOfIntegrationPoints", 3}, {"numericalJacobian", 7},
             {"temperature", 8},
         };
-        static const ParameterIDTable table = {39, "ObjectSolidTetrahedron", 17, 15, 17, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {39, "ObjectSolidTetrahedron", 14, 12, 14, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -189,11 +182,8 @@ public: // AUTO:
         case 9: return EPyUtils::ToPython(cObjectSolidTetrahedron->GetParameters().initialStress); //initialStress
         case 10: return py::cast((bool)cObjectSolidTetrahedron->GetParameters().activeElement); //activeElement
         case 11: return py::cast((NodeIndex)cObjectSolidTetrahedron->GetParameters().dataNodeNumber); //dataNodeNumber
-        case 12: return py::cast(EPyUtils::ToPythonMember(cObjectSolidTetrahedron->GetParameters().pressureFaces)); //pressureFaces
-        case 13: return EPyUtils::ToPython(cObjectSolidTetrahedron->GetParameters().pressures); //pressures
-        case 14: return py::cast((bool)cObjectSolidTetrahedron->GetParameters().followerPressure); //followerPressure
-        case 15: return py::cast((bool)visualizationObjectSolidTetrahedron->GetShow()); //Vshow
-        case 16: return py::cast(EPyUtils::ToPythonMember(visualizationObjectSolidTetrahedron->GetColor())); //Vcolor
+        case 12: return py::cast((bool)visualizationObjectSolidTetrahedron->GetShow()); //Vshow
+        case 13: return py::cast(EPyUtils::ToPythonMember(visualizationObjectSolidTetrahedron->GetColor())); //Vcolor
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -216,11 +206,8 @@ public: // AUTO:
         case 9: EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().initialStress); break; //initialStress
         case 10: EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().activeElement, "ObjectSolidTetrahedron.activeElement"); break; //activeElement
         case 11: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidTetrahedron->GetParameters().dataNodeNumber); break; //dataNodeNumber
-        case 12: EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().pressureFaces, "ObjectSolidTetrahedron.pressureFaces"); break; //pressureFaces
-        case 13: EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().pressures); break; //pressures
-        case 14: EPyUtils::FromPython(value, cObjectSolidTetrahedron->GetParameters().followerPressure, "ObjectSolidTetrahedron.followerPressure"); break; //followerPressure
-        case 15: EPyUtils::FromPython(value, visualizationObjectSolidTetrahedron->GetShow(), "ObjectSolidTetrahedron.Vshow"); break; //Vshow
-        case 16: EPyUtils::FromPython(value, visualizationObjectSolidTetrahedron->GetColor(), "ObjectSolidTetrahedron.Vcolor"); break; //Vcolor
+        case 12: EPyUtils::FromPython(value, visualizationObjectSolidTetrahedron->GetShow(), "ObjectSolidTetrahedron.Vshow"); break; //Vshow
+        case 13: EPyUtils::FromPython(value, visualizationObjectSolidTetrahedron->GetColor(), "ObjectSolidTetrahedron.Vcolor"); break; //Vcolor
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
         GetCObject()->ParametersHaveChanged();

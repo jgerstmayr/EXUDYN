@@ -243,7 +243,7 @@ scripted shape --> Geometry (backend shape   |      (netgen | gmsh)         node
  OCP)         |                              |                                |
 STL, OBJ, ... /                              |                                +--> GetInterface(name) --> HCB, S5 modes
                                              |                                +--> ObjectSolidFEM: fixed nodes,
-                                             |                                |    pressureFaces, convection faces
+                                             |                                |    pressure faces, convection faces
                                              |                                +--> TieSurfaces, contact surfaces
                                              +--> MassProperties --> mbs.CreateRigidBody(inertia=...)
                                              +--> Axis(), Center() --> joints (CreateRevoluteJoint axis, position)

@@ -9,6 +9,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   MarkerKinematicTreeRigid: localHT(set)
   MarkerNodeRigid: localHT(set)
   MarkerNodeUser: nodeNumbers(class,dict,set)
+  MarkerNodesSurface: nodeNumbers(class,dict,set)
   MarkerShellSurface: bodyNumbers(class,dict,set)
   MarkerSuperElementInterface: localHT(set)
   MarkerSuperElementRigid: localHT(set)
@@ -130,7 +131,6 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   ObjectJointRollingDisc: constrainedAxes(class,dict,set)
   ObjectJointSpherical: constrainedAxes(class,dict,set)
   ObjectKinematicTree: linkParents(class,dict,set)
-  ObjectSolidTetrahedron: pressureFaces(class,dict,set)
   SensorUserFunction: itemNumbers(class,dict,set)
   VisualizationSettings.sensors.traces: listOfPositionSensors(attribute,dict) listOfTriadSensors(attribute,dict) listOfVectorSensors(attribute,dict)
   VisualizationSettings.view0.scene: hideMbs(attribute,dict)
@@ -200,6 +200,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
 
 outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynValueError !ExudynValueError list4=[1.0,2.0,3.0,4.0] !ExudynValueError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynValueError !ExudynTypeError
   MarkerBeamCurve: Vcolor(class,dict,set)
+  MarkerNodesSurface: Vcolor(class,dict,set)
   MarkerRigidCurve: Vcolor(class,dict,set)
   MarkerRigidSurface: Vcolor(class,dict,set)
   MarkerShellSurface: Vcolor(class,dict,set)
@@ -891,13 +892,14 @@ outcome: !ExudynValueError int=0.0 int=2.0 !ExudynTypeError !ExudynTypeError int
   VisualizationSettings.view3.scene: drawCoordinateSystem(attribute,dict)
 
 outcome: !InternalError !InternalError !InternalError !InternalError !RuntimeError !InternalError !InternalError !InternalError !InternalError !InternalError numpy2x2i=[1.0,0.0,0.0,1.0] !InternalError !InternalError !InternalError !RuntimeError
+  MarkerNodesSurface: faces(class)
   MarkerSuperElementSurface: faces(class)
   ObjectContactConvexConvex: triangles0(class) triangles1(class)
   ObjectContactPrimitiveConvex: triangles1(class)
   ObjectFFRF: VtriangleMesh(class)
   ObjectFFRFreducedOrder: VtriangleMesh(class)
   ObjectGenericODE2: VtriangleMesh(class)
-  ObjectSolidFEM: VtriangleMesh(class) convectionFaces(class) elementNodes(class) pressureFaces(class)
+  ObjectSolidFEM: VtriangleMesh(class) convectionFaces(class) elementNodes(class)
 
 outcome: !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError !RuntimeError
   ObjectKinematicTree: jointTypes(class,dict,set)
@@ -985,6 +987,7 @@ outcome: MarkerIndex MarkerIndex
   MarkerNodePosition: (defaults)
   MarkerNodeRigid: (defaults)
   MarkerNodeUser: (defaults)
+  MarkerNodesSurface: (defaults)
   MarkerObjectODE2Coordinates: (defaults)
   MarkerRelativeRotationCoordinate: (defaults)
   MarkerRelativeTranslationCoordinate: (defaults)
@@ -1194,6 +1197,7 @@ outcome: bool=1.0 bool=0.0 bool=1.0 bool=1.0 !ExudynTypeError bool=1.0 !ExudynTy
   MarkerNodePosition: Vshow(class,dict,set)
   MarkerNodeRigid: Vshow(class,dict,set)
   MarkerNodeUser: Vshow(class,dict,set)
+  MarkerNodesSurface: Vshow(class,dict,set)
   MarkerRelativeRotationCoordinate: Vshow(class,dict,set)
   MarkerRelativeTranslationCoordinate: Vshow(class,dict,set)
   MarkerRigidCurve: Vshow(class,dict,set)
@@ -1289,8 +1293,8 @@ outcome: bool=1.0 bool=0.0 bool=1.0 bool=1.0 !ExudynTypeError bool=1.0 !ExudynTy
   ObjectRigidBody2D: Vshow(class,dict,set)
   ObjectRotationalMass1D: Vshow(class,dict,set)
   ObjectSolidElement: Vshow(class,dict,set) activeElement(class,dict,set) linearKinematics(class,dict,set) lumpedMass(class,dict,set) meanDilatation(class,dict,set) numericalJacobian(class,dict,set) reducedIntegration(class,dict,set)
-  ObjectSolidFEM: Vshow(class,dict,set) VshowNodes(class,dict,set) followerPressure(class,dict,set) linearKinematics(class,dict,set) lumpedMass(class,dict,set) meanDilatation(class,dict,set) numericalJacobian(class,dict,set)
-  ObjectSolidTetrahedron: Vshow(class,dict,set) activeElement(class,dict,set) followerPressure(class,dict,set) linearKinematics(class,dict,set) lumpedMass(class,dict,set) meanDilatation(class,dict,set) numericalJacobian(class,dict,set)
+  ObjectSolidFEM: Vshow(class,dict,set) VshowNodes(class,dict,set) linearKinematics(class,dict,set) lumpedMass(class,dict,set) meanDilatation(class,dict,set) numericalJacobian(class,dict,set)
+  ObjectSolidTetrahedron: Vshow(class,dict,set) activeElement(class,dict,set) linearKinematics(class,dict,set) lumpedMass(class,dict,set) meanDilatation(class,dict,set) numericalJacobian(class,dict,set)
   ObjectUserBody: Vshow(class,dict,set) constantMassMatrix(class,dict,set)
   SensorBody: Vshow(class,dict,set) storeInternal(class,dict,set) writeToFile(class,dict,set)
   SensorKinematicTree: Vshow(class,dict,set) jointReaction(class,dict,set) storeInternal(class,dict,set) writeToFile(class,dict,set)
@@ -1564,8 +1568,8 @@ outcome: numpy1f=[-1.0] numpy1f=[0.0] numpy1f=[2.0] numpy1f=[2.5] !RuntimeError 
   ObjectGenericODE2: forceVector(class,dict)
   ObjectJointUser: parameters(class,dict)
   ObjectSolidElement: initialStress(class,dict) temperature(class,dict)
-  ObjectSolidFEM: ambientTemperatures(class,dict) convectionCoefficients(class,dict) heatSource(class,dict) pressures(class,dict) temperature(class,dict)
-  ObjectSolidTetrahedron: initialStress(class,dict) pressures(class,dict) temperature(class,dict)
+  ObjectSolidFEM: ambientTemperatures(class,dict) convectionCoefficients(class,dict) heatSource(class,dict) temperature(class,dict)
+  ObjectSolidTetrahedron: initialStress(class,dict) temperature(class,dict)
   ObjectUserBody: parameters(class,dict)
 
 outcome: numpy1f=[-1.0] numpy1f=[0.0] numpy1f=[2.0] numpy1f=[2.5] !RuntimeError numpy1f=[1.0] numpy2f=[1.0,2.0] numpy3f=[1.0,2.0,3.0] numpy4f=[1.0,2.0,3.0,4.0] numpy3f=[1.0,2.0,3.0] !InternalError !InternalError !InternalError numpy2f=[0.0,1.0] numpy0f=[]
@@ -1588,8 +1592,8 @@ outcome: numpy1f=[-1.0] numpy1f=[0.0] numpy1f=[2.0] numpy1f=[2.5] !ValueError nu
   ObjectGenericODE2: forceVector(set)
   ObjectJointUser: parameters(set)
   ObjectSolidElement: initialStress(set) temperature(set)
-  ObjectSolidFEM: ambientTemperatures(set) convectionCoefficients(set) heatSource(set) pressures(set) temperature(set)
-  ObjectSolidTetrahedron: initialStress(set) pressures(set) temperature(set)
+  ObjectSolidFEM: ambientTemperatures(set) convectionCoefficients(set) heatSource(set) temperature(set)
+  ObjectSolidTetrahedron: initialStress(set) temperature(set)
   ObjectUserBody: parameters(set)
 
 outcome: numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] !RuntimeError numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] numpy1f=[1.0] !InternalError !InternalError !InternalError numpy1f=[1.0] !InternalError
@@ -1629,22 +1633,24 @@ outcome: numpy1x1f=[-1.0] numpy1x1f=[0.0] numpy1x1f=[2.0] numpy1x1f=[2.5] !Value
   ObjectSolidFEM: initialStress(set)
 
 outcome: numpy1x1i=[-1.0] numpy1x1i=[0.0] numpy1x1i=[2.0] !RuntimeError !RuntimeError numpy1x1i=[1.0] !InternalError !InternalError !InternalError !InternalError numpy2x2i=[1.0,0.0,0.0,1.0] !InternalError !InternalError !InternalError !RuntimeError
+  MarkerNodesSurface: faces(dict)
   MarkerSuperElementSurface: faces(dict)
   ObjectContactConvexConvex: triangles0(dict) triangles1(dict)
   ObjectContactPrimitiveConvex: triangles1(dict)
   ObjectFFRF: VtriangleMesh(dict)
   ObjectFFRFreducedOrder: VtriangleMesh(dict)
   ObjectGenericODE2: VtriangleMesh(dict)
-  ObjectSolidFEM: VtriangleMesh(dict) convectionFaces(dict) elementNodes(dict) pressureFaces(dict)
+  ObjectSolidFEM: VtriangleMesh(dict) convectionFaces(dict) elementNodes(dict)
 
 outcome: numpy1x1i=[-1.0] numpy1x1i=[0.0] numpy1x1i=[2.0] !RuntimeError !ValueError numpy1x1i=[1.0] !InternalError !InternalError !InternalError !InternalError numpy2x2i=[1.0,0.0,0.0,1.0] !InternalError !InternalError !InternalError !TypeError
+  MarkerNodesSurface: faces(set)
   MarkerSuperElementSurface: faces(set)
   ObjectContactConvexConvex: triangles0(set) triangles1(set)
   ObjectContactPrimitiveConvex: triangles1(set)
   ObjectFFRF: VtriangleMesh(set)
   ObjectFFRFreducedOrder: VtriangleMesh(set)
   ObjectGenericODE2: VtriangleMesh(set)
-  ObjectSolidFEM: VtriangleMesh(set) convectionFaces(set) elementNodes(set) pressureFaces(set)
+  ObjectSolidFEM: VtriangleMesh(set) convectionFaces(set) elementNodes(set)
 
 outcome: str=bool=0.0
   ObjectConnectorRigidBodySpringDamper: intrinsicFormulation(omit)
@@ -1673,6 +1679,7 @@ outcome: str=default
   MarkerNodeRigid: Vshow(omit) localHT(omit) nodeNumber(omit)
   MarkerNodeRotationCoordinate: nodeNumber(omit)
   MarkerNodeUser: Vshow(omit) coordinateJacobianUserFunction(omit) coordinateUserFunction(omit) nodeNumbers(omit) parameters(omit)
+  MarkerNodesSurface: Vcolor(omit) Vshow(omit) faces(omit) nodeNumbers(omit)
   MarkerObjectODE2Coordinates: objectNumber(omit)
   MarkerRelativeRotationCoordinate: Vshow(omit) axis0(omit) localRotation0(omit) localRotation1(omit) markerNumbers(omit) nodeNumber(omit) offset(omit)
   MarkerRelativeTranslationCoordinate: Vshow(omit) axis0(omit) markerNumbers(omit) offset(omit)
@@ -1775,8 +1782,8 @@ outcome: str=default
   ObjectRigidBody2D: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) centerOfMass(omit) inertia(omit) mass(omit) nodeNumber(omit) physicsCenterOfMass(omit)
   ObjectRotationalMass1D: VgraphicsData(omit) Vshow(omit) inertia(omit) nodeNumber(omit) referencePosition(omit) referenceRotation(omit)
   ObjectSolidElement: Vcolor(omit) Vshow(omit) activeElement(omit) initialStress(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) meanDilatation(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit) reducedIntegration(omit) temperature(omit)
-  ObjectSolidFEM: Vcolor(omit) Vshow(omit) VshowNodes(omit) VtriangleMesh(omit) ambientTemperatures(omit) convectionCoefficients(omit) convectionFaces(omit) dataNodeNumbers(omit) elementNodes(omit) elementsPerTask(omit) followerPressure(omit) heatSource(omit) initialStress(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) meanDilatation(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit) pressureFaces(omit) pressures(omit) temperature(omit) temperatureNodeNumber(omit)
-  ObjectSolidTetrahedron: Vcolor(omit) Vshow(omit) activeElement(omit) dataNodeNumber(omit) followerPressure(omit) initialStress(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) meanDilatation(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit) pressureFaces(omit) pressures(omit) temperature(omit)
+  ObjectSolidFEM: Vcolor(omit) Vshow(omit) VshowNodes(omit) VtriangleMesh(omit) ambientTemperatures(omit) convectionCoefficients(omit) convectionFaces(omit) dataNodeNumbers(omit) elementNodes(omit) elementsPerTask(omit) heatSource(omit) initialStress(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) meanDilatation(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit) temperature(omit) temperatureNodeNumber(omit)
+  ObjectSolidTetrahedron: Vcolor(omit) Vshow(omit) activeElement(omit) dataNodeNumber(omit) initialStress(omit) linearKinematics(omit) lumpedMass(omit) materialNumber(omit) meanDilatation(omit) nodeNumbers(omit) numberOfIntegrationPoints(omit) numericalJacobian(omit) temperature(omit)
   ObjectUserBody: VgraphicsData(omit) VgraphicsDataUserFunction(omit) Vshow(omit) centerOfMass(omit) constantMassMatrix(omit) forceUserFunction(omit) massIntegralUserFunction(omit) massMatrixUserFunction(omit) nodeNumbers(omit) outputVariableUserFunction(omit) parameters(omit) positionJacobianUserFunction(omit) positionUserFunction(omit) rotationJacobianUserFunction(omit) rotationMatrixUserFunction(omit)
   SensorBody: Vshow(omit) bodyNumber(omit) fileName(omit) forceSources(omit) localPosition(omit) outputVariableType(omit) storeInternal(omit) writeToFile(omit)
   SensorKinematicTree: Vshow(omit) fileName(omit) jointReaction(omit) localPosition(omit) objectNumber(omit) outputVariableType(omit) storeInternal(omit) writeToFile(omit)

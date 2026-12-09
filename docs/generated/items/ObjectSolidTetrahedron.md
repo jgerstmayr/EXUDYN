@@ -29,11 +29,8 @@ The parameters of the item; in a dictionary, its type is 'SolidTetrahedron':
 | **numericalJacobian** | Bool |  | False | True: the Jacobian of the element by central differences of its forces, a check of the analytic one |
 | **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain |
 | **initialStress** | NumpyVector |  | [] | [SI:Pa] the initial stress $\Sm_0$ at the integration points, 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, point after point, added to the stress of the law; empty: none |
-| **activeElement** | Bool |  | True | flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces - but its surface pressure, while its outputs, markers and drawing work as before; a view of an element of a mesh |
+| **activeElement** | Bool |  | True | flag, which determines if the element is active: an inactive element contributes nothing to the equations - no mass, no elastic forces -, while its outputs, markers and drawing work as before; a view of an element of a mesh |
 | **dataNodeNumber** | NodeIndex |  | invalid (-1) | a NodeGenericData for the history of the material, numberOfIntegrationPoints x 7 data coordinates for LawPlasticityJ2 (the plastic strain and the equivalent plastic strain of each integration point), numberOfIntegrationPoints x 6 per branch for LawViscoelasticMaxwell (the viscous strains); invalid without such a law |
-| **pressureFaces** | ArrayIndex |  | [] | the local faces 0..3 with a surface pressure, in the face numbering of Abaqus C3D4/C3D10: face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; empty: no pressure |
-| **pressures** | NumpyVector |  | [] | [SI:Pa] the pressures of pressureFaces, one per face or one for all faces; positive pushing into the body; scaled by the load factor of the static solver |
-| **followerPressure** | Bool |  | True | True: the pressure acts on the current faces, with the follower stiffness in the Jacobian; False: on the reference faces, constant forces |
 | **visualization** | VObjectSolidTetrahedron |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -96,15 +93,14 @@ values per integration point, all zero for a virgin material (section
 [](#sec-theory-solids-history)).
 - `initialStress`: 6 values per integration point in Voigt form $[S_{xx},\, S_{yy},\, S_{zz},\, S_{yz},\, S_{xz},\, S_{xy}]$,
 point after point; empty: none.
-- `pressureFaces`: the local faces 0..3 with a pressure, in the numbering of Abaqus C3D4 and C3D10; `pressures` one
-pressure per face or one for all.
 
 ### A body of one element
 
 As a body, the element takes `MarkerBodyPosition`, `MarkerBodyRigid`, `MarkerBodyMass` and `SensorBody` at any local
 position. With `activeElement = False` it contributes nothing to the equations - no mass, no elastic forces, no
 distributed load -, while its outputs, markers and drawing work on the coordinates of its nodes: a view of an
-element of a mesh, for a point inside an `ObjectSolidFEM`; its surface pressure still acts.
+element of a mesh, for a point inside an `ObjectSolidFEM`. A pressure on the faces of its nodes is
+`LoadSurfacePressure` on a `MarkerNodesSurface`.
 
 (miniexample-objectsolidtetrahedron)=
 ## Mini example

@@ -3684,3 +3684,108 @@ definitions.append(ItemDefinition(
         ],
     ))
 
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   MarkerNodesSurface   ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='MarkerNodesSurface',
+    cParentClass=ParentClassCMarker,
+    drawing=r'The nodes of its faces, deformed with `bodies.deformationScaleFactor`, of the size `markers.defaultSize`.',
+    drawingSettings=['bodies.deformationScaleFactor', 'markers.defaultSize', 'markers.drawSimplified', 'markers.showNumbers'],
+    overallDescription=r"""The faces of 3 or 6 point nodes (NodePoint), for LoadSurfacePressure, a pressure on them: the nodes of single solid elements (ObjectSolidTetrahedron, ObjectSolidElement) or any other point nodes. Each face is a triangle, flat between 3 nodes or curved between 6. The marker has no position of its own and no surface for the contacts, which take MarkerSuperElementSurface.""",
+    classType=ClassTypeMarker,
+    miniExample=r"""    #a cube of single tetrahedra under a pressure on its top face z = 1, on symmetry conditions: a uniaxial stress -p
+    from exudyn.FEM import FEMmodel
+    fem = FEMmodel()
+    fem.CreateBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1])
+    material = mbs.AddMaterial(MaterialSolidBasic(youngsModulus=1000, poissonsRatio=0.3))
+    nodes = [mbs.AddNode(NodePoint(referenceCoordinates=list(x))) for x in fem.GetNodePositionsAsArray()]
+    for element in fem.GetSolidElements():
+        mbs.AddObject(ObjectSolidTetrahedron(nodeNumbers=[nodes[i] for i in element], materialNumber=material,
+                                             linearKinematics=True))
+    #the lists of the FEMmodel as they are: the nodes in the order of the mesh nodes, the faces as rows of mesh nodes
+    top = fem.GetSolidElementFaceNodes(fem.GetSolidElementFaces(fem.GetNodesInPlane([0, 0, 1], [0, 0, 1])))
+    mTop = mbs.AddMarker(MarkerNodesSurface(nodeNumbers=nodes, faces=top))
+    mbs.AddLoad(LoadSurfacePressure(markerNumber=mTop, pressure=2))
+    mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nGround, coordinate=0))
+    for k in range(3): #the planes x = 0, y = 0 and z = 0 fixed in their normal direction
+        for i in fem.GetNodesInPlane([0, 0, 0], np.eye(3)[k]):
+            mNode = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[i], coordinate=k))
+            mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mNode]))
+
+    mbs.Assemble()
+    mbs.SolveStatic()
+
+    #the top face moves by -p/E
+    exu.sys['testResult'] = mbs.GetNodeOutput(nodes[fem.GetNodeAtPoint([1, 1, 1])], exu.OutputVariableType.Displacement)[2] #-0.002
+    """,
+    miniExamplePerformanceTest={'skip': True},
+    examples=['TestModels/solidPressureTest.py'],
+    detailedDescription=r"""    The pressure on the faces: LoadSurfacePressure.
+
+    #### The faces
+
+    `nodeNumbers` are the nodes, `faces` the rows of indices into `nodeNumbers`, one face per row: the corners
+    counterclockwise seen from outside, so that the normal points outward, and for 6 nodes the mid nodes of the edges
+    0-1, 1-2 and 2-0. The face is
+
+    $$
+    \rv(\xi, \eta) = \sum_k N_k(\xi, \eta)\, \pv_k ,
+    $$
+
+    with the positions $\pv_k$ of its nodes and the linear (3 nodes) or quadratic (6 nodes) shape functions $N_k$ of the
+    triangle, as the triangles of MarkerSuperElementSurface. With `nodeNumbers` the nodes in the order of the mesh
+    nodes of a FEMmodel, the rows of `FEMmodel.GetSolidElementFaceNodes` are the faces as they are, see the example.
+
+    #### Coordinates
+
+    The nodes have 3 coordinates each, their displacements; the coordinates of the marker are those of its nodes in
+    the order of `nodeNumbers`. A face of the pressure acts on the coordinates of its nodes, with the unit matrix as the
+    Jacobian of a node.
+    """,
+    mainParentClass=MainParentClassMainMarker,
+    visuParentClass=VisuParentClassVisualizationMarker,
+    addPublicC=r"""    //! the number of nodes per face, 3 or 6
+    Index NodesPerFace() const { return parameters.faces.NumberOfColumns(); }
+""",
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"marker's unique name"),
+        ItemParameter(type=TArrayIndex(ItemNode), destination=DestComp+DestParam,
+            pythonName='nodeNumbers',
+            defaultValue='ArrayIndex()',
+            description=r'the nodes of the faces, NodePoint or another node of 3 position coordinates; the faces refer to them by their index in this list'),
+        ItemParameter(type=TNumpyMatrixI, destination=DestComp+DestParam,
+            pythonName='faces',
+            defaultValue='MatrixI()',
+            description=r'one triangle per row, indices into nodeNumbers: 3 columns for flat triangles, or 6 for curved ones - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as FEMmodel.GetSolidElementFaceNodes gives them'),
+        ItemFunctionDef('GetSurfaceODE2Coordinates'),
+        ItemFunctionDef('NumberOfSurfacePatches'),
+        ItemFunctionDef('ComputeSurfaceData'),
+        ItemFunctionDef('ClosestSurfacePoint'),
+        ItemFunctionDef('GivesSurfacePressure'),
+        ItemFunctionDef('ComputeSurfacePressure'),
+        ItemFunctionDef('GetSurfaceFacePositions'),
+        ItemFunctionDef('ComputeMarkerData'),
+        ItemTypes('Marker', ['Surface'],
+            description=r'return marker type'),
+        ItemFunctionDef('GetDimension',
+            implementation='return 3;'),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "NodesSurface";',
+            description=r"Get type name of marker (without keyword 'Marker'...!); could also be realized via a string -> type conversion?"),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown'),
+        ItemParameter(type=TFloat4, destination=DestVisu,
+            pythonName='color',
+            defaultValue=DVDefaultColor,
+            description=r'RGBA color of the drawn nodes; R=-1.f means, that the default color of the markers is used'),
+        ItemFunctionDef('UpdateGraphics'),
+        ],
+    ))

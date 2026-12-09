@@ -81,7 +81,7 @@ that they are cleaned up.
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
    modal tools are built, the Abaqus import and export, merged meshes, surface ties and the generated meshes
-   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement) is under way, Hex8, Hex20, the wedges and the pyramid built, RG15.8.7 (what stays with the tetrahedra) and RG15.8.8 (meshes of several element types) next; RG15.7.7 (NGsolve as a backend) is next in the
+   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement) is under way, Hex8, Hex20, the wedges and the pyramid built with their outputs, RG15.8.8 (meshes of several element types) next; the surface pressure is a load on MarkerSuperElementSurface and MarkerNodesSurface, RG15.10.3 (BodyFixed on FFRF) open; RG15.7.7 (NGsolve as a backend) is next in the
    decided order.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
@@ -130,7 +130,7 @@ when there is more time; RG14 is done by someone else.
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (8 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (2 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
-  - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (3 open sub-steps)
+  - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (2 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
@@ -157,7 +157,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 3 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 17 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 16 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1629,9 +1629,11 @@ M.
 
 Maintainer 2026-12-09: the floating frame bodies take BodyFixed only - small deformation, no follower pressure, no Reference. M.
 
-#### **OPEN_RG15.10.4** MarkerNodesSurface for single elements; the pressure parameters removed from the objects
+#### **CLOSED_RG15.10.4** MarkerNodesSurface for single elements; the pressure parameters removed from the objects
 
 S-M.
+
+#3977. Done 2026-12-09: MarkerNodesSurface for LoadSurfacePressure on point nodes; the pressure parameters of ObjectSolidTetrahedron and ObjectSolidFEM removed, solidPressureTest on the marker. [log](exudynRevisionLog1.15.md#rg15-10-4)
 
 #### **OPEN_RG15.10.5** The quad faces of the elements of RG15.8
 

@@ -167,7 +167,8 @@ Wedge6, three of Wedge15; a block of two cells in each direction (a cell of two 
 Hex20 with one cell over its height keeps them. Wedge6 with the reduced rule is softer in bending than with the default rule, which locks as Hex8.
 - A material with a history - `LawPlasticityJ2`, `LawViscoelasticMaxwell`, a `MaterialSolidUser` with
 numberOfHistoryVariables - is available for the tetrahedra (`ObjectSolidTetrahedron`, `ObjectSolidFEM`) only.
-- A surface pressure and the heat equation are available for the tetrahedra only.
+- The heat equation is available for the tetrahedra only; a pressure on the faces of the nodes is
+`LoadSurfacePressure` on a `MarkerNodesSurface` of triangular faces.
 
 ### A body of one element
 

@@ -120,16 +120,6 @@ void CObjectSolidFEM::PreCompute() const
 		for (Index i = 0; i < nNodes; i++) { nodalVolumes[parameters.elementNodes(e, i)] += volumes[i]; }
 	}
 
-	//the pressure faces of each element, so that the tasks of the elements compute them (#3599)
-	const MatrixI& faces = parameters.pressureFaces;
-	const Index nFaces = faces.NumberOfRows() * faces.NumberOfColumns() != 0 ? faces.NumberOfRows() : 0;
-	elementFacesStart.assign(nElements + 1, 0);
-	for (Index k = 0; k < nFaces; k++) { elementFacesStart[parameters.pressureFaces(k, 0) + 1]++; }
-	for (Index e = 0; e < nElements; e++) { elementFacesStart[e + 1] += elementFacesStart[e]; }
-	elementFaces.assign(nFaces, 0);
-	std::vector<Index> nextFace(elementFacesStart.begin(), elementFacesStart.end() - 1);
-	for (Index k = 0; k < nFaces; k++) { elementFaces[nextFace[parameters.pressureFaces(k, 0)]++] = k; }
-
 	PreComputeConstantStiffness();
 
 	precomputedMaterial = parameters.materialNumber;
@@ -392,7 +382,6 @@ void CObjectSolidFEM::ComputeElementForces(Index element, ElementVector& forces,
 				}
 			}
 		}
-		AddElementPressures(element, X, u, forces, computeJacobian ? &jacobianX : nullptr);
 		return;
 	}
 	GetElementCoordinates(element, X, u, &v, ConfigurationType::Current);
@@ -413,28 +402,6 @@ void CObjectSolidFEM::ComputeElementForces(Index element, ElementVector& forces,
 	else
 	{
 		ElementForces(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, u, v, T, forces, computeJacobian, jacobianX, jacobianV, history, nullptr, timeStep, S0, &userContext);
-	}
-	AddElementPressures(element, X, u, forces, computeJacobian ? &jacobianX : nullptr);
-}
-
-//! subtracts the forces of the pressure faces of an element, times the load factor, from its forces; with jacobianX,
-//! adds the follower stiffness (#3599)
-void CObjectSolidFEM::AddElementPressures(Index element, const ElementVector& X, const ElementVector& u, ElementVector& forces,
-	ElementMatrix* jacobianX) const
-{
-	const Index first = elementFacesStart[element], end = elementFacesStart[element + 1];
-	if (first == end) { return; }
-	const Index nNodes = NodesPerElement();
-	const bool follower = parameters.followerPressure;
-	const Real loadFactor = GetCSystemData()->GetLoadFactor();
-	Real x[3 * maxNodes];
-	for (Index c = 0; c < 3 * nNodes; c++) { x[c] = X[c] + (follower ? u[c] : 0.); }
-	for (Index k = first; k < end; k++)
-	{
-		const Index row = elementFaces[k];
-		const Real p = loadFactor * parameters.pressures[parameters.pressures.NumberOfItems() == 1 ? 0 : row];
-		SolidTetrahedron::AddFacePressure(nNodes, parameters.pressureFaces(row, 1), p, x, forces.GetDataPointer(),
-			follower ? jacobianX : nullptr, 1., parameters.numericalJacobian); //constant forces have no stiffness
 	}
 }
 

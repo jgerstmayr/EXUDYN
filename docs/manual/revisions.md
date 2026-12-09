@@ -27,6 +27,13 @@ The development versions after 1.14.6, which lead to 1.15.
   holds the segment and the curve parameter, `[-1, s]` lets the joint find the segment of `s`; `constrainRotations`
   locks the rotations about the tangent, the normal and the binormal (none by default). `exudev scripts` reports both
   names in a script.
+- **The pressure parameters of the solids are removed** (#3977): `pressureFaces`, `pressures` and `followerPressure`
+  of `ObjectSolidTetrahedron` and `ObjectSolidFEM` are `LoadSurfacePressure` on a surface marker, with `pressureMode =
+  Follower` for `followerPressure=True` and `Reference` for `False`. On `ObjectSolidFEM` the marker is
+  `MarkerSuperElementSurface(bodyNumber=oMesh, faces=fem.GetSolidElementFaceNodes(pressureFaces))`, on single
+  tetrahedra `MarkerNodesSurface(nodeNumbers=nodes, faces=fem.GetSolidElementFaceNodes(...))`; several pressures are
+  several loads. The results are the same to round-off; the follower stiffness needs `computeLoadsJacobian` in the
+  time integration and in `ComputeJacobianODE2RHS`, the static solver has it by default.
 - **Python 3.10 is no longer supported** (#3799): wheels and tests cover Python 3.11 to 3.15, and `requires-python` is
   `>=3.11`.
 - **`Robot.CreateRedundantCoordinateMBS` has no joint loads** (#3361): the arguments `createJointTorqueLoads` and
@@ -274,7 +281,7 @@ The development versions after 1.14.6, which lead to 1.15.
   The search over the patches after a step reaches twice the contact radius, and a rope over a meshed drum is about
   three times faster. `mbs.GetMarkerSurfaceOutput` returns the `neighbours` of a patch.
 - **Named sets and materials of a `FEMmodel`** (#3930): `AddNodeSet`, `AddElementSet` and `AddSurfaceSet` (element
-  faces as `[element, face]`, the form of `pressureFaces` of `ObjectSolidFEM`), `GetNodeSet`, `GetElementSet`,
+  faces as `[element, face]`, the form of `GetSolidElementFaces`), `GetNodeSet`, `GetElementSet`,
   `GetSurfaceSet`, and `CombineSets` for their union, intersection or difference; the surface sets are saved with the
   file. `SetMaterial(material, elementSet)` stores the material of the mesh or of an element set in `metaData`, and
   `ComputeMassAndStiffnessMatrices()` and `CreateSolidFEM(mbs, fem)` take it when they are given none.
@@ -471,7 +478,7 @@ The development versions after 1.14.6, which lead to 1.15.
 - **`ObjectSolidFEM` with `linearKinematics=True` computes its element matrices once** (#3857): with a material
   without plasticity, viscoelasticity or user law, the stiffness and damping matrices of the elements are computed at
   the start and after a change of a parameter or of the material; each iteration multiplies them with the
-  displacements and velocities. Thermal expansion, initial stress and pressures are kept; `numericalJacobian=True`
+  displacements and velocities. Thermal expansion and initial stress are kept; `numericalJacobian=True`
   evaluates the integration points. The residual is 1.3 to 1.6 times faster on one thread.
 - **Deprecated names are marked where they are documented** (#3860): a deprecated parameter, setting, function or
   argument starts its entry in the reference, the stubs and the docstrings with **DEPRECATED** (since ..., removed in
@@ -616,8 +623,8 @@ The development versions after 1.14.6, which lead to 1.15.
   Wedge15; C3D6, C3D15) and the pyramid with 5 nodes (Pyramid5, C3D5, the hexahedron collapsed into the apex), the type
   from the number of nodes, geometrically nonlinear on the material items of `ObjectSolidTetrahedron`, with Gauss points
   (of the triangle times the line for the wedges), lumped mass, linear kinematics, mean dilatation and the outputs,
-  markers and drawing of the tetrahedron; a material with a history, a surface pressure and the heat equation stay with
-  the tetrahedra ([solidElementHex8Test.py](../../python/TestModels/solidElementHex8Test.py),
+  markers and drawing of the tetrahedron; a material with a history and the heat equation stay with the tetrahedra, a
+  surface pressure on the nodes is `LoadSurfacePressure` on a `MarkerNodesSurface` ([solidElementHex8Test.py](../../python/TestModels/solidElementHex8Test.py),
   [solidElementHex20Test.py](../../python/TestModels/solidElementHex20Test.py),
   [solidElementWedgeTest.py](../../python/TestModels/solidElementWedgeTest.py),
   [solidElementPyramidTest.py](../../python/TestModels/solidElementPyramidTest.py)). The default rule of every type is
@@ -628,11 +635,13 @@ The development versions after 1.14.6, which lead to 1.15.
   and `exudyn.cUtilities.SolidMeshNodalOutputs` takes meshes of each of the seven types (#3975,
   [solidElementOutputsTest.py](../../python/TestModels/solidElementOutputsTest.py)).
 - **`LoadSurfacePressure`** (#3976): a pressure on the faces of a `MarkerSuperElementSurface` of `ObjectSolidFEM` or
-  `ObjectGenericODE2`, faces of 3 or 6 nodes, with `pressureMode` of `exu.PressureMode`: `Reference`, a constant load
+  `ObjectGenericODE2`, or of a `MarkerNodesSurface` of point nodes - the nodes of single `ObjectSolidTetrahedron` or
+  `ObjectSolidElement` -, faces of 3 or 6 nodes, with `pressureMode` of `exu.PressureMode`: `Reference`, a constant load
   on the reference faces, or `Follower`, on the deformed faces with the analytic follower stiffness in the Jacobian
   (`computeLoadsJacobian`). The `loadUserFunction` returns the pressure, which the static solver does not scale by
   its load factor. `FEMmodel.GetSolidElementFaceNodes` turns the rows `[element, face]` of `GetSolidElementFaces` into
-  the faces of the marker ([loadSurfacePressureTest.py](../../python/TestModels/loadSurfacePressureTest.py)).
+  the faces of the markers ([loadSurfacePressureTest.py](../../python/TestModels/loadSurfacePressureTest.py),
+  [solidPressureTest.py](../../python/TestModels/solidPressureTest.py)).
 
 ### Errors that say more
 
