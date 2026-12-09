@@ -1,0 +1,11 @@
+{
+  "number": 3999,
+  "title": "One surface extraction of solid meshes: _SolidElementsSurface onto VolumeToSurfaceElements, with the connected patches",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "The timing showed that the surface extraction needs no C++ (under 5 % of the matrices); the two Python codes become one, on VolumeToSurfaceElements (3 to 4 times faster), returning also the connected patches as candidates of interfaces (FEMredesign.md L4).",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07"
+}

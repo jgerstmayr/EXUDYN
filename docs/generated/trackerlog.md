@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.227.dev1
 - last change = 2026-12-09
-- Number of issues = 3998
+- Number of issues = 4000
 - Number of resolved issues = 3980 (227 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` One surface extraction of solid meshes: \_SolidElementsSurface onto VolumeToSurfaceElements, with the connected patches (#3999)
+  - description: The timing showed that the surface extraction needs no C++ (under 5 % of the matrices); the two Python codes become one, on VolumeToSurfaceElements (3 to 4 times faster), returning also the connected patches as candidates of interfaces (FEMredesign.md L4).
+  - date raised: 2026-12-09
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` A sparse factorization of Exudyn for exudyn.FEM: PARDISO with METIS and the symmetric matrix types (#3998)
+  - description: The native backend of exudyn.FEM factorizes by scipy SuperLU, which ends between 50k and 200k coordinates (16 GB); PARDISO with METIS ordering is 10 times faster at 53k and reaches 209k in 36 s. A SparseFactorization of Exudyn (FEMredesign.md L8, with RG5.9) used by FEM/linearAlgebra.py for the static modes and the shift-invert eigensolve.
+  - date raised: 2026-12-09
 - `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` One helper for the thread limits of the parallel child processes of the test runners (#3927)
   - description: RunModelsInParallel sets OMP, OPENBLAS and MKL threads to 1 by hand (\#3497), while the examples use ParallelProcessEnvironment, which divides the cores among the processes and covers NGsolve too (\#3019); one helper for both. Found by the cleanup review of group RG2.
   - date raised: 2026-12-07

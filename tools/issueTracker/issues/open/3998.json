@@ -1,0 +1,11 @@
+{
+  "number": 3998,
+  "title": "A sparse factorization of Exudyn for exudyn.FEM: PARDISO with METIS and the symmetric matrix types",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The native backend of exudyn.FEM factorizes by scipy SuperLU, which ends between 50k and 200k coordinates (16 GB); PARDISO with METIS ordering is 10 times faster at 53k and reaches 209k in 36 s. A SparseFactorization of Exudyn (FEMredesign.md L8, with RG5.9) used by FEM/linearAlgebra.py for the static modes and the shift-invert eigensolve.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07"
+}
