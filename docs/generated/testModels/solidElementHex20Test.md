@@ -17,8 +17,9 @@ You can view and download this file on Github: [solidElementHex20Test.py](https:
 #           strain energy, stress and forces, the analytic Jacobian against numericalJacobian=True at a deformed, moving
 #           state, the consistent mass matrix of an affine element against a finer integration, the kinetic energy of
 #           the consistent and the lumped mass, and the first bending eigenfrequency of a clamped block of
-#           FEMmodel.CreateBlockMesh against TET10. The result is the number of failed checks plus the eigenfrequency of
-#           HEX20.
+#           FEMmodel.CreateBlockMesh against TET10, with the default rule of 8 points (C3D20R) and with the full rule
+#           of 27 points (enforceFullIntegration). The result is the number of failed checks plus the eigenfrequency of
+#           HEX20 with 27 points.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-09
@@ -216,8 +217,8 @@ def Jacobians(material, numericalJacobian, **parameters):
 damping = LawDampingRayleigh(alpha=0.3, beta=0.02)
 mooneyRivlin = MaterialSolidMooneyRivlin(density=density, c10=200, c01=50, bulkModulus=3000)
 cases = [('Basic', MaterialSolidBasic(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio), {}),
-         ('NeoHooke, 8 points', MaterialSolidNeoHooke(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio),
-          {'numberOfIntegrationPoints': 8}),
+         ('NeoHooke, 27 points', MaterialSolidNeoHooke(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio),
+          {'enforceFullIntegration': True}),
          ('MooneyRivlin', mooneyRivlin, {}),
          ('MooneyRivlin, meanDilatation', mooneyRivlin, {'meanDilatation': True}),
          ('Basic damped', MaterialSolidBasic(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio, damping=damping), {}),
@@ -286,7 +287,8 @@ Check(zeroModes == [6, 12, 6], 'the zero-energy modes: ' + str(zeroModes))
 #the first bending eigenfrequency of the block [1 x 0.2 x 0.2] clamped at x = 0, linear kinematics, the mesh of
 #FEMmodel.CreateBlockMesh on 10 x 2 x 2 cells, against TET10 on the same cells (0.1005 in solidElementHex8Test.py; 0.1002
 #on 15 x 3 x 3 cells; Euler-Bernoulli 0.1022; TET10 of CreateBlockMesh, another split, gives the same to 2e-10): the
-#quadratic hexahedron does not lock and lies 0.014 percent below TET10, with 8 points (as C3D20R) 0.14 percent below;
+#quadratic hexahedron does not lock and lies 0.014 percent below TET10 with the full rule of 27 points
+#(enforceFullIntegration), 0.14 percent below with its default rule of 8 points (as C3D20R);
 #HEX8 of solidElementHex8Test.py lies 7 percent above
 def BendingFrequency(elementType, divisions, **parameters):
     SC = exu.SystemContainer()
@@ -313,11 +315,11 @@ fReference = 0.10049307884212756 #TET10 on the cells [10, 2, 2] of solidElementH
 if not testIsActive:
     fTet10 = BendingFrequency('Tet10', [10, 2, 2])
     exu.Print('TET10 of CreateBlockMesh:', fTet10)
-fHex20 = BendingFrequency('Hex20', [10, 2, 2])
-fHex20points8 = BendingFrequency('Hex20', [10, 2, 2], numberOfIntegrationPoints=8)
-exu.Print('first bending eigenfrequency: HEX20', fHex20, ', HEX20 with 8 points', fHex20points8, ', TET10', fReference)
-Check(abs(fHex20/fReference - 1) < 0.001, 'HEX20 within 0.1 percent of TET10: ' + str(fHex20/fReference))
-Check(fHex20points8 < fHex20, 'HEX20 with 8 points softer than with 27')
+fHex20 = BendingFrequency('Hex20', [10, 2, 2], enforceFullIntegration=True)
+fHex20default = BendingFrequency('Hex20', [10, 2, 2])
+exu.Print('first bending eigenfrequency: HEX20 with 27 points', fHex20, ', with the default rule of 8 points', fHex20default, ', TET10', fReference)
+Check(abs(fHex20/fReference - 1) < 0.001, 'HEX20 with 27 points within 0.1 percent of TET10: ' + str(fHex20/fReference))
+Check(0.998*fReference < fHex20default < fHex20, 'HEX20 with the default rule of 8 points softer than with 27, within 0.2 percent of TET10')
 
 if not testIsActive: #the deformed patch: the constant stress in the distorted elements
     patchSC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.StressLocal

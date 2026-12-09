@@ -1,14 +1,14 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  The integration rules of ObjectSolidElement: the default rule of each type, the full one (HEX8 2 x 2 x 2,
-#           HEX20 3 x 3 x 3, WEDGE6 3 x 2, WEDGE15 3 x 3, PYRAMID5 2 x 2 x 2 points), and with reducedIntegration=True
-#           the reduced rule (HEX20 2 x 2 x 2 as C3D20R, WEDGE6 1 x 2, WEDGE15 3 x 2): the number of points, the
-#           zero-energy modes of the stiffness of a single affine element and of a block of 2 x 2 x 2 cells, the
-#           reduced rule against the same rule chosen by numberOfIntegrationPoints, and the refusal of reducedIntegration
-#           for HEX8 and PYRAMID5, which have no reduced rule, and together with numberOfIntegrationPoints. The result is
-#           the number of failed checks plus the first bending eigenfrequency of a clamped block of HEX20 with the
-#           reduced rule.
+# Details:  The integration rules of ObjectSolidElement: the default rule of each type (HEX20 the reduced rule
+#           2 x 2 x 2 as C3D20R, the full rule of the others: HEX8 2 x 2 x 2, WEDGE6 3 x 2, WEDGE15 3 x 3, PYRAMID5
+#           2 x 2 x 2 points), the full rule of every type with enforceFullIntegration=True (HEX20 3 x 3 x 3), and the
+#           reduced rules by numberOfIntegrationPoints (HEX20 8, WEDGE6 2, WEDGE15 6): the number of points, the
+#           zero-energy modes of the stiffness of a single affine element, of a row of HEX20 and of blocks of 2 x 2 x 2
+#           cells, the default rule of HEX20 against numberOfIntegrationPoints=8, and the refusal of
+#           enforceFullIntegration together with numberOfIntegrationPoints. The result is the number of failed checks
+#           plus the first bending eigenfrequency of a clamped block of HEX20 with its default rule.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-09
@@ -44,7 +44,8 @@ naturalNodes = {'Hex8': hexCorners,
                 'Wedge6': wedgeCorners,
                 'Wedge15': wedgeCorners + [0.5*(wedgeCorners[a] + wedgeCorners[b]) for (a, b) in wedgeEdges],
                 'Pyramid5': hexCorners[:4] + [np.array([0., 0., 1.])]}
-defaultPoints = {'Hex8': 8, 'Hex20': 27, 'Wedge6': 6, 'Wedge15': 9, 'Pyramid5': 8}
+defaultPoints = {'Hex8': 8, 'Hex20': 8, 'Wedge6': 6, 'Wedge15': 9, 'Pyramid5': 8}
+fullPoints = {'Hex8': 8, 'Hex20': 27, 'Wedge6': 6, 'Wedge15': 9, 'Pyramid5': 8}
 reducedPoints = {'Hex20': 8, 'Wedge6': 2, 'Wedge15': 6}
 #the zero-energy modes of a single element with the reduced rule: the six rigid body modes and the spurious modes
 reducedZeroModes = {'Hex20': 6 + 6, 'Wedge6': 6 + 1, 'Wedge15': 6 + 3}
@@ -79,24 +80,35 @@ def ZeroModes(K):
     eigenvalues = np.linalg.eigvalsh(K)
     return int(np.sum(np.abs(eigenvalues) < 1e-9*np.max(np.abs(eigenvalues))))
 
+def BlockZeroModes(elementType, divisions, **parameters):
+    """the zero-energy modes of a block of CreateBlockMesh"""
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    BlockMesh(mbs, elementType, divisions, [1, 0.8, 0.6], **parameters)
+    return ZeroModes(Stiffness(mbs)[1])
+
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#the number of points and the zero-energy modes of a single affine element: the default rule of every type has only
-#the six rigid body modes; the reduced rule has spurious modes as a single element, none in a block of 2 x 2 x 2 cells
+#the number of points and the zero-energy modes of a single affine element: the full rule of every type has only the
+#six rigid body modes; the reduced rule has spurious modes as a single element, none in a block of 2 x 2 x 2 cells
 modeShapes = [] #the systems with a spurious mode, drawn when run alone
 for elementType in naturalNodes:
-    for reduced in ([False, True] if elementType in reducedPoints else [False]):
+    rules = [('default', {}, defaultPoints[elementType]),
+             ('enforceFullIntegration', {'enforceFullIntegration': True}, fullPoints[elementType])]
+    if elementType in reducedPoints:
+        rules += [('reduced', {'numberOfIntegrationPoints': reducedPoints[elementType]}, reducedPoints[elementType])]
+    for (ruleName, parameters, expectedPoints) in rules:
         SC = exu.SystemContainer()
         mbs = SC.AddSystem()
-        oElement = SingleElement(mbs, elementType, reducedIntegration=reduced)
+        oElement = SingleElement(mbs, elementType, **parameters)
         (M, K) = Stiffness(mbs)
         nPoints = mbs.GetObjectOutputIntegrationPoints(oElement, exu.OutputVariableType.StressLocal).shape[0]
-        expectedPoints = reducedPoints[elementType] if reduced else defaultPoints[elementType]
-        Check(nPoints == expectedPoints, elementType + ', reducedIntegration=' + str(reduced) + ': ' + str(nPoints) + ' points')
+        Check(nPoints == expectedPoints, elementType + ', ' + ruleName + ': ' + str(nPoints) + ' points')
         zeroModes = ZeroModes(K)
+        reduced = elementType in reducedPoints and nPoints == reducedPoints[elementType]
         expectedModes = reducedZeroModes[elementType] if reduced else 6
-        exu.Print(elementType + ', reducedIntegration=' + str(reduced) + ':', nPoints, 'points,', zeroModes, 'zero-energy modes of a single element')
-        Check(zeroModes == expectedModes, elementType + ', reducedIntegration=' + str(reduced) + ': ' + str(zeroModes) + ' zero-energy modes')
-        if reduced: #a spurious mode: a zero-energy mode orthogonal to the rigid body modes
+        exu.Print(elementType + ', ' + ruleName + ':', nPoints, 'points,', zeroModes, 'zero-energy modes of a single element')
+        Check(zeroModes == expectedModes, elementType + ', ' + ruleName + ': ' + str(zeroModes) + ' zero-energy modes')
+        if ruleName == 'reduced': #a spurious mode: a zero-energy mode orthogonal to the rigid body modes
             (eigenvalues, eigenvectors) = np.linalg.eigh(K)
             X = np.array([A @ c for c in naturalNodes[elementType]])
             rigid = np.array([np.concatenate([np.eye(3)[k]]*len(X)) for k in range(3)]
@@ -106,31 +118,35 @@ for elementType in naturalNodes:
             (U, s, V) = np.linalg.svd(zeroSpace - Q @ (Q.T @ zeroSpace))
             modeShapes.append((SC, mbs, U[:, 0]))
 
-            #the reduced rule is the rule of its number of points, to the bit
-            SC2 = exu.SystemContainer()
-            mbs2 = SC2.AddSystem()
-            SingleElement(mbs2, elementType, numberOfIntegrationPoints=reducedPoints[elementType])
-            (M2, K2) = Stiffness(mbs2)
-            Check(np.array_equal(K, K2), elementType + ': reducedIntegration and numberOfIntegrationPoints=' + str(reducedPoints[elementType]))
-
             #a block of 2 x 2 x 2 cells has no spurious mode
-            SC3 = exu.SystemContainer()
-            mbs3 = SC3.AddSystem()
-            BlockMesh(mbs3, elementType, [2, 2, 2], [1, 0.8, 0.6], reducedIntegration=True)
-            (M3, K3) = Stiffness(mbs3)
-            zeroModesBlock = ZeroModes(K3)
-            exu.Print(elementType + ', reducedIntegration=True:', zeroModesBlock, 'zero-energy modes of a block of 2 x 2 x 2 cells')
-            Check(zeroModesBlock == 6, elementType + ', reducedIntegration, a block of 2 x 2 x 2 cells: ' + str(zeroModesBlock) + ' zero-energy modes')
+            zeroModesBlock = BlockZeroModes(elementType, [2, 2, 2], **parameters)
+            exu.Print(elementType + ', reduced rule:', zeroModesBlock, 'zero-energy modes of a block of 2 x 2 x 2 cells')
+            Check(zeroModesBlock == 6, elementType + ', reduced rule, a block of 2 x 2 x 2 cells: ' + str(zeroModesBlock) + ' zero-energy modes')
+
+#the default rule of HEX20 is the rule of 8 points, to the bit
+stiffness = []
+for parameters in [{}, {'numberOfIntegrationPoints': 8}]:
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    SingleElement(mbs, 'Hex20', **parameters)
+    stiffness.append(Stiffness(mbs)[1])
+Check(np.array_equal(stiffness[0], stiffness[1]), 'HEX20: the default rule and numberOfIntegrationPoints=8')
+
+#HEX20 with its default rule: spurious modes in a row of cells (one cell in two directions), none with two cells in
+#two directions; enforceFullIntegration removes them
+zeroModesRow = [BlockZeroModes('Hex20', divisions) for divisions in [[3, 1, 1], [2, 2, 1], [5, 1, 2]]]
+zeroModesRowFull = BlockZeroModes('Hex20', [3, 1, 1], enforceFullIntegration=True)
+exu.Print('HEX20, default rule: zero-energy modes of the blocks of 3 x 1 x 1, 2 x 2 x 1 and 5 x 1 x 2 cells:', zeroModesRow,
+          '; of 3 x 1 x 1 cells with enforceFullIntegration:', zeroModesRowFull)
+Check(zeroModesRow[0] > 6 and zeroModesRow[1:] == [6, 6], 'HEX20, the zero-energy modes of the blocks: ' + str(zeroModesRow))
+Check(zeroModesRowFull == 6, 'HEX20 with enforceFullIntegration, a row of cells: ' + str(zeroModesRowFull) + ' zero-energy modes')
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#refused at Assemble: reducedIntegration for HEX8 and PYRAMID5, which have no reduced rule (their rule of one point
-#would need an hourglass control), and reducedIntegration together with numberOfIntegrationPoints
+#refused at Assemble: enforceFullIntegration together with numberOfIntegrationPoints
 printToConsole = exu.config.printToConsole #the error messages are expected
 exu.config.printToConsole = False
-for (elementType, parameters, expected) in [('Hex8', {'reducedIntegration': True}, 'hourglass'),
-                                            ('Pyramid5', {'reducedIntegration': True}, 'hourglass'),
-                                            ('Hex20', {'reducedIntegration': True, 'numberOfIntegrationPoints': 27}, 'numberOfIntegrationPoints'),
-                                            ('Wedge6', {'reducedIntegration': True, 'numberOfIntegrationPoints': 2}, 'numberOfIntegrationPoints')]:
+for (elementType, parameters) in [('Hex20', {'enforceFullIntegration': True, 'numberOfIntegrationPoints': 27}),
+                                  ('Wedge6', {'enforceFullIntegration': True, 'numberOfIntegrationPoints': 2})]:
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     SingleElement(mbs, elementType, **parameters)
@@ -138,18 +154,17 @@ for (elementType, parameters, expected) in [('Hex8', {'reducedIntegration': True
     try:
         mbs.Assemble()
     except exu.ExudynError as error:
-        refused = 'reducedIntegration' in str(error) and expected in str(error)
+        refused = 'enforceFullIntegration' in str(error) and 'numberOfIntegrationPoints' in str(error)
     Check(refused, elementType + ' with ' + str(parameters) + ' is refused')
 exu.config.printToConsole = printToConsole
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the first bending eigenfrequency of the block [1 x 0.2 x 0.2] clamped at x = 0, linear kinematics, of HEX20 on
-#10 x 2 x 2 cells: with the reduced rule 0.10036, 0.12 percent below the default rule (0.10048 in
-#solidElementHex20Test.py), towards the TET10 reference on 15 x 3 x 3 cells (0.1002); one cell over the height of
-#the block would leave spurious modes of the reduced rule in the mesh
+#10 x 2 x 2 cells: with the default rule (8 points) 0.10036, 0.12 percent below the full rule (0.10048 in
+#solidElementHex20Test.py), towards the TET10 reference on 15 x 3 x 3 cells (0.1002)
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-(positions, nodes) = BlockMesh(mbs, 'Hex20', [10, 2, 2], [1, 0.2, 0.2], reducedIntegration=True)
+(positions, nodes) = BlockMesh(mbs, 'Hex20', [10, 2, 2], [1, 0.2, 0.2])
 settings = exu.SimulationSettings()
 settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 mbs.Assemble()
@@ -158,10 +173,10 @@ free = [mbs.GetNodeODE2Index(node) + k for (p, node) in zip(positions, nodes) if
 L = np.linalg.cholesky(M[np.ix_(free, free)])
 Linv = np.linalg.inv(L)
 eigenvalues = np.linalg.eigvalsh(Linv @ K[np.ix_(free, free)] @ Linv.T)
-fHex20reduced = np.sqrt(eigenvalues[0])/(2*np.pi)
-fHex20 = 0.1004801018923741 #the default rule, solidElementHex20Test.py
-exu.Print('first bending eigenfrequency of HEX20 with the reduced rule:', fHex20reduced, ', with the default rule', fHex20)
-Check(0.99*fHex20 < fHex20reduced < fHex20, 'HEX20 with the reduced rule slightly softer than with the default rule: ' + str(fHex20reduced/fHex20))
+fHex20 = np.sqrt(eigenvalues[0])/(2*np.pi)
+fHex20full = 0.1004801018923741 #the full rule, solidElementHex20Test.py
+exu.Print('first bending eigenfrequency of HEX20 with the default rule:', fHex20, ', with the full rule', fHex20full)
+Check(0.99*fHex20full < fHex20 < fHex20full, 'HEX20 with the default rule slightly softer than with the full rule: ' + str(fHex20/fHex20full))
 
 if not testIsActive: #the first spurious mode of each reduced rule on the single element, scaled for the drawing
     for (SC, mbs, mode) in modeShapes:
@@ -171,6 +186,6 @@ if not testIsActive: #the first spurious mode of each reduced rule on the single
         SC.renderer.Stop()
 
 exu.Print('failed checks:', failed)
-u = failed + fHex20reduced
+u = failed + fHex20
 exu.Print('solution of solidElementReducedIntegrationTest=', u)
 exu.sys['testResult'] = u

@@ -7348,8 +7348,8 @@ definitions.append(ItemDefinition(
     const CMaterial& GetMaterial() const;
     //! the history of the integration points in the data node, of the configuration (#3545); nullptr without data node
     const Real* History(ConfigurationType configuration) const;
-    //! false: the tetrahedra have no reduced rule, numberOfIntegrationPoints chooses
-    bool ReducedIntegration() const { return false; }
+    //! false: the default rule of the tetrahedra is their full rule, numberOfIntegrationPoints chooses another
+    bool EnforceFullIntegration() const { return false; }
     //! what the stressUserFunction of a MaterialSolidUser gets, with the reference positions of the nodes of an element (#3688)
     MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions, const Real* history = nullptr) const;
     //! the stressUserFunction of a MaterialSolidUser, for the parallel computation (#3688)
@@ -7567,8 +7567,8 @@ definitions.append(ItemDefinition(
     const CMaterial& GetMaterial() const;
     //! the history of the integration points: none, a material with a history is refused
     const Real* History(ConfigurationType configuration) const { return nullptr; }
-    //! true: the forces with the reduced rule of the type, if numberOfIntegrationPoints is 0
-    bool ReducedIntegration() const { return parameters.reducedIntegration; }
+    //! true: the forces with the full rule of the type, if numberOfIntegrationPoints is 0
+    bool EnforceFullIntegration() const { return parameters.enforceFullIntegration; }
     //! what the stressUserFunction of a MaterialSolidUser gets, with the reference positions of the nodes of the element
     MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions, const Real* history = nullptr) const;
     //! the stressUserFunction of a MaterialSolidUser, for the parallel computation
@@ -7592,18 +7592,20 @@ definitions.append(ItemDefinition(
 
     The number of `nodeNumbers` gives the element type:
 
-    | type | nodes | Abaqus | points of the forces: the default, full | reduced | other | points of the mass |
-    |---|---|---|---|---|---|---|
-    | Hex8 | 8 | C3D8 | $2 \times 2 \times 2$ | none | $3 \times 3 \times 3$ | $3 \times 3 \times 3$ |
-    | Hex20 | 20 | C3D20 | $3 \times 3 \times 3$ | $2 \times 2 \times 2$ (C3D20R) | | $3 \times 3 \times 3$ |
-    | Wedge6 | 6 | C3D6 | $3 \times 2$ | $1 \times 2$ | | $3 \times 2$ |
-    | Wedge15 | 15 | C3D15 | $3 \times 3$ | $3 \times 2$ | $6 \times 3$ | $6 \times 3$ |
-    | Pyramid5 | 5 | C3D5 | $2 \times 2 \times 2$ | none | $3 \times 3 \times 3$ | $3 \times 3 \times 3$ |
+    | type | nodes | Abaqus | points of the forces: the default | full | reduced | other | points of the mass |
+    |---|---|---|---|---|---|---|---|
+    | Hex8 | 8 | C3D8 | the full rule | $2 \times 2 \times 2$ | none | $3 \times 3 \times 3$ | $3 \times 3 \times 3$ |
+    | Hex20 | 20 | C3D20R, C3D20 | the reduced rule (C3D20R) | $3 \times 3 \times 3$ | $2 \times 2 \times 2$ | | $3 \times 3 \times 3$ |
+    | Wedge6 | 6 | C3D6 | the full rule | $3 \times 2$ | $1 \times 2$ | | $3 \times 2$ |
+    | Wedge15 | 15 | C3D15 | the full rule | $3 \times 3$ | $3 \times 2$ | $6 \times 3$ | $6 \times 3$ |
+    | Pyramid5 | 5 | C3D5 | the full rule | $2 \times 2 \times 2$ | none | $3 \times 3 \times 3$ | $3 \times 3 \times 3$ |
 
     The points of the wedges are those of the triangle times the Gauss points along $\zeta$, those of the pyramid the
-    Gauss points of the hexahedron it is collapsed from. The default rule of each type has no zero-energy modes
-    besides the rigid body modes, also as a single element. `reducedIntegration` chooses the reduced rule, and
-    `numberOfIntegrationPoints` any rule of the type by its number of points; the two together are refused.
+    Gauss points of the hexahedron it is collapsed from. The default rule of Hex20 is its reduced rule, as C3D20R:
+    without locking and more accurate in bending than the full rule; the default of the other types is their full
+    rule, which has no zero-energy modes besides the rigid body modes, also as a single element.
+    `enforceFullIntegration` chooses the full rule of every type, and `numberOfIntegrationPoints` any rule of the type
+    by its number of points; the two together are refused.
 
     The hexahedra in the node order of Abaqus: the corners 0, 1, 2, 3 of one face, counterclockwise about the outward
     normal of the opposite face, then the corners 4, 5, 6, 7 of the opposite face, node $k+4$ opposite node $k$; Hex20
@@ -7673,10 +7675,12 @@ definitions.append(ItemDefinition(
     - The trilinear hexahedron locks in bending with full integration: a thin structure in bending needs several
       elements over its thickness, as in other codes with C3D8.
     - Hex8 and Pyramid5 have no reduced rule: their rule of one point would need an hourglass control, which the
-      element does not have; `reducedIntegration` is refused for them.
+      element does not have.
     - The reduced rules have zero-energy modes besides the rigid body modes as a single element: six of Hex20, one of
-      Wedge6, three of Wedge15; a block of two cells in each direction (a cell of two wedges) has none, a block of
-      Hex20 with one cell over its height keeps them. Wedge6 with the reduced rule is softer in bending than with the default rule, which locks as Hex8.
+      Wedge6, three of Wedge15. Hex20 with its default rule keeps three to five of them in a row of elements, one
+      element in two of the directions, and none in a mesh of at least two elements in two directions; a single
+      Hex20 or a row of them needs `enforceFullIntegration`. Wedge6 with the reduced rule (`numberOfIntegrationPoints`
+      = 2) is softer in bending than with the full rule, which locks as Hex8.
     - A material with a history - `LawPlasticityJ2`, `LawViscoelasticMaxwell`, a `MaterialSolidUser` with
       numberOfHistoryVariables - is available for the tetrahedra (`ObjectSolidTetrahedron`, `ObjectSolidFEM`) only.
     - The heat equation is available for the tetrahedra only; a pressure on the faces of the nodes is
@@ -7738,11 +7742,11 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
             pythonName='numberOfIntegrationPoints',
             defaultValue=0,
-            description=r'the points of the integration of the forces: 0 the rule of reducedIntegration; or one of the numbers of the type: 8 ($2 \times 2 \times 2$) or 27 ($3 \times 3 \times 3$) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15'),
+            description=r'the points of the integration of the forces: 0 the default rule of the type, or its full rule with enforceFullIntegration; or one of the numbers of the type: 8 ($2 \times 2 \times 2$) or 27 ($3 \times 3 \times 3$) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
-            pythonName='reducedIntegration',
+            pythonName='enforceFullIntegration',
             defaultValue=False,
-            description=r'False: the forces with the default rule of the type, the full one; True: with its reduced rule, $2 \times 2 \times 2$ points of Hex20 (C3D20R), $1 \times 2$ of Wedge6, $3 \times 2$ of Wedge15 - refused for Hex8 and Pyramid5, which have none, and together with a numberOfIntegrationPoints other than 0'),
+            description=r'False: the forces with the default rule of the type, the reduced rule $2 \times 2 \times 2$ of Hex20 (C3D20R) and the full rule of the other types; True: with the full rule of every type, $3 \times 3 \times 3$ points of Hex20 (C3D20) - refused together with a numberOfIntegrationPoints other than 0'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='lumpedMass',
             defaultValue=False,

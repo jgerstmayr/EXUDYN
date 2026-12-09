@@ -180,17 +180,13 @@ namespace Solids
 		return rules[TypeIndex(nNodes)];
 	}
 
-	//! the number of integration points of the forces: the parameter if not 0, else with reducedIntegration the reduced
-	//! rule of the type (reducedPoints of its table, raising for a type without one), else the default, the full rule
-	//! (defaultPoints)
-	inline Index NumberOfPoints(Index nNodes, Index numberOfIntegrationPoints, bool reducedIntegration = false)
+	//! the number of integration points of the forces: the parameter if not 0, else with enforceFullIntegration the full
+	//! rule of the type (fullPoints of its table), else its default rule (defaultPoints)
+	inline Index NumberOfPoints(Index nNodes, Index numberOfIntegrationPoints, bool enforceFullIntegration = false)
 	{
 		if (numberOfIntegrationPoints != 0) { return numberOfIntegrationPoints; }
 		const SolidElementInfo& info = ElementInfo(nNodes);
-		if (!reducedIntegration) { return info.defaultPoints; }
-		CHECKandTHROW(info.reducedPoints != 0, ("solid elements: " + STDstring(info.name)
-			+ " has no reduced integration rule; its rule of one point would need an hourglass control").c_str(), ExudynNotImplementedError);
-		return info.reducedPoints;
+		return enforceFullIntegration ? info.fullPoints : info.defaultPoints;
 	}
 }
 

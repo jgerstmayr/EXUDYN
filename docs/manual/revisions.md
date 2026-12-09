@@ -639,9 +639,10 @@ The development versions after 1.14.6, which lead to 1.15.
   surface pressure on the nodes is `LoadSurfacePressure` on a `MarkerNodesSurface` ([solidElementHex8Test.py](../../python/TestModels/solidElementHex8Test.py),
   [solidElementHex20Test.py](../../python/TestModels/solidElementHex20Test.py),
   [solidElementWedgeTest.py](../../python/TestModels/solidElementWedgeTest.py),
-  [solidElementPyramidTest.py](../../python/TestModels/solidElementPyramidTest.py)). The default rule of every type is
-  the full one, without spurious zero-energy modes; `reducedIntegration` chooses the reduced rule of Hex20 (C3D20R),
-  Wedge6 and Wedge15 (#3973,
+  [solidElementPyramidTest.py](../../python/TestModels/solidElementPyramidTest.py)). The default rule of Hex20 is its
+  reduced rule of 2 x 2 x 2 points (C3D20R), that of the other types their full rule, without spurious zero-energy
+  modes; `enforceFullIntegration` chooses the full rule of every type, `numberOfIntegrationPoints` any rule of the type,
+  e.g. the reduced rules of Wedge6 and Wedge15 (#3973, #3982,
   [solidElementReducedIntegrationTest.py](../../python/TestModels/solidElementReducedIntegrationTest.py)). Every
   output of the element works for every type, at the nodes, at the apex of the pyramid and at the integration points,
   and `exudyn.cUtilities.SolidMeshNodalOutputs` takes meshes of each of the seven types (#3975,

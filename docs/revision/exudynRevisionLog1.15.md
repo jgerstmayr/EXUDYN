@@ -4096,6 +4096,44 @@ Done:
   NGsolve mesh of two materials: stress modes, kernel matrices against NGsolve matrices, the wrappers, refusals.
   Result 3.763503655505989 (sum of 4 free-free frequencies in kHz of the native backend + failed checks).
 
+### RG15.8.12 — enforceFullIntegration instead of reducedIntegration (2026-12-09, #3982)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `ObjectSolidElement.reducedIntegration` (#3973, never released) removed without
+  deprecation, `enforceFullIntegration` (default False) added. `SolidElementInfo` has `defaultPoints` (the rule for
+  numberOfIntegrationPoints = 0) and `fullPoints` (the full rule) instead of `defaultPoints`/`reducedPoints`;
+  `Solids::NumberOfPoints(nNodes, numberOfIntegrationPoints, enforceFullIntegration)`; the check refuses the flag
+  together with numberOfIntegrationPoints (the refusal of the flag for Hex8 and Pyramid5 is gone: their full rule is
+  their only one). `ObjectSolidTetrahedron` answers `EnforceFullIntegration() = false`, its default is its full rule.
+- The defaults, verified by the zero eigenvalues of the stiffness (six are the rigid body modes) of a single affine
+  element and of affine and distorted blocks of `CreateBlockMesh`:
+
+  | rule | one element | one cell | a row of 2, 3, 4 cells | 2x2x1, 3x3x1, 5x1x2, 2x2x2, 10x2x2 cells |
+  |---|---|---|---|---|
+  | Hex20 8 points | 12 | 12 | 9; 8 to 10; 10 to 11 | 6 |
+  | Wedge6 2 points | 7 | 6 (two wedges) | 6 | 6 |
+  | Wedge15 6 points | 9 | 7 affine, 6 distorted | 6 | 6 |
+  | every full rule | 6 | 6 | 6 | 6 |
+
+  Hex20: default 2x2x2 (C3D20R) as proposed - its spurious modes stay in a single element and in a row of elements
+  (one cell in two directions), none with two cells in two directions; documented as a limitation, such a model takes
+  enforceFullIntegration. Wedge6: the 1x2 rule has one spurious mode as a single element, so its default stays the
+  full 3x2 rule (the brief's criterion; in every mesh of two or more wedges it has none). Wedge15: 3 spurious modes as
+  a single element and one in a cell of two affine wedges, so the full 9-point rule. Hex8, Pyramid5: the full rule.
+  Effective change of the defaults: Hex20 only (27 -> 8 points); also for `SolidMeshNodalOutputs` of Hex20, which uses
+  the default rule of the type.
+- Tests: solidElementReducedIntegrationTest.py rewritten (default, full and reduced rule per type, the zero-energy
+  modes, Hex20 default = 8 points to the bit, a row of Hex20 with spurious modes and without them by
+  enforceFullIntegration, the refusal with numberOfIntegrationPoints); result unchanged (0.10035560482774643, the bending
+  eigenfrequency of Hex20 with 8 points, now the default). solidElementHex20Test.py: the bending eigenfrequency with
+  enforceFullIntegration=True as its result (unchanged 0.1004801018923741), the default rule checked softer and within
+  0.2 percent of Tet10, one Jacobian case with enforceFullIntegration instead of 8 points. solidElementWedgeTest.py:
+  reducedIntegration=True -> numberOfIntegrationPoints=2, results to the bit. parameterConversionReference.txt
+  re-recorded (the parameter renamed).
+- Gates in venvP311: build ok; regenerate clean after the commit; runTestSuite --parallel: 547 of 550 ok, the three
+  of SerialTests() (Hex20, Wedge, ReducedIntegration) off by 2e-13 to 4e-12 in parallel as known; the serial run gives the same three
+  (the numpy 2.4.6 / OpenBLAS 0.3.31 of venvP311 against 2.5.5 / 0.3.34 of the reference environments, which
+  reproduce the references exactly); checkAll: only the known solver.py __all__ order; pytest not installed in venvP311.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

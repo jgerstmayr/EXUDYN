@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-09  07:32:04 (last modified)
+* @date         2026-12-09  16:03:14 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -30,8 +30,8 @@ class CObjectSolidElementParameters // AUTO:
 public: // AUTO:
     ArrayIndex nodeNumbers;                       //!< AUTO: the NodePoint node numbers in the node order of Abaqus; their number gives the element type: 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5)
     Index materialNumber;                         //!< AUTO: the material item, with a solid law and without a history; its density, solid law and damping are used
-    Index numberOfIntegrationPoints;              //!< AUTO: must be >= 0; the points of the integration of the forces: 0 the rule of reducedIntegration; or one of the numbers of the type: 8 (\f$2 \times 2 \times 2\f$) or 27 (\f$3 \times 3 \times 3\f$) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15
-    bool reducedIntegration;                      //!< AUTO: False: the forces with the default rule of the type, the full one; True: with its reduced rule, \f$2 \times 2 \times 2\f$ points of Hex20 (C3D20R), \f$1 \times 2\f$ of Wedge6, \f$3 \times 2\f$ of Wedge15 - refused for Hex8 and Pyramid5, which have none, and together with a numberOfIntegrationPoints other than 0
+    Index numberOfIntegrationPoints;              //!< AUTO: must be >= 0; the points of the integration of the forces: 0 the default rule of the type, or its full rule with enforceFullIntegration; or one of the numbers of the type: 8 (\f$2 \times 2 \times 2\f$) or 27 (\f$3 \times 3 \times 3\f$) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15
+    bool enforceFullIntegration;                  //!< AUTO: False: the forces with the default rule of the type, the reduced rule \f$2 \times 2 \times 2\f$ of Hex20 (C3D20R) and the full rule of the other types; True: with the full rule of every type, \f$3 \times 3 \times 3\f$ points of Hex20 (C3D20) - refused together with a numberOfIntegrationPoints other than 0
     bool lumpedMass;                              //!< AUTO: True: a diagonal mass matrix, the diagonal of the consistent one scaled to the mass of the element, for explicit integration; False: the consistent mass matrix
     bool linearKinematics;                        //!< AUTO: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear element
     bool meanDilatation;                          //!< AUTO: True: the volumetric energy of the material is taken with the mean dilatation of the element, its current volume divided by its reference volume, instead of the determinant of the deformation gradient at each point - for nearly incompressible materials, where the elements lock otherwise; needs MaterialSolidMooneyRivlin, whose energy has an isochoric and a volumetric part, and no nodal temperature; not used with linearKinematics
@@ -45,7 +45,7 @@ public: // AUTO:
         nodeNumbers = ArrayIndex();
         materialNumber = EXUstd::InvalidIndex;
         numberOfIntegrationPoints = 0;
-        reducedIntegration = false;
+        enforceFullIntegration = false;
         lumpedMass = false;
         linearKinematics = false;
         meanDilatation = false;
@@ -97,8 +97,8 @@ public: // AUTO:
     const CMaterial& GetMaterial() const;
     //! the history of the integration points: none, a material with a history is refused
     const Real* History(ConfigurationType configuration) const { return nullptr; }
-    //! true: the forces with the reduced rule of the type, if numberOfIntegrationPoints is 0
-    bool ReducedIntegration() const { return parameters.reducedIntegration; }
+    //! true: the forces with the full rule of the type, if numberOfIntegrationPoints is 0
+    bool EnforceFullIntegration() const { return parameters.enforceFullIntegration; }
     //! what the stressUserFunction of a MaterialSolidUser gets, with the reference positions of the nodes of the element
     MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions, const Real* history = nullptr) const;
     //! the stressUserFunction of a MaterialSolidUser, for the parallel computation

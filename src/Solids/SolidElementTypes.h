@@ -52,8 +52,8 @@ namespace Solids
 		//! the element nodes of the faces S1, S2, ... of Abaqus: the corners ordered so that the normal by the right-hand
 		//! rule points out of a positively oriented element, then the mid nodes of the face edges 0-1, 1-2, ...
 		Index faces[typeMaxFaces][typeMaxFaceNodes];
-		Index defaultPoints;							//!< the integration points of the forces for numberOfIntegrationPoints = 0, the full rule
-		Index reducedPoints;							//!< the integration points of the forces of reducedIntegration; 0: the type has no reduced rule
+		Index defaultPoints;							//!< the integration points of the forces for numberOfIntegrationPoints = 0: the reduced rule where it has no spurious zero-energy modes, else the full rule
+		Index fullPoints;								//!< the integration points of the forces of the full rule, for enforceFullIntegration
 		Index massPoints;								//!< the integration points of the mass and of the distributed loads
 		Index numberOfPointCounts;
 		Index pointCounts[typeMaxPointCounts];			//!< the allowed numberOfIntegrationPoints besides 0
@@ -65,53 +65,53 @@ namespace Solids
 	inline constexpr SolidElementInfo tet4Info = { SolidElementType::Tet4, "Tet4", "C3D4", 4, 4, { 0, 1, 2, 3 },
 		{ {0., 0., 0.}, {1., 0., 0.}, {0., 1., 0.}, {0., 0., 1.} },
 		4, { 3, 3, 3, 3 }, { {0, 2, 1}, {0, 1, 3}, {1, 2, 3}, {0, 3, 2} },
-		1, 0, 4, 3, { 1, 4, 5 }, true, true };
+		1, 1, 4, 3, { 1, 4, 5 }, true, true };
 
 	//! TET10, Abaqus C3D10: the corners of TET4, then the mid nodes of the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3
 	inline constexpr SolidElementInfo tet10Info = { SolidElementType::Tet10, "Tet10", "C3D10", 10, 4, { 0, 1, 2, 3 },
 		{ {0., 0., 0.}, {1., 0., 0.}, {0., 1., 0.}, {0., 0., 1.},
 		  {0.5, 0., 0.}, {0.5, 0.5, 0.}, {0., 0.5, 0.}, {0., 0., 0.5}, {0.5, 0., 0.5}, {0., 0.5, 0.5} },
 		4, { 6, 6, 6, 6 }, { {0, 2, 1, 6, 5, 4}, {0, 1, 3, 4, 8, 7}, {1, 2, 3, 5, 9, 8}, {0, 3, 2, 7, 9, 6} },
-		4, 0, 14, 3, { 1, 4, 5 }, true, true };
+		4, 4, 14, 3, { 1, 4, 5 }, true, true };
 
 	//! HEX8, Abaqus C3D8: trilinear on [-1, 1]^3; the corners of the face zeta = -1 counterclockwise about the zeta-axis,
 	//! then those of zeta = 1; the faces S1 (zeta = -1), S2 (zeta = 1), S3 (eta = -1), S4 (xi = 1), S5 (eta = 1), S6 (xi = -1);
-	//! 8 points (default) or 27; no reduced rule: its one point would need an hourglass control (#3973)
+	//! 8 points (default, the full rule) or 27; no reduced rule: its one point would need an hourglass control (#3973)
 	inline constexpr SolidElementInfo hex8Info = { SolidElementType::Hex8, "Hex8", "C3D8", 8, 8, { 0, 1, 3, 4 },
 		{ {-1., -1., -1.}, {1., -1., -1.}, {1., 1., -1.}, {-1., 1., -1.}, {-1., -1., 1.}, {1., -1., 1.}, {1., 1., 1.}, {-1., 1., 1.} },
 		6, { 4, 4, 4, 4, 4, 4 }, { {0, 3, 2, 1}, {4, 5, 6, 7}, {0, 1, 5, 4}, {1, 2, 6, 5}, {2, 3, 7, 6}, {3, 0, 4, 7} },
-		8, 0, 27, 2, { 8, 27 }, false, false };
+		8, 8, 27, 2, { 8, 27 }, false, false };
 
 	//! HEX20, Abaqus C3D20: serendipity on [-1, 1]^3; the corners of HEX8, then the mid nodes of the edges 0-1, 1-2, 2-3,
-	//! 3-0, 4-5, 5-6, 6-7, 7-4, 0-4, 1-5, 2-6, 3-7; the faces of HEX8 with their mid nodes; 27 points (default) or 8, the
-	//! reduced rule of C3D20R
+	//! 3-0, 4-5, 5-6, 6-7, 7-4, 0-4, 1-5, 2-6, 3-7; the faces of HEX8 with their mid nodes; 8 points (default, the
+	//! reduced rule of C3D20R) or 27 (the full rule) (#3982)
 	inline constexpr SolidElementInfo hex20Info = { SolidElementType::Hex20, "Hex20", "C3D20", 20, 8, { 0, 1, 3, 4 },
 		{ {-1., -1., -1.}, {1., -1., -1.}, {1., 1., -1.}, {-1., 1., -1.}, {-1., -1., 1.}, {1., -1., 1.}, {1., 1., 1.}, {-1., 1., 1.},
 		  {0., -1., -1.}, {1., 0., -1.}, {0., 1., -1.}, {-1., 0., -1.}, {0., -1., 1.}, {1., 0., 1.}, {0., 1., 1.}, {-1., 0., 1.},
 		  {-1., -1., 0.}, {1., -1., 0.}, {1., 1., 0.}, {-1., 1., 0.} },
 		6, { 8, 8, 8, 8, 8, 8 }, { {0, 3, 2, 1, 11, 10, 9, 8}, {4, 5, 6, 7, 12, 13, 14, 15}, {0, 1, 5, 4, 8, 17, 12, 16},
 		  {1, 2, 6, 5, 9, 18, 13, 17}, {2, 3, 7, 6, 10, 19, 14, 18}, {3, 0, 4, 7, 11, 16, 15, 19} },
-		27, 8, 27, 2, { 8, 27 }, false, false };
+		8, 27, 27, 2, { 8, 27 }, false, false };
 
 	//! WEDGE6, Abaqus C3D6: the triangle (L1, L2) = (xi, eta) times zeta in [-1, 1]; the corners of the triangle zeta = -1
 	//! counterclockwise about the zeta-axis, then those of zeta = 1; the faces S1 (zeta = -1), S2 (zeta = 1), S3 (eta = 0),
-	//! S4 (xi + eta = 1), S5 (xi = 0); 6 points (3 of the triangle times 2, default, also the mass) or 2 (1 times 2, the
-	//! reduced rule)
+	//! S4 (xi + eta = 1), S5 (xi = 0); 6 points (3 of the triangle times 2, default, the full rule, also the mass) or 2
+	//! (1 times 2, the reduced rule, with a spurious zero-energy mode of a single element, #3982)
 	inline constexpr SolidElementInfo wedge6Info = { SolidElementType::Wedge6, "Wedge6", "C3D6", 6, 6, { 0, 1, 2, 3 },
 		{ {0., 0., -1.}, {1., 0., -1.}, {0., 1., -1.}, {0., 0., 1.}, {1., 0., 1.}, {0., 1., 1.} },
 		5, { 3, 3, 4, 4, 4 }, { {0, 2, 1}, {3, 4, 5}, {0, 1, 4, 3}, {1, 2, 5, 4}, {2, 0, 3, 5} },
-		6, 2, 6, 2, { 2, 6 }, false, false };
+		6, 6, 6, 2, { 2, 6 }, false, false };
 
 	//! WEDGE15, Abaqus C3D15: the corners of WEDGE6, then the mid nodes of the edges 0-1, 1-2, 2-0, 3-4, 4-5, 5-3, 0-3, 1-4,
-	//! 2-5; the faces of WEDGE6 with their mid nodes; 9 points (3 of the triangle times 3, default), 18 (6 times 3, also
-	//! the mass) or 6 (3 times 2, the reduced rule)
+	//! 2-5; the faces of WEDGE6 with their mid nodes; 9 points (3 of the triangle times 3, default, the full rule), 18
+	//! (6 times 3, also the mass) or 6 (3 times 2, the reduced rule, with spurious zero-energy modes of a single element, #3982)
 	inline constexpr SolidElementInfo wedge15Info = { SolidElementType::Wedge15, "Wedge15", "C3D15", 15, 6, { 0, 1, 2, 3 },
 		{ {0., 0., -1.}, {1., 0., -1.}, {0., 1., -1.}, {0., 0., 1.}, {1., 0., 1.}, {0., 1., 1.},
 		  {0.5, 0., -1.}, {0.5, 0.5, -1.}, {0., 0.5, -1.}, {0.5, 0., 1.}, {0.5, 0.5, 1.}, {0., 0.5, 1.},
 		  {0., 0., 0.}, {1., 0., 0.}, {0., 1., 0.} },
 		5, { 6, 6, 8, 8, 8 }, { {0, 2, 1, 8, 7, 6}, {3, 4, 5, 9, 10, 11}, {0, 1, 4, 3, 6, 13, 9, 12}, {1, 2, 5, 4, 7, 14, 10, 13},
 		  {2, 0, 3, 5, 8, 12, 11, 14} },
-		9, 6, 18, 3, { 6, 9, 18 }, false, false };
+		9, 9, 18, 3, { 6, 9, 18 }, false, false };
 
 	//! PYRAMID5, Abaqus C3D5: the hexahedron on [-1, 1]^3 with its face zeta = 1 collapsed into the apex; the corners of
 	//! the base zeta = -1 counterclockwise about the zeta-axis, then the apex (0, 0, 1); the faces S1 (the base), S2 to S5
@@ -120,7 +120,7 @@ namespace Solids
 	inline constexpr SolidElementInfo pyramid5Info = { SolidElementType::Pyramid5, "Pyramid5", "C3D5", 5, 5, { 0, 1, 3, 4 },
 		{ {-1., -1., -1.}, {1., -1., -1.}, {1., 1., -1.}, {-1., 1., -1.}, {0., 0., 1.} },
 		5, { 4, 3, 3, 3, 3 }, { {0, 3, 2, 1}, {0, 1, 4}, {1, 2, 4}, {2, 3, 4}, {3, 0, 4} },
-		8, 0, 27, 2, { 8, 27 }, false, false };
+		8, 8, 27, 2, { 8, 27 }, false, false };
 
 	//! the types built, in the order of their index in the tables of the shape functions and rules
 	inline constexpr const SolidElementInfo* builtTypes[] = { &tet4Info, &tet10Info, &hex8Info, &hex20Info, &wedge6Info, &wedge15Info, &pyramid5Info };

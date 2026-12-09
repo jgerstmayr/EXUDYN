@@ -3008,19 +3008,13 @@ bool MainObjectSolidElement::CheckPreAssembleConsistency(const MainSystem& mainS
 		return false;
 	}
 	if (!CheckSolidIntegrationPoints("ObjectSolidElement", nNodes, p.numberOfIntegrationPoints, errorString)) { return false; }
-	if (p.reducedIntegration && p.numberOfIntegrationPoints != 0)
+	if (p.enforceFullIntegration && p.numberOfIntegrationPoints != 0)
 	{
-		errorString = "ObjectSolidElement: reducedIntegration=True chooses the reduced rule of the type, so numberOfIntegrationPoints must be 0, but received "
+		errorString = "ObjectSolidElement: enforceFullIntegration=True chooses the full rule of the type, so numberOfIntegrationPoints must be 0, but received "
 			+ EXUstd::ToString(p.numberOfIntegrationPoints);
 		return false;
 	}
-	if (p.reducedIntegration && info.reducedPoints == 0) //Hex8 and Pyramid5 (#3973)
-	{
-		errorString = "ObjectSolidElement: reducedIntegration=True is not available for " + STDstring(info.name)
-			+ ": its rule of one point would need an hourglass control, which the element does not have; use the default rule";
-		return false;
-	}
-	const Index nPointsUsed = Solids::NumberOfPoints(nNodes, p.numberOfIntegrationPoints, p.reducedIntegration);
+	const Index nPointsUsed = Solids::NumberOfPoints(nNodes, p.numberOfIntegrationPoints, p.enforceFullIntegration);
 	const Index nInitialStress = p.initialStress.NumberOfItems();
 	if (nInitialStress != 0 && nInitialStress != 6 * nPointsUsed)
 	{

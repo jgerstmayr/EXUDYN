@@ -8,7 +8,7 @@ tetrahedra; the sub-steps are in the plan.
 | part | state | plan |
 |---|---|---|
 | section 2, the folder `src/Solids/` and the table of the element types | the folder and the table of Tet4 and Tet10 built 2026-12-08 (#3955); the sizes of 20 nodes and 27 points and the checks per type built 2026-12-08 | RG15.8.1, RG15.8.2 done |
-| section 3, the elements | Hex8 as `ObjectSolidElement` built 2026-12-08, the single element shared with the tetrahedron in `src/Solids/SolidSingleElement.h`; Hex20, Wedge6, Wedge15 and Pyramid5 built 2026-12-09; `reducedIntegration`, the full rule the default of every type, built 2026-12-09 | RG15.8.3 to RG15.8.6, RG15.8.11 done |
+| section 3, the elements | Hex8 as `ObjectSolidElement` built 2026-12-08, the single element shared with the tetrahedron in `src/Solids/SolidSingleElement.h`; Hex20, Wedge6, Wedge15 and Pyramid5 built 2026-12-09; the default rules and `enforceFullIntegration` built 2026-12-09 | RG15.8.3 to RG15.8.6, RG15.8.11, RG15.8.12 done |
 | section 4, what stays with the tetrahedra | built 2026-12-09: the history refused at `Assemble` naming the type, `StrainPlasticLocal` refused also at the integration points, every output tested per type and rule, `SolidMeshNodalOutputs` per type | RG15.8.7 done |
 | section 5, the `FEMmodel` functions and mixed meshes | decision 1 taken 2026-12-08: `ObjectSolidElement` | RG15.8.8, RG15.8.9, RG15.8.10 |
 
@@ -58,19 +58,31 @@ measured (RG15.8.2) on a Tet10 mesh, whose results stay the same to the bit.
 
 ## 3. The elements (node order of Abaqus)
 
-| type | natural coordinates | force rule (default, full; reduced; others) | mass rule | faces |
+| type | natural coordinates | force rule (full; reduced; others) | mass rule | faces |
 |---|---|---|---|---|
-| Hex8 (C3D8) | [-1, 1]^3, trilinear | 2x2x2 (8); none; 3x3x3 | 3x3x3 | 6 Quad4, 2x2 |
-| Hex20 (C3D20) | serendipity | 3x3x3 (27); 2x2x2 as C3D20R | 3x3x3 | 6 Quad8, 3x3 |
-| Wedge6 (C3D6) | (L1, L2) x [-1, 1] | 3 x 2; 1 triangle point x 2 | 3 x 2 | 2 Tri3, 3 Quad4 |
-| Wedge15 (C3D15) | (L1, L2) x [-1, 1], quadratic | 3 x 3; 3 x 2; 6 x 3 | 6 x 3 | 2 Tri6, 3 Quad8 |
-| Pyramid5 (C3D5) | the hexahedron collapsed to the apex (Duffy): N_i = (1 + a_i a)(1 + b_i b)(1 - c)/8 for the base, N_4 = (1 + c)/2; linear on the triangles, conforming with Tet4 and Hex8 | 2x2x2 Gauss in (a, b, c); none; 3x3x3 | 3x3x3 | Quad4 base, 4 Tri3 |
+| Hex8 (C3D8) | [-1, 1]^3, trilinear | 2x2x2 (8), the default; none; 3x3x3 | 3x3x3 | 6 Quad4, 2x2 |
+| Hex20 (C3D20) | serendipity | 3x3x3 (27); 2x2x2 as C3D20R, the default | 3x3x3 | 6 Quad8, 3x3 |
+| Wedge6 (C3D6) | (L1, L2) x [-1, 1] | 3 x 2, the default; 1 triangle point x 2 | 3 x 2 | 2 Tri3, 3 Quad4 |
+| Wedge15 (C3D15) | (L1, L2) x [-1, 1], quadratic | 3 x 3, the default; 3 x 2; 6 x 3 | 6 x 3 | 2 Tri6, 3 Quad8 |
+| Pyramid5 (C3D5) | the hexahedron collapsed to the apex (Duffy): N_i = (1 + a_i a)(1 + b_i b)(1 - c)/8 for the base, N_4 = (1 + c)/2; linear on the triangles, conforming with Tet4 and Hex8 | 2x2x2 Gauss in (a, b, c), the default; none; 3x3x3 | 3x3x3 | Quad4 base, 4 Tri3 |
 
-`reducedIntegration` (decided 2026-12-09, #3973): the default rule of every type is the full one, without spurious
-zero-energy modes of a single element; the flag chooses the reduced rule, `numberOfIntegrationPoints` (0: from the
-flag) any rule of the type, and the two together are refused at `Assemble`. Hex8 and Pyramid5 have no reduced rule -
-one point would need an hourglass control - and refuse the flag. The reduced rules have spurious modes as a single
-element (Hex20 6, Wedge6 1, Wedge15 3), none in a block of 2 x 2 x 2 cells. `ObjectSolidTetrahedron` has no flag.
+The default rules and `enforceFullIntegration` (decided 2026-12-09, #3982, replacing the flag `reducedIntegration` of
+#3973): no common rule fits all types, so each type has its default - the reduced rule of Hex20 (C3D20R), the full rule
+of the others -, `enforceFullIntegration` chooses the full rule of every type, `numberOfIntegrationPoints` (0: the
+default or, with the flag, the full rule) any rule of the type, and the flag together with a point count is refused at
+`Assemble`. Hex8 and Pyramid5 have no reduced rule - one point would need an hourglass control. The zero-energy modes
+of the stiffness, counted 2026-12-09 on affine and distorted blocks of `CreateBlockMesh` (six are the rigid body modes):
+
+| rule | one element | one cell (two wedges) | a row of 2, 3, 4 cells | 2 x 2 x 1, 3 x 3 x 1, 5 x 1 x 2, 2 x 2 x 2, 10 x 2 x 2 cells |
+|---|---|---|---|---|
+| Hex20, 8 points | 12 | 12 | 9; 8 to 10; 10 to 11 | 6 |
+| Wedge6, 2 points | 7 | 6 | 6 | 6 |
+| Wedge15, 6 points | 9 | 7 (affine), 6 (distorted) | 6 | 6 |
+| every full rule | 6 | 6 | 6 | 6 |
+
+The reduced Hex20 keeps its spurious modes in a single element and a row of elements (one cell in two directions),
+the known limitation of C3D20R; Wedge6 and Wedge15 keep theirs in a single element, Wedge15 also in a cell of two
+wedges, so their default stays the full rule. `ObjectSolidTetrahedron` has no flag.
 
 The pyramid: det J has the factor (1 - c)^2 and is zero at the apex; for an affine pyramid all integrands are
 polynomial and the rules exact (8 and 27 points give the same stiffness). Nodal outputs at the apex by the point

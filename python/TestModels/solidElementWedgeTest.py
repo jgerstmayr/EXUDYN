@@ -304,7 +304,7 @@ SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=youngsModulus, poissonsRatio=poissonsRatio))
 oWedge = mbs.AddObject(ObjectSolidElement(nodeNumbers=[mbs.AddNode(NodePoint(referenceCoordinates=list(A @ c))) for c in naturalNodes[:6]],
-                                          materialNumber=material, reducedIntegration=True, initialStress=S0.flatten()))
+                                          materialNumber=material, numberOfIntegrationPoints=2, initialStress=S0.flatten()))
 mbs.Assemble()
 zetaPoint = 1/np.sqrt(3)
 fieldError = 0.
@@ -346,7 +346,7 @@ fHex8 = 0.10748986556621139 #HEX8 on the cells [10, 2, 2] of solidElementHex8Tes
 if not testIsActive:
     exu.Print('TET10 and HEX8 of CreateBlockMesh:', BendingFrequency('Tet10', [10, 2, 2]), BendingFrequency('Hex8', [10, 2, 2]))
 fWedge6 = BendingFrequency('Wedge6', [10, 2, 2])
-fWedge6reduced = BendingFrequency('Wedge6', [10, 2, 2], reducedIntegration=True)
+fWedge6reduced = BendingFrequency('Wedge6', [10, 2, 2], numberOfIntegrationPoints=2)
 fWedge15 = BendingFrequency('Wedge15', [10, 2, 2])
 fWedge15points18 = BendingFrequency('Wedge15', [10, 2, 2], numberOfIntegrationPoints=18)
 exu.Print('first bending eigenfrequency: WEDGE6', fWedge6, ', reduced', fWedge6reduced, ', WEDGE15', fWedge15,

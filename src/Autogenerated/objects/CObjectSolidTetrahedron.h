@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-09  09:02:52 (last modified)
+* @date         2026-12-09  16:03:14 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -97,8 +97,8 @@ public: // AUTO:
     const CMaterial& GetMaterial() const;
     //! the history of the integration points in the data node, of the configuration (#3545); nullptr without data node
     const Real* History(ConfigurationType configuration) const;
-    //! false: the tetrahedra have no reduced rule, numberOfIntegrationPoints chooses
-    bool ReducedIntegration() const { return false; }
+    //! false: the default rule of the tetrahedra is their full rule, numberOfIntegrationPoints chooses another
+    bool EnforceFullIntegration() const { return false; }
     //! what the stressUserFunction of a MaterialSolidUser gets, with the reference positions of the nodes of an element (#3688)
     MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions, const Real* history = nullptr) const;
     //! the stressUserFunction of a MaterialSolidUser, for the parallel computation (#3688)

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.210.dev1
+- Exudyn version = 1.14.211.dev1
 - last change = 2026-12-09
 - Number of issues = 3989
-- Number of resolved issues = 3963 (210 in current version)
+- Number of resolved issues = 3964 (211 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12624,9 +12624,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-09
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` ComputeFreeFreeDampingRatios: the accuracy limit of the estimated frequency error as the parameter accuracyTolerance (#3983)
   - description: Maintainer 2026-12-09: the fixed 5 percent limit of the estimated relative frequency error that sets the accurate range of a basis of static modes (\#3972) becomes the parameter accuracyTolerance=0.05.
-  - date raised: 2026-12-09
-- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` ObjectSolidElement: enforceFullIntegration=False instead of reducedIntegration; the reduced rule by default where it is possible and useful (#3982)
-  - description: Maintainer 2026-12-09: no common rule fits all types, so the flag is enforceFullIntegration (default False): by default each type uses its reduced rule where one is possible and useful (Hex20 C3D20R, the wedges as decided after checking for spurious modes), the others the full rule; enforceFullIntegration=True switches every type to the full rule. Replaces reducedIntegration of \#3973.
   - date raised: 2026-12-09
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` The solvers warn at the start about combinations that work but likely converge badly, e.g. a Follower LoadSurfacePressure without computeLoadsJacobian; a setting to switch the warnings off (#3981)
   - description: Maintainer 2026-12-09: a check at the start of the solvers (like the constraint levels of \#3861) that raises a warning for a combination that runs but probably leads to convergence problems, saying clearly what is wrong, how to fix it and how to switch the warnings off (a setting such as raiseCommonWarnings=True). First case: a dynamic Follower LoadSurfacePressure with timeIntegration.computeLoadsJacobian=0; find the other cases of this kind.
