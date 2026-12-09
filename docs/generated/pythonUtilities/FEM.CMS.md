@@ -31,7 +31,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`netgenSTLte
 (sec-fem-interfacequadrature)=
 ## Function: InterfaceQuadrature
 
-[`InterfaceQuadrature(sectionGeometry, interface, order = 2, subdivisions = 1, normalize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1938)
+[`InterfaceQuadrature(sectionGeometry, interface, order = 2, subdivisions = 1, normalize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1941)
 
 - **function description**: the integration points and weights of a simplified section of an interface, for the layer of ObjectConnectorInterfaceSpringDamper: the section in the plane of the interface, its coordinates along the in-plane axes of the interface from its center; a polygon in triangles (ear clipping), each split into subdivisions^2 triangles, with the rule of the order on each; a circle, ellipse or tube with Gauss points along the radius and equally spaced points along the circumference
 - **input**:
@@ -370,9 +370,9 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computefreefreedampingratios)=
 ### Class function: ComputeFreeFreeDampingRatios
 
-[`ComputeFreeFreeDampingRatios(self, measuredFrequenciesHz, measuredDampingRatios, measuredNodes = None, measuredModes = None, minimumMAC = 0.5, frequencyTolerance = 0.2, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1576)
+[`ComputeFreeFreeDampingRatios(self, measuredFrequenciesHz, measuredDampingRatios, measuredNodes = None, measuredModes = None, minimumMAC = 0.5, frequencyTolerance = 0.2, accuracyTolerance = 0.05, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1576)
 
-- **class function description**: the damping ratios of the reduced body of modeBasis from damping ratios measured on the free body, e.g. hung on strings, for dampingRatios of mbs.CreateFFRFReducedOrderObject (dampingModes='freeFree'): the measured modes are paired with the flexible free-free modes of the reduced body, the six rigid-body motions of its frame with modeBasis, which has no rigid-body motion (Hurty-Craig-Bampton modes with excludeRigidBodyMotion, whose reduced matrices alone are those of the body held at its first interface, or free-free eigenmodes without the rigid ones); paired by the frequency or, with measured mode shapes, by the MAC (exudyn.analysis.modal.PairModes); a free-free mode without a measured one gets None, the Rayleigh damping; the free-free modes are accurate up to about the highest eigenfrequency of the eigenmodes of the basis, the fixed-interface modes of Hurty-Craig-Bampton modes; for a basis without eigenmodes (only static modes) the range is estimated from the residuals of the free-free modes in the full matrices, up to the last of the lowest modes whose estimated frequency error is at most 5 percent; a paired measured mode above the range gives a warning
+- **class function description**: the damping ratios of the reduced body of modeBasis from damping ratios measured on the free body, e.g. hung on strings, for dampingRatios of mbs.CreateFFRFReducedOrderObject (dampingModes='freeFree'): the measured modes are paired with the flexible free-free modes of the reduced body, the six rigid-body motions of its frame with modeBasis, which has no rigid-body motion (Hurty-Craig-Bampton modes with excludeRigidBodyMotion, whose reduced matrices alone are those of the body held at its first interface, or free-free eigenmodes without the rigid ones); paired by the frequency or, with measured mode shapes, by the MAC (exudyn.analysis.modal.PairModes); a free-free mode without a measured one gets None, the Rayleigh damping; the free-free modes are accurate up to about the highest eigenfrequency of the eigenmodes of the basis, the fixed-interface modes of Hurty-Craig-Bampton modes; for a basis without eigenmodes (only static modes) the range is estimated from the residuals of the free-free modes in the full matrices, up to the last of the lowest modes whose estimated frequency error is at most accuracyTolerance; a paired measured mode above the range gives a warning
 - **input**:
   - `measuredFrequenciesHz`: the measured eigenfrequencies in Hz, k values, without the rigid-body modes, in any order
   - `measuredDampingRatios`: the measured damping ratios, k values
@@ -380,6 +380,7 @@ The methods of the class FEMmodel defined in this module; the class is described
   - `measuredModes`: the measured mode shapes, array 3 s x k, one mode per column: the displacements x, y, z of the nodes of measuredNodes in the coordinates of the mesh, nan for a direction that is not measured; None: paired by the frequency
   - `minimumMAC`: with measuredModes, a measured mode whose largest MAC to the remaining modes is below this value stays unpaired
   - `frequencyTolerance`: without measuredModes, a measured mode whose relative frequency deviation to every remaining mode is above this value stays unpaired
+  - `accuracyTolerance`: for a basis without eigenmodes, the largest relative frequency error, estimated from the residuals, of a free-free mode within the accurate range; the default 0.05 is about the uncertainty of measured damping ratios, which the decay of a mode inherits with its frequency error
   - `verbose`: if True, the table of the computed and measured frequencies is printed
 - **output**: (type: dict) 'dampingRatios' [m], one per free-free mode, m the number of modes of modeBasis, None where no measured mode is paired; 'eigenFrequenciesHz' [m], the free-free eigenfrequencies of the reduced body; 'order' [k], the free-free mode per measured mode, -1 if unpaired; 'MAC' [k] (nan without measuredModes) and 'frequencyDeviations' [k], f_computed/f_measured - 1, of the pairs; 'residuals' [m], the relative residual r of each free-free mode x with omega in the full matrices, |K x - omega^2 M x| / |K x| in the energy norm, r^2/2 estimates the relative error of its frequency; 'accurateFrequencyHz', the highest eigenfrequency of the eigenmodes of the basis, or without eigenmodes the estimate from the residuals; 'beyondAccurateRange' [k], True for a measured mode above it
 
@@ -396,7 +397,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-checkstaticresponse)=
 ### Class function: CheckStaticResponse
 
-[`CheckStaticResponse(self, forces, fixedNodes, useSparseSolver = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1676)
+[`CheckStaticResponse(self, forces, fixedNodes, useSparseSolver = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1679)
 
 - **class function description**: the static displacements of the mesh under nodal forces with fixedNodes held, by the full stiffness matrix and in the span of modeBasis (its combinations that hold the fixed nodes, as the reduced body held by a joint): how well the modes represent a static load case, e.g. loads on an interface whose static modes are in the basis
 - **input**:
@@ -409,7 +410,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computepostprocessingmodes)=
 ### Class function: ComputePostProcessingModes
 
-[`ComputePostProcessingModes(self, material = None, outputVariableType = exu.OutputVariableType.StressLocal, numberOfThreads = 0, backend = 'native')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1741)
+[`ComputePostProcessingModes(self, material = None, outputVariableType = exu.OutputVariableType.StressLocal, numberOfThreads = 0, backend = 'native')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1744)
 
 - **class function description**: compute the stress or strain modes of the modes of modeBasis, for the stresses and strains of ObjectFFRFreducedOrder: the linearized strains or stresses at the mesh nodes, each averaged over the elements of the node, also of several element types, with the element formulas of ObjectSolidFEM and ObjectSolidElement in C++ (exudyn.cUtilities.SolidMeshNodalOutputs, the default rule of each type): constant in a Tet4, from the quadratic shape functions at the ten nodes of a Tet10, the field fitted to the integration points of the other types
 - **input**:
@@ -423,7 +424,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computecampbelldiagram)=
 ### Class function: ComputeCampbellDiagram
 
-[`ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies = 10, frequencySteps = 25, rotationAxis = 2, plotDiagram = False, verbose = False, useCorotationalFrame = False, useSparseSolver = False, trackModes = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1826)
+[`ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies = 10, frequencySteps = 25, rotationAxis = 2, plotDiagram = False, verbose = False, useCorotationalFrame = False, useSparseSolver = False, trackModes = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L1829)
 
 - **class function description**: the Campbell diagram of the mesh rotating about a global axis: the eigenfrequencies of M q'' + f Omega G q' + K q = 0 over the speed Omega, with the gyroscopic matrix G of GetGyroscopicMatrix, by exudyn.analysis.ComputeCampbellDiagramFromMatrices; the zero frequencies of the rigid body motions of a free mesh are left out
 - **input**:

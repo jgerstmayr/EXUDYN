@@ -520,8 +520,8 @@ $$
 
 with $\sigma$ the square of the lowest $\omega_j$ (and the ties of `TieSurfaces` as constraints); the error of an
 approximate mode lies mostly in the higher modes, so $r_j^2/2$ estimates the relative error of its frequency, and
-the range ends at the last of the lowest modes estimated within 5 percent, about the uncertainty of measured damping
-ratios. The residuals of all free-free modes are returned as `'residuals'`. Rigid RBE2 interfaces stiffen the free-free modes of a coarse mesh in addition, some
+the range ends at the last of the lowest modes estimated within `accuracyTolerance`, by default 5 percent, about the
+uncertainty of measured damping ratios. The residuals of all free-free modes are returned as `'residuals'`. Rigid RBE2 interfaces stiffen the free-free modes of a coarse mesh in addition, some
 percent in the higher modes of the test ([freeFreeDampingTest.py](../../python/TestModels/freeFreeDampingTest.py)).
 The same ratios on the eigenmodes of the reduced matrices, those of the body held at its first interface, give the
 free body of the test up to almost four times the measured damping ratios.

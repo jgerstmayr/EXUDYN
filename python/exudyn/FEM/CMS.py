@@ -1574,7 +1574,8 @@ class _CMSMixin:
         return ComputeMAC(self._ModeBasisMatrix('ComputeMAC'), modes, massMatrix=self.GetMassMatrix(sparse=True))
 
     def ComputeFreeFreeDampingRatios(self, measuredFrequenciesHz, measuredDampingRatios, measuredNodes=None,
-                                     measuredModes=None, minimumMAC=0.5, frequencyTolerance=0.2, verbose=False):
+                                     measuredModes=None, minimumMAC=0.5, frequencyTolerance=0.2, accuracyTolerance=0.05,
+                                     verbose=False):
         """the damping ratios of the reduced body of modeBasis from damping ratios measured on the free body, e.g. hung
         on strings, for dampingRatios of mbs.CreateFFRFReducedOrderObject (dampingModes='freeFree'): the measured
         modes are paired with the flexible free-free modes of the reduced body, the six rigid-body motions of its frame
@@ -1585,7 +1586,7 @@ class _CMSMixin:
         about the highest eigenfrequency of the eigenmodes of the basis, the fixed-interface modes of Hurty-Craig-Bampton
         modes; for a basis without eigenmodes (only static modes) the range is estimated from the residuals of the
         free-free modes in the full matrices, up to the last of the lowest modes whose estimated frequency error is at
-        most 5 percent; a paired measured mode above the range gives a warning
+        most accuracyTolerance; a paired measured mode above the range gives a warning
 
         Args:
             measuredFrequenciesHz: the measured eigenfrequencies in Hz, k values, without the rigid-body modes, in any order
@@ -1598,6 +1599,9 @@ class _CMSMixin:
                 stays unpaired
             frequencyTolerance: without measuredModes, a measured mode whose relative frequency deviation to every
                 remaining mode is above this value stays unpaired
+            accuracyTolerance: for a basis without eigenmodes, the largest relative frequency error, estimated from the
+                residuals, of a free-free mode within the accurate range; the default 0.05 is about the uncertainty of
+                measured damping ratios, which the decay of a mode inherits with its frequency error
             verbose: if True, the table of the computed and measured frequencies is printed
 
         Returns:
@@ -1645,12 +1649,11 @@ class _CMSMixin:
         eigenValues = np.abs(np.asarray(getattr(self, 'eigenValues', []), dtype=float))
         accurateHz = float(np.sqrt(np.max(eigenValues, initial=0.))/(2*np.pi))
         rangeText = 'the highest eigenfrequency of the eigenmodes of the basis'
-        if accurateHz == 0: #only static modes: the lowest modes up to an estimated frequency error of 5 percent, which
-            #the decay of a mode inherits - about the uncertainty of measured damping ratios
-            accurate = np.cumprod(estimatedErrors <= 0.05) > 0
+        if accurateHz == 0: #only static modes: the lowest modes up to an estimated frequency error of accuracyTolerance
+            accurate = np.cumprod(estimatedErrors <= accuracyTolerance) > 0
             accurateHz = float(computedHz[np.sum(accurate) - 1]) if np.any(accurate) else 0.
-            rangeText = ('estimated from the residuals of the free-free modes in the full matrices, as the basis has no '
-                         'eigenmodes')
+            rangeText = ('estimated from the residuals of the free-free modes in the full matrices within an error of '
+                         + str(100*accuracyTolerance) + ' percent, as the basis has no eigenmodes')
         beyond = measuredHz > accurateHz
         if verbose:
             exu.Print(where + ': free-free modes accurate up to about ' + str(round(accurateHz, 3)) + ' Hz (' + rangeText + ')')

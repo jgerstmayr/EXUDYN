@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 214 | 1.14.215 |
+| 1.14 | Parker | 215 | 1.14.216 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.216** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeFreeFreeDampingRatios: the accuracy limit of the estimated frequency error as the parameter accuracyTolerance (#3983)
+  - description: Maintainer 2026-12-09: the fixed 5 percent limit of the estimated relative frequency error that sets the accurate range of a basis of static modes (\#3972) becomes the parameter accuracyTolerance=0.05.
+  - **notes:** ComputeFreeFreeDampingRatios takes accuracyTolerance, the estimated frequency error up to which the free-free modes of a basis of static modes only count as accurate (default 0.05).
+  - date resolved: **2026-12-09 17:46**, date raised: 2026-12-09
 - **1.14.215** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The solvers warn at the start about combinations that work but likely converge badly, e.g. a Follower LoadSurfacePressure without computeLoadsJacobian; a setting to switch the warnings off (#3981)
   - description: Maintainer 2026-12-09: a check at the start of the solvers (like the constraint levels of \#3861) that raises a warning for a combination that runs but probably leads to convergence problems, saying clearly what is wrong, how to fix it and how to switch the warnings off (a setting such as raiseCommonWarnings=True). First case: a dynamic Follower LoadSurfacePressure with timeIntegration.computeLoadsJacobian=0; find the other cases of this kind.
   - **notes:** The static solver and the implicit time integrators warn at their start about a LoadSurfacePressure with pressureMode Follower or BodyFixed while they do not compute the Jacobian of the loads; simulationSettings.convergenceWarnings switches these warnings off.

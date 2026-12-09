@@ -4284,6 +4284,18 @@ Done:
   - Connectors with user functions: their Jacobian is numerical anyway (no setting skips it) - no case.
   - Explicit solvers with constraints: already warned (`solver.explicitConstraintsIgnored`).
 
+### RG15.7.20 — accuracyTolerance of ComputeFreeFreeDampingRatios (2026-12-09, #3983)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `FEMmodel.ComputeFreeFreeDampingRatios(..., accuracyTolerance=0.05)`, the
+  largest relative frequency error, estimated as r^2/2 from the energy-norm residual, of a free-free mode within the
+  accurate range of a basis without eigenmodes; it replaces the fixed 5 %. The text of the range in the table and in
+  the warning names the tolerance; the docstring and theoryModal.md say it, revisions.md extends the entry of #3964.
+- Test: freeFreeDampingTest case (4) with accuracyTolerance=0.27: the estimated errors of the lowest modes 1.1, 1.9,
+  25.7, 13.4, 29.6 % end the range at the fourth mode (2918 Hz), all four measured modes within, no warning. Result
+  unchanged (0.8842136577466476).
+- Gates (venvP315): build; suite --parallel all 546 test models and 133 mini examples successful; pytest all pass
+  except four models of optional packages missing in venvP315 (ngsolve, h5py); checkAll (solver.py `__all__` order).
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

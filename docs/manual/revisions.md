@@ -341,7 +341,8 @@ The development versions after 1.14.6, which lead to 1.15.
   the modes of the basis, e.g. Hurty-Craig-Bampton modes - by the frequency or by the MAC of measured mode shapes
   (`exudyn.analysis.PairModes`), gives the table of computed against measured frequencies and warns above the accurate
   range of the basis - for a basis of static modes only, estimated from the residuals of the free-free modes in the
-  full matrices, which it returns as `'residuals'` (#3972); `dampingModes='freeFree'`, the default of
+  full matrices, which it returns as `'residuals'` (#3972), up to the frequency error `accuracyTolerance`, 5 percent by
+  default (#3983); `dampingModes='freeFree'`, the default of
   `AddObjectFFRFreducedOrder` and `mbs.CreateFFRFReducedOrderObject`, applies them to the free-free modes, the Rayleigh
   ratio to the others, see {ref}`sec-theory-cms-modaltools`
   ([freeFreeDampingTest.py](../../python/TestModels/freeFreeDampingTest.py)).
