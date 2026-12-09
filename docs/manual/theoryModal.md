@@ -44,6 +44,10 @@ the shape functions of the master face. The tie is a set of constraints $\mathbf
 add to their sparse solves, so that the modes are those of one body; the mass and stiffness matrices remain those of
 the separate parts, and a model built from the matrices (`ObjectGenericODE2`, `CreateSolidFEM`) does not contain the
 tie ([tieSurfacesTest.py](../../python/TestModels/tieSurfacesTest.py)).
+`CheckMesh(verbose=True)` checks an imported or merged mesh before its matrices are computed: inverted and degenerate
+elements (by the scaled Jacobian at their corners and centroid), nodes of no element, coincident nodes that were not
+merged and the parts of the mesh that are not connected, which would give additional rigid-body modes
+([femCheckMeshTest.py](../../python/TestModels/femCheckMeshTest.py)).
 Importing data may be time consuming, which is why all FEMmodel data, including computed modes, can be saved and loaded via
 `SaveToFile` and `LoadFromFile`.
 

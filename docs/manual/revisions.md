@@ -436,6 +436,11 @@ The development versions after 1.14.6, which lead to 1.15.
   `ReadStiffnessMatrixFromMatrixMarket` read the matrices of `.mtx` files, symmetric or general, as many FEM programs
   write them, with an optional mapping of their rows to the coordinates of the nodes
   ([matrixMarketImportTest.py](../../python/TestModels/matrixMarketImportTest.py)).
+- **Mesh checks** (#3996): `FEMmodel.CheckMesh(verbose, returnDetails)` finds inverted and degenerate elements of
+  all seven element types, also in a mesh of several types, by the scaled Jacobian at the corners and the centroid
+  (`exudyn.cUtilities.SolidMeshJacobians`, with the shape functions of `ObjectSolidFEM`), nodes of no element,
+  coincident nodes and the parts of the mesh that are not connected; it returns True for a mesh without findings, or
+  the dict of the findings ([femCheckMeshTest.py](../../python/TestModels/femCheckMeshTest.py)).
 - **Surface ties** (#3945): `FEMmodel.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)` ties the nodes of
   a slave surface to the faces of a master surface of a mesh whose parts do not match at their common face; the
   eigenmodes, the Hurty-Craig-Bampton modes and `CheckStaticResponse` fulfill the ties

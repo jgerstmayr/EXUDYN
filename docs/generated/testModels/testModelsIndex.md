@@ -162,6 +162,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`explicitSolversPostNewton2Test.py <explicitSolversPostNewton2Test>` | Items with a PostNewton step under the explicit solvers, continuing explicitSolversPostNewtonTest.py: after each ... |
 | {doc}`explicitSolversPostNewtonTest.py <explicitSolversPostNewtonTest>` | Objects whose state is updated in the PostNewton step, solved with every explicit integrator against the implicit ... |
 | {doc}`explicitStepSizeControlTest.py <explicitStepSizeControlTest>` | The automatic step size of ODE23 and DOPRI5 (#3245): the error of each coordinate is scaled by absoluteTolerance + ... |
+| {doc}`femCheckMeshTest.py <femCheckMeshTest>` | FEMmodel.CheckMesh on meshes broken on purpose: (1) the block meshes of CreateBlockMesh of all seven element types pass |
 | {doc}`femEmbeddedPointTest.py <femEmbeddedPointTest>` | FEMmodel.GetEmbeddedPoint: a point inside a mesh as MarkerSuperElementPosition, with the nodes of the tetrahedron that ... |
 | {doc}`femInterfaceLegacyTest.py <femInterfaceLegacyTest>` | The deprecated exudyn.FEM.FEMinterface, the subclass of FEMmodel with the earlier names and arguments, gives the ... |
 | {doc}`FEMmaterialArgumentsTest.py <FEMmaterialArgumentsTest>` | The material arguments of exudyn.FEM: ImportMeshFromNGsolve, ComputePostProcessingModes, ... |

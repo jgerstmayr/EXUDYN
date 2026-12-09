@@ -4365,6 +4365,52 @@ Done:
 - Gates (venvP315): build; regenerate; suite --parallel all 547 test models and 133 mini examples successful, no
   reference changed; pytest (four models of optional packages missing in venvP315); checkAll (solver.py `__all__`).
 
+### RG15.7.13.1 — FEMmodel.CheckMesh (2026-12-09, #3996)
+
+- Done by a sub-agent in a worktree, reviewed and taken over.
+
+Found: the shape functions of all seven solid types (Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15, Pyramid5) live only in
+C++ (src/Solids/SolidShapeFunctions.h); Python had the Tet10 derivatives alone (CMS._Tet10ShapeDerivatives). A Python
+check of the corner Jacobians would have been a third implementation of the shape functions of five types.
+
+Done:
+- `exudyn.cUtilities.SolidMeshJacobians(positions, elements)` (src/Pymodules/PySolidMeshOutputs.h, bound in
+  definitions/pybindCUtilities.py beside SolidMeshNodalOutputs): det J and the scaled Jacobian
+  det J/(|J_0||J_1||J_2|) of every element of one type at its corners - without the apex of Pyramid5, where det J = 0
+  for every pyramid - and at its centroid (Solids::LocalCentroid), with Solids::ShapeFunctions and the node tables of
+  SolidElementTypes.h. The checks of the positions and elements arrays of SolidMeshNodalOutputs moved into a helper
+  MeshArrays, which both functions call.
+- `FEMmodel.CheckMesh(verbose=False, returnDetails=False, jacobianTolerance=1e-6, duplicateTolerance=1e-6)` (mesh.py):
+  per block of one type the smallest scaled Jacobian of each element - inverted below -jacobianTolerance (a node order
+  not of Abaqus, a mirrored element, a mid node beyond the opposite edge), degenerate within jacobianTolerance of 0 (a
+  repeated node, a flat element) -; unused nodes; duplicate nodes by cKDTree.query_pairs within duplicateTolerance
+  times the median element size (the largest edge of the box of the corners), in the infinity norm as
+  MergeCoincidentNodes; the connected components of the node graph of the elements (scipy connected_components),
+  counted over the elements, the ties of TieSurfaces as edges between slave and master nodes. Returns True/False, or
+  with returnDetails the dict (passed, invertedElements, degenerateElements, minScaledJacobian, unusedNodes,
+  duplicateNodes, numberOfComponents, elementComponents); verbose prints a seven-line report. A mesh without solid
+  elements raises a ValueError.
+- Numbers: the smallest scaled Jacobians of the block meshes of CreateBlockMesh are Tet4/Tet10 0.408, Hex8/Hex20 1,
+  Wedge6/Wedge15 0.707, Pyramid5 0.577; a Tet10 block of 40^3 cells (531441 nodes, 384000 elements) is checked in 1.1 s.
+- Test model femCheckMeshTest.py: the seven block meshes pass; each type with one element mirrored by its node order
+  is found inverted (element 1 only); a Tet10 with a mid node beyond the opposite edge; a Hex8 with a repeated node and
+  a flat Tet4 are degenerate; an unused node; two blocks merged without tolerance give 4 duplicate pairs and two
+  components, MergeCoincidentNodes makes the mesh pass; a coarse and a fine block are one component once tied; a mesh
+  of Hex8, Wedge6 and Pyramid5 with one pyramid mirrored reports the element number 30 of the mesh; a mesh without
+  elements is refused. Result: failed checks + the sum of the smallest scaled Jacobians, 4.8080604124904465.
+- Documentation: the docstring, a paragraph in theoryModal.md (after TieSurfaces), revisions.md, femPackage.md.
+
+Decisions: the orientation convention is that of the kernel (det J > 0 for the corners of Abaqus); a mesh stored with
+negatively oriented tetrahedra of NETGEN before the import reoriented them shows all elements inverted, which is what
+ObjectSolidFEM would refuse. The tolerance of the degenerate elements is a validity check (near 0), not a quality
+threshold; minScaledJacobian gives the quality.
+
+Gates (venvP315): build ok; regeneration clean after the commit; runTestSuite --parallel all 554 test models and 133
+mini examples pass (urdfRobotHDF5Test skipped, h5py not installable for 3.15), no reference value changed; pytest in
+python/testing: 5 failures, all of a missing optional package (ngsolve: FEMmaterialArgumentsTest, NGsolveBackendTest,
+NGsolveTetrahedraImportTest; h5py: robotFromURDFdataTest, urdfRobotHDF5Test); checkAll: only the known solver.py
+__all__ order. Commit dba4f266e on rg15-7-13-meshtools.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

@@ -2,7 +2,8 @@
 * @brief		exudyn.cUtilities.SolidMeshNodalOutputs: the strains or stresses at the nodes of a mesh of one solid
 *				element type for many displacement fields, e.g. the postprocessing modes of a reduced body, with the
 *				element formulas of ObjectSolidFEM and ObjectSolidElement (Solids/SolidKernel.h), linear kinematics,
-*				averaged over the elements of a node
+*				averaged over the elements of a node; exudyn.cUtilities.SolidMeshJacobians: the Jacobians of the
+*				elements at their corners and centroid, for FEMmodel.CheckMesh
 * @details		Details:
 *				- stateless: positions, elements and fields in, the nodal values out; no MainSystem
 *				- parallel over the fields on threads of its own
@@ -59,26 +60,17 @@ namespace PyCUtilities {
 		mainMaterial.SetWithDictionary(d);
 	}
 
-	//! the strains or stresses (StrainLocal, StressLocal; Voigt xx, yy, zz, yz, xz, xy) at the n nodes of a mesh of
-	//! elements of one type (rows of 4, 5, 6, 8, 10, 15 or 20 node numbers in the order of Abaqus) for the m
-	//! displacement fields, columns of 3n rows; linear kinematics, the default rule of the type, at each node averaged
-	//! over the elements of the node; returns n x 6m, the six values of field j in the columns 6j ... 6j+5
-	inline py::array_t<Real> SolidMeshNodalOutputs(const py::object& positions, const py::object& elements,
-		const py::object& displacementFields, const py::object& material, OutputVariableType outputVariableType,
-		const py::object& elementMaterials, Index numberOfThreads)
+	using ArrayIndex64 = py::array_t<int64_t, py::array::c_style | py::array::forcecast>;
+
+	//! the positions (n x 3) and the elements (rows of the node numbers of one element type, in the order of Abaqus) of a
+	//! solid mesh from Python, checked: the shapes, a type of the number of columns, the node numbers within the positions
+	inline void MeshArrays(const py::object& positions, const py::object& elements, const char* where, ArrayReal& X, ArrayIndex64& E)
 	{
-		const char* where = "SolidMeshNodalOutputs";
-		using namespace SolidTetrahedron;
-		if (outputVariableType != OutputVariableType::StrainLocal && outputVariableType != OutputVariableType::StressLocal)
-		{
-			PyError(STDstring(where) + ": outputVariableType must be StrainLocal or StressLocal", PyErrorType::valueError);
-		}
-		ArrayReal X = ToArray(positions, where, "positions");
+		X = ToArray(positions, where, "positions");
 		if (X.ndim() != 2 || X.shape(1) != 3) { PyError(STDstring(where) + ": positions must have 3 columns; received shape " + ShapeString(X), PyErrorType::valueError); }
 		const Index nMeshNodes = (Index)X.shape(0);
-		using ArrayIndex64 = py::array_t<int64_t, py::array::c_style | py::array::forcecast>;
-		ArrayIndex64 E = ArrayIndex64::ensure(elements);
-		if (!E || E.ndim() != 2 || TypeIndex((Index)E.shape(1)) < 0)
+		E = ArrayIndex64::ensure(elements);
+		if (!E || E.ndim() != 2 || Solids::TypeIndex((Index)E.shape(1)) < 0)
 		{
 			PyError(STDstring(where) + ": elements must be an array of the node numbers of one element type per row, 4 (Tet4), 5 (Pyramid5), "
 				"6 (Wedge6), 8 (Hex8), 10 (Tet10), 15 (Wedge15) or 20 (Hex20)", PyErrorType::valueError);
@@ -93,6 +85,86 @@ namespace PyCUtilities {
 					+ ", which is not one of the " + EXUstd::ToString(nMeshNodes) + " positions", PyErrorType::indexError);
 			}
 		}
+	}
+
+	//! the Jacobian J = dX/d(xi, eta, zeta) of the reference positions of each element of a mesh of one element type
+	//! at its corners - without the apex of PYRAMID5, where det J = 0 for every pyramid - and at its centroid in natural
+	//! coordinates (Solids::LocalCentroid), the corners first: det J and the scaled Jacobian det J/(|J_0| |J_1| |J_2|) of
+	//! the columns J_k, 0 for a zero column; returns (determinants, scaledJacobians), each nElements x nPoints
+	inline py::tuple SolidMeshJacobians(const py::object& positions, const py::object& elements)
+	{
+		ArrayReal X;
+		ArrayIndex64 E;
+		MeshArrays(positions, elements, "SolidMeshJacobians", X, E);
+		const Index nNodes = (Index)E.shape(1);
+		const Index nElements = (Index)E.shape(0);
+		const Solids::SolidElementInfo& info = Solids::ElementInfo(nNodes);
+		std::vector<Vector3D> points;
+		for (Index k = 0; k < info.numberOfCorners; k++)
+		{
+			const Vector3D p = Solids::NodeLocalPosition(nNodes, k);
+			if (!Solids::IsSingularPoint(nNodes, p)) { points.push_back(p); }
+		}
+		points.push_back(Solids::LocalCentroid(nNodes));
+		const Index nPoints = (Index)points.size();
+		std::vector<Real> dNpoints(nPoints * nNodes * 3); //the derivatives of the shape functions at the points
+		Real N[Solids::typeMaxNodes], dN[Solids::typeMaxNodes][3];
+		for (Index g = 0; g < nPoints; g++)
+		{
+			Solids::ShapeFunctions(nNodes, points[g], N, dN);
+			for (Index i = 0; i < nNodes; i++)
+			{
+				for (Index b = 0; b < 3; b++) { dNpoints[(g * nNodes + i) * 3 + b] = dN[i][b]; }
+			}
+		}
+		const std::vector<py::ssize_t> shape({ (py::ssize_t)nElements, (py::ssize_t)nPoints });
+		py::array_t<Real> determinants(shape), scaled(shape);
+		Real* det = determinants.mutable_data();
+		Real* scaledDet = scaled.mutable_data();
+		const Real* x = X.data();
+		for (Index e = 0; e < nElements; e++)
+		{
+			for (Index g = 0; g < nPoints; g++)
+			{
+				Matrix3D J(3, 3, 0.); //J(a, b) = dX_a/dxi_b
+				for (Index i = 0; i < nNodes; i++)
+				{
+					const Index node = (Index)E.data()[e * nNodes + i];
+					for (Index a = 0; a < 3; a++)
+					{
+						for (Index b = 0; b < 3; b++) { J(a, b) += x[3 * node + a] * dNpoints[(g * nNodes + i) * 3 + b]; }
+					}
+				}
+				const Real value = J.GetDeterminant();
+				Real lengths = 1.;
+				for (Index b = 0; b < 3; b++) { lengths *= std::sqrt(J(0, b) * J(0, b) + J(1, b) * J(1, b) + J(2, b) * J(2, b)); }
+				det[e * nPoints + g] = value;
+				scaledDet[e * nPoints + g] = (lengths == 0.) ? 0. : value / lengths;
+			}
+		}
+		return py::make_tuple(determinants, scaled);
+	}
+
+	//! the strains or stresses (StrainLocal, StressLocal; Voigt xx, yy, zz, yz, xz, xy) at the n nodes of a mesh of
+	//! elements of one type (rows of 4, 5, 6, 8, 10, 15 or 20 node numbers in the order of Abaqus) for the m
+	//! displacement fields, columns of 3n rows; linear kinematics, the default rule of the type, at each node averaged
+	//! over the elements of the node; returns n x 6m, the six values of field j in the columns 6j ... 6j+5
+	inline py::array_t<Real> SolidMeshNodalOutputs(const py::object& positions, const py::object& elements,
+		const py::object& displacementFields, const py::object& material, OutputVariableType outputVariableType,
+		const py::object& elementMaterials, Index numberOfThreads)
+	{
+		const char* where = "SolidMeshNodalOutputs";
+		using namespace SolidTetrahedron;
+		if (outputVariableType != OutputVariableType::StrainLocal && outputVariableType != OutputVariableType::StressLocal)
+		{
+			PyError(STDstring(where) + ": outputVariableType must be StrainLocal or StressLocal", PyErrorType::valueError);
+		}
+		ArrayReal X;
+		ArrayIndex64 E;
+		MeshArrays(positions, elements, where, X, E);
+		const Index nMeshNodes = (Index)X.shape(0);
+		const Index nNodes = (Index)E.shape(1);
+		const Index nElements = (Index)E.shape(0);
 		ArrayReal U = ToArray(displacementFields, where, "displacementFields");
 		if (U.ndim() == 1) { U = U.reshape({ U.shape(0), (py::ssize_t)1 }); }
 		if (U.ndim() != 2 || U.shape(0) != 3 * nMeshNodes)

@@ -29,6 +29,7 @@ __all__ = [
     'AngularVelocity2RotXYZ_t', 'RotXYZ2EulerParameters', 'RotationMatrix2RotZYZ', 'RotationMatrixX',
     'RotationMatrixY', 'RotationMatrixZ', 'RotationMatrix2D', 'PointVelocity', 'LocalTwist', 'RelativeTwist',
     'KinematicChain', 'ConvexShape', 'CollisionModel', 'Distance', 'Curve', 'Surface', 'SolidMeshNodalOutputs',
+    'SolidMeshJacobians',
     ]
 
 _cUtilities = _compiledModule._cUtilities
@@ -73,3 +74,4 @@ Distance = _cUtilities.Distance
 Curve = _cUtilities.Curve #the curves of the curve markers (#3646)
 Surface = _cUtilities.Surface #the surfaces of the surface markers (#3745)
 SolidMeshNodalOutputs = _cUtilities.SolidMeshNodalOutputs #the postprocessing modes of FEMmodel (#3939)
+SolidMeshJacobians = _cUtilities.SolidMeshJacobians #the checks of FEMmodel.CheckMesh (#3996)

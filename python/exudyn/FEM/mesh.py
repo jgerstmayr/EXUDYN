@@ -68,6 +68,8 @@ _solidElementFaces = {
     }
 #the number of nodes of each type
 _solidElementNodes = {'Tet4': 4, 'Tet10': 10, 'Hex8': 8, 'Hex20': 20, 'Wedge6': 6, 'Wedge15': 15, 'Pyramid5': 5}
+#the number of corners of each type, its first nodes
+_solidElementCorners = {'Tet4': 4, 'Tet10': 4, 'Hex8': 8, 'Hex20': 8, 'Wedge6': 6, 'Wedge15': 6, 'Pyramid5': 5}
 
 def _FaceCorners(face):
     """the corners of a face of _solidElementFaces: 3 of a triangle (3 or 6 nodes), 4 of a quadrilateral (4 or 8 nodes)"""
@@ -949,3 +951,116 @@ class _MeshMixin:
         L = np.array([1. - xi[0] - xi[1] - xi[2], xi[0], xi[1], xi[2]])
         return np.array([L[i]*(2.*L[i] - 1.) for i in range(4)]
                         + [4.*L[i]*L[j] for (i, j) in [(0, 1), (1, 2), (2, 0), (0, 3), (1, 3), (2, 3)]])
+
+    #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def CheckMesh(self, verbose=False, returnDetails=False, jacobianTolerance=1e-6, duplicateTolerance=1e-6):
+        """check the mesh of solid elements before computing with it: inverted and degenerate elements, nodes of no
+        element, coincident nodes and the parts of the mesh that are not connected; for all element types, also in a
+        mesh of several types; the nodes, elements and matrices are not changed
+
+        - an element is checked by its Jacobian J = dX/d(xi, eta, zeta) at its corners - without the apex of a Pyramid5,
+          where det J = 0 for every pyramid - and at its centroid, with the shape functions of ObjectSolidFEM
+          (exudyn.cUtilities.SolidMeshJacobians); its quality is the smallest scaled Jacobian det J/(|J_0| |J_1| |J_2|) of
+          the columns J_k there, 1 for a cube, about 0.7 at the corners of a regular tetrahedron, independent of the
+          size; the element is inverted if it is below -jacobianTolerance, as for nodes not in the order of Abaqus
+          (the corners positively oriented, as the importers and the mesh generators store them) or a mid node beyond
+          the opposite edge, and degenerate if it is within jacobianTolerance of 0, as for an element of nodes in a
+          plane or of a repeated node; ObjectSolidFEM and ObjectSolidElement refuse both
+        - unused nodes are nodes of no solid element; they have no stiffness, so the stiffness matrix is singular
+        - duplicate nodes are pairs of nodes closer than duplicateTolerance times the median size of the elements in
+          each coordinate, e.g. of parts meshed separately, which are not connected unless merged (MergeCoincidentNodes)
+        - the connected components are the parts of the mesh whose elements share no node, counted without the unused
+          nodes; the ties of TieSurfaces connect their slave and master nodes; a mesh of several parts has more rigid
+          body modes than one body
+
+        Args:
+            verbose: True to print a short report with exu.Print
+            returnDetails: False to return True or False; True to return the dict of the findings
+            jacobianTolerance: the scaled Jacobian within which an element counts as degenerate
+            duplicateTolerance: the distance of duplicate nodes, relative to the median size of the elements (the
+                largest edge of the box of their corners)
+
+        Returns:
+            True if the mesh has no inverted, degenerate or unused nodes and elements, no duplicate nodes and one
+            connected component, else False; with returnDetails a dict: 'passed' (this bool), 'invertedElements',
+            'degenerateElements' (numpy arrays of the element numbers of the mesh, GetSolidElementsByType),
+            'minScaledJacobian' (per element, its quality), 'unusedNodes' (numpy array of node numbers),
+            'duplicateNodes' (rows of two node numbers), 'numberOfComponents' and 'elementComponents' (the component of
+            each element, numbered from 0 in the order of the elements)
+
+        Example:
+            fem = FEMmodel()
+            fem.ImportFromAbaqusInputFile('part.inp')
+            if not fem.CheckMesh(verbose=True):
+                details = fem.CheckMesh(returnDetails=True)
+                print('inverted elements:', details['invertedElements'])
+        """
+        import scipy.sparse
+        from scipy.spatial import cKDTree
+        from scipy.sparse.csgraph import connected_components
+        from exudyn.cUtilities import SolidMeshJacobians
+        positions = self._NodePositions('CheckMesh')
+        nNodes = len(positions)
+        blocks = self._SolidElementBlocks()
+        nElements = sum(len(elements) for (elementType, elements, first) in blocks)
+        if nElements == 0:
+            raise ValueError('FEMmodel.CheckMesh: the mesh has no solid elements')
+
+        #the Jacobians, per block of one type; the element numbers of the mesh count the blocks in their order
+        minScaled = np.zeros(nElements)
+        sizes = np.zeros(nElements)
+        used = np.zeros(nNodes, dtype=bool)
+        (rows, columns) = ([], []) #the graph of the nodes of each element, connected to its first node
+        for (elementType, elements, first) in blocks:
+            if len(elements) == 0:
+                continue
+            if elements.min() < 0 or elements.max() >= nNodes:
+                raise ValueError('FEMmodel.CheckMesh: ' + elementType + ' elements have node numbers outside 0..' + str(nNodes - 1))
+            (determinants, scaled) = SolidMeshJacobians(positions, elements)
+            minScaled[first:first + len(elements)] = np.min(scaled, axis=1)
+            corners = positions[elements[:, :_solidElementCorners[elementType]]]
+            sizes[first:first + len(elements)] = np.max(np.max(corners, axis=1) - np.min(corners, axis=1), axis=1)
+            used[elements.ravel()] = True
+            rows.append(np.repeat(elements[:, 0], elements.shape[1]))
+            columns.append(elements.ravel())
+        inverted = np.nonzero(minScaled < -jacobianTolerance)[0]
+        degenerate = np.nonzero(np.abs(minScaled) <= jacobianTolerance)[0]
+        unused = np.nonzero(~used)[0]
+
+        tolerance = duplicateTolerance*np.median(sizes)
+        duplicates = cKDTree(positions).query_pairs(tolerance, p=np.inf, output_type='ndarray').reshape(-1, 2)
+        duplicates = duplicates[np.lexsort((duplicates[:, 1], duplicates[:, 0]))]
+
+        for tie in self.ties: #a slave node follows the nodes of its master face
+            masterNodes = np.array(tie['masterNodes'], dtype=int)
+            rows.append(np.repeat(np.array(tie['slaveNodes'], dtype=int), masterNodes.shape[1]))
+            columns.append(masterNodes.ravel())
+        (rows, columns) = (np.concatenate(rows), np.concatenate(columns))
+        graph = scipy.sparse.coo_matrix((np.ones(len(rows)), (rows, columns)), shape=(nNodes, nNodes))
+        (count, nodeComponents) = connected_components(graph, directed=False)
+        firstElementNodes = np.concatenate([elements[:, 0] for (elementType, elements, first) in blocks])
+        (componentNumbers, elementComponents) = np.unique(nodeComponents[firstElementNodes], return_inverse=True)
+        order = np.argsort(np.unique(elementComponents, return_index=True)[1]) #numbered in the order of the elements
+        renumber = np.empty(len(componentNumbers), dtype=int)
+        renumber[order] = np.arange(len(componentNumbers))
+        elementComponents = renumber[elementComponents.ravel()]
+        numberOfComponents = len(componentNumbers)
+
+        passed = bool(len(inverted) == 0 and len(degenerate) == 0 and len(unused) == 0 and len(duplicates) == 0
+                      and numberOfComponents == 1)
+        if verbose:
+            def Listed(numbers):
+                return (' (e.g. ' + ', '.join(str(n) for n in numbers[:5]) + (', ...' if len(numbers) > 5 else '') + ')') if len(numbers) else ''
+            exu.Print('FEMmodel.CheckMesh: ' + str(nNodes) + ' nodes, ' + str(nElements) + ' elements: '
+                      + ('passed' if passed else 'FAILED'))
+            exu.Print('  inverted elements:  ', len(inverted), Listed(inverted.tolist()))
+            exu.Print('  degenerate elements:', len(degenerate), Listed(degenerate.tolist()))
+            exu.Print('  smallest scaled Jacobian:', float(np.min(minScaled)), 'in element', int(np.argmin(minScaled)))
+            exu.Print('  unused nodes:       ', len(unused), Listed(unused.tolist()))
+            exu.Print('  duplicate nodes:    ', len(duplicates), 'pairs' + Listed(duplicates.tolist()))
+            exu.Print('  connected components:', numberOfComponents)
+        if not returnDetails:
+            return passed
+        return {'passed': passed, 'invertedElements': inverted, 'degenerateElements': degenerate,
+                'minScaledJacobian': minScaled, 'unusedNodes': unused, 'duplicateNodes': duplicates,
+                'numberOfComponents': numberOfComponents, 'elementComponents': elementComponents}

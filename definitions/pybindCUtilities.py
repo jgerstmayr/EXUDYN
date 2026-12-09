@@ -260,5 +260,11 @@ module.DefPyFunctionAccess(cClass='', pyName='SolidMeshNodalOutputs', cName='PyC
                            defaultArgs=['', '', '', 'py::none()', 'exu.OutputVariableType::StressLocal', 'py::none()', '0'],
                            argTypes=[vector, vector, vector, 'Any', 'OutputVariableType', vector, 'int'], returnType='NDArray')
 
+#the Jacobians of the elements of a solid mesh of one element type, for FEMmodel.CheckMesh
+module.DefPyFunctionAccess(cClass='', pyName='SolidMeshJacobians', cName='PyCUtilities::SolidMeshJacobians',
+                           description='the Jacobian J = dX/d(xi, eta, zeta) of the reference positions of each element of a mesh of solid elements of one type, with the shape functions of ObjectSolidFEM and ObjectSolidElement, at the corners of the element - without the apex of Pyramid5, where det J = 0 for every pyramid - and at its centroid in natural coordinates, the corners first; positions: n x 3; elements: rows of the node numbers of one element type in the order of Abaqus, as for SolidMeshNodalOutputs; returns (determinants, scaledJacobians), each with one row per element and one column per point: det J, and the scaled Jacobian det J/(|J_0| |J_1| |J_2|) of the columns J_k of J, between -1 and 1 and independent of the size of the element, 0 for a zero column; det J > 0 for a positively oriented element, the corners in the order of Abaqus',
+                           argList=['positions', 'elements'],
+                           argTypes=[vector, vector], returnType='tuple[NDArray, NDArray]')
+
 module.CppCode('        }\n        }\n')
 module.DefFinishTable()

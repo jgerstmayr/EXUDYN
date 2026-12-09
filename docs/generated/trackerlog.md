@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.218.dev1
+- Exudyn version = 1.14.219.dev1
 - last change = 2026-12-09
 - Number of issues = 3998
-- Number of resolved issues = 3971 (218 in current version)
+- Number of resolved issues = 3972 (219 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12612,9 +12612,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` FEMmodel.ScaleGeometry for meshes in other units (#3997)
   - description: fem.ScaleGeometry(factor) scales the node positions of a mesh, e.g. from mm to m; the docstring says what is and what is not scaled.
-  - date raised: 2026-12-09
-- `EXTENSION` `LOW EFF` `raised by: Claude-JG` FEMmodel.CheckMesh: inverted and degenerate elements, unused and duplicate nodes, connected components (#3996)
-  - description: A check of the mesh of a FEMmodel for all solid element types, returning True if the mesh is clean, with a short report and the details on request.
   - date raised: 2026-12-09
 - `CHANGE` `LOW EFF` `raised by: Claude-JG` KirchhoffMaterial deprecated (#3995)
   - description: KirchhoffMaterial of exudyn.FEM gives a DeprecationWarning (expiry 2031) once the material items cover all its uses, including the regions of the NGsolve import; the examples use the material items.

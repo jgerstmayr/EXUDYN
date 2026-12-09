@@ -1,0 +1,15 @@
+{
+  "number": 3996,
+  "title": "FEMmodel.CheckMesh: inverted and degenerate elements, unused and duplicate nodes, connected components",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "A check of the mesh of a FEMmodel for all solid element types, returning True if the mesh is clean, with a short report and the details on request.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 21:09",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel.CheckMesh finds inverted and degenerate elements of all solid element types, unused and duplicate nodes and disconnected parts of a mesh, and exudyn.cUtilities.SolidMeshJacobians gives the Jacobians of the elements at their corners and centroid.",
+  "resolvedInVersion": "1.14.219"
+}
