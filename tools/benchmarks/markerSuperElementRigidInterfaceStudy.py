@@ -4,7 +4,7 @@
 #           of #3612; '2n' from the mesh nodes, for the cost; rotationMode 0, 1, 2) at
 #           eight levels of deformation on six setups, against meshes of nonlinear tetrahedra (ObjectSolidFEM) cut like
 #           the reduced model, with the same joints: on best-fit markers (RBE3), or on a light rigid body that holds
-#           each node of the interface by a spherical joint (RBE2); the results are in docs/manual/theoryModal.md, the
+#           each node of the interface by a spherical joint (RBE2); the results are in docs/manual/FEMmodes.md, the
 #           implementation in docs/dev/internals/superElements.md:
 #           - beam:      a square beam of two boxes, flat rectangular interfaces, GenericJoint, RBE3 modes;
 #           - beamRBE2:  the same with RBE2 modes;

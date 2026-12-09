@@ -50,7 +50,7 @@ the reference pages and the examples, and a developer to the plan and the rules.
 .. the line below is written by tools/issueTracker/issueTracker.py; everything else in this
 .. file is hand-written (decision D11)
 
-+  Exudyn version = 1.14.231.dev1 (Parker)
++  Exudyn version = 1.14.232.dev1 (Parker)
 +  **University of Innsbruck**, Department of Mechatronics, Innsbruck, Austria
 
 .. |pic7| image:: docs/figures/ExudynLOGO1.9.jpg
@@ -60,8 +60,8 @@ the reference pages and the examples, and a developer to the plan and the rules.
 
 **New in Exudyn V1.14** - the full list, and what can break a script, is in the `revisions chapter <https://exudyn.readthedocs.io/en/latest/docs/manual/revisions.html#sec-revisions-1-14>`_:
 
-+  **Nonlinear solids and materials as items**: ``ObjectSolidTetrahedron`` and ``ObjectSolidFEM`` (Tet4, Tet10) on material items - St. Venant-Kirchhoff, Neo-Hooke, Mooney-Rivlin, user laws -, with plasticity, viscoelasticity, thermal expansion, initial stress and surface pressure; see `solid elements <https://exudyn.readthedocs.io/en/latest/docs/manual/theorySolids.html>`_
-+  **The package exudyn.FEM**: mass and stiffness matrices without NGsolve, and the interface elements FlexibleIE and PolynomialIE, which join reduced bodies - and a reduced body to a nonlinear one - by a joint or an elastic layer; see `component mode synthesis <https://exudyn.readthedocs.io/en/latest/docs/manual/theoryModal.html>`_
++  **Nonlinear solids and materials as items**: ``ObjectSolidTetrahedron`` and ``ObjectSolidFEM`` (Tet4, Tet10) on material items - St. Venant-Kirchhoff, Neo-Hooke, Mooney-Rivlin, user laws -, with plasticity, viscoelasticity, thermal expansion, initial stress and surface pressure; see `solid elements <https://exudyn.readthedocs.io/en/latest/docs/manual/FEMsolids.html>`_
++  **The package exudyn.FEM**: mass and stiffness matrices without NGsolve, and the interface elements FlexibleIE and PolynomialIE, which join reduced bodies - and a reduced body to a nonlinear one - by a joint or an elastic layer; see `the chapter FEM <https://exudyn.readthedocs.io/en/latest/docs/manual/FEM.html>`_
 +  **Curves and surfaces**: curve markers on rigid bodies, beams and superelements with ``ObjectJointCurve`` (sliders, roller coasters, bodies on flexible rails), surface markers on rigid bodies, plates and meshes, and the contacts of spheres, circles and tubes with them; see `curves <https://exudyn.readthedocs.io/en/latest/docs/manual/theoryCurves.html>`_ and `surfaces <https://exudyn.readthedocs.io/en/latest/docs/manual/theorySurfaces.html>`_
 +  **3D beams**: ``ObjectANCFBeam`` with 3 nodes and a precurved reference, beams along curves, sections from a material, tubes in contact
 +  **Contact between primitive shapes** - spheres, cylinders, cones, capsules, convex polytopes, triangles - with rolling and drilling resistance, bristle friction, plastic contact with adhesion, and a lubricated journal bearing; see `contact <https://exudyn.readthedocs.io/en/latest/docs/manual/theoryContact.html>`_

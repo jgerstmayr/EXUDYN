@@ -1,0 +1,188 @@
+(sec-fem)=
+# Finite elements
+
+`exudyn.FEM` brings finite element meshes into multibody systems. A `FEMmodel` holds a mesh of solid elements - made
+by the generators of the package or imported from Abaqus, Ansys, gmsh, NGsolve or Matrix Market files -, its named
+sets of nodes, elements and element faces, and its materials. From the `FEMmodel`, Exudyn computes the mass and
+stiffness matrices and the modes of the mesh, and adds the mesh to a system as a body of one of these kinds:
+
+| body | what it is | for |
+|---|---|---|
+| [](#sec-item-objectffrfreducedorder), by `mbs.CreateFFRFReducedOrderObject` | a floating frame of reference with a few modes of the mesh, linear in the deformation, computed in C++ | bodies of small deformation in large motion - links, housings, shafts; tens of coordinates instead of those of the mesh |
+| [](#sec-item-objectsolidfem) and [](#sec-item-objectsolidelement), by `CreateSolidFEM` | the elements of the mesh, geometrically nonlinear, on material items | large deformations, plasticity, viscoelasticity, heat conduction, contact of the mesh |
+| [](#sec-item-objectgenericode2), by `FEMmodel.CreateLinearFEMObjectGenericODE2` | the mass and stiffness matrices of the whole mesh | a linear model of a body that does not rotate as a whole |
+| [](#sec-item-objectffrf), by `ObjectFFRFinterface` | all coordinates of the mesh in a floating frame | a reference solution of the reduced body, for small meshes |
+
+The modes and the reduced body, and the solid finite elements, are on pages of their own:
+
+```{toctree}
+:maxdepth: 2
+
+FEMmodes
+FEMsolids
+```
+
+## The modules
+
+| module | what it has |
+|---|---|
+| `exudyn.FEM` | `FEMmodel` with its data, its sets and materials, `SaveToFile` and `LoadFromFile`, the access to the matrices, `CreateLinearFEMObjectGenericODE2` |
+| `exudyn.FEM.meshGenerators` | structured meshes without a mesher: blocks, extruded 2D quad meshes of profiles, cylinders, tubes and rotors |
+| `exudyn.FEM.importAbaqus`, `.importAnsys`, `.importGmsh`, `.importers` | meshes, sets, materials and matrices of Abaqus, Ansys, gmsh and Matrix Market files |
+| `exudyn.FEM.ngsolveInterface` | the import of meshes of NETGEN/NGsolve with their matrices, and NGsolve as backend of the modes |
+| `exudyn.FEM.mesh` | node selection, node weights, surfaces and patches, faces of the elements, placing, merging and tying meshes, embedded points, `CheckMesh` |
+| `exudyn.FEM.meshExport` | the export of a mesh with its sets and materials as an Abaqus input file |
+| `exudyn.FEM.CMS` | the matrices, the eigenmodes, the Hurty-Craig-Bampton, inertia-relief and free-interface modes, the stress modes, the modal tools, `ObjectFFRFreducedOrderInterface` |
+| `exudyn.FEM.nonlinear` | `CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`, `InitialStressFromFunction` |
+| `exudyn.FEM.FFRF` | `ObjectFFRFinterface`, the full floating frame of reference formulation |
+
+The functions are listed in the reference manual, {ref}`sec-module-fem` and the pages of its modules;
+`exudyn.cUtilities` has the shape functions of the elements and the computations on meshes in C++ that they use
+(`SolidShapeFunctions`, `SolidLocalPosition`, `SolidMeshJacobians`, `SolidMeshNodalOutputs`, ...).
+
+(sec-fem-femmodel)=
+## The FEMmodel
+
+`fem = FEMmodel()` is an empty model. Its data are plain members: `nodes['Position']`, the reference positions of the
+mesh nodes, which have three displacement coordinates each; `elements`, a list of blocks, each with arrays of the
+element types `'Tet4'`, `'Tet10'`, `'Hex8'`, `'Hex20'`, `'Wedge6'`, `'Wedge15'`, `'Pyramid5'` in the node order of
+Abaqus; `surface`, the triangles and quadrilaterals for drawing; `massMatrix` and `stiffnessMatrix` as SciPy sparse
+matrices; the sets, the materials and the units in `metaData`; and the results, `modeBasis`, `eigenValues`,
+`postProcessingModes` and `interfaces`. The layout is that of the constructor, {ref}`sec-fem-femmodel---init--`.
+
+### Meshes from the generators
+
+The generators make structured meshes of all seven element types, linear and quadratic, without a mesher; each
+replaces the mesh of the `FEMmodel`, adds its surface and named node and surface sets of its faces, and is placed by
+an optional homogeneous transformation:
+
+- [`CreateBlockMesh`](#sec-fem-femmodel-createblockmesh): a block of cells, each a hexahedron or split into
+  tetrahedra, wedges or pyramids;
+- [`CreateExtrudedMesh`](#sec-fem-femmodel-createextrudedmesh): a 2D quad mesh extruded in layers, straight or along
+  a screw motion (a bent profile, a helix); the quad meshes come from `QuadMeshStrip` (the wall of a profile),
+  `QuadMeshBetweenLines` and `QuadMeshAxisAlignedPolygon` (L, T, U or C cross-sections), with the node sets of the
+  edges of the quad mesh, `'bottom'` and `'top'`;
+- [`CreateCylinderMesh`](#sec-fem-femmodel-createcylindermesh) and [`CreateRotorMesh`](#sec-fem-femmodel-createrotormesh):
+  cylinders and tubes, and axisymmetric rotors of shafts, shoulders, disks and hollow shafts from a contour of
+  segments, with an element set per segment and the sets of its cylindrical faces, e.g. bearing seats; a full
+  section has a square core, so that no element degenerates at the axis.
+
+### Imported meshes
+
+| source | function | what is imported |
+|---|---|---|
+| NETGEN/NGsolve | [`ImportMeshFromNGsolve`](#sec-fem-femmodel-importmeshfromngsolve) | the mesh of Tet4 or Tet10 (`meshOrder=2`), the mass and stiffness matrices computed by NGsolve, the materials of the regions, node sets of the named boundaries |
+| Abaqus | [`ImportFromAbaqusInputFile`](#sec-fem-femmodel-importfromabaqusinputfile) | the element blocks of a part, an instance or, with `typeName='Assembly'`, of all instances, placed by their transformations; `*Nset`, `*Elset` and `*Surface` as sets, the isotropic materials of the sections; `*Include` files |
+| Abaqus | `ReadMassMatrixFromAbaqus`, `ReadStiffnessMatrixFromAbaqus` | the matrices of `*MATRIX OUTPUT`, mapped to the nodes by their labels |
+| Ansys | [`ImportFromAnsysArchive`](#sec-fem-femmodel-importfromansysarchive) | an archive file (.cdb): the nodes, the solid elements, the components as sets and the isotropic materials; the text exports by `ReadMassMatrixFromAnsys`, ... |
+| gmsh | [`ImportFromGmsh`](#sec-fem-femmodel-importfromgmsh) | a .msh file of version 4 ASCII, linear and quadratic elements, the physical groups as element, surface and node sets |
+| Matrix Market | [`ReadMassMatrixFromMatrixMarket`](#sec-fem-femmodel-readmassmatrixfrommatrixmarket), `ReadStiffnessMatrixFromMatrixMarket` | the matrices of `.mtx` files, as many FEM programs write them, with an optional mapping of the rows to the node coordinates |
+
+An imported mesh keeps the labels of its nodes in `metaData['nodeLabels']`; the nodes of Exudyn are numbered from 0.
+Imported matrices are mapped to the coordinates of the nodes, three per node, by the node labels or by a `dofMapping`;
+without them, Exudyn computes the matrices from the mesh, see {ref}`sec-fem-matrices`.
+
+### Sets and materials
+
+Node sets, element sets and surface sets - element faces as rows `[element, face]` - are named
+(`AddNodeSet`, `AddElementSet`, `AddSurfaceSet`, `GetNodeSet`, ...), combined by `CombineSets` and saved with the
+model. The generators and the imports create them; the geometric queries add more:
+`GetNodeAtPoint`, `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnLine`, `GetNodesOnCylinder`, `GetNodesOnCircle`
+({ref}`sec-module-fem.mesh`). A node set with weights, `GetNodeWeightsFromSurfaceAreas`, is the interface of a joint
+or a support of the reduced body, see {ref}`sec-theory-cms-interfaces`.
+
+`SetMaterial(material, elementSet)` stores a material item - usually [](#sec-item-materialsolidbasic) - for the mesh
+or for an element set; the matrices, the stress modes and `CreateSolidFEM` take the stored materials when they are
+given none. The imports of Abaqus, Ansys and NGsolve store the materials they read.
+
+### Checking, scaling, merging and tying
+
+- [`CheckMesh`](#sec-fem-femmodel-checkmesh) checks a mesh before its matrices are computed: inverted and degenerate
+  elements (by the scaled Jacobian at the corners and the centroid), nodes of no element, coincident nodes that were
+  not merged, and the parts of the mesh that are not connected, which would give additional rigid body modes
+  ([femCheckMeshTest.py](../../python/TestModels/femCheckMeshTest.py)).
+- [`ScaleGeometry`](#sec-fem-femmodel-scalegeometry): a mesh in mm, as of a model in mm-t-s, is scaled to m by
+  `ScaleGeometry(1e-3)` before its matrices are computed with a material in SI; matrices imported in mm-t-s are kept
+  with `keepMatrices=True` and converted by `ScaleMassMatrix(1e3)` and `ScaleStiffnessMatrix(1e3)`
+  ([femScaleGeometryTest.py](../../python/TestModels/femScaleGeometryTest.py)). `Transform` moves and rotates a mesh
+  with its matrices.
+- [`Merge`](#sec-fem-femmodel-merge): parts meshed separately with matching faces become one mesh - the nodes,
+  elements, sets and matrices of the other part are added, and `MergeCoincidentNodes` joins the nodes at the same
+  position ([femMergeMeshesTest.py](../../python/TestModels/femMergeMeshesTest.py)).
+- [`TieSurfaces`](#sec-fem-femmodel-tiesurfaces)`(slaveSurfaceSet, masterSurfaceSet, tolerance)` ties parts whose
+  faces do not match: each node of the slave faces follows the point of the master faces it lies on,
+  $\mathbf{u}_s = \sum_k N_k \mathbf{u}_{m,k}$ with the shape functions of the master face - the triangles and
+  quadrilaterals of every element type. A linear field is reproduced; a constant stress across the tie (the patch
+  test) only where the slave faces subdivide the master faces, as the tie of the nodes transfers the forces of the
+  slave faces approximately otherwise. The tie is a set of constraints $\mathbf{C}\mathbf{u} = \mathbf{0}$, which
+  `ComputeEigenmodes`, `ComputeEigenmodesWithBoundaryNodes`, `ComputeHurtyCraigBamptonModes` and `CheckStaticResponse`
+  add to their sparse solves, so that the modes are those of one body; the mass and stiffness matrices remain those
+  of the separate parts, and a model built from the matrices (`ObjectGenericODE2`, `CreateSolidFEM`) does not contain
+  the tie ([tieSurfacesTest.py](../../python/TestModels/tieSurfacesTest.py),
+  [tieSurfacesQuadTest.py](../../python/TestModels/tieSurfacesQuadTest.py)).
+
+### Surfaces, faces and points
+
+`VolumeToSurfaceElements` computes the surface of the solid elements for drawing, with the 6-node triangles of a
+quadratic mesh, which are drawn curved. [`GetSolidSurfaceFaces`](#sec-fem-femmodel-getsolidsurfacefaces) gives the
+faces of the surface as rows `[element, face]`, and [`GetSolidSurfacePatches`](#sec-fem-femmodel-getsolidsurfacepatches)
+its connected patches - faces sharing an edge whose normals differ by no more than a feature angle -, the candidates
+for interfaces and surface sets, e.g. a cylindrical bore
+([femSurfacePatchesTest.py](../../python/TestModels/femSurfacePatchesTest.py)). `GetSolidElementFaces` and
+`GetSolidElementFaceNodes` give the faces of the elements and their nodes, for the surface markers of a pressure,
+{ref}`sec-theory-solids-pressure`.
+
+A point inside the mesh, which moves with the deformed body, is a `MarkerSuperElementPosition` on the nodes of the
+element containing the point, weighted by the values of its shape functions there;
+[`GetEmbeddedPoint`](#sec-fem-femmodel-getembeddedpoint) returns them, for a sensor, a load or a joint inside a body,
+for every element type: the natural coordinates of the point come from the Newton inverse map of the element,
+`exudyn.cUtilities.SolidLocalPosition`, the weights from `exudyn.cUtilities.SolidShapeFunctions`
+([femEmbeddedPointTest.py](../../python/TestModels/femEmbeddedPointTest.py),
+[femEmbeddedPointTypesTest.py](../../python/TestModels/femEmbeddedPointTypesTest.py)).
+
+### Export, saving and loading
+
+[`ExportToAbaqusInputFile`](#sec-fem-femmodel-exporttoabaqusinputfile) writes the mesh, its sets and its materials as
+an Abaqus input file, optionally with a step of the eigenfrequencies and one that writes the matrices - to compute or
+check a mesh of Exudyn in Abaqus ([abaqusExportTest.py](../../python/TestModels/abaqusExportTest.py)). An import or a
+computation of modes may take long: `SaveToFile` and `LoadFromFile` store and restore all data of the `FEMmodel`,
+with the matrices and the modes.
+
+(sec-fem-matrices)=
+## The matrices
+
+[`ComputeMassAndStiffnessMatrices`](#sec-fem-femmodel-computemassandstiffnessmatrices)`(material)` computes the mass
+and stiffness matrices of the mesh from the element formulas of `ObjectSolidFEM` and `ObjectSolidElement`, linear, in
+C++ and without NGsolve, for all element types and meshes of several types, with one material or one per element set;
+its options are those of the elements, the number of integration points of the tetrahedra, `enforceFullIntegration`
+of the other types and `lumpedMass` (see {ref}`sec-theory-solids-integration`). `ImportMeshFromNGsolve` computes the
+matrices by NGsolve instead, and the imports of Abaqus, Ansys and Matrix Market files read those of the other program.
+
+The computations on the matrices - the eigenmodes, the Hurty-Craig-Bampton modes and the stress modes - factorize
+large sparse matrices, and choose how:
+
+- `backend='native'` (the default) factorizes with SciPy, or with `linearSolver='pardiso'` with Intel MKL PARDISO
+  (`exudyn.solver.SparseFactorization`), ordered by METIS and in parallel, which the user installs
+  (`pip install mkl`): many times faster than SciPy on large meshes and for meshes of some 100k coordinates, where the
+  factorization of SciPy runs out of memory ([sparseFactorizationTest.py](../../python/TestModels/sparseFactorizationTest.py));
+- `backend='ngsolve'` uses the sparse Cholesky factorization of NGsolve, in parallel, several times faster than SciPy
+  for large meshes, for any mesh; the stress modes then need a mesh of `ImportMeshFromNGsolve`
+  ([NGsolveBackendTest.py](../../python/TestModels/NGsolveBackendTest.py)).
+
+The modes are the same, to round-off, for all choices. SciPy is the default because it needs no further package.
+
+## Examples
+
+| example | what it shows |
+|---|---|
+| CMStutorial.py, NGsolveCMStutorial.py | the hinge of {ref}`sec-theory-cms`: eigenmodes, Hurty-Craig-Bampton modes and the reduced body, meshed by `CreateExtrudedMesh` or by NETGEN |
+| CMSexampleCourseNative.py, CMSexampleCourse.py | a link with a bolt and a hole as interfaces, hinged and swinging under gravity, without and with NGsolve |
+| the notebook {doc}`tutorialFFRF </docs/generated/notebooks/tutorialFFRF>` | a flexible body of the floating frame of reference formulation, step by step |
+| NGsolvePostProcessingStresses.py | a flexible pendulum of a reduced body with its stress modes |
+| NGsolveLinearFEM.py | a linear finite element body, `ObjectGenericODE2` |
+| solidFEMCantilever.py, solidFEMPlasticClip.py | nonlinear tetrahedra against a geometrically exact beam; plastic clips bent beyond the yield stress |
+| demos/flexibleBoomNGsolve.py, demos/ballOnRubberMat.py | a crane boom reduced by Hurty-Craig-Bampton modes; a ball rolling on a mat of Neo-Hooke tetrahedra |
+
+The examples are in `python/Examples`. The test models cited on the pages of this chapter, in `python/TestModels`, are
+the shortest models of each function, e.g. femMeshGeneratorsTest.py, femRotorMeshTest.py, gmshImportTest.py,
+ansysArchiveImportTest.py and abaqusSetsImportTest.py for the meshes.

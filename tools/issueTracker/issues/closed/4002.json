@@ -1,0 +1,15 @@
+{
+  "number": 4002,
+  "title": "The chapter Finite elements of the user manual",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "DOCU",
+  "effort": "MEDIUM",
+  "description": "exudyn.FEM gets a top-level chapter of the user manual as Robotics has: the FEMmodel, the matrices, the modes and the model order reduction, the solid finite elements; the theory pages of these topics move into it.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08",
+  "dateResolved": "2026-12-10 00:49",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The user manual has the chapter Finite elements: the FEMmodel with its meshes, imports, sets and exports, the matrices, the modes and the reduced bodies, and the solid finite elements.",
+  "resolvedInVersion": "1.14.232"
+}

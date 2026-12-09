@@ -1,12 +1,14 @@
 (sec-theory-solids)=
-# Nonlinear solid elements
+# Solid finite elements
 
-Exudyn has geometrically nonlinear tetrahedral elements with 4 and 10 nodes (TET4, TET10) for solids: one element as
-[](#sec-item-objectsolidtetrahedron), and a whole mesh of them as one object, [](#sec-item-objectsolidfem). Both are
-computed by the same element formulas, so that a mesh and the same mesh of single elements give the same results to
-round-off. This section is the theory both share: the element, the strains, the equations, the integration, the
-materials and their history, the loads and the outputs. The item pages give what is particular to each object - its
-parameters, the layout of its data, its own options.
+Exudyn has geometrically nonlinear solid finite elements: tetrahedra with 4 and 10 nodes (TET4, TET10), one element as
+[](#sec-item-objectsolidtetrahedron) and a whole mesh of them as one object, [](#sec-item-objectsolidfem); and the
+hexahedra, wedges and pyramids, one element each as [](#sec-item-objectsolidelement). All are computed by the same
+element formulas - only the shape functions, the integration points and the faces are those of each type -, so that a
+mesh and the same mesh of single elements give the same results to round-off. This page is the theory they share:
+the element, the strains, the equations, the integration, the materials and their history, the loads and the
+outputs. The item pages give what is particular to each object - its parameters, the layout of its data, its own
+options, the shape functions and node orders of the other types.
 
 The elements are **total Lagrangian**: all quantities are referred to the reference configuration of the mesh, the
 coordinates are the displacements of the nodes, and there is no reference frame - a large rotation of the body is
@@ -16,10 +18,8 @@ contact of the mesh nodes and other nonlinear effects.
 
 ## The workflow: a mesh and its objects
 
-A mesh comes from `FEMmodel` (`exudyn.FEM`): `ImportMeshFromNGsolve` (with `meshOrder=2` for TET10), the import of
-an Abaqus input file `ImportFromAbaqusInputFile`, `CreateBlockMesh` for a block, or `CreateCylinderMesh` and
-`CreateRotorMesh` for cylinders, tubes and rotors of shafts and disks. `CreateSolidFEM(mbs,
-fem, material, elementSet, ...)` of `exudyn.FEM.nonlinear` then adds the nodes (`NodePoint`), the object `ObjectSolidFEM` with the tetrahedra of an
+A mesh comes from a `FEMmodel`, made by its generators or imported, see {ref}`sec-fem-femmodel`.
+[`CreateSolidFEM`](#sec-fem-createsolidfem)`(mbs, fem, material, elementSet, ...)` of `exudyn.FEM.nonlinear` then adds the nodes (`NodePoint`), the object `ObjectSolidFEM` with the tetrahedra of an
 element set and, for a material with a history, one data node per element; the elements of the other types - hexahedra,
 wedges, pyramids, also in a mesh of several types - become one [](#sec-item-objectsolidelement) each, on the same
 nodes. A mesh of several materials is several
@@ -43,6 +43,15 @@ $$
 The geometry and the displacements are interpolated with the same functions (isoparametric): with the reference
 positions $\mathbf{X}_i$ and the displacements $\uv_i$ of the nodes, $\mathbf{X}(\xi) = \sum_i N_i \mathbf{X}_i$ and
 $\xv = \mathbf{X} + \sum_i N_i \uv_i$. TET10 elements may have curved edges in the reference configuration.
+
+The other types of [](#sec-item-objectsolidelement), in the node order of Abaqus as well, take the same formulas with
+their own shape functions in the natural coordinates of the type:
+
+| type | nodes | Abaqus | shape functions |
+|---|---|---|---|
+| Hex8, Hex20 | 8, 20 | C3D8; C3D20R, C3D20 | trilinear; quadratic (serendipity) |
+| Wedge6, Wedge15 | 6, 15 | C3D6, C3D15 | the triangle times a line, linear; quadratic |
+| Pyramid5 | 5 | C3D5 | the hexahedron collapsed into the apex, linear on its triangles |
 
 ## Strains
 
@@ -99,6 +108,7 @@ differentiated by central differences of its forces instead, as a check. The tan
 consistent tangents (section {ref}`sec-theory-solids-history`), so that Newton's method converges quadratically also
 when the material yields.
 
+(sec-theory-solids-integration)=
 ## Integration
 
 The forces and the tangent are integrated with `numberOfIntegrationPoints` points; 0 is the default, 1 point for TET4
@@ -117,6 +127,53 @@ with $c_1 = 0.7217942491$, $d_1 = 0.0927352503$, $w_1 = 0.0122488405$; $c_2 = 0.
 $w_2 = 0.0187813210$; $c_3 = 0.4544962959$, $d_3 = 0.0455037041$, $w_3 = 0.0070910035$. One point makes TET4 the
 constant-strain tetrahedron; 4 points integrate the linear stiffness of TET10 exactly. The integration points are the
 points of the history and of the initial stress, and those of `mbs.GetObjectOutputIntegrationPoints`.
+
+The hexahedra and the pyramid are integrated with products of the Gauss rules on a line, below, $2 \times 2 \times 2$
+or $3 \times 3 \times 3$ points, the wedges with the rules of the triangle times Gauss points along the line. The
+default is the full rule of each type, which has no zero-energy modes besides the rigid body modes, and for Hex20 the
+reduced rule $2 \times 2 \times 2$, as C3D20R: without locking and more accurate in bending than the full rule.
+`enforceFullIntegration` chooses the full rule of every type, $3 \times 3 \times 3$ points for Hex20, and
+`numberOfIntegrationPoints` any rule of the type by its number of points. A single Hex20 element, or a row of them with
+one element in two of the directions, has zero-energy modes with the reduced rule and needs `enforceFullIntegration`;
+`CreateSolidFEM` warns about the Hex20 elements with a neighbour across a face in fewer than two of their three
+directions. The trilinear Hex8 locks in bending, as C3D8 does: a thin structure in bending needs several elements over
+its thickness. The rules of each type are listed on the page of [](#sec-item-objectsolidelement);
+`FEMmodel.ComputeMassAndStiffnessMatrices` takes the same options.
+
+(sec-integrationpoints)=
+### Gauss and Lobatto rules on a line
+
+The rules on a line are also used by the beam elements and by contact. Their interval is $[-1,1]$, so that the
+weights sum to 2. The points $\xi_{ip}$ and weights $w_{ip}$ of the Gauss rules, named by the polynomial degree they
+integrate exactly:
+
+| **type/order** | **point 0** | **point 1** | **point 2** | **point 3** |
+|---|---|---|---|---|
+| Gauss 1 | 0 |  |  |  |
+| Gauss 3 | $-\sqrt{1 / 3}$ | $\sqrt{1 / 3}$ |  |  |
+| Gauss 5 | $-\sqrt{3 / 5}$ | 0 | $\sqrt{3 / 5}$ |  |
+| Gauss 7 | $-\sqrt{3 / 7 + \sqrt{120} / 35}$ | $-\sqrt{3 / 7 - \sqrt{120} / 35}$ | $\sqrt{3 / 7 - \sqrt{120} / 35}$ | $\sqrt{3 / 7 + \sqrt{120} / 35}$ |
+|  |  |  |  |  |
+| **type/order** | **weight 0** | **weight 1** | **weight 2** | **weight 3** |
+| Gauss 1 | 2 |  |  |  |
+| Gauss 3 | 1 | 1 |  |  |
+| Gauss 5 | $5 / 9$ | $8 / 9$ | $5 / 9$ |  |
+| Gauss 7 | $1 / 2 - 5 / (3 \sqrt{120})$ | $1 / 2 + 5 / (3*\sqrt{120})$ | $1 / 2 + 5 / (3*\sqrt{120})$ | $1 / 2 - 5 / (3*\sqrt{120})$ |
+
+The points $\xi_{ip}$ and weights $w_{ip}$ of the Lobatto rules:
+
+| **type/order** | **point 0** | **point 1** | **point 2** | **point 3** |
+|---|---|---|---|---|
+| Lobatto 1 | -1 | 1 |  |  |
+| Lobatto 3 | -1 | 0 | 1 |  |
+| Lobatto 5 | -1 | $-\sqrt{1/5}$ | $\sqrt{1/5}$ | 1 |
+|  |  |  |  |  |
+| **type/order** | **weight 0** | **weight 1** | **weight 2** | **weight 3** |
+| Lobatto 1 | 1 | 1 |  |  |
+| Lobatto 3 | $1/3$ | $4/3$ | $1/3$ |  |
+| Lobatto 5 | $1/6$ | $5/6$ | $5/6$ | $1/6$ |
+
+Further integration rules are in the C++ code of Exudyn, file `BasicLinalg.h`.
 
 ## The material
 
@@ -268,6 +325,7 @@ traction on a free surface - makes the body move until it is; a static solution 
 `mbs.GetObjectOutputIntegrationPoints` gives the points and their stresses, the initial stress of another model on the
 same mesh; `InitialStressFromFunction` in `exudyn.FEM.nonlinear` evaluates a function of the reference position at the points.
 
+(sec-theory-solids-pressure)=
 ## Surface pressure
 
 A pressure $p$ on faces of the elements is `LoadSurfacePressure` on a `MarkerSuperElementSurface` of an
@@ -339,5 +397,7 @@ data node, the temperatures and the initial stress of their element.
 - St. Venant-Kirchhoff loses stability in large compression (the force of a uniaxial compression has its largest
   magnitude at the stretch $1/\sqrt{3}$); use Neo-Hooke for large compressive strains.
 - Nearly incompressible materials lock without `meanDilatation`.
+- A material with a history and the heat equation are available for the tetrahedra only, not for
+  `ObjectSolidElement`.
 - The test models that verify the theory are listed in the developer documentation of the solid elements,
   {doc}`/docs/dev/internals/solidTetrahedra`.

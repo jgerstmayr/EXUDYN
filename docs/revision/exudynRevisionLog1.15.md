@@ -4879,6 +4879,36 @@ __all__ order. Commit 543287eaf on rg15-7-13-meshtools.
 - Times: CMStutorial.py 2 s in all (eigenmodes 0.7 s); CMSexampleCourseNative.py 11 s (HCB modes 7.6 s, from the
   432 interface nodes per interface).
 
+### RG15.9 — The chapter FEM of the user manual (2026-12-09, #4002)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: the user manual has the top-level chapter *Finite elements*
+  (`docs/manual/FEM.md`, label `sec-fem`), placed after Robotics in `index.md` and `pdfIndex.md`, with two sub-pages:
+  *Modes and model order reduction* (`FEMmodes.md`, `git mv` of `theoryModal.md`) and *Solid finite elements*
+  (`FEMsolids.md`, `git mv` of `theorySolids.md`); `theoryFEM.md` (the 1D Gauss/Lobatto rules) is moved as text into
+  `FEMsolids.md`, *Integration*, and deleted. The chapter *Theory and formulations* keeps multibody, dynamics,
+  rotations, contact, curves and surfaces, and points to the new chapter.
+- `FEM.md`: the four bodies of a mesh (ObjectFFRFreducedOrder, ObjectSolidFEM/ObjectSolidElement,
+  ObjectGenericODE2, ObjectFFRF) and the modules; the FEMmodel - data, generators, the imports (NGsolve, Abaqus, Ansys,
+  gmsh, Matrix Market), sets and materials, CheckMesh, ScaleGeometry, Merge, TieSurfaces, surfaces and patches,
+  GetEmbeddedPoint, the export, Save/Load -; the matrices with the backends and linear solvers; the examples. The text
+  on meshes, ties, checks and node queries that was in the CMS page moved there, the function details stay in the
+  generated pages, which the chapter links.
+- `FEMmodes.md`: the import section reduced to what a reduced body needs; the sections reordered (eigenmodes,
+  Hurty-Craig-Bampton, reference conditions, the new section *The reduced body* - CreateFFRFReducedOrderObject, its
+  markers and sensors, the limit of linearity and the join to ObjectSolidFEM -, interfaces, node weighting, rotation of
+  interfaces, modal tools and damping, stresses); the stress modes for all element types.
+- `FEMsolids.md`: the page covers ObjectSolidElement too - a table of the types, the rules of the hexahedra, wedges
+  and pyramid with `enforceFullIntegration` and the warning of CreateSolidFEM about Hex20 rows, the line rules
+  (label `sec-integrationpoints` kept), the limits of ObjectSolidElement (no history, no heat).
+- All section labels are kept (`sec-theory-cms*`, `sec-theory-solids*`, `sec-integrationpoints`), so the links of
+  the item definitions and the generated pages need no change; new labels `sec-fem`, `sec-fem-femmodel`,
+  `sec-fem-matrices`, `sec-theory-cms-reducedbody`, `sec-theory-solids-integration`, `sec-theory-solids-pressure`.
+  File links fixed in README.rst (readthedocs URLs), docs/dev/internals/interfaceElements.md,
+  docs/dev/design/FEMredesign.md and tools/benchmarks/markerSuperElementRigidInterfaceStudy.py; `Lobatto` added to
+  the names of tools/checkHeadings.py. Size: the three pages 1255 lines before, 1403 now (the overview, 188 lines).
+- Gates: the html docs (-W) build without warnings; checkTocs, checkHeadings (only the known solver.md finding),
+  checkLandingPages, checkEncoding, checkMathMacros OK; regeneration a no-op.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

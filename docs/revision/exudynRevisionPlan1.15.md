@@ -131,7 +131,6 @@ when there is more time; RG14 is done by someone else.
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (2 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (1 open sub-step)
-  - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
@@ -159,7 +158,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 7 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 6 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1713,9 +1712,11 @@ Done 2026-12-08: FEMredesign.md S7 (elementNodes padded with -1 and elementTypes
 
 #3992. Maintainer 2026-12-09: the default stays the reduced rule of Hex20, as Abaqus recommends C3D20R; where its spurious modes appear - a single element, a beam modelled by one row of elements - the user is told to set enforceFullIntegration=True. S.
 
-### **OPEN_RG15.9** The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
+### **CLOSED_RG15.9** The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
 
-Maintainer 2026-12-08: exudyn.FEM gets a top-level chapter of the user manual, as Robotics has: the FEMmodel (meshes from the generators and the imports, the sets, merged meshes and ties, the exports), the matrices, the modes and the model order reduction (Hurty-Craig-Bampton, the reduced and the nonlinear bodies), and the finite elements of ObjectSolidTetrahedron and ObjectSolidFEM. The parts of the chapter Theory and formulations on these topics (theoryFEM.md, theorySolids.md, theoryModal.md) move into it, adapted and revised. The description stays general - an entry point for the user - and links to the items, the Python functions and the tutorials for the details. After RG15.7 and RG15.8, whose features it describes; M.
+#4002. Done 2026-12-09: the chapter Finite elements (FEM.md) with the pages FEMmodes.md and FEMsolids.md, moved from the theory chapter (theoryModal, theorySolids, theoryFEM), labels kept. [log](exudynRevisionLog1.15.md#rg15-9)
+
+#4002. Maintainer 2026-12-08: exudyn.FEM gets a top-level chapter of the user manual, as Robotics has: the FEMmodel (meshes from the generators and the imports, the sets, merged meshes and ties, the exports), the matrices, the modes and the model order reduction (Hurty-Craig-Bampton, the reduced and the nonlinear bodies), and the finite elements of ObjectSolidTetrahedron and ObjectSolidFEM. The parts of the chapter Theory and formulations on these topics (theoryFEM.md, theorySolids.md, theoryModal.md) move into it, adapted and revised. The description stays general - an entry point for the user - and links to the items, the Python functions and the tutorials for the details. After RG15.7 and RG15.8, whose features it describes; M.
 
 #### **CLOSED_RG15.9.1** The generated pages of exudyn.FEM per module, as robotics and analysis have
 

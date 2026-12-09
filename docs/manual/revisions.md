@@ -739,6 +739,12 @@ The development versions after 1.14.6, which lead to 1.15.
   `exudyn.FEM` orders by the minimum degree of $A^T + A$, 22 instead of 32 s at 53k coordinates, and reaches 209k
   coordinates in 10 GB, where it ran out of 16 GB; the modes change by rounding
   ([sparseFactorizationTest.py](../../python/TestModels/sparseFactorizationTest.py)).
+- **The chapter {ref}`Finite elements <sec-fem>` of the user manual** (#4002): `exudyn.FEM` has a chapter of its own,
+  as robotics has - the `FEMmodel` with its generated and imported meshes, sets, checks, merged and tied meshes and
+  exports, the matrices and their solvers, and the bodies of a mesh -, with the pages
+  {ref}`Modes and model order reduction <sec-theory-cms>` and {ref}`Solid finite elements <sec-theory-solids>`, which
+  were the pages `theoryModal`, `theorySolids` and `theoryFEM` of the chapter Theory and formulations; their
+  section labels are kept, the addresses of the pages changed.
 
 ### Errors that say more
 

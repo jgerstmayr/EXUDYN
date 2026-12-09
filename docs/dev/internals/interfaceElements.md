@@ -4,7 +4,7 @@ How the interface elements FlexibleIE and PolynomialIE extend the RBE3 and RBE2 
 modes by polynomial fields, how `MarkerSuperElementInterface` gives the pose and the field amplitudes of an interface,
 and how `ObjectJointInterface` and `ObjectConnectorInterfaceSpringDamper` join two interfaces. What a user does, with
 the measurements on the C profile, is in the manual, {ref}`sec-theory-cms-interfacetie` and the section before it in
-[Model order reduction](../../manual/theoryModal.md); the rotation of the pose is that of `MarkerSuperElementRigid`
+[Modes and model order reduction](../../manual/FEMmodes.md); the rotation of the pose is that of `MarkerSuperElementRigid`
 ([superElements.md](superElements.md), sections 4 and 5).
 
 ## 1. The files

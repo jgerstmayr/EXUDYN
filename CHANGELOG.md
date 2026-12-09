@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 230 | 1.14.231 |
+| 1.14 | Parker | 231 | 1.14.232 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.232** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The chapter Finite elements of the user manual (#4002)
+  - description: exudyn.FEM gets a top-level chapter of the user manual as Robotics has: the FEMmodel, the matrices, the modes and the model order reduction, the solid finite elements; the theory pages of these topics move into it.
+  - **notes:** The user manual has the chapter Finite elements: the FEMmodel with its meshes, imports, sets and exports, the matrices, the modes and the reduced bodies, and the solid finite elements.
+  - date resolved: **2026-12-10 00:49**, date raised: 2026-12-10
 - **1.14.231** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` NGsolve-free sister examples of the CMS tutorials (#4001)
   - description: NGsolveCMStutorial.py and CMSexampleCourse.py each get a sister without NGsolve, from CreateBlockMesh, the structured generators or an imported mesh, with ComputeMassAndStiffnessMatrices and the same modes.
   - **notes:** The examples CMStutorial.py and CMSexampleCourseNative.py are the CMS tutorials NGsolveCMStutorial.py and CMSexampleCourse.py without NGsolve, meshed by QuadMeshBetweenLines and CreateExtrudedMesh with Tet10 elements.
