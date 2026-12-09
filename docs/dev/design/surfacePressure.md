@@ -57,7 +57,7 @@ marker, instead of the parameters `pressureFaces`, `pressures` and `followerPres
 | mode | faces | force | stiffness |
 |---|---|---|---|
 | `Reference` | the reference positions of the mesh nodes, in the global frame | constant | none |
-| `BodyFixed` | the reference positions turned and moved with the floating frame | turns with the frame | the frame part |
+| `BodyFixed` | the reference positions turned and moved with the floating frame | turns with the frame | the frame part, by central differences first |
 | `Follower` | the current positions of the mesh nodes | follows the deformed faces | follower stiffness, unsymmetric |
 
 - `Reference` and `Follower` are `followerPressure=False` and `True` of today.
@@ -66,7 +66,7 @@ marker, instead of the parameters `pressureFaces`, `pressures` and `followerPres
   | object | modes |
   |---|---|
   | `ObjectSolidFEM`, `ObjectGenericODE2`, the single elements (`MarkerNodesSurface`) | `Reference`, `Follower` |
-  | `ObjectFFRF`, `ObjectFFRFreducedOrder` | `BodyFixed`, `Follower` |
+  | `ObjectFFRF`, `ObjectFFRFreducedOrder` | `BodyFixed` |
 
 - `BodyFixed` is for the bodies with a floating frame, `ObjectFFRF` and `ObjectFFRFreducedOrder`: the pressure of a
   fluid on a rotating part with small deformation, the faces taken as undeformed in the frame, so that the force is
@@ -74,9 +74,9 @@ marker, instead of the parameters `pressureFaces`, `pressures` and `followerPres
   $\LU{0}{\xv}_i = \LU{0}{\pv}_\mathrm{ref} + \LU{0b}{\Am}\, \LU{b}{\xv}_{i,0}$ of the frame node. On a body without a
   floating frame (`ObjectSolidFEM`, `ObjectGenericODE2`, single elements) it is refused: there it would mean
   the same as `Reference`, and a silent equality hides a wrong model.
-- On `ObjectFFRFreducedOrder`, `Follower` takes the current mesh node positions with the modes. `Reference`, the
-  reference faces in the global frame, is refused on the floating frame bodies: a pressure that does not turn with
-  the body is not what a reduced body is for.
+- The floating frame bodies take `BodyFixed` only: they are bodies of small deformation, so the follower part of the
+  deformed faces is of the order of the neglected terms, and a pressure that does not turn with the body
+  (`Reference`) is not what they are for.
 - The generalized forces are the nodal forces of `FacePressureForces` projected by the Jacobians of the mesh nodes,
   $\fv_q = \sum_i \Jm_i^\mathrm{T} \fv_i$: for `ObjectSolidFEM` and `ObjectGenericODE2` (mesh nodes are nodes) the
   forces go to the node coordinates directly; for the floating frame bodies through `GetAccessFunctionSuperElement`,
@@ -160,4 +160,5 @@ Decided by the maintainer 2026-12-09:
 - `pressureMode` is the enum `exu.PressureMode`, as `DistributedLoadType`.
 - No parameter `patches` for now: one marker per loaded region; `patches` may come later if needed.
 - The name `MarkerNodesSurface`.
-- Each object allows only its intended modes (section 3); `BodyFixed` is refused without a floating frame.
+- Each object allows only its intended modes (section 3): `Reference` and `Follower` on the bodies without a floating
+  frame, `BodyFixed` only on `ObjectFFRF` and `ObjectFFRFreducedOrder` (small deformation, no follower pressure).

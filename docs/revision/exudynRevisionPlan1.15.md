@@ -1580,7 +1580,7 @@ Done 2026-12-08: FEMredesign.md S7 (elementNodes padded with -1 and elementTypes
 
 #### **OPEN_RG15.8.11** reducedIntegration of the single solid elements
 
-#3973. Maintainer 2026-12-09: a flag reducedIntegration of ObjectSolidElement (and ObjectSolidTetrahedron where a reduced rule exists) chooses the reduced rule of the type (Hex20 2x2x2 as C3D20R, Wedge6 1x2, Hex8 with an hourglass control or not - decided in the step); the full rule the default, so that Wedge6 has no spurious mode by default (3x2 points); numberOfIntegrationPoints stays for the explicit choice. For ObjectSolidFEM the flag comes per element type with the meshes of several types (FEMredesign.md S7). M.
+#3973. Maintainer 2026-12-09: a flag reducedIntegration of ObjectSolidElement (and ObjectSolidTetrahedron where a reduced rule exists) chooses the reduced rule of the type (Hex20 2x2x2 as C3D20R, Wedge6 1x2, Hex8 with an hourglass control or not - decided in the step); the full rule the default for every type, as for Hex8 (maintainer 2026-12-09: Wedge6 with 3x2 points by default, no spurious mode; the tetrahedra are other objects and stay as they are); numberOfIntegrationPoints stays for the explicit choice. For ObjectSolidFEM the flag comes per element type with the meshes of several types (FEMredesign.md S7). M.
 
 ### **OPEN_RG15.9** The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
 
@@ -1608,7 +1608,7 @@ M.
 
 #### **OPEN_RG15.10.3** ObjectFFRF and ObjectFFRFreducedOrder: the faces turning with the frame
 
-M.
+Maintainer 2026-12-09: the floating frame bodies take BodyFixed only - small deformation, no follower pressure, no Reference. M.
 
 #### **OPEN_RG15.10.4** MarkerNodesSurface for single elements; the pressure parameters removed from the objects
 
