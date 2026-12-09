@@ -112,6 +112,7 @@ Both Jacobians are added only if the solver computes the Jacobian of the loads: 
 simulation with `Follower` or `BodyFixed` needs `timeIntegration.computeLoadsJacobian = 1`; without it the Newton
 iterations converge slowly or diverge as soon as the pressure stiffness is not small against the mass and the
 stiffness of the body, e.g. a pressure close to the elastic stiffness or a slow, nearly static loading.
+The solver warns at its start about such a load, unless `simulationSettings.convergenceWarnings = False`.
 
 **Userfunction**: `loadUserFunction(mbs, t, loadNumber, pressure)`
 A user function, which computes the pressure depending on time and the parameter `pressure` of the load.

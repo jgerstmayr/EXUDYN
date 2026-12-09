@@ -93,6 +93,7 @@ def Matrices(mbs):
     settings = exu.SimulationSettings()
     settings.linearSolver.solverType = exu.LinearSolverType.EXUdense
     settings.solution.file.write = False
+    settings.timeIntegration.computeLoadsJacobian = 1 #the Jacobians below take the loads
     solver = exu.MainSolverImplicitSecondOrder()
     solver.InitializeSolver(mbs, settings)
     n = mbs.systemData.ODE2Size()

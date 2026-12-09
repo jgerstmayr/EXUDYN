@@ -177,6 +177,14 @@ public:
 	//! user function of an offset that is not evaluated there (#3861)
 	void CheckConstraintLevels(const CSystem& computationalSystem, const SimulationSettings& simulationSettings) const;
 
+	//! the loads that the Newton iteration of the solver differentiates: -1 no Newton iteration (the explicit solvers),
+	//! 0 none, 1 all, 2 those with a user function (computeLoadsJacobian 3 and 4)
+	virtual Index DifferentiatedLoads(const SimulationSettings& simulationSettings) const { return -1; }
+
+	//! warnings about combinations of the model and the settings that run but likely converge badly, e.g. a load that
+	//! depends on the coordinates and is not differentiated (#3981); off with simulationSettings.convergenceWarnings
+	void CheckConvergenceWarnings(const CSystem& computationalSystem, const SimulationSettings& simulationSettings) const;
+
 	//! initialize all data,it,conv; called from InitializeSolver()
 	virtual void InitializeSolverData(CSystem& computationalSystem, const SimulationSettings& simulationSettings);
 

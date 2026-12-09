@@ -1304,7 +1304,7 @@ outcome: bool=1.0 bool=0.0 bool=1.0 bool=1.0 !ExudynTypeError bool=1.0 !ExudynTy
   SensorObject: Vshow(class,dict,set) storeInternal(class,dict,set) writeToFile(class,dict,set)
   SensorSuperElement: Vshow(class,dict,set) storeInternal(class,dict,set) writeToFile(class,dict,set)
   SensorUserFunction: storeInternal(class,dict,set) writeToFile(class,dict,set)
-  SimulationSettings: cleanUpMemory(attribute,dict) pauseAfterEachStep(attribute,dict)
+  SimulationSettings: cleanUpMemory(attribute,dict) convergenceWarnings(attribute,dict) pauseAfterEachStep(attribute,dict)
   SimulationSettings.kinematicSolver: computeAccelerations(attribute,dict)
   SimulationSettings.kinematicSolver.discontinuous: ignoreMaxIterations(attribute,dict) updateJacobianAfterSwitch(attribute,dict) useRecommendedStepSize(attribute,dict)
   SimulationSettings.kinematicSolver.newton: active(attribute,dict) adaptInitialResidual(attribute,dict) modifiedNewtonJacUpdatePerStep(attribute,dict) useModifiedNewton(attribute,dict) weightTolerancePerCoordinate(attribute,dict)

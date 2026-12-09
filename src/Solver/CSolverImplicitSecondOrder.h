@@ -74,6 +74,14 @@ public:
 		return simulationSettings.timeIntegration.generalizedAlpha.useIndex2Constraints ? ConstraintLevels::velocity : ConstraintLevels::position;
 	}
 
+	//! the loads of timeIntegration.computeLoadsJacobian, all with the system-wide differentiation
+	virtual Index DifferentiatedLoads(const SimulationSettings& simulationSettings) const override
+	{
+		if (simulationSettings.timeIntegration.newton.numericalDifferentiation.doSystemWideDifferentiation) { return 1; }
+		const Index computeLoadsJacobian = simulationSettings.timeIntegration.computeLoadsJacobian;
+		return (computeLoadsJacobian == 0) ? 0 : ((computeLoadsJacobian > 2) ? 2 : 1);
+	}
+
 	//! the implicit Runge-Kutta methods control their step size (#3261)
 	virtual bool HasAutomaticStepSizeControl() const override { return rungeKutta.active; }
 	virtual Real GetNextStepSize() const override { return rungeKutta.active ? rungeKutta.nextStepSize : -1.; }

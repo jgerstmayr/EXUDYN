@@ -780,6 +780,7 @@ definitions.append(ItemDefinition(
     simulation with `Follower` or `BodyFixed` needs `timeIntegration.computeLoadsJacobian = 1`; without it the Newton
     iterations converge slowly or diverge as soon as the pressure stiffness is not small against the mass and the
     stiffness of the body, e.g. a pressure close to the elastic stiffness or a slow, nearly static loading.
+    The solver warns at its start about such a load, unless `simulationSettings.convergenceWarnings = False`.
     """,
     mainParentClass=MainParentClassMainLoad,
     visuParentClass=VisuParentClassVisualizationLoad,

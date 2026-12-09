@@ -1081,6 +1081,22 @@ serve only the check of the initial velocities, raise `exudyn.NotImplementedFeat
 initial velocities, the initial accelerations and `projectInitialVelocities` of the index 3 solver take the derivative of
 the offset by the time from `offsetUserFunction`, by differences, and need no `offsetUserFunction_t`.
 
+(sec-solver-convergencewarnings)=
+### Warnings about the convergence
+
+Some combinations of the model and the settings run, but the Newton iterations of the static solver and of the implicit
+time integrators converge slowly or diverge with them. At its start, the solver gives a warning for each such
+combination (event `solver.loadsJacobian` of `exudyn.diagnostics.warnings`), saying what is wrong and what to set:
+
+- a `LoadSurfacePressure` with `pressureMode` `Follower` or `BodyFixed`, whose forces depend on the coordinates, while
+  the solver does not compute the Jacobian of the loads: `timeIntegration.computeLoadsJacobian` is 0 by default (or 3
+  and 4 for a load without user function), `staticSolver.computeLoadsJacobian` is True by default. Without the
+  follower stiffness, the iterations need many more Jacobians or diverge once the pressure is not small against the
+  stiffness of the body, in a slow, nearly static loading.
+
+`simulationSettings.convergenceWarnings = False` switches these warnings off, `exudyn.config.suppressWarnings` all
+warnings. The explicit solvers have no Newton iteration and give none of them.
+
 (sec-solver-constraintdrift)=
 ### Drift of the constraints
 

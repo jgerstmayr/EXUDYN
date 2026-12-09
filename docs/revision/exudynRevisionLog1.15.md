@@ -4243,6 +4243,47 @@ Done:
   930 to 1430 iterations. The description now says that a dynamic Follower or BodyFixed pressure needs
   `timeIntegration.computeLoadsJacobian = 1` (off by default) and why; the warning is RG13.19.
 
+### RG13.19 — The solvers warn about combinations that likely converge badly (2026-12-09, #3981)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `CSolverBase::CheckConvergenceWarnings`, called in `InitializeSolverPreChecks`
+  after `CheckConstraintLevels` (#3861), gives a `PyWarning` of the event `solver.loadsJacobian` (counted in
+  `exudyn.diagnostics.warnings`, suppressed by `exudyn.config.suppressWarnings` as every warning) for the
+  `LoadSurfacePressure` with `pressureMode` `Follower` or `BodyFixed` that the Newton iteration does not differentiate.
+  One warning per run, listing the load numbers; it names the solver, the loads, the setting to change
+  (`timeIntegration.computeLoadsJacobian = 1`, or `staticSolver.computeLoadsJacobian = True`) and the switch.
+- The switch: `simulationSettings.convergenceWarnings` (True by default), in `simulationSettings` itself as CLAUDE.md
+  says for a new setting; no similar setting existed (`checkInitialConstraints` and `checkConstraintDrift` of
+  `timeIntegration` are checks of the state, not of the settings). A new virtual `DifferentiatedLoads` of the solvers
+  says which loads the Newton iteration differentiates: -1 explicit solvers (no warning), static solver 1 with
+  `computeLoadsJacobian` (default) or the system-wide differentiation, else 0; the implicit second order solvers and the
+  implicit Runge-Kutta methods 0, 1 or 2 (computeLoadsJacobian 3 and 4: only the loads with a user function), 1 with
+  the system-wide differentiation. The kinematic solver sets `computeLoadsJacobian` in its own copy and never warns.
+- Why the case is real (RG15.10.3): the clamped Neo-Hooke cube under a ramped Follower pressure needs 1744 instead of
+  918 Newton iterations at p = 100 and diverges to 1e5-1e8 at p = 300 to 500 without the follower stiffness, while
+  the solver reports success.
+- convergenceWarningsTest.py: a clamped TET4 cube with a Follower pressure; the dynamic solver warns once with the text
+  checked; none with computeLoadsJacobian = 1, with 3 for a load with a user function, with convergenceWarnings =
+  False, with Reference, for the static solver by default and for RK44; one with 3 without a user function and for
+  the static solver with computeLoadsJacobian = False. Of the other test models only solidFEMLinearStiffnessTest gave
+  it (4 times): it initializes the implicit solver with the default settings and passes computeLoadsJacobian=1 to
+  ComputeJacobianODE2RHS itself - a false alarm of that pattern; its settings now set computeLoadsJacobian = 1, result
+  unchanged. parameterConversionReference.txt re-recorded for the new setting; diagnosticsBaseline.json not rewritten
+  (the suite reports warnings.solver.loadsJacobian 0 -> 3 as a remark).
+- The other cases of the same kind, surveyed and not implemented (proposals):
+  - `LoadForceVector` / `LoadTorqueVector` with `bodyFixed=True` on rotating bodies, dynamic without
+    `computeLoadsJacobian`: the force turns with the body; 18 test models and examples use bodyFixed, mostly drones
+    and vehicles whose mass dominates - a warning would be noise; recommended only as a hint in the descriptions.
+  - `LoadDistributed` with `Centrifugal` or a field that depends on the position or velocity, and
+    `LoadMassProportional` on bodies whose mass load is not constant (ObjectFFRF, ObjectFFRFreducedOrder with a frame
+    rotation - `MassProportionalLoadIsConstant` false), without computeLoadsJacobian: the same mechanism; recommended as
+    the next case of the same check (Centrifugal clearly, a user function field not).
+  - Loads with a user function that reads the state (feedback control): cannot be detected; the descriptions point to
+    `AddODE2LoadDependencies` and computeLoadsJacobian 3/4 - no warning.
+  - Static solver with `staticSolver.newton.useModifiedNewton` and Follower: covered by the existing Jacobian
+    updates; no warning.
+  - Connectors with user functions: their Jacobian is numerical anyway (no setting skips it) - no case.
+  - Explicit solvers with constraints: already warned (`solver.explicitConstraintsIgnored`).
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

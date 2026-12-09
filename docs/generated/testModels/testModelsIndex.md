@@ -106,6 +106,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`contactUserFunctionTest.py <contactUserFunctionTest>` | The contactForceUserFunction of ObjectContactSphereCylinder and ObjectContactSphereTriangle (#3324): balls dropped with ... |
 | {doc}`continuationEquilibriaTest.py <continuationEquilibriaTest>` | exudyn.analysis.nonlinear.ContinuationOfEquilibria by the pseudo arc length: the snap-through of a shallow two-bar ... |
 | {doc}`contourColorInterpolationTest.py <contourColorInterpolationTest>` | Contour colors interpolated by value (#3539): a rigid body drawn as a quad from x=-1 to x=1 of two triangles, the ... |
+| {doc}`convergenceWarningsTest.py <convergenceWarningsTest>` | the warnings of the solvers at their start about combinations that run but likely converge badly ... |
 | {doc}`ConvexContactTest.py <ConvexContactTest>` | Test with ObjectContactConvexRoll, which models a roll of a mechanum wheel or any other roll which is described by a ... |
 | {doc}`convexConvexContactTest.py <convexConvexContactTest>` | ObjectContactConvexConvex (#3331): the Distance of a deactivated contact of two tilted boxes against ... |
 | {doc}`convexDistanceTest.py <convexDistanceTest>` | The distance of convex shapes by exudyn.cUtilities.Distance (#3317): spheres, capsules, cylinders, boxes, triangles and ... |

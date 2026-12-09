@@ -41,6 +41,13 @@ public:
 	//! return true, if static solver; needs to be overwritten in derived class
 	virtual bool IsStaticSolver() const override { return true; }
 
+	//! all loads with staticSolver.computeLoadsJacobian or the system-wide differentiation, else none
+	virtual Index DifferentiatedLoads(const SimulationSettings& simulationSettings) const override
+	{
+		return (simulationSettings.staticSolver.computeLoadsJacobian ||
+			simulationSettings.staticSolver.newton.numericalDifferentiation.doSystemWideDifferentiation) ? 1 : 0;
+	}
+
 	//! get solver name - needed for output file header and visualization window
 	virtual const STDstring GetSolverName() const override { return "nonlinear static solver"; }
 

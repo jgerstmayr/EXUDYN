@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.214.dev1
+- Exudyn version = 1.14.215.dev1
 - last change = 2026-12-09
 - Number of issues = 3991
-- Number of resolved issues = 3967 (214 in current version)
+- Number of resolved issues = 3968 (215 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12621,9 +12621,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-09
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` ComputeFreeFreeDampingRatios: the accuracy limit of the estimated frequency error as the parameter accuracyTolerance (#3983)
   - description: Maintainer 2026-12-09: the fixed 5 percent limit of the estimated relative frequency error that sets the accurate range of a basis of static modes (\#3972) becomes the parameter accuracyTolerance=0.05.
-  - date raised: 2026-12-09
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` The solvers warn at the start about combinations that work but likely converge badly, e.g. a Follower LoadSurfacePressure without computeLoadsJacobian; a setting to switch the warnings off (#3981)
-  - description: Maintainer 2026-12-09: a check at the start of the solvers (like the constraint levels of \#3861) that raises a warning for a combination that runs but probably leads to convergence problems, saying clearly what is wrong, how to fix it and how to switch the warnings off (a setting such as raiseCommonWarnings=True). First case: a dynamic Follower LoadSurfacePressure with timeIntegration.computeLoadsJacobian=0; find the other cases of this kind.
   - date raised: 2026-12-09
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Reduced bodies: the frame of the Hurty-Craig-Bampton modes as an enum instead of excludeRigidBodyMotion (#3971)
   - description: excludeRigidBodyMotion=True leaves out the static modes of the first interface, so the floating frame is attached to it. An enum (as for the RBE2/RBE3 interfaces) chooses the frame: the first interface fixed, the mean axis frame (with the inertia relief of RG15.7.14), and possibly others; the boolean stays as an alias of the first. Maintainer 2026-12-09.

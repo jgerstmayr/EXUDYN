@@ -543,6 +543,7 @@ SimulationSettings has the following items:
 | `timeIntegration` | TimeIntegrationSettings |  | time integration parameters |
 | `cleanUpMemory` | bool | False | True: solvers will free memory at exit (recommended for large systems); False: keep allocated memory for repeated computations to increase performance |
 | `consolePrecision` | UInt | 6 | precision for floating point numbers written to the console, e.g. the values written by the solver; the precision of the solution and sensor files is solution.precision |
+| `convergenceWarnings` | bool | True | True: at the start, the static solver and the implicit time integrators warn about a combination of the model and the settings that runs but likely converges badly, e.g. a LoadSurfacePressure with pressureMode Follower or BodyFixed while the solver does not compute the Jacobian of the loads (computeLoadsJacobian); the warning says what is wrong and what to set; False: no such warnings; see [](#sec-solver-convergencewarnings) |
 | `pauseAfterEachStep` | bool | False | pause after every time step or static load step(user press SPACE) |
 
 
