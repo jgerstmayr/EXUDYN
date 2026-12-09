@@ -1,0 +1,11 @@
+{
+  "number": 3982,
+  "title": "ObjectSolidElement: enforceFullIntegration=False instead of reducedIntegration; the reduced rule by default where it is possible and useful",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-09: no common rule fits all types, so the flag is enforceFullIntegration (default False): by default each type uses its reduced rule where one is possible and useful (Hex20 C3D20R, the wedges as decided after checking for spurious modes), the others the full rule; enforceFullIntegration=True switches every type to the full rule. Replaces reducedIntegration of #3973.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07"
+}

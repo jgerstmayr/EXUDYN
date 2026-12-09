@@ -15,7 +15,8 @@ You can view and download this file on Github: [iso2631ComfortTest.py](https://g
 #           response weighted by ISO2631Weighting; (2) a sine against the analytic values a_w = |W| a/sqrt(2),
 #           VDV = |W| a (3T/8)^(1/4) and the steady weighted signal; (3) three axes for the health, the total value with
 #           the factors 1.4 of x and y; motion sickness with Wf; (4) a random signal of given PSD (a multisine): its
-#           weighted RMS value from the time signal and from the PSD with ISO2631Weighting. The result is the weighted
+#           weighted RMS value from the time signal and from the PSD with ISO2631Weighting; (5) the weighting factors of Wk
+#           and Wd against those tabulated in the standard. The result is the weighted
 #           RMS acceleration of the seat and the number of failed checks.
 #
 # Author:   Johannes Gerstmayr
@@ -125,6 +126,15 @@ fromTime = ComputeISO2631Comfort(signal, timeStep=h)['aw'][0]
 fromPSD = np.sqrt(np.sum(np.abs(ISO2631Weighting(lines, 'Wk'))**2*S0)*df)
 exu.Print('iso2631ComfortTest: random: a_w of the time signal', fromTime, ', of the PSD', fromPSD)
 Check(abs(fromTime/fromPSD - 1) < 2e-3, 'the weighted RMS value of a random signal, from the time signal and from the PSD')
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(5) the weighting factors at third-octave frequencies, as tabulated in ISO 2631-1 (Table 3, factors x 1000)
+tabulated = {'Wk': {0.5: 418, 1.: 482, 2.: 531, 4.: 967, 6.3: 1054, 8.: 1036, 31.5: 405, 80.: 132},
+             'Wd': {0.5: 853, 1.: 1011, 2.: 890, 4.: 512, 8.: 253, 16.: 125}}
+for (weighting, table) in tabulated.items():
+    for (frequency, factor) in table.items():
+        value = abs(ISO2631Weighting(frequency, weighting))
+        Check(abs(value - factor/1000) < 1.5e-3, 'the weighting factor of ' + weighting + ' at ' + str(frequency) + ' Hz: ' + str(value))
 
 u = awSeat + failed
 exu.Print('solution of iso2631ComfortTest=', u)

@@ -1,0 +1,11 @@
+{
+  "number": 3981,
+  "title": "The solvers warn at the start about combinations that work but likely converge badly, e.g. a Follower LoadSurfacePressure without computeLoadsJacobian; a setting to switch the warnings off",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-09: a check at the start of the solvers (like the constraint levels of #3861) that raises a warning for a combination that runs but probably leads to convergence problems, saying clearly what is wrong, how to fix it and how to switch the warnings off (a setting such as raiseCommonWarnings=True). First case: a dynamic Follower LoadSurfacePressure with timeIntegration.computeLoadsJacobian=0; find the other cases of this kind.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07"
+}

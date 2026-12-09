@@ -4033,6 +4033,32 @@ FEMredesign.md S1; the details are there.
   note surfacePressure.md says what is built.
 - Found: `mbs.GetMarker` fails for MarkerSuperElementSurface and five other markers without `GetTypeName`.
 
+### RG13.18.9 — The ISO 2631 weighting parameters checked; linearizationCoordinates (2026-12-09, #3978)
+
+- The parameters of the frequency weightings in comfort.py checked against the table of ISO 2631-1 as reproduced in
+  the literature (screenshots of the maintainer): all agree; the tables round f6 of Wk (3.35 Hz) and of Wj (5.32 Hz)
+  to 3.3 and 5.3 Hz, f5 of Wf (0.0625 Hz) to 0.06 Hz. The factors computed from them agree with the weighting factors
+  tabulated at third-octave frequencies to 1e-3 (Wk 0.482 at 1 Hz, 1.054 at 6.3 Hz; Wd 1.011 at 1 Hz, 0.253 at 8 Hz);
+  iso2631ComfortTest checks 14 of them, its result unchanged. The open point of analysisMethods.md closed.
+- The result key `referenceCoordinates` of ComputeLinearStateSpace is `linearizationCoordinates`; its description says
+  that q0 are the ODE2 coordinates as `GetODE2Coordinates` gives them, relative to the reference coordinates of the
+  nodes. The function is new in 1.15, so no deprecation.
+
+### RG4.75 — mbs.GetMarker for every marker type (2026-12-09, #3979)
+
+- MarkerRigidCurve, MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface, MarkerBeamCurve and
+  MarkerSuperElementCurve had no `GetTypeName` in their definitions, so `mbs.GetMarker` raised an InternalError; the
+  function added to the six definitions.
+- New pytest `test_everyItemDictionaryCanBeRead` in test_inspectOutputVariables.py: every object, node, marker, load
+  and sensor of every mini example gives its dictionary with its type.
+
+### RG4.76 — ObjectMass1D drawn with its referenceRotation (2026-12-09, #3980)
+
+- The drawing of ObjectMass1D used the unit matrix as the rotation of its graphicsData; it uses the referenceRotation,
+  in the drawing with and without contour colors; the drawing description says so.
+- New test mass1DDrawingTest.py: a brick along the local x-axis, the mass moving along global z, is drawn along z at
+  the position of the mass (SC.renderer.GetGraphicsData).
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

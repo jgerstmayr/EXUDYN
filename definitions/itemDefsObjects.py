@@ -536,7 +536,7 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectMass1D',
-    drawing=r'Its `graphicsData`, moved along the axis of its reference rotation by the coordinate of its node.',
+    drawing=r'Its `graphicsData`, in the frame of its reference position and rotation, moved along the axis of its reference rotation by the coordinate of its node.',
     cParentClass=ParentClassCObjectBody,
     overallDescription=r'A 1D (translational) mass which is attached to Node1D. Note, that the mass does not need to have the interpretation as a translational mass.',
     classType=ClassTypeObject,

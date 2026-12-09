@@ -43,7 +43,7 @@ The parameters of `VObjectMass1D`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all bodies](#sec-drawing-objectsbody); its `graphicsData`, moved along the axis of its reference rotation by the coordinate of its node.
+Drawn as [all bodies](#sec-drawing-objectsbody); its `graphicsData`, in the frame of its reference position and rotation, moved along the axis of its reference rotation by the coordinate of its node.
 
 ## Output variables
 

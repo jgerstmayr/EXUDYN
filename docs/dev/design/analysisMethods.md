@@ -21,12 +21,13 @@ and the checks still missing.
 
 The test planned for it: the slider-crank linearized with two bases of the null space, the frequency responses equal.
 
-## 2. Ride comfort: the tables of the standard
+## 2. Ride comfort: what is open
 
-The parameters of the frequency weightings (Table A.1 of ISO 2631-1) and the factors of the directions are typed in
-from the standard as recalled, not checked against a copy of it. Open: the check against the standard, and with it
-the test of the weightings against the values tabulated at the third-octave frequencies; the quarter-car under a road
-PSD (`ISO2631Weighting` applied to `ComputePSDResponse`, against `ComputeISO2631Comfort` of a simulated random road).
+The parameters of the frequency weightings were checked 2026-12-09 against the table of the standard as reproduced in
+the literature (f5, f6 of Wk 2.37 and 3.35 Hz, of Wj 3.75 and 5.32 Hz; the tables round them to 3.3 and 5.3 Hz), and
+`iso2631ComfortTest.py` compares the factors of Wk and Wd with those tabulated at third-octave frequencies. Open: the
+quarter-car under a road PSD (`ISO2631Weighting` applied to `ComputePSDResponse`, against `ComputeISO2631Comfort` of a
+simulated random road); Wb of BS 6841 and Wm of ISO 2631-2 (buildings) are not included.
 
 ## 3. Not proposed
 

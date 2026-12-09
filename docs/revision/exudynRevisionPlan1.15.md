@@ -121,14 +121,16 @@ when there is more time; RG14 is done by someone else.
 - **RG13** Advanced solvers
   - RG13.11 Adjoint sensitivities on the symbolic system for optimization (1 open sub-step)
   - RG13.15 An implicit solver in the local frame, evaluated beside the Lie group integrators
+  - RG13.18 exudyn.analysis: one package for the analysis methods, nonlinear dynamics first
+  - RG13.19 The solvers warn at the start about combinations that run but likely converge badly; a setting to switch the warnings off
 - **RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
   - RG14.2 Evaluate a symbolic system by levels of numpy ufuncs on the CPU, for one state and for ensembles (1 open sub-step)
   - RG14.3 Run the arrays of the uniform evaluation by CuPy on the GPU
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (8 open sub-steps)
-  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (2 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (9 open sub-steps)
+  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (3 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (2 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
@@ -155,9 +157,9 @@ when there is more time; RG14 is done by someone else.
 | RG10 | CLOSED | 0 | Tooling and process |
 | RG11 | CLOSED | 0 | Misc |
 | RG12 | OPEN | 5 | Symbolic |
-| RG13 | OPEN | 3 | Advanced solvers |
+| RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 16 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 18 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -432,6 +434,18 @@ Done 2026-12-03 (#3853): the LQR of the planar model with the angular momentum a
 #3861. Maintainer 2026-12-03: at velocity level ObjectJointGeneric ignores offsetUserFunction, so with useIndex2Constraints a time-dependent offset is silently not followed; a check at the initialization of the integrator, by a new member function of the constraints saying whether the item is compatible with velocity- or position-level integration, requiring offsetUserFunction_t for velocity level and vice versa. Found: no such function exists (UsesVelocityLevel tells only whether a constraint is formulated at velocity level); checkConstraintDrift (off by default, on for TrapezoidalIndex2) detects the drift afterwards. Also: offsetUserFunction_t of ObjectJointGeneric evaluated at velocity level (now NotImplementedError).
 
 Done 2026-12-03: ConstraintLevelError of the constraints, checked for every active constraint at the start of the solvers by their levels (static and generalized-alpha position, index 2 velocity, implicit Runge-Kutta and explicit elimination both); ModelError for an offset user function the level does not evaluate, JointCurve(2D) refused at index 2; GenericJoint evaluates offsetUserFunction_t at velocity level; beltDrivesComparison.py gave its drive to the ignored function; new genericJointOffsetIndex2Test. [log](exudynRevisionLog1.15.md#rg4-74)
+
+### **CLOSED_RG4.75** mbs.GetMarker works for every marker type
+
+#3979. Done 2026-12-09: GetTypeName in the six definitions; a pytest reads the dictionary of every item of the mini examples. [log](exudynRevisionLog1.15.md#rg4-75)
+
+#3979. Six surface and curve markers have no GetTypeName; found in RG15.10.2.
+
+### **CLOSED_RG4.76** ObjectMass1D draws its graphicsData with its referenceRotation
+
+#3980. Done 2026-12-09: the graphicsData of ObjectMass1D turned by its referenceRotation; new mass1DDrawingTest. [log](exudynRevisionLog1.15.md#rg4-76)
+
+#3980. Found in the work on exudyn.analysis.
 
 ## **OPEN_RG5** Performance
 
@@ -1182,7 +1196,7 @@ Design section 3 F, redefined by the maintainer 2026-12-06: the symbolic system 
 
 Done 2026-12-06: ContinuationOfEquilibria(dynamicStability=True) - the eigenvalues of [0 I; -M^-1 K, -M^-1 D] in the null space of the constraints, special points 'hopf' with frequency, eigenvalue slope, firstLyapunovCoefficient, cycleAmplitude and cycleSide; exudyn.nonlinearDynamics.FirstLyapunovCoefficient by Kuznetsov's formula on SymbolicSystem(mbs, composeSystem=False) with f(q0 + s0 U0 + s1 U1 + s2 U2) and three esym.Jacobian by s. SymbolicSystem calls the recordings with mbs, so that user functions that read mbs.symbolicVariables work (#3919 for the composed system). hopfBifurcationTest.py: Rayleigh-van der Pol l1 = beta/4 to 1e-15, super- and subcritical, the cycle amplitude against shooting to 1%; a block on a belt with Stribeck friction, two Hopf points over the belt speed, l1 = -F'''/8 to 1e-15 at the analytic points, the cycles against shooting to 1.3%. [log](exudynRevisionLog1.15.md#rg13-17-7)
 
-### **CLOSED_RG13.18** exudyn.analysis: one package for the analysis methods, nonlinear dynamics first
+### **OPEN_RG13.18** exudyn.analysis: one package for the analysis methods, nonlinear dynamics first
 
 #3920. Proposed 2026-12-06 by the maintainer: one package for the methods that analyse what a model does in general, rather than compute one motion - `exudyn.analysis`, beside `solver` (the motion), `processing` (repeated runs: ParameterVariation, GeneticOptimization, Minimize, ComputeSensitivities) and `signalProcessing` (a measured signal). A subpackage like `robotics/`, one module per kind of analysis, the public functions re-exported by `analysis/__init__.py` (`from exudyn.analysis import HarmonicBalance`). Functions that return the matrices of one system stay `mbs.Compute...` in solver.py (ComputeLinearizedSystem, ComputeODE2Eigenvalues, ComputeLinearizedMotion, later ComputeLinearStateSpace); the package holds the procedures on top of them (sweeps over a frequency or a parameter, continuation, comfort measures). Optional dependencies (scipy) stay imported at the point of use. Sub-step 1 before the release 1.15 (no deprecated alias while nonlinearDynamics is unreleased); the further modules after the design note of sub-step 2 is decided. 2026-12-06: #3920 resolved with sub-step 1 (1.14.150); the further modules get issues of their own when they start.
 
@@ -1251,6 +1265,16 @@ Maintainer 2026-12-08: ComputeModalDampingMatrix adds mass- and stiffness-propor
 #3974. Done 2026-12-09: one _LoadChannels for analysis.linear and the kinematic solver; analysisMethods.md reduced to what is open, docs/dev/internals/analysisPackage.md for the rest. [log](exudynRevisionLog1.15.md#rg13-18-8)
 
 #3974, found in the cleanup review of RG13.18: analysis.linear and the kinematic solver parse the input loads with the same code. S.
+
+#### **CLOSED_RG13.18.9** The ISO 2631 weighting parameters checked; linearizationCoordinates of ComputeLinearStateSpace
+
+#3978. Done 2026-12-09: the weighting parameters agree with the table of the standard, the tabulated factors checked in iso2631ComfortTest; the key linearizationCoordinates. [log](exudynRevisionLog1.15.md#rg13-18-9)
+
+#3978. Maintainer 2026-12-09: the parameters checked against the table of the standard from the literature; the result key renamed, saying relative to what.
+
+### **OPEN_RG13.19** The solvers warn at the start about combinations that run but likely converge badly; a setting to switch the warnings off
+
+#3981. Maintainer 2026-12-09: e.g. a dynamic Follower LoadSurfacePressure without computeLoadsJacobian; the warning says what is wrong, how to fix it and how to switch it off; the other cases of this kind found and listed first.
 
 ## **OPEN_RG14** Uniform evaluation of symbolic systems on the CPU and the GPU
 
@@ -1401,7 +1425,7 @@ FEMredesign.md L9; the modal tools of analysisMethods.md section 4 came with RG1
 
 #### **OPEN_RG15.7.7** NGsolve as a backend of the FEMmodel functions (backend='ngsolve'), the ...NGsolve functions as wrappers
 
-FEMredesign.md L7 (P1). Needs RG15.7.4 and RG15.7.5; M.
+#3988. FEMredesign.md L7 (P1). Needs RG15.7.4 and RG15.7.5; M.
 
 #### **OPEN_RG15.7.8** The surface extraction and the sparse factorization timed; a common SparseFactorization with RG5.9 if the timing asks
 
@@ -1477,7 +1501,7 @@ FEMredesign.md S6. Needs RG15.7.1; S each.
 
 #### **OPEN_RG15.7.14** Inertia relief and free-interface modes with the mean-axis frame: ComputeInertiaReliefModes first, ComputeFreeInterfaceModes, CheckMeanAxisConditions
 
-FEMredesign.md S5; P5 decided 2026-12-07: ComputeFreeInterfaceModes a function of its own beside the HCB function, ComputeInertiaReliefModes first. Needs RG15.7.4; M.
+#3987. FEMredesign.md S5; P5 decided 2026-12-07: ComputeFreeInterfaceModes a function of its own beside the HCB function, ComputeInertiaReliefModes first. Needs RG15.7.4; M.
 
 #### **CLOSED_RG15.7.15** The eigenvalues of ComputeEigenmodes alike for the dense and the sparse solver, #3935
 
@@ -1526,6 +1550,10 @@ Maintainer 2026-12-08: the damping ratios are measured for the free body (hung o
 #3972. Done 2026-12-09: 'freeFree' the default of dampingModes; ComputeFreeFreeDampingRatios estimates the accurate range of a basis without eigenmodes from the energy-norm residuals of the free-free modes in the full matrices (r^2/2 about the relative frequency error, limit 5 %). [log](exudynRevisionLog1.15.md#rg15-7-19)
 
 #3972. Maintainer 2026-12-09: 'freeFree' the default of AddObjectFFRFreducedOrder and CreateFFRFReducedOrderObject (no result of 1.14.6 changes: dampingRatios came after it, and without them both modes give the Rayleigh damping; modalDampingTest passes 'reduced'). ComputeFreeFreeDampingRatios: for a basis without eigenmodes an estimate of the accurate range from the static modes, said as such in the table and the warning - proposed: the residual of each reduced free-free mode in the full matrices. S-M.
+
+#### **OPEN_RG15.7.20** accuracyTolerance of ComputeFreeFreeDampingRatios instead of the fixed 5 percent
+
+#3983. Maintainer 2026-12-09.
 
 ### **OPEN_RG15.8** Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements
 
@@ -1581,7 +1609,7 @@ solidElements.md section 4: plasticity, Maxwell history and the history output r
 
 #### **OPEN_RG15.8.8** The FEMmodel functions per type and the meshes of several types (decision 1)
 
-solidElements.md section 5: GetSolidElements, GetSolidElementFaces, TieSurfaces with quad faces, GetEmbeddedPoint, CreateSolidFEM, ComputeMassAndStiffnessMatrices, ComputePostProcessingModes, the surface sets of the generators. By decision 1, CreateSolidFEM adds an ObjectSolidElement per element of the other types (and an ObjectSolidFEM for the tetrahedra), so that the matrices and the modes come from ComputeLinearizedSystem as today. L.
+#3984. solidElements.md section 5: GetSolidElements, GetSolidElementFaces, TieSurfaces with quad faces, GetEmbeddedPoint, CreateSolidFEM, ComputeMassAndStiffnessMatrices, ComputePostProcessingModes, the surface sets of the generators. By decision 1, CreateSolidFEM adds an ObjectSolidElement per element of the other types (and an ObjectSolidFEM for the tetrahedra), so that the matrices and the modes come from ComputeLinearizedSystem as today. L.
 
 #### **OPEN_RG15.8.9** A mesh of mixed types from Abaqus or gmsh, and the documentation
 
@@ -1598,6 +1626,10 @@ Done 2026-12-08: FEMredesign.md S7 (elementNodes padded with -1 and elementTypes
 #3973. Done 2026-12-09: reducedIntegration of ObjectSolidElement (Hex20 2x2x2, Wedge6 1x2, Wedge15 3x2; refused for Hex8 and Pyramid5 and with numberOfIntegrationPoints); the full rule the default of every type, Wedge6 3x2. [log](exudynRevisionLog1.15.md#rg15-8-11)
 
 #3973. Maintainer 2026-12-09: a flag reducedIntegration of ObjectSolidElement (and ObjectSolidTetrahedron where a reduced rule exists) chooses the reduced rule of the type (Hex20 2x2x2 as C3D20R, Wedge6 1x2, Hex8 with an hourglass control or not - decided in the step); the full rule the default for every type, as for Hex8 (maintainer 2026-12-09: Wedge6 with 3x2 points by default, no spurious mode; the tetrahedra are other objects and stay as they are); numberOfIntegrationPoints stays for the explicit choice. For ObjectSolidFEM the flag comes per element type with the meshes of several types (FEMredesign.md S7). M.
+
+#### **OPEN_RG15.8.12** enforceFullIntegration=False instead of reducedIntegration: the reduced rule by default where it is possible and useful
+
+#3982. Maintainer 2026-12-09: no common rule fits all types; enforceFullIntegration=True switches every type to its full rule.
 
 ### **OPEN_RG15.9** The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
 
@@ -1627,7 +1659,9 @@ M.
 
 #### **OPEN_RG15.10.3** ObjectFFRF and ObjectFFRFreducedOrder: the faces turning with the frame
 
-Maintainer 2026-12-09: the floating frame bodies take BodyFixed only - small deformation, no follower pressure, no Reference. M.
+#3986. Maintainer 2026-12-09: the floating frame bodies take BodyFixed only - small deformation, no follower pressure, no Reference. M.
+
+The description of LoadSurfacePressure says that a dynamic Follower pressure needs timeIntegration.computeLoadsJacobian (the warning is RG13.19).
 
 #### **CLOSED_RG15.10.4** MarkerNodesSurface for single elements; the pressure parameters removed from the objects
 
@@ -1637,7 +1671,7 @@ S-M.
 
 #### **OPEN_RG15.10.5** The quad faces of the elements of RG15.8
 
-S.
+#3985. S.
 
 ## **OPEN_RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
 

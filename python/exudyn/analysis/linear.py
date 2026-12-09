@@ -122,7 +122,7 @@ def ComputeLinearStateSpace(mbs, inputs, outputs, simulationSettings=None, compu
         autoAssemble: if True and mbs.systemIsConsistent is False, mbs.Assemble() is called first
 
     Returns:
-        :dict: the state-space matrices 'A', 'B', 'C', 'D'; the second-order form 'massMatrix', 'stiffnessMatrix', 'dampingMatrix', 'inputMatrix' (B_z) and 'outputMatrices' ([C_p, C_v], the outputs by the coordinates and the velocities, before the derivatives), projected or modal; 'outputDerivatives' (one per output channel); 'transformation' T with q = q0 + T x[:n] (N^T, or N^T Phi with modes); 'referenceCoordinates' q0, the ODE2 coordinates of the linearization point; 'inputNames', 'outputNames'; with modes 'eigenFrequenciesHz'
+        :dict: the state-space matrices 'A', 'B', 'C', 'D'; the second-order form 'massMatrix', 'stiffnessMatrix', 'dampingMatrix', 'inputMatrix' (B_z) and 'outputMatrices' ([C_p, C_v], the outputs by the coordinates and the velocities, before the derivatives), projected or modal; 'outputDerivatives' (one per output channel); 'transformation' T with q = q0 + T x[:n] (N^T, or N^T Phi with modes); 'linearizationCoordinates' q0, the ODE2 coordinates of the linearization point as mbs.systemData.GetODE2Coordinates() gives them, i.e. relative to the reference coordinates of the nodes (a node is at its reference coordinates plus q0); 'inputNames', 'outputNames'; with modes 'eigenFrequenciesHz'
 
     Example:
         #a mass on a spring: from the force to the position and the acceleration of the mass
@@ -199,7 +199,7 @@ def ComputeLinearStateSpace(mbs, inputs, outputs, simulationSettings=None, compu
     result.update({'A': A, 'B': B, 'C': C, 'D': Dfeed,
                    'massMatrix': M, 'stiffnessMatrix': K, 'dampingMatrix': D, 'inputMatrix': Bz,
                    'outputMatrices': [Cp, Cv], 'outputDerivatives': derivatives,
-                   'transformation': transformation, 'referenceCoordinates': q0,
+                   'transformation': transformation, 'linearizationCoordinates': q0,
                    'inputNames': [channel[3] for channel in inputChannels],
                    'outputNames': [name for channel in outputChannels for name in channel[2]]})
     return result

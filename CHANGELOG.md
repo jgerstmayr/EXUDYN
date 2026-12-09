@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 205 | 1.14.206 |
+| 1.14 | Parker | 208 | 1.14.209 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.209** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectMass1D with a referenceRotation draws its graphicsData unrotated (#3980)
+  - description: The graphicsData of ObjectMass1D are drawn at the position of the mass without its referenceRotation; found 2026-12-08 in the work on exudyn.analysis.
+  - **notes:** ObjectMass1D draws its graphicsData turned by its referenceRotation.
+  - date resolved: **2026-12-09 16:23**, date raised: 2026-12-09
+- **1.14.208** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` mbs.GetMarker fails for MarkerSuperElementSurface, MarkerBeamCurve, MarkerRigidCurve, MarkerRigidSurface, MarkerShellSurface and MarkerSuperElementCurve (#3979)
+  - description: These markers have no GetTypeName, so mbs.GetMarker(m) raises InternalError: Invalid call to MainMarker::GetTypeName. Found 2026-12-09 in RG15.10.2; MarkerNodesSurface has it. A test over all marker types that GetMarker works.
+  - **notes:** mbs.GetMarker works for MarkerRigidCurve, MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface, MarkerBeamCurve and MarkerSuperElementCurve.
+  - date resolved: **2026-12-09 16:23**, date raised: 2026-12-09
+- **1.14.207** `CHECK` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` exudyn.analysis: the ISO 2631-1 weighting parameters checked; the result key linearizationCoordinates of ComputeLinearStateSpace (#3978)
+  - description: The parameters of the frequency weightings of comfort.py checked against the table of ISO 2631-1 as reproduced in the literature (maintainer 2026-12-09), iso2631ComfortTest compares the weighting factors with the tabulated ones; the result key referenceCoordinates of ComputeLinearStateSpace renamed linearizationCoordinates, with what it is relative to.
+  - **notes:** The ISO 2631-1 weighting parameters of exudyn.analysis.comfort checked against the standard and its tabulated weighting factors; the result key of ComputeLinearStateSpace for the coordinates of the linearization point is linearizationCoordinates.
+  - date resolved: **2026-12-09 16:23**, date raised: 2026-12-09
 - **1.14.206** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MarkerNodesSurface for LoadSurfacePressure on point nodes; the pressure parameters of ObjectSolidTetrahedron and ObjectSolidFEM removed (#3977)
   - description: A marker of faces of 3 or 6 point nodes, as indices into its nodeNumbers, so that LoadSurfacePressure (Reference, Follower) acts on single ObjectSolidTetrahedron and ObjectSolidElement; pressureFaces, pressures and followerPressure of ObjectSolidTetrahedron and ObjectSolidFEM are removed with their C++ and checks, their tests move to the load. Design: docs/dev/design/surfacePressure.md.
   - **notes:** MarkerNodesSurface gives LoadSurfacePressure the faces of point nodes, e.g. of single ObjectSolidTetrahedron or ObjectSolidElement; pressureFaces, pressures and followerPressure of ObjectSolidTetrahedron and ObjectSolidFEM are removed - use LoadSurfacePressure on MarkerSuperElementSurface or MarkerNodesSurface.

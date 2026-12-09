@@ -295,6 +295,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`markerSuperElementCurveTest.py <markerSuperElementCurveTest>` | MarkerSuperElementCurve: the axis of a cantilever of tetrahedra (TET10, 2 m x 0.2 m x 0.2 m, clamped at x = 0) as a ... |
 | {doc}`markerSuperElementRigidBeamTest.py <markerSuperElementRigidBeamTest>` | Which rotationMode of MarkerSuperElementRigid fits bodies of ObjectFFRFreducedOrder (#3606, #3611, #3613): a straight ... |
 | {doc}`markerSuperElementRigidSolidTest.py <markerSuperElementRigidSolidTest>` | Which rotationMode of MarkerSuperElementRigid fits a superelement without a reference frame (#3451, #3613): a ... |
+| {doc}`mass1DDrawingTest.py <mass1DDrawingTest>` | The drawing of ObjectMass1D with a referenceRotation: a mass moving along the axis of its reference rotation, the ... |
 | {doc}`masslessBodiesTest.py <masslessBodiesTest>` | Bodies without mass (#3820): mass and inertia 0 are allowed, and the implicit solvers need every coordinate without ... |
 | {doc}`massPointNodesTest.py <massPointNodesTest>` | Mass points on nodes with more coordinates than the position: MassPoint2D on NodePoint2D, NodePoint2DSlope1 and ... |
 | {doc}`materialHandlesTest.py <materialHandlesTest>` | The material handles: the index that mbs.AddMaterial and mbs.GetMaterialNumber return, and the materialNumber of an ... |

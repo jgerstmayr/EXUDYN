@@ -1,0 +1,15 @@
+{
+  "number": 3979,
+  "title": "mbs.GetMarker fails for MarkerSuperElementSurface, MarkerBeamCurve, MarkerRigidCurve, MarkerRigidSurface, MarkerShellSurface and MarkerSuperElementCurve",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "These markers have no GetTypeName, so mbs.GetMarker(m) raises InternalError: Invalid call to MainMarker::GetTypeName. Found 2026-12-09 in RG15.10.2; MarkerNodesSurface has it. A test over all marker types that GetMarker works.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 16:23",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "mbs.GetMarker works for MarkerRigidCurve, MarkerRigidSurface, MarkerShellSurface, MarkerSuperElementSurface, MarkerBeamCurve and MarkerSuperElementCurve.",
+  "resolvedInVersion": "1.14.208"
+}

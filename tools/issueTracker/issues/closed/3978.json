@@ -1,0 +1,15 @@
+{
+  "number": 3978,
+  "title": "exudyn.analysis: the ISO 2631-1 weighting parameters checked; the result key linearizationCoordinates of ComputeLinearStateSpace",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHECK",
+  "effort": "LOW",
+  "description": "The parameters of the frequency weightings of comfort.py checked against the table of ISO 2631-1 as reproduced in the literature (maintainer 2026-12-09), iso2631ComfortTest compares the weighting factors with the tabulated ones; the result key referenceCoordinates of ComputeLinearStateSpace renamed linearizationCoordinates, with what it is relative to.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 16:23",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The ISO 2631-1 weighting parameters of exudyn.analysis.comfort checked against the standard and its tabulated weighting factors; the result key of ComputeLinearStateSpace for the coordinates of the linearization point is linearizationCoordinates.",
+  "resolvedInVersion": "1.14.207"
+}

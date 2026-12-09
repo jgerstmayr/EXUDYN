@@ -140,6 +140,8 @@ void VisualizationObjectMass1D::UpdateGraphics(const VisualizationSettings& visu
 	pos3DF.CopyFrom(cObject->GetPosition(Vector3D(0.), ConfigurationType::Visualization));
 	Float3 refPos3DF;
 	refPos3DF.CopyFrom(cObject->GetPosition(Vector3D(0.), ConfigurationType::Reference));
+	Matrix3DF rot3DF; //the body frame is the constant referenceRotation (#3980)
+	rot3DF.CopyFrom(cObject->GetParameters().referenceRotation);
 	bool useContourColor = EXUstd::IsOfTypeAndNotNone(cObject->GetOutputVariableTypes(), visualizationSettings.contour.outputVariable) && visualizationSettings.contour.rigidBodiesColored;
 	if (useContourColor)
 	{
@@ -155,12 +157,12 @@ void VisualizationObjectMass1D::UpdateGraphics(const VisualizationSettings& visu
 			//angVel3DF.CopyFrom(cObject->GetAngularVelocity(Vector3D(0.), ConfigurationType::Visualization));
 		}
 		//transform graphics data with rigid body transformation (includes lines, triangles, points, ...) AND set contour color
-		EXUvis::AddBodyGraphicsDataColored(graphicsData, vSystem->graphicsData, pos3DF, EXUmath::unitMatrix3DF, refPos3DF, EXUmath::unitMatrix3DF,
+		EXUvis::AddBodyGraphicsDataColored(graphicsData, vSystem->graphicsData, pos3DF, rot3DF, refPos3DF, rot3DF,
 			vel3DF, angVel3DF, itemID, visualizationSettings, useContourColor);
 	}
 	else //fast track
 	{
-		EXUvis::AddBodyGraphicsData(graphicsData, vSystem->graphicsData, pos3DF, EXUmath::unitMatrix3DF, itemID);
+		EXUvis::AddBodyGraphicsData(graphicsData, vSystem->graphicsData, pos3DF, rot3DF, itemID);
 	}
 
 	if (visualizationSettings.bodies.showNumbers) { EXUvis::DrawItemNumber(pos3DF, vSystem, itemID, "", currentColor); }

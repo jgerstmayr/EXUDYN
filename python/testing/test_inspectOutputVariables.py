@@ -5,7 +5,8 @@
 #           MiniExample runs, and for each of its objects, nodes and markers every OutputVariableType
 #           of Inspect(item, InspectType.OutputVariables) is read with the default arguments. An item
 #           that declares an output variable it cannot compute is an error of its definition or its
-#           implementation - the first run found eight such items (#2768).
+#           implementation - the first run found eight such items (#2768). Every item gives its dictionary
+#           with its type by mbs.GetObject, GetNode, GetMarker, GetLoad, GetSensor (#3979).
 #
 # Usage:    pytest python/testing/test_inspectOutputVariables.py
 #
@@ -85,3 +86,23 @@ def test_everyListedOutputVariableCanBeRead(fileName, outputDirectory):
     mbs = RunMiniExample(fileName)
     failures = ReadEveryOutputVariable(mbs)
     assert failures == set(), 'declared, but cannot be read:\n' + '\n'.join(str(f) for f in sorted(failures))
+
+
+@pytest.mark.parametrize('fileName', miniExamplesFileList)
+def test_everyItemDictionaryCanBeRead(fileName, outputDirectory):
+    """mbs.GetObject, GetNode, GetMarker, GetLoad and GetSensor of every item give its dictionary with its type"""
+    mbs = RunMiniExample(fileName)
+    sd = mbs.systemData
+    failures = []
+    for (kind, count, Get, typeKey) in [('object', sd.NumberOfObjects(), mbs.GetObject, 'objectType'),
+                                        ('node', sd.NumberOfNodes(), mbs.GetNode, 'nodeType'),
+                                        ('marker', sd.NumberOfMarkers(), mbs.GetMarker, 'markerType'),
+                                        ('load', sd.NumberOfLoads(), mbs.GetLoad, 'loadType'),
+                                        ('sensor', sd.NumberOfSensors(), mbs.GetSensor, 'sensorType')]:
+        for i in range(count):
+            try:
+                assert Get(i)[typeKey] != ''
+            except Exception as e:
+                failures.append((kind, i, str(e)))
+    assert failures == [], 'the dictionary cannot be read:\n' + '\n'.join(str(f) for f in failures)
+

@@ -29,7 +29,7 @@ response to stationary random inputs given by their power spectral densities (PS
   - `singularValuesTolerance`: the tolerance of the singular values of the constraint Jacobian, as in mbs.ComputeLinearizedSystem
   - `relativeEpsilon`: the step of the central differences of the outputs, relative to the largest coordinate (at least 1)
   - `autoAssemble`: if True and mbs.systemIsConsistent is False, mbs.Assemble() is called first
-- **output**: (type: dict) the state-space matrices 'A', 'B', 'C', 'D'; the second-order form 'massMatrix', 'stiffnessMatrix', 'dampingMatrix', 'inputMatrix' (B_z) and 'outputMatrices' ([C_p, C_v], the outputs by the coordinates and the velocities, before the derivatives), projected or modal; 'outputDerivatives' (one per output channel); 'transformation' T with q = q0 + T x[:n] (N^T, or N^T Phi with modes); 'referenceCoordinates' q0, the ODE2 coordinates of the linearization point; 'inputNames', 'outputNames'; with modes 'eigenFrequenciesHz'
+- **output**: (type: dict) the state-space matrices 'A', 'B', 'C', 'D'; the second-order form 'massMatrix', 'stiffnessMatrix', 'dampingMatrix', 'inputMatrix' (B_z) and 'outputMatrices' ([C_p, C_v], the outputs by the coordinates and the velocities, before the derivatives), projected or modal; 'outputDerivatives' (one per output channel); 'transformation' T with q = q0 + T x[:n] (N^T, or N^T Phi with modes); 'linearizationCoordinates' q0, the ODE2 coordinates of the linearization point as mbs.systemData.GetODE2Coordinates() gives them, i.e. relative to the reference coordinates of the nodes (a node is at its reference coordinates plus q0); 'inputNames', 'outputNames'; with modes 'eigenFrequenciesHz'
 
 *example*:
 

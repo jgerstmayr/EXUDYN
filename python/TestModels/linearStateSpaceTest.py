@@ -142,7 +142,7 @@ Check(np.allclose(mbs.systemData.GetODE2Coordinates(exu.ConfigurationType.Initia
 values = np.linalg.eigvals(pendulum['A'])
 Check(len(values) == 2 and np.allclose(np.sort(values.imag), [-np.sqrt(g/L), np.sqrt(g/L)], rtol=1e-6)
       and np.max(np.abs(values.real)) < 1e-6, 'the eigenvalues of the pendulum: ' + str(values))
-Check(abs(pendulum['referenceCoordinates'][0] + L*cMath.sin(0.3)) < 1e-8, 'the static equilibrium: ' + str(pendulum['referenceCoordinates']))
+Check(abs(pendulum['linearizationCoordinates'][0] + L*cMath.sin(0.3)) < 1e-8, 'the static equilibrium: ' + str(pendulum['linearizationCoordinates']))
 frequencies = np.array([0.1, 1., 5.])
 omega = 2*np.pi*frequencies
 H = 1/(m*g/L - m*omega**2)

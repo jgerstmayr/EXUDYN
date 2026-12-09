@@ -1,0 +1,15 @@
+{
+  "number": 3980,
+  "title": "ObjectMass1D with a referenceRotation draws its graphicsData unrotated",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The graphicsData of ObjectMass1D are drawn at the position of the mass without its referenceRotation; found 2026-12-08 in the work on exudyn.analysis.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 16:23",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectMass1D draws its graphicsData turned by its referenceRotation.",
+  "resolvedInVersion": "1.14.209"
+}

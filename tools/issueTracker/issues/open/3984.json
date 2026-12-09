@@ -1,0 +1,11 @@
+{
+  "number": 3984,
+  "title": "FEMmodel functions per element type and meshes of several types: CreateSolidFEM adds ObjectSolidElement for the hexahedra, wedges and pyramids",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "solidElements.md section 5 and decision 1: GetSolidElements, GetSolidElementFaces, TieSurfaces with quad faces, GetEmbeddedPoint, CreateSolidFEM, ComputeMassAndStiffnessMatrices, ComputePostProcessingModes and the surface sets of the generators work for meshes of all seven element types.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07"
+}

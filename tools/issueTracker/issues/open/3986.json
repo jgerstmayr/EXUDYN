@@ -1,0 +1,11 @@
+{
+  "number": 3986,
+  "title": "LoadSurfacePressure BodyFixed on ObjectFFRF and ObjectFFRFreducedOrder",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The faces at their reference positions turning and moving with the floating frame, with the frame part of the stiffness; the only mode of the floating frame bodies (small deformation); surfacePressure.md section 3.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07"
+}
