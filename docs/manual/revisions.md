@@ -623,7 +623,10 @@ The development versions after 1.14.6, which lead to 1.15.
   [solidElementPyramidTest.py](../../python/TestModels/solidElementPyramidTest.py)). The default rule of every type is
   the full one, without spurious zero-energy modes; `reducedIntegration` chooses the reduced rule of Hex20 (C3D20R),
   Wedge6 and Wedge15 (#3973,
-  [solidElementReducedIntegrationTest.py](../../python/TestModels/solidElementReducedIntegrationTest.py)).
+  [solidElementReducedIntegrationTest.py](../../python/TestModels/solidElementReducedIntegrationTest.py)). Every
+  output of the element works for every type, at the nodes, at the apex of the pyramid and at the integration points,
+  and `exudyn.cUtilities.SolidMeshNodalOutputs` takes meshes of each of the seven types (#3975,
+  [solidElementOutputsTest.py](../../python/TestModels/solidElementOutputsTest.py)).
 
 ### Errors that say more
 

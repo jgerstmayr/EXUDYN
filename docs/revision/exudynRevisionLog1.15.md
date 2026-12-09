@@ -3988,6 +3988,19 @@ FEMredesign.md S1; the details are there.
 - solidElementWedgeTest.py changes from 0.20471892186327295 to 0.20808458612671016 with the default of Wedge6, as
   intended; new test solidElementReducedIntegrationTest.py.
 
+### RG15.8.7 — What stays with the tetrahedra, and the outputs per type (2026-12-09, #3975)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: the history materials (LawPlasticityJ2,
+  LawViscoelasticMaxwell, MaterialSolidUser with history variables) stay refused for ObjectSolidElement, as section 4
+  of solidElements.md decided; the message at Assemble names the type; `StrainPlasticLocal` at the integration points
+  raises for objects without that output, where it returned zeros. Enabling them would need a data node on the object;
+  left for an ObjectSolidFEM of several types.
+- `exudyn.cUtilities.SolidMeshNodalOutputs` takes meshes of all seven types with their default rules.
+- New test solidElementOutputsTest.py: every output at nodes (the pyramid apex included) and points, the energies and
+  the initial stress as a field, for each type and rule, to 1e-12; SolidMeshNodalOutputs against the averaged element
+  outputs to 1e-13; the refusals. All other results unchanged. The comment of PYRAMID5 in SolidElementTypes.h says
+  the faces are those of Abaqus (#3970).
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

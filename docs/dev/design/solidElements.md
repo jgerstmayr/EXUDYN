@@ -9,7 +9,7 @@ tetrahedra; the sub-steps are in the plan.
 |---|---|---|
 | section 2, the folder `src/Solids/` and the table of the element types | the folder and the table of Tet4 and Tet10 built 2026-12-08 (#3955); the sizes of 20 nodes and 27 points and the checks per type built 2026-12-08 | RG15.8.1, RG15.8.2 done |
 | section 3, the elements | Hex8 as `ObjectSolidElement` built 2026-12-08, the single element shared with the tetrahedron in `src/Solids/SolidSingleElement.h`; Hex20, Wedge6, Wedge15 and Pyramid5 built 2026-12-09; `reducedIntegration`, the full rule the default of every type, built 2026-12-09 | RG15.8.3 to RG15.8.6, RG15.8.11 done |
-| section 4, what stays with the tetrahedra | designed | RG15.8.7 |
+| section 4, what stays with the tetrahedra | built 2026-12-09: the history refused at `Assemble` naming the type, `StrainPlasticLocal` refused also at the integration points, every output tested per type and rule, `SolidMeshNodalOutputs` per type | RG15.8.7 done |
 | section 5, the `FEMmodel` functions and mixed meshes | decision 1 taken 2026-12-08: `ObjectSolidElement` | RG15.8.8, RG15.8.9, RG15.8.10 |
 
 ---
@@ -85,7 +85,13 @@ modes (C3D8I) and B-bar beyond `meanDilatation` are not planned.
 
 J2 plasticity, the Maxwell history and the history output raise for the other types (in `PreCompute` and in the
 consistency check, with a message naming the types); thermal strain, the user law without history, mean dilatation,
-initial stress, the distributed loads, pressure and convection are generic. `ObjectSolidTetrahedron` stays a single
+initial stress, the distributed loads, pressure and convection are generic. The outputs at a local position, at the
+nodes and at the integration points work per type and rule through `PointFieldAt` (the field linear in the natural
+coordinates fitted to the points, along the line of the two points of the reduced Wedge6; of the pyramid in the
+coordinates of the collapsed hexahedron); `SolidMeshNodalOutputs` takes the seven types with their default rules.
+History for the other types - a data node per element as for `ObjectSolidTetrahedron` - is not built: the kernel
+would carry it, the object would need `dataNodeNumber` and its tests; left for the history of an `ObjectSolidFEM` of
+several types (FEMredesign.md), open for a decision. `ObjectSolidTetrahedron` stays a single
 tetrahedron; `ObjectSolidElement` takes the five other types.
 
 ## 5. The FEMmodel functions and mixed meshes

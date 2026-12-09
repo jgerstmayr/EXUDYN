@@ -1,0 +1,15 @@
+{
+  "number": 3975,
+  "title": "ObjectSolidElement: the outputs per type and what stays with the tetrahedra",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "MEDIUM",
+  "description": "Every output of ObjectSolidElement checked for each type and rule; StrainPlasticLocal at the integration points refused for objects without that output (it returned zeros); the history refusal names the type; SolidMeshNodalOutputs for meshes of all seven types.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 08:19",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.cUtilities.SolidMeshNodalOutputs takes meshes of Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 as well as the tetrahedra; the outputs of ObjectSolidElement are checked for every type.",
+  "resolvedInVersion": "1.14.204"
+}

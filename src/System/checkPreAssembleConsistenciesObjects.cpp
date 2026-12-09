@@ -3050,7 +3050,7 @@ bool MainObjectSolidElement::CheckPreAssembleConsistency(const MainSystem& mainS
 	if (MaterialNumberOfHistoryVariables(material) != 0 && !info.historyAllowed)
 	{
 		errorString = "ObjectSolidElement: the material has a history (plasticity, viscoelasticity, the numberOfHistoryVariables of MaterialSolidUser), "
-			"which is available for the tetrahedra only, ObjectSolidTetrahedron and ObjectSolidFEM";
+			"which is available for the tetrahedra only, ObjectSolidTetrahedron and ObjectSolidFEM, not for " + STDstring(info.name);
 		return false;
 	}
 	if (!SolidCornersPositivelyOriented(nNodes, [cObject](Index i) { return ((const CNodeODE2*)cObject->GetCNode(i))->GetPosition(ConfigurationType::Reference); }))

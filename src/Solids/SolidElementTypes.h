@@ -115,7 +115,7 @@ namespace Solids
 
 	//! PYRAMID5, Abaqus C3D5: the hexahedron on [-1, 1]^3 with its face zeta = 1 collapsed into the apex; the corners of
 	//! the base zeta = -1 counterclockwise about the zeta-axis, then the apex (0, 0, 1); the faces S1 (the base), S2 to S5
-	//! the triangles 0-1-4, 1-2-4, 2-3-4, 3-0-4, as in exudyn.FEM (not checked against Abaqus); 8 points (default) or 27;
+	//! the triangles 0-1-4, 1-2-4, 2-3-4, 3-0-4, as in Abaqus C3D5 (#3970); 8 points (default) or 27;
 	//! no reduced rule, as HEX8
 	inline constexpr SolidElementInfo pyramid5Info = { SolidElementType::Pyramid5, "Pyramid5", "C3D5", 5, 5, { 0, 1, 3, 4 },
 		{ {-1., -1., -1.}, {1., -1., -1.}, {1., 1., -1.}, {-1., 1., -1.}, {0., 0., 1.} },

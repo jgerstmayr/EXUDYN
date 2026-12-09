@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 202 | 1.14.203 |
+| 1.14 | Parker | 203 | 1.14.204 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.204** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidElement: the outputs per type and what stays with the tetrahedra (#3975)
+  - description: Every output of ObjectSolidElement checked for each type and rule; StrainPlasticLocal at the integration points refused for objects without that output (it returned zeros); the history refusal names the type; SolidMeshNodalOutputs for meshes of all seven types.
+  - **notes:** exudyn.cUtilities.SolidMeshNodalOutputs takes meshes of Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 as well as the tetrahedra; the outputs of ObjectSolidElement are checked for every type.
+  - date resolved: **2026-12-09 08:19**, date raised: 2026-12-09
 - **1.14.203** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` reducedIntegration of the single solid elements (#3973)
   - description: A flag reducedIntegration of ObjectSolidElement (and ObjectSolidTetrahedron where a reduced rule exists) selects the reduced rule of the type - Hex8 1 or 2x2x2 with hourglass control decided, Hex20 2x2x2 (C3D20R), Wedge6 1x2 - and the full rule is the default, so that Wedge6 has no spurious mode by default; numberOfIntegrationPoints stays for the explicit choice. For ObjectSolidFEM the flag comes per element type with the meshes of several types (FEMredesign.md S7), not now. Maintainer 2026-12-09.
   - **notes:** ObjectSolidElement.reducedIntegration chooses the reduced rule of Hex20 (C3D20R), Wedge6 and Wedge15; every type defaults to the full rule, so Wedge6 uses 3 x 2 points and has no spurious mode.

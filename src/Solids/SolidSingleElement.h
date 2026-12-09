@@ -320,11 +320,12 @@ namespace SolidObjects
 			parameters.linearKinematics, parameters.meanDilatation, u, object.NodalTemperatures(), object.History(configuration), InitialStress(object));
 	}
 
-	//! the output variable at the integration points, one row per point (#3597)
+	//! the output variable at the integration points, one row per point (#3597); false for a variable that is not one of
+	//! the object, as StrainPlasticLocal of an object without history
 	template<class TObject>
 	bool OutputVariableIntegrationPoints(const TObject& object, OutputVariableType variableType, ConfigurationType configuration, Matrix& value)
 	{
-		if (!Solids::IsIntegrationPointVariable(variableType)) { return false; }
+		if (!Solids::IsIntegrationPointVariable(variableType) || !EXUstd::IsOfType(object.GetOutputVariableTypes(), variableType)) { return false; }
 		PreCompute(object);
 		const SingleElementData& data = object.ElementData();
 		ElementVector X, u;

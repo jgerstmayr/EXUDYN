@@ -415,6 +415,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`smoothTriangleMeshTest.py <smoothTriangleMeshTest>` | The smooth surface over a triangle mesh, surfaces.SmoothTriangleMesh: one Gregory triangle per triangle, through the ... |
 | {doc}`solidElementHex20Test.py <solidElementHex20Test>` | ObjectSolidElement with the serendipity hexahedron HEX20 (Abaqus C3D20): the shape functions at the nodes, the patch ... |
 | {doc}`solidElementHex8Test.py <solidElementHex8Test>` | ObjectSolidElement with the trilinear hexahedron HEX8 (Abaqus C3D8): the patch test on a cube of 2 x 2 x 2 distorted ... |
+| {doc}`solidElementOutputsTest.py <solidElementOutputsTest>` | The outputs of ObjectSolidElement for each element type and each of its integration rules, on an affine element in a ... |
 | {doc}`solidElementPyramidTest.py <solidElementPyramidTest>` | ObjectSolidElement with the pyramid PYRAMID5 (Abaqus C3D5), the hexahedron collapsed into the apex: the shape functions ... |
 | {doc}`solidElementReducedIntegrationTest.py <solidElementReducedIntegrationTest>` | The integration rules of ObjectSolidElement: the default rule of each type, the full one (HEX8 2 x 2 x 2, HEX20 3 x 3 x ... |
 | {doc}`solidElementWedgeTest.py <solidElementWedgeTest>` | ObjectSolidElement with the wedges WEDGE6 and WEDGE15 (Abaqus C3D6, C3D15): the shape functions at the nodes, the patch ... |

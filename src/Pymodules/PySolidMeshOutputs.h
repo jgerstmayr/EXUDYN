@@ -1,7 +1,8 @@
 /** ***********************************************************************************************
-* @brief		exudyn.cUtilities.SolidMeshNodalOutputs: the strains or stresses at the nodes of a tetrahedral mesh for
-*				many displacement fields, e.g. the postprocessing modes of a reduced body, with the element formulas of
-*				ObjectSolidFEM (Solids/SolidKernel.h), linear kinematics, averaged over the elements of a node
+* @brief		exudyn.cUtilities.SolidMeshNodalOutputs: the strains or stresses at the nodes of a mesh of one solid
+*				element type for many displacement fields, e.g. the postprocessing modes of a reduced body, with the
+*				element formulas of ObjectSolidFEM and ObjectSolidElement (Solids/SolidKernel.h), linear kinematics,
+*				averaged over the elements of a node
 * @details		Details:
 *				- stateless: positions, elements and fields in, the nodal values out; no MainSystem
 *				- parallel over the fields on threads of its own
@@ -59,9 +60,9 @@ namespace PyCUtilities {
 	}
 
 	//! the strains or stresses (StrainLocal, StressLocal; Voigt xx, yy, zz, yz, xz, xy) at the n nodes of a mesh of
-	//! Tet4 or Tet10 elements (rows of 4 or 10 node numbers, C3D4/C3D10 order) for the m displacement fields, columns
-	//! of 3n rows; linear kinematics, at each node averaged over the elements of the node; returns n x 6m, the six
-	//! values of field j in the columns 6j ... 6j+5
+	//! elements of one type (rows of 4, 5, 6, 8, 10, 15 or 20 node numbers in the order of Abaqus) for the m
+	//! displacement fields, columns of 3n rows; linear kinematics, the default rule of the type, at each node averaged
+	//! over the elements of the node; returns n x 6m, the six values of field j in the columns 6j ... 6j+5
 	inline py::array_t<Real> SolidMeshNodalOutputs(const py::object& positions, const py::object& elements,
 		const py::object& displacementFields, const py::object& material, OutputVariableType outputVariableType,
 		const py::object& elementMaterials, Index numberOfThreads)
@@ -77,9 +78,10 @@ namespace PyCUtilities {
 		const Index nMeshNodes = (Index)X.shape(0);
 		using ArrayIndex64 = py::array_t<int64_t, py::array::c_style | py::array::forcecast>;
 		ArrayIndex64 E = ArrayIndex64::ensure(elements);
-		if (!E || E.ndim() != 2 || (E.shape(1) != 4 && E.shape(1) != 10))
+		if (!E || E.ndim() != 2 || TypeIndex((Index)E.shape(1)) < 0)
 		{
-			PyError(STDstring(where) + ": elements must be an array of 4 (Tet4) or 10 (Tet10) node numbers per row", PyErrorType::valueError);
+			PyError(STDstring(where) + ": elements must be an array of the node numbers of one element type per row, 4 (Tet4), 5 (Pyramid5), "
+				"6 (Wedge6), 8 (Hex8), 10 (Tet10), 15 (Wedge15) or 20 (Hex20)", PyErrorType::valueError);
 		}
 		const Index nNodes = (Index)E.shape(1);
 		const Index nElements = (Index)E.shape(0);
