@@ -22,7 +22,7 @@ import numpy as np
 from scipy.linalg import block_diag
 from enum import Enum
 from .misc import _FileNameToMode, _InterfaceSharedNodes, _SharedNodesText
-from .ngsolveInterface import KirchhoffMaterial
+from .ngsolveInterface import _KirchhoffMaterial
 from .FFRF import _AddObjectFFRFreducedOrderWithUserFunctions, _UFmassFFRFreducedOrder, _UFforceFFRFreducedOrder
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
@@ -589,7 +589,7 @@ class ObjectFFRFreducedOrderInterface:
 def _SolidMaterialOf(material, functionName):
     """the material item dict of SolidMeshNodalOutputs: a material item or its dict as it is, a KirchhoffMaterial or a
     dict of density, youngsModulus and poissonsRatio as MaterialSolidBasic"""
-    if isinstance(material, KirchhoffMaterial):
+    if isinstance(material, _KirchhoffMaterial):
         if material.useMaterials:
             raise ValueError(functionName + ': a KirchhoffMaterial of NGsolve regions is not supported; store the materials '
                              'per element set with SetMaterial and give material=None')
@@ -1992,7 +1992,7 @@ class _CMSMixin:
         shape functions at the ten nodes of a Tet10, the field fitted to the integration points of the other types
 
         Args:
-            material: the material of the stresses: a MaterialSolidBasic item or its dict, or a KirchhoffMaterial; None: the
+            material: the material of the stresses: a MaterialSolidBasic item or its dict, or a (deprecated) KirchhoffMaterial; None: the
                 materials stored with SetMaterial (or ComputeMassAndStiffnessMatrices), per element set; not needed for strains
             outputVariableType: exudyn.OutputVariableType.StressLocal or exudyn.OutputVariableType.StrainLocal
             numberOfThreads: the threads over the modes, 0 (or -1) for all cores; not used by backend='ngsolve'

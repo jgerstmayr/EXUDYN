@@ -18,7 +18,8 @@ You can view and download this file on Github: [femInterfaceLegacyTest.py](https
 #           takes a FEMinterface. FEMinterface() warns once per session and counts each use in
 #           exu.diagnostics.deprecation. The deprecated argument excludeRigidBodyMotion of
 #           FEMmodel.ComputeHurtyCraigBamptonModes gives the frames firstInterface (True) and none (False), contradicts
-#           another frame with a ValueError, and each use is counted. The result is the sum of the eigenfrequencies of the reduced body plus the
+#           another frame with a ValueError, and each use is counted. The deprecated KirchhoffMaterial gives the stress
+#           modes of the MaterialSolidBasic of its values, and each KirchhoffMaterial() is counted. The result is the sum of the eigenfrequencies of the reduced body plus the
 #           number of failed checks.
 #
 # Author:   Johannes Gerstmayr
@@ -31,7 +32,7 @@ You can view and download this file on Github: [femInterfaceLegacyTest.py](https
 #uses deprecated names on purpose: it tests that the deprecated FEMinterface still works
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMmodel, FEMinterface, HCBstaticModeSelection, HCBframe, ObjectFFRFreducedOrderInterface
+from exudyn.FEM import FEMmodel, FEMinterface, HCBstaticModeSelection, HCBframe, ObjectFFRFreducedOrderInterface, KirchhoffMaterial
 from exudyn.basicUtilities import OutputFilePath
 import numpy as np
 import warnings
@@ -134,6 +135,17 @@ try:
 except ValueError as e:
     exu.Print('femInterfaceLegacyTest: refused as expected:', str(e)[:90] + '...')
 Check(ExcludeRigidBodyMotionUses() == used + 3, 'each use of excludeRigidBodyMotion is counted')
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#the deprecated KirchhoffMaterial: the stress modes of the MaterialSolidBasic of its values, each use counted
+def KirchhoffMaterialUses():
+    return exu.diagnostics.deprecation.counts.get('library.FEM.ngsolveInterface.KirchhoffMaterial', 0)
+used = KirchhoffMaterialUses()
+new.ComputePostProcessingModes(material=material)
+stressModes = new.postProcessingModes['matrix']
+new.ComputePostProcessingModes(material=KirchhoffMaterial(youngsModulus=1e7, poissonsRatio=0.3, density=1000))
+Check(np.array_equal(new.postProcessingModes['matrix'], stressModes), 'a KirchhoffMaterial is the MaterialSolidBasic of its values')
+Check(KirchhoffMaterialUses() == used + 1, 'KirchhoffMaterial() is counted')
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #a file of FEMinterface loads into FEMmodel

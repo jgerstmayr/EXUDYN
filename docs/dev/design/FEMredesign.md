@@ -452,6 +452,12 @@ D5: the name stays, the class is deprecated in 1.14.x. The warning with the expi
 `ngsolveInterface.py`. It comes once the material items cover all its uses, in particular the several regions of the
 NGsolve import.
 
+Done 2026-12-09 (#3995): every use in the library, the examples and the tests was the material of the stress modes,
+which a `MaterialSolidBasic` covers (one material), `{name: material}` or `material=None` (the materials of
+`ImportMeshFromNGsolve`, per region) for several regions, both backends. `KirchhoffMaterial` is the deprecated subclass
+of the private `_KirchhoffMaterial`, which the library uses inside without a warning; its methods (`Strain2Stress`,
+`LameParameters`, ...) are used by no example.
+
 ---
 
 ## 3. Tier 2: mesh sources, substructures, free interfaces

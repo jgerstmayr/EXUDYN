@@ -203,6 +203,11 @@ The development versions after 1.14.6, which lead to 1.15.
   `ComputePostProcessingModes(material, ..., backend='ngsolve')`, which they call; `excludeRigidBodyMotion=True` of
   `ComputeHurtyCraigBamptonModes` is `frame=HCBframe.firstInterface` (the default), `False` is `frame=HCBframe.none`.
   They warn and are counted in `exudyn.diagnostics.deprecation`; the examples use the new calls.
+- **`exudyn.FEM.KirchhoffMaterial` is deprecated** (#3995, removed in 2031): the functions of `FEMmodel` take a
+  material item, `KirchhoffMaterial(E, nu, rho)` is `MaterialSolidBasic(youngsModulus=E, poissonsRatio=nu, density=rho)`;
+  `KirchhoffMaterial(materials=..., fes=fes)` of the regions of an NGsolve mesh is `{name: material}` or no material,
+  the materials that `ImportMeshFromNGsolve` stores per region. It warns, and each `KirchhoffMaterial()` is counted in
+  `exudyn.diagnostics.deprecation`.
 
 ### What is new to use
 

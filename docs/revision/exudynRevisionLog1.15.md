@@ -4631,6 +4631,36 @@ __all__ order. Commit 543287eaf on rg15-7-13-meshtools.
   reference changed; runTestExamples all 236 successful; pytest without test_testModels.py (the suite covers it) all pass after re-running the notebook tutorialFFRF; checkAll (solver.py `__all__` order);
   checkDeprecations --check clean.
 
+### RG15.7.9 — KirchhoffMaterial deprecated (2026-12-09, #3995)
+
+- Done by a sub-agent in a worktree. Checked first (FEMredesign.md L11): every use of `KirchhoffMaterial` in the
+  library, the examples (15 files), the notebooks (tutorialFFRF, CMSexampleCourseJupyter) and the test models (4) was
+  the material of the stress modes, `ComputePostProcessingModes(...)` (native or `backend='ngsolve'`) or the deprecated
+  `ComputePostProcessingModesNGsolve`. Its methods (`Strain2Stress`, `StrainVector2StressVector(2D)`, `LameParameters`,
+  `elasticityTensor`, `planeStress`) are used by no example and no test, only inside the NGsolve stress modes. So the
+  material items cover all uses: one material is a `MaterialSolidBasic`, the regions of an NGsolve mesh
+  (`KirchhoffMaterial(materials=..., fes=fes)`, NGsolveFFRF.py) are `{name: material}` or `material=None`, the
+  materials `ImportMeshFromNGsolve` stores per region since RG15.7.7 - both backends; nothing remained to stop for.
+- Done: the implementation is the private `_KirchhoffMaterial` (ngsolveInterface.py), used inside the library
+  (`_KirchhoffMaterialOf`, the strain modes, `_SolidMaterialOf` of CMS.py) without a warning; `KirchhoffMaterial` is its
+  subclass, `@Deprecated('1.14.226', 2031, use='MaterialSolidBasic(...), or {name: material} ..., or the materials
+  stored by ImportMeshFromNGsolve (material=None)')`, with the signature of 1.13.6 (test_femPublicInterface passes),
+  counted as `library.FEM.ngsolveInterface.KirchhoffMaterial`; it stays in `exudyn.FEM.__all__` until 2031.
+- Callers switched: `KirchhoffMaterial(E, nu, rho)` -> `MaterialSolidBasic(youngsModulus=E, poissonsRatio=nu,
+  density=rho)` in 15 examples, the two notebooks and NGsolveCMStest.py; NGsolveFFRF.py takes `mat = None`, the stored
+  materials of its regions.
+- Tests: postProcessingModesTest.py no longer uses it; its check (a KirchhoffMaterial gives the stress modes of the
+  MaterialSolidBasic of its values, bit by bit) moved to femInterfaceLegacyTest.py with the count of the use.
+  FEMmaterialArgumentsTest.py keeps the comparison of KirchhoffMaterial with the items (`#uses deprecated names on
+  purpose`), counts the two uses, and checks `ComputePostProcessingModes(backend='ngsolve')` with the stored materials of
+  the two regions against the KirchhoffMaterial of the regions (1e-14). No reference value changed.
+- Docs: revisions.md (a "What can break a script" entry), internals/femPackage.md (section 4 and D5), FEMredesign.md
+  L11; the generated page of FEM.ngsolveInterface lists only the deprecated class (its methods are those of the private
+  class now).
+- Gates (venvP314): build; regenerate; suite --parallel all 557 test models and 133 mini examples successful, no
+  reference changed; pytest without test_testModels.py (see report); checkAll (solver.py `__all__` order);
+  checkDeprecations --check clean; the notebook tutorialFFRF re-run (exudev notebooks).
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

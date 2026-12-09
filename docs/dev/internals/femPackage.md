@@ -106,10 +106,12 @@ Every function that takes a material accepts a material item (`MaterialSolidBasi
 `material` argument is the last parameter, so that the signatures of 1.13.6 stay valid; the old arguments (`density`,
 `youngsModulus`, `poissonsRatio`, the dict `materials`) default to None, exactly one way is given (#3731).
 
-Inside, `ngsolveInterface._KirchhoffMaterialOf` turns any of these into a `KirchhoffMaterial`: the data carrier of the
-NGsolve workflow - one linear elastic material, or with `materials=` and `fes=` the NGsolve coefficient functions of
-several regions, which also takes material items -, with `Strain2Stress`, `StrainVector2StressVector`,
-`LameParameters`; it is not a material item and is not converted to one.
+Inside, `ngsolveInterface._KirchhoffMaterialOf` turns any of these into a `_KirchhoffMaterial`: the data carrier of the
+stress modes of NGsolve - one linear elastic material, or with `materials=` and `fes=` the NGsolve coefficient functions
+of several regions, which also takes material items -, with `Strain2Stress`, `StrainVector2StressVector`,
+`LameParameters`. The public `KirchhoffMaterial` is its deprecated subclass (removed in 2031, #3995): every use is
+covered by a material item, by `{name: material}` for the regions of an NGsolve mesh, or by the materials that
+`ImportMeshFromNGsolve` stores per region (`material=None`).
 
 ## 5. Two ways to add a reduced body
 
@@ -129,7 +131,7 @@ simple way to extend the reduced body, which the community uses - is the functio
 | D2 | `misc.py`, imported relatively inside the package, so it does not clash with `exudyn.misc`. |
 | D3 | `CreateSolidFEM(mbs, fem, material, ...)` a function of `nonlinear.py`, `mbs` first as in the `mbs.Create...` functions. |
 | D4 | The internal names of 1.13.6 dropped or made private at the move, not forwarded; `revisions.md` names the replacements. |
-| D5 | `KirchhoffMaterial` keeps its name and lives in `ngsolveInterface.py`; every function also takes material items. |
+| D5 | `KirchhoffMaterial` keeps its name and lives in `ngsolveInterface.py`; every function also takes material items; deprecated since 1.15 (removed in 2031), as the material items cover all its uses. |
 | D6 | The user-function path of the reduced-order FFRF and `CreateNonlinearFEMObjectGenericODE2NGsolve` are kept: the latter is the starting point of NGsolve-based implementations, `ObjectSolidFEM` the C++ way. |
 | D7 | No dependency added for the importers: the formats are read by parsers of the package; no `meshio`, `gmsh` or `pypardiso`. |
 | D8 | No `rotordynamics.py` in `exudyn.FEM`: the gyroscopic matrix stays in `CMS.py`; the Campbell diagram of a `FEMmodel` goes to `exudyn.analysis.rotordynamics`, which `FEMmodel.ComputeCampbellDiagram` calls (it is in `CMS.py` until then). |

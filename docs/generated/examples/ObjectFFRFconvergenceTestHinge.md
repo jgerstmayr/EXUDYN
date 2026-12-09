@@ -185,7 +185,7 @@ if True: #now import mesh as mechanical model to EXUDYN
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #compute stress modes for postprocessing (inaccurate for coarse meshes, just for visualization):
     if False:
-        mat = KirchhoffMaterial(Emodulus, nu, rho)
+        mat = MaterialSolidBasic(youngsModulus=Emodulus, poissonsRatio=nu, density=rho)
         varType = exu.OutputVariableType.StressLocal
         #varType = exu.OutputVariableType.StrainLocal
         print("ComputePostProcessingModes ... (may take a while)")

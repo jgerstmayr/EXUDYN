@@ -426,7 +426,7 @@ if True:
     #+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #compute stress modes:
     SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.Displacement
-    mat = KirchhoffMaterial(youngsModulus, poissonsRatio, density)
+    mat = MaterialSolidBasic(youngsModulus=youngsModulus, poissonsRatio=poissonsRatio, density=density)
     varType = exu.OutputVariableType.DisplacementLocal
     #varType = exu.OutputVariableType.StrainLocal
     if showStresses:

@@ -1,8 +1,8 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN python utility library
 #
-# Details:  Everything that uses NGsolve and netgen, imported inside the functions: KirchhoffMaterial, the index
-#           resorting, and the methods of FEMmodel (the mixin _NGsolveMixin).
+# Details:  Everything that uses NGsolve and netgen, imported inside the functions: the deprecated KirchhoffMaterial, the
+#           index resorting, and the methods of FEMmodel (the mixin _NGsolveMixin).
 #
 # Author:   Johannes Gerstmayr; Joachim Schöberl (support for Netgen and NGsolve \cite{Schoeberl1997,NGsolve2014,NGsolve2022} import and eigen computations)
 # Date:     2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
@@ -87,8 +87,9 @@ def _ResortIndicesExudyn2NGvector(vXYZXYZ):
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
-class KirchhoffMaterial:
-    """class for representation of Kirchhoff (linear elastic, 3D and 2D) material
+class _KirchhoffMaterial:
+    """the Kirchhoff (linear elastic, 3D and 2D) material of the stress modes of NGsolve, also of several regions as
+    coefficient functions of NGsolve; the data carrier inside the library, the class of the deprecated KirchhoffMaterial
 
     Note:
         use planeStress=False for plane strain
@@ -215,6 +216,17 @@ class KirchhoffMaterial:
         return [mu, lam]
 
 
+@Deprecated('1.14.226', 2031, use='MaterialSolidBasic(density=..., youngsModulus=..., poissonsRatio=...), or {name: material} '
+            'for the regions of an NGsolve mesh, or the materials stored by ImportMeshFromNGsolve (material=None)')
+class KirchhoffMaterial(_KirchhoffMaterial):
+    """DEPRECATED: the linear elastic material of the stress modes; use a MaterialSolidBasic item (or its dict) of the
+    same youngsModulus, poissonsRatio and density, which every function of FEMmodel takes, for the regions of an NGsolve
+    mesh a dict {name: material}, or no material, the materials stored by ImportMeshFromNGsolve per region; the
+    arguments are those of 1.13: youngsModulus, poissonsRatio, density = 0, materials = None, fes = None,
+    planeStress = True
+    """
+
+
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def _IsOneMaterial(material):
     """the one material of an item, its dict, or a dict of density, youngsModulus and poissonsRatio: True; a dict
@@ -222,16 +234,16 @@ def _IsOneMaterial(material):
     return not isinstance(material, dict) or 'materialType' in material or 'youngsModulus' in material
 
 def _KirchhoffMaterialOf(material, functionName, fes=None):
-    """the KirchhoffMaterial of a KirchhoffMaterial, of one material (_MaterialValues), or of {region: material} with
+    """the _KirchhoffMaterial of a KirchhoffMaterial, of one material (_MaterialValues), or of {region: material} with
     the NGsolve space fes"""
-    if isinstance(material, KirchhoffMaterial):
+    if isinstance(material, _KirchhoffMaterial):
         return material
     if _IsOneMaterial(material):
         values = _MaterialValues(material, functionName)
-        return KirchhoffMaterial(values['youngsModulus'], values['poissonsRatio'], values['density'])
+        return _KirchhoffMaterial(values['youngsModulus'], values['poissonsRatio'], values['density'])
     if fes is None:
         raise ValueError(functionName + ': a material per region, {region: material}, needs the NGsolve space fes')
-    return KirchhoffMaterial(materials=material, fes=fes)
+    return _KirchhoffMaterial(materials=material, fes=fes)
 
 
 def _MaterialItem(material):
@@ -578,7 +590,7 @@ class _NGsolveMixin:
         if material is None or (isinstance(material, int) and material == 0):
             if not computeStrains:
                 raise ValueError(where + ': the stresses need a material, given or stored (SetMaterial)')
-            material = KirchhoffMaterial(1, 0, 1)
+            material = _KirchhoffMaterial(1, 0, 1)
         material = _KirchhoffMaterialOf(material, where, fes)
 
         nNodes = int(fes.ndof/3)
@@ -682,7 +694,7 @@ class _NGsolveMixin:
 
         Args:
             fes: finite element space as returned by ImportMeshFromNGsolve(...)
-            material: the material for the stresses: a MaterialSolidBasic item or its dict, a dict {name: material} with the names of the materials of the NGsolve mesh, or a KirchhoffMaterial; not needed for strains (material = 0)
+            material: the material for the stresses: a MaterialSolidBasic item or its dict, a dict {name: material} with the names of the materials of the NGsolve mesh, or a (deprecated) KirchhoffMaterial; not needed for strains (material = 0)
             outputVariableType: specify either exudyn.OutputVariableType.StressLocal or exudyn.OutputVariableType.StrainLocal as the desired output variables
             verbose: print the order of fes and the modes while they are computed
 

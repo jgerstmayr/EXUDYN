@@ -133,7 +133,7 @@ fem.ComputeHurtyCraigBamptonModes(interfaces=boundaryList,
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #compute stress modes for postprocessing (inaccurate for coarse meshes, just for visualization):
-mat = KirchhoffMaterial(Emodulus, nu, rho)
+mat = MaterialSolidBasic(youngsModulus=Emodulus, poissonsRatio=nu, density=rho)
 varType = exu.OutputVariableType.StressLocal
 start_time = time.time()
 fem.ComputePostProcessingModes(material=mat, outputVariableType=varType)

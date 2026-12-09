@@ -4,8 +4,9 @@
 # Details:  The material arguments of exudyn.FEM: ImportMeshFromNGsolve, ComputePostProcessingModes (also with
 #           backend='ngsolve') and CreateNonlinearFEMObjectGenericODE2NGsolve take a material item, its
 #           dict or, for the regions of an NGsolve mesh, {name: material}, with the same results as the old arguments
-#           (density, youngsModulus, poissonsRatio, materials, KirchhoffMaterial); a material that is not linear elastic
-#           and two ways at once raise a ValueError. The eigenfrequencies of the NGsolve mesh are checked against those of
+#           (density, youngsModulus, poissonsRatio, materials, the deprecated KirchhoffMaterial, each use counted); a
+#           material that is not linear elastic and two ways at once raise a ValueError. The eigenfrequencies of the
+#           NGsolve mesh are checked against those of
 #           the same box as a block mesh of FEMmodel, within 20 percent, since another version of NGsolve gives
 #           another mesh; the result is the sum of the first two eigenfrequencies of the block mesh in kHz plus the
 #           number of failed checks.
@@ -17,6 +18,7 @@
 #
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+#uses deprecated names on purpose: it compares the deprecated KirchhoffMaterial with the material items
 import exudyn as exu
 from exudyn.itemInterface import MaterialSolidBasic, MaterialSolidNeoHooke
 from exudyn.FEM import FEMmodel, KirchhoffMaterial
@@ -92,6 +94,9 @@ femBlock.ComputeEigenmodes(4, excludeRigidBodyModes=6, useSparseSolver=False)
 fBlock = femBlock.GetEigenFrequenciesHz()[:2]
 exu.Print('the first eigenfrequencies of the block mesh in Hz:', fBlock)
 Check(np.max(np.abs(f - fBlock)/fBlock) < 0.2, 'the eigenfrequencies of the NGsolve mesh against the block mesh')
+def KirchhoffMaterialUses():
+    return exu.diagnostics.deprecation.counts.get('library.FEM.ngsolveInterface.KirchhoffMaterial', 0)
+used = KirchhoffMaterialUses()
 fem.ComputePostProcessingModes(material=KirchhoffMaterial(steel['youngsModulus'], steel['poissonsRatio'], steel['density']))
 modesOld = fem.postProcessingModes['matrix']
 fem.ComputePostProcessingModes(material=MaterialSolidBasic(**steel))
@@ -102,6 +107,9 @@ fem2.ComputePostProcessingModes(material=KirchhoffMaterial(materials={'steel': s
 modesOld = fem2.postProcessingModes['matrix']
 fem2.ComputePostProcessingModes(material={'steel': MaterialSolidBasic(**steel), 'aluminium': MaterialSolidBasic(**aluminium)}, backend='ngsolve')
 Check(Equal(fem2.postProcessingModes['matrix'], modesOld), "ComputePostProcessingModes(backend='ngsolve') with a material per region")
+fem2.ComputePostProcessingModes(backend='ngsolve')
+Check(Equal(fem2.postProcessingModes['matrix'], modesOld), "ComputePostProcessingModes(backend='ngsolve') with the materials stored by the import")
+Check(KirchhoffMaterialUses() == used + 2, 'each KirchhoffMaterial() is counted')
 
 #the nonlinear NGsolve object: a material number of mbs against the old arguments
 def LinearizedStiffness(**arguments):

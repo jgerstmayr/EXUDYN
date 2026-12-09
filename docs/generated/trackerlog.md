@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.225.dev1
+- Exudyn version = 1.14.226.dev1
 - last change = 2026-12-09
 - Number of issues = 3998
-- Number of resolved issues = 3978 (225 in current version)
+- Number of resolved issues = 3979 (226 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `CHANGE` `LOW EFF` `raised by: Claude-JG` KirchhoffMaterial deprecated (#3995)
-  - description: KirchhoffMaterial of exudyn.FEM gives a DeprecationWarning (expiry 2031) once the material items cover all its uses, including the regions of the NGsolve import; the examples use the material items.
-  - date raised: 2026-12-09
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Timing of the surface extraction and of the sparse factorizations of exudyn.FEM on large meshes (#3994)
   - description: VolumeToSurfaceElements and the surface of the solid elements, and the factorization for the static modes and the shift-invert eigensolve (SuperLU, NGsolve, EigenSparse, PARDISO) timed on meshes of about 50k, 200k and 500k coordinates, to decide whether the surface goes into C++ and whether a common SparseFactorization is needed.
   - date raised: 2026-12-09

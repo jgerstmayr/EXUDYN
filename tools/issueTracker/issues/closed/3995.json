@@ -1,0 +1,15 @@
+{
+  "number": 3995,
+  "title": "KirchhoffMaterial deprecated",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "KirchhoffMaterial of exudyn.FEM gives a DeprecationWarning (expiry 2031) once the material items cover all its uses, including the regions of the NGsolve import; the examples use the material items.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 21:56",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "exudyn.FEM.KirchhoffMaterial is deprecated (removed in 2031): the FEMmodel functions take MaterialSolidBasic(youngsModulus=E, poissonsRatio=nu, density=rho), for the regions of an NGsolve mesh {name: material} or no material, the materials stored by ImportMeshFromNGsolve.",
+  "resolvedInVersion": "1.14.226"
+}

@@ -21,7 +21,7 @@ The modules of the package, each on a page of its own with its functions and cla
 - [FEM.importGmsh](FEM.importGmsh.md): The import of gmsh meshes (.msh, version 4 ASCII) with their physical groups as sets (the mixin _GmshImportMixin of FEMmodel).
 - [FEM.meshExport](FEM.meshExport.md): The export of a FEMmodel to the input files of other programs: an Abaqus input file of the mesh, its sets and materials (the mixin _MeshExportMixin of FEMmodel).
 - [FEM.importers](FEM.importers.md): The import of the matrices of Matrix Market files (the methods of FEMmodel of the mixin _ImportMixin) and the deprecated reader of Abaqus nodes; the Abaqus import is in importAbaqus.py, the Ansys import in importAnsys.py.
-- [FEM.ngsolveInterface](FEM.ngsolveInterface.md): Everything that uses NGsolve and netgen, imported inside the functions: KirchhoffMaterial, the index resorting, and the methods of FEMmodel (the mixin _NGsolveMixin).
+- [FEM.ngsolveInterface](FEM.ngsolveInterface.md): Everything that uses NGsolve and netgen, imported inside the functions: the deprecated KirchhoffMaterial, the index resorting, and the methods of FEMmodel (the mixin _NGsolveMixin).
 - [FEM.CMS](FEM.CMS.md): Component mode synthesis: eigenmodes, Hurty-Craig-Bampton modes, postprocessing modes, gyroscopic matrix and Campbell diagram (the mixin _CMSMixin of FEMmodel); the reduced-order FFRF interface ObjectFFRFreducedOrderInterface.
 - [FEM.FFRF](FEM.FFRF.md): The full floating frame of reference formulation with Python user functions (ObjectFFRFinterface), the research file of exudyn.FEM.
 - [FEM.legacy](FEM.legacy.md): The deprecated class FEMinterface - FEMmodel with the names and arguments of its earlier functions.

@@ -41,7 +41,7 @@ args = pc.ParseArguments(parser, 'paperPistonEngine' + ('_prepare' if parser.par
 import numpy as np
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
-from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface, KirchhoffMaterial
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface
 
 meshSize = args.meshSize
 meshOrder = args.meshOrder
@@ -189,7 +189,7 @@ def CreateFEMdata():
     density = 7850
     youngsModulus = 2.1e11 *1e-1
     poissonsRatio = 0.3
-    mat = KirchhoffMaterial(youngsModulus, poissonsRatio, density)
+    mat = MaterialSolidBasic(youngsModulus=youngsModulus, poissonsRatio=poissonsRatio, density=density)
     varType = exu.OutputVariableType.StressLocal
     totalFEcoordinates = 0
     timing['eigenmodes'] = 0.

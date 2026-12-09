@@ -15,8 +15,7 @@ You can view and download this file on Github: [postProcessingModesTest.py](http
 #           (1) a uniform stretch gives the exact strain and stress at every node; (2) the stress modes of the
 #           eigenmodes are the StressLocal of an ObjectSolidFEM (linearKinematics) in the state of each mode, and the
 #           strain modes the StrainLocal; (3) the material per element set (SetMaterial, material=None) gives at a
-#           node inside a set the stress of the ObjectSolidFEM of that set; (4) the same bits on 1 thread and on all, and with the elements negatively oriented (as NETGEN stores them);
-#           a KirchhoffMaterial gives the stresses of the MaterialSolidBasic of its values.
+#           node inside a set the stress of the ObjectSolidFEM of that set; (4) the same bits on 1 thread and on all, and with the elements negatively oriented (as NETGEN stores them).
 #           The result is 1e-3 times the largest stress of the first mode over its eigenvalue and the number of failed
 #           checks.
 #
@@ -29,7 +28,7 @@ You can view and download this file on Github: [postProcessingModesTest.py](http
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMmodel, KirchhoffMaterial
+from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
 import exudyn.cUtilities as cu
 import numpy as np
@@ -132,12 +131,10 @@ for meshOrder in [1, 2]:
           + ' inner nodes, relative error ' + str(maxError))
 
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    #(4) the threads, and a KirchhoffMaterial
+    #(4) the threads, and the elements negatively oriented
     one = cu.SolidMeshNodalOutputs(positions, elements, modes, steel, ST, numberOfThreads=1)
     Check(np.array_equal(one, cu.SolidMeshNodalOutputs(positions, elements, modes, steel, ST, numberOfThreads=0)),
           name + ': the same bits on 1 thread and on all')
-    fem.ComputePostProcessingModes(material=KirchhoffMaterial(E, nu, 7800), outputVariableType=ST)
-    Check(np.array_equal(fem.postProcessingModes['matrix'], one), name + ': a KirchhoffMaterial as its MaterialSolidBasic')
     kind = 'Tet4' if meshOrder == 1 else 'Tet10'
     order = [0, 2, 1, 3] if meshOrder == 1 else [0, 2, 1, 3, 6, 5, 4, 7, 9, 8] #corners 1 and 2 swapped: negatively oriented
     fem.elements[0][kind] = np.array(fem.elements[0][kind])[:, order]

@@ -102,7 +102,7 @@ if __name__ == '__main__': #needed to use multiprocessing for mode computation
     
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     #compute stress modes:
-    mat = KirchhoffMaterial(Emodulus, nu, rho)
+    mat = MaterialSolidBasic(youngsModulus=Emodulus, poissonsRatio=nu, density=rho)
     varType = exu.OutputVariableType.StressLocal
     #varType = exu.OutputVariableType.StrainLocal
     print("ComputePostProcessingModes ... (may take a while)")

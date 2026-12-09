@@ -479,7 +479,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 
 - **class function description**: compute the stress or strain modes of the modes of modeBasis, for the stresses and strains of ObjectFFRFreducedOrder: the linearized strains or stresses at the mesh nodes, each averaged over the elements of the node, also of several element types, with the element formulas of ObjectSolidFEM and ObjectSolidElement in C++ (exudyn.cUtilities.SolidMeshNodalOutputs, the default rule of each type): constant in a Tet4, from the quadratic shape functions at the ten nodes of a Tet10, the field fitted to the integration points of the other types
 - **input**:
-  - `material`: the material of the stresses: a MaterialSolidBasic item or its dict, or a KirchhoffMaterial; None: the materials stored with SetMaterial (or ComputeMassAndStiffnessMatrices), per element set; not needed for strains
+  - `material`: the material of the stresses: a MaterialSolidBasic item or its dict, or a (deprecated) KirchhoffMaterial; None: the materials stored with SetMaterial (or ComputeMassAndStiffnessMatrices), per element set; not needed for strains
   - `outputVariableType`: exudyn.OutputVariableType.StressLocal or exudyn.OutputVariableType.StrainLocal
   - `numberOfThreads`: the threads over the modes, 0 (or -1) for all cores; not used by backend='ngsolve'
   - `backend`: 'native' or 'ngsolve': the strains or stresses of each mode set into the nodal (H1) space of the finite element space of ImportMeshFromNGsolve by NGsolve, which needs a mesh imported by ImportMeshFromNGsolve and not changed since; material may then also be a dict {name: material} with the names of the materials of the NGsolve mesh

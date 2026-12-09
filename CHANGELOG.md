@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 224 | 1.14.225 |
+| 1.14 | Parker | 225 | 1.14.226 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.226** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` KirchhoffMaterial deprecated (#3995)
+  - description: KirchhoffMaterial of exudyn.FEM gives a DeprecationWarning (expiry 2031) once the material items cover all its uses, including the regions of the NGsolve import; the examples use the material items.
+  - **notes:** exudyn.FEM.KirchhoffMaterial is deprecated (removed in 2031): the FEMmodel functions take MaterialSolidBasic(youngsModulus=E, poissonsRatio=nu, density=rho), for the regions of an NGsolve mesh {name: material} or no material, the materials stored by ImportMeshFromNGsolve.
+  - date resolved: **2026-12-09 21:56**, date raised: 2026-12-09
 - **1.14.225** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The ...NGsolve functions of FEMmodel and the argument excludeRigidBodyMotion deprecated (#3993)
   - description: ComputeEigenmodesNGsolve, ComputeHurtyCraigBamptonModesNGsolve and ComputePostProcessingModesNGsolve forward to backend='ngsolve' of the common functions and are deprecated, kept as wrappers of FEMinterface as the FEM redesign decided; the examples use the backend, one test keeps the old calls; excludeRigidBodyMotion of ComputeHurtyCraigBamptonModes is deprecated in favour of frame (HCBframe).
   - **notes:** ComputeEigenmodesNGsolve, ComputeHurtyCraigBamptonModesNGsolve and ComputePostProcessingModesNGsolve are deprecated (removed in 2031): use backend='ngsolve' of ComputeEigenmodes, ComputeHurtyCraigBamptonModes and ComputePostProcessingModes; excludeRigidBodyMotion is deprecated in favour of frame=HCBframe.firstInterface or HCBframe.none.

@@ -208,7 +208,7 @@ if useHCBmodes:
 varType = exu.OutputVariableType.StressLocal
 
 if computeStresses:
-    mat = KirchhoffMaterial(Emodulus, nu, rho)
+    mat = MaterialSolidBasic(youngsModulus=Emodulus, poissonsRatio=nu, density=rho)
     #varType = exu.OutputVariableType.StrainLocal
     print("ComputePostProcessingModes ... (may take a while)")
     start_time = time.time()

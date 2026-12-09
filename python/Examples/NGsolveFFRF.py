@@ -147,8 +147,7 @@ print("HCB modes needed %.3f seconds" % (time.time() - start_time))
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #compute stress modes for postprocessing (inaccurate for coarse meshes, just for visualization):
 if True:
-    #mat = KirchhoffMaterial( **materials['default'] ) #same material for all domains
-    mat = KirchhoffMaterial(materials=materials, fes=fes) #use multi-domain materials
+    mat = None #the materials of the regions, as ImportMeshFromNGsolve stored them; or one material for all regions
     varType = exu.OutputVariableType.StressLocal
     #for strain-computation:
     # mat = 0

@@ -14,7 +14,7 @@
 import exudyn as exu
 from exudyn.utilities import *
 import exudyn.graphics as graphics
-from exudyn.FEM import HCBstaticModeSelection, FEMmodel, ObjectFFRFreducedOrderInterface, KirchhoffMaterial
+from exudyn.FEM import HCBstaticModeSelection, FEMmodel, ObjectFFRFreducedOrderInterface
 from exudyn.beams import GenerateBeamElementsAlongLine
 
 SC = exu.SystemContainer()
@@ -55,7 +55,7 @@ stepSize = 2e-3
 rho = 2800
 Emodulus = 8e11
 nu = 0.3
-materialAlu = KirchhoffMaterial(Emodulus, nu, rho)
+materialAlu = MaterialSolidBasic(youngsModulus=Emodulus, poissonsRatio=nu, density=rho)
 
 interfaceNameList = ['ground']
 

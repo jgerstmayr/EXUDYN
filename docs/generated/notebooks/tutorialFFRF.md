@@ -45,7 +45,7 @@ mesh.Curve(1)
 ```
 
 ```text
-<ngsolve.comp.Mesh object at 0x00000275D7CBDE80>
+<ngsolve.comp.Mesh object at 0x00000226FFE51E80>
 ```
 
 The `FEMmodel` imports the mesh from NGsolve, with the mechanical properties of the material, and holds the finite
@@ -81,13 +81,13 @@ print("HCB modes needed %.3f seconds" % (time.time() - start_time))
 ```
 
 ```text
-HCB modes needed 0.121 seconds
+HCB modes needed 0.116 seconds
 ```
 
 Stress modes for the postprocessing - not needed for the simulation, but they show the stresses:
 
 ```python
-mat = KirchhoffMaterial(Emodulus, nu, rho)
+mat = MaterialSolidBasic(youngsModulus=Emodulus, poissonsRatio=nu, density=rho)
 varType = exu.OutputVariableType.StressLocal
 fem.ComputePostProcessingModes(material=mat, outputVariableType=varType, backend='ngsolve')
 SC.visualizationSettings.contour.reduceRange = False
