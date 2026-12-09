@@ -129,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (9 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (8 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (3 open sub-steps)
   - RG15.9 The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects (2 open sub-steps)
@@ -159,7 +159,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 5 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 18 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 17 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 3 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1423,7 +1423,9 @@ FEMredesign.md L9; the modal tools of analysisMethods.md section 4 came with RG1
 
 #3941. Done 2026-12-08: ComputeModalMasses, CheckMassOrthogonality, ComputeMAC, GetRigidBodyDirections, CheckStaticResponse; modal damping by dampingRatios of AddObjectFFRFreducedOrder and CreateFFRFReducedOrderObject; ComputeCampbellDiagram tested (dense and sparse, the whirl of the free translations), its sparse branch converging for free meshes, one frequency per eigenvalue pair; GetGyroscopicMatrix by @. Test model femModalToolsTest.py. #3935 in RG15.7.15. [log](exudynRevisionLog1.15.md#rg15-7-6)
 
-#### **OPEN_RG15.7.7** NGsolve as a backend of the FEMmodel functions (backend='ngsolve'), the ...NGsolve functions as wrappers
+#### **CLOSED_RG15.7.7** NGsolve as a backend of the FEMmodel functions (backend='ngsolve'), the ...NGsolve functions as wrappers
+
+#3988. Done 2026-12-09: backend='native'/'ngsolve' on ComputeEigenmodes, ComputeHurtyCraigBamptonModes (all interface types, NGsolve's sparse Cholesky in the L1 code, 4-5x faster on 70000 coordinates) and ComputePostProcessingModes; the ...NGsolve functions as wrappers in FEMmodel; NGsolveBackendTest.py. [log](exudynRevisionLog1.15.md#rg15-7-7)
 
 #3988. FEMredesign.md L7 (P1). Needs RG15.7.4 and RG15.7.5; M.
 

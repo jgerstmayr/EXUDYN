@@ -89,6 +89,7 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
         self.postProcessingModes = {}   # {'matrix':<matrix (np.array) containing stress components (xx,yy,zz,yz,xz,xy) in each column, rows are for every mesh node>,'outputVariableType':exudyn.OutputVariableType.StressLocal}
         self.interfaces = []            # the interfaces of GetInterface used by ComputeHurtyCraigBamptonModes (FlexibleIE, PolynomialIE)
         self.ties = []                  # the ties of TieSurfaces, constraints of the slave nodes on the master faces
+        self._ngsolve = None            # the finite element space of ImportMeshFromNGsolve and the positions of its mesh, for backend='ngsolve'; not saved
 
         #some additional information, needed for checks and easier operation
         self.coordinatesPerNodeType = {'Position':3, 'Position2D':2, 'RigidBodyRxyz':6, 'RigidBodyEP':7} #number of coordinates for a certain node type

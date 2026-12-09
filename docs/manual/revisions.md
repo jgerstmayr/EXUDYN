@@ -313,6 +313,18 @@ The development versions after 1.14.6, which lead to 1.15.
   takes the materials stored per element set, and `numberOfThreads=0` (the new default) all cores, on threads instead
   of a multiprocessing pool, so the `if __name__ == '__main__'` guard is no longer needed. The values agree with the
   earlier Python code to 1e-15 ([postProcessingModesTest.py](../../python/TestModels/postProcessingModesTest.py)).
+- **NGsolve as a backend of the FEMmodel functions** (#3988): `ComputeEigenmodes`, `ComputeHurtyCraigBamptonModes` and
+  `ComputePostProcessingModes` take `backend='native'` (default) or `backend='ngsolve'`, so that a script switches to
+  NGsolve without changing the function. The eigenmodes and Hurty-Craig-Bampton modes then factorize with the sparse
+  Cholesky factorization of NGsolve - for every interface type (RBE2, RBE3, FlexibleIE, PolynomialIE, mixed, ties) and
+  for any mesh, 4 to 5 times faster on 70000 coordinates, the same modes as `'native'`; the stress and strain modes are
+  set in the space of a mesh of `ImportMeshFromNGsolve`, equal to those of the C++ code to rounding.
+  `ImportMeshFromNGsolve` stores its materials per element set (`GetMaterial`), so that `material=None` serves both
+  backends and `ComputeMassAndStiffnessMatrices`; several regions of one material are one element set. `ComputeEigenmodesNGsolve`, `ComputeHurtyCraigBamptonModesNGsolve`
+  and `ComputePostProcessingModesNGsolve` call the backend: the eigenmodes are converged by ARPACK instead of 40
+  iterations of PINVIT from a random start (on a coarse mesh 8 percent off, and different in every run),
+  the Hurty-Craig-Bampton modes are those of `ComputeHurtyCraigBamptonModes` with RBE2, and `bfM`, `bfK` and
+  `maxEigensolveIterations` are no longer used ([NGsolveBackendTest.py](../../python/TestModels/NGsolveBackendTest.py)).
 - **Modal tools of the FEMmodel** (#3941): `ComputeModalMasses` (effective masses for the rigid-body directions of
   `GetRigidBodyDirections`), `CheckMassOrthogonality`, `ComputeMAC` and `CheckStaticResponse`, the static response of
   the modes against the full mesh; `dampingRatios` of `AddObjectFFRFreducedOrder` and

@@ -19,7 +19,7 @@ resorting, and the methods of FEMmodel (the mixin _NGsolveMixin).
 (sec-fem-kirchhoffmaterial---init--)=
 ### Class function: __init__
 
-[`__init__(self, youngsModulus = None, poissonsRatio = None, density = 0, materials = None, fes = None, planeStress = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L96)
+[`__init__(self, youngsModulus = None, poissonsRatio = None, density = 0, materials = None, fes = None, planeStress = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L95)
 
 - **class function description**: add according nodes, objects and constraints for FFRF object to MainSystem mbs; only implemented for Euler parameters
 - **input**:
@@ -34,7 +34,7 @@ resorting, and the methods of FEMmodel (the mixin _NGsolveMixin).
 (sec-fem-kirchhoffmaterial-strain2stress)=
 ### Class function: Strain2Stress
 
-[`Strain2Stress(self, strain)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L173)
+[`Strain2Stress(self, strain)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L172)
 
 - **class function description**: convert strain tensor into stress tensor using elasticity tensor
 
@@ -42,7 +42,7 @@ resorting, and the methods of FEMmodel (the mixin _NGsolveMixin).
 (sec-fem-kirchhoffmaterial-strainvector2stressvector)=
 ### Class function: StrainVector2StressVector
 
-[`StrainVector2StressVector(self, strainVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L187)
+[`StrainVector2StressVector(self, strainVector)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L186)
 
 - **class function description**: convert strain vector into stress vector
 
@@ -50,7 +50,7 @@ resorting, and the methods of FEMmodel (the mixin _NGsolveMixin).
 (sec-fem-kirchhoffmaterial-strainvector2stressvector2d)=
 ### Class function: StrainVector2StressVector2D
 
-[`StrainVector2StressVector2D(self, strainVector2D)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L194)
+[`StrainVector2StressVector2D(self, strainVector2D)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L193)
 
 - **class function description**: compute 2D stress vector from strain vector
 
@@ -58,7 +58,7 @@ resorting, and the methods of FEMmodel (the mixin _NGsolveMixin).
 (sec-fem-kirchhoffmaterial-lameparameters)=
 ### Class function: LameParameters
 
-[`LameParameters(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L205)
+[`LameParameters(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L204)
 
 - **class function description**: compute Lame parameters from internal Young's modulus and Poisson ratio
 - **output**: return vector [mu, lam] of Lame parameters
@@ -76,7 +76,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getnodesofngsolveboundary)=
 ### Class function: GetNodesOfNGsolveBoundary
 
-[`GetNodesOfNGsolveBoundary(self, mesh, boundaryName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L243)
+[`GetNodesOfNGsolveBoundary(self, mesh, boundaryName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L253)
 
 - **class function description**: internal function to get ngsolve mesh nodes of boundary with name boundaryName
 
@@ -84,7 +84,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-createngsolveboundarynodesets)=
 ### Class function: CreateNGsolveBoundaryNodeSets
 
-[`CreateNGsolveBoundaryNodeSets(self, mesh, boundaryNamesList = None, warnNodeSets = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L257)
+[`CreateNGsolveBoundaryNodeSets(self, mesh, boundaryNamesList = None, warnNodeSets = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L267)
 
 - **class function description**: create node sets for given (or all) boundaries in NGsolve; node sets are added to existing node sets
 - **input**:
@@ -96,7 +96,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-importmeshfromngsolve)=
 ### Class function: ImportMeshFromNGsolve
 
-[`ImportMeshFromNGsolve(self, mesh, density = None, youngsModulus = None, poissonsRatio = None, materials = None, createBoundaryNodeSets = True, boundaryNamesList = None, verbose = False, meshOrder = 1, material = None, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L307)
+[`ImportMeshFromNGsolve(self, mesh, density = None, youngsModulus = None, poissonsRatio = None, materials = None, createBoundaryNodeSets = True, boundaryNamesList = None, verbose = False, meshOrder = 1, material = None, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L317)
 
 - **class function description**: import mesh from NETGEN/NGsolve and setup mechanical problem
 - **input**:
@@ -110,7 +110,7 @@ The methods of the class FEMmodel defined in this module; the class is described
   - `boundaryNamesList`: given as list of boundary names to be used for boundary node sets or None (creating node sets for all boundaries)
   - `meshOrder`: use 1 for linear elements and 2 for second order elements (recommended to use 2 for much higher accuracy!); with 2, the surface also gets the 6-node triangles ('Trigs6'), which the FFRF objects draw curved
   - `verbose`: set True to print out some status information
-- **output**: creates according nodes, elements, in FEM and returns [bfM, bfK, fes] which are the (mass matrix M, stiffness matrix K) bilinear forms and the finite element space fes; the elements are 'Tet4' (meshOrder=1) or 'Tet10' (meshOrder=2) in the node order of Abaqus C3D4 and C3D10 - the corners positively oriented, then the mid nodes of the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3 -, and elementSets has one set per material of the mesh, named as the material (#3528)
+- **output**: creates according nodes, elements, in FEM and returns [bfM, bfK, fes] which are the (mass matrix M, stiffness matrix K) bilinear forms and the finite element space fes; the elements are 'Tet4' (meshOrder=1) or 'Tet10' (meshOrder=2) in the node order of Abaqus C3D4 and C3D10 - the corners positively oriented, then the mid nodes of the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3 -, and elementSets has one set per material of the mesh, named as the material (#3528); the materials are stored as by SetMaterial (per element set with several materials), and the finite element space fes is kept for ComputePostProcessingModes(..., backend='ngsolve'), as long as the nodes are not changed
 - **author**: Johannes Gerstmayr, Joachim Schöberl
 - **notes**: The interface to NETGEN/NGsolve has been created together with Joachim Schöberl, main developer of NETGEN/NGsolve [Schoeberl1997; NGsolve2014]; Thank's a lot! download NGsolve at: https://ngsolve.org/ NGsolve needs Python 3.7 (64bit) ==> use according EXUDYN version! note that node/element indices in the NGsolve mesh are 1-based and need to be converted to 0-base! setting ngsolve.SetNumThreads(nt) you can select the number of treads that are used for assemble or other functionality with NGsolve functionality
 
@@ -132,31 +132,33 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computeeigenmodesngsolve)=
 ### Class function: ComputeEigenmodesNGsolve
 
-[`ComputeEigenmodesNGsolve(self, bfM, bfK, nEigenModes, maxEigensolveIterations = 40, excludeRigidBodyModes = 0, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L527)
+[`ComputeEigenmodesNGsolve(self, bfM, bfK, nEigenModes, maxEigensolveIterations = 40, excludeRigidBodyModes = 0, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L621)
 
-- **class function description**: compute nEigenModes smallest eigenvalues and eigenmodes from mass and stiffnessMatrix; store mode vectors in modeBasis, but exclude a number of 'excludeRigidBodyModes' rigid body modes from modeBasis; uses scipy for solution of generalized eigenvalue problem
+- **class function description**: ComputeEigenmodes(nEigenModes, excludeRigidBodyModes, backend='ngsolve'): the nEigenModes smallest eigenvalues and their eigenmodes with the sparse Cholesky factorization of NGsolve
 - **input**:
-  - `nEigenModes`: prescribe the number of modes to be computed; total computed modes are  (nEigenModes+excludeRigidBodyModes), but only nEigenModes with smallest absolute eigenvalues are considered and stored
-  - `excludeRigidBodyModes`: if rigid body modes are expected (in case of free-free modes), then this number specifies the number of eigenmodes to be excluded in the stored basis (usually 6 modes in 3D)
-  - `maxEigensolveIterations`: maximum number of iterations for iterative eigensolver; default=40
-  - `verbose`: if True, output some relevant information during solving
-- **output**: eigenmodes are stored internally in FEMmodel as 'modeBasis' and eigenvalues as 'eigenValues'
+  - `bfM`: the bilinear form of the mass matrix, as returned by ImportMeshFromNGsolve(...); not used, the mass matrix of the FEMmodel is the same
+  - `bfK`: the bilinear form of the stiffness matrix, as returned by ImportMeshFromNGsolve(...); not used, the stiffness matrix of the FEMmodel is the same
+  - `nEigenModes`: the number of modes stored; nEigenModes+excludeRigidBodyModes modes are computed
+  - `maxEigensolveIterations`: not used; the eigenmodes are computed by ARPACK to convergence
+  - `excludeRigidBodyModes`: the number of the first modes not stored, the rigid body modes of a free mesh (usually 6 in 3D)
+  - `verbose`: print the eigenfrequencies
+- **output**: eigenmodes are stored internally in FEMmodel as 'modeBasis' and the abs(eigenvalues) of these modes as 'eigenValues'
 - **author**: Johannes Gerstmayr, Joachim Schöberl
 
 
 (sec-fem-femmodel-computehurtycraigbamptonmodesngsolve)=
 ### Class function: ComputeHurtyCraigBamptonModesNGsolve
 
-[`ComputeHurtyCraigBamptonModesNGsolve(self, bfM, bfK, interfaces, nEigenModes, maxEigensolveIterations = 40, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L573)
+[`ComputeHurtyCraigBamptonModesNGsolve(self, bfM, bfK, interfaces, nEigenModes, maxEigensolveIterations = 40, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L643)
 
-- **class function description**: compute static  and eigen modes based on Hurty-Craig-Bampton, for details see theory part {ref}`sec-theory-cms`. This function uses internal computational functionality of NGsolve and is often much faster than the scipy variant
+- **class function description**: ComputeHurtyCraigBamptonModes(interfaces, nEigenModes, computationMode=HCBstaticModeSelection.RBE2, backend='ngsolve'): the Hurty-Craig-Bampton modes of rigid interfaces with the sparse Cholesky factorization of NGsolve; see ComputeHurtyCraigBamptonModes for the other interface types with NGsolve
 - **input**:
-  - `bfM`: bilinearform for mass matrix as retured in ImportMeshFromNGsolve(...)
-  - `bfK`: bilinearform for stiffness matrix as retured in ImportMeshFromNGsolve(...)
+  - `bfM`: the bilinear form of the mass matrix, as returned by ImportMeshFromNGsolve(...); not used, the mass matrix of the FEMmodel is the same
+  - `bfK`: the bilinear form of the stiffness matrix, as returned by ImportMeshFromNGsolve(...); not used, the stiffness matrix of the FEMmodel is the same
   - `interfaces`: [interface0, interface1, ...] the interfaces, each a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created: a list of node numbers, or a dict with 'nodes', e.g. of GetInterface; the interfaces are rigid (RBE2) and may not share nodes (a ValueError names the interfaces and nodes)
-  - `nEigenModes`: number of eigen modes in addition to static modes (may be zero for RBE2 computationMode); eigen modes are computed for the case where all rigid body motions at boundaries are fixed; only smallest nEigenModes absolute eigenvalues are considered
-  - `maxEigensolveIterations`: maximum number of iterations for iterative eigensolver; default=40
-  - `verbose`: if True, output some relevant information during solving
+  - `nEigenModes`: number of eigen modes in addition to static modes; eigen modes are computed for the case where all rigid body motions at boundaries are fixed; only smallest nEigenModes absolute eigenvalues are considered
+  - `maxEigensolveIterations`: not used; the eigenmodes are computed by ARPACK to convergence
+  - `verbose`: if True, the steps and their CPU times are printed
 - **output**: stores computed modes in self.modeBasis and abs(eigenvalues) in self.eigenValues
 - **author**: Johannes Gerstmayr, Joachim Schöberl
 
@@ -164,22 +166,22 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computepostprocessingmodesngsolve)=
 ### Class function: ComputePostProcessingModesNGsolve
 
-[`ComputePostProcessingModesNGsolve(self, fes, material = 0, outputVariableType = 'OutputVariableType.StressLocal', verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L728)
+[`ComputePostProcessingModesNGsolve(self, fes, material = 0, outputVariableType = 'OutputVariableType.StressLocal', verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L669)
 
-- **class function description**: compute special stress or strain modes in order to enable visualization of stresses and strains in ObjectFFRFreducedOrder; takes a NGsolve fes as input and uses internal NGsolve methods to efficiently compute stresses or strains
+- **class function description**: ComputePostProcessingModes(material, outputVariableType, backend='ngsolve') with the finite element space of ImportMeshFromNGsolve given: the stress or strain modes of modeBasis, set into the nodal space of fes by NGsolve
 - **input**:
-  - `fes`: finite element space as retured in ImportMeshFromNGsolve(...)
+  - `fes`: finite element space as returned by ImportMeshFromNGsolve(...)
   - `material`: the material for the stresses: a MaterialSolidBasic item or its dict, a dict {name: material} with the names of the materials of the NGsolve mesh, or a KirchhoffMaterial; not needed for strains (material = 0)
   - `outputVariableType`: specify either exudyn.OutputVariableType.StressLocal or exudyn.OutputVariableType.StrainLocal as the desired output variables
+  - `verbose`: print the order of fes and the modes while they are computed
 - **output**: post processing modes are stored in FEMmodel in local variable postProcessingModes as a dictionary, where 'matrix' represents the modes and 'outputVariableType' stores the type of mode as a OutputVariableType
 - **author**: Johannes Gerstmayr, Joachim Schöberl
-- **notes**: This function is implemented in Python and rather slow for larger meshes; for NGsolve / Netgen meshes, see the according ComputePostProcessingModesNGsolve function, which is usually much faster
 
 
 (sec-fem-femmodel-createnonlinearfemobjectgenericode2ngsolve)=
 ### Class function: CreateNonlinearFEMObjectGenericODE2NGsolve
 
-[`CreateNonlinearFEMObjectGenericODE2NGsolve(self, mbs, mesh, density = None, youngsModulus = None, poissonsRatio = None, meshOrder = 1, color = (0.9,0.4,0.4,1.), material = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L810)
+[`CreateNonlinearFEMObjectGenericODE2NGsolve(self, mbs, mesh, density = None, youngsModulus = None, poissonsRatio = None, meshOrder = 1, color = (0.9,0.4,0.4,1.), material = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/ngsolveInterface.py#L689)
 
 - **class function description**: create GenericODE2 object fully nonlinear FEM model using NGsolve; uses always the sparse matrix mode, independent of the solver settings; this model can be directly used inside the multibody system as a static or dynamic nonlinear FEM subsystem undergoing large deformations; computation is several magnitudes slower than ObjectFFRFreducedOrder
 - **input**:

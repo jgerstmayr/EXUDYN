@@ -367,6 +367,27 @@ markers; one code, tested in femModelSetsTest.py.
   interface types then work with NGsolve.
 - The `...NGsolve` functions of `FEMinterface` call these (L0).
 
+Built 2026-12-09 (#3988): `backend='native'` (default) or `'ngsolve'` on `ComputeEigenmodes`, `ComputeHurtyCraigBamptonModes`
+and `ComputePostProcessingModes`; `'native'` and not `'scipy'`, as the stress modes of the native backend are C++.
+- The eigenmodes and the HCB modes run the code of L1 with the sparse Cholesky factorization of NGsolve
+  (`linearAlgebra._NGsolveFactorize`, a scipy matrix by `CreateFromCOO`, the solves with a `MultiVector`); the
+  eigensolver stays ARPACK over this factorization, not PINVIT: the constraint rows of RBE3/FlexibleIE need the
+  saddle-point solve, and PINVIT with 40 iterations from a random start was not converged (8 percent off on a coarse
+  mesh, different in each run, its fixed shift `K + 1e6 M` depends on the units). So all interface types and ties work,
+  for any mesh - the forms of NGsolve are not needed -, and the results are those of `'native'` to 1e-12 (fixed
+  nodes) or 1e-8 (the free modes, which `'ngsolve'` shifts on the negative axis while `'native'` factorizes the
+  singular K); 4 to 5 times faster on 70000 coordinates (Tet10, 23000 nodes: 25 s against 5 s), slower below about
+  1000 coordinates. The threads of NGsolve (`TaskManager`, 3 ms to start) are used for the factorization, the solves
+  of many right-hand sides and the single solves of the eigensolver from 10000 coordinates on.
+- The stress modes set the strains or stresses into the nodal space of the `fes` of `ImportMeshFromNGsolve`, which keeps
+  `fes` and the node array in `_ngsolve` (a `ValueError` once the nodes are replaced: `Transform`, `Merge`,
+  `LoadFromFile`); against the C++ code 5e-16 (Tet4) and 1.5e-14 (Tet10), 20 times slower.
+- `ImportMeshFromNGsolve` stores its materials (`SetMaterial`, per element set with several), for `material=None`;
+  the regions of one material name are one element set (NGsolveFFRF.py has two regions 'filling', which gave two sets
+  of one name).
+- The three `...NGsolve` functions stay in `FEMmodel` as wrappers of the backend, not only in `FEMinterface` as P1
+  says: all NGsolve examples call them on a `FEMmodel`. Their deprecation is open.
+
 ### L8. A factorization of Exudyn's sparse solvers, measured first
 
 pypardiso is not taken (D7). Exudyn loads MKL PARDISO at run time when MKL is installed

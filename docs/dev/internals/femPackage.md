@@ -21,10 +21,10 @@ two ways to add a reduced body. For whoever adds a function to the package; the 
 | `importGmsh.py` | `_GmshImportMixin`: `ImportFromGmsh` (.msh version 4 ASCII: the solid elements with the mid nodes in the order of Abaqus, the physical groups as element, surface and node sets) |
 | `meshExport.py` | `_MeshExportMixin`: `ExportToAbaqusInputFile` (the mesh, its sets and materials, the steps of the eigenfrequencies and of the matrices); the exports to other programs go here |
 | `importers.py` | `_ImportMixin` (the matrices of Matrix Market files) and the deprecated `ReadNodesFromAbaqusInp`; a format whose reader grows large gets a file of its own, as Abaqus and Ansys |
-| `ngsolveInterface.py` | `_NGsolveMixin` (`ImportMeshFromNGsolve`, the NGsolve eigenmodes, HCB and postprocessing modes, boundary node sets, `CreateNonlinearFEMObjectGenericODE2NGsolve`), `KirchhoffMaterial`, the conversion of the material arguments; the only module that imports `ngsolve`/`netgen`, inside its functions |
+| `ngsolveInterface.py` | `_NGsolveMixin` (`ImportMeshFromNGsolve`, which keeps the space `fes` for `backend='ngsolve'` and stores the materials; the postprocessing modes of `backend='ngsolve'`; the wrappers `ComputeEigenmodesNGsolve`, `ComputeHurtyCraigBamptonModesNGsolve`, `ComputePostProcessingModesNGsolve`; boundary node sets, `CreateNonlinearFEMObjectGenericODE2NGsolve`), `KirchhoffMaterial`, the conversion of the material arguments; imports `ngsolve`/`netgen` inside its functions |
 | `CMS.py` | `_CMSMixin`: `ComputeEigenmodes`, `ComputeEigenmodesWithBoundaryNodes`, `ComputeHurtyCraigBamptonModes` (RBE2, RBE3, FlexibleIE, PolynomialIE), `GetInterface`, `ComputeMassAndStiffnessMatrices`, `ComputePostProcessingModes`, `CurveSamples`, `GetGyroscopicMatrix`, `ComputeCampbellDiagram`; the classes `ObjectFFRFreducedOrderInterface`, `HCBstaticModeSelection`, `CMSObjectComputeNorm`, `InterfaceQuadrature` |
 | `FFRF.py` | `ObjectFFRFinterface` (the full ObjectFFRF), the user-function path of the reduced-order FFRF (section 5) |
-| `linearAlgebra.py` | private: the linear algebra of the package in one place - `_Factorize` (SuperLU), `_SaddlePointSolve` (a stiffness with few, possibly dense constraint rows, by a Schur complement), `_SmallestEigenvalues` (shift-invert from a fixed start vector, also with constraints; dense `eigh`); the eigenmodes and the Hurty-Craig-Bampton modes of `CMS.py` call it, the later backends plug in here |
+| `linearAlgebra.py` | private: the linear algebra of the package in one place - `_Factorize` (SuperLU, or with `backend='ngsolve'` the sparse Cholesky factorization of NGsolve), `_SaddlePointSolve` (a stiffness with few, possibly dense constraint rows, by a Schur complement), `_SmallestEigenvalues` (shift-invert from a fixed start vector, also with constraints; dense `eigh`); the eigenmodes and the Hurty-Craig-Bampton modes of `CMS.py` call it with their `backend`, so that both backends run the same algorithm; further factorizations plug in here |
 | `legacy.py` | `FEMinterface(FEMmodel)`, deprecated as a whole (D20, removed in 2031): the earlier names and arguments of the functions of `FEMmodel` (`boundaryNodesList`, `boundaryNodesWeights`, `nModes`, `verboseMode`, `timerTreshold`, `GetNodesInCube`, ...), each converted and passed to `FEMmodel`; no computation of its own |
 | `nonlinear.py` | `CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`, `InitialStressFromFunction`: the solid elements on a mesh; not in the star import, imported as `exudyn.FEM.nonlinear`, so that its interface can mature before it is promoted |
 
@@ -44,7 +44,8 @@ argument goes into `legacy.py` only, where `FEMinterface` converts it; the consu
   (`CreateNonlinearFEMObjectGenericODE2NGsolve`); `legacy.py` imports `FEMcore`. A module function that
   needs a `FEMmodel` takes it as an argument.
 - `misc.py` depends only on numpy, SciPy and exudyn; every other file may use it.
-- Only `ngsolveInterface.py` reaches NGsolve, inside its functions, so `import exudyn.FEM` never needs it.
+- Only `ngsolveInterface.py` and the backend `'ngsolve'` of `linearAlgebra.py` reach NGsolve, inside their functions, so
+  `import exudyn.FEM` never needs it; `backend='ngsolve'` without NGsolve raises an ImportError naming the function.
 - `nonlinear.py` reads a `FEMmodel` and uses `mesh.py`; `CMS.py` calls `nonlinear.py` inside a method, never the
   other way round.
 - C++ is reached through items and `exudyn.cUtilities`; no pybind code in the package.

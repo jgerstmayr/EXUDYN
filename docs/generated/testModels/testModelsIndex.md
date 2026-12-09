@@ -313,6 +313,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`multithreadingUserFunctionTest.py <multithreadingUserFunctionTest>` | Multithreading with connectors that have user functions (#3093): a chain of 100 mass points and spring-dampers, the ... |
 | {doc}`newtonRoundOffFloorTest.py <newtonRoundOffFloorTest>` | The Newton iteration at the round-off level of its residual (#3792), with the default tolerances: (a) the two-link ... |
 | {doc}`newtonRoundOffTest.py <newtonRoundOffTest>` | The Newton iteration at the round-off level of its residual: a mass hangs on three stiff springs (10^9 N/m) far from ... |
+| {doc}`NGsolveBackendTest.py <NGsolveBackendTest>` | NGsolve as the backend of the FEMmodel functions: ComputeEigenmodes, ComputeHurtyCraigBamptonModes and ... |
 | {doc}`NGsolveCMStest.py <NGsolveCMStest>` | Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen |
 | {doc}`NGsolveTetrahedraImportTest.py <NGsolveTetrahedraImportTest>` | The tetrahedra of FEMmodel.ImportMeshFromNGsolve (#3528): a box of steel glued to a cylinder of aluminium, meshed by ... |
 | {doc}`numericalInverseKinematicsTest.py <numericalInverseKinematicsTest>` | The numerical inverse kinematics by Levenberg-Marquardt (#3269): KinematicChain.InverseKinematicsNumerical in C++ ... |

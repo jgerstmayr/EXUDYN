@@ -4059,6 +4059,43 @@ FEMredesign.md S1; the details are there.
 - New test mass1DDrawingTest.py: a brick along the local x-axis, the mass moving along global z, is drawn along z at
   the position of the mass (SC.renderer.GetGraphicsData).
 
+### RG15.7.7 — NGsolve as a backend of the FEMmodel functions (2026-12-09, #3988)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `ComputeEigenmodes`, `ComputeHurtyCraigBamptonModes` and `ComputePostProcessingModes`
+  take `backend='native'` (default) or `'ngsolve'`.
+
+Found:
+- `ComputeEigenmodesNGsolve` ran 40 iterations of PINVIT from a random start (`SetRandom`) with the preconditioner of
+  `K + 1e6 M`, a shift that depends on the units: on a coarse block (E = 1e6, rho = 1000) the first frequencies were up
+  to 8 percent off the converged ones and differed in every run (6.66/7.13 Hz against 6.75/6.86 Hz, converged 6.585 Hz
+  twice). Its results were not reproducible, so "unchanged" could not be kept for it.
+- The old NGsolve HCB (RBE2 only) was used by no test and no example.
+- The NGsolve stress modes (`gfStress.Set` in the nodal space) equal those of the C++ code of #3939: 5.6e-16 (Tet4),
+  1.5e-14 (Tet10) relative; the comparison of L3 that had not been made.
+- The threads of NGsolve are not bitwise reproducible: two calls differ by 1e-13.
+- `TaskManager()` costs 3 ms to enter; per single solve of ARPACK that made a small mesh 15 times slower.
+
+Done:
+- `linearAlgebra.py`: `_NGsolveFactorize` (scipy matrix by `CreateFromCOO`, `Inverse(inverse='sparsecholesky')`, the
+  solves by `MultiVector`), `backend` on `_Factorize`, `_SaddlePointSolve`, `_SmallestEigenvalues` (without a solve:
+  `K - sigma M` with sigma on the negative axis, as K of a free mesh is singular), `_CheckBackend`, `_ImportNGsolve`
+  (ImportError naming the function).
+- `CMS.py`: `backend` through `_FixedBoundaryModes`, `_ConstrainedInterfaceModes`, `_MixedInterfaceModes`,
+  `_TiedEigenmodes`; so all interface types, mixed interfaces and ties work with NGsolve, on any mesh (the NGsolve forms
+  are not needed). `ComputeEigenmodes` got `verbose`. `ComputePostProcessingModes(backend='ngsolve')` uses the `fes`
+  of `ImportMeshFromNGsolve`.
+- `ngsolveInterface.py`: `ImportMeshFromNGsolve` keeps `fes` and the node array in `fem._ngsolve` (checked by identity
+  of the node array; Transform, Merge, LoadFromFile give a ValueError) and stores its materials by `SetMaterial`; the
+  three `...NGsolve` functions are thin wrappers of the backend (bfM, bfK, maxEigensolveIterations unused); the old
+  NGsolve HCB code (150 lines) removed.
+- Timing, Tet10 block with 23297 nodes (69891 coordinates), 32 threads: ComputeEigenmodes 25.8 s / 4.9 s,
+  HCB RBE2 25.1 s / 4.4 s, RBE3 25.5 s / 5.5 s, FlexibleIE 26.6 s / 5.6 s (native / ngsolve); agreement 1.7e-12
+  (HCB eigenvalues), 1e-12 (static modes), 5e-9 (free modes: native factorizes the singular K). Stress modes 0.07 s
+  (C++) against 1.6 s (NGsolve). Below about 1000 coordinates ngsolve is slower (0.08 s against 0.02 s).
+- Test model NGsolveBackendTest.py (optional package ngsolve): block mesh eigen/HCB (RBE2+RBE3) both backends,
+  NGsolve mesh of two materials: stress modes, kernel matrices against NGsolve matrices, the wrappers, refusals.
+  Result 3.763503655505989 (sum of 4 free-free frequencies in kHz of the native backend + failed checks).
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

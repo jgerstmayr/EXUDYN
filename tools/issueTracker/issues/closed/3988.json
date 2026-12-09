@@ -1,0 +1,15 @@
+{
+  "number": 3988,
+  "title": "NGsolve as a backend of the FEMmodel functions, backend='ngsolve'; the ...NGsolve functions as wrappers",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "FEMredesign.md L7 (P1): the FEMmodel functions take backend='ngsolve' where NGsolve computes the matrices or modes; the existing ...NGsolve functions become wrappers of them.",
+  "dateRaised": "2026-12-09",
+  "deadline": "2027-06-07",
+  "dateResolved": "2026-12-09 17:01",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ComputeEigenmodes, ComputeHurtyCraigBamptonModes and ComputePostProcessingModes of FEMmodel take backend='ngsolve', which computes with the sparse Cholesky factorization (and for the stress modes the space) of NGsolve for every interface type, with the same modes as backend='native'; ComputeEigenmodesNGsolve, ComputeHurtyCraigBamptonModesNGsolve and ComputePostProcessingModesNGsolve call it, and ImportMeshFromNGsolve stores its materials.",
+  "resolvedInVersion": "1.14.210"
+}

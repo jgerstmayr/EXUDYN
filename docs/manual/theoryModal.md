@@ -53,7 +53,7 @@ A major advantage of the `FEMmodel` data is that it is widely independent of und
 A conventional way is to store computed body deformations and perform post processing in the original finite element code, which gives highest quality of stress, strain, and other quantities.
 A second way is, due to linearity of the small deformation assumptions, to use post-processing modes, such as modes to represent stress components.
 Post processing modes may be defined in the `FEMmodel` member `postProcessingModes`, which is a dictionary containing the modes stored in columns of the `matrix`, cyclic for every (stress / strain) component and for all modes, and an extra field `outputVariableType` which denotes the type of modes.
-The post processing modes are computed by `ComputePostProcessingModes` with the element formulas of `ObjectSolidFEM` in C++, parallel over the modes: the stresses or strains of 4-noded (constant in the element) and 10-noded tetrahedral elements (from the quadratic shape functions at the ten nodes), averaged at the nodes, with the material of the mesh or of each element set; for NGsolve meshes also in NGsolve with `ComputePostProcessingModesNGsolve`.
+The post processing modes are computed by `ComputePostProcessingModes` with the element formulas of `ObjectSolidFEM` in C++, parallel over the modes: the stresses or strains of 4-noded (constant in the element) and 10-noded tetrahedral elements (from the quadratic shape functions at the ten nodes), averaged at the nodes, with the material of the mesh or of each element set; for meshes of `ImportMeshFromNGsolve` also in NGsolve with `backend='ngsolve'`.
 
 ## Eigenmodes
 
@@ -68,6 +68,9 @@ which allows us to use the variable `fem` from now.
 
 Meshes can be imported from NETGEN/NGsolve ({ref}`sec-fem-femmodel-importmeshfromngsolve`), Abaqus (see {ref}`sec-fem-femmodel-importfromabaqusinputfile` and other sections related to ABAQUS), ANSYS (see {ref}`sec-fem-femmodel-readelementsfromansys` and other sections related to ANSYS).
 The import procedure, which can also be done manually, needs to include `massMatrix` $\Mm$ and `stiffnessMatrix` $\Km$ from any finite element model.
+`ComputeEigenmodes` and `ComputeHurtyCraigBamptonModes` factorize these matrices with scipy (`backend='native'`) or,
+with `backend='ngsolve'`, with the sparse Cholesky factorization of NGsolve, in parallel and several times faster for
+large meshes, for any mesh; the modes are the same ([NGsolveBackendTest.py](../../python/TestModels/NGsolveBackendTest.py)).
 Note that many functions are based on the requirement that nodes are 3D displacement-based nodes, without rotation or other coordinates.
 
 For any functionality with `ObjectFFRFreducedOrder` and for the computation of Hurty-Craig-Bampton modes as described in the next section, `nodes`
@@ -573,12 +576,12 @@ $$
                            \tPsi^{\sigma_\mathrm{zz}}_k, \tPsi^{\sigma_\mathrm{yz}}_k,
                            \tPsi^{\sigma_\mathrm{xz}}_k, \tPsi^{\sigma_\mathrm{xy}}_k\right] \, ,
 $$
-For more details, see the `FEM` module in {ref}`sec-fem-femmodel---init--`, either for function `ComputePostProcessingModes` or `ComputePostProcessingModesNGsolve`.
+For more details, see the `FEM` module in {ref}`sec-fem-femmodel---init--`, function `ComputePostProcessingModes`.
 
 In order to retrieve modes, we currently have three options:
 
 - Re-compute stress or strain quantities for given material parameters from nodal displacements for tetrahedral elements (Tet4, Tet10), using the function `ComputePostProcessingModes` within the `FEM` module, which calls `exudyn.cUtilities.SolidMeshNodalOutputs`; `material=None` takes the materials stored per element set (`SetMaterial`).
-- For NGsolve models, you can use the `ComputePostProcessingModesNGsolve`, which takes the finite element space and material to compute post-processing modes directly in NGsolve, which is comparatively fast, if you do not have an excessive amount of modes and nodes.
+- For meshes of `ImportMeshFromNGsolve`, `ComputePostProcessingModes(..., backend='ngsolve')` sets the strains or stresses into the nodal space of NGsolve; the modes agree with those of the first option to rounding, which computes them faster.
 - You can compute the post-processing modes within your finite element tool, such as Ansys or Simulia(ABAQUS) and import them manually. There exists no functionality in Exudyn to do so.
 
 In general, one should know that the size of postprocessing modes may be huge. If you have $200\,000$ nodes and 100 modes, the matrix $\tPsi^{\sigma}$ would have the size $200\,000 \times (6 \cdot 100)$, thus leading to $120\,000\,000$ components, close to 1GB of memory. In other words, it could make sense to consider computation of stresses in a post-computing phase.

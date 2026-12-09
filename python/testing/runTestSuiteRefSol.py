@@ -247,6 +247,7 @@ def TestExamplesReferenceSolution():
         'FEMmaterialArgumentsTest.py':2.9763477278706207, #2026-11-29: the eigenfrequencies of a block mesh, those of NGsolve checked against them within 20 percent (#3784), before 3.120233931239209; 2026-11-29: shorter (#3798), before 2.119092619221438; new 2026-11-25: the material items in ImportMeshFromNGsolve, the postprocessing modes and CreateNonlinearFEMObjectGenericODE2NGsolve against the old arguments (#3731)
         'solidFEMInterfaceWeightsTest.py':1.00208162836355, #new 2026-11-25: the weights of Tet10 interfaces from the 6-node triangles, block mesh and NGsolve, a cantilever under an RBE3 moment (#3730)
         'solidFEMMassStiffnessTest.py':1.9044362627442486, #2026-11-29: the eigenfrequencies of block meshes, NGsolve only where installed (#3784), before 0.7017871358408011; 2026-11-29: shorter (#3798), before 0.6395952648805404; new 2026-11-25: FEMinterface.ComputeMassAndStiffnessMatrices against NGsolve, Tet4 and Tet10 of two materials, eigenfrequencies and HCB modes (#3729)
+        'NGsolveBackendTest.py':3.763503655505989, #new 2026-12-09: backend='native' and 'ngsolve' of ComputeEigenmodes, ComputeHurtyCraigBamptonModes and ComputePostProcessingModes on the same meshes, the ...NGsolve functions as the backend (#3988)
         'NGsolveTetrahedraImportTest.py':0, #new 2026-11-16: ImportMeshFromNGsolve stores Tet4/Tet10 in the C3D4/C3D10 order, element sets per material, failed checks (#3528)
         'solidTetrahedronTest.py':0, #new 2026-11-16: ObjectSolidTetrahedron TET4/TET10, patch test, Jacobians, mass, view, free and falling cube; failed checks (#3453)
         'solidElementHex8Test.py':0.10748986556621139, #new 2026-12-08: ObjectSolidElement HEX8, patch test on distorted elements, rigid rotation, Jacobians, mass, history refused; failed checks plus the bending eigenfrequency against TET4 and TET10
@@ -652,6 +653,7 @@ def OptionalPackageTests():
         'ACFtest.py': 'ngsolve',
         'NGsolveCMStest.py': 'ngsolve',
         'NGsolveTetrahedraImportTest.py': 'ngsolve',
+        'NGsolveBackendTest.py': 'ngsolve',
         'FEMmaterialArgumentsTest.py': 'ngsolve',
         'allExudynModulesTest.py': 'stable_baselines3',  #the RL part; skipped without it
         }

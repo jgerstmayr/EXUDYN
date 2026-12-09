@@ -807,7 +807,7 @@ def _InterfaceConstraintRows(relativePositions, weights, projectorFields, second
     return [C, unit]
 
 def _FixedBoundaryModes(K, M, DOFb, DOFi, boundaryNodesList, centers, nodesPos, interfaces, nEigenModes,
-                        computationMode, excludeRigidBodyMotion, timer, where):
+                        computationMode, excludeRigidBodyMotion, timer, where, backend='native'):
     """the modes of allBoundaryNodes, RBE2, PolynomialIE and noStaticModes: the static modes of the inner coordinates
     for the given boundary displacements, and the eigenmodes with the boundary fixed, of one factorization of Kii"""
     from .linearAlgebra import _Factorize, _SmallestEigenvalues, _IsSparse
@@ -830,7 +830,7 @@ def _FixedBoundaryModes(K, M, DOFb, DOFi, boundaryNodesList, centers, nodesPos, 
     nStatic = Tall.shape[1]
 
     timer.Start('factorize Kii')
-    solve = _Factorize(Kii, symmetric=True) if _IsSparse(Kii) else None
+    solve = _Factorize(Kii, symmetric=True, backend=backend) if _IsSparse(Kii) else None
     timer.Stop()
     modeBasis = np.zeros((n, nStatic + nEigenModes))
     eigVals = np.array([])
@@ -872,14 +872,14 @@ def _ComponentAnchors(K, positions):
         anchors += sorted({3*int(nodes[i//3]) + i % 3 for i in _AnchorCoordinates(positions[nodes])})
     return anchors
 
-def _TiedEigenmodes(K, M, C, positions, k, shifted):
+def _TiedEigenmodes(K, M, C, positions, k, shifted, backend='native'):
     """the k smallest eigenvalues and the eigenvectors of K x = lambda M x with the constraints C x = 0 of ties, of one
     factorization of the saddle-point matrix of K - sigma M; shifted: sigma on the negative axis, for a free mesh, whose
     K is singular by the rigid body motions also with the constraints"""
     from .linearAlgebra import _SaddlePointSolve, _SmallestEigenvalues
     stiffness = np.max(np.abs(K.diagonal()))
     sigma = -1e-6*stiffness/np.max(np.abs(M.diagonal())) if shifted else 0. #(1e-3 of the frequency of a node)^2
-    solve = _SaddlePointSolve((K - sigma*M).tocsr(), stiffness*C, _ComponentAnchors(K, positions)) #rows scaled as K
+    solve = _SaddlePointSolve((K - sigma*M).tocsr(), stiffness*C, _ComponentAnchors(K, positions), backend) #rows scaled as K
     return _SmallestEigenvalues(K, M, k, solve=solve, constraints=C.shape[0], sigma=sigma)
 
 def _InterfaceConstraintMatrix(indices, boundaryNodesList, weightsList, centers, nodesPos, interfaces,
@@ -925,7 +925,7 @@ def _UnitConstraintModes(solve, n, rowsC, firstRow, unit, scale, withoutRigidMot
     return (1/(maxDisplacement if maxDisplacement != 0 else 1))*modes
 
 def _ConstrainedInterfaceModes(K, M, DOFb, DOFi, boundaryNodeIndex, boundaryNodesList, weightsList, centers, nodesPos,
-                               interfaces, nEigenModes, excludeRigidBodyMotion, secondMomentWeighting, sharedNodes, timer, where):
+                               interfaces, nEigenModes, excludeRigidBodyMotion, secondMomentWeighting, sharedNodes, timer, where, backend='native'):
     """the modes of RBE3 and FlexibleIE: the interfaces as sparse constraint rows C on the boundary coordinates; one
     factorization of the saddle-point matrix [[K, C^T], [C, 0]] gives the static modes, unit values of the constraints
     of one interface and the others zero, and serves the shift-invert of the eigenmodes with the constraints C x = 0"""
@@ -947,7 +947,7 @@ def _ConstrainedInterfaceModes(K, M, DOFb, DOFi, boundaryNodeIndex, boundaryNode
     #unscaled saddle-point matrix loses digits (eigenvalues 1e-10 off); the displacements do not change with the scale
     scale = np.max(np.abs(Knew.diagonal()))/np.max(np.abs(C.data))
     timer.Start('factorize the saddle-point matrix')
-    solve = _SaddlePointSolve(Knew, scale*C, _AnchorCoordinates(nodesPos[order[0::3]//3]))
+    solve = _SaddlePointSolve(Knew, scale*C, _AnchorCoordinates(nodesPos[order[0::3]//3]), backend)
     timer.Stop()
 
     #per interface the static modes of unit values of its constraints, the others zero
@@ -970,7 +970,7 @@ def _ConstrainedInterfaceModes(K, M, DOFb, DOFi, boundaryNodeIndex, boundaryNode
     return [modeBasis, eigVals]
 
 def _MixedInterfaceModes(K, M, types, boundaryNodesList, weightsList, centers, nodesPos, interfaces, nEigenModes,
-                         excludeRigidBodyMotion, secondMomentWeighting, timer, where, ties=None):
+                         excludeRigidBodyMotion, secondMomentWeighting, timer, where, ties=None, backend='native'):
     """the modes of interfaces of different types: the coordinates of the nodes of the rigid interfaces (RBE2,
     PolynomialIE) are prescribed, by the rigid motion and the fields of one interface in its static modes and zero in
     all other modes; the averaging interfaces (RBE3, FlexibleIE) are constraint rows C on the other coordinates; one
@@ -1006,7 +1006,7 @@ def _MixedInterfaceModes(K, M, types, boundaryNodesList, weightsList, centers, n
     rowsC = scaledC.shape[0]
     timer.Start('factorize the saddle-point matrix')
     anchors = _AnchorCoordinates(nodesPos[DOFf[0::3]//3]) if ties is None else _ComponentAnchors(Kff, nodesPos[DOFf[0::3]//3])
-    solve = _SaddlePointSolve(Kff, scaledC, anchors)
+    solve = _SaddlePointSolve(Kff, scaledC, anchors, backend)
     timer.Stop()
 
     timer.Start('static modes')
@@ -1276,32 +1276,41 @@ class _CMSMixin:
         return [M, K]
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    def ComputeEigenmodes(self, nEigenModes, excludeRigidBodyModes=0, useSparseSolver=True):
+    def ComputeEigenmodes(self, nEigenModes, excludeRigidBodyModes=0, useSparseSolver=True, backend='native', verbose=False):
         """compute nEigenModes smallest eigenvalues and eigenmodes from mass and stiffnessMatrix; store mode vectors in modeBasis, but exclude a number of 'excludeRigidBodyModes' rigid body modes from modeBasis; uses scipy for solution of generalized eigenvalue problem
 
         Args:
             nEigenModes: prescribe the number of modes to be computed; total computed modes are  (nEigenModes+excludeRigidBodyModes), but only nEigenModes with smallest absolute eigenvalues are considered and stored
             excludeRigidBodyModes: if rigid body modes are expected (in case of free-free modes), then this number specifies the number of eigenmodes to be excluded in the stored basis (usually 6 modes in 3D)
-            useSparseSolver: for larger systems, the sparse solver needs to be used, which iteratively solves the problem (ARPACK, from a fixed start vector, so the results repeat); the ties of TieSurfaces need the sparse solver, which adds them as constraints
+            useSparseSolver: for larger systems, the sparse solver needs to be used, which iteratively solves the problem (ARPACK, from a fixed start vector, so the results repeat); the ties of TieSurfaces need the sparse solver, which adds them as constraints; backend='ngsolve' is always sparse
+            backend: 'native' (the sparse LU factorization of scipy) or 'ngsolve': the same computation with the sparse Cholesky factorization of NGsolve, in parallel and several times faster for large meshes, for any mesh; the free mesh shifted on the negative axis, as its stiffness matrix is singular; the results agree with 'native' within the accuracy of the eigensolver (1e-8 relative for the free modes of 70000 coordinates, rounding with fixed nodes)
+            verbose: print the eigenfrequencies
 
         Returns:
-            eigenmodes are stored internally in FEMmodel as 'modeBasis' and the abs(eigenvalues) of these modes as 'eigenValues', for both solvers
+            eigenmodes are stored internally in FEMmodel as 'modeBasis' and the abs(eigenvalues) of these modes as 'eigenValues', for both solvers and both backends
 
-        Note:
-            for NGsolve / Netgen meshes, see the according ComputeEigenmodesNGsolve function, which is usually much faster
+        Example:
+            fem.CreateBlockMesh(size=[1,0.1,0.1], divisions=[40,4,4], elementType='Tet10')
+            fem.ComputeMassAndStiffnessMatrices(material=MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
+            fem.ComputeEigenmodes(nEigenModes=8, excludeRigidBodyModes=6, backend='ngsolve')
         """
-        from .linearAlgebra import _SmallestEigenvalues
+        from .linearAlgebra import _SmallestEigenvalues, _CheckBackend
+        _CheckBackend(backend, 'FEMmodel.ComputeEigenmodes')
+        if backend == 'ngsolve':
+            useSparseSolver = True
         K = self.GetStiffnessMatrix(sparse=useSparseSolver)
         M = self.GetMassMatrix(sparse=useSparseSolver)
         ties = self._TieRows(np.arange(K.shape[0]), 'FEMmodel.ComputeEigenmodes', useSparseSolver)
         if ties is None:
-            [eigVals, eigVecs] = _SmallestEigenvalues(K, M, nEigenModes + excludeRigidBodyModes)
+            [eigVals, eigVecs] = _SmallestEigenvalues(K, M, nEigenModes + excludeRigidBodyModes, backend=backend)
         else:
             [eigVals, eigVecs] = _TiedEigenmodes(K, M, ties, self._NodePositions('ComputeEigenmodes'),
-                                                 nEigenModes + excludeRigidBodyModes, shifted=True)
+                                                 nEigenModes + excludeRigidBodyModes, shifted=True, backend=backend)
         kept = slice(excludeRigidBodyModes, excludeRigidBodyModes + nEigenModes)
         self.modeBasis = {'matrix':eigVecs[:, kept], 'type':'NormalModes'}
         self.eigenValues = eigVals[kept]
+        if verbose:
+            exu.Print('eigenfrequencies (Hz) =', self.GetEigenFrequenciesHz())
 
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeEigenmodesWithBoundaryNodes(self, boundaryNodes, nEigenModes, useSparseSolver=True):
@@ -1345,7 +1354,8 @@ class _CMSMixin:
                                       RBE3secondMomentOfAreaWeighting=True,
                                       numberOfRigidBodyModes=None,
                                       verbose=False,
-                                      interfaceFields=()):
+                                      interfaceFields=(),
+                                      backend='native'):
         """compute static  and eigen modes based on Hurty-Craig-Bampton, for details see theory part [Section](#sec:theory:CMS). Note that this function may need significant time, depending on your hardware, but 50.000 nodes will require approx. 1-2 minutes and more nodes typically raise time more than linearly.
 
         Args:
@@ -1360,6 +1370,10 @@ class _CMSMixin:
             interfaceFields: for computationMode FlexibleIE and PolynomialIE: the polynomial fields of every interface, as fields
                 in GetInterface - a list of 'stretch', 'shear', 'warping' and 'bending', or a degree; without them, an interface
                 given as a dict of GetInterface brings its own fields
+            backend: 'native' (the sparse LU factorization of scipy) or 'ngsolve': the same computation with the sparse
+                Cholesky factorization of NGsolve, in parallel and several times faster for large meshes, for all
+                interface types and for any mesh; the eigenmodes by ARPACK with this factorization, so the results
+                agree with 'native' to rounding; always sparse
 
         Returns:
             stores computed modes in self.modeBasis and the abs(eigenvalues) of its eigenmodes in self.eigenValues; for FlexibleIE and PolynomialIE
@@ -1373,12 +1387,12 @@ class _CMSMixin:
             fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(left, fem.GetNodeWeightsFromSurfaceAreas(left)),
                                                           fem.GetInterface(right, fem.GetNodeWeightsFromSurfaceAreas(right))],
                                               nEigenModes=8)
-
-        Note:
-            for NGsolve / Netgen meshes, see the according ComputeHurtyCraigBamptonModesNGsolve function, which is usually much faster - currently only implemented for RBE2 case
         """
-        from .linearAlgebra import _SmallestEigenvalues
+        from .linearAlgebra import _SmallestEigenvalues, _CheckBackend
         where = 'FEMmodel.ComputeHurtyCraigBamptonModes'
+        _CheckBackend(backend, where)
+        if backend == 'ngsolve':
+            useSparseSolver = True
         [boundaryNodesList, BNWlist] = _InterfaceNodesAndWeights(interfaces, where)
         #the type of each interface: its own 'type', else computationMode; one type for all takes the code of that type
         types = _InterfaceTypes(interfaces, computationMode, where)
@@ -1438,9 +1452,9 @@ class _CMSMixin:
         if len(boundaryNodesList) == 0: #the free modes, without the rigid body modes
             nRB = int(excludeRigidBodyMotion)*(6 if numberOfRigidBodyModes is None else numberOfRigidBodyModes)
             if ties is None:
-                [eigVals, eigVecs] = _SmallestEigenvalues(K, M, nEigenModes)
+                [eigVals, eigVecs] = _SmallestEigenvalues(K, M, nEigenModes, backend=backend)
             else:
-                [eigVals, eigVecs] = _TiedEigenmodes(K, M, ties, self._NodePositions(where), nEigenModes, shifted=True)
+                [eigVals, eigVecs] = _TiedEigenmodes(K, M, ties, self._NodePositions(where), nEigenModes, shifted=True, backend=backend)
             self.modeBasis = {'matrix':eigVecs[:, nRB:nEigenModes], 'type':'NormalModes'}
             self.eigenValues = eigVals[nRB:nEigenModes]
             return
@@ -1474,14 +1488,14 @@ class _CMSMixin:
 
         if mixed:
             [modeBasis, eigVals] = _MixedInterfaceModes(K, M, types, boundaryNodesList, BNWlist, centers, nodesPos, self.interfaces,
-                                                        nEigenModes, excludeRigidBodyMotion, RBE3secondMomentOfAreaWeighting, timer, where, ties)
+                                                        nEigenModes, excludeRigidBodyMotion, RBE3secondMomentOfAreaWeighting, timer, where, ties, backend)
         elif constrained:
             [modeBasis, eigVals] = _ConstrainedInterfaceModes(K, M, DOFb, DOFi, boundaryNodeIndex, boundaryNodesList, BNWlist,
                                                              centers, nodesPos, self.interfaces, nEigenModes, excludeRigidBodyMotion,
-                                                             RBE3secondMomentOfAreaWeighting, sharedNodes, timer, where)
+                                                             RBE3secondMomentOfAreaWeighting, sharedNodes, timer, where, backend)
         else:
             [modeBasis, eigVals] = _FixedBoundaryModes(K, M, DOFb, DOFi, boundaryNodesList, centers, nodesPos, self.interfaces,
-                                                      nEigenModes, computationMode, excludeRigidBodyMotion, timer, where)
+                                                      nEigenModes, computationMode, excludeRigidBodyMotion, timer, where, backend)
 
         if modeBasis.shape[1] == 0:
             exu.diagnostics.Warn('FEM.noModes', where + ' computed 0 modes, check the interfaces and settings')
@@ -1721,7 +1735,8 @@ class _CMSMixin:
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputePostProcessingModes(self, material=None,
                                    outputVariableType=exu.OutputVariableType.StressLocal,
-                                   numberOfThreads=0):
+                                   numberOfThreads=0,
+                                   backend='native'):
         """compute the stress or strain modes of the modes of modeBasis, for the stresses and strains of ObjectFFRFreducedOrder:
         the linearized strains or stresses at the mesh nodes, each averaged over the elements of the node, with the element
         formulas of ObjectSolidFEM in C++ (exudyn.cUtilities.SolidMeshNodalOutputs): constant in a Tet4, from the quadratic
@@ -1731,25 +1746,35 @@ class _CMSMixin:
             material: the material of the stresses: a MaterialSolidBasic item or its dict, or a KirchhoffMaterial; None: the
                 materials stored with SetMaterial (or ComputeMassAndStiffnessMatrices), per element set; not needed for strains
             outputVariableType: exudyn.OutputVariableType.StressLocal or exudyn.OutputVariableType.StrainLocal
-            numberOfThreads: the threads over the modes, 0 (or -1) for all cores
+            numberOfThreads: the threads over the modes, 0 (or -1) for all cores; not used by backend='ngsolve'
+            backend: 'native' or 'ngsolve': the strains or stresses of each mode set into the nodal (H1) space of the
+                finite element space of ImportMeshFromNGsolve by NGsolve, which needs a mesh imported by
+                ImportMeshFromNGsolve and not changed since; material may then also be a dict {name: material} with
+                the names of the materials of the NGsolve mesh
 
         Returns:
             the modes are stored in postProcessingModes, a dictionary with 'matrix' (the rows the mesh nodes, the six
             Voigt components xx, yy, zz, yz, xz, xy of mode j in the columns 6j to 6j+5) and 'outputVariableType'
-
-        Note:
-            for NGsolve / Netgen meshes, see also ComputePostProcessingModesNGsolve
         """
+        from .linearAlgebra import _CheckBackend
         where = 'FEMmodel.ComputePostProcessingModes'
         if str(outputVariableType) not in ('OutputVariableType.StressLocal', 'OutputVariableType.StrainLocal'):
             raise ValueError(where + ': outputVariableType must be StressLocal or StrainLocal')
         outputVariableType = getattr(exu.OutputVariableType, str(outputVariableType).replace('OutputVariableType.', ''))
         if 'matrix' not in self.modeBasis:
             raise ValueError(where + ': modeBasis needs to be computed in FEMmodel prior to calling ComputePostProcessingModes; use e.g. ComputeEigenmodes(...)')
-        elements = self.GetSolidElements()
-        elementMaterials = None
+        _CheckBackend(backend, where)
         if isinstance(material, int) and material == 0: #the earlier value for no material
             material = None
+        if backend == 'ngsolve':
+            fes = self._NGsolveSpace(where)
+            if material is None and len(self.metaData.get('materials', [])) != 0: #the stored materials, per material of the NGsolve mesh
+                names = list(dict.fromkeys(fes.mesh.GetMaterials()))
+                material = self.GetMaterial(names[0]) if len(names) == 1 else {name: self.GetMaterial(name) for name in names}
+            self._NGsolvePostProcessingModes(fes, material, outputVariableType, False, where)
+            return
+        elements = self.GetSolidElements()
+        elementMaterials = None
         if material is None:
             stored = self.metaData.get('materials', [])
             if len(stored) == 0:
