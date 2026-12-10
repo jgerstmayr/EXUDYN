@@ -1,0 +1,11 @@
+{
+  "number": 4028,
+  "title": "ObjectSolidFEM of several materials: materialNumbers and a material index per element, the nodal outputs averaged per material domain",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "MEDIUM",
+  "description": "ObjectSolidFEM takes one materialNumber, so a mesh of several materials becomes several objects on shared nodes, and a marker, a surface load, a sensor or a mesh output across two materials cannot be one item. Replace materialNumber by materialNumbers (a list) and an optional elementMaterials (an index per element, empty: all elements use the first material), while the object is new and needs no deprecation. The nodal stresses and strains are averaged per material domain, as stresses jump across a material interface; history sizes, thermal data and the precomputed linear matrices per material. CreateSolidFEM then builds one object per mesh (per element type), and the reduced path (SolidMeshNodalOutputs with elementMaterials) stays consistent with it. Agreed by the maintainer 2026-12-10.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08"
+}

@@ -1318,6 +1318,25 @@ and P4 to P11 are decided.
 | RG15.7.13 | Mesh tools, one at a time | S6 | RG15.7.1 | S each |
 | RG15.7.14 | Inertia relief, free-interface bases, the mean-axis frame | S5 | RG15.7.4 | M |
 
+**The sub-steps of tiers 3 and 4** (the plan steps RG16.15-RG16.17, added 2026-12-10, in the sequence above; tier 4
+as section 6 stands, revised first by RG16.17.1):
+
+| step | sub-step | WP | needs |
+|---|---|---|---|
+| RG16.15.1 | the tangent and $\mathbf{K}_G$ from the temporary system, all element types | R0 (prototype) | P16 |
+| RG16.15.2 | `prestressState` | R1 | RG16.15.1 |
+| RG16.15.3 | `MeshEvaluator` in C++ | R0 | RG16.17.1 |
+| RG16.16.5 | `GetInertiaLoadVectors`, `ComputeGeometricStiffeningMatrices` | R3 | RG16.15.1, S5 |
+| RG16.16.6 | the stiffening through `forceUserFunction`, R4 tests 1-3 | R4 (prototype) | RG16.16.5 |
+| RG16.16.7 | `geometricStiffnessMatrices` of `ObjectFFRFreducedOrder` | R4 | RG16.16.6 |
+| RG16.16.8 | the reduced Campbell diagram with stiffening | R5 | RG16.16.2, RG16.16.5 |
+| RG16.16.9 | Euler and Coriolis frame loads in `ObjectSolidFEM` | R2 | - |
+| RG16.16.10 | prestressed and parametric reduced models | R6 | RG16.15.2, RG16.16.5, RG16.16.9 |
+| RG16.17.2 | modal derivatives, snapshots, `EnrichBasis` | N1 | RG16.15.3 |
+| RG16.17.3 | ECSW training and a Python prototype | N2 | RG16.17.2 |
+| RG16.17.4 | `ObjectReducedSolidForces` | N3 | RG16.17.3 |
+| RG16.17.5 | SVK tensors; the range of BestFit | N5, N4 | RG16.15.3, RG16.17.4 |
+
 ---
 
 ## 8. Decisions
