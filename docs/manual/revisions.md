@@ -695,6 +695,12 @@ The development versions after 1.14.6, which lead to 1.15.
   `exudyn.solver.solverCheckMemoryAllocations = False` switches that check off (#3910).
 - **`renderer.EnableView` and `DisableView` without a window** (#3908): a view enabled as the first call of a renderer
   that has not been started stays enabled, e.g. for a camera image by the raytracer; `DisableView` disables it.
+- **Views 1-3 show large scenes unclipped before a `ZoomAll`** (#4017): a view enabled by `renderer.EnableView` takes
+  the scene size of view 0, which sets its near and far planes, and the renderer computes the scene of the view at its
+  next update.
+- **`renderer.SetModelView` before the first image without a window** (#4022): the view set is kept by the first
+  `RedrawAndGetImage(useRaytracer=True)` and by `exudyn.interactive.ShowImage(SC, zoomAll=False)`; no image is needed
+  before `SetModelView` any more.
 - **Surface contacts**: a ball crossing the seam of a sphere patch close to its pole no longer falls through the
   surface; a bowl may have its pole at the bottom, as `Examples/demos/marbleSpiral.py` has now (#3889).
 - **`AddURDFgraphics`** (`exudyn.robotics.urdfImport`) reads Collada (.dae) visual meshes with the colors of their

@@ -979,7 +979,16 @@ void MainRenderer::EnableView(Index viewID, bool createWindow)
 	if (!IsActive()) { VSC.InitializeRenderState(true, true); }
 	RenderViewDataVSC& RVD = VSC.GetRenderViewData(viewID);
 
+	//the scene size of view 0 sets the clipping planes until the view has its own; with the initial size, a large
+	//scene was clipped in the view until its ZoomAll (#4017)
+	if (!RVD.renderState.viewEnabled)
+	{
+		const RenderState& mainState = VSC.GetRenderViewData(VisualizationSystemContainer::mainViewID).renderState;
+		RVD.renderState.maxSceneSize = mainState.maxSceneSize;
+		RVD.renderState.boundingBox = mainState.boundingBox;
+	}
 	RVD.renderState.viewEnabled = true;
+	if (IsActive()) { VSC.SetComputeMaxSceneRequest(true); } //the renderer computes the scene of each enabled view
 
 	if (createWindow)
 	{
@@ -1100,11 +1109,9 @@ void MainRenderer::SetModelView(float zoom, const std::vector<Real>& rotationVec
 	VisualizationSystemContainer& VSC = mainSystemContainer->GetVisualizationSystemContainer();
 	RenderViewDataVSC& RVD = VSC.GetRenderViewData(viewID);
 
-	if (!IsActive() && RVD.renderState.validInitialization) //if not yet initialized, we also have to compute max scene size!
-	{ 
-		//VSC.InitializeRenderState(true, true); 
-		ZoomAll(); //in fact, we only need to compute max scene size; zoom will then be overwritten ...
-	} //if first call to inactive renderer->initialize RenderState
+	//without a renderer, the first use initializes the render state: before the view is set, so that the first image
+	//keeps it (#4022)
+	if (!IsActive()) { VSC.InitializeRenderState(true, true); }
 
 	RVD.renderState.zoom = zoom;
 
@@ -1128,6 +1135,17 @@ void MainRenderer::SetModelView(float zoom, const std::vector<Real>& rotationVec
 		{
 			MV(i, j) = (float)Rot(i, j);
 		}
+	}
+
+	if (!IsActive()) //the scene size of the view in its rotation, for the clipping planes; the camera is not moved
+	{
+		for (MainSystem* mainSystem : mainSystemContainer->GetMainSystems())
+		{
+			mainSystem->GetCSystem().UpdateVisualizationStateForGraphics();
+		}
+		VSC.UpdateGraphicsDataNow();
+		VSC.UpdateGraphicsData();
+		RVD.renderState.ComputeMaxSceneSize(VSC.GetVisualizationSettings(), &VSC.GetGraphicsDataList(), &VSC, viewID);
 	}
 }
 
