@@ -2069,24 +2069,74 @@ class _CMSMixin:
         self.postProcessingModes = {'matrix': matrix, 'outputVariableType': outputVariableType}
 
     #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def GetCircumferentialHarmonics(self, displacements, rotationAxis=2, maxHarmonic=3):
+        """the circumferential harmonic n and the turning sense s of modes of a mesh of revolution about a global axis:
+        the dominant k of the radial, tangential and axial displacements ~ exp(i k theta) on the rings of nodes about
+        the axis, n = |k|; for the time factor exp(i omega t) the wave turns positively about the axis (s = 1) for k < 0;
+        a mode at the frequency f in a frame turning with the speed Omega has |f + s n Omega/(2 pi)| in the fixed frame
+
+        Args:
+            displacements: the modes, the columns of a matrix of 3 rows per node, complex (e.g. the eigenvectors of the
+                first-order system) or real
+            rotationAxis: the axis of rotation, 0, 1 or 2 for x, y, z, through the origin of the mesh
+            maxHarmonic: the largest harmonic distinguished, at most half the number of nodes of the largest ring
+                minus one; harmonics above it are taken for lower ones
+
+        Returns:
+            (n, s): two integer arrays, one entry per mode; s = 0 for n = 0
+        """
+        X = np.array(self.GetNodePositionsAsArray(), dtype=float)
+        U = np.asarray(displacements)
+        if U.ndim == 1:
+            U = U.reshape((-1, 1))
+        if rotationAxis not in (0, 1, 2) or U.shape[0] != 3*len(X):
+            raise ValueError('FEMmodel.GetCircumferentialHarmonics: displacements need 3 rows per node, rotationAxis 0, 1 or 2')
+        (i1, i2) = ((rotationAxis + 1) % 3, (rotationAxis + 2) % 3)
+        size = max(np.max(np.abs(X)), 1e-300)
+        (radius, theta) = (np.sqrt(X[:, i1]**2 + X[:, i2]**2), cMath.atan2(X[:, i2], X[:, i1]))
+        onRing = radius > 1e-9*size #the nodes off the axis, on the rings (r, axial position) of the revolved mesh
+        ring = np.unique(np.round(np.c_[radius, X[:, rotationAxis]][onRing]/size, 9), axis=0, return_inverse=True)[1].ravel()
+        #the largest ring decides: on a smaller one the higher harmonics alias, with less weight in the sums
+        kMax = min(maxHarmonic, (np.max(np.bincount(ring)) - 1)//2) if len(ring) else 0
+        if kMax < 1:
+            raise ValueError('FEMmodel.GetCircumferentialHarmonics: the mesh is no mesh of revolution about the axis: '
+                             'it needs rings of at least 3 nodes about it')
+        (cosT, sinT) = (cMath.cos(theta[onRing]), cMath.sin(theta[onRing]))
+        kTheta = np.outer(np.arange(-kMax, kMax + 1), theta[onRing])
+        phase = cMath.cos(kTheta) - 1j*cMath.sin(kTheta) #exp(-i k theta)
+        (n, s) = ([], [])
+        for u in U.T:
+            u = u.reshape((-1, 3))[onRing]
+            energy = np.zeros(len(phase))
+            for c in (cosT*u[:, i1] + sinT*u[:, i2], -sinT*u[:, i1] + cosT*u[:, i2], u[:, rotationAxis]):
+                for (j, p) in enumerate(phase):
+                    energy[j] += np.sum(np.abs(np.bincount(ring, (c*p).real) + 1j*np.bincount(ring, (c*p).imag))**2)
+            k = int(np.argmax(energy)) - kMax
+            (n, s) = (n + [abs(k)], s + [-int(np.sign(k))])
+        return (np.array(n, dtype=int), np.array(s, dtype=int))
+
+    #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies=10, frequencySteps=25,
                                rotationAxis=2, plotDiagram=False, verbose=False,
                                useCorotationalFrame=False, useSparseSolver=False, trackModes=False):
-        """the Campbell diagram of the mesh rotating about a global axis: the eigenfrequencies of
-        M q'' + f Omega G q' + K q = 0 over the speed Omega, with the gyroscopic matrix G of GetGyroscopicMatrix, by
-        exudyn.analysis.ComputeCampbellDiagramFromMatrices; the zero frequencies of the rigid body motions of a free
-        mesh are left out
+        """the Campbell diagram of the free mesh rotating about a global axis: its eigenfrequencies over the speed
+        Omega, from the linear equations of the frame turning with it, M q'' + 2 Omega X M q' + (K - Omega^2 M_perp) q = 0,
+        with X M of GetGyroscopicMatrix and the spin softening M_perp, the mass matrix of the displacements normal to the
+        axis, by exudyn.analysis.ComputeCampbellDiagramFromMatrices; without the stress stiffening of the centrifugal
+        prestress; the zero frequencies of the rigid body motions are left out
 
         Args:
             terminalFrequency: the largest speed in Hz
             nEigenfrequencies: the number of eigenfrequencies per speed, the lowest ones (one per pair +-i omega)
             frequencySteps: the number of steps of the speed, frequencySteps+1 speeds from 0 to terminalFrequency
-            rotationAxis: the axis of rotation, 0, 1 or 2 for x, y, z
+            rotationAxis: the axis of rotation, 0, 1 or 2 for x, y, z, through the origin of the mesh
             plotDiagram: if True, the diagram is plotted with the speed line
             verbose: if True, the speeds are printed; if 2, also the eigenfrequencies
-            useCorotationalFrame: if False, f = 1: the formulation of rotationally symmetric rotors, where the rotation
-                is an Eulerian velocity of the material through the mesh; if True, f = 2: the Coriolis terms of the
-                co-rotating frame, also for rotors without symmetry (without the centrifugal terms)
+            useCorotationalFrame: if False, the frequencies of the fixed frame, for a mesh of revolution about the axis:
+                each mode of the turning frame, of the circumferential harmonic n and the turning sense s of
+                GetCircumferentialHarmonics, at |f + s n Omega/(2 pi)|, so that the free translations normal to the axis
+                are zero; if True, the frequencies of the turning frame, for any mesh, the free translations normal to
+                the axis at the speed
             useSparseSolver: if True, the sparse eigenvalue solver (ARPACK, shift-invert, from a fixed start vector) for
                 large meshes; if False, dense, for up to about 1000 coordinates
             trackModes: if True, the columns follow the modes over the speed (by MAC), else sorted by frequency
@@ -2095,22 +2145,35 @@ class _CMSMixin:
             [listFrequencies, campbellFrequencies]: the speeds in Hz, and per speed the list of the eigenfrequencies in
             Hz; for the whirl, damping and tracking information use exudyn.analysis.ComputeCampbellDiagramFromMatrices
         """
-        from exudyn.analysis.rotordynamics import ComputeCampbellDiagramFromMatrices
+        from scipy import sparse as scipySparse
+        from exudyn.analysis.rotordynamics import _MatrixModes, _CampbellDiagram
         if self.ties:
             raise ValueError('FEMmodel.ComputeCampbellDiagram: the mesh has ties of TieSurfaces, which the matrices do not contain')
         if self.NumberOfCoordinates() > 1000 and not useSparseSolver:
             exu.diagnostics.Warn('FEM.denseSolver', 'ComputeCampbellDiagram(...): system has more than 1000 coordinates, set useSparseSolver=True')
             if self.NumberOfCoordinates() > 5000:
                 raise ValueError('ComputeCampbellDiagram(...): system has more than 5000 coordinates, MUST set useSparseSolver=True')
-        factorGyro = 2 if useCorotationalFrame else 1
         speedsHz = np.linspace(0, terminalFrequency, frequencySteps + 1)
-        positions = np.arange(self.NumberOfCoordinates()).reshape((-1, 3))
-        normal = [(rotationAxis + 1) % 3, (rotationAxis + 2) % 3]
-        diagram = ComputeCampbellDiagramFromMatrices(self.GetMassMatrix(sparse=True), self.GetStiffnessMatrix(sparse=True),
-                                                     factorGyro*self.GetGyroscopicMatrix(rotationAxis=rotationAxis),
-                                                     2*np.pi*speedsHz, numberOfModes=nEigenfrequencies,
-                                                     trackModes=trackModes, useSparseSolver=useSparseSolver,
-                                                     whirlCoordinates=[positions[:, normal[0]], positions[:, normal[1]]])
+        M = scipySparse.csr_matrix(self.GetMassMatrix(sparse=True))
+        normal = np.ones(3)
+        normal[rotationAxis] = 0
+        Mperp = scipySparse.kron(scipySparse.eye(self.NumberOfNodes()), scipySparse.diags(normal), format='csr') @ M
+        #the fixed frame: more modes of the turning frame, as the mapped free translations are left out and the order changes
+        nModes = nEigenfrequencies if useCorotationalFrame else nEigenfrequencies + 8
+        RotatingModes = _MatrixModes(M, self.GetStiffnessMatrix(sparse=True), 2*self.GetGyroscopicMatrix(rotationAxis=rotationAxis),
+                                     nModes, speedSquaredStiffnessMatrix=-Mperp, useSparseSolver=useSparseSolver)
+        Modes = RotatingModes
+        if not useCorotationalFrame:
+            self.GetCircumferentialHarmonics(np.zeros(self.NumberOfCoordinates()), rotationAxis) #a mesh of revolution
+            def Modes(speed):
+                (values, vectors) = RotatingModes(speed)
+                (n, s) = self.GetCircumferentialHarmonics(vectors, rotationAxis)
+                omega = np.abs(values.imag + s*n*speed)
+                #a rigid translation normal to the axis turns at the speed: zero in the fixed frame
+                keep = np.nonzero(omega > 1e-6*np.max(np.abs(values.imag), initial=1.))[0]
+                keep = keep[np.argsort(omega[keep], kind='stable')][:nEigenfrequencies]
+                return (values.real[keep] + 1j*omega[keep], vectors[:, keep])
+        diagram = _CampbellDiagram(2*np.pi*speedsHz, Modes, nEigenfrequencies, trackModes, None)
         listFrequencies = list(speedsHz)
         campbellFrequencies = [list(row) for row in diagram['frequenciesHz']]
         if verbose:

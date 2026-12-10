@@ -5173,6 +5173,24 @@ so a Hex20 mesh fell back to two flat corner triangles per quadrilateral, all ed
   `python/logs/tmp/`. The path takes both; maintainer's approval 2026-12-10. A log written inside the container of a
   Linux build stays there (cibuildwheel copies only the wheels back).
 
+### RG16.16.4 — FEMmodel.ComputeCampbellDiagram in the turning frame with spin softening, mapped to the fixed frame (2026-12-10, #4011)
+
+- Before: `useCorotationalFrame=False` solved M q'' + Omega X M q' + K q = 0, which is not an equation of a 3D solid
+  (the free translations normal to the axis whirled at the speed), `True` doubled the gyroscopic term without the spin
+  softening. Now both solve the equations of the turning frame, M q'' + 2 Omega X M q' + (K - Omega^2 M_perp) q = 0;
+  `False` (the default) maps each mode to the fixed frame by its circumferential harmonic n and turning sense s,
+  |f + s n Omega/(2 pi)|, for meshes of revolution, `True` gives the turning frame for any mesh.
+- `FEMmodel.GetCircumferentialHarmonics` is the classification of ffrfRotorCampbellTest.py moved into the library
+  (the test uses it, its result unchanged to the bit); the range of harmonics is set by the largest ring of nodes, as
+  on a ring of 4 nodes harmonic 3 aliases with 1 (the coarse beam of femModalToolsTest.py).
+- `ComputeCampbellDiagramFromMatrices` takes `speedSquaredStiffnessMatrix` (K + Omega^2 K2): the spin softening now,
+  the geometric stiffening of R3 later; its eigen solution is `_MatrixModes`, shared with the FEMmodel function.
+- Found: the free translations of the turning frame are a double, defective eigenvalue i Omega, accurate to 1e-6
+  only; the tilts of a free mesh normal to the axis come out at about 1 percent of the speed instead of zero and the
+  nutation, the missing centrifugal moment of the linear kinematics (RG16.16.1) - documented in FEMmodes.md.
+- femModalToolsTest.py checks both frames, dense and sparse, and the harmonics of translations and of the rotation
+  about the axis (result unchanged). Suite: 568 and 133 pass; pytest, docs and checkAll (the known solver.py order) pass.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

@@ -17,8 +17,8 @@ You can view and download this file on Github: [femModalToolsTest.py](https://gi
 #           (2) CheckStaticResponse: a tip load in the span of the eigenmodes and with the static response added to them
 #           (exact), and with Hurty-Craig-Bampton modes; (3) modal damping of the reduced body (dampingRatios of
 #           AddObjectFFRFreducedOrder): the damping ratios of its eigenvalues, clamped by a joint, from
-#           mbs.ComputeLinearizedMotion; (4) ComputeCampbellDiagram, dense and sparse alike, and the whirl of the free
-#           translations at the speed. The result is the first eigenfrequency (in kHz) of the reduced body and the
+#           mbs.ComputeLinearizedMotion; (4) ComputeCampbellDiagram, dense and sparse alike, in the turning frame
+#           the free translations at the speed, in the fixed frame left out; GetCircumferentialHarmonics. The result is the first eigenfrequency (in kHz) of the reduced body and the
 #           number of failed checks.
 #
 # Author:   Johannes Gerstmayr
@@ -106,16 +106,29 @@ firstFrequency = np.min(np.abs(oscillating))/(2*np.pi)
 exu.Print('femModalToolsTest: first eigenfrequency of the clamped reduced body (Hz):', firstFrequency)
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(4) the Campbell diagram of a free coarse beam about its axis z, dense and sparse alike; the free translations
-#    normal to the axis whirl at the speed
+#(4) the Campbell diagram of a free coarse beam about its axis z, dense and sparse alike: in the turning frame the free
+#    translations normal to the axis turn at the speed, in the fixed frame they stay at zero and are left out
 coarse = FEMmodel()
 coarse.CreateBlockMesh(size=[h, h, L], divisions=[1, 1, 6], elementType='Tet4', transformation=exu.HT(translation=[-h/2, -h/2, 0]))
 coarse.ComputeMassAndStiffnessMatrices(steel)
-[speeds, dense] = coarse.ComputeCampbellDiagram(200, nEigenfrequencies=8, frequencySteps=4)
-[speeds, sparse] = coarse.ComputeCampbellDiagram(200, nEigenfrequencies=8, frequencySteps=4, useSparseSolver=True)
-(dense, sparse) = (np.array(dense), np.array(sparse)) #without the zero frequencies of the rigid body motions
-Check(dense.shape == sparse.shape and np.max(np.abs(dense - sparse)/dense) < 1e-5, 'the dense and the sparse Campbell diagram')
-Check(all(np.min(np.abs(row - speed)) < 1e-8*speed for (speed, row) in zip(speeds[1:], dense[1:])), 'the whirl of the free translations at the speed')
+diagrams = []
+for useCorotationalFrame in (True, False):
+    [speeds, dense] = coarse.ComputeCampbellDiagram(200, nEigenfrequencies=8, frequencySteps=4, useCorotationalFrame=useCorotationalFrame)
+    [speeds, sparse] = coarse.ComputeCampbellDiagram(200, nEigenfrequencies=8, frequencySteps=4, useSparseSolver=True,
+                                                     useCorotationalFrame=useCorotationalFrame)
+    (dense, sparse) = (np.array(dense), np.array(sparse)) #without the zero frequencies of the rigid body motions
+    Check(dense.shape == sparse.shape and np.max(np.abs(dense - sparse)/dense) < 1e-5, 'the dense and the sparse Campbell diagram')
+    diagrams.append(dense)
+(turning, fixed) = diagrams
+Check(np.max(np.abs(turning[0] - fixed[0])) < 1e-10*turning[0, 0], 'the frames alike at standstill')
+Check(all(np.sum(np.abs(row - speed) < 1e-5*speed) == 2 for (speed, row) in zip(speeds[1:], turning[1:])), #a double, defective eigenvalue
+      'the free translations at the speed in the turning frame')
+Check(all(np.min(np.abs(row - speed)) > 1e-3*speed and np.min(row) > 1e-3*speed for (speed, row) in zip(speeds[1:], fixed[1:])),
+      'the free translations left out in the fixed frame')
+#the circumferential harmonics: a translation n = 1, turning negatively for x + i y; a rotation about the axis n = 0
+X = np.array(coarse.GetNodePositionsAsArray())
+shapes = np.c_[np.tile([1, 1j, 0], len(X)), np.tile([1, -1j, 0], len(X)), np.c_[-X[:, 1], X[:, 0], 0*X[:, 0]].ravel()]
+Check([list(v) for v in coarse.GetCircumferentialHarmonics(shapes)] == [[1, 1, 0], [-1, 1, 0]], 'the circumferential harmonics')
 
 u = 1e-3*firstFrequency + failed
 exu.Print('solution of femModalToolsTest=', u)

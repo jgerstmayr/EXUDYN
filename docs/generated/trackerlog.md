@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.241.dev1
+- Exudyn version = 1.14.242.dev1
 - last change = 2026-12-10
 - Number of issues = 4030
-- Number of resolved issues = 3994 (241 in current version)
+- Number of resolved issues = 3995 (242 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12725,7 +12725,4 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-10
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ROS2MobileManipulator.py: the glfw render window crashes when the example runs (#4015)
   - description: Reported by the maintainer: running python/Examples/ROS2MobileManipulator.py, the glfw render window crashes. Find the cause (the render window may be opened for this case) and repair it.
-  - date raised: 2026-12-10
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` FEMmodel.ComputeCampbellDiagram: the fixed-frame option is not the equation of a 3D solid, the corotational one lacks the spin softening (#4011)
-  - description: Found in RG16.16.1 (\#4008): useCorotationalFrame=False (G = XM with factor 1) lets a free translation whirl at the speed instead of at 0; useCorotationalFrame=True has no spin softening -Omega^2 M\_perp. The consistent reference is the rotating frame M q" + 2 Omega XM q' + (K - Omega^2 M\_perp) q = 0 with the mapping by the circumferential harmonic, as in ffrfRotorCampbellTest.py.
   - date raised: 2026-12-10

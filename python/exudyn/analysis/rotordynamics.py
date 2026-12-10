@@ -218,33 +218,14 @@ def _CampbellDiagram(speeds, Modes, numberOfModes, trackModes, Orbit):
             'whirl': whirl, 'MAC': MAC}
 
 
-def ComputeCampbellDiagramFromMatrices(massMatrix, stiffnessMatrix, gyroscopicMatrix, speeds, numberOfModes=10,
-                                       trackModes=True, dampingMatrix=None, whirlCoordinates=None, useSparseSolver=False):
-    """the Campbell diagram of the linear system M q'' + (D + Omega G) q' + K q = 0 over the speed Omega, e.g. of the
-    mesh of a FEMmodel with its gyroscopic matrix (FEMmodel.ComputeCampbellDiagram calls it); the modes are those of
-    the state space, tracked between the speeds as in ComputeCampbellDiagram; the zero eigenvalues of rigid body
-    motions are left out
-
-    Args:
-        massMatrix, stiffnessMatrix, gyroscopicMatrix: M, K, G, n x n, dense or SciPy sparse
-        speeds: the speeds Omega in rad/s, a 1D array
-        numberOfModes: the number of modes kept, the lowest by frequency (one of each complex pair)
-        trackModes: if True, the columns follow the modes by TrackModes between the speeds; if False, by frequency
-        dampingMatrix: D, n x n, or None
-        whirlCoordinates: None, or two index arrays of the coordinates along the two directions normal to the axis
-            (e.g. x and y of all nodes): the whirl of each mode from the sum of their orbits
-        useSparseSolver: if True, scipy.sparse.linalg.eigs by shift-invert (from a fixed start vector) for large systems;
-            if False, the dense eigenvalue problem
-
-    Returns:
-        :dict: as ComputeCampbellDiagram: 'speeds', 'eigenvalues', 'frequenciesHz', 'dampingRatios', 'whirl', 'MAC'
-    """
+def _MatrixModes(massMatrix, stiffnessMatrix, gyroscopicMatrix, numberOfModes, dampingMatrix=None,
+                 speedSquaredStiffnessMatrix=None, useSparseSolver=False):
+    """Modes(speed): the oscillating eigenvalues and their vectors (the displacements) of
+    M q'' + (D + Omega G) q' + (K + Omega^2 K2) q = 0, the lowest numberOfModes, without the zeros of rigid body motions"""
     from scipy import sparse
-    speeds = np.asarray(speeds, dtype=float)
-    if speeds.ndim != 1 or len(speeds) == 0:
-        raise ValueError('ComputeCampbellDiagramFromMatrices: speeds must be a non-empty 1D array')
     (M, K, G) = (sparse.csr_matrix(massMatrix), sparse.csr_matrix(stiffnessMatrix), sparse.csr_matrix(gyroscopicMatrix))
     D = sparse.csr_matrix(M.shape) if dampingMatrix is None else sparse.csr_matrix(dampingMatrix)
+    K2 = None if speedSquaredStiffnessMatrix is None else sparse.csr_matrix(speedSquaredStiffnessMatrix)
     n = M.shape[0]
     #the frequency of a node: the scale of the shift of shift-invert and of the zero eigenvalues of rigid body motions
     nodal = np.sqrt(np.max(np.abs(K.diagonal()))/np.max(np.abs(M.diagonal())))
@@ -252,7 +233,8 @@ def ComputeCampbellDiagramFromMatrices(massMatrix, stiffnessMatrix, gyroscopicMa
     Mfactor = None if useSparseSolver else scipy.linalg.cho_factor(M.toarray())
 
     def Modes(speed): #the first-order system E x' = A x, x = [q, q']
-        A = sparse.bmat([[None, sparse.identity(n)], [-K, -(D + speed*G)]], format='csc')
+        Ks = K if K2 is None else K + speed**2*K2
+        A = sparse.bmat([[None, sparse.identity(n)], [-Ks, -(D + speed*G)]], format='csc')
         if useSparseSolver:
             from scipy.sparse.linalg import eigs
             from exudyn.advancedUtilities import _ArpackStartVector
@@ -270,12 +252,44 @@ def ComputeCampbellDiagramFromMatrices(massMatrix, stiffnessMatrix, gyroscopicMa
         #each eigenvalue refined as the root next to it of the quadratic Rayleigh quotient of its vector,
         #lambda^2 q^H M q + lambda q^H Dt q + q^H K q = 0: the Jordan blocks of rigid body motions leave their zero
         #eigenvalues at 1e-7 of the nodal frequency, the quotient at 1e-8, below the zeros left out
-        (mq, dq, kq) = [np.sum(np.conj(q)*(X @ q), axis=0) for X in (M, D + speed*G, K)]
+        (mq, dq, kq) = [np.sum(np.conj(q)*(X @ q), axis=0) for X in (M, D + speed*G, Ks)]
         root = np.sqrt(dq**2 - 4*mq*kq + 0j)
         roots = np.array([(-dq + root)/(2*mq), (-dq - root)/(2*mq)])
         values = roots[np.argmin(np.abs(roots - values), axis=0), np.arange(len(values))]
         keep = np.abs(values) > 1e-7*nodal
         return _OscillatingModes(values[keep], q[:, keep], numberOfModes)
+    return Modes
+
+
+def ComputeCampbellDiagramFromMatrices(massMatrix, stiffnessMatrix, gyroscopicMatrix, speeds, numberOfModes=10,
+                                       trackModes=True, dampingMatrix=None, whirlCoordinates=None, useSparseSolver=False,
+                                       speedSquaredStiffnessMatrix=None):
+    """the Campbell diagram of the linear system M q'' + (D + Omega G) q' + (K + Omega^2 K2) q = 0 over the speed
+    Omega, e.g. of the mesh of a FEMmodel with its gyroscopic matrix (FEMmodel.ComputeCampbellDiagram calls it); the
+    modes are those of the state space, tracked between the speeds as in ComputeCampbellDiagram; the zero eigenvalues
+    of rigid body motions are left out
+
+    Args:
+        massMatrix, stiffnessMatrix, gyroscopicMatrix: M, K, G, n x n, dense or SciPy sparse
+        speeds: the speeds Omega in rad/s, a 1D array
+        numberOfModes: the number of modes kept, the lowest by frequency (one of each complex pair)
+        trackModes: if True, the columns follow the modes by TrackModes between the speeds; if False, by frequency
+        dampingMatrix: D, n x n, or None
+        whirlCoordinates: None, or two index arrays of the coordinates along the two directions normal to the axis
+            (e.g. x and y of all nodes): the whirl of each mode from the sum of their orbits
+        useSparseSolver: if True, scipy.sparse.linalg.eigs by shift-invert (from a fixed start vector) for large systems;
+            if False, the dense eigenvalue problem
+        speedSquaredStiffnessMatrix: K2, n x n, or None: the stiffness that grows with the square of the speed, e.g.
+            the spin softening -M_perp of a rotating frame
+
+    Returns:
+        :dict: as ComputeCampbellDiagram: 'speeds', 'eigenvalues', 'frequenciesHz', 'dampingRatios', 'whirl', 'MAC'
+    """
+    speeds = np.asarray(speeds, dtype=float)
+    if speeds.ndim != 1 or len(speeds) == 0:
+        raise ValueError('ComputeCampbellDiagramFromMatrices: speeds must be a non-empty 1D array')
+    Modes = _MatrixModes(massMatrix, stiffnessMatrix, gyroscopicMatrix, numberOfModes, dampingMatrix,
+                         speedSquaredStiffnessMatrix, useSparseSolver)
     Orbit = None
     if whirlCoordinates is not None: #the orbits of many points: the sums of the sense and of the size over them
         (i1, i2) = (np.asarray(whirlCoordinates[0], dtype=int), np.asarray(whirlCoordinates[1], dtype=int))

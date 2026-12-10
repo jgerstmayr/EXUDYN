@@ -68,27 +68,9 @@ interfaces = [fem.GetInterface(fem.GetNodeSet(name + '.outer')) for name in ['be
 (kBearing, kAxial) = (2e7, 1e8) #N/m: the radial springs at the seats, the axial spring at the first seat
 
 nNodes = fem.NumberOfNodes()
-X = fem.nodes['Position']
-(radius, theta) = (np.linalg.norm(X[:, :2], axis=1), exu.cMath.atan2(X[:, 1], X[:, 0]))
-onRing = radius > 1e-9 #the nodes off the axis, on the rings (r, z) of the revolved mesh
-ring = np.unique(np.round(np.c_[radius, X[:, 2]][onRing], 9), axis=0, return_inverse=True)[1].ravel()
-(cosT, sinT) = (exu.cMath.cos(theta[onRing]), exu.cMath.sin(theta[onRing]))
-kTheta = np.outer(np.arange(-3, 4), theta[onRing])
-phase = exu.cMath.cos(kTheta) - 1j*exu.cMath.sin(kTheta) #exp(-i k theta) for k = -3 ... 3
 def Harmonics(U):
-    """the circumferential harmonic n and the whirl s in the rotating frame of the modes, the columns of U (complex, 3
-    per node): the dominant k of the radial, tangential and axial displacements ~ exp(i k theta) on the rings,
-    n = |k|, and for the time factor exp(i omega t) the wave turns forward (s = 1) for k < 0"""
-    (n, s) = ([], [])
-    for u in U.T:
-        u = u.reshape((-1, 3))[onRing]
-        energy = np.zeros(len(phase))
-        for c in (cosT*u[:, 0] + sinT*u[:, 1], -sinT*u[:, 0] + cosT*u[:, 1], u[:, 2]):
-            for (j, p) in enumerate(phase):
-                energy[j] += np.sum(np.abs(np.bincount(ring, (c*p).real) + 1j*np.bincount(ring, (c*p).imag))**2)
-        k = np.argmax(energy) - 3
-        (n, s) = (n + [abs(k)], s + [-int(np.sign(k))])
-    return (np.array(n), np.array(s))
+    """the circumferential harmonic n and the whirl s in the rotating frame of the modes, the columns of U"""
+    return fem.GetCircumferentialHarmonics(U, rotationAxis=2)
 
 def FixedFrame(frequencies, U, speed):
     """the frequencies in Hz of the fixed frame from those of the rotating frame, |f + s n speed/(2 pi)|, the harmonics

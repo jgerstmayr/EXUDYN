@@ -748,10 +748,14 @@ percent in the higher modes of the test ([freeFreeDampingTest.py](../../python/T
 The same ratios on the eigenmodes of the reduced matrices, those of the body held at its first interface, give the
 free body of the test up to almost four times the measured damping ratios.
 
-`ComputeCampbellDiagram` of the `FEMmodel` gives the eigenfrequencies of the mesh over the speed about a global
+`ComputeCampbellDiagram` of the `FEMmodel` gives the eigenfrequencies of the free mesh over the speed about a global
 axis, one per pair of eigenvalues $\pm \mathrm{i}\omega$, without the zero ones of rigid body motions, sorted at
-each speed or with `trackModes=True` following the modes; the free translations normal to the axis whirl at the
-speed. It calls `exudyn.analysis.ComputeCampbellDiagramFromMatrices`, which also gives the whirl directions, damping
+each speed or with `trackModes=True` following the modes. It solves the equations of the frame turning with the mesh
+below, without bearings ($\Km_b = \mathbf{0}$); by default it maps each mode to the fixed frame by its
+circumferential harmonic (`GetCircumferentialHarmonics`), which needs a mesh of revolution about the axis, and with
+`useCorotationalFrame=True` it gives the frequencies of the turning frame, for any mesh, where the free translations
+normal to the axis turn at the speed. The tilts of a free mesh normal to the axis come out at low frequencies that grow
+with the speed, as the linear kinematics lack the centrifugal moment on a tilted section (below). It calls `exudyn.analysis.ComputeCampbellDiagramFromMatrices`, which also gives the whirl directions, damping
 ratios and the MAC of the tracking. Campbell diagrams of rotors modelled in a `MainSystem` are computed by
 `exudyn.analysis.ComputeCampbellDiagram`; a spinning reduced body is linearized about its steady motion, deformed by
 its centrifugal loads, with `steadyMotion=True` (`exudyn.analysis.ComputeSteadyMotion`,

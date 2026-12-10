@@ -2,11 +2,15 @@
   "number": 4011,
   "title": "FEMmodel.ComputeCampbellDiagram: the fixed-frame option is not the equation of a 3D solid, the corotational one lacks the spin softening",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "Found in RG16.16.1 (#4008): useCorotationalFrame=False (G = XM with factor 1) lets a free translation whirl at the speed instead of at 0; useCorotationalFrame=True has no spin softening -Omega^2 M_perp. The consistent reference is the rotating frame M q\" + 2 Omega XM q' + (K - Omega^2 M_perp) q = 0 with the mapping by the circumferential harmonic, as in ffrfRotorCampbellTest.py.",
   "dateRaised": "2026-12-10",
   "deadline": "2027-06-08",
-  "file": "python/exudyn/FEM/CMS.py"
+  "dateResolved": "2026-12-10 17:34",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/CMS.py",
+  "releaseNotes": "FEMmodel.ComputeCampbellDiagram solves the equations of the frame turning with the mesh, with the spin softening; by default it maps each mode to the fixed frame by its circumferential harmonic (new FEMmodel.GetCircumferentialHarmonics), for meshes of revolution, so that the free translations no longer whirl at the speed; useCorotationalFrame=True gives the turning frame. ComputeCampbellDiagramFromMatrices takes speedSquaredStiffnessMatrix.",
+  "resolvedInVersion": "1.14.242"
 }

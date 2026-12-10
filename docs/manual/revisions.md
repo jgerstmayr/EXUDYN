@@ -375,7 +375,12 @@ The development versions after 1.14.6, which lead to 1.15.
   `exudyn.analysis.ComputeCampbellDiagramFromMatrices` (also with whirl, damping ratios and mode tracking, for any
   matrices M, K, G) and takes `trackModes`; it gives one frequency per eigenvalue pair without the zero ones of rigid
   body motions - the distinct values were listed before, rigid body modes included, so equal frequencies were merged
-  and the rows differed in length - and its sparse solver converges for a free mesh at speed 0.
+  and the rows differed in length - and its sparse solver converges for a free mesh at speed 0. Its equations are
+  those of the frame turning with the mesh, with the spin softening (#4011); `useCorotationalFrame=False`, the default,
+  maps them to the fixed frame by the circumferential harmonic of each mode (`FEMmodel.GetCircumferentialHarmonics`),
+  for meshes of revolution, so that the free translations normal to the axis no longer whirl at the speed, and
+  `useCorotationalFrame=True` gives the frequencies of the turning frame. `ComputeCampbellDiagramFromMatrices` takes a
+  stiffness that grows with the square of the speed, `speedSquaredStiffnessMatrix`.
 - **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
   A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
   at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest

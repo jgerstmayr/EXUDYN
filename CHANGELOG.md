@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 240 | 1.14.241 |
+| 1.14 | Parker | 241 | 1.14.242 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.242** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.ComputeCampbellDiagram: the fixed-frame option is not the equation of a 3D solid, the corotational one lacks the spin softening (#4011)
+  - description: Found in RG16.16.1 (\#4008): useCorotationalFrame=False (G = XM with factor 1) lets a free translation whirl at the speed instead of at 0; useCorotationalFrame=True has no spin softening -Omega^2 M\_perp. The consistent reference is the rotating frame M q" + 2 Omega XM q' + (K - Omega^2 M\_perp) q = 0 with the mapping by the circumferential harmonic, as in ffrfRotorCampbellTest.py.
+  - **notes:** FEMmodel.ComputeCampbellDiagram solves the equations of the frame turning with the mesh, with the spin softening; by default it maps each mode to the fixed frame by its circumferential harmonic (new FEMmodel.GetCircumferentialHarmonics), for meshes of revolution, so that the free translations no longer whirl at the speed; useCorotationalFrame=True gives the turning frame. ComputeCampbellDiagramFromMatrices takes speedSquaredStiffnessMatrix.
+  - date resolved: **2026-12-10 17:34**, date raised: 2026-12-10
 - **1.14.241** `FIX` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` wheels.yml uploads the test suite log from python/TestModels/, where runTestSuite.py no longer writes it (#4025)
   - description: Found in the survey of RG2.16 (\#4019): the step Upload tests looks for python/TestModels/testSuiteLog\_V\*.txt with if-no-files-found: ignore, so it uploads nothing; runTestSuite.py writes python/logs/testmodels/ and, when a log of the same name exists, python/logs/tmp/. The path takes both.
   - **notes:** The wheel workflow uploads the test suite log from python/logs.

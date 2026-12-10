@@ -31,7 +31,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMStutorial
 (sec-fem-interfacequadrature)=
 ## Function: InterfaceQuadrature
 
-[`InterfaceQuadrature(sectionGeometry, interface, order = 2, subdivisions = 1, normalize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2184)
+[`InterfaceQuadrature(sectionGeometry, interface, order = 2, subdivisions = 1, normalize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2247)
 
 - **function description**: the integration points and weights of a simplified section of an interface, for the layer of ObjectConnectorInterfaceSpringDamper: the section in the plane of the interface, its coordinates along the in-plane axes of the interface from its center; a polygon in triangles (ear clipping), each split into subdivisions^2 triangles, with the rule of the order on each; a circle, ellipse or tube with Gauss points along the radius and equally spaced points along the circumference
 - **input**:
@@ -486,20 +486,33 @@ The methods of the class FEMmodel defined in this module; the class is described
 - **output**: the modes are stored in postProcessingModes, a dictionary with 'matrix' (the rows the mesh nodes, the six Voigt components xx, yy, zz, yz, xz, xy of mode j in the columns 6j to 6j+5) and 'outputVariableType'
 
 
+(sec-fem-femmodel-getcircumferentialharmonics)=
+### Class function: GetCircumferentialHarmonics
+
+[`GetCircumferentialHarmonics(self, displacements, rotationAxis = 2, maxHarmonic = 3)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2072)
+
+- **class function description**: the circumferential harmonic n and the turning sense s of modes of a mesh of revolution about a global axis: the dominant k of the radial, tangential and axial displacements ~ exp(i k theta) on the rings of nodes about the axis, n = |k|; for the time factor exp(i omega t) the wave turns positively about the axis (s = 1) for k < 0; a mode at the frequency f in a frame turning with the speed Omega has |f + s n Omega/(2 pi)| in the fixed frame
+- **input**:
+  - `displacements`: the modes, the columns of a matrix of 3 rows per node, complex (e.g. the eigenvectors of the first-order system) or real
+  - `rotationAxis`: the axis of rotation, 0, 1 or 2 for x, y, z, through the origin of the mesh
+  - `maxHarmonic`: the largest harmonic distinguished, at most half the number of nodes of the largest ring minus one; harmonics above it are taken for lower ones
+- **output**: (n, s): two integer arrays, one entry per mode; s = 0 for n = 0
+
+
 (sec-fem-femmodel-computecampbelldiagram)=
 ### Class function: ComputeCampbellDiagram
 
-[`ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies = 10, frequencySteps = 25, rotationAxis = 2, plotDiagram = False, verbose = False, useCorotationalFrame = False, useSparseSolver = False, trackModes = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2072)
+[`ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies = 10, frequencySteps = 25, rotationAxis = 2, plotDiagram = False, verbose = False, useCorotationalFrame = False, useSparseSolver = False, trackModes = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2119)
 
-- **class function description**: the Campbell diagram of the mesh rotating about a global axis: the eigenfrequencies of M q'' + f Omega G q' + K q = 0 over the speed Omega, with the gyroscopic matrix G of GetGyroscopicMatrix, by exudyn.analysis.ComputeCampbellDiagramFromMatrices; the zero frequencies of the rigid body motions of a free mesh are left out
+- **class function description**: the Campbell diagram of the free mesh rotating about a global axis: its eigenfrequencies over the speed Omega, from the linear equations of the frame turning with it, M q'' + 2 Omega X M q' + (K - Omega^2 M_perp) q = 0, with X M of GetGyroscopicMatrix and the spin softening M_perp, the mass matrix of the displacements normal to the axis, by exudyn.analysis.ComputeCampbellDiagramFromMatrices; without the stress stiffening of the centrifugal prestress; the zero frequencies of the rigid body motions are left out
 - **input**:
   - `terminalFrequency`: the largest speed in Hz
   - `nEigenfrequencies`: the number of eigenfrequencies per speed, the lowest ones (one per pair +-i omega)
   - `frequencySteps`: the number of steps of the speed, frequencySteps+1 speeds from 0 to terminalFrequency
-  - `rotationAxis`: the axis of rotation, 0, 1 or 2 for x, y, z
+  - `rotationAxis`: the axis of rotation, 0, 1 or 2 for x, y, z, through the origin of the mesh
   - `plotDiagram`: if True, the diagram is plotted with the speed line
   - `verbose`: if True, the speeds are printed; if 2, also the eigenfrequencies
-  - `useCorotationalFrame`: if False, f = 1: the formulation of rotationally symmetric rotors, where the rotation is an Eulerian velocity of the material through the mesh; if True, f = 2: the Coriolis terms of the co-rotating frame, also for rotors without symmetry (without the centrifugal terms)
+  - `useCorotationalFrame`: if False, the frequencies of the fixed frame, for a mesh of revolution about the axis: each mode of the turning frame, of the circumferential harmonic n and the turning sense s of GetCircumferentialHarmonics, at |f + s n Omega/(2 pi)|, so that the free translations normal to the axis are zero; if True, the frequencies of the turning frame, for any mesh, the free translations normal to the axis at the speed
   - `useSparseSolver`: if True, the sparse eigenvalue solver (ARPACK, shift-invert, from a fixed start vector) for large meshes; if False, dense, for up to about 1000 coordinates
   - `trackModes`: if True, the columns follow the modes over the speed (by MAC), else sorted by frequency
 - **output**: [listFrequencies, campbellFrequencies]: the speeds in Hz, and per speed the list of the eigenfrequencies in Hz; for the whirl, damping and tracking information use exudyn.analysis.ComputeCampbellDiagramFromMatrices
