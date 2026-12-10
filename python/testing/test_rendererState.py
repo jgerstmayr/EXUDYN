@@ -222,3 +222,20 @@ def testAnEnabledViewTakesTheSceneSizeOfView0():
     SC.renderer.EnableView(1, createWindow=False)      #enabled again: the view keeps its own scene size
     assert SC.renderer.GetState(viewID=1)['maxSceneSize'] == state0['maxSceneSize']
 
+
+#SetModelView before the first image without a window is kept (#4022); the first image initialized the render
+#state and overwrote it, so that scripts drew an image before SetModelView
+def testTheModelViewBeforeTheFirstImageIsKept():
+    import numpy as np
+    SC = LargeScene()
+    SC.renderer.SetModelView(zoom=6., rotationVector=[-0.6, 0, 0.3], centerPoint=[4, 3, 0])
+    first = SC.renderer.RedrawAndGetImage(useRaytracer=True)
+    state = SC.renderer.GetState()
+    assert state['zoom'] == pytest.approx(6.)
+    assert list(state['centerPoint'][0:2]) == pytest.approx([4, 3])
+
+    reference = LargeScene()                            #the workaround: an image before SetModelView
+    reference.renderer.RedrawAndGetImage(useRaytracer=True)
+    reference.renderer.SetModelView(zoom=6., rotationVector=[-0.6, 0, 0.3], centerPoint=[4, 3, 0])
+    assert (first == reference.renderer.RedrawAndGetImage(useRaytracer=True)).all()
+    assert np.allclose(state['modelRotation'], reference.renderer.GetState()['modelRotation'])

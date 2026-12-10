@@ -43,7 +43,7 @@ SC.visualizationSettings.view0.window.showComputationInfo = False
 SC.visualizationSettings.general.showSolverInformation = False
 SC.visualizationSettings.view0.scene.drawWorldBasis = False
 SC.visualizationSettings.raytracer.numberOfThreads = 1
-SC.renderer.SetModelView(3., [0, 0, 0], [0, 0, 0])
+SC.renderer.SetModelView(1., [0, 0, 0], [0, 0, 0]) #the spheres fill the image (#4022)
 
 def BackFacePixels(useBackFaceColor):
     """the pixels of the back face color in the left and in the right half of the raytraced image"""

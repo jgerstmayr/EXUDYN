@@ -1109,11 +1109,9 @@ void MainRenderer::SetModelView(float zoom, const std::vector<Real>& rotationVec
 	VisualizationSystemContainer& VSC = mainSystemContainer->GetVisualizationSystemContainer();
 	RenderViewDataVSC& RVD = VSC.GetRenderViewData(viewID);
 
-	if (!IsActive() && RVD.renderState.validInitialization) //if not yet initialized, we also have to compute max scene size!
-	{ 
-		//VSC.InitializeRenderState(true, true); 
-		ZoomAll(); //in fact, we only need to compute max scene size; zoom will then be overwritten ...
-	} //if first call to inactive renderer->initialize RenderState
+	//without a renderer, the first use initializes the render state: before the view is set, so that the first image
+	//keeps it (#4022)
+	if (!IsActive()) { VSC.InitializeRenderState(true, true); }
 
 	RVD.renderState.zoom = zoom;
 
@@ -1137,6 +1135,17 @@ void MainRenderer::SetModelView(float zoom, const std::vector<Real>& rotationVec
 		{
 			MV(i, j) = (float)Rot(i, j);
 		}
+	}
+
+	if (!IsActive()) //the scene size of the view in its rotation, for the clipping planes; the camera is not moved
+	{
+		for (MainSystem* mainSystem : mainSystemContainer->GetMainSystems())
+		{
+			mainSystem->GetCSystem().UpdateVisualizationStateForGraphics();
+		}
+		VSC.UpdateGraphicsDataNow();
+		VSC.UpdateGraphicsData();
+		RVD.renderState.ComputeMaxSceneSize(VSC.GetVisualizationSettings(), &VSC.GetGraphicsDataList(), &VSC, viewID);
 	}
 }
 
