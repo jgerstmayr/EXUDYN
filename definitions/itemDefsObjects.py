@@ -7683,6 +7683,14 @@ definitions.append(ItemDefinition(
     $\eta = -1$, $\xi = 1$, $\eta = 1$, $\xi = -1$; of the wedges $\zeta = -1$, $\zeta = 1$, $\eta = 0$, $\xi + \eta = 1$,
     $\xi = 0$; of the pyramid the base, then the triangles 0-1-4, 1-2-4, 2-3-4, 3-0-4.
 
+    #### A mesh of elements
+
+    `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds one element per hexahedron, wedge and pyramid of a mesh of the
+    `FEMmodel` - made by its generators or imported from Abaqus, Ansys or gmsh -, on the nodes of the mesh, beside an
+    `ObjectSolidFEM` of its tetrahedra. Elements of different types conform where they share a face of the same nodes:
+    the quadrilaterals of Hex8 and Wedge6 and the base of Pyramid5 are bilinear, the triangles of Tet4, Wedge6 and
+    Pyramid5 linear, the faces of Tet10, Hex20 and Wedge15 quadratic.
+
     #### Limitations
 
     - The trilinear hexahedron locks in bending with full integration: a thin structure in bending needs several
@@ -7943,7 +7951,8 @@ definitions.append(ItemDefinition(
     The mesh nodes are the `NodePoint` nodes of `nodeNumbers`; mesh node $k$ is node `nodeNumbers[k]`. Each row of
     `elementNodes` is an element, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10
     columns, TET10). `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds the nodes, the data nodes and the object from a mesh of the
-    `FEMmodel`, one object for the tetrahedra of each type.
+    `FEMmodel`, one object for the tetrahedra of each type; the hexahedra, wedges and pyramids of the mesh become one
+    `ObjectSolidElement` each, on the same nodes.
 
     The material of element $e$ is `materialNumbers[elementMaterials[e]]`, or `materialNumbers[0]` for all elements
     if `elementMaterials` is empty, so that a mesh of several materials is one object, whose markers, loads and

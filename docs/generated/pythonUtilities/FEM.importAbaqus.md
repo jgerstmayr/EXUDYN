@@ -29,13 +29,13 @@ The methods of the class FEMmodel defined in this module; the class is described
   - `createSurfaceTrigs`: if True, triangles are created for visualization (triangles both for Tet and Hex elements)
   - `surfaceTrigsAll`: if False, visualization triangles are created at the surface; if True, surface triangles are created also for interior elements
 - **output**: the node positions as a numpy array, one row per node
-- **notes**: the element types C3D4, C3D10 (also H, MH, HS), C3D8(R), C3D20(R), C3D6, C3D15 and C3D5; *Surface of type ELEMENT; the internal sets of Abaqus (option internal) only through the surfaces built from them and as the element set of a *Solid Section; isotropic *Elastic only (another type gives a warning and no material); only meshes of Tet4 or of Tet10 elements give the matrices of ComputeMassAndStiffnessMatrices
+- **notes**: the element types C3D4, C3D10 (also H, MH, HS), C3D8(R), C3D20(R), C3D6, C3D15 and C3D5; *Surface of type ELEMENT; the internal sets of Abaqus (option internal) only through the surfaces built from them and as the element set of a *Solid Section; isotropic *Elastic only (another type gives a warning and no material); a mesh of several types, e.g. of C3D8, C3D6 and C3D5, gives one entry of elements per *Element block and is computed as it is by ComputeMassAndStiffnessMatrices and CreateSolidFEM, with the default rules of the types: C3D8R as C3D8, C3D20 as C3D20R unless enforceFullIntegration is given
 
 
 (sec-fem-femmodel-readmassmatrixfromabaqus)=
 ### Class function: ReadMassMatrixFromAbaqus
 
-[`ReadMassMatrixFromAbaqus(self, fileName, type = 'SparseRowColumnValue', dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAbaqus.py#L441)
+[`ReadMassMatrixFromAbaqus(self, fileName, type = 'SparseRowColumnValue', dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAbaqus.py#L443)
 
 - **class function description**: read the mass matrix of a file of *MATRIX OUTPUT of Abaqus into massMatrix, written by the lines *Step *Matrix Generate, stiffness, mass *Matrix Output, stiffness, mass, format=coordinate *End Step in the input file. FORMAT=COORDINATE writes 'row column value' by the equation numbers, which are the coordinates 3 node + direction of the nodes in the order of the file if every node has its three displacements; FORMAT=MATRIX INPUT writes 'node, direction, node, direction, value' by the node labels, mapped by the labels of ImportFromAbaqusInputFile (metaData['nodeLabels']): this format also fits meshes with constrained or unused nodes, whose coordinates get no entries. A matrix of which only one triangle is written is made symmetric
 - **input**:
@@ -47,7 +47,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-readstiffnessmatrixfromabaqus)=
 ### Class function: ReadStiffnessMatrixFromAbaqus
 
-[`ReadStiffnessMatrixFromAbaqus(self, fileName, type = 'SparseRowColumnValue', dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAbaqus.py#L463)
+[`ReadStiffnessMatrixFromAbaqus(self, fileName, type = 'SparseRowColumnValue', dofMapping = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/importAbaqus.py#L465)
 
 - **class function description**: read the stiffness matrix of a file of *MATRIX OUTPUT of Abaqus into stiffnessMatrix, as ReadMassMatrixFromAbaqus
 - **input**:

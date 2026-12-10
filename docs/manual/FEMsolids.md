@@ -22,8 +22,10 @@ A mesh comes from a `FEMmodel`, made by its generators or imported, see {ref}`se
 [`CreateSolidFEM`](#sec-fem-createsolidfem)`(mbs, fem, material, elementSet, ...)` of `exudyn.FEM.nonlinear` then adds the nodes (`NodePoint`), the object `ObjectSolidFEM` with the tetrahedra of an
 element set and, for a material with a history, one data node per element; the elements of the other types - hexahedra,
 wedges, pyramids, also in a mesh of several types - become one [](#sec-item-objectsolidelement) each, on the same
-nodes. A mesh of several materials is several
-objects on shared nodes, one per element set. The material is a material item or the number of one,
+nodes. A mesh of several materials stored per element set is one `ObjectSolidFEM` with all of them; several calls
+with `elementSet` and the `nodeNumbers` of the first give several objects on shared nodes. Elements of different types
+conform where they share a face of the same nodes, as a hexahedral mesh with wedges and pyramids imported from Abaqus
+or gmsh (see {ref}`sec-fem-femmodel`). The material is a material item or the number of one,
 `mbs.AddMaterial(...)` ([](#sec-item-materialsolidbasic) and the other material types). `CreateSolidTetrahedraFromFEM` adds single elements
 on the nodes of mesh elements, e.g. an inactive element as a view of one element of the mesh (section
 {ref}`sec-theory-solids-views`).
@@ -398,6 +400,11 @@ data node, the temperatures and the initial stress of their element.
 - TET4 with one point is the constant-strain element: stiff in bending, it needs fine meshes; TET10 with 4 points
   converges fast. A cantilever of TET10 comes within 0.55 percent of the geometrically exact beam with a few elements
   over the height.
+- Hex8 with its full rule locks in bending, as Pyramid5 and Wedge6 do: a structure in bending needs several elements
+  over its thickness; Hex20 with its default rule converges fast. A block of 10 x 2 x 2 cubic cells of Hex8 has its
+  first eigenfrequency 8 percent above the converged one, 2 percent with 20 x 4 x 4 cells; the same cells with a slice
+  of wedges and one of pyramids 9 and 2.4 percent, up to twice that in the modes that strain the triangles of the
+  wedges in their plane (femMixedMeshImportTest.py).
 - St. Venant-Kirchhoff loses stability in large compression (the force of a uniaxial compression has its largest
   magnitude at the stretch $1/\sqrt{3}$); use Neo-Hooke for large compressive strains.
 - Nearly incompressible materials lock without `meanDilatation`.

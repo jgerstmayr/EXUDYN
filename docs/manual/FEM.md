@@ -83,6 +83,16 @@ An imported mesh keeps the labels of its nodes in `metaData['nodeLabels']`; the 
 Imported matrices are mapped to the coordinates of the nodes, three per node, by the node labels or by a `dofMapping`;
 without them, Exudyn computes the matrices from the mesh, see {ref}`sec-fem-matrices`.
 
+A mesh of several element types - hexahedra with wedges and pyramids, as an Abaqus part of C3D8, C3D6 and C3D5 or a
+hex-dominant mesh of gmsh - is imported with one entry of `elements` per element block of the file, the element
+numbers counting the blocks in their order; `GetSolidElementsByType` gives the elements of each type,
+`ComputeMassAndStiffnessMatrices` and `CreateSolidFEM` take the mesh as it is. Elements of different types conform
+where they share a face of the same nodes: the quadrilaterals of Hex8, Wedge6 and the base of Pyramid5 are bilinear,
+the triangles of Tet4, Wedge6 and Pyramid5 linear. A block of hexahedra with a slice of wedges and a slice of pyramids
+passes the patch test across the types, and its eigenfrequencies and static deflection converge with the element size
+as those of the same cells of Hex8, with up to about twice their error in the modes that strain the triangles of the
+wedges in their plane ([femMixedMeshImportTest.py](../../python/TestModels/fem/femMixedMeshImportTest.py)).
+
 ### Sets and materials
 
 Node sets, element sets and surface sets - element faces as rows `[element, face]` - are named

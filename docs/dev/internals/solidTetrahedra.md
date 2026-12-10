@@ -1,8 +1,9 @@
-# The solid tetrahedra inside
+# The solid elements inside
 
-How `ObjectSolidFEM` (a mesh of tetrahedra) and `ObjectSolidTetrahedron` (one element) compute: the shared element
-kernel, the integration, the materials and their history, the outputs, the surface pressure, the parallel tasks, the
-heat equation of the mesh, the decisions and the measurements. For whoever changes these objects; the theory a user needs is the manual section
+How `ObjectSolidFEM` (a mesh of tetrahedra), `ObjectSolidTetrahedron` (one tetrahedron) and `ObjectSolidElement` (one
+hexahedron, wedge or pyramid) compute: the shared element kernel, the integration, the materials and their history,
+the outputs, the surface pressure, the parallel tasks, the heat equation of the mesh, the element types beyond the
+tetrahedra and meshes of several types, the decisions and the measurements. For whoever changes these objects; the theory a user needs is the manual section
 {ref}`sec-theory-solids`, the parameters are on the item pages, the materials are items of their own
 (`definitions/itemDefsMaterials.py`).
 
@@ -218,6 +219,10 @@ evaluation of a field in the parallel tasks of the mesh.
 | `materialSolidUserPostNewtonTest.py` | a stick/slip element of the postNewtonUserFunction against `LawPlasticityJ2` |
 | `solidPiezoPatchTest.py` | a piezo patch of a user law against `initialStress` and the bimetal beam theory, the charge density as history |
 | `NGsolveTetrahedraImportTest.py` | the NGsolve import of TET10 in the C3D10 order, one element set per material |
+| `solidElementHex8Test.py`, `solidElementHex20Test.py`, `solidElementWedgeTest.py`, `solidElementPyramidTest.py` | `ObjectSolidElement` per type: the patch test on distorted elements with each rule, a rigid rotation, the analytic against the numerical Jacobian, the mass of an affine element, the zero-energy modes, bending eigenfrequencies of `CreateBlockMesh` against TET10 |
+| `solidElementReducedIntegrationTest.py`, `solidElementOutputsTest.py` | the default, full and reduced rules of each type and their zero-energy modes; every output of each type and rule against a homogeneous deformation, `SolidMeshNodalOutputs` per type |
+| `femSolidElementTypesTest.py` | a `FEMmodel` of Hex8, Wedge6 and Pyramid5 blocks merged: the elements and faces per type, the matrices, the patch test across the types, the postprocessing modes, `CreateSolidFEM` with `ObjectSolidElement` beside `ObjectSolidFEM` |
+| `femMixedMeshImportTest.py` | a block of hexahedra, wedges and pyramids imported from Abaqus and gmsh against its all-Hex8 counterpart and a Hex20 reference (section 10) |
 
 ## 9. The heat equation of the mesh
 
@@ -247,3 +252,61 @@ then be empty.
 - **Checks** at `Assemble`: the node type and size, an active `thermalCapacity` and a density, `heatSource`,
   `convectionFaces` and their coefficients only with the node. `CreateSolidTetrahedraFromFEM` refuses a mesh with the
   heat equation: a single element takes no temperature node.
+
+## 10. The element types beyond the tetrahedra and meshes of several types
+
+`ObjectSolidElement` takes Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 (Abaqus C3D8, C3D20(R), C3D6, C3D15, C3D5), the
+type from the length of `nodeNumbers`; the number of nodes is the key of every kernel call, as for the tetrahedra
+(`ElementInfo(nNodes)`), without templates on the type. The kernel sizes are those of Hex20 (`maxNodes = 20`,
+`maxCoordinates = 60`, `maxPoints = 27`): an element matrix of 3600 values, about 150 kB of stack per thread; the
+tetrahedral meshes kept their results to the bit when the sizes grew. The shape functions, node orders, faces and
+rules of each type are on the item page; here what is behind them.
+
+- **Rules**: the hexahedra and the pyramid by tensor products of Gauss points (`EXUmath::SetGaussIntegrationRule`),
+  the wedges by the points of the triangle times Gauss points along $\zeta$. The default is the full rule, for Hex20
+  the reduced 2 x 2 x 2 (C3D20R); `enforceFullIntegration` chooses the full rule of every type,
+  `numberOfIntegrationPoints` any rule of the type, both together are refused at `Assemble`. Hex8 and Pyramid5 have no
+  reduced rule - one point would need an hourglass control. The zero-energy modes of the stiffness besides the six
+  rigid body modes, counted on affine and distorted blocks of `CreateBlockMesh`: Hex20 with 8 points 6 in one element
+  and in a row of 2 to 4 cells 2 to 5, none in a mesh of at least 2 x 2 cells across; Wedge6 with 2 points 1 in one
+  element, none in a cell of two wedges; Wedge15 with 6 points 3 in one element, 1 in an affine cell of two wedges,
+  none in a distorted one; every full rule none. So the reduced rules of the wedges are options only, and
+  `CreateSolidFEM` warns about Hex20 elements with a neighbour across a face in fewer than two of their three
+  directions.
+- **The pyramid** is the hexahedron collapsed into the apex (Duffy); det J has the factor $(1 - \zeta)^2$ and is zero
+  at the apex, so a nodal output there is the field fitted to the points (`IsSingularPoint`, $\zeta = 1$ within
+  1e-12), never an evaluation. For an affine pyramid the integrands are polynomial, and the 8 and the 27 points give
+  the same stiffness. Its triangles are linear and its base bilinear, conforming with Tet4 and Hex8; the faces are
+  those of C3D5, orientation included.
+- **What stays with the tetrahedra**: the history (J2, Maxwell, a `MaterialSolidUser` with history variables), the
+  history output and the heat equation are refused at `Assemble` with a message naming the type; the element would
+  need a data node per element as `ObjectSolidTetrahedron`, which is left for an `ObjectSolidFEM` of all types
+  (`docs/dev/design/FEMredesign.md`). Thermal strain from prescribed temperatures, the user law without history, mean
+  dilatation, initial stress, the distributed loads and the outputs at positions, nodes and points work per type.
+- **Meshes of several types**: `ObjectSolidFEM` stays with Tet4 and Tet10. `CreateSolidFEM` adds, on the nodes of the
+  mesh, an `ObjectSolidFEM` per type of tetrahedra and one `ObjectSolidElement` per element of the other types, so
+  that `ComputeMassAndStiffnessMatrices` (`linearKinematics`, `ComputeLinearizedSystem`) and
+  `ComputePostProcessingModes` (`SolidMeshNodalOutputs` per type, the nodal values of the types weighted by their
+  elements at the node) take any mix. The element numbers of a `FEMmodel` count the blocks of `elements` in their
+  order, in a block the types in their order - the numbering of the imports, of `ExportToAbaqusInputFile` and of the
+  sets; `GetSolidElementsByType` gives the elements per type with their numbers, `GetSolidElementFaces` the faces
+  S1, S2, ... of every type (`_solidElementFaces` of `mesh.py`, the table of `SolidElementTypes.h`). The single
+  elements are slower than a mesh object: each is an item of the loops with a dense block.
+- **Conformity and accuracy** (`femMixedMeshImportTest.py`): a block 1 x 0.2 x 0.2 of cubic cells, hexahedra with a
+  slice of cells split into two wedges each (extruded in z, the diagonal alternating) and a slice split into six
+  pyramids about a node at the centre of the cell, written as Abaqus (C3D8, C3D6, C3D5) and gmsh files (types 5, 6,
+  7) by `testData/abaqus/makeMixedMeshes.py`. The two imports give the same mesh; the patch test across the types
+  leaves 7e-15 of the forces at the inner nodes. Against Hex20 of 20 x 4 x 4 cells (within 2e-5 of 30 x 6 x 6), the
+  relative errors of the first five eigenfrequencies of the free block (the two first bending modes, torsion, the two
+  second bending modes):
+
+  | cells | Hex8 | hexahedra, wedges and pyramids |
+  |---|---|---|
+  | 10 x 2 x 2 | 0.082, 0.082, 0.093, 0.119, 0.119 | 0.091, 0.181, 0.201, 0.125, 0.144 |
+  | 20 x 4 x 4 | 0.021, 0.021, 0.027, 0.031, 0.031 | 0.024, 0.051, 0.062, 0.034, 0.039 |
+
+  Both converge with $h^2$ (the errors fall by 3.2 to 3.8); the mixed mesh has up to twice the error of Hex8 in the
+  modes that strain the triangles of the wedges in their plane - the bending in y and the torsion -, as the linear
+  triangle is stiffer than the bilinear quadrilateral. The static tip deflection of the clamped block under a
+  transverse force in z, by `CreateSolidFEM`, geometrically nonlinear: -13.4 and -3.9 percent of Hex20 for the mixed
+  meshes, -13.1 and -3.8 percent for Hex8.

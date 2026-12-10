@@ -165,4 +165,6 @@ a rigid rotation without forces, the analytic against the numerical Jacobian, th
 eigenfrequencies of the meshes of `CreateExtrudedMesh` against those of their tetrahedral splits and of fine
 references; the tetrahedral tests (`solid*`, `fem*`, `userTetrahedronTest`, `materialSolidUser*`,
 `contactSoftSolidSphere`, `NGsolveTetrahedraImportTest`) unchanged to the bit through every sub-step; at the end a
-mesh of mixed types imported from Abaqus or gmsh.
+mesh of mixed types imported from Abaqus or gmsh - built 2026-12-10 (#4035): `femMixedMeshImportTest.py`, a block of
+hexahedra with a slice of wedges and a slice of pyramids against its all-Hex8 counterpart, the measurements in
+`internals/solidTetrahedra.md` section 10, which is the internals page of all solid elements (the file name kept).

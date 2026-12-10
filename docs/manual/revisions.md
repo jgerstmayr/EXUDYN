@@ -479,6 +479,12 @@ The development versions after 1.14.6, which lead to 1.15.
   tetrahedra, hexahedra, wedges and pyramids, linear and quadratic, the mid nodes in the order of Abaqus, and the
   physical groups as element, surface and node sets by their names
   ([gmshImportTest.py](../../python/TestModels/fem/gmshImportTest.py)).
+- **Imported meshes of hexahedra, wedges and pyramids computed as they are** (#4035): an Abaqus part of C3D8, C3D6
+  and C3D5 or a gmsh mesh of the same types gives its matrices by `ComputeMassAndStiffnessMatrices` and its solid
+  elements by `CreateSolidFEM`, without a split into tetrahedra; the types conform at their common faces. A block of
+  hexahedra with a slice of wedges and one of pyramids passes the patch test across the types and converges as the
+  same cells of Hex8, with up to twice their error in the modes that strain the triangles of the wedges in their plane
+  ([femMixedMeshImportTest.py](../../python/TestModels/fem/femMixedMeshImportTest.py)).
 - **Ansys import** (#3957): `FEMmodel.ImportFromAnsysArchive(fileName)` reads Ansys archive files (.cdb of
   CDWRITE): the nodes, the solid elements SOLID185, SOLID186, SOLID187 and SOLID285 (and the older SOLID45, 92,
   95) with their degenerate forms as wedges, pyramids and tetrahedra in the node order of Abaqus, the components
