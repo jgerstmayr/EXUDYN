@@ -139,7 +139,9 @@ class _AbaqusImportMixin:
             the element types C3D4, C3D10 (also H, MH, HS), C3D8(R), C3D20(R), C3D6, C3D15 and C3D5; *Surface of type
             ELEMENT; the internal sets of Abaqus (option internal) only through the surfaces built from them and as
             the element set of a *Solid Section; isotropic *Elastic only (another type gives a warning and no
-            material); only meshes of Tet4 or of Tet10 elements give the matrices of ComputeMassAndStiffnessMatrices
+            material); a mesh of several types, e.g. of C3D8, C3D6 and C3D5, gives one entry of elements per
+            *Element block and is computed as it is by ComputeMassAndStiffnessMatrices and CreateSolidFEM, with the
+            default rules of the types: C3D8R as C3D8, C3D20 as C3D20R unless enforceFullIntegration is given
         """
         keywords = _AbaqusKeywords(fileName)
         if verbose: exu.Print("ImportFromAbaqusInputFile: read", len(keywords), "keywords from", fileName)

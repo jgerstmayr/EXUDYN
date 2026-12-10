@@ -85,7 +85,8 @@ The elements, their strains, equations, integration, materials, history, loads a
 The mesh nodes are the `NodePoint` nodes of `nodeNumbers`; mesh node $k$ is node `nodeNumbers[k]`. Each row of
 `elementNodes` is an element, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10
 columns, TET10). `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds the nodes, the data nodes and the object from a mesh of the
-`FEMmodel`, one object for the tetrahedra of each type.
+`FEMmodel`, one object for the tetrahedra of each type; the hexahedra, wedges and pyramids of the mesh become one
+`ObjectSolidElement` each, on the same nodes.
 
 The material of element $e$ is `materialNumbers[elementMaterials[e]]`, or `materialNumbers[0]` for all elements
 if `elementMaterials` is empty, so that a mesh of several materials is one object, whose markers, loads and

@@ -158,6 +158,14 @@ mass. The faces S1, S2, ... of Abaqus are the local faces 0, 1, ...: of the hexa
 $\eta = -1$, $\xi = 1$, $\eta = 1$, $\xi = -1$; of the wedges $\zeta = -1$, $\zeta = 1$, $\eta = 0$, $\xi + \eta = 1$,
 $\xi = 0$; of the pyramid the base, then the triangles 0-1-4, 1-2-4, 2-3-4, 3-0-4.
 
+### A mesh of elements
+
+`CreateSolidFEM` of `exudyn.FEM.nonlinear` adds one element per hexahedron, wedge and pyramid of a mesh of the
+`FEMmodel` - made by its generators or imported from Abaqus, Ansys or gmsh -, on the nodes of the mesh, beside an
+`ObjectSolidFEM` of its tetrahedra. Elements of different types conform where they share a face of the same nodes:
+the quadrilaterals of Hex8 and Wedge6 and the base of Pyramid5 are bilinear, the triangles of Tet4, Wedge6 and
+Pyramid5 linear, the faces of Tet10, Hex20 and Wedge15 quadratic.
+
 ### Limitations
 
 - The trilinear hexahedron locks in bending with full integration: a thin structure in bending needs several
