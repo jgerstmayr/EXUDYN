@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 255 | 1.14.256 |
+| 1.14 | Parker | 256 | 1.14.257 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.257** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeMassAndStiffnessMatrices with a prestressed state (#4036)
+  - description: ComputeMassAndStiffnessMatrices(prestressState=...): the tangent stiffness at a prestressed static state from the temporary solid system; tested against the system Jacobian at a static state and the frequencies of a prestressed plate.
+  - **notes:** FEMmodel.ComputeMassAndStiffnessMatrices(prestressState=...) computes the tangent stiffness at a deformed state given by the displacements of the mesh nodes, e.g. of a static solve, with the geometric stiffness of its stress, for all element types; the eigenmodes and reduced bodies then see the prestress
+  - date resolved: **2026-12-11 00:09**, date raised: 2026-12-10
 - **1.14.256** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Euler and Coriolis loads of a moving frame in ObjectSolidFEM (#4033)
   - description: The body forces of a rotating and accelerating reference frame in ObjectSolidFEM: frame acceleration, angular acceleration (Euler), centrifugal and Coriolis terms with their Jacobians; tested on a rotating thin disk against the analytic stress and the Southwell relation; the full-order rotating reference for the reduced body with geometric stiffening.
   - **notes:** LoadDistributed has the field FrameMotion: the inertia forces of a solid described in a moving frame - the acceleration of a frame point, the Euler, centrifugal and Coriolis force - with analytic derivatives by position and velocity, for centrifugal prestress, gyroscopic eigenvalues and spin-up motions of ObjectSolidFEM

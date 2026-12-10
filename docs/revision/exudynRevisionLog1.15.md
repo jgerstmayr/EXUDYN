@@ -5418,6 +5418,32 @@ against the rotation) checked.
 
 Findings: two pytests fail on Python 3.11 (#4038, RG1.9.9); in P311 three solid element tests differ by 2e-12 to 4e-12 with numpy 2.4.6 (none in venvExuP313).
 
+<a id="rg16-15-2"></a>
+### RG16.15.2 — ComputeMassAndStiffnessMatrices(prestressState=...): the tangent at a prestressed state (2026-12-10, #4036)
+
+- Done by a sub-agent in a worktree: `prestressState` (last parameter, default None) of
+  `FEMmodel.ComputeMassAndStiffnessMatrices` is a displacement field of the mesh nodes, a vector of 3n or an n x 3
+  array in the order of nodes['Position'], e.g. `np.array([mbs.GetNodeOutput(n, Displacement) for n in nodeNumbers])`
+  after a static solve of a CreateSolidFEM system. Decided with section R1 of FEMredesign.md: the displacement field
+  only, no load case solved inside - the static solve with its supports and loads is the user's model, and a
+  displacement field also covers states not of a solve (a uniform stretch, the u_k of R3). The temporary system
+  then has linearKinematics=False, its initial coordinates are set to the field and ComputeLinearizedSystem gives M
+  and K_T; the loads holding the state count as dead loads; M is that of the reference (total Lagrangian), identical
+  to the linear one. Stored in massMatrix and stiffnessMatrix as before, so modes, HCB modes and reduced bodies use
+  it. A wrong size is refused with a ValueError before anything is changed. Only CMS.py changed; stiffening.py untouched.
+- femPrestressedStiffnessTest.py (fem): (1) cantilevers 1 x 0.1 x 0.1 of 4 TET10 and 4 HEX20 (full rule), SVK
+  E = 1e7, clamped, tip load (200, 0, -30) N, nonlinear static solve (tip -0.0595 / -0.0598 m): the tangent at the
+  static displacements against the ODE2 block of the static solver's Jacobian, analytic 1.0e-15 / 5.0e-16 and
+  numerical (system-wide) 1.0e-7 / 2.9e-8 relative to the largest entry; it differs from the linear K by 3.9 / 5.0
+  percent; M unchanged; zero prestress gives the linear K (1e-12) and M exactly. (2) A square steel plate
+  1 x 1 x 0.05 of 8 x 8 x 2 HEX20, the nodes on the mid-plane edges fixed, uniform stretch eps = 2e-3 in x, y with the
+  plane-stress transverse strain (N = E eps h/(1-nu)): (1,1) mode 239.41 Hz without, 309.23 Hz with the tension;
+  Kirchhoff 246.64 and 315.11 Hz (the solid plate is 3 percent lower, converged in the mesh: 239.28 Hz with 16 x 16,
+  239.18 with 4 layers - shear and rotary inertia about 1 percent, the soft support of the mid-plane edges the rest);
+  the rise of omega^2 against N k^2/(rho h) is 0.9960. Result 548.6376619260781 (failed checks + f0 + f1), tolerance
+  1e-8; 0.48 s in the serial suite.
+- Open: a new stiffnessMatrix does not clear modeBasis or geometricStiffening, as before.
+
 <a id="rg15-8-16"></a>
 ### RG15.8.16 — ObjectSolidFEM of several materials (2026-12-10, #4028)
 

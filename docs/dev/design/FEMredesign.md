@@ -1325,7 +1325,7 @@ as section 6 stands, revised first by RG16.17.1):
 | step | sub-step | WP | needs |
 |---|---|---|---|
 | RG16.15.1 | the tangent and $\mathbf{K}_G$ from the temporary system, all element types (built 2026-12-10, #4029, tested #4031) | R0 (prototype) | P16 |
-| RG16.15.2 | `prestressState` | R1 | RG16.15.1 |
+| RG16.15.2 | `prestressState` (built 2026-12-10, #4036) | R1 | RG16.15.1 |
 | RG16.15.3 | `MeshEvaluator` in C++ | R0 | RG16.17.1 |
 | RG16.16.5 | `GetInertiaLoadVectors`, `ComputeGeometricStiffeningMatrices` (built 2026-12-10, #4029) | R3 | RG16.15.1, S5 |
 | RG16.16.6 | the stiffening through `forceUserFunction`, R4 tests 1-3 (built 2026-12-10, #4032) | R4 (prototype) | RG16.16.5 |

@@ -1,0 +1,15 @@
+{
+  "number": 4036,
+  "title": "ComputeMassAndStiffnessMatrices with a prestressed state",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "ComputeMassAndStiffnessMatrices(prestressState=...): the tangent stiffness at a prestressed static state from the temporary solid system; tested against the system Jacobian at a static state and the frequencies of a prestressed plate.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08",
+  "dateResolved": "2026-12-11 00:09",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel.ComputeMassAndStiffnessMatrices(prestressState=...) computes the tangent stiffness at a deformed state given by the displacements of the mesh nodes, e.g. of a static solve, with the geometric stiffness of its stress, for all element types; the eigenmodes and reduced bodies then see the prestress",
+  "resolvedInVersion": "1.14.257"
+}

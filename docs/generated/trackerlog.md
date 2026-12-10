@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.256.dev1
+- Exudyn version = 1.14.257.dev1
 - last change = 2026-12-11
 - Number of issues = 4039
-- Number of resolved issues = 4009 (256 in current version)
+- Number of resolved issues = 4010 (257 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12613,9 +12613,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `TESTING` `LOW EFF` `raised by: Claude-JG` Two pytests fail on Python 3.11: eval in a comprehension, the traceback of a cause (#4038)
   - description: Found in RG16.16.9 (venvP311): test\_graphicsRegression.py testTheMostUsedSettings calls eval('SC....') inside a dict comprehension, which before Python 3.12 has its own scope (NameError SC); test\_exceptions.py test\_theCauseKeepsTheTracebackIntoTheUserFunction finds the \_\_traceback\_\_ of the cause None under 3.11. The version matrix covers 3.11 to 3.15.
   - date raised: 2026-12-11
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ComputeMassAndStiffnessMatrices with a prestressed state (#4036)
-  - description: ComputeMassAndStiffnessMatrices(prestressState=...): the tangent stiffness at a prestressed static state from the temporary solid system; tested against the system Jacobian at a static state and the frequencies of a prestressed plate.
-  - date raised: 2026-12-10
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` geometricStiffnessMatrices of ObjectFFRFreducedOrder (#4034)
   - description: The geometric stiffening of a reduced body in C++: the 6m x m blocks of the products omega\_i omega\_j as a parameter of ObjectFFRFreducedOrder, their analytic Jacobian, and CreateFFRFReducedOrderObject(geometricStiffening=True); an empty parameter reproduces the present object exactly; tested against the forceUserFunction prototype of ffrfGeometricStiffeningTest.py.
   - date raised: 2026-12-10
