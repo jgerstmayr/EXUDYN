@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 247 | 1.14.248 |
+| 1.14 | Parker | 249 | 1.14.250 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.250** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel: test the tangent and the geometric stiffness of the temporary solid system against finite differences and the system Jacobian (#4031)
+  - description: The private functions \_TemporarySolidSystem, \_TangentStiffness and \_GeometricStiffness of FEMmodel (exudyn.FEM.stiffening), the base of ComputeGeometricStiffeningMatrices and of the tangent at a prestressed state, are checked only through the stiffening of reduced bodies. Test them for all element types of CreateBlockMesh: the tangent against central differences of the residual and the system-wide numerical Jacobian, and the quadratic forms of the tangent and of its derivative for linear displacement fields against the closed forms of St. Venant-Kirchhoff.
+  - **notes:** Tests of the tangent and the geometric stiffness that FEMmodel computes from a temporary system of solid elements, for all element types, against finite differences, the numerical system Jacobian and closed forms.
+  - date resolved: **2026-12-10 22:23**, date raised: 2026-12-10
+- **1.14.249** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` interactive.AnimateModes: scaleAmplitude has no effect on the modes of systemEigenVectors (#4016)
+  - description: AnimateModes(..., nodeNumber=None, systemEigenVectors=..., scaleAmplitude=...) animates the given system eigenvectors without the factor scaleAmplitude; it scales only the modes of a node. Apply the factor to the system eigenvectors as well.
+  - **notes:** interactive.AnimateModes applies scaleAmplitude also to the modes given by systemEigenVectors.
+  - date resolved: **2026-12-10 22:23**, date raised: 2026-12-10
 - **1.14.248** <span class="textred">`BUG`</span> `HIGH` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GetSurfaceFaceColors raises a KeyError for a surface with faces between the domains of an NGsolve mesh (#4030)
   - description: Found by the examples set with RG2.16: NGsolveFFRF.py fails since \#4027 - the surface of a glued NGsolve geometry has the faces between its domains, which are no boundary faces of the elements, so the map from the faces to the elements of GetSurfaceFaceColors has no entry for them. Such a face takes the color of an element with all its corners.
   - **notes:** GetSurfaceFaceColors gives a face between the domains of an NGsolve mesh the color of an element with all its corners, instead of raising a KeyError.

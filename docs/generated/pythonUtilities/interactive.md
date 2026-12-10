@@ -19,7 +19,7 @@ Utilities for interactive simulation and results monitoring; NOTE: does not work
 (sec-interactive-animatemodes)=
 ## Function: AnimateModes
 
-[`AnimateModes(systemContainer, mainSystem, nodeNumber, period = 0.04, stepsPerPeriod = 30, showTime = True, renderWindowText = '', runOnStart = False, runMode = 0, scaleAmplitude = 1, title = '', fontSize = 12, checkRenderEngineStopFlag = True, systemEigenVectors = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L810)
+[`AnimateModes(systemContainer, mainSystem, nodeNumber, period = 0.04, stepsPerPeriod = 30, showTime = True, renderWindowText = '', runOnStart = False, runMode = 0, scaleAmplitude = 1, title = '', fontSize = 12, checkRenderEngineStopFlag = True, systemEigenVectors = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L826)
 
 - **function description**: animate modes of ObjectFFRFreducedOrder, of nodal coordinates (changes periodically one nodal coordinate) or of a list of system modes provided as list of lists; for creating snapshots, press 'Static' and 'Record frames' and press 'Run' to save one figure in the image subfolder; for creating animations for one mode, use the same procedure but use 'One Cycle'. Modes may be inverted by pressing according '+' and '-' buttons next to Amplitude.
 - **input**:
@@ -32,7 +32,7 @@ Utilities for interactive simulation and results monitoring; NOTE: does not work
   - `renderWindowText`: additional text written into renderwindow before 'Mode X' (use $\backslash$n to add line breaks)
   - `runOnStart`: immediately go into 'Run' mode
   - `runMode`: 0=continuous run, 1=static continuous, 2=one cycle, 3=static (use slider/mouse to vary time steps)
-  - `scaleAmplitude`: additional scaling for amplitude if necessary
+  - `scaleAmplitude`: factor on the amplitude of the slider, for the modes of a node and for systemEigenVectors
   - `fontSize`: define font size for labels in InteractiveDialog
   - `title`: if empty, it uses default; otherwise define specific title
   - `checkRenderEngineStopFlag`: if True, stopping renderer (pressing Q or Escape) also causes stopping the interactive dialog
@@ -47,7 +47,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-interactive-solutionviewer)=
 ## Function: SolutionViewer
 
-[`SolutionViewer(mainSystem, solution = None, rowIncrement = 1, timeout = 0.04, runOnStart = True, runMode = 2, fontSize = 12, title = '', checkRenderEngineStopFlag = True, windowSize = None, callPreStepUserFunction = False) -> None`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1010)
+[`SolutionViewer(mainSystem, solution = None, rowIncrement = 1, timeout = 0.04, runOnStart = True, runMode = 2, fontSize = 12, title = '', checkRenderEngineStopFlag = True, windowSize = None, callPreStepUserFunction = False) -> None`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1014)
 
 - **function description**: open interactive dialog and visulation (animate) solution of mbs.GetSolutionData() or loaded with LoadSolutionFile(...); Change slider 'Increment' to change the automatic increment of time frames; Change mode between continuous run, one cycle (fits perfect for animation recording) or 'Static' (to change Solution steps manually with the mouse); update period also lets you change the speed of animation; Press Run / Stop button to start/stop interactive mode (updating of grpahics)
 - **input**:
@@ -82,7 +82,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-interactive-showimage)=
 ## Function: ShowImage
 
-[`ShowImage(systemContainer, size = [800, 600], modelRotation = None, zoomAll = True, show = True, fileName = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1202)
+[`ShowImage(systemContainer, size = [800, 600], modelRotation = None, zoomAll = True, show = True, fileName = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1206)
 
 - **function description**: the current scene as an image, rendered by the raytracer without a window, and shown with matplotlib; made for notebooks, where no render window opens, and for documentation images
 - **input**:
@@ -106,7 +106,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-interactive-convertimages2video)=
 ## Function: ConvertImages2Video
 
-[`ConvertImages2Video(workingDir = 'images', inputPattern = 'frame%05d.png', outputFile = 'animation.mp4', inputFrameRate = 25, outputFrameRate = 25, compressionCRF = 28, startNumber = 0, totalFrames = None, videoCodec = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1255)
+[`ConvertImages2Video(workingDir = 'images', inputPattern = 'frame%05d.png', outputFile = 'animation.mp4', inputFrameRate = 25, outputFrameRate = 25, compressionCRF = 28, startNumber = 0, totalFrames = None, videoCodec = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1259)
 
 - **function description**: function to call ffmpeg in the background and convert images to video; requires the program ffmpeg and the package ffmpeg-python ("conda install ffmpeg", "pip install ffmpeg-python")
 - **input**:
@@ -138,7 +138,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 (sec-interactive-exportedimageslocation)=
 ## Function: ExportedImagesLocation
 
-[`ExportedImagesLocation(visualizationSettings)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1343)
+[`ExportedImagesLocation(visualizationSettings)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1347)
 
 - **function description**: the directory and the file pattern of the images the renderer writes with the export settings, as ConvertImages2Video takes them
 - **input**:
@@ -160,7 +160,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 (sec-interactive-interactiveimages2video)=
 ## Function: InteractiveImages2Video
 
-[`InteractiveImages2Video(closeAfterCreation = False, fontSize = 11, workingDir = 'images', inputPattern = 'frame%05d.png')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1366)
+[`InteractiveImages2Video(closeAfterCreation = False, fontSize = 11, workingDir = 'images', inputPattern = 'frame%05d.png')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1370)
 
 - **function description**: interactive dialog to convert generated images to videos using ffmpeg library; see also ConvertImages2Video() for meaning of values; requires ffmpeg-python to be installed
 - **input**:

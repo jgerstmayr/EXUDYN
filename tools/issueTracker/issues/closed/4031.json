@@ -1,0 +1,15 @@
+{
+  "number": 4031,
+  "title": "FEMmodel: test the tangent and the geometric stiffness of the temporary solid system against finite differences and the system Jacobian",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "The private functions _TemporarySolidSystem, _TangentStiffness and _GeometricStiffness of FEMmodel (exudyn.FEM.stiffening), the base of ComputeGeometricStiffeningMatrices and of the tangent at a prestressed state, are checked only through the stiffening of reduced bodies. Test them for all element types of CreateBlockMesh: the tangent against central differences of the residual and the system-wide numerical Jacobian, and the quadratic forms of the tangent and of its derivative for linear displacement fields against the closed forms of St. Venant-Kirchhoff.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08",
+  "dateResolved": "2026-12-10 22:23",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Tests of the tangent and the geometric stiffness that FEMmodel computes from a temporary system of solid elements, for all element types, against finite differences, the numerical system Jacobian and closed forms.",
+  "resolvedInVersion": "1.14.250"
+}

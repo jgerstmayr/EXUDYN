@@ -807,6 +807,22 @@ class InteractiveDialog:
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+def _SetModeShapeCoordinates(mbs, selectedMode, amplitude):
+    """write the mode selectedMode of AnimateModes, times amplitude, into the visualization coordinates: one nodal
+    coordinate if mbs.sys['modeShapeNodeCoordIndex'] is set, otherwise the system eigenvector"""
+    if mbs.sys['modeShapeNodeCoordIndex'] is not None:
+        ode2Coords = mbs.systemData.GetODE2Coordinates()
+        ode2Coords[mbs.sys['modeShapeNodeCoordIndex']+selectedMode] = amplitude
+        mbs.systemData.SetODE2Coordinates(ode2Coords, exudyn.ConfigurationType.Visualization)
+    else:
+        ode2Size = mbs.systemData.ODE2Size()
+        ode1Size = mbs.systemData.ODE1Size()
+        modeVector = np.array(mbs.sys['modeShapeSystemEigenVectors'][selectedMode])
+        mbs.systemData.SetODE2Coordinates(amplitude * modeVector[0:ode2Size], exudyn.ConfigurationType.Visualization)
+        if ode1Size != 0 and len(modeVector) >= ode2Size+ode1Size:
+            mbs.systemData.SetODE1Coordinates(amplitude * modeVector[ode2Size:ode2Size+ode1Size],
+                                              exudyn.ConfigurationType.Visualization)
+
 def AnimateModes(systemContainer, mainSystem, nodeNumber, period = 0.04, stepsPerPeriod = 30, showTime = True, 
                  renderWindowText = '', runOnStart = False, runMode=0, scaleAmplitude = 1, title='', fontSize = 12,
                  checkRenderEngineStopFlag = True, systemEigenVectors=None):
@@ -822,7 +838,7 @@ def AnimateModes(systemContainer, mainSystem, nodeNumber, period = 0.04, stepsPe
         renderWindowText: additional text written into renderwindow before 'Mode X' (use $\backslash$n to add line breaks)
         runOnStart: immediately go into 'Run' mode
         runMode: 0=continuous run, 1=static continuous, 2=one cycle, 3=static (use slider/mouse to vary time steps)
-        scaleAmplitude: additional scaling for amplitude if necessary
+        scaleAmplitude: factor on the amplitude of the slider, for the modes of a node and for systemEigenVectors
         fontSize: define font size for labels in InteractiveDialog
         title: if empty, it uses default; otherwise define specific title
         checkRenderEngineStopFlag: if True, stopping renderer (pressing Q or Escape) also causes stopping the interactive dialog
@@ -919,19 +935,7 @@ def AnimateModes(systemContainer, mainSystem, nodeNumber, period = 0.04, stepsPe
         selectedMode = int(mbs.sys['modeShapeModeNumber'])
         outputVariable = exudyn.OutputVariableType(int(mbs.sys['modeShapeOutputVariable']))
        
-        if mbs.sys['modeShapeNodeCoordIndex'] is not None:
-            ode2Coords = mbs.systemData.GetODE2Coordinates()
-            ode2Coords[mbs.sys['modeShapeNodeCoordIndex']+selectedMode] = amplitude * mbs.sys['modeShapeScaleAmplitude']
-            mbs.systemData.SetODE2Coordinates(ode2Coords, exudyn.ConfigurationType.Visualization)
-        else:
-            ode2Size = mbs.systemData.ODE2Size()
-            ode1Size = mbs.systemData.ODE1Size()
-            modeVector = np.array(mbs.sys['modeShapeSystemEigenVectors'][selectedMode])
-            ode2Coords = amplitude * modeVector[0:ode2Size]
-            mbs.systemData.SetODE2Coordinates(ode2Coords, exudyn.ConfigurationType.Visualization)
-            if ode1Size != 0 and len(modeVector) >= ode2Size+ode1Size:
-                ode1Coords = amplitude * modeVector[ode2Size:ode2Size+ode1Size]
-                mbs.systemData.SetODE1Coordinates(ode1Coords, exudyn.ConfigurationType.Visualization)
+        _SetModeShapeCoordinates(mbs, selectedMode, amplitude * mbs.sys['modeShapeScaleAmplitude'])
 
 
         SC.visualizationSettings.contour.reduceRange = False

@@ -5280,6 +5280,22 @@ so a Hex20 mesh fell back to two flat corner triangles per quadrilateral, all ed
   1.04, the expectation of FEMredesign.md 5.2), constant without stiffening. 2.7 s.
 - Suite: 569 and 133 pass; pytest, docs, checkAll (the known solver.py order) pass.
 
+<a id="rg4-78"></a>
+### RG4.78 — interactive.AnimateModes scales the modes of systemEigenVectors by scaleAmplitude (2026-12-10, #4016)
+
+- scaleAmplitude acted only on the modes of a node; the coordinates of a mode are now written by the module-level
+  `_SetModeShapeCoordinates(mbs, mode, amplitude)` for both cases, with the slider value times scaleAmplitude.
+  test_animateModes.py checks both cases without the dialog. The two callers with systemEigenVectors use the default 1.
+
+<a id="rg16-15-1"></a>
+### RG16.15.1 — The tangent and the geometric stiffness of the temporary system tested for all element types (2026-12-10, #4031)
+
+- The private functions came with RG16.16.5. test_femTangentStiffness.py, for Tet4, Tet10, Hex8, Hex20, Wedge6,
+  Wedge15 and Pyramid5 of CreateBlockMesh with St. Venant-Kirchhoff: the tangent at a random displacement against
+  the central differences of the residual (1e-6 relative) and against the system-wide numerical Jacobian of the
+  static solver (1e-5), symmetric; for linear fields u = G X, w = H X the quadratic forms of the tangent and of
+  dK_T/du . u against the closed forms of the energy (1e-10 and 1e-8). All 14 cases pass in about 2 s.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

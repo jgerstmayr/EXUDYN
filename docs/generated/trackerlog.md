@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.248.dev1
+- Exudyn version = 1.14.250.dev1
 - last change = 2026-12-10
-- Number of issues = 4031
-- Number of resolved issues = 4001 (248 in current version)
+- Number of issues = 4032
+- Number of resolved issues = 4003 (250 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12703,9 +12703,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-10
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Views 1-3 of the OpenGL renderer clip large scenes until ZoomAll: the scene size of view 0 is not given to the other views at initialization (#4017)
   - description: In a scene of about 20 m x 20 m with the same view settings, view 1 shows clipping (near/far planes) until a ZoomAll is done in it; the maximum scene coordinates initialized for view 0 seem not to be transferred to the other views when they are initialized.
-  - date raised: 2026-12-10
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` interactive.AnimateModes: scaleAmplitude has no effect on the modes of systemEigenVectors (#4016)
-  - description: AnimateModes(..., nodeNumber=None, systemEigenVectors=..., scaleAmplitude=...) animates the given system eigenvectors without the factor scaleAmplitude; it scales only the modes of a node. Apply the factor to the system eigenvectors as well.
   - date raised: 2026-12-10
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ROS2MobileManipulator.py: the glfw render window crashes when the example runs (#4015)
   - description: Reported by the maintainer: running python/Examples/ROS2MobileManipulator.py, the glfw render window crashes. Find the cause (the render window may be opened for this case) and repair it.
