@@ -400,7 +400,7 @@ PardisoSettings has the following items:
 |---|---|---|---|
 | `fallback` | bool | True | if True, a failed factorization or residual check of PARDISO falls back to SparseLU, for this matrix or, after maximumFallbacks, for the rest of the simulation, with a warning; if False, it raises an error |
 | `maximumFallbacks` | UInt | 10 | the number of matrices that may fall back to SparseLU in a simulation: a matrix whose check fails is factorized and solved with SparseLU, the next one with PARDISO again; after this number the simulation continues with SparseLU; 0: the first fallback is for the rest of the simulation; the solver statistics count them as pardisoMatrixFallbacks |
-| `parameters` | IndexMap | {} | for experts: a dict {index: value} of entries of the parameter array iparm of PARDISO, written after pardisoinit and the defaults of Exudyn (iparm[1] = 0, the minimum degree ordering, and iparm[23] = 0, the one-level factorization, which were reliable on all Jacobians studied); assign a whole dict, as a change of a returned dict is lost |
+| `parameters` | IndexMap | {} | for experts: a dict {index: value} of entries of the parameter array iparm of PARDISO, written after pardisoinit and the defaults of Exudyn (iparm[1] = 0, the minimum degree ordering, and iparm[23] = 0, the one-level factorization, which were reliable on all Jacobians studied; iparm[7], the steps of iterative refinement in every solve, is 2 after a factorization with perturbed pivots and 0 otherwise, as two steps in every solve made a solve 2-4 times slower); assign a whole dict, as a change of a returned dict is lost |
 
 
 

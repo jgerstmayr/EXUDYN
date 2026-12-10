@@ -4925,6 +4925,72 @@ __all__ order. Commit 543287eaf on rg15-7-13-meshtools.
   cylinder of exactly 360/featureAngle facets splits by rounding. femSurfacePatchesTest checks tubes of 12 (4 patches)
   and 8 facets (18 patches): 78.1024 (was 76.1024).
 
+### RG5.9.17 — PardisoMKL of the solvers without the two refinement steps of every solve (2026-12-10, #4003)
+
+Done by a sub-agent in a worktree, reviewed and taken over: measured first, then changed. `PardisoSolver::Factorize` (src/Linalg/PardisoMKL.cpp)
+kept `iparm[7] = 2` of `pardisoinit`, with which MKL refines every solve twice (two more solves and a product with the
+matrix), perturbed pivots or not.
+
+**Measured** (venvP311, MKL 2025.1, 8 threads of MKL, `pardiso.parameters = {7: 2}` against `{7: 0}`, each run in its
+own process, two repetitions; the machine was shared with other agents, so the absolute times scatter by up to 30 %,
+the ratios less; script `C:\DATA\cpp\ClaudeTemp_nosync\wt_RG5.9.17_out\benchRefinement.py`):
+
+| model | n | Newton | per solve, iparm[7] = 2 / 0 | per factorization 2 / 0 | wall 2 / 0 |
+|---|---:|---|---:|---:|---:|
+| revolute chain 100 bodies, 500 steps | 1,300 | modified | 147-159 / 68-73 us | 1.2 / 1.1 ms | 0.62-0.68 / 0.43-0.44 s |
+| revolute chain 100 bodies | 1,300 | full | 176-187 / 80-99 us | 0.4 / 0.4 ms | 0.84-0.91 / 0.74-0.82 s |
+| revolute chain 1000 bodies | 13,000 | modified | 1.36-1.44 / 0.56-0.57 ms | 3.1-3.3 / 2.9-3.0 ms | 4.7-5.1 / 2.8-2.9 s |
+| revolute chain 1000 bodies | 13,000 | full | 1.4-2.8 / 0.64-0.67 ms | 2.6-5.5 / 2.5-2.7 ms | 6.8-23 / 5.7-5.8 s |
+| spring chain 1000 mass points | 3,000 | modified | 1.4 / 0.23 ms | - | 4.5 / 1.8 s |
+| spring chain 5000 mass points | 15,000 | modified | 4.4 / 1.1 ms | - | 14.0 / 6.1 s |
+| spring chain 5000 mass points | 15,000 | full | 2.2 / 0.28 ms | 9.5 / 5.2 ms | 9.1 / 3.8 s |
+| Tet10 cantilever (solidFEMCantilever, refinement 2), static, 10 load steps | 19,926 | full | 21-23 / 7.9 ms | 97-100 / 95 ms | 6.1-6.4 / 5.5 s |
+| the same, dynamic, h = 2 ms, 20 steps | 19,926 | modified | 16.0-16.4 / 4.9-5.0 ms | 154 / 145 ms | 3.6 / 1.9 s |
+| Tet10 cantilever, refinement 3, static | 61,854 | full | 103-133 / 40-49 ms | 0.77-1.0 / 0.75-1.05 s | 42-56 / 38-56 s |
+| the same, dynamic, h = 2 ms, 20 steps | 61,854 | modified | 97-131 / 40-53 ms | 0.86-1.05 / 0.86-1.0 s | 23-31 / 15-17 s |
+| the same, dynamic, h = 0.5 ms, 20 steps | 61,854 | modified | 131-145 / 32-36 ms | (2 factorizations) | 24-28 / 6.9-7.8 s |
+
+The factorization is the same (its time scatters with the load); a solve takes a quarter to a half of the time. The
+results changed by round-off (the chain end positions in the 13th digit, the FEM tips identical to 12 digits), the
+residuals of the checks stay 1e-16 ... 6e-10, the Newton iterations and the numbers of factorizations are identical;
+none of these Jacobians had perturbed pivots (the 1-2 perturbed pivots of #3538 at 61,347 coordinates and h = 2 ms
+did not appear with this mesh and load). For comparison, EigenSparse solves the spring chains in 25 us (1000) and
+161 us (5000) - PARDISO stays slower in the back-substitution, as performanceErrors.md says.
+
+**Perturbed pivots.** MKL documents `iparm[7] = 0` as "two steps of refinement when perturbed pivots occur"; MKL 2025.1
+does not refine at all with 0 (`iparm[6]` = 0 after the solve, also with 16 and 1283 perturbed pivots, checked with
+`_PardisoFactorization` on a permuted diagonally dominant matrix without scaling and matching). Hence the rule of the
+step: `iparm[7] = 0` after `pardisoinit`, and after each numerical factorization `iparm[7] = 2` if `iparm[13] > 0`,
+else 0 - unless `pardiso.parameters` gives index 7, which is then kept. The revolute chain of 10 bodies without the
+scaling and matching (`{10: 0, 12: 0}`) gets 30 perturbed pivots: the rule refines as `{7: 2}` (residual max of the
+checks 2.3e-5, 181 refinement steps of Exudyn's check), `{7: 0}` leaves 8.4e-3 (1176 steps of the check; modified
+Newton 3129 instead of 3125 iterations) - all still reach the reference.
+
+**SparseFactorization** (exudyn.solver) passed `{7: 0}` explicitly, so it never refined, also not after perturbed
+pivots; it now takes the default of PardisoSolver (refinement only after perturbed pivots), `allParameters = {1: 2}`;
+its matrices of meshes are factorized without perturbed pivots, so nothing changes there (sparseFactorizationTest
+result unchanged).
+
+**Changed**: src/Linalg/PardisoMKL.cpp (the default and the rule), python/exudyn/solver.py (SparseFactorization's
+parameters and docstring), definitions/structureDefsSimulationSettings.py (pardiso.parameters says the default of
+iparm[7]), docs/dev/internals/sparseSolvers.md section 3 (a bullet on the refinement with the numbers, the
+SparseFactorization bullet and the decisions table), docs/manual/revisions.md (What is new to use), test
+pardisoSolverTest.py extended (the perturbed pivots without scaling and matching: the default refines as {7: 2},
+{7: 0} has residuals > 10 times larger; all three reach the reference); its result is unchanged.
+
+**Gates** (venvP311): build ok; regenerate clean after the commit; runTestSuite --parallel: all pass except
+solidElementHex20Test, solidElementWedgeTest, solidElementReducedIntegrationTest, by 2e-13 ... 4e-12 - SerialTests whose
+dense eigenvalues come from numpy (venvP311 has numpy 2.4.6/scipy 1.17.1, the references were made with numpy 2.5.5
+of venvExuP313); they use neither PARDISO nor SparseFactorization; no reference value changed. pytest: the same three
+plus test_issueTracker::testTheGeneratedPagesAreCheckedAgainstTheStore (trackerlog.md stale on v2-dev d790d9ba2, not of
+this step); checkAll: only the known solver.py `__all__` order. After the build, the default (no parameters) runs
+as `{7: 0}`: revolute chain of 1000 bodies 0.70 ms per solve against 1.49 ms with `{7: 2}`, Tet10 19,926 dynamic
+6.7 against 26 ms - and now faster than EigenSparse's 8.6 ms per solve there (wall 2.4 / 5.4 / 3.4 s), against
+the comment of python/Examples/solidFEMCantilever.py that PardisoMKL is slower for the dynamic part (a finding, left
+for the maintainer). PerformanceModels: none
+uses PardisoMKL (perfSolidFEM and perfLargeMassSpringChain take EigenSparse); the models above are their PARDISO
+counterparts.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

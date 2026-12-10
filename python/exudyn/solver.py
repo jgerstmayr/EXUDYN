@@ -897,9 +897,9 @@ class SparseFactorization:
             K - sigma M of shift-invert about a shift sigma between eigenvalues; Info() then gives the numbers of the
             positive and the negative eigenvalues of A
         parameters: dict {index: value} of PARDISO's iparm, written after the defaults: those of
-            simulationSettings.linearSolver.pardiso (iparm[23] = 0, the one-level factorization) with the ordering
-            of METIS, iparm[1] = 2, and iterative refinement only after perturbed pivots, iparm[7] = 0 (MKL refines
-            every solve twice by default, which makes a single solve three times slower), for type -2 the minimum degree
+            simulationSettings.linearSolver.pardiso (iparm[23] = 0, the one-level factorization, and two steps of
+            iterative refinement only in the solves of a factorization with perturbed pivots) with the ordering of
+            METIS, iparm[1] = 2, for type -2 the minimum degree
             ordering, iparm[1] = 0, and the scaling and weighted matching, iparm[10] = iparm[12] = 1, without which
             perturbed pivots spoiled the counts of the eigenvalues; e.g. {1: 0} for the minimum degree ordering
         numberOfThreads: the threads of MKL; 0: as MKL is set, which is all cores unless a solver of Exudyn set
@@ -920,7 +920,7 @@ class SparseFactorization:
         if not info['available']:
             raise ValueError('SparseFactorization: ' + info['message'])
         matrixType = (2 if positiveDefinite else -2) if symmetric else 11
-        allParameters = {1: 2, 7: 0} #the nested dissection of METIS; refinement only after perturbed pivots
+        allParameters = {1: 2} #the nested dissection of METIS
         if matrixType == -2:
             #the minimum degree ordering, scaling and weighted matching: with METIS, PARDISO perturbed pivots of K - sigma M on one
             #thread (pivoting only within its supernodes), and the counts of the eigenvalues were wrong

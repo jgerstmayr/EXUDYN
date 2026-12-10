@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.234.dev1
+- Exudyn version = 1.14.235.dev1
 - last change = 2026-12-10
 - Number of issues = 4009
-- Number of resolved issues = 3987 (234 in current version)
+- Number of resolved issues = 3988 (235 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12618,9 +12618,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-10
 - `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` FEMmodel: nodal loads from a pressure or a traction on a surface set (#4006)
   - description: FEMredesign.md S6, load distribution: the consistent nodal loads of a pressure (normal) or a traction vector on the faces of a surface set, for all solid element types (linear and quadratic faces), as a 3n vector for static solutions, load vectors of the modes and the loads of ObjectFFRFreducedOrder.
-  - date raised: 2026-12-10
-- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` PardisoMKL of the solvers refines every solve twice (#4003)
-  - description: pardisoinit sets iparm\[7\]=2, so the PardisoMKL solver of the Jacobians refines every back-substitution twice even without perturbed pivots, a single solve about three times slower (0.045 against 0.015 s at 53k coordinates); measure whether iparm\[7\]=0 with refinement only after perturbed pivots keeps the results of the suite and speeds up the solvers (sparseSolvers.md section 3).
   - date raised: 2026-12-10
 - `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` One helper for the thread limits of the parallel child processes of the test runners (#3927)
   - description: RunModelsInParallel sets OMP, OPENBLAS and MKL threads to 1 by hand (\#3497), while the examples use ParallelProcessEnvironment, which divides the cores among the processes and covers NGsolve too (\#3019); one helper for both. Found by the cleanup review of group RG2.

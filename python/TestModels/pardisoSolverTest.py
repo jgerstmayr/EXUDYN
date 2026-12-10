@@ -9,7 +9,8 @@
 #           residualCheckPeriod (the checks), residualTolerance = 0 (the fallback to SparseLU, which gives the
 #           reference), refinementSteps, pardiso.maximumFallbacks (one fallback per matrix up to it, then one for the rest
 #           of the simulation, #3538), pardiso.fallback = False (an error instead), pardiso.parameters (an ordering
-#           changes the nonzeros of the factors; an invalid index raises), numberOfThreads (the reference on 2 threads),
+#           changes the nonzeros of the factors; an invalid index raises), the iterative refinement of PARDISO only after
+#           perturbed pivots (#4003), numberOfThreads (the reference on 2 threads),
 #           and a change of residualTolerance during the simulation, in a PreStepUserFunction. Without MKL, selecting
 #           PardisoMKL raises a ValueError that says how to install it. In any case, the revolute chain is solved on 4
 #           threads with the workers sleeping during each factorization (simulationSettings.parallel.
@@ -162,6 +163,20 @@ if info['available']:
     position = Solve('revolute', PARDISO, Settings=lambda s: setattr(s.linearSolver.pardiso, 'parameters', {1: 2}))
     Check(Near(position) and linearSolverInfo['pardisoNonzerosInFactors'] != nonzerosDefault,
           'pardiso.parameters reach PARDISO')
+
+    #the iterative refinement of PARDISO (iparm[7]): two steps in the solves of a factorization with perturbed pivots,
+    #none otherwise (#4003); without the scaling and matching, iparm[10] = iparm[12] = 0, the revolute chain gets
+    #perturbed pivots, and the default refines as iparm[7] = 2 does, while iparm[7] = 0 leaves larger residuals
+    statistics = {}
+    for (name, parameters) in [('default', {10: 0, 12: 0}), ('refine', {10: 0, 12: 0, 7: 2}), ('none', {10: 0, 12: 0, 7: 0})]:
+        position = Solve('revolute', PARDISO, Settings=lambda s: setattr(s.linearSolver.pardiso, 'parameters', parameters))
+        statistics[name] = linearSolverInfo
+        Check(cMath.norm(position - reference['revolute']) < (1e-6 if name == 'none' else 1e-10), 'perturbed pivots, ' + name + ': the reference')
+    Check(statistics['default']['pardisoPerturbedPivotsMax'] > 0, 'perturbed pivots without the scaling and matching')
+    Check(statistics['default']['pardisoRefinementSteps'] == statistics['refine']['pardisoRefinementSteps']
+          and statistics['default']['pardisoResidualMax'] < 1e-4, 'perturbed pivots: refined by PARDISO')
+    Check(statistics['none']['pardisoResidualMax'] > 10*statistics['default']['pardisoResidualMax'],
+          'perturbed pivots: no refinement by PARDISO with iparm[7] = 0')
     try:
         Solve('revolute', PARDISO, Settings=lambda s: setattr(s.linearSolver.pardiso, 'parameters', {64: 1}))
         Check(False, 'an invalid index of pardiso.parameters raises')

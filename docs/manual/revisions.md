@@ -745,6 +745,11 @@ The development versions after 1.14.6, which lead to 1.15.
   {ref}`Modes and model order reduction <sec-theory-cms>` and {ref}`Solid finite elements <sec-theory-solids>`, which
   were the pages `theoryModal`, `theorySolids` and `theoryFEM` of the chapter Theory and formulations; their
   section labels are kept, the addresses of the pages changed.
+- **`LinearSolverType.PardisoMKL` without the refinement of every solve** (#4003): PARDISO refines a solve of the
+  static and dynamic solvers (two steps) only after a factorization with perturbed pivots, not in every solve; a solve
+  takes a quarter to a half of the time, e.g. 20 steps of a Tet10 cantilever of 61,854 coordinates 7 instead of 26 s,
+  500 steps of a chain of 1000 rigid bodies 2.8 instead of 4.9 s; the results change by round-off.
+  `simulationSettings.linearSolver.pardiso.parameters = {7: 2}` refines every solve twice, as before.
 
 ### Errors that say more
 

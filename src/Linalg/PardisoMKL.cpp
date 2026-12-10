@@ -307,6 +307,10 @@ int PardisoSolver::Factorize(int nInit, const int* matrixColumnStarts, const int
 		//reliable on all Jacobians studied; METIS with the two-level factorization failed or crashed on the chain of 1000 bodies
 		iparm[1] = 0;	//ordering: minimum degree
 		iparm[23] = 0;	//one-level factorization
+		//iterative refinement only after perturbed pivots (set after each factorization below): pardisoinit sets 2, and MKL
+		//then refines every solve twice, which made a solve 2-4 times slower; with 0, MKL 2025 refines no solve, also
+		//not after perturbed pivots (#4003)
+		iparm[7] = 0;
 		for (const auto& item : parameters)
 		{
 			if (item.first < 0 || item.first >= 64) { PyError("simulationSettings.linearSolver.pardiso.parameters: the index must be in 0 ... 63, got " + std::to_string(item.first), PyErrorType::valueError); }
@@ -327,7 +331,9 @@ int PardisoSolver::Factorize(int nInit, const int* matrixColumnStarts, const int
 	//b and x of the size of the matrix also in the analysis and the factorization: PARDISO may write into them
 	rhsCopy.assign(n, 0.);
 	work.assign(n, 0.);
-	return Call(22, columnStarts.data(), rowIndices.data(), values.data(), rhsCopy.data(), work.data());
+	int error = Call(22, columnStarts.data(), rowIndices.data(), values.data(), rhsCopy.data(), work.data());
+	if (parameters.count(7) == 0) { iparm[7] = iparm[13] > 0 ? 2 : 0; } //two steps of refinement in the solves of a factorization with perturbed pivots (#4003)
+	return error;
 }
 
 int PardisoSolver::Solve(const double* rhs, double* solution, int numberOfRhs)

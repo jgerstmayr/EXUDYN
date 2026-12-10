@@ -107,10 +107,20 @@ revolute chain 4e3 / 2e7 / 2e11 for 10 / 100 / 1000 bodies, spring chain of 1000
   simulation stays with SparseLU until the solver is initialized again.
 - **Perturbed pivots** (#3538): the Newton Jacobians of a TET10 mesh with time steps where mass and stiffness are of
   similar size (solidFEMCantilever.py, 61347 coordinates, $h$ = 2 ms) get 1-2 perturbed pivots and a residual of 7e-5,
-  the matrices with smaller or larger steps none. MKL refines twice by default and stays at 7e-5; one step of the
+  the matrices with smaller or larger steps none. Two steps of MKL's refinement leave it at 7e-5; one step of the
   refinement above gives a factor of about 50 (1.4e-6, 2.7e-8, 5.3e-10), a matrix with 2 perturbed pivots stays at
   2.5e-5 and falls back. `iparm[7] = 10` refines every solve and reaches 1e-11 on the first, but not the second. The
   hand-over as compressed rows gives the same residuals (as below).
+- **The refinement of PARDISO, `iparm[7]`** (#4003): 2 after a factorization with perturbed pivots (`iparm[13] > 0`),
+  0 otherwise, set after each factorization unless `pardiso.parameters` gives it. `pardisoinit` sets 2, with which MKL
+  refines every solve twice, perturbed pivots or not; with 0, MKL 2025.1 refines no solve, also not after perturbed
+  pivots (`iparm[6]` = 0), against its documentation. Two steps cost two solves and a product with the matrix: a
+  solve took 2-4 times as long (8 threads; per solve 147 / 73 us on a revolute chain of 100 bodies, 1.4 / 0.57 ms on
+  one of 1000 bodies, 21 / 7.9 ms on the static Tet10 cantilever of 19,926 coordinates, 97-130 / 40-53 ms on the
+  dynamic one of 61,854, 130-145 / 32-36 ms with $h$ = 0.5 ms); the results changed by round-off (1e-13), the
+  Newton iterations not at all, as no Jacobian of these models had perturbed pivots. Where they appear - the revolute
+  chain without the scaling and matching, `iparm[10] = iparm[12] = 0`, 30 perturbed pivots - the two steps keep the
+  residual of the checks at 2e-5; without them it is 8e-3, and modified Newton needs a few more iterations.
 - **The defaults `iparm[1] = 0` (minimum degree) and `iparm[23] = 0` (one-level factorization)**, from a study of 18
   exported Jacobians (ODE models, index-3 and index-2 chains of 10-1000 bodies, pendulums, four-bar loops), each solved
   in its own process, tolerance 1e-8 (#3430):
@@ -130,10 +140,9 @@ revolute chain 4e3 / 2e7 / 2e11 for 10 / 100 / 1000 bodies, spring chain of 1000
   shift-invert eigensolves of `exudyn.FEM` - symmetric matrices of meshes, not Jacobians: type 2 (Cholesky) for
   `Kii`, $K + U U^T$ of the saddle-point solve and $K - \sigma M$ with $\sigma < 0$, the shift of the free mesh;
   type -2 (Bunch-Kaufman) for a shift between eigenvalues, which gives the inertia in `iparm[21]`, `iparm[22]`;
-  type 11 for unsymmetric matrices. On top of the defaults above: the ordering of METIS (`iparm[1] = 2`) and
-  `iparm[7] = 0`, iterative refinement only after perturbed pivots - `pardisoinit` sets 2, and MKL then refines every
-  solve twice also without perturbed pivots, three times the time of a single solve (0.045 instead of 0.015 s at 53k
-  coordinates; residual 3e-13 instead of 1e-12). `Solve` takes many right-hand sides in one call of phase 33. Python
+  type 11 for unsymmetric matrices. On top of the defaults above, which include the refinement only after perturbed
+  pivots (0.015 instead of 0.045 s per solve at 53k coordinates; residual 1e-12 instead of 3e-13): the ordering of
+  METIS (`iparm[1] = 2`). `Solve` takes many right-hand sides in one call of phase 33. Python
   passes the lower triangle in compressed columns, which are the rows of the upper triangle that PARDISO takes, so
   `iparm[11]` is 0 for the symmetric types; no residual check, as these matrices are factorized without perturbed
   pivots. The solvers of Exudyn keep type 11 and minimum degree. Tet10 block 2 x 1 x 1 clamped at one end
@@ -238,7 +247,8 @@ solver whose `parallel.numberOfThreads` is `n` and otherwise starts a task manag
 | every MKL call on its own thread | MKL 2025.0 corrupted the caller's registers on Windows (section 3) |
 | PARDISO on the union pattern | exact zeros come and go; a new analysis per pattern costs more than the zeros |
 | minimum degree, one-level factorization | the only setting reliable on all 18 Jacobians (#3430) |
-| METIS, the symmetric types and `iparm[7] = 0` in `SparseFactorization` | the matrices of meshes are symmetric and positive definite or shifted; METIS factorized the Tet10 meshes 2-4 times faster than minimum degree, the symmetric type 2 another 4 times; the solves without refinement 3 times faster (#3998) |
+| METIS and the symmetric types in `SparseFactorization` | the matrices of meshes are symmetric and positive definite or shifted; METIS factorized the Tet10 meshes 2-4 times faster than minimum degree, the symmetric type 2 another 4 times (#3998) |
+| PARDISO's refinement (`iparm[7]`) only after perturbed pivots | two steps in every solve made a solve 2-4 times slower and changed the results by round-off only (#3998, #4003) |
 | residual check with a fallback to SparseLU | a wrong solve must not reach Newton unnoticed |
 | `PardisoMKL` and `parallelSubstitution` experimental | they pay only for some models (sections 3, 4.2) |
 | substitution by rows on by default | faster for every model measured (#3441) |

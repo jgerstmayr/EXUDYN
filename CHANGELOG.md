@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 233 | 1.14.234 |
+| 1.14 | Parker | 234 | 1.14.235 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.235** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` PardisoMKL of the solvers refines every solve twice (#4003)
+  - description: pardisoinit sets iparm\[7\]=2, so the PardisoMKL solver of the Jacobians refines every back-substitution twice even without perturbed pivots, a single solve about three times slower (0.045 against 0.015 s at 53k coordinates); measure whether iparm\[7\]=0 with refinement only after perturbed pivots keeps the results of the suite and speeds up the solvers (sparseSolvers.md section 3).
+  - **notes:** LinearSolverType.PardisoMKL: PARDISO refines a solve only after a factorization with perturbed pivots instead of twice in every solve, so that a solve takes a quarter to a half of the time; the results change by round-off.
+  - date resolved: **2026-12-10 08:01**, date raised: 2026-12-10
 - **1.14.234** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.GetSolidSurfacePatches: featureAngle default pi/5 (#4005)
   - description: Follows \#3999. With pi/4 a cylinder of 8 facets (45 degrees between their normals) split by rounding into strips on one face and not on another. Maintainer 2026-12-10: pi/5 (36 degrees), so that 45-degree chamfers stay separate patches and a coarse rotor of 12 facets (30 degrees) is one round patch.
   - **notes:** FEMmodel.GetSolidSurfacePatches separates faces at edges sharper than 36 degrees by default, so that a cylinder of 12 facets is one patch and 45-degree chamfers are patches of their own.
