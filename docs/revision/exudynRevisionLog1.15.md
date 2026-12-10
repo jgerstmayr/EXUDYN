@@ -5444,6 +5444,95 @@ Findings: two pytests fail on Python 3.11 (#4038, RG1.9.9); in P311 three solid 
   1e-8; 0.48 s in the serial suite.
 - Open: a new stiffnessMatrix does not clear modeBasis or geometricStiffening, as before.
 
+<a id="rg4-79"></a>
+### RG4.79 — Views 1-3 take the scene size of view 0 at initialization, no clipping of large scenes before ZoomAll (2026-12-10, #4017)
+
+Done by a sub-agent in a worktree:
+- Found: `renderer.Start()` initializes the render states of all views (`maxSceneSize` = `openGL.advanced.initialMaxSceneSize`,
+  1 by default) and disables views 1-3; the compute-max-scene request of the start is processed only for the views
+  enabled at that update, i.e. view 0. A view enabled later by `renderer.EnableView` kept the scene size 1, and its
+  near/far planes (`distance -+ zMaxSceneFactor*maxSceneSize`) cut a large scene; only a pending ZoomAll request (with
+  `autoFitScene`) or a ZoomAll in the view computed its scene. The same holds without a window: a view enabled after
+  `ZoomAll()` of view 0 had the size 1, and the raytracer, which takes the frustum from the render state
+  (`ComputePerspectiveFrustum`), showed a 20 m checkerboard in perspective as a thin strip (15248 of 30000 pixels
+  differed from view 0 with the same zoom, center and rotation).
+- Done: `MainRenderer::EnableView` (src/Main/MainSystemContainer.cpp) gives a view that was not enabled the
+  `maxSceneSize` and `boundingBox` of view 0, and with an active renderer sets the compute-max-scene request, so that
+  the renderer computes the scene of every enabled view (in its rotation, with its hideMbs) at its next update. A view
+  enabled again keeps its own size. Description of `EnableView` in definitions/pybindRenderer.py.
+- Test: `testAnEnabledViewTakesTheSceneSizeOfView0` in python/testing/test_rendererState.py: 20 m scene, perspective
+  0.5, tilted view; view 1 enabled after ZoomAll of view 0 has its maxSceneSize (28.6) and boundingBox, and with the
+  zoom, center and rotation of view 0 (by SetState, without the scene size) the raytraced image of view 1 equals the
+  one of view 0 pixel by pixel (before: maxSceneSize 1.0, 15248 pixels differ). Images before/after in
+  C:/DATA/cpp/ClaudeTemp_nosync/wt_RG4.79_out (before_view1.png: the clipped strip; after_view1.png: the full scene).
+- Not verified (needs a window): the OpenGL path with an active renderer (the compute request processed by the
+  renderer thread). Manual check for the release: a scene of 20 m x 20 m, `autoFitScene=False`, `SC.renderer.Start()`,
+  `SC.renderer.EnableView(1)`; view 1 shows the whole scene without clipping, without pressing ZoomAll in it.
+
+<a id="rg6-45"></a>
+### RG6.45 — SetModelView before the first image without a window is kept (2026-12-10, #4022)
+
+Done by a sub-agent in a worktree:
+- Found: `MainRenderer::SetModelView` called `ZoomAll()` only if the render state was already validly initialized
+  (`!IsActive() && validInitialization`), and always for view 0. On a fresh SystemContainer the state is not valid, so
+  SetModelView set zoom, center and rotation in the provisional state, and the first
+  `RedrawAndGetImage(useRaytracer=True)` called `InitializeRenderState(true, true)`, which overwrote them with
+  `initialZoom`, `initialCenterPoint`, `initialModelRotation`.
+- Done: without an active renderer SetModelView initializes the render state at the first use
+  (`InitializeRenderState(true, true)`) before it sets the view, and after setting it computes the scene size of the
+  view given, in its new rotation, for the clipping planes (before: `ZoomAll()` of view 0, i.e. the wrong view for
+  viewID 1-3). It no longer calls ZoomAll: a first version with `ZoomAll(true, viewID)` broke
+  test_rosInterface.py (testCameraImage, testCameraInsideItsBody - white images), because ComputeZoomAll moves
+  `camera.cameraPosition` of a camera-centric perspective view; SetModelView now leaves the camera where it is - for
+  view 0 with a camera-centric perspective view this is a change: SetModelView without a renderer moved its camera in
+  front of the scene before. Description of `SetModelView` in definitions/pybindRenderer.py.
+- Test: `testTheModelViewBeforeTheFirstImageIsKept` in test_rendererState.py: SetModelView on a fresh container, the
+  first image and the state keep zoom 6 and center [4,3]; the image equals the one of the old workaround (an image
+  before SetModelView) pixel by pixel. Image after_setModelView.png in the out folder.
+- Changed test model: python/TestModels/graphics/raytracerBackFaceTest.py called `SetModelView(3., ...)` before its
+  first image and was calibrated on the view the bug left, zoom 1 (result 0.7 = fraction of back-face pixels in the
+  right half). With the fix, zoom 3 was kept and the result became 0.1 (spheres small in the middle). The model now
+  sets zoom 1., the view its reference was computed in; reference 0.7 unchanged (images bf_1.png, bf_3.png in the out
+  folder).
+- rendererNOGLFWexample.py: the ZoomAll of the workaround removed, the image identical. Findings: #4042 (zoom=0, RG6.45.1), #4043 (ShowImage modelRotation, RG6.45.2).
+
+<a id="rg16-16-7"></a>
+### RG16.16.7 — geometricStiffnessMatrices of ObjectFFRFreducedOrder, the analytic Jacobian, CreateFFRFReducedOrderObject(geometricStiffening=True) (2026-12-10, #4034)
+
+- Done by a sub-agent in a worktree: R4 of FEMredesign.md in C++ as decided (P6, P9, P15). `ObjectFFRFreducedOrder` has
+  the parameter `geometricStiffnessMatrices`, a numpy matrix of 6m x m: the blocks of omega1^2, omega2^2, omega3^2,
+  omega1 omega2, omega2 omega3, omega1 omega3 with omega the angular velocity of the frame in body coordinates;
+  `ComputeODE2LHS` adds sum_k p_k Kbar_k zeta to the modal rows (only with `computeFFRFterms`), the analytic Jacobian
+  sum_k p_k Kbar_k in the block of zeta and C dOmega/dtheta, C G_local in the blocks of the rotation parameters and
+  their velocities, C = [Kbar_k zeta]_k dp/domega, dOmega/dtheta = -G_local(theta_t) for Euler parameters and the
+  derivatives of G_local theta_t by the angles 1 and 2 for Tait-Bryan angles. Empty (the default): the code of the
+  object is unchanged (the branches test the row count). The consistency check refuses another size than 6m x m.
+- Python: `_GeometricStiffnessMatrices` (stiffening.py) stacks the six blocks of 'omegaSquared' of
+  `fem.geometricStiffening` and refuses missing matrices or those of another basis (`basisColumns`, P12);
+  `ObjectFFRFreducedOrderInterface` keeps `fem.geometricStiffening`, `AddObjectFFRFreducedOrder(...,
+  geometricStiffening=False)` and `mbs.CreateFFRFReducedOrderObject(..., geometricStiffening=False)` pass them. The
+  interface file (SaveToFile) does not store them; the FEMmodel file does.
+- ffrfGeometricStiffeningTest.py uses the object now and keeps the forceUserFunction as the comparison: spin-up beam
+  1.2e-13, rotating beam 3.4e-13, rotor 9.4e-13 (the last two through the eigenvalues of ComputeLinearizedMotion);
+  zero matrices give the eigenvalues of the linear body bit by bit; the stiffening part of the Newton Jacobian against
+  the numerical one 6.8e-7 (Tait-Bryan) and 3.6e-8 (Euler parameters), the frame turning about all three axes; the
+  refusals (matrices of a cleared basis, a wrong size). The result is unchanged (3.2008301563978367, 5e-16); the test
+  runs 3.6 s and is in SlowTests now.
+- Test 5 of R4, the basis independence: the rotor struck sideways at 1500 rad/s, frame none (Tait-Bryan, turning about
+  z) against the same span in the mean-axis frame (Euler parameters, free): the disk motion in the fixed frame differs
+  by 2.6 percent with the stiffening, 15 percent without it. Over a longer time (0.2 s, FFT, 5 Hz resolution) the
+  backward conical whirl is 275 Hz (none) and 280 Hz (mean-axis) with the stiffening, 235 and 255 Hz without.
+- Found: the C++ quadratic velocity vector of ObjectFFRFreducedOrder lacks the terms of dG/dt theta_t, which the item
+  description lists and the Python user functions (FFRF.py) have; they vanish for Euler parameters and for Tait-Bryan
+  angles turning about z only, so all tests passed. A stiff free rotor with Tait-Bryan angles and omega = (20, 0, 100):
+  the C++ object 0.25 m off the rigid body and the user-function path after 0.02 s, with Euler parameters 5e-8. The
+  test of the mean-axis frame uses Euler parameters for this reason. #4039, RG16.16.11.
+- Found: a free rotor with Euler parameters fails with spectralRadius 1 (#4040, RG16.16.12).
+- Not done (RG16.16.13, #4041): the comparison with the full ObjectSolidFEM (RG16.16.9); the three examples of Holzinger et al. (see the
+  report: they need data not in the repository).
+- Suite (parallel, venvP312): 571 and 133 pass; pytest passes after the parameter conversion record was re-recorded
+  (the new matrix parameter in the rows of ObjectFFRFreducedOrder); checkAll (the known solver.py order); commit bd85940e1.
+
 <a id="rg15-8-16"></a>
 ### RG15.8.16 — ObjectSolidFEM of several materials (2026-12-10, #4028)
 

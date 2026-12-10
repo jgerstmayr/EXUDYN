@@ -2,10 +2,14 @@
   "number": 4034,
   "title": "geometricStiffnessMatrices of ObjectFFRFreducedOrder",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "HIGH",
   "description": "The geometric stiffening of a reduced body in C++: the 6m x m blocks of the products omega_i omega_j as a parameter of ObjectFFRFreducedOrder, their analytic Jacobian, and CreateFFRFReducedOrderObject(geometricStiffening=True); an empty parameter reproduces the present object exactly; tested against the forceUserFunction prototype of ffrfGeometricStiffeningTest.py.",
   "dateRaised": "2026-12-10",
-  "deadline": "2027-06-08"
+  "deadline": "2027-06-08",
+  "dateResolved": "2026-12-11 00:17",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectFFRFreducedOrder has geometricStiffnessMatrices, the stress stiffening of the centrifugal prestress of the reduced body with its analytic Jacobian; CreateFFRFReducedOrderObject(geometricStiffening=True) takes the matrices of FEMmodel.ComputeGeometricStiffeningMatrices",
+  "resolvedInVersion": "1.14.260"
 }

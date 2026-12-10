@@ -1,0 +1,12 @@
+{
+  "number": 4040,
+  "title": "A free reduced rotor with Euler parameters fails with spectralRadius 1",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "priority": "LOW",
+  "effort": "LOW",
+  "description": "Found in RG16.16.7: the free rotor of ffrfGeometricStiffeningTest.py in the mean-axis frame with Euler parameters stops with 'reduction of step size reached minimum step size' with generalizedAlpha spectralRadius 1 (bearings, 10000 steps); 0.95 works. Not investigated.",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09"
+}

@@ -2,12 +2,16 @@
   "number": 4022,
   "title": "SetModelView before the first RedrawAndGetImage without a window is overwritten by the initialization of the render state",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "Found in RG15.7.25 (#4014): without a window, SC.renderer.SetModelView(zoom, rotation, center) before the first SC.renderer.RedrawAndGetImage has no effect, as the first redraw initializes the render state (ZoomAll); scripts call RedrawAndGetImage once before SetModelView as a workaround. The view set before the first image is kept, as with a window.",
   "dateRaised": "2026-12-10",
   "deadline": "2027-06-08",
-  "file": "src/Graphics/GlfwClient.cpp"
+  "dateResolved": "2026-12-11 00:17",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/GlfwClient.cpp",
+  "releaseNotes": "renderer.SetModelView before the first RedrawAndGetImage without a window is kept; no image or ZoomAll is needed before it",
+  "resolvedInVersion": "1.14.259"
 }

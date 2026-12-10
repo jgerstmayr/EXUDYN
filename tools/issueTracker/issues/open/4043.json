@@ -1,0 +1,12 @@
+{
+  "number": 4043,
+  "title": "interactive.ShowImage: modelRotation of a second image on an initialized container",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found in RG6.45 (not verified by a run): ShowImage passes modelRotation through openGL.advanced.initialModelRotation, which takes effect only at the first initialization of the render state; a second ShowImage with another rotation may keep the old one.",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09",
+  "file": "python/exudyn/interactive.py"
+}

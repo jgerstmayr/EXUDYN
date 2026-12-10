@@ -132,7 +132,6 @@ SC.visualizationSettings.raytracer.maxTransparencyDepth = 0
 if useGraphics:
     SC.renderer.Start()              #start graphics visualization
 
-SC.renderer.ZoomAll() #before first call to RedrawAndGetImage
 SC.renderer.SetModelView(zoom=0.85763,
                          rotationVector=[-1.570796,0,0],
                          centerPoint=[-0.1946863,0.7006764,0.6388125])

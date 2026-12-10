@@ -1,0 +1,11 @@
+{
+  "number": 4041,
+  "title": "Geometric stiffening of the reduced body: the examples of Holzinger et al. and the spin-up against the full mesh",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "MEDIUM",
+  "description": "Left from RG16.16.7: the three examples of Holzinger et al. (MSD 68, 2026) need their geometry, material and reference results, which are not in the repository; the spin-up beam of the reduced body with geometricStiffnessMatrices against the full ObjectSolidFEM with LoadDistributed FrameMotion (RG16.16.9) on the same mesh.",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09"
+}

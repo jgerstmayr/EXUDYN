@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.257.dev1
+- Exudyn version = 1.14.260.dev1
 - last change = 2026-12-11
-- Number of issues = 4039
-- Number of resolved issues = 4010 (257 in current version)
+- Number of issues = 4044
+- Number of resolved issues = 4013 (260 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,12 +12610,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Geometric stiffening of the reduced body: the examples of Holzinger et al. and the spin-up against the full mesh (#4041)
+  - description: Left from RG16.16.7: the three examples of Holzinger et al. (MSD 68, 2026) need their geometry, material and reference results, which are not in the repository; the spin-up beam of the reduced body with geometricStiffnessMatrices against the full ObjectSolidFEM with LoadDistributed FrameMotion (RG16.16.9) on the same mesh.
+  - date raised: 2026-12-11
 - `TESTING` `LOW EFF` `raised by: Claude-JG` Two pytests fail on Python 3.11: eval in a comprehension, the traceback of a cause (#4038)
   - description: Found in RG16.16.9 (venvP311): test\_graphicsRegression.py testTheMostUsedSettings calls eval('SC....') inside a dict comprehension, which before Python 3.12 has its own scope (NameError SC); test\_exceptions.py test\_theCauseKeepsTheTracebackIntoTheUserFunction finds the \_\_traceback\_\_ of the cause None under 3.11. The version matrix covers 3.11 to 3.15.
   - date raised: 2026-12-11
-- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` geometricStiffnessMatrices of ObjectFFRFreducedOrder (#4034)
-  - description: The geometric stiffening of a reduced body in C++: the 6m x m blocks of the products omega\_i omega\_j as a parameter of ObjectFFRFreducedOrder, their analytic Jacobian, and CreateFFRFReducedOrderObject(geometricStiffening=True); an empty parameter reproduces the present object exactly; tested against the forceUserFunction prototype of ffrfGeometricStiffeningTest.py.
-  - date raised: 2026-12-10
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` FEMredesign.md tier 4 revised: ECSW or DEIM combined with the SVK tensors, modal derivatives instead of the quadratic manifold (N6 dropped), the interface markers of nonlinear reduced bodies (#4020)
   - description: The maintainer's revision of tier 4 of docs/dev/design/FEMredesign.md: (1) instead of pure ECSW consider ECSW/DEIM combined with the SVK tensors; (2) the quadratic manifold N6 will not be done, modal derivatives instead; (3) check whether MarkerSuperElementInterface works with a nonlinear reduced body: in the linear FFRF the rotation of a cross-section is small, with large deformation its in-plane deformation must be considered.
   - date raised: 2026-12-10
@@ -12692,17 +12692,23 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` interactive.ShowImage: modelRotation of a second image on an initialized container (#4043)
+  - description: Found in RG6.45 (not verified by a run): ShowImage passes modelRotation through openGL.advanced.initialModelRotation, which takes effect only at the first initialization of the render state; a second ShowImage with another rotation may keep the old one.
+  - date raised: 2026-12-11
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` renderer.SetModelView with zoom=0 gives an empty raytraced image, although its description says 0 computes the zoom (#4042)
+  - description: Found in RG6.45: the description of SetModelView says zoom=0 (the default) computes the zoom automatically; the code sets zoom 0 and the raytracer returns an empty image.
+  - date raised: 2026-12-11
+- <span class="textred">`BUG`</span> <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` A free reduced rotor with Euler parameters fails with spectralRadius 1 (#4040)
+  - description: Found in RG16.16.7: the free rotor of ffrfGeometricStiffeningTest.py in the mean-axis frame with Euler parameters stops with 'reduction of step size reached minimum step size' with generalizedAlpha spectralRadius 1 (bearings, 10000 steps); 0.95 works. Not investigated.
+  - date raised: 2026-12-11
+- <span class="textred">`BUG`</span> <span class="textred">`HIGH`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectFFRFreducedOrder: the quadratic velocity vector lacks the dG/dt theta\_t terms of Tait-Bryan angles (#4039)
+  - description: Found in RG16.16.7: ComputeQuadraticVelocityVector of ObjectFFRFreducedOrder in C++ lacks the terms of dG/dt theta\_t, which the item description lists and the Python user functions of FEM/FFRF.py have; they vanish for Euler parameters and for Tait-Bryan angles turning about z only. A stiff free rotor with Tait-Bryan angles and omega = (20, 0, 100) is 0.25 m off the rigid body after 0.02 s (Euler parameters 5e-8). The analytic Jacobian (\#3212) differentiates the same function.
+  - date raised: 2026-12-11
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` visualizationSettings.bodies.deformationScaleFactor does not scale the drawing of ObjectSolidElement and ObjectSolidFEM (#4037)
   - description: Found in RG15.8.9: the deformation of the solid elements is drawn at scale 1 whatever bodies.deformationScaleFactor is; the factor acts on some markers and loads only. The drawn mesh should take the scaled displacements, as the other flexible bodies do.
   - date raised: 2026-12-10
 - <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Raytracer: dark pixels on a large plane seen at a skew angle from far away (#4026)
   - description: Found by the maintainer: a light grey plane of 100 m x 100 m in x/y, SC.renderer.SetModelView(zoom=19.61411, rotationVector=\[0.4824716,1.020225,-0.3655118\], centerPoint=\[21.63869,18.05521,0\]), zoomed out: many dark pixels on the plane. Suspected: the offset of the shadow and reflection rays from the surface is too small for the scene size or the float precision at the distance (self-shadowing); to be reproduced with a test of the plane, the image looked at.
-  - date raised: 2026-12-10
-- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` SetModelView before the first RedrawAndGetImage without a window is overwritten by the initialization of the render state (#4022)
-  - description: Found in RG15.7.25 (\#4014): without a window, SC.renderer.SetModelView(zoom, rotation, center) before the first SC.renderer.RedrawAndGetImage has no effect, as the first redraw initializes the render state (ZoomAll); scripts call RedrawAndGetImage once before SetModelView as a workaround. The view set before the first image is kept, as with a window.
-  - date raised: 2026-12-10
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Views 1-3 of the OpenGL renderer clip large scenes until ZoomAll: the scene size of view 0 is not given to the other views at initialization (#4017)
-  - description: In a scene of about 20 m x 20 m with the same view settings, view 1 shows clipping (near/far planes) until a ZoomAll is done in it; the maximum scene coordinates initialized for view 0 seem not to be transferred to the other views when they are initialized.
   - date raised: 2026-12-10
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ROS2MobileManipulator.py: the glfw render window crashes when the example runs (#4015)
   - description: Reported by the maintainer: running python/Examples/ROS2MobileManipulator.py, the glfw render window crashes. Find the cause (the render window may be opened for this case) and repair it.

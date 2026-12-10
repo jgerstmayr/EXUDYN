@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 256 | 1.14.257 |
+| 1.14 | Parker | 259 | 1.14.260 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.260** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` geometricStiffnessMatrices of ObjectFFRFreducedOrder (#4034)
+  - description: The geometric stiffening of a reduced body in C++: the 6m x m blocks of the products omega\_i omega\_j as a parameter of ObjectFFRFreducedOrder, their analytic Jacobian, and CreateFFRFReducedOrderObject(geometricStiffening=True); an empty parameter reproduces the present object exactly; tested against the forceUserFunction prototype of ffrfGeometricStiffeningTest.py.
+  - **notes:** ObjectFFRFreducedOrder has geometricStiffnessMatrices, the stress stiffening of the centrifugal prestress of the reduced body with its analytic Jacobian; CreateFFRFReducedOrderObject(geometricStiffening=True) takes the matrices of FEMmodel.ComputeGeometricStiffeningMatrices
+  - date resolved: **2026-12-11 00:17**, date raised: 2026-12-10
+- **1.14.259** <span class="textred">`BUG`</span> `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` SetModelView before the first RedrawAndGetImage without a window is overwritten by the initialization of the render state (#4022)
+  - description: Found in RG15.7.25 (\#4014): without a window, SC.renderer.SetModelView(zoom, rotation, center) before the first SC.renderer.RedrawAndGetImage has no effect, as the first redraw initializes the render state (ZoomAll); scripts call RedrawAndGetImage once before SetModelView as a workaround. The view set before the first image is kept, as with a window.
+  - **notes:** renderer.SetModelView before the first RedrawAndGetImage without a window is kept; no image or ZoomAll is needed before it
+  - date resolved: **2026-12-11 00:17**, date raised: 2026-12-10
+- **1.14.258** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Views 1-3 of the OpenGL renderer clip large scenes until ZoomAll: the scene size of view 0 is not given to the other views at initialization (#4017)
+  - description: In a scene of about 20 m x 20 m with the same view settings, view 1 shows clipping (near/far planes) until a ZoomAll is done in it; the maximum scene coordinates initialized for view 0 seem not to be transferred to the other views when they are initialized.
+  - **notes:** A view enabled by renderer.EnableView takes the scene size of view 0 and the renderer computes its own at the next update, so that views 1-3 no longer clip a large scene before a ZoomAll
+  - date resolved: **2026-12-11 00:17**, date raised: 2026-12-10
 - **1.14.257** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeMassAndStiffnessMatrices with a prestressed state (#4036)
   - description: ComputeMassAndStiffnessMatrices(prestressState=...): the tangent stiffness at a prestressed static state from the temporary solid system; tested against the system Jacobian at a static state and the frequencies of a prestressed plate.
   - **notes:** FEMmodel.ComputeMassAndStiffnessMatrices(prestressState=...) computes the tangent stiffness at a deformed state given by the displacements of the mesh nodes, e.g. of a static solve, with the geometric stiffness of its stress, for all element types; the eigenmodes and reduced bodies then see the prestress

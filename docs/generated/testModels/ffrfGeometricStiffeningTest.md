@@ -280,7 +280,7 @@ def StruckRotor(frame, stiffening, speed=1500., endTime=0.02, numberOfSteps=1000
     """the lateral position of the disk over time after a half-sine force pulse of 1 ms"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    #Euler parameters for the frame that tilts: with Tait-Bryan angles the object lacks the terms of dG/dt theta_t
+    #Euler parameters for the frame that tilts: with Tait-Bryan angles the object lacks the terms of dG/dt theta_t (#4039)
     nodeType = exu.NodeType.RotationRxyz if frame == 'none' else exu.NodeType.RotationEulerParameters
     body = mbs.CreateFFRFReducedOrderObject(name=None, femInterface=rotor, rigidBodyNodeType=nodeType, initialAngularVelocity=[0, 0, speed],
                                             geometricStiffening=(stiffening == 'object'))['FFRFReducedOrderObjectDict']
