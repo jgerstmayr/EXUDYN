@@ -831,7 +831,8 @@ class _NGsolveMixin:
                                                         massMatrix=Mcsr, 
                                                         forceUserFunction=UFforce,
                                                         jacobianUserFunction=UFjacobian,
-                                                        visualization=eii.VObjectGenericODE2(triangleMesh = fem.GetSurfaceFaceNodes(), color=color)
+                                                        visualization=eii.VObjectGenericODE2(triangleMesh = fem.GetSurfaceFaceNodes(), color=color,
+                                                                                             faceColors=fem.GetSurfaceFaceColors())
                                                         ))
 
         return [oGenericODE2, allNodeList]

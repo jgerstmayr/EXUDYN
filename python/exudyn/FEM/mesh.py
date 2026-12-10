@@ -15,6 +15,10 @@ import exudyn.cMath as cMath
 from exudyn.graphicsDataUtilities import ComputeTriangleArea
 import numpy as np
 
+#the colors of the materials of a mesh without a color of their own (GetSurfaceFaceColors), in the order of the materials
+_materialColors = [(0.9, 0.4, 0.4, 1.), (0.4, 0.75, 0.4, 1.), (0.4, 0.5, 0.9, 1.), (0.9, 0.75, 0.3, 1.),
+                   (0.35, 0.8, 0.85, 1.), (0.75, 0.45, 0.85, 1.), (0.6, 0.6, 0.6, 1.)]
+
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
     ]
@@ -476,6 +480,47 @@ class _MeshMixin:
         nColumns = max([rows.shape[1] for rows in faces], default=3)
         return np.vstack([np.pad(rows, ((0, 0), (0, nColumns - rows.shape[1])), constant_values=-1) for rows in faces]
                          + [np.zeros((0, nColumns), dtype=int)])
+
+    def GetSurfaceFaceColors(self, defaultColor=(0.7, 0.7, 0.7, 1.)):
+        """the colors of the faces of GetSurfaceFaceNodes by the material of the element of each face, as the
+        faceColors of ObjectFFRFreducedOrder, ObjectFFRF, ObjectGenericODE2 and ObjectSolidFEM take them: the color
+        stored with the material by SetMaterial, or else a color of a fixed list by the position of the material in
+        metaData['materials']; the bodies of the mesh (CreateFFRFReducedOrderObject, ObjectFFRFreducedOrderInterface,
+        ObjectFFRFinterface, CreateLinearFEMObjectGenericODE2) draw them
+
+        Args:
+            defaultColor: the color of the faces of elements without a material
+
+        Returns:
+            a numpy array with one RGBA row per row of GetSurfaceFaceNodes; no rows if the mesh has no material, or one
+            for the whole mesh without a color, so that the faces take the color of the body
+        """
+        faces = self.GetSurfaceFaceNodes()
+        stored = self.metaData.get('materials', [])
+        if len(stored) == 0 or (len(stored) == 1 and stored[0]['elementSet'] == '' and 'color' not in stored[0]):
+            return np.zeros((0, 4))
+        byType = self.GetSolidElementsByType()
+        elementColors = np.tile(np.asarray(defaultColor, dtype=float), (sum(len(numbers) for (numbers, elements) in byType.values()), 1))
+        for (k, entry) in sorted(enumerate(stored), key=lambda item: item[1]['elementSet'] != ''): #the whole mesh first
+            color = entry['color'] if 'color' in entry else _materialColors[k % len(_materialColors)]
+            elements = slice(None) if entry['elementSet'] == '' else self.GetElementSet(entry['elementSet'])
+            elementColors[elements] = color
+        (numbers, localFaces, corners) = self._SolidSurface(None)
+        elementOfFace = {tuple(sorted(row[row >= 0])): number for (number, row) in zip(numbers, corners)}
+        nCorners = np.where(np.sum(faces >= 0, axis=1) % 3 == 0, 3, 4) #3 or 6 nodes: a triangle; 4 or 8: a quadrilateral
+        return np.array([elementColors[elementOfFace[tuple(sorted(row[:n]))]] for (row, n) in zip(faces, nCorners)]).reshape(-1, 4)
+
+    def _MaterialColor(self, elementSet, defaultColor):
+        """the color of the material of elementSet (or of the whole mesh) as GetSurfaceFaceColors gives it, for the
+        objects of one material of CreateSolidFEM; defaultColor if the mesh has no material, or one without a color"""
+        stored = self.metaData.get('materials', [])
+        setName = self._ElementSetName(elementSet, 'CreateSolidFEM')
+        for name in ([] if setName is None else [setName]) + ['']:
+            for (k, entry) in enumerate(stored):
+                if entry['elementSet'] == name:
+                    return entry['color'] if 'color' in entry else (_materialColors[k % len(_materialColors)]
+                                                                    if len(stored) > 1 else defaultColor)
+        return defaultColor
 
     def VolumeToSurfaceElements(self, verbose=False):
         """generate surface elements from volume elements

@@ -123,13 +123,20 @@ void VisualizationObjectSuperElement::UpdateGraphics(const VisualizationSettings
 		Vector& contourValue = vSystem->tempVector; //memory allocation only in case of contour plot, but only once for whole mesh
 		std::array<Vector3D, 8> nodes;
 		std::array<Float4, 8> colors;
+		const Matrix& faceColors = GetFaceColors(); //one RGBA row per face, or empty (checked before)
+		const bool hasFaceColors = faceColors.NumberOfRows() == GetTriangleMesh().NumberOfRows();
 
 		for (Index i = 0; i < GetTriangleMesh().NumberOfRows(); i++)
 		{
 			Index nFaceNodes = 0;
+			Float4 faceColor = currentColor;
+			if (hasFaceColors)
+			{
+				for (Index k = 0; k < 4; k++) { faceColor[k] = (float)faceColors(i, k); }
+			}
 			for (Index j = 0; j < nColumns && GetTriangleMesh()(i, j) >= 0; j++)
 			{
-				colors[j] = currentColor; //set back to default if some values are invalid
+				colors[j] = faceColor; //set back to default if some values are invalid
 				Index meshNodeIndex = (Index)GetTriangleMesh()(i, j);
 				nodes[j] = cObject->GetMeshNodePositionVisualization(meshNodeIndex, scaleFactor);
 

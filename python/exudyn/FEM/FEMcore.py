@@ -405,16 +405,21 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
             raise ValueError('FEMmodel.' + caller + ': no element set with index ' + str(elementSet))
         return self.elementSets[int(elementSet)]['Name']
 
-    def SetMaterial(self, material, elementSet=None):
+    def SetMaterial(self, material, elementSet=None, color=None):
         """store the material of the mesh or of one element set in metaData['materials'], saved with the file; used
-        by ComputeMassAndStiffnessMatrices and CreateSolidFEM when they are given no material. The material of the
-        whole mesh replaces those of the element sets, and the material of an element set that of the whole mesh
+        by ComputeMassAndStiffnessMatrices and CreateSolidFEM when they are given no material, and its color by the
+        bodies of the mesh (GetSurfaceFaceColors). The material of the whole mesh replaces those of the element sets,
+        and the material of an element set that of the whole mesh
 
         Args:
             material: a material item, e.g. MaterialSolidBasic(...), or its dict; a material with Python user
                 functions is kept, but not saved
             elementSet: None for the whole mesh, or the name or the index of an element set
+            color: None, or the RGBA color of the material in the bodies of the mesh; without it a mesh of several
+                materials shows each in a color of a fixed list, by the position of the material in metaData['materials']
         """
+        if color is not None and (np.shape(color) != (4,) or not np.all(np.isfinite(np.asarray(color, dtype=float)))):
+            raise ValueError('FEMmodel.SetMaterial: color must be a list of 4 values RGBA')
         if not isinstance(material, dict):
             try:
                 material = dict(material)
@@ -429,7 +434,10 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
             stored = []
         else:
             stored = [entry for entry in stored if entry['elementSet'] not in ['', setName]]
-        stored.append({'elementSet': '' if setName is None else setName, 'material': material})
+        entry = {'elementSet': '' if setName is None else setName, 'material': material}
+        if color is not None:
+            entry['color'] = [float(value) for value in color]
+        stored.append(entry)
         self.metaData['materials'] = stored
 
     def GetMaterial(self, elementSet=None):
@@ -619,7 +627,7 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
                                                         stiffnessMatrix=Kcsr,
                                                         #forceVector=np.zeros(nRows), 
                                                         #forceUserFunction=UFforce,
-                                                        visualization=eii.VObjectGenericODE2(triangleMesh = self.GetSurfaceFaceNodes(), 
+                                                        visualization=eii.VObjectGenericODE2(triangleMesh = self.GetSurfaceFaceNodes(), faceColors=self.GetSurfaceFaceColors(),
                                                                                          color=color)
                                                         ))
         return [oGenericODE2, allNodeList]

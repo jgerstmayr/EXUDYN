@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.242.dev1
+- Exudyn version = 1.14.243.dev1
 - last change = 2026-12-10
 - Number of issues = 4030
-- Number of resolved issues = 3995 (242 in current version)
+- Number of resolved issues = 3996 (243 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12615,9 +12615,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-10
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` ObjectSolidFEM of several materials: materialNumbers and a material index per element, the nodal outputs averaged per material domain (#4028)
   - description: ObjectSolidFEM takes one materialNumber, so a mesh of several materials becomes several objects on shared nodes, and a marker, a surface load, a sensor or a mesh output across two materials cannot be one item. Replace materialNumber by materialNumbers (a list) and an optional elementMaterials (an index per element, empty: all elements use the first material), while the object is new and needs no deprecation. The nodal stresses and strains are averaged per material domain, as stresses jump across a material interface; history sizes, thermal data and the precomputed linear matrices per material. CreateSolidFEM then builds one object per mesh (per element type), and the reduced path (SolidMeshNodalOutputs with elementMaterials) stays consistent with it. Agreed by the maintainer 2026-12-10.
-  - date raised: 2026-12-10
-- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` A color per material of a mesh: SetMaterial stores it, CreateSolidFEM and the reduced bodies draw each face in the color of the material of its element (#4027)
-  - description: Maintainer 2026-12-10: the materials of a mesh cannot be seen in the renderer. FEMmodel.SetMaterial(..., color=None) stores a color with the material of the element set (default: a color of a fixed list by the index of the material); CreateSolidFEM gives each object the color of its material; ObjectFFRFreducedOrderInterface, ObjectFFRFinterface and CreateLinearFEMObjectGenericODE2 draw the faces of each set in its color (a color per face of the triangle mesh, or one object of graphics per material); a contour of the material index is not needed then.
   - date raised: 2026-12-10
 - `CHANGE` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Three scripts in TestModels that are no test models: doublePendulum2DControl.py, objectFFRFreducedOrderShowModes.py, interfaceTest.py (#4024)
   - description: Found in the survey of RG2.16 (\#4019), listed in DeliberatelyNotRun of runTestSuiteRefSol.py: doublePendulum2DControl.py starts the renderer unconditionally (an interactive demo of the Jacobian of controlled loads), objectFFRFreducedOrderShowModes.py is an AnimateModes viewer, interfaceTest.py an API speed script without a value. Moved to Examples/ (the two demos, headless when run by runTestExamples) and PerformanceModels/ (interfaceTest), or made test models; decided with the move of RG2.16.

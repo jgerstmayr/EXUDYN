@@ -93,7 +93,11 @@ or a support of the reduced body, see {ref}`sec-theory-cms-interfaces`.
 
 `SetMaterial(material, elementSet)` stores a material item - usually [](#sec-item-materialsolidbasic) - for the mesh
 or for an element set; the matrices, the stress modes and `CreateSolidFEM` take the stored materials when they are
-given none. The imports of Abaqus, Ansys and NGsolve store the materials they read.
+given none. The imports of Abaqus, Ansys and NGsolve store the materials they read. The bodies of a mesh of several
+materials show each material in a color: `SetMaterial(..., color=[r, g, b, a])`, or a color of a fixed list by the
+order of the materials; `GetSurfaceFaceColors` gives the color of each face of `GetSurfaceFaceNodes`, the `faceColors`
+of the reduced, the full linear and the FFRF bodies, and `CreateSolidFEM` gives the object of an element set the color
+of its material. A contour plot replaces the colors.
 
 ### Checking, scaling, merging and tying
 

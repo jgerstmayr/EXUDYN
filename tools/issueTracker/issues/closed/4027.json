@@ -2,12 +2,16 @@
   "number": 4027,
   "title": "A color per material of a mesh: SetMaterial stores it, CreateSolidFEM and the reduced bodies draw each face in the color of the material of its element",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "priority": "NORMAL",
   "effort": "MEDIUM",
   "description": "Maintainer 2026-12-10: the materials of a mesh cannot be seen in the renderer. FEMmodel.SetMaterial(..., color=None) stores a color with the material of the element set (default: a color of a fixed list by the index of the material); CreateSolidFEM gives each object the color of its material; ObjectFFRFreducedOrderInterface, ObjectFFRFinterface and CreateLinearFEMObjectGenericODE2 draw the faces of each set in its color (a color per face of the triangle mesh, or one object of graphics per material); a contour of the material index is not needed then.",
   "dateRaised": "2026-12-10",
   "deadline": "2027-06-08",
-  "file": "python/exudyn/FEM/CMS.py"
+  "dateResolved": "2026-12-10 17:51",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/CMS.py",
+  "releaseNotes": "FEMmodel.SetMaterial takes a color; the bodies of a mesh of several materials draw each face in the color of its material: the new visualization parameter faceColors of ObjectGenericODE2, ObjectFFRF, ObjectFFRFreducedOrder and ObjectSolidFEM, from FEMmodel.GetSurfaceFaceColors; CreateSolidFEM without color takes the color of the material of its element set.",
+  "resolvedInVersion": "1.14.243"
 }

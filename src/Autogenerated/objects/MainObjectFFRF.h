@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes, Zwölfer Andreas
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  07:56:58 (last modified)
+* @date         2026-12-10  17:38:36 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -130,6 +130,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationObjectFFRF->GetShow(), "ObjectFFRF.Vshow"); }
         if (EPyUtils::DictItemExists(d, "Vcolor")) { EPyUtils::FromPython(d["Vcolor"], visualizationObjectFFRF->GetColor(), "ObjectFFRF.Vcolor"); }
         if (EPyUtils::DictItemExists(d, "VtriangleMesh")) { EPyUtils::FromPython(d["VtriangleMesh"], visualizationObjectFFRF->GetTriangleMesh()); }
+        if (EPyUtils::DictItemExists(d, "VfaceColors")) { EPyUtils::FromPython(d["VfaceColors"], visualizationObjectFFRF->GetFaceColors()); }
         if (EPyUtils::DictItemExists(d, "VshowNodes")) { EPyUtils::FromPython(d["VshowNodes"], visualizationObjectFFRF->GetShowNodes(), "ObjectFFRF.VshowNodes"); }
         GetCObject()->ParametersHaveChanged();
     }
@@ -165,6 +166,7 @@ public: // AUTO:
         d["Vshow"] = (bool)visualizationObjectFFRF->GetShow();
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectFFRF->GetColor());
         d["VtriangleMesh"] = EPyUtils::ToPython(visualizationObjectFFRF->GetTriangleMesh());
+        d["VfaceColors"] = EPyUtils::ToPython(visualizationObjectFFRF->GetFaceColors());
         d["VshowNodes"] = (bool)visualizationObjectFFRF->GetShowNodes();
         return d;
     }
@@ -172,15 +174,15 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"PHItTM", 16}, {"Vcolor", 24}, {"Vshow", 23}, {"VshowNodes", 26}, {"VtriangleMesh", 25},
-            {"centerOfMass", 15}, {"computeFFRFterms", 8}, {"coordinateIndexPerNode", 11},
+            {"PHItTM", 16}, {"Vcolor", 24}, {"VfaceColors", 26}, {"Vshow", 23}, {"VshowNodes", 27},
+            {"VtriangleMesh", 25}, {"centerOfMass", 15}, {"computeFFRFterms", 8}, {"coordinateIndexPerNode", 11},
             {"dampingMatrixFF", 4}, {"forceUserFunction", 6}, {"forceVector", 5}, {"inertia", 14}, {"mass", 13},
             {"massMatrixFF", 2}, {"massMatrixUserFunction", 7}, {"name", 0}, {"nodeNumbers", 1},
             {"numericalJacobian", 10}, {"objectIsInitialized", 12}, {"referencePositions", 17},
             {"sparseMassMatrix", 9}, {"stiffnessMatrixFF", 3}, {"tempCoordinates", 19},
             {"tempCoordinates_t", 20}, {"tempRefPosSkew", 21}, {"tempVector", 18}, {"tempVelSkew", 22},
         };
-        static const ParameterIDTable table = {30, "ObjectFFRF", 27, 23, 27, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {30, "ObjectFFRF", 28, 23, 28, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -215,7 +217,8 @@ public: // AUTO:
         case 23: return py::cast((bool)visualizationObjectFFRF->GetShow()); //Vshow
         case 24: return py::cast(EPyUtils::ToPythonMember(visualizationObjectFFRF->GetColor())); //Vcolor
         case 25: return EPyUtils::ToPython(visualizationObjectFFRF->GetTriangleMesh()); //VtriangleMesh
-        case 26: return py::cast((bool)visualizationObjectFFRF->GetShowNodes()); //VshowNodes
+        case 26: return EPyUtils::ToPython(visualizationObjectFFRF->GetFaceColors()); //VfaceColors
+        case 27: return py::cast((bool)visualizationObjectFFRF->GetShowNodes()); //VshowNodes
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -241,7 +244,8 @@ public: // AUTO:
         case 23: EPyUtils::FromPython(value, visualizationObjectFFRF->GetShow(), "ObjectFFRF.Vshow"); break; //Vshow
         case 24: EPyUtils::FromPython(value, visualizationObjectFFRF->GetColor(), "ObjectFFRF.Vcolor"); break; //Vcolor
         case 25: EPyUtils::FromPython(value, visualizationObjectFFRF->GetTriangleMesh()); break; //VtriangleMesh
-        case 26: EPyUtils::FromPython(value, visualizationObjectFFRF->GetShowNodes(), "ObjectFFRF.VshowNodes"); break; //VshowNodes
+        case 26: EPyUtils::FromPython(value, visualizationObjectFFRF->GetFaceColors()); break; //VfaceColors
+        case 27: EPyUtils::FromPython(value, visualizationObjectFFRF->GetShowNodes(), "ObjectFFRF.VshowNodes"); break; //VshowNodes
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
         GetCObject()->ParametersHaveChanged();

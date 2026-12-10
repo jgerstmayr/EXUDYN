@@ -147,6 +147,7 @@ class ObjectFFRFreducedOrderInterface:
             self.modeBasis = femInterface.modeBasis['matrix']
             nodeArray = femInterface.GetNodePositionsAsArray()
             self.trigList = femInterface.GetSurfaceFaceNodes().tolist() #the faces drawn, curved where the mesh is quadratic
+            self.faceColors = femInterface.GetSurfaceFaceColors() #a color per material, or no rows
             self.postProcessingModes = femInterface.postProcessingModes
     
             # stiffnessMatrixCSR = CSRtoScipySparseCSR(femInterface.GetStiffnessMatrix(sparse=True))
@@ -210,6 +211,7 @@ class ObjectFFRFreducedOrderInterface:
         data = {
                 'modeBasis': self.modeBasis,
                 'trigList': np.array(self.trigList),
+                'faceColors': np.array(getattr(self, 'faceColors', np.zeros((0, 4)))),
                 'postProcessingModes': self.postProcessingModes,
                 'massMatrixReduced': self.massMatrixReduced,
                 'stiffnessMatrixReduced': self.stiffnessMatrixReduced,
@@ -244,6 +246,7 @@ class ObjectFFRFreducedOrderInterface:
         if fileVersion == 1:
             self.modeBasis = data['modeBasis']
             self.trigList = data['trigList']
+            self.faceColors = np.array(data['faceColors']) if 'faceColors' in data else np.zeros((0, 4)) #files before 1.15
             self.postProcessingModes = data['postProcessingModes']
             self.massMatrixReduced = data['massMatrixReduced']
             self.stiffnessMatrixReduced = data['stiffnessMatrixReduced']
@@ -516,6 +519,7 @@ class ObjectFFRFreducedOrderInterface:
                                                                           outputVariableTypeModeBasis = outputVariableTypeModeBasis,
                                                                           computeFFRFterms=True,
                                                                           visualization=eii.VObjectFFRF(triangleMesh = self.trigList,
+                                                                                                        faceColors=getattr(self, 'faceColors', np.zeros((0, 4))),
                                                                                                         color=color,
                                                                                                         showNodes = True)))
 
@@ -1337,9 +1341,11 @@ class _CMSMixin:
             regions = list(material.items()) #{elementSet: material}
         else:
             regions = [(None, material)]
+        colors = {entry['elementSet']: entry['color'] for entry in self.metaData.get('materials', []) if 'color' in entry}
         self.metaData['materials'] = []
-        for (elementSet, regionMaterial) in regions:
-            self.SetMaterial(regionMaterial, elementSet)
+        for (elementSet, regionMaterial) in regions: #the colors of SetMaterial kept
+            setName = self._ElementSetName(elementSet, 'ComputeMassAndStiffnessMatrices')
+            self.SetMaterial(regionMaterial, elementSet, color=colors.get('' if setName is None else setName))
         SC = exu.SystemContainer()
         mbs = SC.AddSystem()
         nodeNumbers = None

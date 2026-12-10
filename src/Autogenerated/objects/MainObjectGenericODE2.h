@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  07:56:58 (last modified)
+* @date         2026-12-10  17:38:36 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -127,6 +127,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationObjectGenericODE2->GetShow(), "ObjectGenericODE2.Vshow"); }
         if (EPyUtils::DictItemExists(d, "Vcolor")) { EPyUtils::FromPython(d["Vcolor"], visualizationObjectGenericODE2->GetColor(), "ObjectGenericODE2.Vcolor"); }
         if (EPyUtils::DictItemExists(d, "VtriangleMesh")) { EPyUtils::FromPython(d["VtriangleMesh"], visualizationObjectGenericODE2->GetTriangleMesh()); }
+        if (EPyUtils::DictItemExists(d, "VfaceColors")) { EPyUtils::FromPython(d["VfaceColors"], visualizationObjectGenericODE2->GetFaceColors()); }
         if (EPyUtils::DictItemExists(d, "VshowNodes")) { EPyUtils::FromPython(d["VshowNodes"], visualizationObjectGenericODE2->GetShowNodes(), "ObjectGenericODE2.VshowNodes"); }
         if (EPyUtils::DictItemExists(d, "VgraphicsDataUserFunction")) { visualizationObjectGenericODE2->GetGraphicsDataUserFunction() = d["VgraphicsDataUserFunction"]; }
         GetCObject()->ParametersHaveChanged();
@@ -153,6 +154,7 @@ public: // AUTO:
         d["Vshow"] = (bool)visualizationObjectGenericODE2->GetShow();
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectGenericODE2->GetColor());
         d["VtriangleMesh"] = EPyUtils::ToPython(visualizationObjectGenericODE2->GetTriangleMesh());
+        d["VfaceColors"] = EPyUtils::ToPython(visualizationObjectGenericODE2->GetFaceColors());
         d["VshowNodes"] = (bool)visualizationObjectGenericODE2->GetShowNodes();
         d["VgraphicsDataUserFunction"] = (py::object)visualizationObjectGenericODE2->GetGraphicsDataUserFunction();
         return d;
@@ -161,13 +163,13 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"Vcolor", 14}, {"VgraphicsDataUserFunction", 17}, {"Vshow", 13}, {"VshowNodes", 16},
-            {"VtriangleMesh", 15}, {"coordinateIndexPerNode", 9}, {"dampingMatrix", 4}, {"forceUserFunction", 6},
-            {"forceVector", 5}, {"jacobianUserFunction", 8}, {"massMatrix", 2}, {"massMatrixUserFunction", 7},
-            {"name", 0}, {"nodeNumbers", 1}, {"stiffnessMatrix", 3}, {"tempCoordinates", 10},
-            {"tempCoordinates_t", 11}, {"tempCoordinates_tt", 12},
+            {"Vcolor", 14}, {"VfaceColors", 16}, {"VgraphicsDataUserFunction", 18}, {"Vshow", 13},
+            {"VshowNodes", 17}, {"VtriangleMesh", 15}, {"coordinateIndexPerNode", 9}, {"dampingMatrix", 4},
+            {"forceUserFunction", 6}, {"forceVector", 5}, {"jacobianUserFunction", 8}, {"massMatrix", 2},
+            {"massMatrixUserFunction", 7}, {"name", 0}, {"nodeNumbers", 1}, {"stiffnessMatrix", 3},
+            {"tempCoordinates", 10}, {"tempCoordinates_t", 11}, {"tempCoordinates_tt", 12},
         };
-        static const ParameterIDTable table = {25, "ObjectGenericODE2", 18, 13, 18, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {25, "ObjectGenericODE2", 19, 13, 19, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -192,8 +194,9 @@ public: // AUTO:
         case 13: return py::cast((bool)visualizationObjectGenericODE2->GetShow()); //Vshow
         case 14: return py::cast(EPyUtils::ToPythonMember(visualizationObjectGenericODE2->GetColor())); //Vcolor
         case 15: return EPyUtils::ToPython(visualizationObjectGenericODE2->GetTriangleMesh()); //VtriangleMesh
-        case 16: return py::cast((bool)visualizationObjectGenericODE2->GetShowNodes()); //VshowNodes
-        case 17: return visualizationObjectGenericODE2->GetGraphicsDataUserFunction().GetPythonDictionary(); //VgraphicsDataUserFunction
+        case 16: return EPyUtils::ToPython(visualizationObjectGenericODE2->GetFaceColors()); //VfaceColors
+        case 17: return py::cast((bool)visualizationObjectGenericODE2->GetShowNodes()); //VshowNodes
+        case 18: return visualizationObjectGenericODE2->GetGraphicsDataUserFunction().GetPythonDictionary(); //VgraphicsDataUserFunction
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -216,8 +219,9 @@ public: // AUTO:
         case 13: EPyUtils::FromPython(value, visualizationObjectGenericODE2->GetShow(), "ObjectGenericODE2.Vshow"); break; //Vshow
         case 14: EPyUtils::FromPython(value, visualizationObjectGenericODE2->GetColor(), "ObjectGenericODE2.Vcolor"); break; //Vcolor
         case 15: EPyUtils::FromPython(value, visualizationObjectGenericODE2->GetTriangleMesh()); break; //VtriangleMesh
-        case 16: EPyUtils::FromPython(value, visualizationObjectGenericODE2->GetShowNodes(), "ObjectGenericODE2.VshowNodes"); break; //VshowNodes
-        case 17: visualizationObjectGenericODE2->GetGraphicsDataUserFunction() = value; break; //VgraphicsDataUserFunction
+        case 16: EPyUtils::FromPython(value, visualizationObjectGenericODE2->GetFaceColors()); break; //VfaceColors
+        case 17: EPyUtils::FromPython(value, visualizationObjectGenericODE2->GetShowNodes(), "ObjectGenericODE2.VshowNodes"); break; //VshowNodes
+        case 18: visualizationObjectGenericODE2->GetGraphicsDataUserFunction() = value; break; //VgraphicsDataUserFunction
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
         GetCObject()->ParametersHaveChanged();

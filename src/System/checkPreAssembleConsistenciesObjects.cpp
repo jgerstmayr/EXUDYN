@@ -111,10 +111,17 @@
 
 //! the triangleMesh of the objects with a mesh: one face per row, 3, 4, 6 or 8 mesh node numbers below nMeshNodes, a row
 //! of fewer nodes than columns ending with -1 (#4014)
-static bool CheckTriangleMesh(const MatrixI& mesh, Index nMeshNodes, const char* objectName, STDstring& errorString)
+static bool CheckTriangleMesh(const MatrixI& mesh, const Matrix& faceColors, Index nMeshNodes, const char* objectName, STDstring& errorString)
 {
-	if (mesh.NumberOfRows() == 0) { return true; }
 	const STDstring name(objectName);
+	if (faceColors.NumberOfRows() != 0 && (faceColors.NumberOfRows() != mesh.NumberOfRows() || faceColors.NumberOfColumns() != 4))
+	{
+		errorString = name + ": faceColors must be empty or have one row of 4 values (RGBA) per row of triangleMesh, "
+			+ EXUstd::ToString(mesh.NumberOfRows()) + " rows; but it has " + EXUstd::ToString(faceColors.NumberOfRows())
+			+ " rows and " + EXUstd::ToString(faceColors.NumberOfColumns()) + " columns";
+		return false;
+	}
+	if (mesh.NumberOfRows() == 0) { return true; }
 	if (mesh.NumberOfColumns() < 3 || mesh.NumberOfColumns() > 8)
 	{
 		errorString = name + ": triangleMesh must have 3 to 8 columns, one face per row of 3 (flat triangle), 4 (quadrilateral), "
@@ -1615,7 +1622,7 @@ bool MainObjectFFRF::CheckPreAssembleConsistency(const MainSystem& mainSystem, S
 
 	//check visualization
 	VisualizationObjectFFRF* vObject = (VisualizationObjectFFRF*)GetVisualizationObject();
-	if (!CheckTriangleMesh(vObject->GetTriangleMesh(), cObject->GetNumberOfMeshNodes(), "ObjectFFRF", errorString)) { return false; }
+	if (!CheckTriangleMesh(vObject->GetTriangleMesh(), vObject->GetFaceColors(), cObject->GetNumberOfMeshNodes(), "ObjectFFRF", errorString)) { return false; }
 
 
 	return true;
@@ -1734,7 +1741,7 @@ bool MainObjectFFRFreducedOrder::CheckPreAssembleConsistency(const MainSystem& m
 
 	//check visualization
 	VisualizationObjectFFRFreducedOrder* vObject = (VisualizationObjectFFRFreducedOrder*)GetVisualizationObject();
-	if (!CheckTriangleMesh(vObject->GetTriangleMesh(), cObject->GetNumberOfMeshNodes(), "ObjectFFRFreducedOrder", errorString)) { return false; }
+	if (!CheckTriangleMesh(vObject->GetTriangleMesh(), vObject->GetFaceColors(), cObject->GetNumberOfMeshNodes(), "ObjectFFRFreducedOrder", errorString)) { return false; }
 
 	if (cObject->GetParameters().outputVariableTypeModeBasis == OutputVariableType::StressLocal ||
 		cObject->GetParameters().outputVariableTypeModeBasis == OutputVariableType::StrainLocal)
@@ -1838,7 +1845,7 @@ bool MainObjectGenericODE2::CheckPreAssembleConsistency(const MainSystem& mainSy
 
 	//check visualization
 	VisualizationObjectGenericODE2* vObject = (VisualizationObjectGenericODE2*)GetVisualizationObject();
-	if (!CheckTriangleMesh(vObject->GetTriangleMesh(), cObject->GetNumberOfNodes(), "ObjectGenericODE2", errorString)) { return false; }
+	if (!CheckTriangleMesh(vObject->GetTriangleMesh(), vObject->GetFaceColors(), cObject->GetNumberOfNodes(), "ObjectGenericODE2", errorString)) { return false; }
 
 
 	return true;
@@ -3167,7 +3174,7 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 			return false;
 		}
 	}
-	if (!CheckTriangleMesh(((VisualizationObjectSolidFEM*)GetVisualizationObject())->GetTriangleMesh(), nNodes, "ObjectSolidFEM", errorString)) { return false; }
+	if (!CheckTriangleMesh(((VisualizationObjectSolidFEM*)GetVisualizationObject())->GetTriangleMesh(), ((VisualizationObjectSolidFEM*)GetVisualizationObject())->GetFaceColors(), nNodes, "ObjectSolidFEM", errorString)) { return false; }
 	return true;
 }
 

@@ -4315,15 +4315,18 @@ class VObjectGenericODE2:
 
         triangleMesh: the surface of the mesh to draw: a matrix of mesh node numbers, one face per row - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, ... -, 3 for a flat triangle, 4 for a quadrilateral, 6 for a 6-node triangle and 8 for an 8-node quadrilateral, both drawn curved; a row of fewer nodes than the matrix has columns ends with -1, e.g. the faces of a mesh of tetrahedra and hexahedra in 8 columns; a quadrilateral is drawn as two triangles whose common edge is not drawn as an edge; FEMmodel.GetSurfaceFaceNodes gives it for a mesh; contour plot colors are computed in the local frame; type: array_like
 
+        faceColors: the colors of the faces of triangleMesh, one RGBA row per row of triangleMesh, e.g. a color per material of the mesh (FEMmodel.GetSurfaceFaceColors); empty: all faces in color; a contour plot replaces them; type: array_like
+
         showNodes: set true, nodes are drawn uniquely via the mesh, eventually using the floating reference frame, even in the visualization of the node is show=False; node numbers are shown with indicator 'NF'; type: bool
 
         graphicsDataUserFunction: A Python function which returns a bodyGraphicsData object, which is a list of graphics data in a dictionary computed by the user function; the graphics data is draw in global coordinates; it can be used to implement user element visualization, e.g., beam elements or simple mechanical systems; note that this user function may significantly slow down visualization; type: ObjectGenericODE2GraphicsDataUserFunction
 
     """
-    def __init__(self, show = True, color = [-1.,-1.,-1.,-1.], triangleMesh = [], showNodes = False, graphicsDataUserFunction: Union[ObjectGenericODE2GraphicsDataUserFunction, int] = 0):
+    def __init__(self, show = True, color = [-1.,-1.,-1.,-1.], triangleMesh = [], faceColors = [], showNodes = False, graphicsDataUserFunction: Union[ObjectGenericODE2GraphicsDataUserFunction, int] = 0):
         self.show = show
         self.color = np.array(color)
         self.triangleMesh = np.array(triangleMesh)
+        self.faceColors = CheckForValidNumpyArray(faceColors)
         self.showNodes = showNodes
         self.graphicsDataUserFunction = graphicsDataUserFunction
 
@@ -4331,6 +4334,7 @@ class VObjectGenericODE2:
         yield 'show', self.show
         yield 'color', self.color
         yield 'triangleMesh', self.triangleMesh
+        yield 'faceColors', self.faceColors
         yield 'showNodes', self.showNodes
         yield 'graphicsDataUserFunction', self.graphicsDataUserFunction
 
@@ -4370,8 +4374,8 @@ class ObjectGenericODE2:
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, nodeNumbers, massMatrix, stiffnessMatrix, dampingMatrix, forceVector, forceUserFunction,
          massMatrixUserFunction, jacobianUserFunction, coordinateIndexPerNode, tempCoordinates,
-         tempCoordinates_t, tempCoordinates_tt, Vshow, Vcolor, VtriangleMesh, VshowNodes,
-         VgraphicsDataUserFunction,) = range(25600, 25618)
+         tempCoordinates_t, tempCoordinates_tt, Vshow, Vcolor, VtriangleMesh, VfaceColors, VshowNodes,
+         VgraphicsDataUserFunction,) = range(25600, 25619)
 
     def __init__(self, name = '', nodeNumbers = [], massMatrix = None, stiffnessMatrix = None, dampingMatrix = None, forceVector = [], forceUserFunction: Union[ObjectGenericODE2ForceUserFunction, int] = 0, massMatrixUserFunction: Union[ObjectGenericODE2MassMatrixUserFunction, int] = 0, jacobianUserFunction: Union[ObjectGenericODE2JacobianUserFunction, int] = 0, visualization = None):
         self.name = name
@@ -4399,6 +4403,7 @@ class ObjectGenericODE2:
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'Vcolor', dict(self.visualization)["color"]
         yield 'VtriangleMesh', dict(self.visualization)["triangleMesh"]
+        yield 'VfaceColors', dict(self.visualization)["faceColors"]
         yield 'VshowNodes', dict(self.visualization)["showNodes"]
         yield 'VgraphicsDataUserFunction', dict(self.visualization)["graphicsDataUserFunction"]
 
@@ -4876,19 +4881,23 @@ class VObjectFFRF:
 
         triangleMesh: the surface of the mesh to draw: a matrix of mesh node numbers, one face per row - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, ... -, 3 for a flat triangle, 4 for a quadrilateral, 6 for a 6-node triangle and 8 for an 8-node quadrilateral, both drawn curved; a row of fewer nodes than the matrix has columns ends with -1, e.g. the faces of a mesh of tetrahedra and hexahedra in 8 columns; a quadrilateral is drawn as two triangles whose common edge is not drawn as an edge; FEMmodel.GetSurfaceFaceNodes gives it for a mesh; contour plot colors are computed in the local frame; type: array_like
 
+        faceColors: the colors of the faces of triangleMesh, one RGBA row per row of triangleMesh, e.g. a color per material of the mesh (FEMmodel.GetSurfaceFaceColors); empty: all faces in color; a contour plot replaces them; type: array_like
+
         showNodes: set true, nodes are drawn uniquely via the mesh, eventually using the floating reference frame, even in the visualization of the node is show=False; node numbers are shown with indicator 'NF'; type: bool
 
     """
-    def __init__(self, show = True, color = [-1.,-1.,-1.,-1.], triangleMesh = [], showNodes = False):
+    def __init__(self, show = True, color = [-1.,-1.,-1.,-1.], triangleMesh = [], faceColors = [], showNodes = False):
         self.show = show
         self.color = np.array(color)
         self.triangleMesh = np.array(triangleMesh)
+        self.faceColors = CheckForValidNumpyArray(faceColors)
         self.showNodes = showNodes
 
     def __iter__(self):
         yield 'show', self.show
         yield 'color', self.color
         yield 'triangleMesh', self.triangleMesh
+        yield 'faceColors', self.faceColors
         yield 'showNodes', self.showNodes
 
     def __repr__(self):
@@ -4935,7 +4944,7 @@ class ObjectFFRF:
          massMatrixUserFunction, computeFFRFterms, sparseMassMatrix, numericalJacobian,
          coordinateIndexPerNode, objectIsInitialized, mass, inertia, centerOfMass, PHItTM, referencePositions,
          tempVector, tempCoordinates, tempCoordinates_t, tempRefPosSkew, tempVelSkew, Vshow, Vcolor,
-         VtriangleMesh, VshowNodes,) = range(30720, 30747)
+         VtriangleMesh, VfaceColors, VshowNodes,) = range(30720, 30748)
 
     def __init__(self, name = '', nodeNumbers = [], massMatrixFF = None, stiffnessMatrixFF = None, dampingMatrixFF = None, forceVector = [], forceUserFunction: Union[ObjectFFRFForceUserFunction, int] = 0, massMatrixUserFunction: Union[ObjectFFRFMassMatrixUserFunction, int] = 0, computeFFRFterms = True, sparseMassMatrix = True, numericalJacobian = False, objectIsInitialized = False, visualization = None):
         self.name = name
@@ -4969,6 +4978,7 @@ class ObjectFFRF:
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'Vcolor', dict(self.visualization)["color"]
         yield 'VtriangleMesh', dict(self.visualization)["triangleMesh"]
+        yield 'VfaceColors', dict(self.visualization)["faceColors"]
         yield 'VshowNodes', dict(self.visualization)["showNodes"]
 
     def __repr__(self):
@@ -4984,19 +4994,23 @@ class VObjectFFRFreducedOrder:
 
         triangleMesh: the surface of the mesh to draw: a matrix of mesh node numbers, one face per row - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, ... -, 3 for a flat triangle, 4 for a quadrilateral, 6 for a 6-node triangle and 8 for an 8-node quadrilateral, both drawn curved; a row of fewer nodes than the matrix has columns ends with -1, e.g. the faces of a mesh of tetrahedra and hexahedra in 8 columns; a quadrilateral is drawn as two triangles whose common edge is not drawn as an edge; FEMmodel.GetSurfaceFaceNodes gives it for a mesh; contour plot colors are computed in the local frame; type: array_like
 
+        faceColors: the colors of the faces of triangleMesh, one RGBA row per row of triangleMesh, e.g. a color per material of the mesh (FEMmodel.GetSurfaceFaceColors); empty: all faces in color; a contour plot replaces them; type: array_like
+
         showNodes: set true, nodes are drawn uniquely via the mesh, eventually using the floating reference frame, even in the visualization of the node is show=False; node numbers are shown with indicator 'NF'; type: bool
 
     """
-    def __init__(self, show = True, color = [-1.,-1.,-1.,-1.], triangleMesh = [], showNodes = False):
+    def __init__(self, show = True, color = [-1.,-1.,-1.,-1.], triangleMesh = [], faceColors = [], showNodes = False):
         self.show = show
         self.color = np.array(color)
         self.triangleMesh = np.array(triangleMesh)
+        self.faceColors = CheckForValidNumpyArray(faceColors)
         self.showNodes = showNodes
 
     def __iter__(self):
         yield 'show', self.show
         yield 'color', self.color
         yield 'triangleMesh', self.triangleMesh
+        yield 'faceColors', self.faceColors
         yield 'showNodes', self.showNodes
 
     def __repr__(self):
@@ -5078,7 +5092,7 @@ class ObjectFFRFreducedOrder:
          precomputeMarkerModes, modeBasis, outputVariableModeBasis, outputVariableTypeModeBasis,
          referencePositions, objectIsInitialized, mass, inertia, centerOfMass, mPsiTildePsi,
          mPsiTildePsiTilde, mPhitTPsi, mPhitTPsiTilde, mXRefTildePsi, mXRefTildePsiTilde, centerOfMassTilde,
-         tempUserFunctionForce, Vshow, Vcolor, VtriangleMesh, VshowNodes,) = range(31744, 31774)
+         tempUserFunctionForce, Vshow, Vcolor, VtriangleMesh, VfaceColors, VshowNodes,) = range(31744, 31775)
 
     def __init__(self, name = '', nodeNumbers = [], massMatrixReduced = None, stiffnessMatrixReduced = None, dampingMatrixReduced = None, forceUserFunction: Union[ObjectFFRFreducedOrderForceUserFunction, int] = 0, massMatrixUserFunction: Union[ObjectFFRFreducedOrderMassMatrixUserFunction, int] = 0, computeFFRFterms = True, numericalJacobian = False, precomputeMarkerModes = True, modeBasis = [], outputVariableModeBasis = [], outputVariableTypeModeBasis = 0, referencePositions = [], objectIsInitialized = False, mass = 0., inertia = IIDiagMatrix(rowsColumns=3,value=1), centerOfMass = [0.,0.,0.], mPsiTildePsi = [], mPsiTildePsiTilde = [], mPhitTPsi = [], mPhitTPsiTilde = [], mXRefTildePsi = [], mXRefTildePsiTilde = [], centerOfMassTilde = IIDiagMatrix(rowsColumns=3,value=0), physicsMass = None, physicsInertia = None, physicsCenterOfMass = None, physicsCenterOfMassTilde = None, visualization = None):
         self.name = name
@@ -5142,6 +5156,7 @@ class ObjectFFRFreducedOrder:
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'Vcolor', dict(self.visualization)["color"]
         yield 'VtriangleMesh', dict(self.visualization)["triangleMesh"]
+        yield 'VfaceColors', dict(self.visualization)["faceColors"]
         yield 'VshowNodes', dict(self.visualization)["showNodes"]
         if self.physicsMass is not None:
             yield 'physicsMass', self.physicsMass
@@ -6307,19 +6322,23 @@ class VObjectSolidFEM:
 
         triangleMesh: the surface of the mesh to draw: a matrix of mesh node numbers, one face per row of 3, 4, 6 or 8 nodes, as for ObjectGenericODE2; FEMmodel.GetSurfaceFaceNodes gives it; type: array_like
 
+        faceColors: the colors of the faces of triangleMesh, one RGBA row per row of triangleMesh, e.g. a color per material of the mesh (FEMmodel.GetSurfaceFaceColors); empty: all faces in color; a contour plot replaces them; type: array_like
+
         showNodes: set true, the mesh nodes are drawn, even if the visualization of the node is show=False; node numbers are shown with indicator 'NF'; type: bool
 
     """
-    def __init__(self, show = True, color = [-1.,-1.,-1.,-1.], triangleMesh = [], showNodes = False):
+    def __init__(self, show = True, color = [-1.,-1.,-1.,-1.], triangleMesh = [], faceColors = [], showNodes = False):
         self.show = show
         self.color = np.array(color)
         self.triangleMesh = np.array(triangleMesh)
+        self.faceColors = CheckForValidNumpyArray(faceColors)
         self.showNodes = showNodes
 
     def __iter__(self):
         yield 'show', self.show
         yield 'color', self.color
         yield 'triangleMesh', self.triangleMesh
+        yield 'faceColors', self.faceColors
         yield 'showNodes', self.showNodes
 
     def __repr__(self):
@@ -6375,7 +6394,7 @@ class ObjectSolidFEM:
         (name, nodeNumbers, elementNodes, materialNumber, numberOfIntegrationPoints, lumpedMass,
          linearKinematics, meanDilatation, numericalJacobian, temperature, initialStress, elementsPerTask,
          temperatureNodeNumber, heatSource, convectionFaces, convectionCoefficients, ambientTemperatures,
-         dataNodeNumbers, Vshow, Vcolor, VtriangleMesh, VshowNodes,) = range(41984, 42006)
+         dataNodeNumbers, Vshow, Vcolor, VtriangleMesh, VfaceColors, VshowNodes,) = range(41984, 42007)
 
     def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], initialStress = [], elementsPerTask = 64, temperatureNodeNumber = exudyn.InvalidIndex(), heatSource = [], convectionFaces = [], convectionCoefficients = [], ambientTemperatures = [], dataNodeNumbers = [], visualization = None):
         self.name = name
@@ -6421,6 +6440,7 @@ class ObjectSolidFEM:
         yield 'Vshow', dict(self.visualization)["show"]
         yield 'Vcolor', dict(self.visualization)["color"]
         yield 'VtriangleMesh', dict(self.visualization)["triangleMesh"]
+        yield 'VfaceColors', dict(self.visualization)["faceColors"]
         yield 'VshowNodes', dict(self.visualization)["showNodes"]
 
     def __repr__(self):

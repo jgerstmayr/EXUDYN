@@ -76,6 +76,8 @@ public:
 	//	return false; 
 	//};
 	virtual const MatrixI& GetTriangleMesh() const = 0;
+	//! the colors of the faces of the triangleMesh, one RGBA row per face, or empty; none for a superelement without the parameter
+	virtual const Matrix& GetFaceColors() const { static const Matrix noColors; return noColors; }
 	virtual const Float4& GetColor() const = 0;
 	//{ 
 	//	CHECKandTHROWstring("ERROR: illegal call to VisualizationObjectSuperElement::GetColor"); 

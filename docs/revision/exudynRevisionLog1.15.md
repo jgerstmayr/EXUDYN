@@ -5191,6 +5191,26 @@ so a Hex20 mesh fell back to two flat corner triangles per quadrilateral, all ed
 - femModalToolsTest.py checks both frames, dense and sparse, and the harmonics of translations and of the rotation
   about the axis (result unchanged). Suite: 568 and 133 pass; pytest, docs and checkAll (the known solver.py order) pass.
 
+### RG15.7.27 — A color per material of a mesh (2026-12-10, #4027)
+
+- `SetMaterial(material, elementSet, color=None)` stores a color with the material; `ComputeMassAndStiffnessMatrices`,
+  which stores its materials anew, keeps them. `FEMmodel.GetSurfaceFaceColors` gives one RGBA row per face of
+  `GetSurfaceFaceNodes`: the element of each face found by its corners in the surface of `_SolidSurface`, its material
+  by the element sets of `metaData['materials']` (the whole mesh first); a material without a color takes one of a
+  fixed list of seven soft colors by its position; no rows for a mesh of one material without a color, so that such
+  bodies look as before.
+- New visualization parameter `faceColors` (one RGBA row per row of triangleMesh, or empty) of ObjectGenericODE2,
+  ObjectFFRF, ObjectFFRFreducedOrder and ObjectSolidFEM: a getter of `VisualizationObjectSuperElement` with an empty
+  default (ObjectKinematicTree has no mesh colors), the face color in `UpdateGraphics` instead of the object color, a
+  contour plot replacing it as before; the size checked with triangleMesh before the assembly.
+- The reduced interface (ObjectFFRFreducedOrderInterface: stored and saved as `faceColors`, files without it load with
+  none), ObjectFFRFinterface, `CreateLinearFEMObjectGenericODE2` and the NGsolve nonlinear body pass them;
+  `CreateSolidFEM(color=None)` gives the objects of an element set the color of its material, the former red without
+  materials. One ObjectSolidFEM over several materials follows with RG15.8.16 (#4028).
+- Raytraced: a block of two materials as a reduced body, red and green as stored (image in the scratchpad).
+  femMeshDrawingTest.py checks Hex8 and Tet10 blocks of two materials as reduced, linear and solid bodies, and a wrong
+  size refused (result unchanged). Suite: 568 and 133 pass; pytest, docs, checkAll (the known solver.py order) pass.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

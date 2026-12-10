@@ -36,7 +36,7 @@ _solidElementParameters = ('lumpedMass', 'linearKinematics', 'meanDilatation', '
                            'activeElement')
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, color=(0.9,0.4,0.4,1.), initialTemperature=None,
+def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, color=None, initialTemperature=None,
                    **parameters):
     """add the solid elements of a mesh on NodePoint nodes with a material item, geometrically nonlinear: the
     tetrahedra as an ObjectSolidFEM of TET4 or TET10, with its surface as triangleMesh, curved for TET10, and the
@@ -62,7 +62,8 @@ def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, c
             several element sets, e.g. of several materials, are several objects on the same nodes
         nodeNumbers: None: a NodePoint is added for every node of the mesh; or the node list a former call returned, so
             that the objects share their nodes
-        color: the color of the drawn surface
+        color: the color of the drawn surface; None: the color of the material of elementSet stored in fem
+            (SetMaterial, GetSurfaceFaceColors), [0.9,0.4,0.4,1] for a mesh of one material without a color
         initialTemperature: None: no heat equation; else the initial temperature, one value or one per node of the mesh
             in the order of fem.nodes['Position']: a NodeGenericODE1 is added with one coordinate per mesh node of the
             object, the reference coordinates zero, so that its coordinates are the temperatures
@@ -82,6 +83,8 @@ def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, c
     """
     if material is None:
         material = fem.GetMaterial(elementSet)
+    if color is None:
+        color = fem._MaterialColor(elementSet, (0.9, 0.4, 0.4, 1.))
     byType = fem.GetSolidElementsByType(elementSet)
     if len(byType) == 0:
         raise ValueError('CreateSolidFEM: the mesh' + ('' if elementSet is None else ' (its element set)') + ' has no solid elements')

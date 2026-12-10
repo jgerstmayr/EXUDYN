@@ -36,6 +36,7 @@ class ObjectFFRFinterface:
         self.modeBasis = femInterface.modeBasis['matrix']
         self.nodeArray = femInterface.GetNodePositionsAsArray()
         self.trigList = femInterface.GetSurfaceFaceNodes().tolist() #the faces drawn, curved where the mesh is quadratic
+        self.faceColors = femInterface.GetSurfaceFaceColors() #a color per material, or no rows
 
         #self.massMatrixCSR = CSRtoScipySparseCSR(femInterface.GetMassMatrix(sparse=True)) #for multiplications
         #stiffnessMatrixCSR = CSRtoScipySparseCSR(femInterface.GetStiffnessMatrix(sparse=True))
@@ -131,7 +132,7 @@ class ObjectFFRFinterface:
                                                             #forceUserFunction=UFforce,
                                                             #computeFFRFterms=True,
                                                             #massMatrixUserFunction=UFmassGenericODE2,
-                                                            visualization=eii.VObjectFFRF(triangleMesh = self.trigList, 
+                                                            visualization=eii.VObjectFFRF(triangleMesh = self.trigList, faceColors=self.faceColors,
                                                                                       color=color,
                                                                                       showNodes = True)))
 
@@ -292,7 +293,8 @@ def _AddObjectFFRFreducedOrderWithUserFunctions(interface, exu, mbs, positionRef
                                                                         forceUserFunction=UFforce,
                                                                         massMatrixUserFunction=UFmassMatrix,
                                                                         computeFFRFterms=True, #only compute user function, no internal components ...
-                                                                        visualization=eii.VObjectFFRF(triangleMesh = interface.trigList, 
+                                                                        visualization=eii.VObjectFFRF(triangleMesh = interface.trigList,
+                                                                                                    faceColors=getattr(interface, 'faceColors', np.zeros((0, 4))),
                                                                                                     color=color,
                                                                                                     showNodes = True)))
 
@@ -311,7 +313,8 @@ def _AddObjectFFRFreducedOrderWithUserFunctions(interface, exu, mbs, positionRef
                                                             forceUserFunction=UFforce,
                                                             massMatrixUserFunction=UFmassMatrix,
                                                             computeFFRFterms=False, #only compaute user function, no internal components ...
-                                                            visualization=eii.VObjectFFRF(triangleMesh = interface.trigList, 
+                                                            visualization=eii.VObjectFFRF(triangleMesh = interface.trigList,
+                                                                                                    faceColors=getattr(interface, 'faceColors', np.zeros((0, 4))),
                                                                                         color=color,
                                                                                         showNodes = True)))
 

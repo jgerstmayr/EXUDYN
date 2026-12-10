@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes, Zwölfer Andreas
 * @date         2019-07-01 (generated)
-* @date         2026-12-07  12:16:41 (last modified)
+* @date         2026-12-10  17:38:36 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -143,6 +143,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationObjectFFRFreducedOrder->GetShow(), "ObjectFFRFreducedOrder.Vshow"); }
         if (EPyUtils::DictItemExists(d, "Vcolor")) { EPyUtils::FromPython(d["Vcolor"], visualizationObjectFFRFreducedOrder->GetColor(), "ObjectFFRFreducedOrder.Vcolor"); }
         if (EPyUtils::DictItemExists(d, "VtriangleMesh")) { EPyUtils::FromPython(d["VtriangleMesh"], visualizationObjectFFRFreducedOrder->GetTriangleMesh()); }
+        if (EPyUtils::DictItemExists(d, "VfaceColors")) { EPyUtils::FromPython(d["VfaceColors"], visualizationObjectFFRFreducedOrder->GetFaceColors()); }
         if (EPyUtils::DictItemExists(d, "VshowNodes")) { EPyUtils::FromPython(d["VshowNodes"], visualizationObjectFFRFreducedOrder->GetShowNodes(), "ObjectFFRFreducedOrder.VshowNodes"); }
         if (EPyUtils::DictItemExists(d, "physicsMass") && !d["physicsMass"].is_none()) { PyDeprecated("items", "ObjectFFRFreducedOrder.physicsMass", "ObjectFFRFreducedOrder: the parameter physicsMass is deprecated since 1.12.258 and removed in 2031; use mass"); EPyUtils::FromPython(d["physicsMass"], cObjectFFRFreducedOrder->GetMass(), EPyUtils::RangeCheck::nonNegative, "ObjectFFRFreducedOrder.physicsMass"); } //! AUTO: deprecated, forwards to mass
         if (EPyUtils::DictItemExists(d, "physicsInertia") && !d["physicsInertia"].is_none()) { PyDeprecated("items", "ObjectFFRFreducedOrder.physicsInertia", "ObjectFFRFreducedOrder: the parameter physicsInertia is deprecated since 1.12.258 and removed in 2031; use inertia"); EPyUtils::FromPython<Real, 3, 3>(d["physicsInertia"], cObjectFFRFreducedOrder->GetInertia()); } //! AUTO: deprecated, forwards to inertia
@@ -185,6 +186,7 @@ public: // AUTO:
         d["Vshow"] = (bool)visualizationObjectFFRFreducedOrder->GetShow();
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectFFRFreducedOrder->GetColor());
         d["VtriangleMesh"] = EPyUtils::ToPython(visualizationObjectFFRFreducedOrder->GetTriangleMesh());
+        d["VfaceColors"] = EPyUtils::ToPython(visualizationObjectFFRFreducedOrder->GetFaceColors());
         d["VshowNodes"] = (bool)visualizationObjectFFRFreducedOrder->GetShowNodes();
         return d;
     }
@@ -192,13 +194,13 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"Vcolor", 27}, {"Vshow", 26}, {"VshowNodes", 29}, {"VtriangleMesh", 28}, {"centerOfMass", 17},
-            {"centerOfMassTilde", 24}, {"computeFFRFterms", 7}, {"dampingMatrixReduced", 4},
-            {"forceUserFunction", 5}, {"inertia", 16}, {"mPhitTPsi", 20}, {"mPhitTPsiTilde", 21},
-            {"mPsiTildePsi", 18}, {"mPsiTildePsiTilde", 19}, {"mXRefTildePsi", 22}, {"mXRefTildePsiTilde", 23},
-            {"mass", 15}, {"massMatrixReduced", 2}, {"massMatrixUserFunction", 6}, {"modeBasis", 10},
-            {"name", 0}, {"nodeNumbers", 1}, {"numericalJacobian", 8}, {"objectIsInitialized", 14},
-            {"outputVariableModeBasis", 11}, {"outputVariableTypeModeBasis", 12},
+            {"Vcolor", 27}, {"VfaceColors", 29}, {"Vshow", 26}, {"VshowNodes", 30}, {"VtriangleMesh", 28},
+            {"centerOfMass", 17}, {"centerOfMassTilde", 24}, {"computeFFRFterms", 7},
+            {"dampingMatrixReduced", 4}, {"forceUserFunction", 5}, {"inertia", 16}, {"mPhitTPsi", 20},
+            {"mPhitTPsiTilde", 21}, {"mPsiTildePsi", 18}, {"mPsiTildePsiTilde", 19}, {"mXRefTildePsi", 22},
+            {"mXRefTildePsiTilde", 23}, {"mass", 15}, {"massMatrixReduced", 2}, {"massMatrixUserFunction", 6},
+            {"modeBasis", 10}, {"name", 0}, {"nodeNumbers", 1}, {"numericalJacobian", 8},
+            {"objectIsInitialized", 14}, {"outputVariableModeBasis", 11}, {"outputVariableTypeModeBasis", 12},
             {"physicsCenterOfMass", 17, "ObjectFFRFreducedOrder: the parameter physicsCenterOfMass is deprecated since 1.12.258 and removed in 2031; use centerOfMass"},
             {"physicsCenterOfMassTilde", 24, "ObjectFFRFreducedOrder: the parameter physicsCenterOfMassTilde is deprecated since 1.12.258 and removed in 2031; use centerOfMassTilde"},
             {"physicsInertia", 16, "ObjectFFRFreducedOrder: the parameter physicsInertia is deprecated since 1.12.258 and removed in 2031; use inertia"},
@@ -206,7 +208,7 @@ public: // AUTO:
             {"precomputeMarkerModes", 9}, {"referencePositions", 13}, {"stiffnessMatrixReduced", 3},
             {"tempUserFunctionForce", 25},
         };
-        static const ParameterIDTable table = {31, "ObjectFFRFreducedOrder", 30, 26, 34, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {31, "ObjectFFRFreducedOrder", 31, 26, 35, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -244,7 +246,8 @@ public: // AUTO:
         case 26: return py::cast((bool)visualizationObjectFFRFreducedOrder->GetShow()); //Vshow
         case 27: return py::cast(EPyUtils::ToPythonMember(visualizationObjectFFRFreducedOrder->GetColor())); //Vcolor
         case 28: return EPyUtils::ToPython(visualizationObjectFFRFreducedOrder->GetTriangleMesh()); //VtriangleMesh
-        case 29: return py::cast((bool)visualizationObjectFFRFreducedOrder->GetShowNodes()); //VshowNodes
+        case 29: return EPyUtils::ToPython(visualizationObjectFFRFreducedOrder->GetFaceColors()); //VfaceColors
+        case 30: return py::cast((bool)visualizationObjectFFRFreducedOrder->GetShowNodes()); //VshowNodes
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -283,7 +286,8 @@ public: // AUTO:
         case 26: EPyUtils::FromPython(value, visualizationObjectFFRFreducedOrder->GetShow(), "ObjectFFRFreducedOrder.Vshow"); break; //Vshow
         case 27: EPyUtils::FromPython(value, visualizationObjectFFRFreducedOrder->GetColor(), "ObjectFFRFreducedOrder.Vcolor"); break; //Vcolor
         case 28: EPyUtils::FromPython(value, visualizationObjectFFRFreducedOrder->GetTriangleMesh()); break; //VtriangleMesh
-        case 29: EPyUtils::FromPython(value, visualizationObjectFFRFreducedOrder->GetShowNodes(), "ObjectFFRFreducedOrder.VshowNodes"); break; //VshowNodes
+        case 29: EPyUtils::FromPython(value, visualizationObjectFFRFreducedOrder->GetFaceColors()); break; //VfaceColors
+        case 30: EPyUtils::FromPython(value, visualizationObjectFFRFreducedOrder->GetShowNodes(), "ObjectFFRFreducedOrder.VshowNodes"); break; //VshowNodes
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
         GetCObject()->ParametersHaveChanged();

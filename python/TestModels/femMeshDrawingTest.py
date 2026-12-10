@@ -9,7 +9,9 @@
 #           the diagonal at the centre of the face; a block of TET10 draws the 6-node triangles of its surface as
 #           before, all edges shown; a mesh of HEX20 and TET10 in one triangleMesh, the rows of the 6-node triangles
 #           ending with -1; the rows refused by the check of triangleMesh; the contour color of a stress at the
-#           centre of the 8-node faces of a bent HEX20 block. The result is the number of failed checks
+#           centre of the 8-node faces of a bent HEX20 block; a color per material (SetMaterial, GetSurfaceFaceColors) on a
+#           block of two element sets of HEX8 and of TET10, as a reduced body, a linear body and solid elements, and
+#           faceColors of the wrong size refused. The result is the number of failed checks
 #           plus the numbers of triangles, 6-node triangles and drawn edges.
 #
 # Author:   Johannes Gerstmayr
@@ -173,6 +175,57 @@ constant = np.all(np.abs(nodeColors - nodeColors[:, :1]) < 1e-6, axis=(1, 2))
 Check(np.sum(constant) == 8 and np.allclose(colors[0::2, 5][constant], nodeColors[constant, 0], atol=1e-6),
       'the contour color at the centre of the faces of constant stress')
 showSystems += [SC]
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#a color per material: a block of two element sets, the left one with a color of its own (SetMaterial), the right one
+#with the second color of the fixed list; the faces of the reduced body, of the full linear body and of the solid
+#elements in the colors of their materials; one material without a color gives no face colors
+stiff = MaterialSolidBasic(density=3000., youngsModulus=3e6, poissonsRatio=0.3)
+(red, second) = ([1., 0., 0., 1.], [0.4, 0.75, 0.4, 1.])
+for elementType in ['Hex8', 'Tet10']:
+    fem = FEMmodel()
+    fem.CreateBlockMesh(size=[2, 0.5, 0.5], divisions=[4, 1, 1], elementType=elementType)
+    (numbers, elements) = list(fem.GetSolidElementsByType().values())[0]
+    centres = np.mean(fem.GetNodePositionsAsArray()[elements][:, :, 0], axis=1)
+    fem.AddElementSet('left', numbers[centres < 1])
+    fem.AddElementSet('right', numbers[centres > 1])
+    fem.SetMaterial(material, 'left', color=red)
+    fem.SetMaterial(stiff, 'right')
+    fem.ComputeMassAndStiffnessMatrices() #the stored materials, their colors kept
+    fem.ComputeEigenmodes(2, excludeRigidBodyModes=6, useSparseSolver=False)
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    ObjectFFRFreducedOrderInterface(fem).AddObjectFFRFreducedOrder(mbs, color=graphics.color.lightgrey)
+    mbs.Assemble()
+    faceColors = fem.GetSurfaceFaceColors()
+    (rows, counts) = np.unique(faceColors, axis=0, return_counts=True)
+    Check(len(faceColors) == len(fem.GetSurfaceFaceNodes()) and np.allclose(rows, sorted([red, second]))
+          and counts[0] == counts[1], 'the face colors of two materials, ' + elementType)
+    shapes = 'triangles' if elementType == 'Hex8' else 'triangles6'
+    drawn = np.unique(np.round(np.asarray(SC.renderer.GetGraphicsData()[shapes]['colors']).reshape(-1, 4), 4), axis=0)
+    Check(np.allclose(drawn, sorted([red, second]), atol=1e-6), 'the reduced body drawn in the colors of its materials, ' + elementType)
+    showSystems += [SC]
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    [oLinear, nodes] = fem.CreateLinearFEMObjectGenericODE2(mbs)
+    Check(np.allclose(mbs.GetObject(oLinear)['VfaceColors'], faceColors), 'the face colors of the linear body')
+    [oLeft, nodes] = CreateSolidFEM(mbs, fem, elementSet='left', nodeNumbers=nodes)
+    [oRight, nodes] = CreateSolidFEM(mbs, fem, elementSet='right', nodeNumbers=nodes)
+    (oLeft, oRight) = [o if isinstance(o, list) else [o] for o in (oLeft, oRight)]
+    Check(np.allclose(mbs.GetObject(oLeft[0])['Vcolor'], red) and np.allclose(mbs.GetObject(oRight[-1])['Vcolor'], second),
+          'the solid elements in the colors of their materials, ' + elementType)
+fem.SetMaterial(material) #one material of the whole mesh, without a color
+Check(fem.GetSurfaceFaceColors().shape == (0, 4), 'no face colors for one material without a color')
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+[oLinear, nodes] = fem.CreateLinearFEMObjectGenericODE2(mbs)
+try: #a row of faceColors per face
+    mbs.AddObject(ObjectGenericODE2(nodeNumbers=nodes, massMatrix=mbs.GetObject(oLinear)['massMatrix'],
+                                    visualization=VObjectGenericODE2(triangleMesh=fem.GetSurfaceFaceNodes(), faceColors=np.ones((3, 4)))))
+    mbs.Assemble()
+    Check(False, 'faceColors of the wrong size refused')
+except exu.ExudynError:
+    pass
 
 exu.Print('solution of femMeshDrawingTest=', result + failed)
 exu.sys['testResult'] = result + failed

@@ -48,6 +48,7 @@ The parameters of `VObjectSolidFEM`, given as `visualization`:
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
 | **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color for object; 4th value is alpha-transparency; R=-1.f means, that default color is used |
 | **triangleMesh** | NumpyMatrixI |  | [] | the surface of the mesh to draw: a matrix of mesh node numbers, one face per row of 3, 4, 6 or 8 nodes, as for ObjectGenericODE2; FEMmodel.GetSurfaceFaceNodes gives it |
+| **faceColors** | NumpyMatrix |  | [] | the colors of the faces of triangleMesh, one RGBA row per row of triangleMesh, e.g. a color per material of the mesh (FEMmodel.GetSurfaceFaceColors); empty: all faces in color; a contour plot replaces them |
 | **showNodes** | Bool |  | False | set true, the mesh nodes are drawn, even if the visualization of the node is show=False; node numbers are shown with indicator 'NF' |
 
 ## Drawing

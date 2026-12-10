@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-09  08:26:42 (last modified)
+* @date         2026-12-10  17:38:36 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -135,6 +135,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationObjectSolidFEM->GetShow(), "ObjectSolidFEM.Vshow"); }
         if (EPyUtils::DictItemExists(d, "Vcolor")) { EPyUtils::FromPython(d["Vcolor"], visualizationObjectSolidFEM->GetColor(), "ObjectSolidFEM.Vcolor"); }
         if (EPyUtils::DictItemExists(d, "VtriangleMesh")) { EPyUtils::FromPython(d["VtriangleMesh"], visualizationObjectSolidFEM->GetTriangleMesh()); }
+        if (EPyUtils::DictItemExists(d, "VfaceColors")) { EPyUtils::FromPython(d["VfaceColors"], visualizationObjectSolidFEM->GetFaceColors()); }
         if (EPyUtils::DictItemExists(d, "VshowNodes")) { EPyUtils::FromPython(d["VshowNodes"], visualizationObjectSolidFEM->GetShowNodes(), "ObjectSolidFEM.VshowNodes"); }
         GetCObject()->ParametersHaveChanged();
     }
@@ -165,6 +166,7 @@ public: // AUTO:
         d["Vshow"] = (bool)visualizationObjectSolidFEM->GetShow();
         d["Vcolor"] = EPyUtils::ToPythonMember(visualizationObjectSolidFEM->GetColor());
         d["VtriangleMesh"] = EPyUtils::ToPython(visualizationObjectSolidFEM->GetTriangleMesh());
+        d["VfaceColors"] = EPyUtils::ToPython(visualizationObjectSolidFEM->GetFaceColors());
         d["VshowNodes"] = (bool)visualizationObjectSolidFEM->GetShowNodes();
         return d;
     }
@@ -172,14 +174,14 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"Vcolor", 19}, {"Vshow", 18}, {"VshowNodes", 21}, {"VtriangleMesh", 20},
+            {"Vcolor", 19}, {"VfaceColors", 21}, {"Vshow", 18}, {"VshowNodes", 22}, {"VtriangleMesh", 20},
             {"ambientTemperatures", 16}, {"convectionCoefficients", 15}, {"convectionFaces", 14},
             {"dataNodeNumbers", 17}, {"elementNodes", 2}, {"elementsPerTask", 11}, {"heatSource", 13},
             {"initialStress", 10}, {"linearKinematics", 6}, {"lumpedMass", 5}, {"materialNumber", 3},
             {"meanDilatation", 7}, {"name", 0}, {"nodeNumbers", 1}, {"numberOfIntegrationPoints", 4},
             {"numericalJacobian", 8}, {"temperature", 9}, {"temperatureNodeNumber", 12},
         };
-        static const ParameterIDTable table = {41, "ObjectSolidFEM", 22, 18, 22, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {41, "ObjectSolidFEM", 23, 18, 23, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -209,7 +211,8 @@ public: // AUTO:
         case 18: return py::cast((bool)visualizationObjectSolidFEM->GetShow()); //Vshow
         case 19: return py::cast(EPyUtils::ToPythonMember(visualizationObjectSolidFEM->GetColor())); //Vcolor
         case 20: return EPyUtils::ToPython(visualizationObjectSolidFEM->GetTriangleMesh()); //VtriangleMesh
-        case 21: return py::cast((bool)visualizationObjectSolidFEM->GetShowNodes()); //VshowNodes
+        case 21: return EPyUtils::ToPython(visualizationObjectSolidFEM->GetFaceColors()); //VfaceColors
+        case 22: return py::cast((bool)visualizationObjectSolidFEM->GetShowNodes()); //VshowNodes
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -241,7 +244,8 @@ public: // AUTO:
         case 18: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShow(), "ObjectSolidFEM.Vshow"); break; //Vshow
         case 19: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetColor(), "ObjectSolidFEM.Vcolor"); break; //Vcolor
         case 20: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetTriangleMesh()); break; //VtriangleMesh
-        case 21: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShowNodes(), "ObjectSolidFEM.VshowNodes"); break; //VshowNodes
+        case 21: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetFaceColors()); break; //VfaceColors
+        case 22: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShowNodes(), "ObjectSolidFEM.VshowNodes"); break; //VshowNodes
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
         GetCObject()->ParametersHaveChanged();

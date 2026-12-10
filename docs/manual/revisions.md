@@ -298,6 +298,10 @@ The development versions after 1.14.6, which lead to 1.15.
   `GetSurfaceSet`, and `CombineSets` for their union, intersection or difference; the surface sets are saved with the
   file. `SetMaterial(material, elementSet)` stores the material of the mesh or of an element set in `metaData`, and
   `ComputeMassAndStiffnessMatrices()` and `CreateSolidFEM(mbs, fem)` take it when they are given none.
+  `SetMaterial(..., color=...)` gives the material a color: the bodies of a mesh of several materials draw each face
+  in the color of its material (`faceColors` of `ObjectFFRFreducedOrder`, `ObjectFFRF`, `ObjectGenericODE2` and
+  `ObjectSolidFEM`, from `FEMmodel.GetSurfaceFaceColors`), and `CreateSolidFEM` without `color` takes the color of
+  the material of its element set (#4027).
   `CMSObjectComputeNorm` also takes an `ObjectSolidFEM`. `mbs.CreateFFRFReducedOrderObject` adds markers for the
   boundary node sets only, so that further node sets no longer mix up the names of its markers
   ([femModelSetsTest.py](../../python/TestModels/femModelSetsTest.py)).

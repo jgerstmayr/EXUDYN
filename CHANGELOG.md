@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 241 | 1.14.242 |
+| 1.14 | Parker | 242 | 1.14.243 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.243** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A color per material of a mesh: SetMaterial stores it, CreateSolidFEM and the reduced bodies draw each face in the color of the material of its element (#4027)
+  - description: Maintainer 2026-12-10: the materials of a mesh cannot be seen in the renderer. FEMmodel.SetMaterial(..., color=None) stores a color with the material of the element set (default: a color of a fixed list by the index of the material); CreateSolidFEM gives each object the color of its material; ObjectFFRFreducedOrderInterface, ObjectFFRFinterface and CreateLinearFEMObjectGenericODE2 draw the faces of each set in its color (a color per face of the triangle mesh, or one object of graphics per material); a contour of the material index is not needed then.
+  - **notes:** FEMmodel.SetMaterial takes a color; the bodies of a mesh of several materials draw each face in the color of its material: the new visualization parameter faceColors of ObjectGenericODE2, ObjectFFRF, ObjectFFRFreducedOrder and ObjectSolidFEM, from FEMmodel.GetSurfaceFaceColors; CreateSolidFEM without color takes the color of the material of its element set.
+  - date resolved: **2026-12-10 17:51**, date raised: 2026-12-10
 - **1.14.242** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.ComputeCampbellDiagram: the fixed-frame option is not the equation of a 3D solid, the corotational one lacks the spin softening (#4011)
   - description: Found in RG16.16.1 (\#4008): useCorotationalFrame=False (G = XM with factor 1) lets a free translation whirl at the speed instead of at 0; useCorotationalFrame=True has no spin softening -Omega^2 M\_perp. The consistent reference is the rotating frame M q" + 2 Omega XM q' + (K - Omega^2 M\_perp) q = 0 with the mapping by the circumferential harmonic, as in ffrfRotorCampbellTest.py.
   - **notes:** FEMmodel.ComputeCampbellDiagram solves the equations of the frame turning with the mesh, with the spin softening; by default it maps each mode to the fixed frame by its circumferential harmonic (new FEMmodel.GetCircumferentialHarmonics), for meshes of revolution, so that the free translations no longer whirl at the speed; useCorotationalFrame=True gives the turning frame. ComputeCampbellDiagramFromMatrices takes speedSquaredStiffnessMatrix.
