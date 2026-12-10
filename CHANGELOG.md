@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 236 | 1.14.237 |
+| 1.14 | Parker | 237 | 1.14.238 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.238** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel: linear meshes converted to quadratic ones, Tet4 to Tet10, Hex8 to Hex20, Wedge6 to Wedge15, Pyramid5 to Pyramid13 (#4007)
+  - description: FEMredesign.md S6, structured meshes: mid nodes added on the edges, shared between elements, the sets of nodes and surfaces extended; for meshes of tools without quadratic elements and for convergence studies.
+  - **notes:** FEMmodel.ConvertToQuadraticElements converts linear meshes of Tet4, Hex8 and Wedge6 elements into Tet10, Hex20 and Wedge15 meshes with shared mid nodes, keeping the element, surface and node sets.
+  - date resolved: **2026-12-10 08:11**, date raised: 2026-12-10
 - **1.14.237** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel: nodal loads from a pressure or a traction on a surface set (#4006)
   - description: FEMredesign.md S6, load distribution: the consistent nodal loads of a pressure (normal) or a traction vector on the faces of a surface set, for all solid element types (linear and quadratic faces), as a 3n vector for static solutions, load vectors of the modes and the loads of ObjectFFRFreducedOrder.
   - **notes:** FEMmodel.GetSurfaceLoadVector gives the consistent nodal loads of a pressure or a traction on a surface set, for all solid element types, as the load of a full mesh, of the modes or, projected, of a reduced body.

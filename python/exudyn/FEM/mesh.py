@@ -82,6 +82,17 @@ def _OrientationCorners(elementType):
 #the reversed cycle of the corners of a face of _solidElementFaces, and of the mid nodes of their edges, per number of nodes
 _reversedFace = {3: [0, 2, 1], 4: [0, 3, 2, 1], 6: [0, 2, 1, 5, 4, 3], 8: [0, 3, 2, 1, 7, 6, 5, 4]}
 
+#the edges of the linear element types by their corners, in the order of the mid nodes of the quadratic type of Abaqus,
+#which follow its corners: Tet10 4..9, Hex20 8..19, Wedge15 6..14
+_solidElementEdges = {
+    'Tet4': [[0, 1], [1, 2], [2, 0], [0, 3], [1, 3], [2, 3]],
+    'Hex8': [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]],
+    'Wedge6': [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 3], [0, 3], [1, 4], [2, 5]],
+    }
+#the quadratic type of each linear type, and the linear type of each quadratic one
+_quadraticType = {'Tet4': 'Tet10', 'Hex8': 'Hex20', 'Wedge6': 'Wedge15'}
+_linearType = {quadratic: linear for (linear, quadratic) in _quadraticType.items()}
+
 #the integration points (xi, eta, weight) of the faces of 3, 4, 6 and 8 nodes for the loads on them, those of
 #LoadSurfacePressure (src/Solids/SolidFaces.h): the centre of the flat triangle, the 6 points of degree 4 of Dunavant
 #for the 6-node triangle, 2x2 and 3x3 Gauss points of the quadrilaterals of 4 and 8 nodes
@@ -615,6 +626,105 @@ class _MeshMixin:
                              'keepMatrices=True and convert their units by ScaleMassMatrix and ScaleStiffnessMatrix')
         self.nodes['Position'] = self._NodePositions('ScaleGeometry')*float(factor)
         self._ClearModes()
+
+    def ConvertToQuadraticElements(self):
+        """convert the linear solid elements into quadratic ones with a mid node on each edge: Tet4 into Tet10, Hex8 into
+        Hex20 and Wedge6 into Wedge15, in the node order of Abaqus; the mid node of an edge is shared by all elements
+        at the edge, and is the existing mid node where the edge is an edge of a quadratic element of the mesh; the
+        new nodes are added after the existing ones, at the midpoints of the straight edges, so that the geometry stays
+        that of the linear mesh (a curved surface keeps its facets); the element numbers, the element sets and the
+        surface sets [element, face] stay; a node set gets the mid nodes of the edges whose two nodes are in the set,
+        with the weight 0 if the set has weights (compute the weights of the quadratic mesh again, e.g. by
+        GetNodeWeightsFromSurfaceAreas); the surface is computed again (VolumeToSurfaceElements); the mass and stiffness
+        matrices, the modes, the post processing modes and the interfaces are deleted, as they belong to the linear
+        mesh; a mesh with Pyramid5 elements (there is no quadratic pyramid) or with ties (TieSurfaces) is refused
+
+        Returns:
+            a numpy array of int with 2 columns, the nodes of the edge of each new node, in the order of the new nodes
+
+        Example:
+            fem = FEMmodel()
+            fem.ImportFromAbaqusInputFile('partTet4.inp')
+            fem.ConvertToQuadraticElements()  #the mesh of Tet10
+            fem.CheckMesh(verbose=True)
+            fem.ComputeMassAndStiffnessMatrices()
+        """
+        where = 'FEMmodel.ConvertToQuadraticElements'
+        positions = self._NodePositions('ConvertToQuadraticElements')
+        nNodes = len(positions)
+        if self.ties:
+            raise ValueError(where + ': the mesh has ties; convert the elements before TieSurfaces')
+        keys = [(b, key) for (b, block) in enumerate(self.elements) for key in block if key != 'Name']
+        if any(key == 'Pyramid5' and len(self.elements[b][key]) for (b, key) in keys):
+            raise ValueError(where + ': the mesh has Pyramid5 elements, which have no quadratic type')
+        for (b, key) in keys:
+            if key in _quadraticType and _quadraticType[key] in self.elements[b]:
+                raise ValueError(where + ': a block of elements has ' + key + ' and ' + _quadraticType[key]
+                                 + ' elements; give them in separate blocks of elements')
+
+        #the edges of all linear elements, and the existing mid nodes of the edges of the quadratic elements
+        linearEdges = []
+        (knownEdges, knownMidNodes) = ([np.zeros((0, 2), dtype=int)], [np.zeros(0, dtype=int)])
+        for (b, key) in keys:
+            elements = np.array(self.elements[b][key], dtype=int).reshape(-1, _solidElementNodes.get(key, 1))
+            if key in _quadraticType:
+                linearEdges.append(np.sort(elements[:, _solidElementEdges[key]], axis=2).reshape(-1, 2))
+            elif key in _linearType:
+                edges = _solidElementEdges[_linearType[key]]
+                knownEdges.append(np.sort(elements[:, edges], axis=2).reshape(-1, 2))
+                knownMidNodes.append(elements[:, _solidElementCorners[key] + np.arange(len(edges))].ravel())
+        if len(linearEdges) == 0:
+            return np.zeros((0, 2), dtype=int)
+        (edges, edgeIndex) = np.unique(np.vstack(linearEdges), axis=0, return_inverse=True)
+        edgeIndex = edgeIndex.ravel()
+        #the edges with a mid node already: the mid node of their first quadratic element
+        (knownEdges, knownMidNodes) = (np.vstack(knownEdges), np.concatenate(knownMidNodes))
+        midNodes = np.full(len(edges), -1)
+        if len(knownEdges):
+            (known, first) = np.unique(knownEdges, axis=0, return_index=True)
+            allEdges = np.vstack([known, edges])
+            (unique, inverse) = np.unique(allEdges, axis=0, return_inverse=True)
+            inverse = inverse.ravel()
+            byUnique = np.full(len(unique), -1)
+            byUnique[inverse[:len(known)]] = knownMidNodes[first]
+            midNodes = byUnique[inverse[len(known):]]
+        isNew = midNodes < 0
+        newEdges = edges[isNew]
+        midNodes[isNew] = nNodes + np.arange(len(newEdges))
+
+        #the elements, in their blocks and their order
+        offset = 0
+        for (b, block) in enumerate(self.elements):
+            newBlock = {}
+            for (key, value) in block.items():
+                if key not in _quadraticType:
+                    newBlock[key] = value
+                    continue
+                elements = np.array(value, dtype=int).reshape(-1, _solidElementNodes[key])
+                nEdges = len(_solidElementEdges[key])
+                mids = midNodes[edgeIndex[offset:offset + nEdges*len(elements)]].reshape(-1, nEdges)
+                offset += nEdges*len(elements)
+                newBlock[_quadraticType[key]] = np.hstack([elements, mids])
+            self.elements[b] = newBlock
+
+        #the node sets: the mid nodes of the edges whose two nodes are in the set
+        for entry in self.nodeSets:
+            numbers = np.array(entry['NodeNumbers'], dtype=int)
+            inSet = np.zeros(nNodes, dtype=bool)
+            inSet[numbers] = True
+            added = nNodes + np.nonzero(inSet[newEdges[:, 0]] & inSet[newEdges[:, 1]])[0]
+            entry['NodeNumbers'] = np.concatenate([numbers, added])
+            if 'NodeWeights' in entry:
+                entry['NodeWeights'] = np.concatenate([np.array(entry['NodeWeights'], dtype=float), np.zeros(len(added))])
+        if 'nodeLabels' in self.metaData:
+            self.metaData['nodeLabels'] = list(self.metaData['nodeLabels']) + [''] * len(newEdges)
+
+        self.nodes['Position'] = np.vstack([positions, 0.5*(positions[newEdges[:, 0]] + positions[newEdges[:, 1]])])
+        self.massMatrix = None
+        self.stiffnessMatrix = None
+        self.VolumeToSurfaceElements()
+        self._ClearModes()
+        return newEdges
 
     def MergeCoincidentNodes(self, tolerance=1e-8):
         """merge the nodes at the same position into one node, e.g. of parts meshed separately with matching faces

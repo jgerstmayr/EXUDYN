@@ -482,6 +482,11 @@ The development versions after 1.14.6, which lead to 1.15.
   type, integrated with the points of `LoadSurfacePressure`; the vector is the load of a model of the full mesh, a
   load vector of `ComputeInertiaReliefModes` and `CheckStaticResponse`, or, projected on the modes, a modal load of
   the reduced body ([femSurfaceLoadTest.py](../../python/TestModels/femSurfaceLoadTest.py)).
+- **Linear meshes converted to quadratic ones** (#4007): `FEMmodel.ConvertToQuadraticElements()` turns Tet4 into
+  Tet10, Hex8 into Hex20 and Wedge6 into Wedge15 elements, with one mid node per edge on the straight edge, shared by
+  all elements at the edge (also by quadratic elements of a mixed mesh); the element and surface sets stay, the node
+  sets get the mid nodes of their edges, the matrices and modes are deleted; Pyramid5 has no quadratic type and is
+  refused ([femQuadraticElementsTest.py](../../python/TestModels/femQuadraticElementsTest.py)).
 - **Surface ties** (#3945): `FEMmodel.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)` ties the nodes of
   a slave surface to the faces of a master surface of a mesh whose parts do not match at their common face; the
   eigenmodes, the Hurty-Craig-Bampton modes and `CheckStaticResponse` fulfill the ties

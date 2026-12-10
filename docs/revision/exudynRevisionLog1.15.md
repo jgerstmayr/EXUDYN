@@ -5067,6 +5067,38 @@ Done by a sub-agent in a worktree, reviewed and taken over: the test model `ffrf
 - Gates (venvP312): build OK; regenerate clean after the commit; runTestSuite.py --parallel: all 565 test models and
   133 mini examples successful; pytest: only the trackerlog check fails (stale trackerlog.md on v2-dev, not from this step), test_checkPythonMath passes after np.arctan2 -> cMath.atan2 in the test; checkAll: only the known solver.py __all__ order.
 
+### RG15.7.13.5 — Linear meshes converted to quadratic ones: Tet4 to Tet10, Hex8 to Hex20, wedges and pyramids (2026-12-10, #4007)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `FEMmodel.ConvertToQuadraticElements()`
+  (mesh.py; name as proposed, in the style of VolumeToSurfaceElements/MergeCoincidentNodes) converts Tet4 -> Tet10,
+  Hex8 -> Hex20, Wedge6 -> Wedge15 in the node order of Abaqus; returns the edges [node0, node1] of the new nodes.
+- The FEMmodel has no quadratic pyramid (`_solidElementNodes`: Pyramid5 only), so a mesh with Pyramid5 is refused
+  (ValueError) - converting the other elements would leave a non-conforming mesh. A mesh with ties is refused (the tie
+  weights belong to the linear faces), as Merge does; a block with a linear type and its quadratic type in one dict
+  is refused (the merged key would change the element numbering).
+- Vectorized: the edges of all linear elements sorted per row, `np.unique(axis=0, return_inverse)` gives one mid
+  node per edge; edges that are edges of quadratic elements already in the mesh (a mixed Tet4/Tet10 mesh) take their
+  existing mid node (one more unique over the known and the new edges); new nodes numbered after the existing ones
+  in the lexicographic order of their edges, at the midpoints of the straight edges (a curved surface keeps its
+  facets; the generators put the mid nodes on the circles).
+- Kept: element numbers, element sets, surface sets [element, face], materials. Node sets get the mid nodes of the
+  edges whose two nodes are in the set; a set with weights gets weight 0 for them (docstring: recompute, e.g.
+  GetNodeWeightsFromSurfaceAreas). metaData['nodeLabels'] is extended by ''. The surface is recomputed (Trigs6 of
+  Tet10); mass and stiffness matrices set to None (they have the wrong size, so no keepMatrices option) and the modes
+  cleared by `_ClearModes`.
+- Test femQuadraticElementsTest.py (about 1 s): (1) blocks of Tet4, Hex8, Wedge6 converted against CreateBlockMesh
+  of Tet10, Hex20, Wedge15: same nodes to 1e-14 up to the numbering, same elements, CheckMesh True, node sets
+  extended, surface set unchanged, matrices/modes deleted, eigenfrequencies equal to rtol 1e-9 (seen: 2e-14 Tet,
+  2e-12 Hex); (2) rotors of Tet4 and Hex8 converted against CreateRotorMesh of Tet10/Hex20 with the mid nodes moved
+  onto the straight edges: same mesh, same node/surface/element sets, same eigenfrequencies; (with the mid nodes on
+  the circles the 8-division rotor is about 2.5 % stiffer); (3) Hex8 + Wedge6 merged against Hex20 + Wedge15 merged,
+  and Tet4 merged with Tet10 (the converted elements take the existing mid nodes of the common face) against a Tet10
+  block; a quadratic mesh stays; (4) Pyramid5 and ties refused. Result 1.6081704054007406, testTolerance 1e-10 (the
+  sparse eigensolver).
+- Raytraced: the converted rotor (Tet4 -> Tet10, CheckMesh True), reference and first bending mode drawn curved by
+  the Trigs6 of the converted surface.
+- Gates (venvP312): build OK; regenerate clean after the commit; runTestSuite.py --parallel: all 566 test models and 133 mini examples successful (femQuadraticElementsTest 1.30 s in parallel); pytest: only test_issueTracker::testTheGeneratedPagesAreCheckedAgainstTheStore fails (trackerlog.md stale on v2-dev, not from this step); checkAll: only the known solver.py __all__ order.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

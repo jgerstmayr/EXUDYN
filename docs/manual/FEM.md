@@ -106,6 +106,12 @@ given none. The imports of Abaqus, Ansys and NGsolve store the materials they re
   with `keepMatrices=True` and converted by `ScaleMassMatrix(1e3)` and `ScaleStiffnessMatrix(1e3)`
   ([femScaleGeometryTest.py](../../python/TestModels/femScaleGeometryTest.py)). `Transform` moves and rotates a mesh
   with its matrices.
+- [`ConvertToQuadraticElements`](#sec-fem-femmodel-converttoquadraticelements) turns a linear mesh into a quadratic
+  one - Tet4 into Tet10, Hex8 into Hex20, Wedge6 into Wedge15 - with one mid node per edge, shared by the elements at
+  the edge and by quadratic elements already in the mesh; the mid nodes lie on the straight edges, so a curved
+  surface keeps the facets of the linear mesh, while the generators place them on the circles. The element and
+  surface sets stay, the node sets get the mid nodes of their edges, and the matrices and modes are deleted
+  ([femQuadraticElementsTest.py](../../python/TestModels/femQuadraticElementsTest.py)).
 - [`Merge`](#sec-fem-femmodel-merge): parts meshed separately with matching faces become one mesh - the nodes,
   elements, sets and matrices of the other part are added, and `MergeCoincidentNodes` joins the nodes at the same
   position ([femMergeMeshesTest.py](../../python/TestModels/femMergeMeshesTest.py)).
