@@ -81,6 +81,21 @@ def _OrientationCorners(elementType):
 
 #the reversed cycle of the corners of a face of _solidElementFaces, and of the mid nodes of their edges, per number of nodes
 _reversedFace = {3: [0, 2, 1], 4: [0, 3, 2, 1], 6: [0, 2, 1, 5, 4, 3], 8: [0, 3, 2, 1, 7, 6, 5, 4]}
+
+#the integration points (xi, eta, weight) of the faces of 3, 4, 6 and 8 nodes for the loads on them, those of
+#LoadSurfacePressure (src/Solids/SolidFaces.h): the centre of the flat triangle, the 6 points of degree 4 of Dunavant
+#for the 6-node triangle, 2x2 and 3x3 Gauss points of the quadrilaterals of 4 and 8 nodes
+def _FaceIntegrationPoints():
+    (a1, w1, a2, w2) = (0.445948490915965, 0.5*0.223381589678011, 0.091576213509771, 0.5*0.109951743655322)
+    (g2, g3) = (np.sqrt(1/3), np.sqrt(3/5))
+    gauss3 = [(-g3, 5/9), (0., 8/9), (g3, 5/9)]
+    return {3: np.array([[1/3, 1/3, 0.5]]),
+            6: np.array([[a1, a1, w1], [1 - 2*a1, a1, w1], [a1, 1 - 2*a1, w1],
+                         [a2, a2, w2], [1 - 2*a2, a2, w2], [a2, 1 - 2*a2, w2]]),
+            4: np.array([[x, y, 1.] for y in (-g2, g2) for x in (-g2, g2)]),
+            8: np.array([[x, y, wx*wy] for (y, wy) in gauss3 for (x, wx) in gauss3])}
+_faceIntegrationPoints = _FaceIntegrationPoints()
+
 #the corner of a quadrilateral face of _solidElementFaces at which its two triangles for drawing start, if not its first
 #one: the top face of the hexahedra, whose triangles keep the diagonal they always had (also in the node weights)
 _quadSplitCorner = {('Hex8', 1): 3, ('Hex20', 1): 3}
@@ -1009,6 +1024,90 @@ class _MeshMixin:
                              + ' nodes; give nodesPerFace for the faces of one size, one marker each')
         nColumns = nodesPerFace if nodesPerFace is not None else (sizes[0] if sizes else 3)
         return np.array(rows, dtype=int).reshape(-1, nColumns)
+
+    def _FaceNodesBySize(self, faces, caller):
+        """the nodes of the faces [element, face] of the mesh as GetSolidElementFaceNodes gives them, outward, all faces
+        at once: a dict {number of face nodes: node rows}"""
+        byType = self.GetSolidElementsByType()
+        nElements = sum(len(numbers) for (numbers, elements) in byType.values())
+        if len(faces) != 0 and (faces[:, 0].min() < 0 or faces[:, 0].max() >= nElements or faces[:, 1].min() < 0):
+            raise ValueError('FEMmodel.' + caller + ': faces must be rows [element, face] with an element number 0..'
+                             + str(nElements - 1) + ' of GetSolidElementsByType and a face of its type')
+        positions = self.GetNodePositionsAsArray()
+        result = {}
+        for (elementType, (numbers, elements)) in byType.items():
+            table = _solidElementFaces[elementType]
+            row = np.full(nElements, -1)
+            row[numbers] = np.arange(len(numbers))
+            selected = faces[row[faces[:, 0]] >= 0]
+            if len(selected) == 0:
+                continue
+            if selected[:, 1].max() >= len(table):
+                raise ValueError('FEMmodel.' + caller + ': a ' + elementType + ' has the faces 0..' + str(len(table) - 1)
+                                 + ', not ' + str(selected[:, 1].max()))
+            selectedElements = elements[row[selected[:, 0]]]
+            negative = ~_PositiveElements(elementType, selectedElements, positions)
+            for (face, faceNodes) in enumerate(table):
+                isFace = selected[:, 1] == face
+                nodes = selectedElements[isFace][:, faceNodes]
+                nodes[negative[isFace]] = nodes[negative[isFace]][:, _reversedFace[len(faceNodes)]]
+                result.setdefault(len(faceNodes), []).append(nodes)
+        return {size: np.vstack(rows) for (size, rows) in result.items()}
+
+    def GetSurfaceLoadVector(self, surfaceSet, pressure=0, traction=None):
+        """the consistent nodal loads of a pressure and of a traction on faces of the solid elements, f_i = int N_i
+        (-p n + t) dA over the faces with the shape functions N_i of the face nodes and the outward normal n: a
+        positive pressure p pushes into the body, the traction t is a force per area in the coordinates of the mesh;
+        for the faces of all element types, triangles of 3 and 6 nodes and quadrilaterals of 4 and 8 nodes, integrated
+        with the points of LoadSurfacePressure, exactly for elements with straight edges: a 3-node triangle gives a third
+        of its load to each corner, a 6-node triangle 0 to the corners and a third to each mid node, a 4-node rectangle
+        a quarter to each corner, an 8-node rectangle -1/12 to each corner and 1/3 to each mid node; the loads of the
+        reference configuration, which do not follow the deformation (LoadSurfacePressure on a MarkerSuperElementSurface
+        follows it); the vector is the load of a model of the full mesh - forceVector of the ObjectGenericODE2 of
+        CreateLinearFEMObjectGenericODE2, or a LoadForceVector per loaded node of CreateSolidFEM -, a load of the modes -
+        loadVectors of ComputeInertiaReliefModes (the deformation of the free body under the load), forces of
+        CheckStaticResponse, or a static mode K^-1 f of the supported mesh added to the basis -, and, projected on the
+        mode basis Phi (modeBasis['matrix']), the modal loads Phi^T f of a reduced body (ObjectFFRFreducedOrder), a
+        LoadCoordinate on each coordinate of its modal node, which act in the body frame
+
+        Args:
+            surfaceSet: the name of a surface set (AddSurfaceSet, the sets of the generators and the imports), or the
+                faces as rows [element, face] of GetSolidSurfaceFaces, GetSolidElementFaces or GetSurfaceSet
+            pressure: the pressure on the faces, a force per area; positive into the body, against the outward normal
+            traction: None, or the traction on the faces, a 3D vector of force per area in the coordinates of the mesh
+
+        Returns:
+            a numpy array of the 3n nodal loads, x, y, z per node of the mesh
+
+        Example:
+            fem = FEMmodel()
+            fem.CreateBlockMesh(size=[1, 0.1, 0.1], divisions=[10, 2, 2], elementType='Hex20')
+            fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
+            top = fem.GetSolidElementFaces(fem.GetNodesInPlane([0, 0, 0.1], [0, 0, 1]))
+            f = fem.GetSurfaceLoadVector(top, pressure=1e5)   #the total force 1e5*0.1*[0, 0, -1]
+            fem.ComputeEigenmodes(8, excludeRigidBodyModes=6)
+            fem.ComputeInertiaReliefModes(f)                  #the deformation under the pressure added to the modes
+        """
+        from exudyn.cUtilities import SolidFaceShapeFunctions
+        where = 'GetSurfaceLoadVector'
+        faces = self.GetSurfaceSet(surfaceSet) if isinstance(surfaceSet, str) else np.array(surfaceSet, dtype=int).reshape(-1, 2)
+        positions = self._NodePositions(where)
+        if not np.isfinite(pressure):
+            raise ValueError('FEMmodel.GetSurfaceLoadVector: pressure must be a number, not ' + str(pressure))
+        traction = np.zeros(3) if traction is None else np.array(traction, dtype=float)
+        if traction.shape != (3,):
+            raise ValueError('FEMmodel.GetSurfaceLoadVector: traction must be None or a 3D vector, not ' + str(traction))
+        loads = np.zeros((len(positions), 3))
+        for (size, nodes) in self._FaceNodesBySize(faces, where).items():
+            X = positions[nodes] #(faces, nodes, 3)
+            faceLoads = np.zeros(X.shape)
+            for (xi, eta, weight) in _faceIntegrationPoints[size]:
+                (N, dN) = SolidFaceShapeFunctions(size, [xi, eta])
+                normal = np.cross(np.einsum('k,fkd->fd', dN[:, 0], X), np.einsum('k,fkd->fd', dN[:, 1], X)) #n dA/(dxi deta)
+                load = weight*(-pressure*normal + np.linalg.norm(normal, axis=1)[:, None]*traction)
+                faceLoads += N[None, :, None]*load[:, None, :]
+            np.add.at(loads, nodes.ravel(), faceLoads.reshape(-1, 3))
+        return loads.ravel()
 
     def GetEmbeddedPoint(self, point, elementSet=None, tolerance=1e-8):
         """the element that contains a point of the reference configuration, the natural coordinates of the point in it

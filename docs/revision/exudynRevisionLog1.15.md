@@ -5035,6 +5035,38 @@ Done by a sub-agent in a worktree, reviewed and taken over: the test model `ffrf
 - **Pitfall seen in the raytraced images:** a CartesianSpringDamper from a ground marker at the origin to a seat at
   z = 0.02 has a preload: the axial spring shifted the rotor by 2 cm; the ground markers are at the seat centers.
 
+### RG15.7.13.4 — Nodal loads from a pressure or a traction on a surface set (2026-12-10, #4006)
+
+- Done by a sub-agent in a worktree, reviewed and taken over: `FEMmodel.GetSurfaceLoadVector(surfaceSet,
+  pressure=0, traction=None)` (mesh.py) returns the consistent 3n nodal load vector f_i = int N_i (-p n + t) dA of the
+  reference configuration; positive pressure pushes into the body, traction a force per area in mesh coordinates; the
+  surface set by name or as rows [element, face].
+- Existing API checked: `GetNodeWeightsFromSurfaceAreas` gives weights of a node list (lumped HRZ fractions for Tri6,
+  Tri3 only otherwise, a Python loop over triangles), not consistent loads of faces; `LoadSurfacePressure` on
+  `MarkerSuperElementSurface` is the follower load of an ObjectSolidFEM, not a vector for modes or ObjectGenericODE2.
+  No equivalent existed.
+- Implementation: face shape functions from `exudyn.cUtilities.SolidFaceShapeFunctions`, evaluated once per
+  integration point, the faces of one size at once (einsum, `np.add.at`); the integration points are those of
+  `LoadSurfacePressure` (SolidFaces.h `FacePoints`: 1 point Tri3, 6 Dunavant points Tri6, 2x2 Gauss Quad4, 3x3 Quad8),
+  so both loads agree to rounding. A private vectorized `_FaceNodesBySize(faces)` gives the outward face nodes for all
+  types (the orientation reversal of `GetSolidElementFaceNodes`, which loops over faces in Python, without its loop).
+  The table of points is repeated in Python with a comment pointing to SolidFaces.h.
+- The docstring says how to use the vector: `forceVector` of the ObjectGenericODE2 of
+  `CreateLinearFEMObjectGenericODE2`, a LoadForceVector per node of `CreateSolidFEM`, loadVectors of
+  `ComputeInertiaReliefModes`, forces of `CheckStaticResponse`, a static mode, and Phi^T f as LoadCoordinate on the
+  modal coordinates of a reduced body.
+- Test femSurfaceLoadTest.py (0.4 s in the suite): (1) blocks of all seven types: constant pressure on the closed
+  surface has resultant and moment below 1e-13, pressure plus traction on the top face give force and moment of the
+  load at its center; (2) the unit cube: Tri3 corners 1/6 and 1/3 (diagonal), Tri6 corners 0 and mid nodes 1/6 and 1/3,
+  Quad4 1/4, Quad8 corners -1/12 and mid nodes 1/3 (pressure 1, area 1) to 1e-14; (3) cylinders of Tet4, Tet10, Hex8,
+  Hex20 (the quadratic ones with curved faces): closed surface zero, half of the outer face p 2 R L to 1e-14;
+  (4) cantilever 1 x 0.1 x 0.1 of Hex20 (16x2x2, ObjectSolidElement), end traction: tip deflection 1.916096 mm against
+  Timoshenko 1.916190 mm (ratio 0.99995); a Tet10 cantilever (ObjectSolidFEM) under top pressure as nodal loads against
+  LoadSurfacePressure(Reference): relative difference 3.9e-15. Result 1.9160956880376752.
+- Raytraced: the Tet10 cantilever under the top pressure, reference and deformed (scale 10), contour of u_z.
+- Gates (venvP312): build OK; regenerate clean after the commit; runTestSuite.py --parallel: all 565 test models and
+  133 mini examples successful; pytest: only the trackerlog check fails (stale trackerlog.md on v2-dev, not from this step), test_checkPythonMath passes after np.arctan2 -> cMath.atan2 in the test; checkAll: only the known solver.py __all__ order.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

@@ -132,6 +132,17 @@ for interfaces and surface sets, e.g. a cylindrical bore
 `GetSolidElementFaceNodes` give the faces of the elements and their nodes, for the surface markers of a pressure,
 {ref}`sec-theory-solids-pressure`.
 
+[`GetSurfaceLoadVector`](#sec-fem-femmodel-getsurfaceloadvector)`(surfaceSet, pressure, traction)` turns a pressure
+$p$ (positive into the body) and a traction $\mathbf{t}$ (a force per area) on the faces of a surface set into the
+consistent nodal loads $\mathbf{f}_i = \int N_i (-p\,\mathbf{n} + \mathbf{t})\,dA$ of the reference configuration, for
+the faces of every element type with the integration points of `LoadSurfacePressure`: a 6-node triangle gives its
+load to its mid nodes only, an 8-node quadrilateral $-1/12$ of it to each corner and $1/3$ to each mid node. The vector
+of all nodes is the load of a model of the full mesh (`forceVector` of the `ObjectGenericODE2` of
+`CreateLinearFEMObjectGenericODE2`, or nodal loads on `CreateSolidFEM`), a load vector of the modes
+(`ComputeInertiaReliefModes`, `CheckStaticResponse`), or, as $\mathbf{\Phi}^T\mathbf{f}$, the modal load of the
+reduced body; a pressure that follows the deformation is `LoadSurfacePressure`
+([femSurfaceLoadTest.py](../../python/TestModels/femSurfaceLoadTest.py)).
+
 A point inside the mesh, which moves with the deformed body, is a `MarkerSuperElementPosition` on the nodes of the
 element containing the point, weighted by the values of its shape functions there;
 [`GetEmbeddedPoint`](#sec-fem-femmodel-getembeddedpoint) returns them, for a sensor, a load or a joint inside a body,

@@ -2,11 +2,15 @@
   "number": 4006,
   "title": "FEMmodel: nodal loads from a pressure or a traction on a surface set",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "MEDIUM",
   "description": "FEMredesign.md S6, load distribution: the consistent nodal loads of a pressure (normal) or a traction vector on the faces of a surface set, for all solid element types (linear and quadratic faces), as a 3n vector for static solutions, load vectors of the modes and the loads of ObjectFFRFreducedOrder.",
   "dateRaised": "2026-12-10",
   "deadline": "2027-06-08",
-  "file": "python/exudyn/FEM/mesh.py"
+  "dateResolved": "2026-12-10 08:10",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/mesh.py",
+  "releaseNotes": "FEMmodel.GetSurfaceLoadVector gives the consistent nodal loads of a pressure or a traction on a surface set, for all solid element types, as the load of a full mesh, of the modes or, projected, of a reduced body.",
+  "resolvedInVersion": "1.14.237"
 }

@@ -476,6 +476,12 @@ The development versions after 1.14.6, which lead to 1.15.
   with a square core so that no element degenerates at the axis; each segment gets an element set and the node and
   surface sets of its cylindrical faces, e.g. a bearing seat for `GetInterface`, and the end faces the sets `start`
   and `end` ([femRotorMeshTest.py](../../python/TestModels/femRotorMeshTest.py)).
+- **Pressure and traction loads on surface sets** (#4006): `FEMmodel.GetSurfaceLoadVector(surfaceSet, pressure,
+  traction)` gives the consistent nodal loads of a pressure (positive into the body) and of a traction (a force per
+  area) on the faces of a surface set, for the triangles and quadrilaterals of 3, 4, 6 and 8 nodes of every element
+  type, integrated with the points of `LoadSurfacePressure`; the vector is the load of a model of the full mesh, a
+  load vector of `ComputeInertiaReliefModes` and `CheckStaticResponse`, or, projected on the modes, a modal load of
+  the reduced body ([femSurfaceLoadTest.py](../../python/TestModels/femSurfaceLoadTest.py)).
 - **Surface ties** (#3945): `FEMmodel.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)` ties the nodes of
   a slave surface to the faces of a master surface of a mesh whose parts do not match at their common face; the
   eigenmodes, the Hurty-Craig-Bampton modes and `CheckStaticResponse` fulfill the ties

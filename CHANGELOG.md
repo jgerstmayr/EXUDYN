@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 235 | 1.14.236 |
+| 1.14 | Parker | 236 | 1.14.237 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.237** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel: nodal loads from a pressure or a traction on a surface set (#4006)
+  - description: FEMredesign.md S6, load distribution: the consistent nodal loads of a pressure (normal) or a traction vector on the faces of a surface set, for all solid element types (linear and quadratic faces), as a 3n vector for static solutions, load vectors of the modes and the loads of ObjectFFRFreducedOrder.
+  - **notes:** FEMmodel.GetSurfaceLoadVector gives the consistent nodal loads of a pressure or a traction on a surface set, for all solid element types, as the load of a full mesh, of the modes or, projected, of a reduced body.
+  - date resolved: **2026-12-10 08:10**, date raised: 2026-12-10
 - **1.14.236** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A reduced flexible rotor of CreateRotorMesh on bearings: Campbell diagram and critical speeds against the full mesh (#4008)
   - description: Maintainer 2026-12-09: CreateRotorMesh serves the rotordynamics tests and the enhancements of the FFRF rotors. The linear reduced rotor (Hurty-Craig-Bampton with RBE3 bearing seats, ObjectFFRFreducedOrder on spring-damper bearings, gyroscopic terms of the FFRF) against the full mesh and a beam rotor: the baseline of the geometric stiffening (FEMredesign.md R4, test 3 and test 4).
   - **notes:** The Campbell diagram of a rotor of \`CreateRotorMesh\` as one reduced FFRF body on bearings agrees with the full mesh in the rotating frame, and shows where the stress stiffening of the centrifugal prestress is missing (ffrfRotorCampbellTest.py).
