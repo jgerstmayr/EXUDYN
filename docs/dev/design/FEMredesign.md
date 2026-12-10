@@ -1331,7 +1331,7 @@ as section 6 stands, revised first by RG16.17.1):
 | RG16.16.6 | the stiffening through `forceUserFunction`, R4 tests 1-3 (built 2026-12-10, #4032) | R4 (prototype) | RG16.16.5 |
 | RG16.16.7 | `geometricStiffnessMatrices` of `ObjectFFRFreducedOrder` | R4 | RG16.16.6 |
 | RG16.16.8 | the reduced Campbell diagram with stiffening | R5 | RG16.16.2, RG16.16.5 |
-| RG16.16.9 | Euler and Coriolis frame loads in `ObjectSolidFEM` | R2 | - |
+| RG16.16.9 | Euler and Coriolis frame loads in `ObjectSolidFEM` (built 2026-12-10 as `LoadDistributed` FrameMotion, #4033) | R2 | - |
 | RG16.16.10 | prestressed and parametric reduced models | R6 | RG16.15.2, RG16.16.5, RG16.16.9 |
 | RG16.17.2 | modal derivatives, snapshots, `EnrichBasis` | N1 | RG16.15.3 |
 | RG16.17.3 | ECSW training and a Python prototype | N2 | RG16.17.2 |

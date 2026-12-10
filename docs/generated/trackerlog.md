@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.255.dev1
-- last change = 2026-12-10
-- Number of issues = 4038
-- Number of resolved issues = 4008 (255 in current version)
+- Exudyn version = 1.14.256.dev1
+- last change = 2026-12-11
+- Number of issues = 4039
+- Number of resolved issues = 4009 (256 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,14 +12610,14 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `TESTING` `LOW EFF` `raised by: Claude-JG` Two pytests fail on Python 3.11: eval in a comprehension, the traceback of a cause (#4038)
+  - description: Found in RG16.16.9 (venvP311): test\_graphicsRegression.py testTheMostUsedSettings calls eval('SC....') inside a dict comprehension, which before Python 3.12 has its own scope (NameError SC); test\_exceptions.py test\_theCauseKeepsTheTracebackIntoTheUserFunction finds the \_\_traceback\_\_ of the cause None under 3.11. The version matrix covers 3.11 to 3.15.
+  - date raised: 2026-12-11
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ComputeMassAndStiffnessMatrices with a prestressed state (#4036)
   - description: ComputeMassAndStiffnessMatrices(prestressState=...): the tangent stiffness at a prestressed static state from the temporary solid system; tested against the system Jacobian at a static state and the frequencies of a prestressed plate.
   - date raised: 2026-12-10
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` geometricStiffnessMatrices of ObjectFFRFreducedOrder (#4034)
   - description: The geometric stiffening of a reduced body in C++: the 6m x m blocks of the products omega\_i omega\_j as a parameter of ObjectFFRFreducedOrder, their analytic Jacobian, and CreateFFRFReducedOrderObject(geometricStiffening=True); an empty parameter reproduces the present object exactly; tested against the forceUserFunction prototype of ffrfGeometricStiffeningTest.py.
-  - date raised: 2026-12-10
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Euler and Coriolis loads of a moving frame in ObjectSolidFEM (#4033)
-  - description: The body forces of a rotating and accelerating reference frame in ObjectSolidFEM: frame acceleration, angular acceleration (Euler), centrifugal and Coriolis terms with their Jacobians; tested on a rotating thin disk against the analytic stress and the Southwell relation; the full-order rotating reference for the reduced body with geometric stiffening.
   - date raised: 2026-12-10
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` FEMredesign.md tier 4 revised: ECSW or DEIM combined with the SVK tensors, modal derivatives instead of the quadratic manifold (N6 dropped), the interface markers of nonlinear reduced bodies (#4020)
   - description: The maintainer's revision of tier 4 of docs/dev/design/FEMredesign.md: (1) instead of pure ECSW consider ECSW/DEIM combined with the SVK tensors; (2) the quadratic manifold N6 will not be done, modal derivatives instead; (3) check whether MarkerSuperElementInterface works with a nonlinear reduced body: in the linear FFRF the rotation of a cross-section is small, with large deformation its in-plane deformation must be considered.

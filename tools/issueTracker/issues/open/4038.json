@@ -1,0 +1,12 @@
+{
+  "number": 4038,
+  "title": "Two pytests fail on Python 3.11: eval in a comprehension, the traceback of a cause",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "Found in RG16.16.9 (venvP311): test_graphicsRegression.py testTheMostUsedSettings calls eval('SC....') inside a dict comprehension, which before Python 3.12 has its own scope (NameError SC); test_exceptions.py test_theCauseKeepsTheTracebackIntoTheUserFunction finds the __traceback__ of the cause None under 3.11. The version matrix covers 3.11 to 3.15.",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09",
+  "file": "python/testing/test_graphicsRegression.py"
+}

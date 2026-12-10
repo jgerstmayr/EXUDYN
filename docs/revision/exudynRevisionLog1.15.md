@@ -5375,6 +5375,49 @@ the solid elements beyond the tetrahedra.
   accuracy of Hex8 and of the mixed mesh), revisions.md, the design note section 6.
 - Finding: `bodies.deformationScaleFactor` does not scale the drawn solid elements: #4037, RG15.8.17.
 
+<a id="rg16-16-9"></a>
+### RG16.16.9 — Euler and Coriolis loads of a moving frame: LoadDistributed FrameMotion (2026-12-10, #4033)
+
+Done by a sub-agent in a worktree: R2 of FEMredesign.md as a new field of `LoadDistributed`,
+`DistributedLoadType.FrameMotion` (value 3), with 12 parameters `[xA, omega, omega_t, aA]` - a point of the frame, the
+angular velocity and angular acceleration of the frame and the acceleration of the point, all in the frame, which is the
+global frame of the model. Force density `-rho (aA + omega_t x r + omega x (omega x r) + 2 omega x v)`, `r = x - xA`, at
+the current position and with the relative velocity; analytic derivatives `b_x = -rho (alpha~ + omega~ omega~)` and
+`b_v = -2 rho omega~` (the gyroscopic matrix). The infrastructure of #3600 carried everything else: `ObjectSolidFEM`
+(the density of the material of each element, #4028), `ObjectSolidTetrahedron`, `ObjectSolidElement` and position
+markers integrate the field and assemble both Jacobians; nothing in the objects changed. The convergence warning of
+#3991 lists the field as a third kind; `Assemble` refuses another number of parameters; the drawing is the arrow at xA
+along omega (or along aA without rotation).
+
+Interface choice: a field of `LoadDistributed` with constant parameters, not parameters of `ObjectSolidFEM` and not a
+node of the frame. It serves R5/R6 (constant speed: static centrifugal state, tangent, complex eigenvalues) directly and
+works on every body that integrates a field; a time-varying frame (the spin-up) sets the parameters in a
+`preStepUserFunction` with the values at t + h, where the implicit integrator fulfills the equations. A frame given by a
+node would be the full-order FFRF, which `ObjectFFRF` already is.
+
+Test `solids/solidFEMFrameMotionTest.py` (5.5 s, in SlowTests):
+- the derivatives by q and q_t on a deformed TET10 cube with random velocities against central differences of the
+  right-hand side: 2.6e-10 and 2.5e-10; the velocity derivative skew-symmetric; the field against a user function of the
+  same formula 1e-16;
+- a thin annular disk (a = 1, b = 2, thickness 0.05, a quarter of 12 x 1 x 6 cells TET10) against the plane-stress
+  solution: largest error of the nodal radial stress 1.2 %, of the hoop stress 0.43 % of the largest hoop stress
+  (24 x 1 x 12 cells: 0.34 % and 0.13 %);
+- the Southwell relation of a steel cantilever (1 m, 20 mm square, 10 cells TET10) rotating about z through its root,
+  `ComputeODE2Eigenvalues(computeAtStaticEquilibrium=True)` with `linearKinematics=False`: the Southwell coefficient of
+  the flapwise mode against Hodges and Rutkowski +0.79 % at 3 base and +0.86 % at 6 base; the in-plane frequency against
+  sqrt(omega_flap^2 - Omega^2) 8e-5 and 2.6e-4; with `computeComplexEigenvalues=True` (the Coriolis matrix) the
+  eigenvalues purely imaginary (|Re| 5e-9), flapwise unchanged (2e-7), in-plane 0.09 % lower (Coriolis coupling with the
+  stretch);
+- the spin-up beam of Kane, Ryan and Banerjee, the full mesh in the hub frame with the frame motion at the end of each
+  step, against ObjectBeamGeometricallyExact2D: largest tip deflection 0.0557 L against 0.0576 L, error 3.9 % of the
+  largest deflection (10 cells, 1000 steps; 20 cells, 2000 steps: 1.8 %, 8 s) - the solid of 10 cells is 1.4 % stiffer
+  in bending than the Euler-Bernoulli beam;
+- FrameMotion with 6 parameters refused.
+Raytraced images of the disk (undeformed, hoop stress on the deformed disk) and the beam (start, at 0.5 T_s bent back
+against the rotation) checked.
+
+Findings: two pytests fail on Python 3.11 (#4038, RG1.9.9); in P311 three solid element tests differ by 2e-12 to 4e-12 with numpy 2.4.6 (none in venvExuP313).
+
 <a id="rg15-8-16"></a>
 ### RG15.8.16 — ObjectSolidFEM of several materials (2026-12-10, #4028)
 

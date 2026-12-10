@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 254 | 1.14.255 |
+| 1.14 | Parker | 255 | 1.14.256 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.256** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Euler and Coriolis loads of a moving frame in ObjectSolidFEM (#4033)
+  - description: The body forces of a rotating and accelerating reference frame in ObjectSolidFEM: frame acceleration, angular acceleration (Euler), centrifugal and Coriolis terms with their Jacobians; tested on a rotating thin disk against the analytic stress and the Southwell relation; the full-order rotating reference for the reduced body with geometric stiffening.
+  - **notes:** LoadDistributed has the field FrameMotion: the inertia forces of a solid described in a moving frame - the acceleration of a frame point, the Euler, centrifugal and Coriolis force - with analytic derivatives by position and velocity, for centrifugal prestress, gyroscopic eigenvalues and spin-up motions of ObjectSolidFEM
+  - date resolved: **2026-12-11 00:01**, date raised: 2026-12-10
 - **1.14.255** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A mesh of mixed element types from Abaqus or gmsh, and its documentation (#4035)
   - description: A mesh of hexahedra, wedges and pyramids imported from Abaqus or gmsh and computed against its all-Hex8 counterpart; the item descriptions, the internals page of the solid elements, the theory section and revisions.md.
   - **notes:** An imported Abaqus or gmsh mesh of hexahedra, wedges and pyramids is computed as it is by ComputeMassAndStiffnessMatrices and CreateSolidFEM; a block with slices of wedges and pyramids passes the patch test across the types and converges as its all-Hex8 counterpart
