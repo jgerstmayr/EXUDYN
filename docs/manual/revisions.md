@@ -405,6 +405,13 @@ The development versions after 1.14.6, which lead to 1.15.
   `ComputeStaticResponseModes` adds the static responses of loads with nodes clamped, e.g. the stretch of a blade;
   [ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py) adds the stiffening
   to `ObjectFFRFreducedOrder` through a `forceUserFunction` (#4032).
+- **Bodies in a moving frame** (#4033): the field `FrameMotion` of `LoadDistributed` gives the inertia forces of a
+  solid described in a moving frame - the acceleration of a point of the frame, the Euler, the centrifugal and the
+  Coriolis force - with their analytic derivatives by the position and the velocity, the gyroscopic matrix of the
+  Coriolis force included; a mesh of `ObjectSolidFEM` in the frame of a rotor or a blade gives the centrifugal
+  prestress, the eigenvalues of the rotating structure with `ComputeODE2Eigenvalues(computeAtStaticEquilibrium=True,
+  computeComplexEigenvalues=True)` and the motion during a spin-up
+  ([solidFEMFrameMotionTest.py](../../python/TestModels/solids/solidFEMFrameMotionTest.py)).
 - **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
   A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
   at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest

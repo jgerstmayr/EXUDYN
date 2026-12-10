@@ -1096,7 +1096,10 @@ the solver does not compute the Jacobian of the loads - `timeIntegration.compute
 - a `LoadDistributed` with the `Centrifugal` field, which acts at the current position: without its stiffness (spin
   softening) a mass point on a spring with $m \omega^2 = 0.3 k$ to $0.9 k$ needs three to four times the Newton
   iterations in small steps, and fifteen to a hundred times, with many Jacobians, in steps of the order of its period;
-  the static solver of a cantilever of solid elements 1.5 to 3.3 times.
+  the static solver of a cantilever of solid elements 1.5 to 3.3 times;
+- a `LoadDistributed` with the `FrameMotion` field, which has the centrifugal and the Euler force at the current
+  position; its Coriolis force, which depends on the velocity, enters the Jacobian of a time integrator with
+  `timeIntegration.computeLoadsJacobian = 2`.
 
 A `LoadMassProportional` on a body with a rotation - a rigid body, `ObjectFFRF`, `ObjectFFRFreducedOrder` - depends on
 the orientation as well, but its stiffness, of the order of the weight times the distance of the center of mass, is

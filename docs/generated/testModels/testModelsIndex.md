@@ -261,6 +261,7 @@ The test models of [solids](https://github.com/jgerstmayr/EXUDYN/tree/master/pyt
 | {doc}`solidElementPyramidTest.py <solidElementPyramidTest>` | ObjectSolidElement with the pyramid PYRAMID5 (Abaqus C3D5), the hexahedron collapsed into the apex: the shape functions ... |
 | {doc}`solidElementReducedIntegrationTest.py <solidElementReducedIntegrationTest>` | The integration rules of ObjectSolidElement: the default rule of each type (HEX20 the reduced rule 2 x 2 x 2 as C3D20R, ... |
 | {doc}`solidElementWedgeTest.py <solidElementWedgeTest>` | ObjectSolidElement with the wedges WEDGE6 and WEDGE15 (Abaqus C3D6, C3D15): the shape functions at the nodes, the patch ... |
+| {doc}`solidFEMFrameMotionTest.py <solidFEMFrameMotionTest>` | ObjectSolidFEM in a moving frame: LoadDistributed with the FrameMotion field, the force density -rho (aA + omega_t x r ... |
 | {doc}`solidFEMLinearStiffnessTest.py <solidFEMLinearStiffnessTest>` | ObjectSolidFEM with linearKinematics and a material without history: the stiffness and damping matrices of the elements ... |
 | {doc}`solidFEMMaterialsTest.py <solidFEMMaterialsTest>` | ObjectSolidFEM of several materials (materialNumbers, elementMaterials): a bar of TET10 elements of two materials, ... |
 | {doc}`solidFEMPlasticityTest.py <solidFEMPlasticityTest>` | J2 plasticity of ObjectSolidFEM (#3550): MaterialSolidBasic with LawPlasticityJ2, the history of each element in its ... |

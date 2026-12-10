@@ -360,16 +360,17 @@ void CSolverBase::CheckConstraintLevels(const CSystem& computationalSystem, cons
 }
 
 //! loads whose forces depend on the coordinates, in a Newton iteration that does not differentiate them: a surface
-//! pressure on the current faces or turning with the frame (#3981), a centrifugal field (#3991)
+//! pressure on the current faces or turning with the frame (#3981), a centrifugal field (#3991), the field of a moving
+//! frame (#4033)
 void CSolverBase::CheckConvergenceWarnings(const CSystem& computationalSystem, const SimulationSettings& simulationSettings) const
 {
 	if (!simulationSettings.convergenceWarnings) { return; }
 	const Index differentiated = DifferentiatedLoads(simulationSettings);
 	if (differentiated == -1 || differentiated == 1) { return; }
 	const ResizableArray<CLoad*>& loads = computationalSystem.GetSystemData().GetCLoads();
-	const Index nKinds = 2;
+	const Index nKinds = 3;
 	const char* kindNames[nKinds] = { "LoadSurfacePressure with pressureMode Follower or BodyFixed",
-		"LoadDistributed with distributedLoadType Centrifugal" };
+		"LoadDistributed with distributedLoadType Centrifugal", "LoadDistributed with distributedLoadType FrameMotion" };
 	STDstring loadNumbers[nKinds];
 	Index count = 0;
 	for (Index i = 0; i < loads.NumberOfItems(); i++)
@@ -380,6 +381,8 @@ void CSolverBase::CheckConvergenceWarnings(const CSystem& computationalSystem, c
 			((const CLoadSurfacePressure*)loads[i])->GetParameters().pressureMode != PressureMode::Reference) { kind = 0; }
 		else if (loads[i]->GetType() == LoadType::Distributed &&
 			((const CLoadDistributed*)loads[i])->GetParameters().distributedLoadType == DistributedLoadType::Centrifugal) { kind = 1; }
+		else if (loads[i]->GetType() == LoadType::Distributed &&
+			((const CLoadDistributed*)loads[i])->GetParameters().distributedLoadType == DistributedLoadType::FrameMotion) { kind = 2; }
 		if (kind == -1) { continue; }
 		loadNumbers[kind] += (loadNumbers[kind].empty() ? "" : ", ") + EXUstd::ToString(i);
 		count++;

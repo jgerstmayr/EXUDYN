@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-19  08:12:25 (last modified)
+* @date         2026-12-10  23:24:24 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -32,8 +32,8 @@ class CLoadDistributedParameters // AUTO:
 {
 public: // AUTO:
     Index markerNumber;                           //!< AUTO: marker's number to which load is applied: a MarkerBodyMass of a body that integrates the field, or a marker with a position
-    DistributedLoadType distributedLoadType;      //!< AUTO: the field, see DistributedLoadType: Acceleration, Centrifugal or UserFunction; the integers 0 to 2 are accepted as well
-    Vector parameters;                            //!< AUTO: the constants of the field: 3 for Acceleration, 6 for Centrifugal, any number for UserFunction, passed to loadUserFunction
+    DistributedLoadType distributedLoadType;      //!< AUTO: the field, see DistributedLoadType: Acceleration, Centrifugal, UserFunction or FrameMotion; the integers 0 to 3 are accepted as well
+    Vector parameters;                            //!< AUTO: the constants of the field: 3 for Acceleration, 6 for Centrifugal, 12 for FrameMotion, any number for UserFunction, passed to loadUserFunction
     Real pointWeight;                             //!< AUTO: must be >= 0; [SI:kg] the weight \f$\rho\f$ of the point of a position marker, usually the mass lumped there; not used on MarkerBodyMass, where the density of the material is used
     bool densityWeighted;                         //!< AUTO: True: loadUserFunction returns an acceleration, which is multiplied by the density (or pointWeight); False: it returns the force per reference volume (or the force at the point)
     PythonUserFunctionBase< std::function<StdVector3D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,StdVector3D,Real,const StdVector&)> > loadUserFunction;//!< AUTO: A Python function which defines the field for distributedLoadType = UserFunction; see description below
@@ -52,7 +52,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CLoadDistributed
-* @brief        Load of a field of force density that depends on the position, the velocity and the density of a point - a centrifugal field, a field in space given by a user function -, integrated by a body over its volume (MarkerBodyMass) or applied at the point of a position marker.
+* @brief        Load of a field of force density that depends on the position, the velocity and the density of a point - a centrifugal field, the inertia forces of a moving frame, a field in space given by a user function -, integrated by a body over its volume (MarkerBodyMass) or applied at the point of a position marker.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)

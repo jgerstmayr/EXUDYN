@@ -521,11 +521,11 @@ def LoadDistributed_loadUserFunction(mbs: MainSystem, t: Real, loadNumber: Index
 
 definitions.append(ItemDefinition(
     className='LoadDistributed',
-    drawing=r'An arrow of fixed size: at the marker in the direction of the acceleration for Acceleration, at the point $\LU{0}{\pv}_A$ along the axis of rotation for Centrifugal; for UserFunction nothing.',
+    drawing=r'An arrow of fixed size: at the marker in the direction of the acceleration for Acceleration, at the point $\LU{0}{\pv}_A$ along the axis of rotation for Centrifugal and FrameMotion - along the acceleration of the point if the frame does not rotate -; for UserFunction nothing.',
     addIncludesC=r"""class MainSystem; //AUTO; for std::function / userFunction; avoid including MainSystem.h
 """,
     cParentClass=ParentClassCLoad,
-    overallDescription=r'Load of a field of force density that depends on the position, the velocity and the density of a point - a centrifugal field, a field in space given by a user function -, integrated by a body over its volume (MarkerBodyMass) or applied at the point of a position marker.',
+    overallDescription=r'Load of a field of force density that depends on the position, the velocity and the density of a point - a centrifugal field, the inertia forces of a moving frame, a field in space given by a user function -, integrated by a body over its volume (MarkerBodyMass) or applied at the point of a position marker.',
     classType=ClassTypeLoad,
     miniExample=r"""    #a mass point held by a spring in the centrifugal field of a rotation about the z axis
     node = mbs.AddNode(NodePoint(referenceCoordinates=[1,0,0]))
@@ -543,7 +543,7 @@ definitions.append(ItemDefinition(
     #k u = m omega^2 (1 + u): u = 18/82
     exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Displacement)[0] #0.21951219512195122
     """,
-    examples=['TestModels/connectors/loadDistributedTest.py'],
+    examples=['TestModels/connectors/loadDistributedTest.py', 'TestModels/solids/solidFEMFrameMotionTest.py'],
     detailedDescription=r"""    #### Load and its frame
 
     The load is a field of force density $\LU{0}{\bv}$ in the global frame, a function of the current position
@@ -555,10 +555,35 @@ definitions.append(ItemDefinition(
     | `Acceleration` | $[a_x,\, a_y,\, a_z]$ | $\rho\, \LU{0}{\av}$ |
     | `Centrifugal` | $[\LU{0}{\pv}_A,\, \LU{0}{\tomega}]$, 6 values | $-\rho\, \LU{0}{\tomega} \times \left(\LU{0}{\tomega} \times (\LU{0}{\pv} - \LU{0}{\pv}_A)\right)$ |
     | `UserFunction` | any, passed to `loadUserFunction` | $\mathrm{UF}$, or $\rho\, \mathrm{UF}$ with `densityWeighted` |
+    | `FrameMotion` | $[\pv_A,\, \tomega,\, \talpha,\, \av_A]$, 12 values | $-\rho \left(\av_A + \talpha \times \pv_r + \tomega \times (\tomega \times \pv_r) + 2\, \tomega \times \vv \right)$, $\pv_r = \pv - \pv_A$ |
 
     $\LU{0}{\pv}_A$ is a point on the axis of rotation and $\LU{0}{\tomega}$ the angular velocity vector. The
     centrifugal field acts at the current position and thus softens the structure (spin softening); the Euler
     and the Coriolis forces of a rotating frame are not part of it.
+
+    #### Body in a moving frame
+
+    `FrameMotion` gives the inertia forces of a body whose coordinates are those of a moving frame, e.g. a rotor,
+    a blade or a disk in a frame turning with it. The global frame of the model is then the moving frame, and
+    all quantities are given in it: $\pv$ and $\vv$ are the position and the velocity relative to the frame,
+    $\pv_A$ is a point fixed in the frame, $\tomega$ and $\talpha$ are the angular velocity and the angular
+    acceleration of the frame and $\av_A$ is the acceleration of the point $\pv_A$, all in the coordinates of the
+    frame. The field has the four parts of the relative motion: the acceleration of the point, the Euler force
+    $-\rho\, \talpha \times \pv_r$, the centrifugal force and the Coriolis force $-2 \rho\, \tomega \times \vv$.
+    Gravity enters as $\av_A = -\mathbf{g}$, or by a separate load. The parameters are constants; a frame motion
+    that changes in time is set by `mbs.SetLoadParameter` in a `preStepUserFunction`, for an implicit integrator
+    with the values at the end of the step, $t + h$.
+
+    The derivatives are analytic,
+
+    $$
+    \frac{\partial \bv}{\partial \pv} = -\rho \left(\tilde{\talpha} + \tilde{\tomega}\tilde{\tomega} \right) , \qquad
+    \frac{\partial \bv}{\partial \vv} = -2 \rho\, \tilde{\tomega} ,
+    $$
+
+    the second is the gyroscopic (Coriolis) matrix. The static solver and `ComputeODE2Eigenvalues` with
+    `computeAtStaticEquilibrium=True` include both; the time integrators include the derivative by the velocity
+    with `timeIntegration.computeLoadsJacobian = 2`.
 
     #### Generalized forces
 
@@ -573,8 +598,8 @@ definitions.append(ItemDefinition(
     that integrate a field are `ObjectSolidTetrahedron` and `ObjectSolidFEM`; on another body `Assemble` refuses
     the load. The body computes the derivatives $\partial \Qm / \partial \qv$ and $\partial \Qm / \partial \dot \qv$,
     analytically for the built-in fields and by central differences at each point for a user function, if the
-    solver includes the Jacobian of the loads (`computeLoadsJacobian`). The centrifugal field depends on the
-    position, and its stiffness is missing in the Newton iteration without that Jacobian: the static solver and the
+    solver includes the Jacobian of the loads (`computeLoadsJacobian`). The centrifugal field and `FrameMotion`
+    depend on the position, and their stiffness is missing in the Newton iteration without that Jacobian: the static solver and the
     implicit time integrators then warn at their start, see [](#sec-solver-convergencewarnings).
 
     On a marker with a position - `MarkerNodePosition`, `MarkerBodyPosition`, any marker that provides a
@@ -601,11 +626,11 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TDistributedLoadType, destination=DestComp+DestParam,
             pythonName='distributedLoadType',
             defaultValue='DistributedLoadType::Acceleration',
-            description=r'the field, see DistributedLoadType: Acceleration, Centrifugal or UserFunction; the integers 0 to 2 are accepted as well'),
+            description=r'the field, see DistributedLoadType: Acceleration, Centrifugal, UserFunction or FrameMotion; the integers 0 to 3 are accepted as well'),
         ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
             pythonName='parameters',
             defaultValue='Vector()',
-            description=r"""$\pv_{par} \in \Rcal^{n_p}$the constants of the field: 3 for Acceleration, 6 for Centrifugal, any number for UserFunction, passed to loadUserFunction"""),
+            description=r"""$\pv_{par} \in \Rcal^{n_p}$the constants of the field: 3 for Acceleration, 6 for Centrifugal, 12 for FrameMotion, any number for UserFunction, passed to loadUserFunction"""),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='pointWeight',
             defaultValue=1.,

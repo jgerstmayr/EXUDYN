@@ -508,7 +508,8 @@ enum class ContactPrimitiveType {
 enum class DistributedLoadType {
     Acceleration = 0, //!< a constant acceleration, the force density rho a; parameters = [ax, ay, az]
     Centrifugal = 1,  //!< the centrifugal field of a rotation about an axis, the force density -rho omega x (omega x (x - xA)); parameters = [xA, omega], the point xA on the axis and the angular velocity vector omega
-    UserFunction = 2  //!< the field of loadUserFunction
+    UserFunction = 2, //!< the field of loadUserFunction
+    FrameMotion = 3   //!< the inertia forces of a body described in a moving frame, the force density -rho (aA + omega_t x r + omega x (omega x r) + 2 omega x v) with r = x - xA; parameters = [xA, omega, omega_t, aA], the point xA of the frame, the angular velocity omega and the angular acceleration omega_t of the frame and the acceleration aA of the point xA, all in the frame
 };
 
 //! the rotation of MarkerSuperElementRigid (#3613)

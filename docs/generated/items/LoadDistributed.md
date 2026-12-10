@@ -6,7 +6,7 @@
 (sec-item-loaddistributed)=
 # LoadDistributed
 
-Load of a field of force density that depends on the position, the velocity and the density of a point - a centrifugal field, a field in space given by a user function -, integrated by a body over its volume (MarkerBodyMass) or applied at the point of a position marker.
+Load of a field of force density that depends on the position, the velocity and the density of a point - a centrifugal field, the inertia forces of a moving frame, a field in space given by a user function -, integrated by a body over its volume (MarkerBodyMass) or applied at the point of a position marker.
 
 ## Parameters
 
@@ -16,8 +16,8 @@ The parameters of the item; in a dictionary, its type is 'Distributed':
 |---|---|---|---|---|
 | **name** | String |  | '' | load's unique name |
 | **markerNumber** | MarkerIndex |  | invalid (-1) | marker's number to which load is applied: a MarkerBodyMass of a body that integrates the field, or a marker with a position |
-| **distributedLoadType** | DistributedLoadType |  | DistributedLoadType.Acceleration | the field, see DistributedLoadType: Acceleration, Centrifugal or UserFunction; the integers 0 to 2 are accepted as well |
-| **parameters** | NumpyVector |  | [] | (symbol: $\pv_{par} \in \Rcal^{n_p}$) the constants of the field: 3 for Acceleration, 6 for Centrifugal, any number for UserFunction, passed to loadUserFunction |
+| **distributedLoadType** | DistributedLoadType |  | DistributedLoadType.Acceleration | the field, see DistributedLoadType: Acceleration, Centrifugal, UserFunction or FrameMotion; the integers 0 to 3 are accepted as well |
+| **parameters** | NumpyVector |  | [] | (symbol: $\pv_{par} \in \Rcal^{n_p}$) the constants of the field: 3 for Acceleration, 6 for Centrifugal, 12 for FrameMotion, any number for UserFunction, passed to loadUserFunction |
 | **pointWeight** | UReal |  | 1. | [SI:kg] the weight $\rho$ of the point of a position marker, usually the mass lumped there; not used on MarkerBodyMass, where the density of the material is used |
 | **densityWeighted** | Bool |  | False | True: loadUserFunction returns an acceleration, which is multiplied by the density (or pointWeight); False: it returns the force per reference volume (or the force at the point) |
 | **loadUserFunction** | LoadDistributedLoadUserFunction |  | 0 | (symbol: $\mathrm{UF} \in \Rcal^3$) A Python function which defines the field for distributedLoadType = UserFunction; see description below |
@@ -33,7 +33,7 @@ The parameters of `VLoadDistributed`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all loads](#sec-drawing-loads); an arrow of fixed size: at the marker in the direction of the acceleration for Acceleration, at the point $\LU{0}{\pv}_A$ along the axis of rotation for Centrifugal; for UserFunction nothing.
+Drawn as [all loads](#sec-drawing-loads); an arrow of fixed size: at the marker in the direction of the acceleration for Acceleration, at the point $\LU{0}{\pv}_A$ along the axis of rotation for Centrifugal and FrameMotion - along the acceleration of the point if the frame does not rotate -; for UserFunction nothing.
 (description-loaddistributed)=
 ## Detailed description
 
@@ -48,10 +48,35 @@ its density $\rho$. `distributedLoadType` selects the field, `parameters` holds 
 | `Acceleration` | $[a_x,\, a_y,\, a_z]$ | $\rho\, \LU{0}{\av}$ |
 | `Centrifugal` | $[\LU{0}{\pv}_A,\, \LU{0}{\tomega}]$, 6 values | $-\rho\, \LU{0}{\tomega} \times \left(\LU{0}{\tomega} \times (\LU{0}{\pv} - \LU{0}{\pv}_A)\right)$ |
 | `UserFunction` | any, passed to `loadUserFunction` | $\mathrm{UF}$, or $\rho\, \mathrm{UF}$ with `densityWeighted` |
+| `FrameMotion` | $[\pv_A,\, \tomega,\, \talpha,\, \av_A]$, 12 values | $-\rho \left(\av_A + \talpha \times \pv_r + \tomega \times (\tomega \times \pv_r) + 2\, \tomega \times \vv \right)$, $\pv_r = \pv - \pv_A$ |
 
 $\LU{0}{\pv}_A$ is a point on the axis of rotation and $\LU{0}{\tomega}$ the angular velocity vector. The
 centrifugal field acts at the current position and thus softens the structure (spin softening); the Euler
 and the Coriolis forces of a rotating frame are not part of it.
+
+### Body in a moving frame
+
+`FrameMotion` gives the inertia forces of a body whose coordinates are those of a moving frame, e.g. a rotor,
+a blade or a disk in a frame turning with it. The global frame of the model is then the moving frame, and
+all quantities are given in it: $\pv$ and $\vv$ are the position and the velocity relative to the frame,
+$\pv_A$ is a point fixed in the frame, $\tomega$ and $\talpha$ are the angular velocity and the angular
+acceleration of the frame and $\av_A$ is the acceleration of the point $\pv_A$, all in the coordinates of the
+frame. The field has the four parts of the relative motion: the acceleration of the point, the Euler force
+$-\rho\, \talpha \times \pv_r$, the centrifugal force and the Coriolis force $-2 \rho\, \tomega \times \vv$.
+Gravity enters as $\av_A = -\mathbf{g}$, or by a separate load. The parameters are constants; a frame motion
+that changes in time is set by `mbs.SetLoadParameter` in a `preStepUserFunction`, for an implicit integrator
+with the values at the end of the step, $t + h$.
+
+The derivatives are analytic,
+
+$$
+\frac{\partial \bv}{\partial \pv} = -\rho \left(\tilde{\talpha} + \tilde{\tomega}\tilde{\tomega} \right) , \qquad
+\frac{\partial \bv}{\partial \vv} = -2 \rho\, \tilde{\tomega} ,
+$$
+
+the second is the gyroscopic (Coriolis) matrix. The static solver and `ComputeODE2Eigenvalues` with
+`computeAtStaticEquilibrium=True` include both; the time integrators include the derivative by the velocity
+with `timeIntegration.computeLoadsJacobian = 2`.
 
 ### Generalized forces
 
@@ -66,8 +91,8 @@ at the points of its mass rule, so that the fields linear in the position are in
 that integrate a field are `ObjectSolidTetrahedron` and `ObjectSolidFEM`; on another body `Assemble` refuses
 the load. The body computes the derivatives $\partial \Qm / \partial \qv$ and $\partial \Qm / \partial \dot \qv$,
 analytically for the built-in fields and by central differences at each point for a user function, if the
-solver includes the Jacobian of the loads (`computeLoadsJacobian`). The centrifugal field depends on the
-position, and its stiffness is missing in the Newton iteration without that Jacobian: the static solver and the
+solver includes the Jacobian of the loads (`computeLoadsJacobian`). The centrifugal field and `FrameMotion`
+depend on the position, and their stiffness is missing in the Newton iteration without that Jacobian: the static solver and the
 implicit time integrators then warn at their start, see [](#sec-solver-convergencewarnings).
 
 On a marker with a position - `MarkerNodePosition`, `MarkerBodyPosition`, any marker that provides a
@@ -133,4 +158,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Displacem
 ```
 
 
-Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`loadDistributedTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/loadDistributedTest.py) (TM)
+Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`loadDistributedTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/loadDistributedTest.py) (TM), [`solidFEMFrameMotionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidFEMFrameMotionTest.py) (TM)

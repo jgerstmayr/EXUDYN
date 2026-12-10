@@ -433,7 +433,7 @@ The class **ContactPrimitiveType** has the following **functions and structures*
 (sec-distributedloadtype)=
 ## DistributedLoadType
 
-The enumeration type DistributedLoadType selects the field of LoadDistributed, the parameter distributedLoadType; the integers 0 to 2 are accepted for it as well.
+The enumeration type DistributedLoadType selects the field of LoadDistributed, the parameter distributedLoadType; the integers 0 to 3 are accepted for it as well.
 
 
 The class **DistributedLoadType** has the following **functions and structures**:
@@ -441,6 +441,7 @@ The class **DistributedLoadType** has the following **functions and structures**
 - **`Acceleration`**: a constant acceleration, the force density rho a; parameters = [ax, ay, az]
 - **`Centrifugal`**: the centrifugal field of a rotation about an axis, the force density -rho omega x (omega x (x - xA)); parameters = [xA, omega], the point xA on the axis and the angular velocity vector omega
 - **`UserFunction`**: the field of loadUserFunction
+- **`FrameMotion`**: the inertia forces of a body described in a moving frame, the force density -rho (aA + omega_t x r + omega x (omega x r) + 2 omega x v) with r = x - xA; parameters = [xA, omega, omega_t, aA], the point xA of the frame, the angular velocity omega and the angular acceleration omega_t of the frame and the acceleration aA of the point xA, all in the frame
 
 
 (sec-markerrotationmode)=
