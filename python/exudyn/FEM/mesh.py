@@ -491,7 +491,7 @@ class _MeshMixin:
         (numbers, faces, corners) = self._SolidSurface(elementSet)
         return np.column_stack([numbers, faces])[np.lexsort((faces, numbers))].reshape(-1, 2)
 
-    def GetSolidSurfacePatches(self, elementSet=None, featureAngle=0.25*np.pi):
+    def GetSolidSurfacePatches(self, elementSet=None, featureAngle=0.2*np.pi):
         """the connected patches of the surface of GetSolidSurfaceFaces, as candidates for interfaces and surface sets,
         e.g. a cylindrical bore, a plane face or the surface of each separate body: two faces of the surface are
         connected if they share an edge and their outward normals differ by no more than featureAngle; with
@@ -500,7 +500,9 @@ class _MeshMixin:
         Args:
             elementSet: as in GetSolidSurfaceFaces
             featureAngle: the largest angle in radians between the normals of two connected faces, the faces of a
-                curved surface meshed by facets; an edge with a larger angle separates two patches; None: no limit
+                curved surface meshed by facets; an edge with a larger angle separates two patches; None: no limit;
+                the default of 36 degrees keeps a cylinder of 12 or more facets in one patch and separates
+                45-degree chamfers; a cylinder with exactly 360/featureAngle facets splits or not by rounding
 
         Returns:
             a list of numpy arrays of int with 2 columns, one per patch, the rows [element, face] of its faces, sorted;

@@ -2,11 +2,15 @@
   "number": 4005,
   "title": "FEMmodel.GetSolidSurfacePatches: featureAngle default pi/5",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "LOW",
   "description": "Follows #3999. With pi/4 a cylinder of 8 facets (45 degrees between their normals) split by rounding into strips on one face and not on another. Maintainer 2026-12-10: pi/5 (36 degrees), so that 45-degree chamfers stay separate patches and a coarse rotor of 12 facets (30 degrees) is one round patch.",
   "dateRaised": "2026-12-10",
   "deadline": "2027-06-08",
-  "file": "python/exudyn/FEM/mesh.py"
+  "dateResolved": "2026-12-10 07:27",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/mesh.py",
+  "releaseNotes": "FEMmodel.GetSolidSurfacePatches separates faces at edges sharper than 36 degrees by default, so that a cylinder of 12 facets is one patch and 45-degree chamfers are patches of their own.",
+  "resolvedInVersion": "1.14.234"
 }

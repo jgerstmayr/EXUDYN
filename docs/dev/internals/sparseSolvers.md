@@ -13,7 +13,7 @@ the Newton loop that calls the solver [solvers.md](solvers.md).
 | `src/Linalg/LinearSolver.h/.cpp` | `GeneralMatrixEigenSparse`: triplets, `setFromTriplets`, `FactorizeNew`, `Solve`; the choice between the solvers below, the PARDISO check and fallback |
 | `src/Linalg/ParallelSubstitution.h/.cpp` | `SparseLURows<Ordering>` (SparseLU with its factors copied into rows), `NestedDissection`, `NestedDissectionOrdering`, `SparseLUParallel` |
 | `src/Linalg/PardisoMKL.h/.cpp` | `PardisoLibrary` (loading `mkl_rt`, the MKL thread), `PardisoSolver` (one PARDISO handle; the matrix types 11, 2, -2) |
-| `src/Pymodules/PyPardisoFactorization.h`, `python/exudyn/solver.py` | `exudyn.solver.SparseFactorization` on the private `_PardisoFactorization`: one matrix factorized by PARDISO for Python, used by `exudyn.FEM` (`linearSolver='pardiso'`, `FEM/linearAlgebra.py`) |
+| `src/Pymodules/PyPardisoFactorization.h`, `python/exudyn/solver.py` | `exudyn.solver.SparseFactorization` on the private `_PardisoFactorization`: one matrix factorized by PARDISO for Python, used by `exudyn.FEM` (`backend='pardiso'`, `FEM/linearAlgebra.py`) |
 | `src/Solver/CSolver.cpp` | `SolverLocalData::SetLinearSolverType`: `UsePardiso` for the Jacobian, the mass matrix and the AE Jacobian |
 | `src/Solver/CSolverBase.cpp` | the structural groups for the parallel substitution, `AcquireWorkers` / `ReleaseWorkers` |
 | `src/Utilities/Threading.h/.cpp` | `TaskManager::SuspendWorkers`, `ResumeWorkers`, the persistent workers |
@@ -142,7 +142,7 @@ revolute chain 4e3 / 2e7 / 2e11 for 10 / 100 / 1000 bodies, spring chain of 1000
 
   | solver | factorization | 12 solves | eigensolve (20 modes, 100 solves) | peak memory |
   |---|---|---|---|---|
-  | SuperLU, minimum degree of $A^T + A$ (`linearSolver='scipy'`) | 21.7 / 360 / - | 1.5 / 7.5 / - | 37.5 / 410 / - | 1.6 / 10.4 GB / - |
+  | SuperLU, minimum degree of $A^T + A$ (`backend='native'`) | 21.7 / 360 / - | 1.5 / 7.5 / - | 37.5 / 410 / - | 1.6 / 10.4 GB / - |
   | PARDISO, `SparseFactorization`, type 2, METIS (`'pardiso'`) | 0.67 / 6.4 / 28.4 | 0.035 / 0.36 / 1.8 | 2.6 / 18.1 / 61.2 | 1.4 / 5.3 / 11.1 GB |
 
   The SuperLU case of 209k ran beside a build of Exudyn. With the free mesh of 53k, `ComputeEigenmodes` (10 modes) takes

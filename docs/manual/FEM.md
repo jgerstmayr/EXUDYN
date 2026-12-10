@@ -161,8 +161,8 @@ matrices by NGsolve instead, and the imports of Abaqus, Ansys and Matrix Market 
 The computations on the matrices - the eigenmodes, the Hurty-Craig-Bampton modes and the stress modes - factorize
 large sparse matrices, and choose how:
 
-- `backend='native'` (the default) factorizes with SciPy, or with `linearSolver='pardiso'` with Intel MKL PARDISO
-  (`exudyn.solver.SparseFactorization`), ordered by METIS and in parallel, which the user installs
+- `backend='native'` (the default) factorizes with SciPy;
+- `backend='pardiso'` factorizes with Intel MKL PARDISO (`exudyn.solver.SparseFactorization`), ordered by METIS and in parallel, which the user installs
   (`pip install mkl`): many times faster than SciPy on large meshes and for meshes of some 100k coordinates, where the
   factorization of SciPy runs out of memory ([sparseFactorizationTest.py](../../python/TestModels/sparseFactorizationTest.py));
 - `backend='ngsolve'` uses the sparse Cholesky factorization of NGsolve, in parallel, several times faster than SciPy

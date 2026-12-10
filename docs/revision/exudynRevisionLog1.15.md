@@ -4909,6 +4909,22 @@ __all__ order. Commit 543287eaf on rg15-7-13-meshtools.
 - Gates: the html docs (-W) build without warnings; checkTocs, checkHeadings (only the known solver.md finding),
   checkLandingPages, checkEncoding, checkMathMacros OK; regeneration a no-op.
 
+### RG15.7.24 — backend='pardiso' instead of the argument linearSolver; GetSolidSurfacePatches with featureAngle pi/5 (2026-12-10, #4004)
+
+- The maintainer, 2026-12-10, on the questions of RG15.7.22 and RG15.7.23: in `ComputeEigenmodes` and
+  `ComputeHurtyCraigBamptonModes` `backend` chooses the factorization ('native' SuperLU, 'ngsolve' the Cholesky of
+  NGsolve), so PARDISO is the third backend, `backend='pardiso'`; the argument `linearSolver` (in no release) is removed.
+  It had allowed the invalid `backend='ngsolve', linearSolver='pardiso'` and reused the name of the settings structure
+  `simulationSettings.linearSolver`. `_CheckBackend` takes the three names; the docstrings, FEM.md, performanceErrors.md,
+  revisions.md, femPackage.md, sparseSolvers.md and FEMredesign.md L8 say `backend='pardiso'`; sparseFactorizationTest
+  checks `backend='umfpack'` refused (result unchanged). The release notes of #3998 and #3999 changed by
+  `exudev issue modify --force`.
+- `GetSolidSurfacePatches(featureAngle=0.2*np.pi)`: with pi/4 a tube of 8 facets, whose neighbouring normals differ by
+  exactly 45 degrees, split by rounding into strips on one cylinder and not on the other (10 patches instead of 4 or
+  18). 36 degrees keeps a coarse rotor of 12 facets round and separates 45-degree chamfers; the docstring says that a
+  cylinder of exactly 360/featureAngle facets splits by rounding. femSurfacePatchesTest checks tubes of 12 (4 patches)
+  and 8 facets (18 patches): 78.1024 (was 76.1024).
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

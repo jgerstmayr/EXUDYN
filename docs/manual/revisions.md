@@ -484,7 +484,7 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Surface faces and patches** (#3999): `FEMmodel.GetSolidSurfaceFaces` gives the faces of the surface of a solid
   mesh (or of an element set) as rows `[element, face]`, for every element type and for meshes of several types, and
   `GetSolidSurfacePatches` its connected patches - faces sharing an edge whose normals differ by no more than
-  `featureAngle` -, the candidates for interfaces and surface sets, e.g. a cylindrical bore
+  `featureAngle`, 36 degrees by default -, the candidates for interfaces and surface sets, e.g. a cylindrical bore
   ([femSurfacePatchesTest.py](../../python/TestModels/femSurfacePatchesTest.py)). `VolumeToSurfaceElements` and the
   surface of `CreateSolidFEM` are one extraction, about 10 times faster: 0.02 s instead of 0.21 s for a mesh of 212k
   coordinates; the triangles are the same.
@@ -732,8 +732,8 @@ The development versions after 1.14.6, which lead to 1.15.
   positiveDefinite=...)` factorizes a sparse matrix once with Intel MKL PARDISO, which the user installs (`pip install
   mkl`), ordered by METIS, as symmetric positive definite (Cholesky), symmetric indefinite (with the inertia, for a
   shift-invert) or unsymmetric, and `Solve(B)` solves for many right-hand sides. `ComputeEigenmodes` and
-  `ComputeHurtyCraigBamptonModes` take `linearSolver='pardiso'` next to `'scipy'`, the default, for the static modes and
-  the eigensolver of `backend='native'`: for a Tet10 mesh of 53k coordinates the factorization takes 0.7 instead of 22
+  `ComputeHurtyCraigBamptonModes` take `backend='pardiso'` next to `'native'` (scipy), the default, and `'ngsolve'`, for
+  the static modes and the eigensolver: for a Tet10 mesh of 53k coordinates the factorization takes 0.7 instead of 22
   s and 20 eigenmodes 2.6 instead of 37 s, for 209k coordinates 6 instead of 360 s and 18 instead of 410 s, and 466k
   coordinates take 61 s in 11 GB; the modes agree with those of scipy to rounding. The SuperLU factorization of
   `exudyn.FEM` orders by the minimum degree of $A^T + A$, 22 instead of 32 s at 53k coordinates, and reaches 209k

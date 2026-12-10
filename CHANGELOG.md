@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 231 | 1.14.232 |
+| 1.14 | Parker | 233 | 1.14.234 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.234** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.GetSolidSurfacePatches: featureAngle default pi/5 (#4005)
+  - description: Follows \#3999. With pi/4 a cylinder of 8 facets (45 degrees between their normals) split by rounding into strips on one face and not on another. Maintainer 2026-12-10: pi/5 (36 degrees), so that 45-degree chamfers stay separate patches and a coarse rotor of 12 facets (30 degrees) is one round patch.
+  - **notes:** FEMmodel.GetSolidSurfacePatches separates faces at edges sharper than 36 degrees by default, so that a cylinder of 12 facets is one patch and 45-degree chamfers are patches of their own.
+  - date resolved: **2026-12-10 07:27**, date raised: 2026-12-10
+- **1.14.233** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel: backend='pardiso' instead of the argument linearSolver of ComputeEigenmodes and ComputeHurtyCraigBamptonModes (#4004)
+  - description: Follows \#3998. Maintainer 2026-12-10: backend already selects the factorization of these functions ('native' scipy, 'ngsolve'); PARDISO becomes the third backend, the argument linearSolver (in no release) removed - no invalid combination with 'ngsolve', no clash with the settings structure simulationSettings.linearSolver.
+  - **notes:** FEMmodel.ComputeEigenmodes and ComputeHurtyCraigBamptonModes factorize with Intel MKL PARDISO by backend='pardiso', next to 'native' (scipy) and 'ngsolve'.
+  - date resolved: **2026-12-10 07:27**, date raised: 2026-12-10
 - **1.14.232** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The chapter Finite elements of the user manual (#4002)
   - description: exudyn.FEM gets a top-level chapter of the user manual as Robotics has: the FEMmodel, the matrices, the modes and the model order reduction, the solid finite elements; the theory pages of these topics move into it.
   - **notes:** The user manual has the chapter Finite elements: the FEMmodel with its meshes, imports, sets and exports, the matrices, the modes and the reduced bodies, and the solid finite elements.
@@ -41,11 +49,11 @@ This file is generated; it is written by the tracker whenever an issue closes.
   - date resolved: **2026-12-09 23:57**, date raised: 2026-12-09
 - **1.14.230** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A sparse factorization of Exudyn for exudyn.FEM: PARDISO with METIS and the symmetric matrix types (#3998)
   - description: The native backend of exudyn.FEM factorizes by scipy SuperLU, which ends between 50k and 200k coordinates (16 GB); PARDISO with METIS ordering is 10 times faster at 53k and reaches 209k in 36 s. A SparseFactorization of Exudyn (FEMredesign.md L8, with RG5.9) used by FEM/linearAlgebra.py for the static modes and the shift-invert eigensolve.
-  - **notes:** exudyn.solver.SparseFactorization factorizes a sparse matrix with Intel MKL PARDISO for many right-hand sides, and linearSolver='pardiso' of FEMmodel.ComputeEigenmodes and ComputeHurtyCraigBamptonModes computes the modes of large meshes many times faster than scipy (0.7 instead of 22 s for the factorization of 53k coordinates).
+  - **notes:** exudyn.solver.SparseFactorization factorizes a sparse matrix with Intel MKL PARDISO for many right-hand sides, and backend='pardiso' of FEMmodel.ComputeEigenmodes and ComputeHurtyCraigBamptonModes computes the modes of large meshes many times faster than scipy (0.7 instead of 22 s for the factorization of 53k coordinates).
   - date resolved: **2026-12-09 23:55**, date raised: 2026-12-09
 - **1.14.229** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` One surface extraction of solid meshes: \_SolidElementsSurface onto VolumeToSurfaceElements, with the connected patches (#3999)
   - description: The timing showed that the surface extraction needs no C++ (under 5 % of the matrices); the two Python codes become one, on VolumeToSurfaceElements (3 to 4 times faster), returning also the connected patches as candidates of interfaces (FEMredesign.md L4).
-  - **notes:** FEMmodel.GetSolidSurfaceFaces gives the faces of the surface of a solid mesh as rows \[element, face\] and GetSolidSurfacePatches its connected patches separated at edges sharper than featureAngle, e.g. a bore as an interface candidate; VolumeToSurfaceElements and the surface of CreateSolidFEM are one extraction, about 10 times faster, with the same triangles.
+  - **notes:** FEMmodel.GetSolidSurfaceFaces gives the faces of the surface of a solid mesh as rows \[element, face\] and GetSolidSurfacePatches its connected patches separated at edges sharper than featureAngle (36 degrees by default), e.g. a bore as an interface candidate; VolumeToSurfaceElements and the surface of CreateSolidFEM are one extraction, about 10 times faster, with the same triangles.
   - date resolved: **2026-12-09 23:35**, date raised: 2026-12-09
 - **1.14.228** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Structured meshes of cylinders, tubes and axisymmetric rotors from an axis-parallel contour (#4000)
   - description: FEMmodel mesh generators for a cylinder and a tube, and for an axisymmetric rotor of shafts and disks given by an axis-parallel contour (radius over the axis, steps for shoulders and disks, an inner radius for hollow shafts), in hexahedra (Hex8, Hex20) and wedges at the axis, or tetrahedra; with node sets of the faces and the bearing seats; for the rotordynamics tests and the FFRF rotors.

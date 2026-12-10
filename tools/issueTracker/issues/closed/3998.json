@@ -10,6 +10,6 @@
   "deadline": "2027-06-07",
   "dateResolved": "2026-12-09 23:55",
   "resolvedAuthor": "Claude-JG",
-  "releaseNotes": "exudyn.solver.SparseFactorization factorizes a sparse matrix with Intel MKL PARDISO for many right-hand sides, and linearSolver='pardiso' of FEMmodel.ComputeEigenmodes and ComputeHurtyCraigBamptonModes computes the modes of large meshes many times faster than scipy (0.7 instead of 22 s for the factorization of 53k coordinates).",
+  "releaseNotes": "exudyn.solver.SparseFactorization factorizes a sparse matrix with Intel MKL PARDISO for many right-hand sides, and backend='pardiso' of FEMmodel.ComputeEigenmodes and ComputeHurtyCraigBamptonModes computes the modes of large meshes many times faster than scipy (0.7 instead of 22 s for the factorization of 53k coordinates).",
   "resolvedInVersion": "1.14.230"
 }

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.232.dev1
+- Exudyn version = 1.14.234.dev1
 - last change = 2026-12-10
-- Number of issues = 4004
-- Number of resolved issues = 3985 (232 in current version)
+- Number of issues = 4009
+- Number of resolved issues = 3987 (234 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` A reduced flexible rotor of CreateRotorMesh on bearings: Campbell diagram and critical speeds against the full mesh (#4008)
+  - description: Maintainer 2026-12-09: CreateRotorMesh serves the rotordynamics tests and the enhancements of the FFRF rotors. The linear reduced rotor (Hurty-Craig-Bampton with RBE3 bearing seats, ObjectFFRFreducedOrder on spring-damper bearings, gyroscopic terms of the FFRF) against the full mesh and a beam rotor: the baseline of the geometric stiffening (FEMredesign.md R4, test 3 and test 4).
+  - date raised: 2026-12-10
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` FEMmodel: linear meshes converted to quadratic ones, Tet4 to Tet10, Hex8 to Hex20, Wedge6 to Wedge15, Pyramid5 to Pyramid13 (#4007)
+  - description: FEMredesign.md S6, structured meshes: mid nodes added on the edges, shared between elements, the sets of nodes and surfaces extended; for meshes of tools without quadratic elements and for convergence studies.
+  - date raised: 2026-12-10
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` FEMmodel: nodal loads from a pressure or a traction on a surface set (#4006)
+  - description: FEMredesign.md S6, load distribution: the consistent nodal loads of a pressure (normal) or a traction vector on the faces of a surface set, for all solid element types (linear and quadratic faces), as a 3n vector for static solutions, load vectors of the modes and the loads of ObjectFFRFreducedOrder.
+  - date raised: 2026-12-10
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` PardisoMKL of the solvers refines every solve twice (#4003)
   - description: pardisoinit sets iparm\[7\]=2, so the PardisoMKL solver of the Jacobians refines every back-substitution twice even without perturbed pivots, a single solve about three times slower (0.045 against 0.015 s at 53k coordinates); measure whether iparm\[7\]=0 with refinement only after perturbed pivots keeps the results of the suite and speeds up the solvers (sparseSolvers.md section 3).
   - date raised: 2026-12-10

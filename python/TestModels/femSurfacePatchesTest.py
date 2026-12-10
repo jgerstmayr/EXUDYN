@@ -7,7 +7,7 @@
 #           top) and one patch without a feature angle, the bore found by its radius with its faces pointing into the
 #           bore, the patches together the faces of the surface and the triangles of VolumeToSurfaceElements; two
 #           separate blocks (two patches without a feature angle), the surface of an element set and of a mesh of
-#           hexahedra and wedges. The result is the number of passed checks plus 1e-4 times the number of faces of
+#           hexahedra and wedges; the default feature angle on tubes of 12 and of 8 facets. The result is the number of passed checks plus 1e-4 times the number of faces of
 #           all patches.
 #
 # Author:   Johannes Gerstmayr
@@ -121,6 +121,14 @@ Check('hexahedra and wedges: none at x = 1', not np.any(np.all(np.isclose(fem.Ge
 patches = fem.GetSolidSurfacePatches()
 nFaces += sum(len(patch) for patch in patches)
 Check('hexahedra and wedges: 6 patches', len(patches) == 6)
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#the default feature angle of 36 degrees: a tube of 12 facets (30 degrees) has a round outer and inner patch, a tube
+#of 8 facets (45 degrees) one patch per facet
+for (facets, nPatches) in [(12, 4), (8, 2 + 2*8)]:
+    fem = FEMmodel()
+    fem.CreateCylinderMesh(length=1, radius=0.1, innerRadius=0.05, divisions=(facets, 1, 2), elementType='Hex8')
+    Check('tube of ' + str(facets) + ' facets: ' + str(nPatches) + ' patches', len(fem.GetSolidSurfacePatches()) == nPatches)
 
 if not testIsActive:
     for (name, passed) in checks.items():

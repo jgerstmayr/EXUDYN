@@ -10,6 +10,6 @@
   "deadline": "2027-06-07",
   "dateResolved": "2026-12-09 23:35",
   "resolvedAuthor": "Claude-JG",
-  "releaseNotes": "FEMmodel.GetSolidSurfaceFaces gives the faces of the surface of a solid mesh as rows [element, face] and GetSolidSurfacePatches its connected patches separated at edges sharper than featureAngle, e.g. a bore as an interface candidate; VolumeToSurfaceElements and the surface of CreateSolidFEM are one extraction, about 10 times faster, with the same triangles.",
+  "releaseNotes": "FEMmodel.GetSolidSurfaceFaces gives the faces of the surface of a solid mesh as rows [element, face] and GetSolidSurfacePatches its connected patches separated at edges sharper than featureAngle (36 degrees by default), e.g. a bore as an interface candidate; VolumeToSurfaceElements and the surface of CreateSolidFEM are one extraction, about 10 times faster, with the same triangles.",
   "resolvedInVersion": "1.14.229"
 }

@@ -5,7 +5,7 @@
 #           its solves with many right-hand sides, and the smallest eigenvalues of K x = lambda M x, also with
 #           constraints C x = 0, by shift-invert from a fixed start vector, so that the results repeat; the dense
 #           eigenvalues for small systems. The backend 'ngsolve' factorizes with the sparse Cholesky factorization of
-#           NGsolve, the backend 'pardiso' (linearSolver='pardiso' of the functions of FEMmodel) with Intel MKL PARDISO
+#           NGsolve, the backend 'pardiso' with Intel MKL PARDISO
 #           through exudyn.solver.SparseFactorization. Private: the functions of FEMmodel call it.
 #
 # Author:   Johannes Gerstmayr
@@ -33,24 +33,18 @@ def _ImportNGsolve(where):
                           '(pip install ngsolve)') from None
     return ngsolve
 
-def _CheckBackend(backend, where, linearSolver='scipy'):
-    """a ValueError for a backend other than 'native' and 'ngsolve' or a linearSolver other than 'scipy' and
-    'pardiso'; for 'ngsolve' the ImportError of _ImportNGsolve if ngsolve is missing, for 'pardiso' a ValueError if
-    MKL is missing; returns the backend of the factorizations: 'native' (scipy), 'ngsolve' or 'pardiso'"""
-    if backend not in ('native', 'ngsolve'):
-        raise ValueError(where + ": backend must be 'native' or 'ngsolve', not " + repr(backend))
-    if linearSolver not in ('scipy', 'pardiso'):
-        raise ValueError(where + ": linearSolver must be 'scipy' or 'pardiso', not " + repr(linearSolver))
+def _CheckBackend(backend, where):
+    """a ValueError for a backend other than 'native', 'pardiso' and 'ngsolve'; for 'ngsolve' the ImportError of
+    _ImportNGsolve if ngsolve is missing, for 'pardiso' a ValueError if MKL is missing; returns the backend"""
+    if backend not in ('native', 'pardiso', 'ngsolve'):
+        raise ValueError(where + ": backend must be 'native', 'pardiso' or 'ngsolve', not " + repr(backend))
     if backend == 'ngsolve':
-        if linearSolver != 'scipy':
-            raise ValueError(where + ": linearSolver='pardiso' is a solver of backend='native'; backend='ngsolve' factorizes with NGsolve")
         _ImportNGsolve(where)
-    if linearSolver == 'pardiso':
+    if backend == 'pardiso':
         import exudyn
         info = exudyn.special.solver.PardisoInfo()
         if not info['available']:
-            raise ValueError(where + ": linearSolver='pardiso' needs Intel MKL PARDISO: " + info['message'])
-        return 'pardiso'
+            raise ValueError(where + ": backend='pardiso' needs Intel MKL PARDISO: " + info['message'])
     return backend
 
 def _NGsolveFactorize(A):

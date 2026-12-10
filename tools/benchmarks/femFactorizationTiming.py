@@ -12,7 +12,7 @@
 #                       shift-invert eigensolve (eigsh, 20 modes, sigma 0);
 #             ngsolve:  the sparse Cholesky of NGsolve (backend 'ngsolve'), the same;
 #             pardiso:  exudyn.solver.SparseFactorization, PARDISO with METIS as symmetric positive definite matrix
-#                       (linearSolver='pardiso' of exudyn.FEM), the same;
+#                       (backend='pardiso' of exudyn.FEM), the same;
 #             EigenSparse, PardisoMKL, PardisoMKLmetis (iparm[1] = 2): Exudyn's solvers (EigenSparseSymmetric is
 #                       not available for the static solver), through a linear static solve of the block as
 #                       ObjectSolidFEM with linearKinematics, clamped by stiff springs, as Exudyn has no Python access

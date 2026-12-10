@@ -129,7 +129,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (5 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (3 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (1 open sub-step)
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
@@ -158,7 +158,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 9 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 7 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 4 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1452,9 +1452,11 @@ FEMredesign.md L9; the modal tools of analysisMethods.md section 4 came with RG1
 
 #3995. FEMredesign.md L11. S.
 
-#### **OPEN_RG15.7.10** Mesh import: the Abaqus parser completed, gmsh, Ansys .cdb and Matrix Market
+#### **CLOSED_RG15.7.10** Mesh import: the Abaqus parser completed, gmsh, Ansys .cdb and Matrix Market
 
 FEMredesign.md S1 and S2. Needs RG15.7.1; M. Maintainer 2026-12-07: one sub-step per format, each with its test model. Test files: small files of the repository, written for the test or exported by the maintainer; public sample files (e.g. Ansys or gmsh examples) only with a license that allows them in the repository, fetched after announcing it. Each import is checked against the same mesh from CreateTetrahedralBlockMesh (nodes, elements, sets, eigenfrequencies). Maintainer 2026-12-08: importers.py is split by format where a part grows too large (e.g. the Abaqus reader into FEM/importAbaqus.py).
+
+Done 2026-12-10: all seven sub-steps closed (Abaqus completed with export, gmsh, Ansys .cdb, Matrix Market); further formats as issues of their own.
 
 ##### **CLOSED_RG15.7.10.1** Abaqus: several element blocks and types, *Nset, *Elset (generate) and *Surface into the sets of the FEMmodel
 
@@ -1626,7 +1628,9 @@ Maintainer 2026-12-08: the damping ratios are measured for the free body (hung o
 
 #3999. Left over from RG15.7.8 (FEMredesign.md L4): no C++ needed. S.
 
-#### **OPEN_RG15.7.24** backend='pardiso' instead of the argument linearSolver; GetSolidSurfacePatches with featureAngle pi/5
+#### **CLOSED_RG15.7.24** backend='pardiso' instead of the argument linearSolver; GetSolidSurfacePatches with featureAngle pi/5
+
+#4004. Done 2026-12-10: backend='pardiso' of ComputeEigenmodes and ComputeHurtyCraigBamptonModes, linearSolver removed; featureAngle default 36 degrees, checked on tubes of 12 and 8 facets in femSurfacePatchesTest. [log](exudynRevisionLog1.15.md#rg15-7-24)
 
 #4004, #4005. Maintainer 2026-12-10, on the questions of RG15.7.22 and RG15.7.23: PARDISO the third backend of ComputeEigenmodes and ComputeHurtyCraigBamptonModes; featureAngle pi/5, so that 45-degree chamfers stay separate and a rotor of 12 facets is round. S.
 

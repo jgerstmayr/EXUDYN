@@ -2,15 +2,15 @@
 # This is an EXUDYN example
 #
 # Details:  exudyn.solver.SparseFactorization, the factorization of a sparse matrix by Intel MKL PARDISO for many
-#           right-hand sides, and linearSolver='pardiso' of the FEMmodel functions, which factorize with it. On a Tet10
+#           right-hand sides, and backend='pardiso' of the FEMmodel functions, which factorize with it. On a Tet10
 #           block mesh of FEMmodel: the stiffness matrix clamped at one end factorized as symmetric positive definite
 #           (Cholesky), as symmetric indefinite and as unsymmetric, each solved for several right-hand sides against
 #           scipy; the shifted matrix K - sigma M as symmetric indefinite, whose negative eigenvalues PARDISO counts,
 #           against the eigenfrequencies below the shift; the free-free eigenmodes (ComputeEigenmodes) and the
 #           Hurty-Craig-Bampton modes of an RBE2 interface (the inner stiffness matrix), of an RBE3 interface (the
-#           saddle-point system) and of both together, with linearSolver='scipy' and 'pardiso', agree to the accuracy
-#           of the eigensolver. A matrix that is not positive definite, a wrong solverType and a wrong linearSolver
-#           raise a ValueError. Without MKL, SparseFactorization and linearSolver='pardiso' raise a ValueError that says
+#           saddle-point system) and of both together, with backend='native' and 'pardiso', agree to the accuracy
+#           of the eigensolver. A matrix that is not positive definite, a wrong solverType and a wrong backend
+#           raise a ValueError. Without MKL, SparseFactorization and backend='pardiso' raise a ValueError that says
 #           how to install it. The result is the sum of the first four elastic eigenfrequencies of the free block in
 #           kHz plus the number of failed checks, the same with and without MKL.
 #
@@ -117,23 +117,21 @@ if info['available']:
     Raises(lambda: SparseFactorization((K - sigma*M).tocsr(), symmetric=True, positiveDefinite=True),
            'Cholesky of a matrix that is not positive definite', 'not positive definite')
 
-    #the FEMmodel functions with linearSolver='pardiso' against 'scipy'
-    fem.ComputeEigenmodes(nEigenModes=4, excludeRigidBodyModes=6, linearSolver='pardiso')
+    #the FEMmodel functions with backend='pardiso' against 'native'
+    fem.ComputeEigenmodes(nEigenModes=4, excludeRigidBodyModes=6, backend='pardiso')
     Check(RelativeDifference(fem.GetEigenFrequenciesHz(), reference['free'][0]) < 1e-10, 'the free-free eigenfrequencies')
     Check(RelativeDifference(fem.modeBasis['matrix'], reference['free'][1]) < 1e-6, 'the free-free eigenmodes')
     for case in hcbCases:
-        fem.ComputeHurtyCraigBamptonModes(Interfaces(case), nEigenModes=4, linearSolver='pardiso')
+        fem.ComputeHurtyCraigBamptonModes(Interfaces(case), nEigenModes=4, backend='pardiso')
         Check(RelativeDifference(fem.GetEigenFrequenciesHz(), reference[case][0]) < 1e-10, case + ': the HCB eigenfrequencies')
         Check(RelativeDifference(fem.modeBasis['matrix'], reference[case][1]) < 1e-8, case + ': the HCB modes')
 else:
     Raises(lambda: SparseFactorization(K, symmetric=True), 'SparseFactorization without MKL', 'pip install mkl')
-    Raises(lambda: fem.ComputeEigenmodes(nEigenModes=4, excludeRigidBodyModes=6, linearSolver='pardiso'),
-           "linearSolver='pardiso' without MKL", 'pip install mkl')
+    Raises(lambda: fem.ComputeEigenmodes(nEigenModes=4, excludeRigidBodyModes=6, backend='pardiso'),
+           "backend='pardiso' without MKL", 'pip install mkl')
 
 Raises(lambda: SparseFactorization(K, solverType=exu.LinearSolverType.EigenSparse), 'solverType EigenSparse', 'solverType')
-Raises(lambda: fem.ComputeEigenmodes(nEigenModes=4, linearSolver='umfpack'), "linearSolver='umfpack'", 'linearSolver')
-Raises(lambda: fem.ComputeHurtyCraigBamptonModes(Interfaces('RBE2'), nEigenModes=4, backend='ngsolve', linearSolver='pardiso'),
-       "linearSolver='pardiso' with backend='ngsolve'", 'linearSolver')
+Raises(lambda: fem.ComputeEigenmodes(nEigenModes=4, backend='umfpack'), "backend='umfpack'", 'backend')
 
 exu.Print('failed checks:', failed)
 u = 1e-3*sum(reference['free'][0]) + failed #kHz

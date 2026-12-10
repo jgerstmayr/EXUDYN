@@ -880,7 +880,7 @@ def UseSparseLinearSolver(simulationSettings, sparse):
 class SparseFactorization:
     """the sparse direct factorization of a square matrix A by a linear solver of Exudyn, for many solves A X = B
     with one factorization, e.g. the static modes of a mesh and the shift-invert of an eigensolver (scipy's eigsh with
-    OPinv); exudyn.FEM uses it with linearSolver='pardiso'. The only solverType is PardisoMKL, Intel MKL PARDISO, which
+    OPinv); exudyn.FEM uses it with backend='pardiso'. The only solverType is PardisoMKL, Intel MKL PARDISO, which
     the user installs into the Python environment (pip install mkl, or conda install mkl; x86-64 only) and which
     Exudyn loads at run time (exudyn.special.solver.PardisoInfo()); without MKL, a ValueError says how to install it.
     PARDISO orders by the nested dissection of METIS here, faster for meshes than the minimum degree ordering that the
