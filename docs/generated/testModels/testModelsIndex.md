@@ -303,6 +303,7 @@ The test models of [fem](https://github.com/jgerstmayr/EXUDYN/tree/master/python
 | {doc}`femMeshGeneratorsTest.py <femMeshGeneratorsTest>` | The meshes of FEM/meshGenerators.py placed by a homogeneous transformation: (1) CreateBlockMesh of Tet4 and Tet10 with ... |
 | {doc}`femModalToolsTest.py <femModalToolsTest>` | The modal tools of the FEMmodel on a clamped beam of Tet4: (1) ComputeModalMasses with the rigid-body directions of ... |
 | {doc}`femModelSetsTest.py <femModelSetsTest>` | The data of a FEMmodel: named node, element and surface sets (AddNodeSet, AddElementSet, AddSurfaceSet, GetNodeSet, ... |
+| {doc}`femPrestressedStiffnessTest.py <femPrestressedStiffnessTest>` | The tangent stiffness of a mesh at a prestressed state (FEMmodel.ComputeMassAndStiffnessMatrices with prestressState): ... |
 | {doc}`femQuadraticElementsTest.py <femQuadraticElementsTest>` | FEMmodel.ConvertToQuadraticElements, linear meshes converted to quadratic ones: (1) blocks of Tet4, Hex8 and Wedge6 ... |
 | {doc}`femRotorMeshTest.py <femRotorMeshTest>` | The structured meshes of cylinders, tubes and rotors, FEMmodel.CreateCylinderMesh and CreateRotorMesh: (1) full ... |
 | {doc}`femScaleGeometryTest.py <femScaleGeometryTest>` | FEMmodel.ScaleGeometry for meshes in mm: (1) a block in mm scaled by 1e-3 has the nodes of the block in m, its sets are ... |

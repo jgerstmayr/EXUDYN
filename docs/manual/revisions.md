@@ -404,6 +404,11 @@ The development versions after 1.14.6, which lead to 1.15.
   `ComputeStaticResponseModes` adds the static responses of loads with nodes clamped, e.g. the stretch of a blade;
   [ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py) adds the stiffening
   to `ObjectFFRFreducedOrder` through a `forceUserFunction` (#4032).
+- **The stiffness at a prestressed state** (#4036): `prestressState` of `FEMmodel.ComputeMassAndStiffnessMatrices`, the
+  displacements of the mesh nodes, e.g. of a static solve, gives the tangent stiffness of the nonlinear kinematics at
+  that state, with the geometric stiffness of its stress, for all element types; stored as `stiffnessMatrix`, so that
+  the eigenmodes and the reduced bodies follow, e.g. the bending frequencies of a plate raised by a membrane tension
+  ([femPrestressedStiffnessTest.py](../../python/TestModels/fem/femPrestressedStiffnessTest.py)).
 - **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
   A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
   at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest

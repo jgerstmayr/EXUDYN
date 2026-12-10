@@ -1306,11 +1306,13 @@ class _CMSMixin:
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeMassAndStiffnessMatrices(self, material=None, numberOfIntegrationPoints=0, lumpedMass=False,
-                                        enforceFullIntegration=False):
+                                        enforceFullIntegration=False, prestressState=None):
         """the mass and stiffness matrices of the mesh from the elements of ObjectSolidFEM (the tetrahedra) and
         ObjectSolidElement (the other types, also in a mesh of several types), with linear kinematics, at the reference
-        configuration, without NGsolve (CreateSolidFEM); stored in massMatrix and stiffnessMatrix, so that the
-        eigenmodes, the Hurty-Craig-Bampton modes and the other computations of the FEMmodel follow; the rows are the
+        configuration, without NGsolve (CreateSolidFEM); or, with prestressState, the tangent stiffness of the nonlinear
+        kinematics at a deformed state, which contains the geometric stiffness of its stress, e.g. of a membrane tension
+        or of a centrifugal load; stored in massMatrix and stiffnessMatrix, so that the eigenmodes, the
+        Hurty-Craig-Bampton modes, the reduced bodies and the other computations of the FEMmodel follow; the rows are the
         coordinates x, y, z of the nodes in the order of nodes['Position']
 
         Args:
@@ -1321,6 +1323,12 @@ class _CMSMixin:
             lumpedMass: as in ObjectSolidFEM and ObjectSolidElement: True for the lumped (HRZ) mass matrix
             enforceFullIntegration: of the other types, as in ObjectSolidElement: True for the full rule of each type,
                 e.g. 3 x 3 x 3 points of Hex20, which a single Hex20 element or a row of them needs (CreateSolidFEM warns)
+            prestressState: None: linear kinematics at the reference configuration; else the displacements of the mesh
+                nodes at which the tangent is taken, as a vector x0, y0, z0, x1, ... or an array of one row per node,
+                in the order of nodes['Position'], e.g. the result of a static solve of the mesh in a system of
+                CreateSolidFEM, np.array([mbs.GetNodeOutput(n, exu.OutputVariableType.Displacement) for n in nodeNumbers]);
+                the loads that hold this state are taken as dead loads, which add no stiffness; the mass matrix stays
+                the one of the reference configuration; zero displacements give the linear stiffness matrix
 
         Returns:
             [M, K]: the mass and the stiffness matrix as SciPy CSR matrices
@@ -1330,15 +1338,29 @@ class _CMSMixin:
             fem.CreateBlockMesh(size=[1,0.1,0.1], divisions=[20,2,2], elementType='Tet10')
             fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
             fem.ComputeEigenmodes(nEigenModes=8, excludeRigidBodyModes=6)
+            #the tangent at the displacements u0 of a static solve, e.g. of a plate stretched in its plane:
+            fem.ComputeMassAndStiffnessMatrices(prestressState=u0) #the material stored before
         """
+        if prestressState is not None:
+            u0 = np.array(prestressState, dtype=float)
+            if u0.size != 3*self.NumberOfNodes() or u0.ndim > 2 or (u0.ndim == 2 and u0.shape[1] != 3):
+                raise ValueError('FEMmodel.ComputeMassAndStiffnessMatrices: prestressState must have the displacements of '
+                                 + str(self.NumberOfNodes()) + ' nodes, as a vector of ' + str(3*self.NumberOfNodes())
+                                 + ' or an array of ' + str(self.NumberOfNodes()) + ' x 3; it has the shape ' + str(u0.shape))
+            u0 = u0.ravel()
         regions = self._MaterialRegions(material, 'ComputeMassAndStiffnessMatrices')
         colors = {entry['elementSet']: entry['color'] for entry in self.metaData.get('materials', []) if 'color' in entry}
         self.metaData['materials'] = []
         for (elementSet, regionMaterial) in regions: #the colors of SetMaterial kept
             setName = self._ElementSetName(elementSet, 'ComputeMassAndStiffnessMatrices')
             self.SetMaterial(regionMaterial, elementSet, color=colors.get('' if setName is None else setName))
-        (SC, mbs) = self._TemporarySolidSystem(regions, linearKinematics=True, numberOfIntegrationPoints=numberOfIntegrationPoints,
-                                               lumpedMass=lumpedMass, enforceFullIntegration=enforceFullIntegration)
+        (SC, mbs) = self._TemporarySolidSystem(regions, linearKinematics=prestressState is None,
+                                               numberOfIntegrationPoints=numberOfIntegrationPoints, lumpedMass=lumpedMass,
+                                               enforceFullIntegration=enforceFullIntegration)
+        if prestressState is not None: #the coordinates of the temporary system are the displacements of the mesh nodes
+            initial = exu.ConfigurationType.Initial
+            q0 = np.array(mbs.systemData.GetODE2Coordinates(initial))
+            mbs.systemData.SetODE2Coordinates(q0 + u0, configuration=initial)
         [M, K, _] = mbs.ComputeLinearizedSystem(useSparseMatrices=True)
         self.massMatrix = M
         self.stiffnessMatrix = K
