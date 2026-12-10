@@ -5317,6 +5317,22 @@ so a Hex20 mesh fell back to two flat corner triangles per quadrilateral, all ed
 - Not done here: the full ObjectSolidFEM in the spin-up, which needs the frame loads of RG16.16.9 (moved to
   RG16.16.7); ANCF was left out, the beam suffices as the reference.
 
+<a id="rg5-9-18"></a>
+### RG5.9.18 — solidFEMCantilever.py: PardisoMKL also for the dynamic part (2026-12-10, #4012)
+
+- The comment said PardisoMKL is slower for the dynamic solve; RG5.9.17 measured 6.7 ms against 8.6 ms of EigenSparse
+  per solve without the refinement steps. The comment is corrected and the dynamic part keeps the solver chosen for the
+  static one (EigenSparse at the default meshRefinement = 1, so the run is unchanged).
+
+<a id="rg15-7-13-6"></a>
+### RG15.7.13.6 — GetSolidElementFaceNodes vectorized (2026-12-10, #4013)
+
+- `GetSolidElementFaceNodes` calls `_FaceNodesBySize`, which takes the elementSet and returns the rows in faces of its
+  node rows, so that the result keeps the order of faces; groups of a size without faces are skipped (a Pyramid5
+  surface of quadrilaterals only had an empty group of triangles). Checked against the loop of before on the shuffled
+  surface faces of block meshes of all seven types with every nodesPerFace: identical; 9600 faces of Hex8 in 0.006 s
+  instead of 0.17 s.
+
 <a id="rg15-8-16"></a>
 ### RG15.8.16 — ObjectSolidFEM of several materials (2026-12-10, #4028)
 

@@ -320,7 +320,8 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Faster node selection** (#3932): `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnCylinder`, `GetNodesOnLine`,
   `GetNodesOnCircle`, `GetNodeAtPoint` and `GetNodeWeightsFromSurfaceAreas` of a `FEMmodel` compute for all nodes at
   once - on 10^6 nodes a plane in 0.02 s instead of 1.5 s -, with the same nodes and weights;
-  `GetNodesOnLine` takes its `tolerance`, which it ignored.
+  `GetNodesOnLine` takes its `tolerance`, which it ignored. `GetSolidElementFaceNodes` computes all faces at once as
+  well (#4013), on 10^4 faces 30 times faster, with the same rows.
 - **Rotordynamics and modal tools in `exudyn.analysis`** (#3936): `ComputeCampbellDiagram` gives the eigenfrequencies,
   damping ratios and whirl directions of a rotor modelled in an `mbs` over its speed, the modes tracked across
   crossings; `ComputeCriticalSpeeds` finds where they cross the order lines and `ComputeStabilityThreshold` the speed

@@ -1191,53 +1191,35 @@ class _MeshMixin:
         """
         if nodesPerFace is not None and nodesPerFace not in (3, 4, 6, 8):
             raise ValueError('FEMmodel.GetSolidElementFaceNodes: nodesPerFace must be None, 3, 4, 6 or 8, not ' + repr(nodesPerFace))
-        byType = self.GetSolidElementsByType(elementSet)
-        nElements = sum(len(numbers) for (numbers, elements) in byType.values())
         faces = np.array(faces, dtype=int).reshape(-1, 2)
-        if len(faces) != 0 and (faces[:, 0].min() < 0 or faces[:, 0].max() >= nElements or faces[:, 1].min() < 0):
-            raise ValueError('FEMmodel.GetSolidElementFaceNodes: faces must be rows [element, face] with an element number '
-                             '0..' + str(nElements - 1) + ' of GetSolidElementsByType and a face of its type')
-        positions = self.GetNodePositionsAsArray()
-        rows = [None] * len(faces)
-        for (elementType, (numbers, elements)) in byType.items():
-            table = _solidElementFaces[elementType]
-            position = np.full(nElements, -1)
-            position[numbers] = np.arange(len(numbers))
-            for i in np.nonzero(position[faces[:, 0]] >= 0)[0]:
-                (element, face) = faces[i]
-                if face >= len(table):
-                    raise ValueError('FEMmodel.GetSolidElementFaceNodes: the element ' + str(element) + ' is a ' + elementType
-                                     + ' with the faces 0..' + str(len(table) - 1) + ', not ' + str(face))
-                nodes = elements[position[element]]
-                corners = positions[nodes[_OrientationCorners(elementType)]]
-                row = nodes[table[face]]
-                if np.dot(np.cross(corners[1] - corners[0], corners[2] - corners[0]), corners[3] - corners[0]) < 0:
-                    row = row[_reversedFace[len(row)]]
-                rows[i] = row
-        sizes = sorted(set(len(row) for row in rows))
-        if nodesPerFace is not None:
-            rows = [row for row in rows if len(row) == nodesPerFace]
-        elif len(sizes) > 1:
+        (bySize, indices) = self._FaceNodesBySize(faces, 'GetSolidElementFaceNodes', elementSet, returnIndices=True)
+        sizes = sorted(bySize)
+        if nodesPerFace is None and len(sizes) > 1:
             raise ValueError('FEMmodel.GetSolidElementFaceNodes: the faces have ' + ' and '.join(str(size) for size in sizes)
                              + ' nodes; give nodesPerFace for the faces of one size, one marker each')
-        nColumns = nodesPerFace if nodesPerFace is not None else (sizes[0] if sizes else 3)
-        return np.array(rows, dtype=int).reshape(-1, nColumns)
+        size = nodesPerFace if nodesPerFace is not None else (sizes[0] if sizes else 3)
+        if size not in bySize:
+            return np.zeros((0, size), dtype=int)
+        return bySize[size][np.argsort(indices[size], kind='stable')] #in the order of faces
 
-    def _FaceNodesBySize(self, faces, caller):
-        """the nodes of the faces [element, face] of the mesh as GetSolidElementFaceNodes gives them, outward, all faces
-        at once: a dict {number of face nodes: node rows}"""
-        byType = self.GetSolidElementsByType()
+    def _FaceNodesBySize(self, faces, caller, elementSet=None, returnIndices=False):
+        """the nodes of the faces [element, face] of the mesh or of elementSet as GetSolidElementFaceNodes gives them,
+        outward, all faces at once: a dict {number of face nodes: node rows}; with returnIndices also a dict
+        {number of face nodes: the rows in faces of the node rows}"""
+        byType = self.GetSolidElementsByType(elementSet)
         nElements = sum(len(numbers) for (numbers, elements) in byType.values())
         if len(faces) != 0 and (faces[:, 0].min() < 0 or faces[:, 0].max() >= nElements or faces[:, 1].min() < 0):
             raise ValueError('FEMmodel.' + caller + ': faces must be rows [element, face] with an element number 0..'
                              + str(nElements - 1) + ' of GetSolidElementsByType and a face of its type')
         positions = self.GetNodePositionsAsArray()
         result = {}
+        resultIndices = {}
         for (elementType, (numbers, elements)) in byType.items():
             table = _solidElementFaces[elementType]
             row = np.full(nElements, -1)
             row[numbers] = np.arange(len(numbers))
-            selected = faces[row[faces[:, 0]] >= 0]
+            selectedIndices = np.nonzero(row[faces[:, 0]] >= 0)[0]
+            selected = faces[selectedIndices]
             if len(selected) == 0:
                 continue
             if selected[:, 1].max() >= len(table):
@@ -1247,10 +1229,16 @@ class _MeshMixin:
             negative = ~_PositiveElements(elementType, selectedElements, positions)
             for (face, faceNodes) in enumerate(table):
                 isFace = selected[:, 1] == face
+                if not np.any(isFace):
+                    continue
                 nodes = selectedElements[isFace][:, faceNodes]
                 nodes[negative[isFace]] = nodes[negative[isFace]][:, _reversedFace[len(faceNodes)]]
                 result.setdefault(len(faceNodes), []).append(nodes)
-        return {size: np.vstack(rows) for (size, rows) in result.items()}
+                resultIndices.setdefault(len(faceNodes), []).append(selectedIndices[isFace])
+        result = {size: np.vstack(rows) for (size, rows) in result.items()}
+        if returnIndices:
+            return (result, {size: np.concatenate(rows) for (size, rows) in resultIndices.items()})
+        return result
 
     def GetSurfaceLoadVector(self, surfaceSet, pressure=0, traction=None):
         """the consistent nodal loads of a pressure and of a traction on faces of the solid elements, f_i = int N_i

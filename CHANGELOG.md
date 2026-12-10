@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 251 | 1.14.252 |
+| 1.14 | Parker | 253 | 1.14.254 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.254** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.GetSolidElementFaceNodes vectorized by \_FaceNodesBySize (#4013)
+  - description: Found in RG15.7.13.4 (\#4006): GetSolidElementFaceNodes loops over the faces in Python; the vectorized private \_FaceNodesBySize of GetSurfaceLoadVector can replace the loop.
+  - **notes:** FEMmodel.GetSolidElementFaceNodes computes all faces at once, about 30 times faster on large surfaces, with the same rows
+  - date resolved: **2026-12-10 23:34**, date raised: 2026-12-10
+- **1.14.253** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` solidFEMCantilever.py: the comment that PardisoMKL is slower in the dynamic part no longer holds (#4012)
+  - description: Found in RG5.9.17 (\#4003): without the two refinement steps per solve PARDISO solves the dynamic Tet10 cantilever of 19926 coordinates in 6.7 ms against 8.6 ms of EigenSparse (2.4 s against 3.4 s total); the comment of the example to be updated.
+  - **notes:** solidFEMCantilever.py: PardisoMKL is used for the dynamic part as for the static one, as it is faster for both on fine meshes
+  - date resolved: **2026-12-10 23:34**, date raised: 2026-12-10
 - **1.14.252** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidFEM of several materials: materialNumbers and a material index per element, the nodal outputs averaged per material domain (#4028)
   - description: ObjectSolidFEM takes one materialNumber, so a mesh of several materials becomes several objects on shared nodes, and a marker, a surface load, a sensor or a mesh output across two materials cannot be one item. Replace materialNumber by materialNumbers (a list) and an optional elementMaterials (an index per element, empty: all elements use the first material), while the object is new and needs no deprecation. The nodal stresses and strains are averaged per material domain, as stresses jump across a material interface; history sizes, thermal data and the precomputed linear matrices per material. CreateSolidFEM then builds one object per mesh (per element type), and the reduced path (SolidMeshNodalOutputs with elementMaterials) stays consistent with it. Agreed by the maintainer 2026-12-10.
   - **notes:** ObjectSolidFEM takes several materials: materialNumbers replaces materialNumber, with elementMaterials, the material of each element; the nodal outputs are averaged per material; CreateSolidFEM makes one object of a mesh with materials per element set, its faces in their colors

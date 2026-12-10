@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.252.dev1
+- Exudyn version = 1.14.254.dev1
 - last change = 2026-12-10
 - Number of issues = 4037
-- Number of resolved issues = 4005 (252 in current version)
+- Number of resolved issues = 4007 (254 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12628,12 +12628,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `CHANGE` `HIGH EFF` `raised by: Claude-JG` Authorship and AI use in the file headers: the files written or changed by Claude Code since 2026-09-09 say so (#4018)
   - description: The C++ and Python files created since 2026-09-09 carry '\# Author: Johannes Gerstmayr' or '\* @author Gerstmayr Johannes', though they were written by Claude Code on the prompts and with the review of the maintainer; files changed by it carry no note either. For the highest transparency each header gets an AI-use line: for a file created by Claude Code e.g. '\# Author: Johannes Gerstmayr (maintainer, prompts and review)' and '\# AI-use: implemented by Claude Code (Anthropic)', for a file modified by it '\# AI-use: modified with Claude Code (Anthropic)'. To decide: the exact wording for Python and C++, the criterion of created and modified (the header date against the first commit of the file, git log --follow --diff-filter=A), the files without header (generated files, Markdown, test models), the rule for new files (CODING\_STYLE.md, a check in tools/checkAll.py); then the list of files and one scripted change.
   - **remarks:** Maintainer 2026-12-10: the header wording as proposed - created: Author Johannes Gerstmayr (Maintainer / Prompting), AI-use: Implemented by Anthropic Claude Code; changed: Author unchanged, AI-use: Modified by Anthropic Claude Code; the files from the dates of the headers and git, the list decided before the change.
-  - date raised: 2026-12-10
-- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` FEMmodel.GetSolidElementFaceNodes vectorized by \_FaceNodesBySize (#4013)
-  - description: Found in RG15.7.13.4 (\#4006): GetSolidElementFaceNodes loops over the faces in Python; the vectorized private \_FaceNodesBySize of GetSurfaceLoadVector can replace the loop.
-  - date raised: 2026-12-10
-- `DOCU` `LOW EFF` `raised by: Claude-JG` solidFEMCantilever.py: the comment that PardisoMKL is slower in the dynamic part no longer holds (#4012)
-  - description: Found in RG5.9.17 (\#4003): without the two refinement steps per solve PARDISO solves the dynamic Tet10 cantilever of 19926 coordinates in 6.7 ms against 8.6 ms of EigenSparse (2.4 s against 3.4 s total); the comment of the example to be updated.
   - date raised: 2026-12-10
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeCampbellDiagramFromMatrices: the sparse path by the n x n factorization of K + sigma Omega G + sigma^2 M and a larger ncv (#4010)
   - description: Found in RG16.16.1 (\#4008): with useSparseSolver=True 2.5 s per speed for 2535 coordinates (dense 36 s); the factorization of the quadratic pencil in n x n takes 0.1 s; ARPACK needs ncv about 2k+20, with the default 7-22 s at standstill because of the Jordan block of a free torsion.

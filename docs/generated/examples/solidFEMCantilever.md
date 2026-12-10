@@ -39,8 +39,8 @@ force = -2*EI/L**2                  #a large deflection: P L^2/(E I) = 2
 meshRefinement = 1                  #1: 480 TET10, 2: 3840, 3: 12960
 numberOfThreads = 8
 #the sparse factorization dominates the static solve of a fine mesh: EigenSparse factorizes on one thread whatever
-#numberOfThreads is, PardisoMKL (where MKL is installed) on all of them; it is faster for the static solve from
-#meshRefinement = 2 on and slower for the dynamic one, which back-substitutes far more often than it factorizes
+#numberOfThreads is, PardisoMKL (where MKL is installed) on all of them; it is faster from meshRefinement = 2 on, for
+#the static solve and for the dynamic one, whose many back-substitutions it does as fast
 usePardiso = meshRefinement >= 2 and exu.special.solver.PardisoInfo()['available']
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -111,7 +111,6 @@ exu.Print('difference relative to the deflection', np.linalg.norm(endBar - endBe
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the same force applied suddenly to the straight bar, two periods of the swing; the mesh gives one task per 64
 #elements
-settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 settings.timeIntegration.numberOfSteps = 1000 #the suddenly applied force excites high frequencies: steps of 5 ms diverge
 settings.timeIntegration.endTime = 2
 settings.timeIntegration.verboseMode = 1

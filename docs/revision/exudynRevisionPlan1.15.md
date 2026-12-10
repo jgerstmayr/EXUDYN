@@ -103,7 +103,7 @@ when there is more time; RG14 is done by someone else.
   - RG4.77 ROS2MobileManipulator.py: the crash of the glfw window
   - RG4.79 Views 1-3 take the scene size of view 0 at initialization, no clipping of large scenes before ZoomAll
 - **RG5** Performance
-  - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution (1 open sub-step)
+  - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
 - **RG6** Graphics and rendering
@@ -136,7 +136,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (2 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (1 open sub-step)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (1 open sub-step)
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
@@ -156,7 +156,7 @@ when there is more time; RG14 is done by someone else.
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG4 | OPEN | 2 | Implementation problems and bugs |
-| RG5 | OPEN | 4 | Performance |
+| RG5 | OPEN | 3 | Performance |
 | RG6 | OPEN | 3 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
@@ -165,7 +165,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 6 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 5 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 16 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -533,9 +533,9 @@ Done 2026-12-03: not Eigen - the saddle point matrix of the static solver mixes 
 
 #4003. Found in RG15.7.22: iparm[7]=2 of pardisoinit refines every solve twice; measured first. S.
 
-#### **OPEN_RG5.9.18** solidFEMCantilever.py: the comment on PardisoMKL in the dynamic part
+#### **CLOSED_RG5.9.18** solidFEMCantilever.py: the comment on PardisoMKL in the dynamic part
 
-#4012. Found in RG5.9.17. S.
+#4012. Found in RG5.9.17. S. Done 2026-12-10: the comment says PardisoMKL is faster from meshRefinement = 2 on for both solves, and the dynamic part keeps the solver of the static one instead of switching to EigenSparse. [log](exudynRevisionLog1.15.md#rg5-9-18)
 
 ### **OPEN_RG5.10** Solve the systems of one SystemContainer in parallel, each on its own thread
 
@@ -1607,9 +1607,9 @@ FEMredesign.md S6. Needs RG15.7.1; S each.
 
 #4007. FEMredesign.md S6, structured meshes. S.
 
-##### **OPEN_RG15.7.13.6** GetSolidElementFaceNodes vectorized by _FaceNodesBySize
+##### **CLOSED_RG15.7.13.6** GetSolidElementFaceNodes vectorized by _FaceNodesBySize
 
-#4013. Found in RG15.7.13.4. S.
+#4013. Found in RG15.7.13.4. S. Done 2026-12-10: GetSolidElementFaceNodes by _FaceNodesBySize (with elementSet and the rows in the order of faces), the same rows as the loop for all seven types, 0.006 s against 0.17 s for 9600 faces. [log](exudynRevisionLog1.15.md#rg15-7-13-6)
 
 #### **CLOSED_RG15.7.14** Inertia relief and free-interface modes with the mean-axis frame: ComputeInertiaReliefModes first, ComputeFreeInterfaceModes, CheckMeanAxisConditions
 
