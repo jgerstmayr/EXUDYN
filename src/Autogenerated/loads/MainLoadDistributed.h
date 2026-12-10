@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-09  08:26:42 (last modified)
+* @date         2026-12-10  23:24:24 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -39,7 +39,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        MainLoadDistributed
-* @brief        Load of a field of force density that depends on the position, the velocity and the density of a point - a centrifugal field, a field in space given by a user function -, integrated by a body over its volume (MarkerBodyMass) or applied at the point of a position marker.
+* @brief        Load of a field of force density that depends on the position, the velocity and the density of a point - a centrifugal field, the inertia forces of a moving frame, a field in space given by a user function -, integrated by a body over its volume (MarkerBodyMass) or applied at the point of a position marker.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -110,7 +110,7 @@ public: // AUTO:
     virtual void SetWithDictionary(const py::dict& d) override
     {
         if (EPyUtils::DictItemExists(d, "markerNumber")) { EPyUtils::ItemIndexFromPython<MarkerIndex>(d["markerNumber"], cLoadDistributed->GetParameters().markerNumber); }
-        if (EPyUtils::DictItemExists(d, "distributedLoadType")) { EPyUtils::EnumFromPython(d["distributedLoadType"], cLoadDistributed->GetParameters().distributedLoadType, (Index)DistributedLoadType::UserFunction, "LoadDistributed.distributedLoadType"); }
+        if (EPyUtils::DictItemExists(d, "distributedLoadType")) { EPyUtils::EnumFromPython(d["distributedLoadType"], cLoadDistributed->GetParameters().distributedLoadType, (Index)DistributedLoadType::FrameMotion, "LoadDistributed.distributedLoadType"); }
         if (EPyUtils::DictItemExists(d, "parameters")) { EPyUtils::FromPython(d["parameters"], cLoadDistributed->GetParameters().parameters); }
         if (EPyUtils::DictItemExists(d, "pointWeight")) { EPyUtils::FromPython(d["pointWeight"], cLoadDistributed->GetParameters().pointWeight, EPyUtils::RangeCheck::nonNegative, "LoadDistributed.pointWeight"); }
         if (EPyUtils::DictItemExists(d, "densityWeighted")) { EPyUtils::FromPython(d["densityWeighted"], cLoadDistributed->GetParameters().densityWeighted, "LoadDistributed.densityWeighted"); }
@@ -170,7 +170,7 @@ public: // AUTO:
         {
         case 0: EPyUtils::FromPython(value, name); break; //name
         case 1: EPyUtils::ItemIndexFromPython<MarkerIndex>(value, cLoadDistributed->GetParameters().markerNumber); break; //markerNumber
-        case 2: EPyUtils::EnumFromPython(value, cLoadDistributed->GetParameters().distributedLoadType, (Index)DistributedLoadType::UserFunction, "LoadDistributed.distributedLoadType"); break; //distributedLoadType
+        case 2: EPyUtils::EnumFromPython(value, cLoadDistributed->GetParameters().distributedLoadType, (Index)DistributedLoadType::FrameMotion, "LoadDistributed.distributedLoadType"); break; //distributedLoadType
         case 3: EPyUtils::FromPython(value, cLoadDistributed->GetParameters().parameters); break; //parameters
         case 4: EPyUtils::FromPython(value, cLoadDistributed->GetParameters().pointWeight, EPyUtils::RangeCheck::nonNegative, "LoadDistributed.pointWeight"); break; //pointWeight
         case 5: EPyUtils::FromPython(value, cLoadDistributed->GetParameters().densityWeighted, "LoadDistributed.densityWeighted"); break; //densityWeighted

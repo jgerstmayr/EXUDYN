@@ -14249,16 +14249,16 @@ class VLoadDistributed:
         return str(dict(self))
 
 class LoadDistributed:
-    r"""Load of a field of force density that depends on the position, the velocity and the density of a point - a centrifugal field, a field in space given by a user function -, integrated by a body over its volume (MarkerBodyMass) or applied at the point of a position marker.
+    r"""Load of a field of force density that depends on the position, the velocity and the density of a point - a centrifugal field, the inertia forces of a moving frame, a field in space given by a user function -, integrated by a body over its volume (MarkerBodyMass) or applied at the point of a position marker.
     
     Args:
         name: load's unique name; type: str
 
         markerNumber: marker's number to which load is applied: a MarkerBodyMass of a body that integrates the field, or a marker with a position; type: MarkerIndex
 
-        distributedLoadType: the field, see DistributedLoadType: Acceleration, Centrifugal or UserFunction; the integers 0 to 2 are accepted as well
+        distributedLoadType: the field, see DistributedLoadType: Acceleration, Centrifugal, UserFunction or FrameMotion; the integers 0 to 3 are accepted as well
 
-        parameters: the constants of the field: 3 for Acceleration, 6 for Centrifugal, any number for UserFunction, passed to loadUserFunction; type: array_like
+        parameters: the constants of the field: 3 for Acceleration, 6 for Centrifugal, 12 for FrameMotion, any number for UserFunction, passed to loadUserFunction; type: array_like
 
         pointWeight: [SI:kg] the weight :math:`\rho` of the point of a position marker, usually the mass lumped there; not used on MarkerBodyMass, where the density of the material is used; type: float
 

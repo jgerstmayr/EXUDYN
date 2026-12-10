@@ -1,10 +1,10 @@
 /** ***********************************************************************************************
 * @class        VisualizationLoadDistributed
-* @brief        Load of a field of force density that depends on the position, the velocity and the density of a point - a centrifugal field, a field in space given by a user function -, integrated by a body over its volume (MarkerBodyMass) or applied at the point of a position marker.
+* @brief        Load of a field of force density that depends on the position, the velocity and the density of a point - a centrifugal field, the inertia forces of a moving frame, a field in space given by a user function -, integrated by a body over its volume (MarkerBodyMass) or applied at the point of a position marker.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-19  08:12:25 (last modified)
+* @date         2026-12-10  23:24:24 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:

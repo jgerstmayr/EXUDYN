@@ -270,6 +270,7 @@ def TestExamplesReferenceSolution():
         'solidFEMTest.py':0, #new 2026-11-16: ObjectSolidFEM on the Abaqus blocks: against single elements, Abaqus matrices, threads, gravity, view, explicit; failed checks (#3531)
         'solidThermalExpansionTest.py':0, #new 2026-11-16: LawThermalExpansion and the nodal temperatures of the solid tetrahedra: free and clamped cube, bent bar, Jacobians; failed checks (#3533)
         'solidFEMMaterialsTest.py':0.3724042660987423, #new 2026-12-10: ObjectSolidFEM of two materials against one object per material, plastic history in one, nodal stresses per material, SolidMeshNodalOutputs, heat conduction, DeleteMaterial, refusals (#4028)
+        'solidFEMFrameMotionTest.py':0.07140476886588938, #new 2026-12-10: LoadDistributed FrameMotion on ObjectSolidFEM: the derivatives against differences, a thin rotating disk against the plane-stress solution, the Southwell coefficient of a rotating cantilever against Hodges and Rutkowski with the gyroscopic eigenvalues, the spin-up beam in the rotating frame against ObjectBeamGeometricallyExact2D (#4033)
         'solidHeatEquationTest.py':0, #new 2026-12-05: the heat equation of ObjectSolidFEM: transient and steady conduction, heat source, convection, thermal expansion by the computed temperature, Jacobians, threads; failed checks (#3916)
         'staticSolverODE1Test.py':9.828181818181818, #new 2026-12-05: SolveStatic with ODE1 coordinates held at their initial values and solved for the steady state, next to an ODE2 spring (#3917)
         'hurtyCraigBamptonModesTest.py':0, #new 2026-12-05: ComputeHurtyCraigBamptonModes with noStaticModes against the fixed-boundary eigenvalues; fem.interfaces saved and loaded in NPZ, PKL, HDF5; failed checks (#3913, #3914)
@@ -624,6 +625,7 @@ def SlowTests():
     starts them first, longest first, so that none of them is left running alone at the end (#3497)"""
 
     return {
+        'solidFEMFrameMotionTest.py': 5.5, #the spin-up of the full mesh and the eigenvalues of the rotating beam
         'interfaceSpringDamperFFRFTest.py': 3.5,
         'explicitSolversPostNewton2Test.py': 3.2,
         'interfaceJointFFRFTest.py': 2.6,

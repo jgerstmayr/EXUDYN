@@ -191,6 +191,29 @@ void CLoadDistributed::EvaluateField(const MainSystemBase& mbs, Real t, Index lo
 		}
 		break;
 	}
+	case DistributedLoadType::FrameMotion: //-rho (a + alpha x r + w x (w x r) + 2 w x v), r = x - xA (#4033)
+	{
+		const Vector3D w({ p[3], p[4], p[5] });
+		const Vector3D alpha({ p[6], p[7], p[8] });
+		const Vector3D a({ p[9], p[10], p[11] });
+		const Vector3D r({ x[0] - p[0], x[1] - p[1], x[2] - p[2] });
+		const Real w2 = w[0] * w[0] + w[1] * w[1] + w[2] * w[2];
+		const Real wr = w[0] * r[0] + w[1] * r[1] + w[2] * r[2];
+		const Vector3D alphaCrossR = alpha.CrossProduct(r);
+		const Vector3D wCrossV = w.CrossProduct(v);
+		for (Index i = 0; i < 3; i++) { b[i] = density * (w2 * r[i] - wr * w[i] - a[i] - alphaCrossR[i] - 2. * wCrossV[i]); }
+		if (b_x)
+		{
+			const Matrix3D alphaTilde(3, 3, { 0., -alpha[2], alpha[1],  alpha[2], 0., -alpha[0],  -alpha[1], alpha[0], 0. });
+			for (Index i = 0; i < 3; i++)
+			{
+				for (Index j = 0; j < 3; j++) { (*b_x)(i, j) = density * ((i == j ? w2 : 0.) - w[i] * w[j] - alphaTilde(i, j)); }
+			}
+		}
+		if (b_v) { *b_v = Matrix3D(3, 3, { 0., 2. * density * w[2], -2. * density * w[1],  -2. * density * w[2], 0., 2. * density * w[0],
+			2. * density * w[1], -2. * density * w[0], 0. }); } //-2 rho w~
+		break;
+	}
 	case DistributedLoadType::UserFunction:
 	{
 		auto Field = [&](const Vector3D& xp, const Vector3D& vp)
@@ -276,6 +299,9 @@ bool MainLoadDistributed::CheckPreAssembleConsistency(const MainSystem& mainSyst
 		break;
 	case DistributedLoadType::Centrifugal:
 		if (n != 6) { errorString = "LoadDistributed: the type Centrifugal needs 6 parameters [xA, omega], the point on the axis and the angular velocity vector, but received " + EXUstd::ToString(n); return false; }
+		break;
+	case DistributedLoadType::FrameMotion:
+		if (n != 12) { errorString = "LoadDistributed: the type FrameMotion needs 12 parameters [xA, omega, omega_t, aA], the point of the frame, its angular velocity, its angular acceleration and the acceleration of the point, but received " + EXUstd::ToString(n); return false; }
 		break;
 	case DistributedLoadType::UserFunction:
 		if (!p.loadUserFunction) { errorString = "LoadDistributed: the type UserFunction needs a loadUserFunction"; return false; }
@@ -501,7 +527,8 @@ void VisualizationLoadTorqueVector::UpdateGraphics(const VisualizationSettings& 
 //+++++++++++++++++++++++++++++++++    SENSORS    ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-//! an arrow of fixed size: at the marker along the acceleration, or at the point xA along the axis of rotation (#3600)
+//! an arrow of fixed size: at the marker along the acceleration, or at the point xA along the axis of rotation, for
+//! FrameMotion along the acceleration of xA if the frame does not rotate (#3600)
 void VisualizationLoadDistributed::UpdateGraphics(const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber)
 {
 	Index itemID = Index2ItemID(itemNumber, ItemType::Load, vSystem->GetSystemID());
@@ -522,6 +549,12 @@ void VisualizationLoadDistributed::UpdateGraphics(const VisualizationSettings& v
 	{
 		pos = Vector3D({ p[0], p[1], p[2] });
 		loadVector = Vector3D({ p[3], p[4], p[5] });
+	}
+	else if (cLoad->GetParameters().distributedLoadType == DistributedLoadType::FrameMotion && p.NumberOfItems() == 12)
+	{
+		pos = Vector3D({ p[0], p[1], p[2] });
+		loadVector = Vector3D({ p[3], p[4], p[5] });
+		if (loadVector.GetL2Norm() == 0.) { loadVector = Vector3D({ p[9], p[10], p[11] }); }
 	}
 	else { return; }
 
