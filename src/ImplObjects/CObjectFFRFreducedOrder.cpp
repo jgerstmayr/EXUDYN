@@ -22,6 +22,26 @@
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
+//! the load parameters p of the geometric stiffening, the products of the local angular velocity omega in the order of
+//! the blocks of geometricStiffnessMatrices: omega1^2, omega2^2, omega3^2, omega1 omega2, omega2 omega3, omega1 omega3
+static void GeometricStiffeningParameters(const Vector3D& omega, Vector6D& p)
+{
+	p = Vector6D({ omega[0] * omega[0], omega[1] * omega[1], omega[2] * omega[2],
+		omega[0] * omega[1], omega[1] * omega[2], omega[0] * omega[2] });
+}
+
+//! the derivative dp/domega (6 x 3) of the load parameters of GeometricStiffeningParameters
+static ConstSizeMatrix<18> GeometricStiffeningParameters_omega(const Vector3D& omega)
+{
+	return ConstSizeMatrix<18>(6, 3, {
+		2. * omega[0], 0., 0.,
+		0., 2. * omega[1], 0.,
+		0., 0., 2. * omega[2],
+		omega[1], omega[0], 0.,
+		0., omega[2], omega[1],
+		omega[2], 0., omega[0] });
+}
+
 void CObjectFFRFreducedOrder::ComputeObjectCoordinates(Vector& coordinates, ConfigurationType configuration) const
 {
 	Index nODE2Rigid = GetCNode(rigidBodyNodeNumber)->GetNumberOfODE2Coordinates(); //number of rigid body coordinates
@@ -273,6 +293,23 @@ void CObjectFFRFreducedOrder::ComputeODE2LHS(Vector& ode2Lhs) const
 		Matrix3D A = ((CNodeRigidBody*)GetCNode(rigidBodyNodeNumber))->GetRotationMatrix();
 		Vector3D omega3D = ((CNodeRigidBody*)GetCNode(rigidBodyNodeNumber))->GetAngularVelocityLocal(); //omega3D == local!
 		ComputeQuadraticVelocityVector(A, Glocal, omega3D, coordinatesFF, coordinatesFF_t, ode2Lhs);
+
+		//the geometric stiffening sum_k p_k Kbar_k zeta of the products p_k = omega_i omega_j
+		const Matrix& Kg = parameters.geometricStiffnessMatrices;
+		if (Kg.NumberOfRows() != 0)
+		{
+			Vector6D p;
+			GeometricStiffeningParameters(omega3D, p);
+			for (Index k = 0; k < 6; k++)
+			{
+				for (Index i = 0; i < nODE2FF; i++)
+				{
+					Real value = 0.;
+					for (Index j = 0; j < nODE2FF; j++) { value += Kg(k * nODE2FF + i, j) * coordinatesFF[j]; }
+					ode2LhsFF[i] += p[k] * value;
+				}
+			}
+		}
 	}
 	if (parameters.forceUserFunction)
 	{
@@ -555,6 +592,55 @@ void CObjectFFRFreducedOrder::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 
 	//by the modal coordinates and their velocities, at the current frame
 	Frame(theta, theta_t);
+
+	//the geometric stiffening f = sum_k p_k(omega) Kbar_k zeta, omega = Glocal(theta) theta_t: sum_k p_k Kbar_k by zeta,
+	//C Glocal by theta_t and C d(Glocal theta_t)/dtheta by theta, with C = df/domega = [Kbar_k zeta]_k dp/domega
+	const Matrix& Kg = parameters.geometricStiffnessMatrices;
+	if (Kg.NumberOfRows() != 0)
+	{
+		const Index m = nODE2FF;
+		Vector6D p;
+		GeometricStiffeningParameters(omega, p);
+		const ConstSizeMatrix<18> p_omega = GeometricStiffeningParameters_omega(omega);
+		//d(Glocal theta_t)/dtheta, 3 x nRotation: linear in the Euler parameters, -Glocal(theta_t); Tait-Bryan angles by
+		//the angles 1 and 2
+		ConstSizeMatrix<CNodeRigidBody::maxRotationCoordinates * CNodeRigidBody::nDim3D> omega_theta;
+		if (eulerParameters) { omega_theta = RigidBodyMath::EP2Glocal(theta_t); omega_theta *= -1.; }
+		else
+		{
+			const Real c1 = EM::Cos(theta[1]), s1 = EM::Sin(theta[1]), c2 = EM::Cos(theta[2]), s2 = EM::Sin(theta[2]);
+			omega_theta = ConstSizeMatrix<CNodeRigidBody::maxRotationCoordinates * CNodeRigidBody::nDim3D>(3, 3, {
+				0., -s1 * c2 * theta_t[0], -c1 * s2 * theta_t[0] + c2 * theta_t[1],
+				0., s1 * s2 * theta_t[0], -c1 * c2 * theta_t[0] - s2 * theta_t[1],
+				0., c1 * theta_t[0], 0. });
+		}
+		ResizableMatrix& C = temp.matrix1; //m x 3
+		C.SetNumberOfRowsAndColumns(m, 3);
+		C.SetAll(0.);
+		for (Index k = 0; k < 6; k++)
+		{
+			for (Index i = 0; i < m; i++)
+			{
+				Real value = 0.;
+				for (Index j = 0; j < m; j++)
+				{
+					value += Kg(k * m + i, j) * zeta[j];
+					jacobian(nODE2Rigid + i, nODE2Rigid + j) += factorODE2 * p[k] * Kg(k * m + i, j);
+				}
+				for (Index r = 0; r < 3; r++) { C(i, r) += value * p_omega(k, r); }
+			}
+		}
+		for (Index i = 0; i < m; i++)
+		{
+			for (Index j = 0; j < nRotation; j++)
+			{
+				Real value = 0., value_t = 0.;
+				for (Index r = 0; r < 3; r++) { value += C(i, r) * omega_theta(r, j); value_t += C(i, r) * Glocal(r, j); }
+				jacobian(nODE2Rigid + i, ffrfNodeDim + j) += factorODE2 * value + factorODE2_t * value_t;
+			}
+		}
+	}
+
 	const Matrix& P = parameters.mPhitTPsiTilde;
 	const Matrix& X = parameters.mXRefTildePsiTilde;
 	const Matrix& S = parameters.mPsiTildePsiTilde;

@@ -30,6 +30,7 @@ The parameters of the item; in a dictionary, its type is 'FFRFreducedOrder':
 | **massMatrixReduced** | PyMatrixContainer |  | [] | (symbol: $\Mm\indred \in \Rcal^{n_m \times n_m}$) body-fixed and ONLY flexible coordinates part of reduced mass matrix; provided as MatrixContainer(sparse/dense matrix) |
 | **stiffnessMatrixReduced** | PyMatrixContainer |  | [] | (symbol: $\Km\indred \in \Rcal^{n_m \times n_m}$) body-fixed and ONLY flexible coordinates part of reduced stiffness matrix; provided as MatrixContainer(sparse/dense matrix) |
 | **dampingMatrixReduced** | PyMatrixContainer |  | [] | (symbol: $\Dm\indred \in \Rcal^{n_m \times n_m}$) body-fixed and ONLY flexible coordinates part of reduced damping matrix; provided as MatrixContainer(sparse/dense matrix) |
+| **geometricStiffnessMatrices** | NumpyMatrix |  | [] | (symbol: $\Km_\mathrm{G} \in \Rcal^{6 n_m \times n_m}$) the six reduced geometric stiffness matrices $\bar \Km_{\mathrm{G},k}$ of the load parameters $p_k = \omega_1^2,\, \omega_2^2,\, \omega_3^2,\, \omega_1\omega_2,\, \omega_2\omega_3,\, \omega_1\omega_3$, with the angular velocity $\LU{b}{\tomega}$ of the frame in body coordinates, stacked in this order, as `FEMmodel.ComputeGeometricStiffeningMatrices` computes them; they add the stress stiffening of the centrifugal prestress, see the equations of motion; empty: no geometric stiffening; ignored with `computeFFRFterms = False` |
 | **forceUserFunction** | ObjectFFRFreducedOrderForceUserFunction |  | 0 | (symbol: $\fv\induser \in \Rcal^{n_{ODE2}}$) A Python user function which computes the generalized user force vector for the {ref}`ODE2 <ODE2>` equations; see description below |
 | **massMatrixUserFunction** | ObjectFFRFreducedOrderMassMatrixUserFunction |  | 0 | (symbol: $\Mm\induser \in \Rcal^{n_{ODE2}\times n_{ODE2}}$) A Python user function which computes the TOTAL mass matrix (including reference node) and adds the local constant mass matrix; see description below |
 | **computeFFRFterms** | Bool |  | True | flag decides whether the standard {ref}`FFRF <FFRF>`/{ref}`CMS <CMS>` terms are computed; use this flag for user-defined definition of {ref}`FFRF <FFRF>` terms in mass matrix and quadratic velocity vector |
@@ -220,6 +221,28 @@ $$
 The mass terms $\Mm\indtt \ldots \Mm\indff$ and the quadratic velocity vector $\fv_v$ are computed by the object in C++;
 the user functions $\Mm_{user}$ and $\fv_{user}$ are added to them.
 
+(sec-objectffrfreducedorder-geometricstiffening)=
+### Geometric stiffening
+
+The quadratic velocity vector contains the centrifugal loads and the spin softening of a rotating body, but not the
+stiffening by the stresses of the centrifugal loads: a rotating beam then softens with the speed and becomes unstable.
+With `geometricStiffnessMatrices` the stiffness of the modal coordinates becomes
+
+$$
+\Km\indff + \sum_{k=1}^{6} p_k \bar \Km_{\mathrm{G},k} \, , \qquad
+\pv = [\omega_1^2,\, \omega_2^2,\, \omega_3^2,\, \omega_1\omega_2,\, \omega_2\omega_3,\, \omega_1\omega_3]\tp \, ,
+$$
+
+with $\LU{b}{\tomega} = [\omega_1,\, \omega_2,\, \omega_3]\tp$ the angular velocity of the reference frame in body
+coordinates and $\bar \Km_{\mathrm{G},k} = \tPsi\tp \Km_\mathrm{G}(\tsigma_k) \tPsi$ the reduced geometric stiffness
+matrix of the stress $\tsigma_k$ of the unit load case $k$, rows $k\,n_m$ to $(k+1)\,n_m-1$ of
+`geometricStiffnessMatrices` (counting $k$ from 0). The stiffening is exact to first order in the prestress, which
+follows the angular velocity at once; the prestress of the angular and translational accelerations of the frame is not
+included.
+`FEMmodel.ComputeGeometricStiffeningMatrices` computes the matrices, after the static shapes of the centrifugal loads
+have been added to the mode basis, and `mbs.CreateFFRFReducedOrderObject(..., geometricStiffening=True)` passes them
+to the object, see [](#sec-theory-cms-modaltools). The potential energy does not contain the stiffening.
+
 Note that in case of Euler parameters for the parameterization of rotations for the reference frame, the Euler parameter constraint equation is added automatically by this object.
 
 The single terms of the mass matrix are defined as[ZwoelferGerstmayr2021]
@@ -340,8 +363,9 @@ which is used in `MarkerSuperElementRigid`.
 On Euler parameters and Tait-Bryan angles and without a forceUserFunction, the object computes its {ref}`ODE2 <ODE2>`
 Jacobian, in parallel with the other objects: $\Km\indred$ and $\Dm\indred$, and the derivatives of the
 quadratic velocity vector, analytic by the modal coordinates and their velocities and by differences of the vector
-by the rotation parameters and their velocities, which includes the direction along the Euler parameters. The
-derivative of the mass matrix is not part of the Jacobian, as for the other bodies. With
+by the rotation parameters and their velocities, which includes the direction along the Euler parameters; the
+geometric stiffening adds $\sum_k p_k \bar \Km_{\mathrm{G},k}$ and its analytic derivatives by the rotation
+parameters and their velocities through $\LU{b}{\tomega} = \LU{b}{\Gm}\dot \ttheta$. The derivative of the mass matrix is not part of the Jacobian, as for the other bodies. With
 `numericalJacobian = True`, as on other nodes and with a forceUserFunction, the system differentiates the object
 numerically, serially (#3212).
 
@@ -397,4 +421,4 @@ A user function, which computes a mass matrix depending on current time and stat
 A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see [](#sec-userfunctions).
 
 
-Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`NGsolveCMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py) (Ex), [`CMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMStutorial.py) (Ex), [`objectFFRFreducedOrderTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFreducedOrderTest.py) (TM), [`NGsolvePistonEngine.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePistonEngine.py) (Ex), [`objectFFRFreducedOrderNetgen.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/objectFFRFreducedOrderNetgen.py) (Ex), [`objectFFRFreducedOrderAccelerations.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFreducedOrderAccelerations.py) (TM), [`objectFFRFreducedOrderShowModes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/objectFFRFreducedOrderShowModes.py) (Ex), [`objectFFRFreducedOrderStressModesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFreducedOrderStressModesTest.py) (TM), [`superElementRigidJointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/superElementRigidJointTest.py) (TM)
+Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`NGsolveCMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py) (Ex), [`CMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMStutorial.py) (Ex), [`objectFFRFreducedOrderTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFreducedOrderTest.py) (TM), [`NGsolvePistonEngine.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePistonEngine.py) (Ex), [`objectFFRFreducedOrderNetgen.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/objectFFRFreducedOrderNetgen.py) (Ex), [`objectFFRFreducedOrderAccelerations.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFreducedOrderAccelerations.py) (TM), [`objectFFRFreducedOrderShowModes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/objectFFRFreducedOrderShowModes.py) (Ex), [`objectFFRFreducedOrderStressModesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFreducedOrderStressModesTest.py) (TM), [`superElementRigidJointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/superElementRigidJointTest.py) (TM), [`ffrfGeometricStiffeningTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/ffrfGeometricStiffeningTest.py) (TM)

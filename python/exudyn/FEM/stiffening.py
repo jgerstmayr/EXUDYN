@@ -24,6 +24,19 @@ _inertiaLoadCases = {'omegaSquared': ['omega1^2', 'omega2^2', 'omega3^2', 'omega
                      'angularAcceleration': ['alpha1', 'alpha2', 'alpha3'],
                      'acceleration': ['a1', 'a2', 'a3']}
 
+def _GeometricStiffnessMatrices(geometricStiffening, numberOfModes, where):
+    """the parameter geometricStiffnessMatrices of ObjectFFRFreducedOrder from fem.geometricStiffening: the m x m
+    matrices of the six omega_i omega_j stacked to 6m x m; raises if they are missing or belong to another basis"""
+    if not geometricStiffening or 'omegaSquared' not in list(geometricStiffening.get('loadCases', [])):
+        raise ValueError(where + ": geometricStiffening=True needs the geometric stiffening matrices of the load case "
+                         "'omegaSquared'; compute them by FEMmodel.ComputeGeometricStiffeningMatrices for the mode basis")
+    if int(geometricStiffening['basisColumns']) != numberOfModes:
+        raise ValueError(where + ': the geometric stiffening matrices belong to a basis of ' + str(geometricStiffening['basisColumns'])
+                         + ' modes, but modeBasis has ' + str(numberOfModes) + '; compute them again for this basis')
+    loadCases = list(geometricStiffening['loadCases'])
+    first = sum(len(_inertiaLoadCases[case]) for case in loadCases[:loadCases.index('omegaSquared')])
+    return np.vstack(np.asarray(geometricStiffening['matrices'], dtype=float)[first:first + 6])
+
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class _StiffeningMixin:

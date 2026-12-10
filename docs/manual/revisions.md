@@ -403,8 +403,8 @@ The development versions after 1.14.6, which lead to 1.15.
   projected on the mode basis, for all element types, stored in `geometricStiffening`; the Hurty-Craig-Bampton basis
   keeps its frame and its interface nodes in `modeBasis`, which the support follows.
   `ComputeStaticResponseModes` adds the static responses of loads with nodes clamped, e.g. the stretch of a blade;
-  [ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py) adds the stiffening
-  to `ObjectFFRFreducedOrder` through a `forceUserFunction` (#4032).
+  [ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py) shows the stiffening
+  of a spinning beam and a rotor in the simulation (#4032).
 - **Bodies in a moving frame** (#4033): the field `FrameMotion` of `LoadDistributed` gives the inertia forces of a
   solid described in a moving frame - the acceleration of a point of the frame, the Euler, the centrifugal and the
   Coriolis force - with their analytic derivatives by the position and the velocity, the gyroscopic matrix of the
@@ -417,6 +417,12 @@ The development versions after 1.14.6, which lead to 1.15.
   that state, with the geometric stiffness of its stress, for all element types; stored as `stiffnessMatrix`, so that
   the eigenmodes and the reduced bodies follow, e.g. the bending frequencies of a plate raised by a membrane tension
   ([femPrestressedStiffnessTest.py](../../python/TestModels/fem/femPrestressedStiffnessTest.py)).
+- **Geometric stiffening in `ObjectFFRFreducedOrder`** (#4034): the new parameter `geometricStiffnessMatrices` (the
+  six matrices of the products $\omega_i\omega_j$ of the angular velocity of the frame, $6m\times m$) adds the stress
+  stiffening of the centrifugal prestress to the reduced body, with its analytic Jacobian;
+  `mbs.CreateFFRFReducedOrderObject` and `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder` take the
+  matrices of `FEMmodel.ComputeGeometricStiffeningMatrices` with `geometricStiffening=True`. Empty, the default,
+  leaves the body as before.
 - **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
   A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
   at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest

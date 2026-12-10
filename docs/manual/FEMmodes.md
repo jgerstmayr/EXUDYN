@@ -780,11 +780,16 @@ the file and cleared by a new basis. In [femGeometricStiffeningTest.py](../../py
 a clamped blade gets the Southwell coefficient 1.20 of its flapwise bending (Euler-Bernoulli 1.193), and the umbrella
 mode of the disk of a rotor rises by 3 percent at 1500 rad/s. In the simulation the stiffness of the reduced body
 becomes $\bar{\Km} + \sum_k p_k\bar{\Km}_k$ with $p_k$ the products $\omega_i\omega_j$ of the angular velocity
-of its frame in body coordinates, added by a `forceUserFunction` of `ObjectFFRFreducedOrder` as in
-[ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py): a beam spun up
+of its frame in body coordinates: `mbs.CreateFFRFReducedOrderObject(..., geometricStiffening=True)` passes the six
+matrices of the $\omega_i\omega_j$ to `geometricStiffnessMatrices` of `ObjectFFRFreducedOrder`, whose Jacobian
+contains them and their derivatives by the rotation of the frame, see
+[](#sec-objectffrfreducedorder-geometricstiffening). In
+[ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py) a beam spun up
 beyond its first bending frequency follows `ObjectBeamGeometricallyExact2D`, where the linear reduced body
 diverges, its flapwise frequency at a constant speed is that of the Euler-Bernoulli beam within 0.3 percent, and the
-backward conical whirl of a rotor with a disk rises by 16 percent at 1500 rad/s.
+backward conical whirl of a rotor with a disk rises by 16 percent at 1500 rad/s; the rotor struck sideways moves
+alike with frame `'none'`, the tilt in the modes, and in the mean-axis frame, the tilt in the frame, with the
+stiffening, but not without it.
 
 A rotor as one reduced body whose frame turns with it - held but for the rotation about the axis, its modes holding
 the rigid motions (`frame='none'`), on bearings at the interfaces - has its modal coordinates in the rotating frame,

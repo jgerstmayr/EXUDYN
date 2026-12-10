@@ -5032,6 +5032,8 @@ class ObjectFFRFreducedOrder:
 
         dampingMatrixReduced: body-fixed and ONLY flexible coordinates part of reduced damping matrix; provided as MatrixContainer(sparse/dense matrix); type: PyMatrixContainer
 
+        geometricStiffnessMatrices: the six reduced geometric stiffness matrices :math:`\bar \Km_{\mathrm{G},k}` of the load parameters :math:`p_k = \omega_1^2,\, \omega_2^2,\, \omega_3^2,\, \omega_1\omega_2,\, \omega_2\omega_3,\, \omega_1\omega_3`, with the angular velocity :math:`{}^{b}{\tomega}` of the frame in body coordinates, stacked in this order, as ``FEMmodel.ComputeGeometricStiffeningMatrices`` computes them; they add the stress stiffening of the centrifugal prestress, see the equations of motion; empty: no geometric stiffening; ignored with ``computeFFRFterms = False``; type: array_like
+
         forceUserFunction: A Python user function which computes the generalized user force vector for the ODE2 equations; see description below; type: ObjectFFRFreducedOrderForceUserFunction
 
         massMatrixUserFunction: A Python user function which computes the TOTAL mass matrix (including reference node) and adds the local constant mass matrix; see description below; type: ObjectFFRFreducedOrderMassMatrixUserFunction
@@ -5088,18 +5090,19 @@ class ObjectFFRFreducedOrder:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, nodeNumbers, massMatrixReduced, stiffnessMatrixReduced, dampingMatrixReduced,
-         forceUserFunction, massMatrixUserFunction, computeFFRFterms, numericalJacobian,
-         precomputeMarkerModes, modeBasis, outputVariableModeBasis, outputVariableTypeModeBasis,
-         referencePositions, objectIsInitialized, mass, inertia, centerOfMass, mPsiTildePsi,
-         mPsiTildePsiTilde, mPhitTPsi, mPhitTPsiTilde, mXRefTildePsi, mXRefTildePsiTilde, centerOfMassTilde,
-         tempUserFunctionForce, Vshow, Vcolor, VtriangleMesh, VfaceColors, VshowNodes,) = range(31744, 31775)
+         geometricStiffnessMatrices, forceUserFunction, massMatrixUserFunction, computeFFRFterms,
+         numericalJacobian, precomputeMarkerModes, modeBasis, outputVariableModeBasis,
+         outputVariableTypeModeBasis, referencePositions, objectIsInitialized, mass, inertia, centerOfMass,
+         mPsiTildePsi, mPsiTildePsiTilde, mPhitTPsi, mPhitTPsiTilde, mXRefTildePsi, mXRefTildePsiTilde,
+         centerOfMassTilde, tempUserFunctionForce, Vshow, Vcolor, VtriangleMesh, VfaceColors, VshowNodes,) = range(31744, 31776)
 
-    def __init__(self, name = '', nodeNumbers = [], massMatrixReduced = None, stiffnessMatrixReduced = None, dampingMatrixReduced = None, forceUserFunction: Union[ObjectFFRFreducedOrderForceUserFunction, int] = 0, massMatrixUserFunction: Union[ObjectFFRFreducedOrderMassMatrixUserFunction, int] = 0, computeFFRFterms = True, numericalJacobian = False, precomputeMarkerModes = True, modeBasis = [], outputVariableModeBasis = [], outputVariableTypeModeBasis = 0, referencePositions = [], objectIsInitialized = False, mass = 0., inertia = IIDiagMatrix(rowsColumns=3,value=1), centerOfMass = [0.,0.,0.], mPsiTildePsi = [], mPsiTildePsiTilde = [], mPhitTPsi = [], mPhitTPsiTilde = [], mXRefTildePsi = [], mXRefTildePsiTilde = [], centerOfMassTilde = IIDiagMatrix(rowsColumns=3,value=0), physicsMass = None, physicsInertia = None, physicsCenterOfMass = None, physicsCenterOfMassTilde = None, visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], massMatrixReduced = None, stiffnessMatrixReduced = None, dampingMatrixReduced = None, geometricStiffnessMatrices = [], forceUserFunction: Union[ObjectFFRFreducedOrderForceUserFunction, int] = 0, massMatrixUserFunction: Union[ObjectFFRFreducedOrderMassMatrixUserFunction, int] = 0, computeFFRFterms = True, numericalJacobian = False, precomputeMarkerModes = True, modeBasis = [], outputVariableModeBasis = [], outputVariableTypeModeBasis = 0, referencePositions = [], objectIsInitialized = False, mass = 0., inertia = IIDiagMatrix(rowsColumns=3,value=1), centerOfMass = [0.,0.,0.], mPsiTildePsi = [], mPsiTildePsiTilde = [], mPhitTPsi = [], mPhitTPsiTilde = [], mXRefTildePsi = [], mXRefTildePsiTilde = [], centerOfMassTilde = IIDiagMatrix(rowsColumns=3,value=0), physicsMass = None, physicsInertia = None, physicsCenterOfMass = None, physicsCenterOfMassTilde = None, visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.massMatrixReduced = massMatrixReduced
         self.stiffnessMatrixReduced = stiffnessMatrixReduced
         self.dampingMatrixReduced = dampingMatrixReduced
+        self.geometricStiffnessMatrices = CheckForValidNumpyArray(geometricStiffnessMatrices)
         self.forceUserFunction = forceUserFunction
         self.massMatrixUserFunction = massMatrixUserFunction
         self.computeFFRFterms = computeFFRFterms
@@ -5133,6 +5136,7 @@ class ObjectFFRFreducedOrder:
         yield 'massMatrixReduced', self.massMatrixReduced
         yield 'stiffnessMatrixReduced', self.stiffnessMatrixReduced
         yield 'dampingMatrixReduced', self.dampingMatrixReduced
+        yield 'geometricStiffnessMatrices', self.geometricStiffnessMatrices
         yield 'forceUserFunction', self.forceUserFunction
         yield 'massMatrixUserFunction', self.massMatrixUserFunction
         yield 'computeFFRFterms', self.computeFFRFterms

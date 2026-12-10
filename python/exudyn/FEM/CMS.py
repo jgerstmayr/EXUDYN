@@ -24,6 +24,7 @@ from enum import Enum
 from .misc import _FileNameToMode, _InterfaceSharedNodes, _SharedNodesText
 from .ngsolveInterface import _KirchhoffMaterial
 from .FFRF import _AddObjectFFRFreducedOrderWithUserFunctions, _UFmassFFRFreducedOrder, _UFforceFFRFreducedOrder
+from .stiffening import _GeometricStiffnessMatrices
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
@@ -149,6 +150,7 @@ class ObjectFFRFreducedOrderInterface:
             self.trigList = femInterface.GetSurfaceFaceNodes().tolist() #the faces drawn, curved where the mesh is quadratic
             self.faceColors = femInterface.GetSurfaceFaceColors() #a color per material, or no rows
             self.postProcessingModes = femInterface.postProcessingModes
+            self.geometricStiffening = femInterface.geometricStiffening #of ComputeGeometricStiffeningMatrices, or empty
     
             # stiffnessMatrixCSR = CSRtoScipySparseCSR(femInterface.GetStiffnessMatrix(sparse=True))
             # massMatrixCSR = CSRtoScipySparseCSR(femInterface.GetMassMatrix(sparse=True))
@@ -466,7 +468,8 @@ class ObjectFFRFreducedOrderInterface:
                                   rotationMatrixRef=(), initialAngularVelocity=(0,0,0),
                                   massProportionalDamping = 0, stiffnessProportionalDamping = 0,
                                   gravity = (0,0,0),
-                                  color=(0.1,0.9,0.1,1.), name='', dampingRatios=None, dampingModes='freeFree'):
+                                  color=(0.1,0.9,0.1,1.), name='', dampingRatios=None, dampingModes='freeFree',
+                                  geometricStiffening=False):
         """add according nodes, objects and constraints for ObjectFFRFreducedOrder object to MainSystem mbs; the FFRF terms are computed in C++, approx. 10x faster than with AddObjectFFRFreducedOrderWithUserFunctions(...); mbs.CreateFFRFReducedOrderObject(...) builds the body with this function and adds the markers of the boundary node sets
 
         Args:
@@ -491,7 +494,13 @@ class ObjectFFRFreducedOrderInterface:
                 clamped body for Hurty-Craig-Bampton modes, whose static modes are mixed into them; modes of zero
                 frequency keep the Rayleigh damping (exudyn.analysis.modal.ComputeModalDampingMatrix); both are the same
                 for free-free eigenmodes as the basis
+            geometricStiffening: True: the stress stiffening of the centrifugal prestress, the matrices of
+                FEMmodel.ComputeGeometricStiffeningMatrices of the FEMmodel of this interface as
+                geometricStiffnessMatrices of the object, whose stiffness then grows with the products omega_i omega_j of
+                the angular velocity of its frame
         """
+        geometricStiffnessMatrices = (_GeometricStiffnessMatrices(getattr(self, 'geometricStiffening', {}), self.nModes,
+                                                                  'AddObjectFFRFreducedOrder') if geometricStiffening else [])
         self._AddNodes(mbs, positionRef, initialVelocity, rotationMatrixRef, initialAngularVelocity, name)
         self.gravity = gravity
         self.loadGravity = None #only defined if LoadMassProportional is added
@@ -504,6 +513,7 @@ class ObjectFFRFreducedOrderInterface:
                                                                           stiffnessMatrixReduced=stiffnessMatrixMC,
                                                                           massMatrixReduced=massMatrixMC,
                                                                           dampingMatrixReduced=dampingMatrixMC,
+                                                                          geometricStiffnessMatrices=geometricStiffnessMatrices,
                                                                           modeBasis=self.modeBasis,
                                                                           referencePositions = self.xRef,
                                                                           mass=self.totalMass,

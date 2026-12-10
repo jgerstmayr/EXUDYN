@@ -261,7 +261,7 @@ def TestExamplesReferenceSolution():
         'femMixedMeshImportTest.py':1.0472154590206042, #new 2026-12-10: a block of HEX8, WEDGE6 and PYRAMID5 imported from Abaqus and gmsh, the patch test across the types, the eigenfrequencies and the static deflection against the HEX8 mesh of the same cells and HEX20, their convergence; failed checks plus the tip deflection in mm (#4035)
         'femGeometricStiffeningTest.py':2.2358814983606687, #new 2026-12-10: the unit inertia loads, the geometric stiffening matrices of a clamped HEX20 blade (Southwell against Euler-Bernoulli and the full mesh) and of a free rotor with the inertia-relief mode of its stretch (the umbrella mode) (#4029)
         'femPrestressedStiffnessTest.py':548.6376619260781, #new 2026-12-10: the tangent stiffness at a prestressed state (ComputeMassAndStiffnessMatrices with prestressState): the static state of a TET10 and a HEX20 cantilever against the system Jacobian, zero prestress the linear matrices, the bending frequency of a simply supported plate raised by a membrane tension against Kirchhoff (#4036)
-        'ffrfGeometricStiffeningTest.py':3.2008301563978367, #new 2026-12-10: the stiffening of a reduced body through a forceUserFunction: the spin-up beam against ObjectBeamGeometricallyExact2D, the rotating beam against Hodges and Rutkowski, the rotor on bearings (#4032)
+        'ffrfGeometricStiffeningTest.py':3.2008301563978367, #new 2026-12-10: the stiffening of a reduced body through a forceUserFunction: the spin-up beam against ObjectBeamGeometricallyExact2D, the rotating beam against Hodges and Rutkowski, the rotor on bearings (#4032); 2026-12-10: by geometricStiffnessMatrices of the object, the forceUserFunction to 1e-12, the basis independence and the Jacobian, result unchanged (#4034)
         'femMeshDrawingTest.py':1171, #new 2026-12-10: the faces of HEX8 and HEX20 meshes drawn as a reduced body and as solid elements, the quadrilaterals as two triangles with the diagonal hidden, HEX20 curved, TET10 as before, a triangleMesh of HEX20 and TET10 rows padded with -1, the rows refused (#4014)
         'femCheckMeshTest.py':4.8080604124904465, #new 2026-12-09: FEMmodel.CheckMesh on meshes broken on purpose, inverted and degenerate elements of all seven types, unused and duplicate nodes, connected components and ties; failed checks plus the smallest scaled Jacobians of the block meshes (#3996)
         'femScaleGeometryTest.py':0.9386566747459575, #new 2026-12-09: FEMmodel.ScaleGeometry, a block in mm scaled to m against the block in m, the matrices of mm-t-s converted with keepMatrices, the refusals; failed checks plus the first eigenfrequency in kHz (#3997)
@@ -628,6 +628,7 @@ def SlowTests():
 
     return {
         'solidFEMFrameMotionTest.py': 5.5, #the spin-up of the full mesh and the eigenvalues of the rotating beam
+        'ffrfGeometricStiffeningTest.py': 3.6, #the spin-up beam three times, the rotor with two bases (2026-12-10)
         'interfaceSpringDamperFFRFTest.py': 3.5,
         'explicitSolversPostNewton2Test.py': 3.2,
         'interfaceJointFFRFTest.py': 2.6,

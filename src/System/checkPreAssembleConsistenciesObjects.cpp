@@ -1719,6 +1719,16 @@ bool MainObjectFFRFreducedOrder::CheckPreAssembleConsistency(const MainSystem& m
 		return false;
 	}
 
+	Index rowsGeometric = cObject->GetParameters().geometricStiffnessMatrices.NumberOfRows();
+	Index columnsGeometric = cObject->GetParameters().geometricStiffnessMatrices.NumberOfColumns();
+	if (!(rowsGeometric == 6 * nODE2FF && columnsGeometric == nODE2FF) && !(rowsGeometric == 0 && columnsGeometric == 0))
+	{
+		errorString = "ObjectFFRFreducedOrder: geometricStiffnessMatrices must be empty or have 6 m rows and m columns for the m = " + EXUstd::ToString(nODE2FF) +
+			" modal coordinates (the six matrices of the products of the angular velocity), but has size (" +
+			EXUstd::ToString(rowsGeometric) + " x " + EXUstd::ToString(columnsGeometric) + ")";
+		return false;
+	}
+
 	//check node reference positions and mode Basis
 	Index modeRows = cObject->GetParameters().modeBasis.NumberOfRows();
 	if (cObject->GetParameters().referencePositions.NumberOfItems() % 3 != 0)
