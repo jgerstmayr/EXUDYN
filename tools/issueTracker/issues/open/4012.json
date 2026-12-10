@@ -1,0 +1,12 @@
+{
+  "number": 4012,
+  "title": "solidFEMCantilever.py: the comment that PardisoMKL is slower in the dynamic part no longer holds",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "DOCU",
+  "effort": "LOW",
+  "description": "Found in RG5.9.17 (#4003): without the two refinement steps per solve PARDISO solves the dynamic Tet10 cantilever of 19926 coordinates in 6.7 ms against 8.6 ms of EigenSparse (2.4 s against 3.4 s total); the comment of the example to be updated.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08",
+  "file": "python/Examples/solidFEMCantilever.py"
+}

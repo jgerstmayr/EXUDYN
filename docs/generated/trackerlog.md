@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.238.dev1
 - last change = 2026-12-10
-- Number of issues = 4009
+- Number of issues = 4014
 - Number of resolved issues = 3991 (238 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,18 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` FEMmodel.GetSolidElementFaceNodes vectorized by \_FaceNodesBySize (#4013)
+  - description: Found in RG15.7.13.4 (\#4006): GetSolidElementFaceNodes loops over the faces in Python; the vectorized private \_FaceNodesBySize of GetSurfaceLoadVector can replace the loop.
+  - date raised: 2026-12-10
+- `DOCU` `LOW EFF` `raised by: Claude-JG` solidFEMCantilever.py: the comment that PardisoMKL is slower in the dynamic part no longer holds (#4012)
+  - description: Found in RG5.9.17 (\#4003): without the two refinement steps per solve PARDISO solves the dynamic Tet10 cantilever of 19926 coordinates in 6.7 ms against 8.6 ms of EigenSparse (2.4 s against 3.4 s total); the comment of the example to be updated.
+  - date raised: 2026-12-10
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeCampbellDiagramFromMatrices: the sparse path by the n x n factorization of K + sigma Omega G + sigma^2 M and a larger ncv (#4010)
+  - description: Found in RG16.16.1 (\#4008): with useSparseSolver=True 2.5 s per speed for 2535 coordinates (dense 36 s); the factorization of the quadratic pencil in n x n takes 0.1 s; ARPACK needs ncv about 2k+20, with the default 7-22 s at standstill because of the Jordan block of a free torsion.
+  - date raised: 2026-12-10
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Campbell diagram of a reduced rotor whose frame spins: the rotating-frame frequencies mapped to the fixed frame by the circumferential harmonic (#4009)
+  - description: Found in RG16.16.1 (\#4008): ComputeCampbellDiagram of an mbs whose reduced FFRF rotor spins with its frame gives the frequencies and whirls of the rotating frame; whirlOutput cannot tell the harmonic n (n = 0 and n \>= 2 have orbits of round-off size on the axis). ffrfRotorCampbellTest.py classifies the modes by their circumferential harmonic from the mesh and maps \|f + s n Omega/2 pi\|. Proposed: an option of the rotordynamics functions for this, the basis of R5 and of an example.
+  - date raised: 2026-12-10
 - `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` One helper for the thread limits of the parallel child processes of the test runners (#3927)
   - description: RunModelsInParallel sets OMP, OPENBLAS and MKL threads to 1 by hand (\#3497), while the examples use ParallelProcessEnvironment, which divides the cores among the processes and covers NGsolve too (\#3019); one helper for both. Found by the cleanup review of group RG2.
   - date raised: 2026-12-07
@@ -12673,3 +12685,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` FEMmodel.ComputeCampbellDiagram: the fixed-frame option is not the equation of a 3D solid, the corotational one lacks the spin softening (#4011)
+  - description: Found in RG16.16.1 (\#4008): useCorotationalFrame=False (G = XM with factor 1) lets a free translation whirl at the speed instead of at 0; useCorotationalFrame=True has no spin softening -Omega^2 M\_perp. The consistent reference is the rotating frame M q" + 2 Omega XM q' + (K - Omega^2 M\_perp) q = 0 with the mapping by the circumferential harmonic, as in ffrfRotorCampbellTest.py.
+  - date raised: 2026-12-10

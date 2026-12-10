@@ -1,0 +1,12 @@
+{
+  "number": 4009,
+  "title": "Campbell diagram of a reduced rotor whose frame spins: the rotating-frame frequencies mapped to the fixed frame by the circumferential harmonic",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Found in RG16.16.1 (#4008): ComputeCampbellDiagram of an mbs whose reduced FFRF rotor spins with its frame gives the frequencies and whirls of the rotating frame; whirlOutput cannot tell the harmonic n (n = 0 and n >= 2 have orbits of round-off size on the axis). ffrfRotorCampbellTest.py classifies the modes by their circumferential harmonic from the mesh and maps |f + s n Omega/2 pi|. Proposed: an option of the rotordynamics functions for this, the basis of R5 and of an example.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08",
+  "file": "python/exudyn/analysis/rotordynamics.py"
+}

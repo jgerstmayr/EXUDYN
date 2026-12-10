@@ -1,0 +1,12 @@
+{
+  "number": 4010,
+  "title": "ComputeCampbellDiagramFromMatrices: the sparse path by the n x n factorization of K + sigma Omega G + sigma^2 M and a larger ncv",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "Found in RG16.16.1 (#4008): with useSparseSolver=True 2.5 s per speed for 2535 coordinates (dense 36 s); the factorization of the quadratic pencil in n x n takes 0.1 s; ARPACK needs ncv about 2k+20, with the default 7-22 s at standstill because of the Jordan block of a free torsion.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08",
+  "file": "python/exudyn/analysis/rotordynamics.py"
+}

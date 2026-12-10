@@ -1,0 +1,12 @@
+{
+  "number": 4013,
+  "title": "FEMmodel.GetSolidElementFaceNodes vectorized by _FaceNodesBySize",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "Found in RG15.7.13.4 (#4006): GetSolidElementFaceNodes loops over the faces in Python; the vectorized private _FaceNodesBySize of GetSurfaceLoadVector can replace the loop.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08",
+  "file": "python/exudyn/FEM/mesh.py"
+}
