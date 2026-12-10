@@ -1,0 +1,12 @@
+{
+  "number": 4004,
+  "title": "FEMmodel: backend='pardiso' instead of the argument linearSolver of ComputeEigenmodes and ComputeHurtyCraigBamptonModes",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "Follows #3998. Maintainer 2026-12-10: backend already selects the factorization of these functions ('native' scipy, 'ngsolve'); PARDISO becomes the third backend, the argument linearSolver (in no release) removed - no invalid combination with 'ngsolve', no clash with the settings structure simulationSettings.linearSolver.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08",
+  "file": "python/exudyn/FEM/CMS.py"
+}

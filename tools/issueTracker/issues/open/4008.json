@@ -1,0 +1,12 @@
+{
+  "number": 4008,
+  "title": "A reduced flexible rotor of CreateRotorMesh on bearings: Campbell diagram and critical speeds against the full mesh",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "MEDIUM",
+  "description": "Maintainer 2026-12-09: CreateRotorMesh serves the rotordynamics tests and the enhancements of the FFRF rotors. The linear reduced rotor (Hurty-Craig-Bampton with RBE3 bearing seats, ObjectFFRFreducedOrder on spring-damper bearings, gyroscopic terms of the FFRF) against the full mesh and a beam rotor: the baseline of the geometric stiffening (FEMredesign.md R4, test 3 and test 4).",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08",
+  "file": "python/TestModels"
+}
