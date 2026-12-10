@@ -3,7 +3,7 @@
 #
 # Details:  Support functions and helper classes for import of meshes, finite element models (ABAQUS, ANSYS, NETGEN) and for generation of FFRF (floating frame of reference) objects.
 #           The mass and stiffness matrices of FEMmodel are None or SciPy sparse CSR matrices; the module needs SciPy.
-#           The package consists of FEMcore (the class FEMmodel), mesh, meshGenerators, misc, importAbaqus, importAnsys, importGmsh, meshExport, importers, ngsolveInterface, CMS, FFRF, nonlinear and
+#           The package consists of FEMcore (the class FEMmodel), mesh, meshGenerators, misc, importAbaqus, importAnsys, importGmsh, meshExport, importers, ngsolveInterface, CMS, stiffening, FFRF, nonlinear and
 #           legacy (the deprecated FEMinterface); FEMmodel is composed of the mixins of the topic files.
 #
 # Author:   Johannes Gerstmayr; Stefan Holzinger (Abaqus and Ansys import utilities); Joachim Schöberl (support for Netgen and NGsolve \cite{Schoeberl1997,NGsolve2014,NGsolve2022} import and eigen computations)
@@ -27,6 +27,7 @@ from .meshExport import *                                                       
 from .importers import *                                                         # noqa: F403
 from .ngsolveInterface import *                                                  # noqa: F403
 from .CMS import *                                                               # noqa: F403
+from .stiffening import *                                                        # noqa: F403
 from .FFRF import *                                                              # noqa: F403
 from .FEMcore import *                                                           # noqa: F403
 from .legacy import *                                                            # noqa: F403

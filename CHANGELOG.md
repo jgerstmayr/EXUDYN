@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 242 | 1.14.243 |
+| 1.14 | Parker | 243 | 1.14.244 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.244** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Geometric stiffening matrices of reduced bodies: GetInertiaLoadVectors and ComputeGeometricStiffeningMatrices (FEMredesign.md R3) (#4029)
+  - description: FEMmodel.GetInertiaLoadVectors gives the unit inertia loads (the six omega\_i omega\_j of the centrifugal field); ComputeGeometricStiffeningMatrices computes the static responses to them with the support of P14 (inertia relief or the first interface clamped), the geometric stiffness of each prestress by the central difference of the tangent of the temporary system of ComputeMassAndStiffnessMatrices (all element types, P16), projected on the basis and stored in fem.geometricStiffening (P12), and reports the part of each static response outside the span of the basis (P13). Test against the prestressed full mesh; the centrifugal stress of the reduced rotor of ffrfRotorCampbellTest with the centrifugal shapes in the basis (\#4021).
+  - **notes:** FEMmodel.GetInertiaLoadVectors and ComputeGeometricStiffeningMatrices: the geometric stiffening matrices of a reduced body per unit load parameter, from the temporary system of the solid elements; the HCB basis keeps its frame and interface nodes; a new mode basis clears the matrices.
+  - date resolved: **2026-12-10 18:22**, date raised: 2026-12-10
 - **1.14.243** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A color per material of a mesh: SetMaterial stores it, CreateSolidFEM and the reduced bodies draw each face in the color of the material of its element (#4027)
   - description: Maintainer 2026-12-10: the materials of a mesh cannot be seen in the renderer. FEMmodel.SetMaterial(..., color=None) stores a color with the material of the element set (default: a color of a fixed list by the index of the material); CreateSolidFEM gives each object the color of its material; ObjectFFRFreducedOrderInterface, ObjectFFRFinterface and CreateLinearFEMObjectGenericODE2 draw the faces of each set in its color (a color per face of the triangle mesh, or one object of graphics per material); a contour of the material index is not needed then.
   - **notes:** FEMmodel.SetMaterial takes a color; the bodies of a mesh of several materials draw each face in the color of its material: the new visualization parameter faceColors of ObjectGenericODE2, ObjectFFRF, ObjectFFRFreducedOrder and ObjectSolidFEM, from FEMmodel.GetSurfaceFaceColors; CreateSolidFEM without color takes the color of the material of its element set.

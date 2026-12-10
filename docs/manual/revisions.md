@@ -385,6 +385,10 @@ The development versions after 1.14.6, which lead to 1.15.
   for meshes of revolution, so that the free translations normal to the axis no longer whirl at the speed, and
   `useCorotationalFrame=True` gives the frequencies of the turning frame. `ComputeCampbellDiagramFromMatrices` takes a
   stiffness that grows with the square of the speed, `speedSquaredStiffnessMatrix`.
+- **Geometric stiffening of reduced bodies** (#4029): `FEMmodel.GetInertiaLoadVectors` gives the nodal loads of the
+  unit inertia loads of a moving frame, and `ComputeGeometricStiffeningMatrices` the stiffness of their prestress
+  projected on the mode basis, for all element types, stored in `geometricStiffening`; the Hurty-Craig-Bampton basis
+  keeps its frame and its interface nodes in `modeBasis`, which the support follows.
 - **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
   A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
   at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest

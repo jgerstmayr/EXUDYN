@@ -762,6 +762,23 @@ its centrifugal loads, with `steadyMotion=True` (`exudyn.analysis.ComputeSteadyM
 [flexibleRotorSteadyMotionTest.py](../../python/TestModels/flexibleRotorSteadyMotionTest.py)); the geometric
 stiffening of the deformed body is not in the linear reduced body.
 
+**Geometric stiffening.** The linear reduced body has the spin softening and the gyroscopic terms of a spinning
+frame, but not the stiffness of the centrifugal prestress. `GetInertiaLoadVectors` gives the nodal loads of the unit
+load parameters of a moving frame - the six products $\omega_i\omega_j$ of its angular velocity, its angular and its
+translational acceleration -, and `ComputeGeometricStiffeningMatrices` the stiffness of the prestress of each,
+projected on the mode basis, $\bar{\Km}_k = \boldsymbol{\Psi}\tp (\partial\Km_T/\partial\uv \cdot \uv_k)
+\boldsymbol{\Psi}$, with $\uv_k$ the linear static response to the unit load and the derivative of the tangent of
+the mesh from a temporary system of the solid elements with nonlinear kinematics, for all element types, exact for
+St. Venant-Kirchhoff. The stiffness of the body spinning with $\Omega$ about $z$ is then
+$\bar{\Km} + \Omega^2\bar{\Km}_3$. The support of $\uv_k$ follows the frame of the basis: the first interface
+clamped for Hurty-Craig-Bampton modes with `frame='firstInterface'` (a blade or an arm), inertia relief otherwise (a
+rotor or a free body). The basis should hold the static shape of the rotation, `ComputeInertiaReliefModes` of the
+column of `GetInertiaLoadVectors` for a free body, else the reduced body misses the centrifugal stretch and its
+stresses (a warning if it misses that of every axis). The matrices are stored in `geometricStiffening`, saved with
+the file and cleared by a new basis. In [femGeometricStiffeningTest.py](../../python/TestModels/femGeometricStiffeningTest.py)
+a clamped blade gets the Southwell coefficient 1.20 of its flapwise bending (Euler-Bernoulli 1.193), and the umbrella
+mode of the disk of a rotor rises by 3 percent at 1500 rad/s.
+
 A rotor as one reduced body whose frame turns with it - held but for the rotation about the axis, its modes holding
 the rigid motions (`frame='none'`), on bearings at the interfaces - has its modal coordinates in the rotating frame,
 and so have the eigenvalues of `ComputeLinearizedMotion` and `ComputeCampbellDiagram`: a mode of the circumferential

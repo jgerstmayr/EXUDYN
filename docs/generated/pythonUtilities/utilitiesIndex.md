@@ -44,6 +44,7 @@ FEM.meshExport
 FEM.importers
 FEM.ngsolveInterface
 FEM.CMS
+FEM.stiffening
 FEM.FFRF
 FEM.legacy
 FEM.nonlinear

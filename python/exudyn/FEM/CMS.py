@@ -1331,30 +1331,14 @@ class _CMSMixin:
             fem.ComputeMassAndStiffnessMatrices(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
             fem.ComputeEigenmodes(nEigenModes=8, excludeRigidBodyModes=6)
         """
-        from .nonlinear import CreateSolidFEM
-        if material is None:
-            stored = self.metaData.get('materials', [])
-            if len(stored) == 0:
-                raise ValueError('FEMmodel.ComputeMassAndStiffnessMatrices: no material given and none stored (SetMaterial)')
-            regions = [(entry['elementSet'] if entry['elementSet'] != '' else None, entry['material']) for entry in stored]
-        elif isinstance(material, dict) and 'materialType' not in material:
-            regions = list(material.items()) #{elementSet: material}
-        else:
-            regions = [(None, material)]
+        regions = self._MaterialRegions(material, 'ComputeMassAndStiffnessMatrices')
         colors = {entry['elementSet']: entry['color'] for entry in self.metaData.get('materials', []) if 'color' in entry}
         self.metaData['materials'] = []
         for (elementSet, regionMaterial) in regions: #the colors of SetMaterial kept
             setName = self._ElementSetName(elementSet, 'ComputeMassAndStiffnessMatrices')
             self.SetMaterial(regionMaterial, elementSet, color=colors.get('' if setName is None else setName))
-        SC = exu.SystemContainer()
-        mbs = SC.AddSystem()
-        nodeNumbers = None
-        for (elementSet, regionMaterial) in regions:
-            [_, nodeNumbers] = CreateSolidFEM(mbs, self, mbs.AddMaterial(regionMaterial), elementSet=elementSet,
-                                              nodeNumbers=nodeNumbers, linearKinematics=True, lumpedMass=lumpedMass,
-                                              numberOfIntegrationPoints=numberOfIntegrationPoints,
-                                              enforceFullIntegration=enforceFullIntegration)
-        mbs.Assemble()
+        (SC, mbs) = self._TemporarySolidSystem(regions, linearKinematics=True, numberOfIntegrationPoints=numberOfIntegrationPoints,
+                                               lumpedMass=lumpedMass, enforceFullIntegration=enforceFullIntegration)
         [M, K, _] = mbs.ComputeLinearizedSystem(useSparseMatrices=True)
         self.massMatrix = M
         self.stiffnessMatrix = K
@@ -1605,7 +1589,9 @@ class _CMSMixin:
             exu.diagnostics.Warn('FEM.noModes', where + ' computed 0 modes, check the interfaces and settings')
         if frame == HCBframe.meanAxis: #the same span with the frame as firstInterface, without the rigid-body part
             modeBasis = _WithoutRigidBodyMotion(M, self.GetRigidBodyDirections(), modeBasis)
-        self.modeBasis = {'matrix':modeBasis, 'type':'HCBmodes'}
+        #the frame and the interface nodes: the support of ComputeGeometricStiffeningMatrices
+        self.modeBasis = {'matrix':modeBasis, 'type':'HCBmodes', 'frame':frame.name,
+                          'interfaceNodes':[np.array(nodes, dtype=int) for nodes in boundaryNodesList]}
         self.eigenValues = eigVals
 
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1646,8 +1632,7 @@ class _CMSMixin:
                                self._NodePositions('ComputeInertiaReliefModes'), where)
         modes = modes/np.max(np.abs(modes), axis=0)
         if appendToBasis and 'matrix' in self.modeBasis:
-            self.modeBasis = {'matrix':np.hstack([np.asarray(self.modeBasis['matrix']), modes]),
-                              'type':self.modeBasis.get('type', 'InertiaReliefModes')}
+            self.modeBasis = dict(self.modeBasis, matrix=np.hstack([np.asarray(self.modeBasis['matrix']), modes]))
         else:
             self.modeBasis = {'matrix':modes, 'type':'InertiaReliefModes'}
             self.eigenValues = np.array([])

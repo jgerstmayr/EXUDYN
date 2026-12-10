@@ -5211,6 +5211,32 @@ so a Hex20 mesh fell back to two flat corner triangles per quadrilateral, all ed
   femMeshDrawingTest.py checks Hex8 and Tet10 blocks of two materials as reduced, linear and solid bodies, and a wrong
   size refused (result unchanged). Suite: 568 and 133 pass; pytest, docs, checkAll (the known solver.py order) pass.
 
+### RG16.16.5 — Geometric stiffening matrices: GetInertiaLoadVectors and ComputeGeometricStiffeningMatrices (2026-12-10, #4029)
+
+- New module `exudyn.FEM.stiffening` (mixin of FEMmodel): `GetInertiaLoadVectors` (mass matrix times the unit body
+  force fields: the six omega_i omega_j, the angular and the translational acceleration, about the origin of the
+  mesh) and `ComputeGeometricStiffeningMatrices` (R3): the static responses with the support of P14, the derivative
+  of the tangent along each response by the central difference of the temporary system with nonlinear kinematics
+  (`_TemporarySolidSystem`, `_TangentStiffness`, `_GeometricStiffness`, the prototype of RG16.15.1; all element
+  types, exact for SVK), projected and symmetrized; stored in `fem.geometricStiffening` with `outsideBasis` (P13).
+  `ComputeMassAndStiffnessMatrices` uses the same temporary system.
+- The support needs the frame and the interfaces of the basis, which were not stored: the HCB basis now keeps
+  `'frame'` and `'interfaceNodes'` in `modeBasis`, and `ComputeInertiaReliefModes` keeps the keys when it appends. P12
+  ("a new basis clears it") by a property `modeBasis` of FEMmodel whose setter clears `geometricStiffening`; saved and
+  loaded with the file (NPZ, PKL, HDF5 checked).
+- The warning: only when the basis lacks the centrifugal deformation of all three axes (#4021), as a rotor needs that
+  of its own axis only. For a clamped support there is no basis function for the static load response yet; the test
+  appends it by hand (a candidate for RG16.16.6).
+- The derivative is the full dK_T/du . u_k: the geometric stiffness of the stress plus the initial-displacement part,
+  as decided (the exact derivative); for a beam the latter is of the relative size (h/L)^2.
+- femGeometricStiffeningTest.py: the resultants of the unit loads; a clamped Hex20 blade (20 x 2 x 1, full rule):
+  flapwise Southwell coefficient 1.1997 against 1.1927 of an Euler-Bernoulli beam with the centrifugal tension
+  (0.6 percent; checked by a Hermite beam in the scratchpad), the reduced blade against the full mesh with its own
+  stiffness to 1e-4; the free rotor of RG16.16.1 with frame none and the inertia-relief mode of omega3^2: the stretch
+  in the span (the stresses of #4021 no longer missing), the umbrella mode rises 3.1 percent at 1500 rad/s (Southwell
+  1.04, the expectation of FEMredesign.md 5.2), constant without stiffening. 2.7 s.
+- Suite: 569 and 133 pass; pytest, docs, checkAll (the known solver.py order) pass.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

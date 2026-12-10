@@ -33,6 +33,7 @@ FEMsolids
 | `exudyn.FEM.mesh` | node selection, node weights, surfaces and patches, faces of the elements, placing, merging and tying meshes, embedded points, `CheckMesh` |
 | `exudyn.FEM.meshExport` | the export of a mesh with its sets and materials as an Abaqus input file |
 | `exudyn.FEM.CMS` | the matrices, the eigenmodes, the Hurty-Craig-Bampton, inertia-relief and free-interface modes, the stress modes, the modal tools, `ObjectFFRFreducedOrderInterface` |
+| `exudyn.FEM.stiffening` | the inertia loads of a moving frame and the geometric stiffening matrices of the reduced body |
 | `exudyn.FEM.nonlinear` | `CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`, `InitialStressFromFunction` |
 | `exudyn.FEM.FFRF` | `ObjectFFRFinterface`, the full floating frame of reference formulation |
 

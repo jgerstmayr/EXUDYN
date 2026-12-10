@@ -26,13 +26,14 @@ from .meshExport import _MeshExportMixin
 from .meshGenerators import _MeshGeneratorMixin
 from .misc import CompressedRowSparseToDenseMatrix, _FileNameToMode
 from .ngsolveInterface import _NGsolveMixin
+from .stiffening import _StiffeningMixin
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
     'FEMmodel',
     ]
 
-class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImportMixin, _GmshImportMixin, _MeshExportMixin, _ImportMixin, _NGsolveMixin, _CMSMixin):
+class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImportMixin, _GmshImportMixin, _MeshExportMixin, _ImportMixin, _NGsolveMixin, _CMSMixin, _StiffeningMixin):
     """a finite element model: the mesh, its node and element sets, the mass and stiffness matrices, the modes and the
     interfaces; it imports meshes from meshing or FEM programs (NETGEN/NGsolve [NGsolve2022], ABAQUS, ANSYS, ..) or
     creates them, computes the matrices, eigenmodes and reduced bases, stores and loads the data with SaveToFile(...)
@@ -84,6 +85,7 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
         self.elementSets = []           # [{'Name':'identifier', 'ElementNumbers':np.array([n_0,...,n_ns])},...]                                #for different volumes, etc.
         self.surfaceSets = []           # [{'Name':'identifier', 'Faces':np.array([[element, face],...])},...]                                  #faces for pressures, ties, interfaces
 
+        self.geometricStiffening = {}   # of ComputeGeometricStiffeningMatrices: {'loadCases', 'matrices' (k x m x m), 'support', 'basisColumns', 'outsideBasis'}; cleared by a new modeBasis
         self.modeBasis = {}             # {'matrix':np.array([[Psi_00,Psi_01, ..., Psi_0m],...,[Psi_n0,Psi_n1, ..., Psi_nm]]),'type':'NormalModes'}
         self.eigenValues = []           # np.array([ev0, ev1, ...])                                                                             #eigenvalues according to eigenvectors in mode basis
         self.postProcessingModes = {}   # {'matrix':<matrix (np.array) containing stress components (xx,yy,zz,yz,xz,xy) in each column, rows are for every mesh node>,'outputVariableType':exudyn.OutputVariableType.StressLocal}
@@ -135,8 +137,19 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
                 'postProcessingModes':self.postProcessingModes,
                 'interfaces':self.interfaces,
                 'ties':self.ties,
+                'geometricStiffening':self.geometricStiffening,
                 }
         return data
+
+    @property
+    def modeBasis(self):
+        """the mode basis {'matrix': Psi, 'type': ..., 'frame': ... for HCB modes}; a new one clears geometricStiffening"""
+        return self._modeBasis
+
+    @modeBasis.setter
+    def modeBasis(self, value):
+        self._modeBasis = value
+        self.geometricStiffening = {} #the matrices of the former basis
 
     def SetWithDictionary(self, dictData, warn=True, fromNPZ=False):
         """set dictionary containing current data for FEMmodel; used internally
@@ -156,10 +169,11 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
 
         attrlist = ['metaData', 'nodes', 'elements', 'massMatrix', 'stiffnessMatrix',
                     'surface', 'nodeSets', 'elementSets', 'surfaceSets', 'modeBasis',
-                    'eigenValues', 'postProcessingModes', 'interfaces', 'ties']
-        optionalItems = ['metaData', 'interfaces', 'surfaceSets', 'ties'] #not in the files of older versions
+                    'eigenValues', 'postProcessingModes', 'interfaces', 'ties', 'geometricStiffening'] #after modeBasis, which clears it
+        optionalItems = ['metaData', 'interfaces', 'surfaceSets', 'ties', 'geometricStiffening'] #not in the files of older versions
         listTypes = ['elements', 'surface', 'nodeSets', 'elementSets', 'surfaceSets', 'interfaces', 'ties']
-        itemTypes = ['metaData', 'nodes', 'massMatrix', 'stiffnessMatrix', 'modeBasis', 'postProcessingModes'] #can be converted with .item()
+        itemTypes = ['metaData', 'nodes', 'massMatrix', 'stiffnessMatrix', 'modeBasis', 'postProcessingModes',
+                     'geometricStiffening'] #can be converted with .item()
         
         for item in attrlist:
             if item in dictData: 

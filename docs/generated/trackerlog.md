@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.243.dev1
+- Exudyn version = 1.14.244.dev1
 - last change = 2026-12-10
 - Number of issues = 4030
-- Number of resolved issues = 3996 (243 in current version)
+- Number of resolved issues = 3997 (244 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Geometric stiffening matrices of reduced bodies: GetInertiaLoadVectors and ComputeGeometricStiffeningMatrices (FEMredesign.md R3) (#4029)
-  - description: FEMmodel.GetInertiaLoadVectors gives the unit inertia loads (the six omega\_i omega\_j of the centrifugal field); ComputeGeometricStiffeningMatrices computes the static responses to them with the support of P14 (inertia relief or the first interface clamped), the geometric stiffness of each prestress by the central difference of the tangent of the temporary system of ComputeMassAndStiffnessMatrices (all element types, P16), projected on the basis and stored in fem.geometricStiffening (P12), and reports the part of each static response outside the span of the basis (P13). Test against the prestressed full mesh; the centrifugal stress of the reduced rotor of ffrfRotorCampbellTest with the centrifugal shapes in the basis (\#4021).
-  - date raised: 2026-12-10
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` ObjectSolidFEM of several materials: materialNumbers and a material index per element, the nodal outputs averaged per material domain (#4028)
   - description: ObjectSolidFEM takes one materialNumber, so a mesh of several materials becomes several objects on shared nodes, and a marker, a surface load, a sensor or a mesh output across two materials cannot be one item. Replace materialNumber by materialNumbers (a list) and an optional elementMaterials (an index per element, empty: all elements use the first material), while the object is new and needs no deprecation. The nodal stresses and strains are averaged per material domain, as stresses jump across a material interface; history sizes, thermal data and the precomputed linear matrices per material. CreateSolidFEM then builds one object per mesh (per element type), and the reduced path (SolidMeshNodalOutputs with elementMaterials) stays consistent with it. Agreed by the maintainer 2026-12-10.
   - date raised: 2026-12-10

@@ -2,10 +2,14 @@
   "number": 4029,
   "title": "Geometric stiffening matrices of reduced bodies: GetInertiaLoadVectors and ComputeGeometricStiffeningMatrices (FEMredesign.md R3)",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "FEMmodel.GetInertiaLoadVectors gives the unit inertia loads (the six omega_i omega_j of the centrifugal field); ComputeGeometricStiffeningMatrices computes the static responses to them with the support of P14 (inertia relief or the first interface clamped), the geometric stiffness of each prestress by the central difference of the tangent of the temporary system of ComputeMassAndStiffnessMatrices (all element types, P16), projected on the basis and stored in fem.geometricStiffening (P12), and reports the part of each static response outside the span of the basis (P13). Test against the prestressed full mesh; the centrifugal stress of the reduced rotor of ffrfRotorCampbellTest with the centrifugal shapes in the basis (#4021).",
   "dateRaised": "2026-12-10",
-  "deadline": "2027-06-08"
+  "deadline": "2027-06-08",
+  "dateResolved": "2026-12-10 18:22",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel.GetInertiaLoadVectors and ComputeGeometricStiffeningMatrices: the geometric stiffening matrices of a reduced body per unit load parameter, from the temporary system of the solid elements; the HCB basis keeps its frame and interface nodes; a new mode basis clears the matrices.",
+  "resolvedInVersion": "1.14.244"
 }
