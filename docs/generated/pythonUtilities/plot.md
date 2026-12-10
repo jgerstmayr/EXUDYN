@@ -192,6 +192,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`nMassOscill
 - **output**: the matplotlib.pyplot module (plt)
 
 
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfRotorCampbellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrfRotorCampbellTest.py) (TM)
+
+
 (sec-plot-plotfrequencyresponse)=
 ## Function: PlotFrequencyResponse
 

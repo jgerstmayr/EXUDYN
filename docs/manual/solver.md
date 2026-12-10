@@ -1760,8 +1760,10 @@ rotations of the rotor are given by Tait-Bryan angles or rotation vectors:
   bearings, through the folds of the branch.
 
 Test models [rotordynamicsTest.py](../../python/TestModels/rotordynamicsTest.py),
-[rotorUnbalanceTest.py](../../python/TestModels/rotorUnbalanceTest.py) and
-[flexibleRotorSteadyMotionTest.py](../../python/TestModels/flexibleRotorSteadyMotionTest.py); rotors simulated in the
+[rotorUnbalanceTest.py](../../python/TestModels/rotorUnbalanceTest.py),
+[flexibleRotorSteadyMotionTest.py](../../python/TestModels/flexibleRotorSteadyMotionTest.py) and
+[ffrfRotorCampbellTest.py](../../python/TestModels/ffrfRotorCampbellTest.py), a reduced rotor whose frequencies are
+those of its rotating frame ({ref}`sec-theory-cms`); rotors simulated in the
 examples [lavalRotor2Dtest.py](../../python/Examples/lavalRotor2Dtest.py),
 [rigidRotor3DFWBW.py](../../python/Examples/rigidRotor3DFWBW.py) and
 [flexibleRotor3Dtest.py](../../python/Examples/flexibleRotor3Dtest.py).

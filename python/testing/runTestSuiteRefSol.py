@@ -261,6 +261,7 @@ def TestExamplesReferenceSolution():
         'femCheckMeshTest.py':4.8080604124904465, #new 2026-12-09: FEMmodel.CheckMesh on meshes broken on purpose, inverted and degenerate elements of all seven types, unused and duplicate nodes, connected components and ties; failed checks plus the smallest scaled Jacobians of the block meshes (#3996)
         'femScaleGeometryTest.py':0.9386566747459575, #new 2026-12-09: FEMmodel.ScaleGeometry, a block in mm scaled to m against the block in m, the matrices of mm-t-s converted with keepMatrices, the refusals; failed checks plus the first eigenfrequency in kHz (#3997)
         'femRotorMeshTest.py':0.7692757965563213, #2026-12-10: its own tolerance 1e-10, the eigensolver of scipy moves it by 5e-12 between runs; new 2026-12-09: FEMmodel.CreateCylinderMesh and CreateRotorMesh, cylinders, tubes and a stepped rotor of Hex8, Hex20, Tet4 and Tet10, CheckMesh, the masses against the polygons and circles, the sets, the bending eigenfrequencies against a Timoshenko beam, the bearing seats as RBE3 interfaces; failed checks plus the first bending eigenfrequencies of the shaft, the rotor and the reduced rotor in kHz (#4000)
+        'ffrfRotorCampbellTest.py':4.47194313747759, #new 2026-12-10: the reduced FFRF rotor of CreateRotorMesh on bearings, its Campbell diagram in the rotating frame mapped by the circumferential harmonics against the full mesh and a Timoshenko beam, the critical speed, orthotropic bearings at standstill, the umbrella mode of the disk without stress stiffening (#4008)
         'solidFEMTest.py':0, #new 2026-11-16: ObjectSolidFEM on the Abaqus blocks: against single elements, Abaqus matrices, threads, gravity, view, explicit; failed checks (#3531)
         'solidThermalExpansionTest.py':0, #new 2026-11-16: LawThermalExpansion and the nodal temperatures of the solid tetrahedra: free and clamped cube, bent bar, Jacobians; failed checks (#3533)
         'solidHeatEquationTest.py':0, #new 2026-12-05: the heat equation of ObjectSolidFEM: transient and steady conduction, heat source, convection, thermal expansion by the computed temperature, Jacobians, threads; failed checks (#3916)
@@ -626,6 +627,7 @@ def SlowTests():
         'rollerChainDriveTest.py': 1.5,
         'symbolicTrapezoidalGGLStepSizeTest.py': 1.5,
         'pardisoSolverTest.py': 1.3,
+        'ffrfRotorCampbellTest.py': 1.3, #the eigenvalues of the full mesh at four speeds
         'contactSoftSolidSphereTest.py': 1.2,
         'symbolicScalarExportTest.py': 1.2,
         'contactPrimitivesTableTest.py': 1.2,

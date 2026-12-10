@@ -392,6 +392,12 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Steady motion of flexible rotors** (#3942): `exudyn.analysis.ComputeSteadyMotion` finds the state of a spinning
   rotor deformed by its centrifugal loads, and `ComputeCampbellDiagram(steadyMotion=True)` linearizes each speed about
   it, e.g. for a reduced flexible body ([flexibleRotorSteadyMotionTest.py](../../python/TestModels/flexibleRotorSteadyMotionTest.py)).
+- **Campbell diagram of a reduced rotor** (#4008): a rotor of `CreateRotorMesh` as one reduced body on spring bearings,
+  its frame turning with it, gives the Campbell diagram of the full mesh in the rotating frame to 1e-3 with 8
+  eigenmodes; the frequencies of the fixed frame follow from the circumferential harmonic and the whirl of each mode,
+  and the critical speed is that of the full mesh to 2e-5. Without the stress stiffening of the centrifugal prestress
+  the whirl falls below that of a Timoshenko beam with the speed, and the umbrella mode of a thin disk stays constant
+  ([ffrfRotorCampbellTest.py](../../python/TestModels/ffrfRotorCampbellTest.py)).
 - **Meshes placed by an HT** (#3947): `FEMmodel.CreateBlockMesh(size, divisions, elementType, transformation)`
   makes the mesh of a block without a mesher, moved and rotated by an `exu.HT` or a 4x4 matrix, and
   `FEMmodel.Transform(HT)` moves and rotates a mesh with its mass and stiffness matrices, e.g. a part before `Merge`

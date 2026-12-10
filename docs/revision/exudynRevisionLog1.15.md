@@ -4991,6 +4991,50 @@ for the maintainer). PerformanceModels: none
 uses PardisoMKL (perfSolidFEM and perfLargeMassSpringChain take EigenSparse); the models above are their PARDISO
 counterparts.
 
+### RG16.16.1 — The linear reduced rotor of CreateRotorMesh on bearings: Campbell diagram and critical speeds against the full mesh (2026-12-10, #4008)
+
+Done by a sub-agent in a worktree, reviewed and taken over: the test model `ffrfRotorCampbellTest.py`, the baseline of R4 (tests 3 and 4).
+
+- **Model.** A shaft (r = 25 mm, 0.8 m) with a thin disk (r = 150 mm, 15 mm thick) at 0.25 m, `CreateRotorMesh` of
+  Hex20 (8 around, 1 radial division, 845 nodes), the two bearing seats `bearing0.outer`, `bearing1.outer` as RBE3
+  interfaces of HCB modes with `frame='none'` (the modes hold the rigid motions), 8 eigenmodes; the frame node
+  (RotationRxyz) held by CoordinateConstraints but for the rotation about z, which is free; the torsion of seat 0 tied
+  to the frame by a GenericJoint (rotation z only); CartesianSpringDampers 2e7 N/m to ground at the RBE3 averages of
+  the seats (MarkerSuperElementPosition), 1e8 N/m axial at seat 0. Per speed `ComputeSteadyMotion` and
+  `ComputeLinearizedMotion(computeEigenvectors=True)`.
+- **Found: the frequencies are those of the rotating frame.** The modal coordinates of a body whose frame spins are in
+  the rotating frame; a free frame (translations and tilts in the frame, the rest in the modes) makes the linearized
+  system time-periodic (the bearing coupling A(theta) Psi), so only the frame held but for the spin gives a constant
+  system - and only for isotropic bearings. Each mode is classified by its circumferential harmonic n (Fourier on the
+  rings (r, z) of the revolved mesh, radial/tangential/axial) and its whirl s in the rotating frame; the fixed-frame
+  frequency is |f + s n Omega/(2 pi)|. `ComputeCampbellDiagram(whirlOutput=marker)` gives rotating-frame whirls and
+  cannot know n (an n >= 2 or n = 0 mode has an orbit of round-off at the axis).
+- **Full-order reference.** The full mesh in the rotating frame, M q'' + 2 Omega X M q' + (K + Kb - Omega^2 Mp) q = 0,
+  Kb the springs on the RBE3 averages (exactly the MarkerSuperElementPosition position), Mp = kron(I, diag(1,1,0)) M the
+  spin softening: the linear equations the FFRF body contains. Shift-invert of the first-order pencil by the n x n
+  factorization of K + sigma Omega G + sigma^2 M (sigma = -1) and ARPACK with ncv = 2k + 20: 0.1 s per speed for 2535
+  coordinates (the library's sparse branch of `ComputeCampbellDiagramFromMatrices` took 2.5 s per speed, the dense one
+  36 s; ARPACK with the default ncv took 7 to 22 s at standstill, by the Jordan block of the free torsion).
+- **Results (8 eigenmodes, 0 to 1500 rad/s).** Reduced against full: 2e-5 (first bending) and 7e-4 (conical) at
+  standstill, at most 1.1e-3 over the speed; the critical speed (forward, order 1) 690.89 against 690.88 rad/s (2e-5);
+  orthotropic bearings (ky = 2 kx) at standstill 109.418/115.951/345.854/404.233 Hz against
+  109.415/115.949/345.606/403.990. Convergence at 1500 rad/s: 4 eigenmodes 17% (backward conical), 8: 1.1e-3,
+  12: 7e-4; the umbrella mode needs 16 (2% stiff with 8 and 12).
+- **Found: the linear FFRF misses the centrifugal moment on a tilted section.** Against a Timoshenko beam with rigid
+  sections and the gyroscopic matrix: 1.3 and 2.5% softer at standstill (where the shaft enters the disk), but with the
+  speed the 3D whirl falls below the beam: at 1500 rad/s forward 1 -3.7%, backward 1 -8.1%, backward conical -26%. The
+  same beam with -Omega^2 Gb/2 in the stiffness (the rotary inertia of the axial displacements without the centrifugal
+  moment, which the linear kinematics of the rotating frame lack and the stress stiffening supplies) gives the first
+  mode to 1.4% and the forward conical to 0.5% over the speed; with a thick disk (60 mm, tried, not in the test) the
+  beam without the moment is within 8% on all four branches at 1500 rad/s, the beam with it off by up to 31%. The remaining
+  backward conical gap of the thin disk is its veering with the backward whirl of the disk mode of one nodal diameter,
+  also unstiffened. So the gyroscopic splitting of a disk is right only to first order in the speed without K_G.
+- **Test 4 (no double counting), baseline.** The umbrella mode of the disk: reduced 1005.39 -> 1005.25 Hz, full
+  985.75 -> 985.60 Hz from 0 to 1500 rad/s (-1.5e-4 in both): spin softening only. The Rayleigh quotient with the
+  plane-stress prestress of the rotating annular disk gives S = 1.0 to 1.1, +3% at 1500 rad/s, which R4 must add.
+- **Pitfall seen in the raytraced images:** a CartesianSpringDamper from a ground marker at the origin to a seat at
+  z = 0.02 has a preload: the axial spring shifted the rotor by 2 cm; the ground markers are at the seat centers.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

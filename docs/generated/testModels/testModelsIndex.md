@@ -176,6 +176,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`femSolidElementTypesTest.py <femSolidElementTypesTest>` | A FEMmodel of several solid element types: a bar of a HEX8, a WEDGE6 and a PYRAMID5 block of CreateBlockMesh merged at ... |
 | {doc}`femSurfacePatchesTest.py <femSurfacePatchesTest>` | FEMmodel.GetSolidSurfaceFaces and GetSolidSurfacePatches: the faces of the surface and its connected patches, for a ... |
 | {doc}`femVolumeToSurfaceTest.py <femVolumeToSurfaceTest>` | FEMmodel.VolumeToSurfaceElements: the surface triangles of blocks of Tet4, Tet10 and Hex8 elements - their number, on ... |
+| {doc}`ffrfRotorCampbellTest.py <ffrfRotorCampbellTest>` | The Campbell diagram of a flexible rotor as a reduced FFRF body on bearings, against the full mesh and a Timoshenko ... |
 | {doc}`fileHeaderThreadsTest.py <fileHeaderThreadsTest>` | The version line of the solution and sensor file headers names the number of threads of the computation (#1450): ... |
 | {doc}`flexiblePendulumBeamComparison.py <flexiblePendulumBeamComparison>` | A highly flexible pendulum, released from horizontal under gravity, modelled three times with 10 elements: ... |
 | {doc}`flexibleRotorSteadyMotionTest.py <flexibleRotorSteadyMotionTest>` | A reduced flexible body spinning about a hinge, exudyn.analysis.ComputeSteadyMotion and the Campbell diagram about the ... |

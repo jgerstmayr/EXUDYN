@@ -758,6 +758,26 @@ its centrifugal loads, with `steadyMotion=True` (`exudyn.analysis.ComputeSteadyM
 [flexibleRotorSteadyMotionTest.py](../../python/TestModels/flexibleRotorSteadyMotionTest.py)); the geometric
 stiffening of the deformed body is not in the linear reduced body.
 
+A rotor as one reduced body whose frame turns with it - held but for the rotation about the axis, its modes holding
+the rigid motions (`frame='none'`), on bearings at the interfaces - has its modal coordinates in the rotating frame,
+and so have the eigenvalues of `ComputeLinearizedMotion` and `ComputeCampbellDiagram`: a mode of the circumferential
+harmonic $n$ (1 for the bending modes, 0 for the axial, torsional and umbrella modes) that turns with $s = \pm 1$ at
+$f$ in the rotating frame has $|f + s\,n\,\Omega/(2\pi)|$ in the fixed frame. The equations are those of the full
+mesh in the rotating frame,
+
+$$
+  \Mm\ddot\qv + 2\Omega\,\mathbf{X}\Mm\dot\qv + (\Km + \Km_b - \Omega^2\Mm_\perp)\qv = \mathbf{0} \, ,
+$$
+
+with $\mathbf{X}\Mm$ of `GetGyroscopicMatrix`, the bearing springs $\Km_b$ on the weighted averages of the seat nodes,
+the spin softening $\Mm_\perp$ (the mass matrix of the displacements normal to the axis) and without the stress
+stiffening of the centrifugal prestress; the bearings are isotropic, as orthotropic bearings turn in the rotating frame and make the equations periodic. The
+linear kinematics have no centrifugal moment on a tilted section, which the stress stiffening gives: the gyroscopic
+splitting of a disk is right to first order in the speed, and at higher speeds the whirl frequencies fall below those
+of a beam with rigid sections, by a quarter for the backward whirl of a thin disk at 225 m/s at its rim, and the
+umbrella mode of the disk does not rise with the speed
+([ffrfRotorCampbellTest.py](../../python/TestModels/ffrfRotorCampbellTest.py)).
+
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes
 

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 234 | 1.14.235 |
+| 1.14 | Parker | 235 | 1.14.236 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.236** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A reduced flexible rotor of CreateRotorMesh on bearings: Campbell diagram and critical speeds against the full mesh (#4008)
+  - description: Maintainer 2026-12-09: CreateRotorMesh serves the rotordynamics tests and the enhancements of the FFRF rotors. The linear reduced rotor (Hurty-Craig-Bampton with RBE3 bearing seats, ObjectFFRFreducedOrder on spring-damper bearings, gyroscopic terms of the FFRF) against the full mesh and a beam rotor: the baseline of the geometric stiffening (FEMredesign.md R4, test 3 and test 4).
+  - **notes:** The Campbell diagram of a rotor of \`CreateRotorMesh\` as one reduced FFRF body on bearings agrees with the full mesh in the rotating frame, and shows where the stress stiffening of the centrifugal prestress is missing (ffrfRotorCampbellTest.py).
+  - date resolved: **2026-12-10 08:09**, date raised: 2026-12-10
 - **1.14.235** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` PardisoMKL of the solvers refines every solve twice (#4003)
   - description: pardisoinit sets iparm\[7\]=2, so the PardisoMKL solver of the Jacobians refines every back-substitution twice even without perturbed pivots, a single solve about three times slower (0.045 against 0.015 s at 53k coordinates); measure whether iparm\[7\]=0 with refinement only after perturbed pivots keeps the results of the suite and speeds up the solvers (sparseSolvers.md section 3).
   - **notes:** LinearSolverType.PardisoMKL: PARDISO refines a solve only after a factorization with perturbed pivots instead of twice in every solve, so that a solve takes a quarter to a half of the time; the results change by round-off.
