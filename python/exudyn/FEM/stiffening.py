@@ -131,7 +131,8 @@ class _StiffeningMixin:
         support; the derivative of the tangent of the mesh along u_k comes from a temporary system of the solid
         elements with nonlinear kinematics (CreateSolidFEM, all element types), exact for St. Venant-Kirchhoff
         (MaterialSolidBasic); the basis should contain the static shapes u_k, added before by
-        ComputeInertiaReliefModes(GetInertiaLoadVectors(...)), else the deformation itself is missing: the part of
+        ComputeInertiaReliefModes(GetInertiaLoadVectors(...)), or by ComputeStaticResponseModes with the support
+        clamped, else the deformation itself is missing: the part of
         each u_k outside the span of the basis is reported ('outsideBasis'), with a warning if the basis lacks the
         centrifugal deformation of all three axes; the basis is not changed
 
@@ -158,7 +159,6 @@ class _StiffeningMixin:
             Kz = Psi.T @ fem.GetStiffnessMatrix() @ Psi + Omega**2*stiffening['matrices'][2]
         """
         from .CMS import _InertiaRelief
-        from .linearAlgebra import _Factorize
         where = 'FEMmodel.ComputeGeometricStiffeningMatrices'
         if 'matrix' not in self.modeBasis:
             raise ValueError(where + ': no modeBasis; compute the modes first')
@@ -183,15 +183,11 @@ class _StiffeningMixin:
                 U[:, deforming] = _InertiaRelief(K, M, R, loads[:, deforming], self._TieRows(np.arange(K.shape[0]), where),
                                                  self._NodePositions('ComputeGeometricStiffeningMatrices'), where)
         else:
-            if self._TieRows(np.arange(K.shape[0]), where) is not None:
-                raise ValueError(where + ': a mesh with ties of TieSurfaces needs support=\'inertiaRelief\'')
             interfaceNodes = self.modeBasis.get('interfaceNodes', [])
             if not 0 <= int(support) < len(interfaceNodes):
                 raise ValueError(where + ': support ' + str(support) + ' is no index of the interfaces of the Hurty-Craig-Bampton '
                                  'modes of modeBasis (' + str(len(interfaceNodes)) + ' interfaces)')
-            fixed = np.array([3*int(node) + i for node in interfaceNodes[int(support)] for i in range(3)], dtype=int)
-            free = np.delete(np.arange(K.shape[0]), fixed)
-            U[free] = _Factorize(K[free][:, free].tocsr(), symmetric=True)(loads[free])
+            U = self._FixedStaticResponse(loads, interfaceNodes[int(support)], where)
             support = int(support)
         (SC, mbs) = self._TemporarySolidSystem(self._MaterialRegions(material, 'ComputeGeometricStiffeningMatrices'),
                                                linearKinematics=False, numberOfIntegrationPoints=numberOfIntegrationPoints,
@@ -211,7 +207,7 @@ class _StiffeningMixin:
             first = sum(len(_inertiaLoadCases[case]) for case in loadCases[:list(loadCases).index('omegaSquared')])
             if np.min(outside[first:first + 3]) > 1e-2:
                 remedy = ('fem.ComputeInertiaReliefModes(fem.GetInertiaLoadVectors()[:, axis])' if support == 'inertiaRelief'
-                          else 'the static response with the interface clamped')
+                          else 'fem.ComputeStaticResponseModes(fem.GetInertiaLoadVectors()[:, axis], interfaceNodes)')
                 exu.diagnostics.Warn('FEM.geometricStiffeningBasis', where + ': modeBasis lacks the centrifugal deformation '
                                      'of every axis (' + ', '.join(str(round(100*part, 1)) + '%' for part in outside[first:first + 3])
                                      + ' of the static responses to omega1^2, omega2^2, omega3^2 outside its span), so the reduced '

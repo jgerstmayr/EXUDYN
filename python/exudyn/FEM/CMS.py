@@ -1639,6 +1639,51 @@ class _CMSMixin:
         return modes
 
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def ComputeStaticResponseModes(self, loadVectors, fixedNodes, appendToBasis=True):
+        """the static response modes of load vectors: the static deformation of the mesh under each load with fixedNodes
+        held in all directions, K x = F; e.g. the centrifugal stretch of a blade or an arm clamped at its root, with the
+        loads of GetInertiaLoadVectors, for a basis of Hurty-Craig-Bampton modes with frame='firstInterface', whose first
+        interface is clamped; for a free body see ComputeInertiaReliefModes; the ties of TieSurfaces are constraints
+
+        Args:
+            loadVectors: the loads, n x k, one load vector of the n coordinates of the mesh per column (or one vector)
+            fixedNodes: the mesh nodes held in all directions, a list or an interface of GetInterface; they must hold
+                the mesh statically
+            appendToBasis: if True, the modes are appended to the columns of modeBasis, otherwise (or without a
+                modeBasis) they become modeBasis, without eigenvalues; the modes must be independent of the columns of
+                modeBasis, otherwise the reduced mass matrix is singular
+
+        Returns:
+            :ArrayLike: the modes, n x k, each scaled to the largest displacement 1
+
+        Example:
+            root = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])
+            fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 6, frame='firstInterface')
+            fem.ComputeStaticResponseModes(fem.GetInertiaLoadVectors()[:, 2], root) #the stretch of a rotation about z
+        """
+        where = 'FEMmodel.ComputeStaticResponseModes'
+        loads = np.asarray(loadVectors, dtype=float)
+        if loads.ndim == 1:
+            loads = loads[:, None]
+        n = self.NumberOfCoordinates()
+        if loads.ndim != 2 or loads.shape[0] != n:
+            raise ValueError(where + ': loadVectors must have ' + str(n) + ' rows, one per coordinate, but has the shape '
+                             + str(loads.shape))
+        if isinstance(fixedNodes, dict):
+            fixedNodes = fixedNodes['nodes']
+        modes = self._FixedStaticResponse(loads, fixedNodes, where)
+        largest = np.max(np.abs(modes), axis=0)
+        if np.any(largest == 0.):
+            raise ValueError(where + ': the load vectors ' + str(list(np.nonzero(largest == 0.)[0])) + ' give no deformation')
+        modes = modes/largest
+        if appendToBasis and 'matrix' in self.modeBasis:
+            self.modeBasis = dict(self.modeBasis, matrix=np.hstack([np.asarray(self.modeBasis['matrix']), modes]))
+        else:
+            self.modeBasis = {'matrix':modes, 'type':'StaticResponseModes'}
+            self.eigenValues = np.array([])
+        return modes
+
+    #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeFreeInterfaceModes(self, interfaces, nEigenModes, computationMode=HCBstaticModeSelection.RBE3,
                                   useSparseSolver=True, interfaceFields=(), verbose=False):
         """the free-interface modes of Herting and Rubin, for a reduced body in the mean-axis frame: the free-free
@@ -1933,21 +1978,14 @@ class _CMSMixin:
         if len(fixedNodes) == 0:
             raise ValueError(where + ': fixedNodes must hold the mesh')
         DOFb = np.array([3*int(node) + i for node in fixedNodes for i in range(3)], dtype=int)
-        DOFi = np.delete(np.arange(n), DOFb)
         K = self.GetStiffnessMatrix(sparse=useSparseSolver)
-        Kii = _SubMatrix(K, DOFi, DOFi)
-        full = np.zeros(n)
-        ties = self._TieRows(DOFi, where, useSparseSolver)
-        if ties is not None:
-            from .linearAlgebra import _SaddlePointSolve
-            solve = _SaddlePointSolve(Kii, np.max(np.abs(Kii.diagonal()))*ties,
-                                      _ComponentAnchors(Kii, self._NodePositions('CheckStaticResponse')[DOFi[0::3]//3]))
-            full[DOFi] = solve(np.concatenate((forces[DOFi], np.zeros(ties.shape[0]))))[:len(DOFi)]
-        elif useSparseSolver:
-            from .linearAlgebra import _Factorize
-            full[DOFi] = _Factorize(Kii, symmetric=True)(forces[DOFi])
+        if useSparseSolver:
+            full = self._FixedStaticResponse(forces, fixedNodes, where)
         else:
-            full[DOFi] = np.linalg.solve(Kii, forces[DOFi])
+            self._TieRows(np.arange(n), where, useSparseSolver) #raises for ties, which need the sparse solver
+            DOFi = np.delete(np.arange(n), DOFb)
+            full = np.zeros(n)
+            full[DOFi] = np.linalg.solve(_SubMatrix(K, DOFi, DOFi), forces[DOFi])
         #the combinations of the modes that are zero at the fixed coordinates: the null space of their rows
         from scipy.linalg import null_space
         held = Phi @ null_space(Phi[DOFb, :], rcond=1e-10) if len(DOFb) else Phi
@@ -1956,6 +1994,28 @@ class _CMSMixin:
         norm = cMath.norm(full)
         return {'full': full, 'reduced': reduced,
                 'relativeError': cMath.norm(reduced - full)/norm if norm > 0 else cMath.norm(reduced)}
+
+    def _FixedStaticResponse(self, loads, fixedNodes, where):
+        """the static displacements of the mesh under the loads (a vector or n x k) with fixedNodes held in all
+        directions, by the sparse factorization; the ties of TieSurfaces are constraints"""
+        from .linearAlgebra import _Factorize, _SaddlePointSolve
+        loads = np.asarray(loads, dtype=float)
+        n = self.NumberOfCoordinates()
+        if len(fixedNodes) == 0:
+            raise ValueError(where + ': fixedNodes must hold the mesh')
+        DOFb = np.array([3*int(node) + i for node in fixedNodes for i in range(3)], dtype=int)
+        DOFi = np.delete(np.arange(n), DOFb)
+        Kii = _SubMatrix(self.GetStiffnessMatrix(sparse=True), DOFi, DOFi)
+        full = np.zeros(loads.shape)
+        ties = self._TieRows(DOFi, where)
+        if ties is not None:
+            solve = _SaddlePointSolve(Kii, np.max(np.abs(Kii.diagonal()))*ties,
+                                      _ComponentAnchors(Kii, self._NodePositions(where.split('.')[-1])[DOFi[0::3]//3]))
+            zeros = np.zeros((ties.shape[0],) + loads.shape[1:])
+            full[DOFi] = solve(np.concatenate((loads[DOFi], zeros)))[:len(DOFi)]
+        else:
+            full[DOFi] = _Factorize(Kii, symmetric=True)(loads[DOFi])
+        return full
 
     def _TieRows(self, columns, where, useSparseSolver=True):
         """the constraint rows of the ties of TieSurfaces on the coordinates columns (the others fixed), without the rows

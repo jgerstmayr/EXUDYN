@@ -773,11 +773,18 @@ St. Venant-Kirchhoff. The stiffness of the body spinning with $\Omega$ about $z$
 $\bar{\Km} + \Omega^2\bar{\Km}_3$. The support of $\uv_k$ follows the frame of the basis: the first interface
 clamped for Hurty-Craig-Bampton modes with `frame='firstInterface'` (a blade or an arm), inertia relief otherwise (a
 rotor or a free body). The basis should hold the static shape of the rotation, `ComputeInertiaReliefModes` of the
-column of `GetInertiaLoadVectors` for a free body, else the reduced body misses the centrifugal stretch and its
+column of `GetInertiaLoadVectors` for a free body, `ComputeStaticResponseModes` with the root clamped for a blade,
+else the reduced body misses the centrifugal stretch and its
 stresses (a warning if it misses that of every axis). The matrices are stored in `geometricStiffening`, saved with
 the file and cleared by a new basis. In [femGeometricStiffeningTest.py](../../python/TestModels/fem/femGeometricStiffeningTest.py)
 a clamped blade gets the Southwell coefficient 1.20 of its flapwise bending (Euler-Bernoulli 1.193), and the umbrella
-mode of the disk of a rotor rises by 3 percent at 1500 rad/s.
+mode of the disk of a rotor rises by 3 percent at 1500 rad/s. In the simulation the stiffness of the reduced body
+becomes $\bar{\Km} + \sum_k p_k\bar{\Km}_k$ with $p_k$ the products $\omega_i\omega_j$ of the angular velocity
+of its frame in body coordinates, added by a `forceUserFunction` of `ObjectFFRFreducedOrder` as in
+[ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py): a beam spun up
+beyond its first bending frequency follows `ObjectBeamGeometricallyExact2D`, where the linear reduced body
+diverges, its flapwise frequency at a constant speed is that of the Euler-Bernoulli beam within 0.3 percent, and the
+backward conical whirl of a rotor with a disk rises by 16 percent at 1500 rad/s.
 
 A rotor as one reduced body whose frame turns with it - held but for the rotation about the axis, its modes holding
 the rigid motions (`frame='none'`), on bearings at the interfaces - has its modal coordinates in the rotating frame,

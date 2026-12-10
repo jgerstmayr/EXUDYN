@@ -35,7 +35,6 @@ from exudyn.FEM import FEMmodel
 import numpy as np
 import scipy.linalg
 import scipy.sparse as sparse
-import scipy.sparse.linalg
 
 testIsActive = exu.sys.get('testIsActive', False)
 
@@ -69,11 +68,9 @@ Check(loads.shape == (fem.NumberOfCoordinates(), 12) and np.max(np.abs(resultant
 root = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])
 fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 6, frame='firstInterface')
 #the stretch of the blade, the static response to omega3^2 with the root clamped, added to the basis
+fem.ComputeStaticResponseModes(loads[:, 2], root)
 nC = fem.NumberOfCoordinates()
 free = np.delete(np.arange(nC), [3*node + i for node in root for i in range(3)])
-stretch = np.zeros(nC)
-stretch[free] = scipy.sparse.linalg.spsolve(fem.GetStiffnessMatrix()[free][:, free].tocsc(), loads[free, 2])
-fem.modeBasis = dict(fem.modeBasis, matrix=np.column_stack([fem.modeBasis['matrix'], stretch/np.max(np.abs(stretch))]))
 stiffening = fem.ComputeGeometricStiffeningMatrices(enforceFullIntegration=True) #support: the root clamped
 Check(stiffening['support'] == 0 and stiffening['matrices'].shape == (6, 7, 7) and stiffening['outsideBasis'][2] < 1e-8,
       'the support, the size of the matrices and the stretch in the basis')

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 249 | 1.14.250 |
+| 1.14 | Parker | 250 | 1.14.251 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.251** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Geometric stiffening of ObjectFFRFreducedOrder as a prototype through forceUserFunction; FEMmodel.ComputeStaticResponseModes for a clamped support (#4032)
+  - description: R4 prototype of FEMredesign.md: the elastic force of the reduced body with the matrices of ComputeGeometricStiffeningMatrices and the products of the angular velocity of the frame, through a forceUserFunction in a test model: the spin-up beam of Kane, Ryan and Banerjee against ObjectBeamGeometricallyExact2D, the rotating beam against Hodges and Rutkowski, the rotor of ffrfRotorCampbellTest.py with its stiffening. The static responses with a clamped support, needed for the stretch of a blade in the basis, become a public function ComputeStaticResponseModes, which ComputeGeometricStiffeningMatrices and CheckStaticResponse share.
+  - **notes:** FEMmodel.ComputeStaticResponseModes gives the static responses of loads with nodes clamped, e.g. the centrifugal stretch of a blade for the basis of ComputeGeometricStiffeningMatrices; the test model ffrfGeometricStiffeningTest.py adds the geometric stiffening to ObjectFFRFreducedOrder through a forceUserFunction (spin-up beam, rotating beam, rotor).
+  - date resolved: **2026-12-10 22:42**, date raised: 2026-12-10
 - **1.14.250** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel: test the tangent and the geometric stiffness of the temporary solid system against finite differences and the system Jacobian (#4031)
   - description: The private functions \_TemporarySolidSystem, \_TangentStiffness and \_GeometricStiffness of FEMmodel (exudyn.FEM.stiffening), the base of ComputeGeometricStiffeningMatrices and of the tangent at a prestressed state, are checked only through the stiffening of reduced bodies. Test them for all element types of CreateBlockMesh: the tangent against central differences of the residual and the system-wide numerical Jacobian, and the quadratic forms of the tangent and of its derivative for linear displacement fields against the closed forms of St. Venant-Kirchhoff.
   - **notes:** Tests of the tangent and the geometric stiffness that FEMmodel computes from a temporary system of solid elements, for all element types, against finite differences, the numerical system Jacobian and closed forms.

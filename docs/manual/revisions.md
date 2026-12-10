@@ -394,6 +394,9 @@ The development versions after 1.14.6, which lead to 1.15.
   unit inertia loads of a moving frame, and `ComputeGeometricStiffeningMatrices` the stiffness of their prestress
   projected on the mode basis, for all element types, stored in `geometricStiffening`; the Hurty-Craig-Bampton basis
   keeps its frame and its interface nodes in `modeBasis`, which the support follows.
+  `ComputeStaticResponseModes` adds the static responses of loads with nodes clamped, e.g. the stretch of a blade;
+  [ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py) adds the stiffening
+  to `ObjectFFRFreducedOrder` through a `forceUserFunction` (#4032).
 - **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
   A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
   at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest

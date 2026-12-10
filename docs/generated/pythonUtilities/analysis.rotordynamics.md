@@ -38,7 +38,7 @@ mbs.ComputeLinearizedMotion, so the rotations of the rotor are given by nodes wi
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfRotorCampbellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/ffrfRotorCampbellTest.py) (TM), [`flexibleRotorSteadyMotionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/flexibleRotorSteadyMotionTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfGeometricStiffeningTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/ffrfGeometricStiffeningTest.py) (TM), [`ffrfRotorCampbellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/ffrfRotorCampbellTest.py) (TM), [`flexibleRotorSteadyMotionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/flexibleRotorSteadyMotionTest.py) (TM)
 
 
 (sec-rotordynamics-computecampbelldiagram)=

@@ -1,0 +1,15 @@
+{
+  "number": 4032,
+  "title": "Geometric stiffening of ObjectFFRFreducedOrder as a prototype through forceUserFunction; FEMmodel.ComputeStaticResponseModes for a clamped support",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "R4 prototype of FEMredesign.md: the elastic force of the reduced body with the matrices of ComputeGeometricStiffeningMatrices and the products of the angular velocity of the frame, through a forceUserFunction in a test model: the spin-up beam of Kane, Ryan and Banerjee against ObjectBeamGeometricallyExact2D, the rotating beam against Hodges and Rutkowski, the rotor of ffrfRotorCampbellTest.py with its stiffening. The static responses with a clamped support, needed for the stretch of a blade in the basis, become a public function ComputeStaticResponseModes, which ComputeGeometricStiffeningMatrices and CheckStaticResponse share.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08",
+  "dateResolved": "2026-12-10 22:42",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel.ComputeStaticResponseModes gives the static responses of loads with nodes clamped, e.g. the centrifugal stretch of a blade for the basis of ComputeGeometricStiffeningMatrices; the test model ffrfGeometricStiffeningTest.py adds the geometric stiffening to ObjectFFRFreducedOrder through a forceUserFunction (spin-up beam, rotating beam, rotor).",
+  "resolvedInVersion": "1.14.251"
+}

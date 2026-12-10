@@ -5296,6 +5296,27 @@ so a Hex20 mesh fell back to two flat corner triangles per quadrilateral, all ed
   static solver (1e-5), symmetric; for linear fields u = G X, w = H X the quadratic forms of the tangent and of
   dK_T/du . u against the closed forms of the energy (1e-10 and 1e-8). All 14 cases pass in about 2 s.
 
+<a id="rg16-16-6"></a>
+### RG16.16.6 — The stiffening of a reduced body through a forceUserFunction, the R4 prototype (2026-12-10, #4032)
+
+- `FEMmodel.ComputeStaticResponseModes(loadVectors, fixedNodes)`: the static responses with nodes clamped, appended to
+  the basis as ComputeInertiaReliefModes does for a free body (the stretch of a blade). The private
+  `_FixedStaticResponse` is shared with CheckStaticResponse and the clamped support of ComputeGeometricStiffeningMatrices,
+  which now take the ties of TieSurfaces as constraints there too; femGeometricStiffeningTest.py uses it instead of
+  its own solve (result unchanged).
+- ffrfGeometricStiffeningTest.py (ffrf): the force -(sum_k p_k Kbar_k) q of the modal coordinates in a
+  forceUserFunction, p_k from the Tait-Bryan angles and rates of the frame, on a 1 m steel beam of 20 HEX20 (fully
+  integrated; the reduced rule leaves spurious modes in a row of single elements), 6 HCB modes plus the stretch.
+  (1) Kane, Ryan and Banerjee in their ratios (Omega_s/omega_1 = 1.58, T_s omega_1 = 57; their data E = 7e10,
+  rho = 3000, A = 4e-4, I = 2e-7, L = 10): the tip deflection in the rotating frame within 1.3 percent of
+  ObjectBeamGeometricallyExact2D (-0.0575 L, as their -0.57 m), the solid 1 percent stiffer; the linear body at
+  30 L at 0.7 T_s. (2) Linearized steady motion at lambda = 3 and 6: the flapwise frequency 0.17 and 0.25 percent below
+  Hodges and Rutkowski (4.7973, 7.3604), the in-plane one omega_flap^2 - Omega^2 within 6e-4; the matrix model of
+  R3 gives the same Southwell value to 1e-4. (3) The rotor of ffrfRotorCampbellTest.py: umbrella +2.8 percent, backward
+  conical whirl 235.9 to 274.4 Hz (the beam with rigid sections about 319), forward 1 +2.4 percent. 2 s in all.
+- Not done here: the full ObjectSolidFEM in the spin-up, which needs the frame loads of RG16.16.9 (moved to
+  RG16.16.7); ANCF was left out, the beam suffices as the reference.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,
