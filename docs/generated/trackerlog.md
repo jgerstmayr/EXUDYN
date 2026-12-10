@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.239.dev1
+- Exudyn version = 1.14.241.dev1
 - last change = 2026-12-10
-- Number of issues = 4021
-- Number of resolved issues = 3992 (239 in current version)
+- Number of issues = 4028
+- Number of resolved issues = 3994 (241 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,15 +12610,25 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` A color per material of a mesh: SetMaterial stores it, CreateSolidFEM and the reduced bodies draw each face in the color of the material of its element (#4027)
+  - description: Maintainer 2026-12-10: the materials of a mesh cannot be seen in the renderer. FEMmodel.SetMaterial(..., color=None) stores a color with the material of the element set (default: a color of a fixed list by the index of the material); CreateSolidFEM gives each object the color of its material; ObjectFFRFreducedOrderInterface, ObjectFFRFinterface and CreateLinearFEMObjectGenericODE2 draw the faces of each set in its color (a color per face of the triangle mesh, or one object of graphics per material); a contour of the material index is not needed then.
+  - date raised: 2026-12-10
+- `CHANGE` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Three scripts in TestModels that are no test models: doublePendulum2DControl.py, objectFFRFreducedOrderShowModes.py, interfaceTest.py (#4024)
+  - description: Found in the survey of RG2.16 (\#4019), listed in DeliberatelyNotRun of runTestSuiteRefSol.py: doublePendulum2DControl.py starts the renderer unconditionally (an interactive demo of the Jacobian of controlled loads), objectFFRFreducedOrderShowModes.py is an AnimateModes viewer, interfaceTest.py an API speed script without a value. Moved to Examples/ (the two demos, headless when run by runTestExamples) and PerformanceModels/ (interfaceTest), or made test models; decided with the move of RG2.16.
+  - date raised: 2026-12-10
+- `DOCU` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Six test models whose Details in the header describe a different model (#4023)
+  - description: Found in the survey of RG2.16 (\#4019): bricardMechanism.py and relativeRotationTranslationMechanism.py carry the header of the mainSystemExtensions tests, rigidBodySpringDamperIntrinsic.py says a test of the center of mass, contactSphereSphereTest.py a Duffing oscillator with user functions, loadUserFunctionTest.py a sensor user function, PARTS\_ATEs\_moving.py an example; the Details say what each model tests, done with the move of RG2.16.
+  - date raised: 2026-12-10
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` FEMredesign.md tier 4 revised: ECSW or DEIM combined with the SVK tensors, modal derivatives instead of the quadratic manifold (N6 dropped), the interface markers of nonlinear reduced bodies (#4020)
   - description: The maintainer's revision of tier 4 of docs/dev/design/FEMredesign.md: (1) instead of pure ECSW consider ECSW/DEIM combined with the SVK tensors; (2) the quadratic manifold N6 will not be done, modal derivatives instead; (3) check whether MarkerSuperElementInterface works with a nonlinear reduced body: in the linear FFRF the rotation of a cross-section is small, with large deformation its in-plane deformation must be considered.
   - date raised: 2026-12-10
 - `CHANGE` `HIGH EFF` `raised by: Claude-JG` TestModels in subfolders: about 580 test models sorted into 10-15 folders by the feature they test, with rules for new models (#4019)
   - description: python/TestModels/ holds about 580 test models in one folder. Sort them into 10-15 subfolders (e.g. ANCF, beams, FFRF and CMS, FEM, contact, solvers, ...) by the primary feature under test, with rules for new models and tie-breaks; the runners, runTestSuiteRefSol.py, the examples lists of the item definitions, the documentation and the data paths of the models are adapted. First the proposal of the folders and the rules, decided by the maintainer.
-  - **remarks:** Proposal 2026-12-10 (read-only survey): 15 folders ancf 27, beams 29, ffrf 30, fem 33, solids 28, contact 77, rigidBodies 44, connectors 31, solvers 53, analysis 21, robotics 37, symbolic 63, userFunctions 30, graphics 23, system 52; tie-break order symbolic/userFunctions \> solvers/analysis \> contact \> robotics \> body type \> connectors \> rigidBodies \> system; keys of runTestSuiteRefSol.py stay bare names, a name-to-path map by os.walk that fails on duplicates; modelLibrary.py and testData/ stay in the root. Assignment script: tmp/RG2.16/assign.py. Waits for the maintainer's decision.
+  - **remarks:** Proposal 2026-12-10 (read-only survey): 15 folders ancf 27, beams 29, ffrf 30, fem 33, solids 28, contact 77, rigidBodies 44, connectors 31, solvers 53, analysis 21, robotics 37, symbolic 63, userFunctions 30, graphics 23, system 52; tie-break order symbolic/userFunctions \> solvers/analysis \> contact \> robotics \> body type \> connectors \> rigidBodies \> system; keys of runTestSuiteRefSol.py stay bare names, a name-to-path map by os.walk that fails on duplicates; modelLibrary.py and testData/ stay in the root. Assignment script: tmp/RG2.16/assign.py. Waits for the maintainer's decision.; Maintainer 2026-12-10: the 15 folders and the rules as proposed; the findings of the survey with the move: \#4023 (headers), \#4024 (three scripts), \#4025 (wheels.yml, done at once).
   - date raised: 2026-12-10
 - `CHANGE` `HIGH EFF` `raised by: Claude-JG` Authorship and AI use in the file headers: the files written or changed by Claude Code since 2026-09-09 say so (#4018)
   - description: The C++ and Python files created since 2026-09-09 carry '\# Author: Johannes Gerstmayr' or '\* @author Gerstmayr Johannes', though they were written by Claude Code on the prompts and with the review of the maintainer; files changed by it carry no note either. For the highest transparency each header gets an AI-use line: for a file created by Claude Code e.g. '\# Author: Johannes Gerstmayr (maintainer, prompts and review)' and '\# AI-use: implemented by Claude Code (Anthropic)', for a file modified by it '\# AI-use: modified with Claude Code (Anthropic)'. To decide: the exact wording for Python and C++, the criterion of created and modified (the header date against the first commit of the file, git log --follow --diff-filter=A), the files without header (generated files, Markdown, test models), the rule for new files (CODING\_STYLE.md, a check in tools/checkAll.py); then the list of files and one scripted change.
+  - **remarks:** Maintainer 2026-12-10: the header wording as proposed - created: Author Johannes Gerstmayr (Maintainer / Prompting), AI-use: Implemented by Anthropic Claude Code; changed: Author unchanged, AI-use: Modified by Anthropic Claude Code; the files from the dates of the headers and git, the list decided before the change.
   - date raised: 2026-12-10
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` FEMmodel.GetSolidElementFaceNodes vectorized by \_FaceNodesBySize (#4013)
   - description: Found in RG15.7.13.4 (\#4006): GetSolidElementFaceNodes loops over the faces in Python; the vectorized private \_FaceNodesBySize of GetSurfaceLoadVector can replace the loop.
@@ -12695,6 +12705,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Raytracer: dark pixels on a large plane seen at a skew angle from far away (#4026)
+  - description: Found by the maintainer: a light grey plane of 100 m x 100 m in x/y, SC.renderer.SetModelView(zoom=19.61411, rotationVector=\[0.4824716,1.020225,-0.3655118\], centerPoint=\[21.63869,18.05521,0\]), zoomed out: many dark pixels on the plane. Suspected: the offset of the shadow and reflection rays from the surface is too small for the scene size or the float precision at the distance (self-shadowing); to be reproduced with a test of the plane, the image looked at.
+  - date raised: 2026-12-10
+- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` SetModelView before the first RedrawAndGetImage without a window is overwritten by the initialization of the render state (#4022)
+  - description: Found in RG15.7.25 (\#4014): without a window, SC.renderer.SetModelView(zoom, rotation, center) before the first SC.renderer.RedrawAndGetImage has no effect, as the first redraw initializes the render state (ZoomAll); scripts call RedrawAndGetImage once before SetModelView as a workaround. The view set before the first image is kept, as with a window.
+  - date raised: 2026-12-10
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Views 1-3 of the OpenGL renderer clip large scenes until ZoomAll: the scene size of view 0 is not given to the other views at initialization (#4017)
   - description: In a scene of about 20 m x 20 m with the same view settings, view 1 shows clipping (near/far planes) until a ZoomAll is done in it; the maximum scene coordinates initialized for view 0 seem not to be transferred to the other views when they are initialized.
   - date raised: 2026-12-10

@@ -8,7 +8,8 @@
 #           mesh are drawn, and the 8-node faces of HEX20 as two 6-node triangles through the mid nodes, the mid node of
 #           the diagonal at the centre of the face; a block of TET10 draws the 6-node triangles of its surface as
 #           before, all edges shown; a mesh of HEX20 and TET10 in one triangleMesh, the rows of the 6-node triangles
-#           ending with -1; the rows refused by the check of triangleMesh. The result is the number of failed checks
+#           ending with -1; the rows refused by the check of triangleMesh; the contour color of a stress at the
+#           centre of the 8-node faces of a bent HEX20 block. The result is the number of failed checks
 #           plus the numbers of triangles, 6-node triangles and drawn edges.
 #
 # Author:   Johannes Gerstmayr
@@ -146,6 +147,32 @@ for (row, message) in [([0, 1, 2, 3, 4, -1, -1, -1], '5 nodes'), ([0, 1, 2, -1, 
         result += 1
 mbs.SetObjectParameter(oGeneric, 'VtriangleMesh', faces)
 mbs.Assemble()
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#a contour of the stress of pure bending on a HEX20 block, sigma_zz = -E kappa y: on the faces y = 0 and y = 0.2,
+#where all eight nodes have the same value, the centre of the face has it too
+fem = FEMmodel()
+fem.CreateBlockMesh(size=[0.2, 0.2, 1], divisions=[2, 2, 2], elementType='Hex20')
+fem.ComputeMassAndStiffnessMatrices(material)
+(X, kappa, nu) = (fem.GetNodePositionsAsArray(), 1e-3, 0.3)
+fem.modeBasis = {'matrix': np.c_[nu*kappa*X[:, 0]*X[:, 1], 0.5*kappa*(X[:, 2]**2 + nu*(X[:, 1]**2 - X[:, 0]**2)),
+                                 -kappa*X[:, 1]*X[:, 2]].reshape(-1, 1)}
+fem.ComputePostProcessingModes(material=material)
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+ObjectFFRFreducedOrderInterface(fem).AddObjectFFRFreducedOrder(mbs, color=graphics.color.lightgrey)
+mbs.Assemble()
+q = mbs.systemData.GetODE2Coordinates()
+q[-1] = 1. #the bending mode
+mbs.systemData.SetODE2Coordinates(q, configuration=exu.ConfigurationType.Visualization)
+SC.visualizationSettings.contour.outputVariable = exu.OutputVariableType.StressLocal
+SC.visualizationSettings.contour.outputVariableComponent = 2
+colors = np.asarray(SC.renderer.GetGraphicsData()['triangles6']['colors'])
+nodeColors = np.concatenate([colors[0::2, :5], colors[1::2][:, [2, 4, 5]]], axis=1) #the 8 nodes of each face
+constant = np.all(np.abs(nodeColors - nodeColors[:, :1]) < 1e-6, axis=(1, 2))
+Check(np.sum(constant) == 8 and np.allclose(colors[0::2, 5][constant], nodeColors[constant, 0], atol=1e-6),
+      'the contour color at the centre of the faces of constant stress')
+showSystems += [SC]
 
 exu.Print('solution of femMeshDrawingTest=', result + failed)
 exu.sys['testResult'] = result + failed

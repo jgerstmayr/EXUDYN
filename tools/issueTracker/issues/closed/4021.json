@@ -1,0 +1,17 @@
+{
+  "number": 4021,
+  "title": "Contour plots on 8-node faces: the value at the face centre is clamped to [0,1] before the normalization, a spot of the lowest color in every Hex20 face",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "priority": "HIGH",
+  "effort": "LOW",
+  "description": "Leftover of #4014, found by the maintainer in ffrfRotorCampbellTest.py with StressLocal contours: EXUvis::AddMeshFace computes the serendipity centre of an 8-node face also for the colors and clamps each channel to [0,1]; a contour color still holds the raw value (the stress, 1e7) at that point, normalized only later in VisualizationSystem, so the centre becomes 1 and is drawn near the minimum. Contour values are not clamped there. Checked: the stresses themselves are right - an imposed pure bending field gives sigma_zz exact to 1e-11 on a Hex20 block and to 2 percent on the curved Hex20 cylinder, and the stress modes of ComputePostProcessingModes agree with the stresses of the displacement field computed directly.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08",
+  "dateResolved": "2026-12-10 16:47",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/VisualizationPrimitives.cpp",
+  "releaseNotes": "Contour plots on Hex20 and Wedge15 faces no longer show a spot of the lowest color in the middle of each face.",
+  "resolvedInVersion": "1.14.240"
+}

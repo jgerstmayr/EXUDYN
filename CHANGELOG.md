@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 238 | 1.14.239 |
+| 1.14 | Parker | 240 | 1.14.241 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.241** `FIX` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` wheels.yml uploads the test suite log from python/TestModels/, where runTestSuite.py no longer writes it (#4025)
+  - description: Found in the survey of RG2.16 (\#4019): the step Upload tests looks for python/TestModels/testSuiteLog\_V\*.txt with if-no-files-found: ignore, so it uploads nothing; runTestSuite.py writes python/logs/testmodels/ and, when a log of the same name exists, python/logs/tmp/. The path takes both.
+  - **notes:** The wheel workflow uploads the test suite log from python/logs.
+  - date resolved: **2026-12-10 16:47**, date raised: 2026-12-10
+- **1.14.240** <span class="textred">`BUG`</span> `HIGH` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Contour plots on 8-node faces: the value at the face centre is clamped to \[0,1\] before the normalization, a spot of the lowest color in every Hex20 face (#4021)
+  - description: Leftover of \#4014, found by the maintainer in ffrfRotorCampbellTest.py with StressLocal contours: EXUvis::AddMeshFace computes the serendipity centre of an 8-node face also for the colors and clamps each channel to \[0,1\]; a contour color still holds the raw value (the stress, 1e7) at that point, normalized only later in VisualizationSystem, so the centre becomes 1 and is drawn near the minimum. Contour values are not clamped there. Checked: the stresses themselves are right - an imposed pure bending field gives sigma\_zz exact to 1e-11 on a Hex20 block and to 2 percent on the curved Hex20 cylinder, and the stress modes of ComputePostProcessingModes agree with the stresses of the displacement field computed directly.
+  - **notes:** Contour plots on Hex20 and Wedge15 faces no longer show a spot of the lowest color in the middle of each face.
+  - date resolved: **2026-12-10 16:47**, date raised: 2026-12-10
 - **1.14.239** <span class="textred">`BUG`</span> `HIGH` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Hex20 and Hex8 meshes drawn flat and with the diagonals of their faces: the reduced and the solid bodies of quadratic hexahedra (#4014)
   - description: ffrfRotorCampbellTest.py (CreateRotorMesh of Hex20, reduced FFRF body) draws the rotor with flat faces through the corners, and with the mesh edges on it draws the edges of the two triangles of each quadrilateral face, the diagonals included; it should draw the 8-node faces curved through their mid nodes and only the edges of the mesh. VolumeToSurfaceElements gives 6-node triangles only for Tet10, so the triangleMesh of the FFRF objects falls back to the flat triangles of the corners; DrawSolidElement of ObjectSolidElement draws every face flat through its corners as well.
   - **notes:** Hexahedral and wedge meshes are drawn with the edges of the mesh only - a quadrilateral face without its diagonal - and the faces of Hex20 and Wedge15 curved through their mid nodes, as reduced, full and solid-element bodies; \`triangleMesh\` takes faces of 3, 4, 6 and 8 nodes, given by \`FEMmodel.GetSurfaceFaceNodes()\`.

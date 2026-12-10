@@ -1,0 +1,17 @@
+{
+  "number": 4025,
+  "title": "wheels.yml uploads the test suite log from python/TestModels/, where runTestSuite.py no longer writes it",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "FIX",
+  "priority": "NORMAL",
+  "effort": "LOW",
+  "description": "Found in the survey of RG2.16 (#4019): the step Upload tests looks for python/TestModels/testSuiteLog_V*.txt with if-no-files-found: ignore, so it uploads nothing; runTestSuite.py writes python/logs/testmodels/ and, when a log of the same name exists, python/logs/tmp/. The path takes both.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08",
+  "dateResolved": "2026-12-10 16:47",
+  "resolvedAuthor": "Claude-JG",
+  "file": ".github/workflows/wheels.yml",
+  "releaseNotes": "The wheel workflow uploads the test suite log from python/logs.",
+  "resolvedInVersion": "1.14.241"
+}

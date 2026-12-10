@@ -100,7 +100,7 @@ when there is more time; RG14 is done by someone else.
   - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG2** Testing and verification
-  - RG2.16 TestModels in 10-15 subfolders by the feature under test, with the rules for new models
+  - RG2.16 TestModels in 10-15 subfolders by the feature under test, with the rules for new models (2 open sub-steps)
 - **RG4** Implementation problems and bugs
   - RG4.77 ROS2MobileManipulator.py: the crash of the glfw window
   - RG4.78 interactive.AnimateModes scales the modes of systemEigenVectors by scaleAmplitude
@@ -111,6 +111,8 @@ when there is more time; RG14 is done by someone else.
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
 - **RG6** Graphics and rendering
   - RG6.44 The camera of a raytraced view inside the graphics of its own body
+  - RG6.45 SetModelView before the first image without a window is kept
+  - RG6.46 Raytracer: no dark pixels on a large plane seen at a skew angle
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -137,7 +139,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (2 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (3 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (1 open sub-step)
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
@@ -155,10 +157,10 @@ when there is more time; RG14 is done by someone else.
 | group | status | open steps | title |
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
-| RG2 | OPEN | 1 | Testing and verification |
+| RG2 | OPEN | 3 | Testing and verification |
 | RG4 | OPEN | 3 | Implementation problems and bugs |
 | RG5 | OPEN | 4 | Performance |
-| RG6 | OPEN | 1 | Graphics and rendering |
+| RG6 | OPEN | 3 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
 | RG10 | OPEN | 1 | Tooling and process |
@@ -166,7 +168,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 6 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 7 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 7 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -310,6 +312,18 @@ Done 2026-12-05: the random start vector of ARPACK gave modes up to 1e-10 apart,
 ### **OPEN_RG2.16** TestModels in 10-15 subfolders by the feature under test, with the rules for new models
 
 #4019. First the folders and the rules (decided by the maintainer), then the move with the runners, the reference solutions, the examples lists and the documentation.
+
+#### **OPEN_RG2.16.1** The six test models with the Details of another model
+
+#4023, found in the survey of RG2.16; done with the move.
+
+#### **OPEN_RG2.16.2** The three scripts in TestModels that are no test models moved to Examples and PerformanceModels
+
+#4024, found in the survey of RG2.16; done with the move.
+
+#### **CLOSED_RG2.16.3** wheels.yml uploads the test suite log from python/logs
+
+#4025, found in the survey of RG2.16. Done 2026-12-10: the path of the test suite logs in python/logs. [log](exudynRevisionLog1.15.md#rg2-16-3)
 
 ## **OPEN_RG4** Implementation problems and bugs
 
@@ -648,6 +662,14 @@ raytracer for curved geometry and curved Hex20 faces (#2709).
 #3909, found by the ROS 2 interface (RG11.15); Maintainer 2026-12-05: add a step. Cause, found 2026-12-05: the body is not without graphics - mbs.CreateRigidBody with an empty graphicsDataList draws the box of its inertia, and the camera at the marker sits inside it; the raytracer hits the inside of the box from every pixel, a single colour (the OpenGL view looks out through the back faces). Proposed: a near distance of the raytraced camera, as the near plane of OpenGL - the rays start at a small distance from the eye (a setting in raytracing, with a default from the scene size); AddCameraPublisher and the docstring of camera.trackMarker say that the graphics of the body around the camera hide the view; a test with the camera in the inertia box of its body. [log](exudynRevisionLog1.15.md#rg6-44-cause)
 
 Done 2026-12-05, otherwise than proposed: the near distance exists - camera.nearFarPlaneOffset with flag 1 sets the near plane of the raytracer too, and with it the image shows the scene. No new setting; AddCameraPublisher takes nearDistance and sets it, its docstring and the description of camera.trackMarker say that the graphics around the camera hide the view; testCameraInsideItsBody in test_rosInterface.py. To close with group RG6 (its cleanup review). [log](exudynRevisionLog1.15.md#rg6-44)
+
+### **OPEN_RG6.45** SetModelView before the first image without a window is kept
+
+#4022, found in RG15.7.25.
+
+### **OPEN_RG6.46** Raytracer: no dark pixels on a large plane seen at a skew angle
+
+#4026, found by the maintainer.
 
 ## **OPEN_RG8** Compiled C++ user items
 
@@ -1682,6 +1704,14 @@ Maintainer 2026-12-08: the damping ratios are measured for the free body (hung o
 
 #4014. Found on the rotor of RG16.16.1: the quadrilateral faces drawn as two flat triangles with their diagonal.
 
+#### **CLOSED_RG15.7.26** Contour plots on Hex20 faces without the spot of the lowest color at the face centre
+
+#4021, leftover of #4014, found by the maintainer in ffrfRotorCampbellTest.py. Done 2026-12-10: the raw contour value at the centre of an 8-node face no longer clamped to [0,1]; the stresses of Hex20 checked by an imposed bending field; the reduced rotor lacks the centrifugal static shape (R3). [log](exudynRevisionLog1.15.md#rg15-7-26)
+
+#### **OPEN_RG15.7.27** A color per material of a mesh, from SetMaterial, in CreateSolidFEM and the reduced bodies
+
+#4027. Maintainer 2026-12-10: the colors per material, not a contour of the material index.
+
 ### **OPEN_RG15.8** Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements
 
 Maintainer 2026-12-08: the meshes imported from Abaqus, Ansys, gmsh and other meshers have hexahedra, wedges and pyramids, and need them in ObjectSolidFEM and in the FEMmodel functions (GetSolidElements, the faces of the sets, ComputeMassAndStiffnessMatrices, ties, the surfaces). The solid elements and their helpers (shape functions, integration rules, faces) go into a folder of their own under src/, reusing the kernel of the tetrahedra; features as the plasticity and the history at the integration points may stay restricted to the tetrahedra (raising for the others), so that the other elements stay simple. Tests per element type: patch test, eigenfrequencies against the tetrahedral meshes of RG15.7.16.4, a mesh imported with mixed types. After RG15.7.16, whose meshes make the tests easy; L.
@@ -1843,6 +1873,8 @@ FEMredesign.md: A1 is R1, A2 is L8, A3 is L3, A4 is S2, A5 is R0 (the former wor
 ### **OPEN_RG16.16** Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
 
 FEMredesign.md section 5, work packages R0-R6.
+
+Found 2026-12-10 (#4021): the reduced rotor of RG16.16.1 in steady motion has 1/50 of the centrifugal stress of the disk of the full mesh; R3 needed for the stresses as well.
 
 #### **CLOSED_RG16.16.1** The linear reduced rotor of CreateRotorMesh on bearings: Campbell diagram and critical speeds against the full mesh
 

@@ -5145,6 +5145,34 @@ so a Hex20 mesh fell back to two flat corner triangles per quadrilateral, all ed
   rotorHex20wide_after.png (same view; round disk, no diagonals), rotorHex20_after.png (closer), blockHex8Reduced,
   blockHex8Solid, blockHex20Reduced, blockHex20Solid (_before/_after), blockHex20BentContour_after.png.
 
+### RG15.7.26 — Contour plots on Hex20 faces without the spot of the lowest color at the face centre (2026-12-10, #4021)
+
+- Found by the maintainer in ffrfRotorCampbellTest.py with `fem.ComputePostProcessingModes(material=steel)` and a
+  StressLocal contour: a dark spot in the middle of every Hex20 face. Cause (from RG15.7.25, #4014):
+  `EXUvis::AddMeshFace` computes the serendipity centre of an 8-node face also for the colors and clamped each channel
+  to [0,1]; a contour color still holds the raw value there (normalized later in `VisualizationSystem`), so a stress
+  of 1e7 became 1, drawn near the minimum. Displacement contours below 1 m hid it in the images of RG15.7.25. The
+  raw contour value is no longer clamped; femMeshDrawingTest.py checks the color at the centre of the faces of
+  constant stress of a bent Hex20 block (result unchanged).
+- The stresses themselves are right: an imposed pure bending field u = (nu k x y, k/2 (z^2 + nu (y^2 - x^2)),
+  -k y z) gives sigma_zz = -E k y to 1e-11 on a Hex20 block and to 2 percent on the curved Hex20 cylinder and rotor
+  mesh (Tet10 cylinder 6 percent, Hex8 4-9 percent), the other components below 5 percent on the curved Hex20 mesh;
+  the stress modes of `ComputePostProcessingModes` times the modal coordinates equal the stresses of the displacement
+  field computed directly.
+- What the picture of the rotor shows besides: the reduced rotor of RG16.16.1 (8 Hurty-Craig-Bampton modes, frame
+  none) in its steady motion at 1000 rad/s has a largest stress of 2.5e6 in the disk against 1.3e8 of the full mesh
+  under the same centrifugal load (Lagrange multipliers for the rigid motions): the basis lacks the static centrifugal
+  shape, which R3 of FEMredesign.md adds (inertia-relief modes of the omega^2 loads). The stresses of a reduced rotor
+  need it as much as the stiffening.
+- Images (raytraced): scratchpad img/blockSzz, cylSzz, cylMises _before/_after (the spots, then the linear field).
+
+### RG2.16.3 — wheels.yml uploads the test suite log from python/logs (2026-12-10, #4025)
+
+- The step "Upload tests" of `.github/workflows/wheels.yml` looked for `python/TestModels/testSuiteLog_V*.txt` with
+  `if-no-files-found: ignore`; runTestSuite.py writes `python/logs/testmodels/` and, when that log exists,
+  `python/logs/tmp/`. The path takes both; maintainer's approval 2026-12-10. A log written inside the container of a
+  Linux build stays there (cibuildwheel copies only the wheels back).
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

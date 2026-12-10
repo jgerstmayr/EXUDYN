@@ -1,0 +1,13 @@
+{
+  "number": 4026,
+  "title": "Raytracer: dark pixels on a large plane seen at a skew angle from far away",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "Found by the maintainer: a light grey plane of 100 m x 100 m in x/y, SC.renderer.SetModelView(zoom=19.61411, rotationVector=[0.4824716,1.020225,-0.3655118], centerPoint=[21.63869,18.05521,0]), zoomed out: many dark pixels on the plane. Suspected: the offset of the shadow and reflection rays from the surface is too small for the scene size or the float precision at the distance (self-shadowing); to be reproduced with a test of the plane, the image looked at.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08",
+  "file": "src/Graphics/Raytracing.cpp"
+}

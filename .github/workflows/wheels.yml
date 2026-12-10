@@ -74,7 +74,9 @@ jobs:
         if: always()                        # CHANGED: keep logs even if tests fail
         with:
           name: uploaddata-tests-${{ matrix.os }}-cp3${{ matrix.python-version }}
-          path: python/TestModels/testSuiteLog_V*.txt
+          path: |                           # runTestSuite.py writes logs/tmp/ if the log exists already
+            python/logs/testmodels/testSuiteLog_V*.txt
+            python/logs/tmp/testSuiteLog_V*.txt
           if-no-files-found: ignore
 
   mergeArtifacts:

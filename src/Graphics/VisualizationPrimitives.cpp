@@ -615,11 +615,13 @@ namespace EXUvis {
 		}
 		//the serendipity face at its centre: N = -1/4 at the corners, 1/2 at the mid nodes
 		Vector3D centre = -0.25 * (p[0] + p[1] + p[2] + p[3]) + 0.5 * (p[4] + p[5] + p[6] + p[7]);
+		//a contour color holds the raw value, normalized later: not clamped (#4021)
 		Float4 centreColor = c[0];
+		const bool contour = c[0][3] == VisualizationSystem::GetContourPlotFlag();
 		for (Index k = 0; k < 3; k++)
 		{
 			float value = -0.25f * (c[0][k] + c[1][k] + c[2][k] + c[3][k]) + 0.5f * (c[4][k] + c[5][k] + c[6][k] + c[7][k]);
-			centreColor[k] = EXUstd::Clamp(value, 0.f, 1.f);
+			centreColor[k] = contour ? value : EXUstd::Clamp(value, 0.f, 1.f);
 		}
 		AddTriangle6({ &p[0], &p[1], &p[2], &p[4], &p[5], &centre }, { &c[0], &c[1], &c[2], &c[4], &c[5], &centreColor }, hiddenEdge2);
 		AddTriangle6({ &p[0], &p[2], &p[3], &centre, &p[6], &p[7] }, { &c[0], &c[2], &c[3], &centreColor, &c[6], &c[7] }, hiddenEdge0);
