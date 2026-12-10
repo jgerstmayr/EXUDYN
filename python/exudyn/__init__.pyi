@@ -4893,7 +4893,7 @@ class Renderer:
         ...
     @overload
     def EnableView(self, viewID: int, createWindow: bool=True) -> None: 
-        """Enables a specified view (1,2 or 3) additionally to the main view (0); a window is created if createWindow=True, otherwise, the view is only enabled to use it with the raytracer; NOTE: additional views cause slightly more workload for the renderer which is why they are disabled by default; failure to create the view usually results in an exception; to check whether the view exists, check the according RenderState regarding viewEnabled and windowOpen."""
+        """Enables a specified view (1,2 or 3) additionally to the main view (0); a window is created if createWindow=True, otherwise, the view is only enabled to use it with the raytracer; NOTE: additional views cause slightly more workload for the renderer which is why they are disabled by default; failure to create the view usually results in an exception; to check whether the view exists, check the according RenderState regarding viewEnabled and windowOpen; a view that is enabled starts with the scene size (maxSceneSize, boundingBox) of view 0, which sets its clipping planes until the scene is computed for the view - by the active renderer at its next update, or by ZoomAll."""
         ...
     @overload
     def DisableView(self, viewID: int) -> None: 

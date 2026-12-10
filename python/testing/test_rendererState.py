@@ -176,3 +176,49 @@ def testAnEvaluationKeepsTheSolverMessage():
     assert (MessageLine() == stopped).all(), 'InitializeSolver and FinalizeSolver without steps'
     exudyn.MainSolverStatic().InitializeSolver(mbs, settings)
     assert (MessageLine() == stopped).all(), 'InitializeSolver only'
+
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#THE VIEWS WITHOUT A WINDOW, AS THE RAYTRACER DRAWS THEM: a scene of 20 m, seen in perspective, in which
+#the near and far planes follow from the scene size of the view
+def LargeScene():
+    import exudyn.graphics as graphics
+    SC = exudyn.SystemContainer()
+    mbs = SC.AddSystem()
+    mbs.CreateGround(graphicsDataList=[graphics.CheckerBoard(size=20),
+                                       graphics.Sphere(point=[8, 8, 1], radius=1, color=graphics.color.red)])
+    mbs.Assemble()
+    for view in [SC.visualizationSettings.view0, SC.visualizationSettings.view1]:
+        view.window.renderWindowSize = [200, 150]
+        view.window.showComputationInfo = False
+        view.camera.perspective = 0.5
+        view.scene.drawWorldBasis = False
+        view.scene.drawCoordinateSystem = 0
+    SC.visualizationSettings.openGL.advanced.initialModelRotation = [[1, 0, 0], [0, 0.5, -0.866], [0, 0.866, 0.5]] #tilted, in depth
+    return SC
+
+def ModelView(state):
+    """the keys of a render state that set the view, without the scene size"""
+    return {key: state[key] for key in ['zoom', 'centerPoint', 'modelRotation']}
+
+#a view enabled after view 0 has its scene takes the scene size of view 0 (#4017); with the initial size, the
+#clipping planes cut the large scene until a ZoomAll in the view
+def testAnEnabledViewTakesTheSceneSizeOfView0():
+    import numpy as np
+    SC = LargeScene()
+    SC.renderer.ZoomAll()
+    state0 = SC.renderer.GetState()
+    assert state0['maxSceneSize'] > 20
+    SC.renderer.EnableView(1, createWindow=False)
+    state1 = SC.renderer.GetState(viewID=1)
+    assert state1['maxSceneSize'] == state0['maxSceneSize']
+    assert np.allclose(state1['boundingBox'], state0['boundingBox'])
+
+    SC.renderer.SetState(ModelView(state0), viewID=1)  #the view of view 0, but not its scene size
+    image0 = SC.renderer.RedrawAndGetImage(useRaytracer=True)
+    image1 = SC.renderer.RedrawAndGetImage(useRaytracer=True, viewID=1)
+    assert (image1 == image0).all()
+
+    SC.renderer.EnableView(1, createWindow=False)      #enabled again: the view keeps its own scene size
+    assert SC.renderer.GetState(viewID=1)['maxSceneSize'] == state0['maxSceneSize']
+

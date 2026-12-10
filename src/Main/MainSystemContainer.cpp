@@ -979,7 +979,16 @@ void MainRenderer::EnableView(Index viewID, bool createWindow)
 	if (!IsActive()) { VSC.InitializeRenderState(true, true); }
 	RenderViewDataVSC& RVD = VSC.GetRenderViewData(viewID);
 
+	//the scene size of view 0 sets the clipping planes until the view has its own; with the initial size, a large
+	//scene was clipped in the view until its ZoomAll (#4017)
+	if (!RVD.renderState.viewEnabled)
+	{
+		const RenderState& mainState = VSC.GetRenderViewData(VisualizationSystemContainer::mainViewID).renderState;
+		RVD.renderState.maxSceneSize = mainState.maxSceneSize;
+		RVD.renderState.boundingBox = mainState.boundingBox;
+	}
 	RVD.renderState.viewEnabled = true;
+	if (IsActive()) { VSC.SetComputeMaxSceneRequest(true); } //the renderer computes the scene of each enabled view
 
 	if (createWindow)
 	{
