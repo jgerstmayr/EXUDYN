@@ -2,10 +2,14 @@
   "number": 4035,
   "title": "A mesh of mixed element types from Abaqus or gmsh, and its documentation",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "TESTING",
   "effort": "MEDIUM",
   "description": "A mesh of hexahedra, wedges and pyramids imported from Abaqus or gmsh and computed against its all-Hex8 counterpart; the item descriptions, the internals page of the solid elements, the theory section and revisions.md.",
   "dateRaised": "2026-12-10",
-  "deadline": "2027-06-08"
+  "deadline": "2027-06-08",
+  "dateResolved": "2026-12-10 23:55",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "An imported Abaqus or gmsh mesh of hexahedra, wedges and pyramids is computed as it is by ComputeMassAndStiffnessMatrices and CreateSolidFEM; a block with slices of wedges and pyramids passes the patch test across the types and converges as its all-Hex8 counterpart",
+  "resolvedInVersion": "1.14.255"
 }

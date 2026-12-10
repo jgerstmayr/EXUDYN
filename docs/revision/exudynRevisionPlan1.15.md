@@ -82,8 +82,8 @@ that they are cleaned up.
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
    modal tools are built, the Abaqus import and export, merged meshes, surface ties and the generated meshes
    (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement) and RG15.10 (the surface pressure as a load)
-   are under way, NGsolve is a backend of the FEMmodel functions; RG15.8.9 (meshes of mixed types from Abaqus or gmsh)
-   is next.
+   are under way, NGsolve is a backend of the FEMmodel functions; meshes of mixed types from Abaqus or gmsh are
+   computed, RG15.8.17 (the deformation scale of the drawn solids) is next.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 
@@ -1777,9 +1777,9 @@ solidElements.md section 4: plasticity, Maxwell history and the history output r
 
 #3984. solidElements.md section 5: GetSolidElements, GetSolidElementFaces, TieSurfaces with quad faces, GetEmbeddedPoint, CreateSolidFEM, ComputeMassAndStiffnessMatrices, ComputePostProcessingModes, the surface sets of the generators. By decision 1, CreateSolidFEM adds an ObjectSolidElement per element of the other types (and an ObjectSolidFEM for the tetrahedra), so that the matrices and the modes come from ComputeLinearizedSystem as today. L.
 
-#### **OPEN_RG15.8.9** A mesh of mixed types from Abaqus or gmsh, and the documentation
+#### **CLOSED_RG15.8.9** A mesh of mixed types from Abaqus or gmsh, and the documentation
 
-#4035. solidElements.md section 6: a mesh of hexahedra, wedges and pyramids imported and computed against its all-Hex8 counterpart; the item descriptions, solidTetrahedra.md as solidElements of the internals, the theory section, revisions.md. M.
+#4035. solidElements.md section 6: a mesh of hexahedra, wedges and pyramids imported and computed against its all-Hex8 counterpart; the item descriptions, solidTetrahedra.md as solidElements of the internals, the theory section, revisions.md. M. Done 2026-12-10 (agent): a block of hexahedra with a slice of wedges and one of pyramids, written as Abaqus and gmsh files by testData/abaqus/makeMixedMeshes.py and imported, passes the patch test across the types and converges with h^2 as its all-Hex8 counterpart, with up to twice its error where the wedges' triangles are strained in plane (femMixedMeshImportTest.py); solidTetrahedra.md is the internals page of all solid elements (section 10; the rename to solidElements.md left to the maintainer), the item pages, FEM.md, FEMsolids.md and revisions.md. [log](exudynRevisionLog1.15.md#rg15-8-9)
 
 #### **CLOSED_RG15.8.10** Sketch of an ObjectSolidFEM of several element types in FEMredesign.md
 
@@ -1822,6 +1822,10 @@ Done 2026-12-08: FEMredesign.md S7 (elementNodes padded with -1 and elementTypes
 #4028. Done 2026-12-10: materialNumbers and elementMaterials, the material per element in all loops of ObjectSolidFEM, the nodal outputs averaged per material (also SolidMeshNodalOutputs, ComputePostProcessingModes); CreateSolidFEM one object for the materials per element set with their face colors; solidFEMMaterialsTest.py. [log](exudynRevisionLog1.15.md#rg15-8-16)
 
 #4028. Maintainer 2026-12-10: while ObjectSolidFEM is new, materialNumber replaced without deprecation, so that one object, marker, load and output spans a body of several materials; the nodal stresses averaged per material domain; CreateSolidFEM one object per mesh. With RG15.7.27 (the color per material) and FEMredesign.md S7. M.
+
+#### **OPEN_RG15.8.17** bodies.deformationScaleFactor for ObjectSolidElement and ObjectSolidFEM
+
+#4037. Found in RG15.8.9: the solid elements are drawn with the displacements at scale 1 whatever the factor. S.
 
 ### **CLOSED_RG15.9** The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
 

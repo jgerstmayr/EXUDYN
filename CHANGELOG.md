@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 253 | 1.14.254 |
+| 1.14 | Parker | 254 | 1.14.255 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.255** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A mesh of mixed element types from Abaqus or gmsh, and its documentation (#4035)
+  - description: A mesh of hexahedra, wedges and pyramids imported from Abaqus or gmsh and computed against its all-Hex8 counterpart; the item descriptions, the internals page of the solid elements, the theory section and revisions.md.
+  - **notes:** An imported Abaqus or gmsh mesh of hexahedra, wedges and pyramids is computed as it is by ComputeMassAndStiffnessMatrices and CreateSolidFEM; a block with slices of wedges and pyramids passes the patch test across the types and converges as its all-Hex8 counterpart
+  - date resolved: **2026-12-10 23:55**, date raised: 2026-12-10
 - **1.14.254** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.GetSolidElementFaceNodes vectorized by \_FaceNodesBySize (#4013)
   - description: Found in RG15.7.13.4 (\#4006): GetSolidElementFaceNodes loops over the faces in Python; the vectorized private \_FaceNodesBySize of GetSurfaceLoadVector can replace the loop.
   - **notes:** FEMmodel.GetSolidElementFaceNodes computes all faces at once, about 30 times faster on large surfaces, with the same rows

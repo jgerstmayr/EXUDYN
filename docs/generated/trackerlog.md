@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.254.dev1
+- Exudyn version = 1.14.255.dev1
 - last change = 2026-12-10
-- Number of issues = 4037
-- Number of resolved issues = 4007 (254 in current version)
+- Number of issues = 4038
+- Number of resolved issues = 4008 (255 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12613,9 +12613,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ComputeMassAndStiffnessMatrices with a prestressed state (#4036)
   - description: ComputeMassAndStiffnessMatrices(prestressState=...): the tangent stiffness at a prestressed static state from the temporary solid system; tested against the system Jacobian at a static state and the frequencies of a prestressed plate.
   - date raised: 2026-12-10
-- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` A mesh of mixed element types from Abaqus or gmsh, and its documentation (#4035)
-  - description: A mesh of hexahedra, wedges and pyramids imported from Abaqus or gmsh and computed against its all-Hex8 counterpart; the item descriptions, the internals page of the solid elements, the theory section and revisions.md.
-  - date raised: 2026-12-10
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` geometricStiffnessMatrices of ObjectFFRFreducedOrder (#4034)
   - description: The geometric stiffening of a reduced body in C++: the 6m x m blocks of the products omega\_i omega\_j as a parameter of ObjectFFRFreducedOrder, their analytic Jacobian, and CreateFFRFReducedOrderObject(geometricStiffening=True); an empty parameter reproduces the present object exactly; tested against the forceUserFunction prototype of ffrfGeometricStiffeningTest.py.
   - date raised: 2026-12-10
@@ -12698,6 +12695,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` visualizationSettings.bodies.deformationScaleFactor does not scale the drawing of ObjectSolidElement and ObjectSolidFEM (#4037)
+  - description: Found in RG15.8.9: the deformation of the solid elements is drawn at scale 1 whatever bodies.deformationScaleFactor is; the factor acts on some markers and loads only. The drawn mesh should take the scaled displacements, as the other flexible bodies do.
+  - date raised: 2026-12-10
 - <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Raytracer: dark pixels on a large plane seen at a skew angle from far away (#4026)
   - description: Found by the maintainer: a light grey plane of 100 m x 100 m in x/y, SC.renderer.SetModelView(zoom=19.61411, rotationVector=\[0.4824716,1.020225,-0.3655118\], centerPoint=\[21.63869,18.05521,0\]), zoomed out: many dark pixels on the plane. Suspected: the offset of the shadow and reflection rays from the surface is too small for the scene size or the float precision at the distance (self-shadowing); to be reproduced with a test of the plane, the image looked at.
   - date raised: 2026-12-10

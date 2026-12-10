@@ -5333,6 +5333,48 @@ so a Hex20 mesh fell back to two flat corner triangles per quadrilateral, all ed
   surface faces of block meshes of all seven types with every nodesPerFace: identical; 9600 faces of Hex8 in 0.006 s
   instead of 0.17 s.
 
+<a id="rg15-8-9"></a>
+### RG15.8.9 — A mesh of hexahedra, wedges and pyramids from Abaqus and gmsh, and the documentation (2026-12-10, #4035)
+
+Done by a sub-agent in a worktree: the mixed mesh of design note solidElements.md section 6 and the documentation of
+the solid elements beyond the tetrahedra.
+
+- **Found**: gmsh is not installed in venvP313 (no network used), so the mixed mesh files are written by a script with
+  numpy only, independent of the mesh functions of Exudyn: `python/TestModels/testData/abaqus/makeMixedMeshes.py`
+  writes `abaqus/blockMixedLevel1.inp`, `abaqus/blockMixedLevel2.inp` (C3D8, C3D6, C3D5 blocks, element sets hexa,
+  wedges, pyramids, node sets clamped and tip, a steel with *Solid Section) and `gmsh/blockMixed.msh` (level 1, version
+  4.1 ASCII, element types 5, 6, 7 and the physical groups of the same sets, quads of the end faces). The importers of
+  Abaqus and gmsh needed no change: both give the same mesh, the sets and the material. The docstring of
+  `ImportFromAbaqusInputFile` still said that only Tet4/Tet10 meshes give the matrices - wrong since #3984, corrected;
+  it now says that C3D8R is computed as C3D8 and C3D20 as C3D20R (the default rules). The theory page said that a
+  mesh of several materials is several objects - outdated since #4028, corrected.
+- **The mesh**: a block 1 x 0.2 x 0.2 of cubic cells (10 x 2 x 2 and 20 x 4 x 4), hexahedra, the cells in
+  0.4 < x < 0.6 split into two wedges each (extruded in z, the diagonal alternating; the triangles only on the outer
+  faces z = 0 and z = 0.2, so that all faces to the hexahedra are quadrilaterals), the cells in 0.6 < x < 0.8 into six
+  pyramids about a node at the centre of the cell (all outer faces of the cell are pyramid bases). The all-Hex8
+  counterpart is `CreateBlockMesh` on the same cells.
+- **Results** (`femMixedMeshImportTest.py`): the mass to 1e-12, six zero-energy modes, the patch test across the types
+  7e-15 at the 17 inner nodes. The relative errors of the first five eigenfrequencies of the free block against Hex20
+  of 20 x 4 x 4 cells (within 2e-5 of 30 x 6 x 6): Hex8 10 x 2 x 2 0.082, 0.082, 0.093, 0.119, 0.119; mixed 0.091,
+  0.181, 0.201, 0.125, 0.144; Hex8 20 x 4 x 4 0.021, 0.021, 0.027, 0.031, 0.031; mixed 0.024, 0.051, 0.062, 0.034,
+  0.039. Both converge with h^2 (ratios 3.2 to 3.8); the mixed mesh has up to about twice the error of Hex8 in the
+  bending in y and the torsion, which strain the linear triangles of the wedges in their plane. The static tip
+  deflection of the clamped block (CreateSolidFEM per element set on shared nodes, the material of the import,
+  geometrically nonlinear, 1e5 N): -13.4 / -3.9 percent of Hex20 for the mixed meshes, -13.1 / -3.8 percent for Hex8.
+  The test takes 0.5 s with the imports of scipy (Hex20 of 10 x 2 x 2 cells as its reference, within 4e-4 in
+  bending and 4e-3 in torsion of the converged values). Raytraced images of the level-2 mesh (types in colors) and of
+  its bending stress xx after the static solution looked at: the wedge diagonals alternate, the pyramid cells show
+  their bases outside, the stress is linear over the height and continuous across the types.
+- **Documentation**: `docs/dev/internals/solidTetrahedra.md` is the internals page of all solid elements: title and
+  introduction, the new section 10 (the types, the rules and their zero-energy modes, the pyramid, what stays with
+  the tetrahedra, meshes of several types, conformity and the measurements above), the verification table with the
+  solidElement*, femSolidElementTypesTest and femMixedMeshImportTest; the file name kept (a rename to
+  solidElements.md would move a tracked file and change 9 links - left for the maintainer). The item pages of
+  `ObjectSolidElement` (section *A mesh of elements*: CreateSolidFEM, conformity of the faces) and `ObjectSolidFEM`
+  (the other types as ObjectSolidElement); FEM.md (imported meshes of several types), FEMsolids.md (the workflow, the
+  accuracy of Hex8 and of the mixed mesh), revisions.md, the design note section 6.
+- Finding: `bodies.deformationScaleFactor` does not scale the drawn solid elements: #4037, RG15.8.17.
+
 <a id="rg15-8-16"></a>
 ### RG15.8.16 — ObjectSolidFEM of several materials (2026-12-10, #4028)
 
