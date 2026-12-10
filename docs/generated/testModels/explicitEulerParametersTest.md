@@ -2,7 +2,7 @@
 (testmodels-expliciteulerparameterstest)=
 # explicitEulerParametersTest.py
 
-You can view and download this file on Github: [explicitEulerParametersTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/explicitEulerParametersTest.py)
+You can view and download this file on Github: [explicitEulerParametersTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/explicitEulerParametersTest.py)
 
 ```{code-block} python
 :linenos:

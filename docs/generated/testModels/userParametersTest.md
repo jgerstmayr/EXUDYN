@@ -2,7 +2,7 @@
 (testmodels-userparameterstest)=
 # userParametersTest.py
 
-You can view and download this file on Github: [userParametersTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userParametersTest.py)
+You can view and download this file on Github: [userParametersTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userParametersTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-kinematictreeprismaticjacobiantest)=
 # kinematicTreePrismaticJacobianTest.py
 
-You can view and download this file on Github: [kinematicTreePrismaticJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/kinematicTreePrismaticJacobianTest.py)
+You can view and download this file on Github: [kinematicTreePrismaticJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/kinematicTreePrismaticJacobianTest.py)
 
 ```{code-block} python
 :linenos:

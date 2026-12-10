@@ -2,7 +2,7 @@
 (testmodels-objectffrfanalyticjacobiantest)=
 # objectFFRFanalyticJacobianTest.py
 
-You can view and download this file on Github: [objectFFRFanalyticJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/objectFFRFanalyticJacobianTest.py)
+You can view and download this file on Github: [objectFFRFanalyticJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/objectFFRFanalyticJacobianTest.py)
 
 ```{code-block} python
 :linenos:
@@ -34,7 +34,7 @@ import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
 
-inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'rotorDiscTest')
+inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'rotorDiscTest')
 fem = FEMmodel()
 fem.ImportFromAbaqusInputFile(inputFileName+'.inp', typeName='Instance', name='rotor-1')
 fem.ReadMassMatrixFromAbaqus(inputFileName+'MASS1.mtx')

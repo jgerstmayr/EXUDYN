@@ -2,7 +2,7 @@
 (testmodels-femsurfacepatchestest)=
 # femSurfacePatchesTest.py
 
-You can view and download this file on Github: [femSurfacePatchesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/femSurfacePatchesTest.py)
+You can view and download this file on Github: [femSurfacePatchesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/femSurfacePatchesTest.py)
 
 ```{code-block} python
 :linenos:

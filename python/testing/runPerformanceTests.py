@@ -255,7 +255,9 @@ if testRunnerTools.ModuleUsesAVX2(): #the second reference set of the test suite
 coverageText, coverageFailed = testRunnerTools.CheckTestCoverage(
     modelsDir='.',
     refSolNames=set(k for k in performanceTestRefSol.keys() if k.endswith('.py')),
-    deliberatelyNotRun={'raytracerShadowBenchmark.py': 'run by hand: its images differ between platforms (#3468)'})
+    deliberatelyNotRun={'raytracerShadowBenchmark.py': 'run by hand: its images differ between platforms (#3468)',
+                        'interfaceTest.py': 'run by hand: the time of adding items through the Python interface, '
+                                            'printed; no value to judge (#4024)'})
 exu.Print(coverageText)
 
 testExamplesCnt = 0

@@ -2,7 +2,7 @@
 (testmodels-robotpathplanningtest)=
 # robotPathPlanningTest.py
 
-You can view and download this file on Github: [robotPathPlanningTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotPathPlanningTest.py)
+You can view and download this file on Github: [robotPathPlanningTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/robotPathPlanningTest.py)
 
 ```{code-block} python
 :linenos:
@@ -152,7 +152,7 @@ if not testIsActive:
     mbs = SC.AddSystem()
 
     #the visual meshes of the UR5 from the repository CommonData_git beside this one, otherwise the collision capsules
-    ur5File = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'CommonData_git', 'data', 'Exudyn',
+    ur5File = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'CommonData_git', 'data', 'Exudyn',
                            'robotics', 'RobotHDF5', 'ur5Data.h5')
     meshData = None
     if os.path.exists(ur5File):

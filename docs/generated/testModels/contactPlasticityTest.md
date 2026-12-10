@@ -2,7 +2,7 @@
 (testmodels-contactplasticitytest)=
 # contactPlasticityTest.py
 
-You can view and download this file on Github: [contactPlasticityTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactPlasticityTest.py)
+You can view and download this file on Github: [contactPlasticityTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactPlasticityTest.py)
 
 ```{code-block} python
 :linenos:

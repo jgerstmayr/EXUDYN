@@ -2,7 +2,7 @@
 (testmodels-interfacespringdamperffrftest)=
 # interfaceSpringDamperFFRFTest.py
 
-You can view and download this file on Github: [interfaceSpringDamperFFRFTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/interfaceSpringDamperFFRFTest.py)
+You can view and download this file on Github: [interfaceSpringDamperFFRFTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/interfaceSpringDamperFFRFTest.py)
 
 ```{code-block} python
 :linenos:

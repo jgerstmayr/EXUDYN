@@ -2,7 +2,7 @@
 (testmodels-generatebeamelementsalonglinetest)=
 # generateBeamElementsAlongLineTest.py
 
-You can view and download this file on Github: [generateBeamElementsAlongLineTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/generateBeamElementsAlongLineTest.py)
+You can view and download this file on Github: [generateBeamElementsAlongLineTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/generateBeamElementsAlongLineTest.py)
 
 ```{code-block} python
 :linenos:

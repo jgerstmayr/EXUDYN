@@ -2,7 +2,7 @@
 (testmodels-contactsoftsolidspheretest)=
 # contactSoftSolidSphereTest.py
 
-You can view and download this file on Github: [contactSoftSolidSphereTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactSoftSolidSphereTest.py)
+You can view and download this file on Github: [contactSoftSolidSphereTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactSoftSolidSphereTest.py)
 
 ```{code-block} python
 :linenos:

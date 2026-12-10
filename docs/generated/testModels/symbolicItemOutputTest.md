@@ -2,7 +2,7 @@
 (testmodels-symbolicitemoutputtest)=
 # symbolicItemOutputTest.py
 
-You can view and download this file on Github: [symbolicItemOutputTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicItemOutputTest.py)
+You can view and download this file on Github: [symbolicItemOutputTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicItemOutputTest.py)
 
 ```{code-block} python
 :linenos:

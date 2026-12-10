@@ -2,7 +2,7 @@
 (testmodels-usermarkertest)=
 # userMarkerTest.py
 
-You can view and download this file on Github: [userMarkerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userMarkerTest.py)
+You can view and download this file on Github: [userMarkerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userMarkerTest.py)
 
 ```{code-block} python
 :linenos:

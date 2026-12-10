@@ -44,11 +44,11 @@ def ScriptTexts():
     """the text of every example and test model, read once"""
     texts = []
     for folder in ['Examples', 'TestModels']:
-        directory = os.path.join(root, 'python', folder)
-        for name in sorted(os.listdir(directory)):
-            if name.endswith('.py'):
-                with open(os.path.join(directory, name), encoding='utf-8', errors='replace') as file:
-                    texts.append(file.read())
+        for (directory, _, names) in sorted(os.walk(os.path.join(root, 'python', folder))):
+            for name in sorted(names):
+                if name.endswith('.py'):
+                    with open(os.path.join(directory, name), encoding='utf-8', errors='replace') as file:
+                        texts.append(file.read())
     return texts
 
 

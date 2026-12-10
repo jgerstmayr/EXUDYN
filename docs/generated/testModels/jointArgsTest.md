@@ -2,7 +2,7 @@
 (testmodels-jointargstest)=
 # jointArgsTest.py
 
-You can view and download this file on Github: [jointArgsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/jointArgsTest.py)
+You can view and download this file on Github: [jointArgsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/jointArgsTest.py)
 
 ```{code-block} python
 :linenos:

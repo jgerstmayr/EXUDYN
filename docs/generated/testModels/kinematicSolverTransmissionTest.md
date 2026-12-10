@@ -2,7 +2,7 @@
 (testmodels-kinematicsolvertransmissiontest)=
 # kinematicSolverTransmissionTest.py
 
-You can view and download this file on Github: [kinematicSolverTransmissionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/kinematicSolverTransmissionTest.py)
+You can view and download this file on Github: [kinematicSolverTransmissionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/kinematicSolverTransmissionTest.py)
 
 ```{code-block} python
 :linenos:

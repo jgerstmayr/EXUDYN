@@ -2,7 +2,7 @@
 (testmodels-symbolicsolveroutputtest)=
 # symbolicSolverOutputTest.py
 
-You can view and download this file on Github: [symbolicSolverOutputTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicSolverOutputTest.py)
+You can view and download this file on Github: [symbolicSolverOutputTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicSolverOutputTest.py)
 
 ```{code-block} python
 :linenos:

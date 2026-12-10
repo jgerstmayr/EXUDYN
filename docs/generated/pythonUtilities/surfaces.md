@@ -21,7 +21,7 @@ ellipsoids and spheres, exact, Bezier patches, and the smooth Gregory triangles 
 - **output**: the numpy array with one row per patch
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`demos/ballOnRubberMat.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballOnRubberMat.py) (Ex), [`demos/marbleSpiral.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/marbleSpiral.py) (Ex), [`contactCurveSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveSurfaceTest.py) (TM), [`contactDrawingSettingsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactDrawingSettingsTest.py) (TM), [`contactSoftSolidSphereTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSoftSolidSphereTest.py) (TM), [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`demos/ballOnRubberMat.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballOnRubberMat.py) (Ex), [`demos/marbleSpiral.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/marbleSpiral.py) (Ex), [`contactCurveSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurveSurfaceTest.py) (TM), [`contactDrawingSettingsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactDrawingSettingsTest.py) (TM), [`contactSoftSolidSphereTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSoftSolidSphereTest.py) (TM), [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereDeformableSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereSurfaceTest.py) (TM), ...
 
 
 (sec-surfaces-planepatch)=
@@ -37,7 +37,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlex
 - **output**: the row of the patch, for SurfaceMatrix
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`contactCurveSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveSurfaceTest.py) (TM), [`contactDrawingSettingsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactDrawingSettingsTest.py) (TM), [`contactSoftSolidSphereTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSoftSolidSphereTest.py) (TM), [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM), [`contactSurfaceSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSurfaceSurfaceTest.py) (TM), [`surfaceNeighboursTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfaceNeighboursTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`contactCurveSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurveSurfaceTest.py) (TM), [`contactDrawingSettingsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactDrawingSettingsTest.py) (TM), [`contactSoftSolidSphereTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSoftSolidSphereTest.py) (TM), [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereDeformableSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereSurfaceTest.py) (TM), [`contactSurfaceSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSurfaceSurfaceTest.py) (TM), [`surfaceNeighboursTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/surfaceNeighboursTest.py) (TM), ...
 
 
 (sec-surfaces-cylinderpatch)=
@@ -56,7 +56,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlex
 - **output**: the row of the patch, for SurfaceMatrix
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCurveSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM), [`smoothMeshSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothMeshSurfaceTest.py) (TM), [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothTriangleMeshTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCurveSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurveSurfaceTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereSurfaceTest.py) (TM), [`smoothMeshSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/smoothMeshSurfaceTest.py) (TM), [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/smoothTriangleMeshTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/surfacesTest.py) (TM)
 
 
 (sec-surfaces-ellipsoidpatch)=
@@ -75,7 +75,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCurv
 - **output**: the row of the patch, for SurfaceMatrix
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/surfacesTest.py) (TM)
 
 
 (sec-surfaces-spherepatch)=
@@ -94,7 +94,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`surfacesTes
 - **output**: the row of the patch, for SurfaceMatrix
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballOnRubberMat.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballOnRubberMat.py) (Ex), [`demos/marbleSpiral.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/marbleSpiral.py) (Ex), [`contactDrawingSettingsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactDrawingSettingsTest.py) (TM), [`contactSoftSolidSphereTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSoftSolidSphereTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballOnRubberMat.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballOnRubberMat.py) (Ex), [`demos/marbleSpiral.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/marbleSpiral.py) (Ex), [`contactDrawingSettingsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactDrawingSettingsTest.py) (TM), [`contactSoftSolidSphereTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSoftSolidSphereTest.py) (TM), [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereSurfaceTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/surfacesTest.py) (TM)
 
 
 (sec-surfaces-bezierpatch)=
@@ -108,7 +108,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballO
 - **output**: the row of the patch, for SurfaceMatrix
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSurfaceTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereSurfaceTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/surfacesTest.py) (TM)
 
 
 (sec-surfaces-gregorytrianglepatch)=
@@ -123,7 +123,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphe
 - **output**: the row of the patch, for SurfaceMatrix
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothTriangleMeshTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/smoothTriangleMeshTest.py) (TM)
 
 
 (sec-surfaces-trianglemeshnormals)=
@@ -138,7 +138,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`smoothTrian
 - **output**: the unit normals, an array of shape (n, 3); a point of no triangle gets the normal 0
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothTriangleMeshTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/smoothTriangleMeshTest.py) (TM)
 
 
 (sec-surfaces-smoothtrianglemesh)=
@@ -154,4 +154,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`smoothTrian
 - **output**: the matrix of the patches, row i the triangle i
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCurveSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveSurfaceTest.py) (TM), [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/smoothTriangleMeshTest.py) (TM), [`surfaceNeighboursTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfaceNeighboursTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCurveSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurveSurfaceTest.py) (TM), [`smoothTriangleMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/smoothTriangleMeshTest.py) (TM), [`surfaceNeighboursTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/surfaceNeighboursTest.py) (TM)

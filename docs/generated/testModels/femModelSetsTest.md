@@ -2,7 +2,7 @@
 (testmodels-femmodelsetstest)=
 # femModelSetsTest.py
 
-You can view and download this file on Github: [femModelSetsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/femModelSetsTest.py)
+You can view and download this file on Github: [femModelSetsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/femModelSetsTest.py)
 
 ```{code-block} python
 :linenos:

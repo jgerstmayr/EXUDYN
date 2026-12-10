@@ -2,7 +2,7 @@
 (testmodels-rendereritemchangestest)=
 # rendererItemChangesTest.py
 
-You can view and download this file on Github: [rendererItemChangesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rendererItemChangesTest.py)
+You can view and download this file on Github: [rendererItemChangesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/rendererItemChangesTest.py)
 
 ```{code-block} python
 :linenos:

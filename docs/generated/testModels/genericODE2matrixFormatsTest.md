@@ -2,7 +2,7 @@
 (testmodels-genericode2matrixformatstest)=
 # genericODE2matrixFormatsTest.py
 
-You can view and download this file on Github: [genericODE2matrixFormatsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/genericODE2matrixFormatsTest.py)
+You can view and download this file on Github: [genericODE2matrixFormatsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/genericODE2matrixFormatsTest.py)
 
 ```{code-block} python
 :linenos:

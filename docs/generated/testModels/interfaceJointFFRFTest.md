@@ -2,7 +2,7 @@
 (testmodels-interfacejointffrftest)=
 # interfaceJointFFRFTest.py
 
-You can view and download this file on Github: [interfaceJointFFRFTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/interfaceJointFFRFTest.py)
+You can view and download this file on Github: [interfaceJointFFRFTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/interfaceJointFFRFTest.py)
 
 ```{code-block} python
 :linenos:

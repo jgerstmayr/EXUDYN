@@ -2,7 +2,7 @@
 (testmodels-convexedgecontacttest)=
 # convexEdgeContactTest.py
 
-You can view and download this file on Github: [convexEdgeContactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/convexEdgeContactTest.py)
+You can view and download this file on Github: [convexEdgeContactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/convexEdgeContactTest.py)
 
 ```{code-block} python
 :linenos:

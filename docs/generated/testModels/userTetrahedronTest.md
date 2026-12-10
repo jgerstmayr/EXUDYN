@@ -2,7 +2,7 @@
 (testmodels-usertetrahedrontest)=
 # userTetrahedronTest.py
 
-You can view and download this file on Github: [userTetrahedronTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userTetrahedronTest.py)
+You can view and download this file on Github: [userTetrahedronTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userTetrahedronTest.py)
 
 ```{code-block} python
 :linenos:

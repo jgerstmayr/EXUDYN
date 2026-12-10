@@ -2,7 +2,7 @@
 (testmodels-userfunctiontimertest)=
 # userFunctionTimerTest.py
 
-You can view and download this file on Github: [userFunctionTimerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctionTimerTest.py)
+You can view and download this file on Github: [userFunctionTimerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userFunctionTimerTest.py)
 
 ```{code-block} python
 :linenos:

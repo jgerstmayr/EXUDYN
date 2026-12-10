@@ -2,7 +2,7 @@
 (testmodels-mecanumwheelrollingdisctest)=
 # mecanumWheelRollingDiscTest.py
 
-You can view and download this file on Github: [mecanumWheelRollingDiscTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/mecanumWheelRollingDiscTest.py)
+You can view and download this file on Github: [mecanumWheelRollingDiscTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/mecanumWheelRollingDiscTest.py)
 
 ```{code-block} python
 :linenos:

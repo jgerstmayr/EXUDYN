@@ -110,7 +110,7 @@ only move marker 1; the circle with the frame following ($h = 0$) is the revolut
 
 ## 7. Tests
 
-`python/TestModels/helicalJointTest.py`:
+`python/TestModels/rigidBodies/helicalJointTest.py`:
 
 | case | against | agreement |
 |---|---|---|

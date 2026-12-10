@@ -2,7 +2,7 @@
 (testmodels-analyticinversekinematicstest)=
 # analyticInverseKinematicsTest.py
 
-You can view and download this file on Github: [analyticInverseKinematicsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analyticInverseKinematicsTest.py)
+You can view and download this file on Github: [analyticInverseKinematicsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/analyticInverseKinematicsTest.py)
 
 ```{code-block} python
 :linenos:

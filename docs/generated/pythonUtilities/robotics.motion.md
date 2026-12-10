@@ -35,7 +35,7 @@ path planning and motion
 - **class function description**: return a class representing profile which is used in Trajectory
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/humanRobotInteraction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py) (Ex), [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`robotics/quadrupedsFloatingBase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py) (Ex), [`robotics/serialRobotFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py) (Ex), [`robotics/serialRobotInverseKinematics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInverseKinematics.py) (Ex), [`mecanumWheelRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mecanumWheelRollingDiscTest.py) (TM), [`movingGroundRobotTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/movingGroundRobotTest.py) (TM), [`robotFrictionEndStopsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotFrictionEndStopsTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/humanRobotInteraction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py) (Ex), [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`robotics/quadrupedsFloatingBase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py) (Ex), [`robotics/serialRobotFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py) (Ex), [`robotics/serialRobotInverseKinematics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInverseKinematics.py) (Ex), [`mecanumWheelRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/mecanumWheelRollingDiscTest.py) (TM), [`movingGroundRobotTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/movingGroundRobotTest.py) (TM), [`robotFrictionEndStopsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotFrictionEndStopsTest.py) (TM), ...
 
 
 (sec-module-robotics.motion-class-profilelinearaccelerationslist)=
@@ -118,7 +118,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/RO
 - **class function description**: the profile in Trajectory
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/staubliTX2trajectories.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2trajectories.py) (Ex), [`robotInverseDynamicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotInverseDynamicsTest.py) (TM), [`robotTrajectoryProfilesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotTrajectoryProfilesTest.py) (TM), [`trajectoryBlendingCartesianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/trajectoryBlendingCartesianTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/staubliTX2trajectories.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2trajectories.py) (Ex), [`robotInverseDynamicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotInverseDynamicsTest.py) (TM), [`robotTrajectoryProfilesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotTrajectoryProfilesTest.py) (TM), [`trajectoryBlendingCartesianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/trajectoryBlendingCartesianTest.py) (TM)
 
 
 (sec-module-robotics.motion-class-profilecartesianlinear(-profilecartesian))=
@@ -133,7 +133,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/st
   - `timeLaw`: 'polynomial5' (default) or 'constantAcceleration', the path parameter in time
   - `keepConfiguration`: True: the solutions in the arm configuration of the start (KinematicChain.ArmConfiguration), as a robot controller keeps it on a Cartesian path; a path on which it cannot be kept without a jump of the joint coordinates, through or close to a singular configuration, raises a ValueError; False: the solution nearest to the last one, which may change the configuration (#3272)
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/robotsDrawing.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/robotsDrawing.py) (Ex), [`robotics/staubliTX2blending.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2blending.py) (Ex), [`robotics/staubliTX2trajectories.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2trajectories.py) (Ex), [`robotCartesianPathsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCartesianPathsTest.py) (TM), [`robotTrajectoryProfilesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotTrajectoryProfilesTest.py) (TM), [`trajectoryBlendingCartesianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/trajectoryBlendingCartesianTest.py) (TM), [`trajectoryBlendingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/trajectoryBlendingTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/robotsDrawing.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/robotsDrawing.py) (Ex), [`robotics/staubliTX2blending.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2blending.py) (Ex), [`robotics/staubliTX2trajectories.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2trajectories.py) (Ex), [`robotCartesianPathsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotCartesianPathsTest.py) (TM), [`robotTrajectoryProfilesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotTrajectoryProfilesTest.py) (TM), [`trajectoryBlendingCartesianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/trajectoryBlendingCartesianTest.py) (TM), [`trajectoryBlendingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/trajectoryBlendingTest.py) (TM)
 
 
 (sec-module-robotics.motion-class-profilecartesiancircular(-profilecartesian))=
@@ -149,7 +149,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/robot
   - `timeLaw`: 'polynomial5' (default) or 'constantAcceleration', the path parameter in time
   - `keepConfiguration`: True: the arm configuration of the start is kept, see ProfileCartesianLinear
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/robotsDrawing.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/robotsDrawing.py) (Ex), [`robotCartesianPathsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCartesianPathsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/robotsDrawing.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/robotsDrawing.py) (Ex), [`robotCartesianPathsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotCartesianPathsTest.py) (TM)
 
 
 (sec-module-robotics.motion-class-profilecartesianscrew(-profilecartesian))=
@@ -167,7 +167,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/robot
   - `timeLaw`: 'polynomial5' (default) or 'constantAcceleration', the path parameter in time
   - `keepConfiguration`: True: the arm configuration of the start is kept, see ProfileCartesianLinear
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCartesianPathsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCartesianPathsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCartesianPathsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotCartesianPathsTest.py) (TM)
 
 
 (sec-module-robotics.motion-class-profilecartesianspline(-profilecartesian))=
@@ -182,7 +182,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCartes
   - `timeLaw`: 'polynomial5' (default) or 'constantAcceleration', the path parameter in time
   - `keepConfiguration`: True: the arm configuration of the start is kept, see ProfileCartesianLinear
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCartesianPathsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCartesianPathsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCartesianPathsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotCartesianPathsTest.py) (TM)
 
 
 (sec-module-robotics.motion-class-profilejointpath)=
@@ -213,7 +213,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCartes
 - **class function description**: the profile in Trajectory
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotPathPlanningTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotPathPlanningTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotPathPlanningTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotPathPlanningTest.py) (TM)
 
 
 (sec-module-robotics.motion-class-trajectory)=
@@ -381,4 +381,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotPathPl
 - **class function description**: representation of Trajectory is given a list of profiles, allowing easy inspection of data
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/robotsDrawing.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/robotsDrawing.py) (Ex), [`robotics/humanRobotInteraction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py) (Ex), [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`robotics/quadrupedsFloatingBase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py) (Ex), [`robotics/ROS2CommandRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROS2CommandRobot.py) (Ex), [`mecanumWheelRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mecanumWheelRollingDiscTest.py) (TM), [`movingGroundRobotTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/movingGroundRobotTest.py) (TM), [`robotCartesianPathsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCartesianPathsTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/robotsDrawing.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/robotsDrawing.py) (Ex), [`robotics/humanRobotInteraction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/humanRobotInteraction.py) (Ex), [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`robotics/quadrupedsFloatingBase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py) (Ex), [`robotics/ROS2CommandRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROS2CommandRobot.py) (Ex), [`mecanumWheelRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/mecanumWheelRollingDiscTest.py) (TM), [`movingGroundRobotTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/movingGroundRobotTest.py) (TM), [`robotCartesianPathsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotCartesianPathsTest.py) (TM), ...

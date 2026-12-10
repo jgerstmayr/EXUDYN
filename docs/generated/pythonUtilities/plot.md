@@ -69,7 +69,7 @@ Plot utility functions based on matplotlib, including plotting of sensors and FF
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/serialRobotFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py) (Ex), [`coordinateVectorConstraintGenericODE2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateVectorConstraintGenericODE2.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/serialRobotFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotFlexible.py) (Ex), [`coordinateVectorConstraintGenericODE2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/coordinateVectorConstraintGenericODE2.py) (TM)
 
 
 (sec-plot-plotsensor)=
@@ -192,7 +192,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`nMassOscill
 - **output**: the matplotlib.pyplot module (plt)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfRotorCampbellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrfRotorCampbellTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfRotorCampbellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/ffrfRotorCampbellTest.py) (TM)
 
 
 (sec-plot-plotfrequencyresponse)=
@@ -215,7 +215,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfRotorCa
 - **output**: the matplotlib.pyplot module (plt)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearStateSpaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/linearStateSpaceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearStateSpaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/linearStateSpaceTest.py) (TM)
 
 
 (sec-plot-filestripspaces)=

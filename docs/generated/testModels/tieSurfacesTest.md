@@ -2,7 +2,7 @@
 (testmodels-tiesurfacestest)=
 # tieSurfacesTest.py
 
-You can view and download this file on Github: [tieSurfacesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/tieSurfacesTest.py)
+You can view and download this file on Github: [tieSurfacesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/tieSurfacesTest.py)
 
 ```{code-block} python
 :linenos:

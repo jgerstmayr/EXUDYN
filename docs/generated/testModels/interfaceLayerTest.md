@@ -2,7 +2,7 @@
 (testmodels-interfacelayertest)=
 # interfaceLayerTest.py
 
-You can view and download this file on Github: [interfaceLayerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/interfaceLayerTest.py)
+You can view and download this file on Github: [interfaceLayerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/interfaceLayerTest.py)
 
 ```{code-block} python
 :linenos:

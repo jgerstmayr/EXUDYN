@@ -2,7 +2,7 @@
 (testmodels-surfaceneighbourstest)=
 # surfaceNeighboursTest.py
 
-You can view and download this file on Github: [surfaceNeighboursTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/surfaceNeighboursTest.py)
+You can view and download this file on Github: [surfaceNeighboursTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/surfaceNeighboursTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-carrollingdisctest)=
 # carRollingDiscTest.py
 
-You can view and download this file on Github: [carRollingDiscTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/carRollingDiscTest.py)
+You can view and download this file on Github: [carRollingDiscTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/carRollingDiscTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-ancfthinplaterevisiontest)=
 # ANCFThinPlateRevisionTest.py
 
-You can view and download this file on Github: [ANCFThinPlateRevisionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFThinPlateRevisionTest.py)
+You can view and download this file on Github: [ANCFThinPlateRevisionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFThinPlateRevisionTest.py)
 
 ```{code-block} python
 :linenos:

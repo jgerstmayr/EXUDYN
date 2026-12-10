@@ -2,7 +2,7 @@
 (testmodels-symbolicsystemdatatest)=
 # symbolicSystemDataTest.py
 
-You can view and download this file on Github: [symbolicSystemDataTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicSystemDataTest.py)
+You can view and download this file on Github: [symbolicSystemDataTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicSystemDataTest.py)
 
 ```{code-block} python
 :linenos:

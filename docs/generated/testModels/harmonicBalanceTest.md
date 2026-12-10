@@ -2,7 +2,7 @@
 (testmodels-harmonicbalancetest)=
 # harmonicBalanceTest.py
 
-You can view and download this file on Github: [harmonicBalanceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/harmonicBalanceTest.py)
+You can view and download this file on Github: [harmonicBalanceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/harmonicBalanceTest.py)
 
 ```{code-block} python
 :linenos:

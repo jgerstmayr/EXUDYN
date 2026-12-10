@@ -2,7 +2,7 @@
 (testmodels-comparefullmodifiednewton)=
 # compareFullModifiedNewton.py
 
-You can view and download this file on Github: [compareFullModifiedNewton.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/compareFullModifiedNewton.py)
+You can view and download this file on Github: [compareFullModifiedNewton.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/compareFullModifiedNewton.py)
 
 ```{code-block} python
 :linenos:

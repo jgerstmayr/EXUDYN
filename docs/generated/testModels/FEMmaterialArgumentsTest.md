@@ -2,7 +2,7 @@
 (testmodels-femmaterialargumentstest)=
 # FEMmaterialArgumentsTest.py
 
-You can view and download this file on Github: [FEMmaterialArgumentsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/FEMmaterialArgumentsTest.py)
+You can view and download this file on Github: [FEMmaterialArgumentsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/FEMmaterialArgumentsTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-pardisosolvertest)=
 # pardisoSolverTest.py
 
-You can view and download this file on Github: [pardisoSolverTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/pardisoSolverTest.py)
+You can view and download this file on Github: [pardisoSolverTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/pardisoSolverTest.py)
 
 ```{code-block} python
 :linenos:

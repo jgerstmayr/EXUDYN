@@ -2,7 +2,7 @@
 (testmodels-energiestest)=
 # energiesTest.py
 
-You can view and download this file on Github: [energiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/energiesTest.py)
+You can view and download this file on Github: [energiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/energiesTest.py)
 
 ```{code-block} python
 :linenos:

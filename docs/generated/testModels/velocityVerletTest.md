@@ -2,7 +2,7 @@
 (testmodels-velocityverlettest)=
 # velocityVerletTest.py
 
-You can view and download this file on Github: [velocityVerletTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/velocityVerletTest.py)
+You can view and download this file on Github: [velocityVerletTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/velocityVerletTest.py)
 
 ```{code-block} python
 :linenos:

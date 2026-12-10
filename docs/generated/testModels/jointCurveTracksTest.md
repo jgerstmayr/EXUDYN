@@ -2,7 +2,7 @@
 (testmodels-jointcurvetrackstest)=
 # jointCurveTracksTest.py
 
-You can view and download this file on Github: [jointCurveTracksTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/jointCurveTracksTest.py)
+You can view and download this file on Github: [jointCurveTracksTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/jointCurveTracksTest.py)
 
 ```{code-block} python
 :linenos:

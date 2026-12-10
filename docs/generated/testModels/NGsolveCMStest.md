@@ -2,7 +2,7 @@
 (testmodels-ngsolvecmstest)=
 # NGsolveCMStest.py
 
-You can view and download this file on Github: [NGsolveCMStest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/NGsolveCMStest.py)
+You can view and download this file on Github: [NGsolveCMStest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/NGsolveCMStest.py)
 
 ```{code-block} python
 :linenos:
@@ -42,7 +42,7 @@ mbs = SC.AddSystem()
 #mesh - changing its own reference value. The .npz was CONVERTED from that .pkl, so the mesh and
 #the reference value are unchanged. (The PKL/HDF5 round trip further below still tests those
 #formats; it writes into the output directory, not here.)
-fileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'netgenTestMesh')
+fileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'netgenTestMesh')
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #netgen/meshing part:

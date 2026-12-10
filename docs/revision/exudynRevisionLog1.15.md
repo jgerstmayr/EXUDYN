@@ -5211,6 +5211,49 @@ so a Hex20 mesh fell back to two flat corner triangles per quadrilateral, all ed
   femMeshDrawingTest.py checks Hex8 and Tet10 blocks of two materials as reduced, linear and solid bodies, and a wrong
   size refused (result unchanged). Suite: 568 and 133 pass; pytest, docs, checkAll (the known solver.py order) pass.
 
+### RG15.7.27.1 — GetSurfaceFaceColors for faces between the domains of an NGsolve mesh (2026-12-10, #4030)
+
+- The examples set of RG2.16 failed in NGsolveFFRF.py with a KeyError of GetSurfaceFaceColors (since #4027, not
+  run by the suite): the surface of the glued OCC geometry has the faces between its two domains, which are no
+  boundary faces of the elements. Such a face now takes the color of an element that has all its corners (the
+  lowest number); NGsolveFFRF.py gives 1246 and 8845 faces in the two colors. femMeshDrawingTest.py appends a face
+  between its two sets to the surface of the TET10 block (result unchanged, 1171).
+
+### RG2.16 — TestModels in 15 subfolders by the feature under test (2026-12-10, #4019, #4023, #4024)
+
+- The 577 test models moved by `git mv` into rigidBodies 43, connectors 31, contact 77, beams 29, ancf 27, solids 28,
+  fem 35, ffrf 29, robotics 37, symbolic 63, userFunctions 30, solvers 53, analysis 21, graphics 23, system 51, by the
+  assignment of the survey (tmp/RG2.16/assign.py, the two newest FEM tests into fem); `modelLibrary.py` and
+  `testData/` stay in the root, `slidercrankRefSolM0.1_tol1e-6.txt` went into testData/.
+- The runners: `testRunnerTools.ModelPaths` maps the bare name to its path by os.walk and raises for a name in two
+  folders; the keys of runTestSuiteRefSol.py, the logs, the output folders solution/<name> and the pytest ids stay
+  bare names. runTestSuite.py and the parallel path run the model by its path, with the working directory
+  python/TestModels as before; `CheckTestCoverage` counts the models of the subfolders (578: 569 referenced, 9 not run).
+- The models: 33 paths from `__file__` one level up ('..', 'testData'), and the four that read from the working
+  directory (sliderCrankFloatingTest, heavyTop, explicitLieGroupIntegratorPythonTest, sliderCrank3Dtest; the
+  verification data in docs/verification) from their file, so that each model runs from any directory.
+- The generators: the item pages search the subfolders, sorted by name as before, links to the folder path; the
+  index of the test models has a section per folder (`testModelFolders` in examplesDocsEmitter.py, the one list of
+  the folders); the pages stay flat, with their labels. The rules for a new model (the tie-break order, unique
+  names, data from `__file__`) in WORKFLOW.md §5. The paths 'TestModels/x.py' in definitions, manual, dev
+  documentation and code by a script (tmp/RG2.16/links.py).
+- #4023: the Details of bricardMechanism, relativeRotationTranslationMechanism, rigidBodySpringDamperIntrinsic,
+  contactSphereSphereTest, loadUserFunctionTest and PARTS_ATEs_moving say what each model tests.
+- #4024: doublePendulum2DControl.py and objectFFRFreducedOrderShowModes.py into Examples/, interfaceTest.py into
+  PerformanceModels/ (deliberately not run there, the times printed). doublePendulum2DControl.py had rotted: its user
+  functions indexed the float of `GetMarkerOutput` (#3794) and asked a coordinate marker for CoordinatesTotal; fixed,
+  it runs headless.
+- Suite (parallel) 569 and 133 pass; pytest, docs, checkAll (the known solver.py order) pass; the examples set
+  found #4030 (RG15.7.27.1) and passes after it.
+
+<a id="rg2-closed-2"></a>
+### RG2 closed again — the cleanup review of RG2.16 (2026-12-10)
+
+- What RG2.16 left behind, read once more: `sys.path.append('../TestModels')` "for modelUnitTest" in two test models
+  and five examples, dead since modelUnitTest is gone and wrong for a model in a subfolder: removed. The reason of
+  objectFFRFreducedOrderStressModesTest in DeliberatelyNotRun named a path bug that the paths from `__file__` had
+  removed: now only the optional pyansys. Nothing else; the group is closed again.
+
 ### RG16.16.5 — Geometric stiffening matrices: GetInertiaLoadVectors and ComputeGeometricStiffeningMatrices (2026-12-10, #4029)
 
 - New module `exudyn.FEM.stiffening` (mixin of FEMmodel): `GetInertiaLoadVectors` (mass matrix times the unit body

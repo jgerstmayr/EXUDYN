@@ -2,7 +2,7 @@
 (testmodels-ancfthinplatefallingtaperedplatetest)=
 # ANCFThinPlateFallingTaperedPlateTest.py
 
-You can view and download this file on Github: [ANCFThinPlateFallingTaperedPlateTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFThinPlateFallingTaperedPlateTest.py)
+You can view and download this file on Github: [ANCFThinPlateFallingTaperedPlateTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFThinPlateFallingTaperedPlateTest.py)
 
 ```{code-block} python
 :linenos:

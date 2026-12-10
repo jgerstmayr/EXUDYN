@@ -2,7 +2,7 @@
 (testmodels-ancfbeamjacobiantest)=
 # ANCFBeamJacobianTest.py
 
-You can view and download this file on Github: [ANCFBeamJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFBeamJacobianTest.py)
+You can view and download this file on Github: [ANCFBeamJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFBeamJacobianTest.py)
 
 ```{code-block} python
 :linenos:

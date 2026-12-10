@@ -2,7 +2,7 @@
 (testmodels-objectffrfreducedorderaccelerations)=
 # objectFFRFreducedOrderAccelerations.py
 
-You can view and download this file on Github: [objectFFRFreducedOrderAccelerations.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/objectFFRFreducedOrderAccelerations.py)
+You can view and download this file on Github: [objectFFRFreducedOrderAccelerations.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/objectFFRFreducedOrderAccelerations.py)
 
 ```{code-block} python
 :linenos:
@@ -40,7 +40,7 @@ testIsActive = True #without test
 #Use FEMmodel to import FEM model and create FFRFreducedOrder object
 fem = FEMmodel()
 #inputFileName = 'C:/DATA/cpp/EXUDYN_git/main/pythonDev/TestModels/testData/rotorDiscTest' #runTestSuite.py is at another directory
-inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'rotorDiscTest')
+inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'rotorDiscTest')
 #if not testIsActive:
 #    inputFileName = 'testData/rotorDiscTest'        #if executed in current directory
 

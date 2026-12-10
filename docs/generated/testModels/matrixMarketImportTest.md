@@ -2,7 +2,7 @@
 (testmodels-matrixmarketimporttest)=
 # matrixMarketImportTest.py
 
-You can view and download this file on Github: [matrixMarketImportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/matrixMarketImportTest.py)
+You can view and download this file on Github: [matrixMarketImportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/matrixMarketImportTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-coordinatespringdamperextpostnewtonuserfunctiontest)=
 # coordinateSpringDamperExtPostNewtonUserFunctionTest.py
 
-You can view and download this file on Github: [coordinateSpringDamperExtPostNewtonUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/coordinateSpringDamperExtPostNewtonUserFunctionTest.py)
+You can view and download this file on Github: [coordinateSpringDamperExtPostNewtonUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/coordinateSpringDamperExtPostNewtonUserFunctionTest.py)
 
 ```{code-block} python
 :linenos:

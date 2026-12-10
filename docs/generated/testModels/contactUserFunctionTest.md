@@ -2,7 +2,7 @@
 (testmodels-contactuserfunctiontest)=
 # contactUserFunctionTest.py
 
-You can view and download this file on Github: [contactUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactUserFunctionTest.py)
+You can view and download this file on Github: [contactUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactUserFunctionTest.py)
 
 ```{code-block} python
 :linenos:

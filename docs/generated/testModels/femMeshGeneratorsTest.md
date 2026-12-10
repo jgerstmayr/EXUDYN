@@ -2,7 +2,7 @@
 (testmodels-femmeshgeneratorstest)=
 # femMeshGeneratorsTest.py
 
-You can view and download this file on Github: [femMeshGeneratorsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/femMeshGeneratorsTest.py)
+You can view and download this file on Github: [femMeshGeneratorsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/femMeshGeneratorsTest.py)
 
 ```{code-block} python
 :linenos:

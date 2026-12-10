@@ -2,7 +2,7 @@
 (testmodels-solidviscoelasticmaxwelltest)=
 # solidViscoelasticMaxwellTest.py
 
-You can view and download this file on Github: [solidViscoelasticMaxwellTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidViscoelasticMaxwellTest.py)
+You can view and download this file on Github: [solidViscoelasticMaxwellTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidViscoelasticMaxwellTest.py)
 
 ```{code-block} python
 :linenos:

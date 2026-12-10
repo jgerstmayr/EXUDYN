@@ -2,7 +2,7 @@
 (testmodels-slidingjointreactiontest)=
 # slidingJointReactionTest.py
 
-You can view and download this file on Github: [slidingJointReactionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/slidingJointReactionTest.py)
+You can view and download this file on Github: [slidingJointReactionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/slidingJointReactionTest.py)
 
 ```{code-block} python
 :linenos:

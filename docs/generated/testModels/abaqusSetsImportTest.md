@@ -2,7 +2,7 @@
 (testmodels-abaqussetsimporttest)=
 # abaqusSetsImportTest.py
 
-You can view and download this file on Github: [abaqusSetsImportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/abaqusSetsImportTest.py)
+You can view and download this file on Github: [abaqusSetsImportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/abaqusSetsImportTest.py)
 
 ```{code-block} python
 :linenos:
@@ -43,7 +43,7 @@ def Check(condition, message):
         exu.Print('abaqusSetsImportTest: FAILED: ' + message)
         failed += 1
 
-fileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'abaqus', 'blockSetsC3D4.inp')
+fileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'abaqus', 'blockSetsC3D4.inp')
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(1) the imported block against the block mesh: the nodes in reverse order

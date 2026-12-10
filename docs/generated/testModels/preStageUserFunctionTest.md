@@ -2,7 +2,7 @@
 (testmodels-prestageuserfunctiontest)=
 # preStageUserFunctionTest.py
 
-You can view and download this file on Github: [preStageUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/preStageUserFunctionTest.py)
+You can view and download this file on Github: [preStageUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/preStageUserFunctionTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-symbolicuserconnectorstest)=
 # symbolicUserConnectorsTest.py
 
-You can view and download this file on Github: [symbolicUserConnectorsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicUserConnectorsTest.py)
+You can view and download this file on Github: [symbolicUserConnectorsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicUserConnectorsTest.py)
 
 ```{code-block} python
 :linenos:

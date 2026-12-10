@@ -2,7 +2,7 @@
 (testmodels-ancfcable2dbendingtest)=
 # ANCFCable2DBendingTest.py
 
-You can view and download this file on Github: [ANCFCable2DBendingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFCable2DBendingTest.py)
+You can view and download this file on Github: [ANCFCable2DBendingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFCable2DBendingTest.py)
 
 ```{code-block} python
 :linenos:

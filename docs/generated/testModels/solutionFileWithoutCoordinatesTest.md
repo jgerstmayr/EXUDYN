@@ -2,7 +2,7 @@
 (testmodels-solutionfilewithoutcoordinatestest)=
 # solutionFileWithoutCoordinatesTest.py
 
-You can view and download this file on Github: [solutionFileWithoutCoordinatesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solutionFileWithoutCoordinatesTest.py)
+You can view and download this file on Github: [solutionFileWithoutCoordinatesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/solutionFileWithoutCoordinatesTest.py)
 
 ```{code-block} python
 :linenos:

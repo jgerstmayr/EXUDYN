@@ -2,7 +2,7 @@
 (testmodels-ctrlcstoptest)=
 # ctrlCStopTest.py
 
-You can view and download this file on Github: [ctrlCStopTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ctrlCStopTest.py)
+You can view and download this file on Github: [ctrlCStopTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/ctrlCStopTest.py)
 
 ```{code-block} python
 :linenos:

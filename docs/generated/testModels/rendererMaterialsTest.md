@@ -2,7 +2,7 @@
 (testmodels-renderermaterialstest)=
 # rendererMaterialsTest.py
 
-You can view and download this file on Github: [rendererMaterialsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rendererMaterialsTest.py)
+You can view and download this file on Github: [rendererMaterialsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/rendererMaterialsTest.py)
 
 ```{code-block} python
 :linenos:

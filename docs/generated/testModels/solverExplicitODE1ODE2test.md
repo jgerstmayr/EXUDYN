@@ -2,7 +2,7 @@
 (testmodels-solverexplicitode1ode2test)=
 # solverExplicitODE1ODE2test.py
 
-You can view and download this file on Github: [solverExplicitODE1ODE2test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solverExplicitODE1ODE2test.py)
+You can view and download this file on Github: [solverExplicitODE1ODE2test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/solverExplicitODE1ODE2test.py)
 
 ```{code-block} python
 :linenos:

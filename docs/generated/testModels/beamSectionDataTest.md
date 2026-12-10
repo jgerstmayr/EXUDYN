@@ -2,7 +2,7 @@
 (testmodels-beamsectiondatatest)=
 # beamSectionDataTest.py
 
-You can view and download this file on Github: [beamSectionDataTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beamSectionDataTest.py)
+You can view and download this file on Github: [beamSectionDataTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/beamSectionDataTest.py)
 
 ```{code-block} python
 :linenos:

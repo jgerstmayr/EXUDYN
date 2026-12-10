@@ -2,7 +2,7 @@
 (testmodels-usertypestest)=
 # userTypesTest.py
 
-You can view and download this file on Github: [userTypesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userTypesTest.py)
+You can view and download this file on Github: [userTypesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userTypesTest.py)
 
 ```{code-block} python
 :linenos:

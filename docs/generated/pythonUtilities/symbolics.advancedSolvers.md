@@ -27,7 +27,7 @@ SimulationSettings of Exudyn and write their output as the solvers of exudyn.sym
 - **output**: dict with 'time' (n_out), 'q', 'q_t', 'q_tt' (n_out x nODE2), with ODE1 coordinates 'y', 'y_t', with algebraic equations 'z', at the times of solution.file.writePeriod and the end, and the statistics 'steps', 'newtonIterations', 'jacobianEvaluations', 'discontinuousIterations', 'rejectedSteps' (by Newton or the post-Newton step) and 'rejectedStepsError' (by the error estimate)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicImplicitRungeKuttaTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicImplicitRungeKuttaTest.py) (TM), [`symbolicTrapezoidalGGLStepSizeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicTrapezoidalGGLStepSizeTest.py) (TM), [`symbolicTrapezoidalGGLTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicTrapezoidalGGLTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicImplicitRungeKuttaTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicImplicitRungeKuttaTest.py) (TM), [`symbolicTrapezoidalGGLStepSizeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicTrapezoidalGGLStepSizeTest.py) (TM), [`symbolicTrapezoidalGGLTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicTrapezoidalGGLTest.py) (TM)
 
 
 (sec-advancedsolvers-solveimplicitrungekutta)=
@@ -44,4 +44,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicImp
 - **output**: dict with 'time' (n_out), 'q', 'q_t', 'q_tt' (n_out x nODE2), with ODE1 coordinates 'y', 'y_t', with algebraic equations 'z', at the times of solution.file.writePeriod and the end, and the statistics 'steps', 'newtonIterations', 'jacobianEvaluations', 'discontinuousIterations', 'rejectedSteps' (by Newton or the post-Newton step) and 'rejectedStepsError'
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicImplicitRungeKuttaTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicImplicitRungeKuttaTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicImplicitRungeKuttaTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicImplicitRungeKuttaTest.py) (TM)

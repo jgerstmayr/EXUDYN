@@ -2,7 +2,7 @@
 (testmodels-symbolicsystemgenericdaetest)=
 # symbolicSystemGenericDAETest.py
 
-You can view and download this file on Github: [symbolicSystemGenericDAETest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicSystemGenericDAETest.py)
+You can view and download this file on Github: [symbolicSystemGenericDAETest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicSystemGenericDAETest.py)
 
 ```{code-block} python
 :linenos:

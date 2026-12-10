@@ -27,7 +27,7 @@ For advanced demos, see python/Examples and python/TestModels
 - **function description**: very simple demo to show that exudyn is correctly installed; does not require graphics; similar to Examples/myFirstExample.py
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`xExudynConfigSpecial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/xExudynConfigSpecial.py) (Ex), [`allExudynModulesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/allExudynModulesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`xExudynConfigSpecial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/xExudynConfigSpecial.py) (Ex), [`allExudynModulesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/allExudynModulesTest.py) (TM)
 
 
 (sec-demos-demo2)=
@@ -38,4 +38,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`xExudynConf
 - **function description**: advanced demo, showing that graphics is available; similar to Examples/rigid3Dexample.py
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`allExudynModulesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/allExudynModulesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`allExudynModulesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/allExudynModulesTest.py) (TM)

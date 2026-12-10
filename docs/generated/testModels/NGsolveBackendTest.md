@@ -2,7 +2,7 @@
 (testmodels-ngsolvebackendtest)=
 # NGsolveBackendTest.py
 
-You can view and download this file on Github: [NGsolveBackendTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/NGsolveBackendTest.py)
+You can view and download this file on Github: [NGsolveBackendTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/NGsolveBackendTest.py)
 
 ```{code-block} python
 :linenos:

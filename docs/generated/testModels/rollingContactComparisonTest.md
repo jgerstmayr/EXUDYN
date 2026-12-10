@@ -2,7 +2,7 @@
 (testmodels-rollingcontactcomparisontest)=
 # rollingContactComparisonTest.py
 
-You can view and download this file on Github: [rollingContactComparisonTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rollingContactComparisonTest.py)
+You can view and download this file on Github: [rollingContactComparisonTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/rollingContactComparisonTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-curvebuilderbeamstest)=
 # curveBuilderBeamsTest.py
 
-You can view and download this file on Github: [curveBuilderBeamsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/curveBuilderBeamsTest.py)
+You can view and download this file on Github: [curveBuilderBeamsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/curveBuilderBeamsTest.py)
 
 ```{code-block} python
 :linenos:

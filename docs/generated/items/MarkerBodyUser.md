@@ -163,4 +163,4 @@ exu.sys['testResult'] = mbs.GetMarkerOutput(mMid, exu.OutputVariableType.Positio
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`userMarkerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userMarkerTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`userMarkerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userMarkerTest.py) (TM)

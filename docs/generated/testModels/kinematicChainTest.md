@@ -2,7 +2,7 @@
 (testmodels-kinematicchaintest)=
 # kinematicChainTest.py
 
-You can view and download this file on Github: [kinematicChainTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/kinematicChainTest.py)
+You can view and download this file on Github: [kinematicChainTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/kinematicChainTest.py)
 
 ```{code-block} python
 :linenos:

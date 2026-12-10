@@ -2,7 +2,7 @@
 # This is an EXUDYN example
 #
 # Details:  Benchmark of the raytracer and its shadows, run by hand (not part of the performance tests, whose
-#           results must agree on every platform): the scene of TestModels/raytracerNOGLFWtest.py at 1200 x 1000,
+#           results must agree on every platform): the scene of TestModels/graphics/raytracerNOGLFWtest.py at 1200 x 1000,
 #           the ten bodies on their circle, an oblique light with a radius, a chrome floor with reflections.
 #           Each configuration (no shadow, hard shadow, soft shadows per pixel and at reduced resolution, a light
 #           without radius) is rendered several times; the best time and an MD5 of the image (the upper 90 %, without the version text) are printed, so

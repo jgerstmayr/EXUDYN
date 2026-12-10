@@ -2,7 +2,7 @@
 (testmodels-femembeddedpointtest)=
 # femEmbeddedPointTest.py
 
-You can view and download this file on Github: [femEmbeddedPointTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/femEmbeddedPointTest.py)
+You can view and download this file on Github: [femEmbeddedPointTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/femEmbeddedPointTest.py)
 
 ```{code-block} python
 :linenos:

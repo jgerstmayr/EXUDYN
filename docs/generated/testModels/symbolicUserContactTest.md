@@ -2,7 +2,7 @@
 (testmodels-symbolicusercontacttest)=
 # symbolicUserContactTest.py
 
-You can view and download this file on Github: [symbolicUserContactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicUserContactTest.py)
+You can view and download this file on Github: [symbolicUserContactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicUserContactTest.py)
 
 ```{code-block} python
 :linenos:

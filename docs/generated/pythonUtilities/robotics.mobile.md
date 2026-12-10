@@ -25,7 +25,7 @@ specific friction angle of rolling disc is used to model rolls of mecanum wheels
 - **notes**: for coordinate system, see Python function definition
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsMobileKinematicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsMobileKinematicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsMobileKinematicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsMobileKinematicsTest.py) (TM)
 
 
 (sec-mobile-generatrix2polynomial)=
@@ -40,7 +40,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsMob
 - **notes**: create and fit a polynomial of an order high enough to approximate the given GeneratrixFunction with a given tolerance. The error is measured as the Chebyshev distance.
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`libraryErrorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/libraryErrorsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`libraryErrorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/libraryErrorsTest.py) (TM)
 
 
 (sec-mobile-generatrixroll)=
@@ -93,7 +93,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`libraryErro
 - **function description**: the wheel velocities of a mecanum platform for the velocities [xVel, yVel, angVel]; use MobileKinematics
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`laserScannerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/laserScannerTest.py) (TM), [`mecanumWheelRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/mecanumWheelRollingDiscTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`laserScannerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/laserScannerTest.py) (TM), [`mecanumWheelRollingDiscTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/mecanumWheelRollingDiscTest.py) (TM)
 
 
 (sec-mobile-mecanumwheelvelocity2xyphi)=
@@ -157,4 +157,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mo
 - **author**: Peter Manzl
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mobileRobotsNavigation.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileRobotsNavigation.py) (Ex), [`roboticsMobileKinematicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsMobileKinematicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/mobileRobotsNavigation.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileRobotsNavigation.py) (Ex), [`roboticsMobileKinematicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsMobileKinematicsTest.py) (TM)

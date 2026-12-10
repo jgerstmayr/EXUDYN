@@ -2,7 +2,7 @@
 (testmodels-robotcartesianpathstest)=
 # robotCartesianPathsTest.py
 
-You can view and download this file on Github: [robotCartesianPathsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotCartesianPathsTest.py)
+You can view and download this file on Github: [robotCartesianPathsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/robotCartesianPathsTest.py)
 
 ```{code-block} python
 :linenos:

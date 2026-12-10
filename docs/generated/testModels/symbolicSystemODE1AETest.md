@@ -2,7 +2,7 @@
 (testmodels-symbolicsystemode1aetest)=
 # symbolicSystemODE1AETest.py
 
-You can view and download this file on Github: [symbolicSystemODE1AETest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicSystemODE1AETest.py)
+You can view and download this file on Github: [symbolicSystemODE1AETest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicSystemODE1AETest.py)
 
 ```{code-block} python
 :linenos:

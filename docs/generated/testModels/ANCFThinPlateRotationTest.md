@@ -2,7 +2,7 @@
 (testmodels-ancfthinplaterotationtest)=
 # ANCFThinPlateRotationTest.py
 
-You can view and download this file on Github: [ANCFThinPlateRotationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFThinPlateRotationTest.py)
+You can view and download this file on Github: [ANCFThinPlateRotationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFThinPlateRotationTest.py)
 
 ```{code-block} python
 :linenos:

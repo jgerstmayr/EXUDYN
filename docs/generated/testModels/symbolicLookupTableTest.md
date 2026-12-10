@@ -2,7 +2,7 @@
 (testmodels-symboliclookuptabletest)=
 # symbolicLookupTableTest.py
 
-You can view and download this file on Github: [symbolicLookupTableTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicLookupTableTest.py)
+You can view and download this file on Github: [symbolicLookupTableTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicLookupTableTest.py)
 
 ```{code-block} python
 :linenos:

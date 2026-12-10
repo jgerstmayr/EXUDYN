@@ -15,7 +15,7 @@ index resorting, and the methods of FEMmodel (the mixin _NGsolveMixin).
 **class description**: DEPRECATED: the linear elastic material of the stress modes; use a MaterialSolidBasic item (or its dict) of the same youngsModulus, poissonsRatio and density, which every function of FEMmodel takes, for the regions of an NGsolve mesh a dict {name: material}, or no material, the materials stored by ImportMeshFromNGsolve per region; the arguments are those of 1.13: youngsModulus, poissonsRatio, density = 0, materials = None, fes = None, planeStress = True
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femInterfaceLegacyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femInterfaceLegacyTest.py) (TM), [`FEMmaterialArgumentsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/FEMmaterialArgumentsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femInterfaceLegacyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femInterfaceLegacyTest.py) (TM), [`FEMmaterialArgumentsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/FEMmaterialArgumentsTest.py) (TM)
 
 
 (sec-module-fem.ngsolveinterface-class-femmodel)=

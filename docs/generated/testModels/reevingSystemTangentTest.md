@@ -2,7 +2,7 @@
 (testmodels-reevingsystemtangenttest)=
 # reevingSystemTangentTest.py
 
-You can view and download this file on Github: [reevingSystemTangentTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/reevingSystemTangentTest.py)
+You can view and download this file on Github: [reevingSystemTangentTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/reevingSystemTangentTest.py)
 
 ```{code-block} python
 :linenos:

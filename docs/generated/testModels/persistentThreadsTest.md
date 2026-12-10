@@ -2,7 +2,7 @@
 (testmodels-persistentthreadstest)=
 # persistentThreadsTest.py
 
-You can view and download this file on Github: [persistentThreadsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/persistentThreadsTest.py)
+You can view and download this file on Github: [persistentThreadsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/persistentThreadsTest.py)
 
 ```{code-block} python
 :linenos:

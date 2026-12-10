@@ -2,7 +2,7 @@
 (testmodels-graphicsdatatest)=
 # GraphicsDataTest.py
 
-You can view and download this file on Github: [GraphicsDataTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/GraphicsDataTest.py)
+You can view and download this file on Github: [GraphicsDataTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/GraphicsDataTest.py)
 
 ```{code-block} python
 :linenos:

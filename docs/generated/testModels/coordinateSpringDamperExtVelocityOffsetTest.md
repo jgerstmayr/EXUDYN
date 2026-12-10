@@ -2,7 +2,7 @@
 (testmodels-coordinatespringdamperextvelocityoffsettest)=
 # coordinateSpringDamperExtVelocityOffsetTest.py
 
-You can view and download this file on Github: [coordinateSpringDamperExtVelocityOffsetTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/coordinateSpringDamperExtVelocityOffsetTest.py)
+You can view and download this file on Github: [coordinateSpringDamperExtVelocityOffsetTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/coordinateSpringDamperExtVelocityOffsetTest.py)
 
 ```{code-block} python
 :linenos:

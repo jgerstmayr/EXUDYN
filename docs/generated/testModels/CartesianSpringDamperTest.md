@@ -2,7 +2,7 @@
 (testmodels-cartesianspringdampertest)=
 # CartesianSpringDamperTest.py
 
-You can view and download this file on Github: [CartesianSpringDamperTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/CartesianSpringDamperTest.py)
+You can view and download this file on Github: [CartesianSpringDamperTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/CartesianSpringDamperTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-mass1ddrawingtest)=
 # mass1DDrawingTest.py
 
-You can view and download this file on Github: [mass1DDrawingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/mass1DDrawingTest.py)
+You can view and download this file on Github: [mass1DDrawingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/mass1DDrawingTest.py)
 
 ```{code-block} python
 :linenos:

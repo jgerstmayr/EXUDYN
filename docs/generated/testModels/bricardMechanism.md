@@ -2,7 +2,7 @@
 (testmodels-bricardmechanism)=
 # bricardMechanism.py
 
-You can view and download this file on Github: [bricardMechanism.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/bricardMechanism.py)
+You can view and download this file on Github: [bricardMechanism.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/bricardMechanism.py)
 
 ```{code-block} python
 :linenos:
@@ -10,9 +10,10 @@ You can view and download this file on Github: [bricardMechanism.py](https://git
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  Test models for mainSystemExtensions; tests for functions except PlotSensor or SolutionViewer, 
-#           which are tested already in other functions or cannot be tested with test suite;
-#           all tests are self-contained and are included as examples for docu
+# Details:  The Bricard mechanism, an overconstrained closed loop of six rigid bodies with revolute joints (one of them
+#           a GenericJoint), created by CreateRigidBody, CreateRevoluteJoint and CreateGenericJoint: the redundant
+#           constraints and the degree of freedom of ComputeSystemDegreeOfFreedom, the eigenvalues of the constrained
+#           system, and a dynamic simulation with a singular Jacobian (ignoreSingularJacobian)
 #
 # Author:   Johannes Gerstmayr
 # Date:     2023-05-19

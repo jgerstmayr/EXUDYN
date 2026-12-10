@@ -96,4 +96,4 @@ functions are those of FEMmodel. The file is removed with the class.
 - **class function description**: FEMmodel.ComputeHurtyCraigBamptonModes(boundaryNodesList, nEigenModes, backend='ngsolve') with rigid (RBE2) interfaces, the node lists boundaryNodesList; bfM, bfK and maxEigensolveIterations are not used
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femInterfaceLegacyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femInterfaceLegacyTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femInterfaceLegacyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femInterfaceLegacyTest.py) (TM)

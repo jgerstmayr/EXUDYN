@@ -2,7 +2,7 @@
 (testmodels-fourbarmechanismiftomm)=
 # fourBarMechanismIftomm.py
 
-You can view and download this file on Github: [fourBarMechanismIftomm.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fourBarMechanismIftomm.py)
+You can view and download this file on Github: [fourBarMechanismIftomm.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/fourBarMechanismIftomm.py)
 
 ```{code-block} python
 :linenos:

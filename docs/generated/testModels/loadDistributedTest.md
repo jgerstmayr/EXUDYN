@@ -2,7 +2,7 @@
 (testmodels-loaddistributedtest)=
 # loadDistributedTest.py
 
-You can view and download this file on Github: [loadDistributedTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/loadDistributedTest.py)
+You can view and download this file on Github: [loadDistributedTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/loadDistributedTest.py)
 
 ```{code-block} python
 :linenos:

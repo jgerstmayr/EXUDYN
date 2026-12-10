@@ -2,7 +2,7 @@
 (testmodels-robotfloatingbasetest)=
 # robotFloatingBaseTest.py
 
-You can view and download this file on Github: [robotFloatingBaseTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotFloatingBaseTest.py)
+You can view and download this file on Github: [robotFloatingBaseTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/robotFloatingBaseTest.py)
 
 ```{code-block} python
 :linenos:

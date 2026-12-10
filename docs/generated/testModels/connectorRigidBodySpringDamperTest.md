@@ -2,7 +2,7 @@
 (testmodels-connectorrigidbodyspringdampertest)=
 # connectorRigidBodySpringDamperTest.py
 
-You can view and download this file on Github: [connectorRigidBodySpringDamperTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectorRigidBodySpringDamperTest.py)
+You can view and download this file on Github: [connectorRigidBodySpringDamperTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/connectorRigidBodySpringDamperTest.py)
 
 ```{code-block} python
 :linenos:
@@ -21,8 +21,6 @@ You can view and download this file on Github: [connectorRigidBodySpringDamperTe
 #
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-import sys
-sys.path.append('../TestModels')            #for modelUnitTest as this example may be used also as a unit test
 
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities

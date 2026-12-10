@@ -2,7 +2,7 @@
 (testmodels-explicitstepsizecontroltest)=
 # explicitStepSizeControlTest.py
 
-You can view and download this file on Github: [explicitStepSizeControlTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/explicitStepSizeControlTest.py)
+You can view and download this file on Github: [explicitStepSizeControlTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/explicitStepSizeControlTest.py)
 
 ```{code-block} python
 :linenos:

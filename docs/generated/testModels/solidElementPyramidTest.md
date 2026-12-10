@@ -2,7 +2,7 @@
 (testmodels-solidelementpyramidtest)=
 # solidElementPyramidTest.py
 
-You can view and download this file on Github: [solidElementPyramidTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidElementPyramidTest.py)
+You can view and download this file on Github: [solidElementPyramidTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidElementPyramidTest.py)
 
 ```{code-block} python
 :linenos:

@@ -55,6 +55,7 @@ FurtherExamples/FurtherExamplesIndex
 | {doc}`coordinateSpringDamper.py <coordinateSpringDamper>` | Example with 1D spring-mass-damper system |
 | {doc}`dispyParameterVariationExample.py <dispyParameterVariationExample>` | This example performs a parameter variation of a simple mass-spring-damper system |
 | {doc}`doublePendulum2D.py <doublePendulum2D>` | Simple double pendulum |
+| {doc}`doublePendulum2DControl.py <doublePendulum2DControl>` | Double pendulum with added torques for control |
 | {doc}`finiteSegmentMethod.py <finiteSegmentMethod>` | Example of 2D finite segment method compared with ANCF cable elements |
 | {doc}`flexibleBeamsFalling.py <flexibleBeamsFalling>` | Flexible sticks falling onto two rods and onto each other: three beams of 3-node ObjectANCFBeam elements, dropped from ... |
 | {doc}`flexiblePendulumANCF.py <flexiblePendulumANCF>` | simple flexible pendulum using 2D ANCF elements |
@@ -107,6 +108,7 @@ FurtherExamples/FurtherExamplesIndex
 | {doc}`ObjectFFRFconvergenceTestBeam.py <ObjectFFRFconvergenceTestBeam>` | Test for meshing with NETGEN and import of FEM model |
 | {doc}`ObjectFFRFconvergenceTestHinge.py <ObjectFFRFconvergenceTestHinge>` | Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen |
 | {doc}`objectFFRFreducedOrderNetgen.py <objectFFRFreducedOrderNetgen>` | Test for meshing with NETGEN and import of FEM model |
+| {doc}`objectFFRFreducedOrderShowModes.py <objectFFRFreducedOrderShowModes>` | The eigenmodes of the rotor of testData/rotorDiscTest (mass and stiffness matrices from Abaqus) as an ... |
 | {doc}`openAIgymInterfaceTest.py <openAIgymInterfaceTest>` | This file shows integration with OpenAI gym by testing a double pendulum example |
 | {doc}`openAIgymNLinkAdvanced.py <openAIgymNLinkAdvanced>` | This file shows integration with OpenAI gym by testing a inverted quintuple pendulum example |
 | {doc}`openAIgymNLinkContinuous.py <openAIgymNLinkContinuous>` | This file shows integration with OpenAI gym by testing a inverted quadruple pendulum example |

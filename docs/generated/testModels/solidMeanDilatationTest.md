@@ -2,7 +2,7 @@
 (testmodels-solidmeandilatationtest)=
 # solidMeanDilatationTest.py
 
-You can view and download this file on Github: [solidMeanDilatationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidMeanDilatationTest.py)
+You can view and download this file on Github: [solidMeanDilatationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidMeanDilatationTest.py)
 
 ```{code-block} python
 :linenos:

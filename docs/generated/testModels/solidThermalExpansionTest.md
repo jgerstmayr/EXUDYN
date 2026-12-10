@@ -2,7 +2,7 @@
 (testmodels-solidthermalexpansiontest)=
 # solidThermalExpansionTest.py
 
-You can view and download this file on Github: [solidThermalExpansionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidThermalExpansionTest.py)
+You can view and download this file on Github: [solidThermalExpansionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidThermalExpansionTest.py)
 
 ```{code-block} python
 :linenos:

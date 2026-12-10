@@ -2,7 +2,7 @@
 (testmodels-raytracerduringsolvetest)=
 # raytracerDuringSolveTest.py
 
-You can view and download this file on Github: [raytracerDuringSolveTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/raytracerDuringSolveTest.py)
+You can view and download this file on Github: [raytracerDuringSolveTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/raytracerDuringSolveTest.py)
 
 ```{code-block} python
 :linenos:

@@ -79,7 +79,7 @@ Lie group methods and formulas for Lie group integration.
 - **author**: Stefan Holzinger
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py) (TM), [`LieGroupIntegrationUnitTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/LieGroupIntegrationUnitTests.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/cUtilitiesTest.py) (TM), [`LieGroupIntegrationUnitTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/LieGroupIntegrationUnitTests.py) (TM)
 
 
 (sec-liegroupbasics-exps3)=
@@ -105,7 +105,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 - **notes**: improved accuracy for very small angles as well as angles phi close to pi AS WELL AS at phi=pi
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/cUtilitiesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/cUtilitiesTest.py) (TM)
 
 
 (sec-liegroupbasics-texpso3)=
@@ -155,7 +155,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 - **author**: Stefan Holzinger
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/serialRobotInverseKinematics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInverseKinematics.py) (Ex), [`homogeneousTransformationInterfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/homogeneousTransformationInterfaceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/serialRobotInverseKinematics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInverseKinematics.py) (Ex), [`homogeneousTransformationInterfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/homogeneousTransformationInterfaceTest.py) (TM)
 
 
 (sec-liegroupbasics-texpse3)=
@@ -319,7 +319,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 - **author**: Stefan Holzinger
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`implicitRungeKuttaLieGroupTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/implicitRungeKuttaLieGroupTest.py) (TM), [`LieGroupIntegrationUnitTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/LieGroupIntegrationUnitTests.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`implicitRungeKuttaLieGroupTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/implicitRungeKuttaLieGroupTest.py) (TM), [`LieGroupIntegrationUnitTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/LieGroupIntegrationUnitTests.py) (TM)
 
 
 (sec-liegroupbasics-compositionrulerotxyzanglesrotationvector)=

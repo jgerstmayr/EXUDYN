@@ -2,7 +2,7 @@
 (testmodels-implicitrungekuttaerrorestimatetest)=
 # implicitRungeKuttaErrorEstimateTest.py
 
-You can view and download this file on Github: [implicitRungeKuttaErrorEstimateTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/implicitRungeKuttaErrorEstimateTest.py)
+You can view and download this file on Github: [implicitRungeKuttaErrorEstimateTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/implicitRungeKuttaErrorEstimateTest.py)
 
 ```{code-block} python
 :linenos:
@@ -28,7 +28,7 @@ import exudyn as exu
 import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
 import os, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import modelLibrary
 
 testIsActive = exu.sys.get('testIsActive', False)

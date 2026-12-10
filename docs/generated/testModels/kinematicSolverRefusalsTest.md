@@ -2,7 +2,7 @@
 (testmodels-kinematicsolverrefusalstest)=
 # kinematicSolverRefusalsTest.py
 
-You can view and download this file on Github: [kinematicSolverRefusalsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/kinematicSolverRefusalsTest.py)
+You can view and download this file on Github: [kinematicSolverRefusalsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/kinematicSolverRefusalsTest.py)
 
 ```{code-block} python
 :linenos:

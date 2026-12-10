@@ -86,7 +86,7 @@ tools/exudev/                          the dev driver: build, test, docs, genera
 tools/issueTracker/                    the issue tracker and the source of the version
 python/exudyn/                         the Python library (shipped)
 python/testing/                        runTestSuite.py and the runners; pytest files of what is NOT a user example
-python/TestModels/                     the tests of what a USER does - users search here for examples (WORKFLOW.md §5)
+python/TestModels/                     the tests of what a USER does, in folders by feature - users search here (WORKFLOW.md §5)
 python/{MiniExamples,Examples,PerformanceModels}/   the models of the other suites
 docs/manual/                           the user manual, hand-written
 docs/generated/                        GENERATED documentation

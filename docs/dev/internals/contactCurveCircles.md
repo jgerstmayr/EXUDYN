@@ -251,13 +251,13 @@ velocities.
 
 ## 8. Tests and examples
 
-- `TestModels/contactCurveCirclesModelsTest.py`: the integral model on a line against $mg = k(aR - h^2\ln((R+a)/h))$, $a = \sqrt{R^2 - h^2}$; the point model $h = R - mg/k$ with `Force` and `Torque` on the curve body; a circle across a joint and across the closing joint of a closed curve; two regions in a V-groove of 30 degrees; rolling with friction at $v = 2v_0/3$; a disc in a bowl of quintic segments without friction and damping, energy conserved
-- `TestModels/contactCurveCirclesMarkersTest.py`: circle markers off the reference point of a bar, and on a 2D and a 3D rigid body
-- `TestModels/contactCurveCirclesFrictionTest.py`: a sliding circle decelerated by $\mu g$, turned by the friction torque until it rolls; the outputs per circle
-- `TestModels/contactCurveExample.py`: a pin in a curve of 64 points, a pin in a bucket
+- `TestModels/contact/contactCurveCirclesModelsTest.py`: the integral model on a line against $mg = k(aR - h^2\ln((R+a)/h))$, $a = \sqrt{R^2 - h^2}$; the point model $h = R - mg/k$ with `Force` and `Torque` on the curve body; a circle across a joint and across the closing joint of a closed curve; two regions in a V-groove of 30 degrees; rolling with friction at $v = 2v_0/3$; a disc in a bowl of quintic segments without friction and damping, energy conserved
+- `TestModels/contact/contactCurveCirclesMarkersTest.py`: circle markers off the reference point of a bar, and on a 2D and a 3D rigid body
+- `TestModels/contact/contactCurveCirclesFrictionTest.py`: a sliding circle decelerated by $\mu g$, turned by the friction torque until it rolls; the outputs per circle
+- `TestModels/contact/contactCurveExample.py`: a pin in a curve of 64 points, a pin in a bucket
 - `testing/test_systemJacobians.py`: models `ContactCurveCircles`, `ContactCurveCirclesPoint`: the local Jacobian against the system-wide numerical one, with offset markers, a cubic segment, damping and friction
-- `TestModels/rollerChainDriveTest.py`: the DIN 8196 values of 08B, $z = 17$; a drive of three sprockets with every link one pitch long, the rollers in the seats; a drive of 12 and 18 teeth turning at the ratio $z_1/z_2$
-- `TestModels/rollerChainPolygonEffectTest.py`: the polygon effect: the speed of a strand paid out by a sprocket at constant speed between $\omega r\cos(\pi/z)$ and $\omega r$, against the exact speed from the angle of the sprocket
+- `TestModels/connectors/rollerChainDriveTest.py`: the DIN 8196 values of 08B, $z = 17$; a drive of three sprockets with every link one pitch long, the rollers in the seats; a drive of 12 and 18 teeth turning at the ratio $z_1/z_2$
+- `TestModels/connectors/rollerChainPolygonEffectTest.py`: the polygon effect: the speed of a strand paid out by a sprocket at constant speed between $\omega r\cos(\pi/z)$ and $\omega r$, against the exact speed from the angle of the sprocket
 - `MiniExamples/ObjectContactCurveCircles.py`: a circle at rest on a segment
 - `Examples/chainDriveExample.py`, `camFollowerExample.py`, `contactCurveWithLongCurve.py`, `contactCurvePolynomial.py`: a chain drive with a tensioner, a cam follower, a long curve from the reeving functions, a pin on a polynomial arc
 

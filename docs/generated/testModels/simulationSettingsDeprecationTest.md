@@ -2,7 +2,7 @@
 (testmodels-simulationsettingsdeprecationtest)=
 # simulationSettingsDeprecationTest.py
 
-You can view and download this file on Github: [simulationSettingsDeprecationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/simulationSettingsDeprecationTest.py)
+You can view and download this file on Github: [simulationSettingsDeprecationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/simulationSettingsDeprecationTest.py)
 
 ```{code-block} python
 :linenos:

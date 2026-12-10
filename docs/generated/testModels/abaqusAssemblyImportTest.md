@@ -2,7 +2,7 @@
 (testmodels-abaqusassemblyimporttest)=
 # abaqusAssemblyImportTest.py
 
-You can view and download this file on Github: [abaqusAssemblyImportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/abaqusAssemblyImportTest.py)
+You can view and download this file on Github: [abaqusAssemblyImportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/abaqusAssemblyImportTest.py)
 
 ```{code-block} python
 :linenos:
@@ -41,7 +41,7 @@ def Check(condition, message):
         exu.Print('abaqusAssemblyImportTest: FAILED: ' + message)
         failed += 1
 
-fileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'abaqus', 'blockAssembly.inp')
+fileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'abaqus', 'blockAssembly.inp')
 cell = FEMmodel() #the part as written to the file
 cell.CreateBlockMesh(size=[1, 1, 1], divisions=[1, 1, 1])
 P = cell.nodes['Position']

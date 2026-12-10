@@ -2,7 +2,7 @@
 (testmodels-ffrfrotorcampbelltest)=
 # ffrfRotorCampbellTest.py
 
-You can view and download this file on Github: [ffrfRotorCampbellTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrfRotorCampbellTest.py)
+You can view and download this file on Github: [ffrfRotorCampbellTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/ffrfRotorCampbellTest.py)
 
 ```{code-block} python
 :linenos:

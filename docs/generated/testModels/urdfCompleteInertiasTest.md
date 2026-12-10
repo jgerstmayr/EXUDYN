@@ -2,7 +2,7 @@
 (testmodels-urdfcompleteinertiastest)=
 # urdfCompleteInertiasTest.py
 
-You can view and download this file on Github: [urdfCompleteInertiasTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/urdfCompleteInertiasTest.py)
+You can view and download this file on Github: [urdfCompleteInertiasTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/urdfCompleteInertiasTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-masslessbodiestest)=
 # masslessBodiesTest.py
 
-You can view and download this file on Github: [masslessBodiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/masslessBodiesTest.py)
+You can view and download this file on Github: [masslessBodiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/masslessBodiesTest.py)
 
 ```{code-block} python
 :linenos:

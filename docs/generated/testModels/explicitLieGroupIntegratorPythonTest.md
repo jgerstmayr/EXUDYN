@@ -2,7 +2,7 @@
 (testmodels-explicitliegroupintegratorpythontest)=
 # explicitLieGroupIntegratorPythonTest.py
 
-You can view and download this file on Github: [explicitLieGroupIntegratorPythonTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/explicitLieGroupIntegratorPythonTest.py)
+You can view and download this file on Github: [explicitLieGroupIntegratorPythonTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/explicitLieGroupIntegratorPythonTest.py)
 
 ```{code-block} python
 :linenos:
@@ -21,6 +21,7 @@ You can view and download this file on Github: [explicitLieGroupIntegratorPython
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 import exudyn as exu
+import os
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 from exudyn.lieGroupIntegration import *
@@ -191,7 +192,7 @@ if not testIsActive:
 
     
 
-    fileVerif = '../../docs/verification/HeavyTopSolution/HeavyTop_TimeBodyAngularVelocity_RK4.txt'
+    fileVerif = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'docs', 'verification', 'HeavyTopSolution', 'HeavyTop_TimeBodyAngularVelocity_RK4.txt')
     
     mbs.PlotSensor(sensorNumbers=[sAngVelLoc]*3, labels=['omega X','omega Y','omega Z'],
                components=[0,1,2],yLabel='angular velocity (rad/s)', closeAll=True)

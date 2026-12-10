@@ -2,7 +2,7 @@
 (testmodels-createlinearspringdampertest)=
 # createLinearSpringDamperTest.py
 
-You can view and download this file on Github: [createLinearSpringDamperTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/createLinearSpringDamperTest.py)
+You can view and download this file on Github: [createLinearSpringDamperTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/createLinearSpringDamperTest.py)
 
 ```{code-block} python
 :linenos:

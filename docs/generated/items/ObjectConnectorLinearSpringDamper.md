@@ -169,4 +169,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nBody, exu.OutputVariableType.Displace
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`energiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesTest.py) (TM), [`inactiveConnectorForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/inactiveConnectorForceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`energiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/energiesTest.py) (TM), [`inactiveConnectorForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/inactiveConnectorForceTest.py) (TM)

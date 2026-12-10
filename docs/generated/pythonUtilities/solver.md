@@ -494,4 +494,4 @@ Most of the solvers are implemented inside the C++ core.
 - **class function description**: what PARDISO reports of the last factorization, as a dict: 'size', 'matrixType' (11, 2 or -2), 'perturbedPivots', 'nonzerosInFactors', 'peakMemoryKB', 'refinementSteps' (of the last solve), and for symmetric indefinite A 'positiveEigenvalues' and 'negativeEigenvalues', the inertia of A
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`sparseFactorizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sparseFactorizationTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`sparseFactorizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/sparseFactorizationTest.py) (TM)

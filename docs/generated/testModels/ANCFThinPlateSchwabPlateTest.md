@@ -2,7 +2,7 @@
 (testmodels-ancfthinplateschwabplatetest)=
 # ANCFThinPlateSchwabPlateTest.py
 
-You can view and download this file on Github: [ANCFThinPlateSchwabPlateTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFThinPlateSchwabPlateTest.py)
+You can view and download this file on Github: [ANCFThinPlateSchwabPlateTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFThinPlateSchwabPlateTest.py)
 
 ```{code-block} python
 :linenos:

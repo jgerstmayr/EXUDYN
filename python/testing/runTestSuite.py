@@ -53,8 +53,8 @@ if useFastModule:
 import numpy as np
 import testRunnerTools
 
-#the suite drives python/TestModels/ and runs IN it: every model is written relative to that
-#directory and the log goes to ../logs/ next to it. Where the suite was STARTED from does not
+#the suite drives python/TestModels/ and runs IN it: the models are in its subfolders (#4019), their output goes
+#to solution/ in it and the log to ../logs/ next to it. Where the suite was STARTED from does not
 #matter (#2512, #2513)
 testRunnerTools.WorkInModelsDirectory(testRunnerTools.testModelsDir)
 
@@ -309,6 +309,7 @@ if TSScope.runTestExamples:
     #check is simply 'every .py is either referenced or explicitly excluded' (#2513).
     #raytracerNOGLFWtest.py is added back because TestExamplesReferenceSolution() pops it on
     #macOS only - the file still exists there.
+    TSScope.modelPaths = testRunnerTools.ModelPaths('.') #the bare file name -> its subfolder (#4019)
     TSScope.coverageText, TSScope.coverageFailed = testRunnerTools.CheckTestCoverage(
         modelsDir='.',
         refSolNames=set(TSScope.examplesTestRefSol.keys()) | set(['raytracerNOGLFWtest.py']),
@@ -350,7 +351,8 @@ if TSScope.runTestExamples:
             [f for f in TSScope.testFileList if f not in SerialTests()], TSScope.solutionDirectory, TSScope.invalidResult,
             numberOfProcesses=TSScope.numberOfProcesses, printProgress=True,
             compactProgress=not writeToConsole, #a line rewritten in place when quiet (#2895)
-            startFirst=SlowTests()) #the long models first (#3497)
+            startFirst=SlowTests(), #the long models first (#3497)
+            modelPaths=TSScope.modelPaths)
 
     TSScope.testExamplesCnt = 0
     for TSScope.file in TSScope.testFileList:
@@ -396,7 +398,7 @@ if TSScope.runTestExamples:
                     TSScope.missingPackage = testRunnerTools.MissingTestsExtraPackage(TSScope.modelRun['output'])
             else:
                 #a namespace of its own, as when the model runs alone: a name it does not import is an error (#2875)
-                testRunnerTools.ExecModel(TSScope.file, quiet=not writeToConsole)
+                testRunnerTools.ExecModel(TSScope.modelPaths[TSScope.file], quiet=not writeToConsole)
         except Exception as e:
             TSScope.missingPackage = testRunnerTools.MissingTestsExtraPackage(repr(e) + str(e))
             exu.Print('TESTMODEL ' + str(TSScope.testExamplesCnt) + ' ("' + TSScope.file + '") raised exception:\n'+str(e))

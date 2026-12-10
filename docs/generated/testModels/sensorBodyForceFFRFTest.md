@@ -2,7 +2,7 @@
 (testmodels-sensorbodyforceffrftest)=
 # sensorBodyForceFFRFTest.py
 
-You can view and download this file on Github: [sensorBodyForceFFRFTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/sensorBodyForceFFRFTest.py)
+You can view and download this file on Github: [sensorBodyForceFFRFTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/sensorBodyForceFFRFTest.py)
 
 ```{code-block} python
 :linenos:
@@ -45,7 +45,7 @@ OVT = exu.OutputVariableType
 
 #the beam of length L along x, cross section 2a x 2a, the midpoint of its left face at the origin
 fem = FEMmodel()
-fem.LoadFromFile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'netgenTestMesh'), mode='NPZ')
+fem.LoadFromFile(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'netgenTestMesh'), mode='NPZ')
 nodesLeft = fem.GetNodesInPlane([0, 0, 0], [-1, 0, 0])
 weightsLeft = fem.GetNodeWeightsFromSurfaceAreas(nodesLeft)
 nTip = fem.GetNodeAtPoint([L, -a, -a])

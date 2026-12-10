@@ -2,7 +2,7 @@
 (testmodels-imagestovideotest)=
 # imagesToVideoTest.py
 
-You can view and download this file on Github: [imagesToVideoTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/imagesToVideoTest.py)
+You can view and download this file on Github: [imagesToVideoTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/imagesToVideoTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-abaqusmaterialsmatrixtest)=
 # abaqusMaterialsMatrixTest.py
 
-You can view and download this file on Github: [abaqusMaterialsMatrixTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/abaqusMaterialsMatrixTest.py)
+You can view and download this file on Github: [abaqusMaterialsMatrixTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/abaqusMaterialsMatrixTest.py)
 
 ```{code-block} python
 :linenos:
@@ -41,7 +41,7 @@ def Check(condition, message):
         exu.Print('abaqusMaterialsMatrixTest: FAILED: ' + message)
         failed += 1
 
-folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'abaqus')
+folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'abaqus')
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(1) two sections of steel over all elements: one material of the mesh

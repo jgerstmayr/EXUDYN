@@ -2,7 +2,7 @@
 (testmodels-genericode1duplicatenodetest)=
 # genericODE1duplicateNodeTest.py
 
-You can view and download this file on Github: [genericODE1duplicateNodeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/genericODE1duplicateNodeTest.py)
+You can view and download this file on Github: [genericODE1duplicateNodeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/genericODE1duplicateNodeTest.py)
 
 ```{code-block} python
 :linenos:

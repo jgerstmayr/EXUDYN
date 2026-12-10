@@ -2,7 +2,7 @@
 (testmodels-contactspherespheretesteapm)=
 # contactSphereSphereTestEAPM.py
 
-You can view and download this file on Github: [contactSphereSphereTestEAPM.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactSphereSphereTestEAPM.py)
+You can view and download this file on Github: [contactSphereSphereTestEAPM.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactSphereSphereTestEAPM.py)
 
 ```{code-block} python
 :linenos:

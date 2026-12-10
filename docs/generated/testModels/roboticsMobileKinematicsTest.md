@@ -2,7 +2,7 @@
 (testmodels-roboticsmobilekinematicstest)=
 # roboticsMobileKinematicsTest.py
 
-You can view and download this file on Github: [roboticsMobileKinematicsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/roboticsMobileKinematicsTest.py)
+You can view and download this file on Github: [roboticsMobileKinematicsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/roboticsMobileKinematicsTest.py)
 
 ```{code-block} python
 :linenos:

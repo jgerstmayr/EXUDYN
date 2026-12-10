@@ -423,7 +423,7 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Coordinates) #0.1667
     """,
     miniExamplePerformanceTest={'numberOfSteps': 1285720},
-    examples=['Examples/notebooks/tutorialSpringDamper.py', 'Examples/coordinateSpringDamper.py', 'Examples/plotSensorExamples.py', 'Examples/slidercrankWithMassSpring.py', 'TestModels/CoordinateSpringDamperTest.py'],
+    examples=['Examples/notebooks/tutorialSpringDamper.py', 'Examples/coordinateSpringDamper.py', 'Examples/plotSensorExamples.py', 'Examples/slidercrankWithMassSpring.py', 'TestModels/connectors/CoordinateSpringDamperTest.py'],
     detailedDescription=r"""    #### Load and its frame
 
     The scalar $f$ = `load`, or the return value of `loadUserFunction`, acts on one coordinate: the one
@@ -543,7 +543,7 @@ definitions.append(ItemDefinition(
     #k u = m omega^2 (1 + u): u = 18/82
     exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Displacement)[0] #0.21951219512195122
     """,
-    examples=['TestModels/loadDistributedTest.py'],
+    examples=['TestModels/connectors/loadDistributedTest.py'],
     detailedDescription=r"""    #### Load and its frame
 
     The load is a field of force density $\LU{0}{\bv}$ in the global frame, a function of the current position
@@ -709,8 +709,8 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetNodeOutput(nodes[fem.GetNodeAtPoint([1, 1, 1])], exu.OutputVariableType.Displacement)[2] #-0.002
     """,
     miniExamplePerformanceTest={'skip': True},
-    examples=['TestModels/solidFEMPressureTest.py', 'TestModels/solidPressureTest.py', 'TestModels/loadSurfacePressureTest.py',
-              'TestModels/loadSurfacePressureFFRFTest.py'],
+    examples=['TestModels/solids/solidFEMPressureTest.py', 'TestModels/solids/solidPressureTest.py', 'TestModels/solids/loadSurfacePressureTest.py',
+              'TestModels/ffrf/loadSurfacePressureFFRFTest.py'],
     detailedDescription=r"""    #### Load and its faces
 
     The pressure $p$ = `pressure`, or the return value of `loadUserFunction`, acts on the faces of the surface marker:

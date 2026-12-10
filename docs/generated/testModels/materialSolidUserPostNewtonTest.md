@@ -2,7 +2,7 @@
 (testmodels-materialsoliduserpostnewtontest)=
 # materialSolidUserPostNewtonTest.py
 
-You can view and download this file on Github: [materialSolidUserPostNewtonTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/materialSolidUserPostNewtonTest.py)
+You can view and download this file on Github: [materialSolidUserPostNewtonTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/materialSolidUserPostNewtonTest.py)
 
 ```{code-block} python
 :linenos:

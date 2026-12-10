@@ -2,7 +2,7 @@
 (testmodels-createspheretrianglecontact)=
 # createSphereTriangleContact.py
 
-You can view and download this file on Github: [createSphereTriangleContact.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/createSphereTriangleContact.py)
+You can view and download this file on Github: [createSphereTriangleContact.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/createSphereTriangleContact.py)
 
 ```{code-block} python
 :linenos:

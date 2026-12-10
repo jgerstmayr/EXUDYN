@@ -512,7 +512,7 @@ definitions.append(ItemDefinition(
     cParentClass=ParentClassCNodeRigidBody,
     overallDescription=r"""A 3D rigid body node based on Euler / Tait-Bryan angles for rigid bodies or beams. All coordinates lead to second order differential equations; NOTE: this node has a singularity if the second rotation parameter reaches $\psi_1 = (2k-1) \pi/2$, with $k \in \Ncal$ or $-k \in \Ncal$.""",
     classType=ClassTypeNode,
-    examples=['TestModels/connectorRigidBodySpringDamperTest.py', 'TestModels/heavyTop.py'],
+    examples=['TestModels/connectors/connectorRigidBodySpringDamperTest.py', 'TestModels/rigidBodies/heavyTop.py'],
     miniExample=r"""    #a rigid body spinning about its z-axis; the rotation coordinates are Tait-Bryan angles
     node = mbs.AddNode(NodeRigidBodyRxyz(referenceCoordinates=[0.5,0.2,0.1, 0,0,0],
                                          initialVelocities=[0,0,0, 0,0,0.5*np.pi])) #angle rates

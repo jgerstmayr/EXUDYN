@@ -2,7 +2,7 @@
 (testmodels-ballbearingtest)=
 # ballBearingTest.py
 
-You can view and download this file on Github: [ballBearingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ballBearingTest.py)
+You can view and download this file on Github: [ballBearingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/ballBearingTest.py)
 
 ```{code-block} python
 :linenos:

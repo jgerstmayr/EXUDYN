@@ -2,7 +2,7 @@
 (testmodels-contactspheresurfacetest)=
 # contactSphereSurfaceTest.py
 
-You can view and download this file on Github: [contactSphereSurfaceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactSphereSurfaceTest.py)
+You can view and download this file on Github: [contactSphereSurfaceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactSphereSurfaceTest.py)
 
 ```{code-block} python
 :linenos:

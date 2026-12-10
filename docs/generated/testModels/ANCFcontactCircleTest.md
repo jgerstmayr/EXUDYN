@@ -2,7 +2,7 @@
 (testmodels-ancfcontactcircletest)=
 # ANCFcontactCircleTest.py
 
-You can view and download this file on Github: [ANCFcontactCircleTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFcontactCircleTest.py)
+You can view and download this file on Github: [ANCFcontactCircleTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/ANCFcontactCircleTest.py)
 
 ```{code-block} python
 :linenos:

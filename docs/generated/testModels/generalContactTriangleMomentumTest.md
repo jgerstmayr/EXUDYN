@@ -2,7 +2,7 @@
 (testmodels-generalcontacttrianglemomentumtest)=
 # generalContactTriangleMomentumTest.py
 
-You can view and download this file on Github: [generalContactTriangleMomentumTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/generalContactTriangleMomentumTest.py)
+You can view and download this file on Github: [generalContactTriangleMomentumTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/generalContactTriangleMomentumTest.py)
 
 ```{code-block} python
 :linenos:

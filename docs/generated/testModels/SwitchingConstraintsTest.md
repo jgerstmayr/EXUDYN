@@ -2,7 +2,7 @@
 (testmodels-switchingconstraintstest)=
 # SwitchingConstraintsTest.py
 
-You can view and download this file on Github: [SwitchingConstraintsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/SwitchingConstraintsTest.py)
+You can view and download this file on Github: [SwitchingConstraintsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/SwitchingConstraintsTest.py)
 
 ```{code-block} python
 :linenos:

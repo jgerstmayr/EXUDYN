@@ -2,7 +2,7 @@
 (testmodels-materialsoliduserhistorytest)=
 # materialSolidUserHistoryTest.py
 
-You can view and download this file on Github: [materialSolidUserHistoryTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/materialSolidUserHistoryTest.py)
+You can view and download this file on Github: [materialSolidUserHistoryTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/materialSolidUserHistoryTest.py)
 
 ```{code-block} python
 :linenos:

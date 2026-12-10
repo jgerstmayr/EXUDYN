@@ -2,7 +2,7 @@
 (testmodels-ancfbeam3nodetest)=
 # ANCFBeam3NodeTest.py
 
-You can view and download this file on Github: [ANCFBeam3NodeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFBeam3NodeTest.py)
+You can view and download this file on Github: [ANCFBeam3NodeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFBeam3NodeTest.py)
 
 ```{code-block} python
 :linenos:

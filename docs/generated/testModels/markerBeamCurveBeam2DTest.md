@@ -2,7 +2,7 @@
 (testmodels-markerbeamcurvebeam2dtest)=
 # markerBeamCurveBeam2DTest.py
 
-You can view and download this file on Github: [markerBeamCurveBeam2DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/markerBeamCurveBeam2DTest.py)
+You can view and download this file on Github: [markerBeamCurveBeam2DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/markerBeamCurveBeam2DTest.py)
 
 ```{code-block} python
 :linenos:

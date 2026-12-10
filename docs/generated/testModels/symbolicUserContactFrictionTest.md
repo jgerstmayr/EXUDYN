@@ -2,7 +2,7 @@
 (testmodels-symbolicusercontactfrictiontest)=
 # symbolicUserContactFrictionTest.py
 
-You can view and download this file on Github: [symbolicUserContactFrictionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicUserContactFrictionTest.py)
+You can view and download this file on Github: [symbolicUserContactFrictionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicUserContactFrictionTest.py)
 
 ```{code-block} python
 :linenos:

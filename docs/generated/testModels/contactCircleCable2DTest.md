@@ -2,7 +2,7 @@
 (testmodels-contactcirclecable2dtest)=
 # contactCircleCable2DTest.py
 
-You can view and download this file on Github: [contactCircleCable2DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactCircleCable2DTest.py)
+You can view and download this file on Github: [contactCircleCable2DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactCircleCable2DTest.py)
 
 ```{code-block} python
 :linenos:

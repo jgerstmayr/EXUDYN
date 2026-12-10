@@ -2,7 +2,7 @@
 (testmodels-roboticsmanipulabilitytest)=
 # roboticsManipulabilityTest.py
 
-You can view and download this file on Github: [roboticsManipulabilityTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/roboticsManipulabilityTest.py)
+You can view and download this file on Github: [roboticsManipulabilityTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/roboticsManipulabilityTest.py)
 
 ```{code-block} python
 :linenos:

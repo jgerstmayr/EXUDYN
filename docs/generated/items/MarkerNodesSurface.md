@@ -95,4 +95,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nodes[fem.GetNodeAtPoint([1, 1, 1])], 
 ```
 
 
-Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`solidPressureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPressureTest.py) (TM)
+Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`solidPressureTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidPressureTest.py) (TM)

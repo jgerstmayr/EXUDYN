@@ -2,7 +2,7 @@
 (testmodels-linearfemgenericode2)=
 # linearFEMgenericODE2.py
 
-You can view and download this file on Github: [linearFEMgenericODE2.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/linearFEMgenericODE2.py)
+You can view and download this file on Github: [linearFEMgenericODE2.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/linearFEMgenericODE2.py)
 
 ```{code-block} python
 :linenos:
@@ -42,7 +42,7 @@ mbs = SC.AddSystem()
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #Use FEMmodel to import FEM model and create FFRFreducedOrder object
-fileDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'abaqus', 'block')
+fileDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'abaqus', 'block')
 
 fem = FEMmodel()
 inputFileName = fileDir+'C3D8'

@@ -2,7 +2,7 @@
 (testmodels-slidercrank3dtest)=
 # sliderCrank3Dtest.py
 
-You can view and download this file on Github: [sliderCrank3Dtest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/sliderCrank3Dtest.py)
+You can view and download this file on Github: [sliderCrank3Dtest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/sliderCrank3Dtest.py)
 
 ```{code-block} python
 :linenos:
@@ -21,6 +21,7 @@ You can view and download this file on Github: [sliderCrank3Dtest.py](https://gi
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 import exudyn as exu
+import os
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 from exudyn.lieGroupIntegration import *
@@ -270,11 +271,11 @@ if not testIsActive:
     data1 = mbs.GetSensorStoredData(sCrankAngle)
     ax1.plot(data1[:,0], data1[:,1], 'b-', label='crank angle')  
     if False: #only if available ...
-        data1 = np.loadtxt('../../docs/verification/Slidercrank3DiftommBenchmark/Spatial_rigid_slider-crank_mechanism_Masarati.txt', comments='#', delimiter=',')
+        data1 = np.loadtxt(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'docs', 'verification', 'Slidercrank3DiftommBenchmark', 'Spatial_rigid_slider-crank_mechanism_Masarati.txt'), comments='#', delimiter=',')
         ax1.plot(data1[:,0], data1[:,2], 'r:', label='Ref Masarati: crank angle')  
-        data1 = np.loadtxt('../../docs/verification/Slidercrank3DiftommBenchmark/Spatial_rigid_slider-crank_mechanism_Masoudi.txt', comments='#', delimiter='\t')
+        data1 = np.loadtxt(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'docs', 'verification', 'Slidercrank3DiftommBenchmark', 'Spatial_rigid_slider-crank_mechanism_Masoudi.txt'), comments='#', delimiter='\t')
         ax1.plot(data1[:,0], data1[:,2], 'k:', label='Ref Masoudi: crank angle')  
-        data1 = np.loadtxt('../../docs/verification/Slidercrank3DiftommBenchmark/Spatial_rigid_slider-crank_mechanism_Chaojie.txt', comments='#', delimiter=',')
+        data1 = np.loadtxt(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'docs', 'verification', 'Slidercrank3DiftommBenchmark', 'Spatial_rigid_slider-crank_mechanism_Chaojie.txt'), comments='#', delimiter=',')
         ax1.plot(data1[:,0], data1[:,2], 'g:', label='Ref Chaojie: crank angle')  
     
 
@@ -287,11 +288,11 @@ if not testIsActive:
 #    ax2.plot(data2[:,0], data2[:,1], 'r-', label='slider velocity')  
     
     if False: #only if available ...
-        data2 = np.loadtxt('../../docs/verification/Slidercrank3DiftommBenchmark/Spatial_rigid_slider-crank_mechanism_Masarati.txt', comments='#', delimiter=',')
+        data2 = np.loadtxt(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'docs', 'verification', 'Slidercrank3DiftommBenchmark', 'Spatial_rigid_slider-crank_mechanism_Masarati.txt'), comments='#', delimiter=',')
         ax2.plot(data2[:,0], data2[:,1], 'r:', label='Ref Masarati: slider position')  
-        data2 = np.loadtxt('../../docs/verification/Slidercrank3DiftommBenchmark/Spatial_rigid_slider-crank_mechanism_Masoudi.txt', comments='#', delimiter='\t')
+        data2 = np.loadtxt(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'docs', 'verification', 'Slidercrank3DiftommBenchmark', 'Spatial_rigid_slider-crank_mechanism_Masoudi.txt'), comments='#', delimiter='\t')
         ax2.plot(data2[:,0], data2[:,1], 'k:', label='Ref Masoudi: slider position')  
-        data2 = np.loadtxt('../../docs/verification/Slidercrank3DiftommBenchmark/Spatial_rigid_slider-crank_mechanism_Chaojie.txt', comments='#', delimiter=',')
+        data2 = np.loadtxt(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'docs', 'verification', 'Slidercrank3DiftommBenchmark', 'Spatial_rigid_slider-crank_mechanism_Chaojie.txt'), comments='#', delimiter=',')
         ax2.plot(data2[:,0], data2[:,1], 'g:', label='Ref Chaojie: slider position')  
     
     

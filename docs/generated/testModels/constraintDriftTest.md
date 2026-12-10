@@ -2,7 +2,7 @@
 (testmodels-constraintdrifttest)=
 # constraintDriftTest.py
 
-You can view and download this file on Github: [constraintDriftTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/constraintDriftTest.py)
+You can view and download this file on Github: [constraintDriftTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/constraintDriftTest.py)
 
 ```{code-block} python
 :linenos:

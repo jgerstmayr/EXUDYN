@@ -2,7 +2,7 @@
 (testmodels-robotuserkinematictreetest)=
 # robotUserKinematicTreeTest.py
 
-You can view and download this file on Github: [robotUserKinematicTreeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotUserKinematicTreeTest.py)
+You can view and download this file on Github: [robotUserKinematicTreeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/robotUserKinematicTreeTest.py)
 
 ```{code-block} python
 :linenos:

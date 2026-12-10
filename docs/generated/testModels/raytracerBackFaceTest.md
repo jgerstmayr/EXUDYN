@@ -2,7 +2,7 @@
 (testmodels-raytracerbackfacetest)=
 # raytracerBackFaceTest.py
 
-You can view and download this file on Github: [raytracerBackFaceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/raytracerBackFaceTest.py)
+You can view and download this file on Github: [raytracerBackFaceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/raytracerBackFaceTest.py)
 
 ```{code-block} python
 :linenos:

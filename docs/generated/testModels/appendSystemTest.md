@@ -2,7 +2,7 @@
 (testmodels-appendsystemtest)=
 # appendSystemTest.py
 
-You can view and download this file on Github: [appendSystemTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/appendSystemTest.py)
+You can view and download this file on Github: [appendSystemTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/appendSystemTest.py)
 
 ```{code-block} python
 :linenos:

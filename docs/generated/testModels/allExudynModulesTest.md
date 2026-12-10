@@ -2,7 +2,7 @@
 (testmodels-allexudynmodulestest)=
 # allExudynModulesTest.py
 
-You can view and download this file on Github: [allExudynModulesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/allExudynModulesTest.py)
+You can view and download this file on Github: [allExudynModulesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/allExudynModulesTest.py)
 
 ```{code-block} python
 :linenos:

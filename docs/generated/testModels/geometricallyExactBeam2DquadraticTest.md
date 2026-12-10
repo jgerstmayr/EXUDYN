@@ -2,7 +2,7 @@
 (testmodels-geometricallyexactbeam2dquadratictest)=
 # geometricallyExactBeam2DquadraticTest.py
 
-You can view and download this file on Github: [geometricallyExactBeam2DquadraticTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/geometricallyExactBeam2DquadraticTest.py)
+You can view and download this file on Github: [geometricallyExactBeam2DquadraticTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/geometricallyExactBeam2DquadraticTest.py)
 
 ```{code-block} python
 :linenos:

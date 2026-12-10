@@ -2,7 +2,7 @@
 (testmodels-beamsectionoutputdrawingtest)=
 # beamSectionOutputDrawingTest.py
 
-You can view and download this file on Github: [beamSectionOutputDrawingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beamSectionOutputDrawingTest.py)
+You can view and download this file on Github: [beamSectionOutputDrawingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/beamSectionOutputDrawingTest.py)
 
 ```{code-block} python
 :linenos:

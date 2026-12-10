@@ -2,7 +2,7 @@
 (testmodels-ancfthinplatecantilevertest)=
 # ANCFThinPlateCantileverTest.py
 
-You can view and download this file on Github: [ANCFThinPlateCantileverTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFThinPlateCantileverTest.py)
+You can view and download this file on Github: [ANCFThinPlateCantileverTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFThinPlateCantileverTest.py)
 
 ```{code-block} python
 :linenos:

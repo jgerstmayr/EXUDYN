@@ -2,7 +2,7 @@
 (testmodels-jointforcebasictest)=
 # jointForceBasicTest.py
 
-You can view and download this file on Github: [jointForceBasicTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/jointForceBasicTest.py)
+You can view and download this file on Github: [jointForceBasicTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/jointForceBasicTest.py)
 
 ```{code-block} python
 :linenos:

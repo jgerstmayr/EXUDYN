@@ -2,7 +2,7 @@
 (testmodels-connectorframeoutputstest)=
 # connectorFrameOutputsTest.py
 
-You can view and download this file on Github: [connectorFrameOutputsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectorFrameOutputsTest.py)
+You can view and download this file on Github: [connectorFrameOutputsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/connectorFrameOutputsTest.py)
 
 ```{code-block} python
 :linenos:

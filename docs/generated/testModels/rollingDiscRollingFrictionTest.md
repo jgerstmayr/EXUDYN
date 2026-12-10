@@ -2,7 +2,7 @@
 (testmodels-rollingdiscrollingfrictiontest)=
 # rollingDiscRollingFrictionTest.py
 
-You can view and download this file on Github: [rollingDiscRollingFrictionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rollingDiscRollingFrictionTest.py)
+You can view and download this file on Github: [rollingDiscRollingFrictionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/rollingDiscRollingFrictionTest.py)
 
 ```{code-block} python
 :linenos:

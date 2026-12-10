@@ -2,7 +2,7 @@
 (testmodels-inactivebodiestest)=
 # inactiveBodiesTest.py
 
-You can view and download this file on Github: [inactiveBodiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/inactiveBodiesTest.py)
+You can view and download this file on Github: [inactiveBodiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/inactiveBodiesTest.py)
 
 ```{code-block} python
 :linenos:

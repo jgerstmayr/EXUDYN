@@ -42,7 +42,7 @@ response to stationary random inputs given by their power spectral densities (PS
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearStateSpaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/linearStateSpaceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearStateSpaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/linearStateSpaceTest.py) (TM)
 
 
 (sec-linear-computefrequencyresponse)=
@@ -65,7 +65,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearState
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearStateSpaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/linearStateSpaceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearStateSpaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/linearStateSpaceTest.py) (TM)
 
 
 (sec-linear-computepsdresponse)=
@@ -90,4 +90,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearState
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearStateSpaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/linearStateSpaceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearStateSpaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/linearStateSpaceTest.py) (TM)

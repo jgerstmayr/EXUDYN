@@ -2,7 +2,7 @@
 (testmodels-femmeshdrawingtest)=
 # femMeshDrawingTest.py
 
-You can view and download this file on Github: [femMeshDrawingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/femMeshDrawingTest.py)
+You can view and download this file on Github: [femMeshDrawingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/femMeshDrawingTest.py)
 
 ```{code-block} python
 :linenos:
@@ -20,7 +20,8 @@ You can view and download this file on Github: [femMeshDrawingTest.py](https://g
 #           ending with -1; the rows refused by the check of triangleMesh; the contour color of a stress at the
 #           centre of the 8-node faces of a bent HEX20 block; a color per material (SetMaterial, GetSurfaceFaceColors) on a
 #           block of two element sets of HEX8 and of TET10, as a reduced body, a linear body and solid elements, and
-#           faceColors of the wrong size refused. The result is the number of failed checks
+#           faceColors of the wrong size refused; a face of the surface between two sets
+#           in the color of one of its elements. The result is the number of failed checks
 #           plus the numbers of triangles, 6-node triangles and drawn edges.
 #
 # Author:   Johannes Gerstmayr
@@ -36,6 +37,8 @@ import exudyn.graphics as graphics
 from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface
 from exudyn.FEM.nonlinear import CreateSolidFEM
 import numpy as np
+import copy
+import itertools
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the meshes are drawn
 
@@ -223,6 +226,19 @@ for elementType in ['Hex8', 'Tet10']:
     (oLeft, oRight) = [o if isinstance(o, list) else [o] for o in (oLeft, oRight)]
     Check(np.allclose(mbs.GetObject(oLeft[0])['Vcolor'], red) and np.allclose(mbs.GetObject(oRight[-1])['Vcolor'], second),
           'the solid elements in the colors of their materials, ' + elementType)
+#a surface with a face between the two sets, as the surface of NGsolve has between its domains: the color of an
+#element with its corners, not the default color
+surface = copy.deepcopy(fem.surface)
+x = fem.GetNodePositionsAsArray()[:, 0]
+(numbers, elements) = list(fem.GetSolidElementsByType().values())[0]
+inner = next([int(n) for n in corners] for row in elements for corners in itertools.combinations(row[:4], 3)
+             if np.allclose(x[list(corners)], 1.))
+fem.surface.append({'name': 'inner', 'Trigs': [inner]})
+faceColors = fem.GetSurfaceFaceColors()
+Check(len(faceColors) == len(fem.GetSurfaceFaceNodes())
+      and (np.allclose(faceColors[-1], red) or np.allclose(faceColors[-1], second)),
+      'a face between two sets in the color of one of its elements')
+fem.surface = surface
 fem.SetMaterial(material) #one material of the whole mesh, without a color
 Check(fem.GetSurfaceFaceColors().shape == (0, 4), 'no face colors for one material without a color')
 SC = exu.SystemContainer()

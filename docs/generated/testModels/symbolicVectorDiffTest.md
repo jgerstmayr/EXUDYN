@@ -2,7 +2,7 @@
 (testmodels-symbolicvectordifftest)=
 # symbolicVectorDiffTest.py
 
-You can view and download this file on Github: [symbolicVectorDiffTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicVectorDiffTest.py)
+You can view and download this file on Github: [symbolicVectorDiffTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicVectorDiffTest.py)
 
 ```{code-block} python
 :linenos:

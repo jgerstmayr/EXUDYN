@@ -2,7 +2,7 @@
 (testmodels-symbolicsystemexporttest)=
 # symbolicSystemExportTest.py
 
-You can view and download this file on Github: [symbolicSystemExportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicSystemExportTest.py)
+You can view and download this file on Github: [symbolicSystemExportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicSystemExportTest.py)
 
 ```{code-block} python
 :linenos:

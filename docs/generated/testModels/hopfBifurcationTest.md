@@ -2,7 +2,7 @@
 (testmodels-hopfbifurcationtest)=
 # hopfBifurcationTest.py
 
-You can view and download this file on Github: [hopfBifurcationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/hopfBifurcationTest.py)
+You can view and download this file on Github: [hopfBifurcationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/hopfBifurcationTest.py)
 
 ```{code-block} python
 :linenos:

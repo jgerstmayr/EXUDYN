@@ -2,7 +2,7 @@
 (testmodels-symbolicsystemparameterstest)=
 # symbolicSystemParametersTest.py
 
-You can view and download this file on Github: [symbolicSystemParametersTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicSystemParametersTest.py)
+You can view and download this file on Github: [symbolicSystemParametersTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicSystemParametersTest.py)
 
 ```{code-block} python
 :linenos:

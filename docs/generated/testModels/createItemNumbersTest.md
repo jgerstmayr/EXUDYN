@@ -2,7 +2,7 @@
 (testmodels-createitemnumberstest)=
 # createItemNumbersTest.py
 
-You can view and download this file on Github: [createItemNumbersTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/createItemNumbersTest.py)
+You can view and download this file on Github: [createItemNumbersTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/createItemNumbersTest.py)
 
 ```{code-block} python
 :linenos:

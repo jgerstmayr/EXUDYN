@@ -2,7 +2,7 @@
 (testmodels-deleteitemstest)=
 # deleteItemsTest.py
 
-You can view and download this file on Github: [deleteItemsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/deleteItemsTest.py)
+You can view and download this file on Github: [deleteItemsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/deleteItemsTest.py)
 
 ```{code-block} python
 :linenos:

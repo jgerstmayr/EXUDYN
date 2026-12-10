@@ -2,7 +2,7 @@
 (testmodels-ancfmovingrigidbodytest)=
 # ANCFmovingRigidBodyTest.py
 
-You can view and download this file on Github: [ANCFmovingRigidBodyTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFmovingRigidBodyTest.py)
+You can view and download this file on Github: [ANCFmovingRigidBodyTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFmovingRigidBodyTest.py)
 
 ```{code-block} python
 :linenos:

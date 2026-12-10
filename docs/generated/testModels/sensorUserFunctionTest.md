@@ -2,7 +2,7 @@
 (testmodels-sensoruserfunctiontest)=
 # sensorUserFunctionTest.py
 
-You can view and download this file on Github: [sensorUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/sensorUserFunctionTest.py)
+You can view and download this file on Github: [sensorUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/sensorUserFunctionTest.py)
 
 ```{code-block} python
 :linenos:

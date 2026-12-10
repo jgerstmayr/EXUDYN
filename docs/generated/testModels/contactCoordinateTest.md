@@ -2,7 +2,7 @@
 (testmodels-contactcoordinatetest)=
 # contactCoordinateTest.py
 
-You can view and download this file on Github: [contactCoordinateTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactCoordinateTest.py)
+You can view and download this file on Github: [contactCoordinateTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactCoordinateTest.py)
 
 ```{code-block} python
 :linenos:

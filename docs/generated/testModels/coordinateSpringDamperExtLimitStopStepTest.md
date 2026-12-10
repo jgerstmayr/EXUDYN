@@ -2,7 +2,7 @@
 (testmodels-coordinatespringdamperextlimitstopsteptest)=
 # coordinateSpringDamperExtLimitStopStepTest.py
 
-You can view and download this file on Github: [coordinateSpringDamperExtLimitStopStepTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/coordinateSpringDamperExtLimitStopStepTest.py)
+You can view and download this file on Github: [coordinateSpringDamperExtLimitStopStepTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/coordinateSpringDamperExtLimitStopStepTest.py)
 
 ```{code-block} python
 :linenos:

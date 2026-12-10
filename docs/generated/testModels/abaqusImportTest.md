@@ -2,7 +2,7 @@
 (testmodels-abaqusimporttest)=
 # abaqusImportTest.py
 
-You can view and download this file on Github: [abaqusImportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/abaqusImportTest.py)
+You can view and download this file on Github: [abaqusImportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/abaqusImportTest.py)
 
 ```{code-block} python
 :linenos:
@@ -36,7 +36,7 @@ import sys
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #Use FEMmodel to import FEM model and create FFRFreducedOrder object
-fileDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'abaqus', 'block')
+fileDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'abaqus', 'block')
 result = 0
 
 elements = ['C3D4','C3D10','C3D8','C3D20','C3D20R']

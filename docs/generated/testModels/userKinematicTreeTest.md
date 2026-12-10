@@ -2,7 +2,7 @@
 (testmodels-userkinematictreetest)=
 # userKinematicTreeTest.py
 
-You can view and download this file on Github: [userKinematicTreeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userKinematicTreeTest.py)
+You can view and download this file on Github: [userKinematicTreeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/userKinematicTreeTest.py)
 
 ```{code-block} python
 :linenos:

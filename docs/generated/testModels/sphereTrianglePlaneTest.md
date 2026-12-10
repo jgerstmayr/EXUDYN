@@ -2,7 +2,7 @@
 (testmodels-spheretriangleplanetest)=
 # sphereTrianglePlaneTest.py
 
-You can view and download this file on Github: [sphereTrianglePlaneTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/sphereTrianglePlaneTest.py)
+You can view and download this file on Github: [sphereTrianglePlaneTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/sphereTrianglePlaneTest.py)
 
 ```{code-block} python
 :linenos:

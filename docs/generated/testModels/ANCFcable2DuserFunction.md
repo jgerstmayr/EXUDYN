@@ -2,7 +2,7 @@
 (testmodels-ancfcable2duserfunction)=
 # ANCFcable2DuserFunction.py
 
-You can view and download this file on Github: [ANCFcable2DuserFunction.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFcable2DuserFunction.py)
+You can view and download this file on Github: [ANCFcable2DuserFunction.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFcable2DuserFunction.py)
 
 ```{code-block} python
 :linenos:

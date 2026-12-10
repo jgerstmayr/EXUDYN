@@ -2,7 +2,7 @@
 (testmodels-itemvisualizationargumenttest)=
 # itemVisualizationArgumentTest.py
 
-You can view and download this file on Github: [itemVisualizationArgumentTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/itemVisualizationArgumentTest.py)
+You can view and download this file on Github: [itemVisualizationArgumentTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/itemVisualizationArgumentTest.py)
 
 ```{code-block} python
 :linenos:

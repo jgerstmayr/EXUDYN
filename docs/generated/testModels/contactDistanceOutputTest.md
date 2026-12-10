@@ -2,7 +2,7 @@
 (testmodels-contactdistanceoutputtest)=
 # contactDistanceOutputTest.py
 
-You can view and download this file on Github: [contactDistanceOutputTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactDistanceOutputTest.py)
+You can view and download this file on Github: [contactDistanceOutputTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactDistanceOutputTest.py)
 
 ```{code-block} python
 :linenos:

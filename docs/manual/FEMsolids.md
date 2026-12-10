@@ -209,7 +209,7 @@ stiffness from the Rayleigh damping of the material, the mass and inertia per le
 ellipse and a tube (`RectangularSection`, `CircularSection`, `TubeSection`); `PlateSectionFromMaterial(material,
 thickness)` the [PlateSection](#sec-platesection) of an isotropic plate. The cables, the 2D beams and the plate take a
 section as `sectionData`, the beam generators as `beamSection`, `ShellMesh` as `plateSection`
-(`TestModels/beamSectionFromMaterialTest.py`).
+(`TestModels/beams/beamSectionFromMaterialTest.py`).
 
 ## Thermal expansion
 

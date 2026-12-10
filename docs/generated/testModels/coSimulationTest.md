@@ -2,7 +2,7 @@
 (testmodels-cosimulationtest)=
 # coSimulationTest.py
 
-You can view and download this file on Github: [coSimulationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/coSimulationTest.py)
+You can view and download this file on Github: [coSimulationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/coSimulationTest.py)
 
 ```{code-block} python
 :linenos:

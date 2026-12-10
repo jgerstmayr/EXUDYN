@@ -2,7 +2,7 @@
 (testmodels-geneticoptimizationtest)=
 # geneticOptimizationTest.py
 
-You can view and download this file on Github: [geneticOptimizationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/geneticOptimizationTest.py)
+You can view and download this file on Github: [geneticOptimizationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/geneticOptimizationTest.py)
 
 ```{code-block} python
 :linenos:

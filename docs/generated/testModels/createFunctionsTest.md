@@ -2,7 +2,7 @@
 (testmodels-createfunctionstest)=
 # createFunctionsTest.py
 
-You can view and download this file on Github: [createFunctionsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/createFunctionsTest.py)
+You can view and download this file on Github: [createFunctionsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/createFunctionsTest.py)
 
 ```{code-block} python
 :linenos:

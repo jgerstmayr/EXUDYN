@@ -2,7 +2,7 @@
 (testmodels-robotcollisionmodeltest)=
 # robotCollisionModelTest.py
 
-You can view and download this file on Github: [robotCollisionModelTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotCollisionModelTest.py)
+You can view and download this file on Github: [robotCollisionModelTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/robotCollisionModelTest.py)
 
 ```{code-block} python
 :linenos:

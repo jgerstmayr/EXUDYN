@@ -73,7 +73,7 @@ Here, we gather special functions, which are depending on other modules and do n
 - **function description**: internal function which is used to raise common errors in case of wrong types; dim is used for vectors and square matrices, cols is used for non-square matrices
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereTriangleContact.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/createSphereTriangleContact.py) (TM)
 
 
 (sec-advancedutilities-isnone)=
@@ -92,7 +92,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 - **function description**: return True, if x is not None; works also for numpy arrays or structures
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereTriangleContact.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/createSphereTriangleContact.py) (TM)
 
 
 (sec-advancedutilities-isvalidbool)=
@@ -119,7 +119,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 - **function description**: return True, if x is int, np.integer or similar types that can be automatically casted to pybind11
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createSphereTriangleContact.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSphereTriangleContact.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/createSphereTriangleContact.py) (TM)
 
 
 (sec-advancedutilities-isvalidprealint)=
@@ -225,7 +225,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createSpher
 - **notes**: may be erased in future!
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFTest.py) (TM)
 
 
 (sec-advancedutilities-sweepsin)=
@@ -242,7 +242,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFT
 - **output**: evaluation of sin sweep (in range -1..+1)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectGenericODE2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectGenericODE2Test.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectGenericODE2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/objectGenericODE2Test.py) (TM)
 
 
 (sec-advancedutilities-sweepcos)=
@@ -259,7 +259,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectGener
 - **output**: evaluation of cos sweep (in range -1..+1)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidRotor3DbasicBehaviour.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3DbasicBehaviour.py) (Ex), [`rigidRotor3Drunup.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3Drunup.py) (Ex), [`objectGenericODE2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectGenericODE2Test.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidRotor3DbasicBehaviour.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3DbasicBehaviour.py) (Ex), [`rigidRotor3Drunup.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3Drunup.py) (Ex), [`objectGenericODE2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/objectGenericODE2Test.py) (TM)
 
 
 (sec-advancedutilities-frequencysweep)=
@@ -276,7 +276,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidRotor3
 - **output**: frequency in Hz
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectGenericODE2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectGenericODE2Test.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectGenericODE2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/objectGenericODE2Test.py) (TM)
 
 
 (sec-advancedutilities-smoothstep)=
@@ -294,7 +294,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectGener
 - **output**: returns f(x)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveALE.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py) (Ex), [`beltDriveReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py) (Ex), [`chainDriveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py) (Ex), [`gearBacklash.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gearBacklash.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex), [`createKinematicTreeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createKinematicTreeTest.py) (TM), [`rollerChainDriveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainDriveTest.py) (TM), [`rollerChainPolygonEffectTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainPolygonEffectTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveALE.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py) (Ex), [`beltDriveReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py) (Ex), [`chainDriveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py) (Ex), [`gearBacklash.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gearBacklash.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex), [`createKinematicTreeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/createKinematicTreeTest.py) (TM), [`rollerChainDriveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/rollerChainDriveTest.py) (TM), [`rollerChainPolygonEffectTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/rollerChainPolygonEffectTest.py) (TM), ...
 
 
 (sec-advancedutilities-smoothstepderivative)=
@@ -369,7 +369,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 - **output**: None
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolvePistonEngine.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePistonEngine.py) (Ex), [`testHDF5loadSave.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/testHDF5loadSave.py) (Ex), [`robotics/serialRobotURDF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py) (Ex), [`hdf5ExudynTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/hdf5ExudynTypesTest.py) (TM), [`pickleCopyMbs.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/pickleCopyMbs.py) (TM), [`robotDictionaryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotDictionaryTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolvePistonEngine.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePistonEngine.py) (Ex), [`testHDF5loadSave.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/testHDF5loadSave.py) (Ex), [`robotics/serialRobotURDF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py) (Ex), [`hdf5ExudynTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/hdf5ExudynTypesTest.py) (TM), [`pickleCopyMbs.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/pickleCopyMbs.py) (TM), [`robotDictionaryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotDictionaryTest.py) (TM)
 
 
 (sec-advancedutilities-loaddictfromhdf5)=
@@ -384,7 +384,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolvePist
 - **output**: dict which contains loaded data
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`testHDF5loadSave.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/testHDF5loadSave.py) (Ex), [`robotics/pathPlanningUR5.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py) (Ex), [`robotics/quadrupedsFloatingBase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py) (Ex), [`robotics/serialRobotUR5MultiTurn.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotUR5MultiTurn.py) (Ex), [`robotics/serialRobotURDF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py) (Ex), [`hdf5ExudynTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/hdf5ExudynTypesTest.py) (TM), [`pickleCopyMbs.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/pickleCopyMbs.py) (TM), [`robotDictionaryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotDictionaryTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`testHDF5loadSave.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/testHDF5loadSave.py) (Ex), [`robotics/pathPlanningUR5.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py) (Ex), [`robotics/quadrupedsFloatingBase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py) (Ex), [`robotics/serialRobotUR5MultiTurn.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotUR5MultiTurn.py) (Ex), [`robotics/serialRobotURDF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py) (Ex), [`hdf5ExudynTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/hdf5ExudynTypesTest.py) (TM), [`pickleCopyMbs.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/pickleCopyMbs.py) (TM), [`robotDictionaryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotDictionaryTest.py) (TM), ...
 
 
 (sec-advancedutilities-convertfunctiontosymbolic)=
@@ -441,7 +441,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`testHDF5loa
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cartesianSpringDamperUserFunction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/cartesianSpringDamperUserFunction.py) (Ex), [`frictionBeltChaos.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/frictionBeltChaos.py) (Ex), [`SpringDamperMassUserFunction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/SpringDamperMassUserFunction.py) (Ex), [`symbolicSystemSpringDamper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemSpringDamper.py) (Ex), [`symbolicUserFunctionMasses.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicUserFunctionMasses.py) (Ex), [`contactUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactUserFunctionTest.py) (TM), [`coordinateSpringDamperExtPostNewtonUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateSpringDamperExtPostNewtonUserFunctionTest.py) (TM), [`frictionBeltChaosTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/frictionBeltChaosTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cartesianSpringDamperUserFunction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/cartesianSpringDamperUserFunction.py) (Ex), [`frictionBeltChaos.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/frictionBeltChaos.py) (Ex), [`SpringDamperMassUserFunction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/SpringDamperMassUserFunction.py) (Ex), [`symbolicSystemSpringDamper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemSpringDamper.py) (Ex), [`symbolicUserFunctionMasses.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicUserFunctionMasses.py) (Ex), [`contactUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactUserFunctionTest.py) (TM), [`coordinateSpringDamperExtPostNewtonUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/coordinateSpringDamperExtPostNewtonUserFunctionTest.py) (TM), [`frictionBeltChaosTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/frictionBeltChaosTest.py) (TM), ...
 
 
 (sec-advancedutilities-createtcpipconnection)=
@@ -591,7 +591,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 - **output**: dict with a number - or symbolic Real - for size 1 and a list otherwise
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSystemLoadsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemLoadsTest.py) (TM), [`userANCFCable2DTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userANCFCable2DTest.py) (TM), [`userOutputVariablesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userOutputVariablesTest.py) (TM), [`userParametersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userParametersTest.py) (TM), [`userRigidBodyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userRigidBodyTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSystemLoadsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSystemLoadsTest.py) (TM), [`userANCFCable2DTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userANCFCable2DTest.py) (TM), [`userOutputVariablesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userOutputVariablesTest.py) (TM), [`userParametersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userParametersTest.py) (TM), [`userRigidBodyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userRigidBodyTest.py) (TM)
 
 
 (sec-module-advancedutilities-class-tcpipdata)=

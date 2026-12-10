@@ -2,7 +2,7 @@
 (testmodels-matrixcontainertest)=
 # matrixContainerTest.py
 
-You can view and download this file on Github: [matrixContainerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/matrixContainerTest.py)
+You can view and download this file on Github: [matrixContainerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/matrixContainerTest.py)
 
 ```{code-block} python
 :linenos:

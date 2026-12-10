@@ -89,4 +89,4 @@ exu.sys['testResult'] = mbs.GetSensorValues(sLink)[0] #0.75
 ```
 
 
-Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`kinematicTreeConstraintTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeConstraintTest.py) (TM), [`kinematicTreeJointForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeJointForceTest.py) (TM), [`serialRobotJointForces.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotJointForces.py) (Ex)
+Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`kinematicTreeConstraintTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeConstraintTest.py) (TM), [`kinematicTreeJointForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeJointForceTest.py) (TM), [`serialRobotJointForces.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotJointForces.py) (Ex)

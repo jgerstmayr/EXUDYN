@@ -2,7 +2,7 @@
 (testmodels-userrigidbodytest)=
 # userRigidBodyTest.py
 
-You can view and download this file on Github: [userRigidBodyTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userRigidBodyTest.py)
+You can view and download this file on Github: [userRigidBodyTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userRigidBodyTest.py)
 
 ```{code-block} python
 :linenos:

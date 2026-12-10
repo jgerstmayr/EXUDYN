@@ -54,9 +54,9 @@ tangent plane along all of it: the surface is tangent plane continuous (G1) ever
 number of triangles. With the normal of the face at all three corners, a Gregory triangle is the flat triangle. In a
 bore of 24 x 2 triangles, the contact force on a ball follows that of the exact cylinder within 6 percent of its weight,
 on the flat triangles it jumps by 4 times the weight at each edge
-([smoothTriangleMeshTest.py](../../python/TestModels/smoothTriangleMeshTest.py)). The same smooth triangles over the
+([smoothTriangleMeshTest.py](../../python/TestModels/contact/smoothTriangleMeshTest.py)). The same smooth triangles over the
 faces of a deformable mesh are `MarkerSuperElementSurface` with `patchType=1`
-([smoothMeshSurfaceTest.py](../../python/TestModels/smoothMeshSurfaceTest.py)).
+([smoothMeshSurfaceTest.py](../../python/TestModels/contact/smoothMeshSurfaceTest.py)).
 
 ## Deformable surfaces
 

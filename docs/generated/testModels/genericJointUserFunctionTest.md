@@ -2,7 +2,7 @@
 (testmodels-genericjointuserfunctiontest)=
 # genericJointUserFunctionTest.py
 
-You can view and download this file on Github: [genericJointUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/genericJointUserFunctionTest.py)
+You can view and download this file on Github: [genericJointUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/genericJointUserFunctionTest.py)
 
 ```{code-block} python
 :linenos:

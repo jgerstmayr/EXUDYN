@@ -2,7 +2,7 @@
 (testmodels-solidpressuretest)=
 # solidPressureTest.py
 
-You can view and download this file on Github: [solidPressureTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidPressureTest.py)
+You can view and download this file on Github: [solidPressureTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidPressureTest.py)
 
 ```{code-block} python
 :linenos:

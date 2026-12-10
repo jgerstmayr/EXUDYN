@@ -2,7 +2,7 @@
 (testmodels-symbolicstatisticstest)=
 # symbolicStatisticsTest.py
 
-You can view and download this file on Github: [symbolicStatisticsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicStatisticsTest.py)
+You can view and download this file on Github: [symbolicStatisticsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicStatisticsTest.py)
 
 ```{code-block} python
 :linenos:

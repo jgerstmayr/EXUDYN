@@ -76,7 +76,7 @@ constraints, the numerical Jacobian of a computation of the current state, and t
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFBeamJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFBeamJacobianTest.py) (TM), [`computeItemTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/computeItemTest.py) (TM), [`contactCircleCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCircleCurveTest.py) (TM), [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFBeamJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFBeamJacobianTest.py) (TM), [`computeItemTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/computeItemTest.py) (TM), [`contactCircleCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCircleCurveTest.py) (TM), [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereDeformableSurfaceTest.py) (TM)
 
 
 (sec-systemutilities-computesystemgraph)=
@@ -107,7 +107,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFBeamJac
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`systemUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/systemUtilitiesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`systemUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/systemUtilitiesTest.py) (TM)
 
 
 (sec-systemutilities-drawsystemgraph)=
@@ -237,7 +237,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`systemUtili
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`energiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/energiesTest.py) (TM), [`inactiveBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/inactiveBodiesTest.py) (TM), [`systemUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/systemUtilitiesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`energiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/energiesTest.py) (TM), [`inactiveBodiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/inactiveBodiesTest.py) (TM), [`systemUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/systemUtilitiesTest.py) (TM)
 
 
 (sec-module-systemutilities-class-systemconstraintdrift(systemquantity))=
@@ -262,4 +262,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`energiesTes
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`constraintDriftTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/constraintDriftTest.py) (TM), [`systemUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/systemUtilitiesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`constraintDriftTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/constraintDriftTest.py) (TM), [`systemUtilitiesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/systemUtilitiesTest.py) (TM)

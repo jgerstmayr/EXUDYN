@@ -2,7 +2,7 @@
 (testmodels-solidelementhex8test)=
 # solidElementHex8Test.py
 
-You can view and download this file on Github: [solidElementHex8Test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidElementHex8Test.py)
+You can view and download this file on Github: [solidElementHex8Test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidElementHex8Test.py)
 
 ```{code-block} python
 :linenos:

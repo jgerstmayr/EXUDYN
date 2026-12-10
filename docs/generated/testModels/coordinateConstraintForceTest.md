@@ -2,7 +2,7 @@
 (testmodels-coordinateconstraintforcetest)=
 # coordinateConstraintForceTest.py
 
-You can view and download this file on Github: [coordinateConstraintForceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/coordinateConstraintForceTest.py)
+You can view and download this file on Github: [coordinateConstraintForceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/coordinateConstraintForceTest.py)
 
 ```{code-block} python
 :linenos:

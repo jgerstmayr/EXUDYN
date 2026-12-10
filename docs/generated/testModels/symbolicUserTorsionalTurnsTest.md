@@ -2,7 +2,7 @@
 (testmodels-symbolicusertorsionalturnstest)=
 # symbolicUserTorsionalTurnsTest.py
 
-You can view and download this file on Github: [symbolicUserTorsionalTurnsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicUserTorsionalTurnsTest.py)
+You can view and download this file on Github: [symbolicUserTorsionalTurnsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicUserTorsionalTurnsTest.py)
 
 ```{code-block} python
 :linenos:

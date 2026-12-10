@@ -2,7 +2,7 @@
 (testmodels-compareabaqusansysrotoreigenfrequencies)=
 # compareAbaqusAnsysRotorEigenfrequencies.py
 
-You can view and download this file on Github: [compareAbaqusAnsysRotorEigenfrequencies.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/compareAbaqusAnsysRotorEigenfrequencies.py)
+You can view and download this file on Github: [compareAbaqusAnsysRotorEigenfrequencies.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/compareAbaqusAnsysRotorEigenfrequencies.py)
 
 ```{code-block} python
 :linenos:
@@ -37,7 +37,7 @@ useSparseSolverRoutine = False
 
 errorResult = 0
 
-testDataDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', '')
+testDataDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', '')
 #if not testIsActive:
 #    testDataDir = "testData/"
 

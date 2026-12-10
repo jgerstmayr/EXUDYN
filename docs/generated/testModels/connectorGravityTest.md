@@ -2,7 +2,7 @@
 (testmodels-connectorgravitytest)=
 # connectorGravityTest.py
 
-You can view and download this file on Github: [connectorGravityTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectorGravityTest.py)
+You can view and download this file on Github: [connectorGravityTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/connectorGravityTest.py)
 
 ```{code-block} python
 :linenos:
@@ -20,8 +20,6 @@ You can view and download this file on Github: [connectorGravityTest.py](https:/
 # Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
 #
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-import sys
-sys.path.append('../TestModels')
 
 import exudyn as exu
 from exudyn.itemInterface import *

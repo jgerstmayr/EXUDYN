@@ -2,7 +2,7 @@
 (testmodels-robotnavigationtest)=
 # robotNavigationTest.py
 
-You can view and download this file on Github: [robotNavigationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotNavigationTest.py)
+You can view and download this file on Github: [robotNavigationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/robotNavigationTest.py)
 
 ```{code-block} python
 :linenos:

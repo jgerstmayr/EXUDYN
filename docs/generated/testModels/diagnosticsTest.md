@@ -2,7 +2,7 @@
 (testmodels-diagnosticstest)=
 # diagnosticsTest.py
 
-You can view and download this file on Github: [diagnosticsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/diagnosticsTest.py)
+You can view and download this file on Github: [diagnosticsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/diagnosticsTest.py)
 
 ```{code-block} python
 :linenos:

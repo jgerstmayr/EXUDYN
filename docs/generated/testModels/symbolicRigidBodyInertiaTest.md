@@ -2,7 +2,7 @@
 (testmodels-symbolicrigidbodyinertiatest)=
 # symbolicRigidBodyInertiaTest.py
 
-You can view and download this file on Github: [symbolicRigidBodyInertiaTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicRigidBodyInertiaTest.py)
+You can view and download this file on Github: [symbolicRigidBodyInertiaTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicRigidBodyInertiaTest.py)
 
 ```{code-block} python
 :linenos:

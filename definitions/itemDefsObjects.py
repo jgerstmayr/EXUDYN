@@ -1577,7 +1577,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
                  f_{ODE2_t} \left(\frac{\partial \fv_{user}(mbs, t, i_N,\qv,\dot \qv)}{\partial \dot \qv} \right)
     $$ (eq-objectgenericode2-jac)
 
-    For clarification also see the **example** in `TestModels/linearFEMgenericODE2.py`.
+    For clarification also see the **example** in `TestModels/fem/linearFEMgenericODE2.py`.
     
     CoordinateLoads are added for the respective ABRV:ODE2 coordinate on the RHS of the latter equation.
 
@@ -3667,7 +3667,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     cParentClass=ParentClassCObjectSuperElement,
     overallDescription=r"""This object is used to represent equations modelled by the ABRV:FFRF. It contains a RigidBodyNode (always node 0) and a list of other nodes representing the finite element nodes used in the ABRV:FFRF. Note that temporary matrices and vectors are subject of change in future. NOTE: Usually you SHOULD NOT USE THIS OBJECT - use the much more efficient ObjectFFRFreducedOrder object with modal reduction instead.""",
     classType=ClassTypeObject,
-    examples=['Examples/NGsolveFFRF.py', 'TestModels/objectFFRFTest.py', 'TestModels/objectFFRFTest2.py'],
+    examples=['Examples/NGsolveFFRF.py', 'TestModels/ffrf/objectFFRFTest.py', 'TestModels/ffrf/objectFFRFTest2.py'],
     detailedDescription=r"""    #### Additional output variables for superelement node access
 
     Functions like `GetObjectOutputSuperElement(...)`, see [](#sec-mainsystem-object), 
@@ -4235,7 +4235,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     cParentClass=ParentClassCObjectSuperElement,
     overallDescription=r"""This object is used to represent modally reduced flexible bodies using the ABRV:FFRF and the ABRV:CMS. It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the `FEMmodel` in [](#sec-fem-femmodel---init--). It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. The object computes the mass matrix and the quadratic velocity vector of the ABRV:FFRF in C++ (`computeFFRFterms = True`); it is created with its nodes and markers by `mbs.CreateFFRFReducedOrderObject`, [](#sec-mainsystemextensions-createffrfreducedorderobject), or by `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder). The user functions `UFmassFFRFreducedOrder` and `UFforceFFRFreducedOrder` of the FEM module compute the same terms in Python, about ten times slower, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions).""",
     classType=ClassTypeObject,
-    examples=['Examples/NGsolveCMStutorial.py', 'Examples/CMStutorial.py', 'TestModels/objectFFRFreducedOrderTest.py', 'Examples/NGsolvePistonEngine.py', 'Examples/objectFFRFreducedOrderNetgen.py', 'TestModels/objectFFRFreducedOrderAccelerations.py', 'TestModels/objectFFRFreducedOrderShowModes.py', 'TestModels/objectFFRFreducedOrderStressModesTest.py', 'TestModels/superElementRigidJointTest.py'],
+    examples=['Examples/NGsolveCMStutorial.py', 'Examples/CMStutorial.py', 'TestModels/ffrf/objectFFRFreducedOrderTest.py', 'Examples/NGsolvePistonEngine.py', 'Examples/objectFFRFreducedOrderNetgen.py', 'TestModels/ffrf/objectFFRFreducedOrderAccelerations.py', 'Examples/objectFFRFreducedOrderShowModes.py', 'TestModels/ffrf/objectFFRFreducedOrderStressModesTest.py', 'TestModels/ffrf/superElementRigidJointTest.py'],
     detailedDescription=r"""    <!--+++++++++++++++++++++++++++++++++++++ -->
 
     (sec-objectffrfreducedorder-superelementoutput)=
@@ -8257,7 +8257,7 @@ definitions.append(ItemDefinition(
     overallDescription=r'An simple spring-damper element with additional force, connecting to position-based markers.',
     classType=ClassTypeObject,
     createFunctions=['CreateSpringDamper'],
-    examples=['Examples/basicTutorial2024.py', 'Examples/notebooks/tutorialSpringDamperCreate.py', 'Examples/SpringDamperMassUserFunction.py', 'TestModels/loadUserFunctionTest.py'],
+    examples=['Examples/basicTutorial2024.py', 'Examples/notebooks/tutorialSpringDamperCreate.py', 'Examples/SpringDamperMassUserFunction.py', 'TestModels/connectors/loadUserFunctionTest.py'],
     detailedDescription=r"""    #### Definition of quantities
 
     | intermediate variables | symbol | description |
@@ -8637,7 +8637,7 @@ definitions.append(ItemDefinition(
     overallDescription=r'An 3D spring-damper element, providing springs and dampers in three (global) directions (x,y,z); the connector can be attached to position-based markers.',
     classType=ClassTypeObject,
     createFunctions=['CreateCartesianSpringDamper'],
-    examples=['Examples/cartesianSpringDamper.py', 'TestModels/CartesianSpringDamperTest.py', 'TestModels/sphericalJointTest.py'],
+    examples=['Examples/cartesianSpringDamper.py', 'TestModels/connectors/CartesianSpringDamperTest.py', 'TestModels/rigidBodies/sphericalJointTest.py'],
     detailedDescription=r"""    #### Definition of quantities
 
     | intermediate variables | symbol | description |
@@ -8964,7 +8964,7 @@ definitions.append(ItemDefinition(
     overallDescription=r'An 3D spring-damper element acting on relative displacements and relative rotations of two rigid body (position+orientation) markers. It represents a penalty-based rigid joint (or prismatic, revolute, etc.)',
     classType=ClassTypeObject,
     createFunctions=['CreateRigidBodySpringDamper'],
-    examples=['TestModels/connectorRigidBodySpringDamperTest.py', 'TestModels/rigidBodySpringDamperIntrinsic.py'],
+    examples=['TestModels/connectors/connectorRigidBodySpringDamperTest.py', 'TestModels/connectors/rigidBodySpringDamperIntrinsic.py'],
     detailedDescription=r"""    #### Definition of quantities
 
     | input parameter | symbol | description |
@@ -10131,7 +10131,7 @@ definitions.append(ItemDefinition(
     cParentClass=ParentClassCObjectConnector,
     overallDescription=r"""A 1D (scalar) spring-damper element acting on single ABRV:ODE2 coordinates and connecting to coordinate-based markers. NOTE that the coordinate markers only measure the coordinate (=displacement), but the reference position is not included as compared to position-based markers!; the spring-damper can also act on rotational coordinates.""",
     classType=ClassTypeObject,
-    examples=['Examples/notebooks/tutorialSpringDamper.py', 'Examples/coordinateSpringDamper.py', 'Examples/plotSensorExamples.py', 'Examples/slidercrankWithMassSpring.py', 'TestModels/CoordinateSpringDamperTest.py'],
+    examples=['Examples/notebooks/tutorialSpringDamper.py', 'Examples/coordinateSpringDamper.py', 'Examples/plotSensorExamples.py', 'Examples/slidercrankWithMassSpring.py', 'TestModels/connectors/CoordinateSpringDamperTest.py'],
     detailedDescription=r"""    #### Definition of quantities
 
     | intermediate variables | symbol | description |
@@ -10393,10 +10393,10 @@ definitions.append(ItemDefinition(
     addIncludesC=r"""class MainSystem; //AUTO; for std::function / userFunction; avoid including MainSystem.h
 """,
     cParentClass=ParentClassCObjectConnector,
-    examples=['Examples/gearBacklash.py', 'Examples/jointAxisFeatures.py', 'TestModels/coordinateSpringDamperExtBacklashTest.py',
-              'TestModels/coordinateSpringDamperExtBacklashOscillationTest.py', 'TestModels/coordinateSpringDamperExtBacklashGearTest.py',
-              'TestModels/coordinateSpringDamperExtStopsNoPullTest.py', 'TestModels/coordinateSpringDamperExtPostNewtonUserFunctionTest.py',
-              'TestModels/coordinateSpringDamperExtLimitStopStepTest.py', 'TestModels/coordinateSpringDamperExtImpactModelTest.py'],
+    examples=['Examples/gearBacklash.py', 'Examples/jointAxisFeatures.py', 'TestModels/connectors/coordinateSpringDamperExtBacklashTest.py',
+              'TestModels/connectors/coordinateSpringDamperExtBacklashOscillationTest.py', 'TestModels/connectors/coordinateSpringDamperExtBacklashGearTest.py',
+              'TestModels/connectors/coordinateSpringDamperExtStopsNoPullTest.py', 'TestModels/connectors/coordinateSpringDamperExtPostNewtonUserFunctionTest.py',
+              'TestModels/connectors/coordinateSpringDamperExtLimitStopStepTest.py', 'TestModels/connectors/coordinateSpringDamperExtImpactModelTest.py'],
     overallDescription=r"""A 1D (scalar) spring-damper element acting on single ABRV:ODE2 coordinates, same as ObjectConnectorCoordinateSpringDamper but with extended features: friction, limit stops and a backlash (play), whose switching states are kept in a data node. It has different user function interface and additional data node as compared to ObjectConnectorCoordinateSpringDamper, but otherwise behaves very similar. The CoordinateSpringDamperExt is very useful for a single axis of a robot, a drive or a gear stage, also modelled with a KinematicTree, as it can add friction, limits and play based on physical properties. It is highly recommended, to use the bristle model for friction with frictionProportionalZone=0 in case of implicit integrators (GeneralizedAlpha) as it converges better.""",
     classType=ClassTypeObject,
     miniExample=r"""    #a coordinate spring with a limit stop; the stop's state is kept in a data node
@@ -12332,7 +12332,7 @@ definitions.append(ItemDefinition(
     overallDescription=r'Connector which enforces constant or prescribed distance between two bodies/nodes.',
     classType=ClassTypeObject,
     createFunctions=['CreateDistanceConstraint'],
-    examples=['Examples/pendulum2Dconstraint.py', 'TestModels/MathematicalPendulumTest.py', 'TestModels/fourBarMechanismTest.py'],
+    examples=['Examples/pendulum2Dconstraint.py', 'TestModels/rigidBodies/MathematicalPendulumTest.py', 'TestModels/rigidBodies/fourBarMechanismTest.py'],
     detailedDescription=r"""    #### Definition of quantities
 
 
@@ -12540,7 +12540,7 @@ definitions.append(ItemDefinition(
     overallDescription=r'A coordinate constraint which constrains two (scalar) coordinates of Marker[Node|Body]Coordinates attached to nodes or bodies. The constraint acts directly on coordinates, but does not include reference values, e.g., of nodal values. This constraint is computationally efficient and should be used to constrain nodal coordinates.',
     classType=ClassTypeObject,
     createFunctions=['CreateCoordinateConstraint'],
-    examples=['Examples/SliderCrank.py', 'Examples/SpringDamperMassUserFunction.py', 'Examples/slidercrankWithMassSpring.py', 'TestModels/SwitchingConstraintsTest.py'],
+    examples=['Examples/SliderCrank.py', 'Examples/SpringDamperMassUserFunction.py', 'Examples/slidercrankWithMassSpring.py', 'TestModels/rigidBodies/SwitchingConstraintsTest.py'],
     detailedDescription=r"""    #### Definition of quantities
 
     | intermediate variables | symbol | description |
@@ -20320,7 +20320,7 @@ definitions.append(ItemDefinition(
     """,
     miniExamplePerformanceTest={'numberOfSteps': 343660},
     createFunctions=['CreateGenericJoint'],
-    examples=['Examples/notebooks/tutorialRigidBody.py', 'Examples/fourBarMechanism3D.py', 'TestModels/genericJointUserFunctionTest.py'],
+    examples=['Examples/notebooks/tutorialRigidBody.py', 'Examples/fourBarMechanism3D.py', 'TestModels/rigidBodies/genericJointUserFunctionTest.py'],
     detailedDescription=r"""    The rotation of the joint over several turns - to measure it, to drive or to control it - is shown in
     {ref}`sec-joint-rotations`.
 
@@ -20839,7 +20839,7 @@ definitions.append(ItemDefinition(
     """,
     miniExamplePerformanceTest={'numberOfSteps': 352510},
     createFunctions=['CreatePrismaticJoint'],
-    examples=['TestModels/revoluteJointPrismaticJointTest.py'],
+    examples=['TestModels/rigidBodies/revoluteJointPrismaticJointTest.py'],
     detailedDescription=r"""    (sec-objectjointprismaticx-definitionofquantities)=
     #### Definition of quantities
 
@@ -21230,7 +21230,7 @@ definitions.append(ItemDefinition(
     """,
     miniExamplePerformanceTest={'numberOfSteps': 393840},
     createFunctions=['CreateSphericalJoint'],
-    examples=['TestModels/sphericalJointTest.py', 'TestModels/genericJointUserFunctionTest.py', 'TestModels/kinematicTreeConstraintTest.py'],
+    examples=['TestModels/rigidBodies/sphericalJointTest.py', 'TestModels/rigidBodies/genericJointUserFunctionTest.py', 'TestModels/robotics/kinematicTreeConstraintTest.py'],
     detailedDescription=r"""    #### Definition of quantities
 
 

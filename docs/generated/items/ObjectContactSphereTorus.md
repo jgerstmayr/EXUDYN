@@ -189,4 +189,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactDistanceOutputTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactDistanceOutputTest.py) (TM), [`contactSphereTorusMomentumTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereTorusMomentumTest.py) (TM), [`contactSphereTorusRollingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereTorusRollingTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactDistanceOutputTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactDistanceOutputTest.py) (TM), [`contactSphereTorusMomentumTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereTorusMomentumTest.py) (TM), [`contactSphereTorusRollingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereTorusRollingTest.py) (TM)

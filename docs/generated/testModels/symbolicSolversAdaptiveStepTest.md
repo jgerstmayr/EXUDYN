@@ -2,7 +2,7 @@
 (testmodels-symbolicsolversadaptivesteptest)=
 # symbolicSolversAdaptiveStepTest.py
 
-You can view and download this file on Github: [symbolicSolversAdaptiveStepTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicSolversAdaptiveStepTest.py)
+You can view and download this file on Github: [symbolicSolversAdaptiveStepTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicSolversAdaptiveStepTest.py)
 
 ```{code-block} python
 :linenos:

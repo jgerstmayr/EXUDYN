@@ -2,7 +2,7 @@
 (testmodels-solidelementreducedintegrationtest)=
 # solidElementReducedIntegrationTest.py
 
-You can view and download this file on Github: [solidElementReducedIntegrationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidElementReducedIntegrationTest.py)
+You can view and download this file on Github: [solidElementReducedIntegrationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidElementReducedIntegrationTest.py)
 
 ```{code-block} python
 :linenos:

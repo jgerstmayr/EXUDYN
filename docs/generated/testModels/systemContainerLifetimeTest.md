@@ -2,7 +2,7 @@
 (testmodels-systemcontainerlifetimetest)=
 # systemContainerLifetimeTest.py
 
-You can view and download this file on Github: [systemContainerLifetimeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/systemContainerLifetimeTest.py)
+You can view and download this file on Github: [systemContainerLifetimeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/systemContainerLifetimeTest.py)
 
 ```{code-block} python
 :linenos:

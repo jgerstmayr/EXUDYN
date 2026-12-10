@@ -18,7 +18,7 @@ You can view and download this file on Github: [frictionBeltChaos.py](https://gi
 #           Over the excitation frequency Omega the bifurcation diagram by simulation (the stroboscopic section) and
 #           the largest Lyapunov exponent show where the motion is periodic, where it sticks and slips in a
 #           multiple of the period and where it is chaotic; the 0-1 test confirms the chaos from one signal.
-#           The tests are in TestModels/frictionBeltChaosTest.py.
+#           The tests are in TestModels/analysis/frictionBeltChaosTest.py.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-05

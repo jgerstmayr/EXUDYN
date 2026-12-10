@@ -2,7 +2,7 @@
 (testmodels-relativerotationtranslationmechanism)=
 # relativeRotationTranslationMechanism.py
 
-You can view and download this file on Github: [relativeRotationTranslationMechanism.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/relativeRotationTranslationMechanism.py)
+You can view and download this file on Github: [relativeRotationTranslationMechanism.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/relativeRotationTranslationMechanism.py)
 
 ```{code-block} python
 :linenos:
@@ -10,9 +10,9 @@ You can view and download this file on Github: [relativeRotationTranslationMecha
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  Test models for mainSystemExtensions; tests for functions except PlotSensor or SolutionViewer, 
-#           which are tested already in other functions or cannot be tested with test suite;
-#           all tests are self-contained and are included as examples for docu
+# Details:  A chain of rigid bodies with revolute and prismatic joints whose joint coordinates are coupled by
+#           CoordinateConstraints on MarkerBodiesRelativeRotationCoordinate and
+#           MarkerBodiesRelativeTranslationCoordinate: the relative rotations and translations against their sensors
 #
 # Author:   Johannes Gerstmayr
 # Date:     2023-05-19

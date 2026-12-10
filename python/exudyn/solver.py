@@ -1912,7 +1912,7 @@ if __name__ == '__main__':
         exudyn.Print('Demo2 using SVD=',res) #12*3=36 (12 bodies with 12 spherical joints)
 
 
-    #3D rigid-body with revolute joint and spring, same as in TestModels/ComputeODE2AEeigenvaluesTest.py
+    #3D rigid-body with revolute joint and spring, same as in TestModels/analysis/computeODE2AEeigenvaluesTest.py
     #compared to analytical solution
     if True:
         from exudyn.utilities import ObjectGround, InertiaCuboid, MarkerBodyRigid,\

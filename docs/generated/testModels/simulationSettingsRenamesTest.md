@@ -2,7 +2,7 @@
 (testmodels-simulationsettingsrenamestest)=
 # simulationSettingsRenamesTest.py
 
-You can view and download this file on Github: [simulationSettingsRenamesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/simulationSettingsRenamesTest.py)
+You can view and download this file on Github: [simulationSettingsRenamesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/simulationSettingsRenamesTest.py)
 
 ```{code-block} python
 :linenos:

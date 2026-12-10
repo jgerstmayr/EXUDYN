@@ -2,7 +2,7 @@
 (testmodels-contactspheresphereswitchatstepstarttest)=
 # contactSphereSphereSwitchAtStepStartTest.py
 
-You can view and download this file on Github: [contactSphereSphereSwitchAtStepStartTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactSphereSphereSwitchAtStepStartTest.py)
+You can view and download this file on Github: [contactSphereSphereSwitchAtStepStartTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactSphereSphereSwitchAtStepStartTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-symboliceulerparameterstest)=
 # symbolicEulerParametersTest.py
 
-You can view and download this file on Github: [symbolicEulerParametersTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicEulerParametersTest.py)
+You can view and download this file on Github: [symbolicEulerParametersTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicEulerParametersTest.py)
 
 ```{code-block} python
 :linenos:

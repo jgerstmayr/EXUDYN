@@ -2,7 +2,7 @@
 (testmodels-createprimitivecontactstest)=
 # createPrimitiveContactsTest.py
 
-You can view and download this file on Github: [createPrimitiveContactsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/createPrimitiveContactsTest.py)
+You can view and download this file on Github: [createPrimitiveContactsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/createPrimitiveContactsTest.py)
 
 ```{code-block} python
 :linenos:

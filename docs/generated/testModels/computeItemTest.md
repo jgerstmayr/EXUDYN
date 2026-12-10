@@ -2,7 +2,7 @@
 (testmodels-computeitemtest)=
 # computeItemTest.py
 
-You can view and download this file on Github: [computeItemTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/computeItemTest.py)
+You can view and download this file on Github: [computeItemTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/computeItemTest.py)
 
 ```{code-block} python
 :linenos:

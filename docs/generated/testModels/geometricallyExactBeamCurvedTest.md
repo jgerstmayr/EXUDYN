@@ -2,7 +2,7 @@
 (testmodels-geometricallyexactbeamcurvedtest)=
 # geometricallyExactBeamCurvedTest.py
 
-You can view and download this file on Github: [geometricallyExactBeamCurvedTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/geometricallyExactBeamCurvedTest.py)
+You can view and download this file on Github: [geometricallyExactBeamCurvedTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/geometricallyExactBeamCurvedTest.py)
 
 ```{code-block} python
 :linenos:

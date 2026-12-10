@@ -349,7 +349,7 @@ through their coefficients - gives a traction by a normal and a tangential stiff
 (nonlinear laws, a gap that opens), and the forces follow from its integral; a stiff layer is a penalty joint.
 `InterfaceQuadrature(sectionGeometry, interface)` gives the points and weights of a simplified section - a rectangle,
 a polygon, a circle or a tube - in the coordinates of the interface, whose moments are those of the area, while the
-weights of the nodes follow the mesh (`TestModels/interfaceLayerTest.py`). Built from the same nodes, `GetInterface` gives the two sides the same frame and fields:
+weights of the nodes follow the mesh (`TestModels/ffrf/interfaceLayerTest.py`). Built from the same nodes, `GetInterface` gives the two sides the same frame and fields:
 
 ```python
 interfaceA = femA.GetInterface(cutA, femA.GetNodeWeightsFromSurfaceAreas(cutA), 3)
@@ -364,14 +364,14 @@ mbs.AddObject(ObjectConnectorInterfaceSpringDamper(markerNumbers=[mA, mB], norma
 With FlexibleIE of degree 3, the joined C profile twists as the one reduced body to 0.5 percent, statically in the linear
 range and at a twist of 0.3 rad against the geometrically nonlinear tetrahedra (`ObjectSolidFEM`), and its twist after
 a moment step follows the one body to 7 percent of the largest twist, against 36 percent with RBE3 and no fields
-(`TestModels/interfaceSpringDamperFFRFTest.py`).
+(`TestModels/ffrf/interfaceSpringDamperFFRFTest.py`).
 
 `ObjectJointInterface` joins the same markers by Lagrange multipliers instead of a penalty: equal positions, the
 skew-symmetric part of the relative rotation zero and equal amplitudes, $6 + k$ equations for $k$ fields. Equal
 amplitudes make the displacements of the two interfaces equal in the space of the fields, weakly as a mortar method
 does, not node by node, which would over-constrain the reduced bodies. The joined C profile twists as with the stiff
 spring-damper to 1e-4, its joint carries the end moment in its multipliers, and a rigid body joined to a reduced end
-holds the fields of the interface at zero (`TestModels/interfaceJointFFRFTest.py`):
+holds the fields of the interface at zero (`TestModels/ffrf/interfaceJointFFRFTest.py`):
 
 ```python
 mbs.AddObject(ObjectJointInterface(markerNumbers=[mA, mB]))
@@ -383,7 +383,7 @@ geometrically nonlinear part of a body: the C profile with its clamped half redu
 `ObjectSolidFEM` twists as the solid of one piece to 0.5 percent, in the linear range and at 0.3 rad. The same holds
 for `ObjectGenericODE2`, e.g. a linear FE body of `FEMmodel.CreateLinearFEMObjectGenericODE2`, whose mesh nodes are
 its nodes: two blocks joined at a cut bend and stretch as one block to 0.4 percent
-([interfaceGenericODE2Test.py](../../python/TestModels/interfaceGenericODE2Test.py)). `ObjectFFRF` is not supported, as
+([interfaceGenericODE2Test.py](../../python/TestModels/ffrf/interfaceGenericODE2Test.py)). `ObjectFFRF` is not supported, as
 its mesh nodes move with its frame.
 
 (sec-theory-cms-referenceconditions)=
@@ -441,7 +441,7 @@ fulfill the mean-axis conditions.
 
 **Which basis.** The fixed-interface modes of Hurty-Craig-Bampton contain the deformation of the body held at its
 interfaces, the free-interface modes that of the free body and, by the residual modes, the static response to the
-loads of its interfaces. In [freeInterfaceModesTest.py](../../python/TestModels/freeInterfaceModesTest.py), a block of
+loads of its interfaces. In [freeInterfaceModesTest.py](../../python/TestModels/ffrf/freeInterfaceModesTest.py), a block of
 $0.06 \times 0.1 \times 1$ with RBE3 interfaces at both ends, 4 eigenmodes and 12 residual modes give the first 4
 free-free frequencies of the mesh exactly and the 5th 9 percent too high, and, with one interface clamped by a joint,
 the first 4 frequencies to $2 \cdot 10^{-6}$; Hurty-Craig-Bampton modes with 4 eigenmodes and the frame at the first
@@ -692,11 +692,11 @@ $$
 
 gives each eigenmode its damping ratio $\zeta_i$ exactly, one value for all or one per mode; a mode with `None` in the
 list, and a mode of zero frequency, keeps the Rayleigh damping
-([modalDampingTest.py](../../python/TestModels/modalDampingTest.py)); `exudyn.analysis.ComputeModalDampingMatrix`
+([modalDampingTest.py](../../python/TestModels/ffrf/modalDampingTest.py)); `exudyn.analysis.ComputeModalDampingMatrix`
 computes this matrix for any mass and stiffness matrices. For Hurty-Craig-Bampton modes with the frame at the first
 interface (`HCBframe.firstInterface`) these are the eigenmodes of the body held there, into which the static modes are
 mixed; in the mean-axis frame they are the free-free modes
-([femModalToolsTest.py](../../python/TestModels/femModalToolsTest.py)).
+([femModalToolsTest.py](../../python/TestModels/fem/femModalToolsTest.py)).
 
 Damping ratios are usually measured on the free body, hung on soft strings, and its modes are not the eigenmodes of
 the reduced matrices. The free-free modes $\bar{\boldsymbol{\phi}}_i$ of the reduced body are the flexible eigenmodes
@@ -744,7 +744,7 @@ with $\sigma$ the square of the lowest $\omega_j$ (and the ties of `TieSurfaces`
 approximate mode lies mostly in the higher modes, so $r_j^2/2$ estimates the relative error of its frequency, and
 the range ends at the last of the lowest modes estimated within `accuracyTolerance`, by default 5 percent, about the
 uncertainty of measured damping ratios. The residuals of all free-free modes are returned as `'residuals'`. Rigid RBE2 interfaces stiffen the free-free modes of a coarse mesh in addition, some
-percent in the higher modes of the test ([freeFreeDampingTest.py](../../python/TestModels/freeFreeDampingTest.py)).
+percent in the higher modes of the test ([freeFreeDampingTest.py](../../python/TestModels/ffrf/freeFreeDampingTest.py)).
 The same ratios on the eigenmodes of the reduced matrices, those of the body held at its first interface, give the
 free body of the test up to almost four times the measured damping ratios.
 
@@ -759,7 +759,7 @@ with the speed, as the linear kinematics lack the centrifugal moment on a tilted
 ratios and the MAC of the tracking. Campbell diagrams of rotors modelled in a `MainSystem` are computed by
 `exudyn.analysis.ComputeCampbellDiagram`; a spinning reduced body is linearized about its steady motion, deformed by
 its centrifugal loads, with `steadyMotion=True` (`exudyn.analysis.ComputeSteadyMotion`,
-[flexibleRotorSteadyMotionTest.py](../../python/TestModels/flexibleRotorSteadyMotionTest.py)); the geometric
+[flexibleRotorSteadyMotionTest.py](../../python/TestModels/analysis/flexibleRotorSteadyMotionTest.py)); the geometric
 stiffening of the deformed body is not in the linear reduced body.
 
 **Geometric stiffening.** The linear reduced body has the spin softening and the gyroscopic terms of a spinning
@@ -775,7 +775,7 @@ clamped for Hurty-Craig-Bampton modes with `frame='firstInterface'` (a blade or 
 rotor or a free body). The basis should hold the static shape of the rotation, `ComputeInertiaReliefModes` of the
 column of `GetInertiaLoadVectors` for a free body, else the reduced body misses the centrifugal stretch and its
 stresses (a warning if it misses that of every axis). The matrices are stored in `geometricStiffening`, saved with
-the file and cleared by a new basis. In [femGeometricStiffeningTest.py](../../python/TestModels/femGeometricStiffeningTest.py)
+the file and cleared by a new basis. In [femGeometricStiffeningTest.py](../../python/TestModels/fem/femGeometricStiffeningTest.py)
 a clamped blade gets the Southwell coefficient 1.20 of its flapwise bending (Euler-Bernoulli 1.193), and the umbrella
 mode of the disk of a rotor rises by 3 percent at 1500 rad/s.
 
@@ -797,7 +797,7 @@ linear kinematics have no centrifugal moment on a tilted section, which the stre
 splitting of a disk is right to first order in the speed, and at higher speeds the whirl frequencies fall below those
 of a beam with rigid sections, by a quarter for the backward whirl of a thin disk at 225 m/s at its rim, and the
 umbrella mode of the disk does not rise with the speed
-([ffrfRotorCampbellTest.py](../../python/TestModels/ffrfRotorCampbellTest.py)).
+([ffrfRotorCampbellTest.py](../../python/TestModels/analysis/ffrfRotorCampbellTest.py)).
 
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes

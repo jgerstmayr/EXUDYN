@@ -2,7 +2,7 @@
 (testmodels-renderercontrolstest)=
 # rendererControlsTest.py
 
-You can view and download this file on Github: [rendererControlsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rendererControlsTest.py)
+You can view and download this file on Github: [rendererControlsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/rendererControlsTest.py)
 
 ```{code-block} python
 :linenos:

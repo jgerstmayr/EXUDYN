@@ -20,9 +20,9 @@ import time
 #%%******************************************************************************************************
 #The directories the runners work in. (#2513) the runners live in
 #python/testing/ and the models they run live in sibling directories next to it. The models
-#themselves are written relative to a working directory of python/TestModels/ - 'testData/...',
-#'solution/...', '../Examples/testData/...' - so every runner CHANGES INTO the directory of the
-#models it drives (WorkInModelsDirectory below) instead of the ~130 models being rewritten.
+#write their output relative to the working directory - 'solution/...' - so every runner CHANGES INTO the
+#directory of the models it drives (WorkInModelsDirectory below); the test models are in subfolders of it (#4019)
+#and find their data from their own file, os.path.dirname(os.path.abspath(__file__)).
 #sys.path[0] is python/testing/ for a runner started here, which is what keeps the models'
 #'import testRunnerTools' and 'from modelUnitTests import ...' working unchanged.
 testingDir = os.path.dirname(os.path.abspath(__file__))
@@ -361,6 +361,32 @@ solverSubTimerNames = ['factorization', 'newtonIncrement', 'integrationFormula',
 
 
 #%%******************************************************************************************************
+#the folders below a models directory that hold no models
+foldersWithoutModels = {'testData', 'solution', 'tmp', '__pycache__'}
+
+
+def ModelPaths(modelsDir):
+    """
+    The models of modelsDir and of its subfolders: the bare file name -> the path relative to modelsDir, with '/'.
+
+    The test models are sorted into subfolders by the feature they test (#4019); the reference lists, the logs and
+    the markers address a model by its bare file name, so a name must be unique over all folders - a second file of
+    the same name raises.
+    """
+    paths = {}
+    for (current, subDirectories, fileNames) in os.walk(modelsDir):
+        subDirectories[:] = sorted(d for d in subDirectories if d not in foldersWithoutModels)
+        for fileName in sorted(fileNames):
+            if not fileName.endswith('.py'):
+                continue
+            path = os.path.relpath(os.path.join(current, fileName), modelsDir).replace(chr(92), '/')
+            if fileName in paths:
+                raise ValueError('ModelPaths: ' + fileName + ' is in ' + paths[fileName] + ' and in ' + path
+                                 + '; the runners address a model by its file name, which must be unique')
+            paths[fileName] = path
+    return paths
+
+
 def CheckTestCoverage(modelsDir, refSolNames, deliberatelyNotRun):
     """
     Verify that the reference lists and the files on disk still describe the same set of tests.
@@ -370,8 +396,8 @@ def CheckTestCoverage(modelsDir, refSolNames, deliberatelyNotRun):
     therefore never executed, and is indistinguishable from a file which does not exist. That
     is how models can be silently unrun, and why this check exists.
 
-    modelsDir holds MODELS ONLY (#2513), so every .py in it is a
-    test. The list of files which are not tests - needed while the runners and the performance
+    modelsDir and its subfolders hold MODELS ONLY (#2513), so every .py in them is a
+    test; modelsDir/testData and the output folders are not searched (ModelPaths). The list of files which are not tests - needed while the runners and the performance
     models lived in the same directory as the test models - is gone with them.
 
     Four checks, covering every direction in which the two can drift apart:
@@ -390,8 +416,7 @@ def CheckTestCoverage(modelsDir, refSolNames, deliberatelyNotRun):
     with --exit-code folds into the process exit code - report prominently, fail selectively,
     as with SensitiveTests().
     """
-    onDisk = set(f for f in os.listdir(modelsDir)
-                 if f.endswith('.py') and os.path.isfile(os.path.join(modelsDir, f)))
+    onDisk = set(ModelPaths(modelsDir).keys())
 
     covered = set(refSolNames)
     excluded = set(deliberatelyNotRun)
@@ -1184,7 +1209,7 @@ def ExecModel(fileName, quiet=False):
 
 #%%******************************************************************************************************
 def RunModelInProcess(fileName, solutionDirectory, invalidResult, timeout=1800,
-                      pythonExecutable=None, environment=None):
+                      pythonExecutable=None, environment=None, modelPath=None):
     """
     Run ONE test model in a fresh interpreter and return what the suite needs to judge it.
 
@@ -1199,6 +1224,8 @@ def RunModelInProcess(fileName, solutionDirectory, invalidResult, timeout=1800,
         timeout: seconds after which the model is killed and counted as failed
         pythonExecutable: interpreter to use; default sys.executable
         environment: the environment variables of the process; default those of this one
+        modelPath: the file to run, relative to the models directory, if not fileName - a model in a subfolder,
+            whose output goes to solutionDirectory/<fileName without .py> as that of the others
 
     Returns:
         dict with 'result', 'seconds', 'output' (everything the model printed), 'failed', 'tolerance',
@@ -1210,7 +1237,7 @@ def RunModelInProcess(fileName, solutionDirectory, invalidResult, timeout=1800,
     #directory (#2513)
     outputName = fileName[:-3].replace(chr(92), '/').replace('../', '')
 
-    source = runModelBootstrap.format(fileName=fileName,
+    source = runModelBootstrap.format(fileName=modelPath or fileName,
                                       testingDirectory=testingDir,
                                       outputDirectory=solutionDirectory + '/' + outputName,
                                       invalidResult=invalidResult,
@@ -1266,7 +1293,7 @@ def ProgressLine(count, total, text):
 
 #%%******************************************************************************************************
 def RunModelsInParallel(fileNames, solutionDirectory, invalidResult, numberOfProcesses=0,
-                        printProgress=True, timeout=1800, compactProgress=False, startFirst=None):
+                        printProgress=True, timeout=1800, compactProgress=False, startFirst=None, modelPaths=None):
     """
     Run the test models in parallel, each in its own interpreter.
 
@@ -1286,6 +1313,7 @@ def RunModelsInParallel(fileNames, solutionDirectory, invalidResult, numberOfPro
         compactProgress: with printProgress, one line rewritten in place instead (quiet runs)
         startFirst: dict file name -> expected seconds; these models start first, the longest first, so
             that a long model does not run alone at the end (#3497)
+        modelPaths: dict file name -> the path of the file relative to the models directory, see ModelPaths
 
     Returns:
         dict: file name -> dict as returned by RunModelInProcess
@@ -1306,7 +1334,8 @@ def RunModelsInParallel(fileNames, solutionDirectory, invalidResult, numberOfPro
     order = sorted([f for f in fileNames if f in startFirst], key=lambda f: -startFirst[f])             + [f for f in fileNames if f not in startFirst]
 
     def Run(fileName):
-        r = RunModelInProcess(fileName, solutionDirectory, invalidResult, timeout=timeout, environment=environment)
+        r = RunModelInProcess(fileName, solutionDirectory, invalidResult, timeout=timeout, environment=environment,
+                              modelPath=(modelPaths or {}).get(fileName))
         finished[0] += 1
         if printProgress and compactProgress:
             ProgressLine(finished[0], len(fileNames), 'test model ' + fileName)

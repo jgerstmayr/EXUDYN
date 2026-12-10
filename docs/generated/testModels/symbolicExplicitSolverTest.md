@@ -2,7 +2,7 @@
 (testmodels-symbolicexplicitsolvertest)=
 # symbolicExplicitSolverTest.py
 
-You can view and download this file on Github: [symbolicExplicitSolverTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicExplicitSolverTest.py)
+You can view and download this file on Github: [symbolicExplicitSolverTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicExplicitSolverTest.py)
 
 ```{code-block} python
 :linenos:

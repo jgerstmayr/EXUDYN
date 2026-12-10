@@ -2,7 +2,7 @@
 (testmodels-symbolicsparsematrixtest)=
 # symbolicSparseMatrixTest.py
 
-You can view and download this file on Github: [symbolicSparseMatrixTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicSparseMatrixTest.py)
+You can view and download this file on Github: [symbolicSparseMatrixTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicSparseMatrixTest.py)
 
 ```{code-block} python
 :linenos:

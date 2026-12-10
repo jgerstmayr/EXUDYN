@@ -2,7 +2,7 @@
 (testmodels-continuationequilibriatest)=
 # continuationEquilibriaTest.py
 
-You can view and download this file on Github: [continuationEquilibriaTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/continuationEquilibriaTest.py)
+You can view and download this file on Github: [continuationEquilibriaTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/continuationEquilibriaTest.py)
 
 ```{code-block} python
 :linenos:

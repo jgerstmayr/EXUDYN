@@ -2,7 +2,7 @@
 (testmodels-librarydeprecationtest)=
 # libraryDeprecationTest.py
 
-You can view and download this file on Github: [libraryDeprecationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/libraryDeprecationTest.py)
+You can view and download this file on Github: [libraryDeprecationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/libraryDeprecationTest.py)
 
 ```{code-block} python
 :linenos:

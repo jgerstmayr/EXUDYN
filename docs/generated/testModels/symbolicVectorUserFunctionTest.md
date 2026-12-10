@@ -2,7 +2,7 @@
 (testmodels-symbolicvectoruserfunctiontest)=
 # symbolicVectorUserFunctionTest.py
 
-You can view and download this file on Github: [symbolicVectorUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicVectorUserFunctionTest.py)
+You can view and download this file on Github: [symbolicVectorUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicVectorUserFunctionTest.py)
 
 ```{code-block} python
 :linenos:

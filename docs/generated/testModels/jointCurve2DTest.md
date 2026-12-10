@@ -2,7 +2,7 @@
 (testmodels-jointcurve2dtest)=
 # jointCurve2DTest.py
 
-You can view and download this file on Github: [jointCurve2DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/jointCurve2DTest.py)
+You can view and download this file on Github: [jointCurve2DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/jointCurve2DTest.py)
 
 ```{code-block} python
 :linenos:

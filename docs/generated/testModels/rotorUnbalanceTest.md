@@ -2,7 +2,7 @@
 (testmodels-rotorunbalancetest)=
 # rotorUnbalanceTest.py
 
-You can view and download this file on Github: [rotorUnbalanceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rotorUnbalanceTest.py)
+You can view and download this file on Github: [rotorUnbalanceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/rotorUnbalanceTest.py)
 
 ```{code-block} python
 :linenos:

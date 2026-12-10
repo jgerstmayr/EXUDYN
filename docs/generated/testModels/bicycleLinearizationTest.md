@@ -2,7 +2,7 @@
 (testmodels-bicyclelinearizationtest)=
 # bicycleLinearizationTest.py
 
-You can view and download this file on Github: [bicycleLinearizationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/bicycleLinearizationTest.py)
+You can view and download this file on Github: [bicycleLinearizationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/bicycleLinearizationTest.py)
 
 ```{code-block} python
 :linenos:

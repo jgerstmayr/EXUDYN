@@ -38,7 +38,7 @@ mbs.ComputeLinearizedMotion, so the rotations of the rotor are given by nodes wi
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfRotorCampbellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrfRotorCampbellTest.py) (TM), [`flexibleRotorSteadyMotionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/flexibleRotorSteadyMotionTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfRotorCampbellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/ffrfRotorCampbellTest.py) (TM), [`flexibleRotorSteadyMotionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/flexibleRotorSteadyMotionTest.py) (TM)
 
 
 (sec-rotordynamics-computecampbelldiagram)=
@@ -72,7 +72,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfRotorCa
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToolsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femModalToolsTest.py) (TM), [`flexibleRotorSteadyMotionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/flexibleRotorSteadyMotionTest.py) (TM), [`rotordynamicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rotordynamicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToolsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femModalToolsTest.py) (TM), [`flexibleRotorSteadyMotionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/flexibleRotorSteadyMotionTest.py) (TM), [`rotordynamicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/rotordynamicsTest.py) (TM)
 
 
 (sec-rotordynamics-computecampbelldiagramfrommatrices)=
@@ -98,7 +98,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToo
 - **output**: (type: dict) one entry per crossing, ordered by speed: 'speeds' (rad/s), 'frequenciesHz', 'modeIndices' (the column of the diagram) and 'orders'
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfRotorCampbellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrfRotorCampbellTest.py) (TM), [`rotordynamicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rotordynamicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfRotorCampbellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/ffrfRotorCampbellTest.py) (TM), [`rotordynamicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/rotordynamicsTest.py) (TM)
 
 
 (sec-rotordynamics-computestabilitythreshold)=
@@ -126,7 +126,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfRotorCa
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rotordynamicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rotordynamicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rotordynamicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/rotordynamicsTest.py) (TM)
 
 
 (sec-rotordynamics-computeunbalanceresponse)=
@@ -163,4 +163,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rotordynami
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rotorUnbalanceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rotorUnbalanceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rotorUnbalanceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/rotorUnbalanceTest.py) (TM)

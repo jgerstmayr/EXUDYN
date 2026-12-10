@@ -2,7 +2,7 @@
 (testmodels-contactspherespheretest)=
 # contactSphereSphereTest.py
 
-You can view and download this file on Github: [contactSphereSphereTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactSphereSphereTest.py)
+You can view and download this file on Github: [contactSphereSphereTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactSphereSphereTest.py)
 
 ```{code-block} python
 :linenos:
@@ -10,7 +10,8 @@ You can view and download this file on Github: [contactSphereSphereTest.py](http
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  Test with user-defined load function and user-defined spring-damper function (Duffing oscillator)
+# Details:  ObjectContactSphereSphere: a rigid sphere bouncing on a ground sphere, optionally between two of them,
+#           with the impact models and the restitution coefficient of the contact
 #
 # Author:   Johannes Gerstmayr
 # Date:     2024-11-01

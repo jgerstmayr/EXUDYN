@@ -2,7 +2,7 @@
 (testmodels-usergraphicsdatatest)=
 # userGraphicsDataTest.py
 
-You can view and download this file on Github: [userGraphicsDataTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userGraphicsDataTest.py)
+You can view and download this file on Github: [userGraphicsDataTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userGraphicsDataTest.py)
 
 ```{code-block} python
 :linenos:

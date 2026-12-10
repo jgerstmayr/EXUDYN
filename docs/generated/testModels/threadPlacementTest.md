@@ -2,7 +2,7 @@
 (testmodels-threadplacementtest)=
 # threadPlacementTest.py
 
-You can view and download this file on Github: [threadPlacementTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/threadPlacementTest.py)
+You can view and download this file on Github: [threadPlacementTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/threadPlacementTest.py)
 
 ```{code-block} python
 :linenos:

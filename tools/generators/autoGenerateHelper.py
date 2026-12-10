@@ -811,7 +811,7 @@ pyFunctionAccessConvert = {
 #checkPreString: check in particular, if as letter 'a-zA-Z' or '0-9'
 def ExtractExamplesWithKeyword(keyword, dirPath, checkPreString=True):
     from os import listdir
-    from os.path import isfile, join
+    from os.path import isfile, isdir, join
     
     #sorted(): listdir() returns DIRECTORY order, which is alphabetical on NTFS but hash
     #order on ext4. Without this the generated output differs between Windows and Linux
@@ -825,6 +825,11 @@ def ExtractExamplesWithKeyword(keyword, dirPath, checkPreString=True):
         for subfolder in ['demos', 'robotics']:
             fileNames += sorted([subfolder + '/' + f for f in listdir(join(dirPath, subfolder)) if isfile(join(dirPath, subfolder, f))],
                                 key=str.lower)
+    if dirPath.rstrip('/').endswith('TestModels'): #the test models are in the folders of the features they test (#4019)
+        for subfolder in listdir(dirPath):
+            if isdir(join(dirPath, subfolder)) and subfolder not in ('testData', 'solution', 'tmp', '__pycache__'):
+                fileNames += [subfolder + '/' + f for f in listdir(join(dirPath, subfolder)) if isfile(join(dirPath, subfolder, f))]
+        fileNames = sorted(fileNames, key=lambda f: f.split('/')[-1].lower())   #by the name, as before the folders
 
     filesWithKeyword = []
 
@@ -919,8 +924,8 @@ def KeywordExamplesMarkdown(itemType, itemName, itemShortName='', examples=None)
             if len(links) >= maxExamples + 3*folderIndex:
                 truncated = True
                 break
-            links += ['[`' + name + '`](' + paths.githubSourceURL + folder + '/' + name + ')'
-                      + abbreviation]
+            links += ['[`' + (name if folder == 'Examples' else name.split('/')[-1]) + '`]('
+                      + paths.githubSourceURL + folder + '/' + name + ')' + abbreviation]
 
     if len(links) == 0:
         return ''

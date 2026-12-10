@@ -42,7 +42,7 @@ scalar=True)), which Numba compiles.
 - **output**: the code as str; for an executable format a function with the arguments of the user function, or of the named variables of the expressions, and the other named variables it reads - of mbs.symbolicVariables for a user function, of exudyn.symbolic.variables else - as keyword arguments (as arguments in C++)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py) (TM), [`symbolicScalarExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicScalarExportTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicExportTest.py) (TM), [`symbolicScalarExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicScalarExportTest.py) (TM)
 
 
 (sec-codeexport-tofunction)=
@@ -60,7 +60,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExp
 - **output**: the function, with the arguments of the user function or of the named variables
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py) (TM), [`symbolicLookupTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicLookupTableTest.py) (TM), [`symbolicScalarExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicScalarExportTest.py) (TM), [`symbolicSparseMatrixProductTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSparseMatrixProductTest.py) (TM), [`symbolicSystemEquationsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemEquationsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicExportTest.py) (TM), [`symbolicLookupTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicLookupTableTest.py) (TM), [`symbolicScalarExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicScalarExportTest.py) (TM), [`symbolicSparseMatrixProductTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSparseMatrixProductTest.py) (TM), [`symbolicSystemEquationsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSystemEquationsTest.py) (TM)
 
 
 (sec-codeexport-tosympy)=
@@ -74,7 +74,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExp
 - **output**: (arguments, results): a dict of the argument names to their symbols (None for the MainSystem) and the list of the results; a named variable that is no argument is a symbol as well
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicExportTest.py) (TM)
 
 
 (sec-codeexport-scalarize)=
@@ -108,7 +108,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicExp
 - **output**: a dict: 'code' the code as str, 'operations' the number of scalar operations, 'patterns' per result name the list of (row, column) of its values for a matrix (all entries if not sparse), None for a number or vector
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicScalarExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicScalarExportTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicScalarExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicScalarExportTest.py) (TM)
 
 
 (sec-module-symbolics.codeexport-class-scalargraph)=

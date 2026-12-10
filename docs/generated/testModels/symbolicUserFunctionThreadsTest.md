@@ -2,7 +2,7 @@
 (testmodels-symbolicuserfunctionthreadstest)=
 # symbolicUserFunctionThreadsTest.py
 
-You can view and download this file on Github: [symbolicUserFunctionThreadsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicUserFunctionThreadsTest.py)
+You can view and download this file on Github: [symbolicUserFunctionThreadsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicUserFunctionThreadsTest.py)
 
 ```{code-block} python
 :linenos:

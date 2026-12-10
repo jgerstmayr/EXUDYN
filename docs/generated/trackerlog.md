@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.244.dev1
+- Exudyn version = 1.14.248.dev1
 - last change = 2026-12-10
-- Number of issues = 4030
-- Number of resolved issues = 3997 (244 in current version)
+- Number of issues = 4031
+- Number of resolved issues = 4001 (248 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12613,18 +12613,8 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` ObjectSolidFEM of several materials: materialNumbers and a material index per element, the nodal outputs averaged per material domain (#4028)
   - description: ObjectSolidFEM takes one materialNumber, so a mesh of several materials becomes several objects on shared nodes, and a marker, a surface load, a sensor or a mesh output across two materials cannot be one item. Replace materialNumber by materialNumbers (a list) and an optional elementMaterials (an index per element, empty: all elements use the first material), while the object is new and needs no deprecation. The nodal stresses and strains are averaged per material domain, as stresses jump across a material interface; history sizes, thermal data and the precomputed linear matrices per material. CreateSolidFEM then builds one object per mesh (per element type), and the reduced path (SolidMeshNodalOutputs with elementMaterials) stays consistent with it. Agreed by the maintainer 2026-12-10.
   - date raised: 2026-12-10
-- `CHANGE` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Three scripts in TestModels that are no test models: doublePendulum2DControl.py, objectFFRFreducedOrderShowModes.py, interfaceTest.py (#4024)
-  - description: Found in the survey of RG2.16 (\#4019), listed in DeliberatelyNotRun of runTestSuiteRefSol.py: doublePendulum2DControl.py starts the renderer unconditionally (an interactive demo of the Jacobian of controlled loads), objectFFRFreducedOrderShowModes.py is an AnimateModes viewer, interfaceTest.py an API speed script without a value. Moved to Examples/ (the two demos, headless when run by runTestExamples) and PerformanceModels/ (interfaceTest), or made test models; decided with the move of RG2.16.
-  - date raised: 2026-12-10
-- `DOCU` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` Six test models whose Details in the header describe a different model (#4023)
-  - description: Found in the survey of RG2.16 (\#4019): bricardMechanism.py and relativeRotationTranslationMechanism.py carry the header of the mainSystemExtensions tests, rigidBodySpringDamperIntrinsic.py says a test of the center of mass, contactSphereSphereTest.py a Duffing oscillator with user functions, loadUserFunctionTest.py a sensor user function, PARTS\_ATEs\_moving.py an example; the Details say what each model tests, done with the move of RG2.16.
-  - date raised: 2026-12-10
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` FEMredesign.md tier 4 revised: ECSW or DEIM combined with the SVK tensors, modal derivatives instead of the quadratic manifold (N6 dropped), the interface markers of nonlinear reduced bodies (#4020)
   - description: The maintainer's revision of tier 4 of docs/dev/design/FEMredesign.md: (1) instead of pure ECSW consider ECSW/DEIM combined with the SVK tensors; (2) the quadratic manifold N6 will not be done, modal derivatives instead; (3) check whether MarkerSuperElementInterface works with a nonlinear reduced body: in the linear FFRF the rotation of a cross-section is small, with large deformation its in-plane deformation must be considered.
-  - date raised: 2026-12-10
-- `CHANGE` `HIGH EFF` `raised by: Claude-JG` TestModels in subfolders: about 580 test models sorted into 10-15 folders by the feature they test, with rules for new models (#4019)
-  - description: python/TestModels/ holds about 580 test models in one folder. Sort them into 10-15 subfolders (e.g. ANCF, beams, FFRF and CMS, FEM, contact, solvers, ...) by the primary feature under test, with rules for new models and tie-breaks; the runners, runTestSuiteRefSol.py, the examples lists of the item definitions, the documentation and the data paths of the models are adapted. First the proposal of the folders and the rules, decided by the maintainer.
-  - **remarks:** Proposal 2026-12-10 (read-only survey): 15 folders ancf 27, beams 29, ffrf 30, fem 33, solids 28, contact 77, rigidBodies 44, connectors 31, solvers 53, analysis 21, robotics 37, symbolic 63, userFunctions 30, graphics 23, system 52; tie-break order symbolic/userFunctions \> solvers/analysis \> contact \> robotics \> body type \> connectors \> rigidBodies \> system; keys of runTestSuiteRefSol.py stay bare names, a name-to-path map by os.walk that fails on duplicates; modelLibrary.py and testData/ stay in the root. Assignment script: tmp/RG2.16/assign.py. Waits for the maintainer's decision.; Maintainer 2026-12-10: the 15 folders and the rules as proposed; the findings of the survey with the move: \#4023 (headers), \#4024 (three scripts), \#4025 (wheels.yml, done at once).
   - date raised: 2026-12-10
 - `CHANGE` `HIGH EFF` `raised by: Claude-JG` Authorship and AI use in the file headers: the files written or changed by Claude Code since 2026-09-09 say so (#4018)
   - description: The C++ and Python files created since 2026-09-09 carry '\# Author: Johannes Gerstmayr' or '\* @author Gerstmayr Johannes', though they were written by Claude Code on the prompts and with the review of the maintainer; files changed by it carry no note either. For the highest transparency each header gets an AI-use line: for a file created by Claude Code e.g. '\# Author: Johannes Gerstmayr (maintainer, prompts and review)' and '\# AI-use: implemented by Claude Code (Anthropic)', for a file modified by it '\# AI-use: modified with Claude Code (Anthropic)'. To decide: the exact wording for Python and C++, the criterion of created and modified (the header date against the first commit of the file, git log --follow --diff-filter=A), the files without header (generated files, Markdown, test models), the rule for new files (CODING\_STYLE.md, a check in tools/checkAll.py); then the list of files and one scripted change.

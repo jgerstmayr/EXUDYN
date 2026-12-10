@@ -2,7 +2,7 @@
 (testmodels-kinematictreeconstrainttest)=
 # kinematicTreeConstraintTest.py
 
-You can view and download this file on Github: [kinematicTreeConstraintTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/kinematicTreeConstraintTest.py)
+You can view and download this file on Github: [kinematicTreeConstraintTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/kinematicTreeConstraintTest.py)
 
 ```{code-block} python
 :linenos:

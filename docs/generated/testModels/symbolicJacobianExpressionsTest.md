@@ -2,7 +2,7 @@
 (testmodels-symbolicjacobianexpressionstest)=
 # symbolicJacobianExpressionsTest.py
 
-You can view and download this file on Github: [symbolicJacobianExpressionsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicJacobianExpressionsTest.py)
+You can view and download this file on Github: [symbolicJacobianExpressionsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicJacobianExpressionsTest.py)
 
 ```{code-block} python
 :linenos:

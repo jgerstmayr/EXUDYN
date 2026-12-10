@@ -32,7 +32,7 @@ GraphicsData helper functions generate dictionaries which contain line, text or 
 - **output**: graphicsData dictionary, to be used in visualization of EXUDYN objects
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`bungeeJump.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bungeeJump.py) (Ex), [`chatGPTupdate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate.py) (Ex), [`contactCurvePolynomial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactCurvePolynomial.py) (Ex), [`actuatorLoadsCraneTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/actuatorLoadsCraneTest.py) (TM), [`bicycleLinearizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bicycleLinearizationTest.py) (TM), [`CartesianSpringDamperTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/CartesianSpringDamperTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`bungeeJump.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bungeeJump.py) (Ex), [`chatGPTupdate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chatGPTupdate.py) (Ex), [`contactCurvePolynomial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactCurvePolynomial.py) (Ex), [`actuatorLoadsCraneTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/actuatorLoadsCraneTest.py) (TM), [`bicycleLinearizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/bicycleLinearizationTest.py) (TM), [`CartesianSpringDamperTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/CartesianSpringDamperTest.py) (TM), ...
 
 
 (sec-graphics-spheres)=
@@ -63,7 +63,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCur
 - **output**: a graphicsData dictionary of the type 'TriangleList' with 'triangles' only, or graphicsData itself if it has no 'triangles6'
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCurvedShapes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsCurvedShapes.py) (Ex), [`graphicsDataExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsDataExample.py) (Ex), [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/orientTrianglesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCurvedShapes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsCurvedShapes.py) (Ex), [`graphicsDataExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsDataExample.py) (Ex), [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/orientTrianglesTest.py) (TM)
 
 
 (sec-graphics-spherestotrianglelist)=
@@ -77,7 +77,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCur
 - **output**: a graphicsData dictionary of the type 'TriangleList', or graphicsData itself if it is not of the type 'Spheres'
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/orientTrianglesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/orientTrianglesTest.py) (TM)
 
 
 (sec-graphics-lines)=
@@ -103,7 +103,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`orientTrian
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFcontactCircle2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcontactCircle2.py) (Ex), [`ANCFswitchingSlidingJoint2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFswitchingSlidingJoint2D.py) (Ex), [`doublePendulum2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/doublePendulum2D.py) (Ex), [`graphicsCurvedShapes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsCurvedShapes.py) (Ex), [`lavalRotor2Dtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/lavalRotor2Dtest.py) (Ex), [`ANCFcontactFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFcontactFrictionTest.py) (TM), [`ANCFmovingRigidBodyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFmovingRigidBodyTest.py) (TM), [`ANCFslidingAndALEjointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFslidingAndALEjointTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFcontactCircle2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcontactCircle2.py) (Ex), [`ANCFswitchingSlidingJoint2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFswitchingSlidingJoint2D.py) (Ex), [`doublePendulum2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/doublePendulum2D.py) (Ex), [`doublePendulum2DControl.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/doublePendulum2DControl.py) (Ex), [`graphicsCurvedShapes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsCurvedShapes.py) (Ex), [`ANCFcontactFrictionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ANCFcontactFrictionTest.py) (TM), [`ANCFmovingRigidBodyTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFmovingRigidBodyTest.py) (TM), [`ANCFslidingAndALEjointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFslidingAndALEjointTest.py) (TM), ...
 
 
 (sec-graphics-circle)=
@@ -139,7 +139,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFcontact
 - **notes**: text size can be adjusted with visualizationSettings.view0.window.globalFontSize, which affects the text size (=font size) globally
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFcontactCircle2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcontactCircle2.py) (Ex), [`NGsolveGeometry.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveGeometry.py) (Ex), [`raytracerNOGLFWtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/raytracerNOGLFWtest.py) (TM), [`robotPathPlanningTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotPathPlanningTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFcontactCircle2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcontactCircle2.py) (Ex), [`NGsolveGeometry.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveGeometry.py) (Ex), [`raytracerNOGLFWtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/raytracerNOGLFWtest.py) (TM), [`robotPathPlanningTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotPathPlanningTest.py) (TM)
 
 
 (sec-graphics-cuboid)=
@@ -171,7 +171,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFcontact
 - **notes**: DEPRECATED
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidRotor3DbasicBehaviour.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3DbasicBehaviour.py) (Ex), [`rigidRotor3DFWBW.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3DFWBW.py) (Ex), [`rigidRotor3Drunup.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3Drunup.py) (Ex), [`slidercrankWithMassSpring.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/slidercrankWithMassSpring.py) (Ex), [`libraryDeprecationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/libraryDeprecationTest.py) (TM), [`sliderCrank3Dtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sliderCrank3Dtest.py) (TM), [`sliderCrankFloatingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sliderCrankFloatingTest.py) (TM), [`stiffFlyballGovernor.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/stiffFlyballGovernor.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidRotor3DbasicBehaviour.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3DbasicBehaviour.py) (Ex), [`rigidRotor3DFWBW.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3DFWBW.py) (Ex), [`rigidRotor3Drunup.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/rigidRotor3Drunup.py) (Ex), [`slidercrankWithMassSpring.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/slidercrankWithMassSpring.py) (Ex), [`libraryDeprecationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/libraryDeprecationTest.py) (TM), [`sliderCrank3Dtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/sliderCrank3Dtest.py) (TM), [`sliderCrankFloatingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/sliderCrankFloatingTest.py) (TM), [`stiffFlyballGovernor.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/stiffFlyballGovernor.py) (TM)
 
 
 (sec-graphics-brick)=
@@ -193,7 +193,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rigidRotor3
 - **output**: graphicsData dictionary, to be used in visualization of EXUDYN objects; if addEdges=True, it returns a list of two dictionaries
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismaticJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py) (Ex), [`addRevoluteJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py) (Ex), [`ANCFrotatingCable2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFrotatingCable2D.py) (Ex), [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`beltDrivesComparison.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDrivesComparison.py) (Ex), [`actuatorLoadsCraneTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/actuatorLoadsCraneTest.py) (TM), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM), [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bricardMechanism.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismaticJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addPrismaticJoint.py) (Ex), [`addRevoluteJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/addRevoluteJoint.py) (Ex), [`ANCFrotatingCable2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFrotatingCable2D.py) (Ex), [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`beltDrivesComparison.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDrivesComparison.py) (Ex), [`actuatorLoadsCraneTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/actuatorLoadsCraneTest.py) (TM), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ballBearingTest.py) (TM), [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/bricardMechanism.py) (TM), ...
 
 
 (sec-graphics-cylinder)=
@@ -221,7 +221,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
 - **output**: graphicsData dictionary, to be used in visualization of EXUDYN objects
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`beltDriveALE.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py) (Ex), [`beltDriveReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py) (Ex), [`beltDrivesComparison.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDrivesComparison.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`ANCFbeltDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFbeltDrive.py) (TM), [`ANCFgeneralContactCircle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFgeneralContactCircle.py) (TM), [`contactBeamImpactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactBeamImpactTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`beltDriveALE.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py) (Ex), [`beltDriveReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py) (Ex), [`beltDrivesComparison.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDrivesComparison.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`ANCFbeltDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ANCFbeltDrive.py) (TM), [`ANCFgeneralContactCircle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ANCFgeneralContactCircle.py) (TM), [`contactBeamImpactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactBeamImpactTest.py) (TM), ...
 
 
 (sec-graphics-tube)=
@@ -263,7 +263,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/curve
 - **output**: graphicsData dictionary, to be used in visualization of EXUDYN objects
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCurvedShapes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsCurvedShapes.py) (Ex), [`contactSphereTorusRollingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereTorusRollingTest.py) (TM), [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/orientTrianglesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCurvedShapes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsCurvedShapes.py) (Ex), [`contactSphereTorusRollingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereTorusRollingTest.py) (TM), [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/orientTrianglesTest.py) (TM)
 
 
 (sec-graphics-rigidlink)=
@@ -285,7 +285,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCur
 - **output**: graphicsData dictionary, to be used in visualization of EXUDYN objects
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`fourBarMechanism3D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/fourBarMechanism3D.py) (Ex), [`geneticOptimizationSliderCrank.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geneticOptimizationSliderCrank.py) (Ex), [`multiMbsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/multiMbsTest.py) (Ex), [`sliderCrank3DwithANCFbeltDrive2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/sliderCrank3DwithANCFbeltDrive2.py) (Ex), [`slidercrankWithMassSpring.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/slidercrankWithMassSpring.py) (Ex), [`fourBarMechanismIftomm.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fourBarMechanismIftomm.py) (TM), [`rollingDiscTangentialForces.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollingDiscTangentialForces.py) (TM), [`sliderCrank3Dbenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sliderCrank3Dbenchmark.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`fourBarMechanism3D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/fourBarMechanism3D.py) (Ex), [`geneticOptimizationSliderCrank.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geneticOptimizationSliderCrank.py) (Ex), [`multiMbsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/multiMbsTest.py) (Ex), [`sliderCrank3DwithANCFbeltDrive2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/sliderCrank3DwithANCFbeltDrive2.py) (Ex), [`slidercrankWithMassSpring.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/slidercrankWithMassSpring.py) (Ex), [`fourBarMechanismIftomm.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/fourBarMechanismIftomm.py) (TM), [`rollingDiscTangentialForces.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/rollingDiscTangentialForces.py) (TM), [`sliderCrank3Dbenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/sliderCrank3Dbenchmark.py) (TM), ...
 
 
 (sec-graphics-capsule)=
@@ -306,7 +306,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`fourBarMech
 - **output**: graphicsData dictionary, to be used in visualization of EXUDYN objects
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/pathPlanningUR5.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py) (Ex), [`robotics/quadrupedsFloatingBase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py) (Ex), [`robotics/serialRobotInteractiveLimits.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInteractiveLimits.py) (Ex), [`capsulePrimitiveContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/capsulePrimitiveContactTest.py) (TM), [`robotCollisionModelTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCollisionModelTest.py) (TM), [`robotPathPlanningTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotPathPlanningTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/pathPlanningUR5.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/pathPlanningUR5.py) (Ex), [`robotics/quadrupedsFloatingBase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/quadrupedsFloatingBase.py) (Ex), [`robotics/serialRobotInteractiveLimits.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInteractiveLimits.py) (Ex), [`capsulePrimitiveContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/capsulePrimitiveContactTest.py) (TM), [`robotCollisionModelTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotCollisionModelTest.py) (TM), [`robotPathPlanningTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotPathPlanningTest.py) (TM)
 
 
 (sec-graphics-solidofrevolution)=
@@ -352,7 +352,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/pa
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCurvedShapes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsCurvedShapes.py) (Ex), [`graphicsDataExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsDataExample.py) (Ex), [`gyroStability.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gyroStability.py) (Ex), [`particlesSilo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/particlesSilo.py) (Ex), [`demos/ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballBearningModel.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM), [`capsulePrimitiveContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/capsulePrimitiveContactTest.py) (TM), [`contactPrimitivesTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactPrimitivesTableTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCurvedShapes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsCurvedShapes.py) (Ex), [`graphicsDataExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsDataExample.py) (Ex), [`gyroStability.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gyroStability.py) (Ex), [`particlesSilo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/particlesSilo.py) (Ex), [`demos/ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballBearningModel.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ballBearingTest.py) (TM), [`capsulePrimitiveContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/capsulePrimitiveContactTest.py) (TM), [`contactPrimitivesTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactPrimitivesTableTest.py) (TM), ...
 
 
 (sec-graphics-arrow)=
@@ -372,7 +372,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCur
 - **output**: graphicsData dictionary, to be used in visualization of EXUDYN objects
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveALE.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py) (Ex), [`beltDriveReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py) (Ex), [`beltDrivesComparison.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDrivesComparison.py) (Ex), [`graphicsDataExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsDataExample.py) (Ex), [`reevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/reevingSystem.py) (Ex), [`ACFtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ACFtest.py) (TM), [`ANCFbeltDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFbeltDrive.py) (TM), [`ANCFgeneralContactCircle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFgeneralContactCircle.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveALE.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py) (Ex), [`beltDriveReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py) (Ex), [`beltDrivesComparison.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDrivesComparison.py) (Ex), [`graphicsDataExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsDataExample.py) (Ex), [`reevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/reevingSystem.py) (Ex), [`ACFtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/ACFtest.py) (TM), [`ANCFbeltDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ANCFbeltDrive.py) (TM), [`ANCFgeneralContactCircle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ANCFgeneralContactCircle.py) (TM), ...
 
 
 (sec-graphics-basis)=
@@ -394,7 +394,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 - **output**: graphicsData dictionary, to be used in visualization of EXUDYN objects
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollowerExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/camFollowerExample.py) (Ex), [`fourBarMechanism3D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/fourBarMechanism3D.py) (Ex), [`graphicsDataExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsDataExample.py) (Ex), [`gyroStability.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gyroStability.py) (Ex), [`homogeneousTransformationInterpolation.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/homogeneousTransformationInterpolation.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM), [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bricardMechanism.py) (TM), [`contactCurveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveExample.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollowerExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/camFollowerExample.py) (Ex), [`fourBarMechanism3D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/fourBarMechanism3D.py) (Ex), [`graphicsDataExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsDataExample.py) (Ex), [`gyroStability.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gyroStability.py) (Ex), [`homogeneousTransformationInterpolation.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/homogeneousTransformationInterpolation.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ballBearingTest.py) (TM), [`bricardMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/bricardMechanism.py) (TM), [`contactCurveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurveExample.py) (TM), ...
 
 
 (sec-graphics-frame)=
@@ -414,7 +414,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`camFollower
 - **output**: graphicsData dictionary, to be used in visualization of EXUDYN objects
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/serialRobotInverseKinematics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInverseKinematics.py) (Ex), [`reevingSystemTangentTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/reevingSystemTangentTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/serialRobotInverseKinematics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInverseKinematics.py) (Ex), [`reevingSystemTangentTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/reevingSystemTangentTest.py) (TM)
 
 
 (sec-graphics-quad)=
@@ -445,7 +445,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`massSpringFrictionInteractive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/massSpringFrictionInteractive.py) (Ex), [`nMassOscillator.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillator.py) (Ex), [`nMassOscillatorEigenmodes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorEigenmodes.py) (Ex), [`nMassOscillatorInteractive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorInteractive.py) (Ex), [`simulateInteractively.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/simulateInteractively.py) (Ex), [`contourColorInterpolationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contourColorInterpolationTest.py) (TM), [`robotDictionaryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotDictionaryTest.py) (TM), [`sphereTriangleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphereTriangleTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`massSpringFrictionInteractive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/massSpringFrictionInteractive.py) (Ex), [`nMassOscillator.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillator.py) (Ex), [`nMassOscillatorEigenmodes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorEigenmodes.py) (Ex), [`nMassOscillatorInteractive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/nMassOscillatorInteractive.py) (Ex), [`simulateInteractively.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/simulateInteractively.py) (Ex), [`contourColorInterpolationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/contourColorInterpolationTest.py) (TM), [`robotDictionaryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotDictionaryTest.py) (TM), [`sphereTriangleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/sphereTriangleTest.py) (TM), ...
 
 
 (sec-graphics-checkerboard)=
@@ -477,7 +477,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`massSpringF
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFrotatingCable2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFrotatingCable2D.py) (Ex), [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`camFollowerExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/camFollowerExample.py) (Ex), [`chainDriveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py) (Ex), [`actuatorLoadsCraneTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/actuatorLoadsCraneTest.py) (TM), [`ANCFbeltDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFbeltDrive.py) (TM), [`ANCFcontactCircleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFcontactCircleTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFrotatingCable2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFrotatingCable2D.py) (Ex), [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`camFollowerExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/camFollowerExample.py) (Ex), [`chainDriveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py) (Ex), [`actuatorLoadsCraneTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/actuatorLoadsCraneTest.py) (TM), [`ANCFbeltDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ANCFbeltDrive.py) (TM), [`ANCFcontactCircleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ANCFcontactCircleTest.py) (TM), ...
 
 
 (sec-graphics-solidextrusion)=
@@ -515,7 +515,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFrotatin
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsDataExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsDataExample.py) (Ex), [`parallelMechanismActuatorLoads.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/parallelMechanismActuatorLoads.py) (Ex), [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/orientTrianglesTest.py) (TM), [`simulatorCouplingTwoMbs.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/simulatorCouplingTwoMbs.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsDataExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsDataExample.py) (Ex), [`parallelMechanismActuatorLoads.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/parallelMechanismActuatorLoads.py) (Ex), [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/orientTrianglesTest.py) (TM), [`simulatorCouplingTwoMbs.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/simulatorCouplingTwoMbs.py) (TM)
 
 
 (sec-graphics-linkedcylinders)=
@@ -584,7 +584,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCur
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballBearningModel.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballBearningModel.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ballBearingTest.py) (TM)
 
 
 (sec-graphics-involutegear)=
@@ -634,7 +634,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 - **output**: single graphics data for the wheel
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chainDriveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py) (Ex), [`rollerChainDriveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainDriveTest.py) (TM), [`rollerChainPolygonEffectTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainPolygonEffectTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chainDriveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py) (Ex), [`rollerChainDriveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/rollerChainDriveTest.py) (TM), [`rollerChainPolygonEffectTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/rollerChainPolygonEffectTest.py) (TM)
 
 
 (sec-graphics-rollerchainlink)=
@@ -655,7 +655,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chainDriveE
 - **output**: list of graphics data of the plates, and the rollers or pins
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rollerChainPolygonEffectTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainPolygonEffectTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rollerChainPolygonEffectTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/rollerChainPolygonEffectTest.py) (TM)
 
 
 (sec-graphics-toothedrack)=
@@ -721,7 +721,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/invol
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/screwGraphicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/screwGraphicsTest.py) (TM)
 
 
 (sec-graphics-hexagonprism)=
@@ -748,7 +748,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/screwGraphicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/screwGraphicsTest.py) (TM)
 
 
 (sec-graphics-bolt)=
@@ -783,7 +783,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/screwGraphicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/screwGraphicsTest.py) (TM)
 
 
 (sec-graphics-nut)=
@@ -816,7 +816,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/screwGraphicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/screwGraphicsTest.py) (TM)
 
 
 (sec-graphics-boundingboxsingle)=
@@ -841,7 +841,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 - **output**: (type: list) [bmin, bmax]; tuple of np.array shape (3,), or (None, None) if no points.
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curvesTest.py) (TM), [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/screwGraphicsTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/surfacesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/curvesTest.py) (TM), [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/screwGraphicsTest.py) (TM), [`surfacesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/surfacesTest.py) (TM)
 
 
 (sec-graphics-frompointsandtrigs)=
@@ -859,7 +859,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
 - **output**: returns GraphicsData with type TriangleList
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveGeometry.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveGeometry.py) (Ex), [`NGsolveOCCboundaries2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveOCCboundaries2.py) (Ex), [`NGsolveOCCgeometry.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveOCCgeometry.py) (Ex), [`particlesSilo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/particlesSilo.py) (Ex), [`pymeshlabFileImport.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/pymeshlabFileImport.py) (Ex), [`contactPrimitivesTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactPrimitivesTableTest.py) (TM), [`convexConvexContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/convexConvexContactTest.py) (TM), [`distanceSensor.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/distanceSensor.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveGeometry.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveGeometry.py) (Ex), [`NGsolveOCCboundaries2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveOCCboundaries2.py) (Ex), [`NGsolveOCCgeometry.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveOCCgeometry.py) (Ex), [`particlesSilo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/particlesSilo.py) (Ex), [`pymeshlabFileImport.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/pymeshlabFileImport.py) (Ex), [`contactPrimitivesTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactPrimitivesTableTest.py) (TM), [`convexConvexContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/convexConvexContactTest.py) (TM), [`distanceSensor.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/distanceSensor.py) (TM), ...
 
 
 (sec-graphics-topointsandtrigs)=
@@ -872,7 +872,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveGeom
 - **output**: returns [points, triangles], with points as list of np.array with 3 floats per point and triangles as a list of np.array with 3 int per triangle (0-based indices to points)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`particleClusters.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/particleClusters.py) (Ex), [`particlesSilo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/particlesSilo.py) (Ex), [`pymeshlabFileImport.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/pymeshlabFileImport.py) (Ex), [`tippeTop.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/tippeTop.py) (Ex), [`demos/hydraulicTipper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/hydraulicTipper.py) (Ex), [`capsulePrimitiveContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/capsulePrimitiveContactTest.py) (TM), [`convexEdgeContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/convexEdgeContactTest.py) (TM), [`createPrimitiveContactsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/createPrimitiveContactsTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`particleClusters.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/particleClusters.py) (Ex), [`particlesSilo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/particlesSilo.py) (Ex), [`pymeshlabFileImport.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/pymeshlabFileImport.py) (Ex), [`tippeTop.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/tippeTop.py) (Ex), [`demos/hydraulicTipper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/hydraulicTipper.py) (Ex), [`capsulePrimitiveContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/capsulePrimitiveContactTest.py) (TM), [`convexEdgeContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/convexEdgeContactTest.py) (TM), [`createPrimitiveContactsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/createPrimitiveContactsTest.py) (TM), ...
 
 
 (sec-graphics-transform)=
@@ -893,7 +893,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`particleClu
 - **notes**: the rigid body transformation corresponds to HomogeneousTransformation(rotation, translation), transforming original coordinates v into vNew = translation + rotation @ v
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femMeshGeneratorsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshGeneratorsTest.py) (TM)
 
 
 (sec-graphics-move)=
@@ -910,7 +910,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGene
 - **notes**: transformation corresponds to HomogeneousTransformation(Aoff, pOff), transforming original coordinates v into vNew = pOff + Aoff @ v
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCurvedShapes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsCurvedShapes.py) (Ex), [`graphicsDataExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsDataExample.py) (Ex), [`kinematicTreeAndMBS.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex), [`NGsolveOCCboundaries2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveOCCboundaries2.py) (Ex), [`convexEdgeContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/convexEdgeContactTest.py) (TM), [`raytracerNOGLFWtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/raytracerNOGLFWtest.py) (TM), [`rigidBodyAsUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodyAsUserFunctionTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCurvedShapes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsCurvedShapes.py) (Ex), [`graphicsDataExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsDataExample.py) (Ex), [`kinematicTreeAndMBS.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py) (Ex), [`NGsolveFFRFSlidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRFSlidingJoint.py) (Ex), [`NGsolveOCCboundaries2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveOCCboundaries2.py) (Ex), [`convexEdgeContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/convexEdgeContactTest.py) (TM), [`raytracerNOGLFWtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/raytracerNOGLFWtest.py) (TM), [`rigidBodyAsUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/rigidBodyAsUserFunctionTest.py) (TM), ...
 
 
 (sec-graphics-mergetrianglelists)=
@@ -923,7 +923,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCur
 - **output**: one graphicsData dictionary with single triangle lists and compatible points and normals, to be used in visualization of EXUDYN objects; edges are merged; edgeColor is taken from graphicsData g1; the texture of one of them is kept, and the points of the other get the texture coordinates nan, so that their triangles are drawn without it; two different textures cannot be merged (#3031)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsDataExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsDataExample.py) (Ex), [`particleClusters.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/particleClusters.py) (Ex), [`particlesSilo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/particlesSilo.py) (Ex), [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`robotics/ROS2DifferentialDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROS2DifferentialDrive.py) (Ex), [`distanceSensor.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/distanceSensor.py) (TM), [`generalContactFrictionTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/generalContactFrictionTests.py) (TM), [`laserScannerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/laserScannerTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsDataExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsDataExample.py) (Ex), [`particleClusters.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/particleClusters.py) (Ex), [`particlesSilo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/particlesSilo.py) (Ex), [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`robotics/ROS2DifferentialDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROS2DifferentialDrive.py) (Ex), [`distanceSensor.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/distanceSensor.py) (TM), [`generalContactFrictionTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/generalContactFrictionTests.py) (TM), [`laserScannerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/laserScannerTest.py) (TM), ...
 
 
 (sec-graphics-inverttriangles)=
@@ -939,7 +939,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsDat
 - **output**: returns new graphicsData (copy) with modified triangles and normals
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/orientTrianglesTest.py) (TM), [`raytracerBackFaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/raytracerBackFaceTest.py) (TM), [`textureGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/textureGraphicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/orientTrianglesTest.py) (TM), [`raytracerBackFaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/raytracerBackFaceTest.py) (TM), [`textureGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/textureGraphicsTest.py) (TM)
 
 
 (sec-graphics-inconsistenttriangles)=
@@ -972,7 +972,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsDat
 - **notes**: points are merged by position, so the triangles of an STL file, which have points of their own, are connected; the orientation does not cross non-manifold edges; about 0.5 s for 100000 triangles
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/orientTrianglesTest.py) (TM), [`stlFileImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/stlFileImportTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/orientTrianglesTest.py) (TM), [`stlFileImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/stlFileImportTest.py) (TM)
 
 
 (sec-graphics-checktriangleorientation)=
@@ -987,7 +987,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`orientTrian
 - **output**: a dict as the report of OrientTriangles, where 'flipped' is the number of triangles OrientTriangles would flip, and 'consistent': True if no triangle needs to flip, so that the triangles are consistent and closed parts outward
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/orientTrianglesTest.py) (TM), [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/screwGraphicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/orientTrianglesTest.py) (TM), [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/screwGraphicsTest.py) (TM)
 
 
 (sec-graphics-ngsolvemesh2pointsandtrigs)=
@@ -1044,7 +1044,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveOCCb
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/texturesExample.py) (Ex), [`textureGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/textureGraphicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/texturesExample.py) (Ex), [`textureGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/textureGraphicsTest.py) (TM)
 
 
 (sec-graphics-projecttexture)=
@@ -1073,7 +1073,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExa
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/texturesExample.py) (Ex), [`textureGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/textureGraphicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/texturesExample.py) (Ex), [`textureGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/textureGraphicsTest.py) (TM)
 
 
 (sec-graphics-fromstlfileascii)=
@@ -1093,7 +1093,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExa
 - **output**: creates graphicsData from the STL triangles, their points and normals
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveOCCgeometry.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveOCCgeometry.py) (Ex), [`stlFileImport.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stlFileImport.py) (Ex), [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/orientTrianglesTest.py) (TM), [`stlFileImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/stlFileImportTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveOCCgeometry.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveOCCgeometry.py) (Ex), [`stlFileImport.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stlFileImport.py) (Ex), [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/orientTrianglesTest.py) (TM), [`stlFileImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/stlFileImportTest.py) (TM)
 
 
 (sec-graphics-frompymeshlabfile)=
@@ -1138,7 +1138,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`pymeshlabFi
 - **notes**: the model is first scaled, then rotated, then the offset pOff is added; finally min, max, mass, volume, inertia, com are computed! The normals are those of the triangles, computed from their points.
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`stlFileImport.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stlFileImport.py) (Ex), [`stlFileImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/stlFileImportTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`stlFileImport.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stlFileImport.py) (Ex), [`stlFileImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/stlFileImportTest.py) (TM)
 
 
 (sec-graphics-addedgesandsmoothennormals)=
@@ -1168,7 +1168,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveGeom
   - `invertTriangles`: if True, the triangles are written inverted; STL files and Exudyn have the corners counterclockwise seen from outside (#3275)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveOCCgeometry.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveOCCgeometry.py) (Ex), [`stlFileImport.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stlFileImport.py) (Ex), [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/orientTrianglesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveOCCgeometry.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveOCCgeometry.py) (Ex), [`stlFileImport.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stlFileImport.py) (Ex), [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/orientTrianglesTest.py) (TM)
 
 
 (sec-module-graphics-class-color)=
@@ -1177,7 +1177,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveOCCg
 **class description**: A structure with default values representing RGBA-colors (list of 4 values ranging from 0 to 1); users will access colors via graphics.color, e.g., graphics.color.red
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereSphereTestEAPM.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereSphereTestEAPM.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactSphereSphereTestEAPM.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereSphereTestEAPM.py) (TM)
 
 
 (sec-module-graphics-class-material)=

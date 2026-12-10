@@ -2,7 +2,7 @@
 (testmodels-connectoroutputvariablestest)=
 # connectorOutputVariablesTest.py
 
-You can view and download this file on Github: [connectorOutputVariablesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectorOutputVariablesTest.py)
+You can view and download this file on Github: [connectorOutputVariablesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/connectorOutputVariablesTest.py)
 
 ```{code-block} python
 :linenos:

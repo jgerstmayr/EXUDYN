@@ -2,7 +2,7 @@
 (testmodels-parallelresidualtest)=
 # parallelResidualTest.py
 
-You can view and download this file on Github: [parallelResidualTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/parallelResidualTest.py)
+You can view and download this file on Github: [parallelResidualTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/parallelResidualTest.py)
 
 ```{code-block} python
 :linenos:

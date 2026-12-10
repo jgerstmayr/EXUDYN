@@ -2,7 +2,7 @@
 (testmodels-complexeigenvaluestest)=
 # complexEigenvaluesTest.py
 
-You can view and download this file on Github: [complexEigenvaluesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/complexEigenvaluesTest.py)
+You can view and download this file on Github: [complexEigenvaluesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/complexEigenvaluesTest.py)
 
 ```{code-block} python
 :linenos:

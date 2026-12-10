@@ -2,7 +2,7 @@
 (testmodels-femsurfaceloadtest)=
 # femSurfaceLoadTest.py
 
-You can view and download this file on Github: [femSurfaceLoadTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/femSurfaceLoadTest.py)
+You can view and download this file on Github: [femSurfaceLoadTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/femSurfaceLoadTest.py)
 
 ```{code-block} python
 :linenos:

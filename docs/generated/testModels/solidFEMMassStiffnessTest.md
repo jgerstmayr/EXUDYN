@@ -2,7 +2,7 @@
 (testmodels-solidfemmassstiffnesstest)=
 # solidFEMMassStiffnessTest.py
 
-You can view and download this file on Github: [solidFEMMassStiffnessTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidFEMMassStiffnessTest.py)
+You can view and download this file on Github: [solidFEMMassStiffnessTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/solidFEMMassStiffnessTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-robotfrictionendstopstest)=
 # robotFrictionEndStopsTest.py
 
-You can view and download this file on Github: [robotFrictionEndStopsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotFrictionEndStopsTest.py)
+You can view and download this file on Github: [robotFrictionEndStopsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/robotFrictionEndStopsTest.py)
 
 ```{code-block} python
 :linenos:

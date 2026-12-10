@@ -2,7 +2,7 @@
 (testmodels-masspointnodestest)=
 # massPointNodesTest.py
 
-You can view and download this file on Github: [massPointNodesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/massPointNodesTest.py)
+You can view and download this file on Github: [massPointNodesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/massPointNodesTest.py)
 
 ```{code-block} python
 :linenos:

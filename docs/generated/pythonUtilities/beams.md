@@ -115,7 +115,7 @@ Beam utility functions, e.g. for creation of sequences of straight or curved bea
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFALEtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFALEtest.py) (Ex), [`ANCFcableCantilevered.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcableCantilevered.py) (Ex), [`ANCFcantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcantileverTest.py) (Ex), [`ANCFrotatingCable2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFrotatingCable2D.py) (Ex), [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`ANCFbeltDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFbeltDrive.py) (TM), [`ANCFcable2DuserFunction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFcable2DuserFunction.py) (TM), [`ANCFCableBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFCableBeamDampingTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFALEtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFALEtest.py) (Ex), [`ANCFcableCantilevered.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcableCantilevered.py) (Ex), [`ANCFcantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFcantileverTest.py) (Ex), [`ANCFrotatingCable2D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFrotatingCable2D.py) (Ex), [`ANCFslidingJoint.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFslidingJoint.py) (Ex), [`ANCFbeltDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ANCFbeltDrive.py) (TM), [`ANCFcable2DuserFunction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFcable2DuserFunction.py) (TM), [`ANCFCableBeamDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFCableBeamDampingTest.py) (TM), ...
 
 
 (sec-beams-generatebeamelementsalongcurve)=
@@ -163,7 +163,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFALEtest
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSectionGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beamSectionGeneratorsTest.py) (TM), [`curveBuilderBeamsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/curveBuilderBeamsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSectionGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/beamSectionGeneratorsTest.py) (TM), [`curveBuilderBeamsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/beams/curveBuilderBeamsTest.py) (TM)
 
 
 (sec-beams-generatestraightbeam)=
@@ -234,7 +234,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beamSection
 - **output**: returns a list [cableNodeList, cableObjectList, loadList, cableNodePositionList, cableCoordinateConstraintList]
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFbeltDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFbeltDrive.py) (TM), [`ANCFgeneralContactCircle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFgeneralContactCircle.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFbeltDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ANCFbeltDrive.py) (TM), [`ANCFgeneralContactCircle.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ANCFgeneralContactCircle.py) (TM)
 
 
 (sec-beams-createreevingcurve)=
@@ -310,7 +310,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 - **output**: returns the sliding joint object
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingAndALEjointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFslidingAndALEjointTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingAndALEjointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFslidingAndALEjointTest.py) (TM)
 
 
 (sec-beams-generatealeslidingjoint)=
@@ -322,4 +322,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFsliding
 - **output**: returns the sliding joint object
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingAndALEjointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFslidingAndALEjointTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFslidingAndALEjointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFslidingAndALEjointTest.py) (TM)

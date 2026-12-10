@@ -25,7 +25,7 @@ Homogeneous Transformations (HT) to describe transformations and coordinate syst
 - **notes**: compute velocity dependent manipulability definded by Yoshikawa, see [Yoshikawa1985]
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsManipulabilityTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsManipulabilityTest.py) (TM)
 
 
 (sec-special-forcemanipulability)=
@@ -44,7 +44,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsMan
 - **notes**: compute force dependent manipulability definded by Yoshikawa, see [Yoshikawa1985]
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsManipulabilityTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsManipulabilityTest.py) (TM)
 
 
 (sec-special-stiffnessmanipulability)=
@@ -63,7 +63,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsMan
 - **author**: Martin Sereinig
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsManipulabilityTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsManipulabilityTest.py) (TM)
 
 
 (sec-special-jointjacobian)=
@@ -80,7 +80,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsMan
 - **notes**: runs over number of HTs given in HT (may be less than number of links), caclulations in link coordinate system located at the end of each link regarding Standard  Denavid-Hartenberg parameters, see [Corke2013]
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsManipulabilityTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsManipulabilityTest.py) (TM)
 
 
 (sec-special-massmatrix)=
@@ -98,7 +98,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsMan
 - **notes**: Mass Matrix calculation calculated in joint coordinates regarding (std) DH parameter: Dynamic equations in minimal coordinates as described in Mehrkörpersysteme by Woernle, [woernle2016], p206, eq6.90. Calculations in link coordinate system at the end of each link
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSystemRigidBodyPendulum.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemRigidBodyPendulum.py) (Ex), [`symbolicSystemSpringDamper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemSpringDamper.py) (Ex), [`robotics/leggedRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/leggedRobot.py) (Ex), [`genericDAEUserFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEUserFunctionsTest.py) (TM), [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsManipulabilityTest.py) (TM), [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py) (TM), [`symbolicParameterJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicParameterJacobianTest.py) (TM), [`symbolicRigidBodyInertiaTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicRigidBodyInertiaTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSystemRigidBodyPendulum.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemRigidBodyPendulum.py) (Ex), [`symbolicSystemSpringDamper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicSystemSpringDamper.py) (Ex), [`robotics/leggedRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/leggedRobot.py) (Ex), [`genericDAEUserFunctionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/genericDAEUserFunctionsTest.py) (TM), [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsManipulabilityTest.py) (TM), [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicExportTest.py) (TM), [`symbolicParameterJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicParameterJacobianTest.py) (TM), [`symbolicRigidBodyInertiaTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicRigidBodyInertiaTest.py) (TM), ...
 
 
 (sec-special-dynamicmanipulability)=
@@ -119,7 +119,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSys
 - **notes**: acceleration dependent manipulability definded by Chiacchio, see [Chiacchio1998], eq.32. The eigenvectors and eigenvalues of N ([eigenvec eigenval]=eig(N))gives the direction and value of minimal and maximal accaleration )
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsManipulabilityTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsManipulabilityTest.py) (TM)
 
 
 (sec-special-calculateallmeasures)=
@@ -140,4 +140,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsMan
 - **author**: Martin Sereinig
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/roboticsManipulabilityTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`roboticsManipulabilityTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/roboticsManipulabilityTest.py) (TM)

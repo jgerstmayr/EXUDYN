@@ -2,7 +2,7 @@
 (testmodels-linearizedsystemloadstest)=
 # linearizedSystemLoadsTest.py
 
-You can view and download this file on Github: [linearizedSystemLoadsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/linearizedSystemLoadsTest.py)
+You can view and download this file on Github: [linearizedSystemLoadsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/linearizedSystemLoadsTest.py)
 
 ```{code-block} python
 :linenos:

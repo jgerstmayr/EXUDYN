@@ -52,7 +52,7 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = data[-1,0] + data[-1,1] #1+1
     """,
     miniExamplePerformanceTest={'numberOfSteps': 1660510},
-    examples=['Examples/plotSensorExamples.py', 'TestModels/sensorUserFunctionTest.py', 'TestModels/springDamperUserFunctionTest.py', 'TestModels/rigidBodyCOMtest.py', 'TestModels/plotSensorTest.py'],
+    examples=['Examples/plotSensorExamples.py', 'TestModels/system/sensorUserFunctionTest.py', 'TestModels/connectors/springDamperUserFunctionTest.py', 'TestModels/rigidBodies/rigidBodyCOMtest.py', 'TestModels/graphics/plotSensorTest.py'],
     detailedDescription=r"""    #### Attached to
 
     The node `nodeNumber`: every node, with ABRV:ODE2, ABRV:ODE1 or other coordinates.
@@ -241,7 +241,7 @@ definitions.append(ItemDefinition(
     """,
     miniExamplePerformanceTest={'numberOfSteps': 1650230},
     examples=['Examples/notebooks/tutorialSpringDamperCreate.py', 'Examples/notebooks/tutorialRigidBody.py', 'Examples/notebooks/tutorialRigidBodyCreate.py', 'Examples/fourBarMechanism3D.py',
-              'TestModels/sensorBodyForceMassPointTest.py', 'TestModels/sensorBodyForceRigidBodyTest.py', 'TestModels/sensorBodyForceFFRFTest.py'],
+              'TestModels/system/sensorBodyForceMassPointTest.py', 'TestModels/system/sensorBodyForceRigidBodyTest.py', 'TestModels/system/sensorBodyForceFFRFTest.py'],
     detailedDescription=r"""    #### Attached to
 
     The body `bodyNumber`, at the point `localPosition` $\pLocB$. The local position is given in the
@@ -488,7 +488,7 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetSensorValues(sLink)[0] #0.75
     """,
     miniExamplePerformanceTest={'numberOfSteps': 628000},
-    examples=['TestModels/kinematicTreeConstraintTest.py', 'TestModels/kinematicTreeJointForceTest.py', 'Examples/robotics/serialRobotJointForces.py'],
+    examples=['TestModels/robotics/kinematicTreeConstraintTest.py', 'TestModels/robotics/kinematicTreeJointForceTest.py', 'Examples/robotics/serialRobotJointForces.py'],
     detailedDescription=r"""    #### Attached to
 
     The `ObjectKinematicTree` `objectNumber`, at its link `linkNumber` $n_l$ and the point
@@ -613,7 +613,7 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetSensorValues(sVelocity)[1] #1
     """,
     miniExamplePerformanceTest={'numberOfSteps': 1307060},
-    examples=['TestModels/plotSensorTest.py', 'TestModels/pendulumFriction.py'],
+    examples=['TestModels/graphics/plotSensorTest.py', 'TestModels/rigidBodies/pendulumFriction.py'],
     detailedDescription=r"""    #### Attached to
 
     The marker `markerNumber`, any kind of marker.
@@ -718,7 +718,7 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetSensorValues(sLoad) #-2
     """,
     miniExamplePerformanceTest={'numberOfSteps': 989710},
-    examples=['TestModels/springDamperUserFunctionTest.py', 'TestModels/plotSensorTest.py'],
+    examples=['TestModels/connectors/springDamperUserFunctionTest.py', 'TestModels/graphics/plotSensorTest.py'],
     detailedDescription=r"""    #### Attached to
 
     The load `loadNumber`.
@@ -831,7 +831,7 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetSensorValues(sDistance) #sqrt(5), a scalar for one value
     """,
     miniExamplePerformanceTest={'numberOfSteps': 1443940},
-    examples=['TestModels/sensorUserFunctionTest.py'],
+    examples=['TestModels/system/sensorUserFunctionTest.py'],
     detailedDescription=r"""    The sensor collects data via a user function, which completely describes the output itself.
     The user function gets the `sensorNumbers`, or the `itemNumbers` if those are given - at most one of the two
     lists may be non-empty. The item numbers are plain integers of any kind of item - objects, nodes, markers, loads -

@@ -2,7 +2,7 @@
 (testmodels-rotordynamicstest)=
 # rotordynamicsTest.py
 
-You can view and download this file on Github: [rotordynamicsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rotordynamicsTest.py)
+You can view and download this file on Github: [rotordynamicsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/rotordynamicsTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-exceptiontypestest)=
 # exceptionTypesTest.py
 
-You can view and download this file on Github: [exceptionTypesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/exceptionTypesTest.py)
+You can view and download this file on Github: [exceptionTypesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/exceptionTypesTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-rollingcoinpenaltytest)=
 # rollingCoinPenaltyTest.py
 
-You can view and download this file on Github: [rollingCoinPenaltyTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rollingCoinPenaltyTest.py)
+You can view and download this file on Github: [rollingCoinPenaltyTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/rollingCoinPenaltyTest.py)
 
 ```{code-block} python
 :linenos:

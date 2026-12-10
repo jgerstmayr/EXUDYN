@@ -2,7 +2,7 @@
 (testmodels-modellibrarytest)=
 # modelLibraryTest.py
 
-You can view and download this file on Github: [modelLibraryTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/modelLibraryTest.py)
+You can view and download this file on Github: [modelLibraryTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/modelLibraryTest.py)
 
 ```{code-block} python
 :linenos:

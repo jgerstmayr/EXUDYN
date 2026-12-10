@@ -2,7 +2,7 @@
 (testmodels-flyballgovernorliegrouptest)=
 # flyballGovernorLieGroupTest.py
 
-You can view and download this file on Github: [flyballGovernorLieGroupTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/flyballGovernorLieGroupTest.py)
+You can view and download this file on Github: [flyballGovernorLieGroupTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/flyballGovernorLieGroupTest.py)
 
 ```{code-block} python
 :linenos:

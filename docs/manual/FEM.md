@@ -105,21 +105,21 @@ of its material. A contour plot replaces the colors.
 - [`CheckMesh`](#sec-fem-femmodel-checkmesh) checks a mesh before its matrices are computed: inverted and degenerate
   elements (by the scaled Jacobian at the corners and the centroid), nodes of no element, coincident nodes that were
   not merged, and the parts of the mesh that are not connected, which would give additional rigid body modes
-  ([femCheckMeshTest.py](../../python/TestModels/femCheckMeshTest.py)).
+  ([femCheckMeshTest.py](../../python/TestModels/fem/femCheckMeshTest.py)).
 - [`ScaleGeometry`](#sec-fem-femmodel-scalegeometry): a mesh in mm, as of a model in mm-t-s, is scaled to m by
   `ScaleGeometry(1e-3)` before its matrices are computed with a material in SI; matrices imported in mm-t-s are kept
   with `keepMatrices=True` and converted by `ScaleMassMatrix(1e3)` and `ScaleStiffnessMatrix(1e3)`
-  ([femScaleGeometryTest.py](../../python/TestModels/femScaleGeometryTest.py)). `Transform` moves and rotates a mesh
+  ([femScaleGeometryTest.py](../../python/TestModels/fem/femScaleGeometryTest.py)). `Transform` moves and rotates a mesh
   with its matrices.
 - [`ConvertToQuadraticElements`](#sec-fem-femmodel-converttoquadraticelements) turns a linear mesh into a quadratic
   one - Tet4 into Tet10, Hex8 into Hex20, Wedge6 into Wedge15 - with one mid node per edge, shared by the elements at
   the edge and by quadratic elements already in the mesh; the mid nodes lie on the straight edges, so a curved
   surface keeps the facets of the linear mesh, while the generators place them on the circles. The element and
   surface sets stay, the node sets get the mid nodes of their edges, and the matrices and modes are deleted
-  ([femQuadraticElementsTest.py](../../python/TestModels/femQuadraticElementsTest.py)).
+  ([femQuadraticElementsTest.py](../../python/TestModels/fem/femQuadraticElementsTest.py)).
 - [`Merge`](#sec-fem-femmodel-merge): parts meshed separately with matching faces become one mesh - the nodes,
   elements, sets and matrices of the other part are added, and `MergeCoincidentNodes` joins the nodes at the same
-  position ([femMergeMeshesTest.py](../../python/TestModels/femMergeMeshesTest.py)).
+  position ([femMergeMeshesTest.py](../../python/TestModels/fem/femMergeMeshesTest.py)).
 - [`TieSurfaces`](#sec-fem-femmodel-tiesurfaces)`(slaveSurfaceSet, masterSurfaceSet, tolerance)` ties parts whose
   faces do not match: each node of the slave faces follows the point of the master faces it lies on,
   $\mathbf{u}_s = \sum_k N_k \mathbf{u}_{m,k}$ with the shape functions of the master face - the triangles and
@@ -129,8 +129,8 @@ of its material. A contour plot replaces the colors.
   `ComputeEigenmodes`, `ComputeEigenmodesWithBoundaryNodes`, `ComputeHurtyCraigBamptonModes` and `CheckStaticResponse`
   add to their sparse solves, so that the modes are those of one body; the mass and stiffness matrices remain those
   of the separate parts, and a model built from the matrices (`ObjectGenericODE2`, `CreateSolidFEM`) does not contain
-  the tie ([tieSurfacesTest.py](../../python/TestModels/tieSurfacesTest.py),
-  [tieSurfacesQuadTest.py](../../python/TestModels/tieSurfacesQuadTest.py)).
+  the tie ([tieSurfacesTest.py](../../python/TestModels/fem/tieSurfacesTest.py),
+  [tieSurfacesQuadTest.py](../../python/TestModels/fem/tieSurfacesQuadTest.py)).
 
 ### Surfaces, faces and points
 
@@ -139,11 +139,11 @@ for the node weights. The bodies of a mesh draw the faces of
 [`GetSurfaceFaceNodes`](#sec-fem-femmodel-getsurfacefacenodes), the `triangleMesh` of the reduced and the full bodies:
 the faces of the elements with their mid nodes, curved for the quadratic types, the quadrilaterals as two triangles
 whose diagonal is not drawn, so that `view0.scene.showMeshEdges` shows the edges of the mesh only
-([femMeshDrawingTest.py](../../python/TestModels/femMeshDrawingTest.py)). [`GetSolidSurfaceFaces`](#sec-fem-femmodel-getsolidsurfacefaces) gives the
+([femMeshDrawingTest.py](../../python/TestModels/fem/femMeshDrawingTest.py)). [`GetSolidSurfaceFaces`](#sec-fem-femmodel-getsolidsurfacefaces) gives the
 faces of the surface as rows `[element, face]`, and [`GetSolidSurfacePatches`](#sec-fem-femmodel-getsolidsurfacepatches)
 its connected patches - faces sharing an edge whose normals differ by no more than a feature angle -, the candidates
 for interfaces and surface sets, e.g. a cylindrical bore
-([femSurfacePatchesTest.py](../../python/TestModels/femSurfacePatchesTest.py)). `GetSolidElementFaces` and
+([femSurfacePatchesTest.py](../../python/TestModels/fem/femSurfacePatchesTest.py)). `GetSolidElementFaces` and
 `GetSolidElementFaceNodes` give the faces of the elements and their nodes, for the surface markers of a pressure,
 {ref}`sec-theory-solids-pressure`.
 
@@ -156,21 +156,21 @@ of all nodes is the load of a model of the full mesh (`forceVector` of the `Obje
 `CreateLinearFEMObjectGenericODE2`, or nodal loads on `CreateSolidFEM`), a load vector of the modes
 (`ComputeInertiaReliefModes`, `CheckStaticResponse`), or, as $\mathbf{\Phi}^T\mathbf{f}$, the modal load of the
 reduced body; a pressure that follows the deformation is `LoadSurfacePressure`
-([femSurfaceLoadTest.py](../../python/TestModels/femSurfaceLoadTest.py)).
+([femSurfaceLoadTest.py](../../python/TestModels/fem/femSurfaceLoadTest.py)).
 
 A point inside the mesh, which moves with the deformed body, is a `MarkerSuperElementPosition` on the nodes of the
 element containing the point, weighted by the values of its shape functions there;
 [`GetEmbeddedPoint`](#sec-fem-femmodel-getembeddedpoint) returns them, for a sensor, a load or a joint inside a body,
 for every element type: the natural coordinates of the point come from the Newton inverse map of the element,
 `exudyn.cUtilities.SolidLocalPosition`, the weights from `exudyn.cUtilities.SolidShapeFunctions`
-([femEmbeddedPointTest.py](../../python/TestModels/femEmbeddedPointTest.py),
-[femEmbeddedPointTypesTest.py](../../python/TestModels/femEmbeddedPointTypesTest.py)).
+([femEmbeddedPointTest.py](../../python/TestModels/fem/femEmbeddedPointTest.py),
+[femEmbeddedPointTypesTest.py](../../python/TestModels/fem/femEmbeddedPointTypesTest.py)).
 
 ### Export, saving and loading
 
 [`ExportToAbaqusInputFile`](#sec-fem-femmodel-exporttoabaqusinputfile) writes the mesh, its sets and its materials as
 an Abaqus input file, optionally with a step of the eigenfrequencies and one that writes the matrices - to compute or
-check a mesh of Exudyn in Abaqus ([abaqusExportTest.py](../../python/TestModels/abaqusExportTest.py)). An import or a
+check a mesh of Exudyn in Abaqus ([abaqusExportTest.py](../../python/TestModels/fem/abaqusExportTest.py)). An import or a
 computation of modes may take long: `SaveToFile` and `LoadFromFile` store and restore all data of the `FEMmodel`,
 with the matrices and the modes.
 
@@ -190,10 +190,10 @@ large sparse matrices, and choose how:
 - `backend='native'` (the default) factorizes with SciPy;
 - `backend='pardiso'` factorizes with Intel MKL PARDISO (`exudyn.solver.SparseFactorization`), ordered by METIS and in parallel, which the user installs
   (`pip install mkl`): many times faster than SciPy on large meshes and for meshes of some 100k coordinates, where the
-  factorization of SciPy runs out of memory ([sparseFactorizationTest.py](../../python/TestModels/sparseFactorizationTest.py));
+  factorization of SciPy runs out of memory ([sparseFactorizationTest.py](../../python/TestModels/solvers/sparseFactorizationTest.py));
 - `backend='ngsolve'` uses the sparse Cholesky factorization of NGsolve, in parallel, several times faster than SciPy
   for large meshes, for any mesh; the stress modes then need a mesh of `ImportMeshFromNGsolve`
-  ([NGsolveBackendTest.py](../../python/TestModels/NGsolveBackendTest.py)).
+  ([NGsolveBackendTest.py](../../python/TestModels/fem/NGsolveBackendTest.py)).
 
 The modes are the same, to round-off, for all choices. SciPy is the default because it needs no further package.
 

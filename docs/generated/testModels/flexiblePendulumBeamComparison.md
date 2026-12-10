@@ -2,7 +2,7 @@
 (testmodels-flexiblependulumbeamcomparison)=
 # flexiblePendulumBeamComparison.py
 
-You can view and download this file on Github: [flexiblePendulumBeamComparison.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/flexiblePendulumBeamComparison.py)
+You can view and download this file on Github: [flexiblePendulumBeamComparison.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/flexiblePendulumBeamComparison.py)
 
 ```{code-block} python
 :linenos:

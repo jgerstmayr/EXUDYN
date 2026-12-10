@@ -236,4 +236,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nMass, exu.OutputVariableType.Displace
 ```
 
 
-Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`cartesianSpringDamper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/cartesianSpringDamper.py) (Ex), [`CartesianSpringDamperTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/CartesianSpringDamperTest.py) (TM), [`sphericalJointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sphericalJointTest.py) (TM)
+Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`cartesianSpringDamper.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/cartesianSpringDamper.py) (Ex), [`CartesianSpringDamperTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/CartesianSpringDamperTest.py) (TM), [`sphericalJointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/sphericalJointTest.py) (TM)

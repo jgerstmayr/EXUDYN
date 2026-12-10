@@ -2,7 +2,7 @@
 (testmodels-createkinematictreetest)=
 # createKinematicTreeTest.py
 
-You can view and download this file on Github: [createKinematicTreeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/createKinematicTreeTest.py)
+You can view and download this file on Github: [createKinematicTreeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/createKinematicTreeTest.py)
 
 ```{code-block} python
 :linenos:

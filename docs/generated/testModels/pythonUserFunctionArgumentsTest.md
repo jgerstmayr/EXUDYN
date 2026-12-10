@@ -2,7 +2,7 @@
 (testmodels-pythonuserfunctionargumentstest)=
 # pythonUserFunctionArgumentsTest.py
 
-You can view and download this file on Github: [pythonUserFunctionArgumentsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/pythonUserFunctionArgumentsTest.py)
+You can view and download this file on Github: [pythonUserFunctionArgumentsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/pythonUserFunctionArgumentsTest.py)
 
 ```{code-block} python
 :linenos:

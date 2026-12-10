@@ -2,7 +2,7 @@
 (testmodels-createspherequadcontact)=
 # createSphereQuadContact.py
 
-You can view and download this file on Github: [createSphereQuadContact.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/createSphereQuadContact.py)
+You can view and download this file on Github: [createSphereQuadContact.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/createSphereQuadContact.py)
 
 ```{code-block} python
 :linenos:

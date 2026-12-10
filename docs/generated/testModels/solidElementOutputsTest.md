@@ -2,7 +2,7 @@
 (testmodels-solidelementoutputstest)=
 # solidElementOutputsTest.py
 
-You can view and download this file on Github: [solidElementOutputsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidElementOutputsTest.py)
+You can view and download this file on Github: [solidElementOutputsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidElementOutputsTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-ngsolvetetrahedraimporttest)=
 # NGsolveTetrahedraImportTest.py
 
-You can view and download this file on Github: [NGsolveTetrahedraImportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/NGsolveTetrahedraImportTest.py)
+You can view and download this file on Github: [NGsolveTetrahedraImportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/NGsolveTetrahedraImportTest.py)
 
 ```{code-block} python
 :linenos:

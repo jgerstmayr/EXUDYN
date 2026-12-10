@@ -1,0 +1,17 @@
+{
+  "number": 4030,
+  "title": "GetSurfaceFaceColors raises a KeyError for a surface with faces between the domains of an NGsolve mesh",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "BUG",
+  "priority": "HIGH",
+  "effort": "LOW",
+  "description": "Found by the examples set with RG2.16: NGsolveFFRF.py fails since #4027 - the surface of a glued NGsolve geometry has the faces between its domains, which are no boundary faces of the elements, so the map from the faces to the elements of GetSurfaceFaceColors has no entry for them. Such a face takes the color of an element with all its corners.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08",
+  "dateResolved": "2026-12-10 18:45",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/mesh.py",
+  "releaseNotes": "GetSurfaceFaceColors gives a face between the domains of an NGsolve mesh the color of an element with all its corners, instead of raising a KeyError.",
+  "resolvedInVersion": "1.14.248"
+}

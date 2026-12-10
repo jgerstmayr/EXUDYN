@@ -2,7 +2,7 @@
 (testmodels-frictionbeltchaostest)=
 # frictionBeltChaosTest.py
 
-You can view and download this file on Github: [frictionBeltChaosTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/frictionBeltChaosTest.py)
+You can view and download this file on Github: [frictionBeltChaosTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/frictionBeltChaosTest.py)
 
 ```{code-block} python
 :linenos:

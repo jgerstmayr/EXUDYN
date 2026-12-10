@@ -2,7 +2,7 @@
 (testmodels-raytracernoglfwtest)=
 # raytracerNOGLFWtest.py
 
-You can view and download this file on Github: [raytracerNOGLFWtest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/raytracerNOGLFWtest.py)
+You can view and download this file on Github: [raytracerNOGLFWtest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/raytracerNOGLFWtest.py)
 
 ```{code-block} python
 :linenos:

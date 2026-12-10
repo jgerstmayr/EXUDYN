@@ -2,7 +2,7 @@
 (testmodels-solidelementwedgetest)=
 # solidElementWedgeTest.py
 
-You can view and download this file on Github: [solidElementWedgeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidElementWedgeTest.py)
+You can view and download this file on Github: [solidElementWedgeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidElementWedgeTest.py)
 
 ```{code-block} python
 :linenos:

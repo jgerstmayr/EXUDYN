@@ -2,7 +2,7 @@
 (testmodels-initialaccelerationstest)=
 # initialAccelerationsTest.py
 
-You can view and download this file on Github: [initialAccelerationsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/initialAccelerationsTest.py)
+You can view and download this file on Github: [initialAccelerationsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/initialAccelerationsTest.py)
 
 ```{code-block} python
 :linenos:

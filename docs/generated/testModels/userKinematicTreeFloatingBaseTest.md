@@ -2,7 +2,7 @@
 (testmodels-userkinematictreefloatingbasetest)=
 # userKinematicTreeFloatingBaseTest.py
 
-You can view and download this file on Github: [userKinematicTreeFloatingBaseTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userKinematicTreeFloatingBaseTest.py)
+You can view and download this file on Github: [userKinematicTreeFloatingBaseTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/userKinematicTreeFloatingBaseTest.py)
 
 ```{code-block} python
 :linenos:

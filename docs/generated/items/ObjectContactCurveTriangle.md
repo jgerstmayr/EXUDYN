@@ -147,4 +147,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(beam['nodes'][2], exu.OutputVariableTy
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`flexibleBeamsFalling.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleBeamsFalling.py) (Ex), [`contactCurveSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveSurfaceTest.py) (TM), [`contactCurveTriangleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactCurveTriangleTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`flexibleBeamsFalling.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/flexibleBeamsFalling.py) (Ex), [`contactCurveSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurveSurfaceTest.py) (TM), [`contactCurveTriangleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurveTriangleTest.py) (TM)

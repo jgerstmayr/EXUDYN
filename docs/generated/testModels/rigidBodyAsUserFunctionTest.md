@@ -2,7 +2,7 @@
 (testmodels-rigidbodyasuserfunctiontest)=
 # rigidBodyAsUserFunctionTest.py
 
-You can view and download this file on Github: [rigidBodyAsUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodyAsUserFunctionTest.py)
+You can view and download this file on Github: [rigidBodyAsUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/rigidBodyAsUserFunctionTest.py)
 
 ```{code-block} python
 :linenos:

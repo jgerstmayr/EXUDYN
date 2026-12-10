@@ -2,7 +2,7 @@
 (testmodels-standardmaterialstest)=
 # standardMaterialsTest.py
 
-You can view and download this file on Github: [standardMaterialsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/standardMaterialsTest.py)
+You can view and download this file on Github: [standardMaterialsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/standardMaterialsTest.py)
 
 ```{code-block} python
 :linenos:

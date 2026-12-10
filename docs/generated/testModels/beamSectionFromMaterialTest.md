@@ -2,7 +2,7 @@
 (testmodels-beamsectionfrommaterialtest)=
 # beamSectionFromMaterialTest.py
 
-You can view and download this file on Github: [beamSectionFromMaterialTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beamSectionFromMaterialTest.py)
+You can view and download this file on Github: [beamSectionFromMaterialTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/beamSectionFromMaterialTest.py)
 
 ```{code-block} python
 :linenos:

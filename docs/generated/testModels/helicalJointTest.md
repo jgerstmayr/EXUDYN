@@ -2,7 +2,7 @@
 (testmodels-helicaljointtest)=
 # helicalJointTest.py
 
-You can view and download this file on Github: [helicalJointTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/helicalJointTest.py)
+You can view and download this file on Github: [helicalJointTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/helicalJointTest.py)
 
 ```{code-block} python
 :linenos:

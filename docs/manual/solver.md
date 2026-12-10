@@ -442,7 +442,7 @@ the end of the step, with $\tau = (t - t_0)/h$:
   and `LobattoIIIC4GGL` by the quintic Hermite polynomial of the coordinates, velocities and accelerations at both ends, with the velocities and accelerations by
   its derivatives, and in the collocation solvers `Radau3`, `Radau5` and `LobattoIIIA4` the ODE1 coordinates by the collocation polynomial. The interpolated
   output then has the order of the method, also for `Radau5`, where the collocation polynomial would only reach order 4; a measurement of this is in
-  `python/TestModels/outputInterpolationOrderTest.py`;
+  `python/TestModels/solvers/outputInterpolationOrderTest.py`;
 - else the accelerations, the ODE1 coordinates and their derivatives; and in all solvers the algebraic coordinates linearly;
 - the rotation of Lie group nodes (rotation vectors updated by composition, whose angular velocities are not the derivatives of their
   coordinates) as $\Rot_0 \exp(\tilde{\tpsi})$, with $\tpsi$ the cubic Hermite polynomial of the rotation relative to the start of the step,
@@ -1489,10 +1489,10 @@ the negative:
 - a `CoordinateConstraint` with the markers `[ground, joint coordinate]`: the joint torque or force is minus the
   sensor `Force`, e.g. the joint torques of a robot by `Robot.CreateRedundantCoordinateMBS`, with the joint
   coordinates prescribed on its `jointCoordinateMarkerList`, are those of `Robot.InverseDynamics`
-  ([kinematicSolverRobotTest.py](../../python/TestModels/kinematicSolverRobotTest.py));
+  ([kinematicSolverRobotTest.py](../../python/TestModels/solvers/kinematicSolverRobotTest.py));
 - a `GenericJoint` with the markers `[ground, crank]` and a prescribed rotation: the torque on the crank is minus
   the sensor `TorqueLocal` (in the frame of the ground marker); applied as a load to the freely rotating crank, it
-  reproduces the motion ([kinematicSolverSliderCrankTest.py](../../python/TestModels/kinematicSolverSliderCrankTest.py)).
+  reproduces the motion ([kinematicSolverSliderCrankTest.py](../../python/TestModels/solvers/kinematicSolverSliderCrankTest.py)).
 
 The joints measure their reaction forces in the same way.
 
@@ -1514,7 +1514,7 @@ point) and `'actuatorResidual'`, zero when the actuators produce the motion; dur
 holds the result of the current time point for sensors and graphics. `mbs.ComputeActuatorLoads(actuators,
 servoConstraints)` does the same for the current state. The kinematic run applies the actuator loads with their load
 vectors as given, which matters only for flexible components; dense matrices.
-Test: [actuatorLoadsCraneTest.py](../../python/TestModels/actuatorLoadsCraneTest.py), the cylinder force of a luffing
+Test: [actuatorLoadsCraneTest.py](../../python/TestModels/solvers/actuatorLoadsCraneTest.py), the cylinder force of a luffing
 crane against the moment balance and a forward simulation; example:
 [parallelMechanismActuatorLoads.py](../../python/Examples/parallelMechanismActuatorLoads.py), a planar parallel robot
 with three legs, with sliders and scopes.
@@ -1559,14 +1559,14 @@ each output channel per unit rate of the offset of each drive (time points $\tim
 also with flexible components; channels that are no velocity (`Velocity`, `AngularVelocity`, `AngularVelocityLocal`,
 `Coordinates_t` of markers or sensors) get NaN. For a slider-crank, the ratio of the slider velocity to the crank
 speed is $\mathrm{d}x/\mathrm{d}\varphi$; for a serial arm with its joint angles as drives, the ratios of the tip
-velocity are the columns of its Jacobian ([kinematicSolverTransmissionTest.py](../../python/TestModels/kinematicSolverTransmissionTest.py)).
+velocity are the columns of its Jacobian ([kinematicSolverTransmissionTest.py](../../python/TestModels/solvers/kinematicSolverTransmissionTest.py)).
 
 Examples: [kinematicSolverRigidMechanism.py](../../python/Examples/kinematicSolverRigidMechanism.py), a four-bar
 linkage, and [kinematicSolverFlexibleMechanism.py](../../python/Examples/kinematicSolverFlexibleMechanism.py), a
 slider-crank with a flexible rod, both with sliders and scopes in the render window; the test models
-[kinematicSolverMassPointTest.py](../../python/TestModels/kinematicSolverMassPointTest.py),
-[kinematicSolverSliderCrankTest.py](../../python/TestModels/kinematicSolverSliderCrankTest.py) and
-[kinematicSolverCompliantTest.py](../../python/TestModels/kinematicSolverCompliantTest.py).
+[kinematicSolverMassPointTest.py](../../python/TestModels/solvers/kinematicSolverMassPointTest.py),
+[kinematicSolverSliderCrankTest.py](../../python/TestModels/solvers/kinematicSolverSliderCrankTest.py) and
+[kinematicSolverCompliantTest.py](../../python/TestModels/solvers/kinematicSolverCompliantTest.py).
 
 (sec-solver-analysis)=
 ## Analysis of a system
@@ -1591,8 +1591,8 @@ redundant constraints and of the constraints that act on algebraic variables onl
 freedom by the extended Grübler-Kutzbach criterion of {ref}`sec-theory-dof`, from the rank of the constraint
 Jacobian at the initial state. Redundant constraints make the multipliers not unique; the kinematic solver
 ({ref}`sec-solver-kinematic`) needs a degree of freedom of zero. Test models
-[bricardMechanism.py](../../python/TestModels/bricardMechanism.py) and
-[mainSystemExtensionsTests.py](../../python/TestModels/mainSystemExtensionsTests.py), example
+[bricardMechanism.py](../../python/TestModels/rigidBodies/bricardMechanism.py) and
+[mainSystemExtensionsTests.py](../../python/TestModels/system/mainSystemExtensionsTests.py), example
 [fourBarMechanism3D.py](../../python/Examples/fourBarMechanism3D.py).
 
 (sec-solver-linearizedsystem)=
@@ -1613,10 +1613,10 @@ $\mathbf{N}$ is not unique. `useSparseMatrices=True` gives sparse matrices for l
 `mbs.ComputeODE2Eigenvalues(...)` computes the eigenvalues and eigenvectors of these matrices: undamped, or with the
 damping and gyroscopic terms complex (`computeComplexEigenvalues=True`), dense, or sparse for the lowest ones of a
 large system, as frequencies in Hz with `convert2Frequencies=True`. Test models
-[computeODE2EigenvaluesTest.py](../../python/TestModels/computeODE2EigenvaluesTest.py),
-[computeODE2AEeigenvaluesTest.py](../../python/TestModels/computeODE2AEeigenvaluesTest.py),
-[complexEigenvaluesTest.py](../../python/TestModels/complexEigenvaluesTest.py) and
-[linearizedSystemLoadsTest.py](../../python/TestModels/linearizedSystemLoadsTest.py), examples
+[computeODE2EigenvaluesTest.py](../../python/TestModels/analysis/computeODE2EigenvaluesTest.py),
+[computeODE2AEeigenvaluesTest.py](../../python/TestModels/analysis/computeODE2AEeigenvaluesTest.py),
+[complexEigenvaluesTest.py](../../python/TestModels/analysis/complexEigenvaluesTest.py) and
+[linearizedSystemLoadsTest.py](../../python/TestModels/analysis/linearizedSystemLoadsTest.py), examples
 [nMassOscillatorEigenmodes.py](../../python/Examples/nMassOscillatorEigenmodes.py) and
 [solverFunctionsTestEigenvalues.py](../../python/Examples/solverFunctionsTestEigenvalues.py).
 
@@ -1693,7 +1693,7 @@ with magnitude and phase; `exudyn.plot.PlotFrequencyResponse` draws them as a Bo
 `ComputePSDResponse(frequencyResponse, inputPSD)` gives the response to stationary random inputs, the power
 spectral densities $\mathbf{S}_{yy}(f) = \mathbf{H}(f)\,\mathbf{S}_{uu}(f)\,\mathbf{H}(f)^H$ of the outputs for
 uncorrelated or correlated inputs and their RMS values $\sqrt{\int S_{yy,ii}\,df}$, all PSDs one-sided. Test model
-[linearStateSpaceTest.py](../../python/TestModels/linearStateSpaceTest.py): an oscillator against the analytic
+[linearStateSpaceTest.py](../../python/TestModels/analysis/linearStateSpaceTest.py): an oscillator against the analytic
 transfer function and the RMS value under white noise, two masses in the coordinates and in the modes, a pendulum
 at its static equilibrium.
 
@@ -1714,8 +1714,8 @@ at its static equilibrium.
 
 The `FEMmodel` has methods of the same names on its mesh and modes, and the reduced bodies take damping ratios, see
 {ref}`sec-theory-cms-modaltools`. Test models
-[femModalToolsTest.py](../../python/TestModels/femModalToolsTest.py) and
-[modalDampingTest.py](../../python/TestModels/modalDampingTest.py).
+[femModalToolsTest.py](../../python/TestModels/fem/femModalToolsTest.py) and
+[modalDampingTest.py](../../python/TestModels/ffrf/modalDampingTest.py).
 
 (sec-solver-nonlineardynamics)=
 ### Nonlinear dynamics
@@ -1731,12 +1731,12 @@ a function `SetParameter(mbs, value)`:
   `ContinuationOfPeriodicSolutions`, `ContinuationOfHarmonicBalance`: their branches over a parameter or the
   frequency, also the unstable ones, e.g. the frequency response of a nonlinear oscillator.
 
-Test models [bifurcationDiagramTest.py](../../python/TestModels/bifurcationDiagramTest.py),
-[lyapunovExponentTest.py](../../python/TestModels/lyapunovExponentTest.py),
-[continuationEquilibriaTest.py](../../python/TestModels/continuationEquilibriaTest.py),
-[hopfBifurcationTest.py](../../python/TestModels/hopfBifurcationTest.py),
-[periodicSolutionsTest.py](../../python/TestModels/periodicSolutionsTest.py) and
-[harmonicBalanceTest.py](../../python/TestModels/harmonicBalanceTest.py), example
+Test models [bifurcationDiagramTest.py](../../python/TestModels/analysis/bifurcationDiagramTest.py),
+[lyapunovExponentTest.py](../../python/TestModels/analysis/lyapunovExponentTest.py),
+[continuationEquilibriaTest.py](../../python/TestModels/analysis/continuationEquilibriaTest.py),
+[hopfBifurcationTest.py](../../python/TestModels/analysis/hopfBifurcationTest.py),
+[periodicSolutionsTest.py](../../python/TestModels/analysis/periodicSolutionsTest.py) and
+[harmonicBalanceTest.py](../../python/TestModels/analysis/harmonicBalanceTest.py), example
 [frictionBeltChaos.py](../../python/Examples/frictionBeltChaos.py).
 
 (sec-solver-rotordynamics)=
@@ -1759,10 +1759,10 @@ rotations of the rotor are given by Tait-Bryan angles or rotation vectors:
 - `ComputeUnbalanceResponse`: the response to unbalances over the speed by harmonic balance, also of nonlinear
   bearings, through the folds of the branch.
 
-Test models [rotordynamicsTest.py](../../python/TestModels/rotordynamicsTest.py),
-[rotorUnbalanceTest.py](../../python/TestModels/rotorUnbalanceTest.py),
-[flexibleRotorSteadyMotionTest.py](../../python/TestModels/flexibleRotorSteadyMotionTest.py) and
-[ffrfRotorCampbellTest.py](../../python/TestModels/ffrfRotorCampbellTest.py), a reduced rotor whose frequencies are
+Test models [rotordynamicsTest.py](../../python/TestModels/analysis/rotordynamicsTest.py),
+[rotorUnbalanceTest.py](../../python/TestModels/analysis/rotorUnbalanceTest.py),
+[flexibleRotorSteadyMotionTest.py](../../python/TestModels/analysis/flexibleRotorSteadyMotionTest.py) and
+[ffrfRotorCampbellTest.py](../../python/TestModels/analysis/ffrfRotorCampbellTest.py), a reduced rotor whose frequencies are
 those of its rotating frame ({ref}`sec-theory-cms`); rotors simulated in the
 examples [lavalRotor2Dtest.py](../../python/Examples/lavalRotor2Dtest.py),
 [rigidRotor3DFWBW.py](../../python/Examples/rigidRotor3DFWBW.py) and
@@ -1781,7 +1781,7 @@ $a_v = \sqrt{\sum_i (k_i a_{w,i})^2}$ with the factors $k_i$ of the evaluation, 
 $\mathrm{VDV} = (\int a_w^4\,dt)^{1/4}$, the maximum transient vibration value (the largest running RMS value over
 1 s) and the crest factor. `ISO2631Weighting(frequenciesHz, weighting)` gives $W(f)$, also for the PSD of an
 acceleration from `ComputePSDResponse`, $a_w = \sqrt{\int |W(f)|^2 S_{aa}(f)\,df}$. Test model
-[iso2631ComfortTest.py](../../python/TestModels/iso2631ComfortTest.py): a simulated seat, sines against the analytic
+[iso2631ComfortTest.py](../../python/TestModels/analysis/iso2631ComfortTest.py): a simulated seat, sines against the analytic
 values, and a random signal from the time signal and from its PSD.
 
 ## Optimization and parameter variation

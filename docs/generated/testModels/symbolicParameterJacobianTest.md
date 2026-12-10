@@ -2,7 +2,7 @@
 (testmodels-symbolicparameterjacobiantest)=
 # symbolicParameterJacobianTest.py
 
-You can view and download this file on Github: [symbolicParameterJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicParameterJacobianTest.py)
+You can view and download this file on Github: [symbolicParameterJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicParameterJacobianTest.py)
 
 ```{code-block} python
 :linenos:

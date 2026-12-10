@@ -90,4 +90,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointAxisFeaturesMarkersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointAxisFeaturesMarkersTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointAxisFeaturesMarkersTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/jointAxisFeaturesMarkersTest.py) (TM)

@@ -2,7 +2,7 @@
 (testmodels-userconnectorcontacttest)=
 # userConnectorContactTest.py
 
-You can view and download this file on Github: [userConnectorContactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userConnectorContactTest.py)
+You can view and download this file on Github: [userConnectorContactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userConnectorContactTest.py)
 
 ```{code-block} python
 :linenos:

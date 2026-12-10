@@ -2,7 +2,7 @@
 (testmodels-capsuleprimitivecontacttest)=
 # capsulePrimitiveContactTest.py
 
-You can view and download this file on Github: [capsulePrimitiveContactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/capsulePrimitiveContactTest.py)
+You can view and download this file on Github: [capsulePrimitiveContactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/capsulePrimitiveContactTest.py)
 
 ```{code-block} python
 :linenos:

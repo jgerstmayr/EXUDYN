@@ -164,4 +164,4 @@ exu.sys['testResult'] = sum(mbs.GetNodeOutput(node, exu.OutputVariableType.Displ
 ```
 
 
-Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`revoluteJointPrismaticJointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/revoluteJointPrismaticJointTest.py) (TM)
+Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`revoluteJointPrismaticJointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/revoluteJointPrismaticJointTest.py) (TM)

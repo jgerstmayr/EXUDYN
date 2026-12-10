@@ -2,7 +2,7 @@
 (testmodels-cutilitiestest)=
 # cUtilitiesTest.py
 
-You can view and download this file on Github: [cUtilitiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/cUtilitiesTest.py)
+You can view and download this file on Github: [cUtilitiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/cUtilitiesTest.py)
 
 ```{code-block} python
 :linenos:

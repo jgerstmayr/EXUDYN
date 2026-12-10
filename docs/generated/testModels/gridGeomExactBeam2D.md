@@ -2,7 +2,7 @@
 (testmodels-gridgeomexactbeam2d)=
 # gridGeomExactBeam2D.py
 
-You can view and download this file on Github: [gridGeomExactBeam2D.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/gridGeomExactBeam2D.py)
+You can view and download this file on Github: [gridGeomExactBeam2D.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/gridGeomExactBeam2D.py)
 
 ```{code-block} python
 :linenos:

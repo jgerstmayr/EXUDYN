@@ -2,7 +2,7 @@
 (testmodels-libraryerrorstest)=
 # libraryErrorsTest.py
 
-You can view and download this file on Github: [libraryErrorsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/libraryErrorsTest.py)
+You can view and download this file on Github: [libraryErrorsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/libraryErrorsTest.py)
 
 ```{code-block} python
 :linenos:

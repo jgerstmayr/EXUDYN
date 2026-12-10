@@ -2,7 +2,7 @@
 (testmodels-scopetest)=
 # scopeTest.py
 
-You can view and download this file on Github: [scopeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/scopeTest.py)
+You can view and download this file on Github: [scopeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/scopeTest.py)
 
 ```{code-block} python
 :linenos:

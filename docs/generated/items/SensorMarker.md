@@ -78,4 +78,4 @@ exu.sys['testResult'] = mbs.GetSensorValues(sVelocity)[1] #1
 ```
 
 
-Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`plotSensorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/plotSensorTest.py) (TM), [`pendulumFriction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/pendulumFriction.py) (TM)
+Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`plotSensorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/plotSensorTest.py) (TM), [`pendulumFriction.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/pendulumFriction.py) (TM)

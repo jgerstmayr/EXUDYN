@@ -2,7 +2,7 @@
 (testmodels-geometricallyexactbeammasstest)=
 # geometricallyExactBeamMassTest.py
 
-You can view and download this file on Github: [geometricallyExactBeamMassTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/geometricallyExactBeamMassTest.py)
+You can view and download this file on Github: [geometricallyExactBeamMassTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/geometricallyExactBeamMassTest.py)
 
 ```{code-block} python
 :linenos:

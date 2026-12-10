@@ -2,7 +2,7 @@
 (testmodels-beamsectiongeneratorstest)=
 # beamSectionGeneratorsTest.py
 
-You can view and download this file on Github: [beamSectionGeneratorsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beamSectionGeneratorsTest.py)
+You can view and download this file on Github: [beamSectionGeneratorsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/beamSectionGeneratorsTest.py)
 
 ```{code-block} python
 :linenos:

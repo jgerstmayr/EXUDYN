@@ -2,7 +2,7 @@
 (testmodels-loaduserfunctiontest)=
 # loadUserFunctionTest.py
 
-You can view and download this file on Github: [loadUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/loadUserFunctionTest.py)
+You can view and download this file on Github: [loadUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/loadUserFunctionTest.py)
 
 ```{code-block} python
 :linenos:
@@ -10,10 +10,9 @@ You can view and download this file on Github: [loadUserFunctionTest.py](https:/
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  Test sensor with user function; 
-#           This test includes two cases:
-#           1) symbolic user function which allows to use regular graphics multithreading and is faster
-#           2) Python user function, which is convenient to be used, but requires to set useMultiThreadedRendering=False in visualizationSettings.general
+# Details:  The loadVectorUserFunction of a force (CreateForce) on a mass point with a spring-damper, in two cases:
+#           1) a symbolic user function, which allows the multithreaded rendering and is faster,
+#           2) a Python user function, which needs useMultiThreadedRendering=False in visualizationSettings.general
 #
 # Author:   Johannes Gerstmayr
 # Date:     2021-02-18

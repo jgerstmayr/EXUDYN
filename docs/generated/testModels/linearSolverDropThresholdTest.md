@@ -2,7 +2,7 @@
 (testmodels-linearsolverdropthresholdtest)=
 # linearSolverDropThresholdTest.py
 
-You can view and download this file on Github: [linearSolverDropThresholdTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/linearSolverDropThresholdTest.py)
+You can view and download this file on Github: [linearSolverDropThresholdTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/linearSolverDropThresholdTest.py)
 
 ```{code-block} python
 :linenos:

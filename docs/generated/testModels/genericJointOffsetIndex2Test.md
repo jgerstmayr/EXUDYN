@@ -2,7 +2,7 @@
 (testmodels-genericjointoffsetindex2test)=
 # genericJointOffsetIndex2Test.py
 
-You can view and download this file on Github: [genericJointOffsetIndex2Test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/genericJointOffsetIndex2Test.py)
+You can view and download this file on Github: [genericJointOffsetIndex2Test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/genericJointOffsetIndex2Test.py)
 
 ```{code-block} python
 :linenos:

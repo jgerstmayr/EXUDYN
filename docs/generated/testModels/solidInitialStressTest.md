@@ -2,7 +2,7 @@
 (testmodels-solidinitialstresstest)=
 # solidInitialStressTest.py
 
-You can view and download this file on Github: [solidInitialStressTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidInitialStressTest.py)
+You can view and download this file on Github: [solidInitialStressTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidInitialStressTest.py)
 
 ```{code-block} python
 :linenos:

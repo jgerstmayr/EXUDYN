@@ -2,7 +2,7 @@
 (testmodels-femgeometricstiffeningtest)=
 # femGeometricStiffeningTest.py
 
-You can view and download this file on Github: [femGeometricStiffeningTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/femGeometricStiffeningTest.py)
+You can view and download this file on Github: [femGeometricStiffeningTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/femGeometricStiffeningTest.py)
 
 ```{code-block} python
 :linenos:

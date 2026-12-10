@@ -2,7 +2,7 @@
 (testmodels-objectffrfreducedordertest)=
 # objectFFRFreducedOrderTest.py
 
-You can view and download this file on Github: [objectFFRFreducedOrderTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/objectFFRFreducedOrderTest.py)
+You can view and download this file on Github: [objectFFRFreducedOrderTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/objectFFRFreducedOrderTest.py)
 
 ```{code-block} python
 :linenos:
@@ -36,7 +36,7 @@ import numpy as np
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++
 #Use FEMmodel to import FEM model and create FFRFreducedOrder object
 fem = FEMmodel()
-inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'rotorDiscTest')
+inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'rotorDiscTest')
 #if not testIsActive:
 #    inputFileName = 'testData/rotorDiscTest'        #if executed in current directory
 

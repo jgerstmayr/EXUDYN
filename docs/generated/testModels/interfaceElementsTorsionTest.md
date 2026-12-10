@@ -2,7 +2,7 @@
 (testmodels-interfaceelementstorsiontest)=
 # interfaceElementsTorsionTest.py
 
-You can view and download this file on Github: [interfaceElementsTorsionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/interfaceElementsTorsionTest.py)
+You can view and download this file on Github: [interfaceElementsTorsionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/interfaceElementsTorsionTest.py)
 
 ```{code-block} python
 :linenos:

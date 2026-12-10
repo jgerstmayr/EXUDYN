@@ -2,7 +2,7 @@
 # This is an EXUDYN example
 #
 # Details:  performance test with parallel computation and particles: the same model as
-#           TestModels/generalContactSpheresTest.py, but 100 times as many spheres and
+#           TestModels/contact/generalContactSpheresTest.py, but 100 times as many spheres and
 #           solved with 1, 4 and 8 threads to show how the contact computation scales.
 #
 # Author:   Johannes Gerstmayr

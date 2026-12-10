@@ -41,7 +41,7 @@ Utilities for interactive simulation and results monitoring; NOTE: does not work
 - **notes**: Uses class InteractiveDialog in the background, which can be used to adjust animation creation. If meshes are large, animation artifacts may appear, which are resolved by using a larger update period. Press 'Run' to start animation; Chose 'Mode shape', according component for contour plot; to record one cycle for animation, choose 'One cycle', run once to get the according range in the contour plot, press 'Record frames' and press 'Run', now images can be found in subfolder 'images' (for further info on animation creation see {ref}`sec-overview-basics-animations`); now deactivate 'Record frames' by pressing 'Off' and chose another mode
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleCourse.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourse.py) (Ex), [`netgenSTLtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/netgenSTLtest.py) (Ex), [`NGsolveCMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py) (Ex), [`NGsolveCraigBampton.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCraigBampton.py) (Ex), [`NGsolveFFRF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRF.py) (Ex), [`ANCFThinPlateSchwabPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateSchwabPlateTest.py) (TM), [`objectFFRFreducedOrderShowModes.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFreducedOrderShowModes.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleCourse.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourse.py) (Ex), [`netgenSTLtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/netgenSTLtest.py) (Ex), [`NGsolveCMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCMStutorial.py) (Ex), [`NGsolveCraigBampton.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCraigBampton.py) (Ex), [`NGsolveFFRF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveFFRF.py) (Ex), [`ANCFThinPlateSchwabPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateSchwabPlateTest.py) (TM), ...
 
 
 (sec-interactive-solutionviewer)=
@@ -132,7 +132,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVideoTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/imagesToVideoTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVideoTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/imagesToVideoTest.py) (TM)
 
 
 (sec-interactive-exportedimageslocation)=
@@ -154,7 +154,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVideoTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/imagesToVideoTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVideoTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/imagesToVideoTest.py) (TM)
 
 
 (sec-interactive-interactiveimages2video)=
@@ -254,7 +254,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 - **class function description**: remove all elements and their functions; the next element without location is in the first row again
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicSolverFlexibleMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicSolverFlexibleMechanism.py) (Ex), [`kinematicSolverRigidMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicSolverRigidMechanism.py) (Ex), [`parallelMechanismActuatorLoads.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/parallelMechanismActuatorLoads.py) (Ex), [`renderWindowControls.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/renderWindowControls.py) (Ex), [`robotics/serialRobotInteractiveLimits.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInteractiveLimits.py) (Ex), [`rendererControlsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rendererControlsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicSolverFlexibleMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicSolverFlexibleMechanism.py) (Ex), [`kinematicSolverRigidMechanism.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicSolverRigidMechanism.py) (Ex), [`parallelMechanismActuatorLoads.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/parallelMechanismActuatorLoads.py) (Ex), [`renderWindowControls.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/renderWindowControls.py) (Ex), [`robotics/serialRobotInteractiveLimits.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotInteractiveLimits.py) (Ex), [`rendererControlsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/rendererControlsTest.py) (TM)
 
 
 (sec-module-interactive-class-interactivedialog)=

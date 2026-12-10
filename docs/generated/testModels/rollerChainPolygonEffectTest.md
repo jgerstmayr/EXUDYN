@@ -2,7 +2,7 @@
 (testmodels-rollerchainpolygoneffecttest)=
 # rollerChainPolygonEffectTest.py
 
-You can view and download this file on Github: [rollerChainPolygonEffectTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rollerChainPolygonEffectTest.py)
+You can view and download this file on Github: [rollerChainPolygonEffectTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/rollerChainPolygonEffectTest.py)
 
 ```{code-block} python
 :linenos:

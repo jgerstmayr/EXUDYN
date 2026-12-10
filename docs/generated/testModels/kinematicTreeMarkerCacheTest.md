@@ -2,7 +2,7 @@
 (testmodels-kinematictreemarkercachetest)=
 # kinematicTreeMarkerCacheTest.py
 
-You can view and download this file on Github: [kinematicTreeMarkerCacheTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/kinematicTreeMarkerCacheTest.py)
+You can view and download this file on Github: [kinematicTreeMarkerCacheTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/kinematicTreeMarkerCacheTest.py)
 
 ```{code-block} python
 :linenos:

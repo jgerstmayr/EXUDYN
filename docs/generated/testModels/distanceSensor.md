@@ -2,7 +2,7 @@
 (testmodels-distancesensor)=
 # distanceSensor.py
 
-You can view and download this file on Github: [distanceSensor.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/distanceSensor.py)
+You can view and download this file on Github: [distanceSensor.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/distanceSensor.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-linearstatespacetest)=
 # linearStateSpaceTest.py
 
-You can view and download this file on Github: [linearStateSpaceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/linearStateSpaceTest.py)
+You can view and download this file on Github: [linearStateSpaceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/linearStateSpaceTest.py)
 
 ```{code-block} python
 :linenos:

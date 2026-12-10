@@ -2,7 +2,7 @@
 (testmodels-stlfileimporttest)=
 # stlFileImportTest.py
 
-You can view and download this file on Github: [stlFileImportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/stlFileImportTest.py)
+You can view and download this file on Github: [stlFileImportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/stlFileImportTest.py)
 
 ```{code-block} python
 :linenos:

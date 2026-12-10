@@ -57,7 +57,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 - **notes**: the result is an estimate; store it with the Robot (Robot.SaveToHDF5), where it can be read and corrected
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`urdfCompleteInertiasTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/urdfCompleteInertiasTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`urdfCompleteInertiasTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/urdfCompleteInertiasTest.py) (TM)
 
 
 (sec-urdfimport-readcolladamesh)=
@@ -118,7 +118,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`reduceURDFrobotDataTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/reduceURDFrobotDataTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`reduceURDFrobotDataTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/reduceURDFrobotDataTest.py) (TM)
 
 
 (sec-urdfimport-robotmodeldictfromdata)=
@@ -143,7 +143,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`reduceURDFr
 - **output**: dict with type 'capsule' and pAxis, vAxis, radius as for graphics.Capsule: pAxis and pAxis+vAxis are the centers of its two spheres; the principal axis of the points giving the smallest volume is taken; vAxis is zero for a sphere
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollisionShapesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCollisionShapesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollisionShapesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotCollisionShapesTest.py) (TM)
 
 
 (sec-urdfimport-fitcapsulestomesh)=
@@ -160,7 +160,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollis
 - **output**: the list of dicts as returned by FitCapsuleToPoints
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollisionShapesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCollisionShapesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollisionShapesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotCollisionShapesTest.py) (TM)
 
 
 (sec-urdfimport-collisionshapesfromgeometry)=
@@ -176,7 +176,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollis
 - **output**: the list of shapes, the box, cylinder and sphere as they are
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollisionShapesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCollisionShapesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollisionShapesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotCollisionShapesTest.py) (TM)
 
 
 (sec-urdfimport-convexhullofmesh)=
@@ -194,7 +194,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollis
 - **notes**: requires scipy
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollisionShapesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotCollisionShapesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollisionShapesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotCollisionShapesTest.py) (TM)
 
 
 (sec-urdfimport-robotfromurdfdata)=
@@ -224,7 +224,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollis
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/serialRobotURDF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py) (Ex), [`reduceURDFrobotDataTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/reduceURDFrobotDataTest.py) (TM), [`robotFromURDFdataTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotFromURDFdataTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/serialRobotURDF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py) (Ex), [`reduceURDFrobotDataTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/reduceURDFrobotDataTest.py) (TM), [`robotFromURDFdataTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotFromURDFdataTest.py) (TM)
 
 
 (sec-urdfimport-makecorkerobot)=

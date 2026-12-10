@@ -2,7 +2,7 @@
 (testmodels-coordinatespringdamperextstopsnopulltest)=
 # coordinateSpringDamperExtStopsNoPullTest.py
 
-You can view and download this file on Github: [coordinateSpringDamperExtStopsNoPullTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/coordinateSpringDamperExtStopsNoPullTest.py)
+You can view and download this file on Github: [coordinateSpringDamperExtStopsNoPullTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/coordinateSpringDamperExtStopsNoPullTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-symbolicuserrigidbodiestest)=
 # symbolicUserRigidBodiesTest.py
 
-You can view and download this file on Github: [symbolicUserRigidBodiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicUserRigidBodiesTest.py)
+You can view and download this file on Github: [symbolicUserRigidBodiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicUserRigidBodiesTest.py)
 
 ```{code-block} python
 :linenos:

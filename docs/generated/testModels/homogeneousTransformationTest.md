@@ -2,7 +2,7 @@
 (testmodels-homogeneoustransformationtest)=
 # homogeneousTransformationTest.py
 
-You can view and download this file on Github: [homogeneousTransformationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/homogeneousTransformationTest.py)
+You can view and download this file on Github: [homogeneousTransformationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/homogeneousTransformationTest.py)
 
 ```{code-block} python
 :linenos:

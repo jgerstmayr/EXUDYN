@@ -2,7 +2,7 @@
 (testmodels-femscalegeometrytest)=
 # femScaleGeometryTest.py
 
-You can view and download this file on Github: [femScaleGeometryTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/femScaleGeometryTest.py)
+You can view and download this file on Github: [femScaleGeometryTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/femScaleGeometryTest.py)
 
 ```{code-block} python
 :linenos:

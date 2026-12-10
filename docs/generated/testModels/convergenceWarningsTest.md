@@ -2,7 +2,7 @@
 (testmodels-convergencewarningstest)=
 # convergenceWarningsTest.py
 
-You can view and download this file on Github: [convergenceWarningsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/convergenceWarningsTest.py)
+You can view and download this file on Github: [convergenceWarningsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/convergenceWarningsTest.py)
 
 ```{code-block} python
 :linenos:

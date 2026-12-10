@@ -38,7 +38,7 @@ exudyn.FEM.
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`solidFEMCantilever.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/solidFEMCantilever.py) (Ex), [`solidFEMPlasticClip.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/solidFEMPlasticClip.py) (Ex), [`demos/ballOnRubberMat.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballOnRubberMat.py) (Ex), [`demos/flexBodyDemoPlasticCantilever.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexBodyDemoPlasticCantilever.py) (Ex), [`constraintScalingStiffTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/constraintScalingStiffTest.py) (TM), [`contactSoftSolidSphereTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSoftSolidSphereTest.py) (TM), [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contactSphereDeformableSurfaceTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`solidFEMCantilever.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/solidFEMCantilever.py) (Ex), [`solidFEMPlasticClip.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/solidFEMPlasticClip.py) (Ex), [`demos/ballOnRubberMat.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballOnRubberMat.py) (Ex), [`demos/flexBodyDemoPlasticCantilever.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/flexBodyDemoPlasticCantilever.py) (Ex), [`constraintScalingStiffTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/constraintScalingStiffTest.py) (TM), [`contactSoftSolidSphereTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSoftSolidSphereTest.py) (TM), [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereDeformableSurfaceTest.py) (TM), ...
 
 
 (sec-fem-createsolidtetrahedrafromfem)=
@@ -57,7 +57,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlex
 - **output**: the list of the object numbers of the ObjectSolidTetrahedron; with point, also the natural coordinates of the point in its element: [[objectNumber], localPosition]
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidFEMTest.py) (TM), [`solidHeatEquationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidHeatEquationTest.py) (TM), [`solidInitialStressTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidInitialStressTest.py) (TM), [`solidPlasticStrainNodesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPlasticStrainNodesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidFEMTest.py) (TM), [`solidHeatEquationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidHeatEquationTest.py) (TM), [`solidInitialStressTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidInitialStressTest.py) (TM), [`solidPlasticStrainNodesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidPlasticStrainNodesTest.py) (TM)
 
 
 (sec-fem-initialstressfromfunction)=
@@ -86,4 +86,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMTes
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitialStressTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidInitialStressTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitialStressTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidInitialStressTest.py) (TM)

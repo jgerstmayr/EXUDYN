@@ -2,7 +2,7 @@
 (testmodels-staticsolverode1test)=
 # staticSolverODE1Test.py
 
-You can view and download this file on Github: [staticSolverODE1Test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/staticSolverODE1Test.py)
+You can view and download this file on Github: [staticSolverODE1Test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/staticSolverODE1Test.py)
 
 ```{code-block} python
 :linenos:

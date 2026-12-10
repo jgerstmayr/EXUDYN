@@ -2,7 +2,7 @@
 (testmodels-expliciteliminatedcoordinatestest)=
 # explicitEliminatedCoordinatesTest.py
 
-You can view and download this file on Github: [explicitEliminatedCoordinatesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/explicitEliminatedCoordinatesTest.py)
+You can view and download this file on Github: [explicitEliminatedCoordinatesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/explicitEliminatedCoordinatesTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-hdf5exudyntypestest)=
 # hdf5ExudynTypesTest.py
 
-You can view and download this file on Github: [hdf5ExudynTypesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/hdf5ExudynTypesTest.py)
+You can view and download this file on Github: [hdf5ExudynTypesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/hdf5ExudynTypesTest.py)
 
 ```{code-block} python
 :linenos:

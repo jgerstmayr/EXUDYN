@@ -2,7 +2,7 @@
 (testmodels-beamdeformationscaletest)=
 # beamDeformationScaleTest.py
 
-You can view and download this file on Github: [beamDeformationScaleTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beamDeformationScaleTest.py)
+You can view and download this file on Github: [beamDeformationScaleTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/beamDeformationScaleTest.py)
 
 ```{code-block} python
 :linenos:

@@ -40,7 +40,7 @@ a Python if for a number, so that a condition known at the recording records onl
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`genericDAEDataTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEDataTest.py) (TM), [`symbolicLookupTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicLookupTableTest.py) (TM), [`symbolicSystemDataTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSystemDataTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`genericDAEDataTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/genericDAEDataTest.py) (TM), [`symbolicLookupTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicLookupTableTest.py) (TM), [`symbolicSystemDataTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSystemDataTest.py) (TM)
 
 
 (sec-utilities-noisetable)=
@@ -59,7 +59,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`genericDAED
 - **output**: the exudyn.symbolic.LookupTable; its memory, one number per value, is the cost of the noise
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicLookupTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicLookupTableTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicLookupTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicLookupTableTest.py) (TM)
 
 
 (sec-utilities-noise)=
@@ -87,7 +87,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicLoo
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicLookupTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicLookupTableTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicLookupTableTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicLookupTableTest.py) (TM)
 
 
 (sec-utilities-ifthenelse)=
@@ -110,7 +110,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicLoo
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicUserFunctionMasses.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicUserFunctionMasses.py) (Ex), [`coordinateSpringDamperExtPostNewtonUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coordinateSpringDamperExtPostNewtonUserFunctionTest.py) (TM), [`genericDAEDataTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/genericDAEDataTest.py) (TM), [`materialSolidUserHistoryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/materialSolidUserHistoryTest.py) (TM), [`materialSolidUserPostNewtonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/materialSolidUserPostNewtonTest.py) (TM), [`solidPiezoPatchTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solidPiezoPatchTest.py) (TM), [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicExportTest.py) (TM), [`symbolicImplicitRungeKuttaTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicImplicitRungeKuttaTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicUserFunctionMasses.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/symbolicUserFunctionMasses.py) (Ex), [`coordinateSpringDamperExtPostNewtonUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/coordinateSpringDamperExtPostNewtonUserFunctionTest.py) (TM), [`genericDAEDataTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/genericDAEDataTest.py) (TM), [`materialSolidUserHistoryTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/materialSolidUserHistoryTest.py) (TM), [`materialSolidUserPostNewtonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/materialSolidUserPostNewtonTest.py) (TM), [`solidPiezoPatchTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidPiezoPatchTest.py) (TM), [`symbolicExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicExportTest.py) (TM), [`symbolicImplicitRungeKuttaTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicImplicitRungeKuttaTest.py) (TM), ...
 
 
 (sec-module-symbolics.utilities-class-sparsematrix)=
@@ -206,4 +206,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicUse
 - **class function description**: the dense matrix, an exudyn.symbolic.Matrix if an entry is symbolic, else a numpy array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSparseMatrixProductTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolicSparseMatrixProductTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicSparseMatrixProductTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/symbolic/symbolicSparseMatrixProductTest.py) (TM)

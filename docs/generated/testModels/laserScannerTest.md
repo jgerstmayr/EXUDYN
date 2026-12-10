@@ -2,7 +2,7 @@
 (testmodels-laserscannertest)=
 # laserScannerTest.py
 
-You can view and download this file on Github: [laserScannerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/laserScannerTest.py)
+You can view and download this file on Github: [laserScannerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/laserScannerTest.py)
 
 ```{code-block} python
 :linenos:

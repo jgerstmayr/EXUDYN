@@ -2,7 +2,7 @@
 (testmodels-useroutputvariablestest)=
 # userOutputVariablesTest.py
 
-You can view and download this file on Github: [userOutputVariablesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userOutputVariablesTest.py)
+You can view and download this file on Github: [userOutputVariablesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userOutputVariablesTest.py)
 
 ```{code-block} python
 :linenos:

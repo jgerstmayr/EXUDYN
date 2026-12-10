@@ -2,7 +2,7 @@
 (testmodels-userancfcable2dtest)=
 # userANCFCable2DTest.py
 
-You can view and download this file on Github: [userANCFCable2DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userANCFCable2DTest.py)
+You can view and download this file on Github: [userANCFCable2DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userANCFCable2DTest.py)
 
 ```{code-block} python
 :linenos:

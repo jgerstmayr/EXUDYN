@@ -142,4 +142,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(corner, exu.OutputVariableType.Displac
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`massPointNodesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/massPointNodesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`massPointNodesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/massPointNodesTest.py) (TM)

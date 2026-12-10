@@ -2,7 +2,7 @@
 (testmodels-symbolicuserfunctioncopytest)=
 # symbolicUserFunctionCopyTest.py
 
-You can view and download this file on Github: [symbolicUserFunctionCopyTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicUserFunctionCopyTest.py)
+You can view and download this file on Github: [symbolicUserFunctionCopyTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicUserFunctionCopyTest.py)
 
 ```{code-block} python
 :linenos:

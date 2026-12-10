@@ -2,7 +2,7 @@
 (testmodels-beamsectiontubetest)=
 # beamSectionTubeTest.py
 
-You can view and download this file on Github: [beamSectionTubeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beamSectionTubeTest.py)
+You can view and download this file on Github: [beamSectionTubeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/beamSectionTubeTest.py)
 
 ```{code-block} python
 :linenos:

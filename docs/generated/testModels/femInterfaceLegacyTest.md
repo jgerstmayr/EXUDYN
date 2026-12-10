@@ -2,7 +2,7 @@
 (testmodels-feminterfacelegacytest)=
 # femInterfaceLegacyTest.py
 
-You can view and download this file on Github: [femInterfaceLegacyTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/femInterfaceLegacyTest.py)
+You can view and download this file on Github: [femInterfaceLegacyTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/femInterfaceLegacyTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-taskmanagertest)=
 # taskmanagerTest.py
 
-You can view and download this file on Github: [taskmanagerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/taskmanagerTest.py)
+You can view and download this file on Github: [taskmanagerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/taskmanagerTest.py)
 
 ```{code-block} python
 :linenos:

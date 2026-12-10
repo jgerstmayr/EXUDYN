@@ -2,7 +2,7 @@
 (testmodels-multithreadinguserfunctiontest)=
 # multithreadingUserFunctionTest.py
 
-You can view and download this file on Github: [multithreadingUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/multithreadingUserFunctionTest.py)
+You can view and download this file on Github: [multithreadingUserFunctionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/multithreadingUserFunctionTest.py)
 
 ```{code-block} python
 :linenos:

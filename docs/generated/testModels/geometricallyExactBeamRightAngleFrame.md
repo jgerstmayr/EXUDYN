@@ -2,7 +2,7 @@
 (testmodels-geometricallyexactbeamrightangleframe)=
 # geometricallyExactBeamRightAngleFrame.py
 
-You can view and download this file on Github: [geometricallyExactBeamRightAngleFrame.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/geometricallyExactBeamRightAngleFrame.py)
+You can view and download this file on Github: [geometricallyExactBeamRightAngleFrame.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/geometricallyExactBeamRightAngleFrame.py)
 
 ```{code-block} python
 :linenos:

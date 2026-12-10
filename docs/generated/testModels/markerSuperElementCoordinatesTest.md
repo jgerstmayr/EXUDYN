@@ -2,7 +2,7 @@
 (testmodels-markersuperelementcoordinatestest)=
 # markerSuperElementCoordinatesTest.py
 
-You can view and download this file on Github: [markerSuperElementCoordinatesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/markerSuperElementCoordinatesTest.py)
+You can view and download this file on Github: [markerSuperElementCoordinatesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/markerSuperElementCoordinatesTest.py)
 
 ```{code-block} python
 :linenos:

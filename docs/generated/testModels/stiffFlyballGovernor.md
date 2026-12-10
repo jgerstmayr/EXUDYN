@@ -2,7 +2,7 @@
 (testmodels-stiffflyballgovernor)=
 # stiffFlyballGovernor.py
 
-You can view and download this file on Github: [stiffFlyballGovernor.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/stiffFlyballGovernor.py)
+You can view and download this file on Github: [stiffFlyballGovernor.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/stiffFlyballGovernor.py)
 
 ```{code-block} python
 :linenos:

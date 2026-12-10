@@ -2,7 +2,7 @@
 (testmodels-coordinatevectorconstraintgenericode2)=
 # coordinateVectorConstraintGenericODE2.py
 
-You can view and download this file on Github: [coordinateVectorConstraintGenericODE2.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/coordinateVectorConstraintGenericODE2.py)
+You can view and download this file on Github: [coordinateVectorConstraintGenericODE2.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/coordinateVectorConstraintGenericODE2.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-iso2631comforttest)=
 # iso2631ComfortTest.py
 
-You can view and download this file on Github: [iso2631ComfortTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/iso2631ComfortTest.py)
+You can view and download this file on Github: [iso2631ComfortTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/iso2631ComfortTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-femmergemeshestest)=
 # femMergeMeshesTest.py
 
-You can view and download this file on Github: [femMergeMeshesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/femMergeMeshesTest.py)
+You can view and download this file on Github: [femMergeMeshesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/femMergeMeshesTest.py)
 
 ```{code-block} python
 :linenos:

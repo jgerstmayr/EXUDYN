@@ -2,7 +2,7 @@
 (testmodels-contactprimitivestabletest)=
 # contactPrimitivesTableTest.py
 
-You can view and download this file on Github: [contactPrimitivesTableTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactPrimitivesTableTest.py)
+You can view and download this file on Github: [contactPrimitivesTableTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactPrimitivesTableTest.py)
 
 ```{code-block} python
 :linenos:

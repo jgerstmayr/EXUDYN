@@ -2,7 +2,7 @@
 (testmodels-genericdaeuserfunctionstest)=
 # genericDAEUserFunctionsTest.py
 
-You can view and download this file on Github: [genericDAEUserFunctionsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/genericDAEUserFunctionsTest.py)
+You can view and download this file on Github: [genericDAEUserFunctionsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/genericDAEUserFunctionsTest.py)
 
 ```{code-block} python
 :linenos:

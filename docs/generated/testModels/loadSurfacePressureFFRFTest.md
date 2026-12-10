@@ -2,7 +2,7 @@
 (testmodels-loadsurfacepressureffrftest)=
 # loadSurfacePressureFFRFTest.py
 
-You can view and download this file on Github: [loadSurfacePressureFFRFTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/loadSurfacePressureFFRFTest.py)
+You can view and download this file on Github: [loadSurfacePressureFFRFTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/loadSurfacePressureFFRFTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-screwgraphicstest)=
 # screwGraphicsTest.py
 
-You can view and download this file on Github: [screwGraphicsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/screwGraphicsTest.py)
+You can view and download this file on Github: [screwGraphicsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/screwGraphicsTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-movinggroundrobottest)=
 # movingGroundRobotTest.py
 
-You can view and download this file on Github: [movingGroundRobotTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/movingGroundRobotTest.py)
+You can view and download this file on Github: [movingGroundRobotTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/movingGroundRobotTest.py)
 
 ```{code-block} python
 :linenos:

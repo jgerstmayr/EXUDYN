@@ -696,10 +696,6 @@ def DeliberatelyNotRun():
             'the library of models for tests (GetModel), not a test model; modelLibraryTest.py runs it (#3257)',
         'ANCFoutputTest.py':
             'testIsActive = False after the line that reads it overrides the runner (timeout >300s)',
-        'doublePendulum2DControl.py':
-            'unconditional SC.renderer.Start(); an interactive demo, has no exudynTestGlobals',
-        'objectFFRFreducedOrderShowModes.py':
-            'AnimateModes viewer demo, not a test; produces no value',
 
         #--- broken or drifted: they run, but what they produce cannot be used as a reference
         'ANCFBeamEigTest.py':
@@ -711,8 +707,7 @@ def DeliberatelyNotRun():
             'calls SolutionViewer although writeSolutionToFile=useGraphics, so it raises when '
             'run headless; the value -0.21704884156413973 is computed before the crash',
         'objectFFRFreducedOrderStressModesTest.py':
-            "reads 'TestModels/testData/rotorAnsys...' but the runner's cwd IS TestModels; "
-            'path bug, and the stress-mode import needs the optional pyansys',
+            'the stress-mode import needs the optional pyansys',
         'ACFtest.py':
             'needs the optional netgen/ngsolve and reads back a sensor file it does not write in '
             'this configuration',
@@ -725,10 +720,6 @@ def DeliberatelyNotRun():
             'AVX2 Windows build, 69880 on a baseline build and 59370 on Linux. A smaller step '
             'size removes the divergence but leaves a solution that looks wrong on inspection, '
             'so this is a model defect, not a tolerance question; phase R10 (#2466)',
-
-        #--- not test models in the reference-value sense
-        'interfaceTest.py':
-            'API smoke script: no exudynTestGlobals, produces no value; 13.9s',
 
         }
 
@@ -1005,7 +996,7 @@ def PerformanceTestsReferenceSolution():
     refSol = {
         #the file-level value of a model with several runs is the result of its LAST run; the
         #single runs below are what is actually judged (#2460)
-        #split out of TestModels/generalContactSpheresTest.py (#2513);
+        #split out of TestModels/contact/generalContactSpheresTest.py (#2513);
         #the value is unchanged, because the copy keeps the branch the performance run took
         'generalContactSpheresPerf.py': -1.779402864432933, #2026-09-16: performance run shortened to tEnd*0.2; before: -5.98425321234168
         'perf3DRigidBodies.py':4.541173417942123, #2026-09-16: tEnd 1 -> 0.7; before: 5.307943301446709

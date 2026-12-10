@@ -2,76 +2,111 @@
 (sec-testmodels-index)=
 # TestModels
 
-This section includes all TestModels for Exudyn. They can also be found and downloaded at the [TestModels folder of Exudyn on Github](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels).
+This section includes all TestModels for Exudyn, in the folders of the features they test. They can also be found and downloaded at the [TestModels folder of Exudyn on Github](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels).
+
+
+## Rigid bodies and joints
+
+The test models of [rigidBodies](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies): rigid bodies, mass points, joints and constraints, mechanisms.
 
 | file | what it shows |
 |---|---|
-| {doc}`abaqusAssemblyImportTest.py <abaqusAssemblyImportTest>` | ImportFromAbaqusInputFile of the assembly of testData/abaqus/blockAssembly.inp: three instances of a cube of 6 Tet4, ... |
-| {doc}`abaqusExportTest.py <abaqusExportTest>` | FEMmodel.ExportToAbaqusInputFile, read back by ImportFromAbaqusInputFile: (1) the block of two materials of ... |
-| {doc}`abaqusImportTest.py <abaqusImportTest>` | Test for FEMmodel with different ABAQUS files |
-| {doc}`abaqusMaterialsMatrixTest.py <abaqusMaterialsMatrixTest>` | The materials of an Abaqus input file and the matrices of \*MATRIX OUTPUT: (1) blockSetsC3D4.inp, two sections of the ... |
-| {doc}`abaqusSetsImportTest.py <abaqusSetsImportTest>` | FEMmodel.ImportFromAbaqusInputFile with several element blocks and types and the sets of the file: the file ... |
-| {doc}`accessFunctionsTest.py <accessFunctionsTest>` | A body marker places a force, a torque or a connector at a local position of a body, and the body computes the ... |
-| {doc}`actuatorLoadsCraneTest.py <actuatorLoadsCraneTest>` | Inverse dynamics with an actuator away from the prescribed motion: a luffing boom crane in the vertical plane, the boom ... |
-| {doc}`allExudynModulesTest.py <allExudynModulesTest>` | Test for import of all exudyn modules, like utilities, etc |
-| {doc}`analyticInverseKinematicsTest.py <analyticInverseKinematicsTest>` | The analytic inverse kinematics of exudyn.robotics (#3260): KinematicChain.InverseKinematicsAnalytic in C++ against ... |
-| {doc}`ANCFBeam3NodeTest.py <ANCFBeam3NodeTest>` | ObjectANCFBeam with 3 nodes, a quadratic axis, against the 2-node element and the analytic solutions: (a) a cantilever ... |
-| {doc}`ANCFBeamGeometricallyExactComparisonTest.py <ANCFBeamGeometricallyExactComparisonTest>` | ObjectANCFBeam against ObjectBeamGeometricallyExact (#2228): the same cantilever, the same section data, 8 elements each |
-| {doc}`ANCFBeamJacobianTest.py <ANCFBeamJacobianTest>` | The ODE2 Jacobian of ObjectANCFBeam against a numerical Jacobian: one element with 2 and with 3 nodes in a bent, ... |
-| {doc}`ANCFBeamReferenceStrainsTest.py <ANCFBeamReferenceStrainsTest>` | ObjectANCFBeam with 2 and 3 nodes, its stress-free state from the reference configuration and from reference strains ... |
-| {doc}`ANCFBeamShearTorsionTest.py <ANCFBeamShearTorsionTest>` | ObjectANCFBeam in shear and torsion, static, with the 2-node (linear) and the 3-node (quadratic) element: (a) a short ... |
-| {doc}`ANCFBeamTest.py <ANCFBeamTest>` | Test models for ANCFBeam (2-node 3D shear deformable ANCF beam element with 2 cross section slope vectors) |
-| {doc}`ANCFbeltDrive.py <ANCFbeltDrive>` | ANCF cable elements in contact with circles defined by GeneralContact |
-| {doc}`ANCFCable2DBendingTest.py <ANCFCable2DBendingTest>` | A cantilever of ANCFCable2D elements, clamped at one end and pulled down by a tip force |
-| {doc}`ANCFcable2DuserFunction.py <ANCFcable2DuserFunction>` | Test model for ANCFCable2D test user functions |
-| {doc}`ANCFCableBeamDampingTest.py <ANCFCableBeamDampingTest>` | This is a test script that compares the axial and bending damping of the ANCF beam element with the ANCF 2D cable ... |
-| {doc}`ANCFcontactCircleTest.py <ANCFcontactCircleTest>` | ANCF cable element contact with circle |
-| {doc}`ANCFcontactFrictionTest.py <ANCFcontactFrictionTest>` | Test model for cable with contact and friction |
-| {doc}`ANCFgeneralContactCircle.py <ANCFgeneralContactCircle>` | ANCF cable element in contact with circles defined by GeneralContact |
-| {doc}`ANCFmovingRigidBodyTest.py <ANCFmovingRigidBodyTest>` | Test model for moving rigid body on two cables |
-| {doc}`ANCFslidingAndALEjointTest.py <ANCFslidingAndALEjointTest>` | Test model for rigid bodies sliding on cables |
-| {doc}`ANCFThinPlateCantileverTest.py <ANCFThinPlateCantileverTest>` | Large deflection of a cantilever under an end shear force, benchmark of Sze, Liu, Lo (2004), Section 3.1: a beam-like ... |
-| {doc}`ANCFThinPlateDeformationScaleTest.py <ANCFThinPlateDeformationScaleTest>` | visualizationSettings.bodies.deformationScaleFactor for the drawing of ObjectANCFThinPlate: a plate strip of 4 x 2 ... |
-| {doc}`ANCFThinPlateFallingTaperedPlateTest.py <ANCFThinPlateFallingTaperedPlateTest>` | Square plate with linearly varying thickness that falls under gravity, pinned at one corner (spherical joint): the ... |
-| {doc}`ANCFThinPlateHemisphericalShellTest.py <ANCFThinPlateHemisphericalShellTest>` | Hemispherical shell with an 18 degree hole at the apex under two pairs of opposite radial forces, benchmark of Sze, ... |
-| {doc}`ANCFThinPlateJacobianTest.py <ANCFThinPlateJacobianTest>` | The analytic Jacobian of ObjectANCFThinPlate against a numerical Jacobian: 2 x 1 elements of a warped plate with a ... |
-| {doc}`ANCFThinPlatePinchedCylinderTest.py <ANCFThinPlatePinchedCylinderTest>` | Pinched cylinder with rigid diaphragms at both ends under two opposite radial forces P, benchmark of Sze, Liu, Lo ... |
-| {doc}`ANCFThinPlateRevisionTest.py <ANCFThinPlateRevisionTest>` | Tests of ObjectANCFThinPlate and exudyn.shells (#2857, #2858): the integration modes against F L^3/(3 EI), the material ... |
-| {doc}`ANCFThinPlateRotationTest.py <ANCFThinPlateRotationTest>` | The rotation of ObjectANCFThinPlate and NodePointSlope12 (#2228): the frame of the slopes r_x, r_y is their symmetric ... |
-| {doc}`ANCFThinPlateSchwabPlateTest.py <ANCFThinPlateSchwabPlateTest>` | Test cases of Schwab, Gerstmayr, Meijaard (DETC2007-34754) for the flat square plate of ObjectANCFThinPlate elements: L ... |
-| {doc}`ANCFThinPlateSlitAnnularPlateTest.py <ANCFThinPlateSlitAnnularPlateTest>` | Slit annular plate under a lifting line force, benchmark of Sze, Liu, Lo (2004), Section 3.3: a flat annular plate of ... |
-| {doc}`ansysArchiveImportTest.py <ansysArchiveImportTest>` | FEMmodel.ImportFromAnsysArchive with two archive files in the layout of CDWRITE, written by ... |
-| {doc}`appendSystemTest.py <appendSystemTest>` | SystemContainer.AppendSystem with a system the container did not create (#2842): a copy of a MainSystem, which belongs ... |
-| {doc}`automaticStepLieGroupTest.py <automaticStepLieGroupTest>` | The automatic step size of LobattoIIIA4 on the spatial slider-crank of modelLibrary.py with Lie group nodes (#3313): ... |
-| {doc}`ballBearingTest.py <ballBearingTest>` | Test for ContactSphereTorus |
-| {doc}`beamDeformationScaleTest.py <beamDeformationScaleTest>` | visualizationSettings.bodies.deformationScaleFactor for the drawing of beams: a cantilever of each beam type ... |
-| {doc}`beamMarkerAccessTest.py <beamMarkerAccessTest>` | The body markers on two beams use the access functions the beams declare (#3406): a RigidBodySpringDamper holds a ... |
-| {doc}`beamSectionClassesTest.py <beamSectionClassesTest>` | The section classes BeamSection, BeamSectionGeometry and PlateSection: created with keyword arguments, converted to and ... |
-| {doc}`beamSectionDataTest.py <beamSectionDataTest>` | sectionData of the item classes with scalar section parameters: ObjectANCFCable2D, ObjectALEANCFCable2D, ... |
-| {doc}`beamSectionFromMaterialTest.py <beamSectionFromMaterialTest>` | exudyn.materials: BeamSectionFromMaterial for a rectangle, a circle and a tube against their formulas, the damping ... |
-| {doc}`beamSectionGeneratorsTest.py <beamSectionGeneratorsTest>` | The generators with a section: GenerateBeamElementsAlongLine with beamSection and no template (ObjectANCFBeam) and with ... |
-| {doc}`beamSectionOutputDrawingTest.py <beamSectionOutputDrawingTest>` | The section quantities of the 3D beams and their drawing: (a) the output variables StrainLocal, CurvatureLocal, ... |
-| {doc}`beamSectionTubeTest.py <beamSectionTubeTest>` | The drawn cross-sections of beams, BeamSectionGeometry: a Tube (crossSectionType Tube, the outer radius ... |
-| {doc}`bicycleLinearizationTest.py <bicycleLinearizationTest>` | mbs.ComputeLinearizedMotion, the linearization about a steady motion with nonholonomic constraints: the Whipple bicycle ... |
-| {doc}`bifurcationDiagramTest.py <bifurcationDiagramTest>` | exudyn.analysis.nonlinear.BifurcationDiagram with the Duffing oscillator in a double well, xddot + delta xdot - x + x^3 ... |
-| {doc}`binarySolutionFileTest.py <binarySolutionFileTest>` | The binary solution file stores its numbers as float or as double, as simulationSettings.solution.precision says (&lt; 8: ... |
-| {doc}`bricardMechanism.py <bricardMechanism>` | Test models for mainSystemExtensions |
-| {doc}`capsulePrimitiveContactTest.py <capsulePrimitiveContactTest>` | Capsules in CreateCylinderCylinderContact (isCapsule0, isCapsule1, #3365) and CreatePrimitiveConvexContact ... |
-| {doc}`carRollingDiscTest.py <carRollingDiscTest>` | car with wheels modeled by ObjectConnectorRollingDiscPenalty |
+| {doc}`bricardMechanism.py <bricardMechanism>` | The Bricard mechanism, an overconstrained closed loop of six rigid bodies with revolute joints (one of them a ... |
+| {doc}`coordinateConstraintForceTest.py <coordinateConstraintForceTest>` | The output Force of CoordinateConstraint and CoordinateVectorConstraint (#3552, #3553): the Lagrange multiplier lambda ... |
+| {doc}`coordinateVectorConstraint.py <coordinateVectorConstraint>` | Example of double pendulum with Mass points and CoordinateVectorConstraint |
+| {doc}`coordinateVectorConstraintGenericODE2.py <coordinateVectorConstraintGenericODE2>` | Example of double pendulum with Mass points: CoordinateVectorConstraint and GenericODE2 |
+| {doc}`coordinateVectorInterfaceMarkerTest.py <coordinateVectorInterfaceMarkerTest>` | ObjectConnectorCoordinateVector on a marker whose Jacobian is not the identity: a reduced block (FlexibleIE modes with ... |
+| {doc}`coordinateVectorNumericalJacobianTest.py <coordinateVectorNumericalJacobianTest>` | CoordinateVectorConstraint with a constraintUserFunction and without a jacobianUserFunction: the Jacobian is computed ... |
+| {doc}`createJointAxisFeaturesTest.py <createJointAxisFeaturesTest>` | JointAxisFeatures, the argument axisFeatures of CreateRevoluteJoint, CreatePrismaticJoint and CreateGenericJoint: the ... |
+| {doc}`driveTrainTest.py <driveTrainTest>` | Test of Node1D, Mass1D and Rotor1D for drivetrains;4-piston compressor Uses different constraints to realize the ... |
+| {doc}`fourBarMechanismIftomm.py <fourBarMechanismIftomm>` | double four-bar mechanism according to IFToMM benchmarks |
+| {doc}`fourBarMechanismTest.py <fourBarMechanismTest>` | Test model for four bar mechanism |
+| {doc}`genericJointOffsetIndex2Test.py <genericJointOffsetIndex2Test>` | ObjectJointGeneric with a time-dependent offset at position level (index 3, offsetUserFunction) and at velocity level ... |
+| {doc}`genericJointUserFunctionTest.py <genericJointUserFunctionTest>` | Test for GenericJoint with userFunction |
+| {doc}`heavyTop.py <heavyTop>` | Heavy top example Refs.:  Terze, Z., Müller, A., Zlatar, D.: Singularity-free time integration of rotational ... |
+| {doc}`helicalJointTest.py <helicalJointTest>` | ObjectJointHelicalZ (#3421, #3422), the helical (screw) joint: (1) a rigid body on a screw about the x-axis of the ... |
+| {doc}`inactiveBodiesTest.py <inactiveBodiesTest>` | Inactive bodies (#3527): a rigid body and a mass point each share their node with a second body that has ... |
+| {doc}`jointArgsTest.py <jointArgsTest>` | Test for creation of joints with special GetJointArgs function |
+| {doc}`jointAxisFeaturesMarkersTest.py <jointAxisFeaturesMarkersTest>` | JointAxisFeatures of joints given by rigid markers in itemNumbers: the joint coordinate between two markers ... |
+| {doc}`jointCurve2DTest.py <jointCurve2DTest>` | ObjectJointCurve2D, a point or a 2D body guided along a curve in the plane: (a) a mass point hanging on a pinned ANCF ... |
+| {doc}`jointCurveTest.py <jointCurveTest>` | ObjectJointCurve on MarkerRigidCurve: (a) a mass point slides under gravity down a helix of two segments on the ground: ... |
+| {doc}`jointCurveTracksTest.py <jointCurveTracksTest>` | ObjectJointCurve: a rigid body with all rotations locked runs once around three closed horizontal tracks without ... |
+| {doc}`jointForce3DTest.py <jointForce3DTest>` | The outputs ForceLocal and TorqueLocal of GenericJoint, RevoluteJointZ, PrismaticJointX and HelicalJointZ (#3555, ... |
+| {doc}`jointForceBasicTest.py <jointForceBasicTest>` | The output Force of DistanceConstraint, SphericalJoint and RevoluteJoint2D (#3554): a body of mass m = 2 hangs under ... |
+| {doc}`mass1DDrawingTest.py <mass1DDrawingTest>` | The drawing of ObjectMass1D with a referenceRotation: a mass moving along the axis of its reference rotation, the ... |
+| {doc}`masslessBodiesTest.py <masslessBodiesTest>` | Bodies without mass (#3820): mass and inertia 0 are allowed, and the implicit solvers need every coordinate without ... |
+| {doc}`massPointNodesTest.py <massPointNodesTest>` | Mass points on nodes with more coordinates than the position: MassPoint2D on NodePoint2D, NodePoint2DSlope1 and ... |
+| {doc}`MathematicalPendulumTest.py <MathematicalPendulumTest>` | A point mass on a massless rod of length L under gravity, modelled twice: once with a DistanceConstraint and once ... |
+| {doc}`PARTS_ATEs_moving.py <PARTS_ATEs_moving>` | A planar truss of adaptive truss elements (ATEs) of the PARTS robot, each a six-bar linkage of rigid bodies with ... |
+| {doc}`pendulumFriction.py <pendulumFriction>` | Mathematical pendulum with friction |
+| {doc}`relativeRotationTranslationMechanism.py <relativeRotationTranslationMechanism>` | A chain of rigid bodies with revolute and prismatic joints whose joint coordinates are coupled by CoordinateConstraints ... |
+| {doc}`revoluteJointPrismaticJointTest.py <revoluteJointPrismaticJointTest>` | A chain of 3D rigid bodies connected with revolute and prismatic joints |
+| {doc}`rigidBody2DcenterOfMassTest.py <rigidBody2DcenterOfMassTest>` | mbs.CreateRigidBody(create2D=True) with a center of mass away from the reference point (#3816): a pendulum of a brick ... |
+| {doc}`rigidBody2Dtest.py <rigidBody2Dtest>` | Test for RigidBody2D, using nonzero center of mass |
+| {doc}`rigidBodyCOMtest.py <rigidBodyCOMtest>` | Test rigid body formulation for different center of mass (COM) |
+| {doc}`RigidPendulumTest.py <RigidPendulumTest>` | A RigidBody2D hanging in a RevoluteJoint2D and swinging under gravity, integrated over 0.5 s: the vertical position ... |
+| {doc}`rotationMarkerDeprecationTest.py <rotationMarkerDeprecationTest>` | The rotation of a joint or connector frame is given to its markers, as localHT (#2745): a body on a GenericJoint and a ... |
+| {doc}`scissorPrismaticRevolute2D.py <scissorPrismaticRevolute2D>` | Create scissor-like chain of bodies and prismatic joints to test functionality |
+| {doc}`SliderCrank2DTest.py <SliderCrank2DTest>` | A planar slider-crank of two rigid bodies and a sliding mass, integrated over 1 s \*\*as an index 3 and as an index 2 ... |
+| {doc}`sliderCrank3Dbenchmark.py <sliderCrank3Dbenchmark>` | The spatial rigid slider-crank mechanism of the IFToMM multibody benchmark problems: a crank turning about the x-axis, ... |
+| {doc}`sliderCrank3Dtest.py <sliderCrank3Dtest>` | Slidercrank 3D  (iftomm benchmark problem) Ref.: https://www.iftomm-multibody.org/benchmark/problem/ |
+| {doc}`sliderCrankFloatingTest.py <sliderCrankFloatingTest>` | Slider crank model with verification in MATLAB for machine dynamics course optionally, the slider crank is mounted on a ... |
+| {doc}`sphericalJointTest.py <sphericalJointTest>` | Simulate Chain with 3D rigid bodies and SphericalJoint |
+| {doc}`stiffFlyballGovernor.py <stiffFlyballGovernor>` | Stiff flyball governor (iftomm benchmark problem) Ref.: ... |
+| {doc}`SwitchingConstraintsTest.py <SwitchingConstraintsTest>` | A revolute joint and two coordinate constraints that are \*\*switched on and off during the integration\*\* through ... |
+
+## Connectors and loads
+
+The test models of [connectors](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors): spring-dampers, the extended spring-dampers with stops and backlash, reeving systems, chains, bearings and actuators, the loads.
+
+| file | what it shows |
+|---|---|
 | {doc}`CartesianSpringDamperTest.py <CartesianSpringDamperTest>` | A mass point held by a CartesianSpringDamper against a constant force, integrated over 1 s in 1000 steps: the ... |
-| {doc}`compareAbaqusAnsysRotorEigenfrequencies.py <compareAbaqusAnsysRotorEigenfrequencies>` | Example to compute eigenfrequencies of a rotor NOTE that this example requires files from a subdirectory testData as ... |
-| {doc}`compareFullModifiedNewton.py <compareFullModifiedNewton>` | pendulum example: check difference of full and modified newton |
-| {doc}`complexEigenvaluesTest.py <complexEigenvaluesTest>` | Test for computation of complex eigenvalues with ODE2 equations + algebraic joint constraints |
-| {doc}`computeItemTest.py <computeItemTest>` | mbs.ComputeItem computes what the solver computes for one item, at the current state (#2779) - for tests and for the ... |
-| {doc}`computeODE2AEeigenvaluesTest.py <computeODE2AEeigenvaluesTest>` | Test for computation of eigenvalues with ODE2 equations + algebraic joint constraints |
-| {doc}`computeODE2EigenvaluesTest.py <computeODE2EigenvaluesTest>` | Test for computation of eigenvalues using utility eigensolver functionality based on scipy.linalg |
-| {doc}`coneContactTest.py <coneContactTest>` | ObjectContactConeCone and ObjectContactConeTriangle (#3332): the Distance of deactivated contacts of a tilted truncated ... |
 | {doc}`connectorFrameOutputsTest.py <connectorFrameOutputsTest>` | The frame outputs of joints and connectors (#2870): HomogeneousTransformation is the joint frame J0, ... |
 | {doc}`connectorGravityTest.py <connectorGravityTest>` | Test model for ObjectConnectorGravity, realizing gravitational forces between two masses (used for astrospace or ... |
 | {doc}`connectorOutputVariablesTest.py <connectorOutputVariablesTest>` | Reading the output variables of connectors and joints (#2735), and what happens with one an item does not declare: (1) ... |
 | {doc}`connectorRigidBodySpringDamperTest.py <connectorRigidBodySpringDamperTest>` | Test for RigidBodySpringDamper with springForceTorqueUserFunction |
-| {doc}`constraintDriftTest.py <constraintDriftTest>` | The drift of the constraints (#565): a pendulum of length 1, a mass point on a distance constraint, and a free rigid ... |
-| {doc}`constraintScalingStiffTest.py <constraintScalingStiffTest>` | The scaling of the constraint equations by the stiffness of the coordinates, linearSolver.scaleConstraints: a steel ... |
+| {doc}`coordinateSpringDamperExt.py <coordinateSpringDamperExt>` | Test model for CoordinateSpringDamperExt, which allows to model contact, friction and limit stops |
+| {doc}`coordinateSpringDamperExtBacklashGearTest.py <coordinateSpringDamperExtBacklashGearTest>` | A gear stage with backlash by ObjectConnectorCoordinateSpringDamperExt between two shafts: the motor angle phi0 is ... |
+| {doc}`coordinateSpringDamperExtBacklashOscillationTest.py <coordinateSpringDamperExtBacklashOscillationTest>` | A free play of ObjectConnectorCoordinateSpringDamperExt: a mass of 1 kg moves at 1 m/s inside a backlash of width b = ... |
+| {doc}`coordinateSpringDamperExtBacklashTest.py <coordinateSpringDamperExtBacklashTest>` | The backlash of ObjectConnectorCoordinateSpringDamperExt |
+| {doc}`coordinateSpringDamperExtImpactModelTest.py <coordinateSpringDamperExtImpactModelTest>` | The impact models of the limit stops and the flanks of the backlash of ObjectConnectorCoordinateSpringDamperExt: masses ... |
+| {doc}`coordinateSpringDamperExtLimitStopStepTest.py <coordinateSpringDamperExtLimitStopStepTest>` | The recommended step size of ObjectConnectorCoordinateSpringDamperExt at its limit stops: a mass of 1 kg at 1 m/s hits ... |
+| {doc}`coordinateSpringDamperExtPostNewtonUserFunctionTest.py <coordinateSpringDamperExtPostNewtonUserFunctionTest>` | The postNewtonStepUserFunction of ObjectConnectorCoordinateSpringDamperExt: custom limit stops, whose state - the ... |
+| {doc}`coordinateSpringDamperExtStopsNoPullTest.py <coordinateSpringDamperExtStopsNoPullTest>` | The limit stops and the flanks of the backlash of ObjectConnectorCoordinateSpringDamperExt push and never pull: a mass ... |
+| {doc}`coordinateSpringDamperExtVelocityOffsetTest.py <coordinateSpringDamperExtVelocityOffsetTest>` | The velocityOffset of ObjectConnectorCoordinateSpringDamperExt in the built-in force law k\*(q - x_off) + d\*(v - v_off) ... |
+| {doc}`CoordinateSpringDamperTest.py <CoordinateSpringDamperTest>` | The same mass point as CartesianSpringDamperTest, held by three CoordinateSpringDamper connectors instead - one per ... |
+| {doc}`createLinearSpringDamperTest.py <createLinearSpringDamperTest>` | mbs.CreateLinearSpringDamper (#1953, #1954): a rigid body on a prismatic joint along an inclined axis, held by a linear ... |
+| {doc}`hydraulicActuatorSimpleTest.py <hydraulicActuatorSimpleTest>` | A one arm mechanism is actuated by the HydraulicActuatorSimple |
+| {doc}`inactiveConnectorForceTest.py <inactiveConnectorForceTest>` | An inactive connector (activeConnector = False) adds no force, and reports none (#984): each penalty connector and ... |
+| {doc}`journalBearingTest.py <journalBearingTest>` | ObjectJournalBearing (#3335): the film force of the short bearing at the closed-form equilibrium of Ocvirk - the ... |
+| {doc}`loadDistributedTest.py <loadDistributedTest>` | LoadDistributed (#3600), a field of force density of the position and the velocity |
+| {doc}`loadUserFunctionTest.py <loadUserFunctionTest>` | The loadVectorUserFunction of a force (CreateForce) on a mass point with a spring-damper, in two cases: 1) a symbolic ... |
+| {doc}`ode1LoadsJacobianTest.py <ode1LoadsJacobianTest>` | The Jacobian of loads that depend on ODE1 coordinates (#1548): a first-order lag y' = (u - y)/T driven by a ... |
+| {doc}`reevingSystemSpringsTest.py <reevingSystemSpringsTest>` | A simple 3D reeving system |
+| {doc}`reevingSystemTangentTest.py <reevingSystemTangentTest>` | The common tangent of two sheaves with non-parallel axes in ObjectConnectorReevingSystemSprings: a rope between two ... |
+| {doc}`rigidBodySpringDamperIntrinsic.py <rigidBodySpringDamperIntrinsic>` | ObjectConnectorRigidBodySpringDamper with the intrinsic formulation (useIntrinsicFormulation), created by ... |
+| {doc}`rollerChainDriveTest.py <rollerChainDriveTest>` | The roller chains of exudyn.machines: RollerChain, RollerChainSprocket and RollerChainDrive with the ... |
+| {doc}`rollerChainPolygonEffectTest.py <rollerChainPolygonEffectTest>` | The polygon effect of a roller chain: a sprocket of chain 08B with 12 teeth turns at a constant speed omega and pays ... |
+| {doc}`SpringDamperMesh.py <SpringDamperMesh>` | A rectangular mesh of mass points connected by spring-dampers, hanging from its top row |
+| {doc}`springDamperUserForceOutputTest.py <springDamperUserForceOutputTest>` | The force outputs of the spring-dampers with a user function, and the messages of the sensors: (a) ... |
+| {doc}`springDamperUserFunctionTest.py <springDamperUserFunctionTest>` | Test with user-defined load function and user-defined spring-damper function (Duffing oscillator) |
+| {doc}`springDamperVelocityOffsetTest.py <springDamperVelocityOffsetTest>` | The velocityOffset of CoordinateSpringDamper, CartesianSpringDamper and RigidBodySpringDamper (#829, #1631): a damper ... |
+
+## Contact
+
+The test models of [contact](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact): the contact items, the general contact, curves and surfaces, rolling discs and wheels.
+
+| file | what it shows |
+|---|---|
+| {doc}`ANCFbeltDrive.py <ANCFbeltDrive>` | ANCF cable elements in contact with circles defined by GeneralContact |
+| {doc}`ANCFcontactCircleTest.py <ANCFcontactCircleTest>` | ANCF cable element contact with circle |
+| {doc}`ANCFcontactFrictionTest.py <ANCFcontactFrictionTest>` | Test model for cable with contact and friction |
+| {doc}`ANCFgeneralContactCircle.py <ANCFgeneralContactCircle>` | ANCF cable element in contact with circles defined by GeneralContact |
+| {doc}`ballBearingTest.py <ballBearingTest>` | Test for ContactSphereTorus |
+| {doc}`capsulePrimitiveContactTest.py <capsulePrimitiveContactTest>` | Capsules in CreateCylinderCylinderContact (isCapsule0, isCapsule1, #3365) and CreatePrimitiveConvexContact ... |
+| {doc}`carRollingDiscTest.py <carRollingDiscTest>` | car with wheels modeled by ObjectConnectorRollingDiscPenalty |
+| {doc}`coneContactTest.py <coneContactTest>` | ObjectContactConeCone and ObjectContactConeTriangle (#3332): the Distance of deactivated contacts of a tilted truncated ... |
 | {doc}`contactBeamImpactTest.py <contactBeamImpactTest>` | Flexible beams hitting each other and a rigid rod through ObjectContactCurveCurve on MarkerBeamCurve: (a) a free beam ... |
 | {doc}`contactCircleCable2DTest.py <contactCircleCable2DTest>` | ObjectContactCircleCable2D and ObjectContactFrictionCircleCable2D share the gap and the forces: an ANCF cable ... |
 | {doc}`contactCircleCurveTest.py <contactCircleCurveTest>` | ObjectContactCircleCurve: a circle of a rigid marker, a wheel, against a tube: (a) a wheel with a round rim at rest on ... |
@@ -96,7 +131,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`contactSphereCurveTest.py <contactSphereCurveTest>` | ObjectContactSphereCurve: spheres against tubes, curve markers with a radius: (a) a ball at rest on a tube along a ... |
 | {doc}`contactSphereDeformableSurfaceTest.py <contactSphereDeformableSurfaceTest>` | ObjectContactSphereSurface on the deformable surface markers: MarkerShellSurface on the elements of ... |
 | {doc}`contactSphereSphereSwitchAtStepStartTest.py <contactSphereSphereSwitchAtStepStartTest>` | A ball hits a fixed sphere (ObjectContactSphereSphere, contactStiffness 2e7) with the gap closing a tiny distance after ... |
-| {doc}`contactSphereSphereTest.py <contactSphereSphereTest>` | Test with user-defined load function and user-defined spring-damper function (Duffing oscillator) |
+| {doc}`contactSphereSphereTest.py <contactSphereSphereTest>` | ObjectContactSphereSphere: a rigid sphere bouncing on a ground sphere, optionally between two of them, with the impact ... |
 | {doc}`contactSphereSphereTestEAPM.py <contactSphereSphereTestEAPM>` | Test of the SphereSphere contact module |
 | {doc}`contactSphereSurfaceTest.py <contactSphereSurfaceTest>` | ObjectContactSphereSurface on MarkerRigidSurface: spheres against surfaces of patches: (a) a ball at rest on a plane: ... |
 | {doc}`contactSphereTorusMomentumTest.py <contactSphereTorusMomentumTest>` | Momentum conservation of ObjectContactSphereTorus (#2127): a free ball in the groove of a free ring, both rigid bodies, ... |
@@ -104,64 +139,158 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`contactSphereTriangleRollingTest.py <contactSphereTriangleRollingTest>` | Rolling and drilling resistance and the bristle stiffness of ObjectContactSphereTriangle (#2131, #2097), a sphere on ... |
 | {doc}`contactSurfaceSurfaceTest.py <contactSurfaceSurfaceTest>` | ObjectContactSurfaceSurface (#3834), the Gauss points of the patches of one surface marker against another: (1) a rigid ... |
 | {doc}`contactUserFunctionTest.py <contactUserFunctionTest>` | The contactForceUserFunction of ObjectContactSphereCylinder and ObjectContactSphereTriangle (#3324): balls dropped with ... |
-| {doc}`continuationEquilibriaTest.py <continuationEquilibriaTest>` | exudyn.analysis.nonlinear.ContinuationOfEquilibria by the pseudo arc length: the snap-through of a shallow two-bar ... |
-| {doc}`contourColorInterpolationTest.py <contourColorInterpolationTest>` | Contour colors interpolated by value (#3539): a rigid body drawn as a quad from x=-1 to x=1 of two triangles, the ... |
-| {doc}`convergenceWarningsTest.py <convergenceWarningsTest>` | the warnings of the solvers at their start about combinations that run but likely converge badly ... |
 | {doc}`ConvexContactTest.py <ConvexContactTest>` | Test with ObjectContactConvexRoll, which models a roll of a mechanum wheel or any other roll which is described by a ... |
 | {doc}`convexConvexContactTest.py <convexConvexContactTest>` | ObjectContactConvexConvex (#3331): the Distance of a deactivated contact of two tilted boxes against ... |
 | {doc}`convexDistanceTest.py <convexDistanceTest>` | The distance of convex shapes by exudyn.cUtilities.Distance (#3317): spheres, capsules, cylinders, boxes, triangles and ... |
 | {doc}`convexEdgeContactTest.py <convexEdgeContactTest>` | ObjectContactConvexConvex across the edge of a face: a box slides down a tilted plate, both polytopes of ... |
-| {doc}`coordinateConstraintForceTest.py <coordinateConstraintForceTest>` | The output Force of CoordinateConstraint and CoordinateVectorConstraint (#3552, #3553): the Lagrange multiplier lambda ... |
-| {doc}`coordinateSpringDamperExt.py <coordinateSpringDamperExt>` | Test model for CoordinateSpringDamperExt, which allows to model contact, friction and limit stops |
-| {doc}`coordinateSpringDamperExtBacklashGearTest.py <coordinateSpringDamperExtBacklashGearTest>` | A gear stage with backlash by ObjectConnectorCoordinateSpringDamperExt between two shafts: the motor angle phi0 is ... |
-| {doc}`coordinateSpringDamperExtBacklashOscillationTest.py <coordinateSpringDamperExtBacklashOscillationTest>` | A free play of ObjectConnectorCoordinateSpringDamperExt: a mass of 1 kg moves at 1 m/s inside a backlash of width b = ... |
-| {doc}`coordinateSpringDamperExtBacklashTest.py <coordinateSpringDamperExtBacklashTest>` | The backlash of ObjectConnectorCoordinateSpringDamperExt |
-| {doc}`coordinateSpringDamperExtImpactModelTest.py <coordinateSpringDamperExtImpactModelTest>` | The impact models of the limit stops and the flanks of the backlash of ObjectConnectorCoordinateSpringDamperExt: masses ... |
-| {doc}`coordinateSpringDamperExtLimitStopStepTest.py <coordinateSpringDamperExtLimitStopStepTest>` | The recommended step size of ObjectConnectorCoordinateSpringDamperExt at its limit stops: a mass of 1 kg at 1 m/s hits ... |
-| {doc}`coordinateSpringDamperExtPostNewtonUserFunctionTest.py <coordinateSpringDamperExtPostNewtonUserFunctionTest>` | The postNewtonStepUserFunction of ObjectConnectorCoordinateSpringDamperExt: custom limit stops, whose state - the ... |
-| {doc}`coordinateSpringDamperExtStopsNoPullTest.py <coordinateSpringDamperExtStopsNoPullTest>` | The limit stops and the flanks of the backlash of ObjectConnectorCoordinateSpringDamperExt push and never pull: a mass ... |
-| {doc}`coordinateSpringDamperExtVelocityOffsetTest.py <coordinateSpringDamperExtVelocityOffsetTest>` | The velocityOffset of ObjectConnectorCoordinateSpringDamperExt in the built-in force law k\*(q - x_off) + d\*(v - v_off) ... |
-| {doc}`CoordinateSpringDamperTest.py <CoordinateSpringDamperTest>` | The same mass point as CartesianSpringDamperTest, held by three CoordinateSpringDamper connectors instead - one per ... |
-| {doc}`coordinateVectorConstraint.py <coordinateVectorConstraint>` | Example of double pendulum with Mass points and CoordinateVectorConstraint |
-| {doc}`coordinateVectorConstraintGenericODE2.py <coordinateVectorConstraintGenericODE2>` | Example of double pendulum with Mass points: CoordinateVectorConstraint and GenericODE2 |
-| {doc}`coordinateVectorInterfaceMarkerTest.py <coordinateVectorInterfaceMarkerTest>` | ObjectConnectorCoordinateVector on a marker whose Jacobian is not the identity: a reduced block (FlexibleIE modes with ... |
-| {doc}`coordinateVectorNumericalJacobianTest.py <coordinateVectorNumericalJacobianTest>` | CoordinateVectorConstraint with a constraintUserFunction and without a jacobianUserFunction: the Jacobian is computed ... |
-| {doc}`coSimulationTest.py <coSimulationTest>` | Co-simulation of two systems (#1912): mbs0 - a mass m0 on a spring to the ground - is solved implicitly ... |
-| {doc}`createFFRFReducedOrderObjectTest.py <createFFRFReducedOrderObjectTest>` | Test for MainSystem.CreateFFRFReducedOrderObject (#3164): a flexible pendulum from the mesh of testData/netgenTestMesh, ... |
-| {doc}`createFunctionsTest.py <createFunctionsTest>` | Test model for MainSystem Create functions |
-| {doc}`createItemNumbersTest.py <createItemNumbersTest>` | The Create functions that connect two items take them in itemNumbers (#2863): a body at a local position, a node or a ... |
-| {doc}`createJointAxisFeaturesTest.py <createJointAxisFeaturesTest>` | JointAxisFeatures, the argument axisFeatures of CreateRevoluteJoint, CreatePrismaticJoint and CreateGenericJoint: the ... |
-| {doc}`createKinematicTreeTest.py <createKinematicTreeTest>` | Model of a four bar mechanism under gravity Used as test case for CreateKinematicTree |
-| {doc}`createLinearSpringDamperTest.py <createLinearSpringDamperTest>` | mbs.CreateLinearSpringDamper (#1953, #1954): a rigid body on a prismatic joint along an inclined axis, held by a linear ... |
 | {doc}`createPrimitiveContactsTest.py <createPrimitiveContactsTest>` | The Create functions of the contacts between primitive shapes (#3342), each with a body resting on a fixed shape where ... |
 | {doc}`createRollingDiscPenaltyTest.py <createRollingDiscPenaltyTest>` | Test model for CreateRollingDiscPenalty |
 | {doc}`createRollingDiscTest.py <createRollingDiscTest>` | Test model for CreateRollingDisc |
 | {doc}`createSphereQuadContact.py <createSphereQuadContact>` | Test for CreateSphereQuadContact, combining sphere-sphere and 2 sphere-triangle contacts |
 | {doc}`createSphereQuadContact2.py <createSphereQuadContact2>` | Test for CreateSphereQuadContact, combining sphere-sphere and 2 sphere-triangle contacts |
 | {doc}`createSphereTriangleContact.py <createSphereTriangleContact>` | Test for SphereQuadContact, combining sphere-sphere and sphere-triangle contact |
-| {doc}`ctrlCStopTest.py <ctrlCStopTest>` | CTRL-C during a simulation (#3628) |
-| {doc}`curveBuilderBeamsTest.py <curveBuilderBeamsTest>` | exudyn.curves.CurveBuilder and beams.GenerateBeamElementsAlongCurve: (a) a curve of a line, a transition, an arc, a ... |
 | {doc}`curvesTest.py <curvesTest>` | Curves in 3D for the curve markers, exudyn.cUtilities.Curve and the constructors of exudyn.curves: screw segments ... |
-| {doc}`cUtilitiesTest.py <cUtilitiesTest>` | The kinematics functions of exudyn.cUtilities (#2960), checked by what they mean: rotation matrices are orthogonal, ... |
 | {doc}`cylinderContactTest.py <cylinderContactTest>` | ObjectContactCylinderCylinder and ObjectContactCylinderTriangle (#3329): the Distance of deactivated contacts against ... |
-| {doc}`deleteItemsTest.py <deleteItemsTest>` | Test for deleting items |
-| {doc}`diagnosticsTest.py <diagnosticsTest>` | exudyn.diagnostics, the counts and records of what happened in a run: a mass point slides along a fixed cable of two ... |
-| {doc}`diagnosticsWarningsTest.py <diagnosticsWarningsTest>` | The warnings of exudyn.diagnostics: a warning from Python by exudyn.diagnostics.Warn and one of the C++ core ... |
-| {doc}`distanceSensor.py <distanceSensor>` | test distance sensor with sphere and ANCFCable2D |
-| {doc}`driveTrainTest.py <driveTrainTest>` | Test of Node1D, Mass1D and Rotor1D for drivetrains;4-piston compressor Uses different constraints to realize the ... |
-| {doc}`emptySystemTest.py <emptySystemTest>` | A system without coordinates - only a ground, a sensor and a user function - is solved by every solver (#2790): the ... |
-| {doc}`energiesFlexibleBodiesTest.py <energiesFlexibleBodiesTest>` | Kinetic and potential (elastic) energy of flexible bodies as output variables (#2202): free, undamped oscillations of ... |
-| {doc}`energiesTest.py <energiesTest>` | Kinetic and potential energy as output variables (#2202): several simple, independent mechanisms without gravity, each ... |
-| {doc}`exceptionTypesTest.py <exceptionTypesTest>` | What an Exudyn error looks like from Python |
-| {doc}`explicitEliminatedCoordinatesTest.py <explicitEliminatedCoordinatesTest>` | The explicit solvers eliminate the coordinates fixed by CoordinateConstraint to the ground also from the mass matrix: a ... |
-| {doc}`explicitEulerParametersTest.py <explicitEulerParametersTest>` | The explicit solvers with rigid bodies on Euler parameters, NodeRigidBodyEP (#3507): the constraint of the Euler ... |
-| {doc}`explicitLieGroupIntegratorPythonTest.py <explicitLieGroupIntegratorPythonTest>` | Lie group integration with RK1 and RK4 for multibody system using rotation vector formulation |
-| {doc}`explicitLieGroupIntegratorTest.py <explicitLieGroupIntegratorTest>` | Lie group integration for multibody system using rotation vector formulation |
-| {doc}`explicitLieGroupMBSTest.py <explicitLieGroupMBSTest>` | Lie group integration with RK1 and RK4 for multibody system using rotation vector formulation |
-| {doc}`explicitRollingDiscTest.py <explicitRollingDiscTest>` | ObjectConnectorRollingDiscPenalty with the explicit solvers: a coin (NodeRigidBodyEP) rolls on the ground, (a) started ... |
-| {doc}`explicitSolversPostNewton2Test.py <explicitSolversPostNewton2Test>` | Items with a PostNewton step under the explicit solvers, continuing explicitSolversPostNewtonTest.py: after each ... |
-| {doc}`explicitSolversPostNewtonTest.py <explicitSolversPostNewtonTest>` | Objects whose state is updated in the PostNewton step, solved with every explicit integrator against the implicit ... |
-| {doc}`explicitStepSizeControlTest.py <explicitStepSizeControlTest>` | The automatic step size of ODE23 and DOPRI5 (#3245): the error of each coordinate is scaled by absoluteTolerance + ... |
+| {doc}`generalContactCylinderTest.py <generalContactCylinderTest>` | model with GeneralContact of a cylinder modelled by spheres rolling on triangle ground mesh |
+| {doc}`generalContactCylinderTrigsTest.py <generalContactCylinderTrigsTest>` | model with GeneralContact of a cylinder modelled by triangles rolling on a bed of spherical markers |
+| {doc}`generalContactFrictionTests.py <generalContactFrictionTests>` | test friction of spheres and spheres-trigs |
+| {doc}`generalContactImplicit1.py <generalContactImplicit1>` | test implicit integration of contact with spheres and triangles, focus on normal contact |
+| {doc}`generalContactImplicit2.py <generalContactImplicit2>` | test implicit integration of contact with spheres and triangles, focus on normal contact |
+| {doc}`generalContactSpheresTest.py <generalContactSpheresTest>` | test with parallel computation and particles |
+| {doc}`generalContactTriangleMomentumTest.py <generalContactTriangleMomentumTest>` | Momentum conservation of the sphere-triangle contact of GeneralContact (#2849): a free ball hits a free plate off its ... |
+| {doc}`hollowContactTest.py <hollowContactTest>` | The contact inside a hollow cylinder and a hollow cone (#3334), isHollowCylinder1 of ObjectContactCylinderCylinder and ... |
+| {doc}`markerRigidCurveTest.py <markerRigidCurveTest>` | MarkerRigidCurve, a curve on a rigid marker, evaluated by mbs.GetMarkerCurveOutput: a helix and a C2 spline on a ... |
+| {doc}`mecanumWheelRollingDiscTest.py <mecanumWheelRollingDiscTest>` | mecanum wheels modeled by ObjectConnectorRollingDiscPenalty: the friction angle of the rolling disc models the rolls of ... |
+| {doc}`rollingCoinPenaltyTest.py <rollingCoinPenaltyTest>` | Rolling coin example |
+| {doc}`rollingCoinTest.py <rollingCoinTest>` | Rolling coin example |
+| {doc}`rollingContactComparisonTest.py <rollingContactComparisonTest>` | The penalty rolling contacts with an inclined axis against a reference of another formulation, each pair with the same ... |
+| {doc}`rollingDiscRollingFrictionTest.py <rollingDiscRollingFrictionTest>` | The viscous rolling friction of ObjectConnectorRollingDiscPenalty for any orientation of the disc axis (#926): a coin, ... |
+| {doc}`rollingDiscTangentialForces.py <rollingDiscTangentialForces>` | Test for tangential forces of rolling disc |
+| {doc}`rotatingTableTest.py <rotatingTableTest>` | RollindDisc test model with moving ground |
+| {doc}`smoothMeshSurfaceTest.py <smoothMeshSurfaceTest>` | MarkerSuperElementSurface with patchType = 1: smooth triangles over the faces of a mesh, the Gregory triangles of their ... |
+| {doc}`smoothTriangleMeshTest.py <smoothTriangleMeshTest>` | The smooth surface over a triangle mesh, surfaces.SmoothTriangleMesh: one Gregory triangle per triangle, through the ... |
+| {doc}`sphereCylinderContactTest.py <sphereCylinderContactTest>` | ObjectContactSphereCylinder (#3320): the output Distance of a deactivated contact against exudyn.cUtilities.Distance ... |
+| {doc}`sphereTrianglePlaneTest.py <sphereTrianglePlaneTest>` | The option infinitePlane of ObjectContactSphereTriangle (#3323): the Distance of a deactivated contact beside the ... |
+| {doc}`sphereTriangleTest2.py <sphereTriangleTest2>` | Test for SphereTrigContact, combining sphere-sphere and sphere-triangle contact |
+| {doc}`surfaceNeighboursTest.py <surfaceNeighboursTest>` | The neighbours of the patches of the surface markers, across which the contacts continue their closest point: (1) a ... |
+| {doc}`surfacesTest.py <surfacesTest>` | Surfaces in 3D for the surface markers, exudyn.cUtilities.Surface and the constructors of exudyn.surfaces: the plane, ... |
+
+## Beams
+
+The test models of [beams](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams): the geometrically exact beams, the beam sections and the markers on beams.
+
+| file | what it shows |
+|---|---|
+| {doc}`beamDeformationScaleTest.py <beamDeformationScaleTest>` | visualizationSettings.bodies.deformationScaleFactor for the drawing of beams: a cantilever of each beam type ... |
+| {doc}`beamMarkerAccessTest.py <beamMarkerAccessTest>` | The body markers on two beams use the access functions the beams declare (#3406): a RigidBodySpringDamper holds a ... |
+| {doc}`beamSectionClassesTest.py <beamSectionClassesTest>` | The section classes BeamSection, BeamSectionGeometry and PlateSection: created with keyword arguments, converted to and ... |
+| {doc}`beamSectionDataTest.py <beamSectionDataTest>` | sectionData of the item classes with scalar section parameters: ObjectANCFCable2D, ObjectALEANCFCable2D, ... |
+| {doc}`beamSectionFromMaterialTest.py <beamSectionFromMaterialTest>` | exudyn.materials: BeamSectionFromMaterial for a rectangle, a circle and a tube against their formulas, the damping ... |
+| {doc}`beamSectionGeneratorsTest.py <beamSectionGeneratorsTest>` | The generators with a section: GenerateBeamElementsAlongLine with beamSection and no template (ObjectANCFBeam) and with ... |
+| {doc}`beamSectionOutputDrawingTest.py <beamSectionOutputDrawingTest>` | The section quantities of the 3D beams and their drawing: (a) the output variables StrainLocal, CurvatureLocal, ... |
+| {doc}`beamSectionTubeTest.py <beamSectionTubeTest>` | The drawn cross-sections of beams, BeamSectionGeometry: a Tube (crossSectionType Tube, the outer radius ... |
+| {doc}`curveBuilderBeamsTest.py <curveBuilderBeamsTest>` | exudyn.curves.CurveBuilder and beams.GenerateBeamElementsAlongCurve: (a) a curve of a line, a transition, an arc, a ... |
+| {doc}`flexiblePendulumBeamComparison.py <flexiblePendulumBeamComparison>` | A highly flexible pendulum, released from horizontal under gravity, modelled three times with 10 elements: ... |
+| {doc}`generateBeamElementsAlongLineTest.py <generateBeamElementsAlongLineTest>` | beams.GenerateBeamElementsAlongLine with the beam elements in 3D: ObjectANCFCable, ObjectANCFBeam with 2 and 3 nodes, ... |
+| {doc}`geometricallyExactBeam2DquadraticTest.py <geometricallyExactBeam2DquadraticTest>` | The 3-node (quadratic) ObjectBeamGeometricallyExact2D (#2208): nodes at the start, the middle and the end of the ... |
+| {doc}`geometricallyExactBeam2Dtest.py <geometricallyExactBeam2Dtest>` | Test model for GeometricallyExactBeam2D, cantilever beam with tip force and torque |
+| {doc}`geometricallyExactBeamCurvedTest.py <geometricallyExactBeamCurvedTest>` | ObjectBeamGeometricallyExact with a curved reference configuration (#1494): the 45-degree bend of Bathe and Bolourchi ... |
+| {doc}`geometricallyExactBeamDampingTest.py <geometricallyExactBeamDampingTest>` | The viscous damping of ObjectBeamGeometricallyExact, from the damping matrix of its BeamSection: (a) the Jacobian of ... |
+| {doc}`geometricallyExactBeamElbowCantilever.py <geometricallyExactBeamElbowCantilever>` | The right-angle (elbow) cantilever of Simo and Vu-Quoc (1988) with ObjectBeamGeometricallyExact: two legs of length 10, ... |
+| {doc}`geometricallyExactBeamJacobianTest.py <geometricallyExactBeamJacobianTest>` | The Jacobian of ObjectBeamGeometricallyExact against a numerical Jacobian (#1100, #1550): one element in a bent and ... |
+| {doc}`geometricallyExactBeamMarkerTest.py <geometricallyExactBeamMarkerTest>` | Body markers on ObjectBeamGeometricallyExact (#2730, RG4.8.7 of revision2026b): loads through MarkerBodyMass, ... |
+| {doc}`geometricallyExactBeamMassTest.py <geometricallyExactBeamMassTest>` | The mass matrix of ObjectBeamGeometricallyExact (#1273): the element-consistent mass matrix represents a rigid motion ... |
+| {doc}`geometricallyExactBeamOutputTest.py <geometricallyExactBeamOutputTest>` | The section forces, moments and strains of ObjectBeamGeometricallyExact (#2753): a cantilever bent by large tip loads |
+| {doc}`geometricallyExactBeamRightAngleFrame.py <geometricallyExactBeamRightAngleFrame>` | Lateral buckling of the right-angle frame (Argyris et al |
+| {doc}`geometricallyExactBeamTest.py <geometricallyExactBeamTest>` | Test models for GeometricallyExactBeam (2-node shear deformable beam, Lie group formulation for work of elastic forces) |
+| {doc}`gridGeomExactBeam2D.py <gridGeomExactBeam2D>` | Test model for GeometricallyExactBeam2D, evaluating a grid of beams |
+| {doc}`LShapeGeomExactBeam2D.py <LShapeGeomExactBeam2D>` | Test model for GeometricallyExactBeam2D, evaluating behavior of rotated beam |
+| {doc}`markerBeamCurveBeam2DTest.py <markerBeamCurveBeam2DTest>` | MarkerBeamCurve on ObjectBeamGeometricallyExact2D, the curve of the positions of its nodes in the plane: (a) nodes of ... |
+| {doc}`markerBeamCurveBeamsTest.py <markerBeamCurveBeamsTest>` | MarkerBeamCurve on ObjectANCFBeam with 2 and 3 nodes and on ObjectBeamGeometricallyExact: (a) nodes on a half circle, ... |
+| {doc}`markerBeamCurveElementShapeTest.py <markerBeamCurveElementShapeTest>` | MarkerBeamCurve with elementShape=True, the curve of the shapes of the elements: (a) a cable of 8 elements deformed to ... |
+| {doc}`markerBeamCurveTest.py <markerBeamCurveTest>` | MarkerBeamCurve, the C2 curve along a chain of ANCF cables, and ObjectJointCurve on it: (a) a cable of 8 elements ... |
+| {doc}`rightAngleFrame.py <rightAngleFrame>` | Lateral buckling of the right-angle frame (Argyris et al |
+
+## ANCF
+
+The test models of [ancf](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf): the ANCF cables, beams and thin plates, sliding and ALE joints.
+
+| file | what it shows |
+|---|---|
+| {doc}`ANCFBeam3NodeTest.py <ANCFBeam3NodeTest>` | ObjectANCFBeam with 3 nodes, a quadratic axis, against the 2-node element and the analytic solutions: (a) a cantilever ... |
+| {doc}`ANCFBeamGeometricallyExactComparisonTest.py <ANCFBeamGeometricallyExactComparisonTest>` | ObjectANCFBeam against ObjectBeamGeometricallyExact (#2228): the same cantilever, the same section data, 8 elements each |
+| {doc}`ANCFBeamJacobianTest.py <ANCFBeamJacobianTest>` | The ODE2 Jacobian of ObjectANCFBeam against a numerical Jacobian: one element with 2 and with 3 nodes in a bent, ... |
+| {doc}`ANCFBeamReferenceStrainsTest.py <ANCFBeamReferenceStrainsTest>` | ObjectANCFBeam with 2 and 3 nodes, its stress-free state from the reference configuration and from reference strains ... |
+| {doc}`ANCFBeamShearTorsionTest.py <ANCFBeamShearTorsionTest>` | ObjectANCFBeam in shear and torsion, static, with the 2-node (linear) and the 3-node (quadratic) element: (a) a short ... |
+| {doc}`ANCFBeamTest.py <ANCFBeamTest>` | Test models for ANCFBeam (2-node 3D shear deformable ANCF beam element with 2 cross section slope vectors) |
+| {doc}`ANCFCable2DBendingTest.py <ANCFCable2DBendingTest>` | A cantilever of ANCFCable2D elements, clamped at one end and pulled down by a tip force |
+| {doc}`ANCFcable2DuserFunction.py <ANCFcable2DuserFunction>` | Test model for ANCFCable2D test user functions |
+| {doc}`ANCFCableBeamDampingTest.py <ANCFCableBeamDampingTest>` | This is a test script that compares the axial and bending damping of the ANCF beam element with the ANCF 2D cable ... |
+| {doc}`ANCFmovingRigidBodyTest.py <ANCFmovingRigidBodyTest>` | Test model for moving rigid body on two cables |
+| {doc}`ANCFslidingAndALEjointTest.py <ANCFslidingAndALEjointTest>` | Test model for rigid bodies sliding on cables |
+| {doc}`ANCFThinPlateCantileverTest.py <ANCFThinPlateCantileverTest>` | Large deflection of a cantilever under an end shear force, benchmark of Sze, Liu, Lo (2004), Section 3.1: a beam-like ... |
+| {doc}`ANCFThinPlateDeformationScaleTest.py <ANCFThinPlateDeformationScaleTest>` | visualizationSettings.bodies.deformationScaleFactor for the drawing of ObjectANCFThinPlate: a plate strip of 4 x 2 ... |
+| {doc}`ANCFThinPlateFallingTaperedPlateTest.py <ANCFThinPlateFallingTaperedPlateTest>` | Square plate with linearly varying thickness that falls under gravity, pinned at one corner (spherical joint): the ... |
+| {doc}`ANCFThinPlateHemisphericalShellTest.py <ANCFThinPlateHemisphericalShellTest>` | Hemispherical shell with an 18 degree hole at the apex under two pairs of opposite radial forces, benchmark of Sze, ... |
+| {doc}`ANCFThinPlateJacobianTest.py <ANCFThinPlateJacobianTest>` | The analytic Jacobian of ObjectANCFThinPlate against a numerical Jacobian: 2 x 1 elements of a warped plate with a ... |
+| {doc}`ANCFThinPlatePinchedCylinderTest.py <ANCFThinPlatePinchedCylinderTest>` | Pinched cylinder with rigid diaphragms at both ends under two opposite radial forces P, benchmark of Sze, Liu, Lo ... |
+| {doc}`ANCFThinPlateRevisionTest.py <ANCFThinPlateRevisionTest>` | Tests of ObjectANCFThinPlate and exudyn.shells (#2857, #2858): the integration modes against F L^3/(3 EI), the material ... |
+| {doc}`ANCFThinPlateRotationTest.py <ANCFThinPlateRotationTest>` | The rotation of ObjectANCFThinPlate and NodePointSlope12 (#2228): the frame of the slopes r_x, r_y is their symmetric ... |
+| {doc}`ANCFThinPlateSchwabPlateTest.py <ANCFThinPlateSchwabPlateTest>` | Test cases of Schwab, Gerstmayr, Meijaard (DETC2007-34754) for the flat square plate of ObjectANCFThinPlate elements: L ... |
+| {doc}`ANCFThinPlateSlitAnnularPlateTest.py <ANCFThinPlateSlitAnnularPlateTest>` | Slit annular plate under a lifting line force, benchmark of Sze, Liu, Lo (2004), Section 3.3: a flat annular plate of ... |
+| {doc}`shellMeshSlopesScalingTest.py <shellMeshSlopesScalingTest>` | The slope scaling of ShellMesh (#2226): the slopes of a node are unit vectors, scaled in each element by ... |
+| {doc}`slidingJoint2DReactionTest.py <slidingJoint2DReactionTest>` | The reaction forces of ObjectJointSliding2D (#3603), with the classical and the new formulation: (1) a mass point ... |
+| {doc}`SlidingJoint2DTest.py <SlidingJoint2DTest>` | A rigid body sliding along a chain of ANCFCable2D elements with an ObjectJointSliding2D, which moves the contact ... |
+| {doc}`slidingJointReactionTest.py <slidingJointReactionTest>` | The reaction forces of a sliding joint on a moving cable, ObjectJointCurve on the curve of the elements ... |
+
+## Solid elements and materials
+
+The test models of [solids](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids): ObjectSolidFEM and the solid elements, the materials, thermal and piezo fields.
+
+| file | what it shows |
+|---|---|
+| {doc}`loadSurfacePressureTest.py <loadSurfacePressureTest>` | LoadSurfacePressure on a MarkerSuperElementSurface of ObjectSolidFEM, a unit cube of TET10 and Neo-Hooke: (1) at the ... |
+| {doc}`materialHandlesTest.py <materialHandlesTest>` | The material handles: the index that mbs.AddMaterial and mbs.GetMaterialNumber return, and the materialNumber of an ... |
+| {doc}`materialItemsTest.py <materialItemsTest>` | Materials as items (#3522): mbs.AddMaterial with the dictionary of a material type - SolidBasic, SolidNeoHooke, ... |
+| {doc}`materialSolidUserHistoryTest.py <materialSolidUserHistoryTest>` | The history of the user material law MaterialSolidUser: numberOfHistoryVariables per integration point, h0 of the start ... |
+| {doc}`materialSolidUserPostNewtonTest.py <materialSolidUserPostNewtonTest>` | The postNewtonUserFunction of the user material law MaterialSolidUser: a switch in the history of each integration ... |
+| {doc}`materialSolidUserTest.py <materialSolidUserTest>` | The user material law MaterialSolidUser (#3688): the second Piola-Kirchhoff stress of a stressUserFunction of the ... |
+| {doc}`solidElementHex20Test.py <solidElementHex20Test>` | ObjectSolidElement with the serendipity hexahedron HEX20 (Abaqus C3D20): the shape functions at the nodes, the patch ... |
+| {doc}`solidElementHex8Test.py <solidElementHex8Test>` | ObjectSolidElement with the trilinear hexahedron HEX8 (Abaqus C3D8): the patch test on a cube of 2 x 2 x 2 distorted ... |
+| {doc}`solidElementOutputsTest.py <solidElementOutputsTest>` | The outputs of ObjectSolidElement for each element type and each of its integration rules, on an affine element in a ... |
+| {doc}`solidElementPyramidTest.py <solidElementPyramidTest>` | ObjectSolidElement with the pyramid PYRAMID5 (Abaqus C3D5), the hexahedron collapsed into the apex: the shape functions ... |
+| {doc}`solidElementReducedIntegrationTest.py <solidElementReducedIntegrationTest>` | The integration rules of ObjectSolidElement: the default rule of each type (HEX20 the reduced rule 2 x 2 x 2 as C3D20R, ... |
+| {doc}`solidElementWedgeTest.py <solidElementWedgeTest>` | ObjectSolidElement with the wedges WEDGE6 and WEDGE15 (Abaqus C3D6, C3D15): the shape functions at the nodes, the patch ... |
+| {doc}`solidFEMLinearStiffnessTest.py <solidFEMLinearStiffnessTest>` | ObjectSolidFEM with linearKinematics and a material without history: the stiffness and damping matrices of the elements ... |
+| {doc}`solidFEMPlasticityTest.py <solidFEMPlasticityTest>` | J2 plasticity of ObjectSolidFEM (#3550): MaterialSolidBasic with LawPlasticityJ2, the history of each element in its ... |
+| {doc}`solidFEMPressureTest.py <solidFEMPressureTest>` | The surface pressure on ObjectSolidFEM by LoadSurfacePressure on a MarkerSuperElementSurface, the faces from ... |
+| {doc}`solidFEMTest.py <solidFEMTest>` | ObjectSolidFEM (#3531), the mesh of solid tetrahedra, on the Abaqus block meshes C3D4 and C3D10 (4 x 1 x 1, steel): the ... |
+| {doc}`solidHeatEquationTest.py <solidHeatEquationTest>` | The heat equation of ObjectSolidFEM (#3916): the temperatures of the mesh nodes are the ODE1 coordinates of a ... |
+| {doc}`solidInitialStressTest.py <solidInitialStressTest>` | The initial stress of the solid tetrahedra (#3597): initialStress of ObjectSolidFEM, one row of 6 values (Voigt) per ... |
+| {doc}`solidMeanDilatationTest.py <solidMeanDilatationTest>` | meanDilatation of ObjectSolidTetrahedron and ObjectSolidFEM (#3544): the volumetric energy of a Mooney-Rivlin material ... |
+| {doc}`solidPiezoPatchTest.py <solidPiezoPatchTest>` | A piezoelectric patch actuator as user material law MaterialSolidUser: a steel cantilever of TET10 (ObjectSolidFEM) ... |
+| {doc}`solidPlasticityJ2Test.py <solidPlasticityJ2Test>` | J2 plasticity of ObjectSolidTetrahedron (#3545): MaterialSolidBasic with LawPlasticityJ2 (yield stress, linear ... |
+| {doc}`solidPlasticStrainNodesTest.py <solidPlasticStrainNodesTest>` | The plastic strain of the solid tetrahedra at the nodes (#3596) |
+| {doc}`solidPressureTest.py <solidPressureTest>` | A surface pressure on the nodes of single ObjectSolidTetrahedron by LoadSurfacePressure on a MarkerNodesSurface, whose ... |
+| {doc}`solidQuadPressureTest.py <solidQuadPressureTest>` | LoadSurfacePressure on the quadrilateral faces of 4 and 8 nodes of the hexahedra, wedges and pyramids, through ... |
+| {doc}`solidTetrahedronTest.py <solidTetrahedronTest>` | ObjectSolidTetrahedron (#3453), TET4 and TET10 on a unit cube of six tetrahedra, with material items: the patch test - ... |
+| {doc}`solidThermalExpansionTest.py <solidThermalExpansionTest>` | Thermal expansion of the solid tetrahedra (#3533) with LawThermalExpansion of the material (#3522): the group in the ... |
+| {doc}`solidViscoelasticMaxwellTest.py <solidViscoelasticMaxwellTest>` | Generalized Maxwell viscoelasticity of the solid elements (#3551): LawViscoelasticMaxwell with two branches, the ... |
+| {doc}`standardMaterialsTest.py <standardMaterialsTest>` | The standard materials of exudyn.materials: StandardMaterial for every MaterialName gives a MaterialSolidBasic with the ... |
+
+## FEM
+
+The test models of [fem](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem): exudyn.FEM: the meshes, the imports and exports, the sets, the modes and the interfaces.
+
+| file | what it shows |
+|---|---|
+| {doc}`abaqusAssemblyImportTest.py <abaqusAssemblyImportTest>` | ImportFromAbaqusInputFile of the assembly of testData/abaqus/blockAssembly.inp: three instances of a cube of 6 Tet4, ... |
+| {doc}`abaqusExportTest.py <abaqusExportTest>` | FEMmodel.ExportToAbaqusInputFile, read back by ImportFromAbaqusInputFile: (1) the block of two materials of ... |
+| {doc}`abaqusImportTest.py <abaqusImportTest>` | Test for FEMmodel with different ABAQUS files |
+| {doc}`abaqusMaterialsMatrixTest.py <abaqusMaterialsMatrixTest>` | The materials of an Abaqus input file and the matrices of \*MATRIX OUTPUT: (1) blockSetsC3D4.inp, two sections of the ... |
+| {doc}`abaqusSetsImportTest.py <abaqusSetsImportTest>` | FEMmodel.ImportFromAbaqusInputFile with several element blocks and types and the sets of the file: the file ... |
+| {doc}`ansysArchiveImportTest.py <ansysArchiveImportTest>` | FEMmodel.ImportFromAnsysArchive with two archive files in the layout of CDWRITE, written by ... |
+| {doc}`compareAbaqusAnsysRotorEigenfrequencies.py <compareAbaqusAnsysRotorEigenfrequencies>` | Example to compute eigenfrequencies of a rotor NOTE that this example requires files from a subdirectory testData as ... |
 | {doc}`femCheckMeshTest.py <femCheckMeshTest>` | FEMmodel.CheckMesh on meshes broken on purpose: (1) the block meshes of CreateBlockMesh of all seven element types pass |
 | {doc}`femEmbeddedPointTest.py <femEmbeddedPointTest>` | FEMmodel.GetEmbeddedPoint: a point inside a mesh as MarkerSuperElementPosition, with the nodes of the tetrahedron that ... |
 | {doc}`femEmbeddedPointTypesTest.py <femEmbeddedPointTypesTest>` | FEMmodel.GetEmbeddedPoint for every element type: (1) blocks of Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 ... |
@@ -180,72 +309,26 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`femSurfaceLoadTest.py <femSurfaceLoadTest>` | FEMmodel.GetSurfaceLoadVector, the consistent nodal loads of a pressure and a traction on surface sets: (1) blocks of ... |
 | {doc}`femSurfacePatchesTest.py <femSurfacePatchesTest>` | FEMmodel.GetSolidSurfaceFaces and GetSolidSurfacePatches: the faces of the surface and its connected patches, for a ... |
 | {doc}`femVolumeToSurfaceTest.py <femVolumeToSurfaceTest>` | FEMmodel.VolumeToSurfaceElements: the surface triangles of blocks of Tet4, Tet10 and Hex8 elements - their number, on ... |
-| {doc}`ffrfRotorCampbellTest.py <ffrfRotorCampbellTest>` | The Campbell diagram of a flexible rotor as a reduced FFRF body on bearings, against the full mesh and a Timoshenko ... |
-| {doc}`fileHeaderThreadsTest.py <fileHeaderThreadsTest>` | The version line of the solution and sensor file headers names the number of threads of the computation (#1450): ... |
-| {doc}`flexiblePendulumBeamComparison.py <flexiblePendulumBeamComparison>` | A highly flexible pendulum, released from horizontal under gravity, modelled three times with 10 elements: ... |
-| {doc}`flexibleRotorSteadyMotionTest.py <flexibleRotorSteadyMotionTest>` | A reduced flexible body spinning about a hinge, exudyn.analysis.ComputeSteadyMotion and the Campbell diagram about the ... |
-| {doc}`flyballGovernorLieGroupTest.py <flyballGovernorLieGroupTest>` | The Lie group integrator of the explicit solvers on the stiff flyball governor (IFToMM benchmark problem, ... |
-| {doc}`fourBarMechanismIftomm.py <fourBarMechanismIftomm>` | double four-bar mechanism according to IFToMM benchmarks |
-| {doc}`fourBarMechanismTest.py <fourBarMechanismTest>` | Test model for four bar mechanism |
+| {doc}`gmshImportTest.py <gmshImportTest>` | FEMmodel.ImportFromGmsh with two files written by gmsh 4.15 (version 4.1 ASCII): (1) testData/gmsh/ blockTet10.msh, a ... |
+| {doc}`linearFEMgenericODE2.py <linearFEMgenericODE2>` | Import Abaqus FEM mesh and perform linear finite element analysis, for demonstration and example purpose |
+| {doc}`matrixMarketImportTest.py <matrixMarketImportTest>` | FEMmodel.ReadMassMatrixFromMatrixMarket and ReadStiffnessMatrixFromMatrixMarket: the matrices of a block of Tet10 ... |
+| {doc}`NGsolveBackendTest.py <NGsolveBackendTest>` | NGsolve as the backend of the FEMmodel functions: ComputeEigenmodes, ComputeHurtyCraigBamptonModes and ... |
+| {doc}`NGsolveTetrahedraImportTest.py <NGsolveTetrahedraImportTest>` | The tetrahedra of FEMmodel.ImportMeshFromNGsolve (#3528): a box of steel glued to a cylinder of aluminium, meshed by ... |
+| {doc}`solidFEMInterfaceWeightsTest.py <solidFEMInterfaceWeightsTest>` | The node weights of an interface, FEMmodel.GetNodeWeightsFromSurfaceAreas: on the face of a Tet10 mesh every node ... |
+| {doc}`solidFEMMassStiffnessTest.py <solidFEMMassStiffnessTest>` | FEMmodel.ComputeMassAndStiffnessMatrices: the mass and stiffness matrices of a tetrahedral mesh from the elements of ... |
+| {doc}`tieSurfacesQuadTest.py <tieSurfacesQuadTest>` | FEMmodel.TieSurfaces with quadrilateral master faces: a bar of 4 x 1 x 1, its half x = 0..2 meshed with hexahedra, ... |
+| {doc}`tieSurfacesTest.py <tieSurfacesTest>` | FEMmodel.TieSurfaces: two blocks of CreateBlockMesh (Tet4, Tet10 in (1)), merged without joining their nodes and tied ... |
+
+## FFRF and reduced bodies
+
+The test models of [ffrf](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf): ObjectFFRF and ObjectFFRFreducedOrder, the interfaces and the markers of super elements.
+
+| file | what it shows |
+|---|---|
+| {doc}`createFFRFReducedOrderObjectTest.py <createFFRFReducedOrderObjectTest>` | Test for MainSystem.CreateFFRFReducedOrderObject (#3164): a flexible pendulum from the mesh of testData/netgenTestMesh, ... |
 | {doc}`freeFreeDampingTest.py <freeFreeDampingTest>` | Damping ratios measured on the free body applied to a reduced body of Hurty-Craig-Bampton modes ... |
 | {doc}`freeInterfaceModesTest.py <freeInterfaceModesTest>` | Inertia-relief and free-interface modes in the mean-axis frame (FEMmodel.ComputeInertiaReliefModes, ... |
-| {doc}`frictionBeltChaosTest.py <frictionBeltChaosTest>` | The nonlinear analysis of a friction oscillator on a moving belt, as in Examples/frictionBeltChaos.py: a block on a ... |
-| {doc}`generalContactCylinderTest.py <generalContactCylinderTest>` | model with GeneralContact of a cylinder modelled by spheres rolling on triangle ground mesh |
-| {doc}`generalContactCylinderTrigsTest.py <generalContactCylinderTrigsTest>` | model with GeneralContact of a cylinder modelled by triangles rolling on a bed of spherical markers |
-| {doc}`generalContactFrictionTests.py <generalContactFrictionTests>` | test friction of spheres and spheres-trigs |
-| {doc}`generalContactImplicit1.py <generalContactImplicit1>` | test implicit integration of contact with spheres and triangles, focus on normal contact |
-| {doc}`generalContactImplicit2.py <generalContactImplicit2>` | test implicit integration of contact with spheres and triangles, focus on normal contact |
-| {doc}`generalContactSpheresTest.py <generalContactSpheresTest>` | test with parallel computation and particles |
-| {doc}`generalContactTriangleMomentumTest.py <generalContactTriangleMomentumTest>` | Momentum conservation of the sphere-triangle contact of GeneralContact (#2849): a free ball hits a free plate off its ... |
-| {doc}`generalizedAlphaODE1OrderTest.py <generalizedAlphaODE1OrderTest>` | The order of the generalized-alpha solver for an ODE1 coordinate coupled to ODE2 coordinates (#3258): the genericDAE ... |
-| {doc}`generateBeamElementsAlongLineTest.py <generateBeamElementsAlongLineTest>` | beams.GenerateBeamElementsAlongLine with the beam elements in 3D: ObjectANCFCable, ObjectANCFBeam with 2 and 3 nodes, ... |
-| {doc}`genericDAEDataTest.py <genericDAEDataTest>` | The data coordinates and the postNewtonStepUserFunction of ObjectGenericDAE (#3195): a mass on a spring with a discrete ... |
-| {doc}`genericDAESymbolicTest.py <genericDAESymbolicTest>` | ObjectGenericDAE with recorded user functions (#3189): a nonlinear oscillator of two ODE2 coordinates with a cubic ... |
-| {doc}`genericDAETest.py <genericDAETest>` | ObjectGenericDAE, ODE2, ODE1 and algebraic equations on the coordinates of its nodes (#3143): its ODE2 part against ... |
-| {doc}`genericDAEUserFunctionsTest.py <genericDAEUserFunctionsTest>` | The massMatrixUserFunction, constraintUserFunction and jacobianUserFunction of ObjectGenericDAE (#3191): a pendulum in ... |
-| {doc}`genericJointOffsetIndex2Test.py <genericJointOffsetIndex2Test>` | ObjectJointGeneric with a time-dependent offset at position level (index 3, offsetUserFunction) and at velocity level ... |
-| {doc}`genericJointUserFunctionTest.py <genericJointUserFunctionTest>` | Test for GenericJoint with userFunction |
-| {doc}`genericODE1duplicateNodeTest.py <genericODE1duplicateNodeTest>` | The numerical Jacobian of ODE1 coordinates that an object addresses twice (#1424): an ObjectGenericODE1 on the same ... |
-| {doc}`genericODE1JacobianTest.py <genericODE1JacobianTest>` | The analytic Jacobian of ObjectGenericODE1 (#3143): without rhsUserFunction, the Jacobian of the right-hand side A y + ... |
-| {doc}`genericODE2matrixFormatsTest.py <genericODE2matrixFormatsTest>` | ObjectGenericODE2 with its mass, stiffness and damping matrices given dense and sparse, with the dense and the sparse ... |
-| {doc}`genericODE2test.py <genericODE2test>` | Test model for GenericODE2 |
-| {doc}`geneticOptimizationTest.py <geneticOptimizationTest>` | This example performs a genetic algorithm to optimization using a simple mass-spring-damper system |
-| {doc}`geometricallyExactBeam2DquadraticTest.py <geometricallyExactBeam2DquadraticTest>` | The 3-node (quadratic) ObjectBeamGeometricallyExact2D (#2208): nodes at the start, the middle and the end of the ... |
-| {doc}`geometricallyExactBeam2Dtest.py <geometricallyExactBeam2Dtest>` | Test model for GeometricallyExactBeam2D, cantilever beam with tip force and torque |
-| {doc}`geometricallyExactBeamCurvedTest.py <geometricallyExactBeamCurvedTest>` | ObjectBeamGeometricallyExact with a curved reference configuration (#1494): the 45-degree bend of Bathe and Bolourchi ... |
-| {doc}`geometricallyExactBeamDampingTest.py <geometricallyExactBeamDampingTest>` | The viscous damping of ObjectBeamGeometricallyExact, from the damping matrix of its BeamSection: (a) the Jacobian of ... |
-| {doc}`geometricallyExactBeamElbowCantilever.py <geometricallyExactBeamElbowCantilever>` | The right-angle (elbow) cantilever of Simo and Vu-Quoc (1988) with ObjectBeamGeometricallyExact: two legs of length 10, ... |
-| {doc}`geometricallyExactBeamJacobianTest.py <geometricallyExactBeamJacobianTest>` | The Jacobian of ObjectBeamGeometricallyExact against a numerical Jacobian (#1100, #1550): one element in a bent and ... |
-| {doc}`geometricallyExactBeamMarkerTest.py <geometricallyExactBeamMarkerTest>` | Body markers on ObjectBeamGeometricallyExact (#2730, RG4.8.7 of revision2026b): loads through MarkerBodyMass, ... |
-| {doc}`geometricallyExactBeamMassTest.py <geometricallyExactBeamMassTest>` | The mass matrix of ObjectBeamGeometricallyExact (#1273): the element-consistent mass matrix represents a rigid motion ... |
-| {doc}`geometricallyExactBeamOutputTest.py <geometricallyExactBeamOutputTest>` | The section forces, moments and strains of ObjectBeamGeometricallyExact (#2753): a cantilever bent by large tip loads |
-| {doc}`geometricallyExactBeamRightAngleFrame.py <geometricallyExactBeamRightAngleFrame>` | Lateral buckling of the right-angle frame (Argyris et al |
-| {doc}`geometricallyExactBeamTest.py <geometricallyExactBeamTest>` | Test models for GeometricallyExactBeam (2-node shear deformable beam, Lie group formulation for work of elastic forces) |
-| {doc}`gmshImportTest.py <gmshImportTest>` | FEMmodel.ImportFromGmsh with two files written by gmsh 4.15 (version 4.1 ASCII): (1) testData/gmsh/ blockTet10.msh, a ... |
-| {doc}`graphicsDataErrorsTest.py <graphicsDataErrorsTest>` | What graphics data refuses, and how the message says where (#2304, #2305): an error names the item - AddObject, ... |
-| {doc}`GraphicsDataTest.py <GraphicsDataTest>` | Builds an ObjectGround carrying graphics data - a textured background and a rigid body assembled from primitives - ... |
-| {doc}`gridGeomExactBeam2D.py <gridGeomExactBeam2D>` | Test model for GeometricallyExactBeam2D, evaluating a grid of beams |
-| {doc}`harmonicBalanceTest.py <harmonicBalanceTest>` | exudyn.analysis.nonlinear.HarmonicBalance and ContinuationOfHarmonicBalance: the linear oscillator against its analytic ... |
-| {doc}`hdf5ExudynTypesTest.py <hdf5ExudynTypesTest>` | SaveDictToHDF5 and LoadDictFromHDF5 with the exudyn types (#1892): Vector2DList, Vector3DList, Vector6DList, ... |
-| {doc}`heavyTop.py <heavyTop>` | Heavy top example Refs.:  Terze, Z., Müller, A., Zlatar, D.: Singularity-free time integration of rotational ... |
-| {doc}`helicalJointTest.py <helicalJointTest>` | ObjectJointHelicalZ (#3421, #3422), the helical (screw) joint: (1) a rigid body on a screw about the x-axis of the ... |
-| {doc}`hollowContactTest.py <hollowContactTest>` | The contact inside a hollow cylinder and a hollow cone (#3334), isHollowCylinder1 of ObjectContactCylinderCylinder and ... |
-| {doc}`homogeneousTransformationInterfaceTest.py <homogeneousTransformationInterfaceTest>` | exudyn.HT as the place for rigid body transformations (#2810): the rotation from and to Euler parameters, Tait-Bryan ... |
-| {doc}`homogeneousTransformationParameterTest.py <homogeneousTransformationParameterTest>` | The HT parameters of the items (#2793): ObjectGround takes its frame as referencePosition and referenceRotation or at ... |
-| {doc}`homogeneousTransformationTest.py <homogeneousTransformationTest>` | exudyn.HT, the homogeneous transformation of Exudyn's C++ core (#2780), against the 4x4 numpy matrices of ... |
-| {doc}`hopfBifurcationTest.py <hopfBifurcationTest>` | Hopf points of exudyn.analysis.nonlinear.ContinuationOfEquilibria with dynamicStability, and the first Lyapunov ... |
 | {doc}`hurtyCraigBamptonModesTest.py <hurtyCraigBamptonModesTest>` | FEMmodel.ComputeHurtyCraigBamptonModes on a block: (1) computationMode noStaticModes gives only the eigen modes of the ... |
-| {doc}`hydraulicActuatorSimpleTest.py <hydraulicActuatorSimpleTest>` | A one arm mechanism is actuated by the HydraulicActuatorSimple |
-| {doc}`imagesToVideoTest.py <imagesToVideoTest>` | The images of a run to a video (#3403): ExportedImagesLocation gives the directory and the pattern of the images the ... |
-| {doc}`implicitRungeKuttaErrorEstimateTest.py <implicitRungeKuttaErrorEstimateTest>` | timeIntegration.errorEstimate of the implicit Runge-Kutta solvers (#3287): the automatic step size of LobattoIIIA4 and ... |
-| {doc}`implicitRungeKuttaLieGroupTest.py <implicitRungeKuttaLieGroupTest>` | Lie group nodes in the implicit Runge-Kutta solvers (#3288): the spatial slider crank of modelLibrary.py with ... |
-| {doc}`implicitRungeKuttaSmallStepTest.py <implicitRungeKuttaSmallStepTest>` | The implicit Runge-Kutta solvers LobattoIIIA4 and Radau3 with small constant steps and tight Newton tolerances (#3307): ... |
-| {doc}`implicitRungeKuttaSolversTest.py <implicitRungeKuttaSolversTest>` | The implicit Runge-Kutta solvers of the C++ core (#3261): DynamicSolverType.TrapezoidalGGL, LobattoIIIA4, ... |
-| {doc}`inactiveBodiesTest.py <inactiveBodiesTest>` | Inactive bodies (#3527): a rigid body and a mass point each share their node with a second body that has ... |
-| {doc}`inactiveConnectorForceTest.py <inactiveConnectorForceTest>` | An inactive connector (activeConnector = False) adds no force, and reports none (#984): each penalty connector and ... |
-| {doc}`initialAccelerationsTest.py <initialAccelerationsTest>` | The initial accelerations of the generalized-alpha method, timeIntegration.generalizedAlpha |
-| {doc}`initialConstraintsCheckTest.py <initialConstraintsCheckTest>` | The check of the initial conditions against the constraints (#2234): a mass point on a distance constraint, a pendulum ... |
-| {doc}`inspectTest.py <inspectTest>` | mbs.Inspect(itemIndex, what) asks an item what it provides and requests (#2203): what is a member of exu.InspectType, ... |
 | {doc}`interfaceElementsTorsionTest.py <interfaceElementsTorsionTest>` | The interface elements of FEMmodel.ComputeHurtyCraigBamptonModes on an open cross-section: a C profile of Tet10, ... |
 | {doc}`interfaceGenericODE2Test.py <interfaceGenericODE2Test>` | MarkerSuperElementInterface on ObjectGenericODE2: a block of Tet10, clamped at x = 0 and loaded at its end by a ... |
 | {doc}`interfaceJointFFRFTest.py <interfaceJointFFRFTest>` | ObjectJointInterface on MarkerSuperElementInterface: a C profile of Tet10, clamped at x = 0 and twisted by an end ... |
@@ -253,25 +336,33 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`interfaceNodesOnLineTest.py <interfaceNodesOnLineTest>` | Interfaces whose nodes do not determine a rotation: the nodes of an interface on a line - an edge of the end face of a ... |
 | {doc}`interfaceSharedNodesTest.py <interfaceSharedNodesTest>` | Hurty-Craig-Bampton modes with interfaces that share nodes: a cantilever of square cross section, clamped at its first ... |
 | {doc}`interfaceSpringDamperFFRFTest.py <interfaceSpringDamperFFRFTest>` | Two ObjectFFRFreducedOrder joined at a cut by ObjectConnectorInterfaceSpringDamper, a stiff layer at the nodes of the ... |
-| {doc}`iso2631ComfortTest.py <iso2631ComfortTest>` | The ride comfort by ISO 2631-1 of exudyn.analysis.comfort: (1) a seat, a mass on a spring-damper, excited by a harmonic ... |
-| {doc}`itemHandlesTest.py <itemHandlesTest>` | The item handles: the index that mbs.Add..., mbs.Create |
-| {doc}`itemParameterRenamesTest.py <itemParameterRenamesTest>` | The item parameters renamed in Exudyn 1.13 (#2814) - the prefix physics dropped, sphereRadius, the friction forces of ... |
-| {doc}`itemVisualizationArgumentTest.py <itemVisualizationArgumentTest>` | The visualization of an item is given as its VItem class, or as a dict with only the parameters that differ from the ... |
-| {doc}`jointArgsTest.py <jointArgsTest>` | Test for creation of joints with special GetJointArgs function |
-| {doc}`jointAxisFeaturesMarkersTest.py <jointAxisFeaturesMarkersTest>` | JointAxisFeatures of joints given by rigid markers in itemNumbers: the joint coordinate between two markers ... |
-| {doc}`jointCurve2DTest.py <jointCurve2DTest>` | ObjectJointCurve2D, a point or a 2D body guided along a curve in the plane: (a) a mass point hanging on a pinned ANCF ... |
-| {doc}`jointCurveTest.py <jointCurveTest>` | ObjectJointCurve on MarkerRigidCurve: (a) a mass point slides under gravity down a helix of two segments on the ground: ... |
-| {doc}`jointCurveTracksTest.py <jointCurveTracksTest>` | ObjectJointCurve: a rigid body with all rotations locked runs once around three closed horizontal tracks without ... |
-| {doc}`jointForce3DTest.py <jointForce3DTest>` | The outputs ForceLocal and TorqueLocal of GenericJoint, RevoluteJointZ, PrismaticJointX and HelicalJointZ (#3555, ... |
-| {doc}`jointForceBasicTest.py <jointForceBasicTest>` | The output Force of DistanceConstraint, SphericalJoint and RevoluteJoint2D (#3554): a body of mass m = 2 hangs under ... |
-| {doc}`journalBearingTest.py <journalBearingTest>` | ObjectJournalBearing (#3335): the film force of the short bearing at the closed-form equilibrium of Ocvirk - the ... |
+| {doc}`loadSurfacePressureFFRFTest.py <loadSurfacePressureFFRFTest>` | LoadSurfacePressure with pressureMode = BodyFixed on the floating frame bodies: a free block of TET10, spinning about ... |
+| {doc}`markerSuperElementCoordinatesTest.py <markerSuperElementCoordinatesTest>` | The coordinates of MarkerSuperElementRigid and MarkerSuperElementPosition on ObjectSolidFEM: a marker on mesh nodes ... |
+| {doc}`markerSuperElementCurveTest.py <markerSuperElementCurveTest>` | MarkerSuperElementCurve: the axis of a cantilever of tetrahedra (TET10, 2 m x 0.2 m x 0.2 m, clamped at x = 0) as a ... |
+| {doc}`markerSuperElementRigidBeamTest.py <markerSuperElementRigidBeamTest>` | Which rotationMode of MarkerSuperElementRigid fits bodies of ObjectFFRFreducedOrder (#3606, #3611, #3613): a straight ... |
+| {doc}`markerSuperElementRigidSolidTest.py <markerSuperElementRigidSolidTest>` | Which rotationMode of MarkerSuperElementRigid fits a superelement without a reference frame (#3451, #3613): a ... |
+| {doc}`modalDampingTest.py <modalDampingTest>` | Rayleigh damping with a modal correction (dampingRatios with massProportionalDamping and stiffnessProportionalDamping ... |
+| {doc}`NGsolveCMStest.py <NGsolveCMStest>` | Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen |
+| {doc}`objectFFRFanalyticJacobianTest.py <objectFFRFanalyticJacobianTest>` | The analytic ODE2 Jacobian of ObjectFFRF (#3447): a rotor (the Abaqus mesh of testData/rotorDiscTest, 115 nodes) as ... |
+| {doc}`objectFFRFforceVectorTest.py <objectFFRFforceVectorTest>` | The applied forces and the mass matrix of ObjectFFRF against the nodal-based floating frame of reference formulation of ... |
+| {doc}`objectFFRFreducedOrderAccelerations.py <objectFFRFreducedOrderAccelerations>` | Test accelerations output for ObjectFFRFreducedOrder |
+| {doc}`objectFFRFreducedOrderMarkerModesTest.py <objectFFRFreducedOrderMarkerModesTest>` | The superelement markers on ObjectFFRFreducedOrder with precomputed modes (#2184): a rotor (the Abaqus mesh of ... |
+| {doc}`objectFFRFreducedOrderTest.py <objectFFRFreducedOrderTest>` | Test for ObjectFFRFreducedOrder with python user function for reduced order equations of motion |
+| {doc}`objectFFRFsparseMassMatrixTest.py <objectFFRFsparseMassMatrixTest>` | The mass matrix of ObjectFFRF as sparse triplets (#2183): a rotor (the Abaqus mesh of testData/rotorDiscTest, 115 ... |
+| {doc}`objectFFRFTest.py <objectFFRFTest>` | Test for ObjectFFRF with C++ implementation user function for reduced order equations of motion |
+| {doc}`objectFFRFTest2.py <objectFFRFTest2>` | Test for ObjectFFRF with C++ implementation user function for reduced order equations of motion |
+| {doc}`postProcessingModesTest.py <postProcessingModesTest>` | FEMmodel.ComputePostProcessingModes and exudyn.cUtilities.SolidMeshNodalOutputs, the stress and strain modes of a ... |
+| {doc}`superElementRigidJointTest.py <superElementRigidJointTest>` | Test for ObjectFFRFreducedOrder with python user function for reduced order equations of motion |
+
+## Robotics
+
+The test models of [robotics](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics): exudyn.robotics, the kinematic trees, the URDF import, paths and trajectories.
+
+| file | what it shows |
+|---|---|
+| {doc}`analyticInverseKinematicsTest.py <analyticInverseKinematicsTest>` | The analytic inverse kinematics of exudyn.robotics (#3260): KinematicChain.InverseKinematicsAnalytic in C++ against ... |
+| {doc}`createKinematicTreeTest.py <createKinematicTreeTest>` | Model of a four bar mechanism under gravity Used as test case for CreateKinematicTree |
 | {doc}`kinematicChainTest.py <kinematicChainTest>` | exudyn.cUtilities.KinematicChain, the kinematics of a robot in C++ (#3259), against the Python functions of ... |
-| {doc}`kinematicSolverCompliantTest.py <kinematicSolverCompliantTest>` | mbs.SolveKinematic with a flexible component: a coordinate x1 driven by x1 = sin(2t), a mass at x2 held by a spring to ... |
-| {doc}`kinematicSolverMassPointTest.py <kinematicSolverMassPointTest>` | mbs.SolveKinematic: a mass point on a rod of length 1 to the origin, its x-coordinate driven by a CoordinateConstraint ... |
-| {doc}`kinematicSolverRefusalsTest.py <kinematicSolverRefusalsTest>` | mbs.SolveKinematic refuses what it cannot solve, with the reason: redundant constraints (a slider-crank in 3D with ... |
-| {doc}`kinematicSolverRobotTest.py <kinematicSolverRobotTest>` | mbs.SolveKinematic as inverse dynamics of a robot: the Puma 560 as redundant coordinate model ... |
-| {doc}`kinematicSolverSliderCrankTest.py <kinematicSolverSliderCrankTest>` | mbs.SolveKinematic: a slider-crank of rigid bodies in 3D, the crank angle prescribed by a GenericJoint with ... |
-| {doc}`kinematicSolverTransmissionTest.py <kinematicSolverTransmissionTest>` | The transmission ratios of mbs.SolveKinematic (argument drives): the velocity of an output per unit rate of a drive |
 | {doc}`kinematicTreeAndMBStest.py <kinematicTreeAndMBStest>` | several tests for class Robot and kinematicTree |
 | {doc}`kinematicTreeConstraintTest.py <kinematicTreeConstraintTest>` | test of MarkerKinematicTreeRigid in combination with loads and joint |
 | {doc}`kinematicTreeFloatingBaseTest.py <kinematicTreeFloatingBaseTest>` | ObjectKinematicTree with a floating base (#1549): a free rigid body - ObjectRigidBody on the base node, with the mass ... |
@@ -281,104 +372,9 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`kinematicTreePrismaticJacobianTest.py <kinematicTreePrismaticJacobianTest>` | The position Jacobian of a prismatic joint of ObjectKinematicTree in a rotated joint frame, tested through a force on a ... |
 | {doc}`kinematicTreeTest.py <kinematicTreeTest>` | Test model for KinematicTree, using simple 3D chain |
 | {doc}`kinematicTreeUserFunctionTest.py <kinematicTreeUserFunctionTest>` | The forceUserFunction of ObjectKinematicTree, which receives the joint coordinates q and velocities q_t (#2845): two ... |
-| {doc}`laserScannerTest.py <laserScannerTest>` | Simple vehicle model with 'rotating' laser scanner |
-| {doc}`libraryDeprecationTest.py <libraryDeprecationTest>` | A deprecated function or argument of the Python library warns like the deprecations of the C++ side (#2807): a ... |
-| {doc}`libraryErrorsTest.py <libraryErrorsTest>` | The errors and warnings of the Python library: functions raise a ValueError where the result would be wrong ... |
-| {doc}`lieGroupOutputWithinStepTest.py <lieGroupOutputWithinStepTest>` | The output within the step for a rigid body with a Lie group node (#3389): the rotation is a cubic Hermite polynomial ... |
-| {doc}`linearFEMgenericODE2.py <linearFEMgenericODE2>` | Import Abaqus FEM mesh and perform linear finite element analysis, for demonstration and example purpose |
-| {doc}`linearizedSystemLoadsTest.py <linearizedSystemLoadsTest>` | The linearization with loads and with a stiffness matrix that is not symmetric: (a) a mass point held by a load user ... |
-| {doc}`linearSolverDropThresholdTest.py <linearSolverDropThresholdTest>` | simulationSettings.linearSolver.dropThreshold (#3448): a chain of 20 rigid bodies on rigid body spring-dampers, falling ... |
-| {doc}`linearStateSpaceTest.py <linearStateSpaceTest>` | The linear analysis of exudyn.analysis.linear: (1) ComputeLinearStateSpace of a mass on a spring-damper against the ... |
-| {doc}`loadDistributedTest.py <loadDistributedTest>` | LoadDistributed (#3600), a field of force density of the position and the velocity |
-| {doc}`loadSurfacePressureFFRFTest.py <loadSurfacePressureFFRFTest>` | LoadSurfacePressure with pressureMode = BodyFixed on the floating frame bodies: a free block of TET10, spinning about ... |
-| {doc}`loadSurfacePressureTest.py <loadSurfacePressureTest>` | LoadSurfacePressure on a MarkerSuperElementSurface of ObjectSolidFEM, a unit cube of TET10 and Neo-Hooke: (1) at the ... |
-| {doc}`loadUserFunctionTest.py <loadUserFunctionTest>` | Test sensor with user function |
-| {doc}`LShapeGeomExactBeam2D.py <LShapeGeomExactBeam2D>` | Test model for GeometricallyExactBeam2D, evaluating behavior of rotated beam |
-| {doc}`lyapunovExponentTest.py <lyapunovExponentTest>` | exudyn.analysis.nonlinear.LargestLyapunovExponent and exudyn.signalProcessing.ZeroOneTestForChaos: the Lorenz system ... |
-| {doc}`mainSystemExtensionsTests.py <mainSystemExtensionsTests>` | Test models for mainSystemExtensions |
-| {doc}`mainSystemUserFunctionsTest.py <mainSystemUserFunctionsTest>` | Test of 2 mass-spring-dampers with system-level user functions |
-| {doc}`manualExplicitIntegrator.py <manualExplicitIntegrator>` | ANCF Cable2D cantilever bent with manual explicit integrator |
-| {doc}`markerAccelerationTest.py <markerAccelerationTest>` | The accelerations of markers, OutputVariableType.Acceleration and AngularAcceleration in mbs.GetMarkerOutput and ... |
-| {doc}`markerBeamCurveBeam2DTest.py <markerBeamCurveBeam2DTest>` | MarkerBeamCurve on ObjectBeamGeometricallyExact2D, the curve of the positions of its nodes in the plane: (a) nodes of ... |
-| {doc}`markerBeamCurveBeamsTest.py <markerBeamCurveBeamsTest>` | MarkerBeamCurve on ObjectANCFBeam with 2 and 3 nodes and on ObjectBeamGeometricallyExact: (a) nodes on a half circle, ... |
-| {doc}`markerBeamCurveElementShapeTest.py <markerBeamCurveElementShapeTest>` | MarkerBeamCurve with elementShape=True, the curve of the shapes of the elements: (a) a cable of 8 elements deformed to ... |
-| {doc}`markerBeamCurveTest.py <markerBeamCurveTest>` | MarkerBeamCurve, the C2 curve along a chain of ANCF cables, and ObjectJointCurve on it: (a) a cable of 8 elements ... |
-| {doc}`markerNodeCoordinateReferenceTest.py <markerNodeCoordinateReferenceTest>` | MarkerNodeCoordinate with includeReferenceCoordinate=True (#990): the marker gives the coordinate including its ... |
-| {doc}`markerRigidCurveTest.py <markerRigidCurveTest>` | MarkerRigidCurve, a curve on a rigid marker, evaluated by mbs.GetMarkerCurveOutput: a helix and a C2 spline on a ... |
-| {doc}`markerSuperElementCoordinatesTest.py <markerSuperElementCoordinatesTest>` | The coordinates of MarkerSuperElementRigid and MarkerSuperElementPosition on ObjectSolidFEM: a marker on mesh nodes ... |
-| {doc}`markerSuperElementCurveTest.py <markerSuperElementCurveTest>` | MarkerSuperElementCurve: the axis of a cantilever of tetrahedra (TET10, 2 m x 0.2 m x 0.2 m, clamped at x = 0) as a ... |
-| {doc}`markerSuperElementRigidBeamTest.py <markerSuperElementRigidBeamTest>` | Which rotationMode of MarkerSuperElementRigid fits bodies of ObjectFFRFreducedOrder (#3606, #3611, #3613): a straight ... |
-| {doc}`markerSuperElementRigidSolidTest.py <markerSuperElementRigidSolidTest>` | Which rotationMode of MarkerSuperElementRigid fits a superelement without a reference frame (#3451, #3613): a ... |
-| {doc}`mass1DDrawingTest.py <mass1DDrawingTest>` | The drawing of ObjectMass1D with a referenceRotation: a mass moving along the axis of its reference rotation, the ... |
-| {doc}`masslessBodiesTest.py <masslessBodiesTest>` | Bodies without mass (#3820): mass and inertia 0 are allowed, and the implicit solvers need every coordinate without ... |
-| {doc}`massPointNodesTest.py <massPointNodesTest>` | Mass points on nodes with more coordinates than the position: MassPoint2D on NodePoint2D, NodePoint2DSlope1 and ... |
-| {doc}`materialHandlesTest.py <materialHandlesTest>` | The material handles: the index that mbs.AddMaterial and mbs.GetMaterialNumber return, and the materialNumber of an ... |
-| {doc}`materialItemsTest.py <materialItemsTest>` | Materials as items (#3522): mbs.AddMaterial with the dictionary of a material type - SolidBasic, SolidNeoHooke, ... |
-| {doc}`materialSolidUserHistoryTest.py <materialSolidUserHistoryTest>` | The history of the user material law MaterialSolidUser: numberOfHistoryVariables per integration point, h0 of the start ... |
-| {doc}`materialSolidUserPostNewtonTest.py <materialSolidUserPostNewtonTest>` | The postNewtonUserFunction of the user material law MaterialSolidUser: a switch in the history of each integration ... |
-| {doc}`materialSolidUserTest.py <materialSolidUserTest>` | The user material law MaterialSolidUser (#3688): the second Piola-Kirchhoff stress of a stressUserFunction of the ... |
-| {doc}`MathematicalPendulumTest.py <MathematicalPendulumTest>` | A point mass on a massless rod of length L under gravity, modelled twice: once with a DistanceConstraint and once ... |
-| {doc}`matrixContainerTest.py <matrixContainerTest>` | Simple test for MatrixContainer, similar as Examples given in Docu |
-| {doc}`matrixMarketImportTest.py <matrixMarketImportTest>` | FEMmodel.ReadMassMatrixFromMatrixMarket and ReadStiffnessMatrixFromMatrixMarket: the matrices of a block of Tet10 ... |
-| {doc}`mecanumWheelRollingDiscTest.py <mecanumWheelRollingDiscTest>` | mecanum wheels modeled by ObjectConnectorRollingDiscPenalty: the friction angle of the rolling disc models the rolls of ... |
-| {doc}`modalDampingTest.py <modalDampingTest>` | Rayleigh damping with a modal correction (dampingRatios with massProportionalDamping and stiffnessProportionalDamping ... |
-| {doc}`modelLibraryTest.py <modelLibraryTest>` | The models of modelLibrary.py, each by GetModel and simulated with the settings of its fast run (generalized-alpha), ... |
 | {doc}`movingGroundRobotTest.py <movingGroundRobotTest>` | Test Example of a serial robot with redundant coordinates |
-| {doc}`multithreadingUserFunctionTest.py <multithreadingUserFunctionTest>` | Multithreading with connectors that have user functions (#3093): a chain of 100 mass points and spring-dampers, the ... |
-| {doc}`newtonRoundOffFloorTest.py <newtonRoundOffFloorTest>` | The Newton iteration at the round-off level of its residual (#3792), with the default tolerances: (a) the two-link ... |
-| {doc}`newtonRoundOffTest.py <newtonRoundOffTest>` | The Newton iteration at the round-off level of its residual: a mass hangs on three stiff springs (10^9 N/m) far from ... |
-| {doc}`NGsolveBackendTest.py <NGsolveBackendTest>` | NGsolve as the backend of the FEMmodel functions: ComputeEigenmodes, ComputeHurtyCraigBamptonModes and ... |
-| {doc}`NGsolveCMStest.py <NGsolveCMStest>` | Test for Hurty-Craig-Bampton modes using a simple flexible pendulum meshed with Netgen |
-| {doc}`NGsolveTetrahedraImportTest.py <NGsolveTetrahedraImportTest>` | The tetrahedra of FEMmodel.ImportMeshFromNGsolve (#3528): a box of steel glued to a cylinder of aluminium, meshed by ... |
 | {doc}`numericalInverseKinematicsTest.py <numericalInverseKinematicsTest>` | The numerical inverse kinematics by Levenberg-Marquardt (#3269): KinematicChain.InverseKinematicsNumerical in C++ ... |
-| {doc}`objectFFRFanalyticJacobianTest.py <objectFFRFanalyticJacobianTest>` | The analytic ODE2 Jacobian of ObjectFFRF (#3447): a rotor (the Abaqus mesh of testData/rotorDiscTest, 115 nodes) as ... |
-| {doc}`objectFFRFforceVectorTest.py <objectFFRFforceVectorTest>` | The applied forces and the mass matrix of ObjectFFRF against the nodal-based floating frame of reference formulation of ... |
-| {doc}`objectFFRFreducedOrderAccelerations.py <objectFFRFreducedOrderAccelerations>` | Test accelerations output for ObjectFFRFreducedOrder |
-| {doc}`objectFFRFreducedOrderMarkerModesTest.py <objectFFRFreducedOrderMarkerModesTest>` | The superelement markers on ObjectFFRFreducedOrder with precomputed modes (#2184): a rotor (the Abaqus mesh of ... |
-| {doc}`objectFFRFreducedOrderTest.py <objectFFRFreducedOrderTest>` | Test for ObjectFFRFreducedOrder with python user function for reduced order equations of motion |
-| {doc}`objectFFRFsparseMassMatrixTest.py <objectFFRFsparseMassMatrixTest>` | The mass matrix of ObjectFFRF as sparse triplets (#2183): a rotor (the Abaqus mesh of testData/rotorDiscTest, 115 ... |
-| {doc}`objectFFRFTest.py <objectFFRFTest>` | Test for ObjectFFRF with C++ implementation user function for reduced order equations of motion |
-| {doc}`objectFFRFTest2.py <objectFFRFTest2>` | Test for ObjectFFRF with C++ implementation user function for reduced order equations of motion |
-| {doc}`objectGenericODE2Test.py <objectGenericODE2Test>` | Test for ObjectGenericODE2 with python user function for linear and rotor dynamics This test represents a FEM model of ... |
-| {doc}`ode1LoadsJacobianTest.py <ode1LoadsJacobianTest>` | The Jacobian of loads that depend on ODE1 coordinates (#1548): a first-order lag y' = (u - y)/T driven by a ... |
-| {doc}`orientTrianglesTest.py <orientTrianglesTest>` | graphics.OrientTriangles and graphics.CheckTriangleOrientation (#2281): triangles of a brick, a cylinder and a sphere ... |
-| {doc}`outputInterpolationOrderTest.py <outputInterpolationOrderTest>` | The order of the sensor output within the step (#3379): a linear oscillator with a write period which is no multiple of ... |
-| {doc}`parallelResidualTest.py <parallelResidualTest>` | The residual on several threads (#3494): with parallel.numberOfThreads > 1, the objects, the loads, the reaction forces ... |
-| {doc}`parallelSubstitutionTest.py <parallelSubstitutionTest>` | exu.special.solver.eigenSparse.parallelSubstitution (#3432): EigenSparse with a nested-dissection ordering and the ... |
-| {doc}`pardisoSolverTest.py <pardisoSolverTest>` | LinearSolverType.PardisoMKL (#3431) and the workers that sleep during a factorization (#3428) |
-| {doc}`PARTS_ATEs_moving.py <PARTS_ATEs_moving>` | example to simulate moving ATEs of PARTS |
-| {doc}`pendulumFriction.py <pendulumFriction>` | Mathematical pendulum with friction |
-| {doc}`periodicSolutionsTest.py <periodicSolutionsTest>` | exudyn.analysis.nonlinear.PeriodicSolution and ContinuationOfPeriodicSolutions by shooting: the limit cycle of the van ... |
-| {doc}`persistentThreadsTest.py <persistentThreadsTest>` | Persistent threads (#3437): exu.special.solver.multithreading.StartPersistentThreads(4) starts 4 threads, which sleep ... |
-| {doc}`pickleCopyMbs.py <pickleCopyMbs>` | Two rigid bodies, where the first body moves on a straight rail (fixed on ground) and the second is mounted with a ... |
-| {doc}`plotSensorTest.py <plotSensorTest>` | Test model and example for exudyn.plot.PlotSensor, using several sensors and plotting results |
-| {doc}`postNewtonStepContactTest.py <postNewtonStepContactTest>` | Test with postNewtonUserFunction and recommendedStepSize modeling a simplistic 1-mass- penalty contact problem |
-| {doc}`postProcessingModesTest.py <postProcessingModesTest>` | FEMmodel.ComputePostProcessingModes and exudyn.cUtilities.SolidMeshNodalOutputs, the stress and strain modes of a ... |
-| {doc}`preStageUserFunctionTest.py <preStageUserFunctionTest>` | mbs.SetPreStageUserFunction (#3535): a value set at the time of each stage keeps the order of the multi-stage solvers |
-| {doc}`processingOptimizationTest.py <processingOptimizationTest>` | The optimization functions of exudyn.processing, Minimize (scipy.optimize.minimize) and GeneticOptimization, on ... |
-| {doc}`pythonUserFunctionArgumentsTest.py <pythonUserFunctionArgumentsTest>` | The vector arguments of Python user functions (#3008): q and q_t of the forceUserFunction and the ... |
-| {doc}`raytracerBackFaceTest.py <raytracerBackFaceTest>` | The back faces in the raytracer (#3275): visualizationSettings.raytracer.advanced.backFaceColor with an alpha > 0 draws ... |
-| {doc}`raytracerDuringSolveTest.py <raytracerDuringSolveTest>` | The raytracer during a solve (#3438): a chain of rigid bodies on revolute joints, solved on 4 threads |
-| {doc}`raytracerGlossyReflectionTest.py <raytracerGlossyReflectionTest>` | Blurred reflections in the raytracer (#3473): a reflective floor of the material chrome with a brick and a sphere above ... |
-| {doc}`raytracerNOGLFWtest.py <raytracerNOGLFWtest>` | Create scissor-like chain of bodies and prismatic joints to test functionality |
 | {doc}`reduceURDFrobotDataTest.py <reduceURDFrobotDataTest>` | urdfImport.ReduceURDFrobotData (#3372) on a dict as GetURDFrobotData returns it, an arm with a wrist and two prismatic ... |
-| {doc}`reevingSystemSpringsTest.py <reevingSystemSpringsTest>` | A simple 3D reeving system |
-| {doc}`reevingSystemTangentTest.py <reevingSystemTangentTest>` | The common tangent of two sheaves with non-parallel axes in ObjectConnectorReevingSystemSprings: a rope between two ... |
-| {doc}`relativeRotationTranslationMechanism.py <relativeRotationTranslationMechanism>` | Test models for mainSystemExtensions |
-| {doc}`rendererControlsTest.py <rendererControlsTest>` | The buttons and sliders of the render window (#3400), without a window: SC.renderer.AddButton and AddSlider return ... |
-| {doc}`rendererDictionaryTest.py <rendererDictionaryTest>` | SC.renderer.GetDictionary and SetDictionary (#2075): the materials, the static graphics of the scopes and the render ... |
-| {doc}`rendererItemChangesTest.py <rendererItemChangesTest>` | mbs.Reset(), adding, deleting and modifying items and setting visualization parameters while the renderer runs (#3239): ... |
-| {doc}`rendererMaterialsTest.py <rendererMaterialsTest>` | The materials of the raytracer in both of their places (#3490): the ten predefined materials are ... |
-| {doc}`restartFileTest.py <restartFileTest>` | A simulation continued from its restart file computes what the uninterrupted one computes (#2850) |
-| {doc}`resultsMonitorTest.py <resultsMonitorTest>` | Test for exudyn.misc.resultsMonitor: reading the four results file types, the incremental reading of a file that is ... |
-| {doc}`revoluteJointPrismaticJointTest.py <revoluteJointPrismaticJointTest>` | A chain of 3D rigid bodies connected with revolute and prismatic joints |
-| {doc}`rightAngleFrame.py <rightAngleFrame>` | Lateral buckling of the right-angle frame (Argyris et al |
-| {doc}`rigidBody2DcenterOfMassTest.py <rigidBody2DcenterOfMassTest>` | mbs.CreateRigidBody(create2D=True) with a center of mass away from the reference point (#3816): a pendulum of a brick ... |
-| {doc}`rigidBody2Dtest.py <rigidBody2Dtest>` | Test for RigidBody2D, using nonzero center of mass |
-| {doc}`rigidBodyAsUserFunctionTest.py <rigidBodyAsUserFunctionTest>` | 3D rigid body implemented by user function and compared to C++ implementation |
-| {doc}`rigidBodyCOMtest.py <rigidBodyCOMtest>` | Test rigid body formulation for different center of mass (COM) |
-| {doc}`rigidBodySpringDamperIntrinsic.py <rigidBodySpringDamperIntrinsic>` | Test rigid body formulation for different center of mass (COM) |
-| {doc}`RigidPendulumTest.py <RigidPendulumTest>` | A RigidBody2D hanging in a RevoluteJoint2D and swinging under gravity, integrated over 0.5 s: the vertical position ... |
 | {doc}`robotCartesianPathsTest.py <robotCartesianPathsTest>` | The Cartesian paths of exudyn.robotics.motion (#3272) on the Staubli TX2-90L of exudyn.robotics.models: ... |
 | {doc}`robotCollisionModelTest.py <robotCollisionModelTest>` | Robot.GetCollisionModel and exudyn.cUtilities.CollisionModel (#3380): a planar arm of two links with capsules against a ... |
 | {doc}`robotCollisionShapesTest.py <robotCollisionShapesTest>` | The collision shapes of a robot (#3382): an L-shaped mesh in two capsules by FitCapsulesToMesh, which are closer to it ... |
@@ -395,88 +391,19 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`robotPathPlanningTest.py <robotPathPlanningTest>` | Path planning of a serial robot (#3383): the UR5 of robotics.models goes around a wall between its start and its goal ... |
 | {doc}`robotTrajectoryProfilesTest.py <robotTrajectoryProfilesTest>` | The trajectory profiles of exudyn.robotics.motion (#3262) on the Staubli TX2-90L of exudyn.robotics.models: ... |
 | {doc}`robotUserKinematicTreeTest.py <robotUserKinematicTreeTest>` | Robot.CreateKinematicTree with a UserItemCreator (#3519): the robot as user kinematic tree against ObjectKinematicTree |
-| {doc}`rollerChainDriveTest.py <rollerChainDriveTest>` | The roller chains of exudyn.machines: RollerChain, RollerChainSprocket and RollerChainDrive with the ... |
-| {doc}`rollerChainPolygonEffectTest.py <rollerChainPolygonEffectTest>` | The polygon effect of a roller chain: a sprocket of chain 08B with 12 teeth turns at a constant speed omega and pays ... |
-| {doc}`rollingCoinPenaltyTest.py <rollingCoinPenaltyTest>` | Rolling coin example |
-| {doc}`rollingCoinTest.py <rollingCoinTest>` | Rolling coin example |
-| {doc}`rollingContactComparisonTest.py <rollingContactComparisonTest>` | The penalty rolling contacts with an inclined axis against a reference of another formulation, each pair with the same ... |
-| {doc}`rollingDiscRollingFrictionTest.py <rollingDiscRollingFrictionTest>` | The viscous rolling friction of ObjectConnectorRollingDiscPenalty for any orientation of the disc axis (#926): a coin, ... |
-| {doc}`rollingDiscTangentialForces.py <rollingDiscTangentialForces>` | Test for tangential forces of rolling disc |
-| {doc}`rotatingTableTest.py <rotatingTableTest>` | RollindDisc test model with moving ground |
-| {doc}`rotationMarkerDeprecationTest.py <rotationMarkerDeprecationTest>` | The rotation of a joint or connector frame is given to its markers, as localHT (#2745): a body on a GenericJoint and a ... |
-| {doc}`rotordynamicsTest.py <rotordynamicsTest>` | The rotordynamics of exudyn.analysis on a Jeffcott (Laval) rotor: a rigid disk (NodeRigidBodyRxyz) on an elastic shaft, ... |
-| {doc}`rotorUnbalanceTest.py <rotorUnbalanceTest>` | The unbalance response of a Jeffcott (Laval) rotor by harmonic balance, exudyn.analysis.ComputeUnbalanceResponse: the ... |
-| {doc}`scissorPrismaticRevolute2D.py <scissorPrismaticRevolute2D>` | Create scissor-like chain of bodies and prismatic joints to test functionality |
-| {doc}`scopeTest.py <scopeTest>` | The scopes of the render window (#3237): visualizationSettings.view0.window.showScopes and scope0, scope1, scope2 with ... |
-| {doc}`screwGraphicsTest.py <screwGraphicsTest>` | The screw graphics (#3425): machines.MetricThread, the ISO metric coarse threads M2 to M60 with the sizes of the ... |
-| {doc}`sensorBodyForceFFRFTest.py <sensorBodyForceFFRFTest>` | The forces on an FFRF body and on a superelement by SensorBody: Force and Torque of the reference frame, and ... |
-| {doc}`sensorBodyForceMassPointTest.py <sensorBodyForceMassPointTest>` | The force on a mass point by SensorBody with the output Force: the items acting on its coordinates, selected by ... |
-| {doc}`sensorBodyForceRigidBodyTest.py <sensorBodyForceRigidBodyTest>` | The force and the torque on a rigid body by SensorBody with the outputs Force, Torque, ForceLocal and TorqueLocal: the ... |
-| {doc}`sensorRotationVectorTest.py <sensorRotationVectorTest>` | The rotation of bodies and joints over several turns, measured by sensors with the output RotationVector: (a) a disc on ... |
-| {doc}`sensorUserFunctionItemsTest.py <sensorUserFunctionItemsTest>` | SensorUserFunction with itemNumbers (#2977): the user function gets the item numbers instead of sensor numbers and ... |
-| {doc}`sensorUserFunctionTest.py <sensorUserFunctionTest>` | Test sensor with user function |
 | {doc}`serialRobotMultiTurnTest.py <serialRobotMultiTurnTest>` | Two UR5 robots in redundant coordinates whose first axis turns twice and whose last axis three times, a shorter run of ... |
 | {doc}`serialRobotTest.py <serialRobotTest>` | Test Example of a serial robot with redundant coordinates, controlled by Robot.SetControl with static compensation |
-| {doc}`settingsNameErrorTest.py <settingsNameErrorTest>` | A setting name that a settings structure does not have raises an AttributeError that names the structure and the ... |
-| {doc}`shellMeshSlopesScalingTest.py <shellMeshSlopesScalingTest>` | The slope scaling of ShellMesh (#2226): the slopes of a node are unit vectors, scaled in each element by ... |
-| {doc}`simulationSettingsDeprecationTest.py <simulationSettingsDeprecationTest>` | A renamed simulation setting keeps working under its old name, with a DeprecationWarning that names the new one ... |
-| {doc}`simulationSettingsRenamesTest.py <simulationSettingsRenamesTest>` | The simulation settings renamed and restructured in Exudyn 1.13 (#2813): every old name still works, with a ... |
-| {doc}`SliderCrank2DTest.py <SliderCrank2DTest>` | A planar slider-crank of two rigid bodies and a sliding mass, integrated over 1 s \*\*as an index 3 and as an index 2 ... |
-| {doc}`sliderCrank3Dbenchmark.py <sliderCrank3Dbenchmark>` | The spatial rigid slider-crank mechanism of the IFToMM multibody benchmark problems: a crank turning about the x-axis, ... |
-| {doc}`sliderCrank3Dtest.py <sliderCrank3Dtest>` | Slidercrank 3D  (iftomm benchmark problem) Ref.: https://www.iftomm-multibody.org/benchmark/problem/ |
-| {doc}`sliderCrankFloatingTest.py <sliderCrankFloatingTest>` | Slider crank model with verification in MATLAB for machine dynamics course optionally, the slider crank is mounted on a ... |
-| {doc}`slidingJoint2DReactionTest.py <slidingJoint2DReactionTest>` | The reaction forces of ObjectJointSliding2D (#3603), with the classical and the new formulation: (1) a mass point ... |
-| {doc}`SlidingJoint2DTest.py <SlidingJoint2DTest>` | A rigid body sliding along a chain of ANCFCable2D elements with an ObjectJointSliding2D, which moves the contact ... |
-| {doc}`slidingJointReactionTest.py <slidingJointReactionTest>` | The reaction forces of a sliding joint on a moving cable, ObjectJointCurve on the curve of the elements ... |
-| {doc}`smoothMeshSurfaceTest.py <smoothMeshSurfaceTest>` | MarkerSuperElementSurface with patchType = 1: smooth triangles over the faces of a mesh, the Gregory triangles of their ... |
-| {doc}`smoothTriangleMeshTest.py <smoothTriangleMeshTest>` | The smooth surface over a triangle mesh, surfaces.SmoothTriangleMesh: one Gregory triangle per triangle, through the ... |
-| {doc}`solidElementHex20Test.py <solidElementHex20Test>` | ObjectSolidElement with the serendipity hexahedron HEX20 (Abaqus C3D20): the shape functions at the nodes, the patch ... |
-| {doc}`solidElementHex8Test.py <solidElementHex8Test>` | ObjectSolidElement with the trilinear hexahedron HEX8 (Abaqus C3D8): the patch test on a cube of 2 x 2 x 2 distorted ... |
-| {doc}`solidElementOutputsTest.py <solidElementOutputsTest>` | The outputs of ObjectSolidElement for each element type and each of its integration rules, on an affine element in a ... |
-| {doc}`solidElementPyramidTest.py <solidElementPyramidTest>` | ObjectSolidElement with the pyramid PYRAMID5 (Abaqus C3D5), the hexahedron collapsed into the apex: the shape functions ... |
-| {doc}`solidElementReducedIntegrationTest.py <solidElementReducedIntegrationTest>` | The integration rules of ObjectSolidElement: the default rule of each type (HEX20 the reduced rule 2 x 2 x 2 as C3D20R, ... |
-| {doc}`solidElementWedgeTest.py <solidElementWedgeTest>` | ObjectSolidElement with the wedges WEDGE6 and WEDGE15 (Abaqus C3D6, C3D15): the shape functions at the nodes, the patch ... |
-| {doc}`solidFEMInterfaceWeightsTest.py <solidFEMInterfaceWeightsTest>` | The node weights of an interface, FEMmodel.GetNodeWeightsFromSurfaceAreas: on the face of a Tet10 mesh every node ... |
-| {doc}`solidFEMLinearStiffnessTest.py <solidFEMLinearStiffnessTest>` | ObjectSolidFEM with linearKinematics and a material without history: the stiffness and damping matrices of the elements ... |
-| {doc}`solidFEMMassStiffnessTest.py <solidFEMMassStiffnessTest>` | FEMmodel.ComputeMassAndStiffnessMatrices: the mass and stiffness matrices of a tetrahedral mesh from the elements of ... |
-| {doc}`solidFEMPlasticityTest.py <solidFEMPlasticityTest>` | J2 plasticity of ObjectSolidFEM (#3550): MaterialSolidBasic with LawPlasticityJ2, the history of each element in its ... |
-| {doc}`solidFEMPressureTest.py <solidFEMPressureTest>` | The surface pressure on ObjectSolidFEM by LoadSurfacePressure on a MarkerSuperElementSurface, the faces from ... |
-| {doc}`solidFEMTest.py <solidFEMTest>` | ObjectSolidFEM (#3531), the mesh of solid tetrahedra, on the Abaqus block meshes C3D4 and C3D10 (4 x 1 x 1, steel): the ... |
-| {doc}`solidHeatEquationTest.py <solidHeatEquationTest>` | The heat equation of ObjectSolidFEM (#3916): the temperatures of the mesh nodes are the ODE1 coordinates of a ... |
-| {doc}`solidInitialStressTest.py <solidInitialStressTest>` | The initial stress of the solid tetrahedra (#3597): initialStress of ObjectSolidFEM, one row of 6 values (Voigt) per ... |
-| {doc}`solidMeanDilatationTest.py <solidMeanDilatationTest>` | meanDilatation of ObjectSolidTetrahedron and ObjectSolidFEM (#3544): the volumetric energy of a Mooney-Rivlin material ... |
-| {doc}`solidPiezoPatchTest.py <solidPiezoPatchTest>` | A piezoelectric patch actuator as user material law MaterialSolidUser: a steel cantilever of TET10 (ObjectSolidFEM) ... |
-| {doc}`solidPlasticityJ2Test.py <solidPlasticityJ2Test>` | J2 plasticity of ObjectSolidTetrahedron (#3545): MaterialSolidBasic with LawPlasticityJ2 (yield stress, linear ... |
-| {doc}`solidPlasticStrainNodesTest.py <solidPlasticStrainNodesTest>` | The plastic strain of the solid tetrahedra at the nodes (#3596) |
-| {doc}`solidPressureTest.py <solidPressureTest>` | A surface pressure on the nodes of single ObjectSolidTetrahedron by LoadSurfacePressure on a MarkerNodesSurface, whose ... |
-| {doc}`solidQuadPressureTest.py <solidQuadPressureTest>` | LoadSurfacePressure on the quadrilateral faces of 4 and 8 nodes of the hexahedra, wedges and pyramids, through ... |
-| {doc}`solidTetrahedronTest.py <solidTetrahedronTest>` | ObjectSolidTetrahedron (#3453), TET4 and TET10 on a unit cube of six tetrahedra, with material items: the patch test - ... |
-| {doc}`solidThermalExpansionTest.py <solidThermalExpansionTest>` | Thermal expansion of the solid tetrahedra (#3533) with LawThermalExpansion of the material (#3522): the group in the ... |
-| {doc}`solidViscoelasticMaxwellTest.py <solidViscoelasticMaxwellTest>` | Generalized Maxwell viscoelasticity of the solid elements (#3551): LawViscoelasticMaxwell with two branches, the ... |
-| {doc}`solutionFileWithoutCoordinatesTest.py <solutionFileWithoutCoordinatesTest>` | A model without coordinates - a ground object moved by a PreStepUserFunction - writes a solution file with the time ... |
-| {doc}`solutionStorageTest.py <solutionStorageTest>` | The solution kept in memory (simulationSettings.solution.storeInternal) and mbs.GetSolutionData: (a) a pendulum of a ... |
-| {doc}`solverExplicitODE1ODE2test.py <solverExplicitODE1ODE2test>` | test model for ODE1 and ODE2 coordinates test explicit integrators |
-| {doc}`solverFailureMessageTest.py <solverFailureMessageTest>` | The exception of a failed SolveDynamic or SolveStatic carries the whole message (#1977): a solver that stops without an ... |
-| {doc}`solverOutputWithinStepTest.py <solverOutputWithinStepTest>` | The output of the C++ solvers at the multiples of the write periods, interpolated within the step (#3286): a mass on a ... |
-| {doc}`sparseFactorizationTest.py <sparseFactorizationTest>` | exudyn.solver.SparseFactorization, the factorization of a sparse matrix by Intel MKL PARDISO for many right-hand sides, ... |
-| {doc}`sparseMatrixSpringDamperTest.py <sparseMatrixSpringDamperTest>` | Spring damper model for test of sparse matrix and sparse solver |
-| {doc}`sparseSystemMatricesTest.py <sparseSystemMatricesTest>` | System matrices as scipy sparse matrices, for systems too large for dense ones (#1529): the solver's ... |
-| {doc}`sphereCylinderContactTest.py <sphereCylinderContactTest>` | ObjectContactSphereCylinder (#3320): the output Distance of a deactivated contact against exudyn.cUtilities.Distance ... |
-| {doc}`sphereTrianglePlaneTest.py <sphereTrianglePlaneTest>` | The option infinitePlane of ObjectContactSphereTriangle (#3323): the Distance of a deactivated contact beside the ... |
-| {doc}`sphereTriangleTest2.py <sphereTriangleTest2>` | Test for SphereTrigContact, combining sphere-sphere and sphere-triangle contact |
-| {doc}`sphericalJointTest.py <sphericalJointTest>` | Simulate Chain with 3D rigid bodies and SphericalJoint |
-| {doc}`SpringDamperMesh.py <SpringDamperMesh>` | A rectangular mesh of mass points connected by spring-dampers, hanging from its top row |
-| {doc}`springDamperUserForceOutputTest.py <springDamperUserForceOutputTest>` | The force outputs of the spring-dampers with a user function, and the messages of the sensors: (a) ... |
-| {doc}`springDamperUserFunctionTest.py <springDamperUserFunctionTest>` | Test with user-defined load function and user-defined spring-damper function (Duffing oscillator) |
-| {doc}`springDamperVelocityOffsetTest.py <springDamperVelocityOffsetTest>` | The velocityOffset of CoordinateSpringDamper, CartesianSpringDamper and RigidBodySpringDamper (#829, #1631): a damper ... |
-| {doc}`standardMaterialsTest.py <standardMaterialsTest>` | The standard materials of exudyn.materials: StandardMaterial for every MaterialName gives a MaterialSolidBasic with the ... |
-| {doc}`staticSolverODE1Test.py <staticSolverODE1Test>` | SolveStatic with ODE1 coordinates, next to a spring-mass system of ODE2 coordinates: with ... |
-| {doc}`stiffFlyballGovernor.py <stiffFlyballGovernor>` | Stiff flyball governor (iftomm benchmark problem) Ref.: ... |
-| {doc}`stlFileImportTest.py <stlFileImportTest>` | graphics.FromSTLfile without numpy-stl (#3264): a brick written as a binary and as a text STL file, read with scale, ... |
-| {doc}`superElementRigidJointTest.py <superElementRigidJointTest>` | Test for ObjectFFRFreducedOrder with python user function for reduced order equations of motion |
-| {doc}`surfaceNeighboursTest.py <surfaceNeighboursTest>` | The neighbours of the patches of the surface markers, across which the contacts continue their closest point: (1) a ... |
-| {doc}`surfacesTest.py <surfacesTest>` | Surfaces in 3D for the surface markers, exudyn.cUtilities.Surface and the constructors of exudyn.surfaces: the plane, ... |
-| {doc}`SwitchingConstraintsTest.py <SwitchingConstraintsTest>` | A revolute joint and two coordinate constraints that are \*\*switched on and off during the integration\*\* through ... |
+| {doc}`trajectoryBlendingCartesianTest.py <trajectoryBlendingCartesianTest>` | The blend times chosen by Trajectory, the check of the blended velocities and the blending in Cartesian space (#3283): ... |
+| {doc}`trajectoryBlendingTest.py <trajectoryBlendingTest>` | The blending of the profiles of exudyn.robotics.motion.Trajectory (#3274): Trajectory.Add(profile, blendTimeWithNext) ... |
+| {doc}`urdfCompleteInertiasTest.py <urdfCompleteInertiasTest>` | urdfImport.CompleteInertiasFromMeshes (#3357) on links of the form of GetURDFrobotData, with the mesh of a brick, whose ... |
+| {doc}`urdfRobotHDF5Test.py <urdfRobotHDF5Test>` | A robot read from a URDF file, loaded from the HDF5 file it was stored in, without the Robotics Toolbox (#3285): ... |
+
+## Symbolic
+
+The test models of [symbolic](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic): exudyn.symbolic and the symbolic user items.
+
+| file | what it shows |
+|---|---|
 | {doc}`symbolicDeepRecordingTest.py <symbolicDeepRecordingTest>` | Deep recordings of exudyn.symbolic (#3090): a chain x = sin(x\*z + c)\*z of 50000 steps, 200000 operations deep, is ... |
 | {doc}`symbolicEulerParametersTest.py <symbolicEulerParametersTest>` | Rigid bodies on Euler parameters in the symbolic system (#3238): UserItemCreator.CreateRigidBody on a NodeRigidBodyEP, ... |
 | {doc}`symbolicExplicitConstraintTest.py <symbolicExplicitConstraintTest>` | exudyn.symbolics.solvers.SolveExplicit with coordinates fixed by algebraic equations (#3238), eliminated as Exudyn's ... |
@@ -534,20 +461,33 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`symbolicVariableScopeTest.py <symbolicVariableScopeTest>` | The scopes of the named symbolic variables (#3208): esym.Real(name, value, scope=mbs) gives the variable of that name ... |
 | {doc}`symbolicVectorDiffTest.py <symbolicVectorDiffTest>` | Diff of exudyn.symbolic vectors and matrices (#3115): every vector and matrix operation, and the scalars of vectors ... |
 | {doc}`symbolicVectorUserFunctionTest.py <symbolicVectorUserFunctionTest>` | A symbolic user function with vectors of more than 7 items (#2998): ObjectGenericODE2 with 10 coordinates, a chain of ... |
-| {doc}`systemContainerComputeOnlyTest.py <systemContainerComputeOnlyTest>` | A SystemContainer only to compute (#2259): SystemContainer(attachToRenderer=False) is not attached to the renderer, so ... |
-| {doc}`systemContainerLifetimeTest.py <systemContainerLifetimeTest>` | A MainSystem keeps its SystemContainer alive, whether it came from SC.AddSystem() or from SC.GetSystem(i) (#2851): a ... |
-| {doc}`systemUtilitiesTest.py <systemUtilitiesTest>` | The quantities of a whole system, exudyn.systemUtilities (#2997), on a pendulum of a rigid body on a revolute joint ... |
-| {doc}`taskmanagerTest.py <taskmanagerTest>` | Systematic tests with several types of models, object types, and constraints |
-| {doc}`textureGraphicsTest.py <textureGraphicsTest>` | Textures in the raytracer and in exudyn.graphics (#3031, #3034, #3035, #3036): the raytracer samples a texture with ... |
-| {doc}`textureTest.py <textureTest>` | Textures (#2154, #2155, #3029, #3030): SC.renderer.AddTexture with images of uint8 and of floats, grey, RGB and RGBA, ... |
-| {doc}`threadPlacementTest.py <threadPlacementTest>` | The placement and the waiting of the threads of a multithreaded simulation (#3494): ... |
-| {doc}`tieSurfacesQuadTest.py <tieSurfacesQuadTest>` | FEMmodel.TieSurfaces with quadrilateral master faces: a bar of 4 x 1 x 1, its half x = 0..2 meshed with hexahedra, ... |
-| {doc}`tieSurfacesTest.py <tieSurfacesTest>` | FEMmodel.TieSurfaces: two blocks of CreateBlockMesh (Tet4, Tet10 in (1)), merged without joining their nodes and tied ... |
-| {doc}`trajectoryBlendingCartesianTest.py <trajectoryBlendingCartesianTest>` | The blend times chosen by Trajectory, the check of the blended velocities and the blending in Cartesian space (#3283): ... |
-| {doc}`trajectoryBlendingTest.py <trajectoryBlendingTest>` | The blending of the profiles of exudyn.robotics.motion.Trajectory (#3274): Trajectory.Add(profile, blendTimeWithNext) ... |
-| {doc}`typeInformationTest.py <typeInformationTest>` | Test of exudyn.types: the generated type information agrees with the C++ module (enum values, item parameters), and the ... |
-| {doc}`urdfCompleteInertiasTest.py <urdfCompleteInertiasTest>` | urdfImport.CompleteInertiasFromMeshes (#3357) on links of the form of GetURDFrobotData, with the mesh of a brick, whose ... |
-| {doc}`urdfRobotHDF5Test.py <urdfRobotHDF5Test>` | A robot read from a URDF file, loaded from the HDF5 file it was stored in, without the Robotics Toolbox (#3285): ... |
+| {doc}`userKinematicTreeFloatingBaseTest.py <userKinematicTreeFloatingBaseTest>` | UserItemCreator.CreateKinematicTree with a floating base (#3511): the user tree on the joint coordinates and a ... |
+| {doc}`userKinematicTreeJointsTest.py <userKinematicTreeJointsTest>` | The joints of UserItemCreator on the markers of the user kinematic tree (#3517): a tree of four links, with a fixed and ... |
+| {doc}`userKinematicTreeMarkerTest.py <userKinematicTreeMarkerTest>` | Markers on the links of the user kinematic tree, UserItemCreator.AddKinematicTreeMarker (#3513), against ... |
+| {doc}`userKinematicTreeParametersTest.py <userKinematicTreeParametersTest>` | UserItemCreator.SetKinematicTreeParameter (#3518): the joint offsets, joint forces, gravity and link forces of the user ... |
+| {doc}`userKinematicTreeSymbolicSystemTest.py <userKinematicTreeSymbolicSystemTest>` | The kinematic tree of UserItemCreator in SymbolicSystem (#3515): a tree of four links with two branches, with a fixed ... |
+| {doc}`userKinematicTreeTest.py <userKinematicTreeTest>` | UserItemCreator.CreateKinematicTree (#3508): a kinematic tree with a fixed base as user body, against the built-in ... |
+
+## User functions and user items
+
+The test models of [userFunctions](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions): the Python user functions, the generic ODE and DAE items and the user items.
+
+| file | what it shows |
+|---|---|
+| {doc}`genericDAEDataTest.py <genericDAEDataTest>` | The data coordinates and the postNewtonStepUserFunction of ObjectGenericDAE (#3195): a mass on a spring with a discrete ... |
+| {doc}`genericDAESymbolicTest.py <genericDAESymbolicTest>` | ObjectGenericDAE with recorded user functions (#3189): a nonlinear oscillator of two ODE2 coordinates with a cubic ... |
+| {doc}`genericDAETest.py <genericDAETest>` | ObjectGenericDAE, ODE2, ODE1 and algebraic equations on the coordinates of its nodes (#3143): its ODE2 part against ... |
+| {doc}`genericDAEUserFunctionsTest.py <genericDAEUserFunctionsTest>` | The massMatrixUserFunction, constraintUserFunction and jacobianUserFunction of ObjectGenericDAE (#3191): a pendulum in ... |
+| {doc}`genericODE1duplicateNodeTest.py <genericODE1duplicateNodeTest>` | The numerical Jacobian of ODE1 coordinates that an object addresses twice (#1424): an ObjectGenericODE1 on the same ... |
+| {doc}`genericODE1JacobianTest.py <genericODE1JacobianTest>` | The analytic Jacobian of ObjectGenericODE1 (#3143): without rhsUserFunction, the Jacobian of the right-hand side A y + ... |
+| {doc}`genericODE2matrixFormatsTest.py <genericODE2matrixFormatsTest>` | ObjectGenericODE2 with its mass, stiffness and damping matrices given dense and sparse, with the dense and the sparse ... |
+| {doc}`genericODE2test.py <genericODE2test>` | Test model for GenericODE2 |
+| {doc}`mainSystemUserFunctionsTest.py <mainSystemUserFunctionsTest>` | Test of 2 mass-spring-dampers with system-level user functions |
+| {doc}`objectGenericODE2Test.py <objectGenericODE2Test>` | Test for ObjectGenericODE2 with python user function for linear and rotor dynamics This test represents a FEM model of ... |
+| {doc}`postNewtonStepContactTest.py <postNewtonStepContactTest>` | Test with postNewtonUserFunction and recommendedStepSize modeling a simplistic 1-mass- penalty contact problem |
+| {doc}`preStageUserFunctionTest.py <preStageUserFunctionTest>` | mbs.SetPreStageUserFunction (#3535): a value set at the time of each stage keeps the order of the multi-stage solvers |
+| {doc}`pythonUserFunctionArgumentsTest.py <pythonUserFunctionArgumentsTest>` | The vector arguments of Python user functions (#3008): q and q_t of the forceUserFunction and the ... |
+| {doc}`rigidBodyAsUserFunctionTest.py <rigidBodyAsUserFunctionTest>` | 3D rigid body implemented by user function and compared to C++ implementation |
 | {doc}`userANCFBeam3DTest.py <userANCFBeam3DTest>` | A fully parametrized 3D ANCF beam element (#2974) on user nodes: NodeUser with the position and its three gradients (12 ... |
 | {doc}`userANCFCable2DTest.py <userANCFCable2DTest>` | A user finite element (#2987): the 2D ANCF cable element as ObjectUserBody on two NodePoint2DSlope1 nodes, minimal - ... |
 | {doc}`userConnectorContactTest.py <userConnectorContactTest>` | The contact of ObjectContactSphereSphere written as ObjectConnectorUser with a NodeGenericData and a ... |
@@ -555,12 +495,6 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`userFunctionTimerTest.py <userFunctionTimerTest>` | The solver timer userFunctions (#2007): with simulationSettings.show.computationTime, the solver measures the time ... |
 | {doc}`userGraphicsDataTest.py <userGraphicsDataTest>` | The graphics data of a user body (#3064): VObjectUserBody(graphicsData=...) is given in local coordinates, and every ... |
 | {doc}`userJointTest.py <userJointTest>` | ObjectJointUser (#2976), a joint whose constraint equations are a Python user function of the frames of its two rigid ... |
-| {doc}`userKinematicTreeFloatingBaseTest.py <userKinematicTreeFloatingBaseTest>` | UserItemCreator.CreateKinematicTree with a floating base (#3511): the user tree on the joint coordinates and a ... |
-| {doc}`userKinematicTreeJointsTest.py <userKinematicTreeJointsTest>` | The joints of UserItemCreator on the markers of the user kinematic tree (#3517): a tree of four links, with a fixed and ... |
-| {doc}`userKinematicTreeMarkerTest.py <userKinematicTreeMarkerTest>` | Markers on the links of the user kinematic tree, UserItemCreator.AddKinematicTreeMarker (#3513), against ... |
-| {doc}`userKinematicTreeParametersTest.py <userKinematicTreeParametersTest>` | UserItemCreator.SetKinematicTreeParameter (#3518): the joint offsets, joint forces, gravity and link forces of the user ... |
-| {doc}`userKinematicTreeSymbolicSystemTest.py <userKinematicTreeSymbolicSystemTest>` | The kinematic tree of UserItemCreator in SymbolicSystem (#3515): a tree of four links with two branches, with a fixed ... |
-| {doc}`userKinematicTreeTest.py <userKinematicTreeTest>` | UserItemCreator.CreateKinematicTree (#3508): a kinematic tree with a fixed base as user body, against the built-in ... |
 | {doc}`userMarkerTest.py <userMarkerTest>` | MarkerBodyUser (#3065, #3103), a marker on several bodies whose position and rotation are Python user functions of the ... |
 | {doc}`userMassIntegralTest.py <userMassIntegralTest>` | The mass integral of a user body (#3063): with a massIntegralUserFunction, which returns the mass integral of the ... |
 | {doc}`userNodeMarkerTest.py <userNodeMarkerTest>` | MarkerNodeUser (#3236), a coordinate marker on several nodes whose value and Jacobian are Python user functions of the ... |
@@ -570,8 +504,177 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`userRigidBodyTest.py <userRigidBodyTest>` | ObjectUserBody as a rigid body (#2986): a body on a NodeRigidBodyRxyz whose mass matrix, quadratic velocity terms, ... |
 | {doc}`userTetrahedronTest.py <userTetrahedronTest>` | A user finite element (#2988): the linear tetrahedron as ObjectUserBody on four NodePoint nodes, with the Saint ... |
 | {doc}`userTypesTest.py <userTypesTest>` | The user types (#2989): UserType0-3 of OutputVariableType, NodeType and MarkerType get names with ... |
-| {doc}`vectorListsTest.py <vectorListsTest>` | The list types Vector2DList, Vector3DList, Vector6DList, Matrix3DList and Matrix6DList as Python sequences (#3512): a ... |
+
+## Solvers
+
+The test models of [solvers](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers): the time integrators, the static and kinematic solvers, the linear solvers and the parallel computation.
+
+| file | what it shows |
+|---|---|
+| {doc}`actuatorLoadsCraneTest.py <actuatorLoadsCraneTest>` | Inverse dynamics with an actuator away from the prescribed motion: a luffing boom crane in the vertical plane, the boom ... |
+| {doc}`automaticStepLieGroupTest.py <automaticStepLieGroupTest>` | The automatic step size of LobattoIIIA4 on the spatial slider-crank of modelLibrary.py with Lie group nodes (#3313): ... |
+| {doc}`compareFullModifiedNewton.py <compareFullModifiedNewton>` | pendulum example: check difference of full and modified newton |
+| {doc}`constraintDriftTest.py <constraintDriftTest>` | The drift of the constraints (#565): a pendulum of length 1, a mass point on a distance constraint, and a free rigid ... |
+| {doc}`constraintScalingStiffTest.py <constraintScalingStiffTest>` | The scaling of the constraint equations by the stiffness of the coordinates, linearSolver.scaleConstraints: a steel ... |
+| {doc}`convergenceWarningsTest.py <convergenceWarningsTest>` | the warnings of the solvers at their start about combinations that run but likely converge badly ... |
+| {doc}`ctrlCStopTest.py <ctrlCStopTest>` | CTRL-C during a simulation (#3628) |
+| {doc}`emptySystemTest.py <emptySystemTest>` | A system without coordinates - only a ground, a sensor and a user function - is solved by every solver (#2790): the ... |
+| {doc}`explicitEliminatedCoordinatesTest.py <explicitEliminatedCoordinatesTest>` | The explicit solvers eliminate the coordinates fixed by CoordinateConstraint to the ground also from the mass matrix: a ... |
+| {doc}`explicitEulerParametersTest.py <explicitEulerParametersTest>` | The explicit solvers with rigid bodies on Euler parameters, NodeRigidBodyEP (#3507): the constraint of the Euler ... |
+| {doc}`explicitLieGroupIntegratorPythonTest.py <explicitLieGroupIntegratorPythonTest>` | Lie group integration with RK1 and RK4 for multibody system using rotation vector formulation |
+| {doc}`explicitLieGroupIntegratorTest.py <explicitLieGroupIntegratorTest>` | Lie group integration for multibody system using rotation vector formulation |
+| {doc}`explicitLieGroupMBSTest.py <explicitLieGroupMBSTest>` | Lie group integration with RK1 and RK4 for multibody system using rotation vector formulation |
+| {doc}`explicitRollingDiscTest.py <explicitRollingDiscTest>` | ObjectConnectorRollingDiscPenalty with the explicit solvers: a coin (NodeRigidBodyEP) rolls on the ground, (a) started ... |
+| {doc}`explicitSolversPostNewton2Test.py <explicitSolversPostNewton2Test>` | Items with a PostNewton step under the explicit solvers, continuing explicitSolversPostNewtonTest.py: after each ... |
+| {doc}`explicitSolversPostNewtonTest.py <explicitSolversPostNewtonTest>` | Objects whose state is updated in the PostNewton step, solved with every explicit integrator against the implicit ... |
+| {doc}`explicitStepSizeControlTest.py <explicitStepSizeControlTest>` | The automatic step size of ODE23 and DOPRI5 (#3245): the error of each coordinate is scaled by absoluteTolerance + ... |
+| {doc}`flyballGovernorLieGroupTest.py <flyballGovernorLieGroupTest>` | The Lie group integrator of the explicit solvers on the stiff flyball governor (IFToMM benchmark problem, ... |
+| {doc}`generalizedAlphaODE1OrderTest.py <generalizedAlphaODE1OrderTest>` | The order of the generalized-alpha solver for an ODE1 coordinate coupled to ODE2 coordinates (#3258): the genericDAE ... |
+| {doc}`implicitRungeKuttaErrorEstimateTest.py <implicitRungeKuttaErrorEstimateTest>` | timeIntegration.errorEstimate of the implicit Runge-Kutta solvers (#3287): the automatic step size of LobattoIIIA4 and ... |
+| {doc}`implicitRungeKuttaLieGroupTest.py <implicitRungeKuttaLieGroupTest>` | Lie group nodes in the implicit Runge-Kutta solvers (#3288): the spatial slider crank of modelLibrary.py with ... |
+| {doc}`implicitRungeKuttaSmallStepTest.py <implicitRungeKuttaSmallStepTest>` | The implicit Runge-Kutta solvers LobattoIIIA4 and Radau3 with small constant steps and tight Newton tolerances (#3307): ... |
+| {doc}`implicitRungeKuttaSolversTest.py <implicitRungeKuttaSolversTest>` | The implicit Runge-Kutta solvers of the C++ core (#3261): DynamicSolverType.TrapezoidalGGL, LobattoIIIA4, ... |
+| {doc}`initialAccelerationsTest.py <initialAccelerationsTest>` | The initial accelerations of the generalized-alpha method, timeIntegration.generalizedAlpha |
+| {doc}`initialConstraintsCheckTest.py <initialConstraintsCheckTest>` | The check of the initial conditions against the constraints (#2234): a mass point on a distance constraint, a pendulum ... |
+| {doc}`kinematicSolverCompliantTest.py <kinematicSolverCompliantTest>` | mbs.SolveKinematic with a flexible component: a coordinate x1 driven by x1 = sin(2t), a mass at x2 held by a spring to ... |
+| {doc}`kinematicSolverMassPointTest.py <kinematicSolverMassPointTest>` | mbs.SolveKinematic: a mass point on a rod of length 1 to the origin, its x-coordinate driven by a CoordinateConstraint ... |
+| {doc}`kinematicSolverRefusalsTest.py <kinematicSolverRefusalsTest>` | mbs.SolveKinematic refuses what it cannot solve, with the reason: redundant constraints (a slider-crank in 3D with ... |
+| {doc}`kinematicSolverRobotTest.py <kinematicSolverRobotTest>` | mbs.SolveKinematic as inverse dynamics of a robot: the Puma 560 as redundant coordinate model ... |
+| {doc}`kinematicSolverSliderCrankTest.py <kinematicSolverSliderCrankTest>` | mbs.SolveKinematic: a slider-crank of rigid bodies in 3D, the crank angle prescribed by a GenericJoint with ... |
+| {doc}`kinematicSolverTransmissionTest.py <kinematicSolverTransmissionTest>` | The transmission ratios of mbs.SolveKinematic (argument drives): the velocity of an output per unit rate of a drive |
+| {doc}`lieGroupOutputWithinStepTest.py <lieGroupOutputWithinStepTest>` | The output within the step for a rigid body with a Lie group node (#3389): the rotation is a cubic Hermite polynomial ... |
+| {doc}`linearSolverDropThresholdTest.py <linearSolverDropThresholdTest>` | simulationSettings.linearSolver.dropThreshold (#3448): a chain of 20 rigid bodies on rigid body spring-dampers, falling ... |
+| {doc}`manualExplicitIntegrator.py <manualExplicitIntegrator>` | ANCF Cable2D cantilever bent with manual explicit integrator |
+| {doc}`modelLibraryTest.py <modelLibraryTest>` | The models of modelLibrary.py, each by GetModel and simulated with the settings of its fast run (generalized-alpha), ... |
+| {doc}`multithreadingUserFunctionTest.py <multithreadingUserFunctionTest>` | Multithreading with connectors that have user functions (#3093): a chain of 100 mass points and spring-dampers, the ... |
+| {doc}`newtonRoundOffFloorTest.py <newtonRoundOffFloorTest>` | The Newton iteration at the round-off level of its residual (#3792), with the default tolerances: (a) the two-link ... |
+| {doc}`newtonRoundOffTest.py <newtonRoundOffTest>` | The Newton iteration at the round-off level of its residual: a mass hangs on three stiff springs (10^9 N/m) far from ... |
+| {doc}`outputInterpolationOrderTest.py <outputInterpolationOrderTest>` | The order of the sensor output within the step (#3379): a linear oscillator with a write period which is no multiple of ... |
+| {doc}`parallelResidualTest.py <parallelResidualTest>` | The residual on several threads (#3494): with parallel.numberOfThreads > 1, the objects, the loads, the reaction forces ... |
+| {doc}`parallelSubstitutionTest.py <parallelSubstitutionTest>` | exu.special.solver.eigenSparse.parallelSubstitution (#3432): EigenSparse with a nested-dissection ordering and the ... |
+| {doc}`pardisoSolverTest.py <pardisoSolverTest>` | LinearSolverType.PardisoMKL (#3431) and the workers that sleep during a factorization (#3428) |
+| {doc}`persistentThreadsTest.py <persistentThreadsTest>` | Persistent threads (#3437): exu.special.solver.multithreading.StartPersistentThreads(4) starts 4 threads, which sleep ... |
+| {doc}`solverExplicitODE1ODE2test.py <solverExplicitODE1ODE2test>` | test model for ODE1 and ODE2 coordinates test explicit integrators |
+| {doc}`solverFailureMessageTest.py <solverFailureMessageTest>` | The exception of a failed SolveDynamic or SolveStatic carries the whole message (#1977): a solver that stops without an ... |
+| {doc}`solverOutputWithinStepTest.py <solverOutputWithinStepTest>` | The output of the C++ solvers at the multiples of the write periods, interpolated within the step (#3286): a mass on a ... |
+| {doc}`sparseFactorizationTest.py <sparseFactorizationTest>` | exudyn.solver.SparseFactorization, the factorization of a sparse matrix by Intel MKL PARDISO for many right-hand sides, ... |
+| {doc}`sparseMatrixSpringDamperTest.py <sparseMatrixSpringDamperTest>` | Spring damper model for test of sparse matrix and sparse solver |
+| {doc}`staticSolverODE1Test.py <staticSolverODE1Test>` | SolveStatic with ODE1 coordinates, next to a spring-mass system of ODE2 coordinates: with ... |
+| {doc}`taskmanagerTest.py <taskmanagerTest>` | Systematic tests with several types of models, object types, and constraints |
+| {doc}`threadPlacementTest.py <threadPlacementTest>` | The placement and the waiting of the threads of a multithreaded simulation (#3494): ... |
 | {doc}`velocityVerletTest.py <velocityVerletTest>` | Test for Velocity Verlet integrator |
+
+## Analysis
+
+The test models of [analysis](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis): eigenvalues, linearization, bifurcation, harmonic balance, rotordynamics and optimization.
+
+| file | what it shows |
+|---|---|
+| {doc}`bicycleLinearizationTest.py <bicycleLinearizationTest>` | mbs.ComputeLinearizedMotion, the linearization about a steady motion with nonholonomic constraints: the Whipple bicycle ... |
+| {doc}`bifurcationDiagramTest.py <bifurcationDiagramTest>` | exudyn.analysis.nonlinear.BifurcationDiagram with the Duffing oscillator in a double well, xddot + delta xdot - x + x^3 ... |
+| {doc}`complexEigenvaluesTest.py <complexEigenvaluesTest>` | Test for computation of complex eigenvalues with ODE2 equations + algebraic joint constraints |
+| {doc}`computeODE2AEeigenvaluesTest.py <computeODE2AEeigenvaluesTest>` | Test for computation of eigenvalues with ODE2 equations + algebraic joint constraints |
+| {doc}`computeODE2EigenvaluesTest.py <computeODE2EigenvaluesTest>` | Test for computation of eigenvalues using utility eigensolver functionality based on scipy.linalg |
+| {doc}`continuationEquilibriaTest.py <continuationEquilibriaTest>` | exudyn.analysis.nonlinear.ContinuationOfEquilibria by the pseudo arc length: the snap-through of a shallow two-bar ... |
+| {doc}`ffrfRotorCampbellTest.py <ffrfRotorCampbellTest>` | The Campbell diagram of a flexible rotor as a reduced FFRF body on bearings, against the full mesh and a Timoshenko ... |
+| {doc}`flexibleRotorSteadyMotionTest.py <flexibleRotorSteadyMotionTest>` | A reduced flexible body spinning about a hinge, exudyn.analysis.ComputeSteadyMotion and the Campbell diagram about the ... |
+| {doc}`frictionBeltChaosTest.py <frictionBeltChaosTest>` | The nonlinear analysis of a friction oscillator on a moving belt, as in Examples/frictionBeltChaos.py: a block on a ... |
+| {doc}`geneticOptimizationTest.py <geneticOptimizationTest>` | This example performs a genetic algorithm to optimization using a simple mass-spring-damper system |
+| {doc}`harmonicBalanceTest.py <harmonicBalanceTest>` | exudyn.analysis.nonlinear.HarmonicBalance and ContinuationOfHarmonicBalance: the linear oscillator against its analytic ... |
+| {doc}`hopfBifurcationTest.py <hopfBifurcationTest>` | Hopf points of exudyn.analysis.nonlinear.ContinuationOfEquilibria with dynamicStability, and the first Lyapunov ... |
+| {doc}`iso2631ComfortTest.py <iso2631ComfortTest>` | The ride comfort by ISO 2631-1 of exudyn.analysis.comfort: (1) a seat, a mass on a spring-damper, excited by a harmonic ... |
+| {doc}`linearizedSystemLoadsTest.py <linearizedSystemLoadsTest>` | The linearization with loads and with a stiffness matrix that is not symmetric: (a) a mass point held by a load user ... |
+| {doc}`linearStateSpaceTest.py <linearStateSpaceTest>` | The linear analysis of exudyn.analysis.linear: (1) ComputeLinearStateSpace of a mass on a spring-damper against the ... |
+| {doc}`lyapunovExponentTest.py <lyapunovExponentTest>` | exudyn.analysis.nonlinear.LargestLyapunovExponent and exudyn.signalProcessing.ZeroOneTestForChaos: the Lorenz system ... |
+| {doc}`periodicSolutionsTest.py <periodicSolutionsTest>` | exudyn.analysis.nonlinear.PeriodicSolution and ContinuationOfPeriodicSolutions by shooting: the limit cycle of the van ... |
+| {doc}`processingOptimizationTest.py <processingOptimizationTest>` | The optimization functions of exudyn.processing, Minimize (scipy.optimize.minimize) and GeneticOptimization, on ... |
+| {doc}`rotordynamicsTest.py <rotordynamicsTest>` | The rotordynamics of exudyn.analysis on a Jeffcott (Laval) rotor: a rigid disk (NodeRigidBodyRxyz) on an elastic shaft, ... |
+| {doc}`rotorUnbalanceTest.py <rotorUnbalanceTest>` | The unbalance response of a Jeffcott (Laval) rotor by harmonic balance, exudyn.analysis.ComputeUnbalanceResponse: the ... |
+| {doc}`sparseSystemMatricesTest.py <sparseSystemMatricesTest>` | System matrices as scipy sparse matrices, for systems too large for dense ones (#1529): the solver's ... |
+
+## Graphics
+
+The test models of [graphics](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics): the graphics data, the renderer, the raytracer, textures and plots.
+
+| file | what it shows |
+|---|---|
+| {doc}`contourColorInterpolationTest.py <contourColorInterpolationTest>` | Contour colors interpolated by value (#3539): a rigid body drawn as a quad from x=-1 to x=1 of two triangles, the ... |
+| {doc}`graphicsDataErrorsTest.py <graphicsDataErrorsTest>` | What graphics data refuses, and how the message says where (#2304, #2305): an error names the item - AddObject, ... |
+| {doc}`GraphicsDataTest.py <GraphicsDataTest>` | Builds an ObjectGround carrying graphics data - a textured background and a rigid body assembled from primitives - ... |
+| {doc}`imagesToVideoTest.py <imagesToVideoTest>` | The images of a run to a video (#3403): ExportedImagesLocation gives the directory and the pattern of the images the ... |
+| {doc}`itemVisualizationArgumentTest.py <itemVisualizationArgumentTest>` | The visualization of an item is given as its VItem class, or as a dict with only the parameters that differ from the ... |
+| {doc}`orientTrianglesTest.py <orientTrianglesTest>` | graphics.OrientTriangles and graphics.CheckTriangleOrientation (#2281): triangles of a brick, a cylinder and a sphere ... |
+| {doc}`plotSensorTest.py <plotSensorTest>` | Test model and example for exudyn.plot.PlotSensor, using several sensors and plotting results |
+| {doc}`raytracerBackFaceTest.py <raytracerBackFaceTest>` | The back faces in the raytracer (#3275): visualizationSettings.raytracer.advanced.backFaceColor with an alpha > 0 draws ... |
+| {doc}`raytracerDuringSolveTest.py <raytracerDuringSolveTest>` | The raytracer during a solve (#3438): a chain of rigid bodies on revolute joints, solved on 4 threads |
+| {doc}`raytracerGlossyReflectionTest.py <raytracerGlossyReflectionTest>` | Blurred reflections in the raytracer (#3473): a reflective floor of the material chrome with a brick and a sphere above ... |
+| {doc}`raytracerNOGLFWtest.py <raytracerNOGLFWtest>` | Create scissor-like chain of bodies and prismatic joints to test functionality |
+| {doc}`rendererControlsTest.py <rendererControlsTest>` | The buttons and sliders of the render window (#3400), without a window: SC.renderer.AddButton and AddSlider return ... |
+| {doc}`rendererDictionaryTest.py <rendererDictionaryTest>` | SC.renderer.GetDictionary and SetDictionary (#2075): the materials, the static graphics of the scopes and the render ... |
+| {doc}`rendererItemChangesTest.py <rendererItemChangesTest>` | mbs.Reset(), adding, deleting and modifying items and setting visualization parameters while the renderer runs (#3239): ... |
+| {doc}`rendererMaterialsTest.py <rendererMaterialsTest>` | The materials of the raytracer in both of their places (#3490): the ten predefined materials are ... |
+| {doc}`scopeTest.py <scopeTest>` | The scopes of the render window (#3237): visualizationSettings.view0.window.showScopes and scope0, scope1, scope2 with ... |
+| {doc}`screwGraphicsTest.py <screwGraphicsTest>` | The screw graphics (#3425): machines.MetricThread, the ISO metric coarse threads M2 to M60 with the sizes of the ... |
+| {doc}`stlFileImportTest.py <stlFileImportTest>` | graphics.FromSTLfile without numpy-stl (#3264): a brick written as a binary and as a text STL file, read with scale, ... |
+| {doc}`textureGraphicsTest.py <textureGraphicsTest>` | Textures in the raytracer and in exudyn.graphics (#3031, #3034, #3035, #3036): the raytracer samples a texture with ... |
+| {doc}`textureTest.py <textureTest>` | Textures (#2154, #2155, #3029, #3030): SC.renderer.AddTexture with images of uint8 and of floats, grey, RGB and RGBA, ... |
 | {doc}`viewHideMbsTest.py <viewHideMbsTest>` | view0.scene.hideMbs (#3442): a SystemContainer with two systems, a red brick in mbs 0 and a blue sphere in mbs 1, is ... |
 | {doc}`visualizationStateGraphicsTest.py <visualizationStateGraphicsTest>` | The graphics of a solution state without a window: a mass point falls |
 | {doc}`zoomToItemTest.py <zoomToItemTest>` | SC.renderer.ZoomToItem (#3027): a scene of a large ground plate and two small bodies |
+
+## System and interface
+
+The test models of [system](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system): the system and its items, sensors, files, settings, errors and the Python interface.
+
+| file | what it shows |
+|---|---|
+| {doc}`accessFunctionsTest.py <accessFunctionsTest>` | A body marker places a force, a torque or a connector at a local position of a body, and the body computes the ... |
+| {doc}`allExudynModulesTest.py <allExudynModulesTest>` | Test for import of all exudyn modules, like utilities, etc |
+| {doc}`appendSystemTest.py <appendSystemTest>` | SystemContainer.AppendSystem with a system the container did not create (#2842): a copy of a MainSystem, which belongs ... |
+| {doc}`binarySolutionFileTest.py <binarySolutionFileTest>` | The binary solution file stores its numbers as float or as double, as simulationSettings.solution.precision says (&lt; 8: ... |
+| {doc}`computeItemTest.py <computeItemTest>` | mbs.ComputeItem computes what the solver computes for one item, at the current state (#2779) - for tests and for the ... |
+| {doc}`coSimulationTest.py <coSimulationTest>` | Co-simulation of two systems (#1912): mbs0 - a mass m0 on a spring to the ground - is solved implicitly ... |
+| {doc}`createFunctionsTest.py <createFunctionsTest>` | Test model for MainSystem Create functions |
+| {doc}`createItemNumbersTest.py <createItemNumbersTest>` | The Create functions that connect two items take them in itemNumbers (#2863): a body at a local position, a node or a ... |
+| {doc}`cUtilitiesTest.py <cUtilitiesTest>` | The kinematics functions of exudyn.cUtilities (#2960), checked by what they mean: rotation matrices are orthogonal, ... |
+| {doc}`deleteItemsTest.py <deleteItemsTest>` | Test for deleting items |
+| {doc}`diagnosticsTest.py <diagnosticsTest>` | exudyn.diagnostics, the counts and records of what happened in a run: a mass point slides along a fixed cable of two ... |
+| {doc}`diagnosticsWarningsTest.py <diagnosticsWarningsTest>` | The warnings of exudyn.diagnostics: a warning from Python by exudyn.diagnostics.Warn and one of the C++ core ... |
+| {doc}`distanceSensor.py <distanceSensor>` | test distance sensor with sphere and ANCFCable2D |
+| {doc}`energiesFlexibleBodiesTest.py <energiesFlexibleBodiesTest>` | Kinetic and potential (elastic) energy of flexible bodies as output variables (#2202): free, undamped oscillations of ... |
+| {doc}`energiesTest.py <energiesTest>` | Kinetic and potential energy as output variables (#2202): several simple, independent mechanisms without gravity, each ... |
+| {doc}`exceptionTypesTest.py <exceptionTypesTest>` | What an Exudyn error looks like from Python |
+| {doc}`fileHeaderThreadsTest.py <fileHeaderThreadsTest>` | The version line of the solution and sensor file headers names the number of threads of the computation (#1450): ... |
+| {doc}`hdf5ExudynTypesTest.py <hdf5ExudynTypesTest>` | SaveDictToHDF5 and LoadDictFromHDF5 with the exudyn types (#1892): Vector2DList, Vector3DList, Vector6DList, ... |
+| {doc}`homogeneousTransformationInterfaceTest.py <homogeneousTransformationInterfaceTest>` | exudyn.HT as the place for rigid body transformations (#2810): the rotation from and to Euler parameters, Tait-Bryan ... |
+| {doc}`homogeneousTransformationParameterTest.py <homogeneousTransformationParameterTest>` | The HT parameters of the items (#2793): ObjectGround takes its frame as referencePosition and referenceRotation or at ... |
+| {doc}`homogeneousTransformationTest.py <homogeneousTransformationTest>` | exudyn.HT, the homogeneous transformation of Exudyn's C++ core (#2780), against the 4x4 numpy matrices of ... |
+| {doc}`inspectTest.py <inspectTest>` | mbs.Inspect(itemIndex, what) asks an item what it provides and requests (#2203): what is a member of exu.InspectType, ... |
+| {doc}`itemHandlesTest.py <itemHandlesTest>` | The item handles: the index that mbs.Add..., mbs.Create |
+| {doc}`itemParameterRenamesTest.py <itemParameterRenamesTest>` | The item parameters renamed in Exudyn 1.13 (#2814) - the prefix physics dropped, sphereRadius, the friction forces of ... |
+| {doc}`laserScannerTest.py <laserScannerTest>` | Simple vehicle model with 'rotating' laser scanner |
+| {doc}`libraryDeprecationTest.py <libraryDeprecationTest>` | A deprecated function or argument of the Python library warns like the deprecations of the C++ side (#2807): a ... |
+| {doc}`libraryErrorsTest.py <libraryErrorsTest>` | The errors and warnings of the Python library: functions raise a ValueError where the result would be wrong ... |
+| {doc}`mainSystemExtensionsTests.py <mainSystemExtensionsTests>` | Test models for mainSystemExtensions |
+| {doc}`markerAccelerationTest.py <markerAccelerationTest>` | The accelerations of markers, OutputVariableType.Acceleration and AngularAcceleration in mbs.GetMarkerOutput and ... |
+| {doc}`markerNodeCoordinateReferenceTest.py <markerNodeCoordinateReferenceTest>` | MarkerNodeCoordinate with includeReferenceCoordinate=True (#990): the marker gives the coordinate including its ... |
+| {doc}`matrixContainerTest.py <matrixContainerTest>` | Simple test for MatrixContainer, similar as Examples given in Docu |
+| {doc}`pickleCopyMbs.py <pickleCopyMbs>` | Two rigid bodies, where the first body moves on a straight rail (fixed on ground) and the second is mounted with a ... |
+| {doc}`restartFileTest.py <restartFileTest>` | A simulation continued from its restart file computes what the uninterrupted one computes (#2850) |
+| {doc}`resultsMonitorTest.py <resultsMonitorTest>` | Test for exudyn.misc.resultsMonitor: reading the four results file types, the incremental reading of a file that is ... |
+| {doc}`sensorBodyForceFFRFTest.py <sensorBodyForceFFRFTest>` | The forces on an FFRF body and on a superelement by SensorBody: Force and Torque of the reference frame, and ... |
+| {doc}`sensorBodyForceMassPointTest.py <sensorBodyForceMassPointTest>` | The force on a mass point by SensorBody with the output Force: the items acting on its coordinates, selected by ... |
+| {doc}`sensorBodyForceRigidBodyTest.py <sensorBodyForceRigidBodyTest>` | The force and the torque on a rigid body by SensorBody with the outputs Force, Torque, ForceLocal and TorqueLocal: the ... |
+| {doc}`sensorRotationVectorTest.py <sensorRotationVectorTest>` | The rotation of bodies and joints over several turns, measured by sensors with the output RotationVector: (a) a disc on ... |
+| {doc}`sensorUserFunctionItemsTest.py <sensorUserFunctionItemsTest>` | SensorUserFunction with itemNumbers (#2977): the user function gets the item numbers instead of sensor numbers and ... |
+| {doc}`sensorUserFunctionTest.py <sensorUserFunctionTest>` | Test sensor with user function |
+| {doc}`settingsNameErrorTest.py <settingsNameErrorTest>` | A setting name that a settings structure does not have raises an AttributeError that names the structure and the ... |
+| {doc}`simulationSettingsDeprecationTest.py <simulationSettingsDeprecationTest>` | A renamed simulation setting keeps working under its old name, with a DeprecationWarning that names the new one ... |
+| {doc}`simulationSettingsRenamesTest.py <simulationSettingsRenamesTest>` | The simulation settings renamed and restructured in Exudyn 1.13 (#2813): every old name still works, with a ... |
+| {doc}`solutionFileWithoutCoordinatesTest.py <solutionFileWithoutCoordinatesTest>` | A model without coordinates - a ground object moved by a PreStepUserFunction - writes a solution file with the time ... |
+| {doc}`solutionStorageTest.py <solutionStorageTest>` | The solution kept in memory (simulationSettings.solution.storeInternal) and mbs.GetSolutionData: (a) a pendulum of a ... |
+| {doc}`systemContainerComputeOnlyTest.py <systemContainerComputeOnlyTest>` | A SystemContainer only to compute (#2259): SystemContainer(attachToRenderer=False) is not attached to the renderer, so ... |
+| {doc}`systemContainerLifetimeTest.py <systemContainerLifetimeTest>` | A MainSystem keeps its SystemContainer alive, whether it came from SC.AddSystem() or from SC.GetSystem(i) (#2851): a ... |
+| {doc}`systemUtilitiesTest.py <systemUtilitiesTest>` | The quantities of a whole system, exudyn.systemUtilities (#2997), on a pendulum of a rigid body on a revolute joint ... |
+| {doc}`typeInformationTest.py <typeInformationTest>` | Test of exudyn.types: the generated type information agrees with the C++ module (enum values, item parameters), and the ... |
+| {doc}`vectorListsTest.py <vectorListsTest>` | The list types Vector2DList, Vector3DList, Vector6DList, Matrix3DList and Matrix6DList as Python sequences (#3512): a ... |

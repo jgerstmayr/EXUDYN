@@ -2,7 +2,7 @@
 (testmodels-springdampervelocityoffsettest)=
 # springDamperVelocityOffsetTest.py
 
-You can view and download this file on Github: [springDamperVelocityOffsetTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/springDamperVelocityOffsetTest.py)
+You can view and download this file on Github: [springDamperVelocityOffsetTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/springDamperVelocityOffsetTest.py)
 
 ```{code-block} python
 :linenos:

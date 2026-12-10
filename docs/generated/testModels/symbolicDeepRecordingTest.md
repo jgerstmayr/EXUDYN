@@ -2,7 +2,7 @@
 (testmodels-symbolicdeeprecordingtest)=
 # symbolicDeepRecordingTest.py
 
-You can view and download this file on Github: [symbolicDeepRecordingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicDeepRecordingTest.py)
+You can view and download this file on Github: [symbolicDeepRecordingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicDeepRecordingTest.py)
 
 ```{code-block} python
 :linenos:

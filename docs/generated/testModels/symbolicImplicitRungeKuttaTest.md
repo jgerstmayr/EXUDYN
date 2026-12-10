@@ -2,7 +2,7 @@
 (testmodels-symbolicimplicitrungekuttatest)=
 # symbolicImplicitRungeKuttaTest.py
 
-You can view and download this file on Github: [symbolicImplicitRungeKuttaTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicImplicitRungeKuttaTest.py)
+You can view and download this file on Github: [symbolicImplicitRungeKuttaTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicImplicitRungeKuttaTest.py)
 
 ```{code-block} python
 :linenos:

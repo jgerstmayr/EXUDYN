@@ -2,7 +2,7 @@
 (testmodels-contactspheretorusmomentumtest)=
 # contactSphereTorusMomentumTest.py
 
-You can view and download this file on Github: [contactSphereTorusMomentumTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactSphereTorusMomentumTest.py)
+You can view and download this file on Github: [contactSphereTorusMomentumTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactSphereTorusMomentumTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-genericdaesymbolictest)=
 # genericDAESymbolicTest.py
 
-You can view and download this file on Github: [genericDAESymbolicTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/genericDAESymbolicTest.py)
+You can view and download this file on Github: [genericDAESymbolicTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/genericDAESymbolicTest.py)
 
 ```{code-block} python
 :linenos:

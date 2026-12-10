@@ -2,7 +2,7 @@
 (testmodels-explicitliegroupmbstest)=
 # explicitLieGroupMBSTest.py
 
-You can view and download this file on Github: [explicitLieGroupMBSTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/explicitLieGroupMBSTest.py)
+You can view and download this file on Github: [explicitLieGroupMBSTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/explicitLieGroupMBSTest.py)
 
 ```{code-block} python
 :linenos:

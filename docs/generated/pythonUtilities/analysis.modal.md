@@ -33,7 +33,7 @@ sparse, the modes are the columns of an array, real or complex.
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToolsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femModalToolsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToolsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femModalToolsTest.py) (TM)
 
 
 (sec-modal-computemodalmasses)=
@@ -49,7 +49,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToo
 - **output**: (type: dict) 'generalizedMasses' [m] mu_i = phi_i^T M phi_i, 'participationFactors' [m, d] phi_i^T M r_k / mu_i, 'effectiveMasses' [m, d] (phi_i^T M r_k)^2 / mu_i, 'referenceMasses' [d] r_k^T M r_k and 'effectiveMassRatios' [m, d], the effective masses summed over the modes up to mode i over the reference mass - 1 at the last mode for a complete basis
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToolsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femModalToolsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToolsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femModalToolsTest.py) (TM)
 
 
 (sec-modal-checkmassorthogonality)=
@@ -65,7 +65,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToo
 - **output**: (type: dict) 'maxOffDiagonal' max |mu_ij|/sqrt(mu_ii mu_jj) over i != j, 'pair' (i, j) where it occurs, and 'orthogonal' = maxOffDiagonal <= tolerance
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToolsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femModalToolsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToolsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femModalToolsTest.py) (TM)
 
 
 (sec-modal-computemodaldampingmatrix)=
@@ -95,7 +95,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToo
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`modalDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/modalDampingTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`modalDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/modalDampingTest.py) (TM)
 
 
 (sec-modal-trackmodes)=
@@ -135,4 +135,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`modalDampin
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`freeFreeDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/freeFreeDampingTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`freeFreeDampingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/freeFreeDampingTest.py) (TM)

@@ -2,7 +2,7 @@
 (testmodels-coordinatevectorinterfacemarkertest)=
 # coordinateVectorInterfaceMarkerTest.py
 
-You can view and download this file on Github: [coordinateVectorInterfaceMarkerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/coordinateVectorInterfaceMarkerTest.py)
+You can view and download this file on Github: [coordinateVectorInterfaceMarkerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/coordinateVectorInterfaceMarkerTest.py)
 
 ```{code-block} python
 :linenos:

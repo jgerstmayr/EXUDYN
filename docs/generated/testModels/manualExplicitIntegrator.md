@@ -2,7 +2,7 @@
 (testmodels-manualexplicitintegrator)=
 # manualExplicitIntegrator.py
 
-You can view and download this file on Github: [manualExplicitIntegrator.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/manualExplicitIntegrator.py)
+You can view and download this file on Github: [manualExplicitIntegrator.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/manualExplicitIntegrator.py)
 
 ```{code-block} python
 :linenos:

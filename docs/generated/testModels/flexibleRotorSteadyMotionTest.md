@@ -2,7 +2,7 @@
 (testmodels-flexiblerotorsteadymotiontest)=
 # flexibleRotorSteadyMotionTest.py
 
-You can view and download this file on Github: [flexibleRotorSteadyMotionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/flexibleRotorSteadyMotionTest.py)
+You can view and download this file on Github: [flexibleRotorSteadyMotionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/flexibleRotorSteadyMotionTest.py)
 
 ```{code-block} python
 :linenos:

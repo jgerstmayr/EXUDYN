@@ -2,7 +2,7 @@
 (testmodels-sparsesystemmatricestest)=
 # sparseSystemMatricesTest.py
 
-You can view and download this file on Github: [sparseSystemMatricesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/sparseSystemMatricesTest.py)
+You can view and download this file on Github: [sparseSystemMatricesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/sparseSystemMatricesTest.py)
 
 ```{code-block} python
 :linenos:

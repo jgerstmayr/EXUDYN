@@ -2,7 +2,7 @@
 (testmodels-generalizedalphaode1ordertest)=
 # generalizedAlphaODE1OrderTest.py
 
-You can view and download this file on Github: [generalizedAlphaODE1OrderTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/generalizedAlphaODE1OrderTest.py)
+You can view and download this file on Github: [generalizedAlphaODE1OrderTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/generalizedAlphaODE1OrderTest.py)
 
 ```{code-block} python
 :linenos:
@@ -27,7 +27,7 @@ You can view and download this file on Github: [generalizedAlphaODE1OrderTest.py
 
 import sys
 import os
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 
 import exudyn as exu
 import numpy as np

@@ -2,7 +2,7 @@
 (testmodels-serialrobotmultiturntest)=
 # serialRobotMultiTurnTest.py
 
-You can view and download this file on Github: [serialRobotMultiTurnTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/serialRobotMultiTurnTest.py)
+You can view and download this file on Github: [serialRobotMultiTurnTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/serialRobotMultiTurnTest.py)
 
 ```{code-block} python
 :linenos:

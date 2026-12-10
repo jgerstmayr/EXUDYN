@@ -2,7 +2,7 @@
 (testmodels-curvestest)=
 # curvesTest.py
 
-You can view and download this file on Github: [curvesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/curvesTest.py)
+You can view and download this file on Github: [curvesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/curvesTest.py)
 
 ```{code-block} python
 :linenos:

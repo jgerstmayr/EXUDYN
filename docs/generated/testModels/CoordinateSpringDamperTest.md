@@ -2,7 +2,7 @@
 (testmodels-coordinatespringdampertest)=
 # CoordinateSpringDamperTest.py
 
-You can view and download this file on Github: [CoordinateSpringDamperTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/CoordinateSpringDamperTest.py)
+You can view and download this file on Github: [CoordinateSpringDamperTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/CoordinateSpringDamperTest.py)
 
 ```{code-block} python
 :linenos:

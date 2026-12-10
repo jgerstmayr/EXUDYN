@@ -2,7 +2,7 @@
 (testmodels-jointforce3dtest)=
 # jointForce3DTest.py
 
-You can view and download this file on Github: [jointForce3DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/jointForce3DTest.py)
+You can view and download this file on Github: [jointForce3DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/jointForce3DTest.py)
 
 ```{code-block} python
 :linenos:

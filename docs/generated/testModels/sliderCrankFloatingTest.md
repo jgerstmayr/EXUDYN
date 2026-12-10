@@ -2,7 +2,7 @@
 (testmodels-slidercrankfloatingtest)=
 # sliderCrankFloatingTest.py
 
-You can view and download this file on Github: [sliderCrankFloatingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/sliderCrankFloatingTest.py)
+You can view and download this file on Github: [sliderCrankFloatingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/sliderCrankFloatingTest.py)
 
 ```{code-block} python
 :linenos:
@@ -23,6 +23,7 @@ You can view and download this file on Github: [sliderCrankFloatingTest.py](http
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 import exudyn as exu
+import os
 #a local run must not open a plot window when windows are suppressed (#2477)
 if exu.special.userInterface.suppressPlots: import matplotlib; matplotlib.use('Agg')
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
@@ -264,7 +265,7 @@ plotResults = (not testIsActive)#constrainGroundBody #comparison only works in c
 if plotResults:
     dataIndex2 = np.loadtxt('solution/coordinatesSolution.txt', comments='#', delimiter=',')
     #dataMatlab = np.loadtxt('slidercrankRefSolM0.1_tol1e-4.txt', comments='#', delimiter=',') #this is quite inaccurate
-    dataMatlab2 = np.loadtxt('slidercrankRefSolM0.1_tol1e-6.txt', comments='#', delimiter=',')
+    dataMatlab2 = np.loadtxt(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'slidercrankRefSolM0.1_tol1e-6.txt'), comments='#', delimiter=',')
                             
     vODE2=mbs.systemData.GetODE2Coordinates()
     nODE2=len(vODE2) #number of ODE2 coordinates

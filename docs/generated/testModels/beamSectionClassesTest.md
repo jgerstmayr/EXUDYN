@@ -2,7 +2,7 @@
 (testmodels-beamsectionclassestest)=
 # beamSectionClassesTest.py
 
-You can view and download this file on Github: [beamSectionClassesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beamSectionClassesTest.py)
+You can view and download this file on Github: [beamSectionClassesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/beamSectionClassesTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-heavytop)=
 # heavyTop.py
 
-You can view and download this file on Github: [heavyTop.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/heavyTop.py)
+You can view and download this file on Github: [heavyTop.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/heavyTop.py)
 
 ```{code-block} python
 :linenos:
@@ -21,6 +21,7 @@ You can view and download this file on Github: [heavyTop.py](https://github.com/
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 import exudyn as exu
+import os
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 
@@ -175,7 +176,7 @@ exu.sys['testResult'] = u
 
 if not testIsActive:
     
-    fileRef = '../../docs/verification/HeavyTopSolution/HeavyTop_TimeEulerParameter_RK4.txt'
+    fileRef = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'docs', 'verification', 'HeavyTopSolution', 'HeavyTop_TimeEulerParameter_RK4.txt')
     mbs.PlotSensor(sCoords[0], components=[3,4,5,6], labels=['theta 0','theta 1','theta 2','theta 3'], 
                closeAll=True, offsets=[1.,0,0,0], yLabel='Euler parameters') #offsets for reference coords
     mbs.PlotSensor(fileRef, components=[0,1,2,3], labels=['theta 0 ref','theta 1 ref','theta 2 ref','theta 3 ref'], 

@@ -2,7 +2,7 @@
 (testmodels-cylindercontacttest)=
 # cylinderContactTest.py
 
-You can view and download this file on Github: [cylinderContactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/cylinderContactTest.py)
+You can view and download this file on Github: [cylinderContactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/cylinderContactTest.py)
 
 ```{code-block} python
 :linenos:

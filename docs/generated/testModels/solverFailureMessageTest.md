@@ -2,7 +2,7 @@
 (testmodels-solverfailuremessagetest)=
 # solverFailureMessageTest.py
 
-You can view and download this file on Github: [solverFailureMessageTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solverFailureMessageTest.py)
+You can view and download this file on Github: [solverFailureMessageTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/solverFailureMessageTest.py)
 
 ```{code-block} python
 :linenos:

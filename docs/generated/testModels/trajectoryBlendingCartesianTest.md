@@ -2,7 +2,7 @@
 (testmodels-trajectoryblendingcartesiantest)=
 # trajectoryBlendingCartesianTest.py
 
-You can view and download this file on Github: [trajectoryBlendingCartesianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/trajectoryBlendingCartesianTest.py)
+You can view and download this file on Github: [trajectoryBlendingCartesianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/trajectoryBlendingCartesianTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-symbolicuseritemscreateexamplestest)=
 # symbolicUserItemsCreateExamplesTest.py
 
-You can view and download this file on Github: [symbolicUserItemsCreateExamplesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicUserItemsCreateExamplesTest.py)
+You can view and download this file on Github: [symbolicUserItemsCreateExamplesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicUserItemsCreateExamplesTest.py)
 
 ```{code-block} python
 :linenos:

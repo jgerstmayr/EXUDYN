@@ -2,7 +2,7 @@
 (testmodels-markersuperelementrigidsolidtest)=
 # markerSuperElementRigidSolidTest.py
 
-You can view and download this file on Github: [markerSuperElementRigidSolidTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/markerSuperElementRigidSolidTest.py)
+You can view and download this file on Github: [markerSuperElementRigidSolidTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/markerSuperElementRigidSolidTest.py)
 
 ```{code-block} python
 :linenos:

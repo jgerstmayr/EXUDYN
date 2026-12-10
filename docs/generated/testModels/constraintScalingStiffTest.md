@@ -2,7 +2,7 @@
 (testmodels-constraintscalingstifftest)=
 # constraintScalingStiffTest.py
 
-You can view and download this file on Github: [constraintScalingStiffTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/constraintScalingStiffTest.py)
+You can view and download this file on Github: [constraintScalingStiffTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/constraintScalingStiffTest.py)
 
 ```{code-block} python
 :linenos:

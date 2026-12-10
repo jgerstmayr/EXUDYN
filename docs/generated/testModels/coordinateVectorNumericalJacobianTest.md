@@ -2,7 +2,7 @@
 (testmodels-coordinatevectornumericaljacobiantest)=
 # coordinateVectorNumericalJacobianTest.py
 
-You can view and download this file on Github: [coordinateVectorNumericalJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/coordinateVectorNumericalJacobianTest.py)
+You can view and download this file on Github: [coordinateVectorNumericalJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/coordinateVectorNumericalJacobianTest.py)
 
 ```{code-block} python
 :linenos:

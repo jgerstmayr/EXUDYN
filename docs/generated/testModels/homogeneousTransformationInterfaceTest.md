@@ -2,7 +2,7 @@
 (testmodels-homogeneoustransformationinterfacetest)=
 # homogeneousTransformationInterfaceTest.py
 
-You can view and download this file on Github: [homogeneousTransformationInterfaceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/homogeneousTransformationInterfaceTest.py)
+You can view and download this file on Github: [homogeneousTransformationInterfaceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/homogeneousTransformationInterfaceTest.py)
 
 ```{code-block} python
 :linenos:

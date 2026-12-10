@@ -121,4 +121,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nB, exu.OutputVariableType.Displacemen
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`userNodeMarkerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userNodeMarkerTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`userNodeMarkerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/userFunctions/userNodeMarkerTest.py) (TM)

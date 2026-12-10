@@ -76,7 +76,7 @@ def testTheRenamedSettingsAreAllInTheTestModel(entries):
     """simulationSettingsRenamesTest.py lists every simulation setting renamed in #2813; a new one added to the
     definitions and not to the test model fails here"""
     import ast
-    source = open(os.path.join(root, 'python', 'TestModels', 'simulationSettingsRenamesTest.py'), encoding='utf-8').read()
+    source = open(os.path.join(root, 'python', 'TestModels', 'system', 'simulationSettingsRenamesTest.py'), encoding='utf-8').read()
     renames = None
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.Assign) and getattr(node.targets[0], 'id', '') == 'renames':

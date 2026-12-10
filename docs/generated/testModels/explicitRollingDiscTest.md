@@ -2,7 +2,7 @@
 (testmodels-explicitrollingdisctest)=
 # explicitRollingDiscTest.py
 
-You can view and download this file on Github: [explicitRollingDiscTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/explicitRollingDiscTest.py)
+You can view and download this file on Github: [explicitRollingDiscTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/explicitRollingDiscTest.py)
 
 ```{code-block} python
 :linenos:

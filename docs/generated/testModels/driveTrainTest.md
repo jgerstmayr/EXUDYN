@@ -2,7 +2,7 @@
 (testmodels-drivetraintest)=
 # driveTrainTest.py
 
-You can view and download this file on Github: [driveTrainTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/driveTrainTest.py)
+You can view and download this file on Github: [driveTrainTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/driveTrainTest.py)
 
 ```{code-block} python
 :linenos:

@@ -378,6 +378,28 @@ the renderer, dialogs and settings, the runners, and comparisons between two cod
 (such as `test_connectorInterface.py`, the connector interface against its legacy path) - tests that
 need pytest's parametrization, fixtures or `pytest.raises` over internals a user does not touch.
 
+### The folder of a test model
+
+The test models are in the 15 subfolders of `python/TestModels/` by the **feature they test**; the folders and what
+each holds are listed in `testModelFolders` of `tools/generators/examplesDocsEmitter.py`, which writes the index of
+the documentation from them. A new folder is added there, and with the maintainer's approval. A model that tests
+several things goes into the folder of the **first** that applies (maintainer, 2026-12-10, #4019):
+
+1. `symbolic`, `userFunctions` - a model whose subject is the symbolic or the user-function interface;
+2. `solvers`, `analysis` - a solver, a solver setting, an analysis (eigenvalues, linearization, bifurcation, ...);
+3. `contact`;
+4. `robotics`;
+5. the body type: `ancf`, `beams`, `solids`, `fem`, `ffrf`;
+6. `connectors` (with the loads);
+7. `rigidBodies` (with the joints and constraints);
+8. `graphics`, `system`.
+
+The file name is unique over all folders: the reference values in `runTestSuiteRefSol.py`, the logs and the
+pytest markers address a model by its bare name, and `testRunnerTools.ModelPaths` refuses a name that is in two
+folders. A model finds its data from its own file, `os.path.join(os.path.dirname(os.path.abspath(__file__)), '..',
+'testData', ...)`, so that it runs from any working directory; `testData/` and the library `modelLibrary.py` stay
+in the root of `python/TestModels/`.
+
 ### What a test model looks like
 
 A test model is an ordinary Exudyn script that says **one** thing about itself and reports **one**

@@ -2,7 +2,7 @@
 (testmodels-interfacesharednodestest)=
 # interfaceSharedNodesTest.py
 
-You can view and download this file on Github: [interfaceSharedNodesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/interfaceSharedNodesTest.py)
+You can view and download this file on Github: [interfaceSharedNodesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/interfaceSharedNodesTest.py)
 
 ```{code-block} python
 :linenos:

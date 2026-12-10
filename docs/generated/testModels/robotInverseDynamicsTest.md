@@ -2,7 +2,7 @@
 (testmodels-robotinversedynamicstest)=
 # robotInverseDynamicsTest.py
 
-You can view and download this file on Github: [robotInverseDynamicsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotInverseDynamicsTest.py)
+You can view and download this file on Github: [robotInverseDynamicsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/robotInverseDynamicsTest.py)
 
 ```{code-block} python
 :linenos:

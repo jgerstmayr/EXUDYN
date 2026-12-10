@@ -2,7 +2,7 @@
 (testmodels-explicitsolverspostnewton2test)=
 # explicitSolversPostNewton2Test.py
 
-You can view and download this file on Github: [explicitSolversPostNewton2Test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/explicitSolversPostNewton2Test.py)
+You can view and download this file on Github: [explicitSolversPostNewton2Test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/explicitSolversPostNewton2Test.py)
 
 ```{code-block} python
 :linenos:

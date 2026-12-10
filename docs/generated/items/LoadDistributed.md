@@ -133,4 +133,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Displacem
 ```
 
 
-Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`loadDistributedTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/loadDistributedTest.py) (TM)
+Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`loadDistributedTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/loadDistributedTest.py) (TM)

@@ -2,7 +2,7 @@
 (testmodels-parts-ates-moving)=
 # PARTS_ATEs_moving.py
 
-You can view and download this file on Github: [PARTS_ATEs_moving.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/PARTS_ATEs_moving.py)
+You can view and download this file on Github: [PARTS_ATEs_moving.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/PARTS_ATEs_moving.py)
 
 ```{code-block} python
 :linenos:
@@ -10,7 +10,9 @@ You can view and download this file on Github: [PARTS_ATEs_moving.py](https://gi
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  example to simulate moving ATEs of PARTS
+# Details:  A planar truss of adaptive truss elements (ATEs) of the PARTS robot, each a six-bar linkage of rigid
+#           bodies with revolute joints and of prismatic joints with spring-dampers, the elements connected by
+#           Cartesian spring-dampers; a dynamic simulation of the truss
 #
 # Author:   Michael Pieber and Johannes Gerstmayr
 # Date:     2020-01-14

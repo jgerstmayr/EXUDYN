@@ -2,7 +2,7 @@
 (testmodels-solidtetrahedrontest)=
 # solidTetrahedronTest.py
 
-You can view and download this file on Github: [solidTetrahedronTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidTetrahedronTest.py)
+You can view and download this file on Github: [solidTetrahedronTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidTetrahedronTest.py)
 
 ```{code-block} python
 :linenos:

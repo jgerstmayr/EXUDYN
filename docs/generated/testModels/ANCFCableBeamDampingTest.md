@@ -2,7 +2,7 @@
 (testmodels-ancfcablebeamdampingtest)=
 # ANCFCableBeamDampingTest.py
 
-You can view and download this file on Github: [ANCFCableBeamDampingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFCableBeamDampingTest.py)
+You can view and download this file on Github: [ANCFCableBeamDampingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFCableBeamDampingTest.py)
 
 ```{code-block} python
 :linenos:

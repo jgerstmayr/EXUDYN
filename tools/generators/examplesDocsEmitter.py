@@ -8,9 +8,7 @@
 #           src/pythonGenerator/doc2rst.py did besides converting LaTeX, and they moved here when
 #           that converter was deleted.
 #
-#           The test models are listed in the order of the reference solution of the test suite,
-#           the examples in the order of the folder, so that a page is where the reader of the
-#           previous documentation expects it.
+#           The test models are listed by the folders of testModelFolders, the examples in the order of the folder.
 #
 # Usage:    python tools/generators/examplesDocsEmitter.py
 #
@@ -77,13 +75,50 @@ def Write(markdownDir, fileName, text):
         file.write(text)
 
 
+#the folders of python/TestModels, by the feature their models test (#4019), in the order of the index: folder, title,
+#what the models test; the rules for a new model are in docs/dev/WORKFLOW.md
+testModelFolders = [
+    ('rigidBodies', 'Rigid bodies and joints', 'rigid bodies, mass points, joints and constraints, mechanisms'),
+    ('connectors', 'Connectors and loads', 'spring-dampers, the extended spring-dampers with stops and backlash, '
+                                           'reeving systems, chains, bearings and actuators, the loads'),
+    ('contact', 'Contact', 'the contact items, the general contact, curves and surfaces, rolling discs and wheels'),
+    ('beams', 'Beams', 'the geometrically exact beams, the beam sections and the markers on beams'),
+    ('ancf', 'ANCF', 'the ANCF cables, beams and thin plates, sliding and ALE joints'),
+    ('solids', 'Solid elements and materials', 'ObjectSolidFEM and the solid elements, the materials, '
+                                               'thermal and piezo fields'),
+    ('fem', 'FEM', 'exudyn.FEM: the meshes, the imports and exports, the sets, the modes and the interfaces'),
+    ('ffrf', 'FFRF and reduced bodies', 'ObjectFFRF and ObjectFFRFreducedOrder, the interfaces and the markers '
+                                        'of super elements'),
+    ('robotics', 'Robotics', 'exudyn.robotics, the kinematic trees, the URDF import, paths and trajectories'),
+    ('symbolic', 'Symbolic', 'exudyn.symbolic and the symbolic user items'),
+    ('userFunctions', 'User functions and user items', 'the Python user functions, the generic ODE and DAE items '
+                                                       'and the user items'),
+    ('solvers', 'Solvers', 'the time integrators, the static and kinematic solvers, the linear solvers and the '
+                           'parallel computation'),
+    ('analysis', 'Analysis', 'eigenvalues, linearization, bifurcation, harmonic balance, rotordynamics and '
+                             'optimization'),
+    ('graphics', 'Graphics', 'the graphics data, the renderer, the raytracer, textures and plots'),
+    ('system', 'System and interface', 'the system and its items, sensors, files, settings, errors and the '
+                                       'Python interface'),
+    ]
+
+
 def TestModelNames():
-    """the test models of the test suite (those with a reference solution), sorted as the Examples (#3077)"""
+    """the test models of the test suite (those with a reference solution) as folder/name, by the folders of
+    testModelFolders and then by name (#3077, #4019)"""
     testingDirectory = os.path.join(paths.repositoryRoot, 'python', 'testing')
     if testingDirectory not in sys.path:
         sys.path.append(testingDirectory)
     from runTestSuiteRefSol import TestExamplesReferenceSolution
-    return sorted(TestExamplesReferenceSolution().keys(), key=str.lower)
+    import testRunnerTools
+    modelPaths = testRunnerTools.ModelPaths(os.path.join(paths.pythonDir, 'TestModels'))
+    folders = [folder for (folder, _, _) in testModelFolders]
+    names = [modelPaths[name] for name in TestExamplesReferenceSolution().keys()]
+    unknown = sorted(set(name.split('/')[0] for name in names) - set(folders))
+    if unknown:
+        raise ValueError('examplesDocsEmitter: the folder(s) ' + str(unknown) + ' of python/TestModels are not in '
+                         'testModelFolders')
+    return sorted(names, key=lambda name: (folders.index(name.split('/')[0]), name.split('/')[1].lower()))
 
 
 #the subfolders of python/Examples with a page of their own, below the page of the Examples: folder, title, what they are
@@ -147,9 +182,11 @@ def ShortDescription(source, maxLength=120):
     return text
 
 
-def WriteSourcePages(folder, fileNames, title, label, directoryName, indexName, intro, subpages=[]):
+def WriteSourcePages(folder, fileNames, title, label, directoryName, indexName, intro, subpages=[], groups=None):
     """one page per source file of python/folder into docs/generated/directoryName, plus the index that lists them and
     the index pages of the subpages (paths relative to directoryName); the pages of files that are gone are removed.
+    groups: subfolder -> (title, what they are); the fileNames are then subfolder/name, their pages are named by the
+    name, and the index has a section per subfolder.
     Only the index pages are in the table of contents: the source pages are linked from a table on their index and are
     orphans for Sphinx (conf.py, MarkSourcePagesOrphan), so that the navigation shows the folders, not hundreds of files"""
     markdownDir = os.path.join(paths.repositoryRoot, 'docs', 'generated', directoryName)
@@ -162,18 +199,26 @@ def WriteSourcePages(folder, fileNames, title, label, directoryName, indexName, 
              + ').\n\n')
     if subpages:
         index += '```{toctree}\n:maxdepth: 1\n\n' + ''.join(subpage + '\n' for subpage in subpages) + '```\n\n'
-    index += '| file | what it shows |\n|---|---|\n'
+    tableHead = '| file | what it shows |\n|---|---|\n'
+    if not groups:
+        index += tableHead
 
     written = []
-    for fileName in fileNames:
+    group = None
+    for path in fileNames:
+        fileName = path.split('/')[-1]
         pureName = fileName.replace('.py', '')
-        with io.open(os.path.join(paths.pythonDir, folder, fileName), encoding='utf8') as file:
+        if groups and path.split('/')[0] != group:
+            group = path.split('/')[0]
+            index += ('\n## ' + groups[group][0] + '\n\nThe test models of [' + group + '](' + githubDir + '/' + group
+                      + '): ' + groups[group][1] + '.\n\n' + tableHead)
+        with io.open(os.path.join(paths.pythonDir, folder, path), encoding='utf8') as file:
             source = file.read()
 
         page = (Banner() + MarkdownLabel(folder.split('/')[0].lower() + '-' + pureName) + '\n'
                 + '# ' + fileName + '\n\n'
                 + 'You can view and download this file on Github: ['
-                + fileName + '](' + githubDir + '/' + fileName + ')\n\n'
+                + fileName + '](' + githubDir + '/' + path + ')\n\n'
                 #the directive rather than a plain fence, because the line numbers are what makes
                 #a source listing quotable in an issue or a lecture
                 + '```{code-block} python\n:linenos:\n\n' + source.rstrip() + '\n```\n')
@@ -218,7 +263,9 @@ def WriteAbbreviations():
 
 def main():
     written = WriteSourcePages('TestModels', TestModelNames(), 'TestModels',
-                               'sec:testmodels:index', 'testModels', 'testModelsIndex', 'all TestModels for Exudyn')
+                               'sec:testmodels:index', 'testModels', 'testModelsIndex',
+                               'all TestModels for Exudyn, in the folders of the features they test',
+                               groups={folder: (title, intro) for (folder, title, intro) in testModelFolders})
     written += WriteExamplePages()
     written += WriteAbbreviations()
     print('examplesDocsEmitter: ' + str(written) + ' Markdown file(s) written')

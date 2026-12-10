@@ -2,7 +2,7 @@
 (testmodels-symboliconepassjacobiantest)=
 # symbolicOnePassJacobianTest.py
 
-You can view and download this file on Github: [symbolicOnePassJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicOnePassJacobianTest.py)
+You can view and download this file on Github: [symbolicOnePassJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicOnePassJacobianTest.py)
 
 ```{code-block} python
 :linenos:

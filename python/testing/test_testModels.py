@@ -29,7 +29,8 @@ import pytest
 
 #models are addressed by their plain file name, as in runTestSuiteRefSol.py, so they must run with
 #the models directory as working directory - whatever directory pytest was started from. This
-#collector lives in python/testing/ and the models one directory over in python/TestModels/ (#2513).
+#collector lives in python/testing/ and the models one directory over in python/TestModels/ (#2513), in its
+#subfolders (#4019).
 testingDirectory = os.path.dirname(os.path.abspath(__file__))
 if testingDirectory not in sys.path:
     sys.path.insert(0, testingDirectory)
@@ -45,6 +46,7 @@ from runTestSuiteRefSol import (TestExamplesReferenceSolution,                  
                                 NotJudgedOutsideRegularModule)
 
 invalidResult = 1234567890123456    #the value that says 'the model set no result'
+modelPaths = testRunnerTools.ModelPaths(modelsDirectory)    #the file name -> its path in the models directory
 solutionDirectory = 'solution'      #each model writes into solutionDirectory/<model> (#2418)
 
 isWindows = (sys.platform == 'win32')
@@ -100,7 +102,8 @@ def RunModel(fileName):
     previousDirectory = os.getcwd()
     os.chdir(modelsDirectory)
     try:
-        return testRunnerTools.RunModelInProcess(fileName, solutionDirectory, invalidResult)
+        return testRunnerTools.RunModelInProcess(fileName, solutionDirectory, invalidResult,
+                                                 modelPath=modelPaths.get(fileName))
     finally:
         os.chdir(previousDirectory)
 

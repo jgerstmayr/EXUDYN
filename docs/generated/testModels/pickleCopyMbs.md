@@ -2,7 +2,7 @@
 (testmodels-picklecopymbs)=
 # pickleCopyMbs.py
 
-You can view and download this file on Github: [pickleCopyMbs.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/pickleCopyMbs.py)
+You can view and download this file on Github: [pickleCopyMbs.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/pickleCopyMbs.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-rigidbody2dcenterofmasstest)=
 # rigidBody2DcenterOfMassTest.py
 
-You can view and download this file on Github: [rigidBody2DcenterOfMassTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBody2DcenterOfMassTest.py)
+You can view and download this file on Github: [rigidBody2DcenterOfMassTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/rigidBody2DcenterOfMassTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-robotmodelstest)=
 # robotModelsTest.py
 
-You can view and download this file on Github: [robotModelsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotModelsTest.py)
+You can view and download this file on Github: [robotModelsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/robotModelsTest.py)
 
 ```{code-block} python
 :linenos:

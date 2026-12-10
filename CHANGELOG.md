@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 243 | 1.14.244 |
+| 1.14 | Parker | 247 | 1.14.248 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.248** <span class="textred">`BUG`</span> `HIGH` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GetSurfaceFaceColors raises a KeyError for a surface with faces between the domains of an NGsolve mesh (#4030)
+  - description: Found by the examples set with RG2.16: NGsolveFFRF.py fails since \#4027 - the surface of a glued NGsolve geometry has the faces between its domains, which are no boundary faces of the elements, so the map from the faces to the elements of GetSurfaceFaceColors has no entry for them. Such a face takes the color of an element with all its corners.
+  - **notes:** GetSurfaceFaceColors gives a face between the domains of an NGsolve mesh the color of an element with all its corners, instead of raising a KeyError.
+  - date resolved: **2026-12-10 18:45**, date raised: 2026-12-10
+- **1.14.247** `CHANGE` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Three scripts in TestModels that are no test models: doublePendulum2DControl.py, objectFFRFreducedOrderShowModes.py, interfaceTest.py (#4024)
+  - description: Found in the survey of RG2.16 (\#4019), listed in DeliberatelyNotRun of runTestSuiteRefSol.py: doublePendulum2DControl.py starts the renderer unconditionally (an interactive demo of the Jacobian of controlled loads), objectFFRFreducedOrderShowModes.py is an AnimateModes viewer, interfaceTest.py an API speed script without a value. Moved to Examples/ (the two demos, headless when run by runTestExamples) and PerformanceModels/ (interfaceTest), or made test models; decided with the move of RG2.16.
+  - **notes:** doublePendulum2DControl.py and objectFFRFreducedOrderShowModes.py moved to Examples (the first repaired: the float of GetMarkerOutput), interfaceTest.py to PerformanceModels.
+  - date resolved: **2026-12-10 18:45**, date raised: 2026-12-10
+- **1.14.246** `DOCU` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Six test models whose Details in the header describe a different model (#4023)
+  - description: Found in the survey of RG2.16 (\#4019): bricardMechanism.py and relativeRotationTranslationMechanism.py carry the header of the mainSystemExtensions tests, rigidBodySpringDamperIntrinsic.py says a test of the center of mass, contactSphereSphereTest.py a Duffing oscillator with user functions, loadUserFunctionTest.py a sensor user function, PARTS\_ATEs\_moving.py an example; the Details say what each model tests, done with the move of RG2.16.
+  - **notes:** The Details of six test models say what each of them tests.
+  - date resolved: **2026-12-10 18:45**, date raised: 2026-12-10
+- **1.14.245** `CHANGE` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` TestModels in subfolders: about 580 test models sorted into 10-15 folders by the feature they test, with rules for new models (#4019)
+  - description: python/TestModels/ holds about 580 test models in one folder. Sort them into 10-15 subfolders (e.g. ANCF, beams, FFRF and CMS, FEM, contact, solvers, ...) by the primary feature under test, with rules for new models and tie-breaks; the runners, runTestSuiteRefSol.py, the examples lists of the item definitions, the documentation and the data paths of the models are adapted. First the proposal of the folders and the rules, decided by the maintainer.
+  - **notes:** The test models are in 15 subfolders of python/TestModels by the feature they test, with a section each in the documentation; the runners address them by their file name, which is unique over the folders; the rules for a new model in WORKFLOW.md.
+  - date resolved: **2026-12-10 18:45**, date raised: 2026-12-10
 - **1.14.244** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Geometric stiffening matrices of reduced bodies: GetInertiaLoadVectors and ComputeGeometricStiffeningMatrices (FEMredesign.md R3) (#4029)
   - description: FEMmodel.GetInertiaLoadVectors gives the unit inertia loads (the six omega\_i omega\_j of the centrifugal field); ComputeGeometricStiffeningMatrices computes the static responses to them with the support of P14 (inertia relief or the first interface clamped), the geometric stiffness of each prestress by the central difference of the tangent of the temporary system of ComputeMassAndStiffnessMatrices (all element types, P16), projected on the basis and stored in fem.geometricStiffening (P12), and reports the part of each static response outside the span of the basis (P13). Test against the prestressed full mesh; the centrifugal stress of the reduced rotor of ffrfRotorCampbellTest with the centrifugal shapes in the basis (\#4021).
   - **notes:** FEMmodel.GetInertiaLoadVectors and ComputeGeometricStiffeningMatrices: the geometric stiffening matrices of a reduced body per unit load parameter, from the temporary system of the solid elements; the HCB basis keeps its frame and interface nodes; a new mode basis clears the matrices.

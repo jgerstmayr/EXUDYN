@@ -2,7 +2,7 @@
 (testmodels-ancfslidingandalejointtest)=
 # ANCFslidingAndALEjointTest.py
 
-You can view and download this file on Github: [ANCFslidingAndALEjointTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFslidingAndALEjointTest.py)
+You can view and download this file on Github: [ANCFslidingAndALEjointTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFslidingAndALEjointTest.py)
 
 ```{code-block} python
 :linenos:

@@ -89,7 +89,7 @@ It includes parameter variation and (genetic) optimization functionality.
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`dispyParameterVariationExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/dispyParameterVariationExample.py) (Ex), [`mpi4pyExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/mpi4pyExample.py) (Ex), [`multiprocessingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/multiprocessingTest.py) (Ex), [`parameterVariationExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/parameterVariationExample.py) (Ex), [`geneticOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geneticOptimizationTest.py) (TM), [`resultsMonitorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/resultsMonitorTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`dispyParameterVariationExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/dispyParameterVariationExample.py) (Ex), [`mpi4pyExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/mpi4pyExample.py) (Ex), [`multiprocessingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/multiprocessingTest.py) (Ex), [`parameterVariationExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/parameterVariationExample.py) (Ex), [`geneticOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/geneticOptimizationTest.py) (TM), [`resultsMonitorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/resultsMonitorTest.py) (TM)
 
 
 (sec-processing-geneticoptimization)=
@@ -133,7 +133,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`dispyParame
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geneticOptimizationSliderCrank.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geneticOptimizationSliderCrank.py) (Ex), [`shapeOptimization.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/shapeOptimization.py) (Ex), [`geneticOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geneticOptimizationTest.py) (TM), [`processingOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/processingOptimizationTest.py) (TM), [`resultsMonitorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/resultsMonitorTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geneticOptimizationSliderCrank.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geneticOptimizationSliderCrank.py) (Ex), [`shapeOptimization.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/shapeOptimization.py) (Ex), [`geneticOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/geneticOptimizationTest.py) (TM), [`processingOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/processingOptimizationTest.py) (TM), [`resultsMonitorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/resultsMonitorTest.py) (TM)
 
 
 (sec-processing-minimize)=
@@ -161,7 +161,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geneticOpti
 - **notes**: Calls scipy.optimize.minimize() (requires scipy) with `method`, `tol` and `options`; other arguments of scipy, such as `jac`, `hess`, `constraints` and `args`, are not passed, and unknown keyword arguments are ignored. Bounds act through `useScipyBounds` only for the methods of scipy that support them; otherwise `enforceBounds` clamps the parameters. Runs serially; `computationIndex` is always 0.
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`minimizeExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/minimizeExample.py) (Ex), [`shapeOptimization.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/shapeOptimization.py) (Ex), [`processingOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/processingOptimizationTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`minimizeExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/minimizeExample.py) (Ex), [`shapeOptimization.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/shapeOptimization.py) (Ex), [`processingOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/processingOptimizationTest.py) (TM)
 
 
 (sec-processing-computesensitivities)=
@@ -210,7 +210,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ComputeSens
 - **output**: return [figList, axList] containing the corresponding handles; creates a figure for every parameter in parameterList
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geneticOptimizationSliderCrank.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geneticOptimizationSliderCrank.py) (Ex), [`minimizeExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/minimizeExample.py) (Ex), [`shapeOptimization.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/shapeOptimization.py) (Ex), [`geneticOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/geneticOptimizationTest.py) (TM), [`processingOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/processingOptimizationTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`geneticOptimizationSliderCrank.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/geneticOptimizationSliderCrank.py) (Ex), [`minimizeExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/minimizeExample.py) (Ex), [`shapeOptimization.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/shapeOptimization.py) (Ex), [`geneticOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/geneticOptimizationTest.py) (TM), [`processingOptimizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/processingOptimizationTest.py) (TM)
 
 
 (sec-processing-plotsensitivityresults)=

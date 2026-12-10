@@ -2,7 +2,7 @@
 (testmodels-geometricallyexactbeamoutputtest)=
 # geometricallyExactBeamOutputTest.py
 
-You can view and download this file on Github: [geometricallyExactBeamOutputTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/geometricallyExactBeamOutputTest.py)
+You can view and download this file on Github: [geometricallyExactBeamOutputTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/geometricallyExactBeamOutputTest.py)
 
 ```{code-block} python
 :linenos:

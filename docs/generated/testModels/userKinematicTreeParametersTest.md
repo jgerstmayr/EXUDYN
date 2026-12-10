@@ -2,7 +2,7 @@
 (testmodels-userkinematictreeparameterstest)=
 # userKinematicTreeParametersTest.py
 
-You can view and download this file on Github: [userKinematicTreeParametersTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userKinematicTreeParametersTest.py)
+You can view and download this file on Github: [userKinematicTreeParametersTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/userKinematicTreeParametersTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-geometricallyexactbeammarkertest)=
 # geometricallyExactBeamMarkerTest.py
 
-You can view and download this file on Github: [geometricallyExactBeamMarkerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/geometricallyExactBeamMarkerTest.py)
+You can view and download this file on Github: [geometricallyExactBeamMarkerTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/geometricallyExactBeamMarkerTest.py)
 
 ```{code-block} python
 :linenos:

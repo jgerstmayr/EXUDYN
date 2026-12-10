@@ -2,7 +2,7 @@
 (testmodels-rightangleframe)=
 # rightAngleFrame.py
 
-You can view and download this file on Github: [rightAngleFrame.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rightAngleFrame.py)
+You can view and download this file on Github: [rightAngleFrame.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/rightAngleFrame.py)
 
 ```{code-block} python
 :linenos:

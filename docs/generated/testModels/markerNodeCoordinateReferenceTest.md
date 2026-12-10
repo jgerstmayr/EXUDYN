@@ -2,7 +2,7 @@
 (testmodels-markernodecoordinatereferencetest)=
 # markerNodeCoordinateReferenceTest.py
 
-You can view and download this file on Github: [markerNodeCoordinateReferenceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/markerNodeCoordinateReferenceTest.py)
+You can view and download this file on Github: [markerNodeCoordinateReferenceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/markerNodeCoordinateReferenceTest.py)
 
 ```{code-block} python
 :linenos:

@@ -25,4 +25,4 @@ This module offers methods for GeneralContact, in particular particles (DEM - di
 - **output**: [(point0, radius0), ...] a list of point-radius tuples containing the information of created particles
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`simulatorCouplingTwoMbs.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/simulatorCouplingTwoMbs.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`simulatorCouplingTwoMbs.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/simulatorCouplingTwoMbs.py) (TM)

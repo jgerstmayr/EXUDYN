@@ -2,7 +2,7 @@
 (testmodels-reevingsystemspringstest)=
 # reevingSystemSpringsTest.py
 
-You can view and download this file on Github: [reevingSystemSpringsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/reevingSystemSpringsTest.py)
+You can view and download this file on Github: [reevingSystemSpringsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/reevingSystemSpringsTest.py)
 
 ```{code-block} python
 :linenos:

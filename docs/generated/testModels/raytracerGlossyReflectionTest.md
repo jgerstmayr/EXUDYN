@@ -2,7 +2,7 @@
 (testmodels-raytracerglossyreflectiontest)=
 # raytracerGlossyReflectionTest.py
 
-You can view and download this file on Github: [raytracerGlossyReflectionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/raytracerGlossyReflectionTest.py)
+You can view and download this file on Github: [raytracerGlossyReflectionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/raytracerGlossyReflectionTest.py)
 
 ```{code-block} python
 :linenos:

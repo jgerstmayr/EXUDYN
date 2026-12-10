@@ -2,7 +2,7 @@
 (testmodels-userancfbeam3dtest)=
 # userANCFBeam3DTest.py
 
-You can view and download this file on Github: [userANCFBeam3DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userANCFBeam3DTest.py)
+You can view and download this file on Github: [userANCFBeam3DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userANCFBeam3DTest.py)
 
 ```{code-block} python
 :linenos:

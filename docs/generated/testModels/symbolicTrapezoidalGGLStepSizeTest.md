@@ -2,7 +2,7 @@
 (testmodels-symbolictrapezoidalgglstepsizetest)=
 # symbolicTrapezoidalGGLStepSizeTest.py
 
-You can view and download this file on Github: [symbolicTrapezoidalGGLStepSizeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicTrapezoidalGGLStepSizeTest.py)
+You can view and download this file on Github: [symbolicTrapezoidalGGLStepSizeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicTrapezoidalGGLStepSizeTest.py)
 
 ```{code-block} python
 :linenos:

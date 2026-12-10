@@ -2,7 +2,7 @@
 (testmodels-ansysarchiveimporttest)=
 # ansysArchiveImportTest.py
 
-You can view and download this file on Github: [ansysArchiveImportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ansysArchiveImportTest.py)
+You can view and download this file on Github: [ansysArchiveImportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/ansysArchiveImportTest.py)
 
 ```{code-block} python
 :linenos:
@@ -42,7 +42,7 @@ def Check(condition, message):
         exu.Print('ansysArchiveImportTest: FAILED: ' + message)
         failed += 1
 
-folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'ansys')
+folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'ansys')
 
 def Frequencies(fem, material):
     """the first four elastic eigenfrequencies in kHz"""

@@ -2,7 +2,7 @@
 (testmodels-ancfbeamreferencestrainstest)=
 # ANCFBeamReferenceStrainsTest.py
 
-You can view and download this file on Github: [ANCFBeamReferenceStrainsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFBeamReferenceStrainsTest.py)
+You can view and download this file on Github: [ANCFBeamReferenceStrainsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFBeamReferenceStrainsTest.py)
 
 ```{code-block} python
 :linenos:

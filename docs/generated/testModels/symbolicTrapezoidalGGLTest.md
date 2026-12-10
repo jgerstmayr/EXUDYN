@@ -2,7 +2,7 @@
 (testmodels-symbolictrapezoidalggltest)=
 # symbolicTrapezoidalGGLTest.py
 
-You can view and download this file on Github: [symbolicTrapezoidalGGLTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicTrapezoidalGGLTest.py)
+You can view and download this file on Github: [symbolicTrapezoidalGGLTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicTrapezoidalGGLTest.py)
 
 ```{code-block} python
 :linenos:

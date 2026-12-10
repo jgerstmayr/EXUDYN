@@ -2,7 +2,7 @@
 (testmodels-contactspheredeformablesurfacetest)=
 # contactSphereDeformableSurfaceTest.py
 
-You can view and download this file on Github: [contactSphereDeformableSurfaceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactSphereDeformableSurfaceTest.py)
+You can view and download this file on Github: [contactSphereDeformableSurfaceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactSphereDeformableSurfaceTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-inspecttest)=
 # inspectTest.py
 
-You can view and download this file on Github: [inspectTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/inspectTest.py)
+You can view and download this file on Github: [inspectTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/inspectTest.py)
 
 ```{code-block} python
 :linenos:

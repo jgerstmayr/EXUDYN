@@ -2,7 +2,7 @@
 (testmodels-interfacegenericode2test)=
 # interfaceGenericODE2Test.py
 
-You can view and download this file on Github: [interfaceGenericODE2Test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/interfaceGenericODE2Test.py)
+You can view and download this file on Github: [interfaceGenericODE2Test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/interfaceGenericODE2Test.py)
 
 ```{code-block} python
 :linenos:

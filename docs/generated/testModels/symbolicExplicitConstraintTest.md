@@ -2,7 +2,7 @@
 (testmodels-symbolicexplicitconstrainttest)=
 # symbolicExplicitConstraintTest.py
 
-You can view and download this file on Github: [symbolicExplicitConstraintTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicExplicitConstraintTest.py)
+You can view and download this file on Github: [symbolicExplicitConstraintTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicExplicitConstraintTest.py)
 
 ```{code-block} python
 :linenos:

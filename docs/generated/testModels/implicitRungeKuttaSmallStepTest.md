@@ -2,7 +2,7 @@
 (testmodels-implicitrungekuttasmallsteptest)=
 # implicitRungeKuttaSmallStepTest.py
 
-You can view and download this file on Github: [implicitRungeKuttaSmallStepTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/implicitRungeKuttaSmallStepTest.py)
+You can view and download this file on Github: [implicitRungeKuttaSmallStepTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/implicitRungeKuttaSmallStepTest.py)
 
 ```{code-block} python
 :linenos:
@@ -25,7 +25,7 @@ You can view and download this file on Github: [implicitRungeKuttaSmallStepTest.
 
 import exudyn as exu
 import os, sys
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import modelLibrary
 
 testIsActive = exu.sys.get('testIsActive', False)

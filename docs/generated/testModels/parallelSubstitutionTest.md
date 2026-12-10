@@ -2,7 +2,7 @@
 (testmodels-parallelsubstitutiontest)=
 # parallelSubstitutionTest.py
 
-You can view and download this file on Github: [parallelSubstitutionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/parallelSubstitutionTest.py)
+You can view and download this file on Github: [parallelSubstitutionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/parallelSubstitutionTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-tiesurfacesquadtest)=
 # tieSurfacesQuadTest.py
 
-You can view and download this file on Github: [tieSurfacesQuadTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/tieSurfacesQuadTest.py)
+You can view and download this file on Github: [tieSurfacesQuadTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/tieSurfacesQuadTest.py)
 
 ```{code-block} python
 :linenos:

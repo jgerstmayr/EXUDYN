@@ -2,7 +2,7 @@
 (testmodels-freefreedampingtest)=
 # freeFreeDampingTest.py
 
-You can view and download this file on Github: [freeFreeDampingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/freeFreeDampingTest.py)
+You can view and download this file on Github: [freeFreeDampingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/freeFreeDampingTest.py)
 
 ```{code-block} python
 :linenos:

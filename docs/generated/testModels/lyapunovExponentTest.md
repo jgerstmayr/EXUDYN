@@ -2,7 +2,7 @@
 (testmodels-lyapunovexponenttest)=
 # lyapunovExponentTest.py
 
-You can view and download this file on Github: [lyapunovExponentTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/lyapunovExponentTest.py)
+You can view and download this file on Github: [lyapunovExponentTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/lyapunovExponentTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-solidfemtest)=
 # solidFEMTest.py
 
-You can view and download this file on Github: [solidFEMTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidFEMTest.py)
+You can view and download this file on Github: [solidFEMTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidFEMTest.py)
 
 ```{code-block} python
 :linenos:
@@ -43,7 +43,7 @@ def Check(condition, message):
         exu.Print('solidFEMTest: FAILED: ' + message)
         failed += 1
 
-fileDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'abaqus')
+fileDir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'abaqus')
 density, youngsModulus, poissonsRatio = 2900., 2e11, 0.3 #the material of the Abaqus files
 
 def Deformed(p): #a smooth deformation of the block, about 1 % strain

@@ -2,7 +2,7 @@
 (testmodels-symbolicoptimizetest)=
 # symbolicOptimizeTest.py
 
-You can view and download this file on Github: [symbolicOptimizeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicOptimizeTest.py)
+You can view and download this file on Github: [symbolicOptimizeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicOptimizeTest.py)
 
 ```{code-block} python
 :linenos:

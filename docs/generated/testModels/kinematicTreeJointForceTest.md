@@ -2,7 +2,7 @@
 (testmodels-kinematictreejointforcetest)=
 # kinematicTreeJointForceTest.py
 
-You can view and download this file on Github: [kinematicTreeJointForceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/kinematicTreeJointForceTest.py)
+You can view and download this file on Github: [kinematicTreeJointForceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/robotics/kinematicTreeJointForceTest.py)
 
 ```{code-block} python
 :linenos:

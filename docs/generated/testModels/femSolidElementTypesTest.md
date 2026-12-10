@@ -2,7 +2,7 @@
 (testmodels-femsolidelementtypestest)=
 # femSolidElementTypesTest.py
 
-You can view and download this file on Github: [femSolidElementTypesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/femSolidElementTypesTest.py)
+You can view and download this file on Github: [femSolidElementTypesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/femSolidElementTypesTest.py)
 
 ```{code-block} python
 :linenos:

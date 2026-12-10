@@ -2,7 +2,7 @@
 (testmodels-viewhidembstest)=
 # viewHideMbsTest.py
 
-You can view and download this file on Github: [viewHideMbsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/viewHideMbsTest.py)
+You can view and download this file on Github: [viewHideMbsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/viewHideMbsTest.py)
 
 ```{code-block} python
 :linenos:

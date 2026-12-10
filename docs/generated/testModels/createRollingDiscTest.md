@@ -2,7 +2,7 @@
 (testmodels-createrollingdisctest)=
 # createRollingDiscTest.py
 
-You can view and download this file on Github: [createRollingDiscTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/createRollingDiscTest.py)
+You can view and download this file on Github: [createRollingDiscTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/createRollingDiscTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-generalcontactimplicit1)=
 # generalContactImplicit1.py
 
-You can view and download this file on Github: [generalContactImplicit1.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/generalContactImplicit1.py)
+You can view and download this file on Github: [generalContactImplicit1.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/generalContactImplicit1.py)
 
 ```{code-block} python
 :linenos:

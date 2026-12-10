@@ -2,7 +2,7 @@
 (testmodels-femquadraticelementstest)=
 # femQuadraticElementsTest.py
 
-You can view and download this file on Github: [femQuadraticElementsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/femQuadraticElementsTest.py)
+You can view and download this file on Github: [femQuadraticElementsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/femQuadraticElementsTest.py)
 
 ```{code-block} python
 :linenos:

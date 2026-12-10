@@ -2,7 +2,7 @@
 (testmodels-energiesflexiblebodiestest)=
 # energiesFlexibleBodiesTest.py
 
-You can view and download this file on Github: [energiesFlexibleBodiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/energiesFlexibleBodiesTest.py)
+You can view and download this file on Github: [energiesFlexibleBodiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/energiesFlexibleBodiesTest.py)
 
 ```{code-block} python
 :linenos:

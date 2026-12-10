@@ -2,7 +2,7 @@
 (testmodels-abaqusexporttest)=
 # abaqusExportTest.py
 
-You can view and download this file on Github: [abaqusExportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/abaqusExportTest.py)
+You can view and download this file on Github: [abaqusExportTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/abaqusExportTest.py)
 
 ```{code-block} python
 :linenos:
@@ -40,7 +40,7 @@ def Check(condition, message):
         exu.Print('abaqusExportTest: FAILED: ' + message)
         failed += 1
 
-folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'abaqus')
+folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'abaqus')
 fileName = OutputFilePath('solution/testFEM/abaqusExportTest.inp')
 
 def Frequencies(fem):

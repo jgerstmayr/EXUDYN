@@ -2,7 +2,7 @@
 (testmodels-freeinterfacemodestest)=
 # freeInterfaceModesTest.py
 
-You can view and download this file on Github: [freeInterfaceModesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/freeInterfaceModesTest.py)
+You can view and download this file on Github: [freeInterfaceModesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/freeInterfaceModesTest.py)
 
 ```{code-block} python
 :linenos:

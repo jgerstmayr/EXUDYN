@@ -2,7 +2,7 @@
 (testmodels-ancfthinplatejacobiantest)=
 # ANCFThinPlateJacobianTest.py
 
-You can view and download this file on Github: [ANCFThinPlateJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFThinPlateJacobianTest.py)
+You can view and download this file on Github: [ANCFThinPlateJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFThinPlateJacobianTest.py)
 
 ```{code-block} python
 :linenos:

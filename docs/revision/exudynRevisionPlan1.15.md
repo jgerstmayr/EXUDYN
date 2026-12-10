@@ -99,8 +99,6 @@ when there is more time; RG14 is done by someone else.
   - RG1.11 Closing the plan: the closed steps in the log; revisions.md revised once - the new features in short sections with links and examples, the changes and deprecations as detailed as now, by topic
   - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
-- **RG2** Testing and verification
-  - RG2.16 TestModels in 10-15 subfolders by the feature under test, with the rules for new models (2 open sub-steps)
 - **RG4** Implementation problems and bugs
   - RG4.77 ROS2MobileManipulator.py: the crash of the glfw window
   - RG4.78 interactive.AnimateModes scales the modes of systemEigenVectors by scaleAmplitude
@@ -157,7 +155,7 @@ when there is more time; RG14 is done by someone else.
 | group | status | open steps | title |
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
-| RG2 | OPEN | 3 | Testing and verification |
+| RG2 | CLOSED | 0 | Testing and verification |
 | RG4 | OPEN | 3 | Implementation problems and bugs |
 | RG5 | OPEN | 4 | Performance |
 | RG6 | OPEN | 3 | Graphics and rendering |
@@ -265,9 +263,11 @@ As revision2026c step RG1.8: docs/revision/exudynRevisionPlan1.16.md and its log
 
 #3799. 2026-11-28: requires-python >=3.11, no cp310 in the workflows, GitLab, manylinuxBuild.sh and exudev --py all; the tomli fallback gone. [log](exudynRevisionLog1.15.md#rg1-14)
 
-## **OPEN_RG2** Testing and verification
+## **CLOSED_RG2** Testing and verification
 
 What the test suite, the examples and pytest do not cover.
+
+2026-12-10: open again for RG2.16, closed again with its cleanup review, see [log](exudynRevisionLog1.15.md#rg2-closed-2).
 
 ### **CLOSED_RG2.13** Tolerances of the test models that depend on numpy, ngsolve or the fused multiply-add of the fast module; numpy of the CI in the local environments
 
@@ -309,17 +309,19 @@ Done 2026-12-05: the random start vector of ARPACK gave modes up to 1e-10 apart,
 
 #3795. 2026-11-29: the models fixed by exudev scripts --fix, test_modelsUseCurrentNames.py, two false findings of the checker fixed. [log](exudynRevisionLog1.15.md#rg2-15)
 
-### **OPEN_RG2.16** TestModels in 10-15 subfolders by the feature under test, with the rules for new models
+### **CLOSED_RG2.16** TestModels in 10-15 subfolders by the feature under test, with the rules for new models
 
 #4019. First the folders and the rules (decided by the maintainer), then the move with the runners, the reference solutions, the examples lists and the documentation.
 
-#### **OPEN_RG2.16.1** The six test models with the Details of another model
+Done 2026-12-10: 15 folders, the runners by testRunnerTools.ModelPaths with the bare names as keys, the index of the documentation by folder, the rules in WORKFLOW.md §5. [log](exudynRevisionLog1.15.md#rg2-16)
 
-#4023, found in the survey of RG2.16; done with the move.
+#### **CLOSED_RG2.16.1** The six test models with the Details of another model
 
-#### **OPEN_RG2.16.2** The three scripts in TestModels that are no test models moved to Examples and PerformanceModels
+#4023, found in the survey of RG2.16; done with the move. [log](exudynRevisionLog1.15.md#rg2-16)
 
-#4024, found in the survey of RG2.16; done with the move.
+#### **CLOSED_RG2.16.2** The three scripts in TestModels that are no test models moved to Examples and PerformanceModels
+
+#4024, found in the survey of RG2.16; done with the move: the two demos in Examples, interfaceTest.py in PerformanceModels. [log](exudynRevisionLog1.15.md#rg2-16)
 
 #### **CLOSED_RG2.16.3** wheels.yml uploads the test suite log from python/logs
 
@@ -1713,6 +1715,10 @@ Maintainer 2026-12-08: the damping ratios are measured for the free body (hung o
 #4027. Done 2026-12-10: SetMaterial(color=...), FEMmodel.GetSurfaceFaceColors, the visualization parameter faceColors of ObjectGenericODE2, ObjectFFRF, ObjectFFRFreducedOrder and ObjectSolidFEM, passed by the reduced, FFRF and linear bodies; CreateSolidFEM the color of the material of its element set. [log](exudynRevisionLog1.15.md#rg15-7-27)
 
 #4027. Maintainer 2026-12-10: the colors per material, not a contour of the material index.
+
+##### **CLOSED_RG15.7.27.1** GetSurfaceFaceColors for a surface with faces between the domains of an NGsolve mesh
+
+#4030, found by the examples set with RG2.16 (NGsolveFFRF.py). Done 2026-12-10: such a face takes the color of an element with all its corners; checked in femMeshDrawingTest.py. [log](exudynRevisionLog1.15.md#rg15-7-27-1)
 
 ### **OPEN_RG15.8** Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements
 

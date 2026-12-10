@@ -2,7 +2,7 @@
 (testmodels-symbolicuserfunctionsignaturestest)=
 # symbolicUserFunctionSignaturesTest.py
 
-You can view and download this file on Github: [symbolicUserFunctionSignaturesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicUserFunctionSignaturesTest.py)
+You can view and download this file on Github: [symbolicUserFunctionSignaturesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicUserFunctionSignaturesTest.py)
 
 ```{code-block} python
 :linenos:

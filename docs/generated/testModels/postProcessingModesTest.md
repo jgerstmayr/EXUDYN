@@ -2,7 +2,7 @@
 (testmodels-postprocessingmodestest)=
 # postProcessingModesTest.py
 
-You can view and download this file on Github: [postProcessingModesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/postProcessingModesTest.py)
+You can view and download this file on Github: [postProcessingModesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/postProcessingModesTest.py)
 
 ```{code-block} python
 :linenos:

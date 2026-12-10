@@ -2,7 +2,7 @@
 (testmodels-ancfbeamgeometricallyexactcomparisontest)=
 # ANCFBeamGeometricallyExactComparisonTest.py
 
-You can view and download this file on Github: [ANCFBeamGeometricallyExactComparisonTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFBeamGeometricallyExactComparisonTest.py)
+You can view and download this file on Github: [ANCFBeamGeometricallyExactComparisonTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFBeamGeometricallyExactComparisonTest.py)
 
 ```{code-block} python
 :linenos:

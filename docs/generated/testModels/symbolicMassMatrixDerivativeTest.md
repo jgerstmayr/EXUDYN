@@ -2,7 +2,7 @@
 (testmodels-symbolicmassmatrixderivativetest)=
 # symbolicMassMatrixDerivativeTest.py
 
-You can view and download this file on Github: [symbolicMassMatrixDerivativeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicMassMatrixDerivativeTest.py)
+You can view and download this file on Github: [symbolicMassMatrixDerivativeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicMassMatrixDerivativeTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-contactcurvetriangletest)=
 # contactCurveTriangleTest.py
 
-You can view and download this file on Github: [contactCurveTriangleTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactCurveTriangleTest.py)
+You can view and download this file on Github: [contactCurveTriangleTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactCurveTriangleTest.py)
 
 ```{code-block} python
 :linenos:

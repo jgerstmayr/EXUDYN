@@ -2,7 +2,7 @@
 (testmodels-solidfeminterfaceweightstest)=
 # solidFEMInterfaceWeightsTest.py
 
-You can view and download this file on Github: [solidFEMInterfaceWeightsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidFEMInterfaceWeightsTest.py)
+You can view and download this file on Github: [solidFEMInterfaceWeightsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/solidFEMInterfaceWeightsTest.py)
 
 ```{code-block} python
 :linenos:

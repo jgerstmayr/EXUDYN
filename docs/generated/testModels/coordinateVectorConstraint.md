@@ -2,7 +2,7 @@
 (testmodels-coordinatevectorconstraint)=
 # coordinateVectorConstraint.py
 
-You can view and download this file on Github: [coordinateVectorConstraint.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/coordinateVectorConstraint.py)
+You can view and download this file on Github: [coordinateVectorConstraint.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/coordinateVectorConstraint.py)
 
 ```{code-block} python
 :linenos:

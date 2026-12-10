@@ -2,7 +2,7 @@
 (testmodels-objectgenericode2test)=
 # objectGenericODE2Test.py
 
-You can view and download this file on Github: [objectGenericODE2Test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/objectGenericODE2Test.py)
+You can view and download this file on Github: [objectGenericODE2Test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/objectGenericODE2Test.py)
 
 ```{code-block} python
 :linenos:
@@ -37,7 +37,7 @@ accumulatedError = 0
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #Use FEMmodel to import FEM model and create FFRFreducedOrder object
 fem = FEMmodel()
-inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'rotorDiscTest')
+inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'rotorDiscTest')
 
 #testIsActive = True
 

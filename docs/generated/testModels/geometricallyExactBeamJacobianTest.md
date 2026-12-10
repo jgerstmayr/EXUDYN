@@ -2,7 +2,7 @@
 (testmodels-geometricallyexactbeamjacobiantest)=
 # geometricallyExactBeamJacobianTest.py
 
-You can view and download this file on Github: [geometricallyExactBeamJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/geometricallyExactBeamJacobianTest.py)
+You can view and download this file on Github: [geometricallyExactBeamJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/geometricallyExactBeamJacobianTest.py)
 
 ```{code-block} python
 :linenos:

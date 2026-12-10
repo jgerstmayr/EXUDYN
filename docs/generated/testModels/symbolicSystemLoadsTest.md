@@ -2,7 +2,7 @@
 (testmodels-symbolicsystemloadstest)=
 # symbolicSystemLoadsTest.py
 
-You can view and download this file on Github: [symbolicSystemLoadsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicSystemLoadsTest.py)
+You can view and download this file on Github: [symbolicSystemLoadsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicSystemLoadsTest.py)
 
 ```{code-block} python
 :linenos:

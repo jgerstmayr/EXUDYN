@@ -356,7 +356,7 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetNodeOutput(nMass, exu.OutputVariableType.Displacement)[2] #-0.497
     """,
     miniExamplePerformanceTest={'numberOfSteps': 956230},
-    examples=['Examples/doublePendulum2D.py', 'Examples/pendulum2Dconstraint.py', 'Examples/interactiveTutorial.py', 'Examples/simple4linkPendulumBing.py', 'TestModels/connectorGravityTest.py'],
+    examples=['Examples/doublePendulum2D.py', 'Examples/pendulum2Dconstraint.py', 'Examples/interactiveTutorial.py', 'Examples/simple4linkPendulumBing.py', 'TestModels/connectors/connectorGravityTest.py'],
     detailedDescription=r"""    #### Marker quantities
 
     | quantity | symbol | as computed |
@@ -440,7 +440,7 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Rotation)[2]*2*Jzz #1
     """,
     miniExamplePerformanceTest={'numberOfSteps': 547540},
-    examples=['TestModels/connectorRigidBodySpringDamperTest.py'],
+    examples=['TestModels/connectors/connectorRigidBodySpringDamperTest.py'],
     detailedDescription=r"""    #### Marker quantities
 
     | quantity | symbol | as computed |
@@ -3744,7 +3744,7 @@ definitions.append(ItemDefinition(
     exu.sys['testResult'] = mbs.GetNodeOutput(nodes[fem.GetNodeAtPoint([1, 1, 1])], exu.OutputVariableType.Displacement)[2] #-0.002
     """,
     miniExamplePerformanceTest={'skip': True},
-    examples=['TestModels/solidPressureTest.py'],
+    examples=['TestModels/solids/solidPressureTest.py'],
     detailedDescription=r"""    The pressure on the faces: LoadSurfacePressure.
 
     #### The faces

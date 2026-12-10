@@ -2,7 +2,7 @@
 (testmodels-hurtycraigbamptonmodestest)=
 # hurtyCraigBamptonModesTest.py
 
-You can view and download this file on Github: [hurtyCraigBamptonModesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/hurtyCraigBamptonModesTest.py)
+You can view and download this file on Github: [hurtyCraigBamptonModesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/hurtyCraigBamptonModesTest.py)
 
 ```{code-block} python
 :linenos:

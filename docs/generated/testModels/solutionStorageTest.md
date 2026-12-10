@@ -2,7 +2,7 @@
 (testmodels-solutionstoragetest)=
 # solutionStorageTest.py
 
-You can view and download this file on Github: [solutionStorageTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solutionStorageTest.py)
+You can view and download this file on Github: [solutionStorageTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/solutionStorageTest.py)
 
 ```{code-block} python
 :linenos:

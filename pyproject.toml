@@ -112,7 +112,7 @@ all = [
 #torch is multi-GB and the CPU/CUDA choice is made with an --index-url, which cannot be expressed
 #in wheel metadata - so this stays opt-in and is NOT pulled in by [all]. The consequence is
 #recorded rather than hidden: exudyn/artificialIntelligence.py imports stable_baselines3 at module
-#level with no guard, so TestModels/allExudynModulesTest.py skips its RL part in a plain [tests]
+#level with no guard, so TestModels/system/allExudynModulesTest.py skips its RL part in a plain [tests]
 #environment.
 rl = [
     "torch",

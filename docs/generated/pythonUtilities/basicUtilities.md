@@ -33,7 +33,7 @@ Basic utility functions and constants; they depend on numpy only, not on exudyn.
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`springDamperUserFunctionNumbaJIT.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/springDamperUserFunctionNumbaJIT.py) (Ex), [`ACFtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ACFtest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`springDamperUserFunctionNumbaJIT.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/springDamperUserFunctionNumbaJIT.py) (Ex), [`ACFtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/ACFtest.py) (TM)
 
 
 (sec-basicutilities-smartround2string)=
@@ -142,7 +142,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveFFRF
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointArgsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointArgsTest.py) (TM), [`rotationMarkerDeprecationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rotationMarkerDeprecationTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointArgsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/jointArgsTest.py) (TM), [`rotationMarkerDeprecationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/rotationMarkerDeprecationTest.py) (TM)
 
 
 (sec-basicutilities-showonlyobjects)=
@@ -241,7 +241,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ComputeSens
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFALEtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFALEtest.py) (Ex), [`beltDriveALE.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py) (Ex), [`beltDriveReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py) (Ex), [`beltDrivesComparison.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDrivesComparison.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`abaqusExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusExportTest.py) (TM), [`abaqusImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusImportTest.py) (TM), [`abaqusMaterialsMatrixTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusMaterialsMatrixTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFALEtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ANCFALEtest.py) (Ex), [`beltDriveALE.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py) (Ex), [`beltDriveReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py) (Ex), [`beltDrivesComparison.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDrivesComparison.py) (Ex), [`bicycleIftommBenchmark.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/bicycleIftommBenchmark.py) (Ex), [`abaqusExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/abaqusExportTest.py) (TM), [`abaqusImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/abaqusImportTest.py) (TM), [`abaqusMaterialsMatrixTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/abaqusMaterialsMatrixTest.py) (TM), ...
 
 
 (sec-basicutilities-createdirectoryforfile)=
@@ -256,7 +256,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFALEtest
 - **notes**: Every Exudyn function that writes a file calls this first, so that a path such as 'solution/sensor.txt' - or anything under exudyn.config.outputDirectory - works without the caller having to create the directory. Failure is deliberately ignored: creating a directory can fail for reasons that do not stop the write (a read-only parent on a network share, a race with another process that just created it), and the write itself reports the real problem with a better message (#2493).
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`abaqusMaterialsMatrixTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusMaterialsMatrixTest.py) (TM), [`matrixMarketImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/matrixMarketImportTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`abaqusMaterialsMatrixTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/abaqusMaterialsMatrixTest.py) (TM), [`matrixMarketImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/matrixMarketImportTest.py) (TM)
 
 
 (sec-basicutilities-loadsolutionfile)=
@@ -274,7 +274,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`abaqusMater
 - **output**: dictionary with 'data': the matrix of stored solution vectors, 'columnsExported': a list with integer values showing the exported sizes [nODE2, nVel2, nAcc2, nODE1, nVel1, nAlgebraic, nData], 'nColumns': the number of data columns and 'nRows': the number of data rows
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveALE.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py) (Ex), [`beltDriveReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py) (Ex), [`beltDrivesComparison.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDrivesComparison.py) (Ex), [`fourBarMechanism3D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/fourBarMechanism3D.py) (Ex), [`kinematicTreeAndMBS.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py) (Ex), [`ACFtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ACFtest.py) (TM), [`binarySolutionFileTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/binarySolutionFileTest.py) (TM), [`kinematicTreeAndMBStest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/kinematicTreeAndMBStest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveALE.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveALE.py) (Ex), [`beltDriveReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDriveReevingSystem.py) (Ex), [`beltDrivesComparison.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/beltDrivesComparison.py) (Ex), [`fourBarMechanism3D.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/fourBarMechanism3D.py) (Ex), [`kinematicTreeAndMBS.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/kinematicTreeAndMBS.py) (Ex), [`ACFtest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/ACFtest.py) (TM), [`binarySolutionFileTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/binarySolutionFileTest.py) (TM), [`kinematicTreeAndMBStest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/kinematicTreeAndMBStest.py) (TM), ...
 
 
 (sec-basicutilities-numpyint8arraytostring)=
@@ -360,7 +360,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 - **function description**: load selected row of solution dictionary (from mbs.GetSolutionData or LoadSolutionFile) into specific state; flag sendRedrawSignal is only used if configuration = exudyn.ConfigurationType.Visualization; a row in the Visualization configuration is what SC.renderer.RedrawAndGetImage(useRaytracer=True) and SC.renderer.GetGraphicsData then draw, until the current state is written or a solver runs; rows of different sizes have a list of sizes per row in 'columnsExported'
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`libraryErrorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/libraryErrorsTest.py) (TM), [`solutionFileWithoutCoordinatesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solutionFileWithoutCoordinatesTest.py) (TM), [`solutionStorageTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solutionStorageTest.py) (TM), [`visualizationStateGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/visualizationStateGraphicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`libraryErrorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/libraryErrorsTest.py) (TM), [`solutionFileWithoutCoordinatesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/solutionFileWithoutCoordinatesTest.py) (TM), [`solutionStorageTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/solutionStorageTest.py) (TM), [`visualizationStateGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/visualizationStateGraphicsTest.py) (TM)
 
 
 (sec-basicutilities-animatesolution)=
@@ -379,4 +379,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`libraryErro
 - **output**: renders the scene in mbs and changes the visualization state in mbs continuously
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolvePistonEngine.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePistonEngine.py) (Ex), [`SliderCrank.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/SliderCrank.py) (Ex), [`slidercrankWithMassSpring.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/slidercrankWithMassSpring.py) (Ex), [`sliderCrankFloatingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sliderCrankFloatingTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolvePistonEngine.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePistonEngine.py) (Ex), [`SliderCrank.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/SliderCrank.py) (Ex), [`slidercrankWithMassSpring.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/slidercrankWithMassSpring.py) (Ex), [`sliderCrankFloatingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/sliderCrankFloatingTest.py) (TM)

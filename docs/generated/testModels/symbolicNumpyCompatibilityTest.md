@@ -2,7 +2,7 @@
 (testmodels-symbolicnumpycompatibilitytest)=
 # symbolicNumpyCompatibilityTest.py
 
-You can view and download this file on Github: [symbolicNumpyCompatibilityTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicNumpyCompatibilityTest.py)
+You can view and download this file on Github: [symbolicNumpyCompatibilityTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicNumpyCompatibilityTest.py)
 
 ```{code-block} python
 :linenos:

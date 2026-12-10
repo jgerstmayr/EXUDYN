@@ -2,7 +2,7 @@
 (testmodels-slidercrank3dbenchmark)=
 # sliderCrank3Dbenchmark.py
 
-You can view and download this file on Github: [sliderCrank3Dbenchmark.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/sliderCrank3Dbenchmark.py)
+You can view and download this file on Github: [sliderCrank3Dbenchmark.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/sliderCrank3Dbenchmark.py)
 
 ```{code-block} python
 :linenos:

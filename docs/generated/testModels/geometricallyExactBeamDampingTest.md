@@ -2,7 +2,7 @@
 (testmodels-geometricallyexactbeamdampingtest)=
 # geometricallyExactBeamDampingTest.py
 
-You can view and download this file on Github: [geometricallyExactBeamDampingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/geometricallyExactBeamDampingTest.py)
+You can view and download this file on Github: [geometricallyExactBeamDampingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/geometricallyExactBeamDampingTest.py)
 
 ```{code-block} python
 :linenos:

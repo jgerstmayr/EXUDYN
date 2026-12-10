@@ -164,9 +164,9 @@ the coordinates, blended with `'auto'` times.
 
 | file | what |
 |---|---|
-| `python/TestModels/robotCollisionModelTest.py` | distances of a planar arm against a sphere and a box from the geometry, parent and excluded pairs, an edge, the time of one UR5 check |
-| `python/TestModels/robotCollisionShapesTest.py` | `FitCapsulesToMesh` on an L-shaped mesh; sphere, box, cylinder and points on a link and on the base against known distances |
-| `python/TestModels/robotPathPlanningTest.py` | the UR5 around a wall: RRT-Connect, shortcuts, the limits and continuity of the trajectory, `PlanToPose`, refused inputs; run directly, three robots show the paths |
-| `python/TestModels/robotNavigationTest.py` | grid, distance transform, A\* length, clearance, `PlanSE2Path` through a door, pure pursuit |
+| `python/TestModels/robotics/robotCollisionModelTest.py` | distances of a planar arm against a sphere and a box from the geometry, parent and excluded pairs, an edge, the time of one UR5 check |
+| `python/TestModels/robotics/robotCollisionShapesTest.py` | `FitCapsulesToMesh` on an L-shaped mesh; sphere, box, cylinder and points on a link and on the base against known distances |
+| `python/TestModels/robotics/robotPathPlanningTest.py` | the UR5 around a wall: RRT-Connect, shortcuts, the limits and continuity of the trajectory, `PlanToPose`, refused inputs; run directly, three robots show the paths |
+| `python/TestModels/robotics/robotNavigationTest.py` | grid, distance transform, A\* length, clearance, `PlanSE2Path` through a door, pure pursuit |
 | `python/Examples/robotics/pathPlanningUR5.py` | three scenes (wall, shelf, window) and a second UR5 picking from a pocket and placing on a column, obstacles of all shape types (#3408, #3416) |
 | `python/Examples/robotics/mobileRobotsNavigation.py` | a mecanum robot and a differential drive through a room, as kinematic trees under PD without wheel contact; the distance map on the floor |

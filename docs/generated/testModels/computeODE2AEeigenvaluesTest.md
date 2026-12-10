@@ -2,7 +2,7 @@
 (testmodels-computeode2aeeigenvaluestest)=
 # computeODE2AEeigenvaluesTest.py
 
-You can view and download this file on Github: [computeODE2AEeigenvaluesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/computeODE2AEeigenvaluesTest.py)
+You can view and download this file on Github: [computeODE2AEeigenvaluesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/computeODE2AEeigenvaluesTest.py)
 
 ```{code-block} python
 :linenos:

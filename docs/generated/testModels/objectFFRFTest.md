@@ -2,7 +2,7 @@
 (testmodels-objectffrftest)=
 # objectFFRFTest.py
 
-You can view and download this file on Github: [objectFFRFTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/objectFFRFTest.py)
+You can view and download this file on Github: [objectFFRFTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/objectFFRFTest.py)
 
 ```{code-block} python
 :linenos:
@@ -43,7 +43,7 @@ modeNames = ['FFRF_MG','FFRF']
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #Use FEMmodel to import FEM model and create FFRFreducedOrder object
 fem = FEMmodel()
-inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'rotorDiscTest')
+inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'rotorDiscTest')
 
 nodes=fem.ImportFromAbaqusInputFile(inputFileName+'.inp', typeName='Instance', name='rotor-1')
 elements = np.array(fem.elements[0]['Hex8'])

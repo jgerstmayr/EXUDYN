@@ -30,7 +30,7 @@ placed by a homogeneous transformation; the methods of FEMmodel (the mixin _Mesh
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femMeshGeneratorsTest.py) (TM), [`femSolidElementTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femSolidElementTypesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshGeneratorsTest.py) (TM), [`femSolidElementTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femSolidElementTypesTest.py) (TM)
 
 
 (sec-fem-quadmeshbetweenlines)=
@@ -56,7 +56,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGene
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleCourseNative.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourseNative.py) (Ex), [`CMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMStutorial.py) (Ex), [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femMeshGeneratorsTest.py) (TM), [`femSurfacePatchesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femSurfacePatchesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleCourseNative.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourseNative.py) (Ex), [`CMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMStutorial.py) (Ex), [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshGeneratorsTest.py) (TM), [`femSurfacePatchesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femSurfacePatchesTest.py) (TM)
 
 
 (sec-fem-quadmeshaxisalignedpolygon)=
@@ -79,7 +79,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`abaqusExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/abaqusExportTest.py) (TM), [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/femMeshGeneratorsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`abaqusExportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/abaqusExportTest.py) (TM), [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshGeneratorsTest.py) (TM)
 
 
 (sec-module-fem.meshgenerators-class-femmodel)=

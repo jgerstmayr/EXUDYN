@@ -23,7 +23,7 @@ and for filtering result data.
 - **output**: numpy array containing same columns, but with filtered signal and according derivatives
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFoutputTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFoutputTest.py) (TM), [`objectFFRFreducedOrderAccelerations.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFreducedOrderAccelerations.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFoutputTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFoutputTest.py) (TM), [`objectFFRFreducedOrderAccelerations.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFreducedOrderAccelerations.py) (TM)
 
 
 (sec-signalprocessing-filtersignal)=
@@ -42,7 +42,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFoutputT
 - **output**: numpy array containing same columns, but with filtered signal and according derivatives
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFreducedOrderAccelerations.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/objectFFRFreducedOrderAccelerations.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`objectFFRFreducedOrderAccelerations.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFreducedOrderAccelerations.py) (TM)
 
 
 (sec-signalprocessing-computefft)=
@@ -83,7 +83,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`nMassOscill
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`frictionBeltChaos.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/frictionBeltChaos.py) (Ex), [`frictionBeltChaosTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/frictionBeltChaosTest.py) (TM), [`lyapunovExponentTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/lyapunovExponentTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`frictionBeltChaos.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/frictionBeltChaos.py) (Ex), [`frictionBeltChaosTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/frictionBeltChaosTest.py) (TM), [`lyapunovExponentTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/lyapunovExponentTest.py) (TM)
 
 
 (sec-signalprocessing-getinterpolatedsignalvalue)=

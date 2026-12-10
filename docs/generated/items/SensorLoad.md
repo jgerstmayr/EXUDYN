@@ -68,4 +68,4 @@ exu.sys['testResult'] = mbs.GetSensorValues(sLoad) #-2
 ```
 
 
-Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`springDamperUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/springDamperUserFunctionTest.py) (TM), [`plotSensorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/plotSensorTest.py) (TM)
+Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`springDamperUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/springDamperUserFunctionTest.py) (TM), [`plotSensorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/plotSensorTest.py) (TM)

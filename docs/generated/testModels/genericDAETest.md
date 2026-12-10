@@ -2,7 +2,7 @@
 (testmodels-genericdaetest)=
 # genericDAETest.py
 
-You can view and download this file on Github: [genericDAETest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/genericDAETest.py)
+You can view and download this file on Github: [genericDAETest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/genericDAETest.py)
 
 ```{code-block} python
 :linenos:

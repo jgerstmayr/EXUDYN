@@ -2,7 +2,7 @@
 (testmodels-smoothmeshsurfacetest)=
 # smoothMeshSurfaceTest.py
 
-You can view and download this file on Github: [smoothMeshSurfaceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/smoothMeshSurfaceTest.py)
+You can view and download this file on Github: [smoothMeshSurfaceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/smoothMeshSurfaceTest.py)
 
 ```{code-block} python
 :linenos:

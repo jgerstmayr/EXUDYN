@@ -2,7 +2,7 @@
 (testmodels-objectffrftest2)=
 # objectFFRFTest2.py
 
-You can view and download this file on Github: [objectFFRFTest2.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/objectFFRFTest2.py)
+You can view and download this file on Github: [objectFFRFTest2.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/objectFFRFTest2.py)
 
 ```{code-block} python
 :linenos:
@@ -38,7 +38,7 @@ mbs = SC.AddSystem()
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #Use FEMmodel to import FEM model and create FFRFreducedOrder object
 fem = FEMmodel()
-inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'rotorDiscTest')
+inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'rotorDiscTest')
 #if not testIsActive:
 #    inputFileName = 'testData/rotorDiscTest'        #if executed in current directory
 

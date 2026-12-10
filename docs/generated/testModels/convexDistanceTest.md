@@ -2,7 +2,7 @@
 (testmodels-convexdistancetest)=
 # convexDistanceTest.py
 
-You can view and download this file on Github: [convexDistanceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/convexDistanceTest.py)
+You can view and download this file on Github: [convexDistanceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/convexDistanceTest.py)
 
 ```{code-block} python
 :linenos:

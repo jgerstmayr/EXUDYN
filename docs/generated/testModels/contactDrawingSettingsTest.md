@@ -2,7 +2,7 @@
 (testmodels-contactdrawingsettingstest)=
 # contactDrawingSettingsTest.py
 
-You can view and download this file on Github: [contactDrawingSettingsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactDrawingSettingsTest.py)
+You can view and download this file on Github: [contactDrawingSettingsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactDrawingSettingsTest.py)
 
 ```{code-block} python
 :linenos:

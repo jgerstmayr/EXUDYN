@@ -2,7 +2,7 @@
 (testmodels-contactbeamimpacttest)=
 # contactBeamImpactTest.py
 
-You can view and download this file on Github: [contactBeamImpactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactBeamImpactTest.py)
+You can view and download this file on Github: [contactBeamImpactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactBeamImpactTest.py)
 
 ```{code-block} python
 :linenos:

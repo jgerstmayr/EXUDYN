@@ -2,7 +2,7 @@
 (testmodels-bifurcationdiagramtest)=
 # bifurcationDiagramTest.py
 
-You can view and download this file on Github: [bifurcationDiagramTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/bifurcationDiagramTest.py)
+You can view and download this file on Github: [bifurcationDiagramTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/bifurcationDiagramTest.py)
 
 ```{code-block} python
 :linenos:

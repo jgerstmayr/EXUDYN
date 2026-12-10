@@ -2,7 +2,7 @@
 (testmodels-spheretriangletest2)=
 # sphereTriangleTest2.py
 
-You can view and download this file on Github: [sphereTriangleTest2.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/sphereTriangleTest2.py)
+You can view and download this file on Github: [sphereTriangleTest2.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/sphereTriangleTest2.py)
 
 ```{code-block} python
 :linenos:

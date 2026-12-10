@@ -2,7 +2,7 @@
 (testmodels-rigidbodycomtest)=
 # rigidBodyCOMtest.py
 
-You can view and download this file on Github: [rigidBodyCOMtest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodyCOMtest.py)
+You can view and download this file on Github: [rigidBodyCOMtest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/rigidBodyCOMtest.py)
 
 ```{code-block} python
 :linenos:

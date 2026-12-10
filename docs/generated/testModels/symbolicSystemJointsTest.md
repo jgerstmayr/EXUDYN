@@ -2,7 +2,7 @@
 (testmodels-symbolicsystemjointstest)=
 # symbolicSystemJointsTest.py
 
-You can view and download this file on Github: [symbolicSystemJointsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicSystemJointsTest.py)
+You can view and download this file on Github: [symbolicSystemJointsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicSystemJointsTest.py)
 
 ```{code-block} python
 :linenos:

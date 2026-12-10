@@ -2,7 +2,7 @@
 (testmodels-modaldampingtest)=
 # modalDampingTest.py
 
-You can view and download this file on Github: [modalDampingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/modalDampingTest.py)
+You can view and download this file on Github: [modalDampingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/modalDampingTest.py)
 
 ```{code-block} python
 :linenos:

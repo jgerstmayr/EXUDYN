@@ -2,7 +2,7 @@
 (testmodels-rotationmarkerdeprecationtest)=
 # rotationMarkerDeprecationTest.py
 
-You can view and download this file on Github: [rotationMarkerDeprecationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rotationMarkerDeprecationTest.py)
+You can view and download this file on Github: [rotationMarkerDeprecationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/rotationMarkerDeprecationTest.py)
 
 ```{code-block} python
 :linenos:

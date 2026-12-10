@@ -2,7 +2,7 @@
 (testmodels-createffrfreducedorderobjecttest)=
 # createFFRFReducedOrderObjectTest.py
 
-You can view and download this file on Github: [createFFRFReducedOrderObjectTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/createFFRFReducedOrderObjectTest.py)
+You can view and download this file on Github: [createFFRFReducedOrderObjectTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/createFFRFReducedOrderObjectTest.py)
 
 ```{code-block} python
 :linenos:
@@ -45,7 +45,7 @@ a = 0.1
 nModes = 4
 
 fem = FEMmodel()
-fem.LoadFromFile(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'netgenTestMesh'), mode='NPZ')
+fem.LoadFromFile(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'netgenTestMesh'), mode='NPZ')
 
 nodesLeft = fem.GetNodesInPlane([0,0,0], [-1,0,0])
 weightsLeft = fem.GetNodeWeightsFromSurfaceAreas(nodesLeft)

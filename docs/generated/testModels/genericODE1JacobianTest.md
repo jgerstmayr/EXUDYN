@@ -2,7 +2,7 @@
 (testmodels-genericode1jacobiantest)=
 # genericODE1JacobianTest.py
 
-You can view and download this file on Github: [genericODE1JacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/genericODE1JacobianTest.py)
+You can view and download this file on Github: [genericODE1JacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/genericODE1JacobianTest.py)
 
 ```{code-block} python
 :linenos:

@@ -174,4 +174,4 @@ exu.sys['testResult'] = mbs.GetObjectOutput(joint, exu.OutputVariableType.Slidin
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointCurve2DTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/jointCurve2DTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`jointCurve2DTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/jointCurve2DTest.py) (TM)

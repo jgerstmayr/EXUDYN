@@ -45,7 +45,7 @@ ISO metric screw threads and roller chain drives
 - **output**: list of strings, e.g. ['M2', 'M2.5', 'M3', ...]
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/screwGraphicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/screwGraphicsTest.py) (TM)
 
 
 (sec-machines-metricthread)=
@@ -66,7 +66,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/screwGraphicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/screwGraphicsTest.py) (TM)
 
 
 (sec-machines-getballbearingdata)=
@@ -93,7 +93,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 - **output**: returns dictionary with all data as used by further bearing functions; note: 'ballPositions' are in the local bearing coordinate system!
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballBearningModel.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballBearningModel.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ballBearingTest.py) (TM)
 
 
 (sec-machines-createballbearing)=
@@ -127,7 +127,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 - **output**: returns dictionary with newly created items: objectsBalls, objectCage, innerRingBallContacts, outerRingBallContacts, objectsCageBallContact
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballBearningModel.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ballBearingTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballBearningModel.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/ballBearningModel.py) (Ex), [`ballBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ballBearingTest.py) (TM)
 
 
 (sec-module-machines-class-involutegear)=
@@ -338,7 +338,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 - **output**: [segmentsData, polynomialData]: numpy arrays with a row [x0, y0, x1, y1] and [alpha0, alpha1, beta0, beta1] per segment; polynomialData is None for polynomial=False
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chainDriveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py) (Ex), [`rollerChainDriveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainDriveTest.py) (TM), [`rollerChainPolygonEffectTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainPolygonEffectTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chainDriveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py) (Ex), [`rollerChainDriveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/rollerChainDriveTest.py) (TM), [`rollerChainPolygonEffectTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/rollerChainPolygonEffectTest.py) (TM)
 
 
 (sec-module-machines-class-rollerchaindrive)=
@@ -398,4 +398,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chainDriveE
 - **output**: dict with the lists 'links' (object numbers), 'nodes', 'markers' (MarkerBodyRigid at the first pin of each link, the circles of the contacts), 'joints', 'contacts' and 'dataNodes'
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chainDriveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py) (Ex), [`rollerChainDriveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollerChainDriveTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chainDriveExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/chainDriveExample.py) (Ex), [`rollerChainDriveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/rollerChainDriveTest.py) (TM)

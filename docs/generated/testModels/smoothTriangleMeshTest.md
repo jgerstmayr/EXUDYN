@@ -2,7 +2,7 @@
 (testmodels-smoothtrianglemeshtest)=
 # smoothTriangleMeshTest.py
 
-You can view and download this file on Github: [smoothTriangleMeshTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/smoothTriangleMeshTest.py)
+You can view and download this file on Github: [smoothTriangleMeshTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/smoothTriangleMeshTest.py)
 
 ```{code-block} python
 :linenos:

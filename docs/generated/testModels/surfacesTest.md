@@ -2,7 +2,7 @@
 (testmodels-surfacestest)=
 # surfacesTest.py
 
-You can view and download this file on Github: [surfacesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/surfacesTest.py)
+You can view and download this file on Github: [surfacesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/surfacesTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-slidercrank2dtest)=
 # SliderCrank2DTest.py
 
-You can view and download this file on Github: [SliderCrank2DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/SliderCrank2DTest.py)
+You can view and download this file on Github: [SliderCrank2DTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/SliderCrank2DTest.py)
 
 ```{code-block} python
 :linenos:

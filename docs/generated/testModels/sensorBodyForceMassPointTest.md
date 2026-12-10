@@ -2,7 +2,7 @@
 (testmodels-sensorbodyforcemasspointtest)=
 # sensorBodyForceMassPointTest.py
 
-You can view and download this file on Github: [sensorBodyForceMassPointTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/sensorBodyForceMassPointTest.py)
+You can view and download this file on Github: [sensorBodyForceMassPointTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/sensorBodyForceMassPointTest.py)
 
 ```{code-block} python
 :linenos:

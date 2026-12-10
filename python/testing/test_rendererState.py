@@ -92,6 +92,8 @@ def testTheOldIdiomIsGoneEverywhere():
                       'python/PerformanceModels', 'python/exudyn', 'python/MiniExamples',
                       'docs/manual']:
         pattern = os.path.join(repositoryRoot, directory, '*.py')
+        if directory == 'python/TestModels':    #the test models are in subfolders (#4019)
+            pattern = os.path.join(repositoryRoot, directory, '*', '*.py')
         for path in glob.glob(pattern) + glob.glob(pattern[:-3] + '.md'):
             text = io.open(path, encoding='utf-8', errors='replace').read()
             if "'renderState' in exu" in text:

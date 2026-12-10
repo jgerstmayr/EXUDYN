@@ -25,7 +25,7 @@ derivatives of the map, computed with exu.symbolic; a component of the map may b
 - **output**: list of CoordinateConstraint object indices.
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateHemisphericalShellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateHemisphericalShellTest.py) (TM), [`ANCFThinPlatePinchedCylinderTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlatePinchedCylinderTest.py) (TM), [`ANCFThinPlateRevisionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRevisionTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateHemisphericalShellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateHemisphericalShellTest.py) (TM), [`ANCFThinPlatePinchedCylinderTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlatePinchedCylinderTest.py) (TM), [`ANCFThinPlateRevisionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateRevisionTest.py) (TM)
 
 
 (sec-shells-addsphericaljointtoground)=
@@ -40,7 +40,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPla
 - **output**: list of CoordinateConstraint object indices
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateFallingTaperedPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateFallingTaperedPlateTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateFallingTaperedPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateFallingTaperedPlateTest.py) (TM)
 
 
 (sec-shells-addclamptoground)=
@@ -56,7 +56,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPla
 - **output**: list of CoordinateConstraint object indices
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateCantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateCantileverTest.py) (TM), [`ANCFThinPlateSlitAnnularPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateSlitAnnularPlateTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateCantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateCantileverTest.py) (TM), [`ANCFThinPlateSlitAnnularPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateSlitAnnularPlateTest.py) (TM)
 
 
 (sec-shells-addslopeconformityconstraints)=
@@ -73,7 +73,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPla
 - **output**: list of constraint object indices.
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateCantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateCantileverTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateCantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateCantileverTest.py) (TM)
 
 
 (sec-shells-adddistributedclamptoedge)=
@@ -105,7 +105,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPla
   - `distributed`: if True, apply force as consistent line load (see above)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateCantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateCantileverTest.py) (TM), [`ANCFThinPlateSlitAnnularPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateSlitAnnularPlateTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPlateCantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateCantileverTest.py) (TM), [`ANCFThinPlateSlitAnnularPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateSlitAnnularPlateTest.py) (TM)
 
 
 (sec-shells-addrotationalspringdamper)=
@@ -181,7 +181,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFThinPla
   - `useReducedOrderIntegration`: the integration rule of ObjectANCFThinPlate: 0 = Gauss 5 x 5; 1 and 2 = Lobatto 3 x 3 for the membrane and Gauss 2 x 2 for the bending, which avoids membrane locking (Ntarladima, Pieber, Gerstmayr 2023)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexiblePlate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexiblePlate.py) (Ex), [`ANCFThinPlateCantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateCantileverTest.py) (TM), [`ANCFThinPlateDeformationScaleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateDeformationScaleTest.py) (TM), [`ANCFThinPlateFallingTaperedPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateFallingTaperedPlateTest.py) (TM), [`ANCFThinPlateHemisphericalShellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateHemisphericalShellTest.py) (TM), [`ANCFThinPlateJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateJacobianTest.py) (TM), [`ANCFThinPlatePinchedCylinderTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlatePinchedCylinderTest.py) (TM), [`ANCFThinPlateRevisionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ANCFThinPlateRevisionTest.py) (TM), ...
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexiblePlate.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexiblePlate.py) (Ex), [`ANCFThinPlateCantileverTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateCantileverTest.py) (TM), [`ANCFThinPlateDeformationScaleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateDeformationScaleTest.py) (TM), [`ANCFThinPlateFallingTaperedPlateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateFallingTaperedPlateTest.py) (TM), [`ANCFThinPlateHemisphericalShellTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateHemisphericalShellTest.py) (TM), [`ANCFThinPlateJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateJacobianTest.py) (TM), [`ANCFThinPlatePinchedCylinderTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlatePinchedCylinderTest.py) (TM), [`ANCFThinPlateRevisionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ancf/ANCFThinPlateRevisionTest.py) (TM), ...
 
 
 (sec-module-shells-class-surfacemap)=

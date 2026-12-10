@@ -2,7 +2,7 @@
 (testmodels-genericdaedatatest)=
 # genericDAEDataTest.py
 
-You can view and download this file on Github: [genericDAEDataTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/genericDAEDataTest.py)
+You can view and download this file on Github: [genericDAEDataTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/genericDAEDataTest.py)
 
 ```{code-block} python
 :linenos:

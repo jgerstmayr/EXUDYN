@@ -2,7 +2,7 @@
 (testmodels-symbolicutilitiestest)=
 # symbolicUtilitiesTest.py
 
-You can view and download this file on Github: [symbolicUtilitiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicUtilitiesTest.py)
+You can view and download this file on Github: [symbolicUtilitiesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicUtilitiesTest.py)
 
 ```{code-block} python
 :linenos:

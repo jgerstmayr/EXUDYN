@@ -2,7 +2,7 @@
 (testmodels-femvolumetosurfacetest)=
 # femVolumeToSurfaceTest.py
 
-You can view and download this file on Github: [femVolumeToSurfaceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/femVolumeToSurfaceTest.py)
+You can view and download this file on Github: [femVolumeToSurfaceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/femVolumeToSurfaceTest.py)
 
 ```{code-block} python
 :linenos:

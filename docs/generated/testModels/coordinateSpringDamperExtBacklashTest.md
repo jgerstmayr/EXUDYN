@@ -2,7 +2,7 @@
 (testmodels-coordinatespringdamperextbacklashtest)=
 # coordinateSpringDamperExtBacklashTest.py
 
-You can view and download this file on Github: [coordinateSpringDamperExtBacklashTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/coordinateSpringDamperExtBacklashTest.py)
+You can view and download this file on Github: [coordinateSpringDamperExtBacklashTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/coordinateSpringDamperExtBacklashTest.py)
 
 ```{code-block} python
 :linenos:

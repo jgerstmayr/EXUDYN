@@ -51,7 +51,7 @@ chaos on one signal is in exudyn.signalProcessing.
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`frictionBeltChaos.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/frictionBeltChaos.py) (Ex), [`bifurcationDiagramTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/bifurcationDiagramTest.py) (TM), [`frictionBeltChaosTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/frictionBeltChaosTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`frictionBeltChaos.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/frictionBeltChaos.py) (Ex), [`bifurcationDiagramTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/bifurcationDiagramTest.py) (TM), [`frictionBeltChaosTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/frictionBeltChaosTest.py) (TM)
 
 
 (sec-nonlinear-largestlyapunovexponent)=
@@ -85,7 +85,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`frictionBel
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`frictionBeltChaos.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/frictionBeltChaos.py) (Ex), [`frictionBeltChaosTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/frictionBeltChaosTest.py) (TM), [`lyapunovExponentTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/lyapunovExponentTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`frictionBeltChaos.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/frictionBeltChaos.py) (Ex), [`frictionBeltChaosTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/frictionBeltChaosTest.py) (TM), [`lyapunovExponentTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/lyapunovExponentTest.py) (TM)
 
 
 (sec-nonlinear-continuationofequilibria)=
@@ -128,7 +128,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`frictionBel
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`continuationEquilibriaTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/continuationEquilibriaTest.py) (TM), [`hopfBifurcationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/hopfBifurcationTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`continuationEquilibriaTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/continuationEquilibriaTest.py) (TM), [`hopfBifurcationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/hopfBifurcationTest.py) (TM)
 
 
 (sec-nonlinear-firstlyapunovcoefficient)=
@@ -154,7 +154,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`continuatio
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`hopfBifurcationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/hopfBifurcationTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`hopfBifurcationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/hopfBifurcationTest.py) (TM)
 
 
 (sec-nonlinear-periodicsolution)=
@@ -189,7 +189,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`hopfBifurca
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBalanceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/harmonicBalanceTest.py) (TM), [`hopfBifurcationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/hopfBifurcationTest.py) (TM), [`periodicSolutionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/periodicSolutionsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBalanceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/harmonicBalanceTest.py) (TM), [`hopfBifurcationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/hopfBifurcationTest.py) (TM), [`periodicSolutionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/periodicSolutionsTest.py) (TM)
 
 
 (sec-nonlinear-continuationofperiodicsolutions)=
@@ -230,7 +230,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBal
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBalanceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/harmonicBalanceTest.py) (TM), [`periodicSolutionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/periodicSolutionsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBalanceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/harmonicBalanceTest.py) (TM), [`periodicSolutionsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/periodicSolutionsTest.py) (TM)
 
 
 (sec-nonlinear-harmonicbalance)=
@@ -268,7 +268,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBal
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBalanceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/harmonicBalanceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBalanceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/harmonicBalanceTest.py) (TM)
 
 
 (sec-nonlinear-continuationofharmonicbalance)=
@@ -302,4 +302,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBal
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBalanceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/harmonicBalanceTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`harmonicBalanceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/harmonicBalanceTest.py) (TM)

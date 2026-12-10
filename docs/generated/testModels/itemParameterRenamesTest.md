@@ -2,7 +2,7 @@
 (testmodels-itemparameterrenamestest)=
 # itemParameterRenamesTest.py
 
-You can view and download this file on Github: [itemParameterRenamesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/itemParameterRenamesTest.py)
+You can view and download this file on Github: [itemParameterRenamesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/itemParameterRenamesTest.py)
 
 ```{code-block} python
 :linenos:

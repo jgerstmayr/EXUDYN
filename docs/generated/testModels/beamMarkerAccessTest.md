@@ -2,7 +2,7 @@
 (testmodels-beammarkeraccesstest)=
 # beamMarkerAccessTest.py
 
-You can view and download this file on Github: [beamMarkerAccessTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beamMarkerAccessTest.py)
+You can view and download this file on Github: [beamMarkerAccessTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/beamMarkerAccessTest.py)
 
 ```{code-block} python
 :linenos:

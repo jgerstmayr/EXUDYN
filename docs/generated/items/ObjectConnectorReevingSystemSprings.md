@@ -234,4 +234,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Displacem
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/craneReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/craneReevingSystem.py) (Ex), [`reevingSystemSpringsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/reevingSystemSpringsTest.py) (TM), [`reevingSystemTangentTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/reevingSystemTangentTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/craneReevingSystem.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/craneReevingSystem.py) (Ex), [`reevingSystemSpringsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/reevingSystemSpringsTest.py) (TM), [`reevingSystemTangentTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/reevingSystemTangentTest.py) (TM)

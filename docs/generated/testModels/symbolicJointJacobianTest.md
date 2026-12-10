@@ -2,7 +2,7 @@
 (testmodels-symbolicjointjacobiantest)=
 # symbolicJointJacobianTest.py
 
-You can view and download this file on Github: [symbolicJointJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicJointJacobianTest.py)
+You can view and download this file on Github: [symbolicJointJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicJointJacobianTest.py)
 
 ```{code-block} python
 :linenos:

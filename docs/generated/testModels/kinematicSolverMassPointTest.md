@@ -2,7 +2,7 @@
 (testmodels-kinematicsolvermasspointtest)=
 # kinematicSolverMassPointTest.py
 
-You can view and download this file on Github: [kinematicSolverMassPointTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/kinematicSolverMassPointTest.py)
+You can view and download this file on Github: [kinematicSolverMassPointTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/kinematicSolverMassPointTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-markerrigidcurvetest)=
 # markerRigidCurveTest.py
 
-You can view and download this file on Github: [markerRigidCurveTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/markerRigidCurveTest.py)
+You can view and download this file on Github: [markerRigidCurveTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/markerRigidCurveTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-rollingdisctangentialforces)=
 # rollingDiscTangentialForces.py
 
-You can view and download this file on Github: [rollingDiscTangentialForces.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rollingDiscTangentialForces.py)
+You can view and download this file on Github: [rollingDiscTangentialForces.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/rollingDiscTangentialForces.py)
 
 ```{code-block} python
 :linenos:

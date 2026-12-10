@@ -2,7 +2,7 @@
 (testmodels-processingoptimizationtest)=
 # processingOptimizationTest.py
 
-You can view and download this file on Github: [processingOptimizationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/processingOptimizationTest.py)
+You can view and download this file on Github: [processingOptimizationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/processingOptimizationTest.py)
 
 ```{code-block} python
 :linenos:

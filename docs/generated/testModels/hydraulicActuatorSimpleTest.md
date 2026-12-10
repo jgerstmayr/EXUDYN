@@ -2,7 +2,7 @@
 (testmodels-hydraulicactuatorsimpletest)=
 # hydraulicActuatorSimpleTest.py
 
-You can view and download this file on Github: [hydraulicActuatorSimpleTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/hydraulicActuatorSimpleTest.py)
+You can view and download this file on Github: [hydraulicActuatorSimpleTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/hydraulicActuatorSimpleTest.py)
 
 ```{code-block} python
 :linenos:

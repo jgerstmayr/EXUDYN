@@ -2,7 +2,7 @@
 (testmodels-materialhandlestest)=
 # materialHandlesTest.py
 
-You can view and download this file on Github: [materialHandlesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/materialHandlesTest.py)
+You can view and download this file on Github: [materialHandlesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/materialHandlesTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-materialsolidusertest)=
 # materialSolidUserTest.py
 
-You can view and download this file on Github: [materialSolidUserTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/materialSolidUserTest.py)
+You can view and download this file on Github: [materialSolidUserTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/materialSolidUserTest.py)
 
 ```{code-block} python
 :linenos:

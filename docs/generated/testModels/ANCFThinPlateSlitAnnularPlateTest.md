@@ -2,7 +2,7 @@
 (testmodels-ancfthinplateslitannularplatetest)=
 # ANCFThinPlateSlitAnnularPlateTest.py
 
-You can view and download this file on Github: [ANCFThinPlateSlitAnnularPlateTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFThinPlateSlitAnnularPlateTest.py)
+You can view and download this file on Github: [ANCFThinPlateSlitAnnularPlateTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFThinPlateSlitAnnularPlateTest.py)
 
 ```{code-block} python
 :linenos:

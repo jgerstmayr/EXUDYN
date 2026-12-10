@@ -508,7 +508,21 @@ class _MeshMixin:
         (numbers, localFaces, corners) = self._SolidSurface(None)
         elementOfFace = {tuple(sorted(row[row >= 0])): number for (number, row) in zip(numbers, corners)}
         nCorners = np.where(np.sum(faces >= 0, axis=1) % 3 == 0, 3, 4) #3 or 6 nodes: a triangle; 4 or 8: a quadrilateral
-        return np.array([elementColors[elementOfFace[tuple(sorted(row[:n]))]] for (row, n) in zip(faces, nCorners)]).reshape(-1, 4)
+        keys = [tuple(sorted(row[:n])) for (row, n) in zip(faces, nCorners)]
+        if any(key not in elementOfFace for key in keys):
+            #a surface that is not the boundary of the elements - that of NGsolve has the faces between its domains:
+            #the face takes the color of an element with all its corners
+            elementsOfNode = {}
+            for (elementNumbers, elements) in byType.values():
+                for (number, row) in zip(elementNumbers, elements):
+                    for node in row:
+                        elementsOfNode.setdefault(node, set()).add(number)
+            for key in keys:
+                if key not in elementOfFace:
+                    common = set.intersection(*[elementsOfNode.get(node, set()) for node in key])
+                    elementOfFace[key] = min(common) if common else -1
+        return np.array([elementColors[elementOfFace[key]] if elementOfFace[key] >= 0 else np.asarray(defaultColor, dtype=float)
+                         for key in keys]).reshape(-1, 4)
 
     def _MaterialColor(self, elementSet, defaultColor):
         """the color of the material of elementSet (or of the whole mesh) as GetSurfaceFaceColors gives it, for the

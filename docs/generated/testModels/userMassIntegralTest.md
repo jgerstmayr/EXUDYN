@@ -2,7 +2,7 @@
 (testmodels-usermassintegraltest)=
 # userMassIntegralTest.py
 
-You can view and download this file on Github: [userMassIntegralTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userMassIntegralTest.py)
+You can view and download this file on Github: [userMassIntegralTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userMassIntegralTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-pendulumfriction)=
 # pendulumFriction.py
 
-You can view and download this file on Github: [pendulumFriction.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/pendulumFriction.py)
+You can view and download this file on Github: [pendulumFriction.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/pendulumFriction.py)
 
 ```{code-block} python
 :linenos:

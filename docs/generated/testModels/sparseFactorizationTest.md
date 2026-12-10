@@ -2,7 +2,7 @@
 (testmodels-sparsefactorizationtest)=
 # sparseFactorizationTest.py
 
-You can view and download this file on Github: [sparseFactorizationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/sparseFactorizationTest.py)
+You can view and download this file on Github: [sparseFactorizationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/sparseFactorizationTest.py)
 
 ```{code-block} python
 :linenos:

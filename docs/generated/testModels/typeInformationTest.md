@@ -2,7 +2,7 @@
 (testmodels-typeinformationtest)=
 # typeInformationTest.py
 
-You can view and download this file on Github: [typeInformationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/typeInformationTest.py)
+You can view and download this file on Github: [typeInformationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/typeInformationTest.py)
 
 ```{code-block} python
 :linenos:

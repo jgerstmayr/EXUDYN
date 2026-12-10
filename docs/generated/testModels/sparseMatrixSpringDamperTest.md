@@ -2,7 +2,7 @@
 (testmodels-sparsematrixspringdampertest)=
 # sparseMatrixSpringDamperTest.py
 
-You can view and download this file on Github: [sparseMatrixSpringDamperTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/sparseMatrixSpringDamperTest.py)
+You can view and download this file on Github: [sparseMatrixSpringDamperTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/sparseMatrixSpringDamperTest.py)
 
 ```{code-block} python
 :linenos:

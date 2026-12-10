@@ -2,7 +2,7 @@
 (testmodels-ancfthinplatepinchedcylindertest)=
 # ANCFThinPlatePinchedCylinderTest.py
 
-You can view and download this file on Github: [ANCFThinPlatePinchedCylinderTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ANCFThinPlatePinchedCylinderTest.py)
+You can view and download this file on Github: [ANCFThinPlatePinchedCylinderTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/ANCFThinPlatePinchedCylinderTest.py)
 
 ```{code-block} python
 :linenos:

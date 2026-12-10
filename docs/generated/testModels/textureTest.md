@@ -2,7 +2,7 @@
 (testmodels-texturetest)=
 # textureTest.py
 
-You can view and download this file on Github: [textureTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/textureTest.py)
+You can view and download this file on Github: [textureTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/textureTest.py)
 
 ```{code-block} python
 :linenos:

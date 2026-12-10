@@ -2,7 +2,7 @@
 (testmodels-springdampermesh)=
 # SpringDamperMesh.py
 
-You can view and download this file on Github: [SpringDamperMesh.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/SpringDamperMesh.py)
+You can view and download this file on Github: [SpringDamperMesh.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/SpringDamperMesh.py)
 
 ```{code-block} python
 :linenos:

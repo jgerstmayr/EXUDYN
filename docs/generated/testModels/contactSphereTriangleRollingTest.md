@@ -2,7 +2,7 @@
 (testmodels-contactspheretrianglerollingtest)=
 # contactSphereTriangleRollingTest.py
 
-You can view and download this file on Github: [contactSphereTriangleRollingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contactSphereTriangleRollingTest.py)
+You can view and download this file on Github: [contactSphereTriangleRollingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/contactSphereTriangleRollingTest.py)
 
 ```{code-block} python
 :linenos:

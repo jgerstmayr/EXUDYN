@@ -2,7 +2,7 @@
 (testmodels-emptysystemtest)=
 # emptySystemTest.py
 
-You can view and download this file on Github: [emptySystemTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/emptySystemTest.py)
+You can view and download this file on Github: [emptySystemTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/emptySystemTest.py)
 
 ```{code-block} python
 :linenos:

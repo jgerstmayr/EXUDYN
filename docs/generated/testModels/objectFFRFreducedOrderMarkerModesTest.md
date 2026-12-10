@@ -2,7 +2,7 @@
 (testmodels-objectffrfreducedordermarkermodestest)=
 # objectFFRFreducedOrderMarkerModesTest.py
 
-You can view and download this file on Github: [objectFFRFreducedOrderMarkerModesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/objectFFRFreducedOrderMarkerModesTest.py)
+You can view and download this file on Github: [objectFFRFreducedOrderMarkerModesTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/objectFFRFreducedOrderMarkerModesTest.py)
 
 ```{code-block} python
 :linenos:
@@ -35,7 +35,7 @@ import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
 
-inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'testData', 'rotorDiscTest')
+inputFileName = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'testData', 'rotorDiscTest')
 fem = FEMmodel()
 fem.ImportFromAbaqusInputFile(inputFileName+'.inp', typeName='Instance', name='rotor-1')
 fem.ReadMassMatrixFromAbaqus(inputFileName+'MASS1.mtx')

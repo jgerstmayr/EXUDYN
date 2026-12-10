@@ -153,4 +153,4 @@ $$
 acts onto the body, resulting from the slip force acting not in the bodies center.
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ConvexContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ConvexContactTest.py) (TM), [`explicitSolversPostNewton2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/explicitSolversPostNewton2Test.py) (TM), [`rollingContactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rollingContactComparisonTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ConvexContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/ConvexContactTest.py) (TM), [`explicitSolversPostNewton2Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/explicitSolversPostNewton2Test.py) (TM), [`rollingContactComparisonTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/rollingContactComparisonTest.py) (TM)

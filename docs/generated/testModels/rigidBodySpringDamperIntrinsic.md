@@ -2,7 +2,7 @@
 (testmodels-rigidbodyspringdamperintrinsic)=
 # rigidBodySpringDamperIntrinsic.py
 
-You can view and download this file on Github: [rigidBodySpringDamperIntrinsic.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodySpringDamperIntrinsic.py)
+You can view and download this file on Github: [rigidBodySpringDamperIntrinsic.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/rigidBodySpringDamperIntrinsic.py)
 
 ```{code-block} python
 :linenos:
@@ -10,7 +10,9 @@ You can view and download this file on Github: [rigidBodySpringDamperIntrinsic.p
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  Test rigid body formulation for different center of mass (COM)
+# Details:  ObjectConnectorRigidBodySpringDamper with the intrinsic formulation (useIntrinsicFormulation), created
+#           by CreateRigidBodySpringDamper: a body on the ground in either order of the bodies, and two freely
+#           rotating bodies connected by it
 #
 # Author:   Johannes Gerstmayr
 # Date:     2023-11-30

@@ -2,7 +2,7 @@
 (testmodels-geometricallyexactbeamelbowcantilever)=
 # geometricallyExactBeamElbowCantilever.py
 
-You can view and download this file on Github: [geometricallyExactBeamElbowCantilever.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/geometricallyExactBeamElbowCantilever.py)
+You can view and download this file on Github: [geometricallyExactBeamElbowCantilever.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/geometricallyExactBeamElbowCantilever.py)
 
 ```{code-block} python
 :linenos:

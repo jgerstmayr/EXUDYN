@@ -2,7 +2,7 @@
 (testmodels-shellmeshslopesscalingtest)=
 # shellMeshSlopesScalingTest.py
 
-You can view and download this file on Github: [shellMeshSlopesScalingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/shellMeshSlopesScalingTest.py)
+You can view and download this file on Github: [shellMeshSlopesScalingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/shellMeshSlopesScalingTest.py)
 
 ```{code-block} python
 :linenos:

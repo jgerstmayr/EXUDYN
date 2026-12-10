@@ -2,7 +2,7 @@
 (testmodels-hollowcontacttest)=
 # hollowContactTest.py
 
-You can view and download this file on Github: [hollowContactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/hollowContactTest.py)
+You can view and download this file on Github: [hollowContactTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/hollowContactTest.py)
 
 ```{code-block} python
 :linenos:

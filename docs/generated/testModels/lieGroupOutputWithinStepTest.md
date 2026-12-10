@@ -2,7 +2,7 @@
 (testmodels-liegroupoutputwithinsteptest)=
 # lieGroupOutputWithinStepTest.py
 
-You can view and download this file on Github: [lieGroupOutputWithinStepTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/lieGroupOutputWithinStepTest.py)
+You can view and download this file on Github: [lieGroupOutputWithinStepTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/lieGroupOutputWithinStepTest.py)
 
 ```{code-block} python
 :linenos:

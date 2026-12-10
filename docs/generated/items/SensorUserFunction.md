@@ -122,4 +122,4 @@ exu.sys['testResult'] = mbs.GetSensorValues(sDistance) #sqrt(5), a scalar for on
 ```
 
 
-Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`sensorUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/sensorUserFunctionTest.py) (TM)
+Examples (Ex) and TestModels (TM) that show this item, with weblink to github: [`sensorUserFunctionTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/sensorUserFunctionTest.py) (TM)

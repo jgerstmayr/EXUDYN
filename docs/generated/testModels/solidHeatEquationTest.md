@@ -2,7 +2,7 @@
 (testmodels-solidheatequationtest)=
 # solidHeatEquationTest.py
 
-You can view and download this file on Github: [solidHeatEquationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidHeatEquationTest.py)
+You can view and download this file on Github: [solidHeatEquationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidHeatEquationTest.py)
 
 ```{code-block} python
 :linenos:

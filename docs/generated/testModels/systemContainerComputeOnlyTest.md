@@ -2,7 +2,7 @@
 (testmodels-systemcontainercomputeonlytest)=
 # systemContainerComputeOnlyTest.py
 
-You can view and download this file on Github: [systemContainerComputeOnlyTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/systemContainerComputeOnlyTest.py)
+You can view and download this file on Github: [systemContainerComputeOnlyTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/systemContainerComputeOnlyTest.py)
 
 ```{code-block} python
 :linenos:

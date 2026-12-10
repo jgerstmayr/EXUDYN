@@ -2,7 +2,7 @@
 (testmodels-automaticstepliegrouptest)=
 # automaticStepLieGroupTest.py
 
-You can view and download this file on Github: [automaticStepLieGroupTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/automaticStepLieGroupTest.py)
+You can view and download this file on Github: [automaticStepLieGroupTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/automaticStepLieGroupTest.py)
 
 ```{code-block} python
 :linenos:
@@ -26,7 +26,7 @@ from exudyn.utilities import *
 from exudyn import cMath
 import numpy as np
 import os, sys
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from modelLibrary import GetModel, SimulationSettings
 
 testIsActive = exu.sys.get('testIsActive', False)

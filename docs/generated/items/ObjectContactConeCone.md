@@ -202,4 +202,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Position)
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`coneContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/coneContactTest.py) (TM), [`hollowContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/hollowContactTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`coneContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/coneContactTest.py) (TM), [`hollowContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/hollowContactTest.py) (TM)

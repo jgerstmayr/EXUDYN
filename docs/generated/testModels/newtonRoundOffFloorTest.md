@@ -2,7 +2,7 @@
 (testmodels-newtonroundofffloortest)=
 # newtonRoundOffFloorTest.py
 
-You can view and download this file on Github: [newtonRoundOffFloorTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/newtonRoundOffFloorTest.py)
+You can view and download this file on Github: [newtonRoundOffFloorTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/newtonRoundOffFloorTest.py)
 
 ```{code-block} python
 :linenos:

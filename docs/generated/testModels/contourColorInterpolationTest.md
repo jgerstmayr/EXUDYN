@@ -2,7 +2,7 @@
 (testmodels-contourcolorinterpolationtest)=
 # contourColorInterpolationTest.py
 
-You can view and download this file on Github: [contourColorInterpolationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contourColorInterpolationTest.py)
+You can view and download this file on Github: [contourColorInterpolationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/contourColorInterpolationTest.py)
 
 ```{code-block} python
 :linenos:

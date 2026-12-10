@@ -2,7 +2,7 @@
 (testmodels-femcheckmeshtest)=
 # femCheckMeshTest.py
 
-You can view and download this file on Github: [femCheckMeshTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/femCheckMeshTest.py)
+You can view and download this file on Github: [femCheckMeshTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/fem/femCheckMeshTest.py)
 
 ```{code-block} python
 :linenos:

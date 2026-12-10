@@ -2,7 +2,7 @@
 (testmodels-markeraccelerationtest)=
 # markerAccelerationTest.py
 
-You can view and download this file on Github: [markerAccelerationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/markerAccelerationTest.py)
+You can view and download this file on Github: [markerAccelerationTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/markerAccelerationTest.py)
 
 ```{code-block} python
 :linenos:

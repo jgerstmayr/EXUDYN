@@ -2,7 +2,7 @@
 (testmodels-slidingjoint2dreactiontest)=
 # slidingJoint2DReactionTest.py
 
-You can view and download this file on Github: [slidingJoint2DReactionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/slidingJoint2DReactionTest.py)
+You can view and download this file on Github: [slidingJoint2DReactionTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ancf/slidingJoint2DReactionTest.py)
 
 ```{code-block} python
 :linenos:

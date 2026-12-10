@@ -2,7 +2,7 @@
 (testmodels-springdamperuserforceoutputtest)=
 # springDamperUserForceOutputTest.py
 
-You can view and download this file on Github: [springDamperUserForceOutputTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/springDamperUserForceOutputTest.py)
+You can view and download this file on Github: [springDamperUserForceOutputTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/springDamperUserForceOutputTest.py)
 
 ```{code-block} python
 :linenos:

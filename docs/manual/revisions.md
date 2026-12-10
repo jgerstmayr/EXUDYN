@@ -59,6 +59,11 @@ The development versions after 1.14.6, which lead to 1.15.
   documentation has a page for each subfolder of the examples (#3838). `leggedRobot.py` controls its joints by
   torsional spring-dampers whose offsets follow the desired angles, about five times faster than the torques from
   sensors before.
+- **Test models in folders** (#4019): the test models are in 15 subfolders of `python/TestModels` by the feature
+  they test (`rigidBodies`, `connectors`, `contact`, `beams`, `ancf`, `solids`, `fem`, `ffrf`, `robotics`,
+  `symbolic`, `userFunctions`, `solvers`, `analysis`, `graphics`, `system`), with a section each in the documentation;
+  `testData` stays in `python/TestModels`. `doublePendulum2DControl.py` and `objectFFRFreducedOrderShowModes.py` are
+  in `python/Examples`, `interfaceTest.py` in `python/PerformanceModels` (#4024).
 - **`ObjectContactConvexConvex` has contact points where a face or an edge crosses the edge of a face** (#3839):
   besides the corners over a face, the points where the edges of the other shape near the face cross its boundary,
   so that a box sliding over the edge of a plate, or tipping about it, has a force that changes continuously - the
@@ -218,7 +223,7 @@ The development versions after 1.14.6, which lead to 1.15.
   number of the item; an index made by the user (`exu.ObjectIndex(3)`) is a number only, and the handles of a reset
   system raise an error. `mbs.Get/Set...Parameter` take the parameter by its name or by its ID,
   `ObjectMassPoint.parameterIDs.mass` of `exudyn.itemInterface`, which saves the search of the name
-  ({ref}`sec-itemindex`, [itemHandlesTest.py](../../python/TestModels/itemHandlesTest.py)).
+  ({ref}`sec-itemindex`, [itemHandlesTest.py](../../python/TestModels/system/itemHandlesTest.py)).
 - **Material handles** (#3883): the index of a material is a handle as well, `mSteel.youngsModulus = 2e11`,
   `mSteel.damping.beta = 2e-4`, `dict(mSteel)`; `Get/SetMaterialParameter` take a path or its ID,
   `MaterialSolidBasic.parameterIDs.damping.beta` ({ref}`sec-materialhandles`). `'materialType'` is no parameter path
@@ -262,11 +267,11 @@ The development versions after 1.14.6, which lead to 1.15.
   `sensor.SetStoredData(index, row)` (#3902). How to measure, drive and
   control the rotation of a joint over several turns, with `MarkerBodiesRelativeRotationCoordinate` and
   `ObjectConnectorTorsionalSpringDamper` with a data node: {ref}`sec-joint-rotations`
-  ([sensorRotationVectorTest.py](../../python/TestModels/sensorRotationVectorTest.py)).
+  ([sensorRotationVectorTest.py](../../python/TestModels/system/sensorRotationVectorTest.py)).
 - **The eigenvalues of a steady motion** (#3811): `mbs.ComputeLinearizedMotion` linearizes about the motion of the
   initial state, e.g. a vehicle or a bicycle at constant speed, also with constraints on velocity level, and leaves
   out the cyclic coordinates and the neighbouring steady motions, see {ref}`sec-solver-linearizedmotion`
-  ([bicycleLinearizationTest.py](../../python/TestModels/bicycleLinearizationTest.py)). It decides the ranks on the
+  ([bicycleLinearizationTest.py](../../python/TestModels/analysis/bicycleLinearizationTest.py)). It decides the ranks on the
   matrices scaled by blocks, so that a stiff system, e.g. a reduced flexible body, keeps its constraints, and it leaves
   out the multipliers that act on no coordinate, e.g. that of a free axis of a joint (#3937).
 - **A single click selects** with `visualizationSettings.interactive.advanced.selectionDoubleClick = False` (#3812).
@@ -284,8 +289,8 @@ The development versions after 1.14.6, which lead to 1.15.
   `ObjectContactSurfaceSurface` the points of the patches of one surface marker against another - a body resting or
   sliding on a surface, also on the faces of a solid. Both integrate the contact by Gauss points, each with its own
   patch of the surface, with the law and the friction of the primitive contacts, see {ref}`sec-theory-surfaces`
-  ([contactCurveSurfaceTest.py](../../python/TestModels/contactCurveSurfaceTest.py),
-  [contactSurfaceSurfaceTest.py](../../python/TestModels/contactSurfaceSurfaceTest.py)). The search of the closest
+  ([contactCurveSurfaceTest.py](../../python/TestModels/contact/contactCurveSurfaceTest.py),
+  [contactSurfaceSurfaceTest.py](../../python/TestModels/contact/contactSurfaceSurfaceTest.py)). The search of the closest
   patch over a surface stops at the boxes beyond the closest point found.
 - **The surface contacts slide across the edges of the patches** (#3835): the closest point of
   `ObjectContactSphereSurface`, `ObjectContactCurveSurface` and `ObjectContactSurfaceSurface` continues onto the
@@ -304,7 +309,7 @@ The development versions after 1.14.6, which lead to 1.15.
   the material of its element set (#4027).
   `CMSObjectComputeNorm` also takes an `ObjectSolidFEM`. `mbs.CreateFFRFReducedOrderObject` adds markers for the
   boundary node sets only, so that further node sets no longer mix up the names of its markers
-  ([femModelSetsTest.py](../../python/TestModels/femModelSetsTest.py)).
+  ([femModelSetsTest.py](../../python/TestModels/fem/femModelSetsTest.py)).
 - **Faster node selection** (#3932): `GetNodesInPlane`, `GetNodesInBox`, `GetNodesOnCylinder`, `GetNodesOnLine`,
   `GetNodesOnCircle`, `GetNodeAtPoint` and `GetNodeWeightsFromSurfaceAreas` of a `FEMmodel` compute for all nodes at
   once - on 10^6 nodes a plane in 0.02 s instead of 1.5 s -, with the same nodes and weights;
@@ -313,7 +318,7 @@ The development versions after 1.14.6, which lead to 1.15.
   damping ratios and whirl directions of a rotor modelled in an `mbs` over its speed, the modes tracked across
   crossings; `ComputeCriticalSpeeds` finds where they cross the order lines and `ComputeStabilityThreshold` the speed
   where the steady rotation becomes unstable, e.g. by internal damping; `exudyn.plot.PlotCampbellDiagram` draws the
-  diagram ([rotordynamicsTest.py](../../python/TestModels/rotordynamicsTest.py)). `exudyn.analysis.modal` has
+  diagram ([rotordynamicsTest.py](../../python/TestModels/analysis/rotordynamicsTest.py)). `exudyn.analysis.modal` has
   `ComputeMAC`, `ComputeModalMasses` (participation factors, effective masses), `CheckMassOrthogonality`,
   `ComputeModalDampingMatrix` and `TrackModes`. Both modules need SciPy. `mbs.ComputeLinearizedMotion` returns the
   eigenvectors with `computeEigenvectors=True`.
@@ -329,7 +334,7 @@ The development versions after 1.14.6, which lead to 1.15.
   the nodal strains or stresses of any displacement fields of a tetrahedral mesh; `material=None` (the new default)
   takes the materials stored per element set, and `numberOfThreads=0` (the new default) all cores, on threads instead
   of a multiprocessing pool, so the `if __name__ == '__main__'` guard is no longer needed. The values agree with the
-  earlier Python code to 1e-15 ([postProcessingModesTest.py](../../python/TestModels/postProcessingModesTest.py)).
+  earlier Python code to 1e-15 ([postProcessingModesTest.py](../../python/TestModels/ffrf/postProcessingModesTest.py)).
 - **NGsolve as a backend of the FEMmodel functions** (#3988): `ComputeEigenmodes`, `ComputeHurtyCraigBamptonModes` and
   `ComputePostProcessingModes` take `backend='native'` (default) or `backend='ngsolve'`, so that a script switches to
   NGsolve without changing the function. The eigenmodes and Hurty-Craig-Bampton modes then factorize with the sparse
@@ -341,7 +346,7 @@ The development versions after 1.14.6, which lead to 1.15.
   and `ComputePostProcessingModesNGsolve` call the backend: the eigenmodes are converged by ARPACK instead of 40
   iterations of PINVIT from a random start (on a coarse mesh 8 percent off, and different in every run),
   the Hurty-Craig-Bampton modes are those of `ComputeHurtyCraigBamptonModes` with RBE2, and `bfM`, `bfK` and
-  `maxEigensolveIterations` are no longer used ([NGsolveBackendTest.py](../../python/TestModels/NGsolveBackendTest.py)).
+  `maxEigensolveIterations` are no longer used ([NGsolveBackendTest.py](../../python/TestModels/fem/NGsolveBackendTest.py)).
 - **Modal tools of the FEMmodel** (#3941): `ComputeModalMasses` (effective masses for the rigid-body directions of
   `GetRigidBodyDirections`), `CheckMassOrthogonality`, `ComputeMAC` and `CheckStaticResponse`, the static response of
   the modes against the full mesh; `dampingRatios` of `AddObjectFFRFreducedOrder` and
@@ -351,8 +356,8 @@ The development versions after 1.14.6, which lead to 1.15.
   the reduced matrices, for Hurty-Craig-Bampton modes those of the body held at its first interface; a mode with
   `None` keeps the Rayleigh damping. `exudyn.analysis.ComputeModalDampingMatrix` takes `massProportionalDamping` and
   `stiffnessProportionalDamping` for this, see {ref}`sec-theory-cms-modaltools`
-  ([femModalToolsTest.py](../../python/TestModels/femModalToolsTest.py),
-  [modalDampingTest.py](../../python/TestModels/modalDampingTest.py)).
+  ([femModalToolsTest.py](../../python/TestModels/fem/femModalToolsTest.py),
+  [modalDampingTest.py](../../python/TestModels/ffrf/modalDampingTest.py)).
 - **Measured damping of the free body on reduced bodies** (#3964): `FEMmodel.ComputeFreeFreeDampingRatios` pairs
   damping ratios measured on the free body with the free-free modes of the reduced body - its rigid-body motions with
   the modes of the basis, e.g. Hurty-Craig-Bampton modes - by the frequency or by the MAC of measured mode shapes
@@ -362,14 +367,14 @@ The development versions after 1.14.6, which lead to 1.15.
   default (#3983); `dampingModes='freeFree'`, the default of
   `AddObjectFFRFreducedOrder` and `mbs.CreateFFRFReducedOrderObject`, applies them to the free-free modes, the Rayleigh
   ratio to the others, see {ref}`sec-theory-cms-modaltools`
-  ([freeFreeDampingTest.py](../../python/TestModels/freeFreeDampingTest.py)).
+  ([freeFreeDampingTest.py](../../python/TestModels/ffrf/freeFreeDampingTest.py)).
 - **Inertia relief and free-interface modes in the mean-axis frame** (#3987): `FEMmodel.ComputeInertiaReliefModes`
   gives the static deformation of the free body under load vectors, balanced by the inertia of its rigid body motion,
   e.g. of a centrifugal field; `ComputeFreeInterfaceModes` the free-interface bases of Herting and Rubin, the
   free-free eigenmodes and the residual modes of RBE3 or FlexibleIE interfaces, for a reduced body whose frame is not
   attached to an interface; `CheckMeanAxisConditions` checks the mean-axis conditions of any modes, see
   {ref}`sec-theory-cms-referenceconditions`
-  ([freeInterfaceModesTest.py](../../python/TestModels/freeInterfaceModesTest.py)).
+  ([freeInterfaceModesTest.py](../../python/TestModels/ffrf/freeInterfaceModesTest.py)).
 - **The frame of Hurty-Craig-Bampton modes** (#3971): `frame` of `FEMmodel.ComputeHurtyCraigBamptonModes`, a
   `HCBframe` or its name, chooses the frame of the reduced body: `firstInterface` (the default) attached to the first
   interface, `meanAxis` the same modes without their rigid body part, which fulfill the mean-axis conditions and give
@@ -395,36 +400,36 @@ The development versions after 1.14.6, which lead to 1.15.
   modes; an output with `'derivative'` 1 or 2 is its velocity or acceleration. `ComputeFrequencyResponse` gives the
   transfer functions over the frequency, drawn as a Bode plot by `exudyn.plot.PlotFrequencyResponse`, and
   `ComputePSDResponse` the PSD and RMS values of the outputs under stationary random inputs
-  ([linearStateSpaceTest.py](../../python/TestModels/linearStateSpaceTest.py)). `mbs.ComputeActuatorLoads` also takes
+  ([linearStateSpaceTest.py](../../python/TestModels/analysis/linearStateSpaceTest.py)). `mbs.ComputeActuatorLoads` also takes
   the actuators as dicts `{'load': n}`.
 - **Ride comfort by ISO 2631-1** (#3960): `exudyn.analysis.ComputeISO2631Comfort` evaluates the accelerations at a seat,
   e.g. the stored data of a sensor, for the health, the comfort or motion sickness: the frequency-weighted RMS values
   per axis and their total value, the vibration dose value, the maximum transient vibration value and the crest
   factor; `ISO2631Weighting` gives the weightings Wk, Wd, Wf, Wc, We and Wj, also for the PSD of
-  `ComputePSDResponse` ([iso2631ComfortTest.py](../../python/TestModels/iso2631ComfortTest.py)).
+  `ComputePSDResponse` ([iso2631ComfortTest.py](../../python/TestModels/analysis/iso2631ComfortTest.py)).
 - **Steady motion of flexible rotors** (#3942): `exudyn.analysis.ComputeSteadyMotion` finds the state of a spinning
   rotor deformed by its centrifugal loads, and `ComputeCampbellDiagram(steadyMotion=True)` linearizes each speed about
-  it, e.g. for a reduced flexible body ([flexibleRotorSteadyMotionTest.py](../../python/TestModels/flexibleRotorSteadyMotionTest.py)).
+  it, e.g. for a reduced flexible body ([flexibleRotorSteadyMotionTest.py](../../python/TestModels/analysis/flexibleRotorSteadyMotionTest.py)).
 - **Campbell diagram of a reduced rotor** (#4008): a rotor of `CreateRotorMesh` as one reduced body on spring bearings,
   its frame turning with it, gives the Campbell diagram of the full mesh in the rotating frame to 1e-3 with 8
   eigenmodes; the frequencies of the fixed frame follow from the circumferential harmonic and the whirl of each mode,
   and the critical speed is that of the full mesh to 2e-5. Without the stress stiffening of the centrifugal prestress
   the whirl falls below that of a Timoshenko beam with the speed, and the umbrella mode of a thin disk stays constant
-  ([ffrfRotorCampbellTest.py](../../python/TestModels/ffrfRotorCampbellTest.py)).
+  ([ffrfRotorCampbellTest.py](../../python/TestModels/analysis/ffrfRotorCampbellTest.py)).
 - **Meshes placed by an HT** (#3947): `FEMmodel.CreateBlockMesh(size, divisions, elementType, transformation)`
   makes the mesh of a block without a mesher, moved and rotated by an `exu.HT` or a 4x4 matrix, and
   `FEMmodel.Transform(HT)` moves and rotates a mesh with its mass and stiffness matrices, e.g. a part before `Merge`
-  ([femMeshGeneratorsTest.py](../../python/TestModels/femMeshGeneratorsTest.py)).
+  ([femMeshGeneratorsTest.py](../../python/TestModels/fem/femMeshGeneratorsTest.py)).
 - **2D quad meshes of profiles** (#3948): `exudyn.FEM.QuadMeshStrip` (a strip of constant thickness about a
   polyline), `QuadMeshBetweenLines` (the quads between two polylines) and `QuadMeshAxisAlignedPolygon` (an L, T, U or
   C cross-section) return the points, the quads and the named boundary edges of a 2D mesh, with `quadratic=True` of
   9-node quads, curved through three adjacent points
-  ([femMeshGeneratorsTest.py](../../python/TestModels/femMeshGeneratorsTest.py)).
+  ([femMeshGeneratorsTest.py](../../python/TestModels/fem/femMeshGeneratorsTest.py)).
 - **Extruded meshes** (#3949): `FEMmodel.CreateExtrudedMesh(quadMesh, layers, height=..., elementType='Hex8')`
   extrudes a 2D quad mesh in layers, straight along its normal or, with `endTransformation`, along the screw motion
   between two frames (`exu.HT.InterpolateSE3`) - a bent profile or a helix -, into Hex8 or Hex20 elements with the
   node sets `bottom`, `top` and one per edge of the profile; `CreateBlockMesh` gives blocks of Hex8 and Hex20 as well
-  ([femMeshGeneratorsTest.py](../../python/TestModels/femMeshGeneratorsTest.py)). With `elementType='Tet4'` or
+  ([femMeshGeneratorsTest.py](../../python/TestModels/fem/femMeshGeneratorsTest.py)). With `elementType='Tet4'` or
   `'Tet10'` the hexahedra are split into tetrahedra whose faces match for any quad mesh (#3950), with surface sets of
   the same names, so that an extruded body gets its matrices by `ComputeMassAndStiffnessMatrices`; `'Wedge6'`,
   `'Wedge15'` and `'Pyramid5'` give the wedges and pyramids of the hexahedra, as `CreateBlockMesh` does.
@@ -439,12 +444,12 @@ The development versions after 1.14.6, which lead to 1.15.
   element and surface sets (`GetNodeSet`, `GetElementSet`, `GetSurfaceSet`). It read one element block and assumed
   the labels 1, 2, ... before; it replaces the elements of the `FEMmodel` instead of appending to them, and reads a
   part by its `name`, the first one only if no part has that name
-  ([abaqusSetsImportTest.py](../../python/TestModels/abaqusSetsImportTest.py)).
+  ([abaqusSetsImportTest.py](../../python/TestModels/fem/abaqusSetsImportTest.py)).
 - **Abaqus assemblies** (#3946): `ImportFromAbaqusInputFile(fileName, typeName='Assembly')` reads the meshes of all
   instances of the assembly, each placed by its translation and rotation, their sets named `instance.set`, and the
   sets of the assembly; `MergeCoincidentNodes` or `TieSurfaces` join them. The files of `*Include` are read, and the
   wedges C3D6 and C3D15 are imported as `Wedge6` and `Wedge15` and drawn by their surface
-  ([abaqusAssemblyImportTest.py](../../python/TestModels/abaqusAssemblyImportTest.py)). `typeName='Instance'` places
+  ([abaqusAssemblyImportTest.py](../../python/TestModels/fem/abaqusAssemblyImportTest.py)). `typeName='Instance'` places
   the instance by its transformation, which it ignored before, and reads the mesh of its part if the instance has
   none of its own.
 - **Abaqus materials and matrices** (#3951): `ImportFromAbaqusInputFile` stores the materials of the sections
@@ -453,48 +458,48 @@ The development versions after 1.14.6, which lead to 1.15.
   `ReadMassMatrixFromAbaqus` and `ReadStiffnessMatrixFromAbaqus` read `*MATRIX OUTPUT` also in `FORMAT=MATRIX INPUT`,
   mapped to the nodes by their labels, which fits meshes with constrained nodes, or in `FORMAT=COORDINATE` with a
   `dofMapping`, and complete a matrix written as one triangle
-  ([abaqusMaterialsMatrixTest.py](../../python/TestModels/abaqusMaterialsMatrixTest.py)).
+  ([abaqusMaterialsMatrixTest.py](../../python/TestModels/fem/abaqusMaterialsMatrixTest.py)).
 - **Abaqus export** (#3952): `FEMmodel.ExportToAbaqusInputFile(fileName, numberOfFrequencies, matrixOutput)` writes
   the mesh (Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as C3D4 ... C3D5), its node, element and surface
   sets and its materials as an Abaqus input file, optionally with a step of the eigenfrequencies and one that writes
   the mass and stiffness matrices - to compute or check a mesh of Exudyn in Abaqus; the import reads C3D5 as well
-  ([abaqusExportTest.py](../../python/TestModels/abaqusExportTest.py)).
+  ([abaqusExportTest.py](../../python/TestModels/fem/abaqusExportTest.py)).
 - **gmsh import** (#3953): `FEMmodel.ImportFromGmsh(fileName)` reads meshes of gmsh (.msh version 4 ASCII) of
   tetrahedra, hexahedra, wedges and pyramids, linear and quadratic, the mid nodes in the order of Abaqus, and the
   physical groups as element, surface and node sets by their names
-  ([gmshImportTest.py](../../python/TestModels/gmshImportTest.py)).
+  ([gmshImportTest.py](../../python/TestModels/fem/gmshImportTest.py)).
 - **Ansys import** (#3957): `FEMmodel.ImportFromAnsysArchive(fileName)` reads Ansys archive files (.cdb of
   CDWRITE): the nodes, the solid elements SOLID185, SOLID186, SOLID187 and SOLID285 (and the older SOLID45, 92,
   95) with their degenerate forms as wedges, pyramids and tetrahedra in the node order of Abaqus, the components
   as node and element sets and the isotropic materials; the readers of the Ansys text exports are in the module
   `exudyn.FEM.importAnsys`, unchanged
-  ([ansysArchiveImportTest.py](../../python/TestModels/ansysArchiveImportTest.py)).
+  ([ansysArchiveImportTest.py](../../python/TestModels/fem/ansysArchiveImportTest.py)).
 - **Matrix Market** (#3954): `FEMmodel.ReadMassMatrixFromMatrixMarket(fileName, dofMapping)` and
   `ReadStiffnessMatrixFromMatrixMarket` read the matrices of `.mtx` files, symmetric or general, as many FEM programs
   write them, with an optional mapping of their rows to the coordinates of the nodes
-  ([matrixMarketImportTest.py](../../python/TestModels/matrixMarketImportTest.py)).
+  ([matrixMarketImportTest.py](../../python/TestModels/fem/matrixMarketImportTest.py)).
 - **Mesh checks** (#3996): `FEMmodel.CheckMesh(verbose, returnDetails)` finds inverted and degenerate elements of
   all seven element types, also in a mesh of several types, by the scaled Jacobian at the corners and the centroid
   (`exudyn.cUtilities.SolidMeshJacobians`, with the shape functions of `ObjectSolidFEM`), nodes of no element,
   coincident nodes and the parts of the mesh that are not connected; it returns True for a mesh without findings, or
-  the dict of the findings ([femCheckMeshTest.py](../../python/TestModels/femCheckMeshTest.py)).
+  the dict of the findings ([femCheckMeshTest.py](../../python/TestModels/fem/femCheckMeshTest.py)).
 - **Meshes in mm** (#3997): `FEMmodel.ScaleGeometry(factor)` scales the node positions, e.g. by 1e-3 for a mesh of a
   model in mm-t-s, and deletes the modes; the materials are not changed, and a mesh with mass or stiffness matrices
   is refused unless `keepMatrices=True`, as their units of mass and force need `ScaleMassMatrix` and
-  `ScaleStiffnessMatrix` ([femScaleGeometryTest.py](../../python/TestModels/femScaleGeometryTest.py)).
+  `ScaleStiffnessMatrix` ([femScaleGeometryTest.py](../../python/TestModels/fem/femScaleGeometryTest.py)).
 - **Meshes of cylinders and rotors** (#4000): `FEMmodel.CreateCylinderMesh(length, radius, innerRadius, divisions)`
   makes the structured mesh of a cylinder or a tube, and `FEMmodel.CreateRotorMesh(contour, circumferentialDivisions,
   elementSize)` that of an axisymmetric rotor from a contour of segments along the axis, each with an outer and an
   inner radius - shafts, shoulders, disks, hollow shafts -, of Hex8, Hex20, Tet4 or Tet10 elements, a full section
   with a square core so that no element degenerates at the axis; each segment gets an element set and the node and
   surface sets of its cylindrical faces, e.g. a bearing seat for `GetInterface`, and the end faces the sets `start`
-  and `end` ([femRotorMeshTest.py](../../python/TestModels/femRotorMeshTest.py)).
+  and `end` ([femRotorMeshTest.py](../../python/TestModels/fem/femRotorMeshTest.py)).
 - **Pressure and traction loads on surface sets** (#4006): `FEMmodel.GetSurfaceLoadVector(surfaceSet, pressure,
   traction)` gives the consistent nodal loads of a pressure (positive into the body) and of a traction (a force per
   area) on the faces of a surface set, for the triangles and quadrilaterals of 3, 4, 6 and 8 nodes of every element
   type, integrated with the points of `LoadSurfacePressure`; the vector is the load of a model of the full mesh, a
   load vector of `ComputeInertiaReliefModes` and `CheckStaticResponse`, or, projected on the modes, a modal load of
-  the reduced body ([femSurfaceLoadTest.py](../../python/TestModels/femSurfaceLoadTest.py)).
+  the reduced body ([femSurfaceLoadTest.py](../../python/TestModels/fem/femSurfaceLoadTest.py)).
 - **Hexahedral meshes drawn with the edges of the mesh, Hex20 curved** (#4014): the `triangleMesh` of
   `ObjectFFRFreducedOrder`, `ObjectFFRF`, `ObjectGenericODE2` and `ObjectSolidFEM` takes rows of 3, 4, 6 or 8 nodes -
   flat and 6-node triangles, quadrilaterals of 4 and 8 nodes -, a shorter row ending with -1, and
@@ -505,37 +510,37 @@ The development versions after 1.14.6, which lead to 1.15.
   `ObjectSolidTetrahedron` draw their faces as those of a mesh, with `view0.scene.showMeshFaces` and
   `view0.scene.showMeshEdges` instead of `showFaces` and `showFaceEdges`. `SC.renderer.GetGraphicsData()`
   gives the edges that are not drawn as `hiddenEdges` of the triangles
-  ([femMeshDrawingTest.py](../../python/TestModels/femMeshDrawingTest.py)).
+  ([femMeshDrawingTest.py](../../python/TestModels/fem/femMeshDrawingTest.py)).
 - **Linear meshes converted to quadratic ones** (#4007): `FEMmodel.ConvertToQuadraticElements()` turns Tet4 into
   Tet10, Hex8 into Hex20 and Wedge6 into Wedge15 elements, with one mid node per edge on the straight edge, shared by
   all elements at the edge (also by quadratic elements of a mixed mesh); the element and surface sets stay, the node
   sets get the mid nodes of their edges, the matrices and modes are deleted; Pyramid5 has no quadratic type and is
-  refused ([femQuadraticElementsTest.py](../../python/TestModels/femQuadraticElementsTest.py)).
+  refused ([femQuadraticElementsTest.py](../../python/TestModels/fem/femQuadraticElementsTest.py)).
 - **Surface ties** (#3945): `FEMmodel.TieSurfaces(slaveSurfaceSet, masterSurfaceSet, tolerance)` ties the nodes of
   a slave surface to the faces of a master surface of a mesh whose parts do not match at their common face; the
   eigenmodes, the Hurty-Craig-Bampton modes and `CheckStaticResponse` fulfill the ties
-  ([tieSurfacesTest.py](../../python/TestModels/tieSurfacesTest.py)). The master faces are the triangles and the
+  ([tieSurfacesTest.py](../../python/TestModels/fem/tieSurfacesTest.py)). The master faces are the triangles and the
   quadrilaterals of 4 and 8 nodes of every element type (#3990), e.g. a hexahedral part tied to a tetrahedral one,
   with the face shape functions `exudyn.cUtilities.SolidFaceShapeFunctions` and the closest point
-  `SolidFaceClosestPoint` ([tieSurfacesQuadTest.py](../../python/TestModels/tieSurfacesQuadTest.py)).
+  `SolidFaceClosestPoint` ([tieSurfacesQuadTest.py](../../python/TestModels/fem/tieSurfacesQuadTest.py)).
 - **Merged meshes** (#3944): `FEMmodel.Merge` adds the mesh of another `FEMmodel` (nodes, elements, sets,
   surface, the matrices block-diagonally) and `FEMmodel.MergeCoincidentNodes` joins the nodes at the same position,
   so that parts meshed separately with matching faces become one mesh
-  ([femMergeMeshesTest.py](../../python/TestModels/femMergeMeshesTest.py)).
+  ([femMergeMeshesTest.py](../../python/TestModels/fem/femMergeMeshesTest.py)).
 - **Surface faces and patches** (#3999): `FEMmodel.GetSolidSurfaceFaces` gives the faces of the surface of a solid
   mesh (or of an element set) as rows `[element, face]`, for every element type and for meshes of several types, and
   `GetSolidSurfacePatches` its connected patches - faces sharing an edge whose normals differ by no more than
   `featureAngle`, 36 degrees by default -, the candidates for interfaces and surface sets, e.g. a cylindrical bore
-  ([femSurfacePatchesTest.py](../../python/TestModels/femSurfacePatchesTest.py)). `VolumeToSurfaceElements` and the
+  ([femSurfacePatchesTest.py](../../python/TestModels/fem/femSurfacePatchesTest.py)). `VolumeToSurfaceElements` and the
   surface of `CreateSolidFEM` are one extraction, about 10 times faster: 0.02 s instead of 0.21 s for a mesh of 212k
   coordinates; the triangles are the same.
 - **Unbalance response of rotors** (#3940): `exudyn.analysis.ComputeUnbalanceResponse` follows the periodic response
   of a rotor to its unbalances over the speed by harmonic balance, also with nonlinear bearings, through the fold
   points where the amplitude jumps; it returns the amplitudes and peaks of output channels, their stability and the
-  folds ([rotorUnbalanceTest.py](../../python/TestModels/rotorUnbalanceTest.py)).
+  folds ([rotorUnbalanceTest.py](../../python/TestModels/analysis/rotorUnbalanceTest.py)).
 - **Interface types mixed in one Hurty-Craig-Bampton basis** (#3938): an interface dict carries its own `'type'`
   (RBE2, RBE3, FlexibleIE or PolynomialIE), e.g. a rigid flange and an averaging cut of one body, see
-  {ref}`sec-theory-cms-interfaceelements` ([hurtyCraigBamptonModesTest.py](../../python/TestModels/hurtyCraigBamptonModesTest.py)).
+  {ref}`sec-theory-cms-interfaceelements` ([hurtyCraigBamptonModesTest.py](../../python/TestModels/ffrf/hurtyCraigBamptonModesTest.py)).
 - **`FEMmodel.GetEmbeddedPoint(point)`** (#2980) gives the nodes of the tetrahedron that contains a point of the
   mesh and the shape functions there, as `meshNodeNumbers` and `weightingFactors` of `MarkerSuperElementPosition`: a
   sensor, a load or a joint at a point inside a flexible body.
@@ -617,21 +622,21 @@ The development versions after 1.14.6, which lead to 1.15.
   function: it gets the relative coordinate and velocity, the offsets and the data coordinates, and returns the error
   of a switch, a recommended step size and the new data coordinates, for custom stops, play or switching laws; the
   springForceUserFunction reads the state by `mbs.GetNodeOutput`
-  ([coordinateSpringDamperExtPostNewtonUserFunctionTest.py](../../python/TestModels/coordinateSpringDamperExtPostNewtonUserFunctionTest.py)).
+  ([coordinateSpringDamperExtPostNewtonUserFunctionTest.py](../../python/TestModels/connectors/coordinateSpringDamperExtPostNewtonUserFunctionTest.py)).
 - **Impact models for the limit stops and the backlash of `ObjectConnectorCoordinateSpringDamperExt`** (#3876):
   `impactModel`, `restitutionCoefficient` and `minimumImpactVelocity` select for the stops and the flanks the contact
   law of the contact items, `ContactImpactModel.Linear` (the default, unchanged), `HuntCrossley` or
   `GonthierCarvalhoMartins`, with the damping proportional to the penetration; a mass on a stop rebounds with the
   restitution coefficient. The data node then has 6 data coordinates, the impact velocities of the stops and of the
   flanks
-  ([coordinateSpringDamperExtImpactModelTest.py](../../python/TestModels/coordinateSpringDamperExtImpactModelTest.py)).
+  ([coordinateSpringDamperExtImpactModelTest.py](../../python/TestModels/connectors/coordinateSpringDamperExtImpactModelTest.py)).
 - **Drives, limits, backlash and friction of a joint axis in the Create functions** (#3877): `axisFeatures` of
   `mbs.CreateRevoluteJoint`, `CreatePrismaticJoint` and `CreateGenericJoint` (a dict per free axis) takes a
   `JointAxisFeatures` (`exudyn.utilities`) with stiffness, damping and offset (a PD servo), limits, backlash, the
   impact model, friction and a servo constraint (`servoOffsetUserFunction`). The joint gets the joint coordinate as a
   relative coordinate marker, one `ObjectConnectorCoordinateSpringDamperExt` and the servo constraint, named after the
   joint (`AxisConnector:<joint name>`) and in `createInfo` of the joint; without `axisFeatures` nothing changes
-  ([createJointAxisFeaturesTest.py](../../python/TestModels/createJointAxisFeaturesTest.py)). A limit may be given on
+  ([createJointAxisFeaturesTest.py](../../python/TestModels/rigidBodies/createJointAxisFeaturesTest.py)). A limit may be given on
   one side only; a universal joint (`CreateGenericJoint` with two free rotations) takes features on both angles;
   `AddJointAxisFeatures` of `exudyn.misc.mainSystemExtensions` adds them to a joint built otherwise (#3886).
   `Examples/jointAxisFeatures.py`: a door against a stop on one side, an arm on a PD servo with backlash and friction,
@@ -650,7 +655,7 @@ The development versions after 1.14.6, which lead to 1.15.
   translation of one rigid marker relative to another as a coordinate marker, as `MarkerBodiesRelativeRotationCoordinate`
   and `MarkerBodiesRelativeTranslationCoordinate` give them between two bodies; on any rigid marker - of a body, a
   node, a superelement, a kinematic tree
-  ([jointAxisFeaturesMarkersTest.py](../../python/TestModels/jointAxisFeaturesMarkersTest.py)).
+  ([jointAxisFeaturesMarkersTest.py](../../python/TestModels/rigidBodies/jointAxisFeaturesMarkersTest.py)).
 - **Robots**: the friction and the end stops of a joint are one `ObjectConnectorCoordinateSpringDamperExt` (#3884),
   in `jointConnectorList` of the model, mapped as `JointAxisFeatures`.
 - **The explicit solvers** allocate no memory per step with rigid bodies on Euler parameters, the default node of
@@ -674,15 +679,15 @@ The development versions after 1.14.6, which lead to 1.15.
   material groups `thermalConduction` (`LawThermalConduction`) and `thermalCapacity` (`LawThermalCapacity`) hold the
   conductivity and the specific heat; `StandardMaterial` selects them with the group `'thermal'` and sets them, with
   the thermal expansion, by default ({ref}`sec-theory-solids-heat`,
-  [solidHeatEquationTest.py](../../python/TestModels/solidHeatEquationTest.py)).
+  [solidHeatEquationTest.py](../../python/TestModels/solids/solidHeatEquationTest.py)).
 - **`SolveStatic` with ODE1 coordinates** (#3917): with `staticSolver.constrainODE1Coordinates=True`, the default, the
   ODE1 coordinates keep their initial values also when their equations have a right-hand side, where the solver failed
   before; with `False` they are solved for the steady state. The warning that ODE1 equations are untested is gone
-  ([staticSolverODE1Test.py](../../python/TestModels/staticSolverODE1Test.py)).
+  ([staticSolverODE1Test.py](../../python/TestModels/solvers/staticSolverODE1Test.py)).
 - **`ComputeHurtyCraigBamptonModes`**: `computationMode=HCBstaticModeSelection.noStaticModes` gives the eigen modes
   with the boundary nodes fixed, which raised an error (#3913); the interfaces of `FlexibleIE` and `PolynomialIE`,
   `fem.interfaces`, are saved and loaded with the `FEMmodel` (#3914)
-  ([hurtyCraigBamptonModesTest.py](../../python/TestModels/hurtyCraigBamptonModesTest.py)).
+  ([hurtyCraigBamptonModesTest.py](../../python/TestModels/ffrf/hurtyCraigBamptonModesTest.py)).
 - **Repeatable eigen modes** (#3808): the sparse eigensolvers of `exudyn.FEM` and `ComputeODE2Eigenvalues` start from
   a fixed vector instead of a random one, so that the modes of close eigenvalues, and the reduced models built from
   them, are the same in every run.
@@ -703,12 +708,12 @@ The development versions after 1.14.6, which lead to 1.15.
   equilibrium by the eigenvalues of the linearized motion and finds Hopf points, where a self-excited vibration
   starts, and `FirstLyapunovCoefficient` tells from the exact third derivatives of a symbolic system whether it starts
   gently or jumps, with the amplitude of the limit cycle. `exudyn.signalProcessing.ZeroOneTestForChaos` tells chaotic from
-  regular motion by one signal ([bifurcationDiagramTest.py](../../python/TestModels/bifurcationDiagramTest.py),
-  [lyapunovExponentTest.py](../../python/TestModels/lyapunovExponentTest.py),
-  [continuationEquilibriaTest.py](../../python/TestModels/continuationEquilibriaTest.py),
-  [periodicSolutionsTest.py](../../python/TestModels/periodicSolutionsTest.py),
-  [harmonicBalanceTest.py](../../python/TestModels/harmonicBalanceTest.py),
-  [hopfBifurcationTest.py](../../python/TestModels/hopfBifurcationTest.py); the example
+  regular motion by one signal ([bifurcationDiagramTest.py](../../python/TestModels/analysis/bifurcationDiagramTest.py),
+  [lyapunovExponentTest.py](../../python/TestModels/analysis/lyapunovExponentTest.py),
+  [continuationEquilibriaTest.py](../../python/TestModels/analysis/continuationEquilibriaTest.py),
+  [periodicSolutionsTest.py](../../python/TestModels/analysis/periodicSolutionsTest.py),
+  [harmonicBalanceTest.py](../../python/TestModels/analysis/harmonicBalanceTest.py),
+  [hopfBifurcationTest.py](../../python/TestModels/analysis/hopfBifurcationTest.py); the example
   [frictionBeltChaos.py](../../python/Examples/frictionBeltChaos.py) analyses a friction oscillator on a belt).
 - **A kinematic solver** (#1821): `mbs.SolveKinematic` computes the motion that drives prescribe - constraints with a
   time function - at the time points of `simulationSettings.kinematicSolver`, without time integration: the positions
@@ -733,26 +738,26 @@ The development versions after 1.14.6, which lead to 1.15.
   from the number of nodes, geometrically nonlinear on the material items of `ObjectSolidTetrahedron`, with Gauss points
   (of the triangle times the line for the wedges), lumped mass, linear kinematics, mean dilatation and the outputs,
   markers and drawing of the tetrahedron; a material with a history and the heat equation stay with the tetrahedra, a
-  surface pressure on the nodes is `LoadSurfacePressure` on a `MarkerNodesSurface` ([solidElementHex8Test.py](../../python/TestModels/solidElementHex8Test.py),
-  [solidElementHex20Test.py](../../python/TestModels/solidElementHex20Test.py),
-  [solidElementWedgeTest.py](../../python/TestModels/solidElementWedgeTest.py),
-  [solidElementPyramidTest.py](../../python/TestModels/solidElementPyramidTest.py)). The default rule of Hex20 is its
+  surface pressure on the nodes is `LoadSurfacePressure` on a `MarkerNodesSurface` ([solidElementHex8Test.py](../../python/TestModels/solids/solidElementHex8Test.py),
+  [solidElementHex20Test.py](../../python/TestModels/solids/solidElementHex20Test.py),
+  [solidElementWedgeTest.py](../../python/TestModels/solids/solidElementWedgeTest.py),
+  [solidElementPyramidTest.py](../../python/TestModels/solids/solidElementPyramidTest.py)). The default rule of Hex20 is its
   reduced rule of 2 x 2 x 2 points (C3D20R), that of the other types their full rule, without spurious zero-energy
   modes; `enforceFullIntegration` chooses the full rule of every type, `numberOfIntegrationPoints` any rule of the type,
   e.g. the reduced rules of Wedge6 and Wedge15 (#3973, #3982,
-  [solidElementReducedIntegrationTest.py](../../python/TestModels/solidElementReducedIntegrationTest.py)). Every
+  [solidElementReducedIntegrationTest.py](../../python/TestModels/solids/solidElementReducedIntegrationTest.py)). Every
   output of the element works for every type, at the nodes, at the apex of the pyramid and at the integration points,
   and `exudyn.cUtilities.SolidMeshNodalOutputs` takes meshes of each of the seven types (#3975,
-  [solidElementOutputsTest.py](../../python/TestModels/solidElementOutputsTest.py)). A `FEMmodel` of these types, also
+  [solidElementOutputsTest.py](../../python/TestModels/solids/solidElementOutputsTest.py)). A `FEMmodel` of these types, also
   of several types in one mesh (#3984): `GetSolidElementsByType` gives the elements of each type with their element
   numbers, `GetSolidElements` those of a mesh of one type or of one type given, `GetSolidElementFaces` the faces of
   every type, the mesh generators the surface sets of their node sets for every type; `CreateSolidFEM` adds an
   `ObjectSolidElement` per element of the other types beside the `ObjectSolidFEM` of the tetrahedra, so that
   `ComputeMassAndStiffnessMatrices` and `ComputePostProcessingModes` take such meshes
-  ([femSolidElementTypesTest.py](../../python/TestModels/femSolidElementTypesTest.py)). `GetEmbeddedPoint` finds a
+  ([femSolidElementTypesTest.py](../../python/TestModels/fem/femSolidElementTypesTest.py)). `GetEmbeddedPoint` finds a
   point in the elements of every type (#3989), with the shape functions of the elements bound as
   `exudyn.cUtilities.SolidShapeFunctions` and their Newton inverse map `SolidLocalPosition`, also in distorted and
-  curved elements ([femEmbeddedPointTypesTest.py](../../python/TestModels/femEmbeddedPointTypesTest.py)).
+  curved elements ([femEmbeddedPointTypesTest.py](../../python/TestModels/fem/femEmbeddedPointTypesTest.py)).
 - **`LoadSurfacePressure`** (#3976): a pressure on the faces of a `MarkerSuperElementSurface` of `ObjectSolidFEM` or
   `ObjectGenericODE2`, or of a `MarkerNodesSurface` of point nodes - the nodes of single `ObjectSolidTetrahedron` or
   `ObjectSolidElement` -, triangles of 3 or 6 nodes and quadrilaterals of 4 or 8 nodes, the faces of the hexahedra,
@@ -761,14 +766,14 @@ The development versions after 1.14.6, which lead to 1.15.
   (`computeLoadsJacobian`). The `loadUserFunction` returns the pressure, which the static solver does not scale by
   its load factor. `FEMmodel.GetSolidElementFaceNodes` turns the rows `[element, face]` of `GetSolidElementFaces` into
   the faces of the markers, of one size per marker, by `nodesPerFace` for a surface of triangles and quadrilaterals
-  ([loadSurfacePressureTest.py](../../python/TestModels/loadSurfacePressureTest.py),
-  [solidPressureTest.py](../../python/TestModels/solidPressureTest.py),
-  [solidQuadPressureTest.py](../../python/TestModels/solidQuadPressureTest.py)).
+  ([loadSurfacePressureTest.py](../../python/TestModels/solids/loadSurfacePressureTest.py),
+  [solidPressureTest.py](../../python/TestModels/solids/solidPressureTest.py),
+  [solidQuadPressureTest.py](../../python/TestModels/solids/solidQuadPressureTest.py)).
   On `ObjectFFRF` and `ObjectFFRFreducedOrder` the pressure takes `pressureMode = BodyFixed` only (#3986): the
   faces of the reference configuration turning and moving with the floating frame, for bodies of small deformation,
   with the frame part of the Jacobian by numerical differentiation of the load; `Reference` and `Follower` are
   refused there, as `BodyFixed` on the bodies without a floating frame
-  ([loadSurfacePressureFFRFTest.py](../../python/TestModels/loadSurfacePressureFFRFTest.py)).
+  ([loadSurfacePressureFFRFTest.py](../../python/TestModels/ffrf/loadSurfacePressureFFRFTest.py)).
 - **A sparse factorization by PARDISO for `exudyn.FEM`** (#3998): `exudyn.solver.SparseFactorization(A, symmetric=...,
   positiveDefinite=...)` factorizes a sparse matrix once with Intel MKL PARDISO, which the user installs (`pip install
   mkl`), ordered by METIS, as symmetric positive definite (Cholesky), symmetric indefinite (with the inertia, for a
@@ -779,7 +784,7 @@ The development versions after 1.14.6, which lead to 1.15.
   coordinates take 61 s in 11 GB; the modes agree with those of scipy to rounding. The SuperLU factorization of
   `exudyn.FEM` orders by the minimum degree of $A^T + A$, 22 instead of 32 s at 53k coordinates, and reaches 209k
   coordinates in 10 GB, where it ran out of 16 GB; the modes change by rounding
-  ([sparseFactorizationTest.py](../../python/TestModels/sparseFactorizationTest.py)).
+  ([sparseFactorizationTest.py](../../python/TestModels/solvers/sparseFactorizationTest.py)).
 - **The chapter {ref}`Finite elements <sec-fem>` of the user manual** (#4002): `exudyn.FEM` has a chapter of its own,
   as robotics has - the `FEMmodel` with its generated and imported meshes, sets, checks, merged and tied meshes and
   exports, the matrices and their solvers, and the bodies of a mesh -, with the pages
@@ -799,13 +804,13 @@ The development versions after 1.14.6, which lead to 1.15.
   `LoadDistributed` with the `Centrifugal` field (#3991) while they do not compute the Jacobian of the loads
   (`timeIntegration.computeLoadsJacobian = 0`, the default), saying what to set;
   `simulationSettings.convergenceWarnings = False` switches these warnings off ({ref}`sec-solver-convergencewarnings`,
-  [convergenceWarningsTest.py](../../python/TestModels/convergenceWarningsTest.py)).
+  [convergenceWarningsTest.py](../../python/TestModels/solvers/convergenceWarningsTest.py)).
 - **Hex20 elements with spurious modes** (#3992): `CreateSolidFEM` and `FEMmodel.ComputeMassAndStiffnessMatrices` warn
   (`FEM.hex20SpuriousModes`) about the Hex20 elements with the default reduced rule of 2 x 2 x 2 points that have a
   neighbour across a face in fewer than two of their three directions - a single element, a row of elements one element
   thick in two directions -, where the rule leaves spurious zero-energy modes, and recommend
   `enforceFullIntegration=True`
-  ([solidElementReducedIntegrationTest.py](../../python/TestModels/solidElementReducedIntegrationTest.py)).
+  ([solidElementReducedIntegrationTest.py](../../python/TestModels/solids/solidElementReducedIntegrationTest.py)).
 - **A restitution coefficient of zero** with the impact model `GonthierCarvalhoMartins` (in
   `ObjectConnectorCoordinateSpringDamperExt` and the contact items) is refused at `Assemble` also with
   `exu.special.exceptions.parameterRangeChecks=False`; the damping divides by it (#3898).

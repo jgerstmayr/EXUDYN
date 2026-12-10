@@ -2,7 +2,7 @@
 (testmodels-symbolicsystemequationstest)=
 # symbolicSystemEquationsTest.py
 
-You can view and download this file on Github: [symbolicSystemEquationsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicSystemEquationsTest.py)
+You can view and download this file on Github: [symbolicSystemEquationsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicSystemEquationsTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-symbolicgeneralizedalphatest)=
 # symbolicGeneralizedAlphaTest.py
 
-You can view and download this file on Github: [symbolicGeneralizedAlphaTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicGeneralizedAlphaTest.py)
+You can view and download this file on Github: [symbolicGeneralizedAlphaTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicGeneralizedAlphaTest.py)
 
 ```{code-block} python
 :linenos:

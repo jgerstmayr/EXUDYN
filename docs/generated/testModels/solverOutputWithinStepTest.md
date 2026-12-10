@@ -2,7 +2,7 @@
 (testmodels-solveroutputwithinsteptest)=
 # solverOutputWithinStepTest.py
 
-You can view and download this file on Github: [solverOutputWithinStepTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solverOutputWithinStepTest.py)
+You can view and download this file on Github: [solverOutputWithinStepTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/solverOutputWithinStepTest.py)
 
 ```{code-block} python
 :linenos:

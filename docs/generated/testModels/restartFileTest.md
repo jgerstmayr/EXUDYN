@@ -2,7 +2,7 @@
 (testmodels-restartfiletest)=
 # restartFileTest.py
 
-You can view and download this file on Github: [restartFileTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/restartFileTest.py)
+You can view and download this file on Github: [restartFileTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/restartFileTest.py)
 
 ```{code-block} python
 :linenos:

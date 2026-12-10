@@ -2,7 +2,7 @@
 (testmodels-lshapegeomexactbeam2d)=
 # LShapeGeomExactBeam2D.py
 
-You can view and download this file on Github: [LShapeGeomExactBeam2D.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/LShapeGeomExactBeam2D.py)
+You can view and download this file on Github: [LShapeGeomExactBeam2D.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/LShapeGeomExactBeam2D.py)
 
 ```{code-block} python
 :linenos:

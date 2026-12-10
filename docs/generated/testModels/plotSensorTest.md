@@ -2,7 +2,7 @@
 (testmodels-plotsensortest)=
 # plotSensorTest.py
 
-You can view and download this file on Github: [plotSensorTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/plotSensorTest.py)
+You can view and download this file on Github: [plotSensorTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/graphics/plotSensorTest.py)
 
 ```{code-block} python
 :linenos:

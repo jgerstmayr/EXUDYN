@@ -2,7 +2,7 @@
 (testmodels-symbolicuseritemsdrawingtest)=
 # symbolicUserItemsDrawingTest.py
 
-You can view and download this file on Github: [symbolicUserItemsDrawingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolicUserItemsDrawingTest.py)
+You can view and download this file on Github: [symbolicUserItemsDrawingTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/symbolic/symbolicUserItemsDrawingTest.py)
 
 ```{code-block} python
 :linenos:

@@ -2,7 +2,7 @@
 (testmodels-ode1loadsjacobiantest)=
 # ode1LoadsJacobianTest.py
 
-You can view and download this file on Github: [ode1LoadsJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ode1LoadsJacobianTest.py)
+You can view and download this file on Github: [ode1LoadsJacobianTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/ode1LoadsJacobianTest.py)
 
 ```{code-block} python
 :linenos:

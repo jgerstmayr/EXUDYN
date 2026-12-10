@@ -2,7 +2,7 @@
 (testmodels-usernodetest)=
 # userNodeTest.py
 
-You can view and download this file on Github: [userNodeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userNodeTest.py)
+You can view and download this file on Github: [userNodeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/userFunctions/userNodeTest.py)
 
 ```{code-block} python
 :linenos:

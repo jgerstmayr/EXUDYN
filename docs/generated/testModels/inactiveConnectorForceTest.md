@@ -2,7 +2,7 @@
 (testmodels-inactiveconnectorforcetest)=
 # inactiveConnectorForceTest.py
 
-You can view and download this file on Github: [inactiveConnectorForceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/inactiveConnectorForceTest.py)
+You can view and download this file on Github: [inactiveConnectorForceTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/inactiveConnectorForceTest.py)
 
 ```{code-block} python
 :linenos:

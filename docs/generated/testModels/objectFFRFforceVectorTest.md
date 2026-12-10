@@ -2,7 +2,7 @@
 (testmodels-objectffrfforcevectortest)=
 # objectFFRFforceVectorTest.py
 
-You can view and download this file on Github: [objectFFRFforceVectorTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/objectFFRFforceVectorTest.py)
+You can view and download this file on Github: [objectFFRFforceVectorTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/ffrf/objectFFRFforceVectorTest.py)
 
 ```{code-block} python
 :linenos:

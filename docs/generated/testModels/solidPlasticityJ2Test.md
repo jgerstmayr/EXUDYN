@@ -2,7 +2,7 @@
 (testmodels-solidplasticityj2test)=
 # solidPlasticityJ2Test.py
 
-You can view and download this file on Github: [solidPlasticityJ2Test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solidPlasticityJ2Test.py)
+You can view and download this file on Github: [solidPlasticityJ2Test.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solids/solidPlasticityJ2Test.py)
 
 ```{code-block} python
 :linenos:

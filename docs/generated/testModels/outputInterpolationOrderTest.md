@@ -2,7 +2,7 @@
 (testmodels-outputinterpolationordertest)=
 # outputInterpolationOrderTest.py
 
-You can view and download this file on Github: [outputInterpolationOrderTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/outputInterpolationOrderTest.py)
+You can view and download this file on Github: [outputInterpolationOrderTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/solvers/outputInterpolationOrderTest.py)
 
 ```{code-block} python
 :linenos:

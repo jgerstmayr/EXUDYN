@@ -2,7 +2,7 @@
 (testmodels-markerbeamcurveelementshapetest)=
 # markerBeamCurveElementShapeTest.py
 
-You can view and download this file on Github: [markerBeamCurveElementShapeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/markerBeamCurveElementShapeTest.py)
+You can view and download this file on Github: [markerBeamCurveElementShapeTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/beams/markerBeamCurveElementShapeTest.py)
 
 ```{code-block} python
 :linenos:

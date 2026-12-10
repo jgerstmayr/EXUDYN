@@ -2,7 +2,7 @@
 (testmodels-rigidpendulumtest)=
 # RigidPendulumTest.py
 
-You can view and download this file on Github: [RigidPendulumTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/RigidPendulumTest.py)
+You can view and download this file on Github: [RigidPendulumTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/rigidBodies/RigidPendulumTest.py)
 
 ```{code-block} python
 :linenos:

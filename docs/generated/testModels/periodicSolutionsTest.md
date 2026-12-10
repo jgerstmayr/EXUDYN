@@ -2,7 +2,7 @@
 (testmodels-periodicsolutionstest)=
 # periodicSolutionsTest.py
 
-You can view and download this file on Github: [periodicSolutionsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/periodicSolutionsTest.py)
+You can view and download this file on Github: [periodicSolutionsTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/analysis/periodicSolutionsTest.py)
 
 ```{code-block} python
 :linenos:

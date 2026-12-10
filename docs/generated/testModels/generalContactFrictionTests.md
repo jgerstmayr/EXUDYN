@@ -2,7 +2,7 @@
 (testmodels-generalcontactfrictiontests)=
 # generalContactFrictionTests.py
 
-You can view and download this file on Github: [generalContactFrictionTests.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/generalContactFrictionTests.py)
+You can view and download this file on Github: [generalContactFrictionTests.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/contact/generalContactFrictionTests.py)
 
 ```{code-block} python
 :linenos:

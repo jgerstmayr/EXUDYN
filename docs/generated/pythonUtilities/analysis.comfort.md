@@ -32,7 +32,7 @@ and the crest factor, for health, comfort and motion sickness; numpy only.
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`iso2631ComfortTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/iso2631ComfortTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`iso2631ComfortTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/iso2631ComfortTest.py) (TM)
 
 
 (sec-comfort-computeiso2631comfort)=
@@ -61,4 +61,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`iso2631Comf
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`iso2631ComfortTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/iso2631ComfortTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`iso2631ComfortTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/analysis/iso2631ComfortTest.py) (TM)

@@ -2,7 +2,7 @@
 (testmodels-coordinatespringdamperextimpactmodeltest)=
 # coordinateSpringDamperExtImpactModelTest.py
 
-You can view and download this file on Github: [coordinateSpringDamperExtImpactModelTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/coordinateSpringDamperExtImpactModelTest.py)
+You can view and download this file on Github: [coordinateSpringDamperExtImpactModelTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/connectors/coordinateSpringDamperExtImpactModelTest.py)
 
 ```{code-block} python
 :linenos:

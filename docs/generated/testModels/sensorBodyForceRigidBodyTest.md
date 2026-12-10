@@ -2,7 +2,7 @@
 (testmodels-sensorbodyforcerigidbodytest)=
 # sensorBodyForceRigidBodyTest.py
 
-You can view and download this file on Github: [sensorBodyForceRigidBodyTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/sensorBodyForceRigidBodyTest.py)
+You can view and download this file on Github: [sensorBodyForceRigidBodyTest.py](https://github.com/jgerstmayr/EXUDYN/tree/master/python/TestModels/system/sensorBodyForceRigidBodyTest.py)
 
 ```{code-block} python
 :linenos:
