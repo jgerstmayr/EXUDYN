@@ -789,10 +789,12 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 	py::array_t<float> trianglePoints({ nTriangles, (py::ssize_t)3, (py::ssize_t)3 });
 	py::array_t<float> triangleNormals({ nTriangles, (py::ssize_t)3, (py::ssize_t)3 });
 	py::array_t<float> triangleColors({ nTriangles, (py::ssize_t)3, (py::ssize_t)4 });
+	py::array_t<int> triangleHiddenEdges(nTriangles);
 	py::array_t<int> triangle6Items({ nTriangles6, (py::ssize_t)3 });
 	py::array_t<float> triangle6Points({ nTriangles6, (py::ssize_t)6, (py::ssize_t)3 });
 	py::array_t<float> triangle6Normals({ nTriangles6, (py::ssize_t)6, (py::ssize_t)3 });
 	py::array_t<float> triangle6Colors({ nTriangles6, (py::ssize_t)6, (py::ssize_t)4 });
+	py::array_t<int> triangle6HiddenEdges(nTriangles6);
 	py::array_t<int> line3Items({ nLines3, (py::ssize_t)3 });
 	py::array_t<float> line3Points({ nLines3, (py::ssize_t)3, (py::ssize_t)3 });
 	py::array_t<float> line3Colors({ nLines3, (py::ssize_t)3, (py::ssize_t)4 });
@@ -806,6 +808,7 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 	auto tf = textFontSizes.mutable_unchecked<1>(); auto to = textOffsets.mutable_unchecked<2>();
 	auto gi = triangleItems.mutable_unchecked<2>(); auto gp = trianglePoints.mutable_unchecked<3>();
 	auto gn = triangleNormals.mutable_unchecked<3>(); auto gc = triangleColors.mutable_unchecked<3>();
+	auto gh = triangleHiddenEdges.mutable_unchecked<1>(); auto hh = triangle6HiddenEdges.mutable_unchecked<1>();
 	auto hi = triangle6Items.mutable_unchecked<2>(); auto hp = triangle6Points.mutable_unchecked<3>();
 	auto hn = triangle6Normals.mutable_unchecked<3>(); auto hc = triangle6Colors.mutable_unchecked<3>();
 	auto qi = line3Items.mutable_unchecked<2>(); auto qp = line3Points.mutable_unchecked<3>(); auto qc = line3Colors.mutable_unchecked<3>();
@@ -865,6 +868,7 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 				for (Index k = 0; k < 3; k++) { gp(iTriangle, j, k) = trig.points[j][k]; gn(iTriangle, j, k) = trig.normals[j][k]; }
 				for (Index k = 0; k < 4; k++) { gc(iTriangle, j, k) = RGBA(trig.colors[j])[k]; }
 			}
+			gh(iTriangle) = (int)trig.hiddenEdges;
 			iTriangle++;
 		}
 		if (!flatShapes)
@@ -879,6 +883,7 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 					for (Index k = 0; k < 3; k++) { hp(iTriangle6, j, k) = trig.points[j][k]; hn(iTriangle6, j, k) = nodeNormals[j][k]; }
 					for (Index k = 0; k < 4; k++) { hc(iTriangle6, j, k) = RGBA(trig.colors[j])[k]; }
 				}
+				hh(iTriangle6) = (int)trig.hiddenEdges;
 				iTriangle6++;
 			}
 			for (const GLLine3& line : data->glLines3)
@@ -938,10 +943,10 @@ py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 	texts["items"] = textItems; texts["points"] = textPoints; texts["colors"] = textColors;
 	texts["fontSize"] = textFontSizes; texts["offset"] = textOffsets; texts["text"] = textStrings;
 	triangles["items"] = triangleItems; triangles["points"] = trianglePoints;
-	triangles["normals"] = triangleNormals; triangles["colors"] = triangleColors;
+	triangles["normals"] = triangleNormals; triangles["colors"] = triangleColors; triangles["hiddenEdges"] = triangleHiddenEdges;
 	py::dict triangles6, lines3;
 	triangles6["items"] = triangle6Items; triangles6["points"] = triangle6Points;
-	triangles6["normals"] = triangle6Normals; triangles6["colors"] = triangle6Colors;
+	triangles6["normals"] = triangle6Normals; triangles6["colors"] = triangle6Colors; triangles6["hiddenEdges"] = triangle6HiddenEdges;
 	lines3["items"] = line3Items; lines3["points"] = line3Points; lines3["colors"] = line3Colors;
 	py::dict texturedTriangles;
 	texturedTriangles["items"] = texturedItems; texturedTriangles["points"] = texturedPoints;

@@ -137,7 +137,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (3 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (2 open sub-steps)
   - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (1 open sub-step)
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
@@ -166,7 +166,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 7 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 6 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 7 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1676,7 +1676,9 @@ Maintainer 2026-12-08: the damping ratios are measured for the free body (hung o
 
 #4004, #4005. Maintainer 2026-12-10, on the questions of RG15.7.22 and RG15.7.23: PARDISO the third backend of ComputeEigenmodes and ComputeHurtyCraigBamptonModes; featureAngle pi/5, so that 45-degree chamfers stay separate and a rotor of 12 facets is round. S.
 
-#### **OPEN_RG15.7.25** Hex8 and Hex20 meshes drawn with the edges of the mesh only, Hex20 faces curved through their mid nodes (reduced and solid bodies)
+#### **CLOSED_RG15.7.25** Hex8 and Hex20 meshes drawn with the edges of the mesh only, Hex20 faces curved through their mid nodes (reduced and solid bodies)
+
+#4014. Done 2026-12-10: triangleMesh takes faces of 3, 4, 6 and 8 nodes (rows padded with -1), FEMmodel.GetSurfaceFaceNodes gives them, a quadrilateral is drawn as two triangles with the diagonal hidden (GLTriangle/GLTriangle6.hiddenEdges), an 8-node face as two 6-node triangles through the serendipity centre; reduced, full and solid-element bodies; femMeshDrawingTest.py. [log](exudynRevisionLog1.15.md#rg15-7-25)
 
 #4014. Found on the rotor of RG16.16.1: the quadrilateral faces drawn as two flat triangles with their diagonal.
 

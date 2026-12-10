@@ -26,6 +26,7 @@
 
 typedef SlimArray<float, 16> hMatrix4f; //introduce this typedef to enable switch to other matrix representations
 typedef bool GLisFiniteElement; //may be changed in future to enum, if needed
+typedef unsigned char GLhiddenEdges; //the bits 0, 1, 2 of the edges of a triangle that are not drawn as edges
 
 //! convert tiling (e.g., 100) for circles or spheres into bit-based tiling using i interpreted as 2^i numbers for tiling
 inline Index TilingToBitResolution(Index tiling)
@@ -119,6 +120,7 @@ public:
 	std::array< Float3, 3> normals;		//!< 3D normal coordinates, pointing outwards; [0,0,0] if unused
 	std::array< Float4, 3> colors;		//!< RGBA color in range 0.f - 1.f; A ... alpha
 	GLisFiniteElement isFiniteElement;	//!< true, if finite element with different handling of edge drawing, etc.
+	GLhiddenEdges hiddenEdges = 0;		//!< bit k set: the edge k from point k to point k+1 is not drawn as an edge, e.g. the diagonal of a quadrilateral (#4014)
 };
 
 //! a triangle with a texture (#3030): the number of the texture in the TextureStore and the texture coordinates (u, v) of
@@ -143,6 +145,7 @@ public:
 	std::array< Float4, 6> colors;		//!< RGBA color in range 0.f - 1.f; A ... alpha (or material index)
 	bool hasNormals;					//!< true, if normals are given
 	GLisFiniteElement isFiniteElement;	//!< true, if finite element with different handling of edge drawing, etc.
+	GLhiddenEdges hiddenEdges = 0;		//!< bit k set: the edge k (corners k, k+1 and mid node k+3) is not drawn as an edge (#4014)
 };
 
 //!interface for system graphics data

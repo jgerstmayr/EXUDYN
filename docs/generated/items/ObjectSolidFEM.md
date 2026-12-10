@@ -47,7 +47,7 @@ The parameters of `VObjectSolidFEM`, given as `visualization`:
 |---|---|---|---|---|
 | **show** | Bool |  | True | set true, if item is shown in visualization and false if it is not shown |
 | **color** | Float4 | 4 | [-1.,-1.,-1.,-1.] | RGBA color for object; 4th value is alpha-transparency; R=-1.f means, that default color is used |
-| **triangleMesh** | NumpyMatrixI |  | [] | the surface of the mesh to draw: a matrix of mesh node numbers, one triangle per row, 3 columns for flat triangles or 6 for 6-node triangles drawn curved, as for ObjectGenericODE2; FEMmodel.GetSurfaceTriangles and GetSurfaceTriangles6 give it |
+| **triangleMesh** | NumpyMatrixI |  | [] | the surface of the mesh to draw: a matrix of mesh node numbers, one face per row of 3, 4, 6 or 8 nodes, as for ObjectGenericODE2; FEMmodel.GetSurfaceFaceNodes gives it |
 | **showNodes** | Bool |  | False | set true, the mesh nodes are drawn, even if the visualization of the node is show=False; node numbers are shown with indicator 'NF' |
 
 ## Drawing

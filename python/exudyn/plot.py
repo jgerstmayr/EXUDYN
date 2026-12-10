@@ -1165,7 +1165,7 @@ def DataArrayFromSensorList(mbs, sensorNumbers, positionList=[], time=''):
 def __ImageDataFromGraphicsData(graphicsData, trianglesAsLines, circleSegments):
     """the polylines and triangles PlotImage draws, from the dictionary of
     SC.renderer.GetGraphicsData(): a circle becomes a closed polyline, and with trianglesAsLines a
-    triangle becomes its closed outline"""
+    triangle becomes its closed outline, without the edges that are hidden, such as the diagonal of a quadrilateral"""
     listLines = []
     listLineColors = []
     listTriangles = []
@@ -1192,15 +1192,26 @@ def __ImageDataFromGraphicsData(graphicsData, trianglesAsLines, circleSegments):
 
     trianglePoints = list(graphicsData['triangles']['points'])
     triangleColors = list(graphicsData['triangles']['colors'])
+    hiddenEdges = list(graphicsData['triangles'].get('hiddenEdges', np.zeros(len(trianglePoints), dtype=int)))
     triangles6 = graphicsData.get('triangles6', {})
-    for (points, colors) in zip(triangles6.get('points', []), triangles6.get('colors', [])):
-        for (a, b, c) in [(0, 3, 5), (3, 1, 4), (5, 4, 2), (3, 4, 5)]: #the 4 flat triangles on the 6 nodes
+    for (points, colors, hidden) in zip(triangles6.get('points', []), triangles6.get('colors', []),
+                                        triangles6.get('hiddenEdges', np.zeros(len(triangles6.get('points', [])), dtype=int))):
+        (h0, h1, h2) = (hidden & 1, (hidden >> 1) & 1, (hidden >> 2) & 1)
+        #the 4 flat triangles on the 6 nodes, their edges inside hidden
+        for ((a, b, c), h) in [((0, 3, 5), h0 | 2 | h2 << 2), ((3, 1, 4), h0 | h1 << 1 | 4), ((5, 4, 2), 1 | h1 << 1 | h2 << 2), ((3, 4, 5), 7)]:
             trianglePoints += [np.array([points[a], points[b], points[c]])]
             triangleColors += [colors]
-    for (points, colors) in zip(trianglePoints, triangleColors):
+            hiddenEdges += [h]
+    for (points, colors, hidden) in zip(trianglePoints, triangleColors, hiddenEdges):
         if trianglesAsLines:
-            listLines += [list(points.flatten()) + list(points[0])]
-            listLineColors += [tuple(colors[0])]
+            if hidden == 0: #the closed outline
+                listLines += [list(points.flatten()) + list(points[0])]
+                listLineColors += [tuple(colors[0])]
+            else: #the edges that are drawn, e.g. without the diagonal of a quadrilateral
+                for k in range(3):
+                    if not (hidden >> k) & 1:
+                        listLines += [list(points[k]) + list(points[(k + 1) % 3])]
+                        listLineColors += [tuple(colors[0])]
         else:
             listTriangles += [(list(points.flatten()), tuple(colors[0]))]
 

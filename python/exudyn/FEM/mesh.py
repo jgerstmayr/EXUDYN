@@ -431,7 +431,7 @@ class _MeshMixin:
         return weights
 
     def GetSurfaceTriangles(self):
-        """return surface trigs as node number list (for drawing in EXUDYN and for node weights)
+        """return surface trigs as node number list (for node weights; the faces for drawing give GetSurfaceFaceNodes)
         """
         trigList = []
         for surface in self.surface:
@@ -441,8 +441,8 @@ class _MeshMixin:
 
     def GetSurfaceTriangles6(self):
         """return the 6-node surface triangles of a quadratic mesh as node number list, six per triangle - the corners,
-        then the mid nodes of the edges 0-1, 1-2 and 2-0 - for drawing curved in EXUDYN (triangleMesh of the FFRF
-        objects); an empty list if a surface has no 6-node triangles (#2709)
+        then the mid nodes of the edges 0-1, 1-2 and 2-0 -, for the node weights; an empty list if a surface has no
+        6-node triangles; the faces for drawing give GetSurfaceFaceNodes
         """
         trigList = []
         for surface in self.surface:
@@ -452,6 +452,31 @@ class _MeshMixin:
                 trigList += self._NumpyArray2ListOfLists(surface['Trigs6'])
         return trigList
 
+    def GetSurfaceFaceNodes(self):
+        """the faces of the surface for drawing, as the triangleMesh of ObjectFFRFreducedOrder, ObjectFFRF and
+        ObjectGenericODE2 takes them: one row of mesh node numbers per face, the corners counterclockwise seen from
+        outside, then the mid nodes of the edges 0-1, 1-2, ...; 3 for a flat triangle, 4 for a quadrilateral, 6 for a
+        6-node triangle and 8 for an 8-node quadrilateral; a mesh of solid elements with quadrilateral faces (Hex8,
+        Hex20, Wedge6, Wedge15, Pyramid5) gives the faces of its elements that belong to one element only, which are
+        drawn with the edges of the mesh only and the quadratic ones curved; any other mesh the triangles of its
+        surfaces, of 6 nodes if every surface has them (GetSurfaceTriangles6), else of 3 (GetSurfaceTriangles)
+
+        Returns:
+            a numpy array of int with one row per face and as many columns as the largest face has nodes, a row of
+            fewer nodes ending with -1, e.g. 8 columns for a mesh of Tet10 and Hex20 elements
+        """
+        blocks = [(elementType, np.asarray(elementDict[elementType], dtype=int).reshape(-1, _solidElementNodes[elementType]))
+                  for elementDict in self.elements for elementType in _solidElementNodes
+                  if elementType in elementDict and len(elementDict[elementType]) != 0]
+        if not any(len(face) in (4, 8) for (elementType, elements) in blocks for face in _solidElementFaces[elementType]):
+            triangles = self.GetSurfaceTriangles6() or self.GetSurfaceTriangles()
+            return np.array(triangles, dtype=int).reshape(-1, len(triangles[0]) if len(triangles) else 3)
+        faces = [nodes for surface in _SolidMeshSurface(blocks, self.GetNodePositionsAsArray())
+                 for (rows, localFaces, nodes) in surface.values() if len(nodes) != 0]
+        nColumns = max([rows.shape[1] for rows in faces], default=3)
+        return np.vstack([np.pad(rows, ((0, 0), (0, nColumns - rows.shape[1])), constant_values=-1) for rows in faces]
+                         + [np.zeros((0, nColumns), dtype=int)])
+
     def VolumeToSurfaceElements(self, verbose=False):
         """generate surface elements from volume elements
         stores the surface in self.surface
@@ -459,8 +484,7 @@ class _MeshMixin:
         if no other element has a face with its corners; the triangles in the order of the element lists, in a list of
         the types in the order above, of the elements and of their faces, and then the quadrilaterals, each as two
         triangles, in the same order; a surface of Tet10 elements also gets its 6-node triangles ('Trigs6', the faces with
-        their mid nodes), which the FFRF objects draw curved; a Hex20 face has no node on its diagonals and is drawn by
-        its corners; the triangles point outward, whichever the orientation of the elements; the faces of the surface as
+        their mid nodes); the faces for drawing, curved and with the edges of the mesh only, give GetSurfaceFaceNodes; the triangles point outward, whichever the orientation of the elements; the faces of the surface as
         rows [element, face] give GetSolidSurfaceFaces, their connected patches GetSolidSurfacePatches
         """
         if verbose: exu.Print("create surface from volume elements")

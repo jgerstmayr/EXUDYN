@@ -1,0 +1,159 @@
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+# This is an EXUDYN example
+#
+# Details:  The drawing of the faces of solid meshes, counted with SC.renderer.GetGraphicsData() without a window: a
+#           block of HEX8 and of HEX20 elements as a reduced body (ObjectFFRFreducedOrder, the faces of
+#           FEMmodel.GetSurfaceFaceNodes as triangleMesh) and as solid elements (CreateSolidFEM, ObjectSolidElement):
+#           each quadrilateral face is drawn as two triangles whose diagonal is hidden, so that only the edges of the
+#           mesh are drawn, and the 8-node faces of HEX20 as two 6-node triangles through the mid nodes, the mid node of
+#           the diagonal at the centre of the face; a block of TET10 draws the 6-node triangles of its surface as
+#           before, all edges shown; a mesh of HEX20 and TET10 in one triangleMesh, the rows of the 6-node triangles
+#           ending with -1; the rows refused by the check of triangleMesh. The result is the number of failed checks
+#           plus the numbers of triangles, 6-node triangles and drawn edges.
+#
+# Author:   Johannes Gerstmayr
+# Date:     2026-12-10
+#
+# Copyright:This file is part of Exudyn. Exudyn is free software. You can redistribute it and/or modify it under the terms of the Exudyn license. See 'LICENSE.txt' for more details.
+#
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+import exudyn as exu
+from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
+import exudyn.graphics as graphics
+from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface
+from exudyn.FEM.nonlinear import CreateSolidFEM
+import numpy as np
+
+testIsActive = exu.sys.get('testIsActive', False) #run alone: the meshes are drawn
+
+material = MaterialSolidBasic(density=1000., youngsModulus=1e6, poissonsRatio=0.3)
+
+failed = 0  #the number of failed checks
+def Check(condition, message):
+    global failed
+    if not condition:
+        exu.Print('femMeshDrawingTest: FAILED: ' + message)
+        failed += 1
+
+def DrawnEdges(shapes):
+    """the number of edges drawn of the triangles or 6-node triangles of GetGraphicsData: 3 per triangle without the
+    hidden ones, the bits of hiddenEdges"""
+    hidden = np.asarray(shapes['hiddenEdges'], dtype=int)
+    return int(np.sum(3 - ((hidden & 1) + ((hidden >> 1) & 1) + ((hidden >> 2) & 1))))
+
+def Counts(SC):
+    """the number of triangles, of 6-node triangles and of the edges drawn of both"""
+    data = SC.renderer.GetGraphicsData()
+    return (len(data['triangles']['items']), len(data['triangles6']['items']),
+            DrawnEdges(data['triangles']) + DrawnEdges(data['triangles6']))
+
+def ReducedBody(fem):
+    """a SystemContainer with fem as a reduced body of 2 eigenmodes"""
+    fem.ComputeMassAndStiffnessMatrices(material)
+    fem.ComputeEigenmodes(2, excludeRigidBodyModes=6, useSparseSolver=False)
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    ObjectFFRFreducedOrderInterface(fem).AddObjectFFRFreducedOrder(mbs, color=graphics.color.lightgrey)
+    mbs.Assemble()
+    return (SC, mbs)
+
+def SolidElements(fem):
+    """a SystemContainer with the elements of fem as ObjectSolidElement"""
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    CreateSolidFEM(mbs, fem, material)
+    mbs.Assemble()
+    return (SC, mbs)
+
+result = 0
+showSystems = []
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#a block of 2 x 2 x 2 hexahedra: 24 quadrilaterals on its surface with 48 edges, each shared by two faces
+for elementType in ['Hex8', 'Hex20']:
+    fem = FEMmodel()
+    fem.CreateBlockMesh(size=[1, 0.5, 0.5], divisions=[2, 2, 2], elementType=elementType)
+    faces = fem.GetSurfaceFaceNodes()
+    nFaceNodes = 4 if elementType == 'Hex8' else 8
+    Check(faces.shape == (24, nFaceNodes), elementType + ': the faces of the surface ' + str(faces.shape))
+
+    (SC, mbs) = ReducedBody(fem)
+    counts = Counts(SC)
+    exu.Print(elementType, 'reduced body: triangles, 6-node triangles, drawn edges =', counts)
+    expected = (48, 0, 96) if elementType == 'Hex8' else (0, 48, 96) #2 triangles per face, the 48 edges twice
+    Check(counts == expected, elementType + ' reduced body: ' + str(counts))
+    result += sum(counts)
+    showSystems += [SC]
+    if elementType == 'Hex20': #the mid node of the diagonal of a flat face at its centre
+        points = SC.renderer.GetGraphicsData()['triangles6']['points']
+        Check(np.allclose(points[0::2, 5], 0.5*(points[0::2, 0] + points[0::2, 2]), atol=1e-6),
+              'the mid node of the diagonal of the first triangle of each face')
+
+    (SC, mbs) = SolidElements(fem)
+    counts = Counts(SC)
+    exu.Print(elementType, 'solid elements: triangles, 6-node triangles, drawn edges =', counts)
+    expected = (96, 0, 192) if elementType == 'Hex8' else (0, 96, 192) #all 6 faces of each of the 8 elements, 4 edges each
+    Check(counts == expected, elementType + ' solid elements: ' + str(counts))
+    result += sum(counts)
+    showSystems += [SC]
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#a block of TET10: its 6-node triangles drawn as they are, all edges shown, in the order of the surface
+fem = FEMmodel()
+fem.CreateBlockMesh(size=[1, 0.5, 0.5], divisions=[2, 1, 1], elementType='Tet10')
+triangles6 = np.array(fem.GetSurfaceTriangles6())
+Check(np.array_equal(fem.GetSurfaceFaceNodes(), triangles6), 'Tet10: the faces are the 6-node triangles of the surface')
+(SC, mbs) = ReducedBody(fem)
+counts = Counts(SC)
+exu.Print('Tet10 reduced body: triangles, 6-node triangles, drawn edges =', counts)
+Check(counts == (0, len(triangles6), 3*len(triangles6)), 'Tet10 reduced body: ' + str(counts))
+points = SC.renderer.GetGraphicsData()['triangles6']['points']
+Check(np.allclose(points, fem.GetNodePositionsAsArray()[triangles6], atol=1e-6), 'Tet10: the points of the 6-node triangles')
+result += sum(counts)
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#a mesh of a HEX20 and a TET10 block side by side as an ObjectGenericODE2: one triangleMesh of 8 columns, the 6-node
+#triangles ending with -1
+fem = FEMmodel()
+fem.CreateBlockMesh(size=[1, 0.5, 0.5], divisions=[2, 2, 2], elementType='Hex20')
+part = FEMmodel()
+part.CreateBlockMesh(size=[1, 0.5, 0.5], divisions=[2, 1, 1], elementType='Tet10', transformation=exu.HT(translation=[0, 1, 0]))
+fem.Merge(part)
+faces = fem.GetSurfaceFaceNodes()
+isTriangle = faces[:, 6] == -1
+Check(faces.shape[1] == 8 and np.sum(~isTriangle) == 24 and np.all(faces[isTriangle][:, 7] == -1),
+      'Hex20 and Tet10: the faces in 8 columns ' + str(faces.shape))
+fem.ComputeMassAndStiffnessMatrices(material)
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+[oGeneric, nodes] = fem.CreateLinearFEMObjectGenericODE2(mbs)
+mbs.Assemble()
+counts = Counts(SC)
+exu.Print('Hex20 and Tet10: triangles, 6-node triangles, drawn edges =', counts)
+nTriangles6 = int(np.sum(isTriangle))
+Check(counts == (0, 48 + nTriangles6, 96 + 3*nTriangles6), 'Hex20 and Tet10: ' + str(counts))
+result += sum(counts)
+showSystems += [SC]
+
+#the rows the check refuses: 5 nodes, a node after -1, a node number too large
+for (row, message) in [([0, 1, 2, 3, 4, -1, -1, -1], '5 nodes'), ([0, 1, 2, -1, 4, -1, -1, -1], 'a node after -1'),
+                       ([0, 1, 2, len(nodes), -1, -1, -1, -1], 'an invalid node number')]:
+    mbs.SetObjectParameter(oGeneric, 'VtriangleMesh', np.vstack([faces, row]))
+    try:
+        mbs.Assemble()
+        Check(False, 'triangleMesh with ' + message + ' not refused')
+    except exu.ExudynError:
+        result += 1
+mbs.SetObjectParameter(oGeneric, 'VtriangleMesh', faces)
+mbs.Assemble()
+
+exu.Print('solution of femMeshDrawingTest=', result + failed)
+exu.sys['testResult'] = result + failed
+
+if not testIsActive:
+    for SC in showSystems:
+        SC.visualizationSettings.nodes.show = False
+        SC.visualizationSettings.view0.scene.showMeshEdges = True
+        SC.renderer.Start()
+        SC.renderer.DoIdleTasks()
+        SC.renderer.Stop()

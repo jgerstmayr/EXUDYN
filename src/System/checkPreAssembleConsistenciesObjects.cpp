@@ -108,6 +108,41 @@
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //OBJECTS
+
+//! the triangleMesh of the objects with a mesh: one face per row, 3, 4, 6 or 8 mesh node numbers below nMeshNodes, a row
+//! of fewer nodes than columns ending with -1 (#4014)
+static bool CheckTriangleMesh(const MatrixI& mesh, Index nMeshNodes, const char* objectName, STDstring& errorString)
+{
+	if (mesh.NumberOfRows() == 0) { return true; }
+	const STDstring name(objectName);
+	if (mesh.NumberOfColumns() < 3 || mesh.NumberOfColumns() > 8)
+	{
+		errorString = name + ": triangleMesh must have 3 to 8 columns, one face per row of 3 (flat triangle), 4 (quadrilateral), "
+			"6 (6-node triangle) or 8 (8-node quadrilateral) node numbers, a shorter row ending with -1; but it has " + EXUstd::ToString(mesh.NumberOfColumns()) + " columns";
+		return false;
+	}
+	for (Index i = 0; i < mesh.NumberOfRows(); i++)
+	{
+		Index nFaceNodes = 0;
+		while (nFaceNodes < mesh.NumberOfColumns() && mesh(i, nFaceNodes) != -1) { nFaceNodes++; }
+		for (Index j = 0; j < mesh.NumberOfColumns(); j++)
+		{
+			if (j < nFaceNodes ? !EXUstd::IndexIsInRange(mesh(i, j), 0, nMeshNodes) : mesh(i, j) != -1)
+			{
+				errorString = name + ": node number in triangleMesh(" + EXUstd::ToString(i) + "," + EXUstd::ToString(j) + ") is " + EXUstd::ToString(mesh(i, j))
+					+ "; valid node numbers: 0 .. " + EXUstd::ToString(nMeshNodes - 1) + ", and -1 after the last node of a row";
+				return false;
+			}
+		}
+		if (nFaceNodes != 3 && nFaceNodes != 4 && nFaceNodes != 6 && nFaceNodes != 8)
+		{
+			errorString = name + ": row " + EXUstd::ToString(i) + " of triangleMesh has " + EXUstd::ToString(nFaceNodes)
+				+ " node numbers, but a face has 3, 4, 6 or 8 nodes";
+			return false;
+		}
+	}
+	return true;
+}
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 bool MainObjectANCFCable::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
@@ -1580,27 +1615,7 @@ bool MainObjectFFRF::CheckPreAssembleConsistency(const MainSystem& mainSystem, S
 
 	//check visualization
 	VisualizationObjectFFRF* vObject = (VisualizationObjectFFRF*)GetVisualizationObject();
-	if (vObject->GetTriangleMesh().NumberOfRows() != 0)
-	{
-		if (vObject->GetTriangleMesh().NumberOfColumns() != 3 && vObject->GetTriangleMesh().NumberOfColumns() != 6)
-		{
-			errorString = "ObjectFFRF: number of columns in triangleMesh must be 3 (flat triangles) or 6 (6-node triangles)";
-			return false;
-		}
-
-		auto& trigs = vObject->GetTriangleMesh();
-		for (Index i = 0; i < trigs.NumberOfRows(); i++)
-		{
-			for (Index j = 0; j < trigs.NumberOfColumns(); j++)
-			{
-				if (trigs(i, j) >= cObject->GetNumberOfMeshNodes())
-				{
-					errorString = "ObjectFFRF: node number in triangleMesh(" + EXUstd::ToString(i) + "," + EXUstd::ToString(j) + ") is invalid; valid node numbers: 0 .. " + EXUstd::ToString(cObject->GetNumberOfMeshNodes());
-					return false;
-				}
-			}
-		}
-	}
+	if (!CheckTriangleMesh(vObject->GetTriangleMesh(), cObject->GetNumberOfMeshNodes(), "ObjectFFRF", errorString)) { return false; }
 
 
 	return true;
@@ -1719,27 +1734,7 @@ bool MainObjectFFRFreducedOrder::CheckPreAssembleConsistency(const MainSystem& m
 
 	//check visualization
 	VisualizationObjectFFRFreducedOrder* vObject = (VisualizationObjectFFRFreducedOrder*)GetVisualizationObject();
-	if (vObject->GetTriangleMesh().NumberOfRows() != 0)
-	{
-		if (vObject->GetTriangleMesh().NumberOfColumns() != 3 && vObject->GetTriangleMesh().NumberOfColumns() != 6)
-		{
-			errorString = "ObjectFFRFreducedOrder: number of columns in triangleMesh must be 3 (flat triangles) or 6 (6-node triangles)";
-			return false;
-		}
-
-		auto& trigs = vObject->GetTriangleMesh();
-		for (Index i = 0; i < trigs.NumberOfRows(); i++)
-		{
-			for (Index j = 0; j < trigs.NumberOfColumns(); j++)
-			{
-				if (trigs(i, j) >= cObject->GetNumberOfMeshNodes())
-				{
-					errorString = "ObjectFFRFreducedOrder: node number in triangleMesh(" + EXUstd::ToString(i) + "," + EXUstd::ToString(j) + ") is invalid; valid node numbers: 0 .. " + EXUstd::ToString(cObject->GetNumberOfMeshNodes());
-					return false;
-				}
-			}
-		}
-	}
+	if (!CheckTriangleMesh(vObject->GetTriangleMesh(), cObject->GetNumberOfMeshNodes(), "ObjectFFRFreducedOrder", errorString)) { return false; }
 
 	if (cObject->GetParameters().outputVariableTypeModeBasis == OutputVariableType::StressLocal ||
 		cObject->GetParameters().outputVariableTypeModeBasis == OutputVariableType::StrainLocal)
@@ -1843,28 +1838,7 @@ bool MainObjectGenericODE2::CheckPreAssembleConsistency(const MainSystem& mainSy
 
 	//check visualization
 	VisualizationObjectGenericODE2* vObject = (VisualizationObjectGenericODE2*)GetVisualizationObject();
-	if (vObject->GetTriangleMesh().NumberOfRows() != 0)
-	{
-
-		if (vObject->GetTriangleMesh().NumberOfColumns() != 3 && vObject->GetTriangleMesh().NumberOfColumns() != 6)
-		{
-			errorString = "ObjectGenericODE2: number of columns in triangleMesh must be 3 (flat triangles) or 6 (6-node triangles)";
-			return false;
-		}
-
-		const MatrixI& trigs = vObject->GetTriangleMesh();
-		for (Index i = 0; i < trigs.NumberOfRows(); i++)
-		{
-			for (Index j = 0; j < trigs.NumberOfColumns(); j++)
-			{
-				if (trigs(i, j) >= cObject->GetNumberOfNodes())
-				{
-					errorString = "ObjectGenericODE2: node number in triangleMesh(" + EXUstd::ToString(i) + "," + EXUstd::ToString(j) + ") is invalid; valid node numbers: 0 .. " + EXUstd::ToString(cObject->GetNumberOfNodes());
-					return false;
-				}
-			}
-		}
-	}
+	if (!CheckTriangleMesh(vObject->GetTriangleMesh(), cObject->GetNumberOfNodes(), "ObjectGenericODE2", errorString)) { return false; }
 
 
 	return true;
@@ -3193,6 +3167,7 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 			return false;
 		}
 	}
+	if (!CheckTriangleMesh(((VisualizationObjectSolidFEM*)GetVisualizationObject())->GetTriangleMesh(), nNodes, "ObjectSolidFEM", errorString)) { return false; }
 	return true;
 }
 

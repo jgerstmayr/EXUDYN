@@ -5099,6 +5099,52 @@ Done by a sub-agent in a worktree, reviewed and taken over: the test model `ffrf
   the Trigs6 of the converted surface.
 - Gates (venvP312): build OK; regenerate clean after the commit; runTestSuite.py --parallel: all 566 test models and 133 mini examples successful (femQuadraticElementsTest 1.30 s in parallel); pytest: only test_issueTracker::testTheGeneratedPagesAreCheckedAgainstTheStore fails (trackerlog.md stale on v2-dev, not from this step); checkAll: only the known solver.py __all__ order.
 
+### RG15.7.25 — Hex8 and Hex20 meshes drawn with the edges of the mesh only, Hex20 faces curved through their mid nodes (reduced and solid bodies) (2026-12-10, #4014)
+
+- Done by a sub-agent in a worktree, reviewed and taken over.
+
+The rotor of RG16.16.1 (CreateRotorMesh, Hex20, 8 circumferential divisions)
+was drawn as an octagon of flat triangles with their diagonals: ObjectFFRFreducedOrderInterface took
+`GetSurfaceTriangles6() or GetSurfaceTriangles()`, and `GetSurfaceTriangles6` is empty unless the mesh is pure Tet10,
+so a Hex20 mesh fell back to two flat corner triangles per quadrilateral, all edges drawn with `showMeshEdges`;
+`ObjectSolidElement` drew its faces as flat fans through the corners, not as mesh faces.
+
+- C++: `GLTriangle` and `GLTriangle6` have `GLhiddenEdges hiddenEdges = 0` (bit k: the edge from point k to k+1 is
+  not an edge); the OpenGL edge pass sets `glEdgeFlag` per vertex, the raytracer and `SplitTriangle6Anisotropic/
+  Uniform` skip hidden edges, `SplitTriangle6Uniform` (GetGraphicsData flatShapes) hides the edges inside a 6-node
+  triangle. The default of every existing triangle is unchanged.
+- `EXUvis::AddMeshFace(nFaceNodes, points, colors, graphicsData, itemID, isFiniteElement=true)`: 3 nodes a flat
+  triangle as before, 4 two triangles with the diagonal 0-2 hidden, 6 a GLTriangle6 as before, 8 two GLTriangle6 with
+  the mid node of the diagonal and its color at the serendipity centre x_c = -1/4 sum(corners) + 1/2 sum(mids) and the
+  diagonal hidden (normals of the geometry, hasNormals=false, so the tiling of a shared edge depends only on the edge
+  and stays crack-free; for a face of degree <= 2, e.g. the cylinder faces of a rotor, the two 6-node triangles
+  reproduce the serendipity face exactly).
+- `CObjectSuperElement::UpdateGraphics` (ObjectFFRF, ObjectFFRFreducedOrder, ObjectGenericODE2, ObjectSolidFEM): a row
+  of triangleMesh ends at its first -1 and has 3, 4, 6 or 8 nodes, drawn by AddMeshFace. One check
+  `CheckTriangleMesh` for the four objects (3 to 8 columns, valid node numbers, -1 only after the last node, 3/4/6/8
+  nodes per row); ObjectSolidFEM had no check of its triangleMesh before.
+- `SolidObjects::DrawSolidElement` (ObjectSolidElement, ObjectSolidTetrahedron): positions and contour colors at all
+  nodes, each face by AddMeshFace, so the faces are finite-element faces (showMeshFaces/showMeshEdges), quadrilaterals
+  without diagonal, Hex20/Wedge15 and also Tet10 faces curved. Interior faces between elements are still drawn by each
+  element (unchanged).
+- Python: `FEMmodel.GetSurfaceFaceNodes()` - for a mesh of solid elements with quadrilateral faces the faces of
+  `_SolidMeshSurface` with their mid nodes, padded with -1 (8 columns for Tet10 + Hex20); any other mesh
+  `GetSurfaceTriangles6() or GetSurfaceTriangles()` exactly as before (same triangles, same order). Used by
+  ObjectFFRFreducedOrderInterface, ObjectFFRFinterface, CreateLinearFEMObjectGenericODE2 and the NGsolve GenericODE2;
+  stored interface files (trigList) load as before. `SC.renderer.GetGraphicsData()` gives `hiddenEdges` of
+  `triangles` and `triangles6`; `PlotImage(trianglesAsLines=True)` leaves hidden edges out.
+- Counts (GetGraphicsData): rotor Hex20 before 272 flat triangles, all edges, after 272 6-node triangles with 272
+  hidden diagonals; Hex8 block 3x2x2 reduced 64 triangles, 64 hidden; Tet10 block 64 6-node triangles before and after,
+  none hidden. femMeshDrawingTest.py (new, 0.3 s, result 1171): Hex8/Hex20 2x2x2 reduced 48 triangles / 6-node
+  triangles with 96 drawn edges (48 mesh edges twice), as solid elements 96 with 192; Tet10 the 6-node triangles of
+  the surface with their points; Hex20 + Tet10 in one 8-column matrix; three refused rows.
+- Gates (venvP312): build ok; regeneration clean after the commit; runTestSuite --parallel: all 568 test models and
+  133 mini examples successful, no reference changed except the new model; pytest -q in python/testing all passed;
+  exudev pytest --graphics passed (graphics references unchanged); checkAll: only the known solver.py `__all__` order.
+- Images (raytraced, mesh edges on): C:/DATA/cpp/ClaudeTemp_nosync/wt_RG15.7.25_out/rotorHex20_before.png against
+  rotorHex20wide_after.png (same view; round disk, no diagonals), rotorHex20_after.png (closer), blockHex8Reduced,
+  blockHex8Solid, blockHex20Reduced, blockHex20Solid (_before/_after), blockHex20BentContour_after.png.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

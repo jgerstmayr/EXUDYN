@@ -168,6 +168,7 @@ This section includes all TestModels for Exudyn. They can also be found and down
 | {doc}`femInterfaceLegacyTest.py <femInterfaceLegacyTest>` | The deprecated exudyn.FEM.FEMinterface, the subclass of FEMmodel with the earlier names and arguments, gives the ... |
 | {doc}`FEMmaterialArgumentsTest.py <FEMmaterialArgumentsTest>` | The material arguments of exudyn.FEM: ImportMeshFromNGsolve, ComputePostProcessingModes (also with backend='ngsolve') ... |
 | {doc}`femMergeMeshesTest.py <femMergeMeshesTest>` | FEMmodel.Merge and MergeCoincidentNodes: two blocks of CreateBlockMesh (2 cells of 6 Tet4 each), meshed separately with ... |
+| {doc}`femMeshDrawingTest.py <femMeshDrawingTest>` | The drawing of the faces of solid meshes, counted with SC.renderer.GetGraphicsData() without a window: a block of HEX8 ... |
 | {doc}`femMeshGeneratorsTest.py <femMeshGeneratorsTest>` | The meshes of FEM/meshGenerators.py placed by a homogeneous transformation: (1) CreateBlockMesh of Tet4 and Tet10 with ... |
 | {doc}`femModalToolsTest.py <femModalToolsTest>` | The modal tools of the FEMmodel on a clamped beam of Tet4: (1) ComputeModalMasses with the rigid-body directions of ... |
 | {doc}`femModelSetsTest.py <femModelSetsTest>` | The data of a FEMmodel: named node, element and surface sets (AddNodeSet, AddElementSet, AddSurfaceSet, GetNodeSet, ... |

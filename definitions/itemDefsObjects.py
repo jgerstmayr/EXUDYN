@@ -1797,7 +1797,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
         ItemParameter(type=TNumpyMatrixI, destination=DestVisu,
             pythonName='triangleMesh',
             defaultValue='MatrixI()',
-            description=r'a matrix of node numbers referring to the mesh nodes of the object, one triangle per row: 3 columns for flat triangles, or 6 for 6-node triangles drawn curved - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as in GraphicsData triangles6; the mesh uses the nodes to visualize the underlying object; contour plot colors are still computed in the local frame!'),
+            description=r'the surface of the mesh to draw: a matrix of mesh node numbers, one face per row - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, ... -, 3 for a flat triangle, 4 for a quadrilateral, 6 for a 6-node triangle and 8 for an 8-node quadrilateral, both drawn curved; a row of fewer nodes than the matrix has columns ends with -1, e.g. the faces of a mesh of tetrahedra and hexahedra in 8 columns; a quadrilateral is drawn as two triangles whose common edge is not drawn as an edge; FEMmodel.GetSurfaceFaceNodes gives it for a mesh; contour plot colors are computed in the local frame'),
         ItemParameter(type=TBool, destination=DestVisu,
             pythonName='showNodes',
             defaultValue=False,
@@ -4164,7 +4164,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
         ItemParameter(type=TNumpyMatrixI, destination=DestVisu,
             pythonName='triangleMesh',
             defaultValue='MatrixI()',
-            description=r'a matrix of node numbers referring to the mesh nodes of the object, one triangle per row: 3 columns for flat triangles, or 6 for 6-node triangles drawn curved - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as in GraphicsData triangles6; the mesh uses the nodes to visualize the underlying object; contour plot colors are still computed in the local frame!'),
+            description=r'the surface of the mesh to draw: a matrix of mesh node numbers, one face per row - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, ... -, 3 for a flat triangle, 4 for a quadrilateral, 6 for a 6-node triangle and 8 for an 8-node quadrilateral, both drawn curved; a row of fewer nodes than the matrix has columns ends with -1, e.g. the faces of a mesh of tetrahedra and hexahedra in 8 columns; a quadrilateral is drawn as two triangles whose common edge is not drawn as an edge; FEMmodel.GetSurfaceFaceNodes gives it for a mesh; contour plot colors are computed in the local frame'),
         ItemParameter(type=TBool, destination=DestVisu,
             pythonName='showNodes',
             defaultValue=False,
@@ -4835,7 +4835,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
         ItemParameter(type=TNumpyMatrixI, destination=DestVisu,
             pythonName='triangleMesh',
             defaultValue='MatrixI()',
-            description=r'a matrix of node numbers referring to the mesh nodes of the object, one triangle per row: 3 columns for flat triangles, or 6 for 6-node triangles drawn curved - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2 and 2-0, as in GraphicsData triangles6; the mesh uses the nodes to visualize the underlying object; contour plot colors are still computed in the local frame!'),
+            description=r'the surface of the mesh to draw: a matrix of mesh node numbers, one face per row - the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, ... -, 3 for a flat triangle, 4 for a quadrilateral, 6 for a 6-node triangle and 8 for an 8-node quadrilateral, both drawn curved; a row of fewer nodes than the matrix has columns ends with -1, e.g. the faces of a mesh of tetrahedra and hexahedra in 8 columns; a quadrilateral is drawn as two triangles whose common edge is not drawn as an edge; FEMmodel.GetSurfaceFaceNodes gives it for a mesh; contour plot colors are computed in the local frame'),
         ItemParameter(type=TBool, destination=DestVisu,
             pythonName='showNodes',
             defaultValue=False,
@@ -7333,7 +7333,7 @@ definitions.append(ItemDefinition(
     className='ObjectSolidTetrahedron',
     addIncludesC=r"""#include "Solids/SolidKernel.h" //the element formulas, shared with ObjectSolidFEM and ObjectSolidElement (#3531)
 """,
-    drawing=r'Its four faces as flat triangles through the corner nodes, in the current configuration, with the contour colors of `contour.outputVariable` at the corners.',
+    drawing=r'Its four faces as the faces of a mesh, with `view0.scene.showMeshFaces` and `view0.scene.showMeshEdges`: flat triangles through the corner nodes, of TET10 curved through the mid nodes, in the current configuration, with the contour colors of `contour.outputVariable` at the nodes.',
     drawingSettings=['contour.outputVariable', 'contour.outputVariableComponent'],
     addProtectedC=r"""    static constexpr Index maxNodes = 10; //!< TET10
     static constexpr Index maxCoordinates = SolidTetrahedron::maxCoordinates; //!< the size of the vectors of the kernel
@@ -7552,7 +7552,7 @@ definitions.append(ItemDefinition(
     className='ObjectSolidElement',
     addIncludesC=r"""#include "Solids/SolidKernel.h" //the element formulas, shared with ObjectSolidTetrahedron and ObjectSolidFEM
 """,
-    drawing=r'Its faces as flat quadrilaterals or triangles through the corner nodes, in the current configuration, with the contour colors of `contour.outputVariable` at the corners.',
+    drawing=r'Its faces as the faces of a mesh, with `view0.scene.showMeshFaces` and `view0.scene.showMeshEdges`: quadrilaterals and triangles through the corner nodes, of the quadratic types curved through the mid nodes, a quadrilateral as two triangles whose common edge is not drawn as an edge, in the current configuration, with the contour colors of `contour.outputVariable` at the nodes.',
     drawingSettings=['contour.outputVariable', 'contour.outputVariableComponent'],
     addProtectedC=r"""    static constexpr Index maxNodes = SolidTetrahedron::maxNodes; //!< the most nodes of an element type
     static constexpr Index maxCoordinates = SolidTetrahedron::maxCoordinates; //!< 3 per node
@@ -8194,7 +8194,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TNumpyMatrixI, destination=DestVisu,
             pythonName='triangleMesh',
             defaultValue='MatrixI()',
-            description=r'the surface of the mesh to draw: a matrix of mesh node numbers, one triangle per row, 3 columns for flat triangles or 6 for 6-node triangles drawn curved, as for ObjectGenericODE2; FEMmodel.GetSurfaceTriangles and GetSurfaceTriangles6 give it'),
+            description=r'the surface of the mesh to draw: a matrix of mesh node numbers, one face per row of 3, 4, 6 or 8 nodes, as for ObjectGenericODE2; FEMmodel.GetSurfaceFaceNodes gives it'),
         ItemParameter(type=TBool, destination=DestVisu,
             pythonName='showNodes',
             defaultValue=False,

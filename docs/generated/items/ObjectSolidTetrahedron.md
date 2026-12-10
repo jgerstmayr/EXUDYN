@@ -44,7 +44,7 @@ The parameters of `VObjectSolidTetrahedron`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); its four faces as flat triangles through the corner nodes, in the current configuration, with the contour colors of `contour.outputVariable` at the corners.
+Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); its four faces as the faces of a mesh, with `view0.scene.showMeshFaces` and `view0.scene.showMeshEdges`: flat triangles through the corner nodes, of TET10 curved through the mid nodes, in the current configuration, with the contour colors of `contour.outputVariable` at the nodes.
 
 Settings beyond those of all finite elements: [`contour.outputVariable`](#sec-vsettingscontour), [`contour.outputVariableComponent`](#sec-vsettingscontour).
 

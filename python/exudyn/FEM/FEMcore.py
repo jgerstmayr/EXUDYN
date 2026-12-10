@@ -619,7 +619,7 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
                                                         stiffnessMatrix=Kcsr,
                                                         #forceVector=np.zeros(nRows), 
                                                         #forceUserFunction=UFforce,
-                                                        visualization=eii.VObjectGenericODE2(triangleMesh = self.GetSurfaceTriangles(), 
+                                                        visualization=eii.VObjectGenericODE2(triangleMesh = self.GetSurfaceFaceNodes(), 
                                                                                          color=color)
                                                         ))
         return [oGenericODE2, allNodeList]

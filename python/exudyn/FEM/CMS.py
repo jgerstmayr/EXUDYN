@@ -146,7 +146,7 @@ class ObjectFFRFreducedOrderInterface:
             #self.femInterface = femInterface #2023-04-20: removed in order to consistenly store class
             self.modeBasis = femInterface.modeBasis['matrix']
             nodeArray = femInterface.GetNodePositionsAsArray()
-            self.trigList = femInterface.GetSurfaceTriangles6() or femInterface.GetSurfaceTriangles() #curved where the mesh is quadratic (#2709)
+            self.trigList = femInterface.GetSurfaceFaceNodes().tolist() #the faces drawn, curved where the mesh is quadratic
             self.postProcessingModes = femInterface.postProcessingModes
     
             # stiffnessMatrixCSR = CSRtoScipySparseCSR(femInterface.GetStiffnessMatrix(sparse=True))

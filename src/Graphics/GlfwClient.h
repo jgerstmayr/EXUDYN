@@ -916,6 +916,7 @@ public:
 					glColor4fv(col.GetDataPointer());
 				}
 
+				if constexpr (edgeMode) { glEdgeFlag((trig.hiddenEdges & (1 << i)) ? GL_FALSE : GL_TRUE); } //the edge from point i
 				glNormal3fv(trig.normals[i].GetDataPointer());
 				glVertex3fv(trig.points[i].GetDataPointer());
 			}
@@ -923,6 +924,7 @@ public:
 		}
 		if constexpr (textured) { UnbindSceneTexture(boundTexture); }
 		if (edgeMode) {
+			glEdgeFlag(GL_TRUE);
 			glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 		}
 	}

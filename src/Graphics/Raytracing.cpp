@@ -1612,6 +1612,7 @@ ResizableArray<GLLine> triangles6Edges;
 				{
 					for (Index i = 0; i < 3; i++)
 					{
+						if (trigNew.hiddenEdges & (1 << i)) { continue; } //e.g. the diagonal of a quadrilateral (#4014)
 						GLLine lineNew;
 						lineNew.color1 = visSettings->openGL.faceEdgesColor;
 						lineNew.color2 = visSettings->openGL.faceEdgesColor;

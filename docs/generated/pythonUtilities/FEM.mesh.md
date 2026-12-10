@@ -97,7 +97,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 
 [`GetSurfaceTriangles(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L433)
 
-- **class function description**: return surface trigs as node number list (for drawing in EXUDYN and for node weights)
+- **class function description**: return surface trigs as node number list (for node weights; the faces for drawing give GetSurfaceFaceNodes)
 
 
 (sec-fem-femmodel-getsurfacetriangles6)=
@@ -105,21 +105,30 @@ The methods of the class FEMmodel defined in this module; the class is described
 
 [`GetSurfaceTriangles6(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L442)
 
-- **class function description**: return the 6-node surface triangles of a quadratic mesh as node number list, six per triangle - the corners, then the mid nodes of the edges 0-1, 1-2 and 2-0 - for drawing curved in EXUDYN (triangleMesh of the FFRF objects); an empty list if a surface has no 6-node triangles (#2709)
+- **class function description**: return the 6-node surface triangles of a quadratic mesh as node number list, six per triangle - the corners, then the mid nodes of the edges 0-1, 1-2 and 2-0 -, for the node weights; an empty list if a surface has no 6-node triangles; the faces for drawing give GetSurfaceFaceNodes
+
+
+(sec-fem-femmodel-getsurfacefacenodes)=
+### Class function: GetSurfaceFaceNodes
+
+[`GetSurfaceFaceNodes(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L455)
+
+- **class function description**: the faces of the surface for drawing, as the triangleMesh of ObjectFFRFreducedOrder, ObjectFFRF and ObjectGenericODE2 takes them: one row of mesh node numbers per face, the corners counterclockwise seen from outside, then the mid nodes of the edges 0-1, 1-2, ...; 3 for a flat triangle, 4 for a quadrilateral, 6 for a 6-node triangle and 8 for an 8-node quadrilateral; a mesh of solid elements with quadrilateral faces (Hex8, Hex20, Wedge6, Wedge15, Pyramid5) gives the faces of its elements that belong to one element only, which are drawn with the edges of the mesh only and the quadratic ones curved; any other mesh the triangles of its surfaces, of 6 nodes if every surface has them (GetSurfaceTriangles6), else of 3 (GetSurfaceTriangles)
+- **output**: a numpy array of int with one row per face and as many columns as the largest face has nodes, a row of fewer nodes ending with -1, e.g. 8 columns for a mesh of Tet10 and Hex20 elements
 
 
 (sec-fem-femmodel-volumetosurfaceelements)=
 ### Class function: VolumeToSurfaceElements
 
-[`VolumeToSurfaceElements(self, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L455)
+[`VolumeToSurfaceElements(self, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L480)
 
-- **class function description**: generate surface elements from volume elements stores the surface in self.surface for the element types 'Hex8', 'Hex20', 'Tet4', 'Tet10', 'Wedge6', 'Wedge15' and 'Pyramid5', in one or several element lists: a face is on the surface if no other element has a face with its corners; the triangles in the order of the element lists, in a list of the types in the order above, of the elements and of their faces, and then the quadrilaterals, each as two triangles, in the same order; a surface of Tet10 elements also gets its 6-node triangles ('Trigs6', the faces with their mid nodes), which the FFRF objects draw curved; a Hex20 face has no node on its diagonals and is drawn by its corners; the triangles point outward, whichever the orientation of the elements; the faces of the surface as rows [element, face] give GetSolidSurfaceFaces, their connected patches GetSolidSurfacePatches
+- **class function description**: generate surface elements from volume elements stores the surface in self.surface for the element types 'Hex8', 'Hex20', 'Tet4', 'Tet10', 'Wedge6', 'Wedge15' and 'Pyramid5', in one or several element lists: a face is on the surface if no other element has a face with its corners; the triangles in the order of the element lists, in a list of the types in the order above, of the elements and of their faces, and then the quadrilaterals, each as two triangles, in the same order; a surface of Tet10 elements also gets its 6-node triangles ('Trigs6', the faces with their mid nodes); the faces for drawing, curved and with the edges of the mesh only, give GetSurfaceFaceNodes; the triangles point outward, whichever the orientation of the elements; the faces of the surface as rows [element, face] give GetSolidSurfaceFaces, their connected patches GetSolidSurfacePatches
 
 
 (sec-fem-femmodel-getsolidsurfacefaces)=
 ### Class function: GetSolidSurfaceFaces
 
-[`GetSolidSurfaceFaces(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L505)
+[`GetSolidSurfaceFaces(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L529)
 
 - **class function description**: the faces of the solid elements that belong to one element only - the surface of the mesh, or of the element set alone -, as rows [element, face] as GetSolidElementFaces gives them, for GetSolidElementFaceNodes, the surface sets and convectionFaces of ObjectSolidFEM; for every element type and for meshes of several types
 - **input**:
@@ -130,7 +139,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getsolidsurfacepatches)=
 ### Class function: GetSolidSurfacePatches
 
-[`GetSolidSurfacePatches(self, elementSet = None, featureAngle = 0.2*np.pi)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L520)
+[`GetSolidSurfacePatches(self, elementSet = None, featureAngle = 0.2*np.pi)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L544)
 
 - **class function description**: the connected patches of the surface of GetSolidSurfaceFaces, as candidates for interfaces and surface sets, e.g. a cylindrical bore, a plane face or the surface of each separate body: two faces of the surface are connected if they share an edge and their outward normals differ by no more than featureAngle; with featureAngle=None all faces that share an edge, such as the whole closed surface of a body
 - **input**:
@@ -154,7 +163,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-transform)=
 ### Class function: Transform
 
-[`Transform(self, transformation)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L574)
+[`Transform(self, transformation)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L598)
 
 - **class function description**: move and rotate the mesh by a homogeneous transformation: the node positions p become A p + t, the mass and stiffness matrices are rotated with the nodes (T M T^T, T the block-diagonal of the rotations A); the elements, sets, surfaces and ties stay; the modes and interfaces are deleted, as they refer to the earlier positions; e.g. to place a part before Merge
 - **input**:
@@ -173,7 +182,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-scalegeometry)=
 ### Class function: ScaleGeometry
 
-[`ScaleGeometry(self, factor, keepMatrices = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L599)
+[`ScaleGeometry(self, factor, keepMatrices = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L623)
 
 - **class function description**: scale the mesh by factor about the origin, e.g. factor=1e-3 for a mesh in mm (as of a model in mm-t-s) in a model in m: the node positions p become factor*p; the elements, the sets, the surfaces and the ties stay, as they do not depend on the size, and so do the node weights (normalized weights do not depend on it, the areas of GetNodeWeightsFromSurfaceAreas(normalizeWeights=False) are those of the earlier size); the modes, eigenvalues, post processing modes and interfaces are deleted, as they belong to the earlier geometry; the materials in metaData and metaData['units'] are not changed - set the materials in the units of the scaled mesh (SetMaterial). The mass and stiffness matrices depend on the units of mass and force as well, so that no factor of the geometry converts them: a mesh with matrices raises a ValueError, unless keepMatrices=True keeps them unchanged, e.g. to convert imported matrices of mm-t-s to SI by ScaleMassMatrix(1e3) (t to kg) and ScaleStiffnessMatrix(1e3) (N/mm to N/m); scale the geometry before ComputeMassAndStiffnessMatrices otherwise
 - **input**:
@@ -194,7 +203,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-converttoquadraticelements)=
 ### Class function: ConvertToQuadraticElements
 
-[`ConvertToQuadraticElements(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L630)
+[`ConvertToQuadraticElements(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L654)
 
 - **class function description**: convert the linear solid elements into quadratic ones with a mid node on each edge: Tet4 into Tet10, Hex8 into Hex20 and Wedge6 into Wedge15, in the node order of Abaqus; the mid node of an edge is shared by all elements at the edge, and is the existing mid node where the edge is an edge of a quadratic element of the mesh; the new nodes are added after the existing ones, at the midpoints of the straight edges, so that the geometry stays that of the linear mesh (a curved surface keeps its facets); the element numbers, the element sets and the surface sets [element, face] stay; a node set gets the mid nodes of the edges whose two nodes are in the set, with the weight 0 if the set has weights (compute the weights of the quadratic mesh again, e.g. by GetNodeWeightsFromSurfaceAreas); the surface is computed again (VolumeToSurfaceElements); the mass and stiffness matrices, the modes, the post processing modes and the interfaces are deleted, as they belong to the linear mesh; a mesh with Pyramid5 elements (there is no quadratic pyramid) or with ties (TieSurfaces) is refused
 - **output**: a numpy array of int with 2 columns, the nodes of the edge of each new node, in the order of the new nodes
@@ -214,7 +223,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-mergecoincidentnodes)=
 ### Class function: MergeCoincidentNodes
 
-[`MergeCoincidentNodes(self, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L729)
+[`MergeCoincidentNodes(self, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L753)
 
 - **class function description**: merge the nodes at the same position into one node, e.g. of parts meshed separately with matching faces (see Merge): the elements, the node sets (the weights of merged nodes added) and the mass and stiffness matrices (summed) take the merged nodes, the surface is recomputed from the elements; the nodes are numbered in the order of their first one. The modes, post processing modes and interfaces are deleted, as they refer to the separate nodes
 - **input**:
@@ -233,7 +242,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-merge)=
 ### Class function: Merge
 
-[`Merge(self, otherFem, tolerance = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L798)
+[`Merge(self, otherFem, tolerance = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L822)
 
 - **class function description**: add the mesh of another FEMmodel to this one: its nodes after those of this mesh, its element lists after those of this mesh (the element numbers of its element and surface sets shifted), its sets (the names must differ from those of this mesh) and its surface; the mass and stiffness matrices are joined block-diagonally if both meshes have them, else deleted; the materials are kept if both meshes have the same ones, else deleted (set them again with SetMaterial); with tolerance, MergeCoincidentNodes joins the nodes at the same position, so that parts meshed separately with matching faces become one mesh
 - **input**:
@@ -254,7 +263,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-tiesurfaces)=
 ### Class function: TieSurfaces
 
-[`TieSurfaces(self, slaveSurfaceSet, masterSurfaceSet, tolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L864)
+[`TieSurfaces(self, slaveSurfaceSet, masterSurfaceSet, tolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L888)
 
 - **class function description**: tie the nodes of a slave surface to the faces of a master surface, for parts meshed separately whose faces do not match (as the *TIE of Abaqus): each node of the slave faces follows the point of the master faces closest to it, u_s = sum_k N_k u_m,k with the shape functions N_k of the master face, triangles of 3 or 6 nodes and quadrilaterals of 4 or 8 nodes of every element type (exudyn.cUtilities.SolidFaceShapeFunctions), the point by SolidFaceClosestPoint, also on curved faces; the tie is stored in ties as constraints, one entry per size of the master faces, which ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes, ComputeHurtyCraigBamptonModes and CheckStaticResponse add to their sparse solves, so that the modes of the tied parts are those of one body; the mass and stiffness matrices stay those of the separate parts, so that a model of the matrices (ObjectGenericODE2, ObjectFFRF, CreateSolidFEM, ComputeCampbellDiagram) does not see the tie; slave nodes that are nodes of the master faces are not tied; the faces of the slave are usually the finer ones; the tie of the nodes reproduces a linear field, but passes the patch test of a constant stress across the tie only where the slave faces subdivide the master faces, otherwise the stress near the tie is approximate
 - **input**:
@@ -276,7 +285,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getsolidelementsbytype)=
 ### Class function: GetSolidElementsByType
 
-[`GetSolidElementsByType(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L975)
+[`GetSolidElementsByType(self, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L999)
 
 - **class function description**: the solid elements of the mesh per element type, with their element numbers: the element numbers of the mesh count the elements of all blocks of elements in their order, in a block the types in their order (the numbering of the element sets, of the surface sets and of ImportFromAbaqusInputFile); with elementSet the elements of that set, numbered by their position in the set
 - **input**:
@@ -295,7 +304,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getsolidelements)=
 ### Class function: GetSolidElements
 
-[`GetSolidElements(self, elementSet = None, elementType = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1020)
+[`GetSolidElements(self, elementSet = None, elementType = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1044)
 
 - **class function description**: the solid elements of a mesh of one element type as one array, one element per row in the node order of Abaqus, as the importers and the mesh generators store them; the rows are the element numbers of the mesh (of the element sets and the surface sets, GetSolidElementsByType); with elementSet only the elements of that set, in its order; a mesh of several types gives the elements of one of them by elementType
 - **input**:
@@ -307,7 +316,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getsolidelementfaces)=
 ### Class function: GetSolidElementFaces
 
-[`GetSolidElementFaces(self, nodeNumbers, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1050)
+[`GetSolidElementFaces(self, nodeNumbers, elementSet = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1074)
 
 - **class function description**: the faces of the solid elements whose corner nodes are all in nodeNumbers, as rows [element, face], for GetSolidElementFaceNodes, the surface sets and convectionFaces of ObjectSolidFEM: the element number (of the mesh, or of the set, GetSolidElementsByType; for a mesh of one type the row of GetSolidElements(elementSet)), the local face 0, 1, ... of its type as the faces S1, S2, ... of Abaqus: of Tet4 and Tet10 face 0 through the corners 0, 1, 2, face 1 through 0, 1, 3, face 2 through 1, 2, 3, face 3 through 0, 2, 3; of Hex8 and Hex20 the faces of the corners 0-3, 4-7, 0-1-5-4, 1-2-6-5, 2-3-7-6, 3-0-4-7; of Wedge6 and Wedge15 the triangles 0-1-2, 3-4-5, then the quadrilaterals 0-1-4-3, 1-2-5-4, 2-0-3-5; of Pyramid5 the base, then the triangles 0-1-4, 1-2-4, 2-3-4, 3-0-4; with the nodes of a surface, e.g. of GetNodesInPlane, the faces of that surface
 - **input**:
@@ -319,7 +328,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getsolidelementfacenodes)=
 ### Class function: GetSolidElementFaceNodes
 
-[`GetSolidElementFaceNodes(self, faces, elementSet = None, nodesPerFace = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1077)
+[`GetSolidElementFaceNodes(self, faces, elementSet = None, nodesPerFace = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1101)
 
 - **class function description**: the mesh node numbers of element faces, as the faces of MarkerSuperElementSurface, or of MarkerNodesSurface with nodeNumbers the nodes in the order of the mesh nodes, for a LoadSurfacePressure: the corners counterclockwise seen from outside the element, whichever its orientation, then the mid nodes of the face edges 0-1, 1-2, ... (Tet10, Hex20, Wedge15); one array has faces of one size, so the triangles and the quadrilaterals of a surface of wedges or pyramids, or of a mesh of several types, go into two markers, by nodesPerFace
 - **input**:
@@ -343,7 +352,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getsurfaceloadvector)=
 ### Class function: GetSurfaceLoadVector
 
-[`GetSurfaceLoadVector(self, surfaceSet, pressure = 0, traction = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1167)
+[`GetSurfaceLoadVector(self, surfaceSet, pressure = 0, traction = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1191)
 
 - **class function description**: the consistent nodal loads of a pressure and of a traction on faces of the solid elements, f_i = int N_i (-p n + t) dA over the faces with the shape functions N_i of the face nodes and the outward normal n: a positive pressure p pushes into the body, the traction t is a force per area in the coordinates of the mesh; for the faces of all element types, triangles of 3 and 6 nodes and quadrilaterals of 4 and 8 nodes, integrated with the points of LoadSurfacePressure, exactly for elements with straight edges: a 3-node triangle gives a third of its load to each corner, a 6-node triangle 0 to the corners and a third to each mid node, a 4-node rectangle a quarter to each corner, an 8-node rectangle -1/12 to each corner and 1/3 to each mid node; the loads of the reference configuration, which do not follow the deformation (LoadSurfacePressure on a MarkerSuperElementSurface follows it); the vector is the load of a model of the full mesh - forceVector of the ObjectGenericODE2 of CreateLinearFEMObjectGenericODE2, or a LoadForceVector per loaded node of CreateSolidFEM -, a load of the modes - loadVectors of ComputeInertiaReliefModes (the deformation of the free body under the load), forces of CheckStaticResponse, or a static mode K^-1 f of the supported mesh added to the basis -, and, projected on the mode basis Phi (modeBasis['matrix']), the modal loads Phi^T f of a reduced body (ObjectFFRFreducedOrder), a LoadCoordinate on each coordinate of its modal node, which act in the body frame
 - **input**:
@@ -369,7 +378,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getembeddedpoint)=
 ### Class function: GetEmbeddedPoint
 
-[`GetEmbeddedPoint(self, point, elementSet = None, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1222)
+[`GetEmbeddedPoint(self, point, elementSet = None, tolerance = 1e-8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1246)
 
 - **class function description**: the element that contains a point of the reference configuration, the natural coordinates of the point in it and the values of the shape functions there: as meshNodeNumbers and weightingFactors of MarkerSuperElementPosition, a point at fixed local coordinates inside the mesh, which moves with the deformed body - for a sensor, a load or a joint inside a body, on ObjectFFRFreducedOrder, ObjectSolidFEM and ObjectGenericODE2; for every element type and for meshes of several types; the natural coordinates by the Newton inverse map of exudyn.cUtilities.SolidLocalPosition with the shape functions of the elements (SolidShapeFunctions), also for distorted and curved elements; the weights sum to 1, and some are negative for the quadratic elements
 - **input**:
@@ -392,7 +401,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-checkmesh)=
 ### Class function: CheckMesh
 
-[`CheckMesh(self, verbose = False, returnDetails = False, jacobianTolerance = 1e-6, duplicateTolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1284)
+[`CheckMesh(self, verbose = False, returnDetails = False, jacobianTolerance = 1e-6, duplicateTolerance = 1e-6)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/mesh.py#L1308)
 
 - **class function description**: check the mesh of solid elements before computing with it: inverted and degenerate elements, nodes of no element, coincident nodes and the parts of the mesh that are not connected; for all element types, also in a mesh of several types; the nodes, elements and matrices are not changed - an element is checked by its Jacobian J = dX/d(xi, eta, zeta) at its corners - without the apex of a Pyramid5, where det J = 0 for every pyramid - and at its centroid, with the shape functions of ObjectSolidFEM (exudyn.cUtilities.SolidMeshJacobians); its quality is the smallest scaled Jacobian det J/(|J_0| |J_1| |J_2|) of the columns J_k there, 1 for a cube, about 0.7 at the corners of a regular tetrahedron, independent of the size; the element is inverted if it is below -jacobianTolerance, as for nodes not in the order of Abaqus (the corners positively oriented, as the importers and the mesh generators store them) or a mid node beyond the opposite edge, and degenerate if it is within jacobianTolerance of 0, as for an element of nodes in a plane or of a repeated node; ObjectSolidFEM and ObjectSolidElement refuse both - unused nodes are nodes of no solid element; they have no stiffness, so the stiffness matrix is singular - duplicate nodes are pairs of nodes closer than duplicateTolerance times the median size of the elements in each coordinate, e.g. of parts meshed separately, which are not connected unless merged (MergeCoincidentNodes) - the connected components are the parts of the mesh whose elements share no node, counted without the unused nodes; the ties of TieSurfaces connect their slave and master nodes; a mesh of several parts has more rigid body modes than one body
 - **input**:

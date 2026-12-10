@@ -361,6 +361,7 @@ namespace EXUvis {
 			edge.itemID = triangle.itemID;
 			for (Index e = 0; e < 3; e++)
 			{
+				if (triangle.hiddenEdges & (1 << e)) { continue; }
 				for (Index k = 0; k < 3; k++)
 				{
 					edge.points[k] = triangle.points[triangle6EdgeNodes[e][k]];
@@ -438,19 +439,23 @@ namespace EXUvis {
 		GLTriangle flat;
 		flat.itemID = triangle.itemID;
 		flat.isFiniteElement = triangle.isFiniteElement;
-		auto AddFlat = [&](Index a, Index b, Index c)
+		auto AddFlat = [&](Index a, Index b, Index c, GLhiddenEdges hiddenEdges)
 		{
 			flat.points = { points[a], points[b], points[c] };
 			flat.normals = { normals[a], normals[b], normals[c] };
 			flat.colors = { colors[a], colors[b], colors[c] };
+			flat.hiddenEdges = hiddenEdges;
 			triangles.Append(flat);
 		};
+		//the edges inside the triangle are hidden, those on its edges as the edges of the triangle
+		auto Hidden = [&](bool onEdge, Index edge) { return (GLhiddenEdges)((!onEdge || (triangle.hiddenEdges & (1 << edge))) ? 1 : 0); };
 		for (Index j = 0; j < n; j++)
 		{
 			for (Index i = 0; i + j < n; i++)
 			{
-				AddFlat(VertexIndex(i, j), VertexIndex(i + 1, j), VertexIndex(i, j + 1));
-				if (i + j < n - 1) { AddFlat(VertexIndex(i + 1, j), VertexIndex(i + 1, j + 1), VertexIndex(i, j + 1)); }
+				AddFlat(VertexIndex(i, j), VertexIndex(i + 1, j), VertexIndex(i, j + 1),
+					Hidden(j == 0, 0) | (Hidden(i + j + 1 == n, 1) << 1) | (Hidden(i == 0, 2) << 2));
+				if (i + j < n - 1) { AddFlat(VertexIndex(i + 1, j), VertexIndex(i + 1, j + 1), VertexIndex(i, j + 1), 7); }
 			}
 		}
 
@@ -461,6 +466,7 @@ namespace EXUvis {
 			edge.itemID = triangle.itemID;
 			for (Index e = 0; e < 3; e++)
 			{
+				if (triangle.hiddenEdges & (1 << e)) { continue; }
 				for (Index k = 0; k < 3; k++)
 				{
 					edge.points[k] = triangle.points[edgeNodes[e][k]];
@@ -565,6 +571,58 @@ namespace EXUvis {
 			}
 			target.Append(item);
 		}
+	}
+
+	void AddMeshFace(Index nFaceNodes, const Vector3D* points, const Float4* colors, GraphicsData& graphicsData, Index itemID,
+		GLisFiniteElement isFiniteElement)
+	{
+		CHECKandTHROW(nFaceNodes == 3 || nFaceNodes == 4 || nFaceNodes == 6 || nFaceNodes == 8, "AddMeshFace: a face has 3, 4, 6 or 8 nodes");
+		const GLhiddenEdges hiddenEdge2 = 1 << 2, hiddenEdge0 = 1 << 0; //the diagonal 0-2: the edge 2 of the first triangle, the edge 0 of the second
+		if (nFaceNodes == 3 || nFaceNodes == 4)
+		{
+			Index first = graphicsData.AddTriangle(std::array<Vector3D, 3>({ points[0], points[1], points[2] }),
+				std::array<Float4, 3>({ colors[0], colors[1], colors[2] }), itemID, isFiniteElement);
+			if (nFaceNodes == 4)
+			{
+				graphicsData.glTriangles[first].hiddenEdges = hiddenEdge2;
+				Index second = graphicsData.AddTriangle(std::array<Vector3D, 3>({ points[0], points[2], points[3] }),
+					std::array<Float4, 3>({ colors[0], colors[2], colors[3] }), itemID, isFiniteElement);
+				graphicsData.glTriangles[second].hiddenEdges = hiddenEdge0;
+			}
+			return;
+		}
+		GLTriangle6 trig6;
+		trig6.itemID = itemID;
+		trig6.hasNormals = false; //the normals of the geometry, computed by the split
+		trig6.isFiniteElement = isFiniteElement;
+		auto AddTriangle6 = [&](const std::array<const Vector3D*, 6>& nodes, const std::array<const Float4*, 6>& nodeColors, GLhiddenEdges hiddenEdges)
+		{
+			for (Index j = 0; j < 6; j++)
+			{
+				trig6.points[j] = Float3({ (float)(*nodes[j])[0], (float)(*nodes[j])[1], (float)(*nodes[j])[2] });
+				trig6.normals[j] = Float3({ 0.f, 0.f, 0.f });
+				trig6.colors[j] = *nodeColors[j];
+			}
+			trig6.hiddenEdges = hiddenEdges;
+			graphicsData.glTriangles6.Append(trig6);
+		};
+		const Vector3D* p = points;
+		const Float4* c = colors;
+		if (nFaceNodes == 6)
+		{
+			AddTriangle6({ &p[0], &p[1], &p[2], &p[3], &p[4], &p[5] }, { &c[0], &c[1], &c[2], &c[3], &c[4], &c[5] }, 0);
+			return;
+		}
+		//the serendipity face at its centre: N = -1/4 at the corners, 1/2 at the mid nodes
+		Vector3D centre = -0.25 * (p[0] + p[1] + p[2] + p[3]) + 0.5 * (p[4] + p[5] + p[6] + p[7]);
+		Float4 centreColor = c[0];
+		for (Index k = 0; k < 3; k++)
+		{
+			float value = -0.25f * (c[0][k] + c[1][k] + c[2][k] + c[3][k]) + 0.5f * (c[4][k] + c[5][k] + c[6][k] + c[7][k]);
+			centreColor[k] = EXUstd::Clamp(value, 0.f, 1.f);
+		}
+		AddTriangle6({ &p[0], &p[1], &p[2], &p[4], &p[5], &centre }, { &c[0], &c[1], &c[2], &c[4], &c[5], &centreColor }, hiddenEdge2);
+		AddTriangle6({ &p[0], &p[2], &p[3], &centre, &p[6], &p[7] }, { &c[0], &c[2], &c[3], &centreColor, &c[6], &c[7] }, hiddenEdge0);
 	}
 
 	void AddBodyGraphicsDataColored(const BodyGraphicsData& bodyGraphicsData, GraphicsData& graphicsData,

@@ -129,8 +129,12 @@ given none. The imports of Abaqus, Ansys and NGsolve store the materials they re
 
 ### Surfaces, faces and points
 
-`VolumeToSurfaceElements` computes the surface of the solid elements for drawing, with the 6-node triangles of a
-quadratic mesh, which are drawn curved. [`GetSolidSurfaceFaces`](#sec-fem-femmodel-getsolidsurfacefaces) gives the
+`VolumeToSurfaceElements` computes the surface of the solid elements, with the 6-node triangles of a quadratic mesh,
+for the node weights. The bodies of a mesh draw the faces of
+[`GetSurfaceFaceNodes`](#sec-fem-femmodel-getsurfacefacenodes), the `triangleMesh` of the reduced and the full bodies:
+the faces of the elements with their mid nodes, curved for the quadratic types, the quadrilaterals as two triangles
+whose diagonal is not drawn, so that `view0.scene.showMeshEdges` shows the edges of the mesh only
+([femMeshDrawingTest.py](../../python/TestModels/femMeshDrawingTest.py)). [`GetSolidSurfaceFaces`](#sec-fem-femmodel-getsolidsurfacefaces) gives the
 faces of the surface as rows `[element, face]`, and [`GetSolidSurfacePatches`](#sec-fem-femmodel-getsolidsurfacepatches)
 its connected patches - faces sharing an edge whose normals differ by no more than a feature angle -, the candidates
 for interfaces and surface sets, e.g. a cylindrical bore

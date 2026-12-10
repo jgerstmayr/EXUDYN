@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 237 | 1.14.238 |
+| 1.14 | Parker | 238 | 1.14.239 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.239** <span class="textred">`BUG`</span> `HIGH` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Hex20 and Hex8 meshes drawn flat and with the diagonals of their faces: the reduced and the solid bodies of quadratic hexahedra (#4014)
+  - description: ffrfRotorCampbellTest.py (CreateRotorMesh of Hex20, reduced FFRF body) draws the rotor with flat faces through the corners, and with the mesh edges on it draws the edges of the two triangles of each quadrilateral face, the diagonals included; it should draw the 8-node faces curved through their mid nodes and only the edges of the mesh. VolumeToSurfaceElements gives 6-node triangles only for Tet10, so the triangleMesh of the FFRF objects falls back to the flat triangles of the corners; DrawSolidElement of ObjectSolidElement draws every face flat through its corners as well.
+  - **notes:** Hexahedral and wedge meshes are drawn with the edges of the mesh only - a quadrilateral face without its diagonal - and the faces of Hex20 and Wedge15 curved through their mid nodes, as reduced, full and solid-element bodies; \`triangleMesh\` takes faces of 3, 4, 6 and 8 nodes, given by \`FEMmodel.GetSurfaceFaceNodes()\`.
+  - date resolved: **2026-12-10 12:14**, date raised: 2026-12-10
 - **1.14.238** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel: linear meshes converted to quadratic ones, Tet4 to Tet10, Hex8 to Hex20, Wedge6 to Wedge15, Pyramid5 to Pyramid13 (#4007)
   - description: FEMredesign.md S6, structured meshes: mid nodes added on the edges, shared between elements, the sets of nodes and surfaces extended; for meshes of tools without quadratic elements and for convergence studies.
   - **notes:** FEMmodel.ConvertToQuadraticElements converts linear meshes of Tet4, Hex8 and Wedge6 elements into Tet10, Hex20 and Wedge15 meshes with shared mid nodes, keeping the element, surface and node sets.

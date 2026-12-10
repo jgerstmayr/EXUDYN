@@ -398,8 +398,9 @@ namespace SolidObjects
 		return true;
 	}
 
-	//! draws the faces of the element of the table of its type, flat through their corners, outward for the positive
-	//! orientation, with the contour colors of the output of the element at the corners (#3585)
+	//! draws the faces of the element of the table of its type as faces of a mesh (EXUvis::AddMeshFace), curved through
+	//! their mid nodes, outward for the positive orientation, with the contour colors of the output of the element at the
+	//! nodes (#3585, #4014)
 	template<class TObject>
 	void DrawSolidElement(const TObject& cObject, const Float4& color, const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber)
 	{
@@ -408,37 +409,34 @@ namespace SolidObjects
 		const Index nNodes = cObject.GetParameters().nodeNumbers.NumberOfItems();
 		const Solids::SolidElementInfo& info = Solids::ElementInfo(nNodes);
 		const Index nCorners = info.numberOfCorners;
-		Vector3D corners[Solids::typeMaxNodes];
-		for (Index i = 0; i < nCorners; i++) { corners[i] = ((const CNodeODE2*)cObject.GetCNode(i))->GetPosition(ConfigurationType::Visualization); }
-		Float4 cornerColors[Solids::typeMaxNodes];
-		for (Index i = 0; i < nCorners; i++) { cornerColors[i] = currentColor; }
+		Vector3D positions[Solids::typeMaxNodes];
+		for (Index i = 0; i < nNodes; i++) { positions[i] = ((const CNodeODE2*)cObject.GetCNode(i))->GetPosition(ConfigurationType::Visualization); }
+		Float4 nodeColors[Solids::typeMaxNodes];
+		for (Index i = 0; i < nNodes; i++) { nodeColors[i] = currentColor; }
 		const OutputVariableType contourVariable = visualizationSettings.contour.outputVariable;
 		if (EXUstd::IsOfTypeAndNotNone(cObject.GetOutputVariableTypes(), contourVariable) &&
 			contourVariable != OutputVariableType::KineticEnergy && contourVariable != OutputVariableType::PotentialEnergy)
 		{
 			Vector& contourValue = vSystem->tempVector;
-			for (Index i = 0; i < nCorners; i++)
+			for (Index i = 0; i < nNodes; i++)
 			{
 				cObject.GetOutputVariableBody(contourVariable, Solids::NodeLocalPosition(nNodes, i), ConfigurationType::Visualization, contourValue);
-				EXUvis::ComputeContourColor<Vector>(contourValue, contourVariable, visualizationSettings.contour.outputVariableComponent, cornerColors[i]);
+				EXUvis::ComputeContourColor<Vector>(contourValue, contourVariable, visualizationSettings.contour.outputVariableComponent, nodeColors[i]);
 			}
 		}
-		for (Index f = 0; f < info.numberOfFaces; f++)
+		for (Index f = 0; f < info.numberOfFaces; f++) //the faces as those of a mesh, curved with their mid nodes (#4014)
 		{
 			Index faceNodes[Solids::maxFaceNodes];
-			Solids::FaceNodes(nNodes, f, faceNodes); //outward
-			const Index nFaceCorners = (info.faceNumberOfNodes[f] == 4 || info.faceNumberOfNodes[f] == 8) ? 4 : 3;
-			for (Index k = 1; k + 1 < nFaceCorners; k++) //a fan of triangles from the first corner
-			{
-				const Index a = faceNodes[0], b = faceNodes[k], c = faceNodes[k + 1];
-				vSystem->graphicsData.AddTriangle(std::array<Vector3D, 3>({ corners[a], corners[b], corners[c] }),
-					std::array<Float4, 3>({ cornerColors[a], cornerColors[b], cornerColors[c] }), itemID);
-			}
+			const Index nFaceNodes = Solids::FaceNodes(nNodes, f, faceNodes); //outward
+			Vector3D points[Solids::maxFaceNodes];
+			Float4 colors[Solids::maxFaceNodes];
+			for (Index k = 0; k < nFaceNodes; k++) { points[k] = positions[faceNodes[k]]; colors[k] = nodeColors[faceNodes[k]]; }
+			EXUvis::AddMeshFace(nFaceNodes, points, colors, vSystem->graphicsData, itemID);
 		}
 		if (visualizationSettings.bodies.showNumbers)
 		{
 			Vector3D center(0.);
-			for (Index i = 0; i < nCorners; i++) { center += corners[i]; }
+			for (Index i = 0; i < nCorners; i++) { center += positions[i]; }
 			EXUvis::DrawItemNumber((1. / (Real)nCorners) * center, vSystem, itemID, "", currentColor);
 		}
 	}

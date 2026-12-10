@@ -117,16 +117,17 @@ void VisualizationObjectSuperElement::UpdateGraphics(const VisualizationSettings
 
 	if (GetTriangleMesh().NumberOfRows() != 0)
 	{
-		//the triangles of the mesh: 3 columns flat, 6 columns 6-node triangles, which the renderers split when they draw
-		//(#2709); points and contour colors at the deformed mesh nodes
-		const Index nColumns = GetTriangleMesh().NumberOfColumns();
+		//the faces of the mesh, one per row of 3, 4, 6 or 8 node numbers, a row ending at its first -1 (#2709, #4014):
+		//points and contour colors at the deformed mesh nodes
+		const Index nColumns = EXUstd::Minimum(GetTriangleMesh().NumberOfColumns(), (Index)8); //more are refused by the consistency check
 		Vector& contourValue = vSystem->tempVector; //memory allocation only in case of contour plot, but only once for whole mesh
-		std::array<Vector3D, 6> nodes;
-		std::array<Float4, 6> colors;
+		std::array<Vector3D, 8> nodes;
+		std::array<Float4, 8> colors;
 
 		for (Index i = 0; i < GetTriangleMesh().NumberOfRows(); i++)
 		{
-			for (Index j = 0; j < nColumns; j++)
+			Index nFaceNodes = 0;
+			for (Index j = 0; j < nColumns && GetTriangleMesh()(i, j) >= 0; j++)
 			{
 				colors[j] = currentColor; //set back to default if some values are invalid
 				Index meshNodeIndex = (Index)GetTriangleMesh()(i, j);
@@ -139,27 +140,9 @@ void VisualizationObjectSuperElement::UpdateGraphics(const VisualizationSettings
 					EXUvis::ComputeContourColor< Vector>(contourValue, visualizationSettings.contour.outputVariable,
 						visualizationSettings.contour.outputVariableComponent, colors[j]);
 				}
+				nFaceNodes++;
 			}
-			if (nColumns == 6)
-			{
-				GLTriangle6 trig6;
-				trig6.itemID = itemID;
-				trig6.hasNormals = false; //the normals of the deformed geometry, computed by the split
-				trig6.isFiniteElement = true;
-				for (Index j = 0; j < 6; j++)
-				{
-					trig6.points[j] = Float3({ (float)nodes[j][0], (float)nodes[j][1], (float)nodes[j][2] });
-					trig6.normals[j] = Float3({ 0.f, 0.f, 0.f });
-					trig6.colors[j] = colors[j];
-				}
-				vSystem->graphicsData.glTriangles6.Append(trig6);
-			}
-			else
-			{
-				std::array<Vector3D, 3> points = { nodes[0], nodes[1], nodes[2] };
-				std::array<Float4, 3> colors3 = { colors[0], colors[1], colors[2] };
-				vSystem->graphicsData.AddTriangle(points, colors3, itemID, true); //normal of the flat triangle
-			}
+			EXUvis::AddMeshFace(nFaceNodes, nodes.data(), colors.data(), vSystem->graphicsData, itemID);
 		}
 	}
 

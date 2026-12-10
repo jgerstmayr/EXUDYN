@@ -35,7 +35,7 @@ class ObjectFFRFinterface:
         """
         self.modeBasis = femInterface.modeBasis['matrix']
         self.nodeArray = femInterface.GetNodePositionsAsArray()
-        self.trigList = femInterface.GetSurfaceTriangles6() or femInterface.GetSurfaceTriangles() #curved where the mesh is quadratic (#2709)
+        self.trigList = femInterface.GetSurfaceFaceNodes().tolist() #the faces drawn, curved where the mesh is quadratic
 
         #self.massMatrixCSR = CSRtoScipySparseCSR(femInterface.GetMassMatrix(sparse=True)) #for multiplications
         #stiffnessMatrixCSR = CSRtoScipySparseCSR(femInterface.GetStiffnessMatrix(sparse=True))

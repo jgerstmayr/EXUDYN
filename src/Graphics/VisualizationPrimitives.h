@@ -160,6 +160,14 @@ namespace EXUvis {
 	void SplitTriangles6(const ResizableArray<GLTriangle6>& triangles6, const VisualizationSettings& visualizationSettings,
 		ResizableArray<GLTriangle>& triangles, ResizableArray<GLLine>* edges = nullptr, bool faceEdges = true, bool meshEdges = true);
 
+	//! a face of a mesh of nFaceNodes = 3, 4, 6 or 8 nodes into graphicsData - the flat triangle, the quadrilateral, the
+	//! 6-node triangle and the 8-node quadrilateral, the corners counterclockwise seen from outside, then the mid nodes of
+	//! the edges 0-1, 1-2, ...: a quadrilateral as two triangles with their diagonal 0-2 hidden, as only the edges of the
+	//! mesh are drawn; of 8 nodes as two 6-node triangles, the mid node of the diagonal and its color those of the
+	//! serendipity face at its centre, so that the outer edges are the quadratic edges of the face (#4014)
+	void AddMeshFace(Index nFaceNodes, const Vector3D* points, const Float4* colors, GraphicsData& graphicsData, Index itemID,
+		GLisFiniteElement isFiniteElement = true);
+
 	//! copy bodyGraphicsData (of body) into global graphicsData (of system)
 	void AddBodyGraphicsDataColored(const BodyGraphicsData& bodyGraphicsData, GraphicsData& graphicsData, 
 		const Float3& position, const Matrix3DF& rotation, const Float3& refPosition, const Matrix3DF& refRotation, const Float3& velocity, const Float3& angularVelocity,

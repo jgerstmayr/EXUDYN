@@ -482,6 +482,17 @@ The development versions after 1.14.6, which lead to 1.15.
   type, integrated with the points of `LoadSurfacePressure`; the vector is the load of a model of the full mesh, a
   load vector of `ComputeInertiaReliefModes` and `CheckStaticResponse`, or, projected on the modes, a modal load of
   the reduced body ([femSurfaceLoadTest.py](../../python/TestModels/femSurfaceLoadTest.py)).
+- **Hexahedral meshes drawn with the edges of the mesh, Hex20 curved** (#4014): the `triangleMesh` of
+  `ObjectFFRFreducedOrder`, `ObjectFFRF`, `ObjectGenericODE2` and `ObjectSolidFEM` takes rows of 3, 4, 6 or 8 nodes -
+  flat and 6-node triangles, quadrilaterals of 4 and 8 nodes -, a shorter row ending with -1, and
+  `FEMmodel.GetSurfaceFaceNodes()` gives the faces of a mesh in this form; the reduced and full bodies of
+  `exudyn.FEM` and the `ObjectSolidElement` of `CreateSolidFEM` draw a quadrilateral as two triangles whose diagonal
+  is not drawn with `view0.scene.showMeshEdges`, and the faces of Hex20 and Wedge15 (and of a single Tet10) curved
+  through their mid nodes; a mesh of Tet4 or Tet10 draws the same triangles as before. `ObjectSolidElement` and
+  `ObjectSolidTetrahedron` draw their faces as those of a mesh, with `view0.scene.showMeshFaces` and
+  `view0.scene.showMeshEdges` instead of `showFaces` and `showFaceEdges`. `SC.renderer.GetGraphicsData()`
+  gives the edges that are not drawn as `hiddenEdges` of the triangles
+  ([femMeshDrawingTest.py](../../python/TestModels/femMeshDrawingTest.py)).
 - **Linear meshes converted to quadratic ones** (#4007): `FEMmodel.ConvertToQuadraticElements()` turns Tet4 into
   Tet10, Hex8 into Hex20 and Wedge6 into Wedge15 elements, with one mid node per edge on the straight edge, shared by
   all elements at the edge (also by quadratic elements of a mixed mesh); the element and surface sets stay, the node
