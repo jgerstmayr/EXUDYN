@@ -2041,7 +2041,8 @@ class _CMSMixin:
                                    backend='native'):
         """compute the stress or strain modes of the modes of modeBasis, for the stresses and strains of ObjectFFRFreducedOrder:
         the linearized strains or stresses at the mesh nodes, each averaged over the elements of the node, also of
-        several element types, with the element formulas of ObjectSolidFEM and ObjectSolidElement in C++
+        several element types, of one material at a node of several, the first of them in metaData['materials'] (as
+        ObjectSolidFEM), with the element formulas of ObjectSolidFEM and ObjectSolidElement in C++
         (exudyn.cUtilities.SolidMeshNodalOutputs, the default rule of each type): constant in a Tet4, from the quadratic
         shape functions at the ten nodes of a Tet10, the field fitted to the integration points of the other types
 
@@ -2051,7 +2052,8 @@ class _CMSMixin:
             outputVariableType: exudyn.OutputVariableType.StressLocal or exudyn.OutputVariableType.StrainLocal
             numberOfThreads: the threads over the modes, 0 (or -1) for all cores; not used by backend='ngsolve'
             backend: 'native' or 'ngsolve': the strains or stresses of each mode set into the nodal (H1) space of the
-                finite element space of ImportMeshFromNGsolve by NGsolve, which needs a mesh imported by
+                finite element space of ImportMeshFromNGsolve by NGsolve, at a node of several materials averaged over
+                the elements of all of them, which needs a mesh imported by
                 ImportMeshFromNGsolve and not changed since; material may then also be a dict {name: material} with
                 the names of the materials of the NGsolve mesh
 
@@ -2070,7 +2072,6 @@ class _CMSMixin:
         byType = self.GetSolidElementsByType()
         if len(byType) == 0:
             raise ValueError(where + ': the mesh has no solid elements')
-        nElements = sum(len(numbers) for (numbers, elements) in byType.values())
         elementMaterials = None
         if isinstance(material, int) and material == 0: #the earlier value for no material
             material = None
@@ -2089,19 +2090,23 @@ class _CMSMixin:
             elif len(stored) == 1 and stored[0]['elementSet'] == '':
                 material = stored[0]['material']
             else: #a material per element set; the elements of no set have none
-                material = [entry['material'] for entry in stored]
-                elementMaterials = np.full(nElements, -1)
-                for (k, entry) in enumerate(stored):
-                    rows = np.arange(nElements) if entry['elementSet'] == '' else self.GetElementSet(entry['elementSet'])
-                    elementMaterials[rows] = k
-                if np.any(elementMaterials < 0):
-                    raise ValueError(where + ': ' + str(int(np.sum(elementMaterials < 0))) + ' elements are in no element set '
-                                     'with a stored material (SetMaterial)')
+                (entries, elementMaterials) = self._ElementMaterials(where)
+                material = [entry['material'] for entry in entries]
         else:
             material = _SolidMaterialOf(material, where)
         nodes = self.GetNodePositionsAsArray()
         counts = {elementType: np.bincount(elements.ravel(), minlength=len(nodes)) for (elementType, (numbers, elements)) in byType.items()}
         count = sum(counts.values())
+        if elementMaterials is not None and len(byType) > 1:
+            #the weights of the types: their elements of the material of the node, the first of the materials of its
+            #elements, whose elements alone give its values as the stresses jump between materials
+            nodeMaterial = np.full(len(nodes), len(material))
+            for (numbers, elements) in byType.values():
+                np.minimum.at(nodeMaterial, elements.ravel(), np.repeat(elementMaterials[numbers], elements.shape[1]))
+            for (elementType, (numbers, elements)) in byType.items():
+                same = elementMaterials[numbers][:, None] == nodeMaterial[elements]
+                counts[elementType] = np.bincount(elements[same], minlength=len(nodes))
+            count = sum(counts.values())
         if np.any(count == 0):
             exu.diagnostics.Warn('FEM.nodeAveraging', where + ': ' + str(int(np.sum(count == 0)))
                                  + ' nodes are not connected to elements; their stresses and strains are zero')

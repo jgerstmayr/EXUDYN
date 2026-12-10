@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 250 | 1.14.251 |
+| 1.14 | Parker | 251 | 1.14.252 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.252** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidFEM of several materials: materialNumbers and a material index per element, the nodal outputs averaged per material domain (#4028)
+  - description: ObjectSolidFEM takes one materialNumber, so a mesh of several materials becomes several objects on shared nodes, and a marker, a surface load, a sensor or a mesh output across two materials cannot be one item. Replace materialNumber by materialNumbers (a list) and an optional elementMaterials (an index per element, empty: all elements use the first material), while the object is new and needs no deprecation. The nodal stresses and strains are averaged per material domain, as stresses jump across a material interface; history sizes, thermal data and the precomputed linear matrices per material. CreateSolidFEM then builds one object per mesh (per element type), and the reduced path (SolidMeshNodalOutputs with elementMaterials) stays consistent with it. Agreed by the maintainer 2026-12-10.
+  - **notes:** ObjectSolidFEM takes several materials: materialNumbers replaces materialNumber, with elementMaterials, the material of each element; the nodal outputs are averaged per material; CreateSolidFEM makes one object of a mesh with materials per element set, its faces in their colors
+  - date resolved: **2026-12-10 23:09**, date raised: 2026-12-10
 - **1.14.251** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Geometric stiffening of ObjectFFRFreducedOrder as a prototype through forceUserFunction; FEMmodel.ComputeStaticResponseModes for a clamped support (#4032)
   - description: R4 prototype of FEMredesign.md: the elastic force of the reduced body with the matrices of ComputeGeometricStiffeningMatrices and the products of the angular velocity of the frame, through a forceUserFunction in a test model: the spin-up beam of Kane, Ryan and Banerjee against ObjectBeamGeometricallyExact2D, the rotating beam against Hodges and Rutkowski, the rotor of ffrfRotorCampbellTest.py with its stiffening. The static responses with a clamped support, needed for the stretch of a blade in the basis, become a public function ComputeStaticResponseModes, which ComputeGeometricStiffeningMatrices and CheckStaticResponse share.
   - **notes:** FEMmodel.ComputeStaticResponseModes gives the static responses of loads with nodes clamped, e.g. the centrifugal stretch of a blade for the basis of ComputeGeometricStiffeningMatrices; the test model ffrfGeometricStiffeningTest.py adds the geometric stiffening to ObjectFFRFreducedOrder through a forceUserFunction (spin-up beam, rotating beam, rotor).

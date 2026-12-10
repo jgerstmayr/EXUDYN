@@ -5317,6 +5317,28 @@ so a Hex20 mesh fell back to two flat corner triangles per quadrilateral, all ed
 - Not done here: the full ObjectSolidFEM in the spin-up, which needs the frame loads of RG16.16.9 (moved to
   RG16.16.7); ANCF was left out, the beam suffices as the reference.
 
+<a id="rg15-8-16"></a>
+### RG15.8.16 — ObjectSolidFEM of several materials (2026-12-10, #4028)
+
+- `materialNumbers` (a new array type ArrayMaterialIndex of the generators, handles as the node lists) and
+  `elementMaterials` replace `materialNumber`; the C++ takes the material of the element in every loop: forces, mass
+  and density, distributed loads, history (a data node per element sized by its material, zero coordinates without
+  history), heat conduction and the lumped capacities per node, the energy, the constant stiffness (all materials
+  linear). The consistency check covers the indices, the history and the heat groups per element;
+  `mbs.DeleteMaterial` renumbers `materialNumbers` as it does `materialNumber`.
+- The nodal outputs (stresses, strains, temperature, history) average at a node over the elements of one material,
+  the first of the node's elements in `materialNumbers`, the same in `SolidMeshNodalOutputs` and the type weights of
+  `ComputePostProcessingModes`. NGsolve's backend averages over all elements at an interface:
+  NGsolveBackendTest.py compares the two backends away from it.
+- `CreateSolidFEM(mbs, fem)` with the materials stored per element set gives one object per type of tetrahedra, the
+  faces in the colors of the materials (`faceColors`); the shared helper `FEMmodel._ElementMaterials`. The single
+  elements of other types and `CreateSolidTetrahedraFromFEM` take the material of each element.
+- solidFEMMaterialsTest.py: one object of two materials (one plastic) against one per element set on the same nodes:
+  motion and history to 3e-16, nodal stresses per material to round-off; linear stresses against SolidMeshNodalOutputs
+  8e-12; steady conduction through two conductivities 5e-12; DeleteMaterial; the refusals. The raytraced bar shows
+  the two colors split at the interface. Three test models use `materialNumbers[0]`; the parameter conversion record
+  re-recorded.
+
 ### RG15.7.10.5 — Ansys: ImportFromAnsysArchive reads .cdb files (2026-12-08, #3957)
 
 - `FEM/importAnsys.py` (new): `_AnsysImportMixin.ImportFromAnsysArchive` and the readers of the Ansys text exports,

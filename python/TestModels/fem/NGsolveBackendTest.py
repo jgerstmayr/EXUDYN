@@ -5,7 +5,9 @@
 #           ComputePostProcessingModes with backend='native' and backend='ngsolve' on the same mesh. The eigenmodes
 #           and the Hurty-Craig-Bampton modes (an RBE2 and an RBE3 interface) of a block mesh of FEMmodel, whose matrices
 #           come from ComputeMassAndStiffnessMatrices, agree to the accuracy of the eigensolver; on a mesh of two
-#           materials imported from NGsolve, the stress modes of NGsolve agree with those of the C++ code, the
+#           materials imported from NGsolve, the stress modes of NGsolve agree with those of the C++ code away from
+#           the interface of the materials, where NGsolve averages over the elements of both and the C++ code over those
+#           of the first material, the
 #           eigenfrequencies of the matrices of NGsolve with those of ComputeMassAndStiffnessMatrices on the same
 #           elements, and the deprecated ...NGsolve functions still give the results of the backend, each use counted
 #           in exu.diagnostics.deprecation. A wrong backend and a mesh that
@@ -103,7 +105,9 @@ stress = {}
 for backend in ['native', 'ngsolve']:
     femNG.ComputePostProcessingModes(outputVariableType=exu.OutputVariableType.StressLocal, backend=backend)
     stress[backend] = femNG.postProcessingModes['matrix']
-Check(RelativeDifference(stress['ngsolve'], stress['native']) < 1e-12, 'the stress modes of both backends')
+interface = np.abs(femNG.GetNodePositionsAsArray()[:, 0] - 1) < 1e-10 #NGsolve averages over both materials there
+Check(np.sum(interface) > 0 and RelativeDifference(stress['ngsolve'][~interface], stress['native'][~interface]) < 1e-12,
+      'the stress modes of both backends away from the interface')
 
 #the deprecated ...NGsolve functions: the backend, each use counted
 def Uses(name):

@@ -3081,32 +3081,60 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 			+ EXUstd::ToString(rowsFEM) + " x 6, but has " + EXUstd::ToString(initialStress.NumberOfRows()) + " x " + EXUstd::ToString(initialStress.NumberOfColumns());
 		return false;
 	}
-	const Index materialNumber = cObject->GetParameters().materialNumber;
-	if (!CheckSolidMaterial(mainSystem, "ObjectSolidFEM", materialNumber, errorString)) { return false; }
-	//the history: one NodeGenericData of numberOfIntegrationPoints x nHistory coordinates per element (#3550, #3551)
-	const Index nHistory = MaterialNumberOfHistoryVariables(*mainSystem.GetCSystem().GetSystemData().GetCMaterials()[materialNumber]);
+	//the materials: one or more, and the index of the material of each element (#4028)
+	const ArrayIndex& materialNumbers = cObject->GetParameters().materialNumbers;
+	const ArrayIndex& elementMaterials = cObject->GetParameters().elementMaterials;
 	const Index nElements = elements.NumberOfRows();
-	const Index nData = cObject->GetParameters().dataNodeNumbers.NumberOfItems();
-	if (nHistory != 0 && nData != nElements)
+	if (materialNumbers.NumberOfItems() == 0)
 	{
-		errorString = "ObjectSolidFEM: the material has a history (plasticity, viscoelasticity, the numberOfHistoryVariables of MaterialSolidUser), which needs one NodeGenericData with "
-			+ EXUstd::ToString(nPointsUsed * nHistory) + " data coordinates per element in dataNodeNumbers, " + EXUstd::ToString(nElements)
-			+ " data nodes, but there are " + EXUstd::ToString(nData) + "; exudyn.FEM.nonlinear.CreateSolidFEM adds them";
+		errorString = "ObjectSolidFEM: materialNumbers must hold at least one material";
 		return false;
 	}
-	if (nHistory == 0 && nData != 0)
+	for (Index i = 0; i < materialNumbers.NumberOfItems(); i++)
 	{
-		errorString = "ObjectSolidFEM: dataNodeNumbers must be empty, because the material has no history (plasticity, viscoelasticity, numberOfHistoryVariables of MaterialSolidUser)";
+		if (!CheckSolidMaterial(mainSystem, ("ObjectSolidFEM: materialNumbers[" + EXUstd::ToString(i) + "]").c_str(), materialNumbers[i], errorString)) { return false; }
+	}
+	if (elementMaterials.NumberOfItems() != 0 && elementMaterials.NumberOfItems() != nElements)
+	{
+		errorString = "ObjectSolidFEM: elementMaterials must be empty or have one index of materialNumbers per element, " + EXUstd::ToString(nElements)
+			+ ", but has " + EXUstd::ToString(elementMaterials.NumberOfItems());
+		return false;
+	}
+	for (Index e = 0; e < elementMaterials.NumberOfItems(); e++)
+	{
+		if (!EXUstd::IndexIsInRange(elementMaterials[e], 0, materialNumbers.NumberOfItems()))
+		{
+			errorString = "ObjectSolidFEM: elementMaterials[" + EXUstd::ToString(e) + "] is " + EXUstd::ToString(elementMaterials[e])
+				+ ", which is no index of materialNumbers (0.." + EXUstd::ToString(materialNumbers.NumberOfItems() - 1) + ")";
+			return false;
+		}
+	}
+	const ResizableArray<CMaterial*>& cMaterials = mainSystem.GetCSystem().GetSystemData().GetCMaterials();
+	auto ElementMaterial = [&](Index e) -> const CMaterial& { return *cMaterials[materialNumbers[elementMaterials.NumberOfItems() ? elementMaterials[e] : 0]]; };
+	//the history: one NodeGenericData of numberOfIntegrationPoints x nHistory coordinates of its material per element (#3550, #3551, #4028)
+	Index nHistoryAll = 0;
+	for (Index e = 0; e < nElements; e++) { nHistoryAll += MaterialNumberOfHistoryVariables(ElementMaterial(e)); }
+	const Index nData = cObject->GetParameters().dataNodeNumbers.NumberOfItems();
+	if (nHistoryAll != 0 && nData != nElements)
+	{
+		errorString = "ObjectSolidFEM: a material has a history (plasticity, viscoelasticity, the numberOfHistoryVariables of MaterialSolidUser), which needs one NodeGenericData per element in dataNodeNumbers, "
+			+ EXUstd::ToString(nElements) + " data nodes, but there are " + EXUstd::ToString(nData) + "; exudyn.FEM.nonlinear.CreateSolidFEM adds them";
+		return false;
+	}
+	if (nHistoryAll == 0 && nData != 0)
+	{
+		errorString = "ObjectSolidFEM: dataNodeNumbers must be empty, because no material has a history (plasticity, viscoelasticity, numberOfHistoryVariables of MaterialSolidUser)";
 		return false;
 	}
 	for (Index e = 0; e < nData; e++)
 	{
 		const CNode* node = cObject->GetCNode(nNodes + e);
+		const Index nHistory = MaterialNumberOfHistoryVariables(ElementMaterial(e));
 		if (node->GetType() != Node::GenericData || node->GetNumberOfDataCoordinates() != nPointsUsed * nHistory)
 		{
 			errorString = "ObjectSolidFEM: dataNodeNumbers[" + EXUstd::ToString(e) + "] must be a NodeGenericData with numberOfIntegrationPoints x "
 				+ EXUstd::ToString(nHistory) + " = " + EXUstd::ToString(nPointsUsed * nHistory)
-				+ " data coordinates for the history of the material (plasticity: 7, viscoelasticity: 6 per Maxwell branch, MaterialSolidUser: numberOfHistoryVariables), but has "
+				+ " data coordinates for the history of the material of its element (plasticity: 7, viscoelasticity: 6 per Maxwell branch, MaterialSolidUser: numberOfHistoryVariables, none without), but has "
 				+ EXUstd::ToString(node->GetNumberOfDataCoordinates());
 			return false;
 		}
@@ -3135,11 +3163,15 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 		errorString = "ObjectSolidFEM: temperature must be empty with a temperatureNodeNumber, whose coordinates are the temperatures";
 		return false;
 	}
-	const CMaterial& material = *mainSystem.GetCSystem().GetSystemData().GetCMaterials()[materialNumber];
-	if (material.density <= 0. || !MaterialIsGroupActive(material, MaterialGroup::ThermalCapacity))
+	for (Index e = 0; e < nElements; e++)
 	{
-		errorString = "ObjectSolidFEM: the heat equation (temperatureNodeNumber) needs a material with a density and the group thermalCapacity (LawThermalCapacity)";
-		return false;
+		const CMaterial& material = ElementMaterial(e);
+		if (material.density <= 0. || !MaterialIsGroupActive(material, MaterialGroup::ThermalCapacity))
+		{
+			errorString = "ObjectSolidFEM: the heat equation (temperatureNodeNumber) needs materials with a density and the group thermalCapacity (LawThermalCapacity), but the material of element "
+				+ EXUstd::ToString(e) + " has none";
+			return false;
+		}
 	}
 	if (p.heatSource.NumberOfItems() > 1 && p.heatSource.NumberOfItems() != nNodes)
 	{

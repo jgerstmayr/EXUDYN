@@ -233,7 +233,7 @@ Refused(mbs.Assemble, 'temperature with a temperatureNodeNumber')
 (SC, mbs, fem, oMesh, nodes, nTemperature) = Bar(1, 2, None, heatSource=[1.])
 Refused(mbs.Assemble, 'a heat source without the heat equation')
 (SC, mbs, fem, oMesh, nodes, nTemperature) = Bar(1, 2, T0)
-mbs.SetMaterialParameter(mbs.GetObjectParameter(oMesh, 'materialNumber'), 'thermalCapacity.specificHeat', 0.)
+mbs.SetMaterialParameter(mbs.GetObjectParameter(oMesh, 'materialNumbers')[0], 'thermalCapacity.specificHeat', 0.)
 Refused(mbs.Assemble, 'a material without heat capacity')
 
 testResult = failed

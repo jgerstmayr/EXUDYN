@@ -112,7 +112,8 @@ def IsAArrayIndex(parameterType):
         (parameterType == 'ArrayObjectIndex') or
         (parameterType == 'ArrayMarkerIndex') or
         (parameterType == 'ArrayLoadIndex') or   #unused
-        (parameterType == 'ArraySensorIndex')
+        (parameterType == 'ArraySensorIndex') or
+        (parameterType == 'ArrayMaterialIndex')
         ):
         return True
     else:
@@ -187,7 +188,8 @@ def IsItemIndex(parameterType):
         (parameterType == 'ArrayNodeIndex') or
         (parameterType == 'ArrayObjectIndex') or
         (parameterType == 'ArrayMarkerIndex') or
-        (parameterType == 'ArraySensorIndex')
+        (parameterType == 'ArraySensorIndex') or
+        (parameterType == 'ArrayMaterialIndex')
         ):
         return True
     else:

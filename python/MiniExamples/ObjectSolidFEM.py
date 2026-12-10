@@ -25,7 +25,7 @@ material = mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e6, p
 corners = [[i % 2, (i//2) % 2, i//4] for i in range(8)]
 nodes = [mbs.AddNode(NodePoint(referenceCoordinates=p)) for p in corners]
 elements = [[0,1,3,7], [0,3,2,7], [0,2,6,7], [0,6,4,7], [0,4,5,7], [0,5,1,7]]
-oMesh = mbs.AddObject(ObjectSolidFEM(nodeNumbers=nodes, elementNodes=elements, materialNumber=material))
+oMesh = mbs.AddObject(ObjectSolidFEM(nodeNumbers=nodes, elementNodes=elements, materialNumbers=[material]))
 for k in range(4): #the corners at z = 0 on spherical joints
     mNode = mbs.AddMarker(MarkerNodePosition(nodeNumber=nodes[k]))
     mGround = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround, localPosition=corners[k]))

@@ -475,6 +475,22 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
         raise ValueError('FEMmodel.GetMaterial: the mesh has materials per element set (' + ', '.join(stored)
                          + '), none for ' + ('the whole mesh' if setName is None else repr(setName)))
 
+    def _ElementMaterials(self, where):
+        """the materials stored per element set (SetMaterial) for the whole mesh: None for no stored material or one
+        of the whole mesh; else (entries, elementMaterials), the entries of metaData['materials'] and the index of the
+        entry of each element, in the numbering of the elements (GetSolidElementsByType)"""
+        stored = self.metaData.get('materials', [])
+        if len(stored) == 0 or (len(stored) == 1 and stored[0]['elementSet'] == ''):
+            return None
+        nElements = sum(len(numbers) for (numbers, elements) in self.GetSolidElementsByType().values())
+        elementMaterials = np.full(nElements, -1)
+        for (k, entry) in sorted(enumerate(stored), key=lambda item: item[1]['elementSet'] != ''): #the whole mesh first
+            elementMaterials[slice(None) if entry['elementSet'] == '' else self.GetElementSet(entry['elementSet'])] = k
+        if np.any(elementMaterials < 0):
+            raise ValueError(where + ': ' + str(int(np.sum(elementMaterials < 0))) + ' elements are in no element set '
+                             'with a stored material (SetMaterial)')
+        return (stored, elementMaterials)
+
     def _CheckNodes(self, caller):
         """the nodes are one list 'Position' of 3D positions, or none"""
         if len(self.nodes) == 0:

@@ -732,6 +732,7 @@ the whole mesh.
 | `initialStress` | one row per integration point, element by element | the same, the rows of an element starting at its point offset |
 | `convectionFaces` | [element, face 0..3] | [element, face of its type]; the pressure is `LoadSurfacePressure` on a surface marker |
 | `dataNodeNumbers` | one per element | the same; a material with history requires all elements to be tetrahedra (solidElements.md section 4) |
+| `materialNumbers`, `elementMaterials` | the materials, the index of each element (built 2026-12-10, #4028) | the same, independent of the type |
 | outputs at the integration points | one row per point | the same, by the point offsets |
 
 **C++ data.** Per element its number of nodes, and the offsets into the arrays of today, which are already flat:

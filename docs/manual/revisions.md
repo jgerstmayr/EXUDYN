@@ -34,6 +34,13 @@ The development versions after 1.14.6, which lead to 1.15.
   tetrahedra `MarkerNodesSurface(nodeNumbers=nodes, faces=fem.GetSolidElementFaceNodes(...))`; several pressures are
   several loads. The results are the same to round-off; the follower stiffness needs `computeLoadsJacobian` in the
   time integration and in `ComputeJacobianODE2RHS`, the static solver has it by default.
+- **`ObjectSolidFEM` takes `materialNumbers`** (#4028): the parameter `materialNumber` is replaced by the list
+  `materialNumbers`, with `elementMaterials`, the index in it of the material of each element (empty: the first for
+  all), so that a mesh of several materials is one object; write `materialNumbers=[material]`.
+  `CreateSolidFEM(mbs, fem)` with the materials stored per element set (`FEMmodel.SetMaterial`) creates one object
+  with all of them, its faces in their colors; the nodal stresses, strains, temperatures and histories are averaged
+  over the elements of one material at a node, the first of its materials in `materialNumbers`, as they jump between
+  materials ([solidFEMMaterialsTest.py](../../python/TestModels/solids/solidFEMMaterialsTest.py)).
 - **Python 3.10 is no longer supported** (#3799): wheels and tests cover Python 3.11 to 3.15, and `requires-python` is
   `>=3.11`.
 - **`Robot.CreateRedundantCoordinateMBS` has no joint loads** (#3361): the arguments `createJointTorqueLoads` and

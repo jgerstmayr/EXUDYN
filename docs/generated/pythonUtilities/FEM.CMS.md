@@ -31,7 +31,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMStutorial
 (sec-fem-interfacequadrature)=
 ## Function: InterfaceQuadrature
 
-[`InterfaceQuadrature(sectionGeometry, interface, order = 2, subdivisions = 1, normalize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2298)
+[`InterfaceQuadrature(sectionGeometry, interface, order = 2, subdivisions = 1, normalize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2303)
 
 - **function description**: the integration points and weights of a simplified section of an interface, for the layer of ObjectConnectorInterfaceSpringDamper: the section in the plane of the interface, its coordinates along the in-plane axes of the interface from its center; a polygon in triangles (ear clipping), each split into subdivisions^2 triangles, with the rule of the order on each; a circle, ellipse or tube with Gauss points along the radius and equally spaced points along the circumference
 - **input**:
@@ -499,19 +499,19 @@ The methods of the class FEMmodel defined in this module; the class is described
 
 [`ComputePostProcessingModes(self, material = None, outputVariableType = exu.OutputVariableType.StressLocal, numberOfThreads = 0, backend = 'native')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2038)
 
-- **class function description**: compute the stress or strain modes of the modes of modeBasis, for the stresses and strains of ObjectFFRFreducedOrder: the linearized strains or stresses at the mesh nodes, each averaged over the elements of the node, also of several element types, with the element formulas of ObjectSolidFEM and ObjectSolidElement in C++ (exudyn.cUtilities.SolidMeshNodalOutputs, the default rule of each type): constant in a Tet4, from the quadratic shape functions at the ten nodes of a Tet10, the field fitted to the integration points of the other types
+- **class function description**: compute the stress or strain modes of the modes of modeBasis, for the stresses and strains of ObjectFFRFreducedOrder: the linearized strains or stresses at the mesh nodes, each averaged over the elements of the node, also of several element types, of one material at a node of several, the first of them in metaData['materials'] (as ObjectSolidFEM), with the element formulas of ObjectSolidFEM and ObjectSolidElement in C++ (exudyn.cUtilities.SolidMeshNodalOutputs, the default rule of each type): constant in a Tet4, from the quadratic shape functions at the ten nodes of a Tet10, the field fitted to the integration points of the other types
 - **input**:
   - `material`: the material of the stresses: a MaterialSolidBasic item or its dict, or a (deprecated) KirchhoffMaterial; None: the materials stored with SetMaterial (or ComputeMassAndStiffnessMatrices), per element set; not needed for strains
   - `outputVariableType`: exudyn.OutputVariableType.StressLocal or exudyn.OutputVariableType.StrainLocal
   - `numberOfThreads`: the threads over the modes, 0 (or -1) for all cores; not used by backend='ngsolve'
-  - `backend`: 'native' or 'ngsolve': the strains or stresses of each mode set into the nodal (H1) space of the finite element space of ImportMeshFromNGsolve by NGsolve, which needs a mesh imported by ImportMeshFromNGsolve and not changed since; material may then also be a dict {name: material} with the names of the materials of the NGsolve mesh
+  - `backend`: 'native' or 'ngsolve': the strains or stresses of each mode set into the nodal (H1) space of the finite element space of ImportMeshFromNGsolve by NGsolve, at a node of several materials averaged over the elements of all of them, which needs a mesh imported by ImportMeshFromNGsolve and not changed since; material may then also be a dict {name: material} with the names of the materials of the NGsolve mesh
 - **output**: the modes are stored in postProcessingModes, a dictionary with 'matrix' (the rows the mesh nodes, the six Voigt components xx, yy, zz, yz, xz, xy of mode j in the columns 6j to 6j+5) and 'outputVariableType'
 
 
 (sec-fem-femmodel-getcircumferentialharmonics)=
 ### Class function: GetCircumferentialHarmonics
 
-[`GetCircumferentialHarmonics(self, displacements, rotationAxis = 2, maxHarmonic = 3)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2123)
+[`GetCircumferentialHarmonics(self, displacements, rotationAxis = 2, maxHarmonic = 3)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2128)
 
 - **class function description**: the circumferential harmonic n and the turning sense s of modes of a mesh of revolution about a global axis: the dominant k of the radial, tangential and axial displacements ~ exp(i k theta) on the rings of nodes about the axis, n = |k|; for the time factor exp(i omega t) the wave turns positively about the axis (s = 1) for k < 0; a mode at the frequency f in a frame turning with the speed Omega has |f + s n Omega/(2 pi)| in the fixed frame
 - **input**:
@@ -524,7 +524,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computecampbelldiagram)=
 ### Class function: ComputeCampbellDiagram
 
-[`ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies = 10, frequencySteps = 25, rotationAxis = 2, plotDiagram = False, verbose = False, useCorotationalFrame = False, useSparseSolver = False, trackModes = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2170)
+[`ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies = 10, frequencySteps = 25, rotationAxis = 2, plotDiagram = False, verbose = False, useCorotationalFrame = False, useSparseSolver = False, trackModes = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/CMS.py#L2175)
 
 - **class function description**: the Campbell diagram of the free mesh rotating about a global axis: its eigenfrequencies over the speed Omega, from the linear equations of the frame turning with it, M q'' + 2 Omega X M q' + (K - Omega^2 M_perp) q = 0, with X M of GetGyroscopicMatrix and the spin softening M_perp, the mass matrix of the displacements normal to the axis, by exudyn.analysis.ComputeCampbellDiagramFromMatrices; without the stress stiffening of the centrifugal prestress; the zero frequencies of the rigid body motions are left out
 - **input**:

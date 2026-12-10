@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-09  08:26:42 (last modified)
+* @date         2026-12-10  22:51:58 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -30,7 +30,8 @@ class CObjectSolidFEMParameters // AUTO:
 public: // AUTO:
     ArrayIndex nodeNumbers;                       //!< AUTO: the NodePoint nodes of the mesh; mesh node \f$k\f$ is nodeNumbers[k]
     MatrixI elementNodes;                         //!< AUTO: one element per row, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10 columns, TET10)
-    Index materialNumber;                         //!< AUTO: the material item, with a solid law; its density, solid law, damping and thermal expansion are used, with temperatureNodeNumber also its thermal conduction and capacity
+    ArrayIndex materialNumbers;                   //!< AUTO: the material items, at least one, each with a solid law; of the material of an element its density, solid law, damping and thermal expansion are used, with temperatureNodeNumber also its thermal conduction and capacity
+    ArrayIndex elementMaterials;                  //!< AUTO: per element, in the order of the rows of elementNodes, the index of its material in materialNumbers; empty: all elements have materialNumbers[0]
     Index numberOfIntegrationPoints;              //!< AUTO: must be >= 0; the points of the integration of the forces per element: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5
     bool lumpedMass;                              //!< AUTO: True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix
     bool linearKinematics;                        //!< AUTO: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; for a material without history and user law the element matrices are computed once
@@ -50,7 +51,8 @@ public: // AUTO:
     {
         nodeNumbers = ArrayIndex();
         elementNodes = MatrixI();
-        materialNumber = EXUstd::InvalidIndex;
+        materialNumbers = ArrayIndex();
+        elementMaterials = ArrayIndex();
         numberOfIntegrationPoints = 0;
         lumpedMass = false;
         linearKinematics = false;
@@ -97,8 +99,7 @@ protected: // AUTO:
     typedef SolidTetrahedron::ElementMatrix ElementMatrix;
     static constexpr Index maxNodes = SolidTetrahedron::maxNodes; //!< TET10
     mutable bool precomputed = false; //!< the reference data of the elements is computed
-    mutable Index precomputedMaterial = -1; //!< the material and its change counter of the reference data (#3522)
-    mutable Index precomputedCounter = -1;
+    mutable std::vector<Index> precomputedCounters; //!< the change counters of the materials of the reference data (#3522)
     mutable Index numberOfPoints = 0; //!< the integration points of the forces per element
     mutable std::vector<Real> gradients; //!< per element, integration point and node the reference gradient of the shape function
     mutable std::vector<Real> weights; //!< per element and integration point its weight times det J0
@@ -111,7 +112,8 @@ protected: // AUTO:
     mutable std::vector<Real> elementStiffness; //!< with constantStiffness per element its stiffness matrix K, 3 n x 3 n of its n nodes, row by row
     mutable std::vector<Real> elementDamping; //!< with constantStiffness and a damping per element its damping matrix D, as K; empty otherwise
     mutable std::vector<Real> elementForces0; //!< with constantStiffness per element its forces f0 at u = 0 and v = 0, of the initial stress and the thermal strain
-    mutable std::vector<Real> nodalVolumes; //!< per mesh node its lumped reference volume, the share of the heat capacity and of the heat source (#3916)
+    mutable std::vector<Real> nodalVolumes; //!< per mesh node its lumped reference volume, the share of the heat source (#3916)
+    mutable std::vector<Real> nodalCapacities; //!< per mesh node its lumped heat capacity, of the material of each element (#3916, #4028)
     CObjectSolidFEMParameters parameters; //! AUTO: contains all parameters for CObjectSolidFEM
 
 public: // AUTO:
@@ -119,12 +121,18 @@ public: // AUTO:
     Index NumberOfElements() const { return parameters.elementNodes.NumberOfRows(); }
     //! the nodes per element, 4 (TET4) or 10 (TET10)
     Index NodesPerElement() const { return parameters.elementNodes.NumberOfColumns(); }
-    //! the material of the object
-    const CMaterial& GetMaterial() const;
-    //! with linearKinematics and a material linear in the linearized strain, the stiffness and damping matrices and the forces f0 of the elements (#3857)
+    //! the material item materialNumbers[i]
+    const CMaterial& Material(Index i) const;
+    //! the index in materialNumbers of the material of an element (#4028)
+    Index ElementMaterialIndex(Index element) const { return parameters.elementMaterials.NumberOfItems() ? parameters.elementMaterials[element] : 0; }
+    //! the material of an element
+    const CMaterial& GetMaterial(Index element) const { return Material(ElementMaterialIndex(element)); }
+    //! the index in materialNumbers of the material of the nodal outputs of mesh node k, the first of the materials of its elements; after PreCompute
+    Index NodeMaterialIndex(Index k) const;
+    //! with linearKinematics and materials linear in the linearized strain, the stiffness and damping matrices and the forces f0 of the elements (#3857)
     void PreComputeConstantStiffness() const;
     //! what the stressUserFunction of a MaterialSolidUser gets, with the reference positions of the nodes of an element (#3688)
-    MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions, const Real* history = nullptr) const;
+    MaterialSolid::UserLawContext UserLawContext(Index element, const Real* referencePositions, const Real* history = nullptr) const;
     //! the stressUserFunction of a MaterialSolidUser, for the parallel computation (#3688)
     virtual void GetUserFunctions(ResizableArray<const UserFunctionBase*>& list) const override;
     //! true with a MaterialSolidUser: the stresses call its user function, so the object is drawn in the main thread (#3688)

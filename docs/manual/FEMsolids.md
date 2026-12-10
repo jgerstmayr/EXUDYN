@@ -177,7 +177,11 @@ Further integration rules are in the C++ code of Exudyn, file `BasicLinalg.h`.
 
 ## The material
 
-The element takes one material item (`materialNumber`), which must have an active solid law. The material item gives
+A single element takes one material item (`materialNumber`), which must have an active solid law; `ObjectSolidFEM`
+takes one or more (`materialNumbers`), with the index of the material of each element in `elementMaterials`, so that a
+mesh of several materials is one object - `CreateSolidFEM` creates it from the materials stored per element set
+(`FEMmodel.SetMaterial`). Its nodal outputs are averaged at each node over the elements of one material, at a node of
+several materials the first of them in `materialNumbers`, as stresses and strains jump between materials. The material item gives
 at each integration point the stress $\Sm(\Em)$ and its tangent $\mathbb{D}$; its groups add the damping, the thermal
 expansion, plasticity or viscoelasticity:
 
@@ -277,7 +281,7 @@ $K \gg \mu$; a coarse mesh of TET10 is somewhat too soft instead (a cantilever w
 Plasticity, viscoelasticity and a user law with history variables keep a state at each integration point, the
 **history**. It is stored in a `NodeGenericData` per element, as data coordinates, point after point: the values of
 point $g$ are the data coordinates $g\, n_h, \ldots, g\, n_h + n_h - 1$, with $n_h$ the size per point that
-`mbs.GetMaterialHistorySize(materialNumber)` gives - 7 for `LawPlasticityJ2` (the plastic strain $\Em_p$ in Voigt form
+`mbs.GetMaterialHistorySize(materialNumber)` gives for the material of the element - 7 for `LawPlasticityJ2` (the plastic strain $\Em_p$ in Voigt form
 with engineering shear, and the equivalent plastic strain $\alpha$), 6 per branch of `LawViscoelasticMaxwell` (its
 viscous strain), `numberOfHistoryVariables` of `MaterialSolidUser`. The history is part of the system state: it is
 restored with a rejected step, written to the solution file with the data coordinates and read by a restart.

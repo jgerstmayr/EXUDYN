@@ -22,24 +22,49 @@
 
 using namespace SolidTetrahedron;
 
-const CMaterial& CObjectSolidFEM::GetMaterial() const
+//! the material item materialNumbers[i], checked (#4028)
+const CMaterial& CObjectSolidFEM::Material(Index i) const
 {
-	return SolidObjects::Material(*this, "ObjectSolidFEM");
+	const ResizableArray<CMaterial*>& materials = GetCSystemData()->GetCMaterials();
+	CHECKandTHROW(EXUstd::IndexIsInRange(i, 0, parameters.materialNumbers.NumberOfItems()) && EXUstd::IndexIsInRange(parameters.materialNumbers[i], 0, materials.NumberOfItems()),
+		"ObjectSolidFEM: materialNumbers must hold the numbers of materials, and elementMaterials indices of materialNumbers", ExudynValueError);
+	return *materials[parameters.materialNumbers[i]];
 }
 
-MaterialSolid::UserLawContext CObjectSolidFEM::UserLawContext(const Real* referencePositions, const Real* history) const
+MaterialSolid::UserLawContext CObjectSolidFEM::UserLawContext(Index element, const Real* referencePositions, const Real* history) const
 {
-	return SolidObjects::UserLawContext(*this, GetMaterial(), referencePositions, history);
+	return SolidObjects::UserLawContext(*this, GetMaterial(element), referencePositions, history);
+}
+
+//! the materials of materialNumbers that are materials (yet), for the user functions
+template<class TFunction>
+static void ForEachMaterial(const CObjectSolidFEM& object, const TFunction& function)
+{
+	const ResizableArray<CMaterial*>& materials = object.GetCSystemData()->GetCMaterials();
+	for (Index material : object.GetParameters().materialNumbers)
+	{
+		if (EXUstd::IndexIsInRange(material, 0, materials.NumberOfItems())) { function(*materials[material]); }
+	}
 }
 
 void CObjectSolidFEM::GetUserFunctions(ResizableArray<const UserFunctionBase*>& list) const
 {
-	SolidObjects::AddUserFunctions(*this, list);
+	ForEachMaterial(*this, [&list](const CMaterial& material) { if (material.userLaw) { list.Append(&material.userLaw->stressUserFunction); } });
 }
 
 bool CObjectSolidFEM::AccessFunctionsCallUserFunctions() const
 {
-	return SolidObjects::CallsUserFunctions(*this);
+	bool user = false;
+	ForEachMaterial(*this, [&user](const CMaterial& material) { user = user || material.solidLaw == MaterialSolidLaw::User; });
+	return user;
+}
+
+//! the first of the materials of the elements of mesh node k in materialNumbers, whose elements give its nodal outputs (#4028)
+Index CObjectSolidFEM::NodeMaterialIndex(Index k) const
+{
+	Index first = parameters.materialNumbers.NumberOfItems();
+	for (Index i = nodeElementsStart[k]; i < nodeElementsStart[k + 1]; i++) { first = EXUstd::Minimum(first, ElementMaterialIndex(nodeElements[i] / maxNodes)); }
+	return first == parameters.materialNumbers.NumberOfItems() ? 0 : first;
 }
 
 //! the reference positions X, the displacements u - the coordinates of the nodes, zero in the reference configuration -
@@ -74,8 +99,10 @@ void CObjectSolidFEM::GetElementCoordinates(Index element, ElementVector& X, Ele
 //! the material changed (#3522); called before the parallel loops, which only read it (CSystem::PreComputeItems)
 void CObjectSolidFEM::PreCompute() const
 {
-	const CMaterial& material = GetMaterial();
-	if (precomputed && precomputedMaterial == parameters.materialNumber && precomputedCounter == material.changeCounter) { return; }
+	const Index nMaterials = parameters.materialNumbers.NumberOfItems();
+	bool unchanged = precomputed && (Index)precomputedCounters.size() == nMaterials;
+	for (Index i = 0; i < nMaterials && unchanged; i++) { unchanged = precomputedCounters[i] == Material(i).changeCounter; }
+	if (unchanged) { return; }
 	const Index nNodes = NodesPerElement();
 	const Index nElements = NumberOfElements();
 	const Index nMeshNodes = GetNumberOfMeshNodes();
@@ -93,7 +120,7 @@ void CObjectSolidFEM::PreCompute() const
 	{
 		GetElementCoordinates(e, X, x, nullptr, ConfigurationType::Reference);
 		Real elementVolume;
-		ReferenceData(nNodes, X, numberOfPoints, material.density, parameters.lumpedMass, &gradients[e * numberOfPoints * nNodes * 3],
+		ReferenceData(nNodes, X, numberOfPoints, GetMaterial(e).density, parameters.lumpedMass, &gradients[e * numberOfPoints * nNodes * 3],
 			&weights[e * numberOfPoints], &nodalMass[e * nNodes * nNodes], elementMassIntegrals, elementVolume);
 		volume += elementVolume;
 		for (Index i = 0; i < nNodes; i++) { massIntegrals[parameters.elementNodes(e, i)] += elementMassIntegrals[i]; }
@@ -110,20 +137,27 @@ void CObjectSolidFEM::PreCompute() const
 		for (Index i = 0; i < nNodes; i++) { nodeElements[next[parameters.elementNodes(e, i)]++] = e * maxNodes + i; }
 	}
 
-	//the lumped volumes of the mesh nodes, the shares of the heat capacity and of the heat source (#3916)
+	//the lumped volumes of the mesh nodes, the shares of the heat source, and their heat capacities (#3916, #4028)
 	nodalVolumes.assign(HasTemperatureNode() ? nMeshNodes : 0, 0.);
+	nodalCapacities.assign(HasTemperatureNode() ? nMeshNodes : 0, 0.);
 	for (Index e = 0; e < nElements && HasTemperatureNode(); e++)
 	{
 		GetElementCoordinates(e, X, x, nullptr, ConfigurationType::Reference);
 		Real volumes[maxNodes];
 		LumpedVolumes(nNodes, X, volumes);
-		for (Index i = 0; i < nNodes; i++) { nodalVolumes[parameters.elementNodes(e, i)] += volumes[i]; }
+		const CMaterial& material = GetMaterial(e);
+		const Real capacityPerVolume = material.density * (MaterialIsGroupActive(material, MaterialGroup::ThermalCapacity) ? material.specificHeat : 0.);
+		for (Index i = 0; i < nNodes; i++)
+		{
+			nodalVolumes[parameters.elementNodes(e, i)] += volumes[i];
+			nodalCapacities[parameters.elementNodes(e, i)] += capacityPerVolume * volumes[i];
+		}
 	}
 
 	PreComputeConstantStiffness();
 
-	precomputedMaterial = parameters.materialNumber;
-	precomputedCounter = material.changeCounter;
+	precomputedCounters.resize(nMaterials);
+	for (Index i = 0; i < nMaterials; i++) { precomputedCounters[i] = Material(i).changeCounter; }
 	precomputed = true;
 }
 
@@ -173,17 +207,14 @@ Real CObjectSolidFEM::NodeTemperature(Index k, ConfigurationType configuration) 
 void CObjectSolidFEM::ComputeHeatEquation(Vector* rhs, Real factorODE1, SparseTripletVector* triplets) const
 {
 	PreCompute();
-	const CMaterial& material = GetMaterial();
 	const Index nNodes = NodesPerElement();
 	const Index nMeshNodes = GetNumberOfMeshNodes();
-	const Real conductivity = MaterialIsGroupActive(material, MaterialGroup::ThermalConduction) ? material.thermalConductivity : 0.;
-	const Real capacityPerVolume = material.density * (MaterialIsGroupActive(material, MaterialGroup::ThermalCapacity) ? material.specificHeat : 0.);
-	CHECKandTHROW(capacityPerVolume > 0., "ObjectSolidFEM: the heat equation (temperatureNodeNumber) needs a material with a density and the group thermalCapacity", ExudynModelError);
 	std::vector<Real> inverseCapacity(nMeshNodes);
 	for (Index k = 0; k < nMeshNodes; k++)
 	{
 		CHECKandTHROW(nodalVolumes[k] > 0., "ObjectSolidFEM: the heat equation needs every mesh node in an element, but a mesh node of nodeNumbers is in none", ExudynModelError);
-		inverseCapacity[k] = 1. / (capacityPerVolume * nodalVolumes[k]);
+		CHECKandTHROW(nodalCapacities[k] > 0., "ObjectSolidFEM: the heat equation (temperatureNodeNumber) needs materials with a density and the group thermalCapacity", ExudynModelError);
+		inverseCapacity[k] = 1. / nodalCapacities[k];
 	}
 	std::vector<Real> T(nMeshNodes);
 	for (Index k = 0; k < nMeshNodes; k++) { T[k] = NodeTemperature(k, ConfigurationType::Current); }
@@ -220,12 +251,14 @@ void CObjectSolidFEM::ComputeHeatEquation(Vector* rhs, Real factorODE1, SparseTr
 			if (rhs) { (*rhs)[row] -= flow; }
 		}
 	};
-	if (conductivity != 0.)
+	Real conduction[maxNodes * maxNodes];
+	for (Index e = 0; e < NumberOfElements(); e++)
 	{
-		Real conduction[maxNodes * maxNodes];
-		Index meshNodes[maxNodes];
-		for (Index e = 0; e < NumberOfElements(); e++)
+		const CMaterial& material = GetMaterial(e);
+		const Real conductivity = MaterialIsGroupActive(material, MaterialGroup::ThermalConduction) ? material.thermalConductivity : 0.;
+		if (conductivity != 0.)
 		{
+			Index meshNodes[maxNodes];
 			for (Index i = 0; i < nNodes; i++) { meshNodes[i] = parameters.elementNodes(e, i); }
 			ConductionMatrix(nNodes, numberOfPoints, &gradients[e * numberOfPoints * nNodes * 3], &weights[e * numberOfPoints], conductivity, conduction);
 			AddMatrix(nNodes, meshNodes, conduction, 0., false);
@@ -270,8 +303,7 @@ bool CObjectSolidFEM::AppendJacobianODE1RHS(Real factorODE2, Real factorODE2_t, 
 bool CObjectSolidFEM::AppendJacobianODE2_ODE1(Index task, Real factorODE1, SparseTripletVector& triplets) const
 {
 	if (!HasTemperatureNode()) { return false; }
-	const CMaterial& material = GetMaterial();
-	if (!MaterialIsGroupActive(material, MaterialGroup::ThermalExpansion) || factorODE1 == 0.) { return true; }
+	if (factorODE1 == 0.) { return true; }
 	PreCompute();
 	const Index nNodes = NodesPerElement();
 	const ArrayIndex& ltgODE2 = GetCSystemData()->GetLocalToGlobalODE2()[GetObjectNumber()];
@@ -285,8 +317,10 @@ bool CObjectSolidFEM::AppendJacobianODE2_ODE1(Index task, Real factorODE1, Spars
 	Real temperatureValues[maxNodes];
 	for (Index e = first; e < end; e++)
 	{
+		const CMaterial& material = GetMaterial(e);
+		if (!MaterialIsGroupActive(material, MaterialGroup::ThermalExpansion)) { continue; }
 		GetElementCoordinates(e, X, u, &v, ConfigurationType::Current);
-		const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer(), ElementHistory(*this, e, ConfigurationType::Current));
+		const MaterialSolid::UserLawContext userContext = UserLawContext(e, X.GetDataPointer(), ElementHistory(*this, e, ConfigurationType::Current));
 		ElementForces(material, nNodes, numberOfPoints, &gradients[e * numberOfPoints * nNodes * 3], &weights[e * numberOfPoints],
 			&nodalMass[e * nNodes * nNodes], parameters.linearKinematics, parameters.meanDilatation, u, v, ElementTemperatures(e, temperatureValues),
 			forces, true, jacobianX, jacobianV, ElementHistory(*this, e, ConfigurationType::StartOfStep), nullptr, timeStep,
@@ -312,10 +346,17 @@ bool CObjectSolidFEM::AppendJacobianODE2_ODE1(Index task, Real factorODE1, Spars
 //! keeps the evaluation at the integration points, as the check of the analytic Jacobian
 void CObjectSolidFEM::PreComputeConstantStiffness() const
 {
-	const CMaterial& material = GetMaterial();
-	constantStiffness = parameters.linearKinematics && !parameters.numericalJacobian && MaterialIsLinearForLinearStrain(material)
-		&& !(HasTemperatureNode() && MaterialIsGroupActive(material, MaterialGroup::ThermalExpansion)); //f0 of the temperatures that change (#3916)
-	const bool damping = constantStiffness && MaterialIsGroupActive(material, MaterialGroup::Damping);
+	bool linear = true, thermalExpansion = false, damping = false;
+	for (Index i = 0; i < parameters.materialNumbers.NumberOfItems(); i++)
+	{
+		const CMaterial& material = Material(i);
+		linear = linear && MaterialIsLinearForLinearStrain(material);
+		thermalExpansion = thermalExpansion || MaterialIsGroupActive(material, MaterialGroup::ThermalExpansion);
+		damping = damping || MaterialIsGroupActive(material, MaterialGroup::Damping);
+	}
+	constantStiffness = parameters.linearKinematics && !parameters.numericalJacobian && linear
+		&& !(HasTemperatureNode() && thermalExpansion); //f0 of the temperatures that change (#3916)
+	damping = damping && constantStiffness;
 	const Index nNodes = NodesPerElement();
 	const Index n = 3 * nNodes;
 	const size_t nElements = constantStiffness ? (size_t)NumberOfElements() : 0;
@@ -329,7 +370,7 @@ void CObjectSolidFEM::PreComputeConstantStiffness() const
 	Real temperatureValues[maxNodes];
 	for (Index e = 0; e < (Index)nElements; e++)
 	{
-		ElementForces(material, nNodes, numberOfPoints, &gradients[e * numberOfPoints * nNodes * 3], &weights[e * numberOfPoints],
+		ElementForces(GetMaterial(e), nNodes, numberOfPoints, &gradients[e * numberOfPoints * nNodes * 3], &weights[e * numberOfPoints],
 			&nodalMass[e * nNodes * nNodes], true, false, zero, zero, ElementTemperatures(e, temperatureValues), forces, true,
 			jacobianX, jacobianV, nullptr, nullptr, 0., ElementInitialStress(*this, e, numberOfPoints));
 		const size_t offset = (size_t)e * n * n;
@@ -393,15 +434,16 @@ void CObjectSolidFEM::ComputeElementForces(Index element, ElementVector& forces,
 	const Real* history = ElementHistory(*this, element, ConfigurationType::StartOfStep);
 	const Real timeStep = SolidObjects::StepSize(*GetCSystemData());
 	const Real* S0 = ElementInitialStress(*this, element, numberOfPoints);
-	const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer(), ElementHistory(*this, element, ConfigurationType::Current));
+	const MaterialSolid::UserLawContext userContext = UserLawContext(element, X.GetDataPointer(), ElementHistory(*this, element, ConfigurationType::Current));
+	const CMaterial& material = GetMaterial(element);
 	if (computeJacobian && parameters.numericalJacobian)
 	{
-		ElementForces(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, u, v, T, forces, false, jacobianX, jacobianV, history, nullptr, timeStep, S0, &userContext);
-		ElementJacobianNumerical(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, X, u, v, T, jacobianX, jacobianV, history, timeStep, S0, &userContext);
+		ElementForces(material, nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, u, v, T, forces, false, jacobianX, jacobianV, history, nullptr, timeStep, S0, &userContext);
+		ElementJacobianNumerical(material, nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, X, u, v, T, jacobianX, jacobianV, history, timeStep, S0, &userContext);
 	}
 	else
 	{
-		ElementForces(GetMaterial(), nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, u, v, T, forces, computeJacobian, jacobianX, jacobianV, history, nullptr, timeStep, S0, &userContext);
+		ElementForces(material, nNodes, numberOfPoints, g, w, m, parameters.linearKinematics, parameters.meanDilatation, u, v, T, forces, computeJacobian, jacobianX, jacobianV, history, nullptr, timeStep, S0, &userContext);
 	}
 }
 
@@ -409,7 +451,6 @@ void CObjectSolidFEM::ComputeElementForces(Index element, ElementVector& forces,
 void CObjectSolidFEM::ComputeDistributedLoad(const DistributedLoadField& field, Vector& generalizedLoad) const
 {
 	const Index nNodes = NodesPerElement();
-	const Real density = GetMaterial().density;
 	auto Field = [&field](const Vector3D& x, const Vector3D& x0, const Vector3D& vp, Real rho, Vector3D& b, Matrix3D* b_x, Matrix3D* b_v)
 		{ field.Evaluate(x, x0, vp, rho, b, b_x, b_v); };
 	ElementVector X, u, v;
@@ -417,7 +458,7 @@ void CObjectSolidFEM::ComputeDistributedLoad(const DistributedLoadField& field, 
 	{
 		GetElementCoordinates(e, X, u, &v, ConfigurationType::Current);
 		Real Q[3 * maxNodes] = {};
-		AddDistributedLoad(nNodes, X, u, v, density, Field, Q, nullptr, nullptr);
+		AddDistributedLoad(nNodes, X, u, v, GetMaterial(e).density, Field, Q, nullptr, nullptr);
 		for (Index i = 0; i < nNodes; i++)
 		{
 			const Index offset = 3 * parameters.elementNodes(e, i);
@@ -431,7 +472,6 @@ void CObjectSolidFEM::ComputeDistributedLoadJacobian(const DistributedLoadField&
 	const ArrayIndex& ltg, SparseTripletVector& triplets) const
 {
 	const Index nNodes = NodesPerElement();
-	const Real density = GetMaterial().density;
 	auto Field = [&field](const Vector3D& x, const Vector3D& x0, const Vector3D& vp, Real rho, Vector3D& b, Matrix3D* b_x, Matrix3D* b_v)
 		{ field.Evaluate(x, x0, vp, rho, b, b_x, b_v); };
 	ElementVector X, u, v;
@@ -444,7 +484,7 @@ void CObjectSolidFEM::ComputeDistributedLoadJacobian(const DistributedLoadField&
 		jacobianV.SetNumberOfRowsAndColumns(3 * nNodes, 3 * nNodes);
 		jacobianV.SetAll(0.);
 		Real unused[3 * maxNodes] = {};
-		AddDistributedLoad(nNodes, X, u, v, density, Field, unused, &jacobianX, &jacobianV);
+		AddDistributedLoad(nNodes, X, u, v, GetMaterial(e).density, Field, unused, &jacobianX, &jacobianV);
 		for (Index i = 0; i < nNodes; i++)
 		{
 			const Index rowOffset = 3 * parameters.elementNodes(e, i);
@@ -470,8 +510,7 @@ void CObjectSolidFEM::ComputeDistributedLoadJacobian(const DistributedLoadField&
 Real CObjectSolidFEM::PostNewtonStepBody(Real& recommendedStepSize)
 {
 	recommendedStepSize = -1.;
-	const Index nHistory = MaterialNumberOfHistoryVariables(GetMaterial());
-	if (parameters.dataNodeNumbers.NumberOfItems() == 0 || nHistory == 0) { return 0.; }
+	if (parameters.dataNodeNumbers.NumberOfItems() == 0) { return 0.; }
 	PreCompute();
 	const Index nNodes = NodesPerElement();
 	ElementVector X, u, v, forces;
@@ -482,9 +521,12 @@ Real CObjectSolidFEM::PostNewtonStepBody(Real& recommendedStepSize)
 	MaterialSolid::UserPostNewtonResult postNewton;
 	for (Index e = 0; e < NumberOfElements(); e++)
 	{
+		const CMaterial& material = GetMaterial(e);
+		const Index nHistory = MaterialNumberOfHistoryVariables(material);
+		if (nHistory == 0) { continue; }
 		GetElementCoordinates(e, X, u, &v, ConfigurationType::Current);
-		const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer(), ElementHistory(*this, e, ConfigurationType::Current));
-		ElementForces(GetMaterial(), nNodes, numberOfPoints, &gradients[e * numberOfPoints * nNodes * 3], &weights[e * numberOfPoints],
+		const MaterialSolid::UserLawContext userContext = UserLawContext(e, X.GetDataPointer(), ElementHistory(*this, e, ConfigurationType::Current));
+		ElementForces(material, nNodes, numberOfPoints, &gradients[e * numberOfPoints * nNodes * 3], &weights[e * numberOfPoints],
 			&nodalMass[e * nNodes * nNodes], parameters.linearKinematics, parameters.meanDilatation, u, v, ElementTemperatures(e, temperatureValues),
 			forces, false, unused, unused, ElementHistory(*this, e, ConfigurationType::StartOfStep), historyNew, timeStep, ElementInitialStress(*this, e, numberOfPoints),
 			&userContext, &postNewton);
@@ -731,7 +773,7 @@ Real CObjectSolidFEM::ComputeStrainEnergy(ConfigurationType configuration) const
 	{
 		GetElementCoordinates(e, X, u, nullptr, configuration);
 		Real temperatureValues[maxNodes];
-		energy += StrainEnergy(GetMaterial(), nNodes, numberOfPoints, &gradients[e * numberOfPoints * nNodes * 3],
+		energy += StrainEnergy(GetMaterial(e), nNodes, numberOfPoints, &gradients[e * numberOfPoints * nNodes * 3],
 			&weights[e * numberOfPoints], parameters.linearKinematics, parameters.meanDilatation, u, ElementTemperatures(e, temperatureValues, configuration),
 			ElementHistory(*this, e, configuration), ElementInitialStress(*this, e, numberOfPoints));
 	}
@@ -773,8 +815,8 @@ bool CObjectSolidFEM::GetOutputVariableIntegrationPoints(OutputVariableType vari
 	for (Index e = 0; e < NumberOfElements(); e++)
 	{
 		GetElementCoordinates(e, X, u, nullptr, configuration);
-		const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer(), ElementHistory(*this, e, configuration));
-		IntegrationPointValues(variableType, GetMaterial(), nNodes, numberOfPoints, parameters.linearKinematics, X, u,
+		const MaterialSolid::UserLawContext userContext = UserLawContext(e, X.GetDataPointer(), ElementHistory(*this, e, configuration));
+		IntegrationPointValues(variableType, GetMaterial(e), nNodes, numberOfPoints, parameters.linearKinematics, X, u,
 			ElementTemperatures(e, temperatureValues, configuration), ElementHistory(*this, e, configuration), ElementInitialStress(*this, e, numberOfPoints),
 			e * numberOfPoints, value, &userContext);
 	}
@@ -806,51 +848,66 @@ void CObjectSolidFEM::GetOutputVariableSuperElement(OutputVariableType variableT
 	if (variableType == OutputVariableType::Temperature) //of the heat equation (#3916), the prescribed one, or the reference temperature (#3586)
 	{
 		if (HasTemperatureNode()) { value.SetVector({ NodeTemperature(meshNodeNumber, configuration) }); }
-		else { value.SetVector({ parameters.temperature.NumberOfItems() != 0 ? parameters.temperature[meshNodeNumber] : GetMaterial().referenceTemperature }); }
+		else if (parameters.temperature.NumberOfItems() != 0) { value.SetVector({ parameters.temperature[meshNodeNumber] }); }
+		else
+		{
+			PreCompute();
+			value.SetVector({ Material(NodeMaterialIndex(meshNodeNumber)).referenceTemperature });
+		}
 		return;
 	}
-	if (variableType == OutputVariableType::HistoryLocal) //the field of the history of the points, averaged over the elements of the node (#3690)
+	if (variableType == OutputVariableType::HistoryLocal) //the field of the history of the points, averaged over the elements of the node of its material (#3690, #4028)
 	{
 		PreCompute();
 		const Index nNodes = NodesPerElement();
-		const Index nHistory = MaterialNumberOfHistoryVariables(GetMaterial());
+		const Index nodeMaterial = NodeMaterialIndex(meshNodeNumber);
+		const Index nHistory = MaterialNumberOfHistoryVariables(Material(nodeMaterial));
 		const Index start = nodeElementsStart[meshNodeNumber], end = nodeElementsStart[meshNodeNumber + 1];
 		value.SetNumberOfItems((parameters.dataNodeNumbers.NumberOfItems() && end > start) ? nHistory : 0);
 		value.SetAll(0.);
 		Real field[maxHistory];
+		Index count = 0;
 		for (Index k = start; k < end && value.NumberOfItems(); k++)
 		{
 			const Index element = nodeElements[k] / maxNodes;
+			if (ElementMaterialIndex(element) != nodeMaterial) { continue; }
 			PointFieldAt(nNodes, ElementHistory(*this, element, configuration), nHistory, numberOfPoints, NodeLocalPosition(nNodes, nodeElements[k] % maxNodes), field);
-			for (Index i = 0; i < nHistory; i++) { value[i] += field[i] / (Real)(end - start); }
+			for (Index i = 0; i < nHistory; i++) { value[i] += field[i]; }
+			count++;
 		}
+		if (count) { value *= 1. / (Real)count; }
 		return;
 	}
 	if (variableType == OutputVariableType::StrainLocal || variableType == OutputVariableType::StressLocal ||
 		variableType == OutputVariableType::Strain || variableType == OutputVariableType::Stress ||
 		variableType == OutputVariableType::StrainPlasticLocal)
 	{
-		//the value of each element at the node, averaged over the elements of the node
+		//the value of each element at the node, averaged over the elements of the node of its material, as the stresses
+		//jump between materials (#4028)
 		PreCompute();
 		const Index nNodes = NodesPerElement();
-		const CMaterial& material = GetMaterial();
+		const Index nodeMaterial = NodeMaterialIndex(meshNodeNumber);
+		const CMaterial& material = Material(nodeMaterial);
 		Vector6D sum(0.);
 		ElementVector X, u;
+		Index count = 0;
 		const Index start = nodeElementsStart[meshNodeNumber], end = nodeElementsStart[meshNodeNumber + 1];
 		for (Index k = start; k < end; k++)
 		{
 			const Index element = nodeElements[k] / maxNodes;
 			const Index localNode = nodeElements[k] % maxNodes;
+			if (ElementMaterialIndex(element) != nodeMaterial) { continue; }
+			count++;
 			GetElementCoordinates(element, X, u, nullptr, configuration);
 			Real temperatureValues[maxNodes];
 			const Real* history = ElementHistory(*this, element, configuration);
-			const MaterialSolid::UserLawContext userContext = UserLawContext(X.GetDataPointer(), history);
+			const MaterialSolid::UserLawContext userContext = UserLawContext(element, X.GetDataPointer(), history);
 			sum += StrainOrStressAt(variableType, material, nNodes, numberOfPoints, parameters.linearKinematics, X, u,
 				NodeLocalPosition(nNodes, localNode), ElementTemperatures(element, temperatureValues, configuration),
 				(MaterialIsGroupActive(material, MaterialGroup::Plasticity) || material.solidLaw == MaterialSolidLaw::User) ? history : nullptr,
 				ElementInitialStress(*this, element, numberOfPoints), &userContext); //the fields of the points at the node (#3596, #3597, #3598)
 		}
-		if (end > start) { sum *= 1. / (Real)(end - start); }
+		if (count) { sum *= 1. / (Real)count; }
 		value.CopyFrom(sum);
 		return;
 	}

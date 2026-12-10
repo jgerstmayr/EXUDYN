@@ -97,7 +97,7 @@ Check(mbs.GetMaterialParameter(mSteel, MaterialSolidBasic.parameterIDs.damping.g
 mbs.SetMaterialParameter(mSteel, 'damping', {'alpha': 0.5}) #a group is set from the dict of its parameters, as before
 Check(mSteel.damping.alpha == 0.5 and mSteel.damping.beta == 2e-4, 'a group set by SetMaterialParameter')
 
-#the materialNumber of an object is a handle; a handle works with the helpers of exudyn.materials
+#the materialNumber of an object is a handle, as each of its materialNumbers; a handle works with the helpers of exudyn.materials
 section = BeamSectionFromMaterial(mSteel, RectangularSection(0.1, 0.2))
 Check(abs(section.stiffnessMatrix[0][0] - 2e11*0.02) < 1e-3, 'BeamSectionFromMaterial with a handle')
 
@@ -131,8 +131,8 @@ fem = FEMmodel()
 fem.CreateBlockMesh(size=(1, 0.2, 0.2), divisions=(4, 1, 1))
 mBlock = mbs.AddMaterial(MaterialSolidBasic(density=1000, youngsModulus=1e7, poissonsRatio=0.3))
 [oMesh, nodes] = CreateSolidFEM(mbs, fem, mBlock)
-Check(oMesh.materialNumber.typeName == 'MaterialSolidBasic' and oMesh.materialNumber.youngsModulus == 1e7,
-      'the materialNumber of the object as a handle')
+Check(oMesh.materialNumbers[0].typeName == 'MaterialSolidBasic' and oMesh.materialNumbers[0].youngsModulus == 1e7,
+      'the materialNumbers of the object as handles')
 mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
 for (k, p) in enumerate(fem.GetNodePositionsAsArray()):
     if p[0] == 0:
@@ -148,7 +148,7 @@ settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
 settings.solution.file.write = False
 mbs.SolveStatic(settings)
 deflection1 = mbs.GetNodeOutput(nTip, exu.OutputVariableType.Displacement)[2]
-oMesh.materialNumber.youngsModulus = 2e7 #the change counter: the object recomputes at its next evaluation
+oMesh.materialNumbers[0].youngsModulus = 2e7 #the change counter: the object recomputes at its next evaluation
 mbs.SolveStatic(settings)
 deflection2 = mbs.GetNodeOutput(nTip, exu.OutputVariableType.Displacement)[2]
 exu.Print('materialHandlesTest: deflections', deflection1, deflection2)

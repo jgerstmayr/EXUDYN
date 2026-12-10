@@ -170,11 +170,11 @@ for meshOrder in [1, 2]:
     first = Matrices(mbs)
     positions = fem.GetNodePositionsAsArray()
     mbs.SetObjectParameter(oMesh, 'temperature', [Temperature(p) + 30 for p in positions])
-    mbs.SetMaterialParameter(mbs.GetObjectParameter(oMesh, 'materialNumber'), 'youngsModulus', 2*E)
+    mbs.SetMaterialParameter(mbs.GetObjectParameter(oMesh, 'materialNumbers')[0], 'youngsModulus', 2*E)
     changed = Matrices(mbs)
     (SC, mbs, oMesh, nodes, fem, tip) = System(meshOrder, 'mesh', initial=True)
     mbs.SetObjectParameter(oMesh, 'temperature', [Temperature(p) + 30 for p in positions])
-    mbs.SetMaterialParameter(mbs.GetObjectParameter(oMesh, 'materialNumber'), 'youngsModulus', 2*E)
+    mbs.SetMaterialParameter(mbs.GetObjectParameter(oMesh, 'materialNumbers')[0], 'youngsModulus', 2*E)
     mbs.Assemble()
     differences = Differences(changed, Matrices(mbs))
     exu.Print(name + ': changed temperature and material against a new system, relative differences', differences,

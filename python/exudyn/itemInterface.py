@@ -6354,7 +6354,9 @@ class ObjectSolidFEM:
 
         elementNodes: one element per row, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10 columns, TET10); type: array_like
 
-        materialNumber: the material item, with a solid law; its density, solid law, damping and thermal expansion are used, with temperatureNodeNumber also its thermal conduction and capacity; type: MaterialIndex
+        materialNumbers: the material items, at least one, each with a solid law; of the material of an element its density, solid law, damping and thermal expansion are used, with temperatureNodeNumber also its thermal conduction and capacity; type: ArrayMaterialIndex
+
+        elementMaterials: per element, in the order of the rows of elementNodes, the index of its material in materialNumbers; empty: all elements have materialNumbers[0]; type: array_like
 
         numberOfIntegrationPoints: the points of the integration of the forces per element: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5
 
@@ -6391,16 +6393,17 @@ class ObjectSolidFEM:
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, nodeNumbers, elementNodes, materialNumber, numberOfIntegrationPoints, lumpedMass,
-         linearKinematics, meanDilatation, numericalJacobian, temperature, initialStress, elementsPerTask,
-         temperatureNodeNumber, heatSource, convectionFaces, convectionCoefficients, ambientTemperatures,
-         dataNodeNumbers, Vshow, Vcolor, VtriangleMesh, VfaceColors, VshowNodes,) = range(41984, 42007)
+        (name, nodeNumbers, elementNodes, materialNumbers, elementMaterials, numberOfIntegrationPoints,
+         lumpedMass, linearKinematics, meanDilatation, numericalJacobian, temperature, initialStress,
+         elementsPerTask, temperatureNodeNumber, heatSource, convectionFaces, convectionCoefficients,
+         ambientTemperatures, dataNodeNumbers, Vshow, Vcolor, VtriangleMesh, VfaceColors, VshowNodes,) = range(41984, 42008)
 
-    def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumber = exudyn.InvalidIndex(), numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], initialStress = [], elementsPerTask = 64, temperatureNodeNumber = exudyn.InvalidIndex(), heatSource = [], convectionFaces = [], convectionCoefficients = [], ambientTemperatures = [], dataNodeNumbers = [], visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], elementNodes = [], materialNumbers = [], elementMaterials = [], numberOfIntegrationPoints = 0, lumpedMass = False, linearKinematics = False, meanDilatation = False, numericalJacobian = False, temperature = [], initialStress = [], elementsPerTask = 64, temperatureNodeNumber = exudyn.InvalidIndex(), heatSource = [], convectionFaces = [], convectionCoefficients = [], ambientTemperatures = [], dataNodeNumbers = [], visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.elementNodes = np.array(elementNodes)
-        self.materialNumber = materialNumber
+        self.materialNumbers = copy.copy(materialNumbers)
+        self.elementMaterials = copy.copy(elementMaterials)
         self.numberOfIntegrationPoints = numberOfIntegrationPoints
         self.lumpedMass = lumpedMass
         self.linearKinematics = linearKinematics
@@ -6422,7 +6425,8 @@ class ObjectSolidFEM:
         yield 'name', self.name
         yield 'nodeNumbers', self.nodeNumbers
         yield 'elementNodes', self.elementNodes
-        yield 'materialNumber', self.materialNumber
+        yield 'materialNumbers', self.materialNumbers
+        yield 'elementMaterials', self.elementMaterials
         yield 'numberOfIntegrationPoints', self.numberOfIntegrationPoints
         yield 'lumpedMass', self.lumpedMass
         yield 'linearKinematics', self.linearKinematics

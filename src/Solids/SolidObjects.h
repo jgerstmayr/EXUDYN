@@ -2,8 +2,9 @@
 * @brief        the parts of ObjectSolidFEM and ObjectSolidTetrahedron that do not depend on the object: the material
 *               item, the context of a user law, its user functions, the step size of the history laws
 * @details      Details:
-*               - templates on the object, which has GetCSystemData(), GetObjectNumber() and the parameter
-*                 materialNumber; included by the two .cpp files only, after CSystemData.h
+*               - templates on the object, which has GetCSystemData(), GetObjectNumber() and, for the material
+*                 functions, the parameter materialNumber (ObjectSolidTetrahedron; ObjectSolidFEM has a material per
+*                 element and uses UserLawContext and StepSize); included by the two .cpp files only, after CSystemData.h
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-24

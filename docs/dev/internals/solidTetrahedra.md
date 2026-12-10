@@ -65,8 +65,13 @@ $\Km_e$, $\Dm_e$ and the forces $\fv_{0,e}$ at $\uv = \dot\uv = 0$ of each eleme
 
 ## 3. Materials and history
 
-The object takes one material item (`materialNumber`) with a solid law, refused at `Assemble` otherwise; a mesh of
-several materials is several objects on shared nodes (`elementSet` of `CreateSolidFEM`). The material items
+The object takes one or more material items (`materialNumbers`) with a solid law, refused at `Assemble` otherwise, and
+the index of the material of each element (`elementMaterials`, empty for the first); `CreateSolidFEM` gives a mesh with
+materials per element set one object. Every loop over the elements takes the material of the element: the constant
+stiffness needs all materials linear, a data node of the history has the size of its element's material (zero
+coordinates without history), the capacities of the heat equation are summed per node in `PreCompute`. The nodal outputs
+average over the elements of the node's material, the first of its elements in `materialNumbers` (`NodeMaterialIndex`),
+the same in `SolidMeshNodalOutputs`. The material items
 themselves - the category, the active groups, the change counter - are in [materials.md](materials.md).
 
 - **Thermal expansion**: nodal `temperature`, interpolated at the points; $\Fm = \vartheta\Fm_e$ with
@@ -199,6 +204,7 @@ evaluation of a field in the parallel tasks of the mesh.
 | `solidFEMTest.py` | mesh equal to single elements (residual, Jacobian, mass, dynamic run: 0.0); the tangent at the reference configuration equal to the Abaqus stiffness of blockC3D4/C3D10 to 1e-15, the mass to 5e-16 and 3e-15; eigenfrequencies to 1e-12; 4 threads equal to 1; the cantilever of TET10 within 0.55 percent of ObjectBeamGeometricallyExact |
 | `solidThermalExpansionTest.py` | free expansion to 3e-16, the clamped stress in closed form, a bar bent by a linear temperature |
 | `solidHeatEquationTest.py` | the heat equation: a cosine mode of an insulated bar against the analytic decay (amplitude 1.5e-3 TET4, 2.5e-3 TET10), a uniform heat source to 6e-13, the steady state with convection against the linear profile to 3e-12, the expansion by the computed temperature to round-off, the Jacobians ODE2-ODE1 and ODE1-ODE1 against system-wide differences (6e-8), 4 threads equal to 1, the refusals |
+| `solidFEMMaterialsTest.py` | two materials as one object against one object per material on the same nodes (motion and plastic history of one material to 3e-16, nodal stresses per material to round-off), the nodal stresses against `SolidMeshNodalOutputs` (8e-12), steady conduction through two conductivities against the piecewise linear profile (5e-12), `CreateSolidTetrahedraFromFEM`, `DeleteMaterial`, the refusals |
 | `solidMeanDilatationTest.py` | the Jacobian, the forces as the derivative of the energy, a nearly incompressible cantilever against beam theory |
 | `solidPlasticityJ2Test.py`, `solidFEMPlasticityTest.py` | uniaxial loading and unloading against the analytic curve, the Jacobian at a plastic state, rejected steps leave no history, the release in one Newton step |
 | `solidViscoelasticMaxwellTest.py` | relaxation against the backward Euler solution of the branches, the Jacobian with a history |

@@ -262,6 +262,7 @@ The test models of [solids](https://github.com/jgerstmayr/EXUDYN/tree/master/pyt
 | {doc}`solidElementReducedIntegrationTest.py <solidElementReducedIntegrationTest>` | The integration rules of ObjectSolidElement: the default rule of each type (HEX20 the reduced rule 2 x 2 x 2 as C3D20R, ... |
 | {doc}`solidElementWedgeTest.py <solidElementWedgeTest>` | ObjectSolidElement with the wedges WEDGE6 and WEDGE15 (Abaqus C3D6, C3D15): the shape functions at the nodes, the patch ... |
 | {doc}`solidFEMLinearStiffnessTest.py <solidFEMLinearStiffnessTest>` | ObjectSolidFEM with linearKinematics and a material without history: the stiffness and damping matrices of the elements ... |
+| {doc}`solidFEMMaterialsTest.py <solidFEMMaterialsTest>` | ObjectSolidFEM of several materials (materialNumbers, elementMaterials): a bar of TET10 elements of two materials, ... |
 | {doc}`solidFEMPlasticityTest.py <solidFEMPlasticityTest>` | J2 plasticity of ObjectSolidFEM (#3550): MaterialSolidBasic with LawPlasticityJ2, the history of each element in its ... |
 | {doc}`solidFEMPressureTest.py <solidFEMPressureTest>` | The surface pressure on ObjectSolidFEM by LoadSurfacePressure on a MarkerSuperElementSurface, the faces from ... |
 | {doc}`solidFEMTest.py <solidFEMTest>` | ObjectSolidFEM (#3531), the mesh of solid tetrahedra, on the Abaqus block meshes C3D4 and C3D10 (4 x 1 x 1, steel): the ... |

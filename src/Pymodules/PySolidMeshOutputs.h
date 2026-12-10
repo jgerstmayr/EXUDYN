@@ -148,7 +148,8 @@ namespace PyCUtilities {
 	//! the strains or stresses (StrainLocal, StressLocal; Voigt xx, yy, zz, yz, xz, xy) at the n nodes of a mesh of
 	//! elements of one type (rows of 4, 5, 6, 8, 10, 15 or 20 node numbers in the order of Abaqus) for the m
 	//! displacement fields, columns of 3n rows; linear kinematics, the default rule of the type, at each node averaged
-	//! over the elements of the node; returns n x 6m, the six values of field j in the columns 6j ... 6j+5
+	//! over the elements of the node of the first of their materials in elementMaterials, as the stresses jump between
+	//! materials; returns n x 6m, the six values of field j in the columns 6j ... 6j+5
 	inline py::array_t<Real> SolidMeshNodalOutputs(const py::object& positions, const py::object& elements,
 		const py::object& displacementFields, const py::object& material, OutputVariableType outputVariableType,
 		const py::object& elementMaterials, Index numberOfThreads)
@@ -226,9 +227,13 @@ namespace PyCUtilities {
 			for (Index node = 0; node < nMeshNodes; node++)
 			{
 				Vector6D sum(0.);
+				Index nodeMaterial = (Index)cMaterials.size(), used = 0; //the elements of the first material of the node, as in ObjectSolidFEM (#4028)
+				for (Index k = count[node]; k < count[node + 1]; k++) { nodeMaterial = EXUstd::Minimum(nodeMaterial, materialOfElement[nodeElements[k] / maxNodes]); }
 				for (Index k = count[node]; k < count[node + 1]; k++)
 				{
 					const Index e = nodeElements[k] / maxNodes;
+					if (materialOfElement[e] != nodeMaterial) { continue; }
+					used++;
 					for (Index i = 0; i < nNodes; i++)
 					{
 						const Index meshNode = (Index)E.data()[e * nNodes + i];
@@ -241,7 +246,7 @@ namespace PyCUtilities {
 					sum += StrainOrStressAt(outputVariableType, *cMaterials[materialOfElement[e]], nNodes, nPoints, true, Xe, ue,
 						NodeLocalPosition(nNodes, nodeElements[k] % maxNodes), nullptr, nullptr, nullptr);
 				}
-				if (count[node + 1] > count[node]) { sum *= 1. / (Real)(count[node + 1] - count[node]); }
+				if (used) { sum *= 1. / (Real)used; }
 				for (Index I = 0; I < 6; I++) { out[node * 6 * nFields + 6 * j + I] = sum[I]; }
 			}
 		};

@@ -134,7 +134,7 @@ _arrayLike = ['Matrix', 'SymmetricMatrix', 'NumpyVector', 'NumpyMatrix', 'NumpyM
 def _Scalar(typeName, table):
     """spelling of a scalar or string, through its base type; None if typeName is none"""
     name = baseType.get(typeName, typeName)
-    if typeName in itemIndexKinds or typeName in ['ArrayNodeIndex', 'ArrayObjectIndex', 'ArrayMarkerIndex', 'ArraySensorIndex']:
+    if typeName in itemIndexKinds or typeName in ['ArrayNodeIndex', 'ArrayObjectIndex', 'ArrayMarkerIndex', 'ArraySensorIndex', 'ArrayMaterialIndex']:
         return None  #item indices have their own rules
     return table.get(name, None)
 

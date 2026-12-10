@@ -199,15 +199,20 @@ def _SurfaceTriangles(elementType, elements, surface):
     quads = np.vstack(quads)
     return (np.vstack(triangles), np.stack([quads[:, [0, 1, 2]], quads[:, [0, 2, 3]]], axis=1).reshape(-1, 3))
 
-def _SolidElementsSurface(elementType, elements, positions):
+def _SolidElementsSurface(elementType, elements, positions, returnRows=False):
     """the faces of the solid elements of one type that belong to one element only, outward, as the triangleMesh of
     ObjectSolidFEM takes them: of tetrahedra 3 columns for Tet4, 6 columns for Tet10 - the corners, then the mid nodes of
-    the edges 0-1, 1-2 and 2-0 -; of the other types the triangles of the corners; one row per face"""
+    the edges 0-1, 1-2 and 2-0 -; of the other types the triangles of the corners; one row per face; with returnRows
+    also the row in elements of the element of each face"""
     elements = np.asarray(elements, dtype=int).reshape(-1, _solidElementNodes[elementType])
     surface = _SolidMeshSurface([(elementType, elements)], positions)[0]
     if elementType == 'Tet10':
-        return surface[6][2]
-    return np.vstack(_SurfaceTriangles(elementType, elements, surface))
+        (rows, triangles) = (surface[6][0], surface[6][2])
+    else:
+        triangles = np.vstack(_SurfaceTriangles(elementType, elements, surface))
+        rows = np.concatenate([np.zeros(0, dtype=int)] + [faceRows for (size, (faceRows, faces, nodes)) in surface.items() if size in (3, 6)]
+                              + [np.repeat(faceRows, 2) for (size, (faceRows, faces, nodes)) in surface.items() if size not in (3, 6)])
+    return (triangles, rows) if returnRows else triangles
 
 def _SurfacePatches(numbers, faces, nodes, positions, featureAngle):
     """the connected patches of surface faces: numbers, faces the [element, face] of each face, nodes its corners (-1

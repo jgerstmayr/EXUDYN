@@ -7862,8 +7862,7 @@ definitions.append(ItemDefinition(
     typedef SolidTetrahedron::ElementMatrix ElementMatrix;
     static constexpr Index maxNodes = SolidTetrahedron::maxNodes; //!< TET10
     mutable bool precomputed = false; //!< the reference data of the elements is computed
-    mutable Index precomputedMaterial = -1; //!< the material and its change counter of the reference data (#3522)
-    mutable Index precomputedCounter = -1;
+    mutable std::vector<Index> precomputedCounters; //!< the change counters of the materials of the reference data (#3522)
     mutable Index numberOfPoints = 0; //!< the integration points of the forces per element
     mutable std::vector<Real> gradients; //!< per element, integration point and node the reference gradient of the shape function
     mutable std::vector<Real> weights; //!< per element and integration point its weight times det J0
@@ -7876,18 +7875,25 @@ definitions.append(ItemDefinition(
     mutable std::vector<Real> elementStiffness; //!< with constantStiffness per element its stiffness matrix K, 3 n x 3 n of its n nodes, row by row
     mutable std::vector<Real> elementDamping; //!< with constantStiffness and a damping per element its damping matrix D, as K; empty otherwise
     mutable std::vector<Real> elementForces0; //!< with constantStiffness per element its forces f0 at u = 0 and v = 0, of the initial stress and the thermal strain
-    mutable std::vector<Real> nodalVolumes; //!< per mesh node its lumped reference volume, the share of the heat capacity and of the heat source (#3916)
+    mutable std::vector<Real> nodalVolumes; //!< per mesh node its lumped reference volume, the share of the heat source (#3916)
+    mutable std::vector<Real> nodalCapacities; //!< per mesh node its lumped heat capacity, of the material of each element (#3916, #4028)
 """,
     addPublicC=r"""    //! the number of elements, the rows of elementNodes
     Index NumberOfElements() const { return parameters.elementNodes.NumberOfRows(); }
     //! the nodes per element, 4 (TET4) or 10 (TET10)
     Index NodesPerElement() const { return parameters.elementNodes.NumberOfColumns(); }
-    //! the material of the object
-    const CMaterial& GetMaterial() const;
-    //! with linearKinematics and a material linear in the linearized strain, the stiffness and damping matrices and the forces f0 of the elements (#3857)
+    //! the material item materialNumbers[i]
+    const CMaterial& Material(Index i) const;
+    //! the index in materialNumbers of the material of an element (#4028)
+    Index ElementMaterialIndex(Index element) const { return parameters.elementMaterials.NumberOfItems() ? parameters.elementMaterials[element] : 0; }
+    //! the material of an element
+    const CMaterial& GetMaterial(Index element) const { return Material(ElementMaterialIndex(element)); }
+    //! the index in materialNumbers of the material of the nodal outputs of mesh node k, the first of the materials of its elements; after PreCompute
+    Index NodeMaterialIndex(Index k) const;
+    //! with linearKinematics and materials linear in the linearized strain, the stiffness and damping matrices and the forces f0 of the elements (#3857)
     void PreComputeConstantStiffness() const;
     //! what the stressUserFunction of a MaterialSolidUser gets, with the reference positions of the nodes of an element (#3688)
-    MaterialSolid::UserLawContext UserLawContext(const Real* referencePositions, const Real* history = nullptr) const;
+    MaterialSolid::UserLawContext UserLawContext(Index element, const Real* referencePositions, const Real* history = nullptr) const;
     //! the stressUserFunction of a MaterialSolidUser, for the parallel computation (#3688)
     virtual void GetUserFunctions(ResizableArray<const UserFunctionBase*>& list) const override;
     //! true with a MaterialSolidUser: the stresses call its user function, so the object is drawn in the main thread (#3688)
@@ -7937,7 +7943,12 @@ definitions.append(ItemDefinition(
     The mesh nodes are the `NodePoint` nodes of `nodeNumbers`; mesh node $k$ is node `nodeNumbers[k]`. Each row of
     `elementNodes` is an element, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10
     columns, TET10). `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds the nodes, the data nodes and the object from a mesh of the
-    `FEMmodel`. Several meshes - several materials or element sets - are several objects on shared nodes.
+    `FEMmodel`, one object for the tetrahedra of each type.
+
+    The material of element $e$ is `materialNumbers[elementMaterials[e]]`, or `materialNumbers[0]` for all elements
+    if `elementMaterials` is empty, so that a mesh of several materials is one object, whose markers, loads and
+    outputs span all of them; `CreateSolidFEM` gives the elements of each element set of a material of the `FEMmodel`
+    (`SetMaterial`) their index.
 
     The mass matrix is constant and given as sparse triplets, so that the object is meant for the sparse solvers;
     `computeMassMatrixInversePerBody` of the explicit solvers needs `lumpedMass = True` and inverts the nodal masses
@@ -7957,7 +7968,8 @@ definitions.append(ItemDefinition(
 
     - `temperature`: one prescribed temperature per mesh node, or empty; not with `temperatureNodeNumber`.
     - `dataNodeNumbers`: for a material with a history, one `NodeGenericData` per element in the order of the rows of
-      `elementNodes`, each with `mbs.GetMaterialHistorySize(materialNumber)` values per integration point (section
+      `elementNodes`, if a material has a history, each with `mbs.GetMaterialHistorySize(material)` values of the
+      material of its element per integration point, none for a material without (section
       [](#sec-theory-solids-history)). The data nodes are nodes of the object after the mesh nodes; the mesh node
       numbers of the markers, the outputs and `elementNodes` count only the mesh nodes.
     - `initialStress`: a matrix of one row per integration point of the elements - the points of element 0, then those
@@ -7992,9 +8004,11 @@ definitions.append(ItemDefinition(
     As a body, the mesh has the position and velocity of its center of mass, plus `localPosition` in global axes; its
     energies are those of all elements. At the mesh nodes (`GetObjectOutputSuperElement`, `SensorSuperElement`, the
     contour colors) the output variables of the node, and `StrainLocal`, `StrainPlasticLocal`, `StressLocal`, `Strain`,
-    `Stress` and `HistoryLocal` averaged over the elements of the node; with the contour component -1 the von Mises
-    stress or the equivalent strain. `Temperature` is the temperature of the mesh node: of the temperature node, else
-    the prescribed one, without both the reference temperature of the material.
+    `Stress` and `HistoryLocal` averaged over the elements of the node of one material, as the stresses jump between
+    materials: at a node of several materials over those of the material first in `materialNumbers`; with the contour
+    component -1 the von Mises stress or the equivalent strain. `Temperature` is the temperature of the mesh node: of
+    the temperature node, else the prescribed one, without both the reference temperature of the material of that
+    element.
     """,
     mainParentClass=MainParentClassMainObjectBody,
     miniExample=r"""    #a cube of six TET4 of a soft material, the face z = 0 clamped, under gravity
@@ -8002,7 +8016,7 @@ definitions.append(ItemDefinition(
     corners = [[i % 2, (i//2) % 2, i//4] for i in range(8)]
     nodes = [mbs.AddNode(NodePoint(referenceCoordinates=p)) for p in corners]
     elements = [[0,1,3,7], [0,3,2,7], [0,2,6,7], [0,6,4,7], [0,4,5,7], [0,5,1,7]]
-    oMesh = mbs.AddObject(ObjectSolidFEM(nodeNumbers=nodes, elementNodes=elements, materialNumber=material))
+    oMesh = mbs.AddObject(ObjectSolidFEM(nodeNumbers=nodes, elementNodes=elements, materialNumbers=[material]))
     for k in range(4): #the corners at z = 0 on spherical joints
         mNode = mbs.AddMarker(MarkerNodePosition(nodeNumber=nodes[k]))
         mGround = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oGround, localPosition=corners[k]))
@@ -8039,10 +8053,14 @@ definitions.append(ItemDefinition(
             pythonName='elementNodes',
             defaultValue='MatrixI()',
             description=r'one element per row, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10 columns, TET10)'),
-        ItemParameter(type=TIndex(itemKind=ItemMaterial), destination=DestComp+DestParam,
-            pythonName='materialNumber',
-            defaultValue=DVInvalidIndex,
-            description=r'the material item, with a solid law; its density, solid law, damping and thermal expansion are used, with temperatureNodeNumber also its thermal conduction and capacity'),
+        ItemParameter(type=TArrayIndex(ItemMaterial), destination=DestComp+DestParam,
+            pythonName='materialNumbers',
+            defaultValue='ArrayIndex()',
+            description=r'the material items, at least one, each with a solid law; of the material of an element its density, solid law, damping and thermal expansion are used, with temperatureNodeNumber also its thermal conduction and capacity'),
+        ItemParameter(type=TArrayIndex(), destination=DestComp+DestParam,
+            pythonName='elementMaterials',
+            defaultValue='ArrayIndex()',
+            description=r'per element, in the order of the rows of elementNodes, the index of its material in materialNumbers; empty: all elements have materialNumbers[0]'),
         ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
             pythonName='numberOfIntegrationPoints',
             defaultValue=0,
