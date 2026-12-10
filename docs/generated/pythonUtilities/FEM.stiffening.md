@@ -20,7 +20,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getinertialoadvectors)=
 ### Class function: GetInertiaLoadVectors
 
-[`GetInertiaLoadVectors(self, loadCases = ('omegaSquared',))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/stiffening.py#L32)
+[`GetInertiaLoadVectors(self, loadCases = ('omegaSquared',))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/stiffening.py#L45)
 
 - **class function description**: the nodal loads of the inertia of a moving frame per unit load parameter, the mass matrix times the field of the body force per unit density, about the origin of the mesh: for the angular velocity omega of the frame the centrifugal force -rho omega x (omega x x), linear in the six products omega_i omega_j; for its angular acceleration alpha the force -rho alpha x x; for its acceleration a the force -rho a; the loads of ComputeInertiaReliefModes and ComputeGeometricStiffeningMatrices
 - **input**:
@@ -40,7 +40,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computegeometricstiffeningmatrices)=
 ### Class function: ComputeGeometricStiffeningMatrices
 
-[`ComputeGeometricStiffeningMatrices(self, material = None, loadCases = ('omegaSquared',), support = None, numberOfIntegrationPoints = 0, enforceFullIntegration = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/stiffening.py#L125)
+[`ComputeGeometricStiffeningMatrices(self, material = None, loadCases = ('omegaSquared',), support = None, numberOfIntegrationPoints = 0, enforceFullIntegration = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/stiffening.py#L138)
 
 - **class function description**: the geometric stiffening matrices of the reduced body, the stiffness of the prestress of each unit load parameter p_k of GetInertiaLoadVectors projected on modeBasis, Kbar_k = Psi^T (dK_T/du . u_k) Psi, so that the stiffness of the body is K_r + sum_k p_k Kbar_k, e.g. with p the products omega_i omega_j of the angular velocity of the frame of a rotor or a blade; u_k is the linear static response to the unit load k with the support; the derivative of the tangent of the mesh along u_k comes from a temporary system of the solid elements with nonlinear kinematics (CreateSolidFEM, all element types), exact for St. Venant-Kirchhoff (MaterialSolidBasic); the basis should contain the static shapes u_k, added before by ComputeInertiaReliefModes(GetInertiaLoadVectors(...)), or by ComputeStaticResponseModes with the support clamped, else the deformation itself is missing: the part of each u_k outside the span of the basis is reported ('outsideBasis'), with a warning if the basis lacks the centrifugal deformation of all three axes; the basis is not changed
 - **input**:

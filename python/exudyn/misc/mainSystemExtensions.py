@@ -4010,7 +4010,8 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
                                            showMarkers=True,
                                            verbose=False,
                                            dampingRatios=None,
-                                           dampingModes='freeFree') -> dict:
+                                           dampingModes='freeFree',
+                                           geometricStiffening=False) -> dict:
     """Create an FFRF reduced order object; the function adds SuperElementRigid markers if boundaries are defined in the given femInterface and thus enables straightforward integration of flexible bodies into a multibody system
 
     Args:
@@ -4031,6 +4032,7 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
         verbose: if True, additional information will be printed in the console upon calling the function
         dampingRatios: modal damping of the modal coordinates, which gives each mode of dampingModes the given damping ratio: one damping ratio for all modes, or a list with one per mode in the order of their eigenfrequencies (None for a mode that keeps the Rayleigh damping); None: the Rayleigh damping only
         dampingModes: the modes of dampingRatios: 'freeFree', the flexible modes of the free body, its floating frame with the modal coordinates, e.g. for damping ratios measured on the free body by femInterface.ComputeFreeFreeDampingRatios: a mode with None gets the Rayleigh ratio alpha/(2 omega) + beta omega/2; 'reduced', the eigenmodes of the reduced matrices, for Hurty-Craig-Bampton modes those of the body held at its first interface; both are the same for free-free eigenmodes as the basis
+        geometricStiffening: True: the stress stiffening of the centrifugal prestress for a rotating body, by the matrices of femInterface.ComputeGeometricStiffeningMatrices (computed before, for the mode basis), as geometricStiffnessMatrices of the object, whose stiffness then grows with the products omega_i omega_j of the angular velocity of its frame
 
     Returns:
         :dict: dictionary mapping each created SuperElementRigid marker name to its marker number, plus an additional entry under 'FFRFReducedOrderObjectDict' containing information about the created FFRF reduced order object
@@ -4115,6 +4117,8 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
         # verbose
         if not IsValidBool(verbose):
             RaiseTypeError(where=where, argumentName='verbose', received=verbose, expectedType=ExpectedType.Bool)
+        if not IsValidBool(geometricStiffening):
+            RaiseTypeError(where=where, argumentName='geometricStiffening', received=geometricStiffening, expectedType=ExpectedType.Bool)
         # check whether eigenmodes have been computed
         if femInterface.modeBasis == {}: # this would not be empty if free-free or HCB modes were computed
             raise ValueError(errStr + 'The given femInterface does not hold modes which are needed for component mode synthesis. Use e.g. "femInterface.ComputeHurtyCraigBamptonModes()" before creating an FFRF object.')
@@ -4162,7 +4166,8 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
                                         massProportionalDamping=massProportionalDamping,
                                         stiffnessProportionalDamping=stiffnessProportionalDamping,
                                         gravity=gravity,
-                                        color=color, dampingRatios=dampingRatios, dampingModes=dampingModes)
+                                        color=color, dampingRatios=dampingRatios, dampingModes=dampingModes,
+                                        geometricStiffening=geometricStiffening)
     returnDict = {} # initialize dictionary that is returned
     returnDict['FFRFReducedOrderObjectDict'] = objFFRF # and already add information about the FFRF object
     if nMarkers != 0:

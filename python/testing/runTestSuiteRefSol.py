@@ -259,7 +259,7 @@ def TestExamplesReferenceSolution():
         'solidElementOutputsTest.py':29.457943501726792, #new 2026-12-09: ObjectSolidElement, every output for each type and rule against the homogeneous deformation, the initial stress as a field, SolidMeshNodalOutputs per type against the elements, history and StrainPlasticLocal refused (#3975)
         'femSolidElementTypesTest.py':0.005060184827540782, #new 2026-12-09: a FEMmodel of HEX8, WEDGE6 and PYRAMID5 merged, the elements and faces per type, the matrices, the patch test across the types, the postprocessing modes, CreateSolidFEM with ObjectSolidElement and ObjectSolidFEM, the surface sets of HEX20; failed checks plus the static tip deflection (#3984)
         'femGeometricStiffeningTest.py':2.2358814983606687, #new 2026-12-10: the unit inertia loads, the geometric stiffening matrices of a clamped HEX20 blade (Southwell against Euler-Bernoulli and the full mesh) and of a free rotor with the inertia-relief mode of its stretch (the umbrella mode) (#4029)
-        'ffrfGeometricStiffeningTest.py':3.2008301563978367, #new 2026-12-10: the stiffening of a reduced body through a forceUserFunction: the spin-up beam against ObjectBeamGeometricallyExact2D, the rotating beam against Hodges and Rutkowski, the rotor on bearings (#4032)
+        'ffrfGeometricStiffeningTest.py':3.2008301563978367, #new 2026-12-10: the stiffening of a reduced body through a forceUserFunction: the spin-up beam against ObjectBeamGeometricallyExact2D, the rotating beam against Hodges and Rutkowski, the rotor on bearings (#4032); 2026-12-10: by geometricStiffnessMatrices of the object, the forceUserFunction to 1e-12, the basis independence and the Jacobian, result unchanged (#4034)
         'femMeshDrawingTest.py':1171, #new 2026-12-10: the faces of HEX8 and HEX20 meshes drawn as a reduced body and as solid elements, the quadrilaterals as two triangles with the diagonal hidden, HEX20 curved, TET10 as before, a triangleMesh of HEX20 and TET10 rows padded with -1, the rows refused (#4014)
         'femCheckMeshTest.py':4.8080604124904465, #new 2026-12-09: FEMmodel.CheckMesh on meshes broken on purpose, inverted and degenerate elements of all seven types, unused and duplicate nodes, connected components and ties; failed checks plus the smallest scaled Jacobians of the block meshes (#3996)
         'femScaleGeometryTest.py':0.9386566747459575, #new 2026-12-09: FEMmodel.ScaleGeometry, a block in mm scaled to m against the block in m, the matrices of mm-t-s converted with keepMatrices, the refusals; failed checks plus the first eigenfrequency in kHz (#3997)
@@ -624,6 +624,7 @@ def SlowTests():
     starts them first, longest first, so that none of them is left running alone at the end (#3497)"""
 
     return {
+        'ffrfGeometricStiffeningTest.py': 3.6, #the spin-up beam three times, the rotor with two bases (2026-12-10)
         'interfaceSpringDamperFFRFTest.py': 3.5,
         'explicitSolversPostNewton2Test.py': 3.2,
         'interfaceJointFFRFTest.py': 2.6,

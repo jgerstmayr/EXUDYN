@@ -4235,7 +4235,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     cParentClass=ParentClassCObjectSuperElement,
     overallDescription=r"""This object is used to represent modally reduced flexible bodies using the ABRV:FFRF and the ABRV:CMS. It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the `FEMmodel` in [](#sec-fem-femmodel---init--). It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. The object computes the mass matrix and the quadratic velocity vector of the ABRV:FFRF in C++ (`computeFFRFterms = True`); it is created with its nodes and markers by `mbs.CreateFFRFReducedOrderObject`, [](#sec-mainsystemextensions-createffrfreducedorderobject), or by `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder). The user functions `UFmassFFRFreducedOrder` and `UFforceFFRFreducedOrder` of the FEM module compute the same terms in Python, about ten times slower, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions).""",
     classType=ClassTypeObject,
-    examples=['Examples/NGsolveCMStutorial.py', 'Examples/CMStutorial.py', 'TestModels/ffrf/objectFFRFreducedOrderTest.py', 'Examples/NGsolvePistonEngine.py', 'Examples/objectFFRFreducedOrderNetgen.py', 'TestModels/ffrf/objectFFRFreducedOrderAccelerations.py', 'Examples/objectFFRFreducedOrderShowModes.py', 'TestModels/ffrf/objectFFRFreducedOrderStressModesTest.py', 'TestModels/ffrf/superElementRigidJointTest.py'],
+    examples=['Examples/NGsolveCMStutorial.py', 'Examples/CMStutorial.py', 'TestModels/ffrf/objectFFRFreducedOrderTest.py', 'Examples/NGsolvePistonEngine.py', 'Examples/objectFFRFreducedOrderNetgen.py', 'TestModels/ffrf/objectFFRFreducedOrderAccelerations.py', 'Examples/objectFFRFreducedOrderShowModes.py', 'TestModels/ffrf/objectFFRFreducedOrderStressModesTest.py', 'TestModels/ffrf/superElementRigidJointTest.py', 'TestModels/ffrf/ffrfGeometricStiffeningTest.py'],
     detailedDescription=r"""    <!--+++++++++++++++++++++++++++++++++++++ -->
 
     (sec-objectffrfreducedorder-superelementoutput)=
@@ -4388,6 +4388,29 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     The mass terms $\Mm\indtt \ldots \Mm\indff$ and the quadratic velocity vector $\fv_v$ are computed by the object in C++;
     the user functions $\Mm_{user}$ and $\fv_{user}$ are added to them.
     <!-- -->
+
+    (sec-objectffrfreducedorder-geometricstiffening)=
+    #### Geometric stiffening
+
+    The quadratic velocity vector contains the centrifugal loads and the spin softening of a rotating body, but not the
+    stiffening by the stresses of the centrifugal loads: a rotating beam then softens with the speed and becomes unstable.
+    With `geometricStiffnessMatrices` the stiffness of the modal coordinates becomes
+
+    $$
+                        \Km\indff + \sum_{k=1}^{6} p_k \bar \Km_{\mathrm{G},k} \, , \qquad
+                        \pv = [\omega_1^2,\, \omega_2^2,\, \omega_3^2,\, \omega_1\omega_2,\, \omega_2\omega_3,\, \omega_1\omega_3]\tp \, ,
+                        $$
+
+    with $\LU{b}{\tomega} = [\omega_1,\, \omega_2,\, \omega_3]\tp$ the angular velocity of the reference frame in body
+    coordinates and $\bar \Km_{\mathrm{G},k} = \tPsi\tp \Km_\mathrm{G}(\tsigma_k) \tPsi$ the reduced geometric stiffness
+    matrix of the stress $\tsigma_k$ of the unit load case $k$, rows $k\,n_m$ to $(k+1)\,n_m-1$ of
+    `geometricStiffnessMatrices` (counting $k$ from 0). The stiffening is exact to first order in the prestress, which
+    follows the angular velocity at once; the prestress of the angular and translational accelerations of the frame is not
+    included.
+    `FEMmodel.ComputeGeometricStiffeningMatrices` computes the matrices, after the static shapes of the centrifugal loads
+    have been added to the mode basis, and `mbs.CreateFFRFReducedOrderObject(..., geometricStiffening=True)` passes them
+    to the object, see [](#sec-theory-cms-modaltools). The potential energy does not contain the stiffening.
+    <!-- -->
     Note that in case of Euler parameters for the parameterization of rotations for the reference frame, the Euler parameter constraint equation is added automatically by this object.
     <!-- -->
     The single terms of the mass matrix are defined as[CITE:ZwoelferGerstmayr2021]
@@ -4522,8 +4545,9 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     On Euler parameters and Tait-Bryan angles and without a forceUserFunction, the object computes its ABRV:ODE2
     Jacobian, in parallel with the other objects: $\Km\indred$ and $\Dm\indred$, and the derivatives of the
     quadratic velocity vector, analytic by the modal coordinates and their velocities and by differences of the vector
-    by the rotation parameters and their velocities, which includes the direction along the Euler parameters. The
-    derivative of the mass matrix is not part of the Jacobian, as for the other bodies. With
+    by the rotation parameters and their velocities, which includes the direction along the Euler parameters; the
+    geometric stiffening adds $\sum_k p_k \bar \Km_{\mathrm{G},k}$ and its analytic derivatives by the rotation
+    parameters and their velocities through $\LU{b}{\tomega} = \LU{b}{\Gm}\dot \ttheta$. The derivative of the mass matrix is not part of the Jacobian, as for the other bodies. With
     `numericalJacobian = True`, as on other nodes and with a forceUserFunction, the system differentiates the object
     numerically, serially (#3212).
 
@@ -4581,6 +4605,10 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
             pythonName='dampingMatrixReduced',
             defaultValue='PyMatrixContainer()',
             description=r"""$\Dm\indred \in \Rcal^{n_m \times n_m}$body-fixed and ONLY flexible coordinates part of reduced damping matrix; provided as MatrixContainer(sparse/dense matrix)"""),
+        ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
+            pythonName='geometricStiffnessMatrices',
+            defaultValue='Matrix()',
+            description=r"""$\Km_\mathrm{G} \in \Rcal^{6 n_m \times n_m}$the six reduced geometric stiffness matrices $\bar \Km_{\mathrm{G},k}$ of the load parameters $p_k = \omega_1^2,\, \omega_2^2,\, \omega_3^2,\, \omega_1\omega_2,\, \omega_2\omega_3,\, \omega_1\omega_3$, with the angular velocity $\LU{b}{\tomega}$ of the frame in body coordinates, stacked in this order, as `FEMmodel.ComputeGeometricStiffeningMatrices` computes them; they add the stress stiffening of the centrifugal prestress, see the equations of motion; empty: no geometric stiffening; ignored with `computeFFRFterms = False`"""),
         ItemParameter(destination=DestComp+DestParam,
             pythonName='forceUserFunction',
             defaultValue=0,

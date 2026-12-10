@@ -10,11 +10,12 @@ You can view and download this file on Github: [ffrfGeometricStiffeningTest.py](
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  The geometric stiffening of a reduced body in the simulation: ObjectFFRFreducedOrder with the elastic force
-#           (K_r + sum_k p_k Kbar_k) q, the matrices Kbar_k of FEMmodel.ComputeGeometricStiffeningMatrices and p_k the
-#           products omega_i omega_j of the angular velocity of its frame in body coordinates, added by a
-#           forceUserFunction; a square steel beam of HEX20 clamped at its root, reduced by Hurty-Craig-Bampton modes
-#           in the frame of the root plus the static response of its stretch (ComputeStaticResponseModes):
+# Details:  The geometric stiffening of a reduced body in the simulation: ObjectFFRFreducedOrder with
+#           geometricStiffnessMatrices, the matrices Kbar_k of FEMmodel.ComputeGeometricStiffeningMatrices, whose
+#           elastic force is (K_r + sum_k p_k Kbar_k) q with p_k the products omega_i omega_j of the angular velocity of
+#           its frame in body coordinates (AddObjectFFRFreducedOrder and mbs.CreateFFRFReducedOrderObject with
+#           geometricStiffening=True); a square steel beam of HEX20 clamped at its root, reduced by Hurty-Craig-Bampton
+#           modes in the frame of the root plus the static response of its stretch (ComputeStaticResponseModes):
 #           (1) the spin-up beam of Kane, Ryan and Banerjee (1987), its hub spun up to Omega_s within T_s in the ratios
 #           Omega_s/omega_1 and T_s omega_1 of their beam: the tip deflection in the rotating frame against
 #           ObjectBeamGeometricallyExact2D, while the linear reduced body diverges once the speed passes its first
@@ -23,7 +24,12 @@ You can view and download this file on Github: [ffrfGeometricStiffeningTest.py](
 #           Hodges and Rutkowski (1981) for the Euler-Bernoulli beam, and the in-plane frequency, which has the spin
 #           softening omega^2 - Omega^2; (3) the rotor of ffrfRotorCampbellTest.py on bearings with its stiffening:
 #           the umbrella mode of the disk rises by 3 percent at 1500 rad/s and the backward conical whirl towards that of
-#           a beam with rigid sections. The result is a combination of the errors and frequency ratios.
+#           a beam with rigid sections; in (1) to (3) the same force -(sum_k p_k Kbar_k) q through a forceUserFunction
+#           gives the same results to round-off, and zero matrices those of the linear body bit by bit; (4) the basis
+#           independence: the rotor struck sideways moves alike with frame none (the tilt in the modes) and in the
+#           mean-axis frame (the tilt in the frame) with the stiffening, not without it; (5) the Jacobian of the object
+#           against the numerical one, for Tait-Bryan angles and Euler parameters, the frame turning about all three
+#           axes. The result is a combination of the errors and frequency ratios.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-10
@@ -52,8 +58,8 @@ def Check(condition, message):
 steel = MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu) #St. Venant-Kirchhoff
 
 def StiffeningUserFunction(Kbar):
-    """the forceUserFunction of the stiffening for a frame node with Tait-Bryan angles: -(sum_k p_k Kbar_k) q of
-    the modal coordinates, p_k the products omega_i omega_j in the order of GetInertiaLoadVectors"""
+    """the stiffening as a forceUserFunction, for comparison, for a frame node with Tait-Bryan angles: -(sum_k p_k
+    Kbar_k) q of the modal coordinates, p_k the products omega_i omega_j in the order of GetInertiaLoadVectors"""
     def UFforce(mbs, t, itemNumber, q, q_t):
         w = RotXYZ2GLocal(q[3:6]) @ q_t[3:6] #the angular velocity in body coordinates
         p = [w[0]**2, w[1]**2, w[2]**2, w[0]*w[1], w[1]*w[2], w[0]*w[2]]
@@ -61,6 +67,14 @@ def StiffeningUserFunction(Kbar):
         f[6:] = -np.einsum('k,kij,j->i', p, Kbar, q[6:])
         return f
     return UFforce
+
+def SetStiffening(mbs, oBody, stiffening, Kbar):
+    """stiffening: 'object' (geometricStiffnessMatrices set when the body was added), 'userFunction', 'zero' (zero
+    matrices) or None (the linear body)"""
+    if stiffening == 'userFunction':
+        mbs.SetObjectParameter(oBody, 'forceUserFunction', StiffeningUserFunction(Kbar))
+    elif stiffening == 'zero':
+        mbs.SetObjectParameter(oBody, 'geometricStiffnessMatrices', np.zeros((6*Kbar.shape[1], Kbar.shape[1])))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the beam along x, clamped at x = 0; 20 HEX20 in a row, fully integrated (no spurious modes)
@@ -74,22 +88,21 @@ root = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])
 tip = fem.GetNodesInPlane([L, 0, 0], [1, 0, 0])
 fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 6, frame='firstInterface')
 fem.ComputeStaticResponseModes(fem.GetInertiaLoadVectors()[:, 2], root) #the stretch of a rotation about z
-Kbar = fem.ComputeGeometricStiffeningMatrices(enforceFullIntegration=True)['matrices'] #the root clamped
+Kbar = fem.ComputeGeometricStiffeningMatrices(enforceFullIntegration=True)['matrices'] #the root clamped, stored in fem
 Psi = fem.modeBasis['matrix']
 
-def ReducedBeam(mbs, stiffened, constraintUserFunction=None, speed=0.):
+def ReducedBeam(mbs, stiffening, constraintUserFunction=None, speed=0.):
     """the reduced beam, its frame held but the rotation about z, which follows constraintUserFunction or, without
     it, keeps the angular velocity speed; the frame node and the body"""
     cms = ObjectFFRFreducedOrderInterface(fem, rigidBodyNodeType=exu.NodeType.RotationRxyz)
-    body = cms.AddObjectFFRFreducedOrder(mbs, initialAngularVelocity=[0, 0, speed])
+    body = cms.AddObjectFFRFreducedOrder(mbs, initialAngularVelocity=[0, 0, speed], geometricStiffening=(stiffening == 'object'))
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for k in range(6):
         rotation = (k == 5)
         mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=body['nRigidBody'], coordinate=k))],
                                            offset=speed if rotation else 0., velocityLevel=rotation and constraintUserFunction is None,
                                            offsetUserFunction=constraintUserFunction if rotation and constraintUserFunction else 0))
-    if stiffened:
-        mbs.SetObjectParameter(body['oFFRFreducedOrder'], 'forceUserFunction', StiffeningUserFunction(Kbar))
+    SetStiffening(mbs, body['oFFRFreducedOrder'], stiffening, Kbar)
     return body
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -105,8 +118,8 @@ def UFangle(mbs, t, itemNumber, offset):
     return Angle(t)
 
 def SpinUp(model, endTime, numberOfSteps):
-    """the times and the tip deflection in the rotating frame of 'beam' (ObjectBeamGeometricallyExact2D), 'stiffened'
-    or 'linear' (the reduced body)"""
+    """the times and the tip deflection in the rotating frame of 'beam' (ObjectBeamGeometricallyExact2D) or of the
+    reduced body with the stiffening of SetStiffening"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     if model == 'beam':
@@ -121,7 +134,7 @@ def SpinUp(model, endTime, numberOfSteps):
                                                offsetUserFunction=UFangle if k == 2 else 0))
         mTip = mbs.AddMarker(MarkerNodePosition(nodeNumber=nodes[-1]))
     else:
-        body = ReducedBeam(mbs, model == 'stiffened', UFangle)
+        body = ReducedBeam(mbs, model, UFangle)
         mTip = mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=body['oFFRFreducedOrder'], meshNodeNumbers=tip,
                                                         weightingFactors=[1/len(tip)]*len(tip)))
     sTip = mbs.AddSensor(SensorMarker(markerNumber=mTip, outputVariableType=exu.OutputVariableType.Position, storeInternal=True))
@@ -139,22 +152,26 @@ def SpinUp(model, endTime, numberOfSteps):
 
 endTime = 4/3*TS #20 s of Kane et al.
 (times, beam) = SpinUp('beam', endTime, 2000)
-stiffened = SpinUp('stiffened', endTime, 2000)[1]
-linear = SpinUp('linear', 0.7*TS, 1050)[1]
+stiffened = SpinUp('object', endTime, 2000)[1]
+userFunction = SpinUp('userFunction', TS/2, 750)[1] #the faster half of the spin-up
+linear = SpinUp(None, 0.7*TS, 1050)[1]
 spinUpError = np.max(np.abs(stiffened - beam))/np.max(np.abs(beam))
+userFunctionDifference = np.max(np.abs(stiffened[:len(userFunction)] - userFunction))/np.max(np.abs(beam))
 exu.Print('ffrfGeometricStiffeningTest: spin-up, the largest tip deflection', np.min(beam)/L, 'L of the beam,',
-          np.min(stiffened)/L, 'L stiffened, error', spinUpError, '; linear', np.max(np.abs(linear))/L, 'L at 0.7 T_s')
+          np.min(stiffened)/L, 'L stiffened, error', spinUpError, '; linear', np.max(np.abs(linear))/L, 'L at 0.7 T_s;',
+          'the forceUserFunction differs by', userFunctionDifference)
 #the solid is 1 percent stiffer than the Euler-Bernoulli beam (the first frequency, 16.86 against 16.76 Hz)
 Check(spinUpError < 0.02 and 0.05 < -np.min(beam)/L < 0.065, 'the spin-up beam: stiffened against the beam ' + str(spinUpError))
 Check(np.max(np.abs(linear)) > 0.5*L, 'the spin-up beam: the linear reduced body diverges')
+Check(userFunctionDifference < 1e-8, 'the spin-up beam: the forceUserFunction ' + str(userFunctionDifference))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(2) the beam rotating at speed lambda base about z: the lowest flapwise (z) and in-plane (y) frequency of the
 #steady motion
-def RotatingBeam(speed, stiffened=True):
+def RotatingBeam(speed, stiffening='object'):
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    body = ReducedBeam(mbs, stiffened, speed=speed)
+    body = ReducedBeam(mbs, stiffening, speed=speed)
     mbs.Assemble()
     ComputeSteadyMotion(mbs) #the beam stretched
     [values, data] = mbs.ComputeLinearizedMotion(computeEigenvectors=True)
@@ -173,14 +190,21 @@ for speedRatio in [3, 6]:
     (flapwise, inPlane) = RotatingBeam(speed)
     flapRatios.append(flapwise/standstill[0]/(hodgesRutkowski[speedRatio]/hodgesRutkowski[0]))
     inPlaneErrors.append(inPlane/np.sqrt(flapwise**2 - speed**2) - 1)
-linearInPlane = RotatingBeam(3*base, stiffened=False)[1]
+beamUserFunction = RotatingBeam(6*base, 'userFunction')
+beamUserFunctionDifference = np.max(np.abs(np.array(beamUserFunction)/np.array((flapwise, inPlane)) - 1))
+linearBeam = RotatingBeam(3*base, None)
+zeroBeam = RotatingBeam(3*base, 'zero')
 exu.Print('ffrfGeometricStiffeningTest: rotating beam, flapwise frequency ratio over that of Hodges and Rutkowski',
-          flapRatios, ', in-plane against omega_flap^2 - Omega^2', inPlaneErrors)
+          flapRatios, ', in-plane against omega_flap^2 - Omega^2', inPlaneErrors, '; the forceUserFunction differs by',
+          beamUserFunctionDifference)
 #7 modes and the solid: 0.2 and 0.3 percent below the beam
 Check(np.all(np.abs(np.array(flapRatios) - 1) < 5e-3) and np.all(np.abs(inPlaneErrors) < 2e-3),
       'the rotating beam against Hodges and Rutkowski ' + str([flapRatios, inPlaneErrors]))
 #the linear reduced body: the first in-plane mode unstable above omega_1, at 3 base = 0.85 omega_1 nearly so
-Check(linearInPlane < 0.6*standstill[1], 'the in-plane frequency of the linear reduced body softens ' + str(linearInPlane))
+Check(linearBeam[1] < 0.6*standstill[1], 'the in-plane frequency of the linear reduced body softens ' + str(linearBeam[1]))
+Check(zeroBeam == linearBeam, 'zero geometric stiffness matrices give the linear body ' + str([zeroBeam, linearBeam]))
+#the eigenvalues by the central differences of ComputeLinearizedMotion
+Check(beamUserFunctionDifference < 1e-6, 'the rotating beam: the forceUserFunction ' + str(beamUserFunctionDifference))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(3) the rotor of ffrfRotorCampbellTest.py on spring bearings, frame none, with the inertia-relief mode of its stretch
@@ -197,13 +221,13 @@ rotor.ComputeInertiaReliefModes(rotor.GetInertiaLoadVectors()[:, 2])
 KbarRotor = rotor.ComputeGeometricStiffeningMatrices()['matrices'] #inertia relief, from the frame none
 PsiRotor = rotor.modeBasis['matrix']
 
-def RotorModes(speed, stiffened):
+def RotorModes(speed, stiffening):
     """the first forward and backward whirl of the bending modes (n = 1) and the umbrella mode (n = 0) in Hz in the
     fixed frame"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    cms = ObjectFFRFreducedOrderInterface(rotor, rigidBodyNodeType=exu.NodeType.RotationRxyz)
-    body = cms.AddObjectFFRFreducedOrder(mbs, initialAngularVelocity=[0, 0, speed])
+    body = mbs.CreateFFRFReducedOrderObject(name=None, femInterface=rotor, rigidBodyNodeType=exu.NodeType.RotationRxyz,
+                                            initialAngularVelocity=[0, 0, speed], geometricStiffening=(stiffening == 'object'))['FFRFReducedOrderObjectDict']
     (oBody, nFrame) = (body['oFFRFreducedOrder'], body['nRigidBody'])
     mCoordinate = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     for k in range(5):
@@ -217,8 +241,7 @@ def RotorModes(speed, stiffened):
     mSeat0 = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oBody, localHT=HTtranslate(interfaces[0]['center']),
                                                    meshNodeNumbers=interfaces[0]['nodes'], weightingFactors=interfaces[0]['weights']))
     mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerNodeRigid(nodeNumber=nFrame)), mSeat0], constrainedAxes=[0, 0, 0, 0, 0, 1]))
-    if stiffened:
-        mbs.SetObjectParameter(oBody, 'forceUserFunction', StiffeningUserFunction(KbarRotor))
+    SetStiffening(mbs, oBody, stiffening, KbarRotor)
     mbs.Assemble()
     ComputeSteadyMotion(mbs)
     [values, data] = mbs.ComputeLinearizedMotion(computeEigenvectors=True)
@@ -233,16 +256,117 @@ def RotorModes(speed, stiffened):
                      np.sort(f[(n == 1) & (whirl == -1)])[1], np.min(f[(n == 0) & (f > 600)])])
 
 #columns: forward 1, backward 1, backward conical whirl, umbrella
-(rotor0, rotorLinear, rotorStiffened) = (RotorModes(0., True), RotorModes(1500., False), RotorModes(1500., True))
+(rotor0, rotorLinear, rotorStiffened) = (RotorModes(0., 'object'), RotorModes(1500., None), RotorModes(1500., 'object'))
+rotorUserFunction = RotorModes(1500., 'userFunction')
+rotorUserFunctionDifference = np.max(np.abs(rotorUserFunction/rotorStiffened - 1))
 umbrellaRise = rotorStiffened[3]/rotor0[3] - 1
 exu.Print('ffrfGeometricStiffeningTest: rotor at 1500 rad/s (Hz): forward 1, backward 1, backward conical, umbrella:',
-          'linear', rotorLinear, ', stiffened', rotorStiffened, '; umbrella rising by', umbrellaRise)
+          'linear', rotorLinear, ', stiffened', rotorStiffened, '; umbrella rising by', umbrellaRise,
+          '; the forceUserFunction differs by', rotorUserFunctionDifference)
 Check(abs(rotorLinear[3]/rotor0[3] - 1) < 1e-3 and 0.02 < umbrellaRise < 0.04, 'the umbrella mode rising with the stiffening '
       + str(umbrellaRise))
 #the backward conical whirl of the linear reduced body is 26 percent below the beam with rigid sections
 #(ffrfRotorCampbellTest.py); the centrifugal moment of the stiffening lifts it
 Check(rotorStiffened[2] > 1.1*rotorLinear[2] and abs(rotorStiffened[0]/rotorLinear[0] - 1) < 0.05,
       'the backward conical whirl rising with the stiffening ' + str(rotorStiffened[2]/rotorLinear[2]))
+Check(rotorUserFunctionDifference < 1e-6, 'the rotor: the forceUserFunction ' + str(rotorUserFunctionDifference))
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(4) the basis independence: the rotor at 1500 rad/s struck sideways at the disk, with frame none (the tilt in the modes,
+#the frame turning about z only) and with the Hurty-Craig-Bampton modes of the same span in the mean-axis frame (the tilt
+#in the frame, which turns about all axes): the motion of the disk in the fixed frame
+diskNodes = rotor.GetNodesInPlane([0, 0, 0.25], [0, 0, 1])
+def StruckRotor(frame, stiffening, speed=1500., endTime=0.02, numberOfSteps=1000):
+    """the lateral position of the disk over time after a half-sine force pulse of 1 ms"""
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    #Euler parameters for the frame that tilts: with Tait-Bryan angles the object lacks the terms of dG/dt theta_t
+    nodeType = exu.NodeType.RotationRxyz if frame == 'none' else exu.NodeType.RotationEulerParameters
+    body = mbs.CreateFFRFReducedOrderObject(name=None, femInterface=rotor, rigidBodyNodeType=nodeType, initialAngularVelocity=[0, 0, speed],
+                                            geometricStiffening=(stiffening == 'object'))['FFRFReducedOrderObjectDict']
+    (oBody, nFrame) = (body['oFFRFreducedOrder'], body['nRigidBody'])
+    ground = mbs.CreateGround()
+    if frame == 'none': #the frame held but its rotation about z, which follows the first bearing seat
+        mCoordinate = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
+        for k in range(5):
+            mbs.AddObject(CoordinateConstraint(markerNumbers=[mCoordinate, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nFrame, coordinate=k))]))
+        mSeat0 = mbs.AddMarker(MarkerSuperElementRigid(bodyNumber=oBody, localHT=HTtranslate(interfaces[0]['center']),
+                                                       meshNodeNumbers=interfaces[0]['nodes'], weightingFactors=interfaces[0]['weights']))
+        mbs.AddObject(GenericJoint(markerNumbers=[mbs.AddMarker(MarkerNodeRigid(nodeNumber=nFrame)), mSeat0], constrainedAxes=[0, 0, 0, 0, 0, 1]))
+    for (i, interface) in enumerate(interfaces):
+        mGround = mbs.AddMarker(MarkerBodyPosition(bodyNumber=ground, localPosition=interface['center']))
+        mSeat = mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=oBody, meshNodeNumbers=interface['nodes'],
+                                                         weightingFactors=interface['weights']))
+        mbs.AddObject(CartesianSpringDamper(markerNumbers=[mGround, mSeat], stiffness=[kBearing, kBearing, kAxial if i == 0 else 0.]))
+    mDisk = mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=oBody, meshNodeNumbers=diskNodes, weightingFactors=[1/len(diskNodes)]*len(diskNodes)))
+    def UFpulse(mbs, t, load):
+        return [500*cMath.sin(np.pi*t/1e-3) if t < 1e-3 else 0., 0, 0]
+    mbs.AddLoad(LoadForceVector(markerNumber=mDisk, loadVector=[0, 0, 0], loadVectorUserFunction=UFpulse))
+    sDisk = mbs.AddSensor(SensorMarker(markerNumber=mDisk, outputVariableType=exu.OutputVariableType.Position, storeInternal=True))
+    mbs.Assemble()
+    ComputeSteadyMotion(mbs)
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.timeIntegration.endTime = endTime
+    simulationSettings.timeIntegration.numberOfSteps = numberOfSteps
+    simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 0.95
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.sensors.writePeriod = endTime/numberOfSteps
+    mbs.SolveDynamic(simulationSettings)
+    return mbs.GetSensorStoredData(sDisk)[:, 1:3]
+
+(noneStiffened, noneLinear) = (StruckRotor('none', 'object'), StruckRotor('none', None))
+rotor.ComputeHurtyCraigBamptonModes(interfaces=interfaces, nEigenModes=8, computationMode=HCBstaticModeSelection.RBE3, frame='meanAxis')
+rotor.ComputeInertiaReliefModes(rotor.GetInertiaLoadVectors()[:, 2])
+refused = 0 #the matrices of the former basis are cleared with it, and matrices of a wrong size are refused
+try:
+    exu.SystemContainer().AddSystem().CreateFFRFReducedOrderObject(name=None, femInterface=rotor, geometricStiffening=True)
+except ValueError:
+    refused += 1
+rotor.ComputeGeometricStiffeningMatrices()
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+oBody = mbs.CreateFFRFReducedOrderObject(name=None, femInterface=rotor)['FFRFReducedOrderObjectDict']['oFFRFreducedOrder']
+mbs.SetObjectParameter(oBody, 'geometricStiffnessMatrices', KbarRotor[0]) #m x m
+try:
+    mbs.Assemble()
+except exu.ModelError:
+    refused += 1
+Check(refused == 2, 'the refusals ' + str(refused))
+(meanAxisStiffened, meanAxisLinear) = (StruckRotor('meanAxis', 'object'), StruckRotor('meanAxis', None))
+scale = np.max(np.abs(meanAxisStiffened - meanAxisStiffened[0]))
+(basisDifference, basisDifferenceLinear) = (np.max(np.abs(noneStiffened - meanAxisStiffened))/scale, np.max(np.abs(noneLinear - meanAxisLinear))/scale)
+exu.Print('ffrfGeometricStiffeningTest: the struck rotor, frame none against the mean-axis frame: difference', basisDifference,
+          'stiffened,', basisDifferenceLinear, 'linear')
+#3 percent with the stiffening, by the terms of higher order in the speed; 15 percent without it, where the mean-axis
+#frame has the centrifugal moment of the tilt in its rigid-body motion and frame none lacks it
+Check(basisDifference < 0.05 and basisDifferenceLinear > 0.1, 'the basis independence ' + str([basisDifference, basisDifferenceLinear]))
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(5) the Jacobian of the object against the numerical one: the free beam turning about all three axes, five steps
+def NewtonJacobian(nodeType, stiffening, numericalJacobian):
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    cms = ObjectFFRFreducedOrderInterface(fem, rigidBodyNodeType=nodeType)
+    body = cms.AddObjectFFRFreducedOrder(mbs, initialAngularVelocity=[3, -5, 40], geometricStiffening=stiffening)
+    mbs.SetObjectParameter(body['oFFRFreducedOrder'], 'numericalJacobian', numericalJacobian)
+    mbs.Assemble()
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.timeIntegration.numberOfSteps = 5
+    simulationSettings.timeIntegration.endTime = 5e-3
+    simulationSettings.timeIntegration.newton.useModifiedNewton = False
+    simulationSettings.solution.file.write = False
+    solver = exu.MainSolverImplicitSecondOrder()
+    solver.SolveSystem(mbs, simulationSettings)
+    solver.ComputeNewtonJacobian(mbs, simulationSettings)
+    return np.array(solver.GetSystemJacobian())
+
+jacobianErrors = []
+for nodeType in [exu.NodeType.RotationRxyz, exu.NodeType.RotationEulerParameters]:
+    linearJacobian = NewtonJacobian(nodeType, False, False)
+    stiffeningPart = NewtonJacobian(nodeType, True, True) - linearJacobian #numerical
+    jacobianErrors.append(np.max(np.abs(NewtonJacobian(nodeType, True, False) - linearJacobian - stiffeningPart))/np.max(np.abs(stiffeningPart)))
+exu.Print('ffrfGeometricStiffeningTest: the stiffening part of the Jacobian, relative error against the numerical one', jacobianErrors)
+Check(np.max(jacobianErrors) < 1e-5, 'the Jacobian of the stiffening ' + str(jacobianErrors))
 
 if not testIsActive:
     import exudyn.plot
