@@ -1,0 +1,12 @@
+{
+  "number": 4014,
+  "title": "Hex20 and Hex8 meshes drawn flat and with the diagonals of their faces: the reduced and the solid bodies of quadratic hexahedra",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "priority": "HIGH",
+  "effort": "MEDIUM",
+  "description": "ffrfRotorCampbellTest.py (CreateRotorMesh of Hex20, reduced FFRF body) draws the rotor with flat faces through the corners, and with the mesh edges on it draws the edges of the two triangles of each quadrilateral face, the diagonals included; it should draw the 8-node faces curved through their mid nodes and only the edges of the mesh. VolumeToSurfaceElements gives 6-node triangles only for Tet10, so the triangleMesh of the FFRF objects falls back to the flat triangles of the corners; DrawSolidElement of ObjectSolidElement draws every face flat through its corners as well.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08"
+}

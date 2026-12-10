@@ -1,0 +1,11 @@
+{
+  "number": 4015,
+  "title": "ROS2MobileManipulator.py: the glfw render window crashes when the example runs",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "Reported by the maintainer: running python/Examples/ROS2MobileManipulator.py, the glfw render window crashes. Find the cause (the render window may be opened for this case) and repair it.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08"
+}

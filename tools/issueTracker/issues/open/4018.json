@@ -1,0 +1,11 @@
+{
+  "number": 4018,
+  "title": "Authorship and AI use in the file headers: the files written or changed by Claude Code since 2026-09-09 say so",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "HIGH",
+  "description": "The C++ and Python files created since 2026-09-09 carry '# Author: Johannes Gerstmayr' or '* @author Gerstmayr Johannes', though they were written by Claude Code on the prompts and with the review of the maintainer; files changed by it carry no note either. For the highest transparency each header gets an AI-use line: for a file created by Claude Code e.g. '# Author: Johannes Gerstmayr (maintainer, prompts and review)' and '# AI-use: implemented by Claude Code (Anthropic)', for a file modified by it '# AI-use: modified with Claude Code (Anthropic)'. To decide: the exact wording for Python and C++, the criterion of created and modified (the header date against the first commit of the file, git log --follow --diff-filter=A), the files without header (generated files, Markdown, test models), the rule for new files (CODING_STYLE.md, a check in tools/checkAll.py); then the list of files and one scripted change.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08"
+}

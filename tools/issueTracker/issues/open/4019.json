@@ -1,0 +1,11 @@
+{
+  "number": 4019,
+  "title": "TestModels in subfolders: about 580 test models sorted into 10-15 folders by the feature they test, with rules for new models",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "HIGH",
+  "description": "python/TestModels/ holds about 580 test models in one folder. Sort them into 10-15 subfolders (e.g. ANCF, beams, FFRF and CMS, FEM, contact, solvers, ...) by the primary feature under test, with rules for new models and tie-breaks; the runners, runTestSuiteRefSol.py, the examples lists of the item definitions, the documentation and the data paths of the models are adapted. First the proposal of the folders and the rules, decided by the maintainer.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08"
+}

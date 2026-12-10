@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.238.dev1
 - last change = 2026-12-10
-- Number of issues = 4014
+- Number of issues = 4021
 - Number of resolved issues = 3991 (238 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `DOCU` `MEDIUM EFF` `raised by: Claude-JG` FEMredesign.md tier 4 revised: ECSW or DEIM combined with the SVK tensors, modal derivatives instead of the quadratic manifold (N6 dropped), the interface markers of nonlinear reduced bodies (#4020)
+  - description: The maintainer's revision of tier 4 of docs/dev/design/FEMredesign.md: (1) instead of pure ECSW consider ECSW/DEIM combined with the SVK tensors; (2) the quadratic manifold N6 will not be done, modal derivatives instead; (3) check whether MarkerSuperElementInterface works with a nonlinear reduced body: in the linear FFRF the rotation of a cross-section is small, with large deformation its in-plane deformation must be considered.
+  - date raised: 2026-12-10
+- `CHANGE` `HIGH EFF` `raised by: Claude-JG` TestModels in subfolders: about 580 test models sorted into 10-15 folders by the feature they test, with rules for new models (#4019)
+  - description: python/TestModels/ holds about 580 test models in one folder. Sort them into 10-15 subfolders (e.g. ANCF, beams, FFRF and CMS, FEM, contact, solvers, ...) by the primary feature under test, with rules for new models and tie-breaks; the runners, runTestSuiteRefSol.py, the examples lists of the item definitions, the documentation and the data paths of the models are adapted. First the proposal of the folders and the rules, decided by the maintainer.
+  - date raised: 2026-12-10
+- `CHANGE` `HIGH EFF` `raised by: Claude-JG` Authorship and AI use in the file headers: the files written or changed by Claude Code since 2026-09-09 say so (#4018)
+  - description: The C++ and Python files created since 2026-09-09 carry '\# Author: Johannes Gerstmayr' or '\* @author Gerstmayr Johannes', though they were written by Claude Code on the prompts and with the review of the maintainer; files changed by it carry no note either. For the highest transparency each header gets an AI-use line: for a file created by Claude Code e.g. '\# Author: Johannes Gerstmayr (maintainer, prompts and review)' and '\# AI-use: implemented by Claude Code (Anthropic)', for a file modified by it '\# AI-use: modified with Claude Code (Anthropic)'. To decide: the exact wording for Python and C++, the criterion of created and modified (the header date against the first commit of the file, git log --follow --diff-filter=A), the files without header (generated files, Markdown, test models), the rule for new files (CODING\_STYLE.md, a check in tools/checkAll.py); then the list of files and one scripted change.
+  - date raised: 2026-12-10
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` FEMmodel.GetSolidElementFaceNodes vectorized by \_FaceNodesBySize (#4013)
   - description: Found in RG15.7.13.4 (\#4006): GetSolidElementFaceNodes loops over the faces in Python; the vectorized private \_FaceNodesBySize of GetSurfaceLoadVector can replace the loop.
   - date raised: 2026-12-10
@@ -12685,6 +12694,18 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Views 1-3 of the OpenGL renderer clip large scenes until ZoomAll: the scene size of view 0 is not given to the other views at initialization (#4017)
+  - description: In a scene of about 20 m x 20 m with the same view settings, view 1 shows clipping (near/far planes) until a ZoomAll is done in it; the maximum scene coordinates initialized for view 0 seem not to be transferred to the other views when they are initialized.
+  - date raised: 2026-12-10
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` interactive.AnimateModes: scaleAmplitude has no effect on the modes of systemEigenVectors (#4016)
+  - description: AnimateModes(..., nodeNumber=None, systemEigenVectors=..., scaleAmplitude=...) animates the given system eigenvectors without the factor scaleAmplitude; it scales only the modes of a node. Apply the factor to the system eigenvectors as well.
+  - date raised: 2026-12-10
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ROS2MobileManipulator.py: the glfw render window crashes when the example runs (#4015)
+  - description: Reported by the maintainer: running python/Examples/ROS2MobileManipulator.py, the glfw render window crashes. Find the cause (the render window may be opened for this case) and repair it.
+  - date raised: 2026-12-10
+- <span class="textred">`BUG`</span> <span class="textred">`HIGH`</span> `MEDIUM EFF` `raised by: Claude-JG` Hex20 and Hex8 meshes drawn flat and with the diagonals of their faces: the reduced and the solid bodies of quadratic hexahedra (#4014)
+  - description: ffrfRotorCampbellTest.py (CreateRotorMesh of Hex20, reduced FFRF body) draws the rotor with flat faces through the corners, and with the mesh edges on it draws the edges of the two triangles of each quadrilateral face, the diagonals included; it should draw the 8-node faces curved through their mid nodes and only the edges of the mesh. VolumeToSurfaceElements gives 6-node triangles only for Tet10, so the triangleMesh of the FFRF objects falls back to the flat triangles of the corners; DrawSolidElement of ObjectSolidElement draws every face flat through its corners as well.
+  - date raised: 2026-12-10
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` FEMmodel.ComputeCampbellDiagram: the fixed-frame option is not the equation of a 3D solid, the corotational one lacks the spin softening (#4011)
   - description: Found in RG16.16.1 (\#4008): useCorotationalFrame=False (G = XM with factor 1) lets a free translation whirl at the speed instead of at 0; useCorotationalFrame=True has no spin softening -Omega^2 M\_perp. The consistent reference is the rotating frame M q" + 2 Omega XM q' + (K - Omega^2 M\_perp) q = 0 with the mapping by the circumferential harmonic, as in ffrfRotorCampbellTest.py.
   - date raised: 2026-12-10

@@ -896,7 +896,7 @@ tetrahedra of `ObjectSolidFEM`. `ComputeMassAndStiffnessMatrices` already takes 
 `linearKinematics=False`, the tangent at a displacement $\mathbf{u}$, and
 $\mathbf{K}_G(\boldsymbol{\sigma}(\mathbf{u}_k)) = \big(\mathbf{K}_T(\varepsilon\mathbf{u}_k) - \mathbf{K}_T(-\varepsilon\mathbf{u}_k)\big)/(2\varepsilon)$,
 exact for SVK (its tangent is quadratic in $\mathbf{u}$) and $O(\varepsilon^2)$ for the other laws. R1 and R3 are
-built on this path in Python, for all types; the C++ evaluator of R0 is needed for the cost of tier 4 (question P16).
+built on this path in Python, for all types; the C++ evaluator of R0 is needed for the cost of tier 4 (P16).
 
 ### R0. Mesh evaluator (the enabler of tier 4; tier 3 by the temporary system)
 
@@ -1354,7 +1354,7 @@ and P4 to P11 are decided.
 | P10 | materials of the hyper-reduced force | **decided 2026-12-07**: SVK and the hyperelastic laws; history materials not planned |
 | P11 | names | **decided 2026-12-07**: `ObjectReducedSolidForces` for N3; `MeshEvaluator`, `ComputeGeometricStiffeningMatrices`, `TrainECSW` as above |
 
-**The questions of tiers 3 and 4 (2026-12-10, after RG16.16.1)**; P12-P15, P17 and P18 decided by the maintainer as recommended, P16 open:
+**The questions of tiers 3 and 4 (2026-12-10, after RG16.16.1)**; P12-P18 decided by the maintainer as recommended:
 
 | # | question | recommendation |
 |---|---|---|
@@ -1362,7 +1362,7 @@ and P4 to P11 are decided.
 | P13 | who adds the centrifugal static shapes to the basis | **decided 2026-12-10**: the basis functions, before R3 (`ComputeInertiaReliefModes(fem.GetInertiaLoadVectors(['omegaSquared']))`); R3 never changes the basis and reports the part of $\mathbf{u}_k$ outside its span; `appendStaticShapes` dropped |
 | P14 | the support of the unit load cases | **decided 2026-12-10**: `support=None` follows the frame of the basis: the first interface clamped for `firstInterface` (blades, arms), inertia relief for `none` and `meanAxis` (rotors, free bodies); explicit `'inertiaRelief'` or an interface index |
 | P15 | the layout of the stiffening in `ObjectFFRFreducedOrder` | **decided 2026-12-10**: one numpy matrix `geometricStiffnessMatrices` of $6m\times m$ in the fixed order of the $\omega_i\omega_j$, no list of load case names (no new parameter type); the accelerations extend it to $12m$ rows; R6 a parameter of its own later |
-| P16 | the element kernel of tier 3: the C++ `MeshEvaluator` first (tetrahedra), or the temporary system | the temporary system of `ComputeMassAndStiffnessMatrices` for R1 and R3: all element types now (the rotors are Hex20), the stiffening is computed once per model; the C++ evaluator with tier 4, for the types of `ObjectSolidFEM` and `ObjectSolidElement` |
+| P16 | the element kernel of tier 3: the C++ `MeshEvaluator` first (tetrahedra), or the temporary system | **decided 2026-12-10**: the temporary system of `ComputeMassAndStiffnessMatrices` for R1 and R3: all element types now (the rotors are Hex20), the stiffening is computed once per model; the C++ evaluator with tier 4, for the types of `ObjectSolidFEM` and `ObjectSolidElement` |
 | P17 | a rotor in a non-rotating frame (the axisymmetric rotor, $\mathbf{M}\ddot{\mathbf{q}} + (\mathbf{D}+\Omega\mathbf{G})\dot{\mathbf{q}} + \mathbf{K}\mathbf{q}$, constant coefficients with orthotropic bearings): a new object, an option, or not | **decided 2026-12-10**: not now: the frame spinning with the rotor is general (unsymmetric rotors, blades, cracks) and simulates orthotropic bearings correctly; the constant-coefficient Campbell diagram comes from the matrices (`FEMmodel.ComputeCampbellDiagram`, fixed frame, RG16.16.4; R5 with an axisymmetric basis); a new object only if users need it in time simulations |
 | P18 | R4 together with the hyper-reduced force of N3 on one body | **decided 2026-12-10**: exclusive: the nonlinear force contains the stiffening when the basis has the centrifugal shapes; the creating functions refuse the pair |
 

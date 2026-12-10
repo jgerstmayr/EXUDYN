@@ -1,0 +1,11 @@
+{
+  "number": 4017,
+  "title": "Views 1-3 of the OpenGL renderer clip large scenes until ZoomAll: the scene size of view 0 is not given to the other views at initialization",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "In a scene of about 20 m x 20 m with the same view settings, view 1 shows clipping (near/far planes) until a ZoomAll is done in it; the maximum scene coordinates initialized for view 0 seem not to be transferred to the other views when they are initialized.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08"
+}

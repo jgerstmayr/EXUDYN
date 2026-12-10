@@ -1,0 +1,11 @@
+{
+  "number": 4016,
+  "title": "interactive.AnimateModes: scaleAmplitude has no effect on the modes of systemEigenVectors",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "AnimateModes(..., nodeNumber=None, systemEigenVectors=..., scaleAmplitude=...) animates the given system eigenvectors without the factor scaleAmplitude; it scales only the modes of a node. Apply the factor to the system eigenvectors as well.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08"
+}
