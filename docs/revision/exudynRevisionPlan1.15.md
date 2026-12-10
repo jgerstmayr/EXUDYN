@@ -1779,7 +1779,7 @@ solidElements.md section 4: plasticity, Maxwell history and the history output r
 
 #### **OPEN_RG15.8.9** A mesh of mixed types from Abaqus or gmsh, and the documentation
 
-solidElements.md section 6: a mesh of hexahedra, wedges and pyramids imported and computed against its all-Hex8 counterpart; the item descriptions, solidTetrahedra.md as solidElements of the internals, the theory section, revisions.md. M.
+#4035. solidElements.md section 6: a mesh of hexahedra, wedges and pyramids imported and computed against its all-Hex8 counterpart; the item descriptions, solidTetrahedra.md as solidElements of the internals, the theory section, revisions.md. M.
 
 #### **CLOSED_RG15.8.10** Sketch of an ObjectSolidFEM of several element types in FEMredesign.md
 
@@ -1889,7 +1889,7 @@ R0 prototype (FEMredesign.md 5.2, P16): the tangent at a displacement with linea
 
 #### **OPEN_RG16.15.2** ComputeMassAndStiffnessMatrices(prestressState=...): the tangent at a prestressed state
 
-R1, on RG16.15.1; tests: the tangent at a static state against the system Jacobian, the frequencies of a prestressed plate. S.
+#4036. R1, on RG16.15.1; tests: the tangent at a static state against the system Jacobian, the frequencies of a prestressed plate. S.
 
 #### **OPEN_RG16.15.3** MeshEvaluator in C++: internal forces, tangent, its directional derivative, the geometric stiffness of a given stress, the projected element forces, the strain energy
 
@@ -1933,7 +1933,7 @@ R4 prototype (with a function for the static load responses of a clamped support
 
 #### **OPEN_RG16.16.7** geometricStiffnessMatrices of ObjectFFRFreducedOrder: the 6m x m blocks of the omega_i omega_j, the analytic Jacobian, CreateFFRFReducedOrderObject(geometricStiffening=True)
 
-R4 in C++ (P6, P9, P15, P18): empty reproduces the present object exactly (test 4); the basis independence of test 5 (frame none against the mean-axis frame); the three examples of Holzinger et al.; the spin-up beam of ffrfGeometricStiffeningTest.py against the full ObjectSolidFEM once RG16.16.9 gives it the frame loads. M-L.
+#4034. R4 in C++ (P6, P9, P15, P18): empty reproduces the present object exactly (test 4); the basis independence of test 5 (frame none against the mean-axis frame); the three examples of Holzinger et al.; the spin-up beam of ffrfGeometricStiffeningTest.py against the full ObjectSolidFEM once RG16.16.9 gives it the frame loads. M-L.
 
 #### **OPEN_RG16.16.8** The reduced Campbell diagram with stiffening: ComputeCampbellDiagram(reduced=True, geometricStiffening=True)
 
@@ -1941,7 +1941,7 @@ R5, after RG16.16.2 and RG16.16.5: the dense 2m eigenproblem per speed, TrackMod
 
 #### **OPEN_RG16.16.9** Euler and Coriolis loads of a moving frame in ObjectSolidFEM
 
-R2: the body forces of the frame acceleration, angular acceleration and angular velocity with Coriolis, with their Jacobians; test a rotating thin disk against the analytic stress, the Southwell relation; the full-order rotating reference of R5 and R6. S-M.
+#4033. R2: the body forces of the frame acceleration, angular acceleration and angular velocity with Coriolis, with their Jacobians; test a rotating thin disk against the analytic stress, the Southwell relation; the full-order rotating reference of R5 and R6. S-M.
 
 #### **OPEN_RG16.16.10** Prestressed and parametric reduced models of large prestress
 

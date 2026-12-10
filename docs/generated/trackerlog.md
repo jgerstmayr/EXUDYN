@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.252.dev1
 - last change = 2026-12-10
-- Number of issues = 4033
+- Number of issues = 4037
 - Number of resolved issues = 4005 (252 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,18 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ComputeMassAndStiffnessMatrices with a prestressed state (#4036)
+  - description: ComputeMassAndStiffnessMatrices(prestressState=...): the tangent stiffness at a prestressed static state from the temporary solid system; tested against the system Jacobian at a static state and the frequencies of a prestressed plate.
+  - date raised: 2026-12-10
+- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` A mesh of mixed element types from Abaqus or gmsh, and its documentation (#4035)
+  - description: A mesh of hexahedra, wedges and pyramids imported from Abaqus or gmsh and computed against its all-Hex8 counterpart; the item descriptions, the internals page of the solid elements, the theory section and revisions.md.
+  - date raised: 2026-12-10
+- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` geometricStiffnessMatrices of ObjectFFRFreducedOrder (#4034)
+  - description: The geometric stiffening of a reduced body in C++: the 6m x m blocks of the products omega\_i omega\_j as a parameter of ObjectFFRFreducedOrder, their analytic Jacobian, and CreateFFRFReducedOrderObject(geometricStiffening=True); an empty parameter reproduces the present object exactly; tested against the forceUserFunction prototype of ffrfGeometricStiffeningTest.py.
+  - date raised: 2026-12-10
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Euler and Coriolis loads of a moving frame in ObjectSolidFEM (#4033)
+  - description: The body forces of a rotating and accelerating reference frame in ObjectSolidFEM: frame acceleration, angular acceleration (Euler), centrifugal and Coriolis terms with their Jacobians; tested on a rotating thin disk against the analytic stress and the Southwell relation; the full-order rotating reference for the reduced body with geometric stiffening.
+  - date raised: 2026-12-10
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` FEMredesign.md tier 4 revised: ECSW or DEIM combined with the SVK tensors, modal derivatives instead of the quadratic manifold (N6 dropped), the interface markers of nonlinear reduced bodies (#4020)
   - description: The maintainer's revision of tier 4 of docs/dev/design/FEMredesign.md: (1) instead of pure ECSW consider ECSW/DEIM combined with the SVK tensors; (2) the quadratic manifold N6 will not be done, modal derivatives instead; (3) check whether MarkerSuperElementInterface works with a nonlinear reduced body: in the linear FFRF the rotation of a cross-section is small, with large deformation its in-plane deformation must be considered.
   - date raised: 2026-12-10

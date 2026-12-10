@@ -1,0 +1,11 @@
+{
+  "number": 4036,
+  "title": "ComputeMassAndStiffnessMatrices with a prestressed state",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "ComputeMassAndStiffnessMatrices(prestressState=...): the tangent stiffness at a prestressed static state from the temporary solid system; tested against the system Jacobian at a static state and the frequencies of a prestressed plate.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08"
+}

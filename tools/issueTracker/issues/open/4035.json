@@ -1,0 +1,11 @@
+{
+  "number": 4035,
+  "title": "A mesh of mixed element types from Abaqus or gmsh, and its documentation",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "MEDIUM",
+  "description": "A mesh of hexahedra, wedges and pyramids imported from Abaqus or gmsh and computed against its all-Hex8 counterpart; the item descriptions, the internals page of the solid elements, the theory section and revisions.md.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08"
+}

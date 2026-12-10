@@ -1,0 +1,11 @@
+{
+  "number": 4033,
+  "title": "Euler and Coriolis loads of a moving frame in ObjectSolidFEM",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "The body forces of a rotating and accelerating reference frame in ObjectSolidFEM: frame acceleration, angular acceleration (Euler), centrifugal and Coriolis terms with their Jacobians; tested on a rotating thin disk against the analytic stress and the Southwell relation; the full-order rotating reference for the reduced body with geometric stiffening.",
+  "dateRaised": "2026-12-10",
+  "deadline": "2027-06-08"
+}
