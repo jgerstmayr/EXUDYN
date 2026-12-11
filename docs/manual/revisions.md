@@ -707,6 +707,8 @@ The development versions after 1.14.6, which lead to 1.15.
 - **`renderer.SetModelView` before the first image without a window** (#4022): the view set is kept by the first
   `RedrawAndGetImage(useRaytracer=True)` and by `exudyn.interactive.ShowImage(SC, zoomAll=False)`; no image is needed
   before `SetModelView` any more.
+- **`renderer.SetModelView(zoom=0, ...)` fits the scene** (#4042), as `ZoomAll` does, in the rotation given: zoom and
+  center are computed from the scene; the zoom 0 was kept and the image showed nothing of the scene.
 - **Surface contacts**: a ball crossing the seam of a sphere patch close to its pole no longer falls through the
   surface; a bowl may have its pole at the bottom, as `Examples/demos/marbleSpiral.py` has now (#3889).
 - **`AddURDFgraphics`** (`exudyn.robotics.urdfImport`) reads Collada (.dae) visual meshes with the colors of their

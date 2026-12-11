@@ -239,3 +239,24 @@ def testTheModelViewBeforeTheFirstImageIsKept():
     reference.renderer.SetModelView(zoom=6., rotationVector=[-0.6, 0, 0.3], centerPoint=[4, 3, 0])
     assert (first == reference.renderer.RedrawAndGetImage(useRaytracer=True)).all()
     assert np.allclose(state['modelRotation'], reference.renderer.GetState()['modelRotation'])
+
+
+#SetModelView with zoom=0 fits the scene, as ZoomAll, in the rotation given (#4042); the zoom 0 was stored as it was
+#and the image showed nothing of the scene
+def testSetModelViewWithZoom0FitsTheScene():
+    import numpy as np
+    SC = LargeScene()
+    SC.renderer.SetModelView(zoom=0, rotationVector=[-0.6, 0, 0.3], centerPoint=[0, 0, 0])
+    image = SC.renderer.RedrawAndGetImage(useRaytracer=True)
+    state = SC.renderer.GetState()
+    assert state['zoom'] > 5
+
+    reference = LargeScene()
+    reference.renderer.SetModelView(zoom=1., rotationVector=[-0.6, 0, 0.3], centerPoint=[0, 0, 0])
+    reference.renderer.ZoomAll()
+    referenceState = reference.renderer.GetState()
+    assert state['zoom'] == pytest.approx(referenceState['zoom'])
+    assert np.allclose(state['centerPoint'], referenceState['centerPoint'])
+    assert (image == reference.renderer.RedrawAndGetImage(useRaytracer=True)).all()
+    background = image[0, -1]
+    assert (image != background).any(axis=2).sum() > 0.3 * image.shape[0] * image.shape[1], 'the scene is drawn'
