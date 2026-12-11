@@ -128,7 +128,7 @@ with $-\fv_u$ as the term of the left-hand side of the {ref}`ODE2 <ODE2>` equati
 $\gv_u$ of the right-hand side of the {ref}`ODE1 <ODE1>` equations; the object calls it with the factors of each block it
 needs. Without it, a symbolic user function gives its derivatives in one pass over the recording; a Python
 forceUserFunction or rhsUserFunction is differentiated numerically, a Python constraintUserFunction needs the
-jacobianUserFunction, as the Jacobian of the algebraic equations is not computed numerically (#3191). The
+jacobianUserFunction, as the Jacobian of the algebraic equations is not computed numerically. The
 derivative of $\Mm$ is not part of the Jacobian, as for the other bodies.
 
 ### Solvers
@@ -137,7 +137,7 @@ The implicit dynamic solvers and the static solver take all equations of the obj
 object without algebraic coordinates. A constraintUserFunction that depends on $\dot\qv$ at position level does not
 converge with the generalized-alpha solver; a compliance, $\cv_u = -\varepsilon\tlambda$ with a small
 $\varepsilon > 0$, does. SymbolicSystem of exudyn.symbolics takes the object with its matrices and symbolic user
-functions, but not a massMatrixUserFunction on an object with {ref}`ODE1 <ODE1>` coordinates (#3190, #3191).
+functions, but not a massMatrixUserFunction on an object with {ref}`ODE1 <ODE1>` coordinates.
 
 ### Marker interfaces
 

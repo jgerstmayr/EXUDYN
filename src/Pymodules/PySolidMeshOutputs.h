@@ -1,13 +1,13 @@
 /** ***********************************************************************************************
-* @brief		exudyn.cUtilities.SolidMeshNodalOutputs: the strains or stresses at the nodes of a mesh of one solid
+* @brief		exudyn.cFEM.MeshNodalOutputs: the strains or stresses at the nodes of a mesh of one solid
 *				element type for many displacement fields, e.g. the postprocessing modes of a reduced body, with the
 *				element formulas of ObjectSolidFEM and ObjectSolidElement (Solids/SolidKernel.h), linear kinematics,
-*				averaged over the elements of a node; exudyn.cUtilities.SolidMeshJacobians: the Jacobians of the
+*				averaged over the elements of a node; exudyn.cFEM.MeshJacobians: the Jacobians of the
 *				elements at their corners and centroid, for FEMmodel.CheckMesh
 * @details		Details:
 *				- stateless: positions, elements and fields in, the nodal values out; no MainSystem
 *				- parallel over the fields on threads of its own
-*				- bound in definitions/pybindCUtilities.py; FEMmodel.ComputePostProcessingModes calls it
+*				- bound in definitions/pybindCFEM.py; FEMmodel.ComputePostProcessingModes calls it
 *
 * @author		Gerstmayr Johannes
 * @date			2026-12-07
@@ -162,7 +162,7 @@ namespace PyCUtilities {
 	{
 		ArrayReal X;
 		ArrayIndex64 E;
-		MeshArrays(positions, elements, "SolidMeshJacobians", X, E);
+		MeshArrays(positions, elements, "MeshJacobians", X, E);
 		const Index nNodes = (Index)E.shape(1);
 		const Index nElements = (Index)E.shape(0);
 		const Solids::SolidElementInfo& info = Solids::ElementInfo(nNodes);
@@ -221,7 +221,7 @@ namespace PyCUtilities {
 		const py::object& displacementFields, const py::object& material, OutputVariableType outputVariableType,
 		const py::object& elementMaterials, Index numberOfThreads)
 	{
-		const char* where = "SolidMeshNodalOutputs";
+		const char* where = "MeshNodalOutputs";
 		using namespace SolidTetrahedron;
 		if (outputVariableType != OutputVariableType::StrainLocal && outputVariableType != OutputVariableType::StressLocal)
 		{

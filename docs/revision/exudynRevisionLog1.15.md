@@ -6212,6 +6212,71 @@ Done by a sub-agent in a worktree: the experiment of degree 3 against degree 2 a
   dots to 100 percent, exit 0; checkAll only the known solver.py `__all__` order. Not raytraced: no geometry changed
   (the blade of RG16.16.10). Commit ef534df6b on rg161619a.
 
+<a id="rg16-16-19b"></a>
+### RG16.16.19 (part 2) — ObjectFFRFreducedOrder with the speed polynomial of ComputeParametricStiffeningMatrices (2026-12-11, #4054)
+
+Done by a sub-agent in a worktree (wt_RG16.16.19b, branch rg161619b, venvP315): the decisions of the maintainer - new
+parameters, the speed the spin about the body axis, the static offset added.
+- **Parameters of `ObjectFFRFreducedOrder`**, named after `geometricStiffnessMatrices`: `parametricStiffnessMatrices`
+  (NumpyMatrix, $nm \times m$: $\bar{K}_1 \ldots \bar{K}_n$ stacked; $\bar{K}_0$ is `stiffnessMatrixReduced`),
+  `parametricStiffnessOffsets` (NumpyMatrix, $n \times m$: the rows $f_1 \ldots f_n$; empty: no offset),
+  `parametricStiffnessReferenceSpeed` (Real, $\Omega_{ref}$, must be positive with the matrices) and
+  `parametricStiffnessAxis` (Vector3D, default [0,0,1], a unit vector in the body frame). The degree n follows from
+  the rows. The force added to the left-hand side of the modal coordinates: $\sum_{k=1}^n p^k(\bar{K}_k q - f_k)$,
+  $p = (a^T \omega_{local}/\Omega_{ref})^2$ - the spin about the body axis; the angular velocity across the axis does
+  not enter. `computeFFRFterms=False` ignores them, as the geometric stiffening. Checks at Assemble
+  (checkPreAssembleConsistenciesObjects.cpp): the matrix n m x m, the offsets empty or n x m, offsets without matrices,
+  the reference speed positive, the axis of unit length (1e-10).
+- **Jacobian** (CObjectFFRFreducedOrder.cpp, `ParametricStiffening`): analytic and exact. By $q$:
+  $\sum_k p^k \bar{K}_k$; by the angular velocity through $p$: $C = (\sum_k k p^{k-1}(\bar{K}_k q - f_k))\,
+  (2 a^T\omega/\Omega_{ref}^2)\,a^T$ ($m \times 3$), added into the matrix $C$ of the geometric stiffening, which the
+  existing code maps to the rotation parameters ($C\,\partial(G\dot\theta)/\partial\theta$) and their velocities
+  ($C G$) for Euler parameters and Tait-Bryan angles; the block of the geometric stiffening became one block for both.
+  The other nodes and a forceUserFunction take the numerical Jacobian as before. Against the numerical one 1.6e-7
+  (Euler parameters) and 2.2e-7 (Tait-Bryan angles), relative to the stiffening part.
+- **Python**: `_ParametricStiffnessParameters` (stiffening.py, internal) maps fem.parametricStiffening to the four
+  parameters (matrices 1..d, offsets 1..d, 'referenceSpeed', the axis e_rotationAxis) and refuses a fit of another
+  basis; `ObjectFFRFreducedOrderInterface` copies `parametricStiffening` from the FEMmodel;
+  `AddObjectFFRFreducedOrder(..., parametricStiffening=False)` and `mbs.CreateFFRFReducedOrderObject(...,
+  parametricStiffening=False)` pass it, both stiffenings together are refused (they both contain the spin stiffening).
+  By argument, as geometricStiffening, not automatically.
+- **femParametricStiffeningTest.py (5)** switched to `parametricStiffening=True`; the forceUserFunction kept as the
+  reference of the force: the steady motions agree to 3.3e-14, the steady state against the full mesh 1.05e-4 as
+  before, the linearized eigenvalues against the diagram 2.3e-12. Result unchanged: 26.834018666673405 in venvP315
+  before and after the change (the reference 26.834018666661382 of venvP312, 1.2e-11 apart, the numpy of the
+  environment; tolerance 1e-8).
+- **ffrfParametricStiffeningRotorTest.py** (new, ffrf, 1.3 s): two unbalanced rotors on isotropic spring bearings,
+  free-free modes (10, frame free) plus the static states of ComputeParametricStiffeningMatrices([Omega/2, Omega])
+  with inertia relief, the modes started at the static state, an initial nutation of 5 percent of the spin, an
+  unbalance mass by AddNodeMass: a steel disk rotor (the rotor of femParametricStiffeningTest (7)) at 1500 rad/s,
+  0.008 s, and a soft bladed rotor (a hub of 0.1 x 0.1 x 0.15 with four blades 0.4 x 0.1 x 0.05 merged, E = 1e6,
+  rho = 1000, 4 percent strain at the root) at 20 rad/s, 0.6 s, 200 steps each. (1) the frame tilted by R =
+  RotX(30 deg) RotY(20 deg) (reference rotation and bearings turned) and (2) the mesh turned by R in the body frame
+  (modes T Psi, the same reduced matrices, `parametricStiffnessAxis` = R e_z) against the rotor along z: modal
+  coordinates 3.6e-13 / 2.9e-12 (disk), 7.5e-14 / 1.7e-13 (bladed), the unbalance node turned back 1e-14 .. 1e-13 m; a
+  wrong axis (e_z for the tilted mesh) gives 2.3 - the test sees the axis. (3) the parameters against the same force
+  in a forceUserFunction (Tait-Bryan angles, tilted mesh) 8.7e-14. (4) without stiffening the modal coordinates differ
+  by 0.51 (disk) and 9.5 (bladed) of their size. (5) the Jacobian as above. (6) refusals: both stiffenings, the
+  reference speed 0, an axis of length 2, offsets without matrices. Result 0.011587894915589314 (failed checks + the
+  radial stretch of the blade tip at the end; default tolerance). In SlowTests (1.4 s).
+- Found: the frame of free-free modes barely tilts with the unbalance alone (the cross angular velocity 3e-5 rad/s at
+  20 rad/s), so the test starts a nutation (5 percent of the spin) to make the angular velocity across the axis count.
+- **Docs**: the item (parameters, a section *Parametric stiffening* with the force, the Jacobian paragraph); FEMmodes.md:
+  the paragraph of the linear reduced body points to a new section *The stiffening of rotating bodies*
+  (sec-theory-cms-stiffening): the three effects (spin softening and Coriolis, stress stiffening with Southwell, the
+  umbrella mode and the centrifugal moment of a tilted disk, the nonlinearity of a large prestress), a table of
+  geometric against parametric stiffening (functions, storage, CreateFFRFReducedOrderObject argument, object
+  parameters, Campbell diagram, stiffness, speed, static state, when to use which), the forceUserFunction remark
+  replaced by the parameters and the two tests; revisions.md (What is new to use); FEMredesign.md R6 *built*.
+- Raytraced (wt_RG16.16.19b_out: bladed_start.png, bladed_end.png, disk_start.png, disk_end.png): both rotors with
+  the frame tilted, at the start and after 0.6 s / 0.008 s; the hub with its four blades and the shaft with the disk
+  along the tilted axis, the bearings at the seats, turned about the tilted axis by about two turns.
+- Gates (venvP315): build ok; regeneration a no-op after the commit; runTestSuite.py --parallel: all 577 test models (5 skipped, packages not installed) and 133 mini examples successful, no reference value changed (femParametricStiffeningTest 26.834018666673405 against 26.834018666661382, the environment; the new ffrfParametricStiffeningRotorTest 1.1e-16 in parallel); pytest -q: one failure, test_parameterConversion (the four new parameters not in the record), parameterConversionReference.txt re-recorded with --record - the new parameters only join the rows of their types, no new outcome row - then passes; checkAll only the known solver.py `__all__` order. Commit 327b4c9f6 on rg161619b.
+- Merged into v2-dev (venvExuP313): build, regeneration clean, suite --parallel 582 and 133 pass; pytest -n 16 only
+  the netgen localheap failures under memory load (FEMmaterialArgumentsTest, NGsolveBackendTest pass alone).
+- Open findings: combining geometric and parametric stiffening is refused in Python only (the C++ object adds
+  both); ObjectFFRFreducedOrderInterface.SaveToFile saves neither stiffening.
+
 <a id="rg15-11"></a>
 ### RG15.11 — ObjectSolidFEM of several element types: the evaluation of FEMredesign.md S7 (2026-12-11, #4061, open)
 
@@ -6379,6 +6444,125 @@ Done by a sub-agent in a worktree:
   results unchanged (raytracerNOGLFWtest 0.28118192946363, raytracerTransparentPlaneTest 0.17, raytracerBackFaceTest
   0.7); pytest; checkAll (the known solver.py order).
 - Raised: #4064, #4065, #4066 (RG1.9.14-16).
+
+<a id="rg15-7-29"></a>
+### RG15.7.29 — The solid mesh functions in exudyn.cFEM (2026-12-11, #4060)
+
+Done by a sub-agent in a worktree: the seven solid mesh functions of `exudyn.cUtilities` (new in 1.15) moved into a
+new compiled submodule `exudyn.cFEM`, without deprecation aliases, with the `Solid` prefix dropped, as the module
+says it: `MeshNodalOutputs`, `MeshJacobians`, `ShapeFunctions`, `FaceShapeFunctions`, `LocalPosition`,
+`FaceClosestPoint` and the class `MeshEvaluator` (before `SolidMeshNodalOutputs`, `SolidMeshJacobians`,
+`SolidShapeFunctions`, `SolidFaceShapeFunctions`, `SolidLocalPosition`, `SolidFaceClosestPoint`,
+`SolidMeshEvaluator`).
+
+- `definitions/pybindCFEM.py` declares the module as `pybindCUtilities.py` does its own: `pb` the page, `module` the
+  functions, bound into the compiled submodule `exudyn._cFEM`, `python/exudyn/cFEM.py` takes them,
+  `python/exudyn/cFEM.pyi` generated. `cSubmodules` of `pybindTypes.py` lists it; the new `cSubmodulePages` makes it a
+  page of its own, `docs/generated/cInterface/cFEM.md` (label `sec-exudyn-cfem`), after the page of the module
+  functions, where cMath and cUtilities stay sections (pybindEmitter.py inserts the page after `Exudyn`). Sections as in
+  cUtilities: the introduction, the functions, the class `MeshEvaluator` (`sec-cfem-meshevaluator`).
+- cUtilities keeps `Distance` after its classes; its heading "Functions of shapes and meshes" became "Functions of the
+  convex shapes" (`sec-cutilities-convexshapefunctions`; the old label was cited only by the generated page).
+- The C++ stays where it is, for the merge with the parallel ObjectSolidFEM work: `PySolidMeshOutputs.h`,
+  `PySolidShapeFunctions.h`, `PySolidMeshEvaluator.h` keep the namespace `PyCUtilities` (which holds the array helpers
+  `ToArray`, `MeshArrays`, `ParallelTasks` they share) and their C++ names; only the header comments, the error
+  prefixes (`MeshJacobians: ...`, `MeshEvaluator.InternalForces: ...`), the `__repr__` (`MeshEvaluator(Hex8, ...)`) and
+  the refused constructor (`exudyn.cFEM.MeshEvaluator() needs ...`) name the Python names.
+- The stubs of the submodules import `Any` and `OutputVariableType` where they use them (createStubFiles.py); the old
+  cUtilities.pyi used both without an import.
+- Callers: `exudyn.FEM` (CMS.py, legacy.py, mesh.py, nonlinear.py - there `from exudyn import cFEM` and
+  `cFEM.MeshEvaluator`, as the Python class has the same name), four test models, the manual (FEM.md, FEMmodes.md,
+  revisions.md: the 1.15 entries name `exudyn.cFEM`, and one entry introduces the module), the internals and design
+  notes, the comments of runTestSuiteRefSol.py. test_cMath.py checks cFEM against its `__all__` and its stub, as cMath
+  and cUtilities.
+- Gates (venvP314): build ok; runTestSuite.py --parallel: ALL 581 TestModel and 133 mini example tests successful, no
+  reference value changed; pytest in python/testing: one failure in the full run, test_testModel[solidElementWedgeTest.py], which passes alone (runTestSuite passed it too; not touched by this step); checkAll: only the known solver.py `__all__`
+  order; regeneration clean after the commit (4cbb94dee on branch rg15729).
+- Merged into v2-dev (venvExuP313): build, regeneration clean, suite --parallel 581 and 133 pass, checkAll.
+- Findings: the closed issues of 1.15 name cUtilities.Solid* in their releaseNotes (CHANGELOG); setup.py ships only
+  __init__.pyi and symbolic.pyi, not cMath.pyi, cUtilities.pyi, cFEM.pyi; the planned SolidMeshSurface of
+  FEMredesign.md would belong to cFEM.
+
+<a id="rg1-9-14"></a>
+### RG1.9.14 — The commented-out code of the renderer removed (2026-12-11, #4064)
+
+Done by a sub-agent in a worktree:
+- Removed about 320 lines of commented-out code and the blank lines around it: GlfwClient.cpp 210 (3716 -> 3506 lines), GlfwClientExtended.cpp 74,
+  rendererPythonInterface.cpp 34. Among them: the old OpenGL view keys (glMatrixMode/glRotated/glGetFloatv before
+  each newModelView.SetRotation, 14 blocks), the `if (verboseRenderer) std::cout` traces and `rendererOut` prints of
+  MouseSelectOpenGL and the callbacks, the commented semaphore graphicsUpdateAtomicFlag (callbacks and the three
+  Python queues), static members and includes no longer used (window, subWindow, state, data, firstRun, gl.h, glu.h,
+  the GLFW_INCLUDE defines, the MULTISAMPLING_TEXTURE block), the light 1 of the old fixed light settings, the
+  itemTypeName/itemName lines of PySetRendererSelectionDict, the `RendererIsSingleThreadedOrNotRunning` immediate
+  queue processing, the old signature of PyQueueKeyPressed, two trailing remnants in key_callback.
+- Kept as one sentence where the commented line documented a reason: the output of the renderer thread goes through
+  PrintDelayed/ShowMessage (pout not thread safe, std::cout not in Spyder); SetViewOnMouseCursor shows a message, not
+  an exception, in the renderer thread; SetVisualizationIsRunning is set by the renderer thread through its backlink;
+  the windows are destroyed in the renderer thread (FinishRunLoop); openGL.materialAmbientAndDiffuse is not applied
+  as each glColor overrides it; the font lists get no color, which comes with the text. Explaining comments and the
+  prose about glBitmap left as they were.
+- No change of behaviour: only comment lines and blank lines removed, two trailing comments shortened.
+- Gates (venvP312): build without new warnings; regenerate clean; suite --parallel 581 and 133 pass, all results
+  identical (raytracerNOGLFWtest 0.28118192946363, raytracerBackFaceTest 0.7, raytracerTransparentPlaneTest 0.17);
+  pytest; checkAll.
+
+<a id="rg1-9-15"></a>
+### RG1.9.15 — GlfwRenderer::MouseSelect selects at its arguments (2026-12-11, #4065)
+
+Done by a sub-agent in a worktree:
+- MouseSelect(viewID, mouseX, mouseY, itemID) has two callers, both in GlfwRenderer::mouse_button_callback (the
+  double click of the left button, the click of the right button); both copied state->mouseCoordinates into
+  stateMachine.selectionMouseCoordinates and passed its components, and MouseSelect read the copy instead of its
+  arguments. It is not exposed to Python (SC.renderer has no selection function).
+- MouseSelect passes mouseX, mouseY to MouseSelectOpenGL; the callers pass state->mouseCoordinates directly; the member
+  RenderStateMachine::selectionMouseCoordinates, written only to be read there, is removed (GlfwClientBase.h). The
+  comments of MouseSelect say what it selects (the pixel from the top left, as state->mouseCoordinates).
+- The same values reach the selection as before: no change of behaviour. The selection renders in GL_SELECT mode
+  with the window's context; there is no path without a window, so no test model; the build and the suite cover the
+  rest. The double click and right click were not tried by hand (no window in the sub-agent).
+- Gates (venvP312): build; regenerate clean; suite --parallel 581 and 133 pass, raytracerNOGLFWtest
+  0.28118192946363, raytracerBackFaceTest 0.7, raytracerTransparentPlaneTest 0.17 unchanged; pytest; checkAll.
+- Findings: GlfwClientExtended.cpp includes Utilities/SlimArray.h twice; "(don't know why!)" comments at the rethrows of PyProcessRendererKeyQueue.
+
+<a id="rg1-9-17"></a>
+### RG1.9.17 — Python warnings: the event key out of the header, short messages, keys that name the condition (2026-12-11, #4067)
+
+Done by a sub-agent in a worktree: `PyWarning` (src/Main/Stdoutput.cpp) prints
+`Python WARNING [file '...', line N]:` and the message; the event name is only in the note after the last printed
+warning of a class ("(further '<event>' warnings are only counted, see exudyn.diagnostics.warnings)") and in
+`exudyn.diagnostics.warnings`. diagnosticsWarningsTest.py checks the printed text (no key in the header, the key in the
+note). The 134 `diagnostics.Warn` calls of python/exudyn were reviewed: 13 messages of three to seven lines (the
+longest 740 characters, FEM.defaultComputationMode) became one or two printed lines, the explanation being already in
+the docstrings (computationMode of ComputeHurtyCraigBamptonModes, ComputeGeometricStiffeningMatrices, CreateSolidFEM,
+ComputeFreeFreeDampingRatios, ComputeLinearizedSystem/Motion, ComputeODE2Eigenvalues). Of about 75 keys, 41 did not
+name the condition and were renamed, e.g. FEM.defaultComputationMode -> FEM.interfacesDefaultRBE2,
+FEM.geometricStiffeningBasis -> FEM.basisLacksCentrifugalStretch, FEM.singularValues ->
+FEM.interfaceConstraintsDependent, FEM.freeFreeDampingRange -> FEM.measuredModesBeyondAccurateRange, graphics.nTiles
+-> graphics.nTilesTooSmall, GUI.windowGeometry -> GUI.windowGeometryFailed; four keys that covered two conditions were
+split (utilities.solutionFile -> solutionFileInconsistent, solutionEmpty, rowIncrementTooLarge;
+interactive.solutionViewer -> solutionEmpty, rowIncrementTooLarge; robotics.polynomialFit -> polynomialFitInaccurate,
+rollNotConvex; solver.notSteadyMotion keeps the steady motion, initialConstraintsViolated the constraints). The keys of
+the C++ core already name their condition and were kept. Tests that look up keys (hurtyCraigBamptonModesTest,
+freeFreeDampingTest, libraryErrorsTest) and python/testing/diagnosticsBaseline.json follow; docs: solver.md,
+FEMmodes.md, docs/dev/internals/diagnostics.md, revisions.md. No result changed (runTestSuite --parallel: 581 test
+models and 133 mini examples successful).
+
+Merged into v2-dev with RG16.16.19 part 2 and the cFEM module (conflicts only in generated files, regenerated); venvExuP313: build, regeneration a no-op, suite --parallel 582 and 133 pass, pytest exit 0, checkAll the known solver.py order and the new check OK.
+
+<a id="rg1-9-16"></a>
+### RG1.9.16 — No issue numbers in the docstrings of the Python library, and a check in checkAll.py (2026-12-11, #4066)
+
+Done by a sub-agent in a worktree: 435 issue numbers in docstrings of python/exudyn (103 in symbolics/systemModel.py,
+the private helpers included, as a docstring is no code comment) and 43 in descriptions of definitions/ that reach the
+reference pages, the stubs or itemInterface.py were removed; 403 of the docstring ones were a parenthesis of numbers
+only, removed by a script on the docstring lines (ast ranges), keeping the line breaks (a parenthesis at the start of a
+line gives its punctuation to the line before); 25 that carried meaning were rephrased (e.g. GUI.py: "the toggle of
+#1354" -> "the toggle by a double click", CMS.py: "files written before #2471" -> "files of older versions"). The
+descriptions of C++-only functions and parameters in definitions/ (about 300, which become C++ comments) and the code
+comments keep their numbers. tools/checkAll.py fails on an issue number in a docstring of python/exudyn (ast, also the
+generated itemInterface.py) and in docs/generated/items, structures and cInterface outside code blocks - the pages of
+the definitions descriptions; a code comment of an example in a page (Symbolic.md, from the notebook symbolic.ipynb)
+may cite an issue. CODING_STYLE.md names the check. No test result changes.
 
 <a id="rg1-9-12"></a>
 ### RG1.9.12 — The reference of exudyn.cUtilities: a heading for the functions after the classes (2026-12-11, #4057)

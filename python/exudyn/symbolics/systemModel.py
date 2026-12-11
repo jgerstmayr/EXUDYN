@@ -96,7 +96,7 @@ _markerFunctions = {False: ['positionUserFunction', 'positionJacobianUserFunctio
 
 
 class SymbolicSystemBase:
-    """the equations of a system, the interface on which the solvers work (#3113, #3134), in Exudyn's form: nODE2
+    """the equations of a system, the interface on which the solvers work, in Exudyn's form: nODE2
     second order coordinates q, nODE1 first order coordinates y and nAE algebraic coordinates z - the Lagrange
     multipliers lambda of the documentation, named z in the code, as lambda is a keyword of Python - with
 
@@ -112,7 +112,7 @@ class SymbolicSystemBase:
     Note:
         Its members: nODE2, nODE1, nAE, nData, the numbers of coordinates; data, the data coordinates x, which every
         equation reads and which are constant during the Newton iterations of a step: the solvers set them, after
-        the post-Newton step of PostNewton (#3196)
+        the post-Newton step of PostNewton
     """
     nODE2 = 0
     nODE1 = 0
@@ -125,7 +125,7 @@ class SymbolicSystemBase:
         return np.zeros(self.nData)
 
     def PostNewton(self, q, q_t, y, z, x, x0, t):
-        """the post-Newton step after the Newton iterations of a step (#3196): the new data coordinates, the
+        """the post-Newton step after the Newton iterations of a step: the new data coordinates, the
         discontinuous error and a recommended step size (< 0: none); the data coordinates x are constant during the
         Newton iterations, x0 those at the start of the step. The base class has no data coordinates
 
@@ -180,7 +180,7 @@ class SymbolicSystemBase:
 
     def ODE1ReactionTermsLHS(self, q, q_t, y, z, t):
         """the reaction terms C_y^T z of the algebraic coordinates in the ODE1 equations, on their left-hand side, of
-        size nODE1 (#3155); zero, unless a derived class has algebraic equations of ODE1 coordinates"""
+        size nODE1; zero, unless a derived class has algebraic equations of ODE1 coordinates"""
         return np.zeros(self.nODE1)
 
     def MassMatrixTriplets(self, q=None, q_t=None, t=0.):
@@ -193,8 +193,8 @@ class SymbolicSystemBase:
 
     def MassMatrixBlocks(self, q=None, q_t=None, t=0.):
         """the mass matrix in blocks of bodies: a list of (ltg, blocks), ltg the global indices (n_b x n) of n_b bodies
-        of n coordinates and blocks their mass matrices (n_b x n x n); for the inverse per body of the explicit solvers
-        (#3112). The base class gives one block of all coordinates"""
+        of n coordinates and blocks their mass matrices (n_b x n x n); for the inverse per body of the explicit solvers.
+        The base class gives one block of all coordinates"""
         return [(np.arange(self.nODE2)[np.newaxis, :], self.MassMatrix(q, q_t, t)[np.newaxis, :, :])]
 
     def ODE2ResidualLHS(self, q=None, q_t=None, q_tt=None, t=0., y=None):
@@ -205,7 +205,7 @@ class SymbolicSystemBase:
         return self.MassMatrix(q, q_t, t, sparse=self.nODE2 > _denseSizeLimit) @ q_tt - forces
 
     def SystemResidual(self, q, q_t, q_tt, y, y_t, z, t, velocityLevel=False):
-        """the residual of all equations as the implicit solver of Exudyn has it (#3134): [M q_tt - f + C_q^T z,
+        """the residual of all equations as the implicit solver of Exudyn has it: [M q_tt - f + C_q^T z,
         g - y_t - C_y^T z, c], of size nODE2 + nODE1 + nAE"""
         yArgument = y if self.nODE1 else None
         parts = [self.ODE2ResidualLHS(q, q_t, q_tt, t, y=yArgument)]
@@ -219,7 +219,7 @@ class SymbolicSystemBase:
 
     def SystemJacobian(self, q, q_t, q_tt, y, y_t, z, t, factor_q=1., factor_q_t=0., factor_q_tt=0., factor_y=1.,
                        factor_y_t=0., velocityLevel=False, epsilon=1e-6):
-        """the Jacobian of SystemResidual (#3134), column by column: ODE2 columns factor_q d/dq + factor_q_t d/dq_t +
+        """the Jacobian of SystemResidual, column by column: ODE2 columns factor_q d/dq + factor_q_t d/dq_t +
         factor_q_tt d/dq_tt, ODE1 columns factor_y d/dy + factor_y_t d/dy_t, AE columns d/dz; the ODE2 block by
         ODE2ResidualLHSJacobian (exact for a SymbolicSystem), the others by central differences of SystemResidual
 
@@ -329,7 +329,7 @@ class SymbolicSystemBase:
 
 class NumpySystem(SymbolicSystemBase):
     """equations written by hand, e.g. with numpy: the simplest system for a solver of this module, and a check of it
-    independent of Exudyn (#3112); ODE2 equations M q_tt = f, optionally ODE1 coordinates and constraints (#3134)
+    independent of Exudyn; ODE2 equations M q_tt = f, optionally ODE1 coordinates and constraints
 
     Args:
         massMatrix: the mass matrix, constant (numpy array or scipy sparse matrix) or a function (q, q_t, t) -> matrix
@@ -464,7 +464,7 @@ class SymbolicKind:
         'body' -, its local coordinate indices 'indices', its reference 'position' and 'rotation' - for a marker on a
         user body its 'localPosition' and rotation, 'objectNumber', 'qRef', 'parameters' and the 'recordings' of the
         body that give its kinematics; for a MarkerBodyUser 'userMarker', its number as 'objectNumber' and its own
-        recordings, parameters and coordinates, #3515), of the dicts of 'parameters', 'markers', 'orientation' and the global indices
+        recordings, parameters and coordinates), of the dicts of 'parameters', 'markers', 'orientation' and the global indices
         'ltgAE' of its algebraic coordinates (JointUser), of the dicts of the system matrix 'A' and the vector 'f'
         (GenericODE1), or of the dicts of the matrices and vectors by their symbols - 'M', 'D', 'K', 'E', 'A', 'B',
         'B_t', 'C_q', 'C_y', 'f', 'g', 'c0', empty if not given -, the 'parameters' and the global indices 'ltgODE1' and
@@ -479,7 +479,7 @@ class SymbolicKind:
 
 
 class SymbolicLoad:
-    """a load of the system (#3118): its value, constant or by the recording of its user function of the time, and how
+    """a load of the system: its value, constant or by the recording of its user function of the time, and how
     it acts on the coordinates - directly on the coordinates of a point node or on one node coordinate, or through a
     user function of the user body of its marker
 
@@ -490,7 +490,7 @@ class SymbolicLoad:
         'localPosition', 'qRef', 'parameters', 'projection' (the recording of the function whose transposed maps the
         load into the coordinates) with its 'projectionName', and 'rotation' (the recorded rotationMatrixUserFunction for
         bodyFixed, else None); ode1, True for a LoadCoordinate on an ODE1 coordinate, whose ltg are global ODE1 indices
-        and which adds to the right-hand side of the ODE1 equations (#3144)
+        and which adds to the right-hand side of the ODE1 equations
     """
     def __init__(self, loadNumber, loadType, ltg, value, recording, body=None, ode1=False):
         self.loadNumber = loadNumber
@@ -504,30 +504,30 @@ class SymbolicLoad:
 
 class SymbolicSystem(SymbolicSystemBase):
     """the ODE2 equations of motion of mbs, by kinds of objects with symbolic user functions, evaluated by
-    exudyn.symbolic (#3110, #3113); mbs must be assembled; see the Details of this module for the items it takes
+    exudyn.symbolic; mbs must be assembled; see the Details of this module for the items it takes
 
     Args:
         mbs: the assembled MainSystem
         composeSystem: True: ODE2RHS, MassMatrix and ODE2ResidualLHS evaluate two recordings of the composed system - the
-            forces and the nonzero entries of the mass matrix of Equations(), each one flat program (#3131) -; False:
+            forces and the nonzero entries of the mass matrix of Equations(), each one flat program -; False:
             each object and load by its own recordings, one call each
         parameters: None, or the ParameterBindings of the parameters of user items - ObjectUserBody,
             ObjectConnectorUser, ObjectJointUser -, each a number or an expression of named variables of
             mbs.symbolicVariables, the values those of the item: UserItemCreator.parameterBindings; Equations() keeps
-            the expressions, the parameters are the named variables in them (#3152, #3159, #3208); the recordings of
+            the expressions, the parameters are the named variables in them; the recordings of
             the composed system and of the items take their values as the input p, so that SetParameterValues records
             nothing again, and ODE2RHSParameterJacobian and MassMatrixParameterJacobian are the derivatives by them
 
     Note:
-        Its members: mbs; kinds, the list of SymbolicKind; jointKinds, the list of SymbolicKind of the ObjectJointUser
-        (#3141), whose constraint equations are AlgebraicEquations and whose reaction forces are ODE2ReactionForcesLHS - in Equations() on request
-        (#3146) -; ode1Kinds, the list of SymbolicKind of the ObjectGenericODE1 (#3144), whose right-hand
-        side is ODE1RHS; daeKinds, the list of SymbolicKind of the ObjectGenericDAE (#3190), which add to the ODE2,
+        Its members: mbs; kinds, the list of SymbolicKind; jointKinds, the list of SymbolicKind of the ObjectJointUser,
+        whose constraint equations are AlgebraicEquations and whose reaction forces are ODE2ReactionForcesLHS - in Equations() on request
+        -; ode1Kinds, the list of SymbolicKind of the ObjectGenericODE1, whose right-hand
+        side is ODE1RHS; daeKinds, the list of SymbolicKind of the ObjectGenericDAE, which add to the ODE2,
         the ODE1 and the algebraic equations; loads, the list of SymbolicLoad on ODE2 coordinates, ode1Loads those on ODE1
         coordinates; nODE2, nODE1, the numbers of ODE2 and ODE1 coordinates of the system; nAE, the number of the
         algebraic equations; qRef, the reference values of the ODE2 coordinates; composed, None or the dict of
         the recordings 'ODE2RHS', 'massMatrix' and 'massMatrixBlocks' - esym.Function of the inputs q, q_t and t, the
-        VariableSet 'inputs' (#3149), with the parameters p after them - and the 'rows' and 'columns' of the entries
+        VariableSet 'inputs', with the parameters p after them - and the 'rows' and 'columns' of the entries
         of the mass matrix; parameterBindings, the ParameterBindings, checked; parameterNames, the names of the
         parameters in the order of p
     """
@@ -649,7 +649,7 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def _ParameterBindings(self, parameters):
         """the ParameterBindings of the items, checked - the number of the parameters of each item, the values those of
-        the item, the variables of mbs.symbolicVariables -, and the named variables in them by name (#3152, #3159)"""
+        the item, the variables of mbs.symbolicVariables -, and the named variables in them by name"""
         (self._parameters, self._parameterNames, self.parameterNames) = ([], {}, [])
         self._substitution = None #the bound expressions as a function of the parameters, built at the first recording
         if parameters is None:
@@ -665,7 +665,7 @@ class SymbolicSystem(SymbolicSystemBase):
         return parameters
 
     def SetParameterValues(self, values):
-        """set named parameters (#3152, #3159): the values of the variables of mbs.symbolicVariables, the numbers of the
+        """set named parameters: the values of the variables of mbs.symbolicVariables, the numbers of the
         items in mbs and those the system keeps; the recordings take the parameters as their input p, nothing is
         recorded again
 
@@ -702,7 +702,7 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def _ParameterVector(self, backend, objectNumber, numbers):
         """the parameters of an item for Equations: its numbers, or with symbolic parameters its list of expressions and
-        numbers, if the backend takes them (#3152, #3159)"""
+        numbers, if the backend takes them"""
         bindings = self.parameterBindings
         if backend.parameterLists is not None: #the expressions of the input p (#3159)
             variables = backend.parameterLists.get(objectNumber)
@@ -715,7 +715,7 @@ class SymbolicSystem(SymbolicSystemBase):
     def _ParameterBackend(self, variables):
         """the backend of the recordings of the composed system and of the items: the numbers of the items, and with
         parameters the input p of their values, added to the VariableSet variables, the bound parameters of each item
-        expressions of the components of p (#3159)"""
+        expressions of the components of p"""
         backend = _Backend('symbolic', parameterVariables=False)
         if not self._parameters:
             return backend
@@ -736,9 +736,9 @@ class SymbolicSystem(SymbolicSystemBase):
         return (self._parameterValues,) if self._parameters else ()
 
     def _Compose(self):
-        """the recordings of the composed system (#3131): the forces f(q, q_t, t) and the entries of the mass matrix at
-        the rows and columns of the local mass matrices, as esym.Function of the inputs q, q_t and t (#3149) - and the
-        parameters p (#3159) - of the expressions of Equations, optimized as CreateSymbolicUserFunction does; one call
+        """the recordings of the composed system: the forces f(q, q_t, t) and the entries of the mass matrix at
+        the rows and columns of the local mass matrices, as esym.Function of the inputs q, q_t and t - and the
+        parameters p - of the expressions of Equations, optimized as CreateSymbolicUserFunction does; one call
         of each evaluates the system"""
         entries = set()
         for kind in self._BodyKinds():
@@ -765,7 +765,7 @@ class SymbolicSystem(SymbolicSystemBase):
                 'inputs': inputs, 'rows': rows, 'columns': columns}
 
     def _AddODE1Object(self, ode1Kinds, objectNumber, item):
-        """an ObjectGenericODE1 into its kind (#3144): the objects with the same recorded rhsUserFunction, or without
+        """an ObjectGenericODE1 into its kind: the objects with the same recorded rhsUserFunction, or without
         one; a Python rhsUserFunction raises"""
         recording = _Recording(item['rhsUserFunction'], objectNumber, 'rhsUserFunction')
         recordings = {} if recording is None else {'rhsUserFunction': recording}
@@ -778,7 +778,7 @@ class SymbolicSystem(SymbolicSystemBase):
         kind.parameters.append({'A': _Dense(item['systemMatrix']), 'f': np.array(item['rhsVector'], dtype=float)})
 
     def _AddDAEObject(self, daeKinds, objectNumber, item):
-        """an ObjectGenericDAE into its kind (#3190): the objects with the same recorded user functions and the same
+        """an ObjectGenericDAE into its kind: the objects with the same recorded user functions and the same
         numbers of coordinates; a Python user function raises"""
         systemData = self.mbs.systemData
         recordings = {}
@@ -892,7 +892,7 @@ class SymbolicSystem(SymbolicSystemBase):
         return (data, coordinates, '')
 
     def _UserMarkerData(self, markerNumber, marker, orientation):
-        """the dict of a MarkerBodyUser (#3515) as _MarkerData: its recorded user functions, with the rotations if
+        """the dict of a MarkerBodyUser as _MarkerData: its recorded user functions, with the rotations if
         orientation is needed and the marker provides it, on the coordinates of its bodies"""
         mbs = self.mbs
         if orientation and not (int(marker['providedMarkerType']) & int(exudyn.MarkerType.Orientation)):
@@ -989,11 +989,11 @@ class SymbolicSystem(SymbolicSystemBase):
                 np.array(systemData.GetODE2Coordinates_t(configuration=exudyn.ConfigurationType.Initial)))
 
     def InitialStateData(self):
-        """the initial data coordinates of mbs (#3196)"""
+        """the initial data coordinates of mbs"""
         return np.array(self.mbs.systemData.GetDataCoordinates(configuration=exudyn.ConfigurationType.Initial), dtype=float)
 
     def PostNewton(self, q, q_t, y, z, x, x0, t):
-        """the post-Newton step (#3196): the recorded postNewtonStepUserFunction of each ObjectConnectorUser and
+        """the post-Newton step: the recorded postNewtonStepUserFunction of each ObjectConnectorUser and
         ObjectGenericDAE that has one, as CSystem::PostNewtonStep calls them - its new data coordinates, the largest of
         the errors and the smallest recommended step size of 0 or more
 
@@ -1057,9 +1057,9 @@ class SymbolicSystem(SymbolicSystemBase):
         return self._constantMassMatrix
 
     def ODE1RHS(self, q, q_t, y, t):
-        """the right-hand side g(q, q_t, y, t) of the ODE1 equations y_t = g (#3144): per ObjectGenericODE1 A y + f and
+        """the right-hand side g(q, q_t, y, t) of the ODE1 equations y_t = g: per ObjectGenericODE1 A y + f and
         its recorded rhsUserFunction of its coordinates, as CObjectGenericODE1 computes it, per ObjectGenericDAE A y + B q
-        + B_t q_t + g + g_u (#3190), and the LoadCoordinate on ODE1 coordinates
+        + B_t q_t + g + g_u, and the LoadCoordinate on ODE1 coordinates
 
         Args:
             q: the ODE2 coordinates, used by ObjectGenericDAE only
@@ -1141,7 +1141,7 @@ class SymbolicSystem(SymbolicSystemBase):
         return c
 
     def _DAEConstraintFunction(self, kind, i):
-        """the recorded constraintUserFunction of ObjectGenericDAE i of kind as one exudyn.symbolic.Function (#3191): its
+        """the recorded constraintUserFunction of ObjectGenericDAE i of kind as one exudyn.symbolic.Function: its
         term c_u of the algebraic equations, then the reaction terms (dc_u/dq)^T z and (dc_u/dy)^T z, of the variables q,
         q_t, y, z, x and t of the object, at position level; built once, as _ItemFunction"""
         key = ('GenericDAE', id(kind), i)
@@ -1180,7 +1180,7 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def ODE1ReactionTermsLHS(self, q, q_t, y, z, t):
         """the reaction terms C_y^T z of the algebraic coordinates of the ObjectGenericDAE in the ODE1 equations, on
-        their left-hand side (#3155, #3190), of size nODE1"""
+        their left-hand side, of size nODE1"""
         z = np.asarray(z, dtype=float)
         r = np.zeros(self.nODE1)
         for kind in self.daeKinds:
@@ -1207,7 +1207,7 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def ODE1Jacobian(self, y, t, q=None, q_t=None):
         """the derivative of ODE1RHS by y (nODE1 x nODE1), exact: A and the derivative of the recorded
-        rhsUserFunction (#3144, #3116); q and q_t, zero if None, for an ObjectGenericDAE (#3190)"""
+        rhsUserFunction; q and q_t, zero if None, for an ObjectGenericDAE"""
         y = np.asarray(y, dtype=float)
         J = np.zeros((self.nODE1, self.nODE1))
         for kind in self.ode1Kinds:
@@ -1298,8 +1298,7 @@ class SymbolicSystem(SymbolicSystemBase):
         """the matrix of the reaction forces of joint i of kind in its local coordinates, the reaction forces this matrix
         times its multipliers: the recorded jacobianUserFunction C by the marker translations and rotation increments,
         projected by the position and rotation Jacobians of the markers; on Euler parameters these are G-projected, so
-        the matrix differs from the transposed derivative C_q^T of the constraint equations along the Euler parameters
-        (#3516)"""
+        the matrix differs from the transposed derivative C_q^T of the constraint equations along the Euler parameters"""
         joint = kind.parameters[i]
         (arguments, markerData) = self._JointArguments(kind, i, q, t)
         C = np.array(kind.recordings['jacobianUserFunction'].Evaluate(self.mbs, *arguments), dtype=float).reshape(-1, 12)
@@ -1320,7 +1319,7 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def AlgebraicEquations(self, q, q_t, y, z, t, velocityLevel=False):
         """the constraint equations c(q, y, t) at position level: of the joints by their recorded
-        constraintUserFunction (#3141), of the ObjectGenericDAE C_q q + C_y y - c_0 (#3190); the velocity level is not
+        constraintUserFunction, of the ObjectGenericDAE C_q q + C_y y - c_0; the velocity level is not
         given
 
         Args:
@@ -1358,10 +1357,10 @@ class SymbolicSystem(SymbolicSystemBase):
         return c
 
     def ODE2ReactionForcesLHS(self, q, q_t, y, z, t):
-        """the reaction forces C_q^T z of the joints (#3141): the recorded jacobianUserFunction C by the marker
+        """the reaction forces C_q^T z of the joints: the recorded jacobianUserFunction C by the marker
         translations and global rotation increments, C^T z the forces and torques on the markers, projected into the
         coordinates by the position and rotation Jacobians of the markers, as the forces of a connector; of the
-        ObjectGenericDAE C_q^T z by its matrix (#3190)
+        ObjectGenericDAE C_q^T z by its matrix
 
         Args:
             q: the ODE2 coordinates
@@ -1392,9 +1391,9 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def SystemJacobian(self, q, q_t, q_tt, y, y_t, z, t, factor_q=1., factor_q_t=0., factor_q_tt=0., factor_y=1.,
                        factor_y_t=0., velocityLevel=False, epsilon=1e-6):
-        """the Jacobian of SystemResidual, exact (#3145): the ODE2 block by ODE2ResidualLHSJacobian plus the derivative of the
+        """the Jacobian of SystemResidual, exact: the ODE2 block by ODE2ResidualLHSJacobian plus the derivative of the
         reaction forces, the block C_q of the joints by _JointJacobian and the columns of their multipliers by
-        _JointReactionMatrix, the derivative of the reaction forces by z (#3516), the ODE1 block by ODE1Jacobian; the
+        _JointReactionMatrix, the derivative of the reaction forces by z, the ODE1 block by ODE1Jacobian; the
         arguments as SymbolicSystemBase.SystemJacobian, epsilon not used
 
         Args:
@@ -1453,7 +1452,7 @@ class SymbolicSystem(SymbolicSystemBase):
         (global rows, global columns, block) of the residual [M q_tt - f + C_q^T z, g - y_t - C_y^T z, c]: the ODE2 rows
         by y, factor_y (E - df_u/dy), and by z, C_q^T; the ODE1 rows by q and q_t, factor_q (B + dg_u/dq) + factor_q_t
         (B_t + dg_u/dq_t), and by z, -C_y^T; the algebraic rows factor_q C_q and factor_y C_y; a recorded
-        constraintUserFunction adds the derivatives of c_u and of its reaction terms (#3191), also to the ODE2 and the
+        constraintUserFunction adds the derivatives of c_u and of its reaction terms, also to the ODE2 and the
         ODE1 block"""
         (ltg, dae) = (kind.ltg[i], kind.parameters[i])
         (nODE2, nODE1) = (self.nODE2, self.nODE1)
@@ -1499,7 +1498,7 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def _Jacobian(self, kind, name, i, position, q, q_t, t):
         """the Jacobian of the user function name of object i of kind by its argument at position, by Diff of the
-        recording (#3115)"""
+        recording"""
         return self._RecordingJacobian(kind.recordings[name], position, self._Arguments(kind, i, q, q_t, t))
 
     def _RecordingJacobian(self, recording, position, arguments):
@@ -1612,7 +1611,7 @@ class SymbolicSystem(SymbolicSystemBase):
             q_t: the ODE2 velocities; None: zero
             t: the time
             y: the ODE1 coordinates, of size nODE1, used by an ObjectGenericDAE with ODE2 and ODE1 coordinates only -
-                which needs them (#3190) -; None: zero
+                which needs them -; None: zero
 
         Returns:
             the vector f of size nODE2
@@ -1639,7 +1638,7 @@ class SymbolicSystem(SymbolicSystemBase):
     def _BodyKinds(self):
         """the kinds with a mass matrix, in the order of MassMatrixBlocks: the kinds of the bodies, then those of the
         ObjectGenericDAE with ODE2 coordinates and a mass matrix - one without acts on the coordinates of other items, by
-        its constraints, as of CreateCoordinateConstraint of UserItemCreator (#3193)"""
+        its constraints, as of CreateCoordinateConstraint of UserItemCreator"""
         return ([kind for kind in self.kinds if kind.objectType != 'ConnectorUser']
                 + [kind for kind in self._DAEKindsODE2() if 'massMatrixUserFunction' in kind.recordings or kind.parameters[0]['M'].size])
 
@@ -1709,7 +1708,7 @@ class SymbolicSystem(SymbolicSystemBase):
     def ODE2ResidualLHSJacobian(self, q=None, q_t=None, q_tt=None, t=0., factor_q=1., factor_q_t=0., factor_q_tt=0.,
                          sparse=False, y=None):
         """the Jacobian of the residual, factor_q dr/dq + factor_q_t dr/dq_t + factor_q_tt dr/dq_tt, exact by the
-        derivatives of the recordings (UserFunction.EvaluateJacobian, #3115, in one pass over the flat program #3116):
+        derivatives of the recordings (UserFunction.EvaluateJacobian, in one pass over the flat program):
         of the composed system up to _denseMassMatrixSize coordinates - two calls, a dense Jacobian -, else object by
         object, sparse; factor_q_tt=1 alone gives the mass matrix, a Newton step of an implicit integrator combines
         the three
@@ -1810,7 +1809,7 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def ODE2RHSParameterJacobian(self, q=None, q_t=None, t=0., y=None):
         """the derivative df/dp of the forces of ODE2RHS by the parameters, in the order of parameterNames: one call of
-        the one-pass derivative of the composed system by its input p, as dr/dq by q (#3159)
+        the one-pass derivative of the composed system by its input p, as dr/dq by q
 
         Args:
             q: the ODE2 coordinates, of size nODE2; None: zero
@@ -1828,7 +1827,7 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def MassMatrixParameterJacobian(self, q=None, q_t=None, t=0.):
         """the derivatives dM/dp_k of the mass matrix by the parameters, in the order of parameterNames, by one call of
-        the one-pass derivative of the composed system by its input p (#3159)
+        the one-pass derivative of the composed system by its input p
 
         Args:
             q: the ODE2 coordinates, of size nODE2; None: zero
@@ -1856,7 +1855,7 @@ class SymbolicSystem(SymbolicSystemBase):
                              'creator.parameterBindings), and the composed system, composeSystem=True')
 
     def _ItemFunction(self, kind, i, joint):
-        """connector i of kind as one exudyn.symbolic.Function (#3166): its generalized forces, J_pos^T f + J_rot^T m of
+        """connector i of kind as one exudyn.symbolic.Function: its generalized forces, J_pos^T f + J_rot^T m of
         its markers - for a joint its constraint equations c and its reaction forces C_q^T z, one vector -, of the
         variables q<g> and q_t<g>, the local coordinates of each body or node g of its markers, then z (of a joint) or
         x, t and the parameters p;
@@ -1924,7 +1923,7 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def _ConnectorJacobian(self, kind, i, q, q_t, t, factor_q, factor_q_t):
         """the local Jacobian of the residual -f of a connector, -(factor_q df/dq + factor_q_t df/dq_t) of its generalized
-        forces f, by the one-pass derivative of their expression (_ItemFunction, #3166)"""
+        forces f, by the one-pass derivative of their expression (_ItemFunction)"""
         n = kind.ltg.shape[1]
         local = np.zeros((n, n))
         for (columns, d_q, d_q_t) in self._ItemJacobians(kind, i, q, q_t, None, t, False, factor_q_t != 0.):
@@ -1937,7 +1936,7 @@ class SymbolicSystem(SymbolicSystemBase):
     def _JointJacobian(self, kind, i, q, z, t):
         """the derivatives of joint i of kind in its local coordinates: C_q, the derivative of its constraint equations,
         and the derivative of its reaction forces C_q^T z by the coordinates, by the one-pass derivative of their
-        expression (_ItemFunction, #3166)"""
+        expression (_ItemFunction)"""
         n = kind.ltg.shape[1]
         nConstraints = len(kind.parameters[i]['ltgAE'])
         (C_q, dReaction) = (np.zeros((nConstraints, n)), np.zeros((n, n)))
@@ -1949,8 +1948,8 @@ class SymbolicSystem(SymbolicSystemBase):
     def Equations(self, format='symbolic', optimize=True, variables=None, massMatrix=True, ODE2RHS=True,
                   massMatrixBlocks=False, algebraicEquations=False, ODE2ReactionForcesLHS=False, ODE1RHS=False,
                   ODE1ReactionTermsLHS=False, postNewton=False):
-        """the equations of motion M(q, t) q_tt = f(q, q_t, t) of the system as expressions in its variables (#3130,
-        #3132), composed of the recordings of the kinds, the marker kinematics of the connectors and the loads; each
+        """the equations of motion M(q, t) q_tt = f(q, q_t, t) of the system as expressions in its variables,
+        composed of the recordings of the kinds, the marker kinematics of the connectors and the loads; each
         recording is called with symbolic arguments through its code of exudyn.symbolics.codeExport, the parameters of
         the items and the reference coordinates are numbers. The forces f are the whole right-hand side - the forces of
         the bodies (their quadratic velocity terms), of the connectors and of the loads -, the same whether the
@@ -1972,23 +1971,23 @@ class SymbolicSystem(SymbolicSystemBase):
                 them: a list per kind of bodies of (ltg, matrices), the LTG table of the kind (bodies x n) and the list
                 of their n x n matrices
             algebraicEquations: True: the constraint equations c(q, t) of the joints, 'algebraicEquations' (nAE), as
-                AlgebraicEquations (#3146)
+                AlgebraicEquations
             ODE2ReactionForcesLHS: True: the reaction forces C_q^T z of the joints, 'ODE2ReactionForcesLHS' (nODE2), as
-                ODE2ReactionForcesLHS, of the algebraic coordinates, the variable 'z' (#3146)
+                ODE2ReactionForcesLHS, of the algebraic coordinates, the variable 'z'
             ODE1RHS: True: the right-hand side g(q, q_t, y, t) of the ODE1 equations y_t = g, 'ODE1RHS' (nODE1), as
-                ODE1RHS, of the ODE1 coordinates, the variable 'y' with the initial ODE1 state (#3162)
+                ODE1RHS, of the ODE1 coordinates, the variable 'y' with the initial ODE1 state
             ODE1ReactionTermsLHS: True: the reaction terms C_y^T z of the ObjectGenericDAE in the ODE1 equations,
-                'ODE1ReactionTermsLHS' (nODE1), as ODE1ReactionTermsLHS, of the variable 'z' (#3190)
+                'ODE1ReactionTermsLHS' (nODE1), as ODE1ReactionTermsLHS, of the variable 'z'
             postNewton: True: 'postNewton', the results [error, recommendedStepSize, data] of the recorded post-Newton
                 functions, item after item as PostNewton takes them, of the variables and 'x0', the data coordinates at
-                the start of the step (#3196)
+                the start of the step
 
         Returns:
             dict with 'q', 'q_t', 't' (the variables), 'z' if ODE2ReactionForcesLHS, ODE1ReactionTermsLHS or a
-            constraintUserFunction in algebraicEquations (#3191), 'y' if ODE1RHS or the system has an ObjectGenericDAE
-            with ODE1 coordinates (#3190), 'x' - the data coordinates, which the equations read as constant in a step -
-            if the system has data coordinates, 'x0' if postNewton (#3196), 'parameters' - the named parameters
-            of parameterBindings, as exudyn.symbolic.Real or sympy symbols - if there are any (#3152, #3159), and the results
+            constraintUserFunction in algebraicEquations, 'y' if ODE1RHS or the system has an ObjectGenericDAE
+            with ODE1 coordinates, 'x' - the data coordinates, which the equations read as constant in a step -
+            if the system has data coordinates, 'x0' if postNewton, 'parameters' - the named parameters
+            of parameterBindings, as exudyn.symbolic.Real or sympy symbols - if there are any, and the results
             asked for, exudyn.symbolic.Matrix and Vector or sympy.Matrix
         """
         backend = _Backend(format)
@@ -2058,10 +2057,10 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def _EquationLists(self, backend, q, q_t, t, z=None, constraints=False, y=None, reactions=True, x=None):
         """the mass matrix as list of rows, the forces as list of the expressions of Equations, of the variables q, q_t
-        and t of backend - and y, the ODE1 coordinates, for an ObjectGenericDAE (#3190) -, the local mass matrices of the
+        and t of backend - and y, the ODE1 coordinates, for an ObjectGenericDAE -, the local mass matrices of the
         bodies, per kind (ltg, list of their lists of rows), and with constraints the constraint equations of the joints
-        and the ObjectGenericDAE and - for the algebraic coordinates z and reactions - their reaction forces as lists
-        (#3146); x the data coordinates, constant in a step, numbers of data if None (#3196)"""
+        and the ObjectGenericDAE and - for the algebraic coordinates z and reactions - their reaction forces as lists;
+        x the data coordinates, constant in a step, numbers of data if None"""
         xs = _DataComponents(x, self)
         n = self.nODE2
         format = backend.format
@@ -2154,9 +2153,9 @@ class SymbolicSystem(SymbolicSystemBase):
         return (M, f, blocks, c, r)
 
     def _DAEEquations(self, kind, index, backend, Call, t, qs, q_ts, ys, zComponents, constraints, M, f, blocks, c, r, q, zAll, xs):
-        """add the equations of ObjectGenericDAE index of kind to the lists of _EquationLists (#3190): its mass matrix to
+        """add the equations of ObjectGenericDAE index of kind to the lists of _EquationLists: its mass matrix to
         M and blocks, f + f_u - K q - D q_t - E y to f, with constraints C_q q + C_y y - c_0 + c_u into c, and for
-        zComponents (C_q + dc_u/dq)^T z to r, dc_u/dq by backend.Jacobian of the variable q (#3191); ys the components of
+        zComponents (C_q + dc_u/dq)^T z to r, dc_u/dq by backend.Jacobian of the variable q; ys the components of
         the ODE1 coordinates, needed if it has some; zAll those of z, needed for a constraintUserFunction"""
         (ltg, dae, objectNumber) = (kind.ltg[index], kind.parameters[index], kind.objects[index])
         (qLocal, q_tLocal) = ([qs[i] for i in ltg], [q_ts[i] for i in ltg])
@@ -2210,7 +2209,7 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def _DAEConstraintExpression(self, backend, Call, kind, index, t, qLocal, q_tLocal, yLocal, zAll, xLocal):
         """the term c_u of the recorded constraintUserFunction of ObjectGenericDAE index of kind at position level, as list
-        of expressions (#3191)"""
+        of expressions"""
         (dae, objectNumber) = (kind.parameters[index], kind.objects[index])
         if zAll is None:
             raise ValueError('SymbolicSystem: object ' + str(objectNumber) + ' (GenericDAE) has a constraintUserFunction, so its '
@@ -2228,7 +2227,7 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def _ODE1ReactionTerms(self, backend, z, q, q_t, y, t, x=None):
         """the reaction terms (C_y + dc_u/dy)^T z of the ObjectGenericDAE in the ODE1 equations as list of expressions of
-        z - and of q, q_t, y for a constraintUserFunction, dc_u/dy by backend of the variable y (#3190, #3191)"""
+        z - and of q, q_t, y for a constraintUserFunction, dc_u/dy by backend of the variable y"""
         g = [0]*self.nODE1
         (qs, q_ts, zs) = ([q[i] for i in range(self.nODE2)], [q_t[i] for i in range(self.nODE2)], [z[i] for i in range(self.nAE)])
         ys = None if y is None else [y[i] for i in range(self.nODE1)]
@@ -2253,7 +2252,7 @@ class SymbolicSystem(SymbolicSystemBase):
     def _ODE1Equations(self, backend, y, t, q, q_t, x=None):
         """the right-hand side of the ODE1 equations as list of expressions of the ODE1 coordinates y - and q, q_t for an
         ObjectGenericDAE -, as ODE1RHS: per ObjectGenericODE1 A y + f and its recorded rhsUserFunction, per
-        ObjectGenericDAE A y + B q + B_t q_t + g + g_u (#3190), and the LoadCoordinate on ODE1 coordinates (#3162)"""
+        ObjectGenericDAE A y + B q + B_t q_t + g + g_u, and the LoadCoordinate on ODE1 coordinates"""
         Call = _Caller(backend.format, self.mbs)
         ys = [y[i] for i in range(self.nODE1)]
         xs = _DataComponents(x, self)
@@ -2311,7 +2310,7 @@ class SymbolicSystem(SymbolicSystemBase):
     def _MarkerState(self, marker, indices, backend, Call, t, qs, q_ts, orientation):
         """the state of one marker as expressions of the components qs, q_ts of the system coordinates: the list of its
         position, velocity, rotation matrix and angular velocity, and (kind, J_pos, J_rot), None for a fixed marker;
-        indices: the global indices of its coordinates; orientation: with the rotation of a body marker (#3151)"""
+        indices: the global indices of its coordinates; orientation: with the rotation of a body marker"""
         (zero, unit) = (backend.Vector([0., 0., 0.]), backend.Matrix(np.eye(3)))
         if marker['type'] == 'fixed':
             return ([backend.Vector(marker['position']), zero, backend.Matrix(marker['rotation']), zero], None)
@@ -2355,7 +2354,7 @@ class SymbolicSystem(SymbolicSystemBase):
         """put the constraint equations of joint index of kind into the list c and, for zComponents, add its reaction forces
         C_q^T z to the list r, as expressions: the marker states as in _JointArguments, the recorded
         constraintUserFunction and the forces and torques C^T z of the recorded jacobianUserFunction, as
-        AlgebraicEquations and ODE2ReactionForcesLHS (#3146)"""
+        AlgebraicEquations and ODE2ReactionForcesLHS"""
         (ltg, joint) = (kind.ltg[index], kind.parameters[index])
         (states, jacobians) = self._MarkerStateExpressions(joint, ltg, backend, Call, t, qs, q_ts)
         arguments = (t, kind.objects[index], *_JointLeaves(states),
@@ -2383,7 +2382,7 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def _PostNewtonEquations(self, backend, q, q_t, y, z, x, x0, t):
         """the results [error, recommendedStepSize, data] of the recorded post-Newton functions as expressions, item after
-        item in the order of PostNewton (#3196)"""
+        item in the order of PostNewton"""
         Call = _Caller(backend.format, self.mbs)
         n = self.nODE2
         (qs, q_ts) = ([q[i] for i in range(n)], [q_t[i] for i in range(n)])
@@ -2416,7 +2415,7 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def Export(self, directory, name='Model', language='C++', results=['ODE2RHS', 'massMatrix'], jacobians=[],
                outputs={}, variables=None, parameters='inputs', driver=False):
-        """the equations as files that run without Exudyn (#3520), C++ or numpy, with a description that
+        """the equations as files that run without Exudyn, C++ or numpy, with a description that
         exudyn.symbolics.systemExport.CompiledSystem loads; see ExportSystem of exudyn.symbolics.systemExport, which it
         calls, for the files and the functions in them
 
@@ -2444,8 +2443,7 @@ class SymbolicSystem(SymbolicSystemBase):
 
     def GetFlatProgram(self, format='Python', flatten=True, results=['ODE2RHS', 'massMatrix']):
         """the flat program of results of Equations(), a function of q, q_t and t - and z with 'ODE2ReactionForcesLHS'
-        or 'ODE1ReactionTermsLHS', y with 'ODE1RHS' or an ObjectGenericDAE with ODE1 coordinates (#3130, #3132, #3146,
-        #3190)
+        or 'ODE1ReactionTermsLHS', y with 'ODE1RHS' or an ObjectGenericDAE with ODE1 coordinates
 
         Args:
             format: 'Python' (the text), or the executable 'symbolic', 'numpy' or 'sympy' of exudyn.symbolics.codeExport
@@ -2455,7 +2453,7 @@ class SymbolicSystem(SymbolicSystemBase):
 
         Returns:
             the program as str, for the executable formats a function Equations(q, q_t, t) - Equations(q, q_t, t,
-            z) with z, then y, x and x0 if the equations have them (#3196), followed by the named parameters (#3152) -
+            z) with z, then y, x and x0 if the equations have them, followed by the named parameters -
             returning the results
         """
         names = ['ODE2RHS', 'massMatrix', 'algebraicEquations', 'ODE2ReactionForcesLHS', 'ODE1RHS', 'ODE1ReactionTermsLHS', 'postNewton']
@@ -2492,7 +2490,7 @@ class SymbolicSystem(SymbolicSystemBase):
 
 
 class SystemVariables:
-    """the system variables of a SymbolicSystem in one exudyn.symbolic.VariableSet (#3151): the named vectors q and q_t
+    """the system variables of a SymbolicSystem in one exudyn.symbolic.VariableSet: the named vectors q and q_t
     (the ODE2 coordinates and velocities, relative to the reference coordinates, as in systemData), y and y_t (the
     ODE1 coordinates and their derivatives), z (the algebraic coordinates, the Lagrange multipliers lambda of the
     documentation) and the real t, with the initial state as values; the states of markers as expressions of them - of
@@ -2551,7 +2549,7 @@ class SystemVariables:
         return self._MarkerState(markerNumber, True, 'MarkerAngularVelocity')[3]
 
     def Function(self, result, name='Function'):
-        """an expression of the system variables as exudyn.symbolic.Function of variables (#3149): Evaluate(q, q_t, y,
+        """an expression of the system variables as exudyn.symbolic.Function of variables: Evaluate(q, q_t, y,
         y_t, z, t) and EvaluateJacobian(name, q, q_t, y, y_t, z, t) of name 'q', 'q_t', 'y', 'y_t', 'z' or 't'"""
         return exudyn.symbolic.Function(result, self.variables, name)
 
@@ -2566,7 +2564,7 @@ def _Sum(a, b):
 
 
 def _DataComponents(x, system):
-    """the components of the data coordinates x, a variable, or the numbers of system.data if None (#3196)"""
+    """the components of the data coordinates x, a variable, or the numbers of system.data if None"""
     if x is None:
         return [float(value) for value in system.data]
     return [x[i] for i in range(system.nData)]
@@ -2601,7 +2599,7 @@ def _Caller(format, mbs=None):
 
 class _Backend:
     """the types of Equations: exudyn.symbolic or sympy; parameterVariables: the named parameters of the items as
-    variables, else their numbers (#3152)"""
+    variables, else their numbers"""
     def __init__(self, format, parameterVariables=True):
         if format not in ['symbolic', 'sympy']:
             raise ValueError("SymbolicSystem.Equations: format must be 'symbolic' or 'sympy', not " + str(format))
@@ -2625,14 +2623,14 @@ class _Backend:
 
     def Parameter(self, value):
         """a parameter of an item: a number, or an exudyn.symbolic.Real expression of named variables - for sympy the
-        expression of the symbols of their names (#3159)"""
+        expression of the symbols of their names"""
         if isinstance(value, exudyn.symbolic.Real) and self.format == 'sympy':
             from exudyn.symbolics.codeExport import ToSympy
             return ToSympy(exudyn.symbolic.GetFlatProgramData([value]))[1][0]
         return value
 
     def TransposedJacobianTimes(self, expressions, variable, z, size):
-        """(d expressions/d variable)^T z as list of size expressions, the derivative by the variable vector (#3191)"""
+        """(d expressions/d variable)^T z as list of size expressions, the derivative by the variable vector"""
         if self.format == 'symbolic':
             reaction = exudyn.symbolic.Jacobian(self.Vector(expressions), variable).T @ self.Vector(z)
         else:

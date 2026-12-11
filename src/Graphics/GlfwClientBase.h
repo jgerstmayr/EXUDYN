@@ -68,8 +68,6 @@ public:
 
 	//++++++++++++++++++++++++++++++++++++
 	//selection:
-	Vector2D selectionMouseCoordinates; //!< mouse coordinates used for selection
-	
 	Index highlightIndex;			//!< item index of selected item (with mouse click)
 	ItemType highlightType;			//!< item type of selected item
 	Index highlightMbsNumber;			//!< mbs number of selected item
@@ -100,8 +98,6 @@ public:
 
 		storedModelRotation.SetScalarMatrix(4, 1.f);
 		
-		selectionMouseCoordinates = Vector2D({ 0.,0. });
-
 		highlightIndex = EXUstd::InvalidIndex;
 		highlightType = ItemType::_None;
 		highlightMbsNumber = 0;

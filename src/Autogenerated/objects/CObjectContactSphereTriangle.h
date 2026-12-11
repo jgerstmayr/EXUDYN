@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  00:54:03 (last modified)
+* @date         2026-12-11  20:34:37 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -35,7 +35,7 @@ public: // AUTO:
     Real sphereRadius;                            //!< AUTO: must be > 0;  radius of sphere [SI:m]
     Vector3DList trianglePoints;                  //!< AUTO:  triangle points, defined in marker 1 local coordinates
     Index includeEdges;                           //!< AUTO: must be >= 0; Binary flag, where 1 defines contact with edges 0, 2 with edge 1 and 4 with edge 2; 7 means that contact with all edges is included; edge 0 is the edge between node 0 and node 1
-    bool infinitePlane;                           //!< AUTO: if True, the contact is with the infinite plane of the triangle instead of the triangle: one-sided along the normal of the triangle by the order of its points, of any depth, without edges; includeEdges is then ignored (#3323)
+    bool infinitePlane;                           //!< AUTO: if True, the contact is with the infinite plane of the triangle instead of the triangle: one-sided along the normal of the triangle by the order of its points, of any depth, without edges; includeEdges is then ignored
     Real dynamicFriction;                         //!< AUTO: must be >= 0; dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, [](#sec-module-physics)
     Real frictionProportionalZone;                //!< AUTO: must be >= 0; limit velocity [m/s] up to which the friction is proportional to velocity (for regularization / avoid numerical oscillations), see StribeckFunction in exudyn.physics (named regVel there!), [](#sec-module-physics)
     Real rollingFriction;                         //!< AUTO: must be >= 0; dry rolling resistance coefficient [SI:1]; the lever arm of the rolling resistance is \f$\mu_\rho r_S\f$
@@ -207,7 +207,7 @@ public: // AUTO:
         return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function);
     }
 
-    //! AUTO:  the right-hand side on the connector interface of rigid markers (#2745)
+    //! AUTO:  the right-hand side on the connector interface of rigid markers
     virtual bool ComputeODE2LHSConnector(const CSystemData& systemData, TemporaryComputationData& temp, Vector& localODE2Lhs) const override
     {
         ConnectorODE2LHSRigidMarkers(systemData, temp, *this, localODE2Lhs); return true;

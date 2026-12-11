@@ -24,7 +24,7 @@ from enum import Enum
 from .misc import _FileNameToMode, _InterfaceSharedNodes, _SharedNodesText
 from .ngsolveInterface import _KirchhoffMaterial
 from .FFRF import _AddObjectFFRFreducedOrderWithUserFunctions, _UFmassFFRFreducedOrder, _UFforceFFRFreducedOrder
-from .stiffening import _GeometricStiffnessMatrices
+from .stiffening import _GeometricStiffnessMatrices, _ParametricStiffnessParameters
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
@@ -151,6 +151,7 @@ class ObjectFFRFreducedOrderInterface:
             self.faceColors = femInterface.GetSurfaceFaceColors() #a color per material, or no rows
             self.postProcessingModes = femInterface.postProcessingModes
             self.geometricStiffening = femInterface.geometricStiffening #of ComputeGeometricStiffeningMatrices, or empty
+            self.parametricStiffening = femInterface.parametricStiffening #of ComputeParametricStiffeningMatrices, or empty
     
             # stiffnessMatrixCSR = CSRtoScipySparseCSR(femInterface.GetStiffnessMatrix(sparse=True))
             # massMatrixCSR = CSRtoScipySparseCSR(femInterface.GetMassMatrix(sparse=True))
@@ -469,7 +470,7 @@ class ObjectFFRFreducedOrderInterface:
                                   massProportionalDamping = 0, stiffnessProportionalDamping = 0,
                                   gravity = (0,0,0),
                                   color=(0.1,0.9,0.1,1.), name='', dampingRatios=None, dampingModes='freeFree',
-                                  geometricStiffening=False):
+                                  geometricStiffening=False, parametricStiffening=False):
         """add according nodes, objects and constraints for ObjectFFRFreducedOrder object to MainSystem mbs; the FFRF terms are computed in C++, approx. 10x faster than with AddObjectFFRFreducedOrderWithUserFunctions(...); mbs.CreateFFRFReducedOrderObject(...) builds the body with this function and adds the markers of the boundary node sets
 
         Args:
@@ -498,9 +499,18 @@ class ObjectFFRFreducedOrderInterface:
                 FEMmodel.ComputeGeometricStiffeningMatrices of the FEMmodel of this interface as
                 geometricStiffnessMatrices of the object, whose stiffness then grows with the products omega_i omega_j of
                 the angular velocity of its frame
+            parametricStiffening: True: the stiffness of a large centrifugal prestress fitted over the speed, the
+                matrices, static offsets, reference speed and axis of FEMmodel.ComputeParametricStiffeningMatrices of the
+                FEMmodel of this interface as the parametricStiffness parameters of the object, whose stiffness then
+                follows the spin about the axis of the fit; not together with geometricStiffening
         """
+        if geometricStiffening and parametricStiffening:
+            raise ValueError('AddObjectFFRFreducedOrder: geometricStiffening and parametricStiffening both contain the stiffening '
+                             'of the spin; use one of them')
         geometricStiffnessMatrices = (_GeometricStiffnessMatrices(getattr(self, 'geometricStiffening', {}), self.nModes,
                                                                   'AddObjectFFRFreducedOrder') if geometricStiffening else [])
+        parametricStiffnessParameters = (_ParametricStiffnessParameters(getattr(self, 'parametricStiffening', {}), self.nModes,
+                                                                        'AddObjectFFRFreducedOrder') if parametricStiffening else {})
         self._AddNodes(mbs, positionRef, initialVelocity, rotationMatrixRef, initialAngularVelocity, name)
         self.gravity = gravity
         self.loadGravity = None #only defined if LoadMassProportional is added
@@ -514,6 +524,7 @@ class ObjectFFRFreducedOrderInterface:
                                                                           massMatrixReduced=massMatrixMC,
                                                                           dampingMatrixReduced=dampingMatrixMC,
                                                                           geometricStiffnessMatrices=geometricStiffnessMatrices,
+                                                                          **parametricStiffnessParameters,
                                                                           modeBasis=self.modeBasis,
                                                                           referencePositions = self.xRef,
                                                                           mass=self.totalMass,
@@ -601,7 +612,7 @@ class ObjectFFRFreducedOrderInterface:
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def _SolidMaterialOf(material, functionName):
-    """the material item dict of SolidMeshNodalOutputs: a material item or its dict as it is, a KirchhoffMaterial or a
+    """the material item dict of MeshNodalOutputs: a material item or its dict as it is, a KirchhoffMaterial or a
     dict of density, youngsModulus and poissonsRatio as MaterialSolidBasic"""
     if isinstance(material, _KirchhoffMaterial):
         if material.useMaterials:
@@ -614,7 +625,7 @@ def _SolidMaterialOf(material, functionName):
     return material
 
 def _PositivelyOrientedTets(nodes, elements):
-    """the Tet4 or Tet10 elements with the corners positively oriented, as SolidMeshNodalOutputs needs them: a negatively
+    """the Tet4 or Tet10 elements with the corners positively oriented, as MeshNodalOutputs needs them: a negatively
     oriented element (as NETGEN orders them, and the meshes stored from it) with its corners 1 and 2 swapped and its
     mid nodes renumbered alike; the nodal values do not depend on the order"""
     corners = nodes[elements[:, 0:4]]
@@ -694,7 +705,7 @@ def _PostProcessingModesToStorage(postProcessingModes):
     return storedModes
 
 def _PostProcessingModesFromStorage(postProcessingModes):
-    """turn the outputVariableType name back into the enum; files written before #2471 hold the
+    """turn the outputVariableType name back into the enum; files of older versions hold the
     enum itself and are left as they are"""
     if not isinstance(postProcessingModes, dict) or 'outputVariableType' not in postProcessingModes:
         return postProcessingModes
@@ -943,8 +954,8 @@ def _InterfaceConstraintMatrix(indices, boundaryNodesList, weightsList, centers,
         #the rows of an interface must be independent: the singular values of Clocal from Clocal Clocal^T, small
         s = np.sqrt(np.abs(np.linalg.eigvalsh(Clocal @ Clocal.T)))
         if np.amin(s) < 1e-8*np.amax(s):
-            exu.diagnostics.Warn('FEM.singularValues', where + ': expected ' + str(Clocal.shape[0]) + ' independent constraints '
-                                 'of interface ' + str(k) + ', but some singular values are smaller than a threshold of 1e-8; check boundary nodes and mesh')
+            exu.diagnostics.Warn('FEM.interfaceConstraintsDependent', where + ': the ' + str(Clocal.shape[0]) + ' constraints of interface '
+                                 + str(k) + ' are not independent (a singular value below 1e-8 of the largest); check its nodes and the mesh')
         columns = np.array([FirstColumn(node) + i for node in nodes for i in range(3)])
         (r, c) = np.nonzero(Clocal)
         triplets[0].extend(rowsC + r)
@@ -1473,7 +1484,7 @@ class _CMSMixin:
             interfaces: [interface0, interface1, ...] the interfaces, each a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created: a list of node numbers, whose nodes are weighted equally, or a dict with 'nodes' and 'weights', e.g. of GetInterface(nodeList, weights), the weights normalized to the sum 1; a dict may carry its own 'type', a HCBstaticModeSelection RBE2, RBE3, FlexibleIE or PolynomialIE or its name, which replaces computationMode for this interface, to mix rigid and averaging interfaces in one basis; with RBE3 and FlexibleIE, interfaces may share nodes, whose displacements then enter the averages of each of them; the rigid interfaces of RBE2, PolynomialIE and allBoundaryNodes may not (a ValueError names the interfaces and nodes); the nodes of an interface must not lie on a line or at one point, which leaves its rotation undetermined (a ValueError; the first interface of RBE2 and PolynomialIE without its rigid motion may)
             nEigenModes: number of eigen modes in addition to static modes (may be zero for RBE2/RBE3 computationMode); eigen modes are computed for the case where all rigid body motions at boundaries are fixed; only smallest nEigenModes absolute eigenvalues are considered
             useSparseSolver: for more than approx.~500 nodes, it is recommended to use the sparse solver; dense mode not available for RBE3 and for the ties of TieSurfaces, which join the constraints of interfaces of different types (with RBE2, RBE3, FlexibleIE or PolynomialIE)
-            computationMode: see class HCBstaticModeSelection for available modes; None (the default) computes RBE2 and warns (FEM.defaultComputationMode) if an interface has no 'type' of its own - pass the mode to choose it; select RBE2 / RBE3 as standard, which is both efficient and accurate and which uses rigid-body-interfaces (6 independent modes) per boundary; RBE2 keeps the interface nodes rigid in every mode, so that the modes converge with nEigenModes to the body with rigid interfaces, stiffer near them than the mesh (on a coarse mesh by percents), while RBE3 leaves the interfaces free and converges to the mesh - for a free body or interfaces that are not rigid, use RBE3 or the free-free eigenmodes of ComputeEigenmodes; RBE3 and FlexibleIE solve one sparse saddle-point system of the stiffness matrix and the constraint rows of the interfaces, whose factorization serves the static modes and the eigenmodes; the type of the interfaces without a 'type' of their own; with interfaces of different types, the nodes of the RBE2 and PolynomialIE interfaces are prescribed (by their rigid motion and fields in their static modes, fixed in all other modes) and the RBE3 and FlexibleIE interfaces are constraints on the other coordinates, in one sparse saddle-point system
+            computationMode: see class HCBstaticModeSelection for available modes; None (the default) computes RBE2 and warns (FEM.interfacesDefaultRBE2) if an interface has no 'type' of its own - pass the mode to choose it; select RBE2 / RBE3 as standard, which is both efficient and accurate and which uses rigid-body-interfaces (6 independent modes) per boundary; RBE2 keeps the interface nodes rigid in every mode, so that the modes converge with nEigenModes to the body with rigid interfaces, stiffer near them than the mesh (on a coarse mesh by percents), while RBE3 leaves the interfaces free and converges to the mesh - for a free body or interfaces that are not rigid, use RBE3 or the free-free eigenmodes of ComputeEigenmodes; RBE3 and FlexibleIE solve one sparse saddle-point system of the stiffness matrix and the constraint rows of the interfaces, whose factorization serves the static modes and the eigenmodes; the type of the interfaces without a 'type' of their own; with interfaces of different types, the nodes of the RBE2 and PolynomialIE interfaces are prescribed (by their rigid motion and fields in their static modes, fixed in all other modes) and the RBE3 and FlexibleIE interfaces are constraints on the other coordinates, in one sparse saddle-point system
             excludeRigidBodyMotion: True is frame=HCBframe.firstInterface, False is frame=HCBframe.none; None: given by frame
             RBE3secondMomentOfAreaWeighting: if True, the weighting of RBE3 boundaries is done according to second moment of area; if False, the more conventional (but less appropriate) quadratic distance to reference point weighting is used
             numberOfRigidBodyModes: only used in case that no boundary interfaces (node lists) exist, then the rigid body motion can be excluded using this number of rigid body modes (in 3D usually)
@@ -1521,13 +1532,9 @@ class _CMSMixin:
         if computationMode is None: #RBE2, with a warning where an interface takes it without a 'type' of its own
             computationMode = HCBstaticModeSelection.RBE2
             if any(not (isinstance(interface, dict) and 'type' in interface) for interface in interfaces):
-                exu.diagnostics.Warn('FEM.defaultComputationMode', where + ': no computationMode given, the interfaces '
-                                     'are RBE2: each interface is rigid, which makes the body stiff near it, in particular '
-                                     'a free body; RBE3 distributes the motion of an interface over its nodes and leaves '
-                                     'them free, FlexibleIE and PolynomialIE add the deformation of an interface, and a '
-                                     "dict of an interface may carry its own 'type'; pass "
-                                     'computationMode=HCBstaticModeSelection.RBE2 to keep the rigid interfaces without '
-                                     'this warning')
+                exu.diagnostics.Warn('FEM.interfacesDefaultRBE2', where + ': no computationMode given, using RBE2 (rigid '
+                                     'interfaces); pass computationMode=HCBstaticModeSelection.RBE2 or RBE3 to choose '
+                                     '(see computationMode)')
         #the type of each interface: its own 'type', else computationMode; one type for all takes the code of that type
         types = _InterfaceTypes(interfaces, computationMode, where)
         mixed = len(set(types)) > 1
@@ -2001,9 +2008,8 @@ class _CMSMixin:
                 exu.Print(text + (', beyond the accurate range' if beyond[i] else ''))
         warned = [i for i in range(len(measuredHz)) if beyond[i] and order[i] >= 0]
         if len(warned):
-            exu.diagnostics.Warn('FEM.freeFreeDampingRange', where + ': the measured modes ' + str(warned) + ' lie above '
-                                 + str(round(accurateHz, 3)) + ' Hz, the end of the accurate range (' + rangeText + '); '
-                                 'the basis may represent their free-free modes poorly, and more eigenmodes extend the range')
+            exu.diagnostics.Warn('FEM.measuredModesBeyondAccurateRange', where + ': the measured modes ' + str(warned) + ' lie above '
+                                 + str(round(accurateHz, 3)) + ' Hz, the accurate range of the free-free modes; more eigenmodes extend it')
         return {'dampingRatios': ratios, 'eigenFrequenciesHz': computedHz, 'order': order, 'MAC': pairs['MAC'],
                 'frequencyDeviations': pairs['frequencyDeviations'], 'residuals': residuals, 'accurateFrequencyHz': accurateHz,
                 'beyondAccurateRange': beyond}
@@ -2096,7 +2102,7 @@ class _CMSMixin:
         the linearized strains or stresses at the mesh nodes, each averaged over the elements of the node, also of
         several element types, of one material at a node of several, the first of them in metaData['materials'] (as
         ObjectSolidFEM), with the element formulas of ObjectSolidFEM and ObjectSolidElement in C++
-        (exudyn.cUtilities.SolidMeshNodalOutputs, the default rule of each type): constant in a Tet4, from the quadratic
+        (exudyn.cFEM.MeshNodalOutputs, the default rule of each type): constant in a Tet4, from the quadratic
         shape functions at the ten nodes of a Tet10, the field fitted to the integration points of the other types
 
         Args:
@@ -2161,14 +2167,14 @@ class _CMSMixin:
                 counts[elementType] = np.bincount(elements[same], minlength=len(nodes))
             count = sum(counts.values())
         if np.any(count == 0):
-            exu.diagnostics.Warn('FEM.nodeAveraging', where + ': ' + str(int(np.sum(count == 0)))
+            exu.diagnostics.Warn('FEM.nodesWithoutElements', where + ': ' + str(int(np.sum(count == 0)))
                                  + ' nodes are not connected to elements; their stresses and strains are zero')
-        from exudyn.cUtilities import SolidMeshNodalOutputs
+        from exudyn.cFEM import MeshNodalOutputs
         matrix = 0.
         for (elementType, (numbers, elements)) in byType.items(): #the averages of the types, weighted by their elements at each node
             if elementType in ('Tet4', 'Tet10'):
                 elements = _PositivelyOrientedTets(nodes, elements)
-            values = SolidMeshNodalOutputs(nodes, elements, self.modeBasis['matrix'], material, outputVariableType,
+            values = MeshNodalOutputs(nodes, elements, self.modeBasis['matrix'], material, outputVariableType,
                                            None if elementMaterials is None else elementMaterials[numbers],
                                            max(int(numberOfThreads), 0))
             if len(byType) == 1:
@@ -2259,7 +2265,7 @@ class _CMSMixin:
         if reduced and 'matrix' not in self.modeBasis:
             raise ValueError('FEMmodel.ComputeCampbellDiagram: reduced=True needs a modeBasis; compute the modes first')
         if self.NumberOfCoordinates() > 1000 and not useSparseSolver and not reduced:
-            exu.diagnostics.Warn('FEM.denseSolver', 'ComputeCampbellDiagram(...): system has more than 1000 coordinates, set useSparseSolver=True')
+            exu.diagnostics.Warn('FEM.denseSolverForLargeSystem', 'ComputeCampbellDiagram(...): system has more than 1000 coordinates, set useSparseSolver=True')
             if self.NumberOfCoordinates() > 5000:
                 raise ValueError('ComputeCampbellDiagram(...): system has more than 5000 coordinates, MUST set useSparseSolver=True')
         speedsHz = np.linspace(0, terminalFrequency, frequencySteps + 1)

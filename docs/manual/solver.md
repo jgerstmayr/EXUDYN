@@ -524,9 +524,9 @@ Each category has the same fields:
 its end when the run added an event. An item evaluated by a worker thread counts and stores its event at once; its
 line is printed by the main thread after the step.
 
-A warning is printed at once, as `Python WARNING [file '...', line n] (event): message`, with the line of the script
+A warning is printed at once, as `Python WARNING [file '...', line n]: message`, with the line of the script
 that caused it - for a warning of a function of the Python library, the line of the script that called the library;
-the tenth warning of a class says that further ones are only counted. `exudyn.config.suppressWarnings = True` stops
+the tenth warning of a class says, with the name of the class, that further ones are only counted. `exudyn.config.suppressWarnings = True` stops
 the printing of all categories and of the deprecation warnings; they are still counted and stored.
 
 ```python

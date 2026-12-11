@@ -448,7 +448,7 @@ def _VectorPart(value):
     return exu.symbolic.Vector(list(value)) if _IsSymbolic(*value) else np.asarray(value, dtype=float)
 
 class HT:
-    """the homogeneous transformation of exudyn.HT for symbolic parts (#3174): a rotation matrix and a translation,
+    """the homogeneous transformation of exudyn.HT for symbolic parts: a rotation matrix and a translation,
     each an exudyn.symbolic.Matrix or Vector, or numbers; its methods give the matrix and vector expressions at once,
     so that a recording holds matrix products. A symbolic user function of ObjectConnectorUser and ObjectJointUser gets
     one per marker while it is recorded, an exudyn.HT when it computes with numbers; both have the same methods. An
@@ -468,8 +468,8 @@ class HT:
 
     @staticmethod
     def FromSymbolicArguments(rotation=None, translation=None, eulerParameters=None, Rxyz=None, rotationVector=None):
-        """the HT of the arguments of exudyn.HT, some of them symbolic: exudyn.HT(...) gives it for symbolic arguments
-        (#3186); the rotation from at most one of a 3x3 matrix, Euler parameters, Tait-Bryan angles Rxyz and a rotation
+        """the HT of the arguments of exudyn.HT, some of them symbolic: exudyn.HT(...) gives it for symbolic arguments;
+        the rotation from at most one of a 3x3 matrix, Euler parameters, Tait-Bryan angles Rxyz and a rotation
         vector, by the conversions of this module, or a copy of a kinematics.HT given as rotation
 
         Args:
@@ -653,7 +653,7 @@ class HT:
         return 'kinematics.HT(rotation=' + str(self.rotation) + ', translation=' + str(self.translation) + ')'
 
 class Twist:
-    """the twist of exudyn.Twist for symbolic parts (#3174): the velocity of the origin of a frame and its angular
+    """the twist of exudyn.Twist for symbolic parts: the velocity of the origin of a frame and its angular
     velocity, both in global components, each an exudyn.symbolic.Vector or numbers. A symbolic forceUserFunction of
     ObjectConnectorUser gets one per marker while it is recorded, an exudyn.Twist when it computes with numbers.
 
@@ -672,7 +672,7 @@ class Twist:
     @staticmethod
     def FromSymbolicArguments(velocity=None, angularVelocity=None):
         """the Twist of the arguments of exudyn.Twist, some of them symbolic: exudyn.Twist(...) gives it for symbolic
-        arguments (#3186)
+        arguments
 
         Args:
             velocity: 3D velocity of the origin, or a kinematics.Twist to copy; None for zero
@@ -688,8 +688,7 @@ class Twist:
         return Twist(_VectorPart(velocity), _VectorPart(angularVelocity))
 
     def __add__(self, other):
-        """twist0 + twist1, the sum of the velocities and of the angular velocities; the other an exudyn.Twist or Twist
-        (#3235)"""
+        """twist0 + twist1, the sum of the velocities and of the angular velocities; the other an exudyn.Twist or Twist"""
         return Twist(_Plus(self.velocity, other.velocity), _Plus(self.angularVelocity, other.angularVelocity))
 
     def __radd__(self, other):
@@ -698,7 +697,7 @@ class Twist:
 
     def __sub__(self, other):
         """twist1 - twist0, the difference of the velocities and of the angular velocities, so that LocalTwist(HT0,
-        twist1 - twist0) is [A0^T (v1 - v0), A0^T (omega1 - omega0)]; the other an exudyn.Twist or Twist (#3235)"""
+        twist1 - twist0) is [A0^T (v1 - v0), A0^T (omega1 - omega0)]; the other an exudyn.Twist or Twist"""
         return Twist(_Plus(self.velocity, other.velocity, -1.), _Plus(self.angularVelocity, other.angularVelocity, -1.))
 
     def __rsub__(self, other):

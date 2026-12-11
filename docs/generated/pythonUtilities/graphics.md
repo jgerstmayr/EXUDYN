@@ -216,7 +216,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addPrismati
   - `edgeColor`: optional color for edges
   - `addFaces`: if False, no faces are added (only edges)
   - `alternatingColor`: if given, optionally another color in order to see rotation of solid; only works, if angleRange=[0,2*pi]
-  - `texture`: the name of a texture added with SC.renderer.AddTexture: around the mantle and along the axis, and on each face once across the diameter, by ProjectTexture(..., projection='cylindrical'); the color, if given, is multiplied with it, default white (#3031)
+  - `texture`: the name of a texture added with SC.renderer.AddTexture: around the mantle and along the axis, and on each face once across the diameter, by ProjectTexture(..., projection='cylindrical'); the color, if given, is multiplied with it, default white
   - `textureTiles`: the number of images around the mantle and along the axis
 - **output**: graphicsData dictionary, to be used in visualization of EXUDYN objects
 
@@ -293,7 +293,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`fourBarMech
 
 [`Capsule(pAxis = [0,0,0], vAxis = [0,0,1], radius = 0.1, color = [0.,0.,0.,1.], nTiles = 16, addEdges = False, edgeColor = color.black, addFaces = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L1305)
 
-- **function description**: generate graphics data for a capsule, a cylinder closed by two half spheres: the shape of the option isCapsule0 of ObjectContactCylinderCylinder and of ContactPrimitiveType.Capsule (#3366)
+- **function description**: generate graphics data for a capsule, a cylinder closed by two half spheres: the shape of the option isCapsule0 of ObjectContactCylinderCylinder and of ContactPrimitiveType.Capsule
 - **input**:
   - `pAxis`: the center of the first half sphere (3D list or np.array)
   - `vAxis`: the vector from pAxis to the center of the second half sphere; with length 0 the capsule is a sphere
@@ -426,7 +426,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 - **input**:
   - `pList`: list of 4 quad points [[x0,y0,z0],[x1,y1,z1],...]
   - `color`: provided as list of 4 RGBA values; default black, or white with a texture, which is multiplied with it
-  - `texture`: the name of a texture added with SC.renderer.AddTexture; the quad is drawn with it, the bottom left corner of the image at p0, its bottom edge along p0-p1 (#3031)
+  - `texture`: the name of a texture added with SC.renderer.AddTexture; the quad is drawn with it, the bottom left corner of the image at p0, its bottom edge along p0-p1
   - `textureTiles`: the number of images along p0-p1 and along p0-p3
   - `alternatingColor`: second color; if defined, a checkerboard pattern (default: 10x10) is drawn with color and alternatingColor; not with a texture
   - `nTiles`: number of tiles for checkerboard pattern (default: 10)
@@ -463,7 +463,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`massSpringF
   - `alternatingColor`: second color; if defined, a checkerboard pattern (default: 10x10) is drawn with color and alternatingColor
   - `nTiles`: number of tiles for checkerboard pattern in first direction
   - `nTiles2`: number of tiles for checkerboard pattern in second direction; default: nTiles
-  - `useTexture`: True: one quad of two triangles with a texture of the two colors, which is added when this function is called, named 'exudyn.checkerBoard.' and the colors; the points are white; False: 2 nTiles nTiles2 triangles with the colors of their points (#3036)
+  - `useTexture`: True: one quad of two triangles with a texture of the two colors, which is added when this function is called, named 'exudyn.checkerBoard.' and the colors; the points are white; False: 2 nTiles nTiles2 triangles with the colors of their points
   - `materialIndex`: use special graphics material for both colors; drawn with triangles, as colors with values outside [0, 1], which encode a material
 - **output**: graphicsData dictionary, to be used in visualization of EXUDYN objects
 
@@ -689,7 +689,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/invol
 
 [`ScrewThread(pAxis, vAxis, nominalDiameter, pitch, profile = 'metric', depth = None, starts = 1, rightHanded = True, internal = False, outerDiameter = None, chamfer = [0., 0.], runOut = [0., 0.], radialOffset = 0., contourBefore = None, contourAfter = None, color = [0.,0.,0.,1.], nTiles = 32, nSegmentDivisions = 1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2559)
 
-- **function description**: graphics data of a screw thread, external (a bolt) or internal (a nut), single- or multi-start, with the profile given by name or as points; the thread surface is the helical sweep of the profile, sharp at its corners, with the ends cut, chamfered or running out; for ObjectJointHelicalZ, a turn about the axis by $\varphi$ moves along it by $p\,n_{starts}\varphi/(2\pi)$, the pitch per radian of the joint is $p\,n_{starts}/(2\pi)$ (#3425)
+- **function description**: graphics data of a screw thread, external (a bolt) or internal (a nut), single- or multi-start, with the profile given by name or as points; the thread surface is the helical sweep of the profile, sharp at its corners, with the ends cut, chamfered or running out; for ObjectJointHelicalZ, a turn about the axis by $\varphi$ moves along it by $p\,n_{starts}\varphi/(2\pi)$, the pitch per radian of the joint is $p\,n_{starts}/(2\pi)$
 - **input**:
   - `pAxis`: the point on the axis where the thread starts (3D list or np.array)
   - `vAxis`: the axis vector; its length is the length of the thread (as for Cylinder)
@@ -729,7 +729,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 
 [`HexagonPrism(pAxis, vAxis, widthAcrossFlats, boreDiameter = 0., drawBore = True, color = [0.,0.,0.,1.], nTiles = 36)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2696)
 
-- **function description**: graphics data of a hexagonal prism, the head of a bolt or a nut, optionally with a bore; one corner of the hexagon lies on the local x axis of ComputeOrthonormalBasisVectors(vAxis) (#3425)
+- **function description**: graphics data of a hexagonal prism, the head of a bolt or a nut, optionally with a bore; one corner of the hexagon lies on the local x axis of ComputeOrthonormalBasisVectors(vAxis)
 - **input**:
   - `pAxis`: the center of the first end face (3D list or np.array)
   - `vAxis`: the axis vector; its length is the height of the prism
@@ -756,7 +756,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 
 [`Bolt(pAxis, vAxis, length, size = None, nominalDiameter = None, pitch = None, threadLength = None, headHeight = None, widthAcrossFlats = None, profile = 'metric', starts = 1, rightHanded = True, color = [0.,0.,0.,1.], nTiles = 36)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2759)
 
-- **function description**: graphics data of a hexagon bolt: the head, an unthreaded shank and the thread with a chamfer at the tip; with length 0 only the head (#3425)
+- **function description**: graphics data of a hexagon bolt: the head, an unthreaded shank and the thread with a chamfer at the tip; with length 0 only the head
 - **input**:
   - `pAxis`: the point on the axis at the bearing face of the head, where the shaft starts (3D list or np.array)
   - `vAxis`: the direction of the shaft, from the head to the tip; its length is not used
@@ -791,7 +791,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 
 [`Nut(pAxis, vAxis, size = None, nominalDiameter = None, pitch = None, height = None, widthAcrossFlats = None, profile = 'metric', starts = 1, rightHanded = True, clearance = None, color = [0.,0.,0.,1.], nTiles = 36)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L2810)
 
-- **function description**: graphics data of a hexagon nut: the hexagon and the internal thread, countersunk at both faces (#3425)
+- **function description**: graphics data of a hexagon nut: the hexagon and the internal thread, countersunk at both faces
 - **input**:
   - `pAxis`: the center of the first face of the nut (3D list or np.array)
   - `vAxis`: the direction of the axis; its length is not used
@@ -855,7 +855,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`curvesTest.
   - `triangles`: list or np.array with 3 int per triangle (0-based indices to triangles), giving a matrix with nt rows and 3 columns (with nt triangles); a matrix with 6 columns gives 6-node (curved) triangles, corners counter-clockwise and then the mid-side nodes 01, 12, 20 (key 'triangles6')
   - `color`: provided as list of 4 RGBA values or single list of (np)*[4 RGBA values]
   - `normals`: if not None, they have to be provided per point (as matrix, list of lists or flattened) and will be added to returned GraphicsData
-  - `orientTriangles`: if True, the triangles are oriented consistently and closed parts outward with OrientTriangles; given normals are then replaced by the normals of the oriented triangles (#2281)
+  - `orientTriangles`: if True, the triangles are oriented consistently and closed parts outward with OrientTriangles; given normals are then replaced by the normals of the oriented triangles
 - **output**: returns GraphicsData with type TriangleList
 
 
@@ -893,7 +893,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`particleClu
 - **notes**: the rigid body transformation corresponds to HomogeneousTransformation(rotation, translation), transforming original coordinates v into vNew = translation + rotation @ v
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshGeneratorsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshGeneratorsTest.py) (TM), [`ffrfParametricStiffeningRotorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/ffrfParametricStiffeningRotorTest.py) (TM)
 
 
 (sec-graphics-move)=
@@ -920,7 +920,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsCur
 
 - **function description**: merge 2 different graphics data with triangle lists
 - **input**: graphicsData dictionaries g1 and g2 obtained from GraphicsData functions
-- **output**: one graphicsData dictionary with single triangle lists and compatible points and normals, to be used in visualization of EXUDYN objects; edges are merged; edgeColor is taken from graphicsData g1; the texture of one of them is kept, and the points of the other get the texture coordinates nan, so that their triangles are drawn without it; two different textures cannot be merged (#3031)
+- **output**: one graphicsData dictionary with single triangle lists and compatible points and normals, to be used in visualization of EXUDYN objects; edges are merged; edgeColor is taken from graphicsData g1; the texture of one of them is kept, and the points of the other get the texture coordinates nan, so that their triangles are drawn without it; two different textures cannot be merged
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsDataExample.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/graphicsDataExample.py) (Ex), [`particleClusters.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/particleClusters.py) (Ex), [`particlesSilo.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/particlesSilo.py) (Ex), [`robotics/mobileMecanumWheelRobotWithLidar.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/mobileMecanumWheelRobotWithLidar.py) (Ex), [`robotics/ROS2DifferentialDrive.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/ROS2DifferentialDrive.py) (Ex), [`distanceSensor.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/distanceSensor.py) (TM), [`generalContactFrictionTests.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/generalContactFrictionTests.py) (TM), [`laserScannerTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/system/laserScannerTest.py) (TM), ...
@@ -961,10 +961,10 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`graphicsDat
 
 [`OrientTriangles(graphicsData, outward = True, normals = 'recompute', tolerance = None, returnReport = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3435)
 
-- **function description**: orient the triangles of a TriangleList consistently - two triangles that share an edge run it in opposite directions - and, for every closed part, outward; for imported geometry such as STL files, whose orientation is often not consistent (#2281)
+- **function description**: orient the triangles of a TriangleList consistently - two triangles that share an edge run it in opposite directions - and, for every closed part, outward; for imported geometry such as STL files, whose orientation is often not consistent
 - **input**:
   - `graphicsData`: GraphicsData of type TriangleList, with 'triangles' and/or 'triangles6'
-  - `outward`: if True, every closed part is oriented such that its triangle normals point outward (positive volume), and so is an open part that encloses a volume, as a housing with gaps of an STL file does (#3275): its signed volume about its center, at least 5 percent of that of a sphere of its area; another open surface keeps the orientation that most of its triangles have
+  - `outward`: if True, every closed part is oriented such that its triangle normals point outward (positive volume), and so is an open part that encloses a volume, as a housing with gaps of an STL file does: its signed volume about its center, at least 5 percent of that of a sphere of its area; another open surface keeps the orientation that most of its triangles have
   - `normals`: 'recompute': the normals of the points are computed from the oriented triangles, area-weighted (a point shared by triangles gets their mean, a point of one triangle - as in STL files - its normal); 'remove': the normals are left out and the renderer computes them per triangle; 'keep': the given normals stay, for input whose normals are correct
   - `tolerance`: points closer than this are the same point; default: 1e-9 times the size of the bounding box
   - `returnReport`: if True, also return a dict with the number of triangles, flipped triangles, connected components, closed and inverted components, and the inconsistent, open (one triangle) and non-manifold (more than two triangles) edges
@@ -980,7 +980,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`orientTrian
 
 [`CheckTriangleOrientation(graphicsData, tolerance = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3499)
 
-- **function description**: check the orientation of the triangles of a TriangleList without changing it (#2281)
+- **function description**: check the orientation of the triangles of a TriangleList without changing it
 - **input**:
   - `graphicsData`: GraphicsData of type TriangleList
   - `tolerance`: points closer than this are the same point; default: 1e-9 times the size of the bounding box
@@ -1031,7 +1031,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveOCCb
 
 [`ImageFromFile(fileName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3655)
 
-- **function description**: load an image file - PNG, JPG and the other formats of Pillow - as a numpy array for SC.renderer.AddTexture (#3035); uses Pillow (PIL), else matplotlib, which reads PNG without Pillow; neither is a dependency of Exudyn
+- **function description**: load an image file - PNG, JPG and the other formats of Pillow - as a numpy array for SC.renderer.AddTexture; uses Pillow (PIL), else matplotlib, which reads PNG without Pillow; neither is a dependency of Exudyn
 - **input**:
   - `fileName`: the name of the image file
 - **output**: a numpy array of uint8 with the shape (height, width) for a grey image, else (height, width, 3) or, with transparency, (height, width, 4); the first row is the top of the image
@@ -1052,7 +1052,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExa
 
 [`ProjectTexture(graphicsData, texture, projection = 'box', point = [0,0,0], rotationMatrix = np.eye(3), size = 1., tiles = 1, color = [1.,1.,1.,1.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L3690)
 
-- **function description**: add a texture to a TriangleList with texture coordinates computed by a projection, for geometry that has none (#3031); 6-node triangles become flat ones (which the renderer does with a texture anyway)
+- **function description**: add a texture to a TriangleList with texture coordinates computed by a projection, for geometry that has none; 6-node triangles become flat ones (which the renderer does with a texture anyway)
 - **input**:
   - `graphicsData`: GraphicsData of type TriangleList
   - `texture`: the name of a texture added with SC.renderer.AddTexture
@@ -1086,10 +1086,10 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`texturesExa
   - `fileName`: string containing directory and filename of STL-file (in text / SCII format) to load
   - `color`: provided as list of 4 RGBA values
   - `verbose`: if True, useful information is provided during reading
-  - `invertNormals`: if True, the normals of the file are inverted; an STL file has them outward, as Exudyn (#3275)
-  - `invertTriangles`: if True, the triangle orientation is inverted; an STL file has the corners counterclockwise seen from outside, as Exudyn (#3275)
-  - `orientTriangles`: if True, the triangles are oriented consistently and closed parts outward with OrientTriangles, and the normals are computed from them (#2281)
-  - `checkOrientation`: if True and orientTriangles is False, a warning if the triangles enclose a volume but point inward, which draws the mesh inside out (#3275)
+  - `invertNormals`: if True, the normals of the file are inverted; an STL file has them outward, as Exudyn
+  - `invertTriangles`: if True, the triangle orientation is inverted; an STL file has the corners counterclockwise seen from outside, as Exudyn
+  - `orientTriangles`: if True, the triangles are oriented consistently and closed parts outward with OrientTriangles, and the normals are computed from them
+  - `checkOrientation`: if True and orientTriangles is False, a warning if the triangles enclose a volume but point inward, which draws the mesh inside out
 - **output**: creates graphicsData from the STL triangles, their points and normals
 
 
@@ -1122,18 +1122,18 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`pymeshlabFi
 
 [`FromSTLfile(fileName, color = [0.,0.,0.,1.], verbose = False, density = 0., scale = 1., Aoff = [], pOff = [], invertNormals = False, invertTriangles = False, orientTriangles = False, useNumpySTL = False, checkOrientation = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/graphics.py#L4026)
 
-- **function description**: generate graphics data from STL file, allowing text or binary format, read with numpy (#3264); additionally can scale, rotate and translate
+- **function description**: generate graphics data from STL file, allowing text or binary format, read with numpy; additionally can scale, rotate and translate
 - **input**:
   - `fileName`: string containing directory and filename of STL-file (binary or text format) to load
   - `color`: provided as list of 4 RGBA values
   - `verbose`: if True, useful information is provided during reading
   - `density`: if not 0, mass, volume, inertia, etc. are computed for a closed mesh and returned
   - `scale`: point coordinates are transformed by scaling factor, or by three factors for x, y, z
-  - `invertNormals`: if True, the normals (computed from the triangles) are inverted; an STL file has them outward, as Exudyn (#3275)
-  - `invertTriangles`: if True, the triangle orientation is inverted; an STL file has the corners counterclockwise seen from outside, as Exudyn (#3275)
-  - `orientTriangles`: if True, the triangles are oriented consistently and closed parts - and open ones that enclose a volume - outward with OrientTriangles, and the normals are computed from them - for STL files whose triangles are not oriented consistently (#2281, #3275)
+  - `invertNormals`: if True, the normals (computed from the triangles) are inverted; an STL file has them outward, as Exudyn
+  - `invertTriangles`: if True, the triangle orientation is inverted; an STL file has the corners counterclockwise seen from outside, as Exudyn
+  - `orientTriangles`: if True, the triangles are oriented consistently and closed parts - and open ones that enclose a volume - outward with OrientTriangles, and the normals are computed from them - for STL files whose triangles are not oriented consistently
   - `useNumpySTL`: if True, the file is read and the mass properties are computed with numpy-stl (pip install numpy-stl), for a file the reader of Exudyn does not handle
-  - `checkOrientation`: if True and orientTriangles is False, a warning if the triangles enclose a volume but point inward, which draws the mesh inside out (#3275)
+  - `checkOrientation`: if True and orientTriangles is False, a warning if the triangles enclose a volume but point inward, which draws the mesh inside out
 - **output**: creates graphicsData from the STL triangles; with density != 0, [graphicsData, dict] with the keys minPos, maxPos, volume, mass, COM and inertia (the inertia tensor at the COM)
 - **notes**: the model is first scaled, then rotated, then the offset pOff is added; finally min, max, mass, volume, inertia, com are computed! The normals are those of the triangles, computed from their points.
 
@@ -1164,8 +1164,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveGeom
   - `graphicsData`: a single GraphicsData dictionary with type='TriangleList', no list of GraphicsData
   - `fileName`: file name including (local) path to export STL file
   - `solidName`: optional name used in STL file
-  - `invertNormals`: if True, the normals are written inverted; STL files and Exudyn have them outward (#3275)
-  - `invertTriangles`: if True, the triangles are written inverted; STL files and Exudyn have the corners counterclockwise seen from outside (#3275)
+  - `invertNormals`: if True, the normals are written inverted; STL files and Exudyn have them outward
+  - `invertTriangles`: if True, the triangles are written inverted; STL files and Exudyn have the corners counterclockwise seen from outside
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveOCCgeometry.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveOCCgeometry.py) (Ex), [`stlFileImport.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/stlFileImport.py) (Ex), [`orientTrianglesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/orientTrianglesTest.py) (TM)

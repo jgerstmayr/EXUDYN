@@ -336,6 +336,7 @@ The test models of [ffrf](https://github.com/jgerstmayr/EXUDYN/tree/master/pytho
 |---|---|
 | {doc}`createFFRFReducedOrderObjectTest.py <createFFRFReducedOrderObjectTest>` | Test for MainSystem.CreateFFRFReducedOrderObject (#3164): a flexible pendulum from the mesh of testData/netgenTestMesh, ... |
 | {doc}`ffrfGeometricStiffeningTest.py <ffrfGeometricStiffeningTest>` | The geometric stiffening of a reduced body in the simulation: ObjectFFRFreducedOrder with geometricStiffnessMatrices, ... |
+| {doc}`ffrfParametricStiffeningRotorTest.py <ffrfParametricStiffeningRotorTest>` | The parametric stiffening of ObjectFFRFreducedOrder (parametricStiffnessMatrices, parametricStiffnessOffsets, ... |
 | {doc}`ffrfSpinUpSolidTest.py <ffrfSpinUpSolidTest>` | The spin-up beam of Kane, Ryan and Banerjee (1987) as a reduced body with geometric stiffening against the full mesh: a ... |
 | {doc}`freeFreeDampingTest.py <freeFreeDampingTest>` | Damping ratios measured on the free body applied to a reduced body of Hurty-Craig-Bampton modes ... |
 | {doc}`freeInterfaceModesTest.py <freeInterfaceModesTest>` | Inertia-relief and free-interface modes in the mean-axis frame (FEMmodel.ComputeInertiaReliefModes, ... |
@@ -363,7 +364,7 @@ The test models of [ffrf](https://github.com/jgerstmayr/EXUDYN/tree/master/pytho
 | {doc}`objectFFRFtaitBryanTest.py <objectFFRFtaitBryanTest>` | ObjectFFRF with its frame on Tait-Bryan angles (NodeRigidBodyRxyz): a free rotor (the Abaqus mesh of ... |
 | {doc}`objectFFRFTest.py <objectFFRFTest>` | Test for ObjectFFRF with C++ implementation user function for reduced order equations of motion |
 | {doc}`objectFFRFTest2.py <objectFFRFTest2>` | Test for ObjectFFRF with C++ implementation user function for reduced order equations of motion |
-| {doc}`postProcessingModesTest.py <postProcessingModesTest>` | FEMmodel.ComputePostProcessingModes and exudyn.cUtilities.SolidMeshNodalOutputs, the stress and strain modes of a ... |
+| {doc}`postProcessingModesTest.py <postProcessingModesTest>` | FEMmodel.ComputePostProcessingModes and exudyn.cFEM.MeshNodalOutputs, the stress and strain modes of a reduced body ... |
 | {doc}`superElementRigidJointTest.py <superElementRigidJointTest>` | Test for ObjectFFRFreducedOrder with python user function for reduced order equations of motion |
 
 ## Robotics

@@ -47,7 +47,7 @@ def GetRoboticsToolboxInternalModel(modelName='', ignoreURDFerrors=True):
         requires the Robotics Toolbox for Python 1.5 (pip install roboticstoolbox-python); its models UR3, UR5, UR10,
         KinovaGen3, Jaco, Fetch and PR2 are read through the package robot_descriptions, which downloads them on first
         use; Puma560, Panda, LBR, AL5D and the Interbotix robots (px150, vx300, wx250, ...) are part of the RTB's data.
-        Some models do not include mass and inertia and therefore will not run as dynamic models (#3280)
+        Some models do not include mass and inertia and therefore will not run as dynamic models
     """
     try:
         import roboticstoolbox as rtb
@@ -83,7 +83,7 @@ def LoadURDFrobot(urdfFilePath, urdfBasePath,
 
     Note:
         requires the Robotics Toolbox for Python 1.5 (pip install roboticstoolbox-python), which reads the file by
-        xacrodoc (#3280). Note that some models do not include mass and inertia and therefore will not run as dynamic
+        xacrodoc. Note that some models do not include mass and inertia and therefore will not run as dynamic
         models!
     """
     try:
@@ -117,7 +117,7 @@ def LoadURDFrobot(urdfFilePath, urdfBasePath,
 def _InertiaProblems(mass, inertia):
     """the problems of the mass and the inertia tensor (at the COM) of a link, as a list of strings; empty if it is
     physical: mass > 0, the tensor symmetric and positive definite, its principal moments fulfilling the triangle
-    inequality (#3282)"""
+    inequality"""
     if mass <= 0:
         return ['mass ' + str(mass)]
     inertia = np.array(inertia, dtype=float)
@@ -132,7 +132,7 @@ def _InertiaProblems(mass, inertia):
 
 def _CorrectedInertia(inertia):
     """the inertia tensor with its principal moments raised as little as possible to be positive and to fulfill the
-    triangle inequality, in the same principal axes (#3282)"""
+    triangle inequality, in the same principal axes"""
     inertia = 0.5*(np.array(inertia, dtype=float) + np.array(inertia, dtype=float).T)
     (moments, axes) = np.linalg.eigh(inertia)
     moments = np.maximum(moments, 1e-6*max(1e-12, moments[2]))
@@ -160,7 +160,7 @@ def _MeshMassProperties(linkDict, density):
     return [m, c, sum(np.array(part[3]) + _Steiner(part[1], np.array(part[2]) - c) for part in parts)]
 
 def CompleteInertiasFromMeshes(robotData, density=1000., verbose=1):
-    """An estimate for the links of GetURDFrobotData whose mass or inertia is missing or not physical (#3357). A mesh gives the surface, not the interior of a link with its
+    """An estimate for the links of GetURDFrobotData whose mass or inertia is missing or not physical. A mesh gives the surface, not the interior of a link with its
     hollow arms, drives and cables, so that only one overall density of the enclosed volume makes sense, around 1000 kg/m^3; the inertials of a URDF which are correct always remain.
     A link with a mass but without a positive definite inertia gets the inertia of the solid of its meshes, scaled to the mass; a link without mass gets the mass, center of mass and
     inertia of that solid with the density. The principal moments are then raised as little as possible to fulfill the triangle inequality.
@@ -192,12 +192,12 @@ def CompleteInertiasFromMeshes(robotData, density=1000., verbose=1):
             link['inertiaCOM'] = _CorrectedInertia(link['inertiaCOM'])
             problems = [problem + ' (corrected)' for problem in problems]
         elif verbose > 0:
-            exudyn.diagnostics.Warn('robotics.urdfInertia', 'CompleteInertiasFromMeshes: link ' + str(link['name']) + ' has neither a mass nor meshes')
+            exudyn.diagnostics.Warn('robotics.urdfInertiaIncomplete', 'CompleteInertiasFromMeshes: link ' + str(link['name']) + ' has neither a mass nor meshes')
         link['inertiaProblems'] = problems
     return result
 
 def ReadColladaMesh(fileName, defaultColor=[0.7, 0.7, 0.7, 1.]):
-    """The triangles of a Collada (.dae) file with the diffuse colors of their materials, which pymeshlab does not keep (#3398); the transformations of the nodes, the unit and the up axis are applied, and the polygons of a polylist are split into triangles.
+    """The triangles of a Collada (.dae) file with the diffuse colors of their materials, which pymeshlab does not keep; the transformations of the nodes, the unit and the up axis are applied, and the polygons of a polylist are split into triangles.
 
     Args:
         fileName: the .dae file
@@ -334,22 +334,22 @@ def GetURDFrobotData(robot,
 
     Args:
         robot: a RTB Robot (class) model, as returned e.g. by LoadURDFrobot
-        urdf: not used: the visuals and their origins are those of the links of robot (#3280)
+        urdf: not used: the visuals and their origins are those of the links of robot
         linkColorList: if not None, this can contain a list of RGBA color lists for each link to prescribe colors instead of using internally stored colors or general color information (.obj files, the materials of .dae files, see ReadColladaMesh); set linkColorList=[graphics.color.red]*8 to set 8 link colors red; links are counted as in the urdf file and may be different from the number of joints
         staticJointValues: if not None, has to be a list of joint angles (or displacements) for computing the static graphics list
         returnStaticGraphicsList: return a list of GraphicsData which can be put into a ground to check visualization for zero joints, using: mbs.CreateGround(graphicsDataList=staticGraphicsList)
         exportMesh: if True, the returned dict also contains a meshSetList which refers to the MeshSet in pymeshlab, which can be used for debugging purposes
         verbose: 0 .. no output printed (only exceptions), 1 .. warnings, 2 .. further information
         densityForInertiaEstimation: None, or the overall density of the volume enclosed by the meshes in kg/m^3, around 1000: a joint link without any inertial data gets the mass, center of
-            mass and inertia of that solid; a mesh that does not close gives an estimate only; for partly given data see CompleteInertiasFromMeshes (#3357). Every link reports the problems
-            of its mass and inertia in 'inertiaProblems', and they are printed with verbose > 0 (#3282)
+            mass and inertia of that solid; a mesh that does not close gives an estimate only; for partly given data see CompleteInertiasFromMeshes. Every link reports the problems
+            of its mass and inertia in 'inertiaProblems', and they are printed with verbose > 0
         toolLinkName: if not None, the name of the link of the tool frame; the frame of this link relative to the last
-            joint link is returned in 'toolHT', for RobotFromURDFdata (#3356)
+            joint link is returned in 'toolHT', for RobotFromURDFdata
         collision: if True, each joint link gets 'collision' and the dict the key 'collisionBase' for the links fixed to the base: a list of the
             collision geometries of the URDF in the frame of the link, also those of the links fixed to it: {'type': 'box', 'size': ...,
             'HT': ...}, {'type': 'cylinder', 'radius': ..., 'length': ..., 'HT': ...}, {'type': 'sphere', 'radius': ..., 'HT': ...} and
             {'type': 'mesh', 'points': ..., 'triangles': ...}; the box and the axis of the cylinder are centered in HT, a 4x4 matrix;
-            RobotFromURDFdata puts them into the collision shapes of the robot; a mesh needs pymeshlab (#3382)
+            RobotFromURDFdata puts them into the collision shapes of the robot; a mesh needs pymeshlab
 
     Returns:
         returns dictionary with items linkList (the joint links, each with its name, jointName, jointNumber (the index of
@@ -358,9 +358,9 @@ def GetURDFrobotData(robot,
         the links of the toolbox), numberOfJoints, baseLinkNames (the names of the links fixed to the base),
         graphicsBaseList (the graphics of the links fixed to the base), graphicsToolList (empty: the links fixed after the last joint
         are in the graphics of that link), staticJointValues and staticGraphicsList; a link of the URDF without joint
-        (a fixed joint) moves with the joint link above it, which gets its graphics and its mass (#3280); a flipped joint
-        (axis -1 in the URDF) has the same joint coordinate in a link frame turned by pi, flipHT of the link (#3282); the
-        visuals of the URDF are its meshes and its boxes, cylinders and spheres (#3393)
+        (a fixed joint) moves with the joint link above it, which gets its graphics and its mass; a flipped joint
+        (axis -1 in the URDF) has the same joint coordinate in a link frame turned by pi, flipHT of the link; the
+        visuals of the URDF are its meshes and its boxes, cylinders and spheres
 
     Note:
         requires installation (pip install) of roboticstoolbox-python and pymeshlab; if pymeshlab is not installed, a warning is raised and the meshes are ignored
@@ -611,7 +611,7 @@ def GetURDFrobotData(robot,
                     points = (T[:3, :3] @ (mesh.vertex_matrix() * scene.scale).T).T + T[:3, 3]
                     target += [{'type': 'mesh', 'points': points, 'triangles': np.array(mesh.face_matrix())}]
                 elif verbose > 0:
-                    exudyn.diagnostics.Warn('robotics.urdfGeometry', 'GetURDFrobotData: collision geometry ' + str(scene.stype) + ' of link ' + str(link.name) + ' is ignored')
+                    exudyn.diagnostics.Warn('robotics.urdfGeometryIgnored', 'GetURDFrobotData: collision geometry ' + str(scene.stype) + ' of link ' + str(link.name) + ' is ignored')
 
     for linkDict in linkList:
         if densityForInertiaEstimation is not None and linkDict['mass'] <= 0 and np.max(np.abs(linkDict['inertiaCOM'])) == 0:
@@ -621,7 +621,7 @@ def GetURDFrobotData(robot,
         problems = _InertiaProblems(linkDict['mass'], linkDict['inertiaCOM'])
         linkDict['inertiaProblems'] = problems
         if len(problems) != 0 and verbose > 0:
-            exudyn.diagnostics.Warn('robotics.urdfInertia', 'GetURDFrobotData: link ' + str(linkDict['name']) + ': ' + '; '.join(problems))
+            exudyn.diagnostics.Warn('robotics.urdfInertiaIncomplete', 'GetURDFrobotData: link ' + str(linkDict['name']) + ': ' + '; '.join(problems))
 
     robotData = {'linkList': linkList,
             'baseLinkNames': baseLinkNames,
@@ -668,7 +668,7 @@ def _JointHT(jointType, q):
 
 
 def ReduceURDFrobotData(robotData, lockedJoints=None, removedLinks=None):
-    """Leave out joints and links in the data of GetURDFrobotData, for example the fingers of a gripper (#3372); needs
+    """Leave out joints and links in the data of GetURDFrobotData, for example the fingers of a gripper; needs
     neither the Robotics Toolbox nor a file.
 
     Args:
@@ -765,7 +765,7 @@ def ReduceURDFrobotData(robotData, lockedJoints=None, removedLinks=None):
 
 
 def RobotModelDictFromData(robotData):
-    """The part of a model of robotics.models given by a URDF, as Python text, from the data of GetURDFrobotData (#3373): the
+    """The part of a model of robotics.models given by a URDF, as Python text, from the data of GetURDFrobotData: the
     links in the joint frames of the URDF, for dhMode 'jointFrames'; what a URDF does not give is added by hand to the dict.
 
     Args:
@@ -807,7 +807,7 @@ def _EnclosingCircle(points):
 
 
 def FitCapsuleToPoints(points):
-    """A small capsule that contains all given points, the simple collision shape of a link (#3374).
+    """A small capsule that contains all given points, the simple collision shape of a link.
 
     Args:
         points: the points, an array of shape (n, 3), for example of a collision mesh
@@ -873,7 +873,7 @@ def _DistanceToSegments(points, capsules):
 
 def FitCapsulesToMesh(points, triangles=None, numberOfCapsules=2, minimumGain=1.):
     """Small capsules that together contain a mesh, for the collision shapes of a link: for a link that is bent, several capsules are
-    much closer to it than one (#3382). The points are divided by their distance to the axes of the capsules, which are fitted again;
+    much closer to it than one. The points are divided by their distance to the axes of the capsules, which are fitted again;
     all points on the surface are in one of the capsules.
 
     Args:
@@ -911,7 +911,7 @@ def FitCapsulesToMesh(points, triangles=None, numberOfCapsules=2, minimumGain=1.
 
 
 def CollisionShapesFromGeometry(geometry, meshesAs='capsules', numberOfCapsules=2):
-    """The collision shapes of a RobotLink from the collision geometries of GetURDFrobotData (#3382).
+    """The collision shapes of a RobotLink from the collision geometries of GetURDFrobotData.
 
     Args:
         geometry: the list of the key 'collision' of a link, or 'collisionBase', of GetURDFrobotData
@@ -936,7 +936,7 @@ def CollisionShapesFromGeometry(geometry, meshesAs='capsules', numberOfCapsules=
 
 
 def ConvexHullOfMesh(points, triangles, name='', verbose=1):
-    """The convex hull of a triangle mesh, as the contacts of polytopes need it, and how convex the mesh is (#3374).
+    """The convex hull of a triangle mesh, as the contacts of polytopes need it, and how convex the mesh is.
 
     Args:
         points: the points of the mesh, an array of shape (n, 3)
@@ -985,7 +985,7 @@ def _URDFjointDynamics(urdfFile):
 def RobotFromURDFdata(robotData, gravity=[0, 0, -9.81], baseHT=None, toolHT=None, PDcontrol=(None, None), urdfFile=None,
                       enableEndStops=False, collisionMeshesAs='capsules'):
     """Create a Robot from the data of GetURDFrobotData (or of a dict of it loaded from a file): the links with their
-    parents, masses, inertias, joint limits and graphics, the base graphics and the tool frame (#3356). A Robot is saved
+    parents, masses, inertias, joint limits and graphics, the base graphics and the tool frame. A Robot is saved
     with its graphics by Robot.SaveToHDF5, and loaded without the packages that read the URDF.
 
     Args:
@@ -1104,7 +1104,7 @@ def _URDForigin(element):
 
 def LoadURDFgraphics(urdfFile, packagePath=None, color=None, invertTriangles=False, orientTriangles=True,
                      smoothNormals=True, smoothingAngle=0.25*np.pi, addEdges=False):
-    """the visual meshes of the links of a URDF file as Exudyn graphics, without the Robotics Toolbox (#3263): for each
+    """the visual meshes of the links of a URDF file as Exudyn graphics, without the Robotics Toolbox: for each
     <link> its <visual> elements with a mesh of an STL file (binary or text, read by graphics.FromSTLfile) or of a
     Collada file (.dae, read by ReadColladaMesh), their <origin> and scale, and the color of their <material>; meshes of
     other formats, Collada files with textures and the shapes box, cylinder, sphere are skipped with a warning. A
@@ -1121,7 +1121,7 @@ def LoadURDFgraphics(urdfFile, packagePath=None, color=None, invertTriangles=Fal
         color: None, the colors of the materials of a Collada file, else the color of the URDF material (grey without
             one); or one RGBA color for all meshes
         invertTriangles: if True, the orientation of the triangles of the STL files inverted, for meshes that come
-            inside out; STL files and Exudyn have the corners counterclockwise seen from outside (#3275)
+            inside out; STL files and Exudyn have the corners counterclockwise seen from outside
         orientTriangles: if True, then the triangles of each mesh oriented consistently, closed parts and open parts
             that enclose a volume (the meshes of many URDFs have gaps) outward (graphics.OrientTriangles); another
             open surface keeps the orientation that most of its triangles have
@@ -1145,7 +1145,7 @@ def LoadURDFgraphics(urdfFile, packagePath=None, color=None, invertTriangles=Fal
         for visual in link.findall('visual'):
             mesh = visual.find('geometry/mesh')
             if mesh is None:
-                exudyn.diagnostics.Warn('robotics.urdfGeometry', 'LoadURDFgraphics: link ' + str(link.get('name')) + ': only meshes are loaded')
+                exudyn.diagnostics.Warn('robotics.urdfGeometryIgnored', 'LoadURDFgraphics: link ' + str(link.get('name')) + ': only meshes are loaded')
                 continue
             fileName = mesh.get('filename')
             if fileName.startswith('package://'):
@@ -1154,7 +1154,7 @@ def LoadURDFgraphics(urdfFile, packagePath=None, color=None, invertTriangles=Fal
                 fileName = os.path.join(os.path.dirname(os.path.abspath(urdfFile)), fileName)
             isCollada = fileName.lower().endswith('.dae')
             if not isCollada and not fileName.lower().endswith('.stl'):
-                exudyn.diagnostics.Warn('robotics.urdfGeometry', 'LoadURDFgraphics: ' + fileName + ' skipped; only STL and Collada (.dae) files are read')
+                exudyn.diagnostics.Warn('robotics.urdfGeometryIgnored', 'LoadURDFgraphics: ' + fileName + ' skipped; only STL and Collada (.dae) files are read')
                 continue
             rgba = [0.6, 0.6, 0.6, 1.]
             material = visual.find('material')
@@ -1171,7 +1171,7 @@ def LoadURDFgraphics(urdfFile, packagePath=None, color=None, invertTriangles=Fal
             if isCollada:
                 collada = ReadColladaMesh(fileName, defaultColor=rgba)
                 if collada is None:
-                    exudyn.diagnostics.Warn('robotics.urdfGeometry', 'LoadURDFgraphics: ' + fileName + ' skipped; a Collada file with textures or without triangles')
+                    exudyn.diagnostics.Warn('robotics.urdfGeometryIgnored', 'LoadURDFgraphics: ' + fileName + ' skipped; a Collada file with textures or without triangles')
                     continue
                 (R, triangles) = (np.array(H.rotation), collada['triangles'])
                 normals = (collada['normals']/scale) @ R.T #the normals of the scaled mesh
@@ -1195,7 +1195,7 @@ def LoadURDFgraphics(urdfFile, packagePath=None, color=None, invertTriangles=Fal
 
 
 def AddURDFgraphics(robot, urdfFile, linkNames, baseLinkName=None, packagePath=None, color=None, **options):
-    """the graphics of a Robot from the visual meshes of a URDF file (#3263), STL and Collada (.dae) files as read by
+    """the graphics of a Robot from the visual meshes of a URDF file, STL and Collada (.dae) files as read by
     LoadURDFgraphics, for a robot whose link frames are the
     frames of the URDF links, as the models of exudyn.robotics.models with dhMode 'jointFrames' (e.g.
     ManipulatorStaubliTX2_90L, whose dict names the URDF and its links in 'urdfGraphics'); the joint and COM graphics of

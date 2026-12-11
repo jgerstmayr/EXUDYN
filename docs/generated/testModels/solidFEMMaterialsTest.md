@@ -15,7 +15,7 @@ You can view and download this file on Github: [solidFEMMaterialsTest.py](https:
 #           per element set, on the same nodes: (1) a dynamic run of a cantilever under a tip load, one material plastic
 #           with its history, the other elastic and without data coordinates: the same motion, history and nodal
 #           stresses, these averaged per material; (2) linearKinematics: the nodal stresses of the object against
-#           exudyn.cUtilities.SolidMeshNodalOutputs with the materials per element; (3) the steady heat conduction
+#           exudyn.cFEM.MeshNodalOutputs with the materials per element; (3) the steady heat conduction
 #           through the two materials of different conductivity against the piecewise linear profile; (4)
 #           CreateSolidTetrahedraFromFEM takes the material of each element; (5) DeleteMaterial renumbers
 #           materialNumbers and refuses a material in use; (6) the refusals. The result is the number of failed checks.
@@ -31,7 +31,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidTetrahedraFromFEM
-from exudyn.cUtilities import SolidMeshNodalOutputs
+from exudyn.cFEM import MeshNodalOutputs
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
 
@@ -150,7 +150,7 @@ Check(stressError < 1e-6, 'the nodal stresses averaged over the elements of the 
 result = u[fem.GetNodesInPlane([L, 0, 0], [1, 0, 0])[0], 2] + history[-1]
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(2) linearKinematics: the nodal stresses against SolidMeshNodalOutputs with the materials per element
+#(2) linearKinematics: the nodal stresses against MeshNodalOutputs with the materials per element
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 fem = Bar()
@@ -166,12 +166,12 @@ settings.staticSolver.verboseMode = 0
 mbs.SolveStatic(settings)
 u = np.array([mbs.GetNodeOutput(n, exu.OutputVariableType.Displacement) for n in nodes])
 (numbers, elements) = fem.GetSolidElementsByType()['Tet10']
-reference = SolidMeshNodalOutputs(fem.GetNodePositionsAsArray(), elements, u.reshape(-1, 1), list(Materials()),
+reference = MeshNodalOutputs(fem.GetNodePositionsAsArray(), elements, u.reshape(-1, 1), list(Materials()),
                                   exu.OutputVariableType.StressLocal, mbs.GetObject(oMesh)['elementMaterials'])
 stress = np.array([mbs.GetObjectOutputSuperElement(oMesh, exu.OutputVariableType.StressLocal, k) for k in range(len(nodes))])
 error = np.max(np.abs(stress - reference))/np.max(np.abs(reference))
-exu.Print('linear: the nodal stresses against SolidMeshNodalOutputs, relative difference', error)
-Check(error < 1e-10, 'the nodal stresses against SolidMeshNodalOutputs')
+exu.Print('linear: the nodal stresses against MeshNodalOutputs, relative difference', error)
+Check(error < 1e-10, 'the nodal stresses against MeshNodalOutputs')
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(3) the steady heat conduction with convection at both ends through the two materials

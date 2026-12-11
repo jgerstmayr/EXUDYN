@@ -20,9 +20,10 @@ You can view and download this file on Github: [femParametricStiffeningTest.py](
 #           its static state at four speeds, where the linear stiffening of ComputeGeometricStiffeningMatrices is 18
 #           percent low, and the polynomial of degree 3 through the three speeds closer; (3) a small prestress: Omega^2 Kbar_2 is negligible against Kbar_1, which is the geometric
 #           stiffening matrix of the axis times Omega_ref^2; (4) one speed gives the secant of Holzinger et al., (K_T(Omega) - K)/Omega^2
-#           projected on the basis; (5) the stiffness and the static offset of the fit in ObjectFFRFreducedOrder through a
-#           forceUserFunction: the steady motion has the static state of the full mesh, linearized there the eigenvalues of
-#           the diagram; (6) the refusals and the clearing by
+#           projected on the basis; (5) the stiffness and the static offset of the fit in ObjectFFRFreducedOrder
+#           (parametricStiffening=True of CreateFFRFReducedOrderObject): the steady motion has the static state of the full
+#           mesh, the same as with the force of the fit in a forceUserFunction, linearized there the eigenvalues of the
+#           diagram; (6) the refusals and the clearing by
 #           a new basis; (7) a free steel rotor with inertia relief against the full mesh at its nonlinear static
 #           state, without spurious low frequencies of the rigid motions. The result is the number of failed checks
 #           plus the frequencies of the reduced blade at the largest speed in Hz.
@@ -178,37 +179,47 @@ exu.Print('femParametricStiffeningTest: one speed against the secant of Holzinge
 Check(secantError < 1e-10 and np.all(secant['matrices'][2] == 0) and secant['addedModes'] == 0, 'the secant: ' + str(secantError))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(5) ObjectFFRFreducedOrder with the stiffness and the static offset of the fit through a forceUserFunction,
-#    -(p Kbar_1 + p^2 Kbar_2) q + p f_1 + p^2 f_2, p = (Omega/Omega_ref)^2, Omega the angular velocity of the frame about
-#    z; its frame turning about z at a speed between those of the fit, held otherwise: the steady motion has the static
-#    state of the full mesh (without the offset 4.4 percent low), linearized there the eigenvalues of the diagram of the
-#    turning frame
+#(5) ObjectFFRFreducedOrder with the stiffness and the static offset of the fit, its parameters parametricStiffnessMatrices,
+#    parametricStiffnessOffsets, parametricStiffnessReferenceSpeed and parametricStiffnessAxis by parametricStiffening=True:
+#    the elastic force K q + (p Kbar_1 + p^2 Kbar_2) q - p f_1 - p^2 f_2, p = (Omega/Omega_ref)^2, Omega the spin of the
+#    frame about z; its frame turning about z at a speed between those of the fit, held otherwise: the steady motion has
+#    the static state of the full mesh (without the offset 4.4 percent low) and is that of the same force in a
+#    forceUserFunction, linearized there the eigenvalues of the diagram of the turning frame
 blade.parametricStiffening = stiffening #the fit of (2), for the same basis
-(K1, K2) = stiffening['matrices'][1:]
-(f1, f2) = stiffening['offsets'][1:]
 speed = speedBetween
-def UFforce(mbs, t, itemNumber, q, q_t):
-    omegaZ = (RotXYZ2GLocal(q[3:6]) @ q_t[3:6])[2]
-    f = np.zeros(len(q))
-    p = (omegaZ/stiffening['referenceSpeed'])**2
-    f[6:] = -(p*K1 + p**2*K2) @ q[6:] + p*f1 + p**2*f2
-    return f
-SC = exu.SystemContainer()
-mbs = SC.AddSystem()
-body = mbs.CreateFFRFReducedOrderObject(name=None, femInterface=blade, rigidBodyNodeType=exu.NodeType.RotationRxyz,
-                                        initialAngularVelocity=[0, 0, speed])['FFRFReducedOrderObjectDict']
-mbs.SetObjectParameter(body['oFFRFreducedOrder'], 'forceUserFunction', UFforce)
-mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
-for k in range(6):
-    mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=body['nRigidBody'], coordinate=k))],
-                                       offset=speed if k == 5 else 0., velocityLevel=(k == 5)))
-mbs.Assemble()
-ComputeSteadyMotion(mbs)
-uSteady = blade.modeBasis['matrix'] @ mbs.GetNodeOutput(body['nGenericODE2'], exu.OutputVariableType.Coordinates)
+def SteadyBlade(userFunction):
+    """the blade as ObjectFFRFreducedOrder turning about z at speed, its fit by the parameters or by a forceUserFunction;
+    returns mbs, the steady motion computed"""
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    body = mbs.CreateFFRFReducedOrderObject(name=None, femInterface=blade, rigidBodyNodeType=exu.NodeType.RotationRxyz,
+                                            initialAngularVelocity=[0, 0, speed],
+                                            parametricStiffening=not userFunction)['FFRFReducedOrderObjectDict']
+    if userFunction:
+        (K1, K2) = stiffening['matrices'][1:]
+        (f1, f2) = stiffening['offsets'][1:]
+        def UFforce(mbs, t, itemNumber, q, q_t):
+            omegaZ = (RotXYZ2GLocal(q[3:6]) @ q_t[3:6])[2]
+            f = np.zeros(len(q))
+            p = (omegaZ/stiffening['referenceSpeed'])**2
+            f[6:] = -(p*K1 + p**2*K2) @ q[6:] + p*f1 + p**2*f2
+            return f
+        mbs.SetObjectParameter(body['oFFRFreducedOrder'], 'forceUserFunction', UFforce)
+    mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
+    for k in range(6):
+        mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=body['nRigidBody'], coordinate=k))],
+                                           offset=speed if k == 5 else 0., velocityLevel=(k == 5)))
+    mbs.Assemble()
+    ComputeSteadyMotion(mbs)
+    return (mbs, mbs.GetNodeOutput(body['nGenericODE2'], exu.OutputVariableType.Coordinates))
+(mbs, qSteady) = SteadyBlade(False)
+uSteady = blade.modeBasis['matrix'] @ qSteady
 steadyError = cMath.norm(uSteady - states[:, -1])/cMath.norm(states[:, -1])
+userFunctionError = cMath.norm(qSteady - SteadyBlade(True)[1])/cMath.norm(qSteady)
 exu.Print('femParametricStiffeningTest: the steady motion of the object at', round(speed, 3), 'rad/s against the static state of the full mesh',
-          steadyError)
+          steadyError, ', against the forceUserFunction', userFunctionError)
 Check(steadyError < 1e-3, 'the steady motion of the object with the static offset: ' + str(steadyError))
+Check(userFunctionError < 1e-10, 'the parameters against the forceUserFunction: ' + str(userFunctionError))
 [values, _] = mbs.ComputeLinearizedMotion()
 objectHz = np.sort(values.imag[values.imag > 1e-6*np.abs(values)])/(2*np.pi)
 [_, diagram] = blade.ComputeCampbellDiagram(speed/(2*np.pi), nF, 1, reduced=True, parametricStiffening=True, useCorotationalFrame=True)

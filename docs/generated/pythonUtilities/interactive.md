@@ -174,7 +174,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 (sec-module-interactive-class-windowcontrols)=
 ## CLASS WindowControls (in module interactive)
 
-**class description**: The buttons and sliders of the render window, each with its own Python function (#3400): the class sets the one user function of SC.renderer (SetControlUserFunction) and calls the function of the element that changed, with its state - 0 or 1 for a button, the value of a slider. The functions are called in the main thread while a simulation runs or in SC.renderer.DoIdleTasks. An element without a location is placed in a column at the left side of the window, one below the other, starting below the texts which the renderer writes at the top left corner (#3402).
+**class description**: The buttons and sliders of the render window, each with its own Python function: the class sets the one user function of SC.renderer (SetControlUserFunction) and calls the function of the element that changed, with its state - 0 or 1 for a button, the value of a slider. The functions are called in the main thread while a simulation runs or in SC.renderer.DoIdleTasks. An element without a location is placed in a column at the left side of the window, one below the other, starting below the texts which the renderer writes at the top left corner.
 
 - **input**:
   - `systemContainer`: the SystemContainer whose render window shows the elements

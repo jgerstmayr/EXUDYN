@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-03  20:41:22 (last modified)
+* @date         2026-12-11  20:34:37 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -39,7 +39,7 @@ public: // AUTO:
     Vector6D offsetUserFunctionParameters;        //!< AUTO: vector of 6 parameters for joint's offsetUserFunction
     PythonUserFunctionBase< std::function<StdVector6D(const MainSystem&,Real,Index,StdVector6D)> > offsetUserFunction;//!< AUTO: A Python function which defines the time-dependent (fixed) offset of translation (indices 0,1,2) and rotation (indices 3,4,5) joint coordinates with parameters (mbs, t, offsetUserFunctionParameters)
     PythonUserFunctionBase< std::function<StdVector6D(const MainSystem&,Real,Index,StdVector6D)> > offsetUserFunction_t;//!< AUTO: time derivative of offsetUserFunction using the same parameters; needed at velocity level (index 2)
-    bool alternativeConstraints;                  //!< AUTO: the alternative equations of three locked rotations, \f$\LU{0}{\tv}_{x0}\tp (\LU{0}{\tv}_{y1} \times \LU{0}{\tv}_{z0}) - 1\f$ and alike, are quadratic at aligned frames, so that their Jacobian is singular at the solution and the reaction forces are meaningless (#3582)
+    bool alternativeConstraints;                  //!< AUTO: the alternative equations of three locked rotations, \f$\LU{0}{\tv}_{x0}\tp (\LU{0}{\tv}_{y1} \times \LU{0}{\tv}_{z0}) - 1\f$ and alike, are quadratic at aligned frames, so that their Jacobian is singular at the solution and the reaction forces are meaningless
     //! AUTO: default constructor with parameter initialization
     CObjectJointGenericParameters()
     {
@@ -128,7 +128,7 @@ public: // AUTO:
     //! AUTO:  return the available jacobian dependencies and the jacobians which are available as a function; if jacobian dependencies exist but are not available as a function, it is computed numerically; can be combined with 2^i enum flags
     virtual JacobianType::Type GetAvailableJacobians() const override;
 
-    //! AUTO:  the equations on the connector interface of rigid markers (#2745)
+    //! AUTO:  the equations on the connector interface of rigid markers
     virtual bool ComputeAlgebraicEquationsConnector(const CSystemData& systemData, TemporaryComputationData& temp, bool velocityLevel, Vector& localAE) const override
     {
         if (!OnConnectorInterface()) { return false; } ConstraintEquationsRigidMarkers(systemData, temp, *this, velocityLevel, localAE); return true;

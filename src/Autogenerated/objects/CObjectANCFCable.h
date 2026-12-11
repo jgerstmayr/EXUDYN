@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:43:04 (last modified)
+* @date         2026-12-11  20:34:37 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -147,7 +147,7 @@ public: // AUTO:
     //! AUTO:  the reference axial strain and curvature at x, as the elastic forces use them (#2202)
     void ComputeReferenceStrains(Real x, Real& axialStrainRef, Vector3D& curvatureRef) const;
 
-    //! AUTO:  the elastic energy: axial and bending, over the integration rules of the elastic forces (#2202)
+    //! AUTO:  the elastic energy: axial and bending, over the integration rules of the elastic forces
     Real ComputeElasticEnergy(ConfigurationType configuration) const;
 
     //! AUTO:  return the (global) position of 'localPosition' according to configuration type

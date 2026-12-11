@@ -16,7 +16,6 @@
 #include "Utilities/AdvancedStuff.h"
 
 #include "Utilities/SlimArray.h"
-//#include <string>
 #include "Utilities/SlimArray.h"
 
 //the following is used for Sphere generation, could be replaced!
@@ -27,27 +26,11 @@
 #ifdef USE_GLFW_GRAPHICS
 
 #include <ostream>
-//#include <stdlib.h> //only works in MSVC for initialization with std::vector
 #include <array>
 #include <vector>
  
 //different gllists for nodes/etc
 //clean up texture extensions
-
-////#define GLFW_INCLUDE_ES3 //open gl ES version
-//#define GLFW_INCLUDE_GLEXT
-//#include <GLFW/glfw3.h>
-
-////#define MULTISAMPLING_TEXTURE //not needed, as this is done already with linear filter; however, RGB-sub-pixel rasterization would improve, but not available for lower OpenGL versions;
-//#ifdef MULTISAMPLING_TEXTURE
-////for multisampling: (only supported in OpenGL 3.2 onwards, which does not work in Windows out of the box ...)
-//#define myGlTexImage2D glTexImage2DMultisample 
-//#define MY_GL_TEXTURE_2D GL_TEXTURE_2D_MULTISAMPLE
-//#else
-////without multisampling:
-//#define myGlTexImage2D glTexImage2D
-//#define MY_GL_TEXTURE_2D GL_TEXTURE_2D
-//#endif
 
 #define MY_GL_TEXTURE_2D GL_TEXTURE_2D
 #include "Graphics/GlfwClient.h"
@@ -60,18 +43,14 @@
 //for GetItemInformation, MainSystem*
 #include "Main/MainSystemData.h"
 #include "Main/MainSystem.h"
-//#include "Pymodules/PybindUtilities.h"
 #include <pybind11/stl.h>
 #include <pybind11/stl_bind.h>
 #include <pybind11/operators.h>
 #include <pybind11/numpy.h>       //interface to numpy
 #include <pybind11/buffer_info.h> //passing reference to matrix to numpy
 #include <pybind11/embed.h>       //scoped interpreter
-//does not work globally: #include <pybind11/iostream.h> //used to redirect cout:  py::scoped_ostream_redirect output;
 #include <pybind11/cast.h> //for arguments
 
-//extern py::dict PyGetInternalSelectionDict();
-//extern void PySetInternalSelectionDict(py::dict dict);
 extern void PyWriteToSysDictionary(const STDstring& key, py::object item);
 
 
@@ -92,40 +71,30 @@ bool GlfwRenderer::PySetRendererSelectionDict(Index itemID)
 	case ItemType::Node:
 		if (itemIndex < mainSystem->mainSystemData.GetMainNodes().NumberOfItems()) {
 			itemDict = mainSystem->mainSystemData.GetMainNodes().GetItem(itemIndex)->GetDictionary();
-			//itemTypeName = "Node" + py::cast<STDstring>(itemDict["nodeType"]);
-			//itemName = py::cast<STDstring>(itemDict["name"]);
 		}
 		else { return false; }
 		break;
 	case ItemType::Object:
 		if (itemIndex < mainSystem->mainSystemData.GetMainObjects().NumberOfItems()) {
 			itemDict = mainSystem->mainSystemData.GetMainObjects().GetItem(itemIndex)->GetDictionary(visSettings->interactive.advanced.selectionRightMouseGraphicsData);
-			//itemTypeName = "Object" + py::cast<STDstring>(itemDict["objectType"]);
-			//itemName = py::cast<STDstring>(itemDict["name"]);
 		}
 		else { return false; }
 		break;
 	case ItemType::Marker:
 		if (itemIndex < mainSystem->mainSystemData.GetMainMarkers().NumberOfItems()) {
 			itemDict = mainSystem->mainSystemData.GetMainMarkers().GetItem(itemIndex)->GetDictionary();
-			//itemTypeName = "Marker" + py::cast<STDstring>(itemDict["markerType"]);
-			//itemName = py::cast<STDstring>(itemDict["name"]);
 		}
 		else { return false; }
 		break;
 	case ItemType::Load:
 		if (itemIndex < mainSystem->mainSystemData.GetMainLoads().NumberOfItems()) {
 			itemDict = mainSystem->mainSystemData.GetMainLoads().GetItem(itemIndex)->GetDictionary();
-			//itemTypeName = "Load" + py::cast<STDstring>(itemDict["loadType"]);
-			//itemName = py::cast<STDstring>(itemDict["name"]);
 		}
 		else { return false; }
 		break;
 	case ItemType::Sensor:
 		if (itemIndex < mainSystem->mainSystemData.GetMainSensors().NumberOfItems()) {
 			itemDict = mainSystem->mainSystemData.GetMainSensors().GetItem(itemIndex)->GetDictionary();
-			//itemTypeName = "Sensor" + py::cast<STDstring>(itemDict["sensorType"]);
-			//itemName = py::cast<STDstring>(itemDict["name"]);
 		}
 		else { return false; }
 		break;
@@ -199,10 +168,8 @@ void GlfwRenderer::SetGLLights(Index viewID)
 	//+++++++++++++++++++++++++++++++++++
 	//light; see https://www.glprogramming.com/red/chapter05.html#name4
 
-	//glDisable(GL_LIGHTING); //changed 2020-12-05
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	//glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_DST_COLOR); //GL_ONE_MINUS_DST_COLOR, GL_SRC_COLOR, GL_ONE_MINUS_SRC_COLOR, GL_SRC_ALPHA
 
 	glMatrixMode(GL_MODELVIEW);
 	glPushMatrix();
@@ -210,7 +177,6 @@ void GlfwRenderer::SetGLLights(Index viewID)
 	for (Index lightID = 0; lightID < MAX_LIGHTS_GLFW; lightID++)
 	{
 		glLoadIdentity();
-		//changed 2020-12-05; not needed any more, because SetGLLights moved to different place
 		int GL_LIGHT_used = 0;
 		switch (lightID)
 		{
@@ -232,15 +198,12 @@ void GlfwRenderer::SetGLLights(Index viewID)
 		//light sources:
 		float ambientLightDeactivated[] = { 0.f, 0.f, 0.f, 1.0f }; //do not use 
 
-		//float a0 = visSettings->openGL.light0ambient; //disabled; use global ambient light for all lights: openGL.lightModelAmbient
 		float d0 = settingsLight.diffuse;
 		float s0 = settingsLight.specular;
-		//float ambientLight0[] = { a0, a0, a0, 1.0f };
 		float diffuseLight0[] = { d0, d0, d0, 1.0f };
 		float specularLight0[] = { s0, s0, s0, 1.0f };
 
 		// Assign created components to GL_LIGHT_used
-		//glLightfv(GL_LIGHT_used, GL_AMBIENT, ambientLight0);
 		glLightfv(GL_LIGHT_used, GL_AMBIENT, ambientLightDeactivated);
 		glLightfv(GL_LIGHT_used, GL_DIFFUSE, diffuseLight0);
 		glLightfv(GL_LIGHT_used, GL_SPECULAR, specularLight0);
@@ -256,27 +219,6 @@ void GlfwRenderer::SetGLLights(Index viewID)
 
 		if (settingsLight.enable) { glEnable(GL_LIGHT_used); }
 		else { glDisable(GL_LIGHT_used); }
-
-		////float a1 = visSettings->openGL.light1ambient; //disabled; use global ambient light: openGL.lightModelAmbient
-		////float ambientLight1[] = { a1, a1, a1, 1.0f };
-		//float d1 = visSettings->openGL.light1diffuse;
-		//float s1 = visSettings->openGL.light1specular;
-		//float diffuseLight1[] = { d1, d1, d1, 1.0f };
-		//float specularLight1[] = { s1, s1, s1, 1.0f };
-
-		//// Assign created components to GL_LIGHT1
-		//glLightfv(GL_LIGHT1, GL_AMBIENT, ambientLightDeactivated);
-		//glLightfv(GL_LIGHT1, GL_DIFFUSE, diffuseLight1);
-		//glLightfv(GL_LIGHT1, GL_SPECULAR, specularLight1);
-		//glLightfv(GL_LIGHT1, GL_POSITION, visSettings->openGL.light1position.GetDataPointer());
-
-		//glLightf(GL_LIGHT1, GL_CONSTANT_ATTENUATION, visSettings->openGL.light1constantAttenuation);
-		//glLightf(GL_LIGHT1, GL_LINEAR_ATTENUATION, visSettings->openGL.light1linearAttenuation);
-		//glLightf(GL_LIGHT1, GL_QUADRATIC_ATTENUATION, visSettings->openGL.light1quadraticAttenuation);
-
-		//if (visSettings->openGL.enableLight1) { glEnable(GL_LIGHT1); }
-		//else { glDisable(GL_LIGHT1); }
-
 	}
 	glPopMatrix();
 
@@ -287,21 +229,15 @@ void GlfwRenderer::SetGLLights(Index viewID)
 
 	GLfloat ambient_diffuseMaterial[4] = { 0.6f, 0.6f, 0.6f, 1.0f };
 	glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, ambient_diffuseMaterial); //just for safety for cases without glColor
-	//not needed: each glColor command overrides the ambientAndDiffuse value; glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE, visSettings->openGL.materialAmbientAndDiffuse.GetDataPointer());
+	//openGL.materialAmbientAndDiffuse is not applied: each glColor overrides the ambient and diffuse material
 
 	glEnable(GL_COLOR_MATERIAL); //otherwise colors only use GL_AMBIENT_AND_DIFFUSE material (=grey)
 
 	glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, visSettings->openGL.advanced.lightModelTwoSide);
-	//glLightModeli(GL_LIGHT_MODEL_TWO_SIDE, true);
 	glLightModelfv(GL_LIGHT_MODEL_AMBIENT, visSettings->openGL.lightModelAmbient.GetDataPointer());
 	glLightModeli(GL_LIGHT_MODEL_LOCAL_VIEWER, visSettings->openGL.advanced.lightModelLocalViewer);
 
-	//obtain max. number of lights in your OpenGL version:
-	//int v[10];
-	//glGetIntegerv(GL_MAX_LIGHTS, v);
-	//std::cout << "GL_MAX_LIGHTS=" << v[0] << "\n"; //==> gives 8 on OpenGL 1.1
 	//+++++++++++++++++++++++++++++++++++
-	//glPopMatrix();
 
 	glDisable(GL_LIGHTING); //only enabled when drawing triangle faces
 
@@ -345,7 +281,6 @@ void GlfwRenderer::InitGLlists()
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //! initialize bitmap for bitmap font (loaded from characterBitmap.h; switch between pure bitmap or textured based (faster!) fonts
 void GlfwRenderer::InitFontBitmap(guint fontSize)
-//, guint fontSizeSmall,	guint fontSizeLarge, guint fontSizeHuge)
 {
 	//create textures for fonts
 	CreateFontTextures();
@@ -412,7 +347,6 @@ void GlfwRenderer::DrawStringWithGLlistTextures(const Float3& p, float fontSizeS
 void GlfwRenderer::DrawStringWithTextures(const char* text, float fontSizeScaled, const Float3& p, const Float4& color,
 	BitmapFont& font, ResizableArray<GLubyte>& charBuffer, GLuint listBase, bool transparent)
 {
-	//GLsizei w = font.characterWidth;
 	GLsizei h = font.characterHeight;
 	float vOff = 0; //offset for multiple lines
 
@@ -424,17 +358,12 @@ void GlfwRenderer::DrawStringWithTextures(const char* text, float fontSizeScaled
 	//Use xorig and yorig to define the origin of the bitmap (positive values move the origin up and to the right of the raster position; 
 	//negative values move it down and to the left); 
 
-	//guint i = 0;
-	//guint lineNumber = 0; //for several lines of text
 	guint columnNumber = 0;
 
 	guint updatedIndex = 0;
 	gchar cUnicode = font.GetUnicodeCharacterFromUTF8(text, updatedIndex);
 	charBuffer.SetNumberOfItems(0);
 
-	//SetglDepthMask(GL_FALSE); //done outside, can distinguish between always on top text (status information) and node numbers, etc.
-	//glDisable(GL_LIGHTING);
-	//glColor4f(0.f, 0.f, 0.f, 1.f); //on texture, this color will influence the appearance (similar to lighting)
 	glEnable(MY_GL_TEXTURE_2D); //must be disabled if no textures drawn!
 	glColor4f(color[0], color[1], color[2], color[3]); //on texture, this color will influence the appearance (similar to lighting)
 	
@@ -449,7 +378,6 @@ void GlfwRenderer::DrawStringWithTextures(const char* text, float fontSizeScaled
 		//accept unicode characters: https://www.utf8-chartable.de/unicode-utf8-table.pl?unicodeinhtml=dec&htmlent=1
 		if (cUnicode != (guint)'\n')
 		{
-			//std::cout << c << ":" << ci << "\n";
 			if (cUnicode >= font.characterOffset && cUnicode < font.nCharacters + font.characterOffset) //do not print control characters ...
 			{
 				charBuffer[columnNumber] = cUnicode;
@@ -466,7 +394,6 @@ void GlfwRenderer::DrawStringWithTextures(const char* text, float fontSizeScaled
                 charBuffer.NumberOfItems(), font.characterOffset);
 			charBuffer.SetNumberOfItems(0);
 			vOff -= (float)h*fontSizeScaled;
-			//lineNumber++; 
 			columnNumber = 0;
 		}
 		cUnicode = font.GetUnicodeCharacterFromUTF8(text, updatedIndex);
@@ -484,7 +411,6 @@ void GlfwRenderer::DrawStringWithTextures(const char* text, float fontSizeScaled
 void GlfwRenderer::CreateTexturedQuadsLists(GLuint& listBase, GLuint* textureNumber,
 	guint nCharacters, guint wCharacter8, guint wCharacter, guint hCharacter, bool itemTags)
 {
-	//GLfloat cx, cy;         /* the character coordinates in our texture */
 	listBase = glGenLists(nCharacters*NUMBER_OF_TEXTUREFONT_LISTS);
 
 	GLfloat wFact = (float)wCharacter / (float)wCharacter8 - 0.001f; //0.001 needed to remove artifacts (interpolation?)
@@ -493,7 +419,7 @@ void GlfwRenderer::CreateTexturedQuadsLists(GLuint& listBase, GLuint* textureNum
 	{
 		glNewList(listBase + loop, GL_COMPILE);
 		glBindTexture(MY_GL_TEXTURE_2D, textureNumber[loop]);
-        //glColor4f(0.f, 0.f, 0.f, 0.f); //do not add color here; color is added to drawing of texts, allowing for colored texts!
+        //no color here: it is added when the text is drawn, allowing for colored texts
         glBegin(GL_QUADS);
         glTexCoord2f(0.001f, 0); //0.001 needed to remove artifacts (interpolation?)
 		glVertex2i(0, 0);

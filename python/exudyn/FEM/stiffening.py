@@ -38,6 +38,21 @@ def _GeometricStiffnessMatrices(geometricStiffening, numberOfModes, where):
     first = sum(len(_inertiaLoadCases[case]) for case in loadCases[:loadCases.index('omegaSquared')])
     return np.vstack(np.asarray(geometricStiffening['matrices'], dtype=float)[first:first + 6])
 
+def _ParametricStiffnessParameters(parametricStiffening, numberOfModes, where):
+    """the parameters of ObjectFFRFreducedOrder from fem.parametricStiffening, as a dict: parametricStiffnessMatrices
+    (the matrices 1..d stacked to d m x m; the matrix 0 is the reduced stiffness), parametricStiffnessOffsets (d x m),
+    parametricStiffnessReferenceSpeed and parametricStiffnessAxis; raises if they are missing or belong to another basis"""
+    if not parametricStiffening:
+        raise ValueError(where + ': parametricStiffening=True needs the matrices of FEMmodel.ComputeParametricStiffeningMatrices '
+                         'for the mode basis')
+    if int(parametricStiffening['basisColumns']) != numberOfModes:
+        raise ValueError(where + ': the parametric stiffening matrices belong to a basis of ' + str(parametricStiffening['basisColumns'])
+                         + ' modes, but modeBasis has ' + str(numberOfModes) + '; compute them again for this basis')
+    return {'parametricStiffnessMatrices': np.vstack(np.asarray(parametricStiffening['matrices'], dtype=float)[1:]),
+            'parametricStiffnessOffsets': np.asarray(parametricStiffening['offsets'], dtype=float)[1:],
+            'parametricStiffnessReferenceSpeed': float(parametricStiffening['referenceSpeed']),
+            'parametricStiffnessAxis': np.eye(3)[int(parametricStiffening['rotationAxis'])]}
+
 def _MeshEvaluator(fem, material, numberOfIntegrationPoints, enforceFullIntegration):
     """the MeshEvaluator of the tangents of the mesh, with the warning of CreateSolidFEM for Hex20 elements in a row
     with the reduced rule"""
@@ -196,11 +211,9 @@ class _StiffeningMixin:
             if np.min(outside[first:first + 3]) > 1e-2:
                 remedy = ('fem.ComputeInertiaReliefModes(fem.GetInertiaLoadVectors()[:, axis])' if support == 'inertiaRelief'
                           else 'fem.ComputeStaticResponseModes(fem.GetInertiaLoadVectors()[:, axis], interfaceNodes)')
-                exu.diagnostics.Warn('FEM.geometricStiffeningBasis', where + ': modeBasis lacks the centrifugal deformation '
+                exu.diagnostics.Warn('FEM.basisLacksCentrifugalStretch', where + ': modeBasis lacks the centrifugal stretch '
                                      'of every axis (' + ', '.join(str(round(100*part, 1)) + '%' for part in outside[first:first + 3])
-                                     + ' of the static responses to omega1^2, omega2^2, omega3^2 outside its span), so the reduced '
-                                     'body misses the stretch and its stresses; add the one of the axis of rotation before by '
-                                     + remedy + ' (outsideBasis of the result)')
+                                     + ' outside, see outsideBasis); add the one of the rotation axis by ' + remedy)
         self.geometricStiffening = {'loadCases': list(loadCases), 'matrices': np.array(matrices).reshape(-1, Psi.shape[1], Psi.shape[1]),
                                     'support': support, 'basisColumns': Psi.shape[1], 'outsideBasis': outside}
         return self.geometricStiffening

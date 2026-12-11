@@ -87,7 +87,7 @@ velocity, so a body under a constant torque below the limit - a sphere on a slop
 rolling resistance, a body twisted about the normal - does not rest but creeps slowly, with an angular velocity up
 to the zone, and a rolling wheel is slowed down by the rolling resistance but does not stop completely by it alone.
 Unlike the sliding friction, whose bristle keeps a body at rest under a load below the Coulomb limit, this is
-intended: the resistance models the dissipation of rolling, not a static holding torque (#3590).
+intended: the resistance models the dissipation of rolling, not a static holding torque.
 
 ## Create functions
 

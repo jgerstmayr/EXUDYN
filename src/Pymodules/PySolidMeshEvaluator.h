@@ -1,5 +1,5 @@
 /** ***********************************************************************************************
-* @brief		class PySolidMeshEvaluator: exudyn.cUtilities.SolidMeshEvaluator, the element formulas of ObjectSolidFEM and
+* @brief		class PySolidMeshEvaluator: exudyn.cFEM.MeshEvaluator, the element formulas of ObjectSolidFEM and
 *				ObjectSolidElement (Solids/SolidKernel.h) on a mesh of one solid element type without a system: the
 *				internal forces, the tangent stiffness and its directional derivative, the geometric stiffness of a given
 *				stress, the element forces projected on a basis, the strain energy
@@ -9,7 +9,7 @@
 *				- the sparse matrices in the CSR arrays of one pattern of the mesh nodes, 3 x 3 blocks; the elements
 *				  colored so that no two elements of a color share a node, the colors one after the other and the elements
 *				  of a color on threads of their own, so that the sums do not depend on the threads
-*				- bound in definitions/pybindCUtilities.py; exudyn.FEM.nonlinear.MeshEvaluator holds one per element type
+*				- bound in definitions/pybindCFEM.py; exudyn.FEM.nonlinear.MeshEvaluator holds one per element type
 *
 * @author		Gerstmayr Johannes
 * @date			2026-12-11
@@ -56,7 +56,7 @@ public:
 		const py::object& elementMaterials, Index numberOfIntegrationPoints, bool enforceFullIntegration, bool meanDilatationInit,
 		Index numberOfThreadsInit)
 	{
-		const char* where = "SolidMeshEvaluator";
+		const char* where = "MeshEvaluator";
 		PyCUtilities::ArrayReal X;
 		PyCUtilities::ArrayIndex64 E;
 		PyCUtilities::MeshArrays(positionsInit, elementsInit, where, X, E);
@@ -163,10 +163,10 @@ public:
 		for (Index e = 0; e < nElements; e++) { colorElements[next[colorOfElement[e]]++] = e; }
 	}
 
-	//! SolidMeshEvaluator() without arguments is refused: an evaluator needs its mesh
+	//! MeshEvaluator() without arguments is refused: an evaluator needs its mesh
 	static PySolidMeshEvaluator* ForbidConstructor()
 	{
-		PyError("exudyn.cUtilities.SolidMeshEvaluator() needs positions, elements and a material", PyErrorType::typeError);
+		PyError("exudyn.cFEM.MeshEvaluator() needs positions, elements and a material", PyErrorType::typeError);
 		return nullptr; //never reached
 	}
 
@@ -175,7 +175,7 @@ public:
 
 	STDstring ToString() const
 	{
-		return STDstring("SolidMeshEvaluator(") + Solids::ElementInfo(nNodes).name + ", " + EXUstd::ToString(nElements) + " elements, "
+		return STDstring("MeshEvaluator(") + Solids::ElementInfo(nNodes).name + ", " + EXUstd::ToString(nElements) + " elements, "
 			+ EXUstd::ToString(nPoints) + " points per element, " + EXUstd::ToString(nMeshNodes) + " nodes, "
 			+ EXUstd::ToString((Index)colorStart.size() - 1) + " colors)";
 	}
@@ -183,7 +183,7 @@ public:
 	//! the internal forces f(u) of the elements, 3 per mesh node, of the displacements u (3n, or n x 3)
 	py::array_t<Real> InternalForces(const py::object& displacements) const
 	{
-		std::vector<Real> u = Displacements(displacements, "SolidMeshEvaluator.InternalForces", "u");
+		std::vector<Real> u = Displacements(displacements, "MeshEvaluator.InternalForces", "u");
 		py::array_t<Real> result(3 * nMeshNodes);
 		Real* f = result.mutable_data();
 		std::fill(f, f + 3 * nMeshNodes, 0.);
@@ -207,7 +207,7 @@ public:
 	//! the tangent stiffness K_T(u) = df/du, as the CSR arrays (data, indices, indptr)
 	py::tuple TangentStiffness(const py::object& displacements) const
 	{
-		std::vector<Real> u = Displacements(displacements, "SolidMeshEvaluator.TangentStiffness", "u");
+		std::vector<Real> u = Displacements(displacements, "MeshEvaluator.TangentStiffness", "u");
 		return AssembleMatrix([&](Index e, ElementMatrix& K)
 			{
 				ElementVector ue, forces;
@@ -220,7 +220,7 @@ public:
 	//! the mesh: exact to round-off for St. Venant-Kirchhoff, whose tangent is quadratic in u; as CSR arrays
 	py::tuple TangentDirectionalDerivative(const py::object& displacements, const py::object& direction) const
 	{
-		const char* where = "SolidMeshEvaluator.TangentDirectionalDerivative";
+		const char* where = "MeshEvaluator.TangentDirectionalDerivative";
 		std::vector<Real> u = Displacements(displacements, where, "u");
 		std::vector<Real> v = Displacements(direction, where, "v");
 		Real largest = 0.;
@@ -248,7 +248,7 @@ public:
 	//! yy, zz, yz, xz, xy) of each integration point, a row of 6 per point, element by element; as CSR arrays
 	py::tuple GeometricStiffness(const py::object& stress) const
 	{
-		const char* where = "SolidMeshEvaluator.GeometricStiffness";
+		const char* where = "MeshEvaluator.GeometricStiffness";
 		PyCUtilities::ArrayReal S = PyCUtilities::ToArray(stress, where, "stress");
 		if (S.size() != (py::ssize_t)nElements * nPoints * 6)
 		{
@@ -275,7 +275,7 @@ public:
 	//! element by element: the stress GeometricStiffness takes, the layout of initialStress of ObjectSolidFEM
 	py::array_t<Real> IntegrationPointStresses(const py::object& displacements) const
 	{
-		std::vector<Real> u = Displacements(displacements, "SolidMeshEvaluator.IntegrationPointStresses", "u");
+		std::vector<Real> u = Displacements(displacements, "MeshEvaluator.IntegrationPointStresses", "u");
 		py::array_t<Real> result(std::vector<py::ssize_t>({ (py::ssize_t)nElements * nPoints, (py::ssize_t)6 }));
 		Real* out = result.mutable_data();
 		{
@@ -317,7 +317,7 @@ public:
 	//! vectors of the snapshots one after the other, entry s m + i
 	py::array_t<Real> ProjectedElementForces(const py::object& basis, const py::object& snapshots) const
 	{
-		const char* where = "SolidMeshEvaluator.ProjectedElementForces";
+		const char* where = "MeshEvaluator.ProjectedElementForces";
 		PyCUtilities::ArrayReal Psi = PyCUtilities::ToArray(basis, where, "Psi");
 		if (Psi.ndim() == 1) { Psi = Psi.reshape({ Psi.shape(0), (py::ssize_t)1 }); }
 		if (Psi.ndim() != 2 || Psi.shape(0) != 3 * nMeshNodes)
@@ -380,7 +380,7 @@ public:
 	//! the strain energy of the displacements u, the sum over the elements
 	Real StrainEnergy(const py::object& displacements) const
 	{
-		std::vector<Real> u = Displacements(displacements, "SolidMeshEvaluator.StrainEnergy", "u");
+		std::vector<Real> u = Displacements(displacements, "MeshEvaluator.StrainEnergy", "u");
 		const Index nTasks = (nElements + chunkSize - 1) / chunkSize;
 		std::vector<Real> sums(nTasks, 0.); //per task, summed in their order: independent of the threads
 		{

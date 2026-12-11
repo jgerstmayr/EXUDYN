@@ -19,7 +19,7 @@ MakeCorkeRobot, an RTB robot of the DH parameters of a robot dictionary of exudy
   - `modelName`: string for model, such as UR5, Puma560, Panda or LBR
   - `ignoreURDFerrors`: not used; kept for the scripts that pass it
 - **output**: returns dictionary with 'robot' (RTB Robot class), 'urdf' (None; the visuals are in the links of the robot), 'urdfBasePath' (the xacro directory of the rtb-data package) and 'urdfFilePath' (the file that was read)
-- **notes**: requires the Robotics Toolbox for Python 1.5 (pip install roboticstoolbox-python); its models UR3, UR5, UR10, KinovaGen3, Jaco, Fetch and PR2 are read through the package robot_descriptions, which downloads them on first use; Puma560, Panda, LBR, AL5D and the Interbotix robots (px150, vx300, wx250, ...) are part of the RTB's data. Some models do not include mass and inertia and therefore will not run as dynamic models (#3280)
+- **notes**: requires the Robotics Toolbox for Python 1.5 (pip install roboticstoolbox-python); its models UR3, UR5, UR10, KinovaGen3, Jaco, Fetch and PR2 are read through the package robot_descriptions, which downloads them on first use; Puma560, Panda, LBR, AL5D and the Interbotix robots (px150, vx300, wx250, ...) are part of the RTB's data. Some models do not include mass and inertia and therefore will not run as dynamic models
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/serialRobotURDF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py) (Ex)
@@ -37,7 +37,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
   - `gripperLinks`: list of link numbers representing gripper (as used internally in RTB Robot class)
   - `manufacturer`: the manufacturer, stored in the RTB robot
 - **output**: returns dictionary with 'robot' (RTB Robot class), 'urdf' (None; the visuals are in the links of the robot), 'urdfBasePath' and 'urdfFilePath'
-- **notes**: requires the Robotics Toolbox for Python 1.5 (pip install roboticstoolbox-python), which reads the file by xacrodoc (#3280). Note that some models do not include mass and inertia and therefore will not run as dynamic models!
+- **notes**: requires the Robotics Toolbox for Python 1.5 (pip install roboticstoolbox-python), which reads the file by xacrodoc. Note that some models do not include mass and inertia and therefore will not run as dynamic models!
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/serialRobotURDF.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/serialRobotURDF.py) (Ex)
@@ -48,7 +48,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 
 [`CompleteInertiasFromMeshes(robotData, density = 1000., verbose = 1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L162)
 
-- **function description**: An estimate for the links of GetURDFrobotData whose mass or inertia is missing or not physical (#3357). A mesh gives the surface, not the interior of a link with its hollow arms, drives and cables, so that only one overall density of the enclosed volume makes sense, around 1000 kg/m^3; the inertials of a URDF which are correct always remain. A link with a mass but without a positive definite inertia gets the inertia of the solid of its meshes, scaled to the mass; a link without mass gets the mass, center of mass and inertia of that solid with the density. The principal moments are then raised as little as possible to fulfill the triangle inequality.
+- **function description**: An estimate for the links of GetURDFrobotData whose mass or inertia is missing or not physical. A mesh gives the surface, not the interior of a link with its hollow arms, drives and cables, so that only one overall density of the enclosed volume makes sense, around 1000 kg/m^3; the inertials of a URDF which are correct always remain. A link with a mass but without a positive definite inertia gets the inertia of the solid of its meshes, scaled to the mass; a link without mass gets the mass, center of mass and inertia of that solid with the density. The principal moments are then raised as little as possible to fulfill the triangle inequality.
 - **input**:
   - `robotData`: the dict of GetURDFrobotData
   - `density`: the overall density of the volume enclosed by the meshes of a link, in kg/m^3, used for the links without mass
@@ -65,7 +65,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`urdfComplet
 
 [`ReadColladaMesh(fileName, defaultColor = [0.7, 0.7, 0.7, 1.])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L199)
 
-- **function description**: The triangles of a Collada (.dae) file with the diffuse colors of their materials, which pymeshlab does not keep (#3398); the transformations of the nodes, the unit and the up axis are applied, and the polygons of a polylist are split into triangles.
+- **function description**: The triangles of a Collada (.dae) file with the diffuse colors of their materials, which pymeshlab does not keep; the transformations of the nodes, the unit and the up axis are applied, and the polygons of a polylist are split into triangles.
 - **input**:
   - `fileName`: the .dae file
   - `defaultColor`: the RGBA color of the triangles whose material has no diffuse color
@@ -80,16 +80,16 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`urdfComplet
 - **function description**: Interface to roboticstoolbox (RTB) of P. Corke and J. Haviland and Pymeshlab to import robot model and visualization into a struture readable by Exudyn. NOTE that this function is to be seen as a starting point for import, while some models have to be imported differently, in particular for joints that are not revolute or prismatic (in this case, copy function into local file and modify)!
 - **input**:
   - `robot`: a RTB Robot (class) model, as returned e.g. by LoadURDFrobot
-  - `urdf`: not used: the visuals and their origins are those of the links of robot (#3280)
+  - `urdf`: not used: the visuals and their origins are those of the links of robot
   - `linkColorList`: if not None, this can contain a list of RGBA color lists for each link to prescribe colors instead of using internally stored colors or general color information (.obj files, the materials of .dae files, see ReadColladaMesh); set linkColorList=[graphics.color.red]*8 to set 8 link colors red; links are counted as in the urdf file and may be different from the number of joints
   - `staticJointValues`: if not None, has to be a list of joint angles (or displacements) for computing the static graphics list
   - `returnStaticGraphicsList`: return a list of GraphicsData which can be put into a ground to check visualization for zero joints, using: mbs.CreateGround(graphicsDataList=staticGraphicsList)
   - `exportMesh`: if True, the returned dict also contains a meshSetList which refers to the MeshSet in pymeshlab, which can be used for debugging purposes
   - `verbose`: 0 .. no output printed (only exceptions), 1 .. warnings, 2 .. further information
-  - `densityForInertiaEstimation`: None, or the overall density of the volume enclosed by the meshes in kg/m^3, around 1000: a joint link without any inertial data gets the mass, center of mass and inertia of that solid; a mesh that does not close gives an estimate only; for partly given data see CompleteInertiasFromMeshes (#3357). Every link reports the problems of its mass and inertia in 'inertiaProblems', and they are printed with verbose > 0 (#3282)
-  - `toolLinkName`: if not None, the name of the link of the tool frame; the frame of this link relative to the last joint link is returned in 'toolHT', for RobotFromURDFdata (#3356)
-  - `collision`: if True, each joint link gets 'collision' and the dict the key 'collisionBase' for the links fixed to the base: a list of the collision geometries of the URDF in the frame of the link, also those of the links fixed to it: {'type': 'box', 'size': ..., 'HT': ...}, {'type': 'cylinder', 'radius': ..., 'length': ..., 'HT': ...}, {'type': 'sphere', 'radius': ..., 'HT': ...} and {'type': 'mesh', 'points': ..., 'triangles': ...}; the box and the axis of the cylinder are centered in HT, a 4x4 matrix; RobotFromURDFdata puts them into the collision shapes of the robot; a mesh needs pymeshlab (#3382)
-- **output**: returns dictionary with items linkList (the joint links, each with its name, jointName, jointNumber (the index of the joint in the toolbox, as in staticJointValues), preHT relative to the joint link above, its parentName, mass, com, inertiaCOM, jointType, jointLimits and graphicsDataList; a parent before its children, else in the order of the links of the toolbox), numberOfJoints, baseLinkNames (the names of the links fixed to the base), graphicsBaseList (the graphics of the links fixed to the base), graphicsToolList (empty: the links fixed after the last joint are in the graphics of that link), staticJointValues and staticGraphicsList; a link of the URDF without joint (a fixed joint) moves with the joint link above it, which gets its graphics and its mass (#3280); a flipped joint (axis -1 in the URDF) has the same joint coordinate in a link frame turned by pi, flipHT of the link (#3282); the visuals of the URDF are its meshes and its boxes, cylinders and spheres (#3393)
+  - `densityForInertiaEstimation`: None, or the overall density of the volume enclosed by the meshes in kg/m^3, around 1000: a joint link without any inertial data gets the mass, center of mass and inertia of that solid; a mesh that does not close gives an estimate only; for partly given data see CompleteInertiasFromMeshes. Every link reports the problems of its mass and inertia in 'inertiaProblems', and they are printed with verbose > 0
+  - `toolLinkName`: if not None, the name of the link of the tool frame; the frame of this link relative to the last joint link is returned in 'toolHT', for RobotFromURDFdata
+  - `collision`: if True, each joint link gets 'collision' and the dict the key 'collisionBase' for the links fixed to the base: a list of the collision geometries of the URDF in the frame of the link, also those of the links fixed to it: {'type': 'box', 'size': ..., 'HT': ...}, {'type': 'cylinder', 'radius': ..., 'length': ..., 'HT': ...}, {'type': 'sphere', 'radius': ..., 'HT': ...} and {'type': 'mesh', 'points': ..., 'triangles': ...}; the box and the axis of the cylinder are centered in HT, a 4x4 matrix; RobotFromURDFdata puts them into the collision shapes of the robot; a mesh needs pymeshlab
+- **output**: returns dictionary with items linkList (the joint links, each with its name, jointName, jointNumber (the index of the joint in the toolbox, as in staticJointValues), preHT relative to the joint link above, its parentName, mass, com, inertiaCOM, jointType, jointLimits and graphicsDataList; a parent before its children, else in the order of the links of the toolbox), numberOfJoints, baseLinkNames (the names of the links fixed to the base), graphicsBaseList (the graphics of the links fixed to the base), graphicsToolList (empty: the links fixed after the last joint are in the graphics of that link), staticJointValues and staticGraphicsList; a link of the URDF without joint (a fixed joint) moves with the joint link above it, which gets its graphics and its mass; a flipped joint (axis -1 in the URDF) has the same joint coordinate in a link frame turned by pi, flipHT of the link; the visuals of the URDF are its meshes and its boxes, cylinders and spheres
 - **notes**: requires installation (pip install) of roboticstoolbox-python and pymeshlab; if pymeshlab is not installed, a warning is raised and the meshes are ignored
 
 
@@ -101,7 +101,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 
 [`ReduceURDFrobotData(robotData, lockedJoints = None, removedLinks = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L670)
 
-- **function description**: Leave out joints and links in the data of GetURDFrobotData, for example the fingers of a gripper (#3372); needs neither the Robotics Toolbox nor a file.
+- **function description**: Leave out joints and links in the data of GetURDFrobotData, for example the fingers of a gripper; needs neither the Robotics Toolbox nor a file.
 - **input**:
   - `robotData`: the dict of GetURDFrobotData; it is not changed
   - `lockedJoints`: None or a dict {name: value}, name the joint of the URDF or its link, value the joint value at which it is fixed; the link is merged into the joint link above it: mass, center of mass and inertia added by the parallel axis theorem, the graphics moved, its children attached to that link. A locked link at the root has its graphics in the base, and its mass is lost as the base has none
@@ -126,7 +126,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`reduceURDFr
 
 [`RobotModelDictFromData(robotData)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L767)
 
-- **function description**: The part of a model of robotics.models given by a URDF, as Python text, from the data of GetURDFrobotData (#3373): the links in the joint frames of the URDF, for dhMode 'jointFrames'; what a URDF does not give is added by hand to the dict.
+- **function description**: The part of a model of robotics.models given by a URDF, as Python text, from the data of GetURDFrobotData: the links in the joint frames of the URDF, for dhMode 'jointFrames'; what a URDF does not give is added by hand to the dict.
 - **input**:
   - `robotData`: the dict of GetURDFrobotData, possibly reduced by ReduceURDFrobotData
 - **output**: a string with the Python text of the list of the links, each with name, parent, jointType, jointLimits, preHT, mass, COM, inertia and, if the link has them, collisionShapes
@@ -137,7 +137,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`reduceURDFr
 
 [`FitCapsuleToPoints(points)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L809)
 
-- **function description**: A small capsule that contains all given points, the simple collision shape of a link (#3374).
+- **function description**: A small capsule that contains all given points, the simple collision shape of a link.
 - **input**:
   - `points`: the points, an array of shape (n, 3), for example of a collision mesh
 - **output**: dict with type 'capsule' and pAxis, vAxis, radius as for graphics.Capsule: pAxis and pAxis+vAxis are the centers of its two spheres; the principal axis of the points giving the smallest volume is taken; vAxis is zero for a sphere
@@ -151,7 +151,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollis
 
 [`FitCapsulesToMesh(points, triangles = None, numberOfCapsules = 2, minimumGain = 1.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L874)
 
-- **function description**: Small capsules that together contain a mesh, for the collision shapes of a link: for a link that is bent, several capsules are much closer to it than one (#3382). The points are divided by their distance to the axes of the capsules, which are fitted again; all points on the surface are in one of the capsules.
+- **function description**: Small capsules that together contain a mesh, for the collision shapes of a link: for a link that is bent, several capsules are much closer to it than one. The points are divided by their distance to the axes of the capsules, which are fitted again; all points on the surface are in one of the capsules.
 - **input**:
   - `points`: the points of the mesh, an array of shape (n, 3)
   - `triangles`: None or the triangles of the mesh, an array of point indices: points are added on long triangles, as the capsules must also contain these
@@ -168,7 +168,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollis
 
 [`CollisionShapesFromGeometry(geometry, meshesAs = 'capsules', numberOfCapsules = 2)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L913)
 
-- **function description**: The collision shapes of a RobotLink from the collision geometries of GetURDFrobotData (#3382).
+- **function description**: The collision shapes of a RobotLink from the collision geometries of GetURDFrobotData.
 - **input**:
   - `geometry`: the list of the key 'collision' of a link, or 'collisionBase', of GetURDFrobotData
   - `meshesAs`: 'capsules': all meshes of the list together by FitCapsulesToMesh, for a fast check; 'convex': each mesh as the points of its convex hull, which requires scipy
@@ -184,7 +184,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollis
 
 [`ConvexHullOfMesh(points, triangles, name = '', verbose = 1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L938)
 
-- **function description**: The convex hull of a triangle mesh, as the contacts of polytopes need it, and how convex the mesh is (#3374).
+- **function description**: The convex hull of a triangle mesh, as the contacts of polytopes need it, and how convex the mesh is.
 - **input**:
   - `points`: the points of the mesh, an array of shape (n, 3)
   - `triangles`: the triangles of the closed mesh, an array of shape (m, 3) of point indices
@@ -202,7 +202,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCollis
 
 [`RobotFromURDFdata(robotData, gravity = [0, 0, -9.81], baseHT = None, toolHT = None, PDcontrol = (None, None), urdfFile = None, enableEndStops = False, collisionMeshesAs = 'capsules')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L985)
 
-- **function description**: Create a Robot from the data of GetURDFrobotData (or of a dict of it loaded from a file): the links with their parents, masses, inertias, joint limits and graphics, the base graphics and the tool frame (#3356). A Robot is saved with its graphics by Robot.SaveToHDF5, and loaded without the packages that read the URDF.
+- **function description**: Create a Robot from the data of GetURDFrobotData (or of a dict of it loaded from a file): the links with their parents, masses, inertias, joint limits and graphics, the base graphics and the tool frame. A Robot is saved with its graphics by Robot.SaveToHDF5, and loaded without the packages that read the URDF.
 - **input**:
   - `robotData`: the dict of GetURDFrobotData
   - `gravity`: the gravity vector of the robot
@@ -245,12 +245,12 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 
 [`LoadURDFgraphics(urdfFile, packagePath = None, color = None, invertTriangles = False, orientTriangles = True, smoothNormals = True, smoothingAngle = 0.25*np.pi, addEdges = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L1105)
 
-- **function description**: the visual meshes of the links of a URDF file as Exudyn graphics, without the Robotics Toolbox (#3263): for each <link> its <visual> elements with a mesh of an STL file (binary or text, read by graphics.FromSTLfile) or of a Collada file (.dae, read by ReadColladaMesh), their <origin> and scale, and the color of their <material>; meshes of other formats, Collada files with textures and the shapes box, cylinder, sphere are skipped with a warning. A Collada mesh keeps the colors of its materials, the orientation of its triangles and its normals. The triangles of STL files are often not oriented consistently, and their normals are those of the triangles: the options invertTriangles, orientTriangles, smoothNormals and addEdges, which apply to the STL meshes, invert them, orient them (graphics.OrientTriangles) and smoothen the normals (graphics.AddEdgesAndSmoothenNormals), as the meshes of a URDF need
+- **function description**: the visual meshes of the links of a URDF file as Exudyn graphics, without the Robotics Toolbox: for each <link> its <visual> elements with a mesh of an STL file (binary or text, read by graphics.FromSTLfile) or of a Collada file (.dae, read by ReadColladaMesh), their <origin> and scale, and the color of their <material>; meshes of other formats, Collada files with textures and the shapes box, cylinder, sphere are skipped with a warning. A Collada mesh keeps the colors of its materials, the orientation of its triangles and its normals. The triangles of STL files are often not oriented consistently, and their normals are those of the triangles: the options invertTriangles, orientTriangles, smoothNormals and addEdges, which apply to the STL meshes, invert them, orient them (graphics.OrientTriangles) and smoothen the normals (graphics.AddEdgesAndSmoothenNormals), as the meshes of a URDF need
 - **input**:
   - `urdfFile`: the path of the URDF file
   - `packagePath`: the directory that contains the packages of the mesh file names package://package/...; None: the directory above the package of the URDF file (the layout package/urdf/robot.urdf of ROS packages)
   - `color`: None, the colors of the materials of a Collada file, else the color of the URDF material (grey without one); or one RGBA color for all meshes
-  - `invertTriangles`: if True, the orientation of the triangles of the STL files inverted, for meshes that come inside out; STL files and Exudyn have the corners counterclockwise seen from outside (#3275)
+  - `invertTriangles`: if True, the orientation of the triangles of the STL files inverted, for meshes that come inside out; STL files and Exudyn have the corners counterclockwise seen from outside
   - `orientTriangles`: if True, then the triangles of each mesh oriented consistently, closed parts and open parts that enclose a volume (the meshes of many URDFs have gaps) outward (graphics.OrientTriangles); another open surface keeps the orientation that most of its triangles have
   - `smoothNormals`: if True, the normals smoothened at the points, except at edges sharper than smoothingAngle; else the normals of the triangles
   - `smoothingAngle`: the angle between two triangles (in radians) above which their common edge stays sharp
@@ -263,7 +263,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 
 [`AddURDFgraphics(robot, urdfFile, linkNames, baseLinkName = None, packagePath = None, color = None, **options)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/urdfImport.py#L1197)
 
-- **function description**: the graphics of a Robot from the visual meshes of a URDF file (#3263), STL and Collada (.dae) files as read by LoadURDFgraphics, for a robot whose link frames are the frames of the URDF links, as the models of exudyn.robotics.models with dhMode 'jointFrames' (e.g. ManipulatorStaubliTX2_90L, whose dict names the URDF and its links in 'urdfGraphics'); the joint and COM graphics of the links switched off; further keyword arguments go to LoadURDFgraphics (invertTriangles, orientTriangles, smoothNormals, smoothingAngle, addEdges)
+- **function description**: the graphics of a Robot from the visual meshes of a URDF file, STL and Collada (.dae) files as read by LoadURDFgraphics, for a robot whose link frames are the frames of the URDF links, as the models of exudyn.robotics.models with dhMode 'jointFrames' (e.g. ManipulatorStaubliTX2_90L, whose dict names the URDF and its links in 'urdfGraphics'); the joint and COM graphics of the links switched off; further keyword arguments go to LoadURDFgraphics (invertTriangles, orientTriangles, smoothNormals, smoothingAngle, addEdges)
 - **input**:
   - `robot`: the exudyn.robotics.Robot
   - `urdfFile`: the path of the URDF file

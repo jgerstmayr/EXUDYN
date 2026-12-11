@@ -50,10 +50,12 @@ class PybindInterface:
         return Record
 
 
-#the submodules of compiled functions with a Python module each, exudyn.cMath, ... (#2958, #2960): (name, definition
+#the submodules of compiled functions with a Python module each, exudyn.cMath, ... (#2958, #2960, #4060): (name, definition
 #file); the file holds 'pb' (the page) and 'module' (the functions), whose C++ bindings go into the compiled submodule
 #exudyn._<name> and whose stubs into python/exudyn/<name>.pyi
-cSubmodules = [('cMath', 'pybindCMath'), ('cUtilities', 'pybindCUtilities')]
+cSubmodules = [('cMath', 'pybindCMath'), ('cUtilities', 'pybindCUtilities'), ('cFEM', 'pybindCFEM')]
+#the submodules documented on a page of their own, after the module page; the others are sections of the module page
+cSubmodulePages = ['cFEM']
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #itemDict = 'dict'               #stub type for item classes (in fact convertable to dict)

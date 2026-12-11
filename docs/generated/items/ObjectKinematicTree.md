@@ -310,7 +310,7 @@ its Euler parameters, see [](#sec-explicitsolver-eulerparameters), and on NodeRi
 integration; there, the inverse of the mass matrix per body may not be used together with another body on the base
 node, and not with NodeRigidBodyEP.
 Connectors on markers of a tree with a floating base have the Jacobian of the system, as the markers do not give
-the derivatives of their Jacobians by the coordinates of the base (#1549).
+the derivatives of their Jacobians by the coordinates of the base.
 
 ### Marker interfaces
 

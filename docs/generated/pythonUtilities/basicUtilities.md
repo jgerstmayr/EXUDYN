@@ -205,7 +205,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ComputeSens
 
 [`UIWindowSuppressed(kind, callerInfo = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L442)
 
-- **function description**: ask exudyn.special.userInterface whether this kind of window must not open (#2477)
+- **function description**: ask exudyn.special.userInterface whether this kind of window must not open
 - **input**:
   - `kind`: one of 'Renderer', 'SolutionViewer', 'Plots', 'Dialogs'; the name of the flag without the 'suppress' prefix
   - `callerInfo`: name of the calling function, shown in the notice
@@ -228,7 +228,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfSpinUpS
 
 [`OutputFilePath(fileName, callerInfo = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/basicUtilities.py#L470)
 
-- **function description**: merge a local file name with the global exudyn.config.outputDirectory, exactly as the solver does when it writes solution, sensor, image and print files (#2454)
+- **function description**: merge a local file name with the global exudyn.config.outputDirectory, exactly as the solver does when it writes solution, sensor, image and print files
 - **input**:
   - `fileName`: file name as given by the user or stored in a sensor or in the simulation settings
   - `callerInfo`: name of the calling function, used in the error message
@@ -256,7 +256,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ANCFALEtest
 - **input**:
   - `fileName`: file name including its path; a name without any path is left alone
 - **output**: fileName unchanged, so that the call can wrap the file name at the point of use
-- **notes**: Every Exudyn function that writes a file calls this first, so that a path such as 'solution/sensor.txt' - or anything under exudyn.config.outputDirectory - works without the caller having to create the directory. Failure is deliberately ignored: creating a directory can fail for reasons that do not stop the write (a read-only parent on a network share, a race with another process that just created it), and the write itself reports the real problem with a better message (#2493).
+- **notes**: Every Exudyn function that writes a file calls this first, so that a path such as 'solution/sensor.txt' - or anything under exudyn.config.outputDirectory - works without the caller having to create the directory. Failure is deliberately ignored: creating a directory can fail for reasons that do not stop the write (a read-only parent on a network share, a race with another process that just created it), and the write itself reports the real problem with a better message.
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`abaqusMaterialsMatrixTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/abaqusMaterialsMatrixTest.py) (TM), [`matrixMarketImportTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/matrixMarketImportTest.py) (TM)

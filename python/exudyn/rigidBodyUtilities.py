@@ -496,7 +496,7 @@ def RotationMatrix2D(angleRad):
 def HomogeneousTransformation(A, r):
     """compute [HT](#HT) matrix from rotation matrix A and translation vector r, as a 4x4 numpy array;
     exudyn.HT is the C++ class of the same transformation, faster in products, inverses and transformed points:
-    exudyn.HT(rotation=A, translation=r) (#2780)
+    exudyn.HT(rotation=A, translation=r)
     """
     T = np.zeros((4,4))
     T[0:3,0:3] = A
@@ -880,7 +880,7 @@ class RigidBodyInertia:
 
     Note:
         in the default mode, inertiaTensorAtCOM = False, the inertia tensor must be provided with respect to the reference point; otherwise, it is given at COM; internally, the inertia tensor is always with respect to the reference point, not w.r.t. to COM!
-        The mass, the inertia tensor and the center of mass may be exudyn.symbolic values - expressions of named variables, e.g. of mbs.symbolicVariables -, also through the shapes, InertiaCuboid(density=rho, sideLengths=[L, 0.1, 0.1]); the inertia tensor and the center of mass are then numpy arrays of exudyn.symbolic.Real, their checks use the present values (#3159)
+        The mass, the inertia tensor and the center of mass may be exudyn.symbolic values - expressions of named variables, e.g. of mbs.symbolicVariables -, also through the shapes, InertiaCuboid(density=rho, sideLengths=[L, 0.1, 0.1]); the inertia tensor and the center of mass are then numpy arrays of exudyn.symbolic.Real, their checks use the present values
 
     Example:
         i0 = RigidBodyInertia(10,np.diag([1,2,3]))
@@ -1614,7 +1614,7 @@ def AddRigidBody(mainSys, inertia,
 @docmeta(public=False)
 def _MarkerWithRotation(mbs, marker, rotation):
     """a marker whose frame is the frame of the given marker turned by rotation, so that a joint takes no deprecated
-    rotationMarker0/1 (#2745, #2804); returns (marker, rotationMarker): the marker itself and the unit matrix for a unit
+    rotationMarker0/1; returns (marker, rotationMarker): the marker itself and the unit matrix for a unit
     rotation, a copy with the composed localHT and the unit matrix for a rigid marker with localHT, and the marker with
     the rotation only for a marker without localHT"""
     if cMath.norm(np.array(rotation) - np.eye(3)) == 0:
@@ -1631,7 +1631,7 @@ def _MarkerWithRotation(mbs, marker, rotation):
 def _RotationMarkerArgs(rotation0, rotation1):
     """the deprecated rotationMarker0/1 of a joint as keyword arguments, only for a rotation that is not the unit matrix -
     which _MarkerWithRotation leaves only for a marker without localHT; the joint then takes its frames from its markers
-    alone (#2820)"""
+    alone"""
     args = {}
     for (name, rotation) in [('rotationMarker0', rotation0), ('rotationMarker1', rotation1)]:
         if cMath.norm(np.array(rotation) - np.eye(3)) != 0:

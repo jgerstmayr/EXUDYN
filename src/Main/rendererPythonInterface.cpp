@@ -23,11 +23,6 @@
 #include <pybind11/eval.h>
 #include <thread>
 #include <pybind11/stl.h>
-//#include <pybind11/stl_bind.h>
-//#include <pybind11/operators.h>
-//#include <pybind11/numpy.h>
-//does not work globally: #include <pybind11/iostream.h> //used to redirect cout:  py::scoped_ostream_redirect output;
-//#include <pybind11/cast.h> //for arguments
 #include <pybind11/functional.h> //for functions
 #include <atomic> //for output buffer semaphore
 #include "Graphics/GlfwClient.h"
@@ -166,7 +161,6 @@ void PyQueuePythonProcess(ProcessID::Type processID, Index info)
 	EXUstd::ReleaseSemaphore(queuedPythonProcessAtomicFlag); 
 
     //do not process here: will not work on Apple, as it is done inside key callback function
-	//if (RendererIsSingleThreadedOrNotRunning()) { PyProcessPythonProcessQueue(); PyProcessExecutableStringQueue();  } //immediately process queue...+executable string for right-mouse-button
 }
 
 //! put executable string into queue, which is then called from main (Python) thread
@@ -175,19 +169,14 @@ void PyQueueExecutableString(STDstring str) //call python function and execute s
 	EXUstd::WaitAndLockSemaphore(queuedPythonExecutableCodeAtomicFlag); //lock queuedPythonExecutableCodeStr
 	queuedPythonExecutableCodeStr += '\n' + str; //for safety add a "\n", as the last command may include spaces, tabs, ... at the end
 	EXUstd::ReleaseSemaphore(queuedPythonExecutableCodeAtomicFlag); //clear queuedPythonExecutableCodeStr
-
-	//if (RendererIsSingleThreadedOrNotRunning()) { PyProcessExecutableStringQueue(); } //immediately process queue...
 }
 
 //! put executable key codes into queue, which are the processed in main (Python) thread
 void PyQueueKeyPressed(int key, int action, int mods)
-//void PyQueueKeyPressed(int key, int action, int mods, std::function<bool(int, int, int)> keyPressUserFunctionInit) //call python user function
 {
 	EXUstd::WaitAndLockSemaphore(queuedRendererKeyListAtomicFlag); //lock queuedRendererKeyListAtomicFlag
 	queuedRendererKeyList.Append(SlimArray<int, 3>({ key, action, mods }));
 	EXUstd::ReleaseSemaphore(queuedRendererKeyListAtomicFlag); //clear queuedRendererKeyListAtomicFlag
-
-	//if (RendererIsSingleThreadedOrNotRunning()) { PyProcessRendererKeyQueue(); } //immediately process queue...
 }
 
 
@@ -260,7 +249,6 @@ void PyProcessPythonProcessQueue()
 	EXUstd::WaitAndLockSemaphore(queuedPythonProcessAtomicFlag); //lock queuedPythonExecutableCodeStr
 	if (queuedPythonProcessIDlist.NumberOfItems() != 0)
 	{
-		//EXUstd::WaitAndLockSemaphore(graphicsUpdateAtomicFlag); //lock queuedRendererKeyListAtomicFlag
 		ProcessID::Type processID = (ProcessID::Type)(queuedPythonProcessIDlist[0][0]);
 		Index processInfo = queuedPythonProcessIDlist[0][1];
 		queuedPythonProcessIDlist.Remove(0); //remove first index from list
@@ -298,25 +286,20 @@ void PyProcessPythonProcessQueue()
             // variable __func__. Python already knows the type and value and of the
             // exception object.
             ex.discard_as_unraisable(__func__); //see if this works and avoids further exceptions
-			//throw; //avoid multiple exceptions trown again 
 		}
 		catch (const EXUexception& ex)
 		{
             PyProcessSetResult(-2); //error
-            //EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag); //clear 
 			PyWarning("renderer.processFailed", "Error when executing process " + ProcessID::GetTypeString(processID) +
 				":\n" + STDstring(ex.what()) + "\n; maybe a module is missing!!");
 			deactivateGlobalPyRuntimeErrorFlag = false;
 			throw; //avoid multiple exceptions trown again 
-			//throw(ex); //avoid multiple exceptions trown again 
 		}
 		catch (...) //any other exception
 		{
             PyProcessSetResult(-2); //error
-            //EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag); //clear 
 			PyWarning("renderer.processFailed", "Error when executing process " + ProcessID::GetTypeString(processID) + "\nmaybe a module is missing and check your Python code!!");
 		}
-		//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag); 
 		deactivateGlobalPyRuntimeErrorFlag = false;
 	}
 	else
@@ -331,8 +314,6 @@ void PyProcessExecutableStringQueue()
 	EXUstd::WaitAndLockSemaphore(queuedPythonExecutableCodeAtomicFlag); //lock queuedPythonExecutableCodeStr
 	if (queuedPythonExecutableCodeStr.size())
 	{
-		//EXUstd::WaitAndLockSemaphore(graphicsUpdateAtomicFlag); //lock queuedRendererKeyListAtomicFlag
-
 		STDstring execStr = queuedPythonExecutableCodeStr;
 		queuedPythonExecutableCodeStr.clear();
 
@@ -347,24 +328,20 @@ void PyProcessExecutableStringQueue()
 		//mostly catches python errors:
 		catch (const pybind11::error_already_set& ex)
 		{
-			//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag); 
 			PyWarning("renderer.executeFailed", "Error when executing '" + STDstring(execStr) + "':\n" + STDstring(ex.what()) + "\n; maybe a module is missing!");
 			deactivateGlobalPyRuntimeErrorFlag = false;
 			throw; //avoid multiple exceptions trown again; see notes in pybind11: Any Python error must be thrown or cleared, or Python/pybind11 will be left in an invalid state
 		}
 		catch (const EXUexception& ex)
 		{
-			//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag); //clear 
 			PyWarning("renderer.executeFailed", "Error when executing '" + STDstring(execStr) + "':\n" + STDstring(ex.what()) + "\n; maybe a module is missing!!");
 			deactivateGlobalPyRuntimeErrorFlag = false;
 			throw; //avoid multiple exceptions trown again see notes in pybind11: Any Python error must be thrown or cleared, or Python/pybind11 will be left in an invalid state
 		}
 		catch (...) //any other exception
 		{
-			//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag); //clear 
 			PyWarning("renderer.executeFailed", "Error when executing '" + STDstring(execStr) + "'\nmaybe a module is missing and check your Python code!!");
 		}
-		//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag); 
 		deactivateGlobalPyRuntimeErrorFlag = false;
 	}
 	else
@@ -382,9 +359,7 @@ void PyProcessRendererKeyQueue()
 	EXUstd::WaitAndLockSemaphore(queuedRendererKeyListAtomicFlag); //lock queuedPythonExecutableCodeStr
 	if (queuedRendererKeyList.NumberOfItems() != 0)
 	{
-		//EXUstd::WaitAndLockSemaphore(graphicsUpdateAtomicFlag); //lock queuedRendererKeyListAtomicFlag
 		ResizableArray<SlimArray<int, 3>> keyList = queuedRendererKeyList; //immediately copy list for small interaction with graphics part
-		//std::cout << "keylist=" << keyList << "\n";
 		bool glfwInitialized = false;
 #ifdef USE_GLFW_GRAPHICS
 		glfwInitialized = GetGlfwRenderer().IsGlfwInitAndRendererActive();
@@ -392,7 +367,6 @@ void PyProcessRendererKeyQueue()
 		if (glfwInitialized) //otherwise makes no sense ...! ==> ignore
 		{
 #ifdef USE_GLFW_GRAPHICS
-			//keyPressUserFunction = keyPressUserFunctionInit;
 			std::function<int(int, int, int)> localKeyPressUserFunction = GetGlfwRenderer().GetKeyPressUserFunction();
 			queuedRendererKeyList.SetNumberOfItems(0); //clear list
 
@@ -404,34 +378,27 @@ void PyProcessRendererKeyQueue()
 			{
 				for (auto key : keyList)
 				{
-					//std::cout << "call key=" << key << "\n";
 					try //catch exceptions; user may want to continue after a illegal python command 
 					{
-						//bool rv = //rv not used right now, because it is received at a time where it is too late for graphics
 						localKeyPressUserFunction(key[0], key[1], key[2]);
 					}
 					//mostly catches python errors:
 					catch (const pybind11::error_already_set& ex)
 					{
-						//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag);
 						PyWarning("renderer.keyPressCallbackFailed", "Error when executing key press function with key " + EXUstd::ToString(key) + ":\n" + STDstring(ex.what()) + "\n; check function parameters!");
 						deactivateGlobalPyRuntimeErrorFlag = false;
 						throw; //avoid multiple exceptions trown again (don't know why!)!
 					}
 					catch (const EXUexception& ex)
 					{
-						//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag);
 						PyWarning("renderer.keyPressCallbackFailed", "Error when executing key press function with key " + EXUstd::ToString(key) + ":\n" + STDstring(ex.what()) + "\n; check function parameters!");
 						deactivateGlobalPyRuntimeErrorFlag = false;
 						throw; //avoid multiple exceptions trown again (don't know why!)!
-						//throw(ex); //avoid multiple exceptions trown again (don't know why!)!
 					}
 					catch (...) //any other exception
 					{
-						//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag);
 						PyWarning("renderer.keyPressCallbackFailed", "Error when executing key press function with key " + EXUstd::ToString(key) + "\n; check function parameters!");
 					}
-					//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag);
 				}
 			}
 			deactivateGlobalPyRuntimeErrorFlag = false;
@@ -443,7 +410,6 @@ void PyProcessRendererKeyQueue()
 			queuedRendererKeyList.SetNumberOfItems(0); //clear list
 			EXUstd::ReleaseSemaphore(queuedRendererKeyListAtomicFlag); //clear queuedPythonExecutableCodeStr
 		}
-		//std::cout << "key process finished\n";
 	}
 	else
 	{

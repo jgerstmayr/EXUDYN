@@ -1,11 +1,11 @@
 /** ***********************************************************************************************
-* @brief		exudyn.cUtilities.SolidShapeFunctions, SolidFaceShapeFunctions, SolidLocalPosition and
-*				SolidFaceClosestPoint: the shape functions of the solid elements and of their faces
+* @brief		exudyn.cFEM.ShapeFunctions, FaceShapeFunctions, LocalPosition and
+*				FaceClosestPoint: the shape functions of the solid elements and of their faces
 *				(Solids/SolidShapeFunctions.h, Solids/SolidFaces.h) for Python, and their inverse maps, the natural
 *				coordinates of a point in an element and the closest point of a face
 * @details		Details:
 *				- stateless: the node positions in, the natural coordinates out; no MainSystem
-*				- bound in definitions/pybindCUtilities.py; FEMmodel.GetEmbeddedPoint and FEMmodel.TieSurfaces call them
+*				- bound in definitions/pybindCFEM.py; FEMmodel.GetEmbeddedPoint and FEMmodel.TieSurfaces call them
 *
 * @author		Gerstmayr Johannes
 * @date			2026-12-09
@@ -61,7 +61,7 @@ namespace PyCUtilities {
 	//! coordinates localPosition
 	inline py::tuple SolidShapeFunctions(Index numberOfNodes, const py::object& localPosition)
 	{
-		const char* where = "SolidShapeFunctions";
+		const char* where = "ShapeFunctions";
 		CheckElementNodes(numberOfNodes, where);
 		const Vector3D p = GetVector<3>(localPosition, where, "localPosition");
 		Real N[Solids::typeMaxNodes], dN[Solids::typeMaxNodes][3];
@@ -75,7 +75,7 @@ namespace PyCUtilities {
 	//! coordinates localPosition
 	inline py::tuple SolidFaceShapeFunctions(Index numberOfNodes, const py::object& localPosition)
 	{
-		const char* where = "SolidFaceShapeFunctions";
+		const char* where = "FaceShapeFunctions";
 		CheckFaceNodes(numberOfNodes, where);
 		const Vector2D p = GetVector<2>(localPosition, where, "localPosition");
 		Real N[Solids::maxFaceNodes], dNxi[Solids::maxFaceNodes], dNeta[Solids::maxFaceNodes], dN[Solids::maxFaceNodes][2];
@@ -138,7 +138,7 @@ namespace PyCUtilities {
 	//! Newton iterations (m), or for nodePositions of one element a tuple (localPosition, depth, iterations)
 	inline py::tuple SolidLocalPosition(const py::object& nodePositions, const py::object& point, Real tolerance, Index maxIterations)
 	{
-		const char* where = "SolidLocalPosition";
+		const char* where = "LocalPosition";
 		Index m, n;
 		bool single;
 		ArrayReal X = NodePositionsOfElements(nodePositions, m, n, single, where);
@@ -227,7 +227,7 @@ namespace PyCUtilities {
 	//! iterations (m), or for nodePositions of one face a tuple (localPosition, distance, iterations)
 	inline py::tuple SolidFaceClosestPoint(const py::object& nodePositions, const py::object& point, Real tolerance, Index maxIterations)
 	{
-		const char* where = "SolidFaceClosestPoint";
+		const char* where = "FaceClosestPoint";
 		Index m, n;
 		bool single;
 		ArrayReal X = NodePositionsOfElements(nodePositions, m, n, single, where);

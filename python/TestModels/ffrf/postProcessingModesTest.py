@@ -1,7 +1,7 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  FEMmodel.ComputePostProcessingModes and exudyn.cUtilities.SolidMeshNodalOutputs, the stress and strain modes
+# Details:  FEMmodel.ComputePostProcessingModes and exudyn.cFEM.MeshNodalOutputs, the stress and strain modes
 #           of a reduced body from the element formulas of ObjectSolidFEM in C++, on a block of Tet4 and of Tet10:
 #           (1) a uniform stretch gives the exact strain and stress at every node; (2) the stress modes of the
 #           eigenmodes are the StressLocal of an ObjectSolidFEM (linearKinematics) in the state of each mode, and the
@@ -21,7 +21,7 @@ import exudyn as exu
 from exudyn.utilities import *
 from exudyn.FEM import FEMmodel
 from exudyn.FEM.nonlinear import CreateSolidFEM
-import exudyn.cUtilities as cu
+import exudyn.cFEM as cfem
 import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
@@ -55,8 +55,8 @@ for meshOrder in [1, 2]:
     eps = 1e-3
     stretch = np.zeros(3*n)
     stretch[0::3] = eps*positions[:, 0]
-    strains = cu.SolidMeshNodalOutputs(positions, elements, stretch, None, SL)
-    stresses = cu.SolidMeshNodalOutputs(positions, elements, stretch, steel, ST)
+    strains = cfem.MeshNodalOutputs(positions, elements, stretch, None, SL)
+    stresses = cfem.MeshNodalOutputs(positions, elements, stretch, steel, ST)
     lam = E*nu/((1 + nu)*(1 - 2*nu))
     mu = E/(2*(1 + nu))
     Check(np.allclose(strains, [eps, 0, 0, 0, 0, 0], atol=1e-15), name + ': the strains of a uniform stretch')
@@ -123,8 +123,8 @@ for meshOrder in [1, 2]:
 
     #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     #(4) the threads, and the elements negatively oriented
-    one = cu.SolidMeshNodalOutputs(positions, elements, modes, steel, ST, numberOfThreads=1)
-    Check(np.array_equal(one, cu.SolidMeshNodalOutputs(positions, elements, modes, steel, ST, numberOfThreads=0)),
+    one = cfem.MeshNodalOutputs(positions, elements, modes, steel, ST, numberOfThreads=1)
+    Check(np.array_equal(one, cfem.MeshNodalOutputs(positions, elements, modes, steel, ST, numberOfThreads=0)),
           name + ': the same bits on 1 thread and on all')
     kind = 'Tet4' if meshOrder == 1 else 'Tet10'
     order = [0, 2, 1, 3] if meshOrder == 1 else [0, 2, 1, 3, 6, 5, 4, 7, 9, 8] #corners 1 and 2 swapped: negatively oriented
@@ -134,7 +134,7 @@ for meshOrder in [1, 2]:
     for (arguments, error) in [((positions, elements[:, 0:3], modes), ValueError), ((positions, elements, modes[1:]), ValueError),
                                ((positions, elements + n, modes), IndexError)]:
         try:
-            cu.SolidMeshNodalOutputs(*arguments, steel, ST)
+            cfem.MeshNodalOutputs(*arguments, steel, ST)
             Check(False, name + ': wrong arguments not refused')
         except error:
             pass

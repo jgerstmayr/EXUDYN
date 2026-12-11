@@ -688,7 +688,7 @@ definitions.append(ItemDefinition(
 """,
     author=r'Gerstmayr Johannes, Holzinger Stefan',
     cParentClass=ParentClassCNodeRigidBody,
-    overallDescription=r'A 3D rigid body node based on rotation vector and Lie group methods for rigid bodies. The node has 3 displacement coordinates and three rotation coordinates and can be used in combination with explicit Lie Group time integration methods and the implicit generalized-alpha solver; the static solver cannot update its rotation and refuses it (#1493).',
+    overallDescription=r'A 3D rigid body node based on rotation vector and Lie group methods for rigid bodies. The node has 3 displacement coordinates and three rotation coordinates and can be used in combination with explicit Lie Group time integration methods and the implicit generalized-alpha solver; the static solver cannot update its rotation and refuses it.',
     classType=ClassTypeNode,
     miniExample=r"""    #a rigid body spinning about its z-axis, integrated with the Lie group integrator of the explicit solver
     node = mbs.AddNode(NodeRigidBodyRotVecLG(referenceCoordinates=[0.5,0.2,0.1, 0,0,0],
@@ -2181,13 +2181,13 @@ definitions.append(ItemDefinition(
     The velocity is $\LU{0}{\vv} = \Jm_{pos} \dot\qv$, the acceleration $\LU{0}{\av} = \Jm_{pos} \ddot\qv + \dot\Jm_{pos}
     \dot\qv$ with $\dot\Jm_{pos}\dot\qv$ by central differences along $\dot\qv$, the global angular velocity
     $\LU{0}{\tomega} = \Jm_{rot} \dot\qv$ and the local one $\LU{n}{\tomega} = \LU{n0}{\Rot}\LU{0}{\tomega}$; what
-    needs a Jacobian function that is not given raises, the Jacobians are not approximated (#3107). The derivative of $\Jm_{rot}\tp \mv$ with respect to $\qv$, which the Jacobians
+    needs a Jacobian function that is not given raises, the Jacobians are not approximated. The derivative of $\Jm_{rot}\tp \mv$ with respect to $\qv$, which the Jacobians
     of connectors on MarkerNodeRigid need, is computed by central differences; a MarkerNodePosition treats
     $\Jm_{pos}$ as constant in the Jacobians, so a position that is not linear in $\qv$ makes the Newton iteration
     converge slower, not wrong.
 
     The user functions are called serially in the main thread; a renderer that runs in a thread of its own draws the
-    node, the markers on it and what depends on them in the main thread (#3003).
+    node, the markers on it and what depends on them in the main thread.
     """,
     miniExample=r"""    #a node whose coordinates are cylindrical coordinates (r, phi, z) of a point; it turns with phi_t = 1
     def UFposition(mbs, t, itemNumber, qRef, qTotal, q_t, parameters):

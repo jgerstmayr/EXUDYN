@@ -86,8 +86,7 @@ def LoadSettings():
     """Read the stored monitor settings, filled up with the defaults.
 
     The settings are the `resultsMonitor` section of the override settings, `~/.exudyn/config.json`,
-    which `import exudyn` has already read - one file for everything Exudyn remembers between runs
-    (#2684).
+    which `import exudyn` has already read - one file for everything Exudyn remembers between runs.
 
     Note:
         Nothing here is an error: a section that is not there, or a key that is not known, leaves
@@ -117,7 +116,7 @@ def SaveSettings(settings):
             'resultsMonitor', {key: settings[key] for key in _defaultSettings if key in settings})
         return True
     except Exception as e:
-        exudyn.diagnostics.Warn('resultsMonitor.storeSettings', 'could not write ' + overrideSettings.FileName() + ': ' + str(e))
+        exudyn.diagnostics.Warn('resultsMonitor.storeSettingsFailed', 'could not write ' + overrideSettings.FileName() + ': ' + str(e))
         return False
 
 
@@ -394,7 +393,7 @@ class ResultsMonitor:
         Note:
             The file does not have to exist yet, which is the point of starting a monitor before the
             solver: `StartResultsMonitor` does exactly that, and so do the two examples. Only
-            `--once` requires the file to be there, because it plots what exists and returns (#2672).
+            `--once` requires the file to be there, because it plots what exists and returns.
 
             What is waited for is announced, naming the file, because waiting without limit for a
             file that will never appear is what a typo in the name looks like.
@@ -554,7 +553,7 @@ class ResultsMonitor:
                     #depending on for one line (CLAUDE.md rule 6)
                     print('NOTE: alwaysOnTop is only available with the tkinter backend (TkAgg)')
             except Exception as error:                          # noqa: BLE001
-                exudyn.diagnostics.Warn('resultsMonitor.alwaysOnTop', 'results monitor could not stay on top: ' + str(error))
+                exudyn.diagnostics.Warn('resultsMonitor.alwaysOnTopFailed', 'results monitor could not stay on top: ' + str(error))
         #'constrained' re-computes the margins at every draw, so the axis labels stay inside the
         #window when the user makes it smaller; tight_layout() would only do it once, at creation
         self.figure.set_layout_engine('constrained')
@@ -1122,7 +1121,7 @@ def StartResultsMonitor(fileName, xColumns=None, yColumns=None, updatePeriod=Non
         #a pipe that nobody reads and block the monitor
         return subprocess.Popen(arguments)
     except Exception as e:
-        exudyn.diagnostics.Warn('resultsMonitor.start', 'could not start the results monitor: ' + str(e))
+        exudyn.diagnostics.Warn('resultsMonitor.startFailed', 'could not start the results monitor: ' + str(e))
         return None
 
 

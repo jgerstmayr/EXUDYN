@@ -52,5 +52,5 @@ epsFloat = _cMath.epsFloat #the machine epsilon of Exudyn's Real
 def norm(x):
     """the Euclidean norm of a vector, or the Frobenius norm of a matrix: the square root of the sum of the squares, which
     math.fsum adds without rounding before the end; the same bits on every platform, while numpy.linalg.norm sums in an
-    order that depends on the BLAS library and the CPU (#2963)"""
+    order that depends on the BLAS library and the CPU"""
     return _np.float64(_math.sqrt(_math.fsum(v*v for v in _np.asarray(x, dtype=float).ravel().tolist())))

@@ -34,7 +34,7 @@ The parameters of the item; in a dictionary, its type is 'JointGeneric':
 | **offsetUserFunctionParameters** | Vector6D | 6 | [0.,0.,0.,0.,0.,0.] | (symbol: $\pv_{par}$) vector of 6 parameters for joint's offsetUserFunction |
 | **offsetUserFunction** | ObjectJointGenericOffsetUserFunction |  | 0 | (symbol: $\mathrm{UF} \in \Rcal^6$) A Python function which defines the time-dependent (fixed) offset of translation (indices 0,1,2) and rotation (indices 3,4,5) joint coordinates with parameters (mbs, t, offsetUserFunctionParameters) |
 | **offsetUserFunction_t** | ObjectJointGenericOffsetUserFunction_t |  | 0 | (symbol: $\mathrm{UF}_t \in \Rcal^6$) time derivative of offsetUserFunction using the same parameters; needed at velocity level (index 2) |
-| **alternativeConstraints** | Bool |  | False | **DEPRECATED** (since 1.13.755, removed in 2031): leave it out; True is refused. the alternative equations of three locked rotations, $\LU{0}{\tv}_{x0}\tp (\LU{0}{\tv}_{y1} \times \LU{0}{\tv}_{z0}) - 1$ and alike, are quadratic at aligned frames, so that their Jacobian is singular at the solution and the reaction forces are meaningless (#3582) |
+| **alternativeConstraints** | Bool |  | False | **DEPRECATED** (since 1.13.755, removed in 2031): leave it out; True is refused. the alternative equations of three locked rotations, $\LU{0}{\tv}_{x0}\tp (\LU{0}{\tv}_{y1} \times \LU{0}{\tv}_{z0}) - 1$ and alike, are quadratic at aligned frames, so that their Jacobian is singular at the solution and the reaction forces are meaningless |
 | **visualization** | VObjectJointGeneric |  |  | parameters for visualization of item |
 
 

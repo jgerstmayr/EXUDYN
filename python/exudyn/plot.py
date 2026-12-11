@@ -93,8 +93,7 @@ def __PlotWindowOf(figure):
 
 def __WindowGeometry(window):
     """'WIDTHxHEIGHT+X+Y' of a backend window, or None if the backend does not say.
-    tkinter is told by wm_geometry: a Qt window has a geometry() as well, which returns a QRect
-    (#2722)"""
+    tkinter is told by wm_geometry: a Qt window has a geometry() as well, which returns a QRect"""
     if window is None:
         return None
     if hasattr(window, 'wm_geometry'):                              #tkinter, matplotlib TkAgg
@@ -146,7 +145,7 @@ def StorePlotWindowGeometry():
             if __StorePlotWindow(figure, __PlotWindowName(number)):
                 stored += 1
         except Exception as error:                           # noqa: BLE001
-            exudyn.diagnostics.Warn('plot.windowGeometry', 'could not store the position of plot window ' + str(number)
+            exudyn.diagnostics.Warn('plot.windowGeometryFailed', 'could not store the position of plot window ' + str(number)
                                                            + ': ' + str(error))
     __plotWindowFigures[:] = alive
     return stored
@@ -158,7 +157,7 @@ def PlotWindowGeometries():
     Returns:
         a list of (name, 'WIDTHxHEIGHT+X+Y'), one per open PlotSensor window, under the name its
         geometry is stored by - which is how the store positions button of the settings dialog lists
-        and stores them together with the other windows (#2719)
+        and stores them together with the other windows
     """
     result = []
     for (number, figure) in __plotWindowFigures:
@@ -175,12 +174,12 @@ def __PlacePlotWindow(fig):
     """put a new plot window where the window of the same sequence number was left
 
     The SIZE always and the POSITION only if it would still be reachable - the rule and the
-    ~/.exudyn/config.json section the dialogs use (#2608). The size is the window's
+    ~/.exudyn/config.json section the dialogs use. The size is the window's
     own, in pixels, and leaves `sizeInches` as what a figure gets when nothing is stored.
     Backend-dependent, so anything it cannot do it leaves alone.
 
     Returns True if it gave the window a stored size, which the caller must then not overwrite with
-    the default sizeInches (#2723)
+    the default sizeInches
     """
     __plotWindowCount[0] += 1
     number = __plotWindowCount[0]
@@ -223,13 +222,13 @@ def __PlacePlotWindow(fig):
             try:
                 __StorePlotWindow(fig, name)
             except Exception as error:                      # noqa: BLE001
-                exudyn.diagnostics.Warn('plot.windowGeometry', 'PlotSensor could not store the window position: ' + str(error))
+                exudyn.diagnostics.Warn('plot.windowGeometryFailed', 'PlotSensor could not store the window position: ' + str(error))
 
         fig.canvas.mpl_connect('close_event', Store)
         return sizeApplied
     except Exception as error:                              # noqa: BLE001
         #a plot must never fail because of where its window is
-        exudyn.diagnostics.Warn('plot.windowGeometry', 'PlotSensor could not place the window: ' + str(error))
+        exudyn.diagnostics.Warn('plot.windowGeometryFailed', 'PlotSensor could not place the window: ' + str(error))
         return False
 
 
@@ -244,7 +243,7 @@ def _ApplyOverrideSettings():
         return
     for (name, value) in (overrideSettings.Settings().get('plotSensor') or {}).items():
         if not hasattr(__plotSensorDefaults, name):
-            exudyn.diagnostics.Warn('plot.overrideSettings', overrideSettings.FileName() + ', plotSensor: "' + str(name)
+            exudyn.diagnostics.Warn('plot.overrideSettingsUnknownName', overrideSettings.FileName() + ', plotSensor: "' + str(name)
                                                              + '" is not a PlotSensor default and is ignored')
             continue
         setattr(__plotSensorDefaults, name, value)

@@ -596,7 +596,8 @@ void PyWarning(const std::string& event, const std::string& message, std::ofstre
 	Index count = warnings.CountAndStore(event, fileName.size() ? fileName + ":" + EXUstd::ToString(lineNumber) : STDstring(), -1, message);
 	if (!print || count > warnings.maxPrintedEvents) { return; }
 
-	STDstring text = "\nPython WARNING [file '" + fileName + "', line " + EXUstd::ToString(lineNumber) + "] (" + event + "): \n" + message + "\n";
+	//the event name is bookkeeping: it is in the note of the counted warnings and in exudyn.diagnostics.warnings
+	STDstring text = "\nPython WARNING [file '" + fileName + "', line " + EXUstd::ToString(lineNumber) + "]: \n" + message + "\n";
 	if (count == warnings.maxPrintedEvents)
 	{
 		text += "(further '" + event + "' warnings are only counted, see exudyn.diagnostics.warnings)\n";

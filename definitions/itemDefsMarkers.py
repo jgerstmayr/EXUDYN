@@ -1886,7 +1886,7 @@ definitions.append(ItemDefinition(
             pythonName='rotationsExponentialMap',
             defaultValue=2,
             deprecated=Deprecated('1.13.796', 2031, advice='leave it out: the rotation is the exponential map and its angular velocity the rate of it'),
-            description=r'2, the default, is the exponential map for the rotation and its rate for the angular velocity and the rotation Jacobian (3 is the same); 0 linearized rotations and angular velocities, 1 the exponential map with linearized angular velocities, 4 to 6 other variants of the tangent map, none of them consistent (#3613)'),
+            description=r'2, the default, is the exponential map for the rotation and its rate for the angular velocity and the rotation Jacobian (3 is the same); 0 linearized rotations and angular velocities, 1 the exponential map with linearized angular velocities, 4 to 6 other variants of the tangent map, none of them consistent'),
         ItemParameter(type=TSuperElementMarkerInterface, destination=DestComp, cFlags=CFMutable+CFNoInterface,
             pythonName='markerInterface',
             defaultValue='SuperElementMarkerInterface()',
@@ -2214,7 +2214,7 @@ definitions.append(ItemDefinition(
     Jacobians have the columns of its coordinates after those of the joints: the translation $\Im$ and, for
     rotation coordinate $k$ with $\av_k = \LU{0b}{\Rot}\,\LU{b}{\Gm}\,\ev_k$ of the base, $\Jm_{pos,k} = \av_k \times
     (\LU{0}{\pv}_{m} - \LU{0}{\pv}_b)$ and $\Jm_{rot,k} = \av_k$. The derivatives of the Jacobians by the coordinates of the
-    base are not given, so that the connectors on the marker have the Jacobian of the system then (#1549).
+    base are not given, so that the connectors on the marker have the Jacobian of the system then.
     """,
     mainParentClass=MainParentClassMainMarker,
     visuParentClass=VisuParentClassVisualizationMarker,
@@ -2640,7 +2640,7 @@ definitions.append(ItemDefinition(
     the rotationMatrixUserFunction, and a rotation function given with Position alone is refused at Assemble; a joint
     or a torque on a marker of type Position is refused as on any position marker. The user functions
     are called serially, in the main thread; the marker and what depends on it are drawn in the main thread. What
-    needs a Jacobian function that is not given raises, the Jacobians are not approximated (#3107); the Jacobians of
+    needs a Jacobian function that is not given raises, the Jacobians are not approximated; the Jacobians of
     connectors on the marker are computed numerically.
     """,
     mainParentClass=MainParentClassMainMarker,
@@ -2821,7 +2821,7 @@ definitions.append(ItemDefinition(
     The nodes must have ODE2 coordinates or be ground nodes. The user functions are called serially, in the main
     thread. The derivative of $\Jm$ is not given: the Jacobian of a CoordinateSpringDamper on the marker is computed
     numerically, and that of a CoordinateConstraint leaves out the term of $\partial \Jm / \partial \qv$ times the
-    multiplier, so that Newton converges more slowly for a nonlinear $c(\qv)$ (#3236).
+    multiplier, so that Newton converges more slowly for a nonlinear $c(\qv)$.
     """,
     mainParentClass=MainParentClassMainMarker,
     visuParentClass=VisuParentClassVisualizationMarker,

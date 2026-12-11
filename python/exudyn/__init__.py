@@ -208,13 +208,14 @@ SolveDynamic = _DeprecatedSolverFunction(SolveDynamic, 'functions', 'exudyn.Solv
 ComputeODE2Eigenvalues = _DeprecatedSolverFunction(ComputeODE2Eigenvalues, 'functions', 'exudyn.ComputeODE2Eigenvalues')
 
 #exudyn.cMath and exudyn.cUtilities: the math and kinematics functions of the C++ code, the same bits on every platform
-#(#2958, #2960)
+#(#2958, #2960); exudyn.cFEM: the solid elements on meshes (#4060)
 try:
-    from . import cMath, cUtilities #noqa: F401 - re-export, available as exudyn.cMath, exudyn.cUtilities
+    from . import cMath, cUtilities, cFEM #noqa: F401 - re-export, available as exudyn.cMath, exudyn.cUtilities, exudyn.cFEM
 except ImportError:
     #for run inside Visual Studio (exudynCPP lies in Release or Debug folders):
     import cMath #noqa: F401
     import cUtilities #noqa: F401
+    import cFEM #noqa: F401
 
 #exudyn.HT and exudyn.Twist of symbolic parts give the classes of exudyn.symbolics.kinematics, which hold them, as
 #exudyn.cMath gives symbolic functions for symbolic arguments (#3186); a value of numbers is not looked into further
@@ -249,7 +250,7 @@ try:
     _InstallSymbolicConstructor(_compiledModule.HT, 'HT')
     _InstallSymbolicConstructor(_compiledModule.Twist, 'Twist')
 except Exception as e: #a failed patch must never stop 'import exudyn'
-    _compiledModule.diagnostics.Warn('import.symbolicConstructors', 'exudyn.HT and exudyn.Twist take no symbolic arguments: ' + str(e))
+    _compiledModule.diagnostics.Warn('import.symbolicConstructorsUnavailable', 'exudyn.HT and exudyn.Twist take no symbolic arguments: ' + str(e))
 
 #a setting name that a settings structure does not have: an AttributeError naming the current name of a former
 #setting or the closest names (#3787)
@@ -257,7 +258,7 @@ try:
     from .misc import settingsNames as _settingsNames
     _settingsNames.Install(_compiledModule)
 except Exception as e: #a failed patch must never stop 'import exudyn'
-    _compiledModule.diagnostics.Warn('import.settingsNames', 'the settings give the plain AttributeError of an unknown name: ' + str(e))
+    _compiledModule.diagnostics.Warn('import.settingsNamesUnavailable', 'the settings give the plain AttributeError of an unknown name: ' + str(e))
 
 #use exudyn.demos.Demo1() from 1.9.137 onwards!
 try:
@@ -303,7 +304,7 @@ def _ApplyEnvironmentSettings():
 try:
     _ApplyEnvironmentSettings()
 except Exception as e: #an environment that cannot be read must never stop 'import exudyn'
-    _compiledModule.diagnostics.Warn('settings.environment', 'exudyn could not apply its environment settings: ' + str(e))
+    _compiledModule.diagnostics.Warn('settings.environmentNotApplied', 'exudyn could not apply its environment settings: ' + str(e))
 
 
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -385,8 +386,7 @@ def _ApplyUserSettings(reload=False):
             #a build whose classes refuse it: say so rather than fall back to a subclass, which is
             #what broke the dialogs
             _compiledModule.diagnostics.Warn('settings.applyFailed', 'exudyn cannot apply the stored visualizationSettings on this build ('
-                                                                     + str(error) + '); they are in exudyn.special.overrideSettings and can be applied'
-                                                                     + ' with exudyn.misc.overrideSettings.ApplyVisualizationSettings(...)')
+                                                                     + str(error) + '); apply them with exudyn.misc.overrideSettings.ApplyVisualizationSettings(...)')
 
     #the visualizationSettings are applied when such a structure is created, so they are counted
     #here as what WILL happen rather than as what has happened

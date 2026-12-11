@@ -42,6 +42,36 @@ static ConstSizeMatrix<18> GeometricStiffeningParameters_omega(const Vector3D& o
 		omega[2], 0., omega[0] });
 }
 
+//! the speed parameter p = (a^T omega/Omega_ref)^2 of the parametric stiffening at the local angular velocity omega; with
+//! force != nullptr, sum_k p^k (Kbar_k zeta - f_k), k = 1..n, is added to force, with derivative != nullptr its
+//! derivative by p, sum_k k p^(k-1) (Kbar_k zeta - f_k), is written to derivative (m entries)
+static Real ParametricStiffening(const CObjectFFRFreducedOrderParameters& parameters, const Vector3D& omega,
+	const LinkedDataVector& zeta, LinkedDataVector* force, ResizableVector* derivative)
+{
+	const Matrix& Kp = parameters.parametricStiffnessMatrices;
+	const Matrix& offsets = parameters.parametricStiffnessOffsets;
+	const Index m = zeta.NumberOfItems();
+	const Index n = Kp.NumberOfRows() / m;
+	const Real speed = (parameters.parametricStiffnessAxis * omega) / parameters.parametricStiffnessReferenceSpeed;
+	const Real p = speed * speed;
+	if (derivative) { derivative->SetNumberOfItems(m); }
+	for (Index i = 0; i < m; i++)
+	{
+		Real power = 1.; //p^(k-1)
+		Real value_p = 0.;
+		for (Index k = 1; k <= n; k++)
+		{
+			Real value = (offsets.NumberOfRows() != 0) ? -offsets(k - 1, i) : 0.;
+			for (Index j = 0; j < m; j++) { value += Kp((k - 1) * m + i, j) * zeta[j]; }
+			value_p += k * power * value;
+			power *= p;
+			if (force) { (*force)[i] += power * value; }
+		}
+		if (derivative) { (*derivative)[i] = value_p; }
+	}
+	return p;
+}
+
 void CObjectFFRFreducedOrder::ComputeObjectCoordinates(Vector& coordinates, ConfigurationType configuration) const
 {
 	Index nODE2Rigid = GetCNode(rigidBodyNodeNumber)->GetNumberOfODE2Coordinates(); //number of rigid body coordinates
@@ -317,6 +347,12 @@ void CObjectFFRFreducedOrder::ComputeODE2LHS(Vector& ode2Lhs) const
 					ode2LhsFF[i] += p[k] * value;
 				}
 			}
+		}
+
+		//the parametric stiffening sum_k p^k (Kbar_k zeta - f_k) of the spin p = (a^T omega/Omega_ref)^2
+		if (parameters.parametricStiffnessMatrices.NumberOfRows() != 0)
+		{
+			ParametricStiffening(parameters, omega3D, coordinatesFF, &ode2LhsFF, nullptr);
 		}
 	}
 	if (parameters.forceUserFunction)
@@ -623,15 +659,14 @@ void CObjectFFRFreducedOrder::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 	//by the modal coordinates and their velocities, at the current frame
 	Frame(theta, theta_t);
 
-	//the geometric stiffening f = sum_k p_k(omega) Kbar_k zeta, omega = Glocal(theta) theta_t: sum_k p_k Kbar_k by zeta,
-	//C Glocal by theta_t and C d(Glocal theta_t)/dtheta by theta, with C = df/domega = [Kbar_k zeta]_k dp/domega
+	//the geometric stiffening f = sum_k p_k(omega) Kbar_k zeta and the parametric stiffening f = sum_k p^k (Kbar_k zeta - f_k),
+	//omega = Glocal(theta) theta_t: the matrices of zeta, C Glocal by theta_t and C d(Glocal theta_t)/dtheta by theta, with
+	//C = df/domega = [Kbar_k zeta]_k dp/domega, or df/dp 2 (a^T omega)/Omega_ref^2 a^T of the parametric stiffening
 	const Matrix& Kg = parameters.geometricStiffnessMatrices;
-	if (Kg.NumberOfRows() != 0)
+	const Matrix& Kp = parameters.parametricStiffnessMatrices;
+	if (Kg.NumberOfRows() != 0 || Kp.NumberOfRows() != 0)
 	{
 		const Index m = nODE2FF;
-		Vector6D p;
-		GeometricStiffeningParameters(omega, p);
-		const ConstSizeMatrix<18> p_omega = GeometricStiffeningParameters_omega(omega);
 		//d(Glocal theta_t)/dtheta, 3 x nRotation: linear in the Euler parameters, -Glocal(theta_t); Tait-Bryan angles by
 		//the angles 1 and 2
 		ConstSizeMatrix<CNodeRigidBody::maxRotationCoordinates * CNodeRigidBody::nDim3D> omega_theta;
@@ -647,17 +682,44 @@ void CObjectFFRFreducedOrder::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 		ResizableMatrix& C = temp.matrix1; //m x 3
 		C.SetNumberOfRowsAndColumns(m, 3);
 		C.SetAll(0.);
-		for (Index k = 0; k < 6; k++)
+		if (Kg.NumberOfRows() != 0)
 		{
+			Vector6D p;
+			GeometricStiffeningParameters(omega, p);
+			const ConstSizeMatrix<18> p_omega = GeometricStiffeningParameters_omega(omega);
+			for (Index k = 0; k < 6; k++)
+			{
+				for (Index i = 0; i < m; i++)
+				{
+					Real value = 0.;
+					for (Index j = 0; j < m; j++)
+					{
+						value += Kg(k * m + i, j) * zeta[j];
+						jacobian(nODE2Rigid + i, nODE2Rigid + j) += factorODE2 * p[k] * Kg(k * m + i, j);
+					}
+					for (Index r = 0; r < 3; r++) { C(i, r) += value * p_omega(k, r); }
+				}
+			}
+		}
+		if (Kp.NumberOfRows() != 0)
+		{
+			ResizableVector& f_p = tempQuadraticVelocity1; //free after the differences above
+			const Real p = ParametricStiffening(parameters, omega, zeta, nullptr, &f_p);
+			const Vector3D& axis = parameters.parametricStiffnessAxis;
+			const Vector3D p_omega = (2. * (axis * omega) / EXUstd::Square(parameters.parametricStiffnessReferenceSpeed)) * axis;
+			const Index n = Kp.NumberOfRows() / m;
+			Real power = 1.;
+			for (Index k = 1; k <= n; k++)
+			{
+				power *= p;
+				for (Index i = 0; i < m; i++)
+				{
+					for (Index j = 0; j < m; j++) { jacobian(nODE2Rigid + i, nODE2Rigid + j) += factorODE2 * power * Kp((k - 1) * m + i, j); }
+				}
+			}
 			for (Index i = 0; i < m; i++)
 			{
-				Real value = 0.;
-				for (Index j = 0; j < m; j++)
-				{
-					value += Kg(k * m + i, j) * zeta[j];
-					jacobian(nODE2Rigid + i, nODE2Rigid + j) += factorODE2 * p[k] * Kg(k * m + i, j);
-				}
-				for (Index r = 0; r < 3; r++) { C(i, r) += value * p_omega(k, r); }
+				for (Index r = 0; r < 3; r++) { C(i, r) += f_p[i] * p_omega[r]; }
 			}
 		}
 		for (Index i = 0; i < m; i++)

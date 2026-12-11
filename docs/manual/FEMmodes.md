@@ -186,7 +186,7 @@ of an interface dict: `HCBstaticModeSelection.RBE2`, `RBE3`, or the interface el
 of {ref}`sec-theory-cms-interfaceelements`. RBE2 suits an interface that is rigid in the real part, e.g. a flange
 bolted to a stiff part; a free body, a shaft in its bearing seats or the cut between two reduced bodies take RBE3 or
 FlexibleIE, as RBE2 stiffens them (see the next sections). Without `computationMode`, the interfaces without a type of
-their own are RBE2 and a warning (`FEM.defaultComputationMode`) recalls the choice;
+their own are RBE2 and a warning (`FEM.interfacesDefaultRBE2`) recalls the choice;
 `computationMode=HCBstaticModeSelection.RBE2` keeps them rigid without it.
 
 ### Computation of Hurty-Craig-Bampton modes with RBE2 interfaces
@@ -486,9 +486,10 @@ point inside the mesh (`GetEmbeddedPoint`), `MarkerSuperElementRigid` on a node 
 `SensorSuperElement` gives the displacements, velocities and, with the stress modes of section
 {ref}`sec-theory-cms-stresses`, the stresses and strains at the mesh nodes.
 
-The reduced body is linear in its deformation relative to the frame: the stiffening of a fast rotating or prestressed
-body and large deformations are not in it. For these, the mesh or a part of it is modelled by the nonlinear solid
-elements of {ref}`sec-theory-solids`; a reduced body is joined to such a part at an interface, section
+The reduced body is linear in its deformation relative to the frame. The stiffening of a rotating body by its
+centrifugal prestress is added by the matrices of section {ref}`sec-theory-cms-stiffening`; other prestresses and
+large deformations are not in it. For these, the mesh or a part of it is modelled by the nonlinear solid elements of
+{ref}`sec-theory-solids`; a reduced body is joined to such a part at an interface, section
 {ref}`sec-theory-cms-interfacetie`.
 
 (sec-theory-cms-interfaces)=
@@ -778,8 +779,47 @@ with the speed, as the linear kinematics lack the centrifugal moment on a tilted
 ratios and the MAC of the tracking. Campbell diagrams of rotors modelled in a `MainSystem` are computed by
 `exudyn.analysis.ComputeCampbellDiagram`; a spinning reduced body is linearized about its steady motion, deformed by
 its centrifugal loads, with `steadyMotion=True` (`exudyn.analysis.ComputeSteadyMotion`,
-[flexibleRotorSteadyMotionTest.py](../../python/TestModels/analysis/flexibleRotorSteadyMotionTest.py)); the geometric
-stiffening of the deformed body is not in the linear reduced body.
+[flexibleRotorSteadyMotionTest.py](../../python/TestModels/analysis/flexibleRotorSteadyMotionTest.py)); the stiffening
+of the prestress of the deformed body is in the reduced body only with the matrices of the next section.
+
+(sec-theory-cms-stiffening)=
+### The stiffening of rotating bodies
+
+A body spinning with $\Omega$ is loaded by its centrifugal forces, and their prestress changes its stiffness. Three
+effects act on the modes of the body:
+- **Spin softening and the gyroscopic coupling** come from the kinetic energy of the turning frame and are always in
+  the reduced body: the centrifugal force grows with the displacement normal to the axis, which lowers the
+  stiffness by $\Omega^2\Mm_\perp$, and the Coriolis forces couple the modes and split the whirl of a rotor into a
+  forward and a backward branch. Alone, the spin softening lets a blade spun beyond its first in-plane bending
+  frequency become unstable (Kane, Ryan, Banerjee 1987).
+- **Stress stiffening** is the stiffness $\Km_G(\boldsymbol{\sigma}_0)$ of the tension of the centrifugal
+  prestress, which comes from the strain energy at second order and is not in the linear reduced body: a blade
+  stiffens in bending as $\omega^2 = \omega_0^2 + S\,\Omega^2$ with the Southwell coefficient $S$, more than the
+  spin softening takes away; the umbrella mode of a disk rises with the speed; and the hoop and radial stresses of a
+  tilted disk give the centrifugal moment on the tilted section that the linear kinematics lack, which raises the
+  conical whirl of a rotor with a disk towards that of a beam with rigid sections.
+- **A large prestress** (a soft or thin blade or disk, strains of percents) makes the stiffening nonlinear in
+  $\Omega^2$: the tangent grows faster, the mode shapes change with the speed, and the static stretch of the body is no
+  longer proportional to $\Omega^2$.
+
+The reduced body takes the stress stiffening in one of two forms, both computed by the `FEMmodel` for the mode basis
+and passed to [](#sec-item-objectffrfreducedorder) by `mbs.CreateFFRFReducedOrderObject`
+([](#sec-mainsystemextensions-createffrfreducedorderobject)):
+
+| | geometric stiffening | parametric stiffening |
+|---|---|---|
+| computed by | `FEMmodel.ComputeGeometricStiffeningMatrices` | `FEMmodel.ComputeParametricStiffeningMatrices` |
+| stored in | `fem.geometricStiffening` | `fem.parametricStiffening` |
+| the body | `CreateFFRFReducedOrderObject(..., geometricStiffening=True)` | `CreateFFRFReducedOrderObject(..., parametricStiffening=True)` |
+| object parameters | `geometricStiffnessMatrices` | `parametricStiffnessMatrices`, `parametricStiffnessOffsets`, `parametricStiffnessReferenceSpeed`, `parametricStiffnessAxis` |
+| Campbell diagram | `ComputeCampbellDiagram(reduced=True, geometricStiffening=True)` | `ComputeCampbellDiagram(reduced=True, parametricStiffening=True)` |
+| stiffness | $\bar{\Km} + \sum_k p_k\bar{\Km}_k$, $p_k$ the six products $\omega_i\omega_j$ | $\bar{\Km}_0 + \sum_k p^k\bar{\Km}_k$, $p = (\omega_\mathrm{a}/\Omega_\mathrm{ref})^2$ |
+| speed | the angular velocity of the frame about all axes | the spin $\omega_\mathrm{a}$ about one body axis |
+| static state | the linear stretch of the static shape in the basis | the nonlinear stretch of the mesh, by the static offsets $\fv_k$ |
+| for | a small prestress: the derivative of the stiffness at zero prestress, linear in $\Omega^2$; a body turning about several axes | a large prestress, fitted over the speed; a rotor or blade spinning about its axis, tilting slowly |
+
+Both contain the stiffening of the spin about the axis and are not used together. Neither contains the prestress of
+the angular and translational accelerations of the frame, nor the stiffening of other loads.
 
 **Geometric stiffening.** The linear reduced body has the spin softening and the gyroscopic terms of a spinning
 frame, but not the stiffness of the centrifugal prestress. `GetInertiaLoadVectors` gives the nodal loads of the unit
@@ -856,9 +896,26 @@ percent follows the full mesh with the tangent at its static state within 6e-4 a
 25 modes and the degree 2, within 9e-5 with the degree 3, where the geometric stiffening matrices are 18 percent low
 and a basis of 16 Hurty-Craig-Bampton modes of the linear stiffness with the fitted stiffness 18 percent high; the
 degree 3 through three speeds is closer than the degree 2 also between and beyond them, by 4 to 10 times on this
-blade. `ObjectFFRFreducedOrder` has no parameter for the fit; a `forceUserFunction` adds
-$-(p\,\bar{\Km}_1 + \ldots + p^d\bar{\Km}_d)\qv + p\,\fv_1 + \ldots + p^d\fv_d$ with the speed about the axis, as in the test, whose
-steady motion has the static state of the mesh within 1e-4.
+blade.
+
+In the simulation `mbs.CreateFFRFReducedOrderObject(..., parametricStiffening=True)` passes the fit to
+`ObjectFFRFreducedOrder`: $\bar{\Km}_1, \ldots, \bar{\Km}_d$ stacked to `parametricStiffnessMatrices` ($\bar{\Km}_0$
+is its `stiffnessMatrixReduced`), $\fv_1, \ldots, \fv_d$ as the rows of `parametricStiffnessOffsets`,
+$\Omega_{\rm ref}$ as `parametricStiffnessReferenceSpeed` and the axis of the fit as the unit vector
+`parametricStiffnessAxis` in body coordinates. The elastic force of the modal coordinates becomes
+$\bar{\Km}(p)\,\qv - \fv(p)$ with $p = (\omega_\mathrm{a}/\Omega_{\rm ref})^2$ and $\omega_\mathrm{a}$ the spin about the
+body axis, the component of the angular velocity of the frame in body coordinates along it; the Jacobian of the object
+contains $\bar{\Km}(p)$ and the derivative by the rotation parameters and their velocities through $p$, see
+[](#sec-objectffrfreducedorder-parametricstiffening). The angular velocity across the axis, of a tilting or nutating
+rotor, does not change the stiffness; the geometric stiffening is the form for a body turning fast about several
+axes. In [femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py) the steady motion
+of the blade has the static state of the mesh within 1e-4 (without the offsets it is 4.4 percent short), linearized
+there the eigenvalues of the reduced Campbell diagram. In
+[ffrfParametricStiffeningRotorTest.py](../../python/TestModels/ffrf/ffrfParametricStiffeningRotorTest.py) a disk rotor
+of steel and a soft bladed rotor on spring bearings, unbalanced, spin, nutate and whirl; tilted by 30 degrees about
+$x$ and 20 degrees about $y$ - the frame tilted, or the mesh tilted in the body frame with the axis of the stiffening
+along the tilted axis - they move as the rotors along $z$, turned, to 1e-11; without the stiffening the modal
+coordinates of the disk rotor differ by half their size and those of the soft rotor by ten times.
 
 A rotor as one reduced body whose frame turns with it - held but for the rotation about the axis, its modes holding
 the rigid motions (`frame='none'`), on bearings at the interfaces - has its modal coordinates in the rotating frame,
@@ -927,7 +984,7 @@ For more details, see the `FEM` module in {ref}`sec-fem-femmodel---init--`, func
 The post-processing modes are obtained in one of three ways:
 
 - `ComputePostProcessingModes` computes the stresses or strains of each mode with the element formulas of
-  `ObjectSolidFEM` and `ObjectSolidElement` in C++, parallel over the modes (`exudyn.cUtilities.SolidMeshNodalOutputs`),
+  `ObjectSolidFEM` and `ObjectSolidElement` in C++, parallel over the modes (`exudyn.cFEM.MeshNodalOutputs`),
   for all element types, averaged at the nodes, with the material of the mesh or of each element set (`material=None`
   takes the materials stored by `SetMaterial`).
 - For meshes of `ImportMeshFromNGsolve`, `ComputePostProcessingModes(..., backend='ngsolve')` sets the strains or stresses into the nodal space of NGsolve; the modes agree with those of the first option to rounding, which computes them faster.

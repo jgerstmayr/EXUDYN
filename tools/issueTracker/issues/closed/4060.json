@@ -2,11 +2,15 @@
   "number": 4060,
   "title": "The solid mesh functions of exudyn.cUtilities in a module exudyn.cFEM of their own",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "MEDIUM",
   "description": "SolidMeshNodalOutputs, SolidMeshJacobians, SolidMeshEvaluator, SolidShapeFunctions, SolidFaceShapeFunctions, SolidLocalPosition and SolidFaceClosestPoint are FEM functions and do not belong into the general cUtilities (decision of the maintainer 2026-12-11); all are new in 1.15, so they move without deprecation, the callers and the reference updated.",
   "dateRaised": "2026-12-11",
   "deadline": "2027-06-09",
-  "file": "python/exudyn/cUtilities.py"
+  "dateResolved": "2026-12-11 20:45",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/cUtilities.py",
+  "releaseNotes": "The shape functions and element formulas of the solid elements on meshes moved from exudyn.cUtilities into the new submodule exudyn.cFEM, without the prefix Solid: MeshNodalOutputs, MeshJacobians, ShapeFunctions, FaceShapeFunctions, LocalPosition, FaceClosestPoint and the class MeshEvaluator.",
+  "resolvedInVersion": "1.14.285"
 }

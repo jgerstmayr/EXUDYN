@@ -79,12 +79,12 @@ exu.Print('freeFreeDampingTest: measured frequencies (Hz)', measuredHz.round(3),
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(1) the reduced body of Hurty-Craig-Bampton modes, both ends as interfaces, the frame at the left one
 fem.ComputeHurtyCraigBamptonModes([left, right], 8, computationMode=HCBstaticModeSelection.RBE2, useSparseSolver=False)
-warnings0 = exu.diagnostics.warnings.counts.get('FEM.freeFreeDampingRange', 0)
+warnings0 = exu.diagnostics.warnings.counts.get('FEM.measuredModesBeyondAccurateRange', 0)
 damping = fem.ComputeFreeFreeDampingRatios(measuredHz, measuredZeta, verbose=not testIsActive)
 nModes = fem.modeBasis['matrix'].shape[1]
 Check(list(damping['order']) == list(range(nMeasured)) and damping['dampingRatios'][nMeasured:] == [None]*(nModes - nMeasured),
       'the measured modes paired with the first free-free modes: ' + str(damping['order']))
-Check(not np.any(damping['beyondAccurateRange']) and exu.diagnostics.warnings.counts.get('FEM.freeFreeDampingRange', 0) == warnings0,
+Check(not np.any(damping['beyondAccurateRange']) and exu.diagnostics.warnings.counts.get('FEM.measuredModesBeyondAccurateRange', 0) == warnings0,
       'the measured modes within the accurate range, no warning')
 #the rigid end faces of the RBE2 interfaces stiffen the higher modes of the coarse mesh
 Check(np.max(np.abs(damping['frequencyDeviations'])) < 0.03, 'the free-free frequencies of the basis against the measured ones: '
@@ -149,7 +149,7 @@ few = fem.ComputeFreeFreeDampingRatios(measuredHz, measuredZeta, verbose=not tes
 exu.config.suppressWarnings = suppressWarnings
 Check(list(few['beyondAccurateRange']) == [False, True, True, True] and few['accurateFrequencyHz'] < measuredHz[1],
       'the accurate range of two eigenmodes, up to ' + str(few['accurateFrequencyHz']) + ' Hz')
-Check(exu.diagnostics.warnings.counts.get('FEM.freeFreeDampingRange', 0) == warnings0 + 1, 'the warning beyond the accurate range')
+Check(exu.diagnostics.warnings.counts.get('FEM.measuredModesBeyondAccurateRange', 0) == warnings0 + 1, 'the warning beyond the accurate range')
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(4) static modes only, of three interfaces: the accurate range is estimated from the residuals of the free-free modes,
@@ -165,12 +165,12 @@ Check(len(fem.eigenValues) == 0 and list(staticErrors[0:3] <= 0.05) == [True, Tr
       'the accurate range of the static modes, up to ' + str(static['accurateFrequencyHz']) + ' Hz, estimated errors '
       + str(staticErrors))
 Check(list(static['beyondAccurateRange']) == [False, False, True, True]
-      and exu.diagnostics.warnings.counts.get('FEM.freeFreeDampingRange', 0) == warnings0 + 2,
+      and exu.diagnostics.warnings.counts.get('FEM.measuredModesBeyondAccurateRange', 0) == warnings0 + 2,
       'the measured modes beyond the accurate range of the static modes: ' + str(static['beyondAccurateRange']))
 #    a larger accuracyTolerance accepts larger estimated errors: here the lowest four modes, up to 26 percent
 wide = fem.ComputeFreeFreeDampingRatios(measuredHz, measuredZeta, accuracyTolerance=0.27)
 Check(wide['accurateFrequencyHz'] == wide['eigenFrequenciesHz'][3] and not np.any(wide['beyondAccurateRange'])
-      and exu.diagnostics.warnings.counts.get('FEM.freeFreeDampingRange', 0) == warnings0 + 2,
+      and exu.diagnostics.warnings.counts.get('FEM.measuredModesBeyondAccurateRange', 0) == warnings0 + 2,
       'the accurate range with accuracyTolerance=0.27, up to ' + str(wide['accurateFrequencyHz']) + ' Hz')
 
 firstFrequency = damping['eigenFrequenciesHz'][0]
