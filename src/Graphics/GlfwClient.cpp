@@ -1016,12 +1016,8 @@ void GlfwRenderer::mouse_button_callback(GLFWwindow* window, int button, int act
 					stateMachine.lastLeftClickY, now, stateMachine.mousePositionX, stateMachine.mousePositionY)))
 			{
 				stateMachine.lastLeftClickTime = -1.; //a third click starts a new double click
-				stateMachine.selectionMouseCoordinates = state->mouseCoordinates;
 				Index itemID;
-				MouseSelect(viewID,
-					(Index)stateMachine.selectionMouseCoordinates[0],
-					(Index)stateMachine.selectionMouseCoordinates[1],
-					itemID);
+				MouseSelect(viewID, (Index)state->mouseCoordinates[0], (Index)state->mouseCoordinates[1], itemID);
 			}
 			else
 			{
@@ -1052,14 +1048,8 @@ void GlfwRenderer::mouse_button_callback(GLFWwindow* window, int button, int act
 		{
 			//rendererOut << "mouse pressed!\n";
 			//MouseSelect(window, stateMachine.mousePositionX, stateMachine.mousePositionY);
-			stateMachine.selectionMouseCoordinates = state->mouseCoordinates;
-
-			//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 			Index itemID;
-			bool success = MouseSelect(viewID,
-				(Index)stateMachine.selectionMouseCoordinates[0],
-				(Index)stateMachine.selectionMouseCoordinates[1],
-				itemID);
+			bool success = MouseSelect(viewID, (Index)state->mouseCoordinates[0], (Index)state->mouseCoordinates[1], itemID);
 
 			if (success)
 			{
@@ -1346,7 +1336,7 @@ void GlfwRenderer::SetViewOnMouseCursor(GLdouble x, GLdouble y, GLdouble delX, G
 	glScaled(viewport[2] / delX, viewport[3] / delY, 1.0);
 }
 
-//! function to evaluate selection of items, show message, return dictionary string
+//! select the item at the pixel (mouseX, mouseY) of the window, show a message and highlight it; true if an item was selected
 bool GlfwRenderer::MouseSelect(Index viewID, Index mouseX, Index mouseY, Index& itemID)
 {
 	RenderState* state = renderViews.State(viewID);
@@ -1356,10 +1346,7 @@ bool GlfwRenderer::MouseSelect(Index viewID, Index mouseX, Index mouseY, Index& 
 	stateMachine.highlightTimeout = 0.;
 
 	float zDepth;
-	MouseSelectOpenGL(viewID,
-		(Index)stateMachine.selectionMouseCoordinates[0],
-		(Index)stateMachine.selectionMouseCoordinates[1],
-		itemID, zDepth);
+	MouseSelectOpenGL(viewID, mouseX, mouseY, itemID, zDepth);
 
 	const Real timeOutHighlightItem = 2.; //long enough to see which item it is (#2877)
 	ItemID2IndexType(itemID, stateMachine.highlightIndex, stateMachine.highlightType, stateMachine.highlightMbsNumber);
