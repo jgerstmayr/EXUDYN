@@ -2,11 +2,15 @@
   "number": 4059,
   "title": "ComputeHurtyCraigBamptonModes: computationMode None by default, computing RBE2 with a warning that explains the choice",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "LOW",
   "description": "The default RBE2 makes the interfaces rigid, which is stiff for free bodies (found in RG16.16.15 and RG16.16.8). Decision of the maintainer 2026-12-11: computationMode=None is the default; None computes as RBE2 does and warns with the explanation of RBE2, RBE3 and the flexible interfaces and how to pass the mode explicitly; the models that rely on the default pass the mode, so that they do not warn.",
   "dateRaised": "2026-12-11",
   "deadline": "2027-06-09",
-  "file": "python/exudyn/FEM/CMS.py"
+  "dateResolved": "2026-12-11 15:42",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/CMS.py",
+  "releaseNotes": "FEMmodel.ComputeHurtyCraigBamptonModes without computationMode computes RBE2 interfaces as before and warns, explaining RBE2, RBE3 and the flexible interface types; pass computationMode=HCBstaticModeSelection.RBE2 to keep the results without the warning.",
+  "resolvedInVersion": "1.14.282"
 }

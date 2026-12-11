@@ -6109,6 +6109,41 @@ design question, see below).
   order; checkPythonMath clean (cMath.norm). Commit 135cdb97c on rg161610.
 - Raised: #4054 (the speed polynomial in ObjectFFRFreducedOrder, RG16.16.19, a decision of the maintainer), #4058 (constraintScalingStiffTest.py failed once in pytest -n 16, RG1.9.13).
 
+<a id="rg15-7-28"></a>
+### RG15.7.28 — ComputeHurtyCraigBamptonModes: computationMode None by default, RBE2 with a warning (2026-12-11, #4059)
+
+Done by a sub-agent in a worktree (wt_RG15.7.28, branch rg15728, venvP315):
+
+- **Found**: `FEMmodel.ComputeHurtyCraigBamptonModes` had `computationMode=HCBstaticModeSelection.RBE2`; RBE2 makes
+  every interface rigid and is stiff for a free body (2.8 percent on the coarse free rotor of RG16.16.8, RG16.16.15),
+  and nothing told the user that a choice was made. The deprecated wrappers - `FEMinterface.ComputeHurtyCraigBamptonModes`
+  (legacy.py, its own default RBE2 passed on) and `ComputeHurtyCraigBamptonModesNGsolve` (FEMmodel and FEMinterface,
+  RBE2 passed explicitly) - do not share the default. 28 calls relied on the default: 21 in 13 files of python/TestModels
+  (modelLibrary.py and 12 test models), 1 example (NGsolveCreateFFRFreducedOrder.py), 6 in 3 pytest files, besides
+  the docstring examples of CMS.py (3), mainSystemExtensions.py (1) and stiffening.py (3, left alone), and 2 snippets
+  in FEMmodes.md. All examples of python/Examples, MiniExamples, PerformanceModels and the notebooks except that one
+  passed the mode already.
+- **Done**: `computationMode=None` is the default. None computes RBE2 exactly as before and warns once per call through
+  `exu.diagnostics.Warn('FEM.defaultComputationMode', ...)` - the mechanism of `FEM.hex20SpuriousModes` and
+  `FEM.noModes` - if any interface takes the default, i.e. is not a dict with a `'type'` of its own; with typed
+  interfaces only, or no interfaces (the free modes), there is no warning. The message: RBE2 makes each interface
+  rigid (stiff near it, a free body in particular), RBE3 distributes the motion over the nodes, FlexibleIE and
+  PolynomialIE add the deformation of the interface, a dict may carry its own `'type'`, and
+  `computationMode=HCBstaticModeSelection.RBE2` keeps the rigid interfaces without the warning. The warning comes after
+  the validation of the interface nodes and weights, so a wrong interface raises without warning. The legacy
+  `FEMinterface` keeps RBE2 as its own default without a warning (a frozen compatibility layer, removed in 2031); the
+  deprecated NGsolve wrappers pass RBE2. All calls that relied on the default pass `computationMode=HCBstaticModeSelection.RBE2`
+  (the test models and pytest files, NGsolveCreateFFRFreducedOrder.py, the CreateFFRFReducedOrderObject example);
+  the docstring examples of ComputeHurtyCraigBamptonModes and ComputeFreeFreeDampingRatios and the damping snippet of
+  FEMmodes.md show RBE3, the free-body case.
+- **Test**: hurtyCraigBamptonModesTest.py (6): without computationMode one warning per call (two untyped interfaces),
+  its message names `computationMode=HCBstaticModeSelection.RBE2`, the modes bitwise equal to explicit RBE2 without a
+  warning; two typed interfaces no warning; one typed RBE3 and one untyped: one warning, the untyped one RBE2.
+- **Docs**: docstring of computationMode; FEMmodes.md, a paragraph at the end of *Definition of RBE2 / RBE3
+  interfaces* on the choice of the type and the warning; revisions.md, *What can break a script*.
+- **Gates**: build OK (venvP315); regeneration a no-op after the commit; runTestSuite.py --parallel: all 575 test models (5 skipped: ngsolve, h5py not in venvP315, among them NGsolveBackendTest.py) and 133 mini examples pass, no reference value changed, warnings.FEM.defaultComputationMode 2 - both the expected ones of hurtyCraigBamptonModesTest.py; pytest in python/testing passes; checkAll: only the known solver.py __all__ order. Commit 5d9b77bf8.
+- Left for after RG16.15.4: three docstring examples of stiffening.py call without a mode.
+
 <a id="rg1-9-12"></a>
 ### RG1.9.12 — The reference of exudyn.cUtilities: a heading for the functions after the classes (2026-12-11, #4057)
 

@@ -132,7 +132,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (2 open sub-steps)
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (1 open sub-step)
   - RG15.11 ObjectSolidFEM of several element types (FEMredesign.md S7)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra (2 open sub-steps)
@@ -160,7 +160,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 4 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 3 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 12 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1740,9 +1740,9 @@ Maintainer 2026-12-08: the damping ratios are measured for the free body (hung o
 
 #4030, found by the examples set with RG2.16 (NGsolveFFRF.py). Done 2026-12-10: such a face takes the color of an element with all its corners; checked in femMeshDrawingTest.py. [log](exudynRevisionLog1.15.md#rg15-7-27-1)
 
-#### **OPEN_RG15.7.28** ComputeHurtyCraigBamptonModes: computationMode None by default, RBE2 with a warning
+#### **CLOSED_RG15.7.28** ComputeHurtyCraigBamptonModes: computationMode None by default, RBE2 with a warning
 
-#4059. Maintainer 2026-12-11: RBE2 is stiff for free bodies (RG16.16.8, RG16.16.15); None computes as RBE2 and warns with the explanation of the choices and how to keep the previous results; the models relying on the default pass the mode. S.
+#4059. Maintainer 2026-12-11: RBE2 is stiff for free bodies (RG16.16.8, RG16.16.15); None computes as RBE2 and warns with the explanation of the choices and how to keep the previous results; the models relying on the default pass the mode. S. Done 2026-12-11: None computes RBE2 and warns (FEM.defaultComputationMode) where an interface has no type of its own; FEMinterface and the NGsolve wrappers stay RBE2; 28 calls of tests, examples and docs pass RBE2, no result changed. [log](exudynRevisionLog1.15.md#rg15-7-28)
 
 #### **OPEN_RG15.7.29** The solid mesh functions of exudyn.cUtilities in a module exudyn.cFEM
 

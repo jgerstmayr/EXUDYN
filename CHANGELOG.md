@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 278 | 1.14.281 |
+| 1.14 | Parker | 279 | 1.14.282 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.282** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeHurtyCraigBamptonModes: computationMode None by default, computing RBE2 with a warning that explains the choice (#4059)
+  - description: The default RBE2 makes the interfaces rigid, which is stiff for free bodies (found in RG16.16.15 and RG16.16.8). Decision of the maintainer 2026-12-11: computationMode=None is the default; None computes as RBE2 does and warns with the explanation of RBE2, RBE3 and the flexible interfaces and how to pass the mode explicitly; the models that rely on the default pass the mode, so that they do not warn.
+  - **notes:** FEMmodel.ComputeHurtyCraigBamptonModes without computationMode computes RBE2 interfaces as before and warns, explaining RBE2, RBE3 and the flexible interface types; pass computationMode=HCBstaticModeSelection.RBE2 to keep the results without the warning.
+  - date resolved: **2026-12-11 15:42**, date raised: 2026-12-11
 - **1.14.281** <span class="textred">`BUG`</span> `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Raytracer: dark pixels on a large plane seen at a skew angle from far away (#4026)
   - description: Found by the maintainer: a light grey plane of 100 m x 100 m in x/y, SC.renderer.SetModelView(zoom=19.61411, rotationVector=\[0.4824716,1.020225,-0.3655118\], centerPoint=\[21.63869,18.05521,0\]), zoomed out: many dark pixels on the plane. Suspected: the offset of the shadow and reflection rays from the surface is too small for the scene size or the float precision at the distance (self-shadowing); to be reproduced with a test of the plane, the image looked at.
   - **notes:** The raytracer draws no dark pixels on a transparent surface seen at a skew angle: a reflected or refracted ray starts off the surface on the side it leaves to.
