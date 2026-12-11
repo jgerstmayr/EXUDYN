@@ -25,11 +25,6 @@
 
 #define GlfwRendererUsePNG //deactivate this flag for compatibility; switches to .TGA image output
 
-//needs to be tested!!!
-//#if defined(__EXUDYN__APPLE__)
-//#undef GlfwRendererUsePNG 
-//#endif 
-
 //we need to exclude Python36 (in fact Ubuntu18.04, where glfw is not available with stb_image_write.h
 #if (defined(__EXUDYN__LINUX__) && defined(__EXUDYN__PYTHON36))
 #undef GlfwRendererUsePNG 
@@ -47,23 +42,13 @@ using namespace std::string_literals; // enables s-suffix for std::string litera
 #define detachGLFWthread 
 
 #include <ostream>
-//#include <stdlib.h> //only works in MSVC for initialization with std::vector
 #include <array>
 #include <vector>
 #include <stdio.h>
 #include <fstream> //for image save to file
 
 #include <chrono> //sleep_for()
-//#pragma comment(lib, "opengl32")
-//#pragma comment(lib, "glu32")
-//#include <gl/gl.h>
-//#include <gl/glu.h>
-////#define GLFW_INCLUDE_ES3 //open gl ES version
-//#define GLFW_INCLUDE_GLEXT
-//#include <GLFW/glfw3.h>
 
-
-//#include "Graphics/characterBitmap.h"
 #include "Graphics/GlfwClient.h"
 
 
@@ -89,8 +74,7 @@ namespace
 	}
 }
 #endif
-//extern bool deactivateGlobalPyRuntimeErrorFlag; //stored in Stdoutput.cpp; this flag is set true as soon as functions are called e.g. from command windows, which allow errors without shutting down the renderer
-//use PrintDelayed(...) or ShowMessage(...) instead #define rendererOut std::cout //defines the type of output for renderer: pout could be problematic because of parallel threads; std::cout does not work in Spyder
+//output of the renderer thread goes through PrintDelayed(...) or ShowMessage(...): pout is not thread safe and std::cout does not work in Spyder
 
 
 GlfwRenderer glfwRenderer;
@@ -114,17 +98,12 @@ bool GlfwRenderer::doAutoRotate = false;
 
 Index GlfwRenderer::rendererError = 0;
 
-//GLFWwindow* GlfwRenderer::window = nullptr;
-//GLFWwindow* GlfwRenderer::subWindow = nullptr;
-//RenderState* GlfwRenderer::state;
-
 RenderViewList GlfwRenderer::renderViews; //!< link to GLFWwindow, RenderState and more
 
 
 RenderStateMachine GlfwRenderer::stateMachine;
 std::thread GlfwRenderer::rendererThread;
 Index GlfwRenderer::verboseRenderer = 0;         //0=False, 1=True (main output), 2=more info, 3=debug
-//DELETE: Index GlfwRenderer::firstRun = 0; //zoom all in first run
 std::atomic_flag GlfwRenderer::renderFunctionRunning = ATOMIC_FLAG_INIT;  //!< semaphore to check if Render(...)  function is currently running (prevent from calling twice); initialized with clear state
 std::atomic_flag GlfwRenderer::showMessageSemaphore = ATOMIC_FLAG_INIT;   //!< semaphore for ShowMessage
 
@@ -145,7 +124,6 @@ ResizableArray<GLLine> GlfwRenderer::triangles6Edges;
 GraphicsData GlfwRenderer::graphicsDataStatic;	//!< static GraphicsData objects (info, Exudyn, etc.)
 
 ResizableArray<GraphicsData*>* GlfwRenderer::graphicsDataList = nullptr;
-//GraphicsData* GlfwRenderer::data = nullptr;
 VisualizationSettings* GlfwRenderer::visSettings = nullptr;
 VisualizationSystemContainerBase* GlfwRenderer::basicVisualizationSystemContainer = nullptr;
 //++++++++++++++++++++++++++++++++++++++++++
@@ -247,9 +225,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 
 	if (PyGetRendererCallbackLock()) { return; }
 	SetCallBackRefreshSignal();
-	//if (graphicsUpdateAtomicFlag.test_and_set(std::memory_order_acquire)) { return; } //ignore keys if currently in use
-
-	//EXUstd::WaitAndLockSemaphore(graphicsUpdateAtomicFlag);
 
 	const Real timeoutShowItem = 2; //seconds
 
@@ -292,29 +267,21 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 	if (key == GLFW_KEY_F2 && action == GLFW_PRESS && mods == 0)
 	{
 		visSettings->interactive.ignoreKeys = !visSettings->interactive.ignoreKeys;
-		//rendererOut << "ignore keys mode switched to " << visSettings->interactive.ignoreKeys << "\n";
-		//PyQueueExecutableString("print('ignore keys mode switched to " + EXUstd::ToString(visSettings->interactive.ignoreKeys) + "')\n");
 		ShowMessage("ignore keys mode switched " + OnOffFromBool(visSettings->interactive.ignoreKeys), timeoutShowItem);
 		UpdateGraphicsDataNow(); //a redraw, so that the message is shown (#2877)
 	}
 
 	//do this first, as key may still have time to complete action
-	if (visSettings->interactive.ignoreKeys) //2023-06-03: makes no sense: || !(key == GLFW_KEY_Q && action == GLFW_PRESS && mods == 0))
+	if (visSettings->interactive.ignoreKeys)
 	{
 		//keyPressUserFunction uses the pybind interface and thus causes crashes when set or copied (Python thread!):
-		PyQueueKeyPressed(key, action, mods); // visSettings->interactive.keyPressUserFunction); //call python user function
+		PyQueueKeyPressed(key, action, mods); //call python user function
 	}
 
 	//+++++++++++++++++++++++++++++++++++++++++++++
 	//check if regular keys are ignored:
 	if (!visSettings->interactive.ignoreKeys)
 	{
-		//keycode to quit simulation:
-		//if (key == GLFW_KEY_Q && action == GLFW_PRESS && mods == 0)
-		//{
-		//	basicVisualizationSystemContainer->StopSimulation();
-		//}
-
 		//keycode to continue paused simulation or to pause:
 		if (((key == GLFW_KEY_SPACE && action == GLFW_PRESS) ||
 			(key == GLFW_KEY_SPACE && action == GLFW_REPEAT)) && mods == 0) //changed shift to repeat 
@@ -333,7 +300,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 		//switch show mouse coordinates
 		if (key == GLFW_KEY_F3 && action == GLFW_PRESS && mods == 0)
 		{
-			//glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN); hide cursor over window
 			settingsView.window.showMouseCoordinates = !settingsView.window.showMouseCoordinates;
 			stateMachine.rendererMessage = "";
 		}
@@ -443,7 +409,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 		}
 		if (key == GLFW_KEY_T && action == GLFW_PRESS && mods == 0)
 		{
-			//OLD: visSettings->openGL.facesTransparent = !visSettings->openGL.facesTransparent;
 			//switch between faces transparent + edges / faces transparent / only face edges / full faces with edges / only faces
 			if (!settingsView.scene.facesTransparent && settingsView.scene.showFaces && !settingsView.scene.showFaceEdges && settingsView.scene.showMeshFaces && settingsView.scene.showMeshEdges)
 			{
@@ -635,12 +600,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 
 			if (incRot[0] + incRot[1] + incRot[2] != 0.f)
 			{
-				//glMatrixMode(GL_MODELVIEW);
-				//glLoadMatrixf(state->modelRotation.GetDataPointer()); //load previous rotation
-				//glRotatef(incRot[0], 1.f, 0.f, 0.f); //apply "incremental" rotation around x
-				//glRotatef(incRot[1], 0.f, 1.f, 0.f); //apply "incremental" rotation around y
-				//glRotatef(incRot[2], 0.f, 0.f, 1.f); //apply "incremental" rotation around z
-				//glGetFloatv(GL_MODELVIEW_MATRIX, state->modelRotation.GetDataPointer()); //store rotation in modelRotation, applied in model rendering
 				newModelView.SetRotation(EXUstd::degree2radF * incRot);
 				newModelView = newModelView*previousModelView; //first multiply with newModelView to keep key-rotations aligned with screen axes
 			}
@@ -648,9 +607,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 			//change view:
 			if (key == GLFW_KEY_1 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
 			{
-				//glMatrixMode(GL_MODELVIEW);
-				//glLoadIdentity();	//start with identity
-				//glGetFloatv(GL_MODELVIEW_MATRIX, state->modelRotation.GetDataPointer()); //store rotation in modelRotation, applied in model rendering
 				newModelView.SetIdentity();
 
 				ShowMessage("View 1: 1-2-plane", timeoutShowItem);
@@ -659,11 +615,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 
 			if (key == GLFW_KEY_2 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
 			{
-				//glMatrixMode(GL_MODELVIEW);
-				//glLoadIdentity();	//start with identity
-				//glRotated(-90, 1.0, 0.0, 0.0);
-				//glGetFloatv(GL_MODELVIEW_MATRIX, state->modelRotation.GetDataPointer()); //store rotation in modelRotation, applied in model rendering
-
 				newModelView.SetRotation(EXUstd::degree2radF * Float3({-90,0,0}));
 				ShowMessage("View 2: 1-3-plane", timeoutShowItem);
 				keyPressed = true;
@@ -671,12 +622,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 
 			if (key == GLFW_KEY_3 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
 			{
-				//glMatrixMode(GL_MODELVIEW);
-				//glLoadIdentity();	//start with identity
-				//glRotated(-90, 0.0, 1.0, 0.0);
-				//glRotated(-90, 1.0, 0.0, 0.0);
-				//glGetFloatv(GL_MODELVIEW_MATRIX, state->modelRotation.GetDataPointer()); //store rotation in modelRotation, applied in model rendering
-
 				newModelView.SetRotation(EXUstd::degree2radF * Float3({ 0,-90,0 }));
 				tempRot.SetRotation(EXUstd::degree2radF * Float3({ -90,0,0 }));
 				newModelView = newModelView * tempRot;
@@ -686,11 +631,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 
 			if (key == GLFW_KEY_1 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL + GLFW_MOD_SHIFT)
 			{
-				//glMatrixMode(GL_MODELVIEW);
-				//glLoadIdentity();	//start with identity
-				//glRotated(180, 0.0, 1.0, 0.0);
-				//glGetFloatv(GL_MODELVIEW_MATRIX, state->modelRotation.GetDataPointer()); //store rotation in modelRotation, applied in model rendering
-
 				newModelView.SetRotation(EXUstd::degree2radF * Float3({ 0, 180 ,0 }));
 				ShowMessage("View 1: 1-2-plane mirrored about vertical axis", timeoutShowItem);
 				keyPressed = true;
@@ -698,12 +638,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 
 			if (key == GLFW_KEY_2 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL + GLFW_MOD_SHIFT)
 			{
-				//glMatrixMode(GL_MODELVIEW);
-				//glLoadIdentity();	//start with identity
-				//glRotated(-90, 1.0, 0.0, 0.0);
-				//glRotated(180, 0.0, 0.0, 1.0);
-				//glGetFloatv(GL_MODELVIEW_MATRIX, state->modelRotation.GetDataPointer()); //store rotation in modelRotation, applied in model rendering
-
 				newModelView.SetRotation(EXUstd::degree2radF * Float3({ -90,0,0 }));
 				tempRot.SetRotation(EXUstd::degree2radF * Float3({ 0,0,180 }));
 				newModelView = newModelView * tempRot;
@@ -713,13 +647,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 
 			if (key == GLFW_KEY_3 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL + GLFW_MOD_SHIFT)
 			{
-				//glMatrixMode(GL_MODELVIEW);
-				//glLoadIdentity();	//start with identity
-				//glRotated(-90, 0.0, 1.0, 0.0);
-				//glRotated(-90, 1.0, 0.0, 0.0);
-				//glRotated(180, 0.0, 0.0, 1.0);
-				//glGetFloatv(GL_MODELVIEW_MATRIX, state->modelRotation.GetDataPointer()); //store rotation in modelRotation, applied in model rendering
-
 				newModelView.SetRotation(EXUstd::degree2radF * Float3({ 0,-90,0 }));
 				tempRot.SetRotation(EXUstd::degree2radF * Float3({ -90,0,0 }));
 				newModelView = newModelView * tempRot;
@@ -732,11 +659,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 			//second group of views:
 			if (key == GLFW_KEY_4 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
 			{
-				//glMatrixMode(GL_MODELVIEW);
-				//glLoadIdentity();	//start with identity
-				//glRotated(180, 0.0, 1.0, 0.0);
-				//glRotated(90, 0.0, 0.0, 1.0);
-				//glGetFloatv(GL_MODELVIEW_MATRIX, state->modelRotation.GetDataPointer()); //store rotation in modelRotation, applied in model rendering
 				newModelView.SetRotation(EXUstd::degree2radF * Float3({ 0,180,0 }));
 				tempRot.SetRotation(EXUstd::degree2radF * Float3({ 0,0,90 }));
 				newModelView = newModelView * tempRot;
@@ -747,12 +669,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 
 			if (key == GLFW_KEY_5 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
 			{
-				//glMatrixMode(GL_MODELVIEW);
-				//glLoadIdentity();	//start with identity
-				//glRotated(90, 0.0, 1.0, 0.0);
-				//glRotated(90, 0.0, 0.0, 1.0);
-				//glGetFloatv(GL_MODELVIEW_MATRIX, state->modelRotation.GetDataPointer()); //store rotation in modelRotation, applied in model rendering
-
 				newModelView.SetRotation(EXUstd::degree2radF * Float3({ 0,90.f,0 }));
 				tempRot.SetRotation(EXUstd::degree2radF* Float3({ 0,0,90.f }));
 				newModelView = newModelView * tempRot;
@@ -763,10 +679,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 
 			if (key == GLFW_KEY_6 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
 			{
-				//glMatrixMode(GL_MODELVIEW);
-				//glLoadIdentity();	//start with identity
-				//glRotated(90, 0.0, 1.0, 0.0);
-				//glGetFloatv(GL_MODELVIEW_MATRIX, state->modelRotation.GetDataPointer()); //store rotation in modelRotation, applied in model rendering
 				newModelView.SetRotation(EXUstd::degree2radF* Float3({ 0, 90 ,0 }));
 
 				ShowMessage("View 6: 3-2-plane", timeoutShowItem);
@@ -775,10 +687,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 
 			if (key == GLFW_KEY_4 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL + GLFW_MOD_SHIFT)
 			{
-				//glMatrixMode(GL_MODELVIEW);
-				//glLoadIdentity();	//start with identity
-				//glRotated(90, 0.0, 0.0, 1.0);
-				//glGetFloatv(GL_MODELVIEW_MATRIX, state->modelRotation.GetDataPointer()); //store rotation in modelRotation, applied in model rendering
 				newModelView.SetRotation(EXUstd::degree2radF* Float3({ 0, 0, 90 }));
 
 				ShowMessage("View 4: 2-1-plane mirrored about vertical axis", timeoutShowItem);
@@ -787,12 +695,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 
 			if (key == GLFW_KEY_5 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL + GLFW_MOD_SHIFT)
 			{
-				//glMatrixMode(GL_MODELVIEW);
-				//glLoadIdentity();	//start with identity
-				//glRotated(-90, 1.0, 0.0, 0.0);
-				//glRotated(-90, 0.0, 1.0, 0.0);
-				//glGetFloatv(GL_MODELVIEW_MATRIX, state->modelRotation.GetDataPointer()); //store rotation in modelRotation, applied in model rendering
-
 				newModelView.SetRotation(EXUstd::degree2radF* Float3({ -90,0,0 }));
 				tempRot.SetRotation(EXUstd::degree2radF* Float3({ 0,-90,0 }));
 				newModelView = newModelView * tempRot;
@@ -803,10 +705,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 
 			if (key == GLFW_KEY_6 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL + GLFW_MOD_SHIFT)
 			{
-				//glMatrixMode(GL_MODELVIEW);
-				//glLoadIdentity();	//start with identity
-				//glRotated(-90, 0.0, 1.0, 0.0);
-				//glGetFloatv(GL_MODELVIEW_MATRIX, state->modelRotation.GetDataPointer()); //store rotation in modelRotation, applied in model rendering
 				newModelView.SetRotation(EXUstd::degree2radF* Float3({ 0, -90 ,0 }));
 
 				ShowMessage("View 6: 3-2-plane mirrored about vertical axis", timeoutShowItem);
@@ -815,11 +713,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 
 			if (key == GLFW_KEY_7 && action == GLFW_PRESS && mods == GLFW_MOD_CONTROL)
 			{
-				//glMatrixMode(GL_MODELVIEW);
-				//glLoadIdentity();	//start with identity
-				//glRotated(52, -0.82, 0.25, 0.51487863); //gives a nice view on x-y plane
-				//glGetFloatv(GL_MODELVIEW_MATRIX, state->modelRotation.GetDataPointer()); //store rotation in modelRotation, applied in model rendering
-
 				newModelView.SetRotation((52 * EXUstd::degree2radF) * Float3({ -0.82f, 0.25f, 0.51487863f }));
 
 				ShowMessage("View 7: 3D view 1", timeoutShowItem);
@@ -876,7 +769,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 				const float* A = state->modelRotation.GetDataPointer();
 				Matrix3DF rotationMV(3, 3, { A[0], A[1], A[2],  A[4], A[5], A[6],  A[8], A[9], A[10] });
 
-				//DELETE: Float3 pOld = state->rotationCenterPoint * rotationMV + state->centerPoint;
 				//we only update rotation center in sceen plane, but keep "Z" coordinate unchanged
 				Float3 oldRotationCenterProjected = state->rotationCenterPoint * rotationMV;
 				oldRotationCenterProjected[0] = 0; //this part is updated!
@@ -942,7 +834,6 @@ void GlfwRenderer::scroll_callback(GLFWwindow* window, double xoffset, double yo
 	if (ScopesScroll(window, viewID, yoffset)) { return; } //the wheel over a scope while idle (#3401)
 	if (GetSettingsView(viewID, *visSettings).window.lockModelView) { return; }
 	SetCallBackRefreshSignal();
-	//rendererOut << "scroll: x=" << xoffset << ", y=" << yoffset << "\n";
 	stateMachine.hasLastMousePressed = 0;
 
 	bool ctrl = glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS ||
@@ -962,7 +853,6 @@ void GlfwRenderer::mouse_button_callback(GLFWwindow* window, int button, int act
 
 	if (PyGetRendererCallbackLock()) { return; }
 	SetCallBackRefreshSignal();
-	//EXUstd::WaitAndLockSemaphore(graphicsUpdateAtomicFlag);
 	if (IconBarMouseButton(window, viewID, button, action, mods)) { return; } //a click on the icon bar (#3026)
 	if (ControlsMouseButton(window, viewID, button, action, mods)) { return; } //a button or slider of the window (#3400)
 	if (ScopesMouseButton(window, viewID, button, action, mods)) { return; } //a scope while idle (#3401)
@@ -1016,12 +906,8 @@ void GlfwRenderer::mouse_button_callback(GLFWwindow* window, int button, int act
 					stateMachine.lastLeftClickY, now, stateMachine.mousePositionX, stateMachine.mousePositionY)))
 			{
 				stateMachine.lastLeftClickTime = -1.; //a third click starts a new double click
-				stateMachine.selectionMouseCoordinates = state->mouseCoordinates;
 				Index itemID;
-				MouseSelect(viewID,
-					(Index)stateMachine.selectionMouseCoordinates[0],
-					(Index)stateMachine.selectionMouseCoordinates[1],
-					itemID);
+				MouseSelect(viewID, (Index)state->mouseCoordinates[0], (Index)state->mouseCoordinates[1], itemID);
 			}
 			else
 			{
@@ -1050,16 +936,8 @@ void GlfwRenderer::mouse_button_callback(GLFWwindow* window, int button, int act
 			visSettings->interactive.advanced.selectionRightMouse &&
 			!PyGetRendererPythonCommandLock())
 		{
-			//rendererOut << "mouse pressed!\n";
-			//MouseSelect(window, stateMachine.mousePositionX, stateMachine.mousePositionY);
-			stateMachine.selectionMouseCoordinates = state->mouseCoordinates;
-
-			//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 			Index itemID;
-			bool success = MouseSelect(viewID,
-				(Index)stateMachine.selectionMouseCoordinates[0],
-				(Index)stateMachine.selectionMouseCoordinates[1],
-				itemID);
+			bool success = MouseSelect(viewID, (Index)state->mouseCoordinates[0], (Index)state->mouseCoordinates[1], itemID);
 
 			if (success)
 			{
@@ -1069,15 +947,11 @@ void GlfwRenderer::mouse_button_callback(GLFWwindow* window, int button, int act
 				//queue process and execute as soon as possible in Python (main) thread
 				PySetRendererMultiThreadedDialogs(visSettings->dialogs.multiThreadedDialogs);
 				PyQueuePythonProcess(ProcessID::ShowRightMouseSelectionDialog, itemID);
-				//PyQueueExecutableString(STDstring("print('+++++++++++++++++++++++++++++++++++')\n") + "print(" + strDict + ")\n");
 			}
 		}
 
 		stateMachine.mouseRightPressed = false;
 	}
-
-	//glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED); //unlimited cursor position (also outside of window) - might get negative coordinates
-	//glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 
 	if (button == GLFW_MOUSE_BUTTON_RIGHT && action == GLFW_PRESS)
 	{
@@ -1096,11 +970,8 @@ void GlfwRenderer::mouse_button_callback(GLFWwindow* window, int button, int act
 	{
 		state->mouseMiddlePressed = false;
 	}
-	//EXUstd::ReleaseSemaphore(graphicsUpdateAtomicFlag);
-
 }
 
-//Index cnt = 0;
 void GlfwRenderer::cursor_position_callback(GLFWwindow* window, double xpos, double ypos)
 {
 	Index viewID = renderViews.GetViewID(window);
@@ -1108,13 +979,8 @@ void GlfwRenderer::cursor_position_callback(GLFWwindow* window, double xpos, dou
 
 	if (PyGetRendererCallbackLock()) { return; }
 	SetCallBackRefreshSignal();
-	//rendererOut << "mouse cursor: x=" << xpos << ", y=" << ypos << "\n";
 	stateMachine.mousePositionX = xpos;
 	stateMachine.mousePositionY = ypos;
-
-	////+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-	//ShowMessage("cnt ="+EXUstd::ToString(cnt++), 5);
-	////+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 
 	float height = (float)state->currentWindowSize[1];
@@ -1124,8 +990,6 @@ void GlfwRenderer::cursor_position_callback(GLFWwindow* window, double xpos, dou
 	state->openGLcoordinates = basicVisualizationSystemContainer->PixelsToOpenGLCoordinates2D(xpos, ypos, *state);
 	if (ControlsCursor(window, viewID)) { return; } //a slider is dragged (#3400)
 	if (ScopesCursor(window, viewID)) { return; } //a scope is dragged (#3401)
-		//factor * Vector2D({ xpos - 0.5*state->currentWindowSize[0], -1.*(ypos - 0.5*state->currentWindowSize[1]) }) +
-		//Vector2D({ (double)state->centerPoint[0], (double)state->centerPoint[1] });
 
 	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//MOUSE MOVE state machine:
@@ -1211,7 +1075,6 @@ bool GlfwRenderer::GetJoystickValues(Vector3D& position, Vector3D& rotation, Ind
 			if (glfwJoystickPresent(GLFW_JOYSTICK_1 + i))
 			{
 				int count;
-				//const float* axes = glfwGetJoystickAxes(GLFW_JOYSTICK_1 + i, &count);
 				glfwGetJoystickAxes(GLFW_JOYSTICK_1 + i, &count);
 				if (count == 6)
 				{
@@ -1258,7 +1121,6 @@ void GlfwRenderer::DoAutoRotation(Index viewID)
 	Float3 rot = visSettings->interactive.autoRotationVelocity;
 
 	Real dt = EXUstd::GetTimeInSeconds() - lastTimeAutoRotate;
-	//std::cout << "rotate, dt=" << dt << ", autorot=" << doAutoRotate << "\n";
 	if (doAutoRotate && dt > 0.001)
 	{
 		lastTimeAutoRotate = EXUstd::GetTimeInSeconds();
@@ -1308,7 +1170,6 @@ void GlfwRenderer::ProcessJoystick()
 						state->centerPoint[1] += fact * (float)diffPos[1];
 
 						state->zoom *= (1.f + visSettings->interactive.advanced.joystickScaleTranslation * (float)diffPos[2]);
-						//ShowMessage("move: " + EXUstd::ToString(state->centerPoint[0]) +"," + EXUstd::ToString(state->centerPoint[1]));
 					}
 					if (!(diffRot == 0.))
 					{
@@ -1336,7 +1197,7 @@ void GlfwRenderer::SetViewOnMouseCursor(GLdouble x, GLdouble y, GLdouble delX, G
 	if (delX <= 0 || delY <= 0) 
 	{ 
 		ShowMessage("SetViewOnMouseCursor: not allowed with delX<=0 or delY<=0", 5);
-		//CHECKandTHROWstring("SetViewOnMouseCursor: not allowed with delX<=0 or delY<=0"); //avoid exceptions in render thread
+		//a message, not an exception, in the renderer thread
 		return; 
 	}
 
@@ -1346,7 +1207,7 @@ void GlfwRenderer::SetViewOnMouseCursor(GLdouble x, GLdouble y, GLdouble delX, G
 	glScaled(viewport[2] / delX, viewport[3] / delY, 1.0);
 }
 
-//! function to evaluate selection of items, show message, return dictionary string
+//! select the item at the pixel (mouseX, mouseY) of the window, show a message and highlight it; true if an item was selected
 bool GlfwRenderer::MouseSelect(Index viewID, Index mouseX, Index mouseY, Index& itemID)
 {
 	RenderState* state = renderViews.State(viewID);
@@ -1356,10 +1217,7 @@ bool GlfwRenderer::MouseSelect(Index viewID, Index mouseX, Index mouseY, Index& 
 	stateMachine.highlightTimeout = 0.;
 
 	float zDepth;
-	MouseSelectOpenGL(viewID,
-		(Index)stateMachine.selectionMouseCoordinates[0],
-		(Index)stateMachine.selectionMouseCoordinates[1],
-		itemID, zDepth);
+	MouseSelectOpenGL(viewID, mouseX, mouseY, itemID, zDepth);
 
 	const Real timeOutHighlightItem = 2.; //long enough to see which item it is (#2877)
 	ItemID2IndexType(itemID, stateMachine.highlightIndex, stateMachine.highlightType, stateMachine.highlightMbsNumber);
@@ -1401,10 +1259,8 @@ void GlfwRenderer::MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, I
 	//put into separate function, for Render(...)
 	int width, height;
 
-	//if (verboseRenderer) { std::cout << "  MouseSelectOpenGL" << std::flush; }
 	glfwGetFramebufferSize(window, &width, &height);
 
-	//rendererOut << "current window: width=" << width << ", height=" << height << "\n";
 	state->currentWindowSize[0] = width;
 	state->currentWindowSize[1] = height;
 
@@ -1414,27 +1270,21 @@ void GlfwRenderer::MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, I
 
 	//++++++++++++++++++++++++++++++++++++++++
 
-	//if (verboseRenderer) { std::cout << "  glSelectBuffer" << std::flush; }
 	const Index selectBufferSize = 1000; //size for number of objects picked at same time
 	GLuint selectBuffer[selectBufferSize];
 	glSelectBuffer(selectBufferSize, selectBuffer);
 
-	//if (verboseRenderer) { std::cout << "  glRenderMode" << std::flush; }
 	glRenderMode(GL_SELECT);
 
 	GLint viewport[4];
 	glGetIntegerv(GL_VIEWPORT, viewport);
-	//rendererOut << "viewport=" << viewport[0] << ", " << viewport[1] << ", " << viewport[2] << ", " << viewport[3] << "\n";
-	//rendererOut << "mouse=" << mouseX << ", " << mouseY << "\n";
 
 	float backgroundColor = 0.f;
 	glClearColor(backgroundColor, backgroundColor, backgroundColor, 1.0f);
 	glStencilMask(~0); //make sure that all stencil bits are cleared
-	//glDisable(GL_SCISSOR_TEST);
 	glClearStencil(0);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
-	//if (verboseRenderer) { std::cout << "  glMatrixMode" << std::flush; }
 	//++++++++++++++++++++++++++++++++++++++++
 	//from Render(...) 
 	glMatrixMode(GL_PROJECTION);
@@ -1453,37 +1303,27 @@ void GlfwRenderer::MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, I
 
 	SetModelRotationTranslation(viewID);
 
-	//glTranslated(-state->centerPoint[0], -state->centerPoint[1], 0.f);
-	//glMultMatrixf(state->modelRotation.GetDataPointer());
 	//++++++++++++++++++++++++++++++++++++++++
 
 	//add one name in hierarchie and then draw scene with names
-	//if (verboseRenderer) { std::cout << "  glInitNames" << std::flush; }
 	glInitNames();
-	//if (verboseRenderer) { std::cout << "  glPushName" << std::flush; }
 	glPushName(1);
 
 	const bool selectionMode = true;
-	//if (verboseRenderer) { std::cout << "  RenderGraphicsData" << std::flush; }
 	RenderGraphicsData(viewID, selectionMode); //render scene with names
-	//glCallList (filledlist);
 
 	glPopName();
 	//++++++++++++++++++++++++++++++++++++++++
-	//if (verboseRenderer) { std::cout << "  glPopMatrix" << std::flush; }
 	glMatrixMode(GL_PROJECTION);
 	glPopMatrix();
 
 	glMatrixMode(GL_MODELVIEW);
 	glPopMatrix();
 
-	//if (verboseRenderer) { std::cout << "  glRenderMode" << std::flush; }
 	Index numberOfItemsFound = glRenderMode(GL_RENDER);
 
 	//++++++++++++++++++++++++++++++++++++++++
 	//evaluate items:
-	//rendererOut << "number of found items = " << numberOfItemsFound << "\n";
-	//if (verboseRenderer) { std::cout << "  evaluate" << std::flush; }
 
 	Index  itemIDnearest = 0;
 	GLuint minimalDepth = 0; //clip other items that are closer
@@ -1512,8 +1352,6 @@ void GlfwRenderer::MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, I
 
 	itemID = itemIDnearest;
 	zDepth = (float)minimalDepth/(float)(4294967295); //2^32-1
-	//ItemID2IndexType(itemIDnearest, itemIndex, itemType, mbsNumber); //itemType==_None, if no item found
-	//rendererOut << "selected item: " << itemIndex << ", type=" << itemType << "\n";
 }
 
 //! start renderer
@@ -1531,9 +1369,6 @@ bool GlfwRenderer::StartRenderer(Index verbose)
     lastTryCloseWindow = rendererStartTime - 1000; //
     iconBarStandardUpdateInterval = -1.f; //taken when the icon bar is drawn first (#3026)
 	for (IconBarState& bar : iconBarStates) { bar.startShownUntil = -1.; } //shown again when the window opens (#3396)
-
-	//glfwCreateThread(); //does not work properly ...
-	//auto th = new std::thread(GlfwRenderer::StartThread);
 
 	globalPyRuntimeErrorFlag = false; //if previous renderer crashed, this allows to relase this error even if the old renderer is still running
 
@@ -1568,7 +1403,6 @@ bool GlfwRenderer::StartRenderer(Index verbose)
 		if (rendererThread.joinable()) //thread is still running from previous call ...
 		{
 			rendererThread.join();
-			//rendererThread.~thread(); //this would make the thread unusable?
 		}
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1600,12 +1434,11 @@ bool GlfwRenderer::StartRenderer(Index verbose)
 			{
 				if (verboseRenderer) { pout << "OpenGL renderer started!\n"; }
 				UpdateGraphicsDataNow(); //in case of previous run, otherwise old state will be shown
-				//not needed as called via backlink to GLFWrenderer: basicVisualizationSystemContainer->SetVisualizationIsRunning(true); //render engine runs, graphicsupdate shall be done
+				//SetVisualizationIsRunning is set by the renderer thread through its backlink
 				return true;
 			}
 			else
 			{
-				//not needed as called via backlink to GLFWrenderer: basicVisualizationSystemContainer->SetVisualizationIsRunning(false); //render engine did not start
 				if (rendererError == 1)
 				{
 					//here we are still in the main Python thread, so we can call SysError
@@ -1678,8 +1511,7 @@ void GlfwRenderer::StopRenderer()
 
 			if (rendererActive) { SysError("OpenGL Renderer could not be stopped safely\n"); }
 
-			//glfwDestroyWindow(window); //HAS TO BE CALLED FROM GLFWClient THREAD
-			//not necessary: glfwTerminate(); //test if this helps; should not be needed
+			//the windows are destroyed in the renderer thread (FinishRunLoop), as GLFW requires
 
 			renderViews.SetWindow(0, nullptr); //this is used to identify if window has already been generated
 
@@ -1690,7 +1522,6 @@ void GlfwRenderer::StopRenderer()
 
 				rendererThread.join();
 				if (verboseRenderer) { outputBuffer.WriteVisualization("  ... joined\n"); }
-				//not necessary: rendererThread.~thread(); //check if this is necessary/right ==> will not be called after .joint() ...
 			}
 		}
 		else
@@ -1705,7 +1536,6 @@ void GlfwRenderer::StopRenderer()
 			if (rendererThread.joinable()) //thread is still running from previous call ...
 			{
 				if (verboseRenderer) { outputBuffer.WriteVisualization("renderer.Stop(): window already closed; now second thread join main thread ...\n"); }
-				//pout << "join thread ...\n";
 				rendererThread.join();
 				if (verboseRenderer) { outputBuffer.WriteVisualization("  ... joined\n"); }
 			}
@@ -1784,9 +1614,6 @@ bool GlfwRenderer::CreateViewWindow(Index viewID)
 		glfwWindowHint(GLFW_FLOATING, GLFW_TRUE); //GLFW_FLOATING (default: GLFW_FALSE)  specifies whether the windowed mode window will be floating above other regular windows, also called topmost or always - on - top.This is intended primarily for debugging purposes and cannot be used to implement proper full screen windows.Possible values are GLFW_TRUE and GLFW_FALSE.
 		if (verboseRenderer) { PrintDelayed("enable GLFW_FLOATING"); }
 	}
-	//glfwWindowHint(GLFW_FOCUSED, GLFW_TRUE); //(default: GLFW_TRUE) specifies whether the windowed mode window will be given input focus when created. Possible values are GLFW_TRUE and GLFW_FALSE.
-	//GLFW_FOCUS_ON_SHOW (default: GLFW_TRUE) specifies whether the window will be given input focus when glfwShowWindow is called. Possible values are GLFW_TRUE and GLFW_FALSE
-	//GLFW_SCALE_TO_MONITOR (default: GLFW_FALSE) specified whether the window content area should be resized based on the monitor content scale of any monitor it is placed on. This includes the initial placement when the window is created. Possible values are GLFW_TRUE and GLFW_FALSE.
 
 	const int minWidth = 2; //avoid zero size
 	const int minHeight = 2; //avoid zero size
@@ -1851,7 +1678,6 @@ bool GlfwRenderer::CreateViewWindow(Index viewID)
 	if (!visSettings->general.limitWindowToScreenSize)
 	{
 		glfwSetWindowSize(window, sizex, sizey); //this call ensures that window size is really the requested size; tested on windows
-		//outputBuffer.WriteVisualization("window size=" + EXUstd::ToString(sizex) + ", " + EXUstd::ToString(sizey));
 	}
 
 	if (verboseRenderer) { PrintDelayed("glfwSetWindowSizeLimits(...) successful"); }
@@ -2032,7 +1858,6 @@ void GlfwRenderer::InitCreateWindow()
 
 		//+++++++++++++++++++++++++++++++++
 		//do this just before RunLoop, all initialization finished ...
-		//DELETE: firstRun = 0; //zoom all on startup of window
 		ScopePlot::ResetMessage(); //the message of a scope comes once per start (#3237)
 		rendererActive = true; //this is still threadsafe, because main thread waits for this signal!
 		//+++++++++++++++++++++++++++++++++
@@ -2074,13 +1899,11 @@ void GlfwRenderer::RunLoop()
 	catch (const std::exception& e) // reference to the base of a polymorphic object
 	{
 		outputBuffer.WriteVisualization(STDstring("Exception in Renderer loop:\n") + e.what() + "\nclosing renderer.\n");
-		//std::cout << "** Exception in Renderer loop:\n" << e.what() << "\nclosing renderer.\n";
 	}
 	catch (...)
 	{
 
 		outputBuffer.WriteVisualization("Unknown Exception in Renderer loop\nclosing renderer.\n");
-		//std::cout << "** Unknown Exception in Renderer loop\nclosing renderer.\n";
 	}
 	EXUstd::ReleaseSemaphore(renderFunctionRunning); //in case that it crashed after lock
 	EXUstd::ReleaseSemaphore(showMessageSemaphore); //in case that it crashed after lock
@@ -2301,7 +2124,6 @@ void GlfwRenderer::SetProjection(Index viewID, int width, int height, float rati
 		{
 			if (nearFar[2] == 1.f) { zNear = nearFar[0]; zFar = nearFar[1]; }
 			//https: //www.khronos.org/opengl/wiki/Viewing_and_Transformations#How_do_I_implement_a_zoom_operation.3F
-			//void glOrtho(GLdouble left,GLdouble right,GLdouble bottom,GLdouble top,GLdouble nearVal,GLdouble farVal);
 			glOrtho(- ratio * zoom, ratio * zoom, -zoom, zoom, zNear, zFar);
 		}
 		else
@@ -2335,9 +2157,6 @@ void GlfwRenderer::SetProjection(Index viewID, int width, int height, float rati
 		{
 			//additional projection has been provided and is added after glOrtho
 			glOrtho(-ratio * zoom, ratio*zoom, -zoom, zoom, -zFactor * 2.*maxSize, zFactor * 2.*maxSize); //https: //www.khronos.org/opengl/wiki/Viewing_and_Transformations#How_do_I_implement_a_zoom_operation.3F
-			//glOrtho(-ratio , ratio, -1, 1, 0.1, 30); //https: //www.khronos.org/opengl/wiki/Viewing_and_Transformations#How_do_I_implement_a_zoom_operation.3F
-			//glLoadMatrixf(state->projectionMatrix.GetDataPointer());
-			//glTranslatef(0.f, 0.f, -maxSize);
 			glMultMatrixf(state->projectionMatrix.GetDataPointer());
 		}
 
@@ -2362,22 +2181,11 @@ void GlfwRenderer::SetModelRotationTranslation(Index viewID)
 	A = state->modelRotation; //copy; only modify in case of trackMarker
 	//map rotation matrix to part of 16 components in A
 	A.SetSubmatrix(rotationMV, 0, 0);
-	//for (Index i = 0; i < 3; i++)
-	//{
-	//	for (Index j = 0; j < 3; j++)
-	//	{
-	//		A(i, j) = rotationMV(i, j);
-	//	}
-	//}
 
 	//we update the current transformation, but we do not update state->modelRotation / centerPoint 
 	// (only done with view transformations using mouse/keys)
 	glTranslatef(-translationMV[0], -translationMV[1], -translationMV[2]);
 	glMultMatrixf(A.GetDataPointer());
-
-	////inverse:
-	//glTranslatef(translationMV[0], translationMV[1], translationMV[2]);
-	//glMultMatrixf(A.GetTransposed().GetDataPointer());
 }
 
 void GlfwRenderer::Render(GLFWwindow* window) //GLFWwindow* needed in argument, because of glfwSetWindowRefreshCallback
@@ -2403,13 +2211,9 @@ void GlfwRenderer::Render(GLFWwindow* window) //GLFWwindow* needed in argument, 
 	float ratio = width / (float)height;
 	float zoom = state->zoom;
 
-	//float fontSizeScaled = visSettings->general.textSize * GetFontScaling(); //use this size for fonts throughout
-
 	if (GetSettingsView(viewID, *visSettings).camera.useRaytracer)
 	{
 		glfwSetWindowRefreshCallback(window, NULL); //resolve problems with timeouts
-		//RenderStateMachine stateMachine; //if called from outside GlfwClient
-		//stateMachine.Reset();
 		raytracer.SoftwareRenderer(viewID, basicVisualizationSystemContainer, stateMachine);
 
 		glfwSetWindowRefreshCallback(window, Render); //put it back
@@ -2453,8 +2257,6 @@ void GlfwRenderer::Render(GLFWwindow* window) //GLFWwindow* needed in argument, 
 			for (const GLText& text : graphicsDataStatic.glTexts)
 			{
 				float textFontSizeScaled = text.fontSize ? text.fontSize * state->displayScaling : GetSettingsView(viewID, *visSettings).window.globalFontSize * state->displayScaling;
-				//float textFontSize = text.fontSize ? text.fontSize : visSettings->general.textSize;
-				//std::cout << "text:" << text.text << ":"  << text.point << "\n";
 				DrawString(viewID, text.text, textFontSizeScaled, text.point,
 					Float3({ text.offsetX, text.offsetY, offsetZrelative }),
 					text.color,
@@ -2884,13 +2686,11 @@ void GlfwRenderer::RenderGraphicsDataText(Index viewID, GraphicsData* data, Inde
 	if (visSettings->openGL.advanced.lineSmooth) { glDisable(GL_LINE_SMOOTH); }
 
     float textheight = GetSettingsView(viewID, *visSettings).window.globalFontSize;
-    //float scaleFactor = 2.f * state->zoom / EXUstd::Maximum(1.f, (float)state->currentWindowSize[1]); //factor, which gives approximately 1pt textsize
 
 	Matrix4DF modelviewRotation = state->modelRotation;
 	Matrix4DF modelviewRotationTp = modelviewRotation.GetTransposed();
 
 	float textFontSize;
-    //SetGLdepthMask(GL_FALSE);
     float offsetZ = 0.f; //positive values make it more visible than other objects!
 	if (visSettings->general.textAlwaysInFront && GetSettingsView(viewID, *visSettings).camera.perspective == 0) //large offset does not work for perspective
 	{
@@ -2928,8 +2728,6 @@ void GlfwRenderer::RenderGraphicsDataText(Index viewID, GraphicsData* data, Inde
 	glPopMatrix(); //restore matrix
 
 }
-
-//Index cnt0 = 0;
 
 //draw sensor traces
 //NOTE: this function could be moved to VisualizationSystem to create this data only once (but what happens for animations?)?
@@ -2985,11 +2783,9 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 		if (useClipping && fabs(GetSettingsView(viewID, *visSettings).camera.clippingPlaneNormal.GetL2Norm() - 1.f) > 1e-5)
 		{   //add some warning to show user that this normal vector does not work
 			ShowMessage("Warning: clipping plane normal length != 1; normalizing clippingPlaneNormal", 5);
-			//useClipping = false;
 			GetSettingsView(viewID, *visSettings).camera.clippingPlaneNormal.NormalizeSafe();
 		}
 		//use this to draw coplanar lines in front polygons
-		//this seems to be affected by zoom size: glPolygonOffset(visSettings->openGL.polygonOffset * state->maxSceneSize, visSettings->openGL.polygonOffset * state->maxSceneSize); //
 		float factOffset = 1.f*state->maxSceneSize;
 		if (state->zoom != 0.f) { factOffset *=  1.f / state->zoom; }
 
@@ -2997,8 +2793,6 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 		glPolygonOffset(visSettings->openGL.advanced.polygonOffset*factOffset, visSettings->openGL.advanced.polygonOffset*factOffset); //
 		glEnable(GL_POLYGON_OFFSET_FILL);
 		glDisable(GL_POLYGON_OFFSET_LINE);
-		//glDisable(GL_POLYGON_OFFSET_FILL);
-		//glEnable(GL_POLYGON_OFFSET_LINE);
 
 		Index lastItemID = itemIDinvalidValue;
 		if (selectionMode)
@@ -3012,9 +2806,6 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 		Float4 highlightColor2 = visSettings->interactive.advanced.highlightColor; //for text and lines
 		Float4 otherColor2 = visSettings->interactive.advanced.highlightOtherColor; //for text and lines
 
-		//Index highlightIndex;
-		//ItemType highlightType;
-		//Index highlightMbsNumber;
 		Index highlightIndex = visSettings->interactive.highlightItemIndex;
 		ItemType highlightType = visSettings->interactive.highlightItemType;
 		Index highlightMbsNumber = visSettings->interactive.highlightMbsNumber;
@@ -3159,7 +2950,6 @@ void GlfwRenderer::RenderGraphicsData(Index viewID, bool selectionMode)
 				float nSeg = (float)item.numberOfSegments;
 				if (nSeg == 0.f) { nSeg = (float)visSettings->general.circleTiling; }
 
-				//for (float i = 0; i <= nSeg; i += 2.f*EXUstd::pi_f / nSeg)
 				for (float i = 0; i <= 2.f*EXUstd::pi_f + 1e-5; i += 2.f*EXUstd::pi_f / nSeg)
 				{
 					glVertex3f(p[0] + r * sin(i), p[1] + r * cos(i), p[2]);
@@ -3370,7 +3160,6 @@ void GlfwRenderer::DrawSphere(const GLSphere& item, bool highlight, Index highli
 		glTranslatef(item.point[0], item.point[1], item.point[2]);
 		glScalef(item.radius, item.radius, item.radius);
 
-		//glListBase(spheresListBase + EXUstd::Minimum(item.resolution, maxSpheresLists-1); //assign base of string list, 32 MUST be smallest value
 		glCallList(spheresListBase + EXUstd::Minimum(resolution, maxSpheresLists - 1));
 		glPopMatrix();
 	}
@@ -3386,7 +3175,6 @@ void GlfwRenderer::DrawSphere(const GLSphere& item, bool highlight, Index highli
 void RenderTriangleShadowVolume(const GLTriangle& trig, const Float3& lightPos, float maxDist, float shadow)
 {
 	const bool computeNormals = false;
-	//glColor4f(0.f, 0.f, 0.f, shadow);//shadow
 
 	//check if triangle normal is looking in direction of light (otherwise no shadow is produced
 	if (EXUmath::ComputeTriangleNormal(trig.points[0], trig.points[1], trig.points[2]) * (lightPos - trig.points[0]) > 0)
@@ -3403,8 +3191,6 @@ void RenderTriangleShadowVolume(const GLTriangle& trig, const Float3& lightPos, 
 		for (Index i = 2; i >= 0; i--)
 		{
 			Float3 vecDist = trig.points[i] - lightPos;
-			//Float3 vecDist = - lightPos;
-			//float dist = vecDist.SumAbs()*0.577f; //cheaper than norm, but needs safety factor sqrt(3)
 			float dist = vecDist.GetL2Norm(); //SumAbs()*0.577 would be cheaper and also on safe side
 			if (dist != 0)
 			{
@@ -3638,7 +3424,6 @@ void GlfwRenderer::DrawTrianglesWithShadow(Index viewID, GraphicsData* data)
 			state->GetRotationTranslationFWithMarker(rotationMV, translationMV,
 				basicVisualizationSystemContainer, settingsView, false);
 			lightPos = lightPos * rotationMV + (1.f-(float)useLightDir) * (translationMV * rotationMV); //light is rotated/translated back to camera view
-			//lightPos = rotationMV * lightPos - useLightDir * (rotationMV*translationMV); //light is rotated/translated back to camera view
 		}
 
 		//create shadow volumes:
@@ -3700,14 +3485,6 @@ void GlfwRenderer::DrawTrianglesWithShadow(Index viewID, GraphicsData* data)
 		DrawShadowPlane(shadow);
 
 		glDisable(GL_STENCIL_TEST);
-		// Enable blending, therefore shadows from multiple lights accumulate (darken)
-		//glEnable(GL_BLEND); //blend in order to overlay effects of multiple shadows
-		//glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-		//DrawShadowPlane(shadow);
-
-		//glDisable(GL_STENCIL_TEST);
-		//glDisable(GL_BLEND); //needed for texts
 	}
 
 	if (hasShadow)

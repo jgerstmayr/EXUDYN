@@ -632,7 +632,7 @@ private: //to be called internally only!
 	//! function to evaluate selection of items
 	static void MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth);
 
-	//! function to evaluate selection of items, return true, if item selected
+	//! select the item at the pixel (mouseX, mouseY) of the window (pixel coordinates from the top left, as state->mouseCoordinates); return true, if an item was selected
 	static bool MouseSelect(Index viewID, Index mouseX, Index mouseY, Index& itemID);
 
 	//! GlfwInit and glfw->CreateWindow() calls; returns false, if functions fail
