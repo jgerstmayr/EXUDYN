@@ -1089,6 +1089,28 @@ The reference stays the undeformed mesh, with $\mathbf{u}_0$ as a basis vector. 
   exact derivative.
 - Both can be offered: the exact derivative as the default, the secant as R6 with one speed.
 
+Built 2026-12-11 (#4053): `fem.ComputeParametricStiffeningMatrices(speeds, material=None, rotationAxis=2, support=None,
+basisFunction=None, numberOfModes=None, ...)`, stored in `fem.parametricStiffening` = {'rotationAxis', 'speeds',
+'matrices' ($3\times m\times m$: $\bar{\mathbf{K}}_0, \bar{\mathbf{K}}_1, \bar{\mathbf{K}}_2$), 'support', 'basisColumns',
+'staticStates', 'fitError', 'addedModes'}, cleared by a new basis and saved with the file (P12);
+`ComputeCampbellDiagram(reduced=True, parametricStiffening=True)`.
+- The static states by Newton's method in Python on the temporary system (its residual and tangent), the centrifugal
+  load $\Omega^2\mathbf{M}\mathbf{P}(\mathbf{X}+\mathbf{u})$ at the deformed position (the field of R2, checked against
+  the static solve with `FrameMotion` to 2e-15), continued in $\Omega^2$; the support as R3: the interface clamped or
+  inertia relief by the six rows $\mathbf{R}^\mathrm{T}\mathbf{M}\mathbf{u} = 0$ with multipliers.
+- $\bar{\mathbf{K}}_0$ is fixed to the reduced linear stiffness, so that one speed is the secant exactly; the fit of
+  $(\bar{\mathbf{K}}_T(\Omega_s)-\bar{\mathbf{K}}_0)/\Omega_s^2 = \bar{\mathbf{K}}_1 + \Omega_s^2\bar{\mathbf{K}}_2$ by
+  least squares.
+- The basis: `basisFunction(fem)` is called with the linear stiffness and the tangent of each speed; the global basis
+  the leading SVD of all modes weighted by mass and $1/\omega$ (equal weights lost the low modes when the bases have
+  many columns), the rigid motions kept exactly; then the static states outside the span, and for a basis with the
+  rigid motions also their rotations $\mathbf{e}_k\times\mathbf{u}_0$: without them the rigid motions of the deformed
+  mesh are not in the span and the free rotor gets spurious frequencies of 0.05 and 1.3 Hz. A fixed basis of the
+  linear stiffness is not enough for a large prestress: on the soft blade of the test 16 HCB modes give 18 percent,
+  the global basis 6e-4.
+- The object is not built: the speed polynomial as a parameter of `ObjectFFRFreducedOrder` is open (report of the
+  step); the test adds the fit by a `forceUserFunction`.
+
 **Beyond R6:** with the nonlinear force of tier 4 and the centrifugal shapes in the basis, the stiffening (and its
 nonlinearity in $\Omega$) appears without interpolation.
 

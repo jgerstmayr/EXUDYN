@@ -2181,7 +2181,7 @@ class _CMSMixin:
     def ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies=10, frequencySteps=25,
                                rotationAxis=2, plotDiagram=False, verbose=False,
                                useCorotationalFrame=False, useSparseSolver=False, trackModes=False,
-                               reduced=False, geometricStiffening=False):
+                               reduced=False, geometricStiffening=False, parametricStiffening=False):
         """the Campbell diagram of the free mesh rotating about a global axis: its eigenfrequencies over the speed
         Omega, from the linear equations of the frame turning with it, M q'' + 2 Omega X M q' + (K - Omega^2 M_perp) q = 0,
         with X M of GetGyroscopicMatrix and the spin softening M_perp, the mass matrix of the displacements normal to the
@@ -2189,9 +2189,10 @@ class _CMSMixin:
         left out; with reduced=True the same equations projected on modeBasis, q = Psi zeta, the free reduced body of
         CreateFFRFReducedOrderObject with its frame turning with the speed; with geometricStiffening=True the reduced
         body gets the stress stiffening of the centrifugal prestress, Omega^2 Kbar of the products omega_i omega_j of
-        ComputeGeometricStiffeningMatrices about the axis, as the object with geometricStiffnessMatrices; the mesh
-        itself has no stress stiffening here: its prestressed tangent at a speed comes from
-        ComputeMassAndStiffnessMatrices(prestressState=...)
+        ComputeGeometricStiffeningMatrices about the axis, as the object with geometricStiffnessMatrices; with
+        parametricStiffening=True the stiffness Kbar_0 + Omega^2 Kbar_1 + Omega^4 Kbar_2 of the large prestress of
+        ComputeParametricStiffeningMatrices; the mesh itself has no stress stiffening here: its prestressed tangent at
+        a speed comes from ComputeMassAndStiffnessMatrices(prestressState=...)
 
         Args:
             terminalFrequency: the largest speed in Hz
@@ -2214,6 +2215,9 @@ class _CMSMixin:
             geometricStiffening: if True, with reduced=True, the geometric stiffening matrices of the load case
                 'omegaSquared' of fem.geometricStiffening, computed for modeBasis; the basis should contain the
                 centrifugal deformation about the axis (ComputeInertiaReliefModes)
+            parametricStiffening: if True, with reduced=True, the reduced stiffness fitted over the speed,
+                fem.parametricStiffening of ComputeParametricStiffeningMatrices about the same axis, computed for
+                modeBasis; not together with geometricStiffening
 
         Returns:
             [listFrequencies, campbellFrequencies]: the speeds in Hz, and per speed the list of the eigenfrequencies in
@@ -2228,6 +2232,9 @@ class _CMSMixin:
         if geometricStiffening and not reduced:
             raise ValueError('FEMmodel.ComputeCampbellDiagram: geometricStiffening=True needs reduced=True; the prestressed '
                              'mesh at a speed comes from ComputeMassAndStiffnessMatrices(prestressState=...)')
+        if parametricStiffening and (not reduced or geometricStiffening):
+            raise ValueError('FEMmodel.ComputeCampbellDiagram: parametricStiffening=True needs reduced=True and replaces '
+                             'geometricStiffening')
         if reduced and 'matrix' not in self.modeBasis:
             raise ValueError('FEMmodel.ComputeCampbellDiagram: reduced=True needs a modeBasis; compute the modes first')
         if self.NumberOfCoordinates() > 1000 and not useSparseSolver and not reduced:
@@ -2252,10 +2259,17 @@ class _CMSMixin:
                 m = Psi.shape[1]
                 Kbar = _GeometricStiffnessMatrices(self.geometricStiffening, m, 'FEMmodel.ComputeCampbellDiagram')
                 K2 = K2 + Kbar[rotationAxis*m:(rotationAxis + 1)*m] #the block of omega_axis^2
+            K4 = None
+            if parametricStiffening:
+                fitted = self.parametricStiffening
+                if not fitted or int(fitted['basisColumns']) != Psi.shape[1] or int(fitted['rotationAxis']) != rotationAxis:
+                    raise ValueError('FEMmodel.ComputeCampbellDiagram: parametricStiffening=True needs the matrices of '
+                                     'ComputeParametricStiffeningMatrices for modeBasis and the rotationAxis ' + str(rotationAxis))
+                (Kr, K2, K4) = (fitted['matrices'][0], K2 + fitted['matrices'][1], fitted['matrices'][2])
             #the zeros of the rigid motions in the basis at the scale of the mesh, whose round-off Kr carries
             nodal = np.sqrt(np.max(np.abs(K.diagonal()))/np.max(np.abs(M.diagonal())))
             ReducedModes = _MatrixModes(Mr, Kr, Gr, nModes, speedSquaredStiffnessMatrix=K2, useSparseSolver=False,
-                                        nodalFrequency=nodal)
+                                        nodalFrequency=nodal, speedFourthStiffnessMatrix=K4)
             def RotatingModes(speed): #the modes of the mesh, for the harmonics and the tracking
                 (values, vectors) = ReducedModes(speed)
                 return (values, Psi @ vectors)
