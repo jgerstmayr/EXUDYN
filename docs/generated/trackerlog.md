@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.284.dev1
+- Exudyn version = 1.14.287.dev1
 - last change = 2026-12-11
 - Number of issues = 4069
-- Number of resolved issues = 4037 (284 in current version)
+- Number of resolved issues = 4040 (287 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12619,20 +12619,11 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` Issue numbers in the docstrings of the Python library, and a check in checkAll.py (#4066)
   - description: Found in the cleanup review of RG6: about 450 issue numbers in docstrings against CLAUDE.md rule 7 (103 in symbolics/systemModel.py, 34 in graphics.py, 29 in misc/GUI.py) and one in a description of structureDefsSimulationSettings.py; removed where a reader meets them, and checkAll.py reports new ones.
   - date raised: 2026-12-11
-- `FIX` `LOW EFF` `raised by: Claude-JG` GlfwRenderer::MouseSelect ignores its arguments mouseX and mouseY (#4065)
-  - description: Found in the cleanup review of RG6: it uses stateMachine.selectionMouseCoordinates instead; the arguments used or removed.
-  - date raised: 2026-12-11
-- `CHANGE` `LOW EFF` `raised by: Claude-JG` Commented-out code in GlfwClient.cpp, GlfwClientExtended.cpp and rendererPythonInterface.cpp (#4064)
-  - description: Found in the cleanup review of RG6: about 100 lines in GlfwClient.cpp (mostly verboseRenderer prints), 30 in GlfwClientExtended.cpp and 20 in rendererPythonInterface.cpp; removed or made a working option.
-  - date raised: 2026-12-11
 - `CHECK` `LOW EFF` `raised by: Claude-JG` Explicit solvers with computeMassMatrixInversePerBody on bodies that share nodes, e.g. solid elements of a mixed mesh (#4062)
   - description: Found in the evaluation of RG15.11: single ObjectSolidElement of a mixed mesh share nodes across bodies; the lumped-mass inverse per body is then wrong. To check whether it is refused with a message, and refuse it if not.
   - date raised: 2026-12-11
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.
-  - date raised: 2026-12-11
-- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` The solid mesh functions of exudyn.cUtilities in a module exudyn.cFEM of their own (#4060)
-  - description: SolidMeshNodalOutputs, SolidMeshJacobians, SolidMeshEvaluator, SolidShapeFunctions, SolidFaceShapeFunctions, SolidLocalPosition and SolidFaceClosestPoint are FEM functions and do not belong into the general cUtilities (decision of the maintainer 2026-12-11); all are new in 1.15, so they move without deprecation, the callers and the reference updated.
   - date raised: 2026-12-11
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectFFRFreducedOrder with the speed polynomial of ComputeParametricStiffeningMatrices (#4054)
   - description: Found in RG16.16.10: the fit K0 + Omega^2 K1 + Omega^4 K2 is used by ComputeCampbellDiagram and, in femParametricStiffeningTest.py, by a forceUserFunction of the object only. Open: the storage (a new parameter of K1 and K2 with the body axis, or more rows of geometricStiffnessMatrices, or a user function), the speed of a general angular velocity (omega\_axis^2 consistent with the R3 block, or the six R3 blocks for the tilt rates plus the axis part), and the static offset: K(Omega) q gives the steady stretch 4.4 percent low at 8.84 rad/s (0.02437 against 0.02548 m); an affine force f0(Omega) + K(Omega)(q - q0(Omega)) would reproduce it.

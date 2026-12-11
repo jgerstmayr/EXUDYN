@@ -2,11 +2,15 @@
   "number": 4065,
   "title": "GlfwRenderer::MouseSelect ignores its arguments mouseX and mouseY",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "FIX",
   "effort": "LOW",
   "description": "Found in the cleanup review of RG6: it uses stateMachine.selectionMouseCoordinates instead; the arguments used or removed.",
   "dateRaised": "2026-12-11",
   "deadline": "2027-06-09",
-  "file": "src/Graphics/GlfwClient.cpp"
+  "dateResolved": "2026-12-11 20:45",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/GlfwClient.cpp",
+  "releaseNotes": "GlfwRenderer::MouseSelect selects at the pixel given by its arguments instead of a copy of the mouse coordinates in the state machine; the selection by mouse is unchanged.",
+  "resolvedInVersion": "1.14.287"
 }

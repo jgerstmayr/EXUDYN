@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 281 | 1.14.284 |
+| 1.14 | Parker | 284 | 1.14.287 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.287** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GlfwRenderer::MouseSelect ignores its arguments mouseX and mouseY (#4065)
+  - description: Found in the cleanup review of RG6: it uses stateMachine.selectionMouseCoordinates instead; the arguments used or removed.
+  - **notes:** GlfwRenderer::MouseSelect selects at the pixel given by its arguments instead of a copy of the mouse coordinates in the state machine; the selection by mouse is unchanged.
+  - date resolved: **2026-12-11 20:45**, date raised: 2026-12-11
+- **1.14.286** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Commented-out code in GlfwClient.cpp, GlfwClientExtended.cpp and rendererPythonInterface.cpp (#4064)
+  - description: Found in the cleanup review of RG6: about 100 lines in GlfwClient.cpp (mostly verboseRenderer prints), 30 in GlfwClientExtended.cpp and 20 in rendererPythonInterface.cpp; removed or made a working option.
+  - **notes:** The commented-out code of the renderer sources (GlfwClient.cpp, GlfwClientExtended.cpp, rendererPythonInterface.cpp) removed; no change of behaviour.
+  - date resolved: **2026-12-11 20:45**, date raised: 2026-12-11
+- **1.14.285** `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The solid mesh functions of exudyn.cUtilities in a module exudyn.cFEM of their own (#4060)
+  - description: SolidMeshNodalOutputs, SolidMeshJacobians, SolidMeshEvaluator, SolidShapeFunctions, SolidFaceShapeFunctions, SolidLocalPosition and SolidFaceClosestPoint are FEM functions and do not belong into the general cUtilities (decision of the maintainer 2026-12-11); all are new in 1.15, so they move without deprecation, the callers and the reference updated.
+  - **notes:** The shape functions and element formulas of the solid elements on meshes moved from exudyn.cUtilities into the new submodule exudyn.cFEM, without the prefix Solid: MeshNodalOutputs, MeshJacobians, ShapeFunctions, FaceShapeFunctions, LocalPosition, FaceClosestPoint and the class MeshEvaluator.
+  - date resolved: **2026-12-11 20:45**, date raised: 2026-12-11
 - **1.14.284** `CHANGE` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` \_TemporarySolidSystem without meanDilatation; an element in several element sets counted once per set (#4056)
   - description: Found in RG16.15.3: the temporary system of ComputeMassAndStiffnessMatrices has no meanDilatation option, which MeshEvaluator has; an element in several element sets gets one material in MeshEvaluator (the last set) but is added once per set in the temporary system.
   - **notes:** ComputeMassAndStiffnessMatrices gives an element in several element sets the material of the last set and counts it once, as CreateSolidFEM and MeshEvaluator, and takes meanDilatation for the tangent of prestressState.

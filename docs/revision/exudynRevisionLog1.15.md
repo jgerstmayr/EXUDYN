@@ -6380,6 +6380,85 @@ Done by a sub-agent in a worktree:
   0.7); pytest; checkAll (the known solver.py order).
 - Raised: #4064, #4065, #4066 (RG1.9.14-16).
 
+<a id="rg15-7-29"></a>
+### RG15.7.29 — The solid mesh functions in exudyn.cFEM (2026-12-11, #4060)
+
+Done by a sub-agent in a worktree: the seven solid mesh functions of `exudyn.cUtilities` (new in 1.15) moved into a
+new compiled submodule `exudyn.cFEM`, without deprecation aliases, with the `Solid` prefix dropped, as the module
+says it: `MeshNodalOutputs`, `MeshJacobians`, `ShapeFunctions`, `FaceShapeFunctions`, `LocalPosition`,
+`FaceClosestPoint` and the class `MeshEvaluator` (before `SolidMeshNodalOutputs`, `SolidMeshJacobians`,
+`SolidShapeFunctions`, `SolidFaceShapeFunctions`, `SolidLocalPosition`, `SolidFaceClosestPoint`,
+`SolidMeshEvaluator`).
+
+- `definitions/pybindCFEM.py` declares the module as `pybindCUtilities.py` does its own: `pb` the page, `module` the
+  functions, bound into the compiled submodule `exudyn._cFEM`, `python/exudyn/cFEM.py` takes them,
+  `python/exudyn/cFEM.pyi` generated. `cSubmodules` of `pybindTypes.py` lists it; the new `cSubmodulePages` makes it a
+  page of its own, `docs/generated/cInterface/cFEM.md` (label `sec-exudyn-cfem`), after the page of the module
+  functions, where cMath and cUtilities stay sections (pybindEmitter.py inserts the page after `Exudyn`). Sections as in
+  cUtilities: the introduction, the functions, the class `MeshEvaluator` (`sec-cfem-meshevaluator`).
+- cUtilities keeps `Distance` after its classes; its heading "Functions of shapes and meshes" became "Functions of the
+  convex shapes" (`sec-cutilities-convexshapefunctions`; the old label was cited only by the generated page).
+- The C++ stays where it is, for the merge with the parallel ObjectSolidFEM work: `PySolidMeshOutputs.h`,
+  `PySolidShapeFunctions.h`, `PySolidMeshEvaluator.h` keep the namespace `PyCUtilities` (which holds the array helpers
+  `ToArray`, `MeshArrays`, `ParallelTasks` they share) and their C++ names; only the header comments, the error
+  prefixes (`MeshJacobians: ...`, `MeshEvaluator.InternalForces: ...`), the `__repr__` (`MeshEvaluator(Hex8, ...)`) and
+  the refused constructor (`exudyn.cFEM.MeshEvaluator() needs ...`) name the Python names.
+- The stubs of the submodules import `Any` and `OutputVariableType` where they use them (createStubFiles.py); the old
+  cUtilities.pyi used both without an import.
+- Callers: `exudyn.FEM` (CMS.py, legacy.py, mesh.py, nonlinear.py - there `from exudyn import cFEM` and
+  `cFEM.MeshEvaluator`, as the Python class has the same name), four test models, the manual (FEM.md, FEMmodes.md,
+  revisions.md: the 1.15 entries name `exudyn.cFEM`, and one entry introduces the module), the internals and design
+  notes, the comments of runTestSuiteRefSol.py. test_cMath.py checks cFEM against its `__all__` and its stub, as cMath
+  and cUtilities.
+- Gates (venvP314): build ok; runTestSuite.py --parallel: ALL 581 TestModel and 133 mini example tests successful, no
+  reference value changed; pytest in python/testing: one failure in the full run, test_testModel[solidElementWedgeTest.py], which passes alone (runTestSuite passed it too; not touched by this step); checkAll: only the known solver.py `__all__`
+  order; regeneration clean after the commit (4cbb94dee on branch rg15729).
+- Merged into v2-dev (venvExuP313): build, regeneration clean, suite --parallel 581 and 133 pass, checkAll.
+- Findings: the closed issues of 1.15 name cUtilities.Solid* in their releaseNotes (CHANGELOG); setup.py ships only
+  __init__.pyi and symbolic.pyi, not cMath.pyi, cUtilities.pyi, cFEM.pyi; the planned SolidMeshSurface of
+  FEMredesign.md would belong to cFEM.
+
+<a id="rg1-9-14"></a>
+### RG1.9.14 — The commented-out code of the renderer removed (2026-12-11, #4064)
+
+Done by a sub-agent in a worktree:
+- Removed about 320 lines of commented-out code and the blank lines around it: GlfwClient.cpp 210 (3716 -> 3506 lines), GlfwClientExtended.cpp 74,
+  rendererPythonInterface.cpp 34. Among them: the old OpenGL view keys (glMatrixMode/glRotated/glGetFloatv before
+  each newModelView.SetRotation, 14 blocks), the `if (verboseRenderer) std::cout` traces and `rendererOut` prints of
+  MouseSelectOpenGL and the callbacks, the commented semaphore graphicsUpdateAtomicFlag (callbacks and the three
+  Python queues), static members and includes no longer used (window, subWindow, state, data, firstRun, gl.h, glu.h,
+  the GLFW_INCLUDE defines, the MULTISAMPLING_TEXTURE block), the light 1 of the old fixed light settings, the
+  itemTypeName/itemName lines of PySetRendererSelectionDict, the `RendererIsSingleThreadedOrNotRunning` immediate
+  queue processing, the old signature of PyQueueKeyPressed, two trailing remnants in key_callback.
+- Kept as one sentence where the commented line documented a reason: the output of the renderer thread goes through
+  PrintDelayed/ShowMessage (pout not thread safe, std::cout not in Spyder); SetViewOnMouseCursor shows a message, not
+  an exception, in the renderer thread; SetVisualizationIsRunning is set by the renderer thread through its backlink;
+  the windows are destroyed in the renderer thread (FinishRunLoop); openGL.materialAmbientAndDiffuse is not applied
+  as each glColor overrides it; the font lists get no color, which comes with the text. Explaining comments and the
+  prose about glBitmap left as they were.
+- No change of behaviour: only comment lines and blank lines removed, two trailing comments shortened.
+- Gates (venvP312): build without new warnings; regenerate clean; suite --parallel 581 and 133 pass, all results
+  identical (raytracerNOGLFWtest 0.28118192946363, raytracerBackFaceTest 0.7, raytracerTransparentPlaneTest 0.17);
+  pytest; checkAll.
+
+<a id="rg1-9-15"></a>
+### RG1.9.15 — GlfwRenderer::MouseSelect selects at its arguments (2026-12-11, #4065)
+
+Done by a sub-agent in a worktree:
+- MouseSelect(viewID, mouseX, mouseY, itemID) has two callers, both in GlfwRenderer::mouse_button_callback (the
+  double click of the left button, the click of the right button); both copied state->mouseCoordinates into
+  stateMachine.selectionMouseCoordinates and passed its components, and MouseSelect read the copy instead of its
+  arguments. It is not exposed to Python (SC.renderer has no selection function).
+- MouseSelect passes mouseX, mouseY to MouseSelectOpenGL; the callers pass state->mouseCoordinates directly; the member
+  RenderStateMachine::selectionMouseCoordinates, written only to be read there, is removed (GlfwClientBase.h). The
+  comments of MouseSelect say what it selects (the pixel from the top left, as state->mouseCoordinates).
+- The same values reach the selection as before: no change of behaviour. The selection renders in GL_SELECT mode
+  with the window's context; there is no path without a window, so no test model; the build and the suite cover the
+  rest. The double click and right click were not tried by hand (no window in the sub-agent).
+- Gates (venvP312): build; regenerate clean; suite --parallel 581 and 133 pass, raytracerNOGLFWtest
+  0.28118192946363, raytracerBackFaceTest 0.7, raytracerTransparentPlaneTest 0.17 unchanged; pytest; checkAll.
+- Findings: GlfwClientExtended.cpp includes Utilities/SlimArray.h twice; "(don't know why!)" comments at the rethrows of PyProcessRendererKeyQueue.
+
 <a id="rg1-9-12"></a>
 ### RG1.9.12 — The reference of exudyn.cUtilities: a heading for the functions after the classes (2026-12-11, #4057)
 
