@@ -939,6 +939,25 @@ of a beam with rigid sections, by a quarter for the backward whirl of a thin dis
 umbrella mode of the disk does not rise with the speed
 ([ffrfRotorCampbellTest.py](../../python/TestModels/analysis/ffrfRotorCampbellTest.py)).
 
+**The rotors of Holzinger et al.** The three rotors of Holzinger, Zwoelfer, Trainotti and Gerstmayr (2025) are
+examples, their meshes built from the geometry of the paper: the high-speed rotor with two disks on soft bearings and
+the rotor with a thick disk in [ffrfRotorWithDisks.py](../../python/Examples/ffrfRotorWithDisks.py), the three-bladed
+rotor with a damaged bearing in [ffrfBladedRotor.py](../../python/Examples/ffrfBladedRotor.py). Each compares the
+reduced body without stiffening, the reduced body with the secant stiffness of the largest speed
+(`ComputeParametricStiffeningMatrices` with one speed and the degree 1, the approach of the paper) and the full mesh
+with nonlinear kinematics in the frame turning with the speed: `ObjectSolidFEM` with `LoadDistributed` of type
+`FrameMotion` for the tetrahedra, `ObjectSolidElement` with the centrifugal and Coriolis forces of the mass matrix in
+an `ObjectGenericODE2` for the hexahedra. Bearings fixed in space are seen from the turning frame with the damping of
+the fixed frame, $-d\,(\dot\uv + \Omega\,\mathbf{e}_z \times \uv)$, a circulatory stiffness $d\,\Omega$; for isotropic
+bearings the steady whirl of an unbalance is the static solution in that frame, a few seconds per speed for the full
+mesh. With the stiffening the reduced bodies follow the full mesh: the critical speed of the two-disk rotor is 930 Hz
+for both (paper 937 Hz), 900 Hz without the stiffening (paper 901 Hz), and the steady deflection agrees within 8
+percent over the speed, 13 percent on the flank of the resonance; without the stiffening the rotor with the thick disk
+diverges from 300 Hz, as in the paper from 230 Hz. In the bladed rotor at 20 Hz the stiffening brings the axial
+deflection of the blade tips from four times that of the full mesh to the same value. The steady whirl of the
+two-disk rotor is tested in
+[ffrfRotorTwoDisksTest.py](../../python/TestModels/ffrf/ffrfRotorTwoDisksTest.py).
+
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes
 

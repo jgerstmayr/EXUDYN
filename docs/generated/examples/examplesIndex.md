@@ -56,6 +56,8 @@ FurtherExamples/FurtherExamplesIndex
 | {doc}`dispyParameterVariationExample.py <dispyParameterVariationExample>` | This example performs a parameter variation of a simple mass-spring-damper system |
 | {doc}`doublePendulum2D.py <doublePendulum2D>` | Simple double pendulum |
 | {doc}`doublePendulum2DControl.py <doublePendulum2DControl>` | Double pendulum with added torques for control |
+| {doc}`ffrfBladedRotor.py <ffrfBladedRotor>` | The three-bladed rotor with a damaged bearing of Holzinger, Zwoelfer, Trainotti and Gerstmayr, "The floating frame of ... |
+| {doc}`ffrfRotorWithDisks.py <ffrfRotorWithDisks>` | The two rotors with disks of Holzinger, Zwoelfer, Trainotti and Gerstmayr, "The floating frame of reference formulation ... |
 | {doc}`finiteSegmentMethod.py <finiteSegmentMethod>` | Example of 2D finite segment method compared with ANCF cable elements |
 | {doc}`flexibleBeamsFalling.py <flexibleBeamsFalling>` | Flexible sticks falling onto two rods and onto each other: three beams of 3-node ObjectANCFBeam elements, dropped from ... |
 | {doc}`flexiblePendulumANCF.py <flexiblePendulumANCF>` | simple flexible pendulum using 2D ANCF elements |

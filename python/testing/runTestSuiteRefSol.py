@@ -266,6 +266,7 @@ def TestExamplesReferenceSolution():
         'femParametricStiffeningTest.py':26.834018666661382, #new 2026-12-11: the reduced stiffness of a large centrifugal prestress fitted over the speed (ComputeParametricStiffeningMatrices): the static state against FrameMotion, the Campbell diagram of a soft blade (global basis of the speeds) against the prestressed full mesh where the linear stiffening is 18 percent low, a small prestress, the secant of one speed, the fit in ObjectFFRFreducedOrder by a forceUserFunction, a free rotor with inertia relief (#4053); 2026-12-11: the fit by the parameters of ObjectFFRFreducedOrder against the forceUserFunction, the value unchanged (#4054)
         'ffrfParametricStiffeningRotorTest.py':0.011587894915589314, #new 2026-12-11: the parametric stiffening of ObjectFFRFreducedOrder on an unbalanced disk rotor and a soft bladed rotor on spring bearings: the frame or the mesh tilted against the rotors along z, the parameters against a forceUserFunction, the Jacobian against the numerical one (#4054)
         'ffrfSpinUpSolidTest.py':0.039847367485296895, #new 2026-12-11: the spin-up beam of Kane et al. as ObjectFFRFreducedOrder with geometricStiffnessMatrices against ObjectSolidFEM of the same TET10 mesh with LoadDistributed FrameMotion in the frame of the hub and against ObjectBeamGeometricallyExact2D; the linear reduced body diverges (#4041)
+        'ffrfRotorTwoDisksTest.py':0.6058117809942124, #new 2026-12-11: the two-disk rotor of Holzinger et al. (2025), the steady whirl of ObjectFFRFreducedOrder with the secant stiffening against the full mesh, ObjectSolidFEM with FrameMotion in the turning frame, near the critical speed (#4041)
         'femPrestressedStiffnessTest.py':548.6376619260781, #new 2026-12-10: the tangent stiffness at a prestressed state (ComputeMassAndStiffnessMatrices with prestressState): the static state of a TET10 and a HEX20 cantilever against the system Jacobian, zero prestress the linear matrices, the bending frequency of a simply supported plate raised by a membrane tension against Kirchhoff (#4036)
         'femMeshEvaluatorTest.py':0.05979229538738752, #new 2026-12-11: the MeshEvaluator of the element formulas without a system for all element types: forces, tangent and its directional derivative against differences and the temporary system, the geometric stiffness of a given stress, the projected element forces, a Newton solve against the static solver (#4052)
         'ffrfGeometricStiffeningTest.py':3.2008301563978367, #new 2026-12-10: the stiffening of a reduced body through a forceUserFunction: the spin-up beam against ObjectBeamGeometricallyExact2D, the rotating beam against Hodges and Rutkowski, the rotor on bearings (#4032); 2026-12-10: by geometricStiffnessMatrices of the object, the forceUserFunction to 1e-12, the basis independence and the Jacobian, result unchanged (#4034)
@@ -640,6 +641,7 @@ def SlowTests():
         'solidFEMFrameMotionTest.py': 5.5, #the spin-up of the full mesh and the eigenvalues of the rotating beam
         'ffrfGeometricStiffeningTest.py': 3.6, #the spin-up beam three times, the rotor with two bases (2026-12-10)
         'ffrfSpinUpSolidTest.py': 3.0, #the spin-up of the full mesh, the reduced body and the beam (2026-12-11)
+        'ffrfRotorTwoDisksTest.py': 8.0, #the static whirl of the full mesh at three speeds, two reduced bodies over 0.3 s (2026-12-11)
         'femReducedCampbellTest.py': 2.5, #the sparse diagrams of the full mesh, plain and prestressed (2026-12-11)
         'interfaceSpringDamperFFRFTest.py': 3.5,
         'explicitSolversPostNewton2Test.py': 3.2,
@@ -678,6 +680,7 @@ def SerialTests():
         'solidElementWedgeTest.py': 'the bending eigenfrequencies of WEDGE6 and WEDGE15, through the linear algebra of numpy',
         'solidElementPyramidTest.py': 'the bending eigenfrequency of PYRAMID5, through the linear algebra of numpy',
         'solidElementReducedIntegrationTest.py': 'the zero-energy modes and the bending eigenfrequency of HEX20, through the linear algebra of numpy',
+        'ffrfRotorTwoDisksTest.py': 'the free-free modes and the stiffening matrices of the rotor mesh, through the linear algebra of numpy',
         }
 
 
