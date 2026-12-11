@@ -1057,6 +1057,16 @@ mbs.CreateFFRFReducedOrderObject(fem, ..., geometricStiffening=True)   #takes fe
   `ComputeODE2Eigenvalues` of the rotating reduced system at several speeds.
 - **Test:** against the full-mesh diagram (L9) and the prestressed full mesh (R2).
 
+Built 2026-12-11 (#4044): `reduced` and `geometricStiffening` of `ComputeCampbellDiagram`; M, K, the gyroscopic
+matrix and the spin softening projected by the basis, the block of $\omega_\mathrm{axis}^2$ of
+`fem.geometricStiffening` added to the speed-squared stiffness, the dense `_MatrixModes`; the harmonics and the tracking
+on the modes of the mesh $\boldsymbol{\Psi}\boldsymbol{\zeta}$. The prestressed full mesh is the tangent of
+`prestressState` (R1) at the linear inertia-relief state, not a static solve with R2: for steel the two differ by
+$O(\Omega^4)$. `geometricStiffening` of the mesh itself is refused (no $\mathbf{K}_G$ of the full mesh is stored).
+femReducedCampbellTest.py: a coarse free rotor, 16 free-free modes and the inertia-relief mode, against the full mesh
+2e-4 without and against the prestressed full mesh 2.6e-3 with stiffening at 1500 rad/s (the nutation; the bending
+modes 1e-4), in the turning frame against the linearized `ObjectFFRFreducedOrder` 4e-10.
+
 ### R6. Prestressed and parametric reduced models
 
 Used for large prestress (soft or thin-walled disks, blades) or for mode shapes that change with speed.
@@ -1330,7 +1340,7 @@ as section 6 stands, revised first by RG16.17.1):
 | RG16.16.5 | `GetInertiaLoadVectors`, `ComputeGeometricStiffeningMatrices` (built 2026-12-10, #4029) | R3 | RG16.15.1, S5 |
 | RG16.16.6 | the stiffening through `forceUserFunction`, R4 tests 1-3 (built 2026-12-10, #4032) | R4 (prototype) | RG16.16.5 |
 | RG16.16.7 | `geometricStiffnessMatrices` of `ObjectFFRFreducedOrder` (built 2026-12-10, #4034) | R4 | RG16.16.6 |
-| RG16.16.8 | the reduced Campbell diagram with stiffening | R5 | RG16.16.2, RG16.16.5 |
+| RG16.16.8 | the reduced Campbell diagram with stiffening (built 2026-12-11, #4044) | R5 | RG16.16.2, RG16.16.5 |
 | RG16.16.9 | Euler and Coriolis frame loads in `ObjectSolidFEM` (built 2026-12-10 as `LoadDistributed` FrameMotion, #4033) | R2 | - |
 | RG16.16.10 | prestressed and parametric reduced models | R6 | RG16.15.2, RG16.16.5, RG16.16.9 |
 | RG16.17.2 | modal derivatives, snapshots, `EnrichBasis` | N1 | RG16.15.3 |

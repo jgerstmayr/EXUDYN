@@ -423,6 +423,10 @@ The development versions after 1.14.6, which lead to 1.15.
   `mbs.CreateFFRFReducedOrderObject` and `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder` take the
   matrices of `FEMmodel.ComputeGeometricStiffeningMatrices` with `geometricStiffening=True`. Empty, the default,
   leaves the body as before.
+- **The Campbell diagram of a reduced body** (#4044): `FEMmodel.ComputeCampbellDiagram(reduced=True)` solves the
+  equations of the turning frame projected on the mode basis, and `geometricStiffening=True` adds the geometric
+  stiffening of the speed; it follows the full mesh with the tangent at its centrifugal state
+  ([femReducedCampbellTest.py](../../python/TestModels/fem/femReducedCampbellTest.py)).
 - **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
   A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
   at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest
