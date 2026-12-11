@@ -357,6 +357,7 @@ The test models of [ffrf](https://github.com/jgerstmayr/EXUDYN/tree/master/pytho
 | {doc}`objectFFRFreducedOrderMarkerModesTest.py <objectFFRFreducedOrderMarkerModesTest>` | The superelement markers on ObjectFFRFreducedOrder with precomputed modes (#2184): a rotor (the Abaqus mesh of ... |
 | {doc}`objectFFRFreducedOrderTest.py <objectFFRFreducedOrderTest>` | Test for ObjectFFRFreducedOrder with python user function for reduced order equations of motion |
 | {doc}`objectFFRFsparseMassMatrixTest.py <objectFFRFsparseMassMatrixTest>` | The mass matrix of ObjectFFRF as sparse triplets (#2183): a rotor (the Abaqus mesh of testData/rotorDiscTest, 115 ... |
+| {doc}`objectFFRFtaitBryanTest.py <objectFFRFtaitBryanTest>` | ObjectFFRF with its frame on Tait-Bryan angles (NodeRigidBodyRxyz): a free rotor (the Abaqus mesh of ... |
 | {doc}`objectFFRFTest.py <objectFFRFTest>` | Test for ObjectFFRF with C++ implementation user function for reduced order equations of motion |
 | {doc}`objectFFRFTest2.py <objectFFRFTest2>` | Test for ObjectFFRF with C++ implementation user function for reduced order equations of motion |
 | {doc}`postProcessingModesTest.py <postProcessingModesTest>` | FEMmodel.ComputePostProcessingModes and exudyn.cUtilities.SolidMeshNodalOutputs, the stress and strain modes of a ... |

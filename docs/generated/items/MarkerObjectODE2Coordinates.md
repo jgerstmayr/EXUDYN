@@ -69,4 +69,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(node, exu.OutputVariableType.Coordinat
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`coordinateVectorConstraintGenericODE2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/coordinateVectorConstraintGenericODE2.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`coordinateVectorConstraintGenericODE2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/coordinateVectorConstraintGenericODE2.py) (TM), [`objectFFRFtaitBryanTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFtaitBryanTest.py) (TM)

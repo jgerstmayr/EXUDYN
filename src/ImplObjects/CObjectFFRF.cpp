@@ -336,8 +336,15 @@ void CObjectFFRF::ComputeODE2LHS(Vector& ode2Lhs) const
 		const CNodeRigidBody* frameNode = (const CNodeRigidBody*)GetCNode(rigidBodyNodeNumber);
 		ConstSizeMatrix<CNodeRigidBody::maxRotationCoordinates * CNodeRigidBody::nDim3D> Glocal;
 		frameNode->GetGlocal(Glocal);
+		Vector3D Glocal_tTheta_t(0.); //zero for Euler parameters and the rotation vector of the Lie group nodes
+		if (frameNode->GetType() & Node::RotationRxyz)
+		{
+			ConstSizeMatrix<CNodeRigidBody::maxRotationCoordinates * CNodeRigidBody::nDim3D> Glocal_t;
+			frameNode->GetGlocal_t(Glocal_t);
+			EXUmath::MultMatrixVector(Glocal_t, frameNode->GetRotationParameters_t(), Glocal_tTheta_t);
+		}
 		coordinatesFF += referencePositions; //the local positions of the mesh nodes; rF in python
-		ComputeFrameTerms(frameNode->GetRotationMatrix(), Glocal, frameNode->GetAngularVelocityLocal(), coordinatesFF, coordinatesFF_t, ode2Lhs);
+		ComputeFrameTerms(frameNode->GetRotationMatrix(), Glocal, frameNode->GetAngularVelocityLocal(), Glocal_tTheta_t, coordinatesFF, coordinatesFF_t, ode2Lhs);
 	}
 	if (parameters.forceUserFunction)
 	{
@@ -351,9 +358,12 @@ void CObjectFFRF::ComputeODE2LHS(Vector& ode2Lhs) const
 //! velocities cF_t of the mesh nodes, rfTilde and cF_tTilde their stacked skew matrices, omegaTilde = I x omega3Dtilde,
 //! fTrans = A (omega3Dtilde PHItTM rfTilde omega3D + 2 PHItTM cF_tTilde omega3D),
 //! fRot = -G^T (omega3Dtilde rfTilde^T M rfTilde omega3D + 2 rfTilde^T M cF_tTilde omega3D),
-//! fFlex = -M (omegaTilde^2 rF + 2 omegaTilde cF_t), and the forceVector with its mesh part turned by A^T
+//! fFlex = -M (omegaTilde^2 rF + 2 omegaTilde cF_t), and the forceVector with its mesh part turned by A^T; and the terms
+//! of g = Glocal_t theta_t, nonzero only for Tait-Bryan angles, the part of the local angular acceleration that the mass
+//! matrix does not give: the blocks of the mass matrix without their G, times g, fTrans += A PHItTM rfTilde g,
+//! fRot -= G^T rfTilde^T M rfTilde g, fFlex += M rfTilde g = -M (I x gTilde) rF (#4045)
 void CObjectFFRF::ComputeFrameTerms(const Matrix3D& A, const ConstSizeMatrix<12>& Glocal, const Vector3D& omega3D,
-	const VectorBase<Real>& positionsFF, const VectorBase<Real>& velocitiesFF, Vector& ode2Lhs) const
+	const Vector3D& Glocal_tTheta_t, const VectorBase<Real>& positionsFF, const VectorBase<Real>& velocitiesFF, Vector& ode2Lhs) const
 {
 	const Index nODE2FF = positionsFF.NumberOfItems();
 	const Index nODE2Rigid = ode2Lhs.NumberOfItems() - nODE2FF;
@@ -388,6 +398,7 @@ void CObjectFFRF::ComputeFrameTerms(const Matrix3D& A, const ConstSizeMatrix<12>
 	EXUmath::MultMatrixMatrix(PHItTM, tempRefPosSkew, temp);
 	Vector3D tempVec = temp * omega3D;
 	tempVec = omega3Dtilde * tempVec;
+	tempVec += temp * Glocal_tTheta_t;
 	EXUmath::MultMatrixMatrix(PHItTM, tempVelSkew, temp);
 	tempVec += temp * (2. * omega3D);
 	ode2LhsTT -= A * tempVec; //-= for all ode2Lhs terms
@@ -396,13 +407,14 @@ void CObjectFFRF::ComputeFrameTerms(const Matrix3D& A, const ConstSizeMatrix<12>
 	parameters.massMatrixFF.MultDenseMatrixTransposedMatrix(tempRefPosSkew, tempMatrix); //tempMatrix=rfTilde.T @ massMatrix
 	EXUmath::MultMatrixMatrix(tempMatrix, tempRefPosSkew, temp);
 	tempVec = omega3Dtilde * (temp * omega3D);
+	tempVec += temp * Glocal_tTheta_t;
 	EXUmath::MultMatrixMatrix(tempMatrix, tempVelSkew, temp);
 	tempVec += 2.*(temp * omega3D);
 	EXUmath::MultMatrixVectorAdd(GlocalT, tempVec, ode2LhsRR); //double negative signs cancel!
 
-	//fFlex: -massMatrix @ (omegaTilde2 @ rF + 2*(omegaTilde @ cF_t))
+	//fFlex: -massMatrix @ ((omegaTilde2 + gTilde) @ rF + 2*(omegaTilde @ cF_t))
 	tempVector = positionsFF;
-	RigidBodyMath::ApplyTransformation(omega3Dtilde2, tempVector);
+	RigidBodyMath::ApplyTransformation(omega3Dtilde2 + RigidBodyMath::Vector2SkewMatrix(Glocal_tTheta_t), tempVector);
 	RigidBodyMath::ApplyTransformationAndAdd(2.*omega3Dtilde, velocitiesFF, tempVector);
 	parameters.massMatrixFF.MultMatrixVectorAdd(tempVector, ode2LhsFF); //two negative signs cancel: fFlex = - ... and ode2LhsFF -= ...
 }
@@ -413,8 +425,10 @@ void CObjectFFRF::ComputeFrameTerms(const Matrix3D& A, const ConstSizeMatrix<12>
 //!   rows of the mesh: M (I x (omega3Dtilde^2 dq + 2 omega3Dtilde dq_t)),
 //!   rows of the translation: A omega3Dtilde PHItTM omegaTilde dq + 2 A PHItTM omegaTilde dq_t,
 //!   rows of the rotation, per node i: -G^T ((omega3Dtilde (tilde((M a)_i) + E_i) + 2 tilde((M b)_i)) dq_i + 2 E_i dq_t_i);
-//! by the rotation parameters and their velocities by local differences of ComputeFrameTerms, with the rotation and G of
-//! the node's parametrization at the changed parameters; the terms do not depend on the translation
+//! with g = Glocal_t theta_t of Tait-Bryan angles, c = gTilde rF and F = rfTilde^T M gTilde, in addition
+//!   M (I x gTilde) dq, A PHItTM (I x gTilde) dq and, per node i, -G^T (tilde((M c)_i) + F_i) dq_i;
+//! by the rotation parameters and their velocities by local differences of ComputeFrameTerms, with the rotation, G and g
+//! of the node's parametrization at the changed parameters; the terms do not depend on the translation
 void CObjectFFRF::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer& jacobianODE2, JacobianTemp& temp,
 	Real factorODE2, Real factorODE2_t, const ArrayIndex& ltg) const
 {
@@ -475,10 +489,16 @@ void CObjectFFRF::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer& jacobianODE
 	Matrix3D A;
 	ConstSizeMatrix<CNodeRigidBody::maxRotationCoordinates * CNodeRigidBody::nDim3D> Glocal;
 	Vector3D omega;
+	Vector3D g(0.); //Glocal_t theta_t, zero for Euler parameters
 	auto Frame = [&](const CSVector4D& rotation, const CSVector4D& rotation_t)
 	{
 		if (eulerParameters) { A = RigidBodyMath::EP2RotationMatrix(rotation); Glocal = RigidBodyMath::EP2Glocal(rotation); }
-		else { A = RigidBodyMath::RotXYZ2RotationMatrix(rotation); Glocal = RigidBodyMath::RotXYZ2GlocalTemplate<CSVector4D>(rotation); }
+		else
+		{
+			A = RigidBodyMath::RotXYZ2RotationMatrix(rotation);
+			Glocal = RigidBodyMath::RotXYZ2GlocalTemplate<CSVector4D>(rotation);
+			EXUmath::MultMatrixVector(RigidBodyMath::RotXYZ2Glocal_tTemplate<CSVector4D, CSVector4D>(rotation, rotation_t), rotation_t, g);
+		}
 		EXUmath::MultMatrixVector(Glocal, rotation_t, omega);
 	};
 
@@ -489,7 +509,7 @@ void CObjectFFRF::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer& jacobianODE
 	f1.SetNumberOfItems(n);
 	Frame(theta, theta_t);
 	f0.SetAll(0.);
-	ComputeFrameTerms(A, Glocal, omega, tempPositionsFF, velocitiesFF, f0);
+	ComputeFrameTerms(A, Glocal, omega, g, tempPositionsFF, velocitiesFF, f0);
 	const Real relativeEpsilon = 1e-7;
 	const Real minimumValue = 0.01;
 	for (Index level = 0; level < 2; level++)
@@ -504,7 +524,7 @@ void CObjectFFRF::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer& jacobianODE
 			value += eps;
 			Frame(rotation, rotation_t);
 			f1.SetAll(0.);
-			ComputeFrameTerms(A, Glocal, omega, tempPositionsFF, velocitiesFF, f1);
+			ComputeFrameTerms(A, Glocal, omega, g, tempPositionsFF, velocitiesFF, f1);
 			for (Index r = 0; r < n; r++) { Append(r, ffrfNodeDim + k, (factor / eps) * (f1[r] - f0[r])); }
 		}
 	}
@@ -513,9 +533,11 @@ void CObjectFFRF::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer& jacobianODE
 	Frame(theta, theta_t);
 	const Matrix3D omegaTilde = RigidBodyMath::Vector2SkewMatrix(omega);
 	const Matrix3D omegaTilde2 = omegaTilde * omegaTilde;
+	const Matrix3D gTilde = RigidBodyMath::Vector2SkewMatrix(g);
+	const bool gNonzero = (g[0] != 0. || g[1] != 0. || g[2] != 0.);
 
-	//rows of the mesh: M (I x C), C = factorODE2 omegaTilde^2 + factorODE2_t 2 omegaTilde
-	Matrix3D C = factorODE2 * omegaTilde2 + (2. * factorODE2_t) * omegaTilde;
+	//rows of the mesh: M (I x C), C = factorODE2 (omegaTilde^2 + gTilde) + factorODE2_t 2 omegaTilde
+	Matrix3D C = factorODE2 * (omegaTilde2 + gTilde) + (2. * factorODE2_t) * omegaTilde;
 	auto AddMassBlock = [&](Index row, Index column, Real value)
 	{
 		const Index node0 = column - column % 3;
@@ -562,6 +584,17 @@ void CObjectFFRF::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer& jacobianODE
 	}
 	massB.SetAll(0.);
 	parameters.massMatrixFF.MultMatrixVectorAdd(tempVector, massB);
+	LinkedDataVector massC(tempCoordinates, 0, nODE2FF); //M c, c = gTilde rF; tempCoordinates is not needed any more
+	if (gNonzero)
+	{
+		for (Index i = 0; i < nMeshNodes; i++)
+		{
+			const Vector3D c = gTilde * Vector3D({ tempPositionsFF[3*i], tempPositionsFF[3*i + 1], tempPositionsFF[3*i + 2] });
+			for (Index k = 0; k < 3; k++) { tempVector[3*i + k] = c[k]; }
+		}
+		massC.SetAll(0.);
+		parameters.massMatrixFF.MultMatrixVectorAdd(tempVector, massC);
+	}
 
 	for (Index i = 0; i < nMeshNodes; i++)
 	{
@@ -575,12 +608,20 @@ void CObjectFFRF::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer& jacobianODE
 				E_i(r, c) = tempMatrix(r, 3*i + c);
 			}
 		}
+		Matrix3D translationBlock(3, 3, 0.);
+		Matrix3D rotationBlock(3, 3, 0.);
+		if (gNonzero && factorODE2 != 0.)
+		{
+			const Vector3D massC_i({ massC[3*i], massC[3*i + 1], massC[3*i + 2] });
+			translationBlock = factorODE2 * (A * (P_i * gTilde));
+			rotationBlock = factorODE2 * (RigidBodyMath::Vector2SkewMatrix(massC_i) + E_i * gTilde);
+		}
 		P_i = P_i * omegaTilde;
 		E_i = E_i * omegaTilde;
-		const Matrix3D translationBlock = translationFactor * P_i;
+		translationBlock += translationFactor * P_i;
 		const Vector3D massA_i({ massA[3*i], massA[3*i + 1], massA[3*i + 2] });
 		const Vector3D massB_i({ massB[3*i], massB[3*i + 1], massB[3*i + 2] });
-		const Matrix3D rotationBlock = factorODE2 * (omegaTilde * (RigidBodyMath::Vector2SkewMatrix(massA_i) + E_i) + 2. * RigidBodyMath::Vector2SkewMatrix(massB_i))
+		rotationBlock += factorODE2 * (omegaTilde * (RigidBodyMath::Vector2SkewMatrix(massA_i) + E_i) + 2. * RigidBodyMath::Vector2SkewMatrix(massB_i))
 			+ (2. * factorODE2_t) * E_i;
 		const Index column = nODE2Rigid + 3*i;
 		for (Index c = 0; c < 3; c++)
