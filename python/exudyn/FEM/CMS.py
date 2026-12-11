@@ -2173,35 +2173,9 @@ class _CMSMixin:
         Returns:
             (n, s): two integer arrays, one entry per mode; s = 0 for n = 0
         """
-        X = np.array(self.GetNodePositionsAsArray(), dtype=float)
-        U = np.asarray(displacements)
-        if U.ndim == 1:
-            U = U.reshape((-1, 1))
-        if rotationAxis not in (0, 1, 2) or U.shape[0] != 3*len(X):
-            raise ValueError('FEMmodel.GetCircumferentialHarmonics: displacements need 3 rows per node, rotationAxis 0, 1 or 2')
-        (i1, i2) = ((rotationAxis + 1) % 3, (rotationAxis + 2) % 3)
-        size = max(np.max(np.abs(X)), 1e-300)
-        (radius, theta) = (np.sqrt(X[:, i1]**2 + X[:, i2]**2), cMath.atan2(X[:, i2], X[:, i1]))
-        onRing = radius > 1e-9*size #the nodes off the axis, on the rings (r, axial position) of the revolved mesh
-        ring = np.unique(np.round(np.c_[radius, X[:, rotationAxis]][onRing]/size, 9), axis=0, return_inverse=True)[1].ravel()
-        #the largest ring decides: on a smaller one the higher harmonics alias, with less weight in the sums
-        kMax = min(maxHarmonic, (np.max(np.bincount(ring)) - 1)//2) if len(ring) else 0
-        if kMax < 1:
-            raise ValueError('FEMmodel.GetCircumferentialHarmonics: the mesh is no mesh of revolution about the axis: '
-                             'it needs rings of at least 3 nodes about it')
-        (cosT, sinT) = (cMath.cos(theta[onRing]), cMath.sin(theta[onRing]))
-        kTheta = np.outer(np.arange(-kMax, kMax + 1), theta[onRing])
-        phase = cMath.cos(kTheta) - 1j*cMath.sin(kTheta) #exp(-i k theta)
-        (n, s) = ([], [])
-        for u in U.T:
-            u = u.reshape((-1, 3))[onRing]
-            energy = np.zeros(len(phase))
-            for c in (cosT*u[:, i1] + sinT*u[:, i2], -sinT*u[:, i1] + cosT*u[:, i2], u[:, rotationAxis]):
-                for (j, p) in enumerate(phase):
-                    energy[j] += np.sum(np.abs(np.bincount(ring, (c*p).real) + 1j*np.bincount(ring, (c*p).imag))**2)
-            k = int(np.argmax(energy)) - kMax
-            (n, s) = (n + [abs(k)], s + [-int(np.sign(k))])
-        return (np.array(n, dtype=int), np.array(s, dtype=int))
+        from exudyn.analysis.rotordynamics import _CircumferentialHarmonics
+        return _CircumferentialHarmonics(self.GetNodePositionsAsArray(), displacements, rotationAxis, maxHarmonic,
+                                         'FEMmodel.GetCircumferentialHarmonics')
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies=10, frequencySteps=25,
@@ -2246,7 +2220,7 @@ class _CMSMixin:
             Hz; for the whirl, damping and tracking information use exudyn.analysis.ComputeCampbellDiagramFromMatrices
         """
         from scipy import sparse as scipySparse
-        from exudyn.analysis.rotordynamics import _MatrixModes, _CampbellDiagram
+        from exudyn.analysis.rotordynamics import _MatrixModes, _CampbellDiagram, _FixedFrameModes
         if self.ties:
             raise ValueError('FEMmodel.ComputeCampbellDiagram: the mesh has ties of TieSurfaces, which the matrices do not contain')
         if rotationAxis not in (0, 1, 2):
@@ -2287,14 +2261,8 @@ class _CMSMixin:
         Modes = RotatingModes
         if not useCorotationalFrame:
             self.GetCircumferentialHarmonics(np.zeros(self.NumberOfCoordinates()), rotationAxis) #a mesh of revolution
-            def Modes(speed):
-                (values, vectors) = RotatingModes(speed)
-                (n, s) = self.GetCircumferentialHarmonics(vectors, rotationAxis)
-                omega = np.abs(values.imag + s*n*speed)
-                #a rigid translation normal to the axis turns at the speed: zero in the fixed frame
-                keep = np.nonzero(omega > 1e-6*np.max(np.abs(values.imag), initial=1.))[0]
-                keep = keep[np.argsort(omega[keep], kind='stable')][:nEigenfrequencies]
-                return (values.real[keep] + 1j*omega[keep], vectors[:, keep])
+            Modes = _FixedFrameModes(RotatingModes, lambda vectors: self.GetCircumferentialHarmonics(vectors, rotationAxis),
+                                     nEigenfrequencies)
         diagram = _CampbellDiagram(2*np.pi*speedsHz, Modes, nEigenfrequencies, trackModes, None)
         listFrequencies = list(speedsHz)
         campbellFrequencies = [list(row) for row in diagram['frequenciesHz']]

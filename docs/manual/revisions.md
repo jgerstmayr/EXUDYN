@@ -432,6 +432,11 @@ The development versions after 1.14.6, which lead to 1.15.
   equations of the turning frame projected on the mode basis, and `geometricStiffening=True` adds the geometric
   stiffening of the speed; it follows the full mesh with the tangent at its centrifugal state
   ([femReducedCampbellTest.py](../../python/TestModels/fem/femReducedCampbellTest.py)).
+- **The Campbell diagram of a reduced rotor in the fixed frame** (#4009): `exudyn.analysis.ComputeCampbellDiagram`
+  takes `rotatingFrameBody`, an `ObjectFFRFreducedOrder` of a mesh of revolution whose frame turns with the rotor,
+  and maps each mode from the turning frame to the fixed frame by the circumferential harmonic of its mesh
+  displacements, with the whirl of the fixed frame and the harmonics in the entry `'harmonics'`
+  ([ffrfRotorCampbellTest.py](../../python/TestModels/analysis/ffrfRotorCampbellTest.py)).
 - **The spin-up of a reduced body against the full mesh** (#4041): the beam of Kane, Ryan and Banerjee as
   `ObjectFFRFreducedOrder` with `geometricStiffnessMatrices` follows `ObjectSolidFEM` of the same mesh in the frame
   of the hub, with `LoadDistributed` of type `FrameMotion`, within 0.5 percent

@@ -16,9 +16,10 @@ You can view and download this file on Github: [ffrfRotorCampbellTest.py](https:
 #           ObjectFFRFreducedOrder whose frame turns freely about the axis and is held otherwise, the torsion of the
 #           first seat tied to the frame, spring bearings to ground at the seats and an axial spring at the first one;
 #           (1) at each speed the steady motion (ComputeSteadyMotion, the rotor stretched by its centrifugal loads) and
-#           its eigenvalues (ComputeLinearizedMotion), those of the rotating frame: each mode is classified by its
-#           circumferential harmonic n and its whirl s in the rotating frame, and its frequency in the fixed frame is
-#           |f + s n speed/(2 pi)|; (2) the same for the full mesh in the rotating frame, M q'' + 2 speed X M q' +
+#           its eigenvalues, those of the rotating frame: ComputeCampbellDiagram(rotatingFrameBody=...) classifies each
+#           mode by the circumferential harmonic n and the whirl s in the rotating frame of its mesh displacements, and
+#           its frequency in the fixed frame is |f + s n speed/(2 pi)|, checked against the mapping of the modes of
+#           ComputeLinearizedMotion; (2) the same for the full mesh in the rotating frame, M q'' + 2 speed X M q' +
 #           (K + Kb - speed^2 Mp) q = 0 with the bearing springs Kb on the RBE3 averages of the seats and the spin
 #           softening Mp, the linear equations that the FFRF body contains, without the stress stiffening of the
 #           centrifugal prestress; (3) the forward and backward whirl against a Timoshenko beam with rigid sections,
@@ -39,7 +40,7 @@ import exudyn as exu
 from exudyn.utilities import *
 import exudyn.graphics as graphics
 from exudyn.FEM import FEMmodel, HCBstaticModeSelection, ObjectFFRFreducedOrderInterface
-from exudyn.analysis import ComputeSteadyMotion, ComputeCriticalSpeeds
+from exudyn.analysis import ComputeSteadyMotion, ComputeCriticalSpeeds, ComputeCampbellDiagram
 import numpy as np
 import scipy.sparse as sparse
 import scipy.sparse.linalg
@@ -117,7 +118,7 @@ def FullModes(speed, Kb, numberOfModes=14):
 #(1) the reduced FFRF body on bearings
 def ReducedRotor(nEigenModes, kx, ky):
     """the SystemContainer and mbs of the reduced rotor, Modes(speed), the rotating frequencies and the displacement
-    vectors of the mesh, the mode basis and the index of the first modal coordinate"""
+    vectors of the mesh, the mode basis, the index of the first modal coordinate, SetSpeed(mbs, speed) and the body"""
     fem.ComputeHurtyCraigBamptonModes(interfaces=interfaces, nEigenModes=nEigenModes,
                                       computationMode=HCBstaticModeSelection.RBE3, frame='none')
     Psi = fem.modeBasis['matrix']
@@ -145,16 +146,18 @@ def ReducedRotor(nEigenModes, kx, ky):
     mbs.Assemble()
     iSpeed = mbs.GetNodeODE2Index(nFrame) + 5
     iModal = mbs.GetNodeODE2Index(body['nGenericODE2'])
-    def Modes(speed, numberOfModes=14):
+    def SetSpeed(mbs, speed):
         v = mbs.systemData.GetODE2Coordinates_t(configuration=exu.ConfigurationType.Initial)
         v[iSpeed] = speed
         mbs.systemData.SetODE2Coordinates_t(v, configuration=exu.ConfigurationType.Initial)
+    def Modes(speed, numberOfModes=14):
+        SetSpeed(mbs, speed)
         ComputeSteadyMotion(mbs) #the rotor stretched by its centrifugal loads
         [values, data] = mbs.ComputeLinearizedMotion(computeEigenvectors=True)
         keep = np.nonzero(values.imag > 1e-6*np.abs(values))[0]
         keep = keep[np.argsort(values[keep].imag)][:numberOfModes]
         return (values[keep].imag/(2*np.pi), Psi @ data['eigenvectors'][iModal:iModal + Psi.shape[1], keep])
-    return (SC, mbs, Modes, Psi, iModal)
+    return (SC, mbs, Modes, Psi, iModal, SetSpeed, oBody)
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(3) a Timoshenko beam rotor in complex coordinates z = x + i y of the deflections and slopes:
@@ -205,11 +208,15 @@ def Diagram(speeds, rows):
 
 speeds = [0., 500., 1000., 1500.] if testIsActive else np.linspace(0, 1500, 16) #rad/s, 1500: 14300 rpm, 225 m/s at the rim of the disk
 nEigenModes = 8
-(SC, mbs, ReducedModes, Psi, iModal) = ReducedRotor(nEigenModes, kBearing, kBearing)
+(SC, mbs, ReducedModes, Psi, iModal, SetSpeed, oBody) = ReducedRotor(nEigenModes, kBearing, kBearing)
+#the diagram of the reduced rotor in the fixed frame: per speed the steady motion and its modes, each mapped by its
+#circumferential harmonic (rotatingFrameBody); ComputeCampbellDiagram restores the initial state of mbs
+campbell = ComputeCampbellDiagram(mbs, SetSpeed, speeds, numberOfModes=14, trackModes=False, steadyMotion=True,
+                                  rotatingFrameBody=oBody)
 KbIsotropic = BearingStiffness(kBearing, kBearing)
 (reduced, full, beam, beamLinear, umbrella) = ([], [], [], [], [])
-for speed in speeds:
-    modesReduced = FixedFrame(*ReducedModes(speed), speed)
+for (k, speed) in enumerate(speeds):
+    modesReduced = (campbell['frequenciesHz'][k], campbell['harmonics'][k], campbell['whirl'][k])
     modesFull = FixedFrame(*FullModes(speed, KbIsotropic), speed)
     reduced.append(Branches(modesReduced, speed))
     full.append(Branches(modesFull, speed))
@@ -220,6 +227,22 @@ for speed in speeds:
 (reduced, full, beam, beamLinear, umbrella) = [np.array(x) for x in (reduced, full, beam, beamLinear, umbrella)]
 exu.Print('ffrfRotorCampbellTest: forward 1, 2 and backward 1, 2 (Hz) at', speeds[-1], 'rad/s: reduced', reduced[-1],
           ', full', full[-1], ', beam', beam[-1])
+
+#rotatingFrameBody against the mapping of the rotating modes by the harmonics of their mesh displacements at the
+#largest speed, the lowest 8 in the fixed frame; its refusals
+(fOwn, nOwn, whirlOwn) = FixedFrame(*ReducedModes(speeds[-1]), speeds[-1])
+own = np.argsort(fOwn, kind='stable')[:8]
+Check(np.all(np.abs(campbell['frequenciesHz'][-1][:8]/fOwn[own] - 1) < 1e-9) and np.all(campbell['harmonics'][-1][:8] == nOwn[own])
+      and np.all(campbell['whirl'][-1][:8] == whirlOwn[own]), 'rotatingFrameBody against the mapping of the rotating modes')
+def Refused(function):
+    try:
+        function()
+    except ValueError:
+        return True
+    return False
+Check(Refused(lambda: ComputeCampbellDiagram(mbs, SetSpeed, [0.], rotatingFrameBody=oBody, whirlOutput=0))
+      and Refused(lambda: ComputeCampbellDiagram(mbs, SetSpeed, [0.], rotatingFrameBody=oBody + 1)),
+      'rotatingFrameBody refused with whirlOutput and for another object')
 
 #at standstill the reduced basis is stiffer than the full mesh (Rayleigh-Ritz), by 2e-5 and 7e-4
 Check(np.all(reduced[0] >= full[0]*(1 - 1e-9)) and np.all(reduced[0]/full[0] - 1 < 2e-3),

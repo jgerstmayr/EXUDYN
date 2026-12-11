@@ -111,7 +111,10 @@ python/exudyn/analysis/
   modes (speed 0) give 0. `ComputeCampbellDiagramFromMatrices` solves $\mathbf{M}\ddot{\mathbf{q}} + (\mathbf{D} +
   \Omega\mathbf{G})\dot{\mathbf{q}} + \mathbf{K}\mathbf{q} = 0$ dense (the standard eigenproblem) or sparse
   (shift-invert on the negative real axis), each eigenvalue refined by the quadratic Rayleigh quotient of its vector
-  so that the zeros of rigid-body motions are left out. `ComputeUnbalanceResponse` uses harmonic balance: the
+  so that the zeros of rigid-body motions are left out. The circumferential harmonics of the modes of a mesh of
+  revolution (`_CircumferentialHarmonics`) and the mapping from the turning to the fixed frame (`_FixedFrameModes`)
+  are shared by `ComputeCampbellDiagram(rotatingFrameBody=...)` and `FEMmodel.ComputeCampbellDiagram`, whose
+  `GetCircumferentialHarmonics` calls the first. `ComputeUnbalanceResponse` uses harmonic balance: the
   coordinates must be periodic over a turn, so the rotor is modelled without its angle of rotation and the unbalance
   is a force turning with the speed.
 

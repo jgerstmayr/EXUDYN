@@ -1752,7 +1752,9 @@ is linearized about the steady rotation by `mbs.ComputeLinearizedMotion` ({ref}`
 rotations of the rotor are given by Tait-Bryan angles or rotation vectors:
 
 - `ComputeCampbellDiagram`: the eigenfrequencies, damping ratios and whirl directions over the speed, the modes
-  tracked across crossings; `exudyn.plot.PlotCampbellDiagram` draws it with the order lines;
+  tracked across crossings; `exudyn.plot.PlotCampbellDiagram` draws it with the order lines; a reduced flexible
+  body whose frame turns with the rotor has the frequencies of the turning frame, which `rotatingFrameBody` maps to
+  the fixed frame by the circumferential harmonic of each mode;
   `ComputeCampbellDiagramFromMatrices` does the same for given mass, stiffness and gyroscopic matrices, e.g. of a
   `FEMmodel`;
 - `ComputeCriticalSpeeds`: the speeds at which an eigenfrequency crosses an order line;
@@ -1767,7 +1769,7 @@ Test models [rotordynamicsTest.py](../../python/TestModels/analysis/rotordynamic
 [rotorUnbalanceTest.py](../../python/TestModels/analysis/rotorUnbalanceTest.py),
 [flexibleRotorSteadyMotionTest.py](../../python/TestModels/analysis/flexibleRotorSteadyMotionTest.py) and
 [ffrfRotorCampbellTest.py](../../python/TestModels/analysis/ffrfRotorCampbellTest.py), a reduced rotor whose frequencies are
-those of its rotating frame ({ref}`sec-theory-cms`); rotors simulated in the
+those of its rotating frame, mapped to the fixed frame ({ref}`sec-theory-cms`); rotors simulated in the
 examples [lavalRotor2Dtest.py](../../python/Examples/lavalRotor2Dtest.py),
 [rigidRotor3DFWBW.py](../../python/Examples/rigidRotor3DFWBW.py) and
 [flexibleRotor3Dtest.py](../../python/Examples/flexibleRotor3Dtest.py).
