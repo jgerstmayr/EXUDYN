@@ -68,7 +68,7 @@ free = np.delete(np.arange(nC), [3*node + i for node in root for i in range(3)])
 speedMax = np.sqrt(0.2*E/(rho*L**2))
 speeds = speedMax*np.arange(1, 5)/4
 stiffening = blade.ComputeParametricStiffeningMatrices(speeds[1:], basisFunction=BasisFunction, numberOfModes=24,
-                                                       enforceFullIntegration=True) #support: the root clamped
+                                                       enforceFullIntegration=True, degree=2) #support: the root clamped
 blade.ComputeGeometricStiffeningMatrices(enforceFullIntegration=True) #the linear stiffening on the same basis
 m = blade.modeBasis['matrix'].shape[1]
 Check(stiffening['support'] == 0 and stiffening['matrices'].shape == (3, m, m) and m == 24 + stiffening['addedModes']
@@ -146,7 +146,7 @@ Check(linearErrors[-1] > 0.1, 'the linear stiffening deviates at the largest spe
 small = Blade()
 BasisFunction(small)
 small.ComputeStaticResponseModes(small.GetInertiaLoadVectors()[:, 2], root)
-[K0, K1, K2] = small.ComputeParametricStiffeningMatrices(speeds[1:]/100, enforceFullIntegration=True)['matrices']
+[K0, K1, K2] = small.ComputeParametricStiffeningMatrices(speeds[1:]/100, enforceFullIntegration=True, degree=2)['matrices']
 Check(small.parametricStiffening['addedModes'] == 0, 'the static states of a small prestress are in the span of the stretch')
 Kz = small.ComputeGeometricStiffeningMatrices(enforceFullIntegration=True)['matrices'][2]
 def Norm(A): #the Frobenius norm

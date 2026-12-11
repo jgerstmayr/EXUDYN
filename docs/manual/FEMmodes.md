@@ -828,7 +828,7 @@ the speed. `ComputeParametricStiffeningMatrices(speeds)` solves the nonlinear st
 $\uv_0(\Omega_s)$ of the mesh at each speed - the centrifugal load at the deformed position, the support that of the
 basis, as in `ComputeGeometricStiffeningMatrices` -, takes the tangent $\Km_T(\uv_0(\Omega_s))$ there without the
 spin softening, which comes from the kinetic energy of the reduced body, and fits the reduced stiffness as a
-polynomial of the degree $d$ (`degree`, default 2) in $p = (\Omega/\Omega_{\rm ref})^2$, $\Omega_{\rm ref}$ the
+polynomial of the degree $d$ (`degree`, default 3) in $p = (\Omega/\Omega_{\rm ref})^2$, $\Omega_{\rm ref}$ the
 largest speed (`referenceSpeed`),
 
 $$
@@ -857,7 +857,7 @@ percent follows the full mesh with the tangent at its static state within 6e-4 a
 and a basis of 16 Hurty-Craig-Bampton modes of the linear stiffness with the fitted stiffness 18 percent high; the
 degree 3 through three speeds is closer than the degree 2 also between and beyond them, by 4 to 10 times on this
 blade. `ObjectFFRFreducedOrder` has no parameter for the fit; a `forceUserFunction` adds
-$-(p\,\bar{\Km}_1 + p^2\bar{\Km}_2)\qv + p\,\fv_1 + p^2\fv_2$ with the speed about the axis, as in the test, whose
+$-(p\,\bar{\Km}_1 + \ldots + p^d\bar{\Km}_d)\qv + p\,\fv_1 + \ldots + p^d\fv_d$ with the speed about the axis, as in the test, whose
 steady motion has the static state of the mesh within 1e-4.
 
 A rotor as one reduced body whose frame turns with it - held but for the rotation about the axis, its modes holding
