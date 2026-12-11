@@ -1,0 +1,11 @@
+{
+  "number": 4068,
+  "title": "ObjectSolidFEM of any one element type",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "ObjectSolidFEM takes the elements of any one solid type (Tet4, Tet10, Hex8, Hex20, and the other types of SolidKernel), the type from the number of columns of elementNodes; enforceFullIntegration as in ObjectSolidElement; the checks per type; CreateSolidFEM makes one ObjectSolidFEM for a mesh of one element type instead of ObjectSolidElement objects. First stage of one ObjectSolidFEM for mixed meshes (FEMredesign.md S7).",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09"
+}

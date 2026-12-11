@@ -1931,7 +1931,7 @@ S-M.
 
 #### **OPEN_RG15.11.1** ObjectSolidFEM of any one element type
 
-enforceFullIntegration, the checks per type, CreateSolidFEM one ObjectSolidFEM for a mesh of one type. Approved 2026-12-11. S.
+#4068. enforceFullIntegration, the checks per type, CreateSolidFEM one ObjectSolidFEM for a mesh of one type. Approved 2026-12-11. S.
 
 #### **OPEN_RG15.11.2** Per-element node counts and offsets in ObjectSolidFEM
 
