@@ -132,7 +132,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases
-  - RG15.11 ObjectSolidFEM of several element types (FEMredesign.md S7) (6 open sub-steps)
+  - RG15.11 ObjectSolidFEM of several element types (FEMredesign.md S7) (5 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices (1 open sub-step)
@@ -159,7 +159,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 8 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 7 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 9 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -1929,9 +1929,9 @@ S-M.
 
 #4061. Approved by the maintainer 2026-12-11: an evaluation first - the design S7 against the code of today (C++ data, FEMmodel functions, markers, loads, outputs, cost) - then the sub-steps. M-L. Evaluation done 2026-12-11: S7 as one object stays; nine decisions and six sub-steps proposed; #4062 and #4063 found. [log](exudynRevisionLog1.15.md#rg15-11) Maintainer 2026-12-11: the recommendations approved - (1) one object, in stages; (2) no elementTypes parameter, the type from the number of entries before the -1 padding; (3) the element order as given; (4) parallel tasks by cost (points x nodes^2), a single-type mesh keeps its tasks; (5) per-element offsets always, tetrahedral meshes bit-identical, at most 1 percent slower for Tet4/Tet10; (6) enforceFullIntegration for ObjectSolidFEM, a nonzero numberOfIntegrationPoints valid for every type or an error; (7) history materials for the tetrahedra only for now; (8) the heat equation for all types; (9) CreateSolidFEM adds no ObjectSolidElement, CreateSolidTetrahedraFromFEM renamed CreateSolidElementsFromFEM (unreleased, no alias). Each sub-step gets its issue when it starts.
 
-#### **OPEN_RG15.11.1** ObjectSolidFEM of any one element type
+#### **CLOSED_RG15.11.1** ObjectSolidFEM of any one element type
 
-#4068. enforceFullIntegration, the checks per type, CreateSolidFEM one ObjectSolidFEM for a mesh of one type. Approved 2026-12-11. S.
+#4068. enforceFullIntegration, the checks per type, CreateSolidFEM one ObjectSolidFEM for a mesh of one type. Approved 2026-12-11. S. Done 2026-12-11: ObjectSolidFEM takes any one of the seven element types (the type from the columns of elementNodes), enforceFullIntegration, the checks per type, history and heat refused for the non-tetrahedral types; CreateSolidFEM creates one ObjectSolidFEM for a mesh of one type; solidFEMElementTypesTest.py. [log](exudynRevisionLog1.15.md#rg15-11-1)
 
 #### **OPEN_RG15.11.2** Per-element node counts and offsets in ObjectSolidFEM
 

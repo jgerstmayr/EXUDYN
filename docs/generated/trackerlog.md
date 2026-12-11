@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.290.dev1
+- Exudyn version = 1.14.291.dev1
 - last change = 2026-12-11
 - Number of issues = 4069
-- Number of resolved issues = 4043 (290 in current version)
+- Number of resolved issues = 4044 (291 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectSolidFEM of any one element type (#4068)
-  - description: ObjectSolidFEM takes the elements of any one solid type (Tet4, Tet10, Hex8, Hex20, and the other types of SolidKernel), the type from the number of columns of elementNodes; enforceFullIntegration as in ObjectSolidElement; the checks per type; CreateSolidFEM makes one ObjectSolidFEM for a mesh of one element type instead of ObjectSolidElement objects. First stage of one ObjectSolidFEM for mixed meshes (FEMredesign.md S7).
-  - date raised: 2026-12-11
 - `CHECK` `LOW EFF` `raised by: Claude-JG` Explicit solvers with computeMassMatrixInversePerBody on bodies that share nodes, e.g. solid elements of a mixed mesh (#4062)
   - description: Found in the evaluation of RG15.11: single ObjectSolidElement of a mixed mesh share nodes across bodies; the lumped-mass inverse per body is then wrong. To check whether it is refused with a message, and refuse it if not.
   - date raised: 2026-12-11

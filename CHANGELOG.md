@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 287 | 1.14.290 |
+| 1.14 | Parker | 288 | 1.14.291 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.291** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidFEM of any one element type (#4068)
+  - description: ObjectSolidFEM takes the elements of any one solid type (Tet4, Tet10, Hex8, Hex20, and the other types of SolidKernel), the type from the number of columns of elementNodes; enforceFullIntegration as in ObjectSolidElement; the checks per type; CreateSolidFEM makes one ObjectSolidFEM for a mesh of one element type instead of ObjectSolidElement objects. First stage of one ObjectSolidFEM for mixed meshes (FEMredesign.md S7).
+  - **notes:** ObjectSolidFEM takes a mesh of any one solid element type - Hex8, Hex20, Wedge6, Wedge15 or Pyramid5 besides the tetrahedra, the type given by the number of columns of elementNodes - with enforceFullIntegration, and CreateSolidFEM creates one ObjectSolidFEM for a mesh of one type instead of one ObjectSolidElement per element.
+  - date resolved: **2026-12-11 21:37**, date raised: 2026-12-11
 - **1.14.290** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Python warnings: the event key out of the header, short messages, keys that name the condition (#4067)
   - description: A Python warning prints its counting key in the header, e.g. 'Python WARNING \[file ..., line 3\] (FEM.defaultComputationMode):', which is bookkeeping and reads strangely; some messages run over five lines. The key leaves the header and stays in the note of further counted warnings and in exudyn.diagnostics.warnings; the messages of the library become one or two lines, the explanation in the docstring; keys name the condition, e.g. FEM.interfacesDefaultRBE2 and FEM.basisLacksCentrifugalStretch. Agreed by the maintainer 2026-12-11.
   - **notes:** A Python warning prints \`Python WARNING \[file, line\]: message\` without its class, which the note after the tenth warning and \`exudyn.diagnostics.warnings\` name; the warnings of the library are one or two lines, and their classes name the condition (e.g. \`FEM.interfacesDefaultRBE2\`, \`FEM.basisLacksCentrifugalStretch\`).

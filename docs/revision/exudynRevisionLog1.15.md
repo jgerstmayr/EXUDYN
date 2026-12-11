@@ -6277,6 +6277,74 @@ parameters, the speed the spin about the body axis, the static offset added.
 - Open findings: combining geometric and parametric stiffening is refused in Python only (the C++ object adds
   both); ObjectFFRFreducedOrderInterface.SaveToFile saves neither stiffening.
 
+<a id="rg15-11-1"></a>
+### RG15.11.1 — ObjectSolidFEM of any one element type (2026-12-11, #4068)
+
+Done by a sub-agent in a worktree (wt_RG15.11.1, branch rg15111, venvP311).
+
+- **Found**: the loops of `CObjectSolidFEM.cpp` were already written with the node count and the point count of the
+  type (`NodesPerElement()` = the columns of `elementNodes`, strides `e * nPoints * nNodes * 3`, `e * nNodes * nNodes`,
+  `e * (3 nNodes)^2`), and the kernel calls take `nNodes` at run time; the "about 25 fixed strides" of the evaluation
+  are fixed per object, not per type, so for a single-type object nothing in the loops needed to change (the
+  per-element offsets are RG15.11.2). What was tied to the tetrahedra: the check (4 or 10 columns, the C3D4/C3D10
+  messages), the rule (no `enforceFullIntegration`), `CreateSolidFEM` and the surface of `_SolidElementsSurface`
+  (corner triangles for the other types).
+- **Done (C++)**: `enforceFullIntegration` on `ObjectSolidFEM` (`NumberOfPoints(nNodes, n, enforceFullIntegration)` in
+  `PreCompute`); the consistency check takes every column count of a type (`Solids::TypeIndex`, message listing the
+  seven types), the orientation message by the corners and the Abaqus name of the type, `enforceFullIntegration`
+  with a nonzero `numberOfIntegrationPoints` refused (as in `ObjectSolidElement`), the initial-stress rows with the
+  rule used, a material with a history refused for a type without `historyAllowed` ("available for a mesh of
+  tetrahedra only, not for Wedge6"), `temperatureNodeNumber` refused for the non-tetrahedral types, the
+  `convectionFaces` face range from the type.
+- **Done (Python)**: `CreateSolidFEM` creates one `ObjectSolidFEM` for a mesh (or element set) of one type, any
+  type, and returns its number; all keyword parameters go to it (`enforceFullIntegration`, `numberOfIntegrationPoints`
+  of the type; `activeElement` dropped as for the tetrahedra); `initialTemperature` refused for a non-tetrahedral
+  mesh; data nodes only for the tetrahedra. A mesh of several types is unchanged (an ObjectSolidFEM per tetrahedral
+  type, ObjectSolidElement for the others). The Hex20 warning is skipped also with `numberOfIntegrationPoints=27` of a
+  single-type mesh. `_CreateSolidFEMtetrahedra` became `_CreateSolidFEMobject(elementType, ...)`;
+  `_SolidElementsSurface` gives for the non-tetrahedral types the face rows of `GetSurfaceFaceNodes` (4 or 8 columns,
+  triangles padded with -1), so the mesh draws its surface with the quadratic faces curved and only the mesh edges;
+  the tetrahedral rows are unchanged (bit-identical triangleMesh). `CreateSolidTetrahedraFromFEM` refuses an
+  ObjectSolidFEM of another type. `ComputeMassAndStiffnessMatrices` passes `numberOfIntegrationPoints` only for a mesh
+  with tetrahedra and `enforceFullIntegration` only for a mesh with other types, as documented ("of the tetrahedra",
+  "of the other types"), so that a single-type mesh is not refused for an option of the other types.
+- **Same results**: the new `solidFEMElementTypesTest.py` (Hex8, Hex20 default and full rule, Wedge6, Wedge15,
+  Pyramid5 blocks 4 x 2 x 2, Neo-Hooke, gravity and tip load): one ObjectSolidFEM against one ObjectSolidElement per
+  element - mass and stiffness matrices identical (0.0), static displacements within 2.4e-15, dynamic within 4.8e-15
+  relative, energies, integration-point stresses and nodal stresses (hexahedra) to round-off; 4 threads with
+  elementsPerTask=3 to 1e-12; the Hex20 surface drawn as 80 6-node triangles (40 faces); seven refusals. Tetrahedral
+  meshes: the tip displacements of the timing runs identical to all digits before/after.
+- **Timing** (venvP311, one thread, cantilever 1 x 0.2 x 0.2 clamped, 10 implicit steps full Newton, EigenSparse,
+  minimum of 3-4 runs; the machine shared with other agents, so the factorization timer itself varied by 10-25
+  percent between the runs): mesh against single elements, interleaved in one process - Hex8 2560 elements: Jacobian
+  1.61 against 1.91 s (0.84), RHS 0.25 against 0.37 s (0.69); Hex20 320 elements: Jacobian 1.10 against 1.07 s (1.03),
+  RHS 0.097 against 0.109 s (0.89); with linearKinematics (element matrices once): Hex8 Jacobian 0.125 against 0.49 s
+  (0.26), Hex20 0.083 against 0.28 s (0.29). Tet4 15360 / Tet10 1920 elements before/after: Jacobian 0.81/0.95 and
+  0.89/0.94 s, RHS 0.30/0.38 and 0.14/0.18 s, but the factorization (untouched) moved alike, 10.6/11.5 and
+  5.3/5.5 s; the tetrahedral code path is unchanged in the source (only `PreCompute` passes the extra flag, once per
+  precompute), so the 1-percent gate cannot be resolved on the loaded machine and should be re-measured on a quiet one.
+- **Test changes**: femMeshDrawingTest - the solid elements of the Hex8 and Hex20 blocks are now one ObjectSolidFEM,
+  which draws the 24 surface faces instead of the 6 faces of all 8 elements: 1171 -> 883; femParametricStiffeningTest,
+  femMeshEvaluatorTest - the single object of CreateSolidFEM instead of a list (results unchanged within tolerance);
+  solidDeformationScaleTest builds its Hex20 ObjectSolidElement by hand, so it keeps testing ObjectSolidElement
+  (result unchanged).
+- `parameterConversionReference.txt` recorded anew (`parameterConversionRecord.py --record`): the new parameter
+  `enforceFullIntegration` of ObjectSolidFEM in the bool and omit rows.
+- Gates after the merge of v2-dev 3e6df100c (venvP311): build ok; regenerate.py leaves no diff; runTestSuite
+  --parallel 580 of 583, the three failing solidElementHex20Test (4.3e-12), solidElementWedgeTest (2.3e-12),
+  solidElementReducedIntegrationTest (-2.3e-13) are ObjectSolidElement models of the numpy-sensitive list (their
+  results through `np.linalg.eigvalsh`, venvP311 has numpy 2.4.6), not touched by this change; pytest the same three;
+  checkAll only the known `solver.py __all__` order.
+- Raytraced images of Hex8, Hex20, Wedge15 and Pyramid5 blocks as ObjectSolidFEM at the start and after a static
+  bending (C:/DATA/cpp/ClaudeTemp_nosync/wt_RG15.11.1_out/*_start.png, *_end.png): the surfaces with the mesh edges,
+  the quadratic faces curved, the pyramid and wedge triangles where they are on the surface, the stress contour
+  averaged at the nodes.
+- Merged into v2-dev (venvExuP313): build, regeneration a no-op, suite --parallel 583 and 133 pass (the three
+  numpy-sensitive ObjectSolidElement models that differed in venvP311 by 1e-12 pass here), pytest exit 0, checkAll.
+- Open: the 1 percent timing gate of Tet4/Tet10 to be measured on a quiet machine (their code path is unchanged).
+  Findings: MainObjectSolidFEM::CheckPreAssembleConsistency returns before CheckTriangleMesh without a temperature
+  node; activeElement is ignored by ObjectSolidFEM.
+
 <a id="rg15-11"></a>
 ### RG15.11 — ObjectSolidFEM of several element types: the evaluation of FEMredesign.md S7 (2026-12-11, #4061, open)
 
