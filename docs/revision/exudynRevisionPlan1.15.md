@@ -81,9 +81,9 @@ that they are cleaned up.
 1. **The sub-steps of tier 1 of the FEM design** (FEMredesign.md, section 7; RG15.7): FEMmodel, its sets and the
    Hurty-Craig-Bampton modes on FEM/linearAlgebra.py with mixed interface types, the stress modes in C++ and the
    modal tools are built, the Abaqus import and export, merged meshes, surface ties and the generated meshes
-   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement) and RG15.10 (the surface pressure as a load)
-   are under way, NGsolve is a backend of the FEMmodel functions; meshes of mixed types from Abaqus or gmsh are
-   computed and drawn with the deformation scale.
+   (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; the hexahedra, wedges and pyramids
+   in C++ as ObjectSolidElement and the surface pressure as a load are done, NGsolve is a backend of the FEMmodel
+   functions; meshes of mixed types from Abaqus or gmsh are computed and drawn with the deformation scale.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 
@@ -106,7 +106,6 @@ when there is more time; RG14 is done by someone else.
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
 - **RG6** Graphics and rendering
-  - RG6.44 The camera of a raytraced view inside the graphics of its own body
   - RG6.46 Raytracer: no dark pixels on a large plane seen at a skew angle
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
@@ -134,9 +133,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (1 open sub-step)
-  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements
-  - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra (1 open sub-step)
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices (6 open sub-steps)
@@ -155,7 +152,7 @@ when there is more time; RG14 is done by someone else.
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG4 | OPEN | 1 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
-| RG6 | OPEN | 2 | Graphics and rendering |
+| RG6 | OPEN | 1 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
 | RG10 | OPEN | 1 | Tooling and process |
@@ -163,7 +160,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 4 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 1 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 15 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -664,11 +661,11 @@ raytracer for curved geometry and curved Hex20 faces (#2709).
 
 #3908, found by the ROS 2 interface (RG11.15); Maintainer 2026-12-05: do it. EnableView before the first use of an inactive renderer is lost, DisableView enables the view. Done 2026-12-05: both fixed, tested in test_rendererState.py. [log](exudynRevisionLog1.15.md#rg6-43)
 
-### **OPEN_RG6.44** The camera of a raytraced view inside the graphics of its own body
+### **CLOSED_RG6.44** The camera of a raytraced view inside the graphics of its own body
 
 #3909, found by the ROS 2 interface (RG11.15); Maintainer 2026-12-05: add a step. Cause, found 2026-12-05: the body is not without graphics - mbs.CreateRigidBody with an empty graphicsDataList draws the box of its inertia, and the camera at the marker sits inside it; the raytracer hits the inside of the box from every pixel, a single colour (the OpenGL view looks out through the back faces). Proposed: a near distance of the raytraced camera, as the near plane of OpenGL - the rays start at a small distance from the eye (a setting in raytracing, with a default from the scene size); AddCameraPublisher and the docstring of camera.trackMarker say that the graphics of the body around the camera hide the view; a test with the camera in the inertia box of its body. [log](exudynRevisionLog1.15.md#rg6-44-cause)
 
-Done 2026-12-05, otherwise than proposed: the near distance exists - camera.nearFarPlaneOffset with flag 1 sets the near plane of the raytracer too, and with it the image shows the scene. No new setting; AddCameraPublisher takes nearDistance and sets it, its docstring and the description of camera.trackMarker say that the graphics around the camera hide the view; testCameraInsideItsBody in test_rosInterface.py. To close with group RG6 (its cleanup review). [log](exudynRevisionLog1.15.md#rg6-44)
+Done 2026-12-05, otherwise than proposed: the near distance exists - camera.nearFarPlaneOffset with flag 1 sets the near plane of the raytracer too, and with it the image shows the scene. No new setting; AddCameraPublisher takes nearDistance and sets it, its docstring and the description of camera.trackMarker say that the graphics around the camera hide the view; testCameraInsideItsBody in test_rosInterface.py. Closed 2026-12-11 (maintainer: close it); the cleanup review stays with the closing of group RG6. [log](exudynRevisionLog1.15.md#rg6-44)
 
 ### **CLOSED_RG6.45** SetModelView before the first image without a window is kept
 
@@ -1587,9 +1584,9 @@ FEMredesign.md S4. Needs RG15.7.1; M.
 
 #3945. Maintainer 2026-12-08: the tie as constraint rows in the solves (FEMredesign.md S4, option a). Done 2026-12-08: TieSurfaces stores the ties (Tet4 and Tet10 master faces); ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes, ComputeHurtyCraigBamptonModes (through the saddle-point solve of mixed interfaces) and CheckStaticResponse add them, sparse only. Test model tieSurfacesTest.py: matching faces against the block meshed at once, non-matching faces between the coarse and the fine block. [log](exudynRevisionLog1.15.md#rg15-7-12-2)
 
-#### **OPEN_RG15.7.13** Mesh tools, one at a time
+#### **CLOSED_RG15.7.13** Mesh tools, one at a time
 
-FEMredesign.md S6. Needs RG15.7.1; S each.
+FEMredesign.md S6. Needs RG15.7.1; S each. Closed 2026-12-11 (maintainer: close it) with its six sub-steps; the tools of S6 not built (the revolution of a triangulation, refinement, modal loads, fixed-base reduced bodies, thermal load cases) stay in FEMredesign.md S6 for the next plan.
 
 ##### **CLOSED_RG15.7.13.1** FEMmodel.CheckMesh: inverted and degenerate elements, unused and duplicate nodes, connected components
 
@@ -1733,13 +1730,15 @@ Maintainer 2026-12-08: the damping ratios are measured for the free body (hung o
 
 #4030, found by the examples set with RG2.16 (NGsolveFFRF.py). Done 2026-12-10: such a face takes the color of an element with all its corners; checked in femMeshDrawingTest.py. [log](exudynRevisionLog1.15.md#rg15-7-27-1)
 
-### **OPEN_RG15.8** Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements
+### **CLOSED_RG15.8** Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements
 
 Maintainer 2026-12-08: the meshes imported from Abaqus, Ansys, gmsh and other meshers have hexahedra, wedges and pyramids, and need them in ObjectSolidFEM and in the FEMmodel functions (GetSolidElements, the faces of the sets, ComputeMassAndStiffnessMatrices, ties, the surfaces). The solid elements and their helpers (shape functions, integration rules, faces) go into a folder of their own under src/, reusing the kernel of the tetrahedra; features as the plasticity and the history at the integration points may stay restricted to the tetrahedra (raising for the others), so that the other elements stay simple. Tests per element type: patch test, eigenfrequencies against the tetrahedral meshes of RG15.7.16.4, a mesh imported with mixed types. After RG15.7.16, whose meshes make the tests easy; L.
 
 Design note docs/dev/design/solidElements.md (2026-12-08): the folder src/Solids/, the table of the element types keyed by the number of nodes, the elements, the restrictions, the FEMmodel functions; its decision 1 (a mesh of several element types: one object per type, or one object with blocks) is open and needed only from sub-step 8.
 
 Maintainer 2026-12-08, decision 1: the new elements are built first as a single element, as ObjectSolidTetrahedron - one new item ObjectSolidElement for Hex8, Hex20, Wedge6, Wedge15 and Pyramid5, the type from the number of its nodes; slower than a mesh object, but needed anyway. ObjectSolidFEM stays with Tet4 and Tet10; a mesh of the other types is a set of ObjectSolidElement on the nodes of the mesh. An ObjectSolidFEM of several element types (the types per element in elementNodes, an array elementTypes, the integration points and the other fields per element; the interface and the C++ data) is sketched in FEMredesign.md (sub-step 10) and built later.
+
+Closed 2026-12-11 (maintainer: close it) with its 17 sub-steps; the build of FEMredesign.md S7 (one ObjectSolidFEM of all seven types) is proposed as a step of its own.
 
 #### **CLOSED_RG15.8.1** The folder src/Solids/ and the table of the element types: the kernel of the tetrahedra moved, its rules and tables keyed by the type, the results unchanged to the bit
 
@@ -1853,9 +1852,9 @@ Maintainer 2026-12-08: the modules of exudyn.FEM are not visible in the generate
 
 #3956. Done 2026-12-08: FEM.md with the package header, the list of the module pages and FEMmodel with the methods of FEMcore; a page per module with its functions, classes and the FEMmodel methods of its mixin; labels unchanged, source links with the file. [log](exudynRevisionLog1.15.md#rg15-9-1)
 
-### **OPEN_RG15.10** Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
+### **CLOSED_RG15.10** Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
 
-Maintainer 2026-12-08: the pressure faces of ObjectSolidTetrahedron and ObjectSolidFEM (pressureFaces, pressures, followerPressure) become a load, so that pressure is an entity of its own, applied through markers to different objects as the other loads: a LoadSurfacePressure on a MarkerSuperElementSurface (ObjectSolidFEM, ObjectFFRF, ObjectFFRFreducedOrder, ObjectGenericODE2), with the pressure, a user function and the mode decided in the load: on the reference faces, on the faces turning with the floating frame, or follower (the deformed faces, with the follower stiffness). Single elements (ObjectSolidTetrahedron, ObjectSolidElement) get it through MarkerNodesSurface on their nodes. Tets and their pressure are new and rarely used: the parameters are removed without deprecation, noted in revisions.md. The convection faces stay in the objects for now. Approved 2026-12-08; M-L.
+Maintainer 2026-12-08: the pressure faces of ObjectSolidTetrahedron and ObjectSolidFEM (pressureFaces, pressures, followerPressure) become a load, so that pressure is an entity of its own, applied through markers to different objects as the other loads: a LoadSurfacePressure on a MarkerSuperElementSurface (ObjectSolidFEM, ObjectFFRF, ObjectFFRFreducedOrder, ObjectGenericODE2), with the pressure, a user function and the mode decided in the load: on the reference faces, on the faces turning with the floating frame, or follower (the deformed faces, with the follower stiffness). Single elements (ObjectSolidTetrahedron, ObjectSolidElement) get it through MarkerNodesSurface on their nodes. Tets and their pressure are new and rarely used: the parameters are removed without deprecation, noted in revisions.md. The convection faces stay in the objects for now. Approved 2026-12-08; M-L. Closed 2026-12-11 (maintainer: close it) with its five sub-steps; the later options of surfacePressure.md (the pressure as a function of the position, patches) are built when asked.
 
 #### **CLOSED_RG15.10.1** Design note: the load, the markers, the three modes, the Jacobians
 
