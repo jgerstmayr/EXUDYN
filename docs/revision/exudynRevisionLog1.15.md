@@ -6524,6 +6524,46 @@ Done by a sub-agent in a worktree:
   0.28118192946363, raytracerBackFaceTest 0.7, raytracerTransparentPlaneTest 0.17 unchanged; pytest; checkAll.
 - Findings: GlfwClientExtended.cpp includes Utilities/SlimArray.h twice; "(don't know why!)" comments at the rethrows of PyProcessRendererKeyQueue.
 
+<a id="rg1-9-17"></a>
+### RG1.9.17 — Python warnings: the event key out of the header, short messages, keys that name the condition (2026-12-11, #4067)
+
+Done by a sub-agent in a worktree: `PyWarning` (src/Main/Stdoutput.cpp) prints
+`Python WARNING [file '...', line N]:` and the message; the event name is only in the note after the last printed
+warning of a class ("(further '<event>' warnings are only counted, see exudyn.diagnostics.warnings)") and in
+`exudyn.diagnostics.warnings`. diagnosticsWarningsTest.py checks the printed text (no key in the header, the key in the
+note). The 134 `diagnostics.Warn` calls of python/exudyn were reviewed: 13 messages of three to seven lines (the
+longest 740 characters, FEM.defaultComputationMode) became one or two printed lines, the explanation being already in
+the docstrings (computationMode of ComputeHurtyCraigBamptonModes, ComputeGeometricStiffeningMatrices, CreateSolidFEM,
+ComputeFreeFreeDampingRatios, ComputeLinearizedSystem/Motion, ComputeODE2Eigenvalues). Of about 75 keys, 41 did not
+name the condition and were renamed, e.g. FEM.defaultComputationMode -> FEM.interfacesDefaultRBE2,
+FEM.geometricStiffeningBasis -> FEM.basisLacksCentrifugalStretch, FEM.singularValues ->
+FEM.interfaceConstraintsDependent, FEM.freeFreeDampingRange -> FEM.measuredModesBeyondAccurateRange, graphics.nTiles
+-> graphics.nTilesTooSmall, GUI.windowGeometry -> GUI.windowGeometryFailed; four keys that covered two conditions were
+split (utilities.solutionFile -> solutionFileInconsistent, solutionEmpty, rowIncrementTooLarge;
+interactive.solutionViewer -> solutionEmpty, rowIncrementTooLarge; robotics.polynomialFit -> polynomialFitInaccurate,
+rollNotConvex; solver.notSteadyMotion keeps the steady motion, initialConstraintsViolated the constraints). The keys of
+the C++ core already name their condition and were kept. Tests that look up keys (hurtyCraigBamptonModesTest,
+freeFreeDampingTest, libraryErrorsTest) and python/testing/diagnosticsBaseline.json follow; docs: solver.md,
+FEMmodes.md, docs/dev/internals/diagnostics.md, revisions.md. No result changed (runTestSuite --parallel: 581 test
+models and 133 mini examples successful).
+
+Merged into v2-dev with RG16.16.19 part 2 and the cFEM module (conflicts only in generated files, regenerated); venvExuP313: build, regeneration a no-op, suite --parallel 582 and 133 pass, pytest exit 0, checkAll the known solver.py order and the new check OK.
+
+<a id="rg1-9-16"></a>
+### RG1.9.16 — No issue numbers in the docstrings of the Python library, and a check in checkAll.py (2026-12-11, #4066)
+
+Done by a sub-agent in a worktree: 435 issue numbers in docstrings of python/exudyn (103 in symbolics/systemModel.py,
+the private helpers included, as a docstring is no code comment) and 43 in descriptions of definitions/ that reach the
+reference pages, the stubs or itemInterface.py were removed; 403 of the docstring ones were a parenthesis of numbers
+only, removed by a script on the docstring lines (ast ranges), keeping the line breaks (a parenthesis at the start of a
+line gives its punctuation to the line before); 25 that carried meaning were rephrased (e.g. GUI.py: "the toggle of
+#1354" -> "the toggle by a double click", CMS.py: "files written before #2471" -> "files of older versions"). The
+descriptions of C++-only functions and parameters in definitions/ (about 300, which become C++ comments) and the code
+comments keep their numbers. tools/checkAll.py fails on an issue number in a docstring of python/exudyn (ast, also the
+generated itemInterface.py) and in docs/generated/items, structures and cInterface outside code blocks - the pages of
+the definitions descriptions; a code comment of an example in a page (Symbolic.md, from the notebook symbolic.ipynb)
+may cite an issue. CODING_STYLE.md names the check. No test result changes.
+
 <a id="rg1-9-12"></a>
 ### RG1.9.12 — The reference of exudyn.cUtilities: a heading for the functions after the classes (2026-12-11, #4057)
 

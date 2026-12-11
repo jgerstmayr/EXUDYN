@@ -2,11 +2,15 @@
   "number": 4066,
   "title": "Issue numbers in the docstrings of the Python library, and a check in checkAll.py",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "effort": "MEDIUM",
   "description": "Found in the cleanup review of RG6: about 450 issue numbers in docstrings against CLAUDE.md rule 7 (103 in symbolics/systemModel.py, 34 in graphics.py, 29 in misc/GUI.py) and one in a description of structureDefsSimulationSettings.py; removed where a reader meets them, and checkAll.py reports new ones.",
   "dateRaised": "2026-12-11",
   "deadline": "2027-06-09",
-  "file": "tools/checkAll.py"
+  "dateResolved": "2026-12-11 21:10",
+  "resolvedAuthor": "Claude-JG",
+  "file": "tools/checkAll.py",
+  "releaseNotes": "The docstrings of the Python library and the reference pages of the items and functions cite no issue numbers; the issues are in the searchable issue list.",
+  "resolvedInVersion": "1.14.289"
 }
