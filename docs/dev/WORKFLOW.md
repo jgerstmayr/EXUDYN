@@ -359,7 +359,10 @@ The gates that require them are §8.
 The two lists behind this live in `runTestSuiteRefSol.py` as data - `SlowTests()` (measured,
 above 1.2 s) and `OptionalPackageTests()` (needs ngsolve, stable-baselines3, ...) - and are read
 both by `--fast` and by the pytest markers, so the two runners always skip the same models.
-`pytest` additionally marks `sensitive` and `unresolvedOnLinux` from the same file.
+`pytest` additionally marks `sensitive` and `unresolvedOnLinux` from the same file. A model that fails because a
+package of the `[tests]` extra (`testRunnerTools.testsExtraPackages`: ngsolve, h5py, scipy, ...) is not installed is
+skipped by both runners and listed with the package, decided by its error through
+`testRunnerTools.MissingTestsExtraPackage()`.
 
 **The models are not the slow part of a nightly run**: the examples and the performance tests take most of its
 time.

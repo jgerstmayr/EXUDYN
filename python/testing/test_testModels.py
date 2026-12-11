@@ -136,7 +136,13 @@ def test_testModel(modelName):
         pytest.skip(modelName + ' has no reference value in runTestSuiteRefSol.py')
 
     tolerance = testRunnerTools.BaseTolerance()*TestExamplesToleranceFactors().get(modelName, 1)
-    CheckRun(modelName, RunModel(modelName), referenceValue, tolerance,
+    run = RunModel(modelName)
+    #a model that fails for a missing package of the [tests] extra is skipped, decided by its error
+    #as runTestSuite.py does (#4046)
+    missingPackage = testRunnerTools.MissingTestsExtraPackage(run['output']) if run['failed'] else ''
+    if missingPackage != '':
+        pytest.skip(modelName + ' needs ' + missingPackage + ', which is not installed')
+    CheckRun(modelName, run, referenceValue, tolerance,
              judgeValue=modelName not in notJudged)
 
 
