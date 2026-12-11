@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 262 | 1.14.264 |
+| 1.14 | Parker | 265 | 1.14.267 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.267** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The reduced Campbell diagram with geometric stiffening (#4044)
+  - description: ComputeCampbellDiagram(reduced=True, geometricStiffening=True): per speed the dense 2m eigenproblem of the reduced body with the gyroscopic matrix and the geometric stiffness at that speed, the modes tracked; checked against the full-mesh diagram and the prestressed full mesh (revision1.15 step RG16.16.8).
+  - **notes:** FEMmodel.ComputeCampbellDiagram computes the Campbell diagram of the reduced body with reduced=True, and with the geometric stiffening of the centrifugal prestress with geometricStiffening=True.
+  - date resolved: **2026-12-11 08:19**, date raised: 2026-12-11
+- **1.14.266** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` interactive.ShowImage: modelRotation of a second image on an initialized container (#4043)
+  - description: Found in RG6.45 (not verified by a run): ShowImage passes modelRotation through openGL.advanced.initialModelRotation, which takes effect only at the first initialization of the render state; a second ShowImage with another rotation may keep the old one.
+  - **notes:** exudyn.interactive.ShowImage(SC, modelRotation=...) draws in the rotation given at every call, also after an earlier image or SetModelView; before, only the first image of a container took it.
+  - date resolved: **2026-12-11 08:19**, date raised: 2026-12-11
+- **1.14.265** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` renderer.SetModelView with zoom=0 gives an empty raytraced image, although its description says 0 computes the zoom (#4042)
+  - description: Found in RG6.45: the description of SetModelView says zoom=0 (the default) computes the zoom automatically; the code sets zoom 0 and the raytracer returns an empty image.
+  - **notes:** renderer.SetModelView(zoom=0, ...) fits the scene as ZoomAll does, in the rotation given; before, the zoom 0 was kept and the image showed nothing of the scene.
+  - date resolved: **2026-12-11 08:19**, date raised: 2026-12-11
 - **1.14.264** <span class="textred">`BUG`</span> `HIGH` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectFFRFreducedOrder: the quadratic velocity vector lacks the dG/dt theta\_t terms of Tait-Bryan angles (#4039)
   - description: Found in RG16.16.7: ComputeQuadraticVelocityVector of ObjectFFRFreducedOrder in C++ lacks the terms of dG/dt theta\_t, which the item description lists and the Python user functions of FEM/FFRF.py have; they vanish for Euler parameters and for Tait-Bryan angles turning about z only. A stiff free rotor with Tait-Bryan angles and omega = (20, 0, 100) is 0.25 m off the rigid body after 0.02 s (Euler parameters 5e-8). The analytic Jacobian (\#3212) differentiates the same function.
   - **notes:** ObjectFFRFreducedOrder with a frame node of Tait-Bryan angles moves correctly when the frame turns about more than one axis: the quadratic velocity vector and its analytic Jacobian contain the terms of the time derivative of G.

@@ -2,11 +2,15 @@
   "number": 4042,
   "title": "renderer.SetModelView with zoom=0 gives an empty raytraced image, although its description says 0 computes the zoom",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "Found in RG6.45: the description of SetModelView says zoom=0 (the default) computes the zoom automatically; the code sets zoom 0 and the raytracer returns an empty image.",
   "dateRaised": "2026-12-11",
   "deadline": "2027-06-09",
-  "file": "definitions/pybindRenderer.py"
+  "dateResolved": "2026-12-11 08:19",
+  "resolvedAuthor": "Claude-JG",
+  "file": "definitions/pybindRenderer.py",
+  "releaseNotes": "renderer.SetModelView(zoom=0, ...) fits the scene as ZoomAll does, in the rotation given; before, the zoom 0 was kept and the image showed nothing of the scene.",
+  "resolvedInVersion": "1.14.265"
 }

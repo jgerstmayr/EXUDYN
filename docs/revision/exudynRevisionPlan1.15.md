@@ -107,7 +107,6 @@ when there is more time; RG14 is done by someone else.
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
 - **RG6** Graphics and rendering
   - RG6.44 The camera of a raytraced view inside the graphics of its own body
-  - RG6.45 SetModelView before the first image without a window is kept (2 open sub-steps)
   - RG6.46 Raytracer: no dark pixels on a large plane seen at a skew angle
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
@@ -156,7 +155,7 @@ when there is more time; RG14 is done by someone else.
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG4 | OPEN | 1 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
-| RG6 | OPEN | 5 | Graphics and rendering |
+| RG6 | OPEN | 2 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
 | RG10 | OPEN | 1 | Tooling and process |
@@ -671,17 +670,17 @@ raytracer for curved geometry and curved Hex20 faces (#2709).
 
 Done 2026-12-05, otherwise than proposed: the near distance exists - camera.nearFarPlaneOffset with flag 1 sets the near plane of the raytracer too, and with it the image shows the scene. No new setting; AddCameraPublisher takes nearDistance and sets it, its docstring and the description of camera.trackMarker say that the graphics around the camera hide the view; testCameraInsideItsBody in test_rosInterface.py. To close with group RG6 (its cleanup review). [log](exudynRevisionLog1.15.md#rg6-44)
 
-### **OPEN_RG6.45** SetModelView before the first image without a window is kept
+### **CLOSED_RG6.45** SetModelView before the first image without a window is kept
 
-#4022, found in RG15.7.25. #4022 done 2026-12-10 (agent), open with its sub-steps: SetModelView without a renderer initializes the render state before it sets the view and computes the scene of its view after it, no ZoomAll (which moved the camera of camera-centric views); testTheModelViewBeforeTheFirstImageIsKept in test_rendererState.py, raytracerBackFaceTest.py sets the zoom it was calibrated with, rendererNOGLFWexample.py without the ZoomAll of the workaround (the same image). [log](exudynRevisionLog1.15.md#rg6-45)
+#4022, found in RG15.7.25. #4022 done 2026-12-10 (agent): SetModelView without a renderer initializes the render state before it sets the view and computes the scene of its view after it, no ZoomAll (which moved the camera of camera-centric views); testTheModelViewBeforeTheFirstImageIsKept in test_rendererState.py, raytracerBackFaceTest.py sets the zoom it was calibrated with, rendererNOGLFWexample.py without the ZoomAll of the workaround (the same image). [log](exudynRevisionLog1.15.md#rg6-45)
 
-#### **OPEN_RG6.45.1** SetModelView with zoom=0: an empty image, the description says 0 computes the zoom
+#### **CLOSED_RG6.45.1** SetModelView with zoom=0: an empty image, the description says 0 computes the zoom
 
-#4042. Found in RG6.45. S.
+#4042. Found in RG6.45. S. Done 2026-12-11 (agent): SetModelView with zoom=0 fits the scene as ZoomAll in the rotation given (zoom and center, the centerPoint given is not used); testSetModelViewWithZoom0FitsTheScene in test_rendererState.py. [log](exudynRevisionLog1.15.md#rg6-45-1)
 
-#### **OPEN_RG6.45.2** ShowImage with modelRotation on an initialized container
+#### **CLOSED_RG6.45.2** ShowImage with modelRotation on an initialized container
 
-#4043. Found in RG6.45, to be verified first. S.
+#4043. Found in RG6.45, to be verified first. S. Done 2026-12-11 (agent): real - only the first image of a container took the rotation; ShowImage puts modelRotation into the render state (SetState) instead of initialModelRotation; testShowImageTakesTheModelRotationOfEachCall in test_rendererState.py. [log](exudynRevisionLog1.15.md#rg6-45-2)
 
 ### **OPEN_RG6.46** Raytracer: no dark pixels on a large plane seen at a skew angle
 

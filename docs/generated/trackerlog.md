@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.264.dev1
+- Exudyn version = 1.14.267.dev1
 - last change = 2026-12-11
 - Number of issues = 4048
-- Number of resolved issues = 4017 (264 in current version)
+- Number of resolved issues = 4020 (267 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12616,9 +12616,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `TESTING` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` test\_testModels.py does not skip models whose optional package is missing (#4046)
   - description: Found in RG16.16.8: in an environment without ngsolve or h5py, pytest fails at FEMmaterialArgumentsTest, NGsolveBackendTest, NGsolveTetrahedraImportTest, robotFromURDFdataTest and urdfRobotHDF5Test, while runTestSuite.py skips them. The pytest wrapper should skip them the same way, from the same list.
   - date raised: 2026-12-11
-- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` The reduced Campbell diagram with geometric stiffening (#4044)
-  - description: ComputeCampbellDiagram(reduced=True, geometricStiffening=True): per speed the dense 2m eigenproblem of the reduced body with the gyroscopic matrix and the geometric stiffness at that speed, the modes tracked; checked against the full-mesh diagram and the prestressed full mesh (revision1.15 step RG16.16.8).
-  - date raised: 2026-12-11
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Geometric stiffening of the reduced body: the examples of Holzinger et al. and the spin-up against the full mesh (#4041)
   - description: Left from RG16.16.7: the three examples of Holzinger et al. (MSD 68, 2026) need their geometry, material and reference results, which are not in the repository; the spin-up beam of the reduced body with geometricStiffnessMatrices against the full ObjectSolidFEM with LoadDistributed FrameMotion (RG16.16.9) on the same mesh.
   - date raised: 2026-12-11
@@ -12700,12 +12697,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - <span class="textred">`BUG`</span> <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` ObjectFFRF: the dG/dt theta\_t terms of Tait-Bryan angles are missing in the frame terms (#4045)
   - description: Found in RG16.16.11: CObjectFFRF::ComputeFrameTerms has no Glocal\_t theta\_t terms, the gap fixed for ObjectFFRFreducedOrder in \#4039. ObjectFFRFinterface.AddObjectFFRF says it is only implemented for Euler parameters, so it matters only for a frame node of Tait-Bryan angles added by hand: add the terms or refuse such a node.
-  - date raised: 2026-12-11
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` interactive.ShowImage: modelRotation of a second image on an initialized container (#4043)
-  - description: Found in RG6.45 (not verified by a run): ShowImage passes modelRotation through openGL.advanced.initialModelRotation, which takes effect only at the first initialization of the render state; a second ShowImage with another rotation may keep the old one.
-  - date raised: 2026-12-11
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` renderer.SetModelView with zoom=0 gives an empty raytraced image, although its description says 0 computes the zoom (#4042)
-  - description: Found in RG6.45: the description of SetModelView says zoom=0 (the default) computes the zoom automatically; the code sets zoom 0 and the raytracer returns an empty image.
   - date raised: 2026-12-11
 - <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Raytracer: dark pixels on a large plane seen at a skew angle from far away (#4026)
   - description: Found by the maintainer: a light grey plane of 100 m x 100 m in x/y, SC.renderer.SetModelView(zoom=19.61411, rotationVector=\[0.4824716,1.020225,-0.3655118\], centerPoint=\[21.63869,18.05521,0\]), zoomed out: many dark pixels on the plane. Suspected: the offset of the shadow and reflection rays from the surface is too small for the scene size or the float precision at the distance (self-shadowing); to be reproduced with a test of the plane, the image looked at.

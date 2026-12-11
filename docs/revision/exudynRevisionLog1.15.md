@@ -5702,6 +5702,53 @@ Done by a sub-agent in a worktree: the spin-up part of the step; the three examp
 - Documentation: FEMmodes.md (the spin-up paragraph), revisions.md, the design note R4 test 1.
 - Gates as for RG16.16.8 (the same run). Commit cb5a67b2b on branch rg16168.
 
+<a id="rg6-45-1"></a>
+### RG6.45.1 — SetModelView with zoom=0 fits the scene (2026-12-11, #4042)
+
+Done by a sub-agent in a worktree:
+- Found: `MainRenderer::SetModelView` stored the zoom as given; nothing ever treated 0 specially (since 1.11.0, the
+  description "if zoom=0 then zoom will be computed automatically like in autoFitScene" was never implemented). Neither
+  the raytracer nor the OpenGL renderer has a meaning for zoom 0: `SetModelView(zoom=0, ...)` gave an image with only
+  the text and the coordinate system (933 non-background pixels of 200x150 in the probe, 7619 after ZoomAll), with and
+  without a window.
+- Done: with zoom 0, SetModelView sets rotation and center and then calls `ZoomAll(true, viewID)` - without a renderer
+  this computes the scene in the new rotation and zoom and center at once (the same path as `renderer.ZoomAll()`), with
+  an active renderer it sets the zoomAllRequest of the view, which the render loop executes at its next update with
+  the scene size of the rotation set (the window case checked by code reading only: GlfwRenderer, the zoomAllRequest
+  in the update loop calls `ZoomAll(viewID, false, !maxSceneComputed, false)` on the same RenderState the
+  SetModelView wrote; until that update the previous zoom stays, 0 is never stored). Design choice: zoom=0 means "fit
+  as ZoomAll", so the center is computed as well and the centerPoint given is not used (a zoom fitted around a
+  foreign center would cut the scene); a camera-centric perspective view gets its camera moved as by ZoomAll.
+  Description of `SetModelView` in definitions/pybindRenderer.py says so.
+- Test: `testSetModelViewWithZoom0FitsTheScene` in test_rendererState.py: SetModelView(zoom=0, rotation) on a fresh
+  container gives zoom, center and image pixel-equal to SetModelView(zoom=1, rotation) + ZoomAll(), and the scene
+  covers more than 30 % of the image (39 %). Image zoom0_large.png in the out folder (tilted checkerboard with the red
+  sphere, fitted).
+- No reference value changed: no test model, example or library function calls SetModelView with zoom 0 (all calls in
+  the repository pass a positive zoom; rosInterface computes it from the field of view).
+
+<a id="rg6-45-2"></a>
+### RG6.45.2 — ShowImage with modelRotation on an initialized container (2026-12-11, #4043)
+
+Done by a sub-agent in a worktree:
+- Verified, real: `exudyn.interactive.ShowImage(SC, modelRotation=R)` wrote R into
+  `openGL.advanced.initialModelRotation` for the call and set it back afterwards; the settings set the render state
+  only at its first use (`InitializeRenderState(true, true)`). A second call with another rotation gave the image of
+  the first rotation pixel by pixel (probe: two rotations on one container, `(a != b).any()` False; the second image
+  differed from the one of a fresh container with that rotation); after `SetModelView` the rotation given was ignored
+  as well.
+- Done: ShowImage puts the rotation into the render state with `renderer.SetState({'modelRotation': R},
+  waitForRendererFullStartup=False)` (SetState initializes the render state at the first use, so the fresh container
+  works as before; the wait is off because without a started renderer it would wait 2 s for a first frame). The
+  settings are no longer touched. The rotation stays the one of the view for the following images (as it did after
+  the first call before); `modelRotation=None` keeps the rotation of the view - the docstring said "None takes
+  initialModelRotation of the settings", true only for the first image; it says now what happens.
+- Test: `testShowImageTakesTheModelRotationOfEachCall` in test_rendererState.py: two calls with two rotations differ,
+  the second equals a fresh container with that rotation pixel by pixel, the state holds it, a call with None keeps
+  it, the settings are unchanged; after SetModelView(zoom 6, ...) a call with the rotation gives the same image.
+  Images show_a.png, show_b.png in the out folder (a box with a sphere in two rotations).
+- No reference value changed; the notebook tutorials call ShowImage with one rotation per container.
+
 <a id="rg15-8-16"></a>
 ### RG15.8.16 — ObjectSolidFEM of several materials (2026-12-10, #4028)
 
