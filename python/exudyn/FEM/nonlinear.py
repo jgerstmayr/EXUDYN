@@ -152,11 +152,9 @@ def _WarnHex20InRows(fem, elements):
                   + (hasNeighbour[:, 3] | hasNeighbour[:, 5])) #S1-S2, S3-S5 and S4-S6 are the opposite faces
     count = int(np.sum(directions < 2))
     if count:
-        exu.diagnostics.Warn('FEM.hex20SpuriousModes', str(count) + ' of the ' + str(len(elements)) + ' Hex20 elements '
-                             'have a neighbour across a face in fewer than two of their three directions, as a single '
-                             'element or a row of elements one element thick in two directions: the reduced rule of '
-                             '2 x 2 x 2 points, the default of Hex20, leaves spurious zero-energy modes there; set '
-                             'enforceFullIntegration=True for the full rule of 3 x 3 x 3 points')
+        exu.diagnostics.Warn('FEM.hex20SpuriousModes', str(count) + ' of the ' + str(len(elements))
+                             + ' Hex20 elements have neighbours in fewer than two directions, where the reduced rule '
+                             'leaves spurious zero-energy modes; set enforceFullIntegration=True')
 
 def _CreateSolidFEMtetrahedra(mbs, fem, elements, materialNumbers, elementMaterials, nodeNumbers, colors,
                               initialTemperature, parameters):

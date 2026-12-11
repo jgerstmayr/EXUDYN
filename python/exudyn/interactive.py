@@ -315,7 +315,7 @@ class InteractiveDialog:
         if (self.doTimeIntegration 
             and self.simulationSettings.solution.file.writeInitialValues 
             and mbs.systemData.AEsize() != 0):
-            exudyn.diagnostics.Warn('interactive.writeInitialValues', 'InteractiveDialog: you should set simulationSettings.solution.file.writeInitialValues = False in order to avoid erroneous constraint outputs during time integration periods')
+            exudyn.diagnostics.Warn('interactive.writeInitialValuesActive', 'InteractiveDialog: set simulationSettings.solution.file.writeInitialValues = False to avoid wrong constraint outputs between the integration periods')
 
         #change global font size
         if True:
@@ -518,7 +518,7 @@ class InteractiveDialog:
             self.recordedGeometry = RememberWindowGeometry(self.tkWindow, self.dialogName)
         except Exception as error:                                           # noqa: BLE001
             self.recordedGeometry = {}
-            exudyn.diagnostics.Warn('interactive.windowGeometry', 'InteractiveDialog could not restore its window: ' + str(error))
+            exudyn.diagnostics.Warn('interactive.windowGeometryFailed', 'InteractiveDialog could not restore its window: ' + str(error))
 
         openDialogs.append(self)
 
@@ -550,7 +550,7 @@ class InteractiveDialog:
 
             StoreWindowGeometry(self.recordedGeometry, self.dialogName)
         except Exception as error:                                           # noqa: BLE001
-            exudyn.diagnostics.Warn('interactive.windowGeometry', 'InteractiveDialog could not store its window: ' + str(error))
+            exudyn.diagnostics.Warn('interactive.windowGeometryFailed', 'InteractiveDialog could not store its window: ' + str(error))
         if self in openDialogs:
             openDialogs.remove(self)
         #del exudyn.sys['tkinterRoot'] #this is not thread safe, but interuption should not happen ...
@@ -1052,14 +1052,14 @@ def SolutionViewer(mainSystem, solution=None, rowIncrement = 1, timeout=0.04, ru
 
     nRows = solution['nRows']
     if nRows == 0:
-        exudyn.diagnostics.Warn('interactive.solutionViewer', 'SolutionViewer: the solution is empty, nothing to show')
+        exudyn.diagnostics.Warn('interactive.solutionEmpty', 'SolutionViewer: the solution is empty, nothing to show')
         return
     if (runMode != 0 and runMode != 1 and runMode != 2):
         raise ValueError('SolutionViewer: illegal run mode ' + str(runMode) + '; use 0, 1 or 2')
     if rowIncrement < 1:
         raise ValueError('SolutionViewer: rowIncrement must be at least 1, but received ' + str(rowIncrement))
     if rowIncrement > nRows:
-        exudyn.diagnostics.Warn('interactive.solutionViewer', 'SolutionViewer: rowIncrement is larger than the number of rows in the solution; only the first row is shown')
+        exudyn.diagnostics.Warn('interactive.rowIncrementTooLarge', 'SolutionViewer: rowIncrement is larger than the number of rows in the solution; only the first row is shown')
     oldUpdateInterval = SC.visualizationSettings.general.graphicsUpdateInterval
     SC.visualizationSettings.general.graphicsUpdateInterval = 0.5*min(timeout, 2e-3) #avoid too small values to run multithreading properly
     mbs.SetRenderEngineStopFlag(False) #not to stop right at the beginning

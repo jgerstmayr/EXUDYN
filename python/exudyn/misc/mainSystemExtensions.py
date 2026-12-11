@@ -4128,7 +4128,7 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
     freeEigenmodes = (boundaryNodeSets == [])
     if freeEigenmodes and verbose:
         # make a print since no boundary conditions here is not very usual; warn the user
-        exu.diagnostics.Warn('mainSystem.freeEigenmodes', 'CreateFFRFReducedOrderObject: the given femInterface does not hold boundary nodeSets: Free eigenmodes are used and no markers will be created.')
+        exu.diagnostics.Warn('mainSystem.noBoundaryNodeSets', 'CreateFFRFReducedOrderObject: the given femInterface does not hold boundary nodeSets: Free eigenmodes are used and no markers will be created.')
     # before doing costly computations, initialize markerNameslist and check whether the marker names and offsets are valid
     # the order of marker names in markerNamesList follows the order in boundaryNamesList upon creating the femInterface
     markerNamesList = []

@@ -168,7 +168,7 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
 
         fileVersion = 1 if 'fileVersion' not in dictData else int(dictData['fileVersion'])
         if fileVersion < 1: #adjust this in future for different behavior
-            exu.diagnostics.Warn('FEM.fileVersion', 'FEMmodel.SetWithDictionary: illegal fileVersion ' + str(fileVersion))
+            exu.diagnostics.Warn('FEM.illegalFileVersion', 'FEMmodel.SetWithDictionary: illegal fileVersion ' + str(fileVersion))
         #... fileVersion may be used in future
 
         attrlist = ['metaData', 'nodes', 'elements', 'massMatrix', 'stiffnessMatrix',
@@ -189,7 +189,7 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
                         data = data.item()
                 self.__setattr__(item, data)
             elif warn and item not in optionalItems:
-                exu.diagnostics.Warn('FEM.dictionaryKey', 'FEMmodel.SetWithDictionary: key '+item+' not found in dictionary')
+                exu.diagnostics.Warn('FEM.dictionaryKeyMissing', 'FEMmodel.SetWithDictionary: key '+item+' not found in dictionary')
         
         #the file stores the outputVariableType by name since #2471; older files hold the enum
         self.postProcessingModes = _PostProcessingModesFromStorage(self.postProcessingModes)

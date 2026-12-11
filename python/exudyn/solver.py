@@ -1111,9 +1111,8 @@ def ComputeLinearizedSystem(mbs,
     if nODE1 != 0:
         exudyn.diagnostics.Warn('solver.ODE1notSupported', 'ComputeLinearizedSystem: not implemented for ODE1 coordinates; results may be wrong')
     if nAE != 0 and not (projectIntoConstraintNullspace or returnConstraintJacobian or returnConstraintNullspace): #(#3821)
-        exudyn.diagnostics.Warn('solver.constraintsIgnored', 'ComputeLinearizedSystem: the system has ' + str(nAE) + ' algebraic equations, '
-                                'which M, K, D do not contain; returnConstraintJacobian, returnConstraintNullspace or '
-                                'projectIntoConstraintNullspace include them')
+        exudyn.diagnostics.Warn('solver.constraintsIgnored', 'ComputeLinearizedSystem: M, K, D do not contain the ' + str(nAE) + ' algebraic equations; '
+                                'returnConstraintJacobian or projectIntoConstraintNullspace include them')
 
     staticSolver.ComputeMassMatrix(mbs)
     Mode2 = staticSolver.GetSystemMassMatrix(sparse=useSparseMatrices)[0:nODE2,0:nODE2]
@@ -1200,8 +1199,7 @@ def _IsSymmetric(K):
 
 
 def _WarnNonsymmetricStiffness(functionName, eigenSolver):
-    exudyn.diagnostics.Warn('solver.nonsymmetricStiffness', functionName + ': the stiffness matrix is not symmetric '
-                            '(e.g. by a controller, a follower load or friction); the eigenvalues are computed by '
+    exudyn.diagnostics.Warn('solver.nonsymmetricStiffness', functionName + ': the stiffness matrix is not symmetric; the eigenvalues are computed by '
                             + eigenSolver + ' and may be complex')
 
 
@@ -1686,11 +1684,10 @@ def ComputeLinearizedMotion(mbs,
 
     level = 1e-6*max(1., np.max(np.abs(F0), initial=0.))
     if data['steadyResidual'] > level:
-        exudyn.diagnostics.Warn('solver.notSteadyMotion', 'ComputeLinearizedMotion: the initial state is not a steady motion, '
-                                'its accelerations do not vanish (largest residual ' + str(data['steadyResidual']) + '); the '
-                                'eigenvalues are those of a linearization about a state, not about a motion')
+        exudyn.diagnostics.Warn('solver.notSteadyMotion', 'ComputeLinearizedMotion: the initial state is not a steady motion (largest residual of the '
+                                'accelerations ' + str(data['steadyResidual']) + '); the eigenvalues are those about a state')
     if data['constraintResidual'] > level:
-        exudyn.diagnostics.Warn('solver.notSteadyMotion', 'ComputeLinearizedMotion: the initial state does not fulfill the '
+        exudyn.diagnostics.Warn('solver.initialConstraintsViolated', 'ComputeLinearizedMotion: the initial state does not fulfill the '
                                 'constraints (largest residual ' + str(data['constraintResidual']) + ')')
 
     (M, K, D, Gq, Gv) = (data['M'], data['K'], data['D'], data['Gq'], data['Gv'])
@@ -1891,7 +1888,7 @@ def CheckSolverInfoStatistics(solverName, infoStat, numberOfEvaluations):
     newCnt = max(stat[0],stat[2],stat[4]) #array, vector, matrix new counts
 
     if newCnt > solverCheckMemoryAllocationsThreshold and newCnt >= numberOfEvaluations:
-        exudyn.diagnostics.Warn('solver.memoryAllocations', solverName+" detected large amount ("+str(newCnt)+") of memory allocations, which seem to occur in every time step; this may be due to user functions; solver may be slow; exudyn.solver.solverCheckMemoryAllocations = False switches this check off")
+        exudyn.diagnostics.Warn('solver.memoryAllocations', solverName+" detected "+str(newCnt)+" memory allocations, apparently in every time step, e.g. by user functions, which slow the solver down; exudyn.solver.solverCheckMemoryAllocations = False switches this check off")
 
 
 #%%+++++++++++++++++++

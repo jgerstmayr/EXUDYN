@@ -315,14 +315,14 @@ class _NGsolveMixin:
                     weights = self.GetNodeWeightsFromSurfaceAreas(nodeList)
                 except Exception as _: #e
                     if warnNodeSets: 
-                        exu.diagnostics.Warn('FEM.boundaryNodeSets', 'CreateNGsolveBoundaryNodeSets: could not compute correct node weights for boundary "'+name+'"')
+                        exu.diagnostics.Warn('FEM.boundaryNodeSetsFailed', 'CreateNGsolveBoundaryNodeSets: could not compute correct node weights for boundary "'+name+'"')
                     weights = 1/nNodesBC*np.ones(nNodesBC)
                     
                 bcDict = {'Name':name, 'NodeNumbers':nodeList, 'NodeWeights':weights, 'type':'boundary'}
                 nodeSets.append(bcDict)
         except Exception as _: #e
             if warnNodeSets: 
-                exu.diagnostics.Warn('FEM.boundaryNodeSets', 'CreateNGsolveBoundaryNodeSets: could not compute node sets for boundaries')
+                exu.diagnostics.Warn('FEM.boundaryNodeSetsFailed', 'CreateNGsolveBoundaryNodeSets: could not compute node sets for boundaries')
 
         return nodeSets
 

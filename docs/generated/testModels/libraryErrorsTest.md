@@ -96,7 +96,7 @@ nTriangles = []
 for nTiles in [1, 2]:
     data = graphics.SolidOfRevolution(pAxis=[0, 0, 0], vAxis=[1, 0, 0], contour=contour, nTiles=nTiles)
     nTriangles += [len(data['triangles6'])//6]
-Check(Count('graphics.nTiles') == 1, 'nTiles=1 warned, nTiles=2 not: ' + str(warnings.counts))
+Check(Count('graphics.nTilesTooSmall') == 1, 'nTiles=1 warned, nTiles=2 not: ' + str(warnings.counts))
 Check(nTriangles[0] == nTriangles[1] and nTriangles[0] > 0, 'triangles drawn for nTiles 1 and 2: ' + str(nTriangles))
 
 #Generatrix2Polynomial: the mecanum roll is convex; a roll thinner in the middle is not
@@ -104,12 +104,12 @@ r = 0.1
 param = {'r': r, 'lRoll': 0.05, 'nRolls': 8, 'delta': np.pi/4, 'rRoll': 0.25*r}
 param['dRoll'] = param['r'] - param['rRoll']
 Generatrix2Polynomial(param, GeneratrixRoll, tol=1e-8)
-Check(Count('robotics.polynomialFit') == 0, 'the mecanum roll is convex: ' + str(warnings.counts))
+Check(Count('robotics.polynomialFitInaccurate') + Count('robotics.rollNotConvex') == 0, 'the mecanum roll is convex: ' + str(warnings.counts))
 def GeneratrixConcave(u, param):
     x = u*param['lRoll']
     return x, 0.02 + x**2
 Generatrix2Polynomial(param, GeneratrixConcave, tol=1e-8)
-Check(Count('robotics.polynomialFit') == 1, 'a roll thinner in the middle warns: ' + str(warnings.counts))
+Check(Count('robotics.rollNotConvex') == 1, 'a roll thinner in the middle warns: ' + str(warnings.counts))
 
 nWarnings = warnings.numberOfEvents
 diag.Reset()

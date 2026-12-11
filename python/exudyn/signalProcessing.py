@@ -282,11 +282,11 @@ def GetInterpolatedSignalValue(time, dataArray, timeArray=[], dataArrayIndex = -
         #check if time index is correct:
         if timeArrayIndex == -1: #1D array
             if abs(tA-timeArrayNew[index]) > tolerance or abs(tB-timeArrayNew[index+1]) > tolerance :
-                exudyn.diagnostics.Warn('signal.samplingRate', 'GetInterpolatedSignalValue: timeArray does not seem to have constant sampling rate; use larger tolerance or numpy.interp(...) instead')
+                exudyn.diagnostics.Warn('signal.samplingRateNotConstant', 'GetInterpolatedSignalValue: timeArray does not seem to have constant sampling rate; use larger tolerance or numpy.interp(...) instead')
         else: #2D array
             if (abs(tA-timeArrayNew[index,timeArrayIndex]) > tolerance or 
                 abs(tB-timeArrayNew[index+1,timeArrayIndex]) > tolerance):
-                exudyn.diagnostics.Warn('signal.samplingRate', 'GetInterpolatedSignalValue: timeArray does not seem to have constant sampling rate; use larger tolerance or numpy.interp(...) instead')
+                exudyn.diagnostics.Warn('signal.samplingRateNotConstant', 'GetInterpolatedSignalValue: timeArray does not seem to have constant sampling rate; use larger tolerance or numpy.interp(...) instead')
             
 
         if dataArrayIndex == -1: #1D array

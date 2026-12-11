@@ -192,7 +192,7 @@ def CompleteInertiasFromMeshes(robotData, density=1000., verbose=1):
             link['inertiaCOM'] = _CorrectedInertia(link['inertiaCOM'])
             problems = [problem + ' (corrected)' for problem in problems]
         elif verbose > 0:
-            exudyn.diagnostics.Warn('robotics.urdfInertia', 'CompleteInertiasFromMeshes: link ' + str(link['name']) + ' has neither a mass nor meshes')
+            exudyn.diagnostics.Warn('robotics.urdfInertiaIncomplete', 'CompleteInertiasFromMeshes: link ' + str(link['name']) + ' has neither a mass nor meshes')
         link['inertiaProblems'] = problems
     return result
 
@@ -611,7 +611,7 @@ def GetURDFrobotData(robot,
                     points = (T[:3, :3] @ (mesh.vertex_matrix() * scene.scale).T).T + T[:3, 3]
                     target += [{'type': 'mesh', 'points': points, 'triangles': np.array(mesh.face_matrix())}]
                 elif verbose > 0:
-                    exudyn.diagnostics.Warn('robotics.urdfGeometry', 'GetURDFrobotData: collision geometry ' + str(scene.stype) + ' of link ' + str(link.name) + ' is ignored')
+                    exudyn.diagnostics.Warn('robotics.urdfGeometryIgnored', 'GetURDFrobotData: collision geometry ' + str(scene.stype) + ' of link ' + str(link.name) + ' is ignored')
 
     for linkDict in linkList:
         if densityForInertiaEstimation is not None and linkDict['mass'] <= 0 and np.max(np.abs(linkDict['inertiaCOM'])) == 0:
@@ -621,7 +621,7 @@ def GetURDFrobotData(robot,
         problems = _InertiaProblems(linkDict['mass'], linkDict['inertiaCOM'])
         linkDict['inertiaProblems'] = problems
         if len(problems) != 0 and verbose > 0:
-            exudyn.diagnostics.Warn('robotics.urdfInertia', 'GetURDFrobotData: link ' + str(linkDict['name']) + ': ' + '; '.join(problems))
+            exudyn.diagnostics.Warn('robotics.urdfInertiaIncomplete', 'GetURDFrobotData: link ' + str(linkDict['name']) + ': ' + '; '.join(problems))
 
     robotData = {'linkList': linkList,
             'baseLinkNames': baseLinkNames,
@@ -1145,7 +1145,7 @@ def LoadURDFgraphics(urdfFile, packagePath=None, color=None, invertTriangles=Fal
         for visual in link.findall('visual'):
             mesh = visual.find('geometry/mesh')
             if mesh is None:
-                exudyn.diagnostics.Warn('robotics.urdfGeometry', 'LoadURDFgraphics: link ' + str(link.get('name')) + ': only meshes are loaded')
+                exudyn.diagnostics.Warn('robotics.urdfGeometryIgnored', 'LoadURDFgraphics: link ' + str(link.get('name')) + ': only meshes are loaded')
                 continue
             fileName = mesh.get('filename')
             if fileName.startswith('package://'):
@@ -1154,7 +1154,7 @@ def LoadURDFgraphics(urdfFile, packagePath=None, color=None, invertTriangles=Fal
                 fileName = os.path.join(os.path.dirname(os.path.abspath(urdfFile)), fileName)
             isCollada = fileName.lower().endswith('.dae')
             if not isCollada and not fileName.lower().endswith('.stl'):
-                exudyn.diagnostics.Warn('robotics.urdfGeometry', 'LoadURDFgraphics: ' + fileName + ' skipped; only STL and Collada (.dae) files are read')
+                exudyn.diagnostics.Warn('robotics.urdfGeometryIgnored', 'LoadURDFgraphics: ' + fileName + ' skipped; only STL and Collada (.dae) files are read')
                 continue
             rgba = [0.6, 0.6, 0.6, 1.]
             material = visual.find('material')
@@ -1171,7 +1171,7 @@ def LoadURDFgraphics(urdfFile, packagePath=None, color=None, invertTriangles=Fal
             if isCollada:
                 collada = ReadColladaMesh(fileName, defaultColor=rgba)
                 if collada is None:
-                    exudyn.diagnostics.Warn('robotics.urdfGeometry', 'LoadURDFgraphics: ' + fileName + ' skipped; a Collada file with textures or without triangles')
+                    exudyn.diagnostics.Warn('robotics.urdfGeometryIgnored', 'LoadURDFgraphics: ' + fileName + ' skipped; a Collada file with textures or without triangles')
                     continue
                 (R, triangles) = (np.array(H.rotation), collada['triangles'])
                 normals = (collada['normals']/scale) @ R.T #the normals of the scaled mesh

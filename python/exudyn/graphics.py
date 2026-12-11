@@ -192,7 +192,7 @@ def Sphere(point=[0,0,0], radius=0.1, color=[0.,0.,0.,1.], nTiles = -1,
     if nTiles < 0:
         nTiles = 8 #the shapes that are triangles (#2877)
     elif nTiles < 2:
-        exudyn.diagnostics.Warn('graphics.nTiles', 'graphics.Sphere: nTiles < 2: setting nTiles=2')
+        exudyn.diagnostics.Warn('graphics.nTilesTooSmall', 'graphics.Sphere: nTiles < 2: setting nTiles=2')
         nTiles = 2
     if innerRadius is None: #6-node triangles (#2709)
         return _SphereTriangles6(point=point, radius=radius, color=color, nTiles=nTiles, addEdges=addEdges,
@@ -734,7 +734,7 @@ def Brick(centerPoint=[0,0,0], size=[0.1,0.1,0.1], color=[0.,0.,0.,1.], addNorma
         graphicsData dictionary, to be used in visualization of EXUDYN objects; if addEdges=True, it returns a list of two dictionaries
     """
     if roundness < 0 or roundness > 1:
-        exudyn.diagnostics.Warn('graphics.roundness', 'graphics.Brick: roundness must be in the range 0 to 1: clamped')
+        exudyn.diagnostics.Warn('graphics.roundnessOutOfRange', 'graphics.Brick: roundness must be in the range 0 to 1: clamped')
         roundness = min(max(roundness, 0.), 1.)
     if roundness == 0:
         xMin = centerPoint[0] - 0.5*size[0]
@@ -748,7 +748,7 @@ def Brick(centerPoint=[0,0,0], size=[0.1,0.1,0.1], color=[0.,0.,0.,1.], addNorma
                          addNormals=addNormals, addEdges=addEdges, edgeColor=edgeColor, addFaces=addFaces)
         return gBox
     if nTiles < 1:
-        exudyn.diagnostics.Warn('graphics.nTiles', 'graphics.Brick: nTiles < 1: setting nTiles=1')
+        exudyn.diagnostics.Warn('graphics.nTilesTooSmall', 'graphics.Brick: nTiles < 1: setting nTiles=1')
         nTiles = 1
     return _RoundedBrickTriangles6(centerPoint, size, 0.5*roundness*min(size), int(nTiles), color, addFaces)
 
@@ -933,7 +933,7 @@ def Cylinder(pAxis=[0,0,0], vAxis=[0,0,1], radius=0.1, color=[0.,0.,0.,1.], nTil
         return ProjectTexture(g, texture, projection='cylindrical', point=pAxis, rotationMatrix=axes,
                               size=[2*radius, length/textureTiles[1]], tiles=textureTiles[0], color=None)
     if nTiles < 3: 
-        exudyn.diagnostics.Warn('graphics.nTiles', 'graphics.Cylinder: nTiles < 3: setting nTiles=3')
+        exudyn.diagnostics.Warn('graphics.nTilesTooSmall', 'graphics.Cylinder: nTiles < 3: setting nTiles=3')
         nTiles = 3
 
     if radiusInner is not None: #simple alternative to draw hollow cylinder
@@ -1078,7 +1078,7 @@ def Tube(points, axes, radius=0.1, color=[0.,0.,0.,1.], nTiles = 16):
         graphicsData dictionary, to be used in visualization of EXUDYN objects
     """
     if nTiles < 3: 
-        exudyn.diagnostics.Warn('graphics.nTiles', 'graphics.Tube: nTiles < 3: setting nTiles=3')
+        exudyn.diagnostics.Warn('graphics.nTilesTooSmall', 'graphics.Tube: nTiles < 3: setting nTiles=3')
         nTiles = 3
 
     if len(points) < 2:
@@ -1171,10 +1171,10 @@ def Torus(point, axis, radiusMajor=0.5, radiusMinor=0.1, color=[0., 0., 0., 1.],
         graphicsData dictionary, to be used in visualization of EXUDYN objects
     """
     if nTilesMajor < 3: 
-        exudyn.diagnostics.Warn('graphics.nTiles', 'graphics.Torus: nTilesMajor < 3: setting nTilesMajor=3')
+        exudyn.diagnostics.Warn('graphics.nTilesTooSmall', 'graphics.Torus: nTilesMajor < 3: setting nTilesMajor=3')
         nTilesMajor = 3
     if nTilesMinor < 3: 
-        exudyn.diagnostics.Warn('graphics.nTiles', 'graphics.Torus: nTilesMinor < 3: setting nTilesMinor=3')
+        exudyn.diagnostics.Warn('graphics.nTilesTooSmall', 'graphics.Torus: nTilesMinor < 3: setting nTilesMinor=3')
         nTilesMinor = 3
 
     #create orthonormal basis for torus
@@ -1375,7 +1375,7 @@ def SolidOfRevolution(pAxis, vAxis, contour, color=[0.,0.,0.,1.], nTiles = 16, s
     if len(contour) < 2: 
         raise ValueError("ERROR: SolidOfRevolution: contour must contain at least 2 points")
     if nTiles < 2: 
-        exudyn.diagnostics.Warn('graphics.nTiles', 'graphics.SolidOfRevolution: nTiles < 2: setting nTiles=2')
+        exudyn.diagnostics.Warn('graphics.nTilesTooSmall', 'graphics.SolidOfRevolution: nTiles < 2: setting nTiles=2')
         nTiles = 2
 
     p0 = np.array(pAxis)
@@ -3107,7 +3107,7 @@ def Transform(graphicsData, translation=None, rotation=None, scale=1,
             
                 zero_count = np.count_nonzero(norms == 0)
                 if warn and zero_count:
-                    exudyn.diagnostics.Warn('graphics.normals', f'graphics.Transform: {zero_count} zero-length normals found; left as zeros')
+                    exudyn.diagnostics.Warn('graphics.zeroLengthNormals', f'graphics.Transform: {zero_count} zero-length normals found; left as zeros')
                 
             if invertNormals:
                 normals *= -1
@@ -3902,8 +3902,8 @@ def _CheckTrianglesOutward(corners, fileName):
     volume = np.sum(np.einsum('ij,ij->i', q0, np.cross(q1, q2)))/6.
     area = 0.5*np.sum(cMath.sqrt(np.sum(np.cross(q1 - q0, q2 - q0)**2, axis=1)))
     if area > 0 and volume < 0 and 6.*np.sqrt(np.pi)*abs(volume)/(area*cMath.sqrt(area)) > 0.05:
-        exudyn.diagnostics.Warn('graphics.triangleOrientation', 'the triangles of ' + str(fileName) + ' point inward (negative volume); they are drawn inside out: '
-                                                                + 'orientTriangles=True orients each part outward, invertTriangles=True and invertNormals=True invert all')
+        exudyn.diagnostics.Warn('graphics.trianglesInward', 'the triangles of ' + str(fileName) + ' point inward and are drawn inside out; '
+                                                                + 'orientTriangles=True orients each part outward')
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -3955,7 +3955,7 @@ def FromPyMeshlabFile(fileName, defaultColor=color.defaultBody,
     
         zero_count = np.count_nonzero(norms == 0)
         if zero_count:
-            exudyn.diagnostics.Warn('graphics.normals', f'graphics.FromPyMeshlabFile: {zero_count} zero-length normals found; left as zeros')
+            exudyn.diagnostics.Warn('graphics.zeroLengthNormals', f'graphics.FromPyMeshlabFile: {zero_count} zero-length normals found; left as zeros')
     
     triangles = mesh.face_matrix()
     if invertNormals:
@@ -4146,13 +4146,13 @@ def AddEdgesAndSmoothenNormals(graphicsData, edgeColor = color.black, edgeAngle 
     triangleColorNew = list(triangleColor)
 
     if nColors != nPoints:
-        exudyn.diagnostics.Warn('graphics.colors', 'AddEdgesAndSmoothenNormals: found inconsistent colors; they must match the point list in graphics data')
+        exudyn.diagnostics.Warn('graphics.colorsInvalid', 'AddEdgesAndSmoothenNormals: found inconsistent colors; they must match the point list in graphics data')
         if triangleColorNew == []:
             triangleColorNew = graphicsData['colors'][0:4]
 
     if len(triangleColorNew) != 4 and len(triangleColorNew) != 0:
         triangleColorNew = [1,0,0,1]
-        exudyn.diagnostics.Warn('graphics.colors', 'AddEdgesAndSmoothenNormals: colors invalid; using default')
+        exudyn.diagnostics.Warn('graphics.colorsInvalid', 'AddEdgesAndSmoothenNormals: colors invalid; using default')
 
     if len(triangleColorNew) == 4:
         oldColors = list(triangleColorNew)*nPoints

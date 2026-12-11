@@ -85,7 +85,7 @@ class _ErrorStepSize(_StepSize):
                 self.h = max(self.hMin, self.safety*self.h*cMath.pow(1./error, 1./k))
                 (self.rejectedByError, self.rejectedLast) = (self.rejectedByError + 1, True)
                 return False
-            exudyn.diagnostics.Warn('symbolic.minimumStepSize', 'the automatic step size reached timeIntegration.minimumStepSize at t='
+            exudyn.diagnostics.Warn('symbolic.minimumStepSizeReached', 'the automatic step size reached timeIntegration.minimumStepSize at t='
                                                                 + str(self.t) + '; the error is above the tolerances')
         if self.errorPrevious is None:
             factor = self.safety*cMath.pow(1./error, 1./k)

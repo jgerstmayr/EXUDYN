@@ -662,11 +662,11 @@ def GeneticOptimization(objectiveFunction, parameters,
     if survivingIndividuals < 1:
         elitistRatio = 1/populationSize
         survivingIndividuals = 1
-        exudyn.diagnostics.Warn('processing.optimizationParameters', 'GeneticOptimization: elitistRatio*populationSize < 1; setting elitistRatio = ' + str(elitistRatio))
+        exudyn.diagnostics.Warn('processing.optimizationParametersAdjusted', 'GeneticOptimization: elitistRatio*populationSize < 1; setting elitistRatio = ' + str(elitistRatio))
 
     if distanceFactor >= 1:
         distanceFactor = 0.5
-        exudyn.diagnostics.Warn('processing.optimizationParameters', 'GeneticOptimization: distanceFactor >= 1, setting distanceFactor = 0.5')
+        exudyn.diagnostics.Warn('processing.optimizationParametersAdjusted', 'GeneticOptimization: distanceFactor >= 1, setting distanceFactor = 0.5')
 
     if distanceFactorGenerations < 0:
         distanceFactorGenerations = numberOfGenerations+1 #active in all generations

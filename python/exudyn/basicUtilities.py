@@ -638,7 +638,7 @@ def LoadSolutionFile(fileName, safeMode=False, maxRows=-1, verbose=True, hasHead
         colsLastLine = len(lines[dataRowLast].split(','))
         skipLast = 0
         if colsLastLine != cols:
-            if verbose: exudyn.diagnostics.Warn('utilities.solutionFile', 'LoadSolutionFile: number of columns in last data row is inconsistent; will be skipped')
+            if verbose: exudyn.diagnostics.Warn('utilities.solutionFileInconsistent', 'LoadSolutionFile: number of columns in last data row is inconsistent; will be skipped')
             skipLast = 1
         
         if verbose: exudyn.Print('file contains ',cntDataRows, ' rows and ', cols, ' columns (incl. time)',sep='')
@@ -662,7 +662,7 @@ def LoadSolutionFile(fileName, safeMode=False, maxRows=-1, verbose=True, hasHead
                 y=np.array(ylist, dtype=float)
                 data[i,:] = y[:]
             elif verbose:
-                exudyn.diagnostics.Warn('utilities.solutionFile', 'LoadSolutionFile: data row ' + str(i) + ' is inconsistent: ' + str(len(ylist)) + ' ' + str(nColumns+1) + ' ... skipped')
+                exudyn.diagnostics.Warn('utilities.solutionFileInconsistent', 'LoadSolutionFile: data row ' + str(i) + ' is inconsistent: ' + str(len(ylist)) + ' ' + str(nColumns+1) + ' ... skipped')
 
     if verbose: exudyn.Print('columns imported =', columnsExported)
     if verbose: exudyn.Print('total columns to be imported =', nColumns, ', array size of file =', np.size(data,1))
@@ -906,7 +906,7 @@ def LoadBinarySolutionFile(fileName, maxRows=-1, verbose=True):
         nRows = np.size(data,0)
 
         if not validEndFound:
-            exudyn.diagnostics.Warn('utilities.solutionFile', 'LoadBinarySolutionFile: end of file inconsistent!')
+            exudyn.diagnostics.Warn('utilities.solutionFileInconsistent', 'LoadBinarySolutionFile: end of file inconsistent!')
         else:
             if int(verbose)>1: 
                 exudyn.Print('  valid end of data found')
@@ -968,7 +968,7 @@ def RecoverSolutionFile(fileName, newFileName, verbose=0):
                         fileWrite.write(line)
                     else:
                         if verbose >= 1:
-                            exudyn.diagnostics.Warn('utilities.solutionFile', 'RecoverSolutionFile: ignored solution data ' + str(cntSolution) + ' (file line ' + str(cnt) + '), columns= ' + str(cols))
+                            exudyn.diagnostics.Warn('utilities.solutionFileInconsistent', 'RecoverSolutionFile: ignored solution data ' + str(cntSolution) + ' (file line ' + str(cnt) + '), columns= ' + str(cols))
                     cntSolution += 1
                 
                 cnt += 1
@@ -1033,12 +1033,12 @@ def AnimateSolution(mbs, solution, rowIncrement = 1, timeout=0.04, createImages 
     SC = mbs.GetSystemContainer()
     nRows = solution['nRows']
     if nRows == 0:
-        exudyn.diagnostics.Warn('utilities.solutionFile', 'AnimateSolution: the solution is empty, nothing to show')
+        exudyn.diagnostics.Warn('utilities.solutionEmpty', 'AnimateSolution: the solution is empty, nothing to show')
         return
     if rowIncrement < 1:
         raise ValueError('AnimateSolution: rowIncrement must be at least 1, but received ' + str(rowIncrement))
     if rowIncrement > nRows:
-        exudyn.diagnostics.Warn('utilities.solutionFile', 'AnimateSolution: rowIncrement is larger than the number of rows in the solution file; only the first row is shown')
+        exudyn.diagnostics.Warn('utilities.rowIncrementTooLarge', 'AnimateSolution: rowIncrement is larger than the number of rows in the solution file; only the first row is shown')
     oldUpdateInterval = SC.visualizationSettings.general.graphicsUpdateInterval
     SC.visualizationSettings.general.graphicsUpdateInterval = 0.5*min(timeout, 2e-3) #avoid too small values to run multithreading properly
     mbs.SetRenderEngineStopFlag(False) #not to stop right at the beginning

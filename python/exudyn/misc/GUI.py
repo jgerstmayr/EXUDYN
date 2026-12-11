@@ -100,7 +100,7 @@ def _ComplainOnce(reason):
     """say once per process that the renderer's SystemContainer could not be used, and why"""
     if reason not in _rendererContainerComplaints:
         _rendererContainerComplaints.append(reason)
-        exudyn.diagnostics.Warn('GUI.rendererContainer', 'the SystemContainer attached to the renderer could not be used, so'
+        exudyn.diagnostics.Warn('GUI.rendererContainerUnusable', 'the SystemContainer attached to the renderer could not be used, so'
                                                          ' the dialogs that need it do nothing - ' + reason)
 
 
@@ -897,7 +897,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
             self.defaultValueStrings = SettingsValueStrings(
                 DefaultSettingsDictionary(self.settingsStructure))
         except Exception as exception:                                       # noqa: BLE001
-            exudyn.diagnostics.Warn('GUI.settingsDefaults', 'the settings defaults are not available, so nothing is'
+            exudyn.diagnostics.Warn('GUI.settingsDefaultsUnavailable', 'the settings defaults are not available, so nothing is'
                                                             ' marked as changed: ' + str(exception))
         #and what THIS dialog started with, which is the other thing a user calls "changed"
         self.openingValueStrings = {path: valueStr
@@ -950,7 +950,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                     if key != 'structureDescription':    #a description, not a settings value
                         self.AddNodeFromDictionaryWithTypeInfo(value, id, key, level=level+1, path=path)
         else:
-            exudyn.diagnostics.Warn('GUI.settingsTree', 'AddNodeFromDictionaryWithTypeInfo: item ' + str(value)
+            exudyn.diagnostics.Warn('GUI.settingsTreeIllegalItem', 'AddNodeFromDictionaryWithTypeInfo: item ' + str(value)
                          + ' (parent=' + str(parentNode) + ', key=' + str(key)
                          + ') is no settings value and no sub-structure')
 
@@ -1300,7 +1300,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                 exudyn.Print('stored the model view as configuration CFG' + str(CFG) + ' in '
                              + overrideSettings.ShownFileName())
             except Exception as exception:                                   # noqa: BLE001
-                exudyn.diagnostics.Warn('GUI.storeSettings', 'could not store the model view: ' + str(exception))
+                exudyn.diagnostics.Warn('GUI.storeSettingsFailed', 'could not store the model view: ' + str(exception))
 
         #the model view of the stored configurations CFG0 to CFG3 (#3045)
         self.ShowCodeLines('model view', RenderStateCodeLines(renderState),
@@ -1363,7 +1363,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                     exudyn.Print('stored ' + str(len(values)) + ' setting(s) as configuration CFG'
                                  + str(CFG) + ' in ' + fileName)
             except Exception as exception:                                   # noqa: BLE001
-                exudyn.diagnostics.Warn('GUI.storeSettings', 'could not store the settings: ' + str(exception))
+                exudyn.diagnostics.Warn('GUI.storeSettingsFailed', 'could not store the settings: ' + str(exception))
 
         #the stored configurations CFG0 to CFG3 (#3043), only for the visualizationSettings
         configurationButtons = []
@@ -1401,7 +1401,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
             if 'exudyn.plot' in sys.modules:
                 windows += sys.modules['exudyn.plot'].PlotWindowGeometries()
         except Exception as error:                                           # noqa: BLE001
-            exudyn.diagnostics.Warn('GUI.windowGeometry', 'the positions of the other windows could not be read: ' + str(error))
+            exudyn.diagnostics.Warn('GUI.windowGeometryFailed', 'the positions of the other windows could not be read: ' + str(error))
 
         #THE RENDER WINDOW, where it IS - the render state - and not what the settings say. It is
         #stored as settings of the view, view0.window.renderWindowSize and renderWindowPosition, and
@@ -1419,7 +1419,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                     renderValues = {'view0.window.renderWindowSize': size,
                                     'view0.window.renderWindowPosition': position}
         except Exception as error:                                           # noqa: BLE001
-            exudyn.diagnostics.Warn('GUI.windowGeometry', 'the render window position could not be read: ' + str(error))
+            exudyn.diagnostics.Warn('GUI.windowGeometryFailed', 'the render window position could not be read: ' + str(error))
 
         lines = [('', '#the size and the position of these windows will be stored in ' + fileName)]
         lines += [('', '#under "dialogs": ' + str(name) + ': ' + str(geometry)) for (name, geometry) in windows]
@@ -1780,9 +1780,8 @@ def EditDictionaryWithTypeInfo(settingsStructure, exu=None, dictionaryName='edit
             if screen_height > 1.2*treeEditDefaultHeight:
                 windowHeight = int(min(treeEditMaxInitialHeight, 0.85*screen_height))
         except tk.TclError:
-            exudyn.diagnostics.Warn('GUI.screenSize', 'EditDictionaryWithTypeInfo could not determine the screen'
-                                                      ' size; please report this with your Python version and platform as a'
-                                                      ' github issue')
+            exudyn.diagnostics.Warn('GUI.screenSizeUnknown', 'EditDictionaryWithTypeInfo could not determine the screen'
+                                                      ' size; please report this as a GitHub issue')
 
     #the size and the position of the last time, if the user asked for them to be remembered
     #(#2608)
@@ -2247,7 +2246,7 @@ def StoreGeometryString(geometry, name):
     match = re.match(r'^(\d+)x(\d+)\+?(-?\d+)\+?(-?\d+)$', str(geometry).strip())
     if match is None:
         if str(geometry).strip() != '':
-            exudyn.diagnostics.Warn('GUI.windowGeometry', 'could not store the position of the dialog "' + str(name)
+            exudyn.diagnostics.Warn('GUI.windowGeometryFailed', 'could not store the position of the dialog "' + str(name)
                                                           + '": the window reported the geometry "' + str(geometry) + '"')
         return False
     userSettings.StoreDialogGeometry(name, [int(match.group(1)), int(match.group(2))],
@@ -2483,7 +2482,7 @@ def ShowRightMouseSelectionDialog():
         d = exudyn.sys['currentRendererSelectionDict']
         EditDictionary(d, False, dialogName='properties of <' + d['name'] + '>')
     except Exception as error:               #a dict without 'name', or no dict at all; the reason is said (#2904)
-        exudyn.diagnostics.Warn('GUI.selectionDialog', 'ShowRightMouseSelectionDialog: showing the dictionary failed: '
+        exudyn.diagnostics.Warn('GUI.selectionDialogFailed', 'ShowRightMouseSelectionDialog: showing the dictionary failed: '
                      + type(error).__name__ + ': ' + str(error))
 
 

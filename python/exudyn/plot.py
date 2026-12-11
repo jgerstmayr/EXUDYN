@@ -146,7 +146,7 @@ def StorePlotWindowGeometry():
             if __StorePlotWindow(figure, __PlotWindowName(number)):
                 stored += 1
         except Exception as error:                           # noqa: BLE001
-            exudyn.diagnostics.Warn('plot.windowGeometry', 'could not store the position of plot window ' + str(number)
+            exudyn.diagnostics.Warn('plot.windowGeometryFailed', 'could not store the position of plot window ' + str(number)
                                                            + ': ' + str(error))
     __plotWindowFigures[:] = alive
     return stored
@@ -223,13 +223,13 @@ def __PlacePlotWindow(fig):
             try:
                 __StorePlotWindow(fig, name)
             except Exception as error:                      # noqa: BLE001
-                exudyn.diagnostics.Warn('plot.windowGeometry', 'PlotSensor could not store the window position: ' + str(error))
+                exudyn.diagnostics.Warn('plot.windowGeometryFailed', 'PlotSensor could not store the window position: ' + str(error))
 
         fig.canvas.mpl_connect('close_event', Store)
         return sizeApplied
     except Exception as error:                              # noqa: BLE001
         #a plot must never fail because of where its window is
-        exudyn.diagnostics.Warn('plot.windowGeometry', 'PlotSensor could not place the window: ' + str(error))
+        exudyn.diagnostics.Warn('plot.windowGeometryFailed', 'PlotSensor could not place the window: ' + str(error))
         return False
 
 
@@ -244,7 +244,7 @@ def _ApplyOverrideSettings():
         return
     for (name, value) in (overrideSettings.Settings().get('plotSensor') or {}).items():
         if not hasattr(__plotSensorDefaults, name):
-            exudyn.diagnostics.Warn('plot.overrideSettings', overrideSettings.FileName() + ', plotSensor: "' + str(name)
+            exudyn.diagnostics.Warn('plot.overrideSettingsUnknownName', overrideSettings.FileName() + ', plotSensor: "' + str(name)
                                                              + '" is not a PlotSensor default and is ignored')
             continue
         setattr(__plotSensorDefaults, name, value)
