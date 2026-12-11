@@ -1914,7 +1914,7 @@ R0 prototype (FEMredesign.md 5.2, P16): the tangent at a displacement with linea
 
 #### **OPEN_RG16.15.3** MeshEvaluator in C++: internal forces, tangent, its directional derivative, the geometric stiffness of a given stress, the projected element forces, the strain energy
 
-R0 in C++ (FEMredesign.md R0, P16) for the types of ObjectSolidFEM and ObjectSolidElement; the enabler of tier 4 (RG16.17: modal derivatives, ECSW training, SVK tensors), after RG16.17.1. M.
+#4052. R0 in C++ (FEMredesign.md R0, P16) for the types of ObjectSolidFEM and ObjectSolidElement; the enabler of tier 4 (RG16.17: modal derivatives, ECSW training, SVK tensors), after RG16.17.1. M.
 
 ### **OPEN_RG16.16** Part B: speed-dependent stiffening of rotors by geometric stiffening matrices
 
@@ -1966,7 +1966,7 @@ R4 prototype (with a function for the static load responses of a clamped support
 
 #### **OPEN_RG16.16.10** Prestressed and parametric reduced models of large prestress
 
-R6, after RG16.15.2, RG16.16.5 and RG16.16.9: the nonlinear centrifugal solutions per speed, the tangents without spin softening, a global basis by SVD, the fit K(Omega) = K0 + Omega^2 K1 + Omega^4 K2; the secant of Holzinger et al. as one speed. M.
+#4053. R6, after RG16.15.2, RG16.16.5 and RG16.16.9: the nonlinear centrifugal solutions per speed, the tangents without spin softening, a global basis by SVD, the fit K(Omega) = K0 + Omega^2 K1 + Omega^4 K2; the secant of Holzinger et al. as one speed. M.
 
 #### **CLOSED_RG16.16.11** ObjectFFRFreducedOrder: the dG/dt theta_t terms of Tait-Bryan angles in the quadratic velocity vector and its Jacobian
 

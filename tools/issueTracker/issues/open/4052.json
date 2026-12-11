@@ -1,0 +1,12 @@
+{
+  "number": 4052,
+  "title": "MeshEvaluator: internal forces, tangent, its directional derivative, geometric stiffness of a given stress, projected element forces and strain energy of a mesh in C++",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "priority": "NORMAL",
+  "effort": "MEDIUM",
+  "description": "Stateless evaluations of the solid element kernel on a mesh without a time integration (FEMredesign.md R0): the enabler of the modal derivatives, ECSW training and SVK tensors of the nonlinear reduced bodies; for the element types of ObjectSolidFEM and ObjectSolidElement. revision1.15 step RG16.15.3",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09"
+}

@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.276.dev1
 - last change = 2026-12-11
-- Number of issues = 4052
+- Number of issues = 4054
 - Number of resolved issues = 4029 (276 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Prestressed and parametric reduced models of large prestress: the reduced stiffness as a polynomial of the speed (#4053)
+  - description: FEMredesign.md R6: the nonlinear centrifugal static solutions per speed, the tangents without spin softening, a global basis by SVD with the centrifugal shapes, and the fit of the reduced stiffness K(Omega) = K0 + Omega^2 K1 + Omega^4 K2; the secant of Holzinger et al. as the case of one speed. revision1.15 step RG16.16.10
+  - date raised: 2026-12-11
+- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` MeshEvaluator: internal forces, tangent, its directional derivative, geometric stiffness of a given stress, projected element forces and strain energy of a mesh in C++ (#4052)
+  - description: Stateless evaluations of the solid element kernel on a mesh without a time integration (FEMredesign.md R0): the enabler of the modal derivatives, ECSW training and SVK tensors of the nonlinear reduced bodies; for the element types of ObjectSolidFEM and ObjectSolidElement. revision1.15 step RG16.15.3
+  - date raised: 2026-12-11
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Geometric stiffening of the reduced body: the examples of Holzinger et al. and the spin-up against the full mesh (#4041)
   - description: Left from RG16.16.7: the three examples of Holzinger et al. (MSD 68, 2026) need their geometry, material and reference results, which are not in the repository; the spin-up beam of the reduced body with geometricStiffnessMatrices against the full ObjectSolidFEM with LoadDistributed FrameMotion (RG16.16.9) on the same mesh.
   - date raised: 2026-12-11
