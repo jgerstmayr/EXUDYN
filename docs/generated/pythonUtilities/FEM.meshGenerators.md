@@ -56,7 +56,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshGene
 
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleCourseNative.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourseNative.py) (Ex), [`CMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMStutorial.py) (Ex), [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshGeneratorsTest.py) (TM), [`femSurfacePatchesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femSurfacePatchesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleCourseNative.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMSexampleCourseNative.py) (Ex), [`CMStutorial.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/CMStutorial.py) (Ex), [`ffrfBladedRotor.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ffrfBladedRotor.py) (Ex), [`femMeshGeneratorsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshGeneratorsTest.py) (TM), [`femSurfacePatchesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femSurfacePatchesTest.py) (TM)
 
 
 (sec-fem-quadmeshaxisalignedpolygon)=
