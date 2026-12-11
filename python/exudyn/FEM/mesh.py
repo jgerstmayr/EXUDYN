@@ -953,8 +953,8 @@ class _MeshMixin:
         """tie the nodes of a slave surface to the faces of a master surface, for parts meshed separately whose faces do
         not match (as the *TIE of Abaqus): each node of the slave faces follows the point of the master faces closest to
         it, u_s = sum_k N_k u_m,k with the shape functions N_k of the master face, triangles of 3 or 6 nodes and
-        quadrilaterals of 4 or 8 nodes of every element type (exudyn.cUtilities.SolidFaceShapeFunctions), the point by
-        SolidFaceClosestPoint, also on curved faces; the tie is stored in ties as constraints, one entry per size of the
+        quadrilaterals of 4 or 8 nodes of every element type (exudyn.cFEM.FaceShapeFunctions), the point by
+        FaceClosestPoint, also on curved faces; the tie is stored in ties as constraints, one entry per size of the
         master faces, which ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes, ComputeHurtyCraigBamptonModes and
         CheckStaticResponse add to their sparse solves, so that the modes of the tied parts are those of one body; the
         mass and stiffness matrices stay those of the separate parts, so that a model of the matrices
@@ -978,7 +978,7 @@ class _MeshMixin:
             fem.TieSurfaces('fine', 'coarse', tolerance=1e-6)
         """
         from scipy.spatial import cKDTree
-        from exudyn.cUtilities import SolidFaceShapeFunctions, SolidFaceClosestPoint
+        from exudyn.cFEM import FaceShapeFunctions, FaceClosestPoint
         where = 'FEMmodel.TieSurfaces'
         positions = self._NodePositions('TieSurfaces')
 
@@ -1006,7 +1006,7 @@ class _MeshMixin:
                 if len(candidates) == 0:
                     continue
                 candidates = np.array(candidates, dtype=int)
-                (local, distance, iterations) = SolidFaceClosestPoint(X[candidates], positions[slaveNodes[j]])
+                (local, distance, iterations) = FaceClosestPoint(X[candidates], positions[slaveNodes[j]])
                 k = int(np.argmin(distance))
                 if distance[k] < best[j][0]:
                     best[j] = (distance[k], nodesPerFace, nodes[candidates[k]], local[k])
@@ -1020,7 +1020,7 @@ class _MeshMixin:
             if len(tied):
                 self.ties.append({'slaveNodes': slaveNodes[tied],
                                   'masterNodes': np.array([best[j][2] for j in tied], dtype=int),
-                                  'weights': np.array([SolidFaceShapeFunctions(nodesPerFace, best[j][3])[0] for j in tied])})
+                                  'weights': np.array([FaceShapeFunctions(nodesPerFace, best[j][3])[0] for j in tied])})
         return len(slaveNodes)
 
     def _TieConstraintMatrix(self):
@@ -1274,7 +1274,7 @@ class _MeshMixin:
             fem.ComputeEigenmodes(8, excludeRigidBodyModes=6)
             fem.ComputeInertiaReliefModes(f)                  #the deformation under the pressure added to the modes
         """
-        from exudyn.cUtilities import SolidFaceShapeFunctions
+        from exudyn.cFEM import FaceShapeFunctions
         where = 'GetSurfaceLoadVector'
         faces = self.GetSurfaceSet(surfaceSet) if isinstance(surfaceSet, str) else np.array(surfaceSet, dtype=int).reshape(-1, 2)
         positions = self._NodePositions(where)
@@ -1288,7 +1288,7 @@ class _MeshMixin:
             X = positions[nodes] #(faces, nodes, 3)
             faceLoads = np.zeros(X.shape)
             for (xi, eta, weight) in _faceIntegrationPoints[size]:
-                (N, dN) = SolidFaceShapeFunctions(size, [xi, eta])
+                (N, dN) = FaceShapeFunctions(size, [xi, eta])
                 normal = np.cross(np.einsum('k,fkd->fd', dN[:, 0], X), np.einsum('k,fkd->fd', dN[:, 1], X)) #n dA/(dxi deta)
                 load = weight*(-pressure*normal + np.linalg.norm(normal, axis=1)[:, None]*traction)
                 faceLoads += N[None, :, None]*load[:, None, :]
@@ -1300,8 +1300,8 @@ class _MeshMixin:
         and the values of the shape functions there: as meshNodeNumbers and weightingFactors of MarkerSuperElementPosition,
         a point at fixed local coordinates inside the mesh, which moves with the deformed body - for a sensor, a load or a
         joint inside a body, on ObjectFFRFreducedOrder, ObjectSolidFEM and ObjectGenericODE2; for every element type and
-        for meshes of several types; the natural coordinates by the Newton inverse map of exudyn.cUtilities.SolidLocalPosition
-        with the shape functions of the elements (SolidShapeFunctions), also for distorted and curved elements; the
+        for meshes of several types; the natural coordinates by the Newton inverse map of exudyn.cFEM.LocalPosition
+        with the shape functions of the elements (ShapeFunctions), also for distorted and curved elements; the
         weights sum to 1, and some are negative for the quadratic elements
 
         Args:
@@ -1315,7 +1315,7 @@ class _MeshMixin:
             a dict with 'nodes' (the mesh node numbers of the element), 'weights' (the shape functions at the point, in
             the order of 'nodes'), 'element' (the element number of GetSolidElementsByType(elementSet), for a mesh of one
             type the row of GetSolidElements(elementSet)), 'elementType' ('Tet4', 'Hex8', ...) and 'naturalCoordinates'
-            (xi, eta, zeta of SolidShapeFunctions: of the tetrahedra with the volume coordinates 1-xi-eta-zeta, xi, eta,
+            (xi, eta, zeta of ShapeFunctions: of the tetrahedra with the volume coordinates 1-xi-eta-zeta, xi, eta,
             zeta, of the hexahedra and pyramids in [-1, 1]^3, of the wedges the triangle (xi, eta) times zeta in [-1, 1])
 
         Example:
@@ -1325,7 +1325,7 @@ class _MeshMixin:
                 marker = mbs.AddMarker(MarkerSuperElementPosition(bodyNumber=oBody, meshNodeNumbers=embedded['nodes'],
                                                                   weightingFactors=embedded['weights']))
         """
-        from exudyn.cUtilities import SolidShapeFunctions, SolidLocalPosition
+        from exudyn.cFEM import ShapeFunctions, LocalPosition
         where = 'FEMmodel.GetEmbeddedPoint'
         byType = self.GetSolidElementsByType(elementSet)
         if len(byType) == 0:
@@ -1341,7 +1341,7 @@ class _MeshMixin:
             candidates = np.nonzero(np.all(lower - margin[:, None] <= point, axis=1) & np.all(upper + margin[:, None] >= point, axis=1))[0]
             if len(candidates) == 0:
                 continue
-            (local, depth, iterations) = SolidLocalPosition(X[candidates], point)
+            (local, depth, iterations) = LocalPosition(X[candidates], point)
             notConverged += int(np.sum(iterations < 0))
             depth[iterations < 0] = -np.inf
             k = int(np.argmax(depth))
@@ -1352,7 +1352,7 @@ class _MeshMixin:
                              + ('' if notConverged == 0 else '; the inverse map did not converge in ' + str(notConverged)
                                 + ' elements near the point, which may be distorted too much'))
         (depth, elementType, element, elementNodes, local) = best
-        weights = SolidShapeFunctions(len(elementNodes), local)[0]
+        weights = ShapeFunctions(len(elementNodes), local)[0]
         return {'nodes': [int(n) for n in elementNodes], 'weights': [float(w) for w in weights], 'element': element,
                 'elementType': elementType, 'naturalCoordinates': [float(x) for x in local]}
 
@@ -1364,7 +1364,7 @@ class _MeshMixin:
 
         - an element is checked by its Jacobian J = dX/d(xi, eta, zeta) at its corners - without the apex of a Pyramid5,
           where det J = 0 for every pyramid - and at its centroid, with the shape functions of ObjectSolidFEM
-          (exudyn.cUtilities.SolidMeshJacobians); its quality is the smallest scaled Jacobian det J/(|J_0| |J_1| |J_2|) of
+          (exudyn.cFEM.MeshJacobians); its quality is the smallest scaled Jacobian det J/(|J_0| |J_1| |J_2|) of
           the columns J_k there, 1 for a cube, about 0.7 at the corners of a regular tetrahedron, independent of the
           size; the element is inverted if it is below -jacobianTolerance, as for nodes not in the order of Abaqus
           (the corners positively oriented, as the importers and the mesh generators store them) or a mid node beyond
@@ -1402,7 +1402,7 @@ class _MeshMixin:
         import scipy.sparse
         from scipy.spatial import cKDTree
         from scipy.sparse.csgraph import connected_components
-        from exudyn.cUtilities import SolidMeshJacobians
+        from exudyn.cFEM import MeshJacobians
         positions = self._NodePositions('CheckMesh')
         nNodes = len(positions)
         blocks = self._SolidElementBlocks()
@@ -1420,7 +1420,7 @@ class _MeshMixin:
                 continue
             if elements.min() < 0 or elements.max() >= nNodes:
                 raise ValueError('FEMmodel.CheckMesh: ' + elementType + ' elements have node numbers outside 0..' + str(nNodes - 1))
-            (determinants, scaled) = SolidMeshJacobians(positions, elements)
+            (determinants, scaled) = MeshJacobians(positions, elements)
             minScaled[first:first + len(elements)] = np.min(scaled, axis=1)
             corners = positions[elements[:, :_solidElementCorners[elementType]]]
             sizes[first:first + len(elements)] = np.max(np.max(corners, axis=1) - np.min(corners, axis=1), axis=1)

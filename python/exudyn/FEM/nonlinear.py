@@ -308,7 +308,7 @@ class MeshEvaluator:
     system and without a time integration: the internal forces, the tangent stiffness and its directional derivative,
     the geometric stiffness of a given stress, the element forces projected on a basis and the strain energy, for the
     displacements of the mesh nodes; geometrically nonlinear (total Lagrangian), elastic, at rest - no damping, no
-    temperature; all element types, one exudyn.cUtilities.SolidMeshEvaluator per type, in C++ and parallel, with the
+    temperature; all element types, one exudyn.cFEM.MeshEvaluator per type, in C++ and parallel, with the
     integration rules of CreateSolidFEM; for the nonlinear reduced bodies (modal derivatives, the training of a
     hyper-reduction) and the stiffening of a prestress
 
@@ -342,7 +342,7 @@ class MeshEvaluator:
     """
     def __init__(self, fem, material=None, numberOfIntegrationPoints=0, enforceFullIntegration=False,
                  meanDilatation=False, numberOfThreads=0):
-        from exudyn.cUtilities import SolidMeshEvaluator
+        from exudyn import cFEM
         from .CMS import _SolidMaterialOf
         where = 'MeshEvaluator'
         byType = fem.GetSolidElementsByType()
@@ -380,7 +380,7 @@ class MeshEvaluator:
             if not np.any(used):
                 continue
             tetrahedra = elementType in ('Tet4', 'Tet10')
-            evaluator = SolidMeshEvaluator(positions, np.array(elements)[used], materials, elementMaterials[typeNumbers][used],
+            evaluator = cFEM.MeshEvaluator(positions, np.array(elements)[used], materials, elementMaterials[typeNumbers][used],
                                            numberOfIntegrationPoints=numberOfIntegrationPoints if tetrahedra else 0,
                                            enforceFullIntegration=False if tetrahedra else bool(enforceFullIntegration),
                                            meanDilatation=bool(meanDilatation), numberOfThreads=max(int(numberOfThreads), 0))

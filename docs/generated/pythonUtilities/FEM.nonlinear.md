@@ -92,7 +92,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-module-fem-class-meshevaluator)=
 ## CLASS MeshEvaluator (in module FEM.nonlinear)
 
-**class description**: the element formulas of ObjectSolidFEM and ObjectSolidElement on the solid elements of a FEMmodel, without a system and without a time integration: the internal forces, the tangent stiffness and its directional derivative, the geometric stiffness of a given stress, the element forces projected on a basis and the strain energy, for the displacements of the mesh nodes; geometrically nonlinear (total Lagrangian), elastic, at rest - no damping, no temperature; all element types, one exudyn.cUtilities.SolidMeshEvaluator per type, in C++ and parallel, with the integration rules of CreateSolidFEM; for the nonlinear reduced bodies (modal derivatives, the training of a hyper-reduction) and the stiffening of a prestress
+**class description**: the element formulas of ObjectSolidFEM and ObjectSolidElement on the solid elements of a FEMmodel, without a system and without a time integration: the internal forces, the tangent stiffness and its directional derivative, the geometric stiffness of a given stress, the element forces projected on a basis and the strain energy, for the displacements of the mesh nodes; geometrically nonlinear (total Lagrangian), elastic, at rest - no damping, no temperature; all element types, one exudyn.cFEM.MeshEvaluator per type, in C++ and parallel, with the integration rules of CreateSolidFEM; for the nonlinear reduced bodies (modal derivatives, the training of a hyper-reduction) and the stiffening of a prestress
 
 - **input**:
   - `fem`: the FEMmodel with the mesh

@@ -242,7 +242,7 @@ auto-regenerate-baseline = false
 [tool.ruff]
 #the generated stub files are not source: they are checked against the module itself instead
 extend-exclude = ["python/exudyn/__init__.pyi", "python/exudyn/symbolic.pyi", "python/exudyn/cMath.pyi",
-                  "python/exudyn/cUtilities.pyi"]
+                  "python/exudyn/cUtilities.pyi", "python/exudyn/cFEM.pyi"]
 target-version = "py311"    #same floor as project.requires-python
 #the cache of the editor and of a ruff run by hand in build/, not in the root (#3124); checkPython.py runs --no-cache
 cache-dir = "build/.ruff_cache"

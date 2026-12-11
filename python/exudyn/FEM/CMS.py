@@ -601,7 +601,7 @@ class ObjectFFRFreducedOrderInterface:
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def _SolidMaterialOf(material, functionName):
-    """the material item dict of SolidMeshNodalOutputs: a material item or its dict as it is, a KirchhoffMaterial or a
+    """the material item dict of MeshNodalOutputs: a material item or its dict as it is, a KirchhoffMaterial or a
     dict of density, youngsModulus and poissonsRatio as MaterialSolidBasic"""
     if isinstance(material, _KirchhoffMaterial):
         if material.useMaterials:
@@ -614,7 +614,7 @@ def _SolidMaterialOf(material, functionName):
     return material
 
 def _PositivelyOrientedTets(nodes, elements):
-    """the Tet4 or Tet10 elements with the corners positively oriented, as SolidMeshNodalOutputs needs them: a negatively
+    """the Tet4 or Tet10 elements with the corners positively oriented, as MeshNodalOutputs needs them: a negatively
     oriented element (as NETGEN orders them, and the meshes stored from it) with its corners 1 and 2 swapped and its
     mid nodes renumbered alike; the nodal values do not depend on the order"""
     corners = nodes[elements[:, 0:4]]
@@ -2093,7 +2093,7 @@ class _CMSMixin:
         the linearized strains or stresses at the mesh nodes, each averaged over the elements of the node, also of
         several element types, of one material at a node of several, the first of them in metaData['materials'] (as
         ObjectSolidFEM), with the element formulas of ObjectSolidFEM and ObjectSolidElement in C++
-        (exudyn.cUtilities.SolidMeshNodalOutputs, the default rule of each type): constant in a Tet4, from the quadratic
+        (exudyn.cFEM.MeshNodalOutputs, the default rule of each type): constant in a Tet4, from the quadratic
         shape functions at the ten nodes of a Tet10, the field fitted to the integration points of the other types
 
         Args:
@@ -2160,12 +2160,12 @@ class _CMSMixin:
         if np.any(count == 0):
             exu.diagnostics.Warn('FEM.nodeAveraging', where + ': ' + str(int(np.sum(count == 0)))
                                  + ' nodes are not connected to elements; their stresses and strains are zero')
-        from exudyn.cUtilities import SolidMeshNodalOutputs
+        from exudyn.cFEM import MeshNodalOutputs
         matrix = 0.
         for (elementType, (numbers, elements)) in byType.items(): #the averages of the types, weighted by their elements at each node
             if elementType in ('Tet4', 'Tet10'):
                 elements = _PositivelyOrientedTets(nodes, elements)
-            values = SolidMeshNodalOutputs(nodes, elements, self.modeBasis['matrix'], material, outputVariableType,
+            values = MeshNodalOutputs(nodes, elements, self.modeBasis['matrix'], material, outputVariableType,
                                            None if elementMaterials is None else elementMaterials[numbers],
                                            max(int(numberOfThreads), 0))
             if len(byType) == 1:

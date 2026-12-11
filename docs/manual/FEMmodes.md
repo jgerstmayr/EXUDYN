@@ -927,7 +927,7 @@ For more details, see the `FEM` module in {ref}`sec-fem-femmodel---init--`, func
 The post-processing modes are obtained in one of three ways:
 
 - `ComputePostProcessingModes` computes the stresses or strains of each mode with the element formulas of
-  `ObjectSolidFEM` and `ObjectSolidElement` in C++, parallel over the modes (`exudyn.cUtilities.SolidMeshNodalOutputs`),
+  `ObjectSolidFEM` and `ObjectSolidElement` in C++, parallel over the modes (`exudyn.cFEM.MeshNodalOutputs`),
   for all element types, averaged at the nodes, with the material of the mesh or of each element set (`material=None`
   takes the materials stored by `SetMaterial`).
 - For meshes of `ImportMeshFromNGsolve`, `ComputePostProcessingModes(..., backend='ngsolve')` sets the strains or stresses into the nodal space of NGsolve; the modes agree with those of the first option to rounding, which computes them faster.

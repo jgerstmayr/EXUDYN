@@ -15,7 +15,7 @@ You can view and download this file on Github: [solidElementOutputsTest.py](http
 #           Temperature, StrainLocal, StressLocal, Strain, Stress at the nodes (the apex of PYRAMID5 included) and at
 #           inner points against the analytic values, at the integration points, KineticEnergy and PotentialEnergy; the
 #           initial stress of the points, linear in the natural coordinates, as the field at the nodes; the nodal
-#           strains and stresses of exudyn.cUtilities.SolidMeshNodalOutputs on meshes of FEMmodel.CreateBlockMesh of
+#           strains and stresses of exudyn.cFEM.MeshNodalOutputs on meshes of FEMmodel.CreateBlockMesh of
 #           each type against the elements; a material with a history and the output StrainPlasticLocal refused for
 #           each type. The result is the number of failed checks plus the strain energy of the five types.
 #
@@ -30,7 +30,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 from exudyn.FEM import FEMmodel
-from exudyn.cUtilities import SolidMeshNodalOutputs
+from exudyn.cFEM import MeshNodalOutputs
 import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the deformed elements drawn with their stress
@@ -167,7 +167,7 @@ for elementType in naturalNodes:
         Check(error < 1e-12, elementType + ' with ' + str(points) + ' points: the initial stress as a field: ' + str(error))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#SolidMeshNodalOutputs on a block of each type, a quadratic displacement field, against the outputs of the elements in
+#MeshNodalOutputs on a block of each type, a quadratic displacement field, against the outputs of the elements in
 #linear kinematics at their nodes, averaged over the elements of each node
 for elementType in naturalNodes:
     fem = FEMmodel()
@@ -184,7 +184,7 @@ for elementType in naturalNodes:
                for element in elements]
     mbs.Assemble()
     for variable in [exu.OutputVariableType.StrainLocal, exu.OutputVariableType.StressLocal]:
-        nodal = SolidMeshNodalOutputs(positions, elements, field, material, variable)
+        nodal = MeshNodalOutputs(positions, elements, field, material, variable)
         sums = np.zeros((len(positions), 6))
         counts = np.zeros(len(positions))
         for (element, oElement) in zip(elements, objects):
@@ -192,7 +192,7 @@ for elementType in naturalNodes:
                 sums[n] += mbs.GetObjectOutputBody(oElement, variable, localPosition=list(naturalNodes[elementType][k]))
                 counts[n] += 1
         error = np.max(np.abs(nodal - sums/counts[:, None]))/np.max(np.abs(nodal))
-        Check(error < 1e-13, elementType + ': SolidMeshNodalOutputs of ' + str(variable) + ' against the elements: ' + str(error))
+        Check(error < 1e-13, elementType + ': MeshNodalOutputs of ' + str(variable) + ' against the elements: ' + str(error))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #refused for each type: a material with a history (at Assemble) and the output StrainPlasticLocal
