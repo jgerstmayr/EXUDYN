@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.284.dev1
 - last change = 2026-12-11
-- Number of issues = 4067
+- Number of issues = 4068
 - Number of resolved issues = 4037 (284 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` Python warnings: the event key out of the header, short messages, keys that name the condition (#4067)
+  - description: A Python warning prints its counting key in the header, e.g. 'Python WARNING \[file ..., line 3\] (FEM.defaultComputationMode):', which is bookkeeping and reads strangely; some messages run over five lines. The key leaves the header and stays in the note of further counted warnings and in exudyn.diagnostics.warnings; the messages of the library become one or two lines, the explanation in the docstring; keys name the condition, e.g. FEM.interfacesDefaultRBE2 and FEM.basisLacksCentrifugalStretch. Agreed by the maintainer 2026-12-11.
+  - date raised: 2026-12-11
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` Issue numbers in the docstrings of the Python library, and a check in checkAll.py (#4066)
   - description: Found in the cleanup review of RG6: about 450 issue numbers in docstrings against CLAUDE.md rule 7 (103 in symbolics/systemModel.py, 34 in graphics.py, 29 in misc/GUI.py) and one in a description of structureDefsSimulationSettings.py; removed where a reader meets them, and checkAll.py reports new ones.
   - date raised: 2026-12-11

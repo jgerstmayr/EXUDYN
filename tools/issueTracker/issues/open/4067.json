@@ -1,0 +1,12 @@
+{
+  "number": 4067,
+  "title": "Python warnings: the event key out of the header, short messages, keys that name the condition",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "A Python warning prints its counting key in the header, e.g. 'Python WARNING [file ..., line 3] (FEM.defaultComputationMode):', which is bookkeeping and reads strangely; some messages run over five lines. The key leaves the header and stays in the note of further counted warnings and in exudyn.diagnostics.warnings; the messages of the library become one or two lines, the explanation in the docstring; keys name the condition, e.g. FEM.interfacesDefaultRBE2 and FEM.basisLacksCentrifugalStretch. Agreed by the maintainer 2026-12-11.",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09",
+  "file": "src/Main/Stdoutput.cpp"
+}
