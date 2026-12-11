@@ -103,7 +103,7 @@ all = [
     "exudyn[common]",
     "numpy-stl",        #imported as 'stl'; only for graphics.FromSTLfile(..., useNumpySTL=True) (#3536)
     "pymeshlab",
-    "roboticstoolbox-python",
+    "roboticstoolbox-python>=1.5", #the API of 1.5 in exudyn.robotics.urdfImport (models as classes, URDF_file)
     "spatialmath-python",
     "numba",
     "dispy",

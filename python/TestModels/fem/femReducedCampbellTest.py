@@ -9,7 +9,8 @@
 #           matrices give the diagram without stiffening; (3) in the turning frame the diagram has the eigenvalues
 #           of ObjectFFRFreducedOrder with geometricStiffnessMatrices, linearized at its steady motion; (4) the
 #           refusals; (5) Hurty-Craig-Bampton modes of the bearing seats: with RBE3 the free-free frequencies
-#           converge to the free mesh, with RBE2 to the mesh with rigid seats. The result is the number of failed checks plus the frequencies of the reduced body with
+#           converge to the free mesh, with RBE2 to the mesh with rigid seats, and the diagram of the basis has no
+#           zeros of its rigid motions. The result is the number of failed checks plus the frequencies of the reduced body with
 #           stiffening at the largest speed in kHz.
 #
 # Author:   Johannes Gerstmayr
@@ -155,6 +156,11 @@ exu.Print('femReducedCampbellTest: seat modes against the free mesh at standstil
           seatDeviations)
 Check(seatDeviations[0] < 2e-3 and seatDeviations[1] < 5e-4, 'RBE3 seats converge to the free mesh: ' + str(seatDeviations[:2]))
 Check(seatDeviations[2] > 0.025, 'RBE2 seats stay stiff: ' + str(seatDeviations[2]))
+#the rigid motions of this basis have zeros of round-off above 1e-7 of its largest frequency; they are left out at the
+#scale of the mesh, in both frames
+for corotational in [False, True]:
+    [_, seatDiagram] = rotor.ComputeCampbellDiagram(speedHz, 4, 1, reduced=True, useCorotationalFrame=corotational)
+    Check(min(seatDiagram[0]) > 100, 'no rigid motions at standstill: ' + str(seatDiagram[0]))
 
 result = failed + np.sum(stiffened[-1])/1000
 exu.Print('solution of femReducedCampbellTest=', result)

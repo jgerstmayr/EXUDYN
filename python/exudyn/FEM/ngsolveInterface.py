@@ -97,7 +97,7 @@ class _KirchhoffMaterial:
     def __init__(self, youngsModulus=None, poissonsRatio=None, density = 0, 
                  materials = None, fes = None,
                  planeStress = True):
-        """add according nodes, objects and constraints for FFRF object to MainSystem mbs; only implemented for Euler parameters
+        """the material of one domain by youngsModulus, poissonsRatio and density, or of several regions by materials
 
         Args:
             youngsModulus: Young's modulus for single domain and material; in case of multi-domain, it must be None

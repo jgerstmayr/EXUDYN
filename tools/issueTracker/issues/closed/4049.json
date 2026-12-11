@@ -2,11 +2,15 @@
   "number": 4049,
   "title": "ComputeCampbellDiagram(reduced=True) reports the rigid motions as frequencies of about 0.002 Hz at standstill",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "priority": "LOW",
   "effort": "LOW",
   "description": "Found in RG16.16.15: the projected rigid modes have eigenvalues of round-off (1e-5 to 1e-4, omega about 0.01 rad/s); the filter keeps omega > 1e-6 times the largest frequency, about 0.01 rad/s too. Seen with 16 free-free modes without the inertia-relief mode and with HCB bases of 12 to 32 modes; depends on the round-off of the basis. A threshold relative to the eigenvalues of the reduced pencil, or the rigid motions of the basis left out.",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "dateResolved": "2026-12-11 10:21",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel.ComputeCampbellDiagram(reduced=True) leaves out the zero frequencies of the rigid motions in the basis at the nodal frequency of the mesh, whose round-off the reduced matrices carry; before, they appeared as about 0.002 Hz at standstill for some bases. revision1.15 step RG16.16.17",
+  "resolvedInVersion": "1.14.274"
 }

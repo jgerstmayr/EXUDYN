@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 270 | 1.14.272 |
+| 1.14 | Parker | 274 | 1.14.276 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.276** `DOCU` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectFFRF description without the rows of Tait-Bryan angles; a copied docstring in ngsolveInterface.py (#4051)
+  - description: Found in RG16.16.14: the ObjectFFRF description writes theta in R^4 and the rows of the rigid body coordinates for Euler parameters only, the three Tait-Bryan coordinates are missing; the docstring of the material class \_\_init\_\_ in python/exudyn/FEM/ngsolveInterface.py starts with the text copied from AddObjectFFRF (nodes, objects and constraints for an FFRF object, only Euler parameters).
+  - **notes:** The ObjectFFRF description gives the coordinates of Tait-Bryan angles beside those of Euler parameters; the docstring of the NGsolve material class says what it is. revision1.15 step RG16.16.18
+  - date resolved: **2026-12-11 10:21**, date raised: 2026-12-11
+- **1.14.275** `CHANGE` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` pyproject.toml: roboticstoolbox-python without the lower bound 1.5 that LoadURDFrobot needs (#4050)
+  - description: Found in RG1.9.10: the \[all\] extra lists roboticstoolbox-python without a version; LoadURDFrobot imports roboticstoolbox.models.URDF.URDFRobot, which needs 1.5 (venvP313 has 1.1.1). A pin \>=1.5 in the extra, or the requirement stated where LoadURDFrobot is documented.
+  - **notes:** The \[all\] extra requires roboticstoolbox-python\>=1.5, whose API the URDF import uses. revision1.15 step RG1.9.11
+  - date resolved: **2026-12-11 10:21**, date raised: 2026-12-11
+- **1.14.274** <span class="textred">`BUG`</span> `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeCampbellDiagram(reduced=True) reports the rigid motions as frequencies of about 0.002 Hz at standstill (#4049)
+  - description: Found in RG16.16.15: the projected rigid modes have eigenvalues of round-off (1e-5 to 1e-4, omega about 0.01 rad/s); the filter keeps omega \> 1e-6 times the largest frequency, about 0.01 rad/s too. Seen with 16 free-free modes without the inertia-relief mode and with HCB bases of 12 to 32 modes; depends on the round-off of the basis. A threshold relative to the eigenvalues of the reduced pencil, or the rigid motions of the basis left out.
+  - **notes:** FEMmodel.ComputeCampbellDiagram(reduced=True) leaves out the zero frequencies of the rigid motions in the basis at the nodal frequency of the mesh, whose round-off the reduced matrices carry; before, they appeared as about 0.002 Hz at standstill for some bases. revision1.15 step RG16.16.17
+  - date resolved: **2026-12-11 10:21**, date raised: 2026-12-11
+- **1.14.273** `TESTING` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ffrfGeometricStiffeningTest.py (5): the Jacobian is compared at the initial state, not after five steps (#4048)
+  - description: Found in RG16.16.14: MainSolverImplicitSecondOrder.InitializeSolver starts from the initial state, so SolveDynamic followed by InitializeSolver and ComputeJacobianODE2RHS gives the Jacobian at the initial state (identical with 0 and 5 steps). ODE2Jacobian of ffrfGeometricStiffeningTest.py (5) says after five steps; copy the current state into the initial one first, as objectFFRFtaitBryanTest.py does.
+  - **notes:** ffrfGeometricStiffeningTest.py compares the Jacobian of the object at the state after five steps; at the initial state the blocks of the modal coordinates in the rows of the frame were zero in both Jacobians. revision1.15 step RG16.16.16
+  - date resolved: **2026-12-11 10:21**, date raised: 2026-12-11
 - **1.14.272** `CHECK` `LOW` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Hurty-Craig-Bampton basis on a coarse free rotor does not converge with the number of modes (#4047)
   - description: Found in RG16.16.8: the basis of RG16.16.1 (RBE3 seats, frame none) on the coarse rotor of CreateRotorMesh (shaft 1 + 2 divisions) is 3 percent stiff in the free conical mode at standstill (667 against 648.6 Hz), the same with 8, 12 and 16 eigenmodes; on the finer mesh of RG16.16.1 2.5e-3, and free-free modes give the full mesh. Check whether the static modes of the seats or the interface constraint stiffen it.
   - **notes:** The documentation of ComputeHurtyCraigBamptonModes and the manual say what the basis converges to: with RBE3 interfaces the free mesh, with RBE2 interfaces, the default, the mesh with rigid interfaces, which on a coarse mesh is stiffer by percents.

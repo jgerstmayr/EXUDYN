@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.272.dev1
+- Exudyn version = 1.14.276.dev1
 - last change = 2026-12-11
 - Number of issues = 4052
-- Number of resolved issues = 4025 (272 in current version)
+- Number of resolved issues = 4029 (276 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,15 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `DOCU` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` ObjectFFRF description without the rows of Tait-Bryan angles; a copied docstring in ngsolveInterface.py (#4051)
-  - description: Found in RG16.16.14: the ObjectFFRF description writes theta in R^4 and the rows of the rigid body coordinates for Euler parameters only, the three Tait-Bryan coordinates are missing; the docstring of the material class \_\_init\_\_ in python/exudyn/FEM/ngsolveInterface.py starts with the text copied from AddObjectFFRF (nodes, objects and constraints for an FFRF object, only Euler parameters).
-  - date raised: 2026-12-11
-- `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` pyproject.toml: roboticstoolbox-python without the lower bound 1.5 that LoadURDFrobot needs (#4050)
-  - description: Found in RG1.9.10: the \[all\] extra lists roboticstoolbox-python without a version; LoadURDFrobot imports roboticstoolbox.models.URDF.URDFRobot, which needs 1.5 (venvP313 has 1.1.1). A pin \>=1.5 in the extra, or the requirement stated where LoadURDFrobot is documented.
-  - date raised: 2026-12-11
-- `TESTING` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` ffrfGeometricStiffeningTest.py (5): the Jacobian is compared at the initial state, not after five steps (#4048)
-  - description: Found in RG16.16.14: MainSolverImplicitSecondOrder.InitializeSolver starts from the initial state, so SolveDynamic followed by InitializeSolver and ComputeJacobianODE2RHS gives the Jacobian at the initial state (identical with 0 and 5 steps). ODE2Jacobian of ffrfGeometricStiffeningTest.py (5) says after five steps; copy the current state into the initial one first, as objectFFRFtaitBryanTest.py does.
-  - date raised: 2026-12-11
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Geometric stiffening of the reduced body: the examples of Holzinger et al. and the spin-up against the full mesh (#4041)
   - description: Left from RG16.16.7: the three examples of Holzinger et al. (MSD 68, 2026) need their geometry, material and reference results, which are not in the repository; the spin-up beam of the reduced body with geometricStiffnessMatrices against the full ObjectSolidFEM with LoadDistributed FrameMotion (RG16.16.9) on the same mesh.
   - date raised: 2026-12-11
@@ -12692,9 +12683,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` ComputeCampbellDiagram(reduced=True) reports the rigid motions as frequencies of about 0.002 Hz at standstill (#4049)
-  - description: Found in RG16.16.15: the projected rigid modes have eigenvalues of round-off (1e-5 to 1e-4, omega about 0.01 rad/s); the filter keeps omega \> 1e-6 times the largest frequency, about 0.01 rad/s too. Seen with 16 free-free modes without the inertia-relief mode and with HCB bases of 12 to 32 modes; depends on the round-off of the basis. A threshold relative to the eigenvalues of the reduced pencil, or the rigid motions of the basis left out.
-  - date raised: 2026-12-11
 - <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Raytracer: dark pixels on a large plane seen at a skew angle from far away (#4026)
   - description: Found by the maintainer: a light grey plane of 100 m x 100 m in x/y, SC.renderer.SetModelView(zoom=19.61411, rotationVector=\[0.4824716,1.020225,-0.3655118\], centerPoint=\[21.63869,18.05521,0\]), zoomed out: many dark pixels on the plane. Suspected: the offset of the shadow and reflection rays from the surface is too small for the scene size or the float precision at the distance (self-shadowing); to be reproduced with a test of the plane, the image looked at.
   - date raised: 2026-12-10

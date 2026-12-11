@@ -2,11 +2,15 @@
   "number": 4048,
   "title": "ffrfGeometricStiffeningTest.py (5): the Jacobian is compared at the initial state, not after five steps",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "TESTING",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "Found in RG16.16.14: MainSolverImplicitSecondOrder.InitializeSolver starts from the initial state, so SolveDynamic followed by InitializeSolver and ComputeJacobianODE2RHS gives the Jacobian at the initial state (identical with 0 and 5 steps). ODE2Jacobian of ffrfGeometricStiffeningTest.py (5) says after five steps; copy the current state into the initial one first, as objectFFRFtaitBryanTest.py does.",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "dateResolved": "2026-12-11 10:21",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ffrfGeometricStiffeningTest.py compares the Jacobian of the object at the state after five steps; at the initial state the blocks of the modal coordinates in the rows of the frame were zero in both Jacobians. revision1.15 step RG16.16.16",
+  "resolvedInVersion": "1.14.273"
 }

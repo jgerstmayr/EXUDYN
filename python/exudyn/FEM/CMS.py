@@ -2252,7 +2252,10 @@ class _CMSMixin:
                 m = Psi.shape[1]
                 Kbar = _GeometricStiffnessMatrices(self.geometricStiffening, m, 'FEMmodel.ComputeCampbellDiagram')
                 K2 = K2 + Kbar[rotationAxis*m:(rotationAxis + 1)*m] #the block of omega_axis^2
-            ReducedModes = _MatrixModes(Mr, Kr, Gr, nModes, speedSquaredStiffnessMatrix=K2, useSparseSolver=False)
+            #the zeros of the rigid motions in the basis at the scale of the mesh, whose round-off Kr carries
+            nodal = np.sqrt(np.max(np.abs(K.diagonal()))/np.max(np.abs(M.diagonal())))
+            ReducedModes = _MatrixModes(Mr, Kr, Gr, nModes, speedSquaredStiffnessMatrix=K2, useSparseSolver=False,
+                                        nodalFrequency=nodal)
             def RotatingModes(speed): #the modes of the mesh, for the harmonics and the tracking
                 (values, vectors) = ReducedModes(speed)
                 return (values, Psi @ vectors)

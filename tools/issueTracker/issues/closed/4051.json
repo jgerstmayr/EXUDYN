@@ -2,11 +2,15 @@
   "number": 4051,
   "title": "ObjectFFRF description without the rows of Tait-Bryan angles; a copied docstring in ngsolveInterface.py",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "priority": "LOW",
   "effort": "LOW",
   "description": "Found in RG16.16.14: the ObjectFFRF description writes theta in R^4 and the rows of the rigid body coordinates for Euler parameters only, the three Tait-Bryan coordinates are missing; the docstring of the material class __init__ in python/exudyn/FEM/ngsolveInterface.py starts with the text copied from AddObjectFFRF (nodes, objects and constraints for an FFRF object, only Euler parameters).",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "dateResolved": "2026-12-11 10:21",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The ObjectFFRF description gives the coordinates of Tait-Bryan angles beside those of Euler parameters; the docstring of the NGsolve material class says what it is. revision1.15 step RG16.16.18",
+  "resolvedInVersion": "1.14.276"
 }

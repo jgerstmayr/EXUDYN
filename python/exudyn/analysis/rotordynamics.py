@@ -317,9 +317,11 @@ def _FixedFrameModes(RotatingModes, Harmonics, numberOfModes):
 
 
 def _MatrixModes(massMatrix, stiffnessMatrix, gyroscopicMatrix, numberOfModes, dampingMatrix=None,
-                 speedSquaredStiffnessMatrix=None, useSparseSolver=False):
+                 speedSquaredStiffnessMatrix=None, useSparseSolver=False, nodalFrequency=None):
     """Modes(speed): the oscillating eigenvalues and their vectors (the displacements) of
-    M q'' + (D + Omega G) q' + (K + Omega^2 K2) q = 0, the lowest numberOfModes, without the zeros of rigid body motions"""
+    M q'' + (D + Omega G) q' + (K + Omega^2 K2) q = 0, the lowest numberOfModes, without the zeros of rigid body motions;
+    nodalFrequency, the scale of these zeros, is that of the matrices if None; matrices projected on a basis pass the
+    one of the mesh, whose round-off they carry"""
     from scipy import sparse
     (M, K, G) = (sparse.csr_matrix(massMatrix), sparse.csr_matrix(stiffnessMatrix), sparse.csr_matrix(gyroscopicMatrix))
     D = sparse.csr_matrix(M.shape) if dampingMatrix is None else sparse.csr_matrix(dampingMatrix)
@@ -327,6 +329,7 @@ def _MatrixModes(massMatrix, stiffnessMatrix, gyroscopicMatrix, numberOfModes, d
     n = M.shape[0]
     #the frequency of a node: the scale of the shift of shift-invert and of the zero eigenvalues of rigid body motions
     nodal = np.sqrt(np.max(np.abs(K.diagonal()))/np.max(np.abs(M.diagonal())))
+    zeroScale = nodal if nodalFrequency is None else nodalFrequency
     Mfactor = None if useSparseSolver else scipy.linalg.cho_factor(M.toarray())
 
     def Modes(speed): #the first-order system E x' = A x, x = [q, q']
@@ -364,7 +367,7 @@ def _MatrixModes(massMatrix, stiffnessMatrix, gyroscopicMatrix, numberOfModes, d
         root = np.sqrt(dq**2 - 4*mq*kq + 0j)
         roots = np.array([(-dq + root)/(2*mq), (-dq - root)/(2*mq)])
         values = roots[np.argmin(np.abs(roots - values), axis=0), np.arange(len(values))]
-        keep = np.abs(values) > 1e-7*nodal
+        keep = np.abs(values) > 1e-7*zeroScale
         return _OscillatingModes(values[keep], q[:, keep], numberOfModes)
     return Modes
 

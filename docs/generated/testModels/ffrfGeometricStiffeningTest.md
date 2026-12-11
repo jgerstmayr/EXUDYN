@@ -377,6 +377,9 @@ def ODE2Jacobian(nodeType, numericalJacobian, factors):
     simulationSettings.timeIntegration.endTime = 5e-3
     simulationSettings.solution.file.write = False
     mbs.SolveDynamic(simulationSettings)
+    #the state after the steps as initial state: InitializeSolver starts from the initial state
+    mbs.systemData.SetODE2Coordinates(mbs.systemData.GetODE2Coordinates(), exu.ConfigurationType.Initial)
+    mbs.systemData.SetODE2Coordinates_t(mbs.systemData.GetODE2Coordinates_t(), exu.ConfigurationType.Initial)
     solver = exu.MainSolverImplicitSecondOrder()
     solver.InitializeSolver(mbs, simulationSettings)
     solver.ComputeJacobianODE2RHS(mbs, scalarFactor_ODE2=factors[0], scalarFactor_ODE2_t=factors[1], scalarFactor_ODE1=0)

@@ -5944,6 +5944,47 @@ float error ~1e-4, the shadow ray offset 2e-3*R = 0.14 m along the light: self-s
 items in the scene, window size, perspective, Exudyn version), or a screenshot.
 - Also seen: with perspective 0.1 the plane disappears at zoom 100 and above (probably behind the far plane, as in OpenGL).
 
+<a id="rg16-16-16"></a>
+### RG16.16.16 — ffrfGeometricStiffeningTest.py (5): the Jacobian compared after the steps (2026-12-11, #4048)
+
+- ODE2Jacobian of part (5) copies the state after the five steps into the initial state before InitializeSolver, as
+  objectFFRFtaitBryanTest.py does; before, the Jacobian was that of the initial state, where the blocks of the modal
+  coordinates in the rows of the frame were exactly 0 in both the analytic and the numerical Jacobian (relative error
+  0.0).
+- Now all eight blocks are compared at a deformed state: relative errors 4e-9 to 3.5e-6 (limit 1e-5). The result is
+  unchanged, 3.2008301563973887 in the direct run, as before.
+
+<a id="rg16-16-17"></a>
+### RG16.16.17 — The reduced Campbell diagram without the rigid motions of round-off (2026-12-11, #4049)
+
+- Reproduced on the coarse rotor of femReducedCampbellTest.py at standstill: the 16 free-free modes without the
+  inertia-relief mode gave 0.0016 Hz in the fixed frame and 0.0004 Hz in the turning frame, the Hurty-Craig-Bampton
+  bases RBE2 with 12 to 32 modes in both frames, RBE3 in the turning frame. The rigid zeros of the reduced pencil
+  carry the round-off of the mesh stiffness (omega about 0.003 to 0.01 rad/s), while _MatrixModes left out
+  |lambda| < 1e-7 of the nodal frequency of the reduced matrices, which is the largest frequency of the basis
+  (1.8e4 rad/s, threshold 0.0018 rad/s), not that of the mesh (1.27e6 rad/s).
+- Fix: _MatrixModes(nodalFrequency=...) sets the scale of these zeros; FEMmodel.ComputeCampbellDiagram(reduced=True)
+  passes the nodal frequency of the mesh (threshold 0.13 rad/s here, about 10 times above the rigid zeros), so the
+  reduced diagram leaves out what the diagram of the mesh leaves out. All the cases above give the elastic frequencies
+  only (298.49 Hz first); ComputeCampbellDiagramFromMatrices is unchanged.
+- femReducedCampbellTest.py (5): the diagram of the last seat basis (RBE2, 32 modes, which showed 0.0011 Hz) in both
+  frames has no frequency below 100 Hz at standstill; the result unchanged, 2.5546085091386814.
+
+<a id="rg16-16-18"></a>
+### RG16.16.18 — The ObjectFFRF description for Tait-Bryan angles; the copied docstring (2026-12-11, #4051)
+
+- The ObjectFFRF description gives the rigid body and rotation coordinates for Tait-Bryan angles beside those of
+  Euler parameters, and theta in R^3 for Tait-Bryan angles.
+- The docstring of the material class in ngsolveInterface.py says what the class is instead of the text copied from
+  AddObjectFFRF.
+
+<a id="rg1-9-11"></a>
+### RG1.9.11 — pyproject.toml: roboticstoolbox-python>=1.5 (2026-12-11, #4050)
+
+- The [all] extra requires roboticstoolbox-python>=1.5, whose API (the models as classes, URDF_file with xacrodoc)
+  exudyn.robotics.urdfImport uses; robotics.md and the docstrings already say 1.5. checkExtras.py reads the
+  distribution name before the bound: OK. The local venvP313 (1.1.1) is not upgraded; the URDF tests skip there.
+
 <a id="rg15-8-16"></a>
 ### RG15.8.16 — ObjectSolidFEM of several materials (2026-12-10, #4028)
 

@@ -3700,12 +3700,12 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     | intermediate variables | symbol | description |
     |---|---|---|
     | object coordinates | $\qv = [\qv\indt\tp,\;\qv\indr\tp,\;\qv\indf\tp]\tp$ | object coordinates |
-    | rigid body coordinates | $\qv\indrigid = [\qv\indt\tp,\;\qv\indr\tp]\tp =  [q_0,\,q_1,\,q_2,\,\psi_0,\,\psi_1,\,\psi_2,\,\psi_3]\tp$ | rigid body coordinates in case of Euler parameters |
+    | rigid body coordinates | $\qv\indrigid = [\qv\indt\tp,\;\qv\indr\tp]\tp =  [q_0,\,q_1,\,q_2,\,\psi_0,\,\psi_1,\,\psi_2,\,\psi_3]\tp$ | rigid body coordinates in case of Euler parameters; $[q_0,\,q_1,\,q_2,\,\psi_0,\,\psi_1,\,\psi_2]\tp$ for Tait-Bryan angles |
     | reference frame (rigid body) position | $\LU{0}{\pRef\cConfig} = \LU{0}{\qv_\mathrm{t,config}}+\LU{0}{\qv_\mathrm{t,ref}}$ | global position of underlying rigid body node $n_0$ which defines the reference frame origin |
     | reference frame (rigid body) orientation | $\LU{0b}{\Rot(\ttheta)}\cConfig$ | transformation matrix for transformation of local (reference frame) to global coordinates, given by underlying rigid body node $n_0$ |
     | local nodal position | $\LU{b}{\pv^{(i)}} = \LU{b}{\xv^{(i)}}\cRef + \LU{b}{\qv\indf^{(i)}} $ | vector of body-fixed (local) position of node $(i)$, including flexible part |
     | local nodal positions | $\LU{b}{\pv} = \LU{b}{\xv}\cRef + \LU{b}{\qv\indf}$ | vector of all body-fixed (local) nodal positions including flexible part |
-    | rotation coordinates | $\ttheta\cCur = [\psi_0,\,\psi_1,\,\psi_2,\,\psi_3]\tp\cRef + [\psi_0,\,\psi_1,\,\psi_2,\,\psi_3]\cCur\tp$ | rigid body coordinates in case of Euler parameters |
+    | rotation coordinates | $\ttheta\cCur = [\psi_0,\,\psi_1,\,\psi_2,\,\psi_3]\tp\cRef + [\psi_0,\,\psi_1,\,\psi_2,\,\psi_3]\cCur\tp$ | rotation coordinates in case of Euler parameters; the three coordinates $\psi_0,\,\psi_1,\,\psi_2$ for Tait-Bryan angles |
     | flexible coordinates | $\LU{b}{\qv\indf}$ | flexible, body-fixed coordinates |
     | transformation of flexible coordinates | $\LU{0b}{\Am_{bd}} = \mathrm{diag}([\LU{0b}{\Am},\;\ldots,\;\LU{0b}{\Am})$ | block diagonal transformation matrix, which transforms all flexible coordinates from local to global coordinates |
 
@@ -3752,7 +3752,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
                         \qv = \left[\LU{0}{\qv\indt\tp} \;\; \ttheta\tp \;\; \LU{b}{\qv\indf\tp} \right]\tp \in \Rcal^{n_c}
                         $$
 
-    with $\LU{0}{\qv}\indt \in \Rcal^{3}$, $\ttheta \in \Rcal^{4}$ and $\LU{b}{\qv}\indf \in \Rcal^{n\indf}$.
+    with $\LU{0}{\qv}\indt \in \Rcal^{3}$, $\ttheta \in \Rcal^{4}$ for Euler parameters or $\ttheta \in \Rcal^{3}$ for Tait-Bryan angles, and $\LU{b}{\qv}\indf \in \Rcal^{n\indf}$.
     Note that parts of the coordinates $\qv$ can be already interpreted in specific coordinate systems, which is therefore added.
     
     With the relations 
