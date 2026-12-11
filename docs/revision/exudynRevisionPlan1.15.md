@@ -106,7 +106,6 @@ when there is more time; RG14 is done by someone else.
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
 - **RG6** Graphics and rendering
-  - RG6.46 Raytracer: no dark pixels on a large plane seen at a skew angle Maintainer 2026-12-11: the case is tmp/testPlaneRaytracer.py with a screenshot of the dark pixels; a larger imageSizeFactor shows more of them.
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -153,7 +152,7 @@ when there is more time; RG14 is done by someone else.
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG4 | OPEN | 1 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
-| RG6 | OPEN | 1 | Graphics and rendering |
+| RG6 | OPEN | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
 | RG10 | OPEN | 1 | Tooling and process |
@@ -692,7 +691,7 @@ Done 2026-12-05, otherwise than proposed: the near distance exists - camera.near
 
 #4043. Found in RG6.45, to be verified first. S. Done 2026-12-11 (agent): real - only the first image of a container took the rotation; ShowImage puts modelRotation into the render state (SetState) instead of initialModelRotation; testShowImageTakesTheModelRotationOfEachCall in test_rendererState.py. [log](exudynRevisionLog1.15.md#rg6-45-2)
 
-### **OPEN_RG6.46** Raytracer: no dark pixels on a large plane seen at a skew angle Maintainer 2026-12-11: the case is tmp/testPlaneRaytracer.py with a screenshot of the dark pixels; a larger imageSizeFactor shows more of them.
+### **CLOSED_RG6.46** Raytracer: no dark pixels on a large plane seen at a skew angle Maintainer 2026-12-11: the case is tmp/testPlaneRaytracer.py with a screenshot of the dark pixels; a larger imageSizeFactor shows more of them. Done 2026-12-11: reproduced - the plane transparent; the refracted ray hit the plane again within the round-off at the skew angle; secondary rays start off the surface, raytracerTransparentPlaneTest.py. [log](exudynRevisionLog1.15.md#rg6-46)
 
 #4026, found by the maintainer. Not reproduced 2026-12-11 (agent, no change): 0 dark pixels in the view of the issue over planes, zooms, image sizes, lights, shadows and materials; needs the script or the settings of the case from the maintainer. [log](exudynRevisionLog1.15.md#rg6-46)
 

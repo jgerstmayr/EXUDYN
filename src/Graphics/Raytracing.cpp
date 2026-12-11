@@ -804,6 +804,13 @@ RTVector3D Raytracer::ComputePixelColor(const RTVector3D& rayOrigin, const RTVec
 	}
 
 	RTfloat reflRefrOffset = 0.0001f; //original: 0.002f; distance at which we search for next triangle intersection with reflection and refraction; should be proportional to maxSceneSize? * 1e-5
+	//a secondary ray starts off the surface on the side it leaves to: the offset along the ray alone lies within the
+	//round-off of the hit at a grazing angle, and the ray hit the same surface again - dark pixels on a transparent plane (#4026)
+	auto SecondaryOrigin = [&](const RTVector3D& direction)
+	{
+		RTfloat side = (direction * closestHit.normal >= 0.f) ? RTS.secondaryRayOffset : -RTS.secondaryRayOffset;
+		return hitPoint + direction * reflRefrOffset + closestHit.normal * side;
+	};
 	// Reflection (recursive)
 	RTVector3D reflectionColor = RTS.backgroundColorReflections; // OLD: { 0, 0, 0 };
 	if (material.reflectivity > 0 && reflectionDepth < RTS.maxReflectionDepth )
@@ -816,7 +823,7 @@ RTVector3D Raytracer::ComputePixelColor(const RTVector3D& rayOrigin, const RTVec
 			? RTS.reflectionSamples : 1;
 		if (nReflections == 1)
 		{
-			reflectionColor = ComputePixelColor(hitPoint + reflectDir * reflRefrOffset, reflectDir, triangles, RTS, otherZ, shadowValue,
+			reflectionColor = ComputePixelColor(SecondaryOrigin(reflectDir), reflectDir, triangles, RTS, otherZ, shadowValue,
 				reflectionDepth + 1,
 				EXUstd::Maximum(reflectionDepth, transparencyDepth), //for now, transparency not used with reflection
 				0, RTVector3D({ 0.f,0.f,0.f }), weight * material.reflectivity);
@@ -835,7 +842,7 @@ RTVector3D Raytracer::ComputePixelColor(const RTVector3D& rayOrigin, const RTVec
 				RTVector3D direction = reflectDir + (radius * std::cos(phi)) * basisN1 + (radius * std::sin(phi)) * basisN2;
 				direction.NormalizeSafe();
 				if (direction * closestHit.normal <= 0.f) { direction = reflectDir; } //not into the surface
-				return ComputePixelColor(hitPoint + direction * reflRefrOffset, direction, triangles, RTS, otherZ, shadowValue,
+				return ComputePixelColor(SecondaryOrigin(direction), direction, triangles, RTS, otherZ, shadowValue,
 					reflectionDepth + 1, EXUstd::Maximum(reflectionDepth, transparencyDepth), 0, RTVector3D({ 0.f,0.f,0.f }), rayWeight);
 			};
 			reflectionColor = RTVector3D({ 0.f, 0.f, 0.f });
@@ -854,7 +861,7 @@ RTVector3D Raytracer::ComputePixelColor(const RTVector3D& rayOrigin, const RTVec
 		refractDir.NormalizeSafe();
 		if (refractDir.GetL2NormSquared() > 0.0f)
 		{  // No total internal reflection
-			refractionColor = ComputePixelColor(hitPoint + refractDir * reflRefrOffset, refractDir,
+			refractionColor = ComputePixelColor(SecondaryOrigin(refractDir), refractDir,
 				triangles, RTS, otherZ, shadowValue, EXUstd::Maximum(reflectionDepth, transparencyDepth), transparencyDepth + 1, 0,
 				rayOriginNormalized, weight * (1.f - alphaUsed)); //use original rayOriginNormalized for gradient background in case of pure transparency, if we look through objects (not considering then refraction!)
 		}
@@ -1744,6 +1751,7 @@ ResizableArray<GLLine> triangles6Edges;
 		//RTS.maxSceneSize = EXUstd::Maximum((box3D.PMax() - box3D.PMin())[2], visSettings->general.minSceneSize); //makes problems with long cylinders starting at [0,0,0] in x-direction
 		RTS.maxSceneSize = EXUstd::Maximum(2.f*(RTS.searchTreeBoxMaxRadius+box3D.Center().GetL2Norm()), visSettings->general.minSceneSize); //modified to include center displacement!
 		RTS.shadowRayOffset = 1e-3f * 2.f * RTS.searchTreeBoxMaxRadius; //relative to the scene, not 0.01 for every scene (#3470)
+		RTS.secondaryRayOffset = 1e-5f * 2.f * RTS.searchTreeBoxMaxRadius; //about ten times the round-off of a hit (#4026)
 		RTS.shadowDepthTolerance = 2e-3f * 2.f * RTS.searchTreeBoxMaxRadius; //(#3477)
 
 		RTS.zBiasLines = (RTfloat)visSettings->raytracer.advanced.zBiasLines * 2.f * RTS.searchTreeBoxMaxRadius; //relative to sceen size

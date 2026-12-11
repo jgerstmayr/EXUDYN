@@ -755,6 +755,9 @@ The development versions after 1.14.6, which lead to 1.15.
 - **`renderer.SetModelView` before the first image without a window** (#4022): the view set is kept by the first
   `RedrawAndGetImage(useRaytracer=True)` and by `exudyn.interactive.ShowImage(SC, zoomAll=False)`; no image is needed
   before `SetModelView` any more.
+- **No dark pixels on a transparent surface seen at a skew angle in the raytracer** (#4026): a refracted or reflected
+  ray starts off the surface on the side it leaves to; it hit the same surface again within the round-off of the hit,
+  which darkened pixels scattered over a large transparent plane.
 - **`renderer.SetModelView(zoom=0, ...)` fits the scene** (#4042), as `ZoomAll` does, in the rotation given: zoom and
   center are computed from the scene; the zoom 0 was kept and the image showed nothing of the scene.
 - **`exudyn.interactive.ShowImage(SC, modelRotation=...)` draws in the rotation given at every call** (#4043), also

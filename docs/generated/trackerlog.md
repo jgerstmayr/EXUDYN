@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.280.dev1
+- Exudyn version = 1.14.281.dev1
 - last change = 2026-12-11
 - Number of issues = 4062
-- Number of resolved issues = 4033 (280 in current version)
+- Number of resolved issues = 4034 (281 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12704,10 +12704,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Raytracer: dark pixels on a large plane seen at a skew angle from far away (#4026)
-  - description: Found by the maintainer: a light grey plane of 100 m x 100 m in x/y, SC.renderer.SetModelView(zoom=19.61411, rotationVector=\[0.4824716,1.020225,-0.3655118\], centerPoint=\[21.63869,18.05521,0\]), zoomed out: many dark pixels on the plane. Suspected: the offset of the shadow and reflection rays from the surface is too small for the scene size or the float precision at the distance (self-shadowing); to be reproduced with a test of the plane, the image looked at.
-  - **remarks:** Maintainer 2026-12-11: the case is tmp/testPlaneRaytracer.py; a larger imageSizeFactor shows more dark pixels.
-  - date raised: 2026-12-10
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ROS2MobileManipulator.py: the glfw render window crashes when the example runs (#4015)
   - description: Reported by the maintainer: running python/Examples/ROS2MobileManipulator.py, the glfw render window crashes. Find the cause (the render window may be opened for this case) and repair it.
   - date raised: 2026-12-10

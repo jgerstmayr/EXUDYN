@@ -174,6 +174,7 @@ public:
 	ResizableArray<RTfloat> shadowDepths;		//! the depths of the pixels of reduced resolution, for the depth-aware filter (#3477)
 	RTfloat shadowDepthTolerance;				//! a depth difference of this size halves the weight of a neighbour (#3477)
 	RTfloat shadowRayOffset;					//! a shadow ray starts this far from the hit, relative to the scene size (#3470)
+	RTfloat secondaryRayOffset;					//! a reflected or refracted ray starts this far off the surface, relative to the scene size (#4026)
 	Index adaptiveShadowSamples;				//! the probe samples per pixel and light; 0 = all samples always (#3476)
 	RTfloat minimumShadowWeight;				//! a secondary hit of a smaller weight casts no shadow rays (#3486)
 	Index shadowScalingFactor;					//! reduced resolution of shadows (AAfactor additionally multiplied)
@@ -220,6 +221,7 @@ public:
 		shadowSmoothingSteps = 2;
 		shadowDepthTolerance = 1.f;
 		shadowRayOffset = 0.01f;
+		secondaryRayOffset = 1e-5f;
 		adaptiveShadowSamples = 0;
 		minimumShadowWeight = 0.f;
 		maxReflectionDepth = 0;

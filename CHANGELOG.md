@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 277 | 1.14.279 |
+| 1.14 | Parker | 278 | 1.14.281 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.281** <span class="textred">`BUG`</span> `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Raytracer: dark pixels on a large plane seen at a skew angle from far away (#4026)
+  - description: Found by the maintainer: a light grey plane of 100 m x 100 m in x/y, SC.renderer.SetModelView(zoom=19.61411, rotationVector=\[0.4824716,1.020225,-0.3655118\], centerPoint=\[21.63869,18.05521,0\]), zoomed out: many dark pixels on the plane. Suspected: the offset of the shadow and reflection rays from the surface is too small for the scene size or the float precision at the distance (self-shadowing); to be reproduced with a test of the plane, the image looked at.
+  - **notes:** The raytracer draws no dark pixels on a transparent surface seen at a skew angle: a reflected or refracted ray starts off the surface on the side it leaves to.
+  - date resolved: **2026-12-11 15:41**, date raised: 2026-12-10
 - **1.14.279** `DOCU` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The reference of exudyn.cUtilities lists the free functions after the class Surface under its heading (#4057)
   - description: Found in RG16.15.3: in docs/generated/cInterface/Exudyn.md the functions Distance, SolidMeshNodalOutputs and the others after the class Surface appear under the heading of Surface.
   - **notes:** The reference of exudyn.cUtilities lists the functions after the classes under a heading of their own instead of under the class Surface.

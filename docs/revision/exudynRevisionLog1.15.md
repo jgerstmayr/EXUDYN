@@ -5923,7 +5923,7 @@ Done by a sub-agent in a worktree: the analysis of the stiff conical mode found 
 - Raised: #4049 (the rigid motions as frequencies of about 0.002 Hz in the reduced Campbell diagram, RG16.16.17). Open question to the maintainer: the default computationMode RBE2.
 
 <a id="rg6-46"></a>
-### RG6.46 — Raytracer: dark pixels on a large plane, not reproduced (2026-12-11, #4026, open)
+### RG6.46 — Raytracer: dark pixels on a large transparent plane (2026-12-11, #4026)
 
 Done by a sub-agent in a worktree: the dark pixels were NOT reproduced without a window (venvP313, build of v2-dev
 3effd5d62, worktree wt_RG6.46, branch rg646 without commits). The plane of 100 m x 100 m in x/y and
@@ -5943,6 +5943,16 @@ float error ~1e-4, the shadow ray offset 2e-3*R = 0.14 m along the light: self-s
 ~1e-3 rad of the plane. Needed from the maintainer: the script or the settings of the case (lights, materials, other
 items in the scene, window size, perspective, Exudyn version), or a screenshot.
 - Also seen: with perspective 0.1 the plane disappears at zoom 100 and above (probably behind the far plane, as in OpenGL).
+- Then reproduced with the case of the maintainer (tmp/testPlaneRaytracer.py): the plane is a Quad of alpha 0.85, a
+  transparent plane, which the cases above did not have. Dark pixels scattered over one of its two triangles: 1136 of
+  138767 plane pixels at 1024x768, 22 (edges of the spheres only) with alpha 1. Cause: the refracted ray started at
+  hitPoint + 1e-4 along the ray; at the skew angle that is closer to the plane than the round-off of the hit, the ray
+  hit the same plane again and saw the plane behind the plane instead of the background.
+- Fix (Raytracing.cpp): a reflected or refracted ray starts in addition RTS.secondaryRayOffset = 1e-5 of the scene
+  diameter off the surface, on the side it leaves to. 1136 -> 0 dark pixels (the rest are the sphere edges and texts).
+  New raytracerTransparentPlaneTest.py (the view of the case at 800x600, a pixel darker than its eight neighbours by
+  10 of 255): 384 without the offset, 0 with it. raytracerNOGLFWtest moved by 9e-5 relative (0.28115557230831 ->
+  0.28118192946363), the reflections of its chrome floor.
 
 <a id="rg16-16-16"></a>
 ### RG16.16.16 — ffrfGeometricStiffeningTest.py (5): the Jacobian compared after the steps (2026-12-11, #4048)
