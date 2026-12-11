@@ -890,6 +890,8 @@ The development versions after 1.14.6, which lead to 1.15.
 - `processing.Minimize` with `storeFunctionValues=False` and `showProgress=True` shows its progress instead of
   failing, `GeneticOptimization` with `numberOfGenerations < 1` and `robotics.mobile.MobileKinematics` with a
   `wheeltype` other than 0 and 1 raise a `ValueError` (#3805).
+- **The exception of a failing user function keeps its traceback on Python 3.11** (#4038): the `__cause__` of the
+  `ModelError` shows the line of the user function that failed, as on Python 3.12 and later.
 
 (sec-revisions-1-14)=
 (sec-revisions-after-1-13)=
