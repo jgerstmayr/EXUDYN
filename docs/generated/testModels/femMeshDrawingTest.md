@@ -21,7 +21,8 @@ You can view and download this file on Github: [femMeshDrawingTest.py](https://g
 #           centre of the 8-node faces of a bent HEX20 block; a color per material (SetMaterial, GetSurfaceFaceColors) on a
 #           block of two element sets of HEX8 and of TET10, as a reduced body, a linear body and solid elements, and
 #           faceColors of the wrong size refused; a face of the surface between two sets
-#           in the color of one of its elements. The result is the number of failed checks
+#           in the color of one of its elements; a triangleMesh and faceColors of an ObjectSolidFEM without the heat
+#           equation refused. The result is the number of failed checks
 #           plus the numbers of triangles, 6-node triangles and drawn edges.
 #
 # Author:   Johannes Gerstmayr
@@ -251,6 +252,23 @@ try: #a row of faceColors per face
     Check(False, 'faceColors of the wrong size refused')
 except exu.ExudynError:
     pass
+#the triangleMesh and the faceColors of an ObjectSolidFEM are checked also without the heat equation
+fem = FEMmodel()
+fem.CreateBlockMesh(size=[0.2, 0.2, 0.2], divisions=[1, 1, 1], elementType='Hex8')
+SC = exu.SystemContainer()
+mbs = SC.AddSystem()
+[oSolid, nodes] = CreateSolidFEM(mbs, fem, material)
+faces = mbs.GetObject(oSolid)['VtriangleMesh']
+for (parameter, value, words) in [('VtriangleMesh', np.vstack([faces, [0, 1, len(nodes)] + [-1]*(faces.shape[1] - 3)]), ['ObjectSolidFEM', 'triangleMesh']),
+                                  ('VfaceColors', np.ones((3, 4)), ['ObjectSolidFEM', 'faceColors'])]:
+    mbs.SetObjectParameter(oSolid, parameter, value)
+    try:
+        mbs.Assemble()
+        Check(False, 'ObjectSolidFEM: ' + parameter + ' not refused')
+    except exu.ExudynError as error:
+        Check(all(word in str(error) for word in words), 'ObjectSolidFEM: the message ' + str(error))
+    mbs.SetObjectParameter(oSolid, parameter, faces if parameter == 'VtriangleMesh' else np.zeros((0, 4)))
+mbs.Assemble()
 
 exu.Print('solution of femMeshDrawingTest=', result + failed)
 exu.sys['testResult'] = result + failed

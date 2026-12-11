@@ -3214,6 +3214,8 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 			return false;
 		}
 	}
+	//the drawn surface, before the return without the heat equation (#4070)
+	if (!CheckTriangleMesh(((VisualizationObjectSolidFEM*)GetVisualizationObject())->GetTriangleMesh(), ((VisualizationObjectSolidFEM*)GetVisualizationObject())->GetFaceColors(), nNodes, "ObjectSolidFEM", errorString)) { return false; }
 	//the heat equation: the temperature node, the heat source, the convection faces (#3916)
 	const CObjectSolidFEMParameters& p = cObject->GetParameters();
 	const Index nConvection = p.convectionFaces.NumberOfRows() * p.convectionFaces.NumberOfColumns() != 0 ? p.convectionFaces.NumberOfRows() : 0;
@@ -3286,7 +3288,6 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 			return false;
 		}
 	}
-	if (!CheckTriangleMesh(((VisualizationObjectSolidFEM*)GetVisualizationObject())->GetTriangleMesh(), ((VisualizationObjectSolidFEM*)GetVisualizationObject())->GetFaceColors(), nNodes, "ObjectSolidFEM", errorString)) { return false; }
 	return true;
 }
 

@@ -990,6 +990,8 @@ The development versions after 1.14.6, which lead to 1.15.
 - `processing.Minimize` with `storeFunctionValues=False` and `showProgress=True` shows its progress instead of
   failing, `GeneticOptimization` with `numberOfGenerations < 1` and `robotics.mobile.MobileKinematics` with a
   `wheeltype` other than 0 and 1 raise a `ValueError` (#3805).
+- **The `triangleMesh` and `faceColors` of `ObjectSolidFEM`** are checked at `Assemble` also without the heat equation
+  (#4070), as for the reduced bodies; a wrong row was accepted and drawn wrong before.
 - **The exception of a failing user function keeps its traceback on Python 3.11** (#4038): the `__cause__` of the
   `ModelError` shows the line of the user function that failed, as on Python 3.12 and later.
 
