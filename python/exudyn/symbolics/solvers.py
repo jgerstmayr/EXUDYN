@@ -88,7 +88,7 @@ class _MassMatrixSolver:
 
 def _Interpolate(start, end, t):
     """the state at t within a step from start to end, dicts of 'time', 'q', 'q_t', 'q_tt' and optionally 'y', 'y_t',
-    'z' (#3241): q by the cubic Hermite interpolation of q and q_t at both ends, q_t its derivative, the others linear"""
+    'z': q by the cubic Hermite interpolation of q and q_t at both ends, q_t its derivative, the others linear"""
     (t0, t1) = (start['time'], end['time'])
     h = t1 - t0
     s = (t - t0)/h
@@ -104,7 +104,7 @@ def _Interpolate(start, end, t):
 
 class _Output:
     """the output of a solver of this module: the states at the times of solution.file.writePeriod - the start, the
-    multiples of the write period and the end -, within a step by _Interpolate (#3241); for a SymbolicSystem the output
+    multiples of the write period and the end -, within a step by _Interpolate; for a SymbolicSystem the output
     through its mbs: an Exudyn solver object writes the solution file and the sensors at the times of their write
     periods, interpolated within the step as well, and updates the renderer at the end of each step in FinishStep, by
     simulationSettings.solution; it runs as explicit Euler without inverse per body, which only decides what its
@@ -206,7 +206,7 @@ def _Steps(simulationSettings):
 
 class _StepSize:
     """the step size of a solver of this module, as CSolverBase::SolveSteps and the step size functions of
-    CSolverImplicitSecondOrderTimeInt and CSolverExplicitTimeInt (#3220): with timeIntegration.adaptiveStep the time
+    CSolverImplicitSecondOrderTimeInt and CSolverExplicitTimeInt: with timeIntegration.adaptiveStep the time
     advances by the step size, a rejected step is repeated from its start with min(0.75 h, h_recommended), or with
     h adaptiveStepDecrease (explicit: h/2) without a recommendation, down to minimumStepSize, and after
     adaptiveStepRecoverySteps steps of at most adaptiveStepRecoveryIterations Newton and discontinuous iterations the
@@ -261,7 +261,7 @@ class _StepSize:
 
 def _FixedCoordinates(system, q, q_t, y, t, rows, epsilon=1e-6, tolerance=1e-8):
     """the ODE2 coordinates fixed by the algebraic equations, which an explicit solver eliminates as Exudyn's explicit
-    solver eliminates CoordinateConstraints to the ground (#3238): every equation linear in one ODE2 coordinate and
+    solver eliminates CoordinateConstraints to the ground: every equation linear in one ODE2 coordinate and
     independent of everything else - its velocity, the ODE1 coordinates, the multipliers, the time
 
     Args:
@@ -312,7 +312,7 @@ def _FixedCoordinates(system, q, q_t, y, t, rows, epsilon=1e-6, tolerance=1e-8):
 
 
 def _ProjectEulerParameters(nodes, qRef, q, q_t):
-    """the Euler parameters of nodes onto |p| = 1 and their velocities onto p^T p_t = 0, in place (#3238)"""
+    """the Euler parameters of nodes onto |p| = 1 and their velocities onto p^T p_t = 0, in place"""
     for node in nodes:
         ltg = node['ltg']
         p = qRef[ltg] + q[ltg]
@@ -333,21 +333,21 @@ def _RefuseLieGroupNodes(system, useLieGroupIntegration, where):
 
 def SolveExplicit(system, simulationSettings=None, solverType=None):
     """the explicit time integration of a SymbolicSystemBase by explicit Euler, RK44 or velocity Verlet, as Exudyn's
-    explicit solver computes them (#3112): the steps from
+    explicit solver computes them: the steps from
     timeIntegration.startTime, endTime and numberOfSteps, smaller with adaptiveStep where the post-Newton step of data
-    coordinates rejects a step (#3220); the accelerations by the inverse per body with
+    coordinates rejects a step; the accelerations by the inverse per body with
     timeIntegration.explicit.computeMassMatrixInversePerBody, else by the sparse LU decomposition of the mass
     matrix, both once for a constant mass matrix (timeIntegration.reuseConstantMassMatrix); ODE1 coordinates in the
-    stages of explicit Euler and RK44, with zero initial velocities, as Exudyn (#3134); nodes with Euler parameters: the
+    stages of explicit Euler and RK44, with zero initial velocities, as Exudyn; nodes with Euler parameters: the
     accelerations with their constraint on acceleration level, 2 p^T a + 2 p_t^T p_t = 0, in [M C^T; C 0], and the
     parameters projected onto |p| = 1 and their velocities onto p^T p_t = 0 after each step, so that the norm holds and
-    energy and momentum drift in the order of the error of the method (#3238); algebraic equations that fix
+    energy and momentum drift in the order of the error of the method; algebraic equations that fix
     one ODE2 coordinate each - linear in it and in nothing else, as a coordinate constraint to the ground - are
     eliminated with timeIntegration.explicit.eliminateConstraints, as Exudyn's explicit solver eliminates
     CoordinateConstraints to the ground: the coordinate keeps the value of its equation, its velocity and acceleration
     are zero, and the other accelerations come from the mass matrix without its rows and columns; other algebraic
-    equations are refused, and all of them are ignored with a warning with eliminateConstraints=False, as Exudyn does
-    (#3238); for a SymbolicSystem the solution file, the sensors and the renderer of its mbs by
+    equations are refused, and all of them are ignored with a warning with eliminateConstraints=False, as Exudyn does;
+    for a SymbolicSystem the solution file, the sensors and the renderer of its mbs by
     simulationSettings.solution, as after SolveDynamic
 
     Args:
@@ -483,7 +483,7 @@ def SolveExplicit(system, simulationSettings=None, solverType=None):
 
 def SolveGeneralizedAlpha(system, simulationSettings=None):
     """the implicit time integration of a SymbolicSystemBase by the generalized-alpha method in the form of Arnold
-    and Bruls, as Exudyn's MainSolverImplicitSecondOrder computes it (#3126, #3134):
+    and Bruls, as Exudyn's MainSolverImplicitSecondOrder computes it:
     per step the predictor of the displacements, velocities and algorithmic
     accelerations, the ODE1 coordinates by the trapezoidal rule, then Newton's method for the accelerations, the ODE1
     coordinates and the algebraic coordinates with the residual of SystemResidual - r = M q_tt - f + C_q^T z,
@@ -493,9 +493,9 @@ def SolveGeneralizedAlpha(system, simulationSettings=None):
     [f; -(C_q q_t)_q q_t] -, storeInitialAlgebraicCoordinates, and newton.relativeTolerance, absoluteTolerance,
     maxIterations, useModifiedNewton (the Jacobian once per step) and weightTolerancePerCoordinate; for a
     SymbolicSystem the solution file, the sensors and the renderer of its mbs, as SolveExplicit. With adaptiveStep, a
-    step rejected by the post-Newton step of data coordinates is repeated with a smaller step size, as in SolveExplicit
-    (#3220); a step whose Newton iteration does not converge raises. The ODE1 velocities start from the right-hand
-    side of the ODE1 equations at the initial state, as in Exudyn (#3258)
+    step rejected by the post-Newton step of data coordinates is repeated with a smaller step size, as in SolveExplicit;
+    a step whose Newton iteration does not converge raises. The ODE1 velocities start from the right-hand
+    side of the ODE1 equations at the initial state, as in Exudyn
 
     Args:
         system: the system, a SymbolicSystemBase
@@ -639,10 +639,10 @@ def SolveGeneralizedAlpha(system, simulationSettings=None):
 
 
 def _PostNewton(system, discontinuous, q, q_t, y, z, dataStart, t, iteration, statistics, stepSize, h):
-    """the post-Newton step after a step of a solver, as CSolverBase::DiscontinuousIteration (#3196): the new data
+    """the post-Newton step after a step of a solver, as CSolverBase::DiscontinuousIteration: the new data
     coordinates into system.data; True if the step is done - the error is at most discontinuous.iterationTolerance,
     or the system has no data coordinates -, False if it is computed again from its start with the new data, None if
-    it is rejected and stepSize reduced, the data back at the start of the step (#3220): where the recommended step
+    it is rejected and stepSize reduced, the data back at the start of the step: where the recommended step
     size is below h, or after discontinuous.maxIterations. Without a smaller step it raises after maxIterations, unless
     discontinuous.ignoreMaxIterations"""
     if not system.nData:
@@ -669,7 +669,7 @@ def _PostNewton(system, discontinuous, q, q_t, y, z, dataStart, t, iteration, st
 def _InitialAccelerations(system, q, q_t, y, t, epsilon=1e-6):
     """the initial accelerations and algebraic coordinates of CSolverImplicitSecondOrder: [M C_q^T; C_q C_z] [q_tt; z]
     = [f; -(C_q q_t)_q q_t], the ODE1 rows a unit matrix with zero right-hand side; C_q and C_z - the derivative by z
-    of an equation that depends on it, as of ObjectGenericDAE (#3191) - by central differences of the algebraic
+    of an equation that depends on it, as of ObjectGenericDAE - by central differences of the algebraic
     equations, (C_q q_t)_q q_t as their second derivative along q_t"""
     (nODE2, nODE1, nAE) = (system.nODE2, system.nODE1, system.nAE)
     nSystem = nODE2 + nODE1 + nAE

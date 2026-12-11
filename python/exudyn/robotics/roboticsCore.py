@@ -63,7 +63,7 @@ dictJointType2HT = {
 
 def _ToHT(H):
     """an exudyn.HT from an exudyn.HT (the same object), a 4x4 matrix or None (the identity); the robotics classes store
-    and compute with exudyn.HT (#2821)"""
+    and compute with exudyn.HT"""
     if isinstance(H, exudyn.HT):
         return H
     if H is None:
@@ -254,7 +254,7 @@ class VRobotLink:
 
 
 def _ConvexShapeAndHT(shape):
-    """(ConvexShape, HT) of a collision shape, a dict or a tuple which is returned as it is (#3380, #3382)"""
+    """(ConvexShape, HT) of a collision shape, a dict or a tuple which is returned as it is"""
     if isinstance(shape, dict):
         arguments = {'sphere': ('Sphere', ['radius']), 'box': ('Box', ['size']), 'cylinder': ('Cylinder', ['radius', 'length']), 'points': ('Points', ['points'])}
         if shape['type'] in arguments:
@@ -297,7 +297,7 @@ class RobotLink:
             coulombFriction: the Coulomb friction torque (force) of the joint, in Nm or N, regularized below Robot.frictionRegularization
             endStopStiffness: the stiffness of the end stops at the jointLimits, in Nm/rad or N/m
             endStopDamping: the damping of the end stops, in Nm/(rad/s) or N/(m/s)
-            collisionShapes: a list of shapes of the link for Robot.GetCollisionModel, each a dict of a capsule as in exudyn.robotics.models or a tuple (ConvexShape, HT) (#3380)
+            collisionShapes: a list of shapes of the link for Robot.GetCollisionModel, each a dict of a capsule as in exudyn.robotics.models or a tuple (ConvexShape, HT)
         """
         self.mass = mass
         self.COM = np.array(COM)
@@ -490,7 +490,7 @@ class Robot:
 
     @property
     def q0(self):
-        """the initial joint coordinates of the models, a numpy array; the referenceConfiguration if not set (#3270)"""
+        """the initial joint coordinates of the models, a numpy array; the referenceConfiguration if not set"""
         if self._q0 is None:
             return np.array(self.referenceConfiguration, dtype=float)
         return self._q0
@@ -537,14 +537,14 @@ class Robot:
         return str(self)
 
     def GetDictionary(self):
-        """the robot as a dict of its parameters, links, base and tool with their graphics data (#3267) and the
-        textures that the graphics data name, as renderer.GetTexture gives them (#3268), for SetDictionary; save and load
+        """the robot as a dict of its parameters, links, base and tool with their graphics data and the
+        textures that the graphics data name, as renderer.GetTexture gives them, for SetDictionary; save and load
         it, e.g., with exudyn.advancedUtilities.SaveDictToHDF5 and LoadDictFromHDF5; the data of a created model
         (SetControl, the item numbers) are not included
 
         Returns:
             a dict of numbers, strings, lists and numpy arrays; 'dictionaryVersion' is the version of its format, which
-            SetDictionary uses to read dicts of earlier versions (#3273)
+            SetDictionary uses to read dicts of earlier versions
         """
         linkVisualizationKeys = ['jointRadius', 'jointWidth', 'linkWidth', 'showMBSjoint', 'showCOM', 'linkColor']
         links = []
@@ -579,8 +579,8 @@ class Robot:
                 'links': links, 'textures': textures}
 
     def SetDictionary(self, robotDict):
-        """set the robot from a dict of GetDictionary (#3267), replacing its links, base and tool; the textures of
-        the dict are added as renderer.AddTexture adds them, replacing the images of their names (#3268)
+        """set the robot from a dict of GetDictionary, replacing its links, base and tool; the textures of
+        the dict are added as renderer.AddTexture adds them, replacing the images of their names
 
         Args:
             robotDict: the dict, e.g. loaded with exudyn.advancedUtilities.LoadDictFromHDF5
@@ -620,11 +620,11 @@ class Robot:
             exudyn._compiledModule._SetTexture(texture)
 
     def SaveToHDF5(self, fileName, compression=None):
-        """save the robot with its graphics and textures to an HDF5 file, the dict of GetDictionary (#3356)
+        """save the robot with its graphics and textures to an HDF5 file, the dict of GetDictionary
 
         Args:
             fileName: the file name, including its ending, usually .h5
-            compression: None, or 'gzip' for smaller files, as graphics data compress well (#3387)
+            compression: None, or 'gzip' for smaller files, as graphics data compress well
 
         Note:
             requires h5py and scipy
@@ -633,7 +633,7 @@ class Robot:
         SaveDictToHDF5(fileName, self.GetDictionary(), compression=compression)
 
     def LoadFromHDF5(self, fileName):
-        """set the robot from an HDF5 file of SaveToHDF5, as SetDictionary does (#3356)
+        """set the robot from an HDF5 file of SaveToHDF5, as SetDictionary does
 
         Args:
             fileName: the file name, including its ending, usually .h5
@@ -704,7 +704,7 @@ class Robot:
         return self.tool.HT
 
     def GetGlobalToolHT(self, q):
-        """the tool frame (TCP) in global coordinates at the joint coordinates q, an exudyn.HT (#3273), computed in Python
+        """the tool frame (TCP) in global coordinates at the joint coordinates q, an exudyn.HT, computed in Python
         by LinkHT; for many q, e.g. along a trajectory, create the C++ chain once, chain = robot.GetKinematicChain(), and
         call chain.ToolHT(q), about 100 times faster (some 100000 evaluations per second)
 
@@ -717,14 +717,14 @@ class Robot:
         return self.LinkHT(q)[-1] * self.tool.HT
     
     def SetControl(self, trajectory, compensation=None):
-        """the joint control of the model of CreateKinematicTree or CreateRedundantCoordinateMBS, by PreStepControl
-        (#3262, #3270): the PD control of the links (RobotLink PDcontrol) towards the joint coordinates and velocities of
+        """the joint control of the model of CreateKinematicTree or CreateRedundantCoordinateMBS, by PreStepControl:
+        the PD control of the links (RobotLink PDcontrol) towards the joint coordinates and velocities of
         trajectory; the model, created before or after SetControl, starts with the control of the trajectory at time 0,
         also when its initial joint coordinates are set at the node rather than by q0
 
         Args:
             trajectory: an exudyn.robotics.motion.Trajectory (or an object with Evaluate(t) returning [q, q_t, q_tt])
-            compensation: None; 'static': the joint forces that hold the robot against gravity at the coordinates of the trajectory (-KinematicChain.StaticTorques); 'dynamic': the joint forces of the inverse dynamics with the velocities and accelerations of the trajectory (KinematicChain.InverseDynamics, #3276), a feed-forward that leaves the PD control the errors only
+            compensation: None; 'static': the joint forces that hold the robot against gravity at the coordinates of the trajectory (-KinematicChain.StaticTorques); 'dynamic': the joint forces of the inverse dynamics with the velocities and accelerations of the trajectory (KinematicChain.InverseDynamics), a feed-forward that leaves the PD control the errors only
         """
         if compensation not in [None, 'static', 'dynamic']:
             raise ValueError("Robot.SetControl: compensation must be None, 'static' or 'dynamic', not " + str(compensation))
@@ -735,7 +735,7 @@ class Robot:
 
     def _StartControl(self):
         """the targets and forces of the control at time 0 in the model created last, so that the initial accelerations of
-        the solver, computed before the first PreStepControl, see the control towards the trajectory, not towards q0 (#3842)"""
+        the solver, computed before the first PreStepControl, see the control towards the trajectory, not towards q0"""
         data = getattr(self, 'modelData', None)
         if data is not None and getattr(self, 'controlTrajectory', None) is not None:
             self.PreStepControl(data['mbs'], 0.)
@@ -748,7 +748,7 @@ class Robot:
         return data
 
     def PreStepControl(self, mbs, t):
-        """the PreStepUserFunction of the joint control of SetControl (#3262, #3270), for the model created last by
+        """the PreStepUserFunction of the joint control of SetControl, for the model created last by
         CreateKinematicTree or CreateRedundantCoordinateMBS: the joint position and velocity offsets of the PD control
         from the trajectory at time t, and the joint forces of the compensation; pass it directly,
         mbs.SetPreStepUserFunction(robot.PreStepControl), or call it in the PreStepUserFunction of the script for
@@ -792,8 +792,8 @@ class Robot:
 
     def AddSensors(self, mbs, outputVariables=[exudyn.OutputVariableType.Coordinates, exudyn.OutputVariableType.Coordinates_t],
                    storeInternal=True, fileName='', writeToFile=None):
-        """add sensors of the joints to the model created last by CreateKinematicTree or CreateRedundantCoordinateMBS
-        (#3270); each sensor gives the vector of one quantity over all joints, the same in both models
+        """add sensors of the joints to the model created last by CreateKinematicTree or CreateRedundantCoordinateMBS;
+        each sensor gives the vector of one quantity over all joints, the same in both models
 
         Args:
             mbs: the MainSystem of the model
@@ -869,7 +869,7 @@ class Robot:
         return sensors
 
     def _HasJointConnector(self, i):
-        """True if link i needs the CoordinateSpringDamperExt of its friction or end stops (#3270)"""
+        """True if link i needs the CoordinateSpringDamperExt of its friction or end stops"""
         link = self.links[i]
         hasEndStops = self.enableEndStops and link.jointLimits is not None
         if hasEndStops and link.endStopStiffness == 0:
@@ -899,8 +899,8 @@ class Robot:
         return connector
 
     def GetKinematicChain(self):
-        """the kinematics of the robot in C++, an exudyn.cUtilities.KinematicChain of its links, base, tool and gravity
-        (#3259): JointHT, LinkHT, ToolHT, Jacobian and StaticTorques of the chain compute what the functions of the
+        """the kinematics of the robot in C++, an exudyn.cUtilities.KinematicChain of its links, base, tool and gravity:
+        JointHT, LinkHT, ToolHT, Jacobian and StaticTorques of the chain compute what the functions of the
         same names of Robot compute in Python, some hundred times faster; create it again after the robot is changed
         """
         return exudyn.cUtilities.KinematicChain(jointTypes=[link.jointType for link in self.links],
@@ -914,7 +914,7 @@ class Robot:
 
     def GetCollisionModel(self, obstacles=None, baseShapes=None, excludeCollidingAt=None, excludeMargin=0.):
         """the collision check of the robot and its environment in C++, an exudyn.cUtilities.CollisionModel, from the collisionShapes
-        of its links (#3380); create it again after the robot is changed
+        of its links; create it again after the robot is changed
 
         Args:
             obstacles: None or a list of shapes in the global frame
@@ -988,7 +988,7 @@ class Robot:
         return HTCOM
     
     def StaticTorques(self,HT):
-        """compute the generalized forces of gravity on the joints (gravity and masses as given in robot), the sum over the links j of J_j^T m_j g with the Jacobian J_j of the center of mass of link j, taking HT from Robot.JointHT(); in one backward pass (#3259): the mass and its first moment summed over the links after each joint, then tau_i = axis . ((S_i - M_i o_i) x g) for a revolute joint at o_i, axis . (M_i g) for a prismatic one; the joint torques that hold the robot are their negative; the C++ version is KinematicChain.StaticTorques of GetKinematicChain()
+        """compute the generalized forces of gravity on the joints (gravity and masses as given in robot), the sum over the links j of J_j^T m_j g with the Jacobian J_j of the center of mass of link j, taking HT from Robot.JointHT(); in one backward pass: the mass and its first moment summed over the links after each joint, then tau_i = axis . ((S_i - M_i o_i) x g) for a revolute joint at o_i, axis . (M_i g) for a prismatic one; the joint torques that hold the robot are their negative; the C++ version is KinematicChain.StaticTorques of GetKinematicChain()
         """
         n = len(self.links)
         HTcom = self.COMHT(HT)
@@ -1011,7 +1011,7 @@ class Robot:
 
     def InverseDynamics(self, q, q_t, q_tt):
         """the joint torques and forces that move the robot with the joint accelerations q_tt at the joint coordinates q
-        and velocities q_t against gravity (#3276), M(q) q_tt + h(q, q_t) minus the generalized forces of gravity - at
+        and velocities q_t against gravity, M(q) q_tt + h(q, q_t) minus the generalized forces of gravity - at
         q_t = q_tt = 0 the negative of StaticTorques; the recursive Newton-Euler algorithm in global vectors: forward the
         angular velocity and acceleration of each link and the acceleration of its joint origin (the base accelerated by
         -g, which gives the weights), the force m a_c at the COM and the moment I alpha + omega x I omega; backward the
@@ -1130,7 +1130,7 @@ class Robot:
         return J
 
     def InverseKinematicsNumerical(self, HT, qInitial, weights=None, tolerance=1e-10, maxIterations=100, restarts=0):
-        """the numerical inverse kinematics by Levenberg-Marquardt (#3269): joint coordinates q with the tool frame
+        """the numerical inverse kinematics by Levenberg-Marquardt: joint coordinates q with the tool frame
         LinkHT(q)[-1]*tool.HT equal to HT (exu.HT or 4x4 matrix), starting from qInitial, for any serial robot (also
         with fewer or more than 6 joints). The error e is the position difference and the rotation vector of
         R_HT R(q)^T, multiplied by weights; the step solves (J^T J + lambda I) dq = J^T e, which lowers E = e.e/2; lambda
@@ -1202,7 +1202,7 @@ class Robot:
 
     def ArmConfiguration(self, q):
         """the configuration of the arm at the joint coordinates q, which tells the solutions of InverseKinematicsAnalytic
-        apart (#3265): [shoulder, elbow, wrist], each +1 or -1, and 0 in the singular configuration between them; from
+        apart: [shoulder, elbow, wrist], each +1 or -1, and 0 in the singular configuration between them; from
         the joint axes omega_i at q, independent of the DH convention and the zero angles of the joints, for the robots of
         InverseKinematicsAnalytic. The wrist center W is the point of the axes 5 and 6 (of 4, 5, 6 for a spherical
         wrist), or the tool position (3 links); a, b are the vectors from axis 2 to axis 3 and from axis 3 to W (to axis 4
@@ -1254,7 +1254,7 @@ class Robot:
         parallel and the axes 4, 5, 6 through one point, a spherical wrist (the Puma560, KUKA, Staeubli; up to 8); 6
         links with the axes 2, 3 and 4 parallel and the axes 5 and 6 crossing (the UR robots; up to 8); a ValueError
         for other robots. The robot is a product of exponentials, T(q) = E_1(q_1) ... E_n(q_n) T(0), solved by the
-        subproblems of Paden and Kahan (#3260); every solution is checked by the forward kinematics. In a singular
+        subproblems of Paden and Kahan; every solution is checked by the forward kinematics. In a singular
         configuration, where a joint angle is free, it takes the value of qReference (or 0).
 
         Args:
@@ -1368,9 +1368,9 @@ class Robot:
             name: object name in KinematicTree; transferred to KinematicTree, default = ''
             forceUserFunction: defines the user function for computation of joint forces in KinematicTree; transferred to KinematicTree, default = 0
             floatingBase: None for a base fixed at base.HT; else a RigidBodyInertia of the base, which becomes a free rigid body with a Lie group node
-                at base.HT, with the graphics of the base, on which the tree moves (#3359); the initial velocity of the base is zero
+                at base.HT, with the graphics of the base, on which the tree moves; the initial velocity of the base is zero
             userItemCreator: None for ObjectKinematicTree; else a UserItemCreator of exudyn.symbolics.userItems on mbs, which
-                creates the tree as its user kinematic tree (#3519) - recorded by its Record() and taken by SymbolicSystem -, with
+                creates the tree as its user kinematic tree - recorded by its Record() and taken by SymbolicSystem -, with
                 a floating base on a NodeRigidBodyEP of its CreateRigidBody; forceUserFunction must then be 0; PreStepControl
                 and AddSensors act on it as on ObjectKinematicTree
 
@@ -1378,7 +1378,7 @@ class Robot:
             the function returns a dictionary containing 'nodeBase' and 'objectBase' with a floating base (else None), 'nodeGeneric': generic ODE2 node number ,'objectKinematicTree': the kinematic tree object, 'baseObject': the base object if created, otherwise None, 'jointConnectorList': per link the CoordinateSpringDamperExt of the joint, which has its friction and its end stops, where the link has friction or end stops, else None
 
         Note:
-            the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate (#3270); PreStepControl and AddSensors act on this model until another one is created
+            the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate; PreStepControl and AddSensors act on this model until another one is created
         """
 
         #add graphics for base:
@@ -1596,7 +1596,7 @@ class Robot:
             the function returns a dictionary containing per link nodes and object (body) numbers, 'nodeList', 'bodyList', the object numbers for joints, 'jointList'; unit torque vectors in local coordinates of the bodies to which the torques are applied (unitTorque0List, unitTorque1List); springDamperList contains the spring dampers if defined by PDcontrol of links; 'jointCoordinateMarkerList': per joint the marker of its coordinate (MarkerBodiesRelativeRotationCoordinate or MarkerBodiesRelativeTranslationCoordinate, the absolute joint coordinate), 'jointConnectorList': per link the CoordinateSpringDamperExt of the joint, which has its friction and its end stops, where the link has friction or end stops, else None
 
         Note:
-            the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate marker (#3270), which needs a baseMarker on a body (e.g. MarkerBodyRigid of the ground); PreStepControl and AddSensors act on this model until another one is created
+            the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate marker, which needs a baseMarker on a body (e.g. MarkerBodyRigid of the ground); PreStepControl and AddSensors act on this model until another one is created
         """
         #build robot model:
         nodeList = []           #node number or rigid node for link
@@ -1982,7 +1982,7 @@ def projectAngleToPMPi(q0):
 @docmeta(author='Peter Manzl, Johannes Gerstmayr')
 class InverseKinematicsNumerical():
     """DEPRECATED: the numerical inverse kinematics of a serial robot, by the Levenberg-Marquardt iteration of
-    KinematicChain.InverseKinematicsNumerical (#3269); it solved a static problem of a kinematic tree before; use
+    KinematicChain.InverseKinematicsNumerical; it solved a static problem of a kinematic tree before; use
     Robot.InverseKinematicsNumerical or robot.GetKinematicChain().InverseKinematicsNumerical instead
     """
     @Deprecated('1.13.0', 2029, use='Robot.InverseKinematicsNumerical')

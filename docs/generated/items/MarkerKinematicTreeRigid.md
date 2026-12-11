@@ -89,7 +89,7 @@ With a floating base (`baseNodeNumber` of the tree), the link frames are in the 
 Jacobians have the columns of its coordinates after those of the joints: the translation $\Im$ and, for
 rotation coordinate $k$ with $\av_k = \LU{0b}{\Rot}\,\LU{b}{\Gm}\,\ev_k$ of the base, $\Jm_{pos,k} = \av_k \times
 (\LU{0}{\pv}_{m} - \LU{0}{\pv}_b)$ and $\Jm_{rot,k} = \av_k$. The derivatives of the Jacobians by the coordinates of the
-base are not given, so that the connectors on the marker have the Jacobian of the system then (#1549).
+base are not given, so that the connectors on the marker have the Jacobian of the system then.
 
 (miniexample-markerkinematictreerigid)=
 ## Mini example

@@ -172,7 +172,7 @@ value.
 
 The user functions are called serially, one Python call at a time. A renderer that runs in a thread of its
 own may not call Python: the body, the markers on it and the connectors, loads and sensors on them are drawn in
-the main thread, together with the graphics user functions (#3003).
+the main thread, together with the graphics user functions.
 
 **Userfunction**: `massMatrixUserFunction(mbs, t, itemNumber, qRef, qTotal, q_t, parameters)`
 A user function, which computes the mass matrix of the body.

@@ -30,7 +30,7 @@ constraints, the numerical Jacobian of a computation of the current state, and t
 
 [`ComputeConstraintResiduals(mbs, velocityLevel = False, autoAssemble = True) -> list`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/systemUtilities.py#L365)
 
-- **function description**: the residuals of all algebraic equations of the system in the current state - the drift of the constraints (#565); computed per item with mbs.ComputeItem, without a solver, so that it can be called at any time, e.g., in a PreStepUserFunction or a SensorUserFunction during a simulation
+- **function description**: the residuals of all algebraic equations of the system in the current state - the drift of the constraints; computed per item with mbs.ComputeItem, without a solver, so that it can be called at any time, e.g., in a PreStepUserFunction or a SensorUserFunction during a simulation
 - **input**:
   - `mbs`: the MainSystem
   - `velocityLevel`: False: the position-level constraints, ComputeItemType.ConstraintDrift - zero for the equations of velocity-level constraints (rolling disc, CoordinateConstraint with velocityLevel=True), which do not drift;
@@ -219,7 +219,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`systemUtili
 (sec-module-systemutilities-class-systemenergy(systemquantity))=
 ## CLASS SystemEnergy(SystemQuantity) (in module systemUtilities)
 
-**class description**: the energies of the whole system (#2202): the output variables KineticEnergy and PotentialEnergy of its objects and the potential of its constant loads, LoadPotentialEnergy; components 'kinetic', 'potential' (of the objects), 'loads' and 'total', their sum; an inactive object (activeBody or activeConnector False) is skipped, at the time the energy is computed (#3527)
+**class description**: the energies of the whole system: the output variables KineticEnergy and PotentialEnergy of its objects and the potential of its constant loads, LoadPotentialEnergy; components 'kinetic', 'potential' (of the objects), 'loads' and 'total', their sum; an inactive object (activeBody or activeConnector False) is skipped, at the time the energy is computed
 
 - **input**:
   - `mbs`: the MainSystem, assembled
@@ -243,7 +243,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`energiesTes
 (sec-module-systemutilities-class-systemconstraintdrift(systemquantity))=
 ## CLASS SystemConstraintDrift(SystemQuantity) (in module systemUtilities)
 
-**class description**: the drift of the constraints of the whole system (#565): components 'positionDrift', the largest absolute residual of the position-level constraints (ComputeItemType.ConstraintDrift), and 'velocityResidual', the largest absolute residual of the equations at velocity level (ComputeItemType.AlgebraicEquations_t); the items are the objects and nodes with algebraic equations, e.g. joints and Euler parameter nodes
+**class description**: the drift of the constraints of the whole system: components 'positionDrift', the largest absolute residual of the position-level constraints (ComputeItemType.ConstraintDrift), and 'velocityResidual', the largest absolute residual of the equations at velocity level (ComputeItemType.AlgebraicEquations_t); the items are the objects and nodes with algebraic equations, e.g. joints and Euler parameter nodes
 
 - **input**:
   - `mbs`: the MainSystem, assembled

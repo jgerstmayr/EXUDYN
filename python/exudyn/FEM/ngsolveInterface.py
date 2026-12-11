@@ -315,14 +315,14 @@ class _NGsolveMixin:
                     weights = self.GetNodeWeightsFromSurfaceAreas(nodeList)
                 except Exception as _: #e
                     if warnNodeSets: 
-                        exu.diagnostics.Warn('FEM.boundaryNodeSets', 'CreateNGsolveBoundaryNodeSets: could not compute correct node weights for boundary "'+name+'"')
+                        exu.diagnostics.Warn('FEM.boundaryNodeSetsFailed', 'CreateNGsolveBoundaryNodeSets: could not compute correct node weights for boundary "'+name+'"')
                     weights = 1/nNodesBC*np.ones(nNodesBC)
                     
                 bcDict = {'Name':name, 'NodeNumbers':nodeList, 'NodeWeights':weights, 'type':'boundary'}
                 nodeSets.append(bcDict)
         except Exception as _: #e
             if warnNodeSets: 
-                exu.diagnostics.Warn('FEM.boundaryNodeSets', 'CreateNGsolveBoundaryNodeSets: could not compute node sets for boundaries')
+                exu.diagnostics.Warn('FEM.boundaryNodeSetsFailed', 'CreateNGsolveBoundaryNodeSets: could not compute node sets for boundaries')
 
         return nodeSets
 
@@ -347,7 +347,7 @@ class _NGsolveMixin:
         Returns:
             creates according nodes, elements, in FEM and returns [bfM, bfK, fes] which are the (mass matrix M, stiffness matrix K) bilinear forms and the finite element space fes;
             the elements are 'Tet4' (meshOrder=1) or 'Tet10' (meshOrder=2) in the node order of Abaqus C3D4 and C3D10 - the corners positively oriented,
-            then the mid nodes of the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3 -, and elementSets has one set per material of the mesh, named as the material (#3528);
+            then the mid nodes of the edges 0-1, 1-2, 2-0, 0-3, 1-3, 2-3 -, and elementSets has one set per material of the mesh, named as the material;
             the materials are stored as by SetMaterial (per element set with several materials), and the finite element space fes is kept for
             ComputePostProcessingModes(..., backend='ngsolve'), as long as the nodes are not changed
 

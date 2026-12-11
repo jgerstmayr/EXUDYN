@@ -103,7 +103,7 @@ Distance -, the closest points - the deepest points of a penetration - and the u
 shapes of the type Points. Near contact, the separation along the best outward normal of a face of either shape
 replaces the result of GJK and EPA where they give no more, or where GJK reports touching and the faces penetrate
 slightly: for two faces almost parallel, GJK reported a box resting on a face as touching and EPA returned normals
-off the face (#3573).
+off the face.
 
 An edge or a face of contact is carried by up to 8 contact points $k$:
 

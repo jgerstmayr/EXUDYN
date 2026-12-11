@@ -219,10 +219,10 @@ def LoadPotentialEnergy(mbs, loadNumber, configuration=exudyn.ConfigurationType.
 
 
 class SystemEnergy(SystemQuantity):
-    """the energies of the whole system (#2202): the output variables KineticEnergy and PotentialEnergy of its objects
+    """the energies of the whole system: the output variables KineticEnergy and PotentialEnergy of its objects
     and the potential of its constant loads, LoadPotentialEnergy; components 'kinetic', 'potential' (of the objects),
     'loads' and 'total', their sum; an inactive object (activeBody or activeConnector False) is skipped, at the time
-    the energy is computed (#3527)
+    the energy is computed
 
     Args:
         mbs: the MainSystem, assembled
@@ -297,7 +297,7 @@ class SystemEnergy(SystemQuantity):
 
 
 class SystemConstraintDrift(SystemQuantity):
-    """the drift of the constraints of the whole system (#565): components 'positionDrift', the largest absolute
+    """the drift of the constraints of the whole system: components 'positionDrift', the largest absolute
     residual of the position-level constraints (ComputeItemType.ConstraintDrift), and 'velocityResidual', the largest
     absolute residual of the equations at velocity level (ComputeItemType.AlgebraicEquations_t); the items are the
     objects and nodes with algebraic equations, e.g. joints and Euler parameter nodes
@@ -363,7 +363,7 @@ class SystemConstraintDrift(SystemQuantity):
 
 @extends(exudyn.MainSystem)
 def ComputeConstraintResiduals(mbs, velocityLevel = False, autoAssemble = True) -> list:
-    """the residuals of all algebraic equations of the system in the current state - the drift of the constraints (#565);
+    """the residuals of all algebraic equations of the system in the current state - the drift of the constraints;
     computed per item with mbs.ComputeItem, without a solver, so that it can be called at any time, e.g., in a
     PreStepUserFunction or a SensorUserFunction during a simulation
 

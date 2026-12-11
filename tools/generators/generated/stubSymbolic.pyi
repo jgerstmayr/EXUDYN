@@ -19,7 +19,7 @@ class Real:
     def SetValue(self, valueInit: float) -> None: 
         """Set either internal float value or value of named expression; cannot change symbolic expressions.
         
-        Raises while CreateSymbolicUserFunction records a function, as the recording would not follow the new value (#3090); SetVector, SetMatrix and a component of a named vector or matrix do the same.
+        Raises while CreateSymbolicUserFunction records a function, as the recording would not follow the new value; SetVector, SetMatrix and a component of a named vector or matrix do the same.
         
         Examples:
             b = esym.Real(13)
@@ -252,7 +252,7 @@ def GetFlatProgram(expressions: Any, arguments: Any=None, resultNames: Any=None,
     ...
 @overload
 def GetDepth(expressions: Any) -> Any: 
-    """The depth of one esym.Real, Vector or Matrix, or of each of a list of them: the number of operations on the longest path to a leaf, 0 for a number or a named variable; Evaluate() of an expression deeper than 10000 raises, as it recurses (#3090).
+    """The depth of one esym.Real, Vector or Matrix, or of each of a list of them: the number of operations on the longest path to a leaf, 0 for a number or a named variable; Evaluate() of an expression deeper than 10000 raises, as it recurses.
     
     Examples:
         x=esym.Real('x',2)
@@ -275,7 +275,7 @@ def Function(result: Any, inputs: Any, name: str='Function') -> Any:
 def Jacobian(expression: Any, variable: Any, optimize: bool=True) -> Any: 
     """The derivative of an esym.Real or Vector by a named esym.Real or Vector as new expressions, not as numbers: of a Real by a Real a Real, by a Vector the Vector of the derivatives by its components; of a Vector by a Real a Vector, by a Vector the Jacobian Matrix.
     
-    Each operation is differentiated by the rule of its row of the table of operations, the rules of the one-pass derivative of EvaluateJacobian; vector and matrix operations stay vector and matrix operations of the derivatives. The result is an expression as any other: it can be evaluated, recorded by esym.Function, exported by GetFlatProgram and differentiated again, for second derivatives. optimize=True applies Optimize(level=1). Operations without a rule - abs, min, max, mod - raise (#3163)
+    Each operation is differentiated by the rule of its row of the table of operations, the rules of the one-pass derivative of EvaluateJacobian; vector and matrix operations stay vector and matrix operations of the derivatives. The result is an expression as any other: it can be evaluated, recorded by esym.Function, exported by GetFlatProgram and differentiated again, for second derivatives. optimize=True applies Optimize(level=1). Operations without a rule - abs, min, max, mod - raise
     
     Examples:
         x = esym.Vector('x', [1., 2.])

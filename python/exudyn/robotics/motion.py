@@ -163,7 +163,7 @@ class ProfileConstantAcceleration:
         """return a class representing profile which is used in Trajectory
         """
         if len(globalMaxVelocities)+len(globalMaxAccelerations) != 0:
-            exudyn.diagnostics.Warn('robotics.profileLimits', 'ProfileConstantAcceleration: max acceleration and velocities in Trajectory not applicable')
+            exudyn.diagnostics.Warn('robotics.profileLimitsNotApplicable', 'ProfileConstantAcceleration: max acceleration and velocities in Trajectory not applicable')
         distances = self.finalCoordinates-initialCoordinates
         aMax=abs(4.*distances/self.duration**2)
         return BasicProfile(coordinateSets=[np.array(initialCoordinates,dtype=float),self.finalCoordinates],
@@ -203,7 +203,7 @@ class ProfileLinearAccelerationsList:
         if len(self.accelerationList[0][1]) != len(initialCoordinates):
             raise ValueError('ProfileLinearAccelerationsList (robotics.motion): length of acceleration vectors are different from size of initialCoordinates!')
         if len(globalMaxVelocities)+len(globalMaxAccelerations) != 0:
-            exudyn.diagnostics.Warn('robotics.profileLimits', 'ProfileLinearAccelerationsList: max acceleration and velocities in Trajectory not applicable')
+            exudyn.diagnostics.Warn('robotics.profileLimitsNotApplicable', 'ProfileLinearAccelerationsList: max acceleration and velocities in Trajectory not applicable')
 
         return BasicProfileLinearAcceleration(initialCoordinates, initialTime, self.accelerationList)
         
@@ -212,7 +212,7 @@ class ProfilePTP:
 
     Args:
         finalCoordinates: list or numpy array with final coordinates for profile
-        syncAccTimes: True: all coordinates accelerate and decelerate at the same times, the motion is a straight line in the coordinates; False: each coordinate uses its largest acceleration, so that the motion deviates from this line (#3390)
+        syncAccTimes: True: all coordinates accelerate and decelerate at the same times, the motion is a straight line in the coordinates; False: each coordinate uses its largest acceleration, so that the motion deviates from this line
         maxVelocities: list or numpy array with maximum velocities; may be empty list []; used if smaller than globalMaxVelocities
         maxAccelerations: list or numpy array with maximum accelerations; may be empty list []; used if smaller than globalMaxAccelerations
 
@@ -354,7 +354,7 @@ class _BasicProfileTimeLaw:
 
 class ProfilePolynomial5:
     """a point-to-point profile in which each coordinate follows the polynomial of degree 5 from rest to rest, with zero
-    velocity and acceleration at both ends (#3262): s(t) = s0 + (s1 - s0) (10 tau^3 - 15 tau^4 + 6 tau^5), tau = (t -
+    velocity and acceleration at both ends: s(t) = s0 + (s1 - s0) (10 tau^3 - 15 tau^4 + 6 tau^5), tau = (t -
     t0)/duration; the maximum velocity is 1.875 and the maximum acceleration 5.77 times (s1 - s0)/duration and (s1 -
     s0)/duration^2; the global maximum velocities and accelerations of Trajectory are not used
 
@@ -379,7 +379,7 @@ class ProfilePolynomial5:
 
 
 class _ProfileCartesian:
-    """internal: the common part of the Cartesian profiles (#3262, #3272): the tool frame on a path HT(sigma), sigma in
+    """internal: the common part of the Cartesian profiles: the tool frame on a path HT(sigma), sigma in
     [0, 1] by the time law; the joint coordinates by the analytic inverse kinematics at each evaluation, the solution
     nearest to the last one evaluated, in the arm configuration of the start if keepConfiguration; the joint velocities
     from the twist of the path by the Jacobian, the accelerations by their difference in time. A subclass gives
@@ -452,8 +452,8 @@ def _CheckHT(name, H, argument):
 
 class ProfileCartesianLinear(_ProfileCartesian):
     """a Cartesian profile of a robot: the tool frame moves on a straight line from its frame at the start of the
-    profile to finalHT, with its rotation about one fixed axis (exu.HT.InterpolateSO3), by the time law timeLaw
-    (#3262); the joint coordinates by the analytic inverse kinematics of the robot (KinematicChain.InverseKinematicsAnalytic)
+    profile to finalHT, with its rotation about one fixed axis (exu.HT.InterpolateSO3), by the time law timeLaw;
+    the joint coordinates by the analytic inverse kinematics of the robot (KinematicChain.InverseKinematicsAnalytic)
     at each evaluation, the solution nearest to the last one evaluated, the joint velocities from the twist of the tool by
     the Jacobian, the accelerations by their difference in time; a ValueError if a pose of the path is out of reach. It
     needs a robot of the analytic inverse kinematics (6 revolute joints with a spherical wrist or of the UR geometry); a
@@ -465,7 +465,7 @@ class ProfileCartesianLinear(_ProfileCartesian):
         finalHT: the tool frame at the end, exu.HT in global coordinates
         duration: the time of the profile
         timeLaw: 'polynomial5' (default) or 'constantAcceleration', the path parameter in time
-        keepConfiguration: True: the solutions in the arm configuration of the start (KinematicChain.ArmConfiguration), as a robot controller keeps it on a Cartesian path; a path on which it cannot be kept without a jump of the joint coordinates, through or close to a singular configuration, raises a ValueError; False: the solution nearest to the last one, which may change the configuration (#3272)
+        keepConfiguration: True: the solutions in the arm configuration of the start (KinematicChain.ArmConfiguration), as a robot controller keeps it on a Cartesian path; a path on which it cannot be kept without a jump of the joint coordinates, through or close to a singular configuration, raises a ValueError; False: the solution nearest to the last one, which may change the configuration
     """
     def __init__(self, robot, finalHT, duration, timeLaw='polynomial5', keepConfiguration=True):
         _ProfileCartesian.__init__(self, robot, duration, timeLaw, keepConfiguration)
@@ -480,7 +480,7 @@ class ProfileCartesianLinear(_ProfileCartesian):
 
 
 class ProfileCartesianCircular(_ProfileCartesian):
-    """a Cartesian profile of a robot (#3272): the tool position moves on the arc of the circle from its position at the
+    """a Cartesian profile of a robot: the tool position moves on the arc of the circle from its position at the
     start of the profile through viaPosition to the position of finalHT, the rotation of the tool from the start to that
     of finalHT about one fixed axis (exu.HT.InterpolateSO3), both by the time law timeLaw; the joint coordinates as in
     ProfileCartesianLinear; for a tool that turns with the arc, see ProfileCartesianScrew
@@ -523,7 +523,7 @@ class ProfileCartesianCircular(_ProfileCartesian):
 
 
 class ProfileCartesianScrew(_ProfileCartesian):
-    """a Cartesian profile of a robot (#3272): the tool frame moves as a rigid body by a screw motion from its frame at
+    """a Cartesian profile of a robot: the tool frame moves as a rigid body by a screw motion from its frame at
     the start of the profile, the rotation by angle about the axis through axisPoint along axis together with the
     translation translation along it, both by the time law timeLaw; translation = 0 is the circle about the axis with
     the tool turning with it, angle = 0 the straight line along the axis; the joint coordinates as in
@@ -561,7 +561,7 @@ class ProfileCartesianScrew(_ProfileCartesian):
 
 
 class ProfileCartesianSpline(_ProfileCartesian):
-    """a Cartesian profile of a robot (#3272): the tool position moves on the natural cubic spline through its position
+    """a Cartesian profile of a robot: the tool position moves on the natural cubic spline through its position
     at the start of the profile and the positions of viaHTs, parametrized by the length of the chords between them; the
     rotation of the tool by the natural cubic spline of the rotation vectors of the frames relative to the start, on the
     same parameter (the rotations less than pi from the start), so that the position and the angular velocity are
@@ -651,7 +651,7 @@ def _DistinctWaypoints(waypoints, caller):
 
 
 class ProfileJointPath:
-    """a motion along a path of waypoints in joint space which does not stop at the waypoints (#3397): straight lines
+    """a motion along a path of waypoints in joint space which does not stop at the waypoints: straight lines
     between the waypoints, whose corners are rounded by a quadratic Bezier curve in the plane of the two edges; the
     velocity along the path is the largest one which the limits of the velocities and accelerations of the joints
     allow, from rest to rest (a time-optimal parametrization of the path, computed at numberOfPoints points per edge
@@ -834,7 +834,7 @@ class Trajectory:
             initialCoordinates: initial coordinates for profile
             maxVelocities: list or numpy array to describe global maximum velocities per coordinate
             maxAccelerations: list or numpy array to describe global maximum accelerations per coordinate
-            jumpTolerance: Add raises a ValueError if a profile starts at coordinates that differ by more than this from the end of the profile before, e.g. a Cartesian profile whose inverse kinematics starts in another solution (#3272)
+            jumpTolerance: Add raises a ValueError if a profile starts at coordinates that differ by more than this from the end of the profile before, e.g. a Cartesian profile whose inverse kinematics starts in another solution
         """
         self.initialTime = initialTime
         self.initialCoordinates = initialCoordinates
@@ -854,7 +854,7 @@ class Trajectory:
 
     @classmethod
     def FromWaypoints(cls, waypoints, maxVelocities, maxAccelerations, blend='auto', blendFactor=1., initialTime=0.):
-        """A trajectory of point-to-point motions (ProfilePTP) through waypoints, blended so that the robot does not stop at each of them (#3383).
+        """A trajectory of point-to-point motions (ProfilePTP) through waypoints, blended so that the robot does not stop at each of them.
 
         Args:
             waypoints: the coordinates of the waypoints, one per row, at least two different ones; repeated waypoints are left out
@@ -891,7 +891,7 @@ class Trajectory:
 
         Args:
             profile: the profile, e.g. ProfilePTP, ProfilePolynomial5 or ProfileCartesianLinear
-            blendTimeWithNext: the time by which the next profile starts before this one ends (#3274): in this time, the
+            blendTimeWithNext: the time by which the next profile starts before this one ends: in this time, the
                 trajectory is the sum of the motions of both (the superposition of the two rest-to-rest profiles), so
                 that it passes near the end of this profile without stopping and reaches the end of the next one
                 exactly; at most the duration of this profile and of the next; e.g. the deceleration time of this
@@ -901,13 +901,13 @@ class Trajectory:
                 phase of this profile and the acceleration phase of the next (half their durations for the profiles
                 without phases) - in which the blended velocities stay within the limits: the peak velocities of the two
                 profiles, so that the blending is not faster than they are, or maxVelocities of Trajectory where they
-                are larger (#3283). With maxVelocities of Trajectory, a given blend time whose velocities exceed these
+                are larger. With maxVelocities of Trajectory, a given blend time whose velocities exceed these
                 limits raises a ValueError
             blendSpace: 'joint': the motions of the joints are summed; 'cartesian': this profile and the next are
                 Cartesian profiles (ProfileCartesianLinear, ...) of the same robot, and in the overlap the motions of the
                 tool - its position and rotation from the start of the next profile - are summed, the joint coordinates
                 follow by the inverse kinematics in the arm configuration of this profile; the tool then rounds the
-                corner in the plane of two lines, while the blending of the joints lets it leave the paths (#3283)
+                corner in the plane of two lines, while the blending of the joints lets it leave the paths
         """
         self.initialized = False
         previousCoordinates = np.array(self.GetFinalCoordinates(), dtype=float)
@@ -944,7 +944,7 @@ class Trajectory:
 
     def _BlendingVelocities(self, k, numberOfSamples=51):
         """the largest absolute velocities per coordinate in the blending of the profiles k and k+1, and the peak
-        velocities of the two profiles without blending (#3283)"""
+        velocities of the two profiles without blending"""
         self.Initialize()
         b = self.blendTimes[k]
         tEnd = self.GetTimes()[k+1]
@@ -955,7 +955,7 @@ class Trajectory:
 
     def _BlendingVelocityRatio(self, k):
         """the largest ratio of the blended velocity to its limit: the peak velocity of the two profiles, or
-        maxVelocities if larger (#3283); a profile that exceeds maxVelocities itself is not the blending's fault"""
+        maxVelocities if larger; a profile that exceeds maxVelocities itself is not the blending's fault"""
         (blended, profiles) = self._BlendingVelocities(k)
         limits = np.maximum(np.array(self.globalMaxVelocities, dtype=float), profiles) if len(self.globalMaxVelocities) != 0 else profiles
         tolerance = 1e-12*max(1., np.max(limits))
@@ -964,7 +964,7 @@ class Trajectory:
 
     def _AutoBlendTime(self, k):
         """the largest blend time of the profiles k and k+1 within the phases of deceleration and acceleration whose
-        velocities stay within the limits (#3283)"""
+        velocities stay within the limits"""
         def Phase(profile): #the acceleration (deceleration) time, or half the duration for a profile without phases
             times = getattr(profile, 'accelerationTimes', None)
             duration = profile.finalTime - profile.initialTime
@@ -989,7 +989,7 @@ class Trajectory:
         return np.concatenate([[0.], np.cumsum(self.blendTimes[:-1])]) if len(self.profiles) != 0 else np.zeros(0)
 
     def GetTimes(self, enableBlending=True):
-        """return vector of times of start/end of profiles; with blending (#3274), the start time and the times at which
+        """return vector of times of start/end of profiles; with blending, the start time and the times at which
         the profiles end, each earlier by the blend times of the profiles before it
         """
         if not enableBlending:
@@ -1014,7 +1014,7 @@ class Trajectory:
         self.initialized = True
 
     def _EvaluateBlended(self, t, coordinate=None):
-        """the superposition of the profiles (#3274): the initial coordinates plus the displacement of each profile from
+        """the superposition of the profiles: the initial coordinates plus the displacement of each profile from
         its start, at the time t shifted into the unblended time of the profile; the profiles that have not started add
         nothing, those that have ended their whole displacement"""
         def Values(profile, time):
@@ -1043,7 +1043,7 @@ class Trajectory:
         return [s, v, a]
 
     def _CartesianBlended(self, t, k, joint=True):
-        """the blending of the Cartesian profiles k and k+1 at t in their overlap (#3283): the tool frame of profile k
+        """the blending of the Cartesian profiles k and k+1 at t in their overlap: the tool frame of profile k
         moved by the motion of the tool of profile k+1 from its start - position p_k + p_k1 - p_k1(start), rotation
         A R_k with A = R_k1 R_k1(start)^T -, its velocity v_k + v_k1 and angular velocity omega_k1 + A omega_k; the
         joint coordinates by the inverse kinematics nearest to the blending of the joints, the joint velocities by the
@@ -1088,7 +1088,7 @@ class Trajectory:
 
         Args:
             t: the time
-            enableBlending: True: the profiles overlap by their blendTimeWithNext (#3274); False: one after the other, at rest at the end of each, to compare with the blended trajectory
+            enableBlending: True: the profiles overlap by their blendTimeWithNext; False: one after the other, at rest at the end of each, to compare with the blended trajectory
 
         Returns:
             [s, v, a] as numpy arrays representing coordinates, velocities and accelerations
@@ -1118,7 +1118,7 @@ class Trajectory:
         Args:
             t: the time
             coordinate: the index of the coordinate
-            enableBlending: True: the profiles overlap by their blendTimeWithNext (#3274); False: one after the other
+            enableBlending: True: the profiles overlap by their blendTimeWithNext; False: one after the other
 
         Returns:
             [s, v, a] being scalar position, velocity and acceleration
@@ -1143,7 +1143,7 @@ class Trajectory:
             return [self.profiles[-1].GetFinalCoordinates()[coordinate], 0., 0.]
 
     def GetBlendings(self, kinematicChain=None, numberOfSamples=101):
-        """the blendings of the trajectory (#3274), one dict per profile with a blendTimeWithNext and a next profile:
+        """the blendings of the trajectory, one dict per profile with a blendTimeWithNext and a next profile:
         'profile', its index; 'startTime' and 'endTime', the time in which the two profiles overlap; 'viaCoordinates',
         the end of the profile, which the blended trajectory passes near; 'startDistance', the distance (2-norm of the
         coordinates) from the via coordinates at which the blending starts; 'minDistance', the closest the blended

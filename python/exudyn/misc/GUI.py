@@ -100,7 +100,7 @@ def _ComplainOnce(reason):
     """say once per process that the renderer's SystemContainer could not be used, and why"""
     if reason not in _rendererContainerComplaints:
         _rendererContainerComplaints.append(reason)
-        exudyn.diagnostics.Warn('GUI.rendererContainer', 'the SystemContainer attached to the renderer could not be used, so'
+        exudyn.diagnostics.Warn('GUI.rendererContainerUnusable', 'the SystemContainer attached to the renderer could not be used, so'
                                                          ' the dialogs that need it do nothing - ' + reason)
 
 
@@ -115,7 +115,7 @@ def GetRendererSystemContainer():
         None is the normal answer without a renderer and is not reported. Anything ELSE that goes
         wrong here says so once per process: a dialog that finds no container does nothing, and
         nothing being printed is how "the V key opens no dialog" became a reproduction rather than a
-        message (#2691, maintainer 2026-09-26).
+        message.
     """
     #ASKED OF THE C++ SIDE, which holds the pointer (#2692). It used to
     #be the dictionary entry exu.sys['currentRendererSystemContainer'], and a dictionary entry can
@@ -146,7 +146,7 @@ def MakeProcessDpiAware():
     a dialog opened from a shell looked soft while the same dialog opened from the render
     window was sharp: GLFW makes the process DPI aware when it creates the render window,
     and a dialog that comes after it inherits that. From "python -m exudyn dialogs" there is
-    no GLFW (#2634).
+    no GLFW.
 
     It must be called BEFORE the first window is created; afterwards Windows refuses, which
     is not an error here - something else has already set it, which is what we wanted.
@@ -216,7 +216,7 @@ def _ClipboardCommand(platform, Which):
 
 
 def CopyToClipboard(tkWidget, text):
-    """put text into the clipboard of the operating system, where it stays after the dialog closes (#2994)
+    """put text into the clipboard of the operating system, where it stays after the dialog closes
 
     tkinter only offers the text while its window exists - Tk owns the clipboard and answers
     when another program pastes - so a line copied in a dialog was gone once the dialog closed,
@@ -272,7 +272,7 @@ def TkFontSystemHint(platform, fontSystem):
 
 def CheckTkFontSystem(root):
     """say once, on Linux, that the Tk of this Python has no Xft, which makes the dialog fonts
-    jagged and coarse (#2890)
+    jagged and coarse
 
     Args:
         root: the tkinter root that was just created
@@ -294,7 +294,7 @@ def ScaledFontSize(size, fontScaling):
     """a Tk font size in points, times dialogs.fontScaling
 
     A negative size is pixels - the named fonts of Tk on Linux are, e.g. -12 - and pixels do not follow the scaling
-    of Tk, which made the buttons and edit fields stay small while the text of the tree grew (#2898). It is converted
+    of Tk, which made the buttons and edit fields stay small while the text of the tree grew. It is converted
     to points at 96 dpi first, so that every named font follows the display scaling once, through the scaling of Tk.
 
     Args:
@@ -314,7 +314,7 @@ def ScaledFontSize(size, fontScaling):
 def ApplyDialogFontScaling(root):
     """set the named fonts of Tk (TkDefaultFont, TkTextFont, TkFixedFont, ...) in points, times dialogs.fontScaling,
     so that every widget of a dialog - text, buttons, edit fields, menus - takes the same font and follows the
-    display scaling through the scaling of Tk (#2897, #2898)
+    display scaling through the scaling of Tk
 
     It is called before the widgets of a dialog are created, so nothing is rescaled while a window opens.
 
@@ -402,7 +402,7 @@ def DialogRowMetrics(root, fontFactor):
     glyph comes out: the point-to-pixel conversion follows the tk scaling of the
     display, so at dialogs.fontScaling=1 the rows were 13 pixels tall for a font with a
     linespace of 16 to 18 and the text was clipped, while the column factor
-    max(1,int(round(systemScaling))) stayed at 1 for every value below 1.5 (#2631). The
+    max(1,int(round(systemScaling))) stayed at 1 for every value below 1.5. The
     font is asked instead, which is right at any scaling and on any platform.
 
     Args:
@@ -437,7 +437,7 @@ def GetExudynDisplayScaling(root=None):
 
     The renderer knows it and reports it in its state. Without a renderer this used to
     return 1, so a dialog opened from the command line came out at a different size than the
-    same dialog opened with V in the render window (#2634); tkinter is asked instead, which
+    same dialog opened with V in the render window; tkinter is asked instead, which
     knows it once MakeProcessDpiAware has been called.
 
     Args:
@@ -487,8 +487,7 @@ def DialogScaling(root):
     dialogs.fontScaling is 0 by default, and 0 means what every platform did before the setting
     existed: a fixed factor on MacOS, the system display scaling on Windows and Linux. A value
     > 0 sets the font on EVERY platform, which is what makes the dialogs readable on a Linux
-    desktop - off MacOS the font factor used to be forced to 1 and nothing could change it
-    (#2602).
+    desktop - off MacOS the font factor used to be forced to 1 and nothing could change it.
 
     Args:
         root: the tkinter root window, which knows the display scaling
@@ -542,7 +541,7 @@ def SplitStoredFromChanged(changes, overriddenPaths, fileName):
     return (lines, len(stored))
 
 def RenderStateCodeLines(renderState, systemContainerName='SC'):
-    """The lines that give a script the current model view of the render window, as CTRL+F3 prints them (#2862).
+    """The lines that give a script the current model view of the render window, as CTRL+F3 prints them.
 
     Args:
         renderState: the dictionary of SC.renderer.GetState()
@@ -570,15 +569,15 @@ class Tooltip:
     """The small yellow window that shows the description of the row under the mouse.
 
     tkinter has none, and the description used to be behind the key 'h' and a modal message box -
-    which is not where a reader looks for it (#2601). It is a
+    which is not where a reader looks for it. It is a
     borderless Toplevel that is created when it is first needed and hidden afterwards, so a
     dialog that is never hovered never builds one.
 
     It is **topmost**, and that is not decoration: the dialog itself is topmost - it has to
     be, it blocks the render window - and on Windows a topmost window is always above one
     that is not, so a tooltip without the flag opens BEHIND the dialog and looks like a
-    tooltip that never comes (#2639). The same mechanism hid the window of the changes in
-    #2621. Turning `dialogs.alwaysTopmost` off made the tooltips work, which is what named
+    tooltip that never comes. The same mechanism hid the window of the changes once.
+    Turning `dialogs.alwaysTopmost` off made the tooltips work, which is what named
     the cause.
     """
 
@@ -595,8 +594,8 @@ class Tooltip:
     def Show(self, text, x, y):
         """show the tooltip after the delay, at the screen position (x, y)
 
-        The delay is the maintainer's (#2614): a description that appears the moment the pointer
-        crosses a row is annoying, and with the find (#2607) nobody has to sweep the tree to find a
+        The delay is the maintainer's: a description that appears the moment the pointer
+        crosses a row is annoying, and with the find nobody has to sweep the tree to find a
         setting any more.
         """
         self.Cancel()
@@ -897,7 +896,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
             self.defaultValueStrings = SettingsValueStrings(
                 DefaultSettingsDictionary(self.settingsStructure))
         except Exception as exception:                                       # noqa: BLE001
-            exudyn.diagnostics.Warn('GUI.settingsDefaults', 'the settings defaults are not available, so nothing is'
+            exudyn.diagnostics.Warn('GUI.settingsDefaultsUnavailable', 'the settings defaults are not available, so nothing is'
                                                             ' marked as changed: ' + str(exception))
         #and what THIS dialog started with, which is the other thing a user calls "changed"
         self.openingValueStrings = {path: valueStr
@@ -950,7 +949,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                     if key != 'structureDescription':    #a description, not a settings value
                         self.AddNodeFromDictionaryWithTypeInfo(value, id, key, level=level+1, path=path)
         else:
-            exudyn.diagnostics.Warn('GUI.settingsTree', 'AddNodeFromDictionaryWithTypeInfo: item ' + str(value)
+            exudyn.diagnostics.Warn('GUI.settingsTreeIllegalItem', 'AddNodeFromDictionaryWithTypeInfo: item ' + str(value)
                          + ' (parent=' + str(parentNode) + ', key=' + str(key)
                          + ') is no settings value and no sub-structure')
 
@@ -990,7 +989,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
 
     def OnTreeHover(self,event):
         """the description of the row under the mouse, as a tooltip: it was behind the key 'h'
-        and a modal message box, which is not where anybody looks for it (#2601)"""
+        and a modal message box, which is not where anybody looks for it"""
         row = self.tree.identify_row(event.y)
         if row == self.tooltipRow:
             return                          #same row: leave the tooltip where it is
@@ -1032,8 +1031,8 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
         """a single click opens the editor - except on a bool, where it waits
 
         A bool is edited with a Combobox placed OVER the value cell, so opening it at
-        once put it under the second click of a double click and the toggle of #1354
-        became unreachable (#2630). On a bool row the edit is scheduled and a double
+        once put it under the second click of a double click and the toggle by a double click
+        became unreachable. On a bool row the edit is scheduled and a double
         click cancels the job; every other type keeps the immediate editor.
         """
         self.CancelPendingCellEdit()
@@ -1211,7 +1210,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
 
     def MarkChangedValues(self, item=''):
         """colour every row that differs from the default - and every FOLDER that holds such a
-        row somewhere below it, because a folded folder hides the mark otherwise (#2612)
+        row somewhere below it, because a folded folder hides the mark otherwise
 
         Args:
             item: the row to start at; '' is the whole tree, and the recursion passes the
@@ -1286,7 +1285,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
         self.ShowCodeLines('settings differing from the defaults', lines, description)
 
     def OnShowView(self):
-        """the current model view of the render window as code (#2862)"""
+        """the current model view of the render window as code"""
         guiSC = GetRendererSystemContainer()
         if guiSC is None:
             self.ShowCodeLines('model view', [], 'no render window is open')
@@ -1300,7 +1299,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                 exudyn.Print('stored the model view as configuration CFG' + str(CFG) + ' in '
                              + overrideSettings.ShownFileName())
             except Exception as exception:                                   # noqa: BLE001
-                exudyn.diagnostics.Warn('GUI.storeSettings', 'could not store the model view: ' + str(exception))
+                exudyn.diagnostics.Warn('GUI.storeSettingsFailed', 'could not store the model view: ' + str(exception))
 
         #the model view of the stored configurations CFG0 to CFG3 (#3045)
         self.ShowCodeLines('model view', RenderStateCodeLines(renderState),
@@ -1323,7 +1322,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
         """write the settings that differ from the defaults to the override settings file - after
         showing exactly which ones
 
-        TWO BUTTONS, BECAUSE THEY ARE TWO DECISIONS (#2693):
+        TWO BUTTONS, BECAUSE THEY ARE TWO DECISIONS:
         *I like this look* and *I like this window here*. This one is the look, and the
         geometry of the RENDER window rides along in it - `view*.window.renderWindowSize` and
         `renderWindowPosition` are ordinary visualizationSettings, and the maintainer chose that on
@@ -1363,7 +1362,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                     exudyn.Print('stored ' + str(len(values)) + ' setting(s) as configuration CFG'
                                  + str(CFG) + ' in ' + fileName)
             except Exception as exception:                                   # noqa: BLE001
-                exudyn.diagnostics.Warn('GUI.storeSettings', 'could not store the settings: ' + str(exception))
+                exudyn.diagnostics.Warn('GUI.storeSettingsFailed', 'could not store the settings: ' + str(exception))
 
         #the stored configurations CFG0 to CFG3 (#3043), only for the visualizationSettings
         configurationButtons = []
@@ -1385,7 +1384,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
     def OnStorePositions(self):
         """write the size and the position of every open window to the override settings file
 
-        The other half of #2693: where the window is, and nothing about what is in it. It stores
+        The other half of storing the dialog positions: where the window is, and nothing about what is in it. It stores
         whatever `dialogs.storeDialogPositions` says, because that flag is about a dialog remembering
         itself when it closes and this is a user asking.
         """
@@ -1401,7 +1400,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
             if 'exudyn.plot' in sys.modules:
                 windows += sys.modules['exudyn.plot'].PlotWindowGeometries()
         except Exception as error:                                           # noqa: BLE001
-            exudyn.diagnostics.Warn('GUI.windowGeometry', 'the positions of the other windows could not be read: ' + str(error))
+            exudyn.diagnostics.Warn('GUI.windowGeometryFailed', 'the positions of the other windows could not be read: ' + str(error))
 
         #THE RENDER WINDOW, where it IS - the render state - and not what the settings say. It is
         #stored as settings of the view, view0.window.renderWindowSize and renderWindowPosition, and
@@ -1419,7 +1418,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
                     renderValues = {'view0.window.renderWindowSize': size,
                                     'view0.window.renderWindowPosition': position}
         except Exception as error:                                           # noqa: BLE001
-            exudyn.diagnostics.Warn('GUI.windowGeometry', 'the render window position could not be read: ' + str(error))
+            exudyn.diagnostics.Warn('GUI.windowGeometryFailed', 'the render window position could not be read: ' + str(error))
 
         lines = [('', '#the size and the position of these windows will be stored in ' + fileName)]
         lines += [('', '#under "dialogs": ' + str(name) + ': ' + str(geometry)) for (name, geometry) in windows]
@@ -1460,7 +1459,7 @@ class TkinterEditDictionaryWithTypeInfo(tk.Frame):
         """remember the WHOLE state before a change, which is what makes undo always work
 
         A single edited value, a reset and a revert all go through this, so undo takes any of
-        them back, and a chain of them one by one (#2627). The state
+        them back, and a chain of them one by one. The state
         is ~470 short strings, which costs nothing next to the redraw it triggers.
         """
         self.undoStack.append(self.CurrentValueStrings())
@@ -1780,9 +1779,8 @@ def EditDictionaryWithTypeInfo(settingsStructure, exu=None, dictionaryName='edit
             if screen_height > 1.2*treeEditDefaultHeight:
                 windowHeight = int(min(treeEditMaxInitialHeight, 0.85*screen_height))
         except tk.TclError:
-            exudyn.diagnostics.Warn('GUI.screenSize', 'EditDictionaryWithTypeInfo could not determine the screen'
-                                                      ' size; please report this with your Python version and platform as a'
-                                                      ' github issue')
+            exudyn.diagnostics.Warn('GUI.screenSizeUnknown', 'EditDictionaryWithTypeInfo could not determine the screen'
+                                                      ' size; please report this as a GitHub issue')
 
     #the size and the position of the last time, if the user asked for them to be remembered
     #(#2608)
@@ -2120,7 +2118,7 @@ def StoreDialogPositions(settingsStructure=None):
     Note:
         This decides whether a dialog stores ITSELF on closing, and nothing else: a geometry that
         is already stored - by this flag, by the store button or by a script - is used whenever a
-        dialog opens, see `RestoreWindowGeometry` (#2686).
+        dialog opens, see `RestoreWindowGeometry`.
 
         The structure is asked before the renderer's SystemContainer because
         `python -m exudyn dialogs` has no container at all, and a script that has not started the
@@ -2158,11 +2156,11 @@ def RestoreWindowGeometry(tkWindow, name, width=None, height=None):
         monitor that is gone, a resolution that changed, a laptop that was undocked: each of them
         would otherwise put the dialog where nobody can close it.
 
-        A GEOMETRY THAT IS STORED IS USED, whatever `dialogs.storeDialogPositions` says
-        (#2686). That flag decides whether a dialog stores ITSELF when
+        A GEOMETRY THAT IS STORED IS USED, whatever `dialogs.storeDialogPositions` says.
+        That flag decides whether a dialog stores ITSELF when
         it closes; this function only reads what is there, and it is there because the flag was on,
         or because the store button of the dialog wrote it, or because a script did. Asking the flag
-        here is what made the store button (#2685) write something that nothing read back.
+        here is what made the store button write something that nothing read back.
     """
     from exudyn.misc import overrideSettings as userSettings
 
@@ -2237,8 +2235,8 @@ def StoreGeometryString(geometry, name):
 
     Note:
         This does NOT ask whether storeDialogPositions is on: the flag decides whether a dialog
-        remembers itself on closing, and the store button of the settings dialog stores on request
-        (#2685). RememberWindowGeometry is where the flag is read.
+        remembers itself on closing, and the store button of the settings dialog stores on request.
+        RememberWindowGeometry is where the flag is read.
     """
     from exudyn.misc import overrideSettings as userSettings
 
@@ -2247,7 +2245,7 @@ def StoreGeometryString(geometry, name):
     match = re.match(r'^(\d+)x(\d+)\+?(-?\d+)\+?(-?\d+)$', str(geometry).strip())
     if match is None:
         if str(geometry).strip() != '':
-            exudyn.diagnostics.Warn('GUI.windowGeometry', 'could not store the position of the dialog "' + str(name)
+            exudyn.diagnostics.Warn('GUI.windowGeometryFailed', 'could not store the position of the dialog "' + str(name)
                                                           + '": the window reported the geometry "' + str(geometry) + '"')
         return False
     userSettings.StoreDialogGeometry(name, [int(match.group(1)), int(match.group(2))],
@@ -2355,7 +2353,7 @@ def ModelScope():
     `__main__` is the script the user started, or the console they are typing in, so this is
     where `mbs`, `SC` and everything else the model defined are. The command window used to
     be a Python string that the C++ executed in exactly this namespace; as a function of this
-    module it would otherwise see the module's own globals, where there is no `mbs` (#2654).
+    module it would otherwise see the module's own globals, where there is no `mbs`.
 
     Returns:
         the dictionary of `__main__`, which is written to as well as read: an assignment in
@@ -2483,7 +2481,7 @@ def ShowRightMouseSelectionDialog():
         d = exudyn.sys['currentRendererSelectionDict']
         EditDictionary(d, False, dialogName='properties of <' + d['name'] + '>')
     except Exception as error:               #a dict without 'name', or no dict at all; the reason is said (#2904)
-        exudyn.diagnostics.Warn('GUI.selectionDialog', 'ShowRightMouseSelectionDialog: showing the dictionary failed: '
+        exudyn.diagnostics.Warn('GUI.selectionDialogFailed', 'ShowRightMouseSelectionDialog: showing the dictionary failed: '
                      + type(error).__name__ + ': ' + str(error))
 
 

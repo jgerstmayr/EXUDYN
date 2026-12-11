@@ -756,7 +756,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chatGPTupda
   - `show`: if True, connector visualization is drawn
   - `drawSize`: general drawing size of node
   - `color`: color of connector
-  - `includeReferenceCoordinates`: a list of two bools, one per item: True constrains the coordinate including its reference value, e.g. the absolute position instead of the displacement (MarkerNodeCoordinate, #990)
+  - `includeReferenceCoordinates`: a list of two bools, one per item: True constrains the coordinate including its reference value, e.g. the absolute position instead of the displacement (MarkerNodeCoordinate)
   - `factorValue1`: **DEPRECATED** (since 1.12.258, removed in 2031): use factor1
   - `bodyNumbers`: **DEPRECATED** (since 1.12.337, removed in 2031): use itemNumbers
   - `bodyOrNodeList`: not accepted, a TypeError: the items are given in itemNumbers
@@ -942,7 +942,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createFunct
   - `adhesionExponent`: exponent for adhesion coefficient [SI:1]; Edinburgh Adhesive Elasto-Plastic Model
   - `restitutionCoefficient`: coefficient of restitution [SI:1]; used in particular for impact mechanics; different models available within parameter impactModel; the coefficient must be > 0, but can become arbitrarily small to emulate plastic impact (however very small values may lead to numerical problems)
   - `minimumImpactVelocity`: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact)
-  - `impactModel`: the impact model, exu.ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
+  - `impactModel`: the impact model, exu.ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
   - `dataInitialCoordinates`: a list of four values for initialization of the data node, used for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused
   - `activeConnector`: flag to activate or deactivate the connector
   - `show`: if True, connector visualization is drawn
@@ -1002,7 +1002,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/marbl
   - `contactStiffnessExponent`: exponent in normal contact model [SI:1]
   - `restitutionCoefficient`: coefficient of restitution [SI:1]; used in particular for impact mechanics; different models available within parameter impactModel; the coefficient must be > 0, but can become arbitrarily small to emulate plastic impact (however very small values may lead to numerical problems)
   - `minimumImpactVelocity`: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact)
-  - `impactModel`: the impact model, exu.ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
+  - `impactModel`: the impact model, exu.ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
   - `dataInitialCoordinates`: a list of four values for initialization of the data node, used for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused
   - `activeConnector`: flag to activate or deactivate the connector
   - `localPosition1`: local position (as 3D list or numpy array) of quad1 on body1; this is usually not needed and adds simply an offset to the quad coordinates
@@ -1038,17 +1038,17 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rendererNOG
   - `contactStiffnessExponent`: exponent in normal contact model [SI:1]
   - `restitutionCoefficient`: coefficient of restitution [SI:1]; used in particular for impact mechanics; different models available within parameter impactModel; the coefficient must be > 0, but can become arbitrarily small to emulate plastic impact (however very small values may lead to numerical problems)
   - `minimumImpactVelocity`: minimal impact velocity for coefficient of restitution [SI:1]; this value adds a lower bound for impact velocities for calculation of viscous impact force; it can be used to apply a larger damping behavior for low impact velocities (or permanent contact)
-  - `impactModel`: the impact model, exu.ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero (#3327)
+  - `impactModel`: the impact model, exu.ContactImpactModel: Linear (only the linear contactDamping), HuntCrossley or GonthierCarvalhoMartins, the latter much more accurate regarding the coefficient of restitution in the full range (0, 1]; the integers 0, 1, 2 are accepted as well; in all models, the linear contactDamping is added, if not set to zero
   - `dataInitialCoordinates`: a list of four values for initialization of the data node, used for discontinuous iteration (friction and contact); data variables contain values from last PostNewton iteration: data[0] is the gap, data[1] is the norm of the tangential velocity (and thus contains information if it is stick or slip); data[2] is the impact velocity; data[3] is unused; the 4 data coordinates of the bristle are added as zeros, or the full list of 8 is given
   - `activeConnector`: flag to activate or deactivate the connector
   - `localPosition1`: local position (as 3D list or numpy array) of triangle1 on body1; this is usually not needed and adds simply an offset to the triangle coordinates
-  - `infinitePlane`: if True, the contact is with the plane of the triangle, of any size, as a floor or a wall (#3347)
-  - `rollingFriction`: dry rolling resistance coefficient [SI:1], the lever arm rollingFriction*sphereRadius (#2131)
+  - `infinitePlane`: if True, the contact is with the plane of the triangle, of any size, as a floor or a wall
+  - `rollingFriction`: dry rolling resistance coefficient [SI:1], the lever arm rollingFriction*sphereRadius
   - `rollingViscousFriction`: viscous rolling resistance [SI:s/m]
   - `drillingFriction`: dry drilling resistance coefficient [SI:1], with drillingRadius
   - `drillingRadius`: the effective radius of the contact patch for the drilling torque [SI:m]
   - `drillingViscousFriction`: viscous drilling resistance [SI:s/m]
-  - `frictionStiffness`: the bristle stiffness of the sliding friction [SI:N/m], with dynamicFriction (#2097)
+  - `frictionStiffness`: the bristle stiffness of the sliding friction [SI:N/m], with dynamicFriction
   - `frictionDamping`: the damping of the bristle in stick [SI:N s/m]
   - `show`: if True, connector visualization is drawn
   - `color`: color of connector
@@ -1066,7 +1066,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrim
 
 [`CreateSphereCylinderContact(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localPosition1 = [0.,0.,0.], localAxis1 = [0.,0.,1.], sphereRadius = 0., cylinderRadius = 0., cylinderLength = 0., contactStiffness = 0., contactDamping = 0., dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, contactForceUserFunction = 0, activeConnector = True, show = False, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3137)
 
-- **function description**: Create the penalty contact of a sphere and a finite cylinder, ObjectContactSphereCylinder, with its markers and its data node (#3342); for a few contacts, while GeneralContact is made for many bodies - NOTE that this function is added to MainSystem via Python function MainSystemCreateSphereCylinderContact.
+- **function description**: Create the penalty contact of a sphere and a finite cylinder, ObjectContactSphereCylinder, with its markers and its data node; for a few contacts, while GeneralContact is made for many bodies - NOTE that this function is added to MainSystem via Python function MainSystemCreateSphereCylinderContact.
 - **input**:
   - `mbs`: the MainSystem where the markers, the data node and the contact are created
   - `name`: name string of the contact; the markers get Marker0:name and Marker1:name
@@ -1118,7 +1118,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrim
 
 [`CreateCylinderCylinderContact(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localAxis0 = [0.,0.,1.], localPosition1 = [0.,0.,0.], localAxis1 = [0.,0.,1.], cylindersRadii = [0., 0.], cylindersLengths = [0., 0.], isHollowCylinder1 = False, isCapsule0 = False, isCapsule1 = False, contactStiffness = 0., contactDamping = 0., dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., contactForceUserFunction = 0, rollingFriction = 0., rollingViscousFriction = 0., frictionStiffness = 0., frictionDamping = 0., activeConnector = True, show = False, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3201)
 
-- **function description**: Create the penalty contact of two finite cylinders, or of a cylinder inside a hollow one, ObjectContactCylinderCylinder, with its markers and its data node of 4 contact points, 8 with isHollowCylinder1 (#3342) - NOTE that this function is added to MainSystem via Python function MainSystemCreateCylinderCylinderContact.
+- **function description**: Create the penalty contact of two finite cylinders, or of a cylinder inside a hollow one, ObjectContactCylinderCylinder, with its markers and its data node of 4 contact points, 8 with isHollowCylinder1 - NOTE that this function is added to MainSystem via Python function MainSystemCreateCylinderCylinderContact.
 - **input**:
   - `mbs`: the MainSystem where the markers, the data node and the contact are created
   - `name`: name string of the contact; the markers get Marker0:name and Marker1:name
@@ -1130,7 +1130,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrim
   - `cylindersRadii`: the radii of cylinder 0 and cylinder 1 [SI:m]; of the bore with isHollowCylinder1
   - `cylindersLengths`: the lengths of cylinder 0 and cylinder 1 [SI:m], each centered at its local position
   - `isHollowCylinder1`: if True, cylinder 0 moves inside cylinder 1, a hollow cylinder open at both ends
-  - `isCapsule0`: if True, shape 0 is a capsule, cylindersLengths[0] the length between the centers of its half spheres (#3365)
+  - `isCapsule0`: if True, shape 0 is a capsule, cylindersLengths[0] the length between the centers of its half spheres
   - `isCapsule1`: if True, shape 1 is a capsule, as isCapsule0
   - `contactStiffness`: normal contact stiffness of each contact point [SI:N/m]
   - `contactDamping`: linear normal contact damping of each contact point [SI:N/(m s)]
@@ -1145,9 +1145,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrim
   - `adhesionExponent`: exponent of the adhesion of the adhesive elasto-plastic model
   - `constantPullOffForce`: constant adhesion force of each contact point of the adhesive elasto-plastic model [SI:N]
   - `contactForceUserFunction`: a Python or symbolic user function replacing the contact law, see ObjectContactCylinderCylinder
-  - `rollingFriction`: dry rolling resistance coefficient about the axes of the cylinders [SI:1], the lever arm rollingFriction times the effective radius (#3548)
+  - `rollingFriction`: dry rolling resistance coefficient about the axes of the cylinders [SI:1], the lever arm rollingFriction times the effective radius
   - `rollingViscousFriction`: viscous rolling resistance about the axes of the cylinders [SI:s/m]
-  - `frictionStiffness`: the bristle stiffness of the sliding friction of each contact point [SI:N/m], with dynamicFriction; 4 more data coordinates per point (#3548)
+  - `frictionStiffness`: the bristle stiffness of the sliding friction of each contact point [SI:N/m], with dynamicFriction; 4 more data coordinates per point
   - `frictionDamping`: the damping of the bristle in stick [SI:N s/m]
   - `activeConnector`: flag to activate or deactivate the contact
   - `show`: if True, the contact item is drawn with the settings visualizationSettings.contact
@@ -1182,7 +1182,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`capsulePrim
 
 [`CreateCylinderTriangleContact(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localAxis0 = [0.,0.,1.], cylinderRadius = 0., cylinderLength = 0., trianglePoints = [[0.,0.,0.],[1.,0.,0.],[0.,1.,0.]], infinitePlane = False, localPosition1 = [0.,0.,0.], contactStiffness = 0., contactDamping = 0., dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., contactForceUserFunction = 0, rollingFriction = 0., rollingViscousFriction = 0., frictionStiffness = 0., frictionDamping = 0., activeConnector = True, show = False, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3288)
 
-- **function description**: Create the penalty contact of a finite cylinder and a triangle or its plane, ObjectContactCylinderTriangle, with its markers and its data node of 4 contact points, of the size the parameters need (#3342) - NOTE that this function is added to MainSystem via Python function MainSystemCreateCylinderTriangleContact.
+- **function description**: Create the penalty contact of a finite cylinder and a triangle or its plane, ObjectContactCylinderTriangle, with its markers and its data node of 4 contact points, of the size the parameters need - NOTE that this function is added to MainSystem via Python function MainSystemCreateCylinderTriangleContact.
 - **input**:
   - `mbs`: the MainSystem where the markers, the data node and the contact are created
   - `name`: name string of the contact; the markers get Marker0:name and Marker1:name
@@ -1207,9 +1207,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`capsulePrim
   - `adhesionExponent`: exponent of the adhesion of the adhesive elasto-plastic model
   - `constantPullOffForce`: constant adhesion force of each contact point of the adhesive elasto-plastic model [SI:N]
   - `contactForceUserFunction`: a Python or symbolic user function replacing the contact law, see ObjectContactCylinderTriangle
-  - `rollingFriction`: dry rolling resistance coefficient about the axis of the cylinder [SI:1], the lever arm rollingFriction*cylinderRadius (#3546)
+  - `rollingFriction`: dry rolling resistance coefficient about the axis of the cylinder [SI:1], the lever arm rollingFriction*cylinderRadius
   - `rollingViscousFriction`: viscous rolling resistance about the axis of the cylinder [SI:s/m]
-  - `frictionStiffness`: the bristle stiffness of the sliding friction of each contact point [SI:N/m], with dynamicFriction (#3546)
+  - `frictionStiffness`: the bristle stiffness of the sliding friction of each contact point [SI:N/m], with dynamicFriction
   - `frictionDamping`: the damping of the bristle in stick [SI:N s/m]
   - `activeConnector`: flag to activate or deactivate the contact
   - `show`: if True, the contact item is drawn with the settings visualizationSettings.contact
@@ -1244,7 +1244,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactCyli
 
 [`CreateConeConeContact(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localAxis0 = [0.,0.,1.], localPosition1 = [0.,0.,0.], localAxis1 = [0.,0.,1.], conesRadii0 = [0., 0.], conesRadii1 = [0., 0.], conesLengths = [0., 0.], isHollowCone1 = False, contactStiffness = 0., contactDamping = 0., dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., contactForceUserFunction = 0, activeConnector = True, show = False, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3370)
 
-- **function description**: Create the penalty contact of two truncated cones, or of a cone inside a hollow one, ObjectContactConeCone, with its markers and its data node of 4 contact points, 8 with isHollowCone1 (#3342) - NOTE that this function is added to MainSystem via Python function MainSystemCreateConeConeContact.
+- **function description**: Create the penalty contact of two truncated cones, or of a cone inside a hollow one, ObjectContactConeCone, with its markers and its data node of 4 contact points, 8 with isHollowCone1 - NOTE that this function is added to MainSystem via Python function MainSystemCreateConeConeContact.
 - **input**:
   - `mbs`: the MainSystem where the markers, the data node and the contact are created
   - `name`: name string of the contact; the markers get Marker0:name and Marker1:name
@@ -1302,7 +1302,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrim
 
 [`CreateConeTriangleContact(mbs, name = '', itemNumbers = [None, None], localPosition0 = [0.,0.,0.], localAxis0 = [0.,0.,1.], coneRadii = [0., 0.], coneLength = 0., trianglePoints = [[0.,0.,0.],[1.,0.,0.],[0.,1.,0.]], infinitePlane = False, localPosition1 = [0.,0.,0.], contactStiffness = 0., contactDamping = 0., dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., contactForceUserFunction = 0, activeConnector = True, show = False, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3448)
 
-- **function description**: Create the penalty contact of a truncated cone and a triangle or its plane, ObjectContactConeTriangle, with its markers and its data node of 4 contact points (#3342) - NOTE that this function is added to MainSystem via Python function MainSystemCreateConeTriangleContact.
+- **function description**: Create the penalty contact of a truncated cone and a triangle or its plane, ObjectContactConeTriangle, with its markers and its data node of 4 contact points - NOTE that this function is added to MainSystem via Python function MainSystemCreateConeTriangleContact.
 - **input**:
   - `mbs`: the MainSystem where the markers, the data node and the contact are created
   - `name`: name string of the contact; the markers get Marker0:name and Marker1:name
@@ -1360,7 +1360,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrim
 
 [`CreateConvexConvexContact(mbs, name = '', itemNumbers = [None, None], points0 = None, triangles0 = None, points1 = None, triangles1 = None, localPosition0 = [0.,0.,0.], localPosition1 = [0.,0.,0.], contactStiffness = 0., contactDamping = 0., dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., contactForceUserFunction = 0, frictionStiffness = 0., frictionDamping = 0., activeConnector = True, show = False, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3526)
 
-- **function description**: Create the penalty contact of two convex polytopes, ObjectContactConvexConvex, with its markers and its data node of 8 contact points (#3342); the points and triangles may come from graphics.ToPointsAndTrigs of the graphics of a body - NOTE that this function is added to MainSystem via Python function MainSystemCreateConvexConvexContact.
+- **function description**: Create the penalty contact of two convex polytopes, ObjectContactConvexConvex, with its markers and its data node of 8 contact points; the points and triangles may come from graphics.ToPointsAndTrigs of the graphics of a body - NOTE that this function is added to MainSystem via Python function MainSystemCreateConvexConvexContact.
 - **input**:
   - `mbs`: the MainSystem where the markers, the data node and the contact are created
   - `name`: name string of the contact; the markers get Marker0:name and Marker1:name
@@ -1384,7 +1384,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactPrim
   - `adhesionExponent`: exponent of the adhesion of the adhesive elasto-plastic model
   - `constantPullOffForce`: constant adhesion force of each contact point of the adhesive elasto-plastic model [SI:N]
   - `contactForceUserFunction`: a Python or symbolic user function replacing the contact law, see ObjectContactConvexConvex
-  - `frictionStiffness`: the bristle stiffness of the sliding friction of each contact point [SI:N/m], with dynamicFriction; 4 more data coordinates per point (#3549)
+  - `frictionStiffness`: the bristle stiffness of the sliding friction of each contact point [SI:N/m], with dynamicFriction; 4 more data coordinates per point
   - `frictionDamping`: the damping of the bristle in stick [SI:N s/m]
   - `activeConnector`: flag to activate or deactivate the contact
   - `show`: if True, the contact item is drawn with the settings visualizationSettings.contact
@@ -1422,7 +1422,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/hydra
 
 [`CreatePrimitiveConvexContact(mbs, name = '', itemNumbers = [None, None], primitiveType = exu.ContactPrimitiveType.Sphere, radius = 0., radius1 = 0., length = 0., points1 = None, triangles1 = None, localPosition0 = [0.,0.,0.], localAxis0 = [0.,0.,1.], localPosition1 = [0.,0.,0.], contactStiffness = 0., contactDamping = 0., dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffnessExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = exu.ContactImpactModel.Linear, contactPlasticityRatio = 0., adhesionCoefficient = 0., adhesionExponent = 1., constantPullOffForce = 0., contactForceUserFunction = 0, activeConnector = True, show = False, color = exudyn.graphics.color.default) -> exudyn.ObjectIndex`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/misc/mainSystemExtensions.py#L3609)
 
-- **function description**: Create the penalty contact of a sphere, capsule, cylinder or truncated cone with a convex polytope, ObjectContactPrimitiveConvex, with its markers and its data node of 4 contact points (#3364). - NOTE that this function is added to MainSystem via Python function MainSystemCreatePrimitiveConvexContact.
+- **function description**: Create the penalty contact of a sphere, capsule, cylinder or truncated cone with a convex polytope, ObjectContactPrimitiveConvex, with its markers and its data node of 4 contact points. - NOTE that this function is added to MainSystem via Python function MainSystemCreatePrimitiveConvexContact.
 - **input**:
   - `mbs`: the MainSystem where the markers, the data node and the contact are created
   - `name`: name of the item; the markers and the data node get names derived from it

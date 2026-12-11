@@ -221,7 +221,7 @@ The development versions after 1.14.6, which lead to 1.15.
   the materials that `ImportMeshFromNGsolve` stores per region. It warns, and each `KirchhoffMaterial()` is counted in
   `exudyn.diagnostics.deprecation`.
 - **`ComputeHurtyCraigBamptonModes` without `computationMode` warns** (#4059): the default `computationMode=None`
-  computes RBE2 interfaces as before and warns (`FEM.defaultComputationMode`, once per call) where an interface has no
+  computes RBE2 interfaces as before and warns (`FEM.interfacesDefaultRBE2`, once per call) where an interface has no
   `'type'` of its own, as RBE2 makes each interface rigid and stiffens a free body or a body in soft seats, where RBE3
   or FlexibleIE fit; `computationMode=HCBstaticModeSelection.RBE2` keeps the results without the warning. The
   deprecated `FEMinterface` and `ComputeHurtyCraigBamptonModesNGsolve` stay RBE2 without a warning.
@@ -714,6 +714,8 @@ The development versions after 1.14.6, which lead to 1.15.
   (`ObjectContactCylinderTriangle`) is the recommended foot contact, the same gait for step sizes up to $10^{-3}$.
 - **`mbs.Inspect` and `mbs.ComputeItem`** are documented with the general functions of `MainSystem`, after `Assemble`
   (#3859).
+- **The docstrings and the reference pages cite no issue numbers** (#4066): about 480 were removed from the Python
+  library and the descriptions of the items and functions; the issues are found in the issue list.
 - **The implicit solvers scale the constraint equations by the stiffness of the coordinates** (#3863, #3867): the
   static solver, generalized-alpha, Newmark, the trapezoidal rule and the implicit Runge-Kutta solvers scale the
   algebraic equations and the Lagrange multipliers in their Jacobian by the power of 2 of its largest diagonal entry of
@@ -1475,8 +1477,9 @@ as a change: what is described is how the item works now.
   solution, the dialogs). `RigidBodyInertia` warns once about the triangle inequality;
   `robotics.mobile.Generatrix2Polynomial` warns when the fitted roll is not convex, which it reported for the opposite
   case.
-- **Warnings are printed and counted by `exudyn.diagnostics`** (#3711): every warning of the C++ core and of the Python
-  library is printed for the first 10 of each class, as `Python WARNING [file, line] (class): message`;
+- **Warnings are printed and counted by `exudyn.diagnostics`** (#3711, #4067): every warning of the C++ core and of the
+  Python library is printed for the first 10 of each class, as `Python WARNING [file, line]: message`, the class named
+  in the note after the tenth; the messages of the library are one or two lines, their explanation in the docstrings;
   `exudyn.config.suppressWarnings` stops the printing of all warnings, events and deprecations. The category `solver`
   prints each of its events once (it counted them only), and the warnings of the library that were printed with
   `print` reach the log file.

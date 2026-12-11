@@ -173,7 +173,7 @@ Check([interface['type'] for interface in fem2.interfaces] == ['RBE3', 'RBE2'], 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(6) without computationMode: the modes of RBE2 and one warning per call where an interface has no 'type' of its own
 warnings = exu.diagnostics.warnings
-warningEvent = 'FEM.defaultComputationMode'
+warningEvent = 'FEM.interfacesDefaultRBE2'
 suppressWarnings = exu.config.suppressWarnings #the warnings are expected; they are counted also when suppressed
 exu.config.suppressWarnings = True
 def Warned(compute):

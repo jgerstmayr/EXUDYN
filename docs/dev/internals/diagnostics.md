@@ -47,7 +47,7 @@ the user's script (`PyGetCurrentFileInformation`, the first frame outside the pa
 It counts and stores by `CountAndStore`, the record's item being `file:line`; with `reportLevel` 2, without
 `suppressWarnings` and within the first `maxPrintedEvents` of its event name it prints
 
-    Python WARNING [file '<script>', line <n>] (<event>):
+    Python WARNING [file '<script>', line <n>]:
     <message>
 
 to `pout` (console and log file) and, by the overload with a file, into the solver file. The once-only behaviour of

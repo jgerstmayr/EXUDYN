@@ -365,7 +365,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 - **input**:
   - `fileName`: file name (possibly including path) for HDF5 file, including file ending
   - `dataDict`: the dictionary containing the hierarchical data to be saved; the data may contain the following data types in hierarchical form: int, bool, float, str (utf-8), list, dict, numpy array, scipy csr_matrix, exudyn.MatrixContainer, the lists exudyn.Vector2DList, Vector3DList, Vector6DList, Matrix3DList and Matrix6DList, Python function; a list of only int or only float values is stored as one dataset
-  - `compression`: None, or a compression of h5py such as 'gzip', for the arrays in the file (#3387)
+  - `compression`: None, or a compression of h5py such as 'gzip', for the arrays in the file
 - **output**: None
 
 
@@ -401,7 +401,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`testHDF5loa
   - `itemIndex`: item index, such as ObjectIndex, LoadIndex or the MarkerIndex of a MarkerBodyUser; -1 indicates MainSystem
   - `userFunctionName`: name of user function item, see documentation; this is required, because some items have several user functions, which need to be distinguished
   - `verbose`: if > 0, according output is printed
-  - `optimize`: True: the recorded result is optimized by exudyn.symbolic.Optimize with level=1 and mergeDuplicates=True, which keep the result; a dict: the arguments of Optimize; False: as recorded (#3085)
+  - `optimize`: True: the recorded result is optimized by exudyn.symbolic.Optimize with level=1 and mergeDuplicates=True, which keep the result; a dict: the arguments of Optimize; False: as recorded
 - **output**: return dictionary with 'functionName', 'argList', and 'returnList'
 
 
@@ -413,12 +413,12 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`testHDF5loa
 - **function description**: Helper function to convert a Python user function into a symbolic user function
 - **input**:
   - `mbs`: MainSystem, needed currently for interface
-  - `function`: Python function with interface according to desired user function; in it, mbs.GetNodeOutput, GetObjectOutput, GetObjectOutputBody, GetMarkerOutput and GetSensorValues are symbolic expressions read at every call, and every other attribute of mbs raises (#2984)
+  - `function`: Python function with interface according to desired user function; in it, mbs.GetNodeOutput, GetObjectOutput, GetObjectOutputBody, GetMarkerOutput and GetSensorValues are symbolic expressions read at every call, and every other attribute of mbs raises
   - `itemIndex`: item index, such as ObjectIndex, LoadIndex or the MarkerIndex of a MarkerBodyUser; -1 indicates MainSystem; if None, itemTypeName must be provided instead
   - `itemTypeName`: use of type name, such as ObjectConnectorSpringDamper; in this case, itemIndex must be None
   - `userFunctionName`: name of user function item, see documentation; this is required, because some items have several user functions, which need to be distinguished
   - `verbose`: if > 0, according output may be printed
-  - `optimize`: True (default): the recording is optimized by exudyn.symbolic.Optimize(level=1, mergeDuplicates=True) - equal subexpressions are computed once, 1*x, x+0 and operations of numbers are removed, and the results stay the same; a dict: the arguments of Optimize, e.g. dict(level=2); False: evaluated as recorded (#3085)
+  - `optimize`: True (default): the recording is optimized by exudyn.symbolic.Optimize(level=1, mergeDuplicates=True) - equal subexpressions are computed once, 1*x, x+0 and operations of numbers are removed, and the results stay the same; a dict: the arguments of Optimize, e.g. dict(level=2); False: evaluated as recorded
 - **output**: returns symbolic user function; this can be transfered into an item using TransferUserFunction2Item
 - **notes**: keep the return value alive in a variable (or list), as it contains the expression tree which must exist for the lifetime of the user function
 
@@ -544,7 +544,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`TCPIPexudyn
 (sec-module-advancedutilities-class-parameterlayout)=
 ## CLASS ParameterLayout (in module advancedUtilities)
 
-**class description**: The layout of the parameter vector of a user item, ObjectUserBody or NodeUser (#3056): named entries and their sizes, mapped to a dict of named quantities and back. The layout belongs to the kind of user item, next to its user functions: `ToVector` gives the `parameters` of each item, `ToDict` names them inside the user functions. `ToDict` works with numpy arrays and with the symbolic vector a recorded user function gets, so that the named quantities are components of the parameters of the item in the recording, read at every call: one recorded function serves every item of the kind. A value that changes the structure of the computation - a number of integration points, a Python `if` - cannot come from the parameters of a symbolic function and stays a constant of the Python code.
+**class description**: The layout of the parameter vector of a user item, ObjectUserBody or NodeUser: named entries and their sizes, mapped to a dict of named quantities and back. The layout belongs to the kind of user item, next to its user functions: `ToVector` gives the `parameters` of each item, `ToDict` names them inside the user functions. `ToDict` works with numpy arrays and with the symbolic vector a recorded user function gets, so that the named quantities are components of the parameters of the item in the recording, read at every call: one recorded function serves every item of the kind. A value that changes the structure of the computation - a number of integration points, a Python `if` - cannot come from the parameters of a symbolic function and stays a constant of the Python code.
 
 - **input**:
   - `entries`: list of (name, size), e.g. `[('mass', 1), ('inertia', 6), ('com', 3)]`

@@ -77,7 +77,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/hu
 
 - **input**:
   - `finalCoordinates`: list or numpy array with final coordinates for profile
-  - `syncAccTimes`: True: all coordinates accelerate and decelerate at the same times, the motion is a straight line in the coordinates; False: each coordinate uses its largest acceleration, so that the motion deviates from this line (#3390)
+  - `syncAccTimes`: True: all coordinates accelerate and decelerate at the same times, the motion is a straight line in the coordinates; False: each coordinate uses its largest acceleration, so that the motion deviates from this line
   - `maxVelocities`: list or numpy array with maximum velocities; may be empty list []; used if smaller than globalMaxVelocities
   - `maxAccelerations`: list or numpy array with maximum accelerations; may be empty list []; used if smaller than globalMaxAccelerations
 - **output**: returns profile object, which is then used to compute interpolated trajectory
@@ -104,7 +104,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/RO
 (sec-module-robotics.motion-class-profilepolynomial5)=
 ## CLASS ProfilePolynomial5 (in module robotics.motion)
 
-**class description**: a point-to-point profile in which each coordinate follows the polynomial of degree 5 from rest to rest, with zero velocity and acceleration at both ends (#3262): s(t) = s0 + (s1 - s0) (10 tau^3 - 15 tau^4 + 6 tau^5), tau = (t - t0)/duration; the maximum velocity is 1.875 and the maximum acceleration 5.77 times (s1 - s0)/duration and (s1 - s0)/duration^2; the global maximum velocities and accelerations of Trajectory are not used
+**class description**: a point-to-point profile in which each coordinate follows the polynomial of degree 5 from rest to rest, with zero velocity and acceleration at both ends: s(t) = s0 + (s1 - s0) (10 tau^3 - 15 tau^4 + 6 tau^5), tau = (t - t0)/duration; the maximum velocity is 1.875 and the maximum acceleration 5.77 times (s1 - s0)/duration and (s1 - s0)/duration^2; the global maximum velocities and accelerations of Trajectory are not used
 
 - **input**:
   - `finalCoordinates`: list or numpy array with the coordinates at the end of the profile
@@ -124,14 +124,14 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/st
 (sec-module-robotics.motion-class-profilecartesianlinear(-profilecartesian))=
 ## CLASS ProfileCartesianLinear(_ProfileCartesian) (in module robotics.motion)
 
-**class description**: a Cartesian profile of a robot: the tool frame moves on a straight line from its frame at the start of the profile to finalHT, with its rotation about one fixed axis (exu.HT.InterpolateSO3), by the time law timeLaw (#3262); the joint coordinates by the analytic inverse kinematics of the robot (KinematicChain.InverseKinematicsAnalytic) at each evaluation, the solution nearest to the last one evaluated, the joint velocities from the twist of the tool by the Jacobian, the accelerations by their difference in time; a ValueError if a pose of the path is out of reach. It needs a robot of the analytic inverse kinematics (6 revolute joints with a spherical wrist or of the UR geometry); a path close to a singular configuration gives large joint velocities, a jump of the joint coordinates on the path (more than 0.5 rad in 1/200 of it) raises a ValueError
+**class description**: a Cartesian profile of a robot: the tool frame moves on a straight line from its frame at the start of the profile to finalHT, with its rotation about one fixed axis (exu.HT.InterpolateSO3), by the time law timeLaw; the joint coordinates by the analytic inverse kinematics of the robot (KinematicChain.InverseKinematicsAnalytic) at each evaluation, the solution nearest to the last one evaluated, the joint velocities from the twist of the tool by the Jacobian, the accelerations by their difference in time; a ValueError if a pose of the path is out of reach. It needs a robot of the analytic inverse kinematics (6 revolute joints with a spherical wrist or of the UR geometry); a path close to a singular configuration gives large joint velocities, a jump of the joint coordinates on the path (more than 0.5 rad in 1/200 of it) raises a ValueError
 
 - **input**:
   - `robot`: the exudyn.robotics.Robot
   - `finalHT`: the tool frame at the end, exu.HT in global coordinates
   - `duration`: the time of the profile
   - `timeLaw`: 'polynomial5' (default) or 'constantAcceleration', the path parameter in time
-  - `keepConfiguration`: True: the solutions in the arm configuration of the start (KinematicChain.ArmConfiguration), as a robot controller keeps it on a Cartesian path; a path on which it cannot be kept without a jump of the joint coordinates, through or close to a singular configuration, raises a ValueError; False: the solution nearest to the last one, which may change the configuration (#3272)
+  - `keepConfiguration`: True: the solutions in the arm configuration of the start (KinematicChain.ArmConfiguration), as a robot controller keeps it on a Cartesian path; a path on which it cannot be kept without a jump of the joint coordinates, through or close to a singular configuration, raises a ValueError; False: the solution nearest to the last one, which may change the configuration
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/robotsDrawing.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/robotsDrawing.py) (Ex), [`robotics/staubliTX2blending.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2blending.py) (Ex), [`robotics/staubliTX2trajectories.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/staubliTX2trajectories.py) (Ex), [`robotCartesianPathsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotCartesianPathsTest.py) (TM), [`robotTrajectoryProfilesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/robotTrajectoryProfilesTest.py) (TM), [`trajectoryBlendingCartesianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/trajectoryBlendingCartesianTest.py) (TM), [`trajectoryBlendingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/robotics/trajectoryBlendingTest.py) (TM)
 
@@ -139,7 +139,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/robot
 (sec-module-robotics.motion-class-profilecartesiancircular(-profilecartesian))=
 ## CLASS ProfileCartesianCircular(_ProfileCartesian) (in module robotics.motion)
 
-**class description**: a Cartesian profile of a robot (#3272): the tool position moves on the arc of the circle from its position at the start of the profile through viaPosition to the position of finalHT, the rotation of the tool from the start to that of finalHT about one fixed axis (exu.HT.InterpolateSO3), both by the time law timeLaw; the joint coordinates as in ProfileCartesianLinear; for a tool that turns with the arc, see ProfileCartesianScrew
+**class description**: a Cartesian profile of a robot: the tool position moves on the arc of the circle from its position at the start of the profile through viaPosition to the position of finalHT, the rotation of the tool from the start to that of finalHT about one fixed axis (exu.HT.InterpolateSO3), both by the time law timeLaw; the joint coordinates as in ProfileCartesianLinear; for a tool that turns with the arc, see ProfileCartesianScrew
 
 - **input**:
   - `robot`: the exudyn.robotics.Robot
@@ -155,7 +155,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/robot
 (sec-module-robotics.motion-class-profilecartesianscrew(-profilecartesian))=
 ## CLASS ProfileCartesianScrew(_ProfileCartesian) (in module robotics.motion)
 
-**class description**: a Cartesian profile of a robot (#3272): the tool frame moves as a rigid body by a screw motion from its frame at the start of the profile, the rotation by angle about the axis through axisPoint along axis together with the translation translation along it, both by the time law timeLaw; translation = 0 is the circle about the axis with the tool turning with it, angle = 0 the straight line along the axis; the joint coordinates as in ProfileCartesianLinear
+**class description**: a Cartesian profile of a robot: the tool frame moves as a rigid body by a screw motion from its frame at the start of the profile, the rotation by angle about the axis through axisPoint along axis together with the translation translation along it, both by the time law timeLaw; translation = 0 is the circle about the axis with the tool turning with it, angle = 0 the straight line along the axis; the joint coordinates as in ProfileCartesianLinear
 
 - **input**:
   - `robot`: the exudyn.robotics.Robot
@@ -173,7 +173,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCartes
 (sec-module-robotics.motion-class-profilecartesianspline(-profilecartesian))=
 ## CLASS ProfileCartesianSpline(_ProfileCartesian) (in module robotics.motion)
 
-**class description**: a Cartesian profile of a robot (#3272): the tool position moves on the natural cubic spline through its position at the start of the profile and the positions of viaHTs, parametrized by the length of the chords between them; the rotation of the tool by the natural cubic spline of the rotation vectors of the frames relative to the start, on the same parameter (the rotations less than pi from the start), so that the position and the angular velocity are continuous at the via frames; the path parameter by the time law timeLaw; the last frame of viaHTs is the end; the joint coordinates as in ProfileCartesianLinear
+**class description**: a Cartesian profile of a robot: the tool position moves on the natural cubic spline through its position at the start of the profile and the positions of viaHTs, parametrized by the length of the chords between them; the rotation of the tool by the natural cubic spline of the rotation vectors of the frames relative to the start, on the same parameter (the rotations less than pi from the start), so that the position and the angular velocity are continuous at the via frames; the path parameter by the time law timeLaw; the last frame of viaHTs is the end; the joint coordinates as in ProfileCartesianLinear
 
 - **input**:
   - `robot`: the exudyn.robotics.Robot
@@ -188,7 +188,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotCartes
 (sec-module-robotics.motion-class-profilejointpath)=
 ## CLASS ProfileJointPath (in module robotics.motion)
 
-**class description**: a motion along a path of waypoints in joint space which does not stop at the waypoints (#3397): straight lines between the waypoints, whose corners are rounded by a quadratic Bezier curve in the plane of the two edges; the velocity along the path is the largest one which the limits of the velocities and accelerations of the joints allow, from rest to rest (a time-optimal parametrization of the path, computed at numberOfPoints points per edge and per curve, between which the acceleration along the path is constant); it slows down where the path is curved, and stops at a corner which is not rounded. The joint velocities are continuous; the accelerations jump, as those of ProfilePTP, and exceed the limits by about 1 to 2 percent with the default numberOfPoints
+**class description**: a motion along a path of waypoints in joint space which does not stop at the waypoints: straight lines between the waypoints, whose corners are rounded by a quadratic Bezier curve in the plane of the two edges; the velocity along the path is the largest one which the limits of the velocities and accelerations of the joints allow, from rest to rest (a time-optimal parametrization of the path, computed at numberOfPoints points per edge and per curve, between which the acceleration along the path is constant); it slows down where the path is curved, and stops at a corner which is not rounded. The joint velocities are continuous; the accelerations jump, as those of ProfilePTP, and exceed the limits by about 1 to 2 percent with the default numberOfPoints
 
 - **input**:
   - `waypoints`: the coordinates of the waypoints, one per row; the first one is where the trajectory is
@@ -248,7 +248,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotPathPl
   - `initialCoordinates`: initial coordinates for profile
   - `maxVelocities`: list or numpy array to describe global maximum velocities per coordinate
   - `maxAccelerations`: list or numpy array to describe global maximum accelerations per coordinate
-  - `jumpTolerance`: Add raises a ValueError if a profile starts at coordinates that differ by more than this from the end of the profile before, e.g. a Cartesian profile whose inverse kinematics starts in another solution (#3272)
+  - `jumpTolerance`: Add raises a ValueError if a profile starts at coordinates that differ by more than this from the end of the profile before, e.g. a Cartesian profile whose inverse kinematics starts in another solution
 
 
 (sec-motion-trajectory-fromwaypoints)=
@@ -256,7 +256,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotPathPl
 
 [`FromWaypoints(cls, waypoints, maxVelocities, maxAccelerations, blend = 'auto', blendFactor = 1., initialTime = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L856)
 
-- **class function description**: A trajectory of point-to-point motions (ProfilePTP) through waypoints, blended so that the robot does not stop at each of them (#3383).
+- **class function description**: A trajectory of point-to-point motions (ProfilePTP) through waypoints, blended so that the robot does not stop at each of them.
 - **input**:
   - `waypoints`: the coordinates of the waypoints, one per row, at least two different ones; repeated waypoints are left out
   - `maxVelocities`: the largest velocity per coordinate
@@ -283,8 +283,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotPathPl
 - **class function description**: add successively profiles, using MotionProfile class; raises a ValueError if the profile starts at other coordinates than the trajectory ends, by more than jumpTolerance
 - **input**:
   - `profile`: the profile, e.g. ProfilePTP, ProfilePolynomial5 or ProfileCartesianLinear
-  - `blendTimeWithNext`: the time by which the next profile starts before this one ends (#3274): in this time, the trajectory is the sum of the motions of both (the superposition of the two rest-to-rest profiles), so that it passes near the end of this profile without stopping and reaches the end of the next one exactly; at most the duration of this profile and of the next; e.g. the deceleration time of this profile, if the next one accelerates in the same time, keeps the velocity of an axis that moves on in the same direction; without a next profile it has no effect; see GetBlendings and Evaluate(t, enableBlending). 'auto': when the next profile is added, the largest overlap - at most the deceleration phase of this profile and the acceleration phase of the next (half their durations for the profiles without phases) - in which the blended velocities stay within the limits: the peak velocities of the two profiles, so that the blending is not faster than they are, or maxVelocities of Trajectory where they are larger (#3283). With maxVelocities of Trajectory, a given blend time whose velocities exceed these limits raises a ValueError
-  - `blendSpace`: 'joint': the motions of the joints are summed; 'cartesian': this profile and the next are Cartesian profiles (ProfileCartesianLinear, ...) of the same robot, and in the overlap the motions of the tool - its position and rotation from the start of the next profile - are summed, the joint coordinates follow by the inverse kinematics in the arm configuration of this profile; the tool then rounds the corner in the plane of two lines, while the blending of the joints lets it leave the paths (#3283)
+  - `blendTimeWithNext`: the time by which the next profile starts before this one ends: in this time, the trajectory is the sum of the motions of both (the superposition of the two rest-to-rest profiles), so that it passes near the end of this profile without stopping and reaches the end of the next one exactly; at most the duration of this profile and of the next; e.g. the deceleration time of this profile, if the next one accelerates in the same time, keeps the velocity of an axis that moves on in the same direction; without a next profile it has no effect; see GetBlendings and Evaluate(t, enableBlending). 'auto': when the next profile is added, the largest overlap - at most the deceleration phase of this profile and the acceleration phase of the next (half their durations for the profiles without phases) - in which the blended velocities stay within the limits: the peak velocities of the two profiles, so that the blending is not faster than they are, or maxVelocities of Trajectory where they are larger. With maxVelocities of Trajectory, a given blend time whose velocities exceed these limits raises a ValueError
+  - `blendSpace`: 'joint': the motions of the joints are summed; 'cartesian': this profile and the next are Cartesian profiles (ProfileCartesianLinear, ...) of the same robot, and in the overlap the motions of the tool - its position and rotation from the start of the next profile - are summed, the joint coordinates follow by the inverse kinematics in the arm configuration of this profile; the tool then rounds the corner in the plane of two lines, while the blending of the joints lets it leave the paths
 
 
 (sec-motion-trajectory-gettimes)=
@@ -292,7 +292,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotPathPl
 
 [`GetTimes(self, enableBlending = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L991)
 
-- **class function description**: return vector of times of start/end of profiles; with blending (#3274), the start time and the times at which the profiles end, each earlier by the blend times of the profiles before it
+- **class function description**: return vector of times of start/end of profiles; with blending, the start time and the times at which the profiles end, each earlier by the blend times of the profiles before it
 
 
 (sec-motion-trajectory-hasblending)=
@@ -319,7 +319,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotPathPl
 - **class function description**: return interpolation of trajectory for coordinates, velocities and accelerations at given time
 - **input**:
   - `t`: the time
-  - `enableBlending`: True: the profiles overlap by their blendTimeWithNext (#3274); False: one after the other, at rest at the end of each, to compare with the blended trajectory
+  - `enableBlending`: True: the profiles overlap by their blendTimeWithNext; False: one after the other, at rest at the end of each, to compare with the blended trajectory
 - **output**: [s, v, a] as numpy arrays representing coordinates, velocities and accelerations
 
 
@@ -332,7 +332,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotPathPl
 - **input**:
   - `t`: the time
   - `coordinate`: the index of the coordinate
-  - `enableBlending`: True: the profiles overlap by their blendTimeWithNext (#3274); False: one after the other
+  - `enableBlending`: True: the profiles overlap by their blendTimeWithNext; False: one after the other
 - **output**: [s, v, a] being scalar position, velocity and acceleration
 - **notes**: faster for single coordinate than Evaluate(...)
 
@@ -342,7 +342,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotPathPl
 
 [`GetBlendings(self, kinematicChain = None, numberOfSamples = 101)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/motion.py#L1145)
 
-- **class function description**: the blendings of the trajectory (#3274), one dict per profile with a blendTimeWithNext and a next profile: 'profile', its index; 'startTime' and 'endTime', the time in which the two profiles overlap; 'viaCoordinates', the end of the profile, which the blended trajectory passes near; 'startDistance', the distance (2-norm of the coordinates) from the via coordinates at which the blending starts; 'minDistance', the closest the blended trajectory comes to them; with a kinematicChain (Robot.GetKinematicChain()), also 'viaToolPosition', 'toolStartDistance' and 'toolMinDistance', the same for the position of the tool
+- **class function description**: the blendings of the trajectory, one dict per profile with a blendTimeWithNext and a next profile: 'profile', its index; 'startTime' and 'endTime', the time in which the two profiles overlap; 'viaCoordinates', the end of the profile, which the blended trajectory passes near; 'startDistance', the distance (2-norm of the coordinates) from the via coordinates at which the blending starts; 'minDistance', the closest the blended trajectory comes to them; with a kinematicChain (Robot.GetKinematicChain()), also 'viaToolPosition', 'toolStartDistance' and 'toolMinDistance', the same for the position of the tool
 - **input**:
   - `kinematicChain`: an exudyn.cUtilities.KinematicChain of the robot, for the distances of the tool; None: the coordinates only
   - `numberOfSamples`: the number of times in each blending at which the distances are evaluated

@@ -423,7 +423,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`cUtilitiesT
 
 [`HomogeneousTransformation(A, r)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/rigidBodyUtilities.py#L496)
 
-- **function description**: compute {ref}`HT <HT>` matrix from rotation matrix A and translation vector r, as a 4x4 numpy array; exudyn.HT is the C++ class of the same transformation, faster in products, inverses and transformed points: exudyn.HT(rotation=A, translation=r) (#2780)
+- **function description**: compute {ref}`HT <HT>` matrix from rotation matrix A and translation vector r, as a 4x4 numpy array; exudyn.HT is the C++ class of the same transformation, faster in products, inverses and transformed points: exudyn.HT(rotation=A, translation=r)
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`NGsolveCraigBampton.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolveCraigBampton.py) (Ex), [`NGsolvePistonEngine.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/NGsolvePistonEngine.py) (Ex), [`demos/rollerCoasterFlexible.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/rollerCoasterFlexible.py) (Ex), [`robotics/leggedRobot.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/robotics/leggedRobot.py) (Ex), [`coneContactTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/coneContactTest.py) (TM), [`connectorFrameOutputsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/connectorFrameOutputsTest.py) (TM), [`contactCircleCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCircleCurveTest.py) (TM), [`contactCurveCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactCurveCurveTest.py) (TM), ...
@@ -831,7 +831,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`createKinem
 
 **class description**: helper class for rigid body inertia (see also derived classes Inertia...). Provides a structure to define mass, inertia and center of mass (COM) of a rigid body. The inertia tensor and center of mass must correspond when initializing the body!
 
-- **notes**: in the default mode, inertiaTensorAtCOM = False, the inertia tensor must be provided with respect to the reference point; otherwise, it is given at COM; internally, the inertia tensor is always with respect to the reference point, not w.r.t. to COM! The mass, the inertia tensor and the center of mass may be exudyn.symbolic values - expressions of named variables, e.g. of mbs.symbolicVariables -, also through the shapes, InertiaCuboid(density=rho, sideLengths=[L, 0.1, 0.1]); the inertia tensor and the center of mass are then numpy arrays of exudyn.symbolic.Real, their checks use the present values (#3159)
+- **notes**: in the default mode, inertiaTensorAtCOM = False, the inertia tensor must be provided with respect to the reference point; otherwise, it is given at COM; internally, the inertia tensor is always with respect to the reference point, not w.r.t. to COM! The mass, the inertia tensor and the center of mass may be exudyn.symbolic values - expressions of named variables, e.g. of mbs.symbolicVariables -, also through the shapes, InertiaCuboid(density=rho, sideLengths=[L, 0.1, 0.1]); the inertia tensor and the center of mass are then numpy arrays of exudyn.symbolic.Real, their checks use the present values
 
 *example*:
 

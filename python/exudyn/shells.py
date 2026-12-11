@@ -346,7 +346,7 @@ class ShellMesh:
     @docmeta(public=False)
     @docmeta(public=False)
     def EdgeSlopeScaling(self, k0, k1, direction):
-        """the slope scaling of an element edge from node k0 to node k1, the same at both ends (#2226): on a straight
+        """the slope scaling of an element edge from node k0 to node k1, the same at both ends: on a straight
         edge the length of the derivative of the geometry times the parameter length of the element; on a curved one
         the length s for which the cubic edge passes through the mapped midpoint of the edge, its midpoint being
         (p0 + p1)/2 + s/8 (t0 - t1) for the unit slopes t0, t1 - for a circular arc the best cubic approximation,
@@ -583,7 +583,7 @@ _aspectTol = 1e-6    # minimum |sx x sy| / max(|sx x sy|) for ill-conditioned ch
 # ── vector / matrix helpers ──────────────────────────────────────────────────
 
 def _Number(value):
-    """the value of a number or of an exu.symbolic.Real, which float() refuses while recording (#3017)"""
+    """the value of a number or of an exu.symbolic.Real, which float() refuses while recording"""
     return value.Evaluate() if hasattr(value, 'Evaluate') else float(value)
 
 def _UnitVector(v):

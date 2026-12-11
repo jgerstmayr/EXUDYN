@@ -36,6 +36,7 @@ def Check(condition, text):
         errors += 1
         exu.Print('diagnosticsWarningsTest: FAILED:', text)
 
+printedText = [''] #the text printed by the last call of Printed
 def Printed(function):
     """the number of warnings that function prints"""
     printToConsole = exu.config.printToConsole
@@ -44,6 +45,7 @@ def Printed(function):
     with contextlib.redirect_stdout(output):
         function()
     exu.config.printToConsole = printToConsole
+    printedText[0] = output.getvalue()
     return output.getvalue().count('Python WARNING')
 
 diag.Reset()
@@ -58,6 +60,9 @@ def Repeated():
         diag.Warn('test.repeated', 'warning ' + str(i))
 nPrinted = Printed(Repeated)
 Check(nPrinted == 10, 'the first 10 printed: ' + str(nPrinted))
+#the header has the file and line, the key only the note after the last printed warning
+Check('(test.repeated)' not in printedText[0] and ('line ' + str(warnLine[0]) + ']: ' + chr(10) + 'warning 0') in printedText[0]
+      and "(further 'test.repeated' warnings are only counted" in printedText[0], 'the printed text: ' + printedText[0][:200])
 nRepeated = warnings.counts.get('test.repeated', 0)
 Check(nRepeated == 12, 'counted: ' + str(warnings.counts))
 records = warnings.GetRecords()

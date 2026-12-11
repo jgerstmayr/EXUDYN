@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-04  00:54:03 (last modified)
+* @date         2026-12-11  20:34:37 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -185,7 +185,7 @@ public: // AUTO:
     //! AUTO:  the physics of the connector, for Real and AutoDiff (#2745)
     template<class TReal> void ComputeSpringTorque(FlatArray<const MarkerRigid<TReal>> markers, Real t, Matrix3DBase<TReal>& A0all, TReal& angle, TReal& omega, TReal& torque) const;
 
-    //! AUTO:  the right-hand side on the connector interface of rigid markers (#2745)
+    //! AUTO:  the right-hand side on the connector interface of rigid markers
     virtual bool ComputeODE2LHSConnector(const CSystemData& systemData, TemporaryComputationData& temp, Vector& localODE2Lhs) const override
     {
         ConnectorODE2LHSRigidMarkers(systemData, temp, *this, localODE2Lhs); return true;

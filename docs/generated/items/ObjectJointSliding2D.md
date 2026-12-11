@@ -145,7 +145,7 @@ $$
 
 The row of the equation of $s$ is zero in $\Jm_{ODE2}$: $s$ is no multiplier, and the system projects
 $\Jm_{ODE2}\tp$ times all algebraic coordinates onto the bodies; the derivative of that equation by the cable
-coordinates is left out of the Newton matrix (#3603). The same holds for `useClassicalFormulation = False`, whose
+coordinates is left out of the Newton matrix. The same holds for `useClassicalFormulation = False`, whose
 output `Force` is $\lambda_1 [-r^\prime_1,\, r^\prime_0,\, 0]\tp$, the global force on marker 0.
 
 if `activeConnector = False`, the algebraic equations are changed to:

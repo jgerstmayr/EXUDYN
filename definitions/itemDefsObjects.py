@@ -2242,7 +2242,7 @@ definitions.append(ItemDefinition(
     $\gv_u$ of the right-hand side of the ABRV:ODE1 equations; the object calls it with the factors of each block it
     needs. Without it, a symbolic user function gives its derivatives in one pass over the recording; a Python
     forceUserFunction or rhsUserFunction is differentiated numerically, a Python constraintUserFunction needs the
-    jacobianUserFunction, as the Jacobian of the algebraic equations is not computed numerically (#3191). The
+    jacobianUserFunction, as the Jacobian of the algebraic equations is not computed numerically. The
     derivative of $\Mm$ is not part of the Jacobian, as for the other bodies.
 
     #### Solvers
@@ -2251,7 +2251,7 @@ definitions.append(ItemDefinition(
     object without algebraic coordinates. A constraintUserFunction that depends on $\dot\qv$ at position level does not
     converge with the generalized-alpha solver; a compliance, $\cv_u = -\varepsilon\tlambda$ with a small
     $\varepsilon > 0$, does. SymbolicSystem of exudyn.symbolics takes the object with its matrices and symbolic user
-    functions, but not a massMatrixUserFunction on an object with ABRV:ODE1 coordinates (#3190, #3191).
+    functions, but not a massMatrixUserFunction on an object with ABRV:ODE1 coordinates.
 
     #### Marker interfaces
 
@@ -2728,7 +2728,7 @@ definitions.append(ItemDefinition(
 
     The user functions are called serially, one Python call at a time. A renderer that runs in a thread of its
     own may not call Python: the body, the markers on it and the connectors, loads and sensors on them are drawn in
-    the main thread, together with the graphics user functions (#3003).
+    the main thread, together with the graphics user functions.
     """,
     miniExample=r"""    #a mass point as a user body on a NodePoint: M = m*I, the position of every point is qTotal
     m = 2
@@ -2840,7 +2840,7 @@ definitions.append(ItemDefinition(
             description=r'no PotentialEnergy: the user function defines the forces'),
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
             pythonName='HasUserFunction', implementation='return true;',
-            description=r'the body has user functions; with symbolic ones only, it is computed in the threads of the parallel loops (#2978)'),
+            description=r'the body has user functions; with symbolic ones only, it is computed in the threads of the parallel loops'),
         ItemFunctionDef('ComputeMassMatrix'),
         ItemFunctionDef('ComputeODE2LHS'),
         ItemFunctionDef('GetAvailableJacobians',
@@ -3225,7 +3225,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     integration; there, the inverse of the mass matrix per body may not be used together with another body on the base
     node, and not with NodeRigidBodyEP.
     Connectors on markers of a tree with a floating base have the Jacobian of the system, as the markers do not give
-    the derivatives of their Jacobians by the coordinates of the base (#1549).
+    the derivatives of their Jacobians by the coordinates of the base.
 
     #### Marker interfaces
 
@@ -4574,7 +4574,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     parameters and their velocities through $\LU{b}{\tomega} = \LU{b}{\Gm}\dot \ttheta$, and so does the parametric
     stiffening with $\sum_k p^k \bar \Km_k$ and the derivative of $p$ by $\LU{b}{\tomega}$. The derivative of the mass matrix is not part of the Jacobian, as for the other bodies. With
     `numericalJacobian = True`, as on other nodes and with a forceUserFunction, the system differentiates the object
-    numerically, serially (#3212).
+    numerically, serially.
 
     #### Marker interfaces
 
@@ -4667,7 +4667,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='numericalJacobian',
             defaultValue=False,
-            description=r"""False: the object computes its ABRV:ODE2 Jacobian, in parallel with the other objects; True: the system differentiates the object numerically, serially, as with a forceUserFunction or a node other than Euler parameters and Tait-Bryan angles (#3212)"""),
+            description=r"""False: the object computes its ABRV:ODE2 Jacobian, in parallel with the other objects; True: the system differentiates the object numerically, serially, as with a forceUserFunction or a node other than Euler parameters and Tait-Bryan angles"""),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='precomputeMarkerModes',
             defaultValue=True,
@@ -5161,7 +5161,7 @@ definitions.append(ItemDefinition(
             description=r'the reference axial strain and curvature at x, as the elastic forces use them (#2202)'),
         ItemFunction(type=TReal, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeElasticEnergy', args='ConfigurationType configuration',
-            description=r'the elastic energy: axial and bending, over the integration rules of the elastic forces (#2202)'),
+            description=r'the elastic energy: axial and bending, over the integration rules of the elastic forces'),
         ItemFunctionDef('GetPosition'),
         ItemFunctionDef('GetDisplacement'),
         ItemFunctionDef('GetVelocity'),
@@ -11803,7 +11803,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='markerAccessUserFunction',
             defaultValue=0,
-            description=r"""A Python user function which reads the markers and applies forces through them, also at points of their bodies it computes, e.g. for a contact on a flexible body; instead of forceUserFunction, not recordable (#2975)""",
+            description=r"""A Python user function which reads the markers and applies forces through them, also at points of their bodies it computes, e.g. for a contact on a flexible body; instead of forceUserFunction, not recordable""",
             userFunction=ObjectConnectorUser_markerAccessUserFunction),
         ItemParameter(destination=DestComp+DestParam,
             pythonName='postNewtonStepUserFunction',
@@ -11963,7 +11963,7 @@ definitions.append(ItemDefinition(
     $$
 
     which the `jacobianUserFunction` returns. Both functions are needed for an active joint, and `Assemble` raises if one
-    is missing: a constraint Jacobian approximated numerically gives artifacts, and Exudyn computes none so (#3101). The
+    is missing: a constraint Jacobian approximated numerically gives artifacts, and Exudyn computes none so. The
     system multiplies it with the position and rotation Jacobians of the markers,
     and the Lagrange multipliers $\tlambda$ give the reaction forces and torques $\Cm\tp \tlambda$ on the markers. For a
     solver at velocity level (index 2), the equations are
@@ -11975,7 +11975,7 @@ definitions.append(ItemDefinition(
     the time derivative by central differences.
 
     With `activeConnector = False`, the equations are $\tlambda = \Null$. A Python user function is called in the main
-    thread; with symbolic user functions only, the joint is computed in the threads of the parallel loops (#2978).
+    thread; with symbolic user functions only, the joint is computed in the threads of the parallel loops.
     """,
     miniExample=r"""    #a body that slides along a circle of radius 1 around the ground, as user joint on two rigid markers
     node = mbs.AddNode(NodeRigidBodyRxyz(referenceCoordinates=[1,0,0,0,0,0], initialVelocities=[0,1,0,0,0,0]))
@@ -12041,7 +12041,7 @@ definitions.append(ItemDefinition(
         ItemParameter(destination=DestComp+DestParam,
             pythonName='jacobianUserFunction',
             defaultValue=0,
-            description=r"""A Python user function which computes the derivative of the constraint equations by the translations and rotation increments of the markers; needed for an active joint, it is not approximated numerically (#3101)""",
+            description=r"""A Python user function which computes the derivative of the constraint equations by the translations and rotation increments of the markers; needed for an active joint, it is not approximated numerically""",
             userFunction=ObjectJointUser_jacobianUserFunction),
         ItemFunctionDef('HasUserFunction',
             implementation='return true;'),
@@ -15663,7 +15663,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='infinitePlane',
             defaultValue=False,
-            description=r'if True, the contact is with the infinite plane of the triangle instead of the triangle: one-sided along the normal of the triangle by the order of its points, of any depth, without edges; includeEdges is then ignored (#3323)'),
+            description=r'if True, the contact is with the infinite plane of the triangle instead of the triangle: one-sided along the normal of the triangle by the order of its points, of any depth, without edges; includeEdges is then ignored'),
         ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
             pythonName='dynamicFriction',
             defaultValue=0.,
@@ -18967,7 +18967,7 @@ definitions.append(ItemDefinition(
     shapes of the type Points. Near contact, the separation along the best outward normal of a face of either shape
     replaces the result of GJK and EPA where they give no more, or where GJK reports touching and the faces penetrate
     slightly: for two faces almost parallel, GJK reported a box resting on a face as touching and EPA returned normals
-    off the face (#3573).
+    off the face.
 
     An edge or a face of contact is carried by up to 8 contact points $k$:
 
@@ -20620,7 +20620,7 @@ def UFoffset(mbs, t, itemNumber, offsetUserFunctionParameters):
             pythonName='alternativeConstraints',
             defaultValue=False,
             deprecated=Deprecated('1.13.755', 2031, advice='leave it out; True is refused'),
-            description=r"""the alternative equations of three locked rotations, $\LU{0}{\tv}_{x0}\tp (\LU{0}{\tv}_{y1} \times \LU{0}{\tv}_{z0}) - 1$ and alike, are quadratic at aligned frames, so that their Jacobian is singular at the solution and the reaction forces are meaningless (#3582)"""),
+            description=r"""the alternative equations of three locked rotations, $\LU{0}{\tv}_{x0}\tp (\LU{0}{\tv}_{y1} \times \LU{0}{\tv}_{z0}) - 1$ and alike, are quadratic at aligned frames, so that their Jacobian is singular at the solution and the reaction forces are meaningless"""),
         ItemFunctionDef('HasUserFunction',
             implementation='return (parameters.offsetUserFunction!=0) || (parameters.offsetUserFunction_t!=0);'),
         ItemFunctionDef('GetMarkerNumbers',
@@ -22675,7 +22675,7 @@ definitions.append(ItemDefinition(
 
     The row of the equation of $s$ is zero in $\Jm_{ODE2}$: $s$ is no multiplier, and the system projects
     $\Jm_{ODE2}\tp$ times all algebraic coordinates onto the bodies; the derivative of that equation by the cable
-    coordinates is left out of the Newton matrix (#3603). The same holds for `useClassicalFormulation = False`, whose
+    coordinates is left out of the Newton matrix. The same holds for `useClassicalFormulation = False`, whose
     output `Force` is $\lambda_1 [-r^\prime_1,\, r^\prime_0,\, 0]\tp$, the global force on marker 0.
 
     if `activeConnector = False`, the algebraic equations are changed to:

@@ -29,7 +29,7 @@ def extends(cls, name=None) -> Callable[[_Function], _Function]:
     """Mark a function to become method 'name' of class cls. Without name, the method name is the
     function name with the class name removed from its front (MainSystemCreateMassPoint ->
     CreateMassPoint, PlotSensor -> PlotSensor). The function itself is returned unchanged - and so
-    typed, so that a type checker sees its signature through the stub (#2825)."""
+    typed, so that a type checker sees its signature through the stub."""
     def Register(function: _Function) -> _Function:
         methodName = name
         if methodName is None:

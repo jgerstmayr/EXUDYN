@@ -141,7 +141,7 @@ def ManipulatorFrankaEmikaPanda(useDH=False, gripper=None):
     """generate Franka Emika Panda manipulator as myRobot dictionary, settings are done in function
 
     Args:
-        useDH: False: the joint frames and the parameters of the URDF, with simple collision shapes (#3373); True: the modified DH parameters of Gaz et al.
+        useDH: False: the joint frames and the parameters of the URDF, with simple collision shapes; True: the modified DH parameters of Gaz et al.
         gripper: None: without the hand; 'hand': only with useDH=False, link 7 with the hand and its fingers (opening 0.04 each) and their collision shape
 
     Returns:
@@ -153,7 +153,7 @@ def ManipulatorFrankaEmikaPanda(useDH=False, gripper=None):
         masses, inertias and COM according to Gaz et al., w.r.t. the frames of the modified DH parameters (modDHKK, the
         dhMode of the dictionary); the last link frame is the flange, 0.107 after joint 7, in both conventions, so the COM
         of the last link is moved by -0.107 in z against Gaz et al.; the standard DH parameters give the same kinematics,
-        but the inertia parameters are not transformed to their frames; both checked against the RTB's Panda (#3255)
+        but the inertia parameters are not transformed to their frames; both checked against the RTB's Panda
     """
     if not useDH:
         return _FrankaEmikaPandaURDF(gripper)
@@ -293,7 +293,7 @@ def ManipulatorFrankaEmikaPanda(useDH=False, gripper=None):
 
 
 def _FrankaEmikaPandaURDF(gripper):
-    """the Panda with the values and joint frames of panda.urdf, see ManipulatorFrankaEmikaPanda (#3373)"""
+    """the Panda with the values and joint frames of panda.urdf, see ManipulatorFrankaEmikaPanda"""
     links = [
         {'name': 'panda_link1', 'parent': -1, 'jointType': 'Rz', 'jointLimits': [-2.8973, 2.8973],
          'preHT': exudyn.HT(translation=[0, 0, 0.333]),
@@ -348,7 +348,7 @@ def _FrankaEmikaPandaURDF(gripper):
 
 @Deprecated('1.13.0', 2029, use='ManipulatorFrankaEmikaPanda')
 def ManipulatorPANDA():
-    """DEPRECATED: the former name of ManipulatorFrankaEmikaPanda (#3255)"""
+    """DEPRECATED: the former name of ManipulatorFrankaEmikaPanda"""
     return ManipulatorFrankaEmikaPanda(useDH=True)
 
 
@@ -362,7 +362,7 @@ def ManipulatorUR5(useDH=False):
     Args:
         useDH: False: the joint frames, masses and limits of the URDF, with simple collision shapes; the centers of mass and inertias are those
             of the solids of its collision meshes, scaled to the masses of the links, as the inertias of the URDF are not physical for
-            the wrist (#3373); True: the standard DH parameters of P. Corke
+            the wrist; True: the standard DH parameters of P. Corke
 
     Returns:
         myRobot dictionary
@@ -455,7 +455,7 @@ def ManipulatorUR5(useDH=False):
 
 
 def _UR5URDF():
-    """the UR5 with the joint frames of ur5_robot.urdf, see ManipulatorUR5 (#3373)"""
+    """the UR5 with the joint frames of ur5_robot.urdf, see ManipulatorUR5"""
     links = [
         {'name': 'shoulder_link', 'parent': -1, 'jointType': 'Rz', 'jointLimits': [-6.28318530718, 6.28318530718],
          'preHT': exudyn.HT(translation=[0, 0, 0.089159]),
@@ -623,7 +623,7 @@ def ManipulatorStaubliTX2_90L():
         staubli_tx2_90_support); the URDF has no inertia data and the manufacturer gives only the total mass of 117 kg: the
         masses, centers of mass and inertias are those of the solids of the visual meshes with one density, 2032 kg/m^3,
         so that all links with the base (24.85 kg) have 117 kg, with 0.4 kg of link 5 given to link 6, whose motor and flange the meshes
-        leave in link 5 (the densities of the two adjusted, #3371); estimates for simulation; the tool frame is the flange, 0.1 m after the wrist center; 'urdfGraphics' names the URDF file and
+        leave in link 5 (the densities of the two adjusted); estimates for simulation; the tool frame is the flange, 0.1 m after the wrist center; 'urdfGraphics' names the URDF file and
         its links for exudyn.robotics.urdfImport.AddURDFgraphics, which adds the meshes of the URDF
     """
     #joint type, translation from the previous joint frame, mass, COM, inertia w.r.t. the COM, joint limits, max. velocity
@@ -664,7 +664,7 @@ def ManipulatorStaubliTX2_90L():
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def ManipulatorUR10():
-    """generate the UR10 manipulator as robot dictionary, with the joint frames and the parameters of its URDF (#3375)
+    """generate the UR10 manipulator as robot dictionary, with the joint frames and the parameters of its URDF
 
     Returns:
         robot dictionary for LinkDict2Robot
@@ -708,7 +708,7 @@ def ManipulatorUR10():
 
 
 def ManipulatorKukaLBRiiwa14():
-    """generate the KUKA LBR iiwa 14 R820, a 7-axis manipulator, as robot dictionary, with the joint frames and limits of its URDF (#3375)
+    """generate the KUKA LBR iiwa 14 R820, a 7-axis manipulator, as robot dictionary, with the joint frames and limits of its URDF
 
     Returns:
         robot dictionary for LinkDict2Robot
@@ -756,7 +756,7 @@ def ManipulatorKukaLBRiiwa14():
 
 
 def QuadrupedANYmalB():
-    """generate the ANYmal B, a quadruped robot, as robot dictionary, a tree with 12 joints, with the joint frames and the parameters of its URDF (#3375)
+    """generate the ANYmal B, a quadruped robot, as robot dictionary, a tree with 12 joints, with the joint frames and the parameters of its URDF
 
     Returns:
         robot dictionary for LinkDict2Robot; the link dicts have their parent; 'baseInertia' is the inertia of the base for a floating base
@@ -830,9 +830,9 @@ def LinkDict2Robot(robotLinkDict, robotClass=None, initialConfiguration=None, fr
         robotLinkDict: list of robot links generated by manipulator import for individual robot dictionary
         initialConfiguration: None: Robot.q0 is the reference configuration; 'model': the configuration the model names
             in 'initialConfiguration' (e.g. 'qr', the arm ready, as in the RTB); the name of one of the model's
-            'configurations' (e.g. 'qz', 'qr'); or the joint coordinates (#3277)
+            'configurations' (e.g. 'qz', 'qr'); or the joint coordinates
         friction: if True, the 'viscousFriction' and 'coulombFriction' of the links of the model (where known, e.g. the
-            Puma560) become those of the RobotLinks (#3277)
+            Puma560) become those of the RobotLinks
 
     Returns:
         updated robot class
@@ -927,7 +927,7 @@ def LinkDict2Robot(robotLinkDict, robotClass=None, initialConfiguration=None, fr
     return robotClass
 
 def _LinkFriction(link, friction):
-    """the friction arguments of RobotLink from a link of a model dict, if friction (#3277)"""
+    """the friction arguments of RobotLink from a link of a model dict, if friction"""
     if not friction:
         return {}
     return {'viscousFriction': link.get('viscousFriction', 0.), 'coulombFriction': link.get('coulombFriction', 0.)}

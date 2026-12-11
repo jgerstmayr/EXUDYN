@@ -138,7 +138,7 @@ def SolverErrorMessage(solver, mbs, isStatic=False,
 def _SolverFailed(solver, mbs, functionName, isStatic, showCausingItems, showHints, exception=None):
     """(internal) a failed solve: without an exception, raise SolverError with what the solver reports and the
     reasons and remedies of SolverErrorMessage; with one, add them to it as a note, which the traceback shows, and
-    let the caller raise it - so the exception carries the whole message and nothing is printed (#1977);
+    let the caller raise it - so the exception carries the whole message and nothing is printed;
     a KeyboardInterrupt is CTRL-C, not a failure, and gets no note"""
     if isinstance(exception, KeyboardInterrupt): #(#3628)
         return
@@ -692,7 +692,7 @@ def SolveDynamic(mbs,
         autoAssemble: if True: if mbs.systemIsConsistent=False (system is not assembled), call mbs.Assemble() before solver calls
         index2CheckConstraints: if True, the solver TrapezoidalIndex2, whose velocity-level (index 2) constraints let the
             positions drift, checks the drift of the position-level constraints during this run, as
-            timeIntegration.generalizedAlpha.checkConstraintDrift = True does, and stops above constraintDriftTolerance (#565)
+            timeIntegration.generalizedAlpha.checkConstraintDrift = True does, and stops above constraintDriftTolerance
 
     Returns:
         :bool: returns True, if successful, False if fails; if storeSolver = True, mbs.sys contains dynamicSolver, which allows to investigate solver problems (see [Section](#sec:solverSubstructures) and the items described in [Section](#sec:MainSolverImplicitSecondOrder))
@@ -870,7 +870,7 @@ def RestoreSimulationSettings(simulationSettings, store):
 
 def UseSparseLinearSolver(simulationSettings, sparse):
     """with sparse, set simulationSettings.linearSolver.solverType to EigenSparse, so that the solver computes sparse system
-    matrices (#1529); returns the type before, which the caller restores"""
+    matrices; returns the type before, which the caller restores"""
     stored = simulationSettings.linearSolver.solverType
     if sparse and stored not in [exudyn.LinearSolverType.EigenSparse, exudyn.LinearSolverType.EigenSparseSymmetric]:
         simulationSettings.linearSolver.solverType = exudyn.LinearSolverType.EigenSparse
@@ -1111,9 +1111,8 @@ def ComputeLinearizedSystem(mbs,
     if nODE1 != 0:
         exudyn.diagnostics.Warn('solver.ODE1notSupported', 'ComputeLinearizedSystem: not implemented for ODE1 coordinates; results may be wrong')
     if nAE != 0 and not (projectIntoConstraintNullspace or returnConstraintJacobian or returnConstraintNullspace): #(#3821)
-        exudyn.diagnostics.Warn('solver.constraintsIgnored', 'ComputeLinearizedSystem: the system has ' + str(nAE) + ' algebraic equations, '
-                                'which M, K, D do not contain; returnConstraintJacobian, returnConstraintNullspace or '
-                                'projectIntoConstraintNullspace include them')
+        exudyn.diagnostics.Warn('solver.constraintsIgnored', 'ComputeLinearizedSystem: M, K, D do not contain the ' + str(nAE) + ' algebraic equations; '
+                                'returnConstraintJacobian or projectIntoConstraintNullspace include them')
 
     staticSolver.ComputeMassMatrix(mbs)
     Mode2 = staticSolver.GetSystemMassMatrix(sparse=useSparseMatrices)[0:nODE2,0:nODE2]
@@ -1200,8 +1199,7 @@ def _IsSymmetric(K):
 
 
 def _WarnNonsymmetricStiffness(functionName, eigenSolver):
-    exudyn.diagnostics.Warn('solver.nonsymmetricStiffness', functionName + ': the stiffness matrix is not symmetric '
-                            '(e.g. by a controller, a follower load or friction); the eigenvalues are computed by '
+    exudyn.diagnostics.Warn('solver.nonsymmetricStiffness', functionName + ': the stiffness matrix is not symmetric; the eigenvalues are computed by '
                             + eigenSolver + ' and may be complex')
 
 
@@ -1686,11 +1684,10 @@ def ComputeLinearizedMotion(mbs,
 
     level = 1e-6*max(1., np.max(np.abs(F0), initial=0.))
     if data['steadyResidual'] > level:
-        exudyn.diagnostics.Warn('solver.notSteadyMotion', 'ComputeLinearizedMotion: the initial state is not a steady motion, '
-                                'its accelerations do not vanish (largest residual ' + str(data['steadyResidual']) + '); the '
-                                'eigenvalues are those of a linearization about a state, not about a motion')
+        exudyn.diagnostics.Warn('solver.notSteadyMotion', 'ComputeLinearizedMotion: the initial state is not a steady motion (largest residual of the '
+                                'accelerations ' + str(data['steadyResidual']) + '); the eigenvalues are those about a state')
     if data['constraintResidual'] > level:
-        exudyn.diagnostics.Warn('solver.notSteadyMotion', 'ComputeLinearizedMotion: the initial state does not fulfill the '
+        exudyn.diagnostics.Warn('solver.initialConstraintsViolated', 'ComputeLinearizedMotion: the initial state does not fulfill the '
                                 'constraints (largest residual ' + str(data['constraintResidual']) + ')')
 
     (M, K, D, Gq, Gv) = (data['M'], data['K'], data['D'], data['Gq'], data['Gv'])
@@ -1891,7 +1888,7 @@ def CheckSolverInfoStatistics(solverName, infoStat, numberOfEvaluations):
     newCnt = max(stat[0],stat[2],stat[4]) #array, vector, matrix new counts
 
     if newCnt > solverCheckMemoryAllocationsThreshold and newCnt >= numberOfEvaluations:
-        exudyn.diagnostics.Warn('solver.memoryAllocations', solverName+" detected large amount ("+str(newCnt)+") of memory allocations, which seem to occur in every time step; this may be due to user functions; solver may be slow; exudyn.solver.solverCheckMemoryAllocations = False switches this check off")
+        exudyn.diagnostics.Warn('solver.memoryAllocations', solverName+" detected "+str(newCnt)+" memory allocations, apparently in every time step, e.g. by user functions, which slow the solver down; exudyn.solver.solverCheckMemoryAllocations = False switches this check off")
 
 
 #%%+++++++++++++++++++

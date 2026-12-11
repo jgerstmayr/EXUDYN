@@ -893,7 +893,7 @@ def ItemConnectorInterface(markers, constraint=False, jacobian=True, markerDataP
                 args=system + 'bool velocityLevel, Vector& localAE',
                 implementation='if (!OnConnectorInterface()) { return false; } ConstraintEquations' + markers
                     + 'Markers(systemData, temp, *this, velocityLevel, localAE); return true;',
-                description='the equations on the connector interface of ' + markers.lower() + ' markers (#2745)'),
+                description='the equations on the connector interface of ' + markers.lower() + ' markers'),
             ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst, pythonName='ComputeJacobianAEConnector',
                 args=system + 'ResizableMatrix& jacobianAE_ODE2',
                 implementation='if (!OnConnectorInterface()) { return false; } ConstraintJacobian' + markers
@@ -919,7 +919,7 @@ def ItemConnectorInterface(markers, constraint=False, jacobian=True, markerDataP
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst, pythonName='ComputeODE2LHSConnector',
             args=system + 'Vector& localODE2Lhs',
             implementation='ConnectorODE2LHS' + markers + 'Markers(systemData, temp, *this, localODE2Lhs); return true;',
-            description='the right-hand side on the connector interface of ' + markers.lower() + ' markers (#2745)'),
+            description='the right-hand side on the connector interface of ' + markers.lower() + ' markers'),
         ]
     if jacobian == 'numerical' and markers == 'Position':
         raise ValueError("ItemConnectorInterface: jacobian='numerical' is implemented for Rigid and Coordinate markers")

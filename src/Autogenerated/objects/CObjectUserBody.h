@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-26  23:28:38 (last modified)
+* @date         2026-12-11  20:34:37 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -132,7 +132,7 @@ public: // AUTO:
         return false;
     }
 
-    //! AUTO:  the body has user functions; with symbolic ones only, it is computed in the threads of the parallel loops (#2978)
+    //! AUTO:  the body has user functions; with symbolic ones only, it is computed in the threads of the parallel loops
     virtual bool HasUserFunction() const override
     {
         return true;

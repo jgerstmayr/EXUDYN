@@ -24,7 +24,7 @@ The parameters of the item; in a dictionary, its type is 'JointUser':
 | **parameters** | NumpyVector |  | [] | (symbol: $\pv_{par} \in \Rcal^{n_p}$) the parameters of the joint, of any length, passed to the user functions; see exudyn.advancedUtilities.ParameterLayout |
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint |
 | **constraintUserFunction** | ObjectJointUserConstraintUserFunction |  | 0 | A Python user function which computes the constraint equations from the frames of the two markers; needed for an active joint |
-| **jacobianUserFunction** | ObjectJointUserJacobianUserFunction |  | 0 | A Python user function which computes the derivative of the constraint equations by the translations and rotation increments of the markers; needed for an active joint, it is not approximated numerically (#3101) |
+| **jacobianUserFunction** | ObjectJointUserJacobianUserFunction |  | 0 | A Python user function which computes the derivative of the constraint equations by the translations and rotation increments of the markers; needed for an active joint, it is not approximated numerically |
 | **visualization** | VObjectJointUser |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -75,7 +75,7 @@ $$
 $$
 
 which the `jacobianUserFunction` returns. Both functions are needed for an active joint, and `Assemble` raises if one
-is missing: a constraint Jacobian approximated numerically gives artifacts, and Exudyn computes none so (#3101). The
+is missing: a constraint Jacobian approximated numerically gives artifacts, and Exudyn computes none so. The
 system multiplies it with the position and rotation Jacobians of the markers,
 and the Lagrange multipliers $\tlambda$ give the reaction forces and torques $\Cm\tp \tlambda$ on the markers. For a
 solver at velocity level (index 2), the equations are
@@ -87,7 +87,7 @@ $$
 the time derivative by central differences.
 
 With `activeConnector = False`, the equations are $\tlambda = \Null$. A Python user function is called in the main
-thread; with symbolic user functions only, the joint is computed in the threads of the parallel loops (#2978).
+thread; with symbolic user functions only, the joint is computed in the threads of the parallel loops.
 
 **Userfunction**: `constraintUserFunction(mbs, t, itemNumber, HT0, HT1, parameters)`
 A user function, which computes the constraint equations of the joint at position level from the frames of its two markers.

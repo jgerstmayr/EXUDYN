@@ -334,7 +334,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chatGPTupda
 (sec-kinematics-pointvelocity)=
 ## Function: PointVelocity
 
-[`PointVelocity(HT, twist, localPoint)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L719)
+[`PointVelocity(HT, twist, localPoint)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L718)
 
 - **function description**: the velocity of a point fixed in the frame HT, given by its position in the frame, v + omega x (A localPoint); for an exudyn.HT and an exudyn.Twist computed by exudyn.cUtilities.PointVelocity
 - **input**:
@@ -350,7 +350,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-localtwist)=
 ## Function: LocalTwist
 
-[`LocalTwist(HT, twist)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L735)
+[`LocalTwist(HT, twist)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L734)
 
 - **function description**: the twist in the components of the frame HT, [A^T v, A^T omega]; for an exudyn.HT and an exudyn.Twist computed by exudyn.cUtilities.LocalTwist
 - **input**:
@@ -365,7 +365,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-kinematics-relativetwist)=
 ## Function: RelativeTwist
 
-[`RelativeTwist(HT0, twist0, HT1, twist1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L751)
+[`RelativeTwist(HT0, twist0, HT1, twist1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L750)
 
 - **function description**: the velocity of frame 1 relative to frame 0 in the components of frame 0, the time derivative of HT0.Relative(HT1): [A0^T (v1 - v0 - omega0 x (p1 - p0)), A0^T (omega1 - omega0)]; for exudyn.HT and exudyn.Twist computed by exudyn.cUtilities.RelativeTwist
 - **input**:
@@ -382,7 +382,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 (sec-module-symbolics.kinematics-class-ht)=
 ## CLASS HT (in module symbolics.kinematics)
 
-**class description**: the homogeneous transformation of exudyn.HT for symbolic parts (#3174): a rotation matrix and a translation, each an exudyn.symbolic.Matrix or Vector, or numbers; its methods give the matrix and vector expressions at once, so that a recording holds matrix products. A symbolic user function of ObjectConnectorUser and ObjectJointUser gets one per marker while it is recorded, an exudyn.HT when it computes with numbers; both have the same methods. An exudyn.HT is taken as constant in the products, in either order.
+**class description**: the homogeneous transformation of exudyn.HT for symbolic parts: a rotation matrix and a translation, each an exudyn.symbolic.Matrix or Vector, or numbers; its methods give the matrix and vector expressions at once, so that a recording holds matrix products. A symbolic user function of ObjectConnectorUser and ObjectJointUser gets one per marker while it is recorded, an exudyn.HT when it computes with numbers; both have the same methods. An exudyn.HT is taken as constant in the products, in either order.
 
 - **input**:
   - `rotation`: 3 x 3 rotation matrix, None for the unit matrix; or an exudyn.HT or HT, copied
@@ -393,7 +393,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicHTT
 
 [`FromSymbolicArguments(rotation = None, translation = None, eulerParameters = None, Rxyz = None, rotationVector = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L470)
 
-- **class function description**: the HT of the arguments of exudyn.HT, some of them symbolic: exudyn.HT(...) gives it for symbolic arguments (#3186); the rotation from at most one of a 3x3 matrix, Euler parameters, Tait-Bryan angles Rxyz and a rotation vector, by the conversions of this module, or a copy of a kinematics.HT given as rotation
+- **class function description**: the HT of the arguments of exudyn.HT, some of them symbolic: exudyn.HT(...) gives it for symbolic arguments; the rotation from at most one of a 3x3 matrix, Euler parameters, Tait-Bryan angles Rxyz and a rotation vector, by the conversions of this module, or a copy of a kinematics.HT given as rotation
 - **input**:
   - `rotation`: 3 x 3 rotation matrix, or a kinematics.HT to copy; None for the unit rotation
   - `translation`: 3D translation, None for zero
@@ -509,7 +509,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addRevolute
 (sec-module-symbolics.kinematics-class-twist)=
 ## CLASS Twist (in module symbolics.kinematics)
 
-**class description**: the twist of exudyn.Twist for symbolic parts (#3174): the velocity of the origin of a frame and its angular velocity, both in global components, each an exudyn.symbolic.Vector or numbers. A symbolic forceUserFunction of ObjectConnectorUser gets one per marker while it is recorded, an exudyn.Twist when it computes with numbers.
+**class description**: the twist of exudyn.Twist for symbolic parts: the velocity of the origin of a frame and its angular velocity, both in global components, each an exudyn.symbolic.Vector or numbers. A symbolic forceUserFunction of ObjectConnectorUser gets one per marker while it is recorded, an exudyn.Twist when it computes with numbers.
 
 - **input**:
   - `velocity`: 3D velocity of the origin, None for zero; or an exudyn.Twist or Twist, copied
@@ -520,7 +520,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addRevolute
 
 [`FromSymbolicArguments(velocity = None, angularVelocity = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L673)
 
-- **class function description**: the Twist of the arguments of exudyn.Twist, some of them symbolic: exudyn.Twist(...) gives it for symbolic arguments (#3186)
+- **class function description**: the Twist of the arguments of exudyn.Twist, some of them symbolic: exudyn.Twist(...) gives it for symbolic arguments
 - **input**:
   - `velocity`: 3D velocity of the origin, or a kinematics.Twist to copy; None for zero
   - `angularVelocity`: 3D angular velocity, None for zero
@@ -532,13 +532,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addRevolute
 
 [`__add__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L690)
 
-- **class function description**: twist0 + twist1, the sum of the velocities and of the angular velocities; the other an exudyn.Twist or Twist (#3235)
+- **class function description**: twist0 + twist1, the sum of the velocities and of the angular velocities; the other an exudyn.Twist or Twist
 
 
 (sec-kinematics-twist---radd--)=
 ### Class function: __radd__
 
-[`__radd__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L695)
+[`__radd__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L694)
 
 - **class function description**: exudyn.Twist + Twist
 
@@ -546,15 +546,15 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`addRevolute
 (sec-kinematics-twist---sub--)=
 ### Class function: __sub__
 
-[`__sub__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L699)
+[`__sub__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L698)
 
-- **class function description**: twist1 - twist0, the difference of the velocities and of the angular velocities, so that LocalTwist(HT0, twist1 - twist0) is [A0^T (v1 - v0), A0^T (omega1 - omega0)]; the other an exudyn.Twist or Twist (#3235)
+- **class function description**: twist1 - twist0, the difference of the velocities and of the angular velocities, so that LocalTwist(HT0, twist1 - twist0) is [A0^T (v1 - v0), A0^T (omega1 - omega0)]; the other an exudyn.Twist or Twist
 
 
 (sec-kinematics-twist---rsub--)=
 ### Class function: __rsub__
 
-[`__rsub__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L704)
+[`__rsub__(self, other)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/kinematics.py#L703)
 
 - **class function description**: exudyn.Twist - Twist
 

@@ -211,11 +211,9 @@ class _StiffeningMixin:
             if np.min(outside[first:first + 3]) > 1e-2:
                 remedy = ('fem.ComputeInertiaReliefModes(fem.GetInertiaLoadVectors()[:, axis])' if support == 'inertiaRelief'
                           else 'fem.ComputeStaticResponseModes(fem.GetInertiaLoadVectors()[:, axis], interfaceNodes)')
-                exu.diagnostics.Warn('FEM.geometricStiffeningBasis', where + ': modeBasis lacks the centrifugal deformation '
+                exu.diagnostics.Warn('FEM.basisLacksCentrifugalStretch', where + ': modeBasis lacks the centrifugal stretch '
                                      'of every axis (' + ', '.join(str(round(100*part, 1)) + '%' for part in outside[first:first + 3])
-                                     + ' of the static responses to omega1^2, omega2^2, omega3^2 outside its span), so the reduced '
-                                     'body misses the stretch and its stresses; add the one of the axis of rotation before by '
-                                     + remedy + ' (outsideBasis of the result)')
+                                     + ' outside, see outsideBasis); add the one of the rotation axis by ' + remedy)
         self.geometricStiffening = {'loadCases': list(loadCases), 'matrices': np.array(matrices).reshape(-1, Psi.shape[1], Psi.shape[1]),
                                     'support': support, 'basisColumns': Psi.shape[1], 'outsideBasis': outside}
         return self.geometricStiffening

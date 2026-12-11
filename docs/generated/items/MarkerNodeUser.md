@@ -60,7 +60,7 @@ a LoadCoordinate or the multiplier of a CoordinateConstraint - gives the general
 The nodes must have ODE2 coordinates or be ground nodes. The user functions are called serially, in the main
 thread. The derivative of $\Jm$ is not given: the Jacobian of a CoordinateSpringDamper on the marker is computed
 numerically, and that of a CoordinateConstraint leaves out the term of $\partial \Jm / \partial \qv$ times the
-multiplier, so that Newton converges more slowly for a nonlinear $c(\qv)$ (#3236).
+multiplier, so that Newton converges more slowly for a nonlinear $c(\qv)$.
 
 **Userfunction**: `coordinateUserFunction(mbs, t, itemNumber, qRef, qTotal, q_t, parameters)`
 A user function, which computes the coordinate of the marker from the coordinates of its nodes.

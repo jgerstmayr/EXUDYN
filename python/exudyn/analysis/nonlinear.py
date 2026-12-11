@@ -558,7 +558,7 @@ def _FirstLyapunovCoefficient(mbs, coordinates, caller):
     try:
         system = SymbolicSystem(mbs, composeSystem=False)
     except (ValueError, TypeError) as error:
-        exudyn.diagnostics.Warn('analysis.lyapunovCoefficient', caller + ': no first Lyapunov coefficient, '
+        exudyn.diagnostics.Warn('analysis.lyapunovCoefficientUnavailable', caller + ': no first Lyapunov coefficient, '
                                 'as exudyn.symbolics.SymbolicSystem cannot write the model as equations: ' + str(error))
         return None
     return _HopfNormalForm(system, mbs, coordinates)
@@ -754,7 +754,7 @@ def _ArcLength(system, parameterStart, parameterEnd, stepSize, maxSteps, minStep
             h *= 0.5
             (zNew, iterations) = Corrector(z, t, h)
         if zNew is None:
-            exudyn.diagnostics.Warn('analysis.continuation', system.name + ': Newton failed down to '
+            exudyn.diagnostics.Warn('analysis.continuationNewtonFailed', system.name + ': Newton failed down to '
                                     'the step size minStepSize at parameter = ' + str(z[-1]) + '; the branch ends here')
             break
         (t, count, values) = PointData(zNew, t)

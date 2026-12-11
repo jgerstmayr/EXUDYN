@@ -61,7 +61,7 @@ def _DependsOnState(graph, nodes):
 
 def ExportSystem(system, directory, name='Model', language='C++', results=['ODE2RHS', 'massMatrix'], jacobians=[],
                  outputs={}, variables=None, parameters='inputs', driver=False):
-    """the equations of a SymbolicSystem as files that run without Exudyn (#3520), in the composed form: one function
+    """the equations of a SymbolicSystem as files that run without Exudyn, in the composed form: one function
     computing all results, so that they share their intermediate values. C++: name.cpp holds the scalar form of
     exudyn.symbolics.codeExport - a function template on the number type and the function name_<results>_double with
     C linkage, of the standard library only -, name.h the sizes, the initial state, the reference coordinates, the
@@ -338,7 +338,7 @@ def _IsSensorNumber(value):
 
 
 def _SensorExpression(system, variables, sensorNumber):
-    """the output of a SensorMarker as an expression of the SystemVariables (#3520, D5)"""
+    """the output of a SensorMarker as an expression of the SystemVariables"""
     sensor = system.mbs.GetSensor(sensorNumber)
     kind = sensor['sensorType']
     outputType = sensor['outputVariableType']
@@ -364,7 +364,7 @@ def _OutputShape(expression):
 
 def _StepCode(name, functionName, results, withP, eulerParameterNodes):
     """the C++ of the explicit steps: the accelerations, the projection of the Euler parameters, a step of explicit
-    Euler and of RK4, and a simulation of steps (#3520, docs/dev/internals/symbolicSystem.md section 7)"""
+    Euler and of RK4, and a simulation of steps (docs/dev/internals/symbolicSystem.md section 7)"""
     ltgEP = [i for node in eulerParameterNodes for i in node['ltg']]
     resultArguments = 'f.data(), values.data()' if results[0] == 'ODE2RHS' else 'values.data(), f.data()'
     return '''
@@ -535,7 +535,7 @@ def _WithoutHelpers(code, written):
 
 
 def _ImplicitCode(name, functionName, jacobianFunctionName, results, withP, eulerParameterNodes):
-    """the C++ of the generalized-alpha method on the exported Jacobians (#3520), after the explicit steps"""
+    """the C++ of the generalized-alpha method on the exported Jacobians, after the explicit steps"""
     resultArguments = 'f.data(), values.data()' if results[0] == 'ODE2RHS' else 'values.data(), f.data()'
     ltgAEEP = [int(node['ltgAE'][0]) for node in eulerParameterNodes]
     return _implicitCode.format(name=name, functionName=functionName, jacobianFunctionName=jacobianFunctionName,
@@ -828,7 +828,7 @@ def _Files(files):
 
 
 class CompiledSystem(SymbolicSystemBase):
-    """an export of ExportSystem (SymbolicSystem.Export) as a SymbolicSystemBase (#3520): the C++ export by its compiled
+    """an export of ExportSystem (SymbolicSystem.Export) as a SymbolicSystemBase: the C++ export by its compiled
     library through ctypes, the numpy export by its Python file. The solvers of exudyn.symbolics.solvers and
     advancedSolvers run on it as on the SymbolicSystem it was exported from. The results are computed by one call for
     all of them and kept for the next call at the same state. Nodes with Euler parameters have their algebraic
@@ -941,7 +941,7 @@ class CompiledSystem(SymbolicSystemBase):
                 self._CallJacobians = CallJacobians
 
     def Simulate(self, simulationSettings=None, solverType=None):
-        """the time integration in the compiled code (#3520), with constant step size - one call for all steps, without
+        """the time integration in the compiled code, with constant step size - one call for all steps, without
         Python in the loop: the export's name_Simulate, the steps of explicit Euler or RK44, the Euler parameters as
         SolveExplicit treats them, for a C++ export with the explicit steps (see ExportSystem); or
         name_SimulateGeneralizedAlpha, the generalized-alpha method as SolveGeneralizedAlpha computes it on the
@@ -1099,7 +1099,7 @@ class CompiledSystem(SymbolicSystemBase):
         return matrix
 
     def Outputs(self, q=None, q_t=None, t=0.):
-        """the outputs of the export at a state (#3520): dict of their names and values - a float, a vector, or a matrix
+        """the outputs of the export at a state: dict of their names and values - a float, a vector, or a matrix
 
         Args:
             q: the ODE2 coordinates; None: zero
