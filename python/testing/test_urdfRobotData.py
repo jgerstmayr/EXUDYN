@@ -169,7 +169,8 @@ def _Equal(a, b):
 
 def testCollisionGeometriesOfTheURDF():
     #box, cylinder (on a fixed link, moved to the joint link above), sphere (on a link with a flipped joint) and a mesh on the base (#3382)
-    for package in ['roboticstoolbox', 'pymeshlab', 'scipy']:
+    pytest.importorskip('roboticstoolbox', minversion='1.5') #LoadURDFrobot needs the toolbox 1.5 (#4046)
+    for package in ['pymeshlab', 'scipy']:
         pytest.importorskip(package)
     from exudyn.robotics.urdfImport import LoadURDFrobot, RobotFromURDFdata
     from exudyn.cUtilities import ConvexShape
@@ -195,7 +196,8 @@ def testCollisionGeometriesOfTheURDF():
     assert abs(model.MinimumDistance([0, 0]) - (0.5 - 0.04 - 0.05)) < 1e-9
 
 def testTheStoredTestRobotIsTheImportOfItsURDF():
-    for package in ['roboticstoolbox', 'pymeshlab', 'h5py', 'scipy']:
+    pytest.importorskip('roboticstoolbox', minversion='1.5')
+    for package in ['pymeshlab', 'h5py', 'scipy']:
         pytest.importorskip(package)
     from exudyn.advancedUtilities import SaveDictToHDF5, LoadDictFromHDF5
     robotDict = TestRobotFromURDF().GetDictionary()
