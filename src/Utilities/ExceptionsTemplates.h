@@ -81,6 +81,12 @@ void UserFunctionExceptionHandling(Tfunction&& f, const char* functionName)
 	catch (const pybind11::error_already_set& ex)
 	{
 		if (ex.matches(PyExc_KeyboardInterrupt)) { throw; } //CTRL-C pressed twice (#3628): KeyboardInterrupt as it is
+		//up to Python 3.11 the fetched exception holds its traceback apart from the value (#4038)
+		py::object valueTraceback = py::reinterpret_steal<py::object>(PyException_GetTraceback(ex.value().ptr()));
+		if (ex.trace() && !valueTraceback)
+		{
+			PyException_SetTraceback(ex.value().ptr(), ex.trace().ptr());
+		}
 		//the user's own Python failed inside their own function. That is a MODEL error - a user
 		//function is part of the model - and naming it as one is what keeps the solver from
 		//reporting it a second time as an internal Exudyn error (#2524)

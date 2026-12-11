@@ -234,6 +234,13 @@ def RepresentativeModel():
     return SC
 
 
+def GetSetting(visualizationSettings, path):
+    structure = visualizationSettings
+    for part in path.split('.'):
+        structure = getattr(structure, part)
+    return structure
+
+
 def SetSettings(visualizationSettings, settings):
     for (path, value) in settings.items():
         parts = path.split('.')
@@ -249,7 +256,7 @@ def testTheMostUsedSettings():
     graphics data, and general.sphereTiling reaches no sphere of this model"""
     SC = RepresentativeModel()
     default = graphicsRegression.Fingerprint(SC.renderer.GetGraphicsData())
-    defaultSettings = {path: eval('SC.visualizationSettings.' + path)
+    defaultSettings = {path: GetSetting(SC.visualizationSettings, path)
                        for settings in settingVariants for path in settings}
     variants = {}
     for settings in settingVariants:
