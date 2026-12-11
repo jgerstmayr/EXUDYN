@@ -5034,6 +5034,14 @@ class ObjectFFRFreducedOrder:
 
         geometricStiffnessMatrices: the six reduced geometric stiffness matrices :math:`\bar \Km_{\mathrm{G},k}` of the load parameters :math:`p_k = \omega_1^2,\, \omega_2^2,\, \omega_3^2,\, \omega_1\omega_2,\, \omega_2\omega_3,\, \omega_1\omega_3`, with the angular velocity :math:`{}^{b}{\tomega}` of the frame in body coordinates, stacked in this order, as ``FEMmodel.ComputeGeometricStiffeningMatrices`` computes them; they add the stress stiffening of the centrifugal prestress, see the equations of motion; empty: no geometric stiffening; ignored with ``computeFFRFterms = False``; type: array_like
 
+        parametricStiffnessMatrices: the :math:`n` reduced stiffness matrices :math:`\bar \Km_1, \ldots, \bar \Km_n` of the powers :math:`p, \ldots, p^n` of the speed parameter :math:`p = (\omega_\mathrm{a}/\Omega_\mathrm{ref})^2`, with :math:`\omega_\mathrm{a} = {}^{b}{\av}\tp {}^{b}{\tomega}` the spin about the body axis ``parametricStiffnessAxis``, stacked in this order, as the matrices 1 to :math:`n` of ``FEMmodel.ComputeParametricStiffeningMatrices``, whose matrix 0 is ``stiffnessMatrixReduced``; they add the stiffness of a large centrifugal prestress fitted over the speed, see the equations of motion; empty: no parametric stiffening; ignored with ``computeFFRFterms = False``; type: array_like
+
+        parametricStiffnessOffsets: the static offsets :math:`\fv_1, \ldots, \fv_n` of the powers :math:`p, \ldots, p^n` as rows, as the offsets 1 to :math:`n` of ``FEMmodel.ComputeParametricStiffeningMatrices``, so that the reduced elastic force at the static centrifugal state is :math:`\bar \Km(p)\tzeta - \fv(p)`; empty: no offset; type: array_like
+
+        parametricStiffnessReferenceSpeed: the reference speed [SI:rad/s] of the speed parameter :math:`p` of ``parametricStiffnessMatrices``, the largest speed of the fit; must be positive if ``parametricStiffnessMatrices`` is given; type: float
+
+        parametricStiffnessAxis: the unit vector of the axis of rotation of the fit in body coordinates, about which the spin :math:`\omega_\mathrm{a}` of ``parametricStiffnessMatrices`` is measured; type: [float,float,float]
+
         forceUserFunction: A Python user function which computes the generalized user force vector for the ODE2 equations; see description below; type: ObjectFFRFreducedOrderForceUserFunction
 
         massMatrixUserFunction: A Python user function which computes the TOTAL mass matrix (including reference node) and adds the local constant mass matrix; see description below; type: ObjectFFRFreducedOrderMassMatrixUserFunction
@@ -5090,19 +5098,25 @@ class ObjectFFRFreducedOrder:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, nodeNumbers, massMatrixReduced, stiffnessMatrixReduced, dampingMatrixReduced,
-         geometricStiffnessMatrices, forceUserFunction, massMatrixUserFunction, computeFFRFterms,
-         numericalJacobian, precomputeMarkerModes, modeBasis, outputVariableModeBasis,
-         outputVariableTypeModeBasis, referencePositions, objectIsInitialized, mass, inertia, centerOfMass,
-         mPsiTildePsi, mPsiTildePsiTilde, mPhitTPsi, mPhitTPsiTilde, mXRefTildePsi, mXRefTildePsiTilde,
-         centerOfMassTilde, tempUserFunctionForce, Vshow, Vcolor, VtriangleMesh, VfaceColors, VshowNodes,) = range(31744, 31776)
+         geometricStiffnessMatrices, parametricStiffnessMatrices, parametricStiffnessOffsets,
+         parametricStiffnessReferenceSpeed, parametricStiffnessAxis, forceUserFunction,
+         massMatrixUserFunction, computeFFRFterms, numericalJacobian, precomputeMarkerModes, modeBasis,
+         outputVariableModeBasis, outputVariableTypeModeBasis, referencePositions, objectIsInitialized, mass,
+         inertia, centerOfMass, mPsiTildePsi, mPsiTildePsiTilde, mPhitTPsi, mPhitTPsiTilde, mXRefTildePsi,
+         mXRefTildePsiTilde, centerOfMassTilde, tempUserFunctionForce, Vshow, Vcolor, VtriangleMesh,
+         VfaceColors, VshowNodes,) = range(31744, 31780)
 
-    def __init__(self, name = '', nodeNumbers = [], massMatrixReduced = None, stiffnessMatrixReduced = None, dampingMatrixReduced = None, geometricStiffnessMatrices = [], forceUserFunction: Union[ObjectFFRFreducedOrderForceUserFunction, int] = 0, massMatrixUserFunction: Union[ObjectFFRFreducedOrderMassMatrixUserFunction, int] = 0, computeFFRFterms = True, numericalJacobian = False, precomputeMarkerModes = True, modeBasis = [], outputVariableModeBasis = [], outputVariableTypeModeBasis = 0, referencePositions = [], objectIsInitialized = False, mass = 0., inertia = IIDiagMatrix(rowsColumns=3,value=1), centerOfMass = [0.,0.,0.], mPsiTildePsi = [], mPsiTildePsiTilde = [], mPhitTPsi = [], mPhitTPsiTilde = [], mXRefTildePsi = [], mXRefTildePsiTilde = [], centerOfMassTilde = IIDiagMatrix(rowsColumns=3,value=0), physicsMass = None, physicsInertia = None, physicsCenterOfMass = None, physicsCenterOfMassTilde = None, visualization = None):
+    def __init__(self, name = '', nodeNumbers = [], massMatrixReduced = None, stiffnessMatrixReduced = None, dampingMatrixReduced = None, geometricStiffnessMatrices = [], parametricStiffnessMatrices = [], parametricStiffnessOffsets = [], parametricStiffnessReferenceSpeed = 0., parametricStiffnessAxis = [0,0,1], forceUserFunction: Union[ObjectFFRFreducedOrderForceUserFunction, int] = 0, massMatrixUserFunction: Union[ObjectFFRFreducedOrderMassMatrixUserFunction, int] = 0, computeFFRFterms = True, numericalJacobian = False, precomputeMarkerModes = True, modeBasis = [], outputVariableModeBasis = [], outputVariableTypeModeBasis = 0, referencePositions = [], objectIsInitialized = False, mass = 0., inertia = IIDiagMatrix(rowsColumns=3,value=1), centerOfMass = [0.,0.,0.], mPsiTildePsi = [], mPsiTildePsiTilde = [], mPhitTPsi = [], mPhitTPsiTilde = [], mXRefTildePsi = [], mXRefTildePsiTilde = [], centerOfMassTilde = IIDiagMatrix(rowsColumns=3,value=0), physicsMass = None, physicsInertia = None, physicsCenterOfMass = None, physicsCenterOfMassTilde = None, visualization = None):
         self.name = name
         self.nodeNumbers = copy.copy(nodeNumbers)
         self.massMatrixReduced = massMatrixReduced
         self.stiffnessMatrixReduced = stiffnessMatrixReduced
         self.dampingMatrixReduced = dampingMatrixReduced
         self.geometricStiffnessMatrices = CheckForValidNumpyArray(geometricStiffnessMatrices)
+        self.parametricStiffnessMatrices = CheckForValidNumpyArray(parametricStiffnessMatrices)
+        self.parametricStiffnessOffsets = CheckForValidNumpyArray(parametricStiffnessOffsets)
+        self.parametricStiffnessReferenceSpeed = parametricStiffnessReferenceSpeed
+        self.parametricStiffnessAxis = np.array(parametricStiffnessAxis)
         self.forceUserFunction = forceUserFunction
         self.massMatrixUserFunction = massMatrixUserFunction
         self.computeFFRFterms = computeFFRFterms
@@ -5137,6 +5151,10 @@ class ObjectFFRFreducedOrder:
         yield 'stiffnessMatrixReduced', self.stiffnessMatrixReduced
         yield 'dampingMatrixReduced', self.dampingMatrixReduced
         yield 'geometricStiffnessMatrices', self.geometricStiffnessMatrices
+        yield 'parametricStiffnessMatrices', self.parametricStiffnessMatrices
+        yield 'parametricStiffnessOffsets', self.parametricStiffnessOffsets
+        yield 'parametricStiffnessReferenceSpeed', self.parametricStiffnessReferenceSpeed
+        yield 'parametricStiffnessAxis', self.parametricStiffnessAxis
         yield 'forceUserFunction', self.forceUserFunction
         yield 'massMatrixUserFunction', self.massMatrixUserFunction
         yield 'computeFFRFterms', self.computeFFRFterms

@@ -469,6 +469,14 @@ The development versions after 1.14.6, which lead to 1.15.
   `basisFunction` the basis joins the modes of the tangents of all speeds, and one speed gives the secant of Holzinger
   et al.; `ComputeCampbellDiagram(reduced=True, parametricStiffening=True)` takes the fit
   ([femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py)).
+- **Parametric stiffening in `ObjectFFRFreducedOrder`** (#4054): the new parameters `parametricStiffnessMatrices`,
+  `parametricStiffnessOffsets`, `parametricStiffnessReferenceSpeed` and `parametricStiffnessAxis` give the reduced
+  body the fit of `ComputeParametricStiffeningMatrices`, the elastic force $\bar{\Km}(p)\,\qv - \fv(p)$ with $p$ of the
+  spin about the body axis, with its analytic Jacobian; `mbs.CreateFFRFReducedOrderObject` and
+  `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder` take the fit with `parametricStiffening=True`. Empty,
+  the default, leaves the body as before. The manual describes the effects of the geometric and the parametric
+  stiffening and when to use which, section {ref}`sec-theory-cms-stiffening`
+  ([ffrfParametricStiffeningRotorTest.py](../../python/TestModels/ffrf/ffrfParametricStiffeningRotorTest.py)).
 - **The tangents of a prestress by the MeshEvaluator** (#4055): `ComputeMassAndStiffnessMatrices(prestressState=...)`,
   `ComputeGeometricStiffeningMatrices` and `ComputeParametricStiffeningMatrices` take the tangent of the mesh, its
   derivative and the forces of the static states from `MeshEvaluator` instead of a system of `CreateSolidFEM`: the

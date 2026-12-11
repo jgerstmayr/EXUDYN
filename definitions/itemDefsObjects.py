@@ -4234,7 +4234,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     cParentClass=ParentClassCObjectSuperElement,
     overallDescription=r"""This object is used to represent modally reduced flexible bodies using the ABRV:FFRF and the ABRV:CMS. It can be used to model real-life mechanical systems imported from finite element codes or Python tools such as NETGEN/NGsolve, see the `FEMmodel` in [](#sec-fem-femmodel---init--). It contains a RigidBodyNode (always node 0) and a NodeGenericODE2 representing the modal coordinates. The object computes the mass matrix and the quadratic velocity vector of the ABRV:FFRF in C++ (`computeFFRFterms = True`); it is created with its nodes and markers by `mbs.CreateFFRFReducedOrderObject`, [](#sec-mainsystemextensions-createffrfreducedorderobject), or by `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorder). The user functions `UFmassFFRFreducedOrder` and `UFforceFFRFreducedOrder` of the FEM module compute the same terms in Python, about ten times slower, [](#sec-fem-objectffrfreducedorderinterface-addobjectffrfreducedorderwithuserfunctions).""",
     classType=ClassTypeObject,
-    examples=['Examples/NGsolveCMStutorial.py', 'Examples/CMStutorial.py', 'TestModels/ffrf/objectFFRFreducedOrderTest.py', 'Examples/NGsolvePistonEngine.py', 'Examples/objectFFRFreducedOrderNetgen.py', 'TestModels/ffrf/objectFFRFreducedOrderAccelerations.py', 'Examples/objectFFRFreducedOrderShowModes.py', 'TestModels/ffrf/objectFFRFreducedOrderStressModesTest.py', 'TestModels/ffrf/superElementRigidJointTest.py', 'TestModels/ffrf/ffrfGeometricStiffeningTest.py'],
+    examples=['Examples/NGsolveCMStutorial.py', 'Examples/CMStutorial.py', 'TestModels/ffrf/objectFFRFreducedOrderTest.py', 'Examples/NGsolvePistonEngine.py', 'Examples/objectFFRFreducedOrderNetgen.py', 'TestModels/ffrf/objectFFRFreducedOrderAccelerations.py', 'Examples/objectFFRFreducedOrderShowModes.py', 'TestModels/ffrf/objectFFRFreducedOrderStressModesTest.py', 'TestModels/ffrf/superElementRigidJointTest.py', 'TestModels/ffrf/ffrfGeometricStiffeningTest.py', 'TestModels/ffrf/ffrfParametricStiffeningRotorTest.py'],
     detailedDescription=r"""    <!--+++++++++++++++++++++++++++++++++++++ -->
 
     (sec-objectffrfreducedorder-superelementoutput)=
@@ -4409,6 +4409,31 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     `FEMmodel.ComputeGeometricStiffeningMatrices` computes the matrices, after the static shapes of the centrifugal loads
     have been added to the mode basis, and `mbs.CreateFFRFReducedOrderObject(..., geometricStiffening=True)` passes them
     to the object, see [](#sec-theory-cms-modaltools). The potential energy does not contain the stiffening.
+
+    (sec-objectffrfreducedorder-parametricstiffening)=
+    #### Parametric stiffening
+
+    A large centrifugal prestress (a soft or thin blade, strains of percents) changes the stiffness nonlinearly with the
+    speed and displaces the static state beyond the linear stretch. With `parametricStiffnessMatrices` the elastic force
+    of the modal coordinates becomes
+
+    $$
+                        \Km\indff \tzeta + \sum_{k=1}^{n} p^k \left(\bar \Km_k \tzeta - \fv_k\right) \, , \qquad
+                        p = \left(\frac{\omega_\mathrm{a}}{\Omega_\mathrm{ref}}\right)^2 \, , \qquad
+                        \omega_\mathrm{a} = \LU{b}{\av}\tp \LU{b}{\tomega} \, ,
+                        $$
+
+    with the matrices $\bar \Km_k$ stacked in `parametricStiffnessMatrices` (rows $(k-1)\,n_m$ to $k\,n_m-1$), the offsets
+    $\fv_k$ the rows of `parametricStiffnessOffsets`, the reference speed $\Omega_\mathrm{ref}$
+    `parametricStiffnessReferenceSpeed` and the unit axis $\LU{b}{\av}$ `parametricStiffnessAxis`. The speed is the spin
+    $\omega_\mathrm{a}$ about the body axis: the stiffness follows the spin of a rotor, whatever the orientation of its
+    axis, and the angular velocity across the axis (a tilting or whirling rotor) does not change it.
+    `FEMmodel.ComputeParametricStiffeningMatrices` fits $\Km\indff + \sum_k p^k \bar \Km_k$ to the reduced tangent
+    stiffness of the mesh at its nonlinear static centrifugal states, and the offsets so that the reduced elastic force is
+    that of the mesh at these states; `mbs.CreateFFRFReducedOrderObject(..., parametricStiffening=True)` passes the
+    matrices, the offsets, the reference speed and the axis of the fit to the object, see
+    [](#sec-theory-cms-stiffening). The parametric stiffening contains the stiffening of the spin; it replaces the
+    geometric stiffening and is not used together with it. The potential energy does not contain it.
     <!-- -->
     Note that in case of Euler parameters for the parameterization of rotations for the reference frame, the Euler parameter constraint equation is added automatically by this object.
     <!-- -->
@@ -4546,7 +4571,8 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     quadratic velocity vector, analytic by the modal coordinates and their velocities and by differences of the vector
     by the rotation parameters and their velocities, which includes the direction along the Euler parameters; the
     geometric stiffening adds $\sum_k p_k \bar \Km_{\mathrm{G},k}$ and its analytic derivatives by the rotation
-    parameters and their velocities through $\LU{b}{\tomega} = \LU{b}{\Gm}\dot \ttheta$. The derivative of the mass matrix is not part of the Jacobian, as for the other bodies. With
+    parameters and their velocities through $\LU{b}{\tomega} = \LU{b}{\Gm}\dot \ttheta$, and so does the parametric
+    stiffening with $\sum_k p^k \bar \Km_k$ and the derivative of $p$ by $\LU{b}{\tomega}$. The derivative of the mass matrix is not part of the Jacobian, as for the other bodies. With
     `numericalJacobian = True`, as on other nodes and with a forceUserFunction, the system differentiates the object
     numerically, serially (#3212).
 
@@ -4608,6 +4634,22 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
             pythonName='geometricStiffnessMatrices',
             defaultValue='Matrix()',
             description=r"""$\Km_\mathrm{G} \in \Rcal^{6 n_m \times n_m}$the six reduced geometric stiffness matrices $\bar \Km_{\mathrm{G},k}$ of the load parameters $p_k = \omega_1^2,\, \omega_2^2,\, \omega_3^2,\, \omega_1\omega_2,\, \omega_2\omega_3,\, \omega_1\omega_3$, with the angular velocity $\LU{b}{\tomega}$ of the frame in body coordinates, stacked in this order, as `FEMmodel.ComputeGeometricStiffeningMatrices` computes them; they add the stress stiffening of the centrifugal prestress, see the equations of motion; empty: no geometric stiffening; ignored with `computeFFRFterms = False`"""),
+        ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
+            pythonName='parametricStiffnessMatrices',
+            defaultValue='Matrix()',
+            description=r"""$\Km_\mathrm{P} \in \Rcal^{n n_m \times n_m}$the $n$ reduced stiffness matrices $\bar \Km_1, \ldots, \bar \Km_n$ of the powers $p, \ldots, p^n$ of the speed parameter $p = (\omega_\mathrm{a}/\Omega_\mathrm{ref})^2$, with $\omega_\mathrm{a} = \LU{b}{\av}\tp \LU{b}{\tomega}$ the spin about the body axis `parametricStiffnessAxis`, stacked in this order, as the matrices 1 to $n$ of `FEMmodel.ComputeParametricStiffeningMatrices`, whose matrix 0 is `stiffnessMatrixReduced`; they add the stiffness of a large centrifugal prestress fitted over the speed, see the equations of motion; empty: no parametric stiffening; ignored with `computeFFRFterms = False`"""),
+        ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
+            pythonName='parametricStiffnessOffsets',
+            defaultValue='Matrix()',
+            description=r"""$\Fm_\mathrm{P} \in \Rcal^{n \times n_m}$the static offsets $\fv_1, \ldots, \fv_n$ of the powers $p, \ldots, p^n$ as rows, as the offsets 1 to $n$ of `FEMmodel.ComputeParametricStiffeningMatrices`, so that the reduced elastic force at the static centrifugal state is $\bar \Km(p)\tzeta - \fv(p)$; empty: no offset"""),
+        ItemParameter(type=TReal(minimum=0), destination=DestComp+DestParam,
+            pythonName='parametricStiffnessReferenceSpeed',
+            defaultValue=0.,
+            description=r"""$\Omega_\mathrm{ref}$the reference speed [SI:rad/s] of the speed parameter $p$ of `parametricStiffnessMatrices`, the largest speed of the fit; must be positive if `parametricStiffnessMatrices` is given"""),
+        ItemParameter(type=TVectorND(3), destination=DestComp+DestParam,
+            pythonName='parametricStiffnessAxis',
+            defaultValue='Vector3D({0,0,1})',
+            description=r"""$\LU{b}{\av}$the unit vector of the axis of rotation of the fit in body coordinates, about which the spin $\omega_\mathrm{a}$ of `parametricStiffnessMatrices` is measured"""),
         ItemParameter(destination=DestComp+DestParam,
             pythonName='forceUserFunction',
             defaultValue=0,
