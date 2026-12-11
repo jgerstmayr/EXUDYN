@@ -120,7 +120,7 @@ Additionally, the contour drawing of the object can make use the `OutputVariable
 | intermediate variables | symbol | description |
 |---|---|---|
 | reference frame | $b$ | the body-fixed / local frame is always denoted by $b$ |
-| number of rigid body coordinates | $n\indrigid$ | number of rigid body node coordinates: 6 in case of Euler angles (not fully available for ObjectFFRFreducedOrder) and 7 in case of Euler parameters |
+| number of rigid body coordinates | $n\indrigid$ | number of rigid body node coordinates: 6 in case of Tait-Bryan angles and 7 in case of Euler parameters |
 | number of flexible / mesh coordinates | $n\indf = 3 \cdot n_n$ | with number of nodes $n_n$; relevant for visualization |
 | number of modal coordinates | $n_m \ll n\indf$ | the number of reduced or modal coordinates, computed from number of columns given in `modeBasis` |
 | total number object coordinates | $n_{ODE2} = n_m + n_{rigid}$ |  |

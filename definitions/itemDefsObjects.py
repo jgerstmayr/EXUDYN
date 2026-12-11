@@ -4272,7 +4272,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     | intermediate variables | symbol | description |
     |---|---|---|
     | reference frame | $b$ | the body-fixed / local frame is always denoted by $b$ |
-    | number of rigid body coordinates | $n\indrigid$ | number of rigid body node coordinates: 6 in case of Euler angles (not fully available for ObjectFFRFreducedOrder) and 7 in case of Euler parameters |
+    | number of rigid body coordinates | $n\indrigid$ | number of rigid body node coordinates: 6 in case of Tait-Bryan angles and 7 in case of Euler parameters |
     | number of flexible / mesh coordinates | $n\indf = 3 \cdot n_n$ | with number of nodes $n_n$; relevant for visualization |
     | number of modal coordinates | $n_m \ll n\indf$ | the number of reduced or modal coordinates, computed from number of columns given in `modeBasis` |
     | total number object coordinates | $n_{ODE2} = n_m + n_{rigid}$ |  |
@@ -4771,8 +4771,8 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
         ItemFunctionDef('ComputeJacobianODE2_ODE2'),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeQuadraticVelocityVector',
-            args='const Matrix3D& A, const ConstSizeMatrix<12>& Glocal, const Vector3D& omega3D, const LinkedDataVector& coordinatesFF, const LinkedDataVector& coordinatesFF_t, Vector& ode2Lhs',
-            description=r'the quadratic velocity vector of the FFRF terms at a given rotation and angular velocity of the reference frame, added to the left-hand side, for the left-hand side and its Jacobian (#3212)'),
+            args='const Matrix3D& A, const ConstSizeMatrix<12>& Glocal, const Vector3D& omega3D, const Vector3D& Glocal_tTheta_t, const LinkedDataVector& coordinatesFF, const LinkedDataVector& coordinatesFF_t, Vector& ode2Lhs',
+            description=r'the quadratic velocity vector of the FFRF terms at a given rotation, local angular velocity and Glocal_t theta_t (zero but for Tait-Bryan angles) of the reference frame, added to the left-hand side, for the left-hand side and its Jacobian (#3212)'),
         ItemAccessFunctionTypes(ownMarkers='SuperElement', ownMarkerTypes=['TranslationalVelocity_qt', 'AngularVelocity_qt', 'DisplacementMassIntegral_q']),
         ItemFunctionDef('GetPositionJacobian'),
         ItemFunctionDef('GetRotationJacobian'),

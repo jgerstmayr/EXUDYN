@@ -220,6 +220,11 @@ The development versions after 1.14.6, which lead to 1.15.
   `KirchhoffMaterial(materials=..., fes=fes)` of the regions of an NGsolve mesh is `{name: material}` or no material,
   the materials that `ImportMeshFromNGsolve` stores per region. It warns, and each `KirchhoffMaterial()` is counted in
   `exudyn.diagnostics.deprecation`.
+- **`ObjectFFRFreducedOrder` on Tait-Bryan angles moves correctly when its frame turns about more than one axis**
+  (#4039): the quadratic velocity vector and its Jacobian contain the terms of $\dot{\mathbf{G}}\dot{\boldsymbol{\theta}}$ of the rotation parameters, which
+  the description lists and the user functions `UFforceFFRFreducedOrder` have; a free rotor tilting while it spins
+  was 0.25 m off the rigid body after 0.02 s. Results with Euler parameters, with the rotation vector of the Lie group
+  nodes and with Tait-Bryan angles turning about $z$ only are unchanged.
 
 ### What is new to use
 
