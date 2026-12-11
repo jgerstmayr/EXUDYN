@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.282.dev1
+- Exudyn version = 1.14.284.dev1
 - last change = 2026-12-11
 - Number of issues = 4064
-- Number of resolved issues = 4035 (282 in current version)
+- Number of resolved issues = 4037 (284 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12618,12 +12618,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-11
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` The solid mesh functions of exudyn.cUtilities in a module exudyn.cFEM of their own (#4060)
   - description: SolidMeshNodalOutputs, SolidMeshJacobians, SolidMeshEvaluator, SolidShapeFunctions, SolidFaceShapeFunctions, SolidLocalPosition and SolidFaceClosestPoint are FEM functions and do not belong into the general cUtilities (decision of the maintainer 2026-12-11); all are new in 1.15, so they move without deprecation, the callers and the reference updated.
-  - date raised: 2026-12-11
-- `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` \_TemporarySolidSystem without meanDilatation; an element in several element sets counted once per set (#4056)
-  - description: Found in RG16.15.3: the temporary system of ComputeMassAndStiffnessMatrices has no meanDilatation option, which MeshEvaluator has; an element in several element sets gets one material in MeshEvaluator (the last set) but is added once per set in the temporary system.
-  - date raised: 2026-12-11
-- `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` The tangent and the geometric stiffness of tier 3 by the MeshEvaluator (#4055)
-  - description: Found in RG16.15.3: \_TangentStiffness, \_GeometricStiffness and ComputeMassAndStiffnessMatrices(prestressState=...) could take the tangent of exudyn.FEM.nonlinear.MeshEvaluator, equal to round-off and about 15 times faster than the temporary system; the mass matrix stays there. The geometric stiffness of an external stress repeats three lines of ElementForces in SolidKernel.h; a helper there would serve both.
   - date raised: 2026-12-11
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectFFRFreducedOrder with the speed polynomial of ComputeParametricStiffeningMatrices (#4054)
   - description: Found in RG16.16.10: the fit K0 + Omega^2 K1 + Omega^4 K2 is used by ComputeCampbellDiagram and, in femParametricStiffeningTest.py, by a forceUserFunction of the object only. Open: the storage (a new parameter of K1 and K2 with the body axis, or more rows of geometricStiffnessMatrices, or a user function), the speed of a general angular velocity (omega\_axis^2 consistent with the R3 block, or the six R3 blocks for the tilt rates plus the axis part), and the static offset: K(Omega) q gives the steady stretch 4.4 percent low at 8.84 rad/s (0.02437 against 0.02548 m); an affine force f0(Omega) + K(Omega)(q - q0(Omega)) would reproduce it.

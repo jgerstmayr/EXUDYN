@@ -2,11 +2,15 @@
   "number": 4055,
   "title": "The tangent and the geometric stiffness of tier 3 by the MeshEvaluator",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "Found in RG16.15.3: _TangentStiffness, _GeometricStiffness and ComputeMassAndStiffnessMatrices(prestressState=...) could take the tangent of exudyn.FEM.nonlinear.MeshEvaluator, equal to round-off and about 15 times faster than the temporary system; the mass matrix stays there. The geometric stiffness of an external stress repeats three lines of ElementForces in SolidKernel.h; a helper there would serve both.",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "dateResolved": "2026-12-11 16:06",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The tangents of a prestress in ComputeMassAndStiffnessMatrices(prestressState), ComputeGeometricStiffeningMatrices and ComputeParametricStiffeningMatrices come from MeshEvaluator instead of a temporary system: the same results to round-off, the geometric stiffening matrices 6 to 10 times faster.",
+  "resolvedInVersion": "1.14.283"
 }

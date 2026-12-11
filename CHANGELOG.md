@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 279 | 1.14.282 |
+| 1.14 | Parker | 281 | 1.14.284 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.284** `CHANGE` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` \_TemporarySolidSystem without meanDilatation; an element in several element sets counted once per set (#4056)
+  - description: Found in RG16.15.3: the temporary system of ComputeMassAndStiffnessMatrices has no meanDilatation option, which MeshEvaluator has; an element in several element sets gets one material in MeshEvaluator (the last set) but is added once per set in the temporary system.
+  - **notes:** ComputeMassAndStiffnessMatrices gives an element in several element sets the material of the last set and counts it once, as CreateSolidFEM and MeshEvaluator, and takes meanDilatation for the tangent of prestressState.
+  - date resolved: **2026-12-11 16:06**, date raised: 2026-12-11
+- **1.14.283** `IMPROVEMENT` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The tangent and the geometric stiffness of tier 3 by the MeshEvaluator (#4055)
+  - description: Found in RG16.15.3: \_TangentStiffness, \_GeometricStiffness and ComputeMassAndStiffnessMatrices(prestressState=...) could take the tangent of exudyn.FEM.nonlinear.MeshEvaluator, equal to round-off and about 15 times faster than the temporary system; the mass matrix stays there. The geometric stiffness of an external stress repeats three lines of ElementForces in SolidKernel.h; a helper there would serve both.
+  - **notes:** The tangents of a prestress in ComputeMassAndStiffnessMatrices(prestressState), ComputeGeometricStiffeningMatrices and ComputeParametricStiffeningMatrices come from MeshEvaluator instead of a temporary system: the same results to round-off, the geometric stiffening matrices 6 to 10 times faster.
+  - date resolved: **2026-12-11 16:06**, date raised: 2026-12-11
 - **1.14.282** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeHurtyCraigBamptonModes: computationMode None by default, computing RBE2 with a warning that explains the choice (#4059)
   - description: The default RBE2 makes the interfaces rigid, which is stiff for free bodies (found in RG16.16.15 and RG16.16.8). Decision of the maintainer 2026-12-11: computationMode=None is the default; None computes as RBE2 does and warns with the explanation of RBE2, RBE3 and the flexible interfaces and how to pass the mode explicitly; the models that rely on the default pass the mode, so that they do not warn.
   - **notes:** FEMmodel.ComputeHurtyCraigBamptonModes without computationMode computes RBE2 interfaces as before and warns, explaining RBE2, RBE3 and the flexible interface types; pass computationMode=HCBstaticModeSelection.RBE2 to keep the results without the warning.

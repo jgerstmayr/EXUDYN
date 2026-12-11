@@ -6245,6 +6245,103 @@ Done by a sub-agent in a worktree: the experiment of degree 3 against degree 2 a
   mixed mesh: the node numbers of the tetrahedral object differ from the FEMmodel). Also seen: the factorization
   timer up to 1.5x higher for the same matrix from 15000 single objects (one run each, not looked into).
 
+<a id="rg16-15-4"></a>
+### RG16.15.4 — The tangent and the geometric stiffness of tier 3 by the MeshEvaluator (2026-12-11, #4055)
+
+Done by a sub-agent in a worktree (wt_RG16.15.4, branch rg16154, venvP311).
+
+- **Callers found**: `_TangentStiffness` and `_GeometricStiffness` of stiffening.py (on a temporary system of
+  `CreateSolidFEM` with nonlinear kinematics) served `ComputeGeometricStiffeningMatrices` (dK_T/du . u_k),
+  `ComputeParametricStiffeningMatrices` (the tangents K_T(u0), K_T(0) and the Newton tangent of
+  `_CentrifugalStaticStates`, whose residual came from a `MainSolverStatic` on the same system) and
+  `ComputeMassAndStiffnessMatrices(prestressState=...)` (the system at q0 + u0); `femMeshEvaluatorTest.py` and
+  `test_femTangentStiffness.py` called them directly. Nothing else (exudyn, Examples, TestModels, docs).
+- **Done**: all of them on `exudyn.FEM.nonlinear.MeshEvaluator`: the tangents by `TangentStiffness`, the residual of the
+  centrifugal Newton by `InternalForces` (no MainSolverStatic, no system), the prestress tangent of
+  `ComputeMassAndStiffnessMatrices` by the evaluator of the same regions; `_TangentStiffness`, `_GeometricStiffness`
+  removed; `_MeshEvaluator` (stiffening.py) creates the evaluator and keeps the Hex20 warning of `CreateSolidFEM` that
+  the stiffening functions had through the system; `_TangentDerivative(evaluator, u, size)` is the former central
+  difference with the step 1e-3 of the mesh size on two evaluator tangents.
+- **Found**: `TangentDirectionalDerivative` (step 1e-4 of the mesh size) has ten times the round-off of the step
+  1e-3 in the reduced matrices: on a Hex20 blade (15639 coordinates, HCB basis) against the step 1e-1 (exact for SVK,
+  smallest round-off) 7.7e-11 with 1e-3, 3.1e-9 with 1e-4 and 2.1e-9 with `TangentDirectionalDerivative`, and it
+  is not faster (0.21 s against 0.16 s for two tangents). So the geometric stiffening keeps the old step; for the modal
+  derivatives of RG16.17 the step of the C++ derivative may deserve a look (finding, not changed).
+- **Kept the temporary system** only in `ComputeMassAndStiffnessMatrices`: the mass matrix (the evaluator has none),
+  and the linear stiffness with it from one `ComputeLinearizedSystem` (unchanged results of every model that uses it).
+- **C++**: `Solids::AddGeometricStiffness(nNodes, grad, S, w, K)` in SolidKernel.h, the term w (g_i . S g_j) I_3,
+  used by `ElementForces` (the geometric part of the tangent) and `SolidMeshEvaluator::GeometricStiffness`, the same
+  loop as before (no result changed).
+- **Same results** (blade meshes, steel, HCB 8 + 1 static mode, two speeds; old against new): the mass matrix
+  bit-identical, the prestress tangent 2.3e-15, the static states 6.8e-16, the parametric matrices 4.2e-11 (Hex20) and
+  5.3e-15 (Tet10), the geometric stiffening matrices 1.9e-10 (Hex20) and 6.6e-10 (Tet10) relative to their largest
+  entry: the round-off of the central difference, (2e-15 in the tangents)/(1e-3 strain), the same size as the
+  difference of the old values to the step 1e-1.
+- **Timing** (Ryzen, 32 threads, venvP311; old/new): Hex20 40 x 6 x 4 (15639 coordinates, full rule) geometric
+  stiffening 16.7/1.74 s, parametric of two speeds 28.5/6.2 s, prestressState 2.20/0.98 s; Tet10 30 x 4 x 3 (11529
+  coordinates) 3.9/0.66 s, 17.1/12.5 s, 0.25/0.27 s. The rest of the parametric time is the SuperLU factorization of
+  the Newton steps (11.2 of 12.1 s for the Tet10 mesh, 11 factorizations) - a finding; prestressState of Tet10 is not
+  faster, as the linear system of the mass matrix is still built and the evaluator setup is added.
+- **Reference values**: none updated; the old code run in the same environment (venvP311, numpy 2.4.6) against
+  the new: femGeometricStiffeningTest 3.1e-12 relative (tol 1e-9), ffrfSpinUpSolidTest 1.5e-9 relative, 5.8e-11
+  absolute (tol 1e-8: the spin-up integrates the geometric stiffening matrices, whose round-off of the central
+  difference moved at 1e-10), femParametricStiffeningTest 5e-13, femPrestressedStiffnessTest 5.7e-13 (the sparse
+  eigensolver on the tangent, which moved by 2e-15), ffrfGeometricStiffeningTest 5e-14, femReducedCampbellTest 2.4e-14,
+  femMeshEvaluatorTest unchanged.
+- **Gates** (venvP311): build ok; regeneration clean after the commit; runTestSuite.py --parallel: 577 of 580 test
+  models and all 133 mini examples successful, the three failing - solidElementHex20Test 4.2e-11,
+  solidElementWedgeTest 1.1e-11, solidElementReducedIntegrationTest 2.2e-12 relative - are the dense eigenfrequencies
+  "through the linear algebra of numpy" (their SerialTests entries) with linear kinematics, where the changed C++ is
+  not reached: venvP311 has numpy 2.4.6, the references numpy 2.5.5; pytest the same three and nothing else;
+  checkAll only the known solver.py `__all__` order. Commit 5dfc3282a on rg16154.
+- **Tests**: femMeshEvaluatorTest.py compares the evaluator tangent against the Jacobian of a system of
+  `CreateSolidFEM` built in the test (`SystemTangent`), the check of dK_T/du . u against the system dropped (the
+  directional derivative is checked against the tangent differences there); test_femTangentStiffness.py now checks the
+  evaluator tangent against the residual differences and the numerical Jacobian of a `CreateSolidFEM` system and
+  `_TangentDerivative` against the closed form of linear fields.
+- **Docs**: FEM.md, FEMmodes.md, the internals pages femPackage.md and solidTetrahedra.md, revisions.md.
+- Refused now (as the evaluator): materials with a history and MaterialSolidUser in the three functions, which the
+  system took (elastic at zero history).
+
+<a id="rg16-15-5"></a>
+### RG16.15.5 — The matrices of ComputeMassAndStiffnessMatrices as CreateSolidFEM: meanDilatation, an element in several element sets (2026-12-11, #4056)
+
+Done by a sub-agent in a worktree (wt_RG16.15.4, branch rg16154, venvP311), after RG16.15.4.
+
+- **What was left after RG16.15.4**: the temporary system serves only `ComputeMassAndStiffnessMatrices`, for the mass
+  matrix and the linear stiffness; the tangents of a prestress come from `MeshEvaluator`.
+- **meanDilatation**: has no effect with linear kinematics (`SolidKernel.h`: `dilatation = meanDilatation && !linear`),
+  so the system of the linear matrices needs none; the gap was the tangent of `prestressState`, now
+  `ComputeMassAndStiffnessMatrices(..., meanDilatation=False)` (new parameter, last, the name of the elements and of
+  `MeshEvaluator`), passed to the evaluator. Not added to `ComputeGeometricStiffeningMatrices` and
+  `ComputeParametricStiffeningMatrices` (another agent works on the latter; a question for the maintainer whether the
+  stiffening of a Mooney-Rivlin rotor needs it).
+- **Several element sets, found**: the temporary system added `CreateSolidFEM` once per region (`elementSet`,
+  material), so an element in two sets was counted twice (the mixed Abaqus mesh with 6 Hex8 elements in a second set:
+  the mass 15 percent high); `MeshEvaluator`, `CreateSolidFEM(mbs, fem)` with stored materials and `_ElementMaterials`
+  give it the material of the last set. Moreover `SetMaterial` of the whole mesh clears the sets, so
+  `{'set': A, None: B}` stored B alone while the system took A on the set plus B everywhere.
+- **Done**: `ComputeMassAndStiffnessMatrices` stores the materials (as before) and builds one `CreateSolidFEM(mbs,
+  self)` of the stored materials, the matrices are exactly those of the full model of `CreateSolidFEM` without a
+  material; the prestress tangent by `MeshEvaluator(self)` of the same stored materials. `_TemporarySolidSystem`
+  removed (its last caller). An element of no set is now refused (`_ElementMaterials`), as in `CreateSolidFEM`; before,
+  it was left out of the matrices (zero rows of its own nodes).
+- **Test** (femMeshEvaluatorTest.py, section 2): the mixed mesh with 6 Hex8 elements also in a set of a softer
+  material: K against `MeshEvaluator(fem, same dict).TangentStiffness(0)` 2.0e-16 and 1e-2 away from the matrices
+  without the set, the mass equal to that without the set (0); a Hex8 block of `MaterialSolidMooneyRivlin`, the tangent
+  of `prestressState` with and without `meanDilatation` against the Jacobian of a `CreateSolidFEM` system with the same
+  option 0 (bit-identical), and the two differing. Result unchanged.
+- **Reference values**: femModelSetsTest.py 3.461471624709381 -> 3.461471624709876 (1.4e-13; the two materials now in
+  one ObjectSolidFEM with elementMaterials instead of two objects, the sums in another order; the old code gives the old
+  value in the same environment).
+- **Gates** (venvP311): build ok; regeneration clean after the commit; runTestSuite.py --parallel as in RG16.15.4
+  (577 of 580, the three numpy-dependent solidElement models; 133 mini examples ok); pytest of the FEM and solid tests
+  the same three; checkAll the known solver.py order. Commit 7380dada0 on rg16154.
+- **Docs**: the docstring of `ComputeMassAndStiffnessMatrices` (material, meanDilatation), FEM.md, femPackage.md,
+  revisions.md.
+- Merged with the first part of RG16.16.19, which fitted the static offset from the internal forces of the
+  temporary system: these come from MeshEvaluator.InternalForces now.
+
 <a id="rg1-9-12"></a>
 ### RG1.9.12 — The reference of exudyn.cUtilities: a heading for the functions after the classes (2026-12-11, #4057)
 
