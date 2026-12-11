@@ -6212,6 +6212,39 @@ Done by a sub-agent in a worktree: the experiment of degree 3 against degree 2 a
   dots to 100 percent, exit 0; checkAll only the known solver.py `__all__` order. Not raytraced: no geometry changed
   (the blade of RG16.16.10). Commit ef534df6b on rg161619a.
 
+<a id="rg15-11"></a>
+### RG15.11 — ObjectSolidFEM of several element types: the evaluation of FEMredesign.md S7 (2026-12-11, #4061, open)
+
+- Evaluation by a sub-agent, no code changed (report kept in C:/DATA/cpp/ClaudeTemp_nosync/RG15.11_evaluation.md).
+  S7 (one object, option (b)) is still the right design and smaller than it looks: SolidKernel.h is generic in the
+  node count of the element at run time, the element arrays sized for Hex20 (maxNodes 20, maxPoints 27); only
+  CObjectSolidFEM is tied to one type (the node count from the columns of elementNodes, fixed strides in about 25
+  places, the check of 4 or 10 columns). The Python side (element sets by type, faces, matrices, postprocessing,
+  MeshEvaluator, face rows padded with -1 in the visualization) is mostly done since RG15.8.8.
+- Measured (venvP314, 1.14.267, a cantilever block, 10 implicit steps): the factorization 85-90 percent of a solve; per
+  element and Jacobian Tet4 1.8, Tet10 20, Hex8 22, Hex20 114 microseconds; one object per element adds about 1.3
+  microseconds per Jacobian (Tet4 15360 elements one thread: 0.84 s as ObjectSolidFEM, 1.43 s as single elements; Tet10
+  or 8 threads about equal); a per-element type dispatch estimated below 0.1 percent of a solve. Single elements draw
+  their inner faces (Hex8 block 20x4x4: 3840 triangles against 704). The reason for S7 is one body - markers,
+  gravity, nodal outputs, drawing, heat equation, explicit lumped mass across types -, not speed. One ObjectSolidFEM
+  per type sharing nodes not recommended: gravity per object, the lumped-mass inverse per body wrong with shared
+  nodes, no heat conduction across types, outputs per type.
+- Decisions proposed (recommendation): 1 one object, in stages; 2 no elementTypes parameter - the type from the
+  number of entries before the -1 padding; 3 the element order as given; 4 parallel tasks by cost (points x nodes^2),
+  a single-type mesh keeps its tasks; 5 per-element offsets always, the tetrahedral meshes bit-identical, gate 1
+  percent slower at most for Tet4/Tet10; 6 enforceFullIntegration for ObjectSolidFEM, a nonzero
+  numberOfIntegrationPoints valid for every type of the mesh or an error; 7 history materials (J2, Maxwell, user law)
+  restricted to the tetrahedra for now; 8 the heat equation for all types; 9 CreateSolidFEM no longer adds
+  ObjectSolidElement, CreateSolidTetrahedraFromFEM renamed CreateSolidElementsFromFEM (unreleased, no alias).
+- Sub-steps proposed: .1 ObjectSolidFEM of any one type, enforceFullIntegration, checks per type, CreateSolidFEM one
+  object for a single-type mesh (S); .2 per-element node counts and offsets, tasks by cost, the timing gate (M); .3
+  initial stress and point outputs by offsets, data nodes, convection faces per type, heat for all types (S); .4
+  CreateSolidFEM one object for the whole mesh, GetSolidElements(padded=True), CreateSolidElementsFromFEM (M); .5 tests
+  and documentation of mixed meshes (M); .6 optional, history for the other types (S-M).
+- Raised: #4062 (explicit solvers, the lumped-mass inverse per body with shared nodes), #4063 (CreateSolidFEM of a
+  mixed mesh: the node numbers of the tetrahedral object differ from the FEMmodel). Also seen: the factorization
+  timer up to 1.5x higher for the same matrix from 15000 single objects (one run each, not looked into).
+
 <a id="rg1-9-12"></a>
 ### RG1.9.12 — The reference of exudyn.cUtilities: a heading for the functions after the classes (2026-12-11, #4057)
 

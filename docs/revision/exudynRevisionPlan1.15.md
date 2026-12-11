@@ -1906,7 +1906,7 @@ S-M.
 
 ### **OPEN_RG15.11** ObjectSolidFEM of several element types (FEMredesign.md S7)
 
-#4061. Approved by the maintainer 2026-12-11: an evaluation first - the design S7 against the code of today (C++ data, FEMmodel functions, markers, loads, outputs, cost) - then the sub-steps. M-L.
+#4061. Approved by the maintainer 2026-12-11: an evaluation first - the design S7 against the code of today (C++ data, FEMmodel functions, markers, loads, outputs, cost) - then the sub-steps. M-L. Evaluation done 2026-12-11: S7 as one object stays; nine decisions and six sub-steps proposed, waiting for the maintainer; #4062 and #4063 found. [log](exudynRevisionLog1.15.md#rg15-11)
 
 #3985. Done 2026-12-09: LoadSurfacePressure on the quadrilaterals of 4 and 8 nodes through MarkerNodesSurface and MarkerSuperElementSurface (2x2 and 3x3 Gauss points, the analytic follower stiffness), one face size per marker; FEMmodel.GetSolidElementFaceNodes for every type with nodesPerFace; the quads of MarkerSuperElementSurface are refused for the contacts. [log](exudynRevisionLog1.15.md#rg15-10-5)
 

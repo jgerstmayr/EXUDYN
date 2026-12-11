@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.282.dev1
 - last change = 2026-12-11
-- Number of issues = 4062
+- Number of issues = 4064
 - Number of resolved issues = 4035 (282 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `CHECK` `LOW EFF` `raised by: Claude-JG` Explicit solvers with computeMassMatrixInversePerBody on bodies that share nodes, e.g. solid elements of a mixed mesh (#4062)
+  - description: Found in the evaluation of RG15.11: single ObjectSolidElement of a mixed mesh share nodes across bodies; the lumped-mass inverse per body is then wrong. To check whether it is refused with a message, and refuse it if not.
+  - date raised: 2026-12-11
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.
   - date raised: 2026-12-11
@@ -12701,6 +12704,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` CreateSolidFEM of a mixed mesh: the tetrahedral object numbers only the nodes its elements use, so rows of the FEMmodel do not fit it (#4063)
+  - description: Found in the evaluation of RG15.11: in a mixed mesh the node numbers of the ObjectSolidFEM differ from those of the FEMmodel, so rows of GetSolidElementFaceNodes used on it are wrong unless mapped; to be resolved by RG15.11.4 (one object for the whole mesh) or documented.
+  - date raised: 2026-12-11
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ROS2MobileManipulator.py: the glfw render window crashes when the example runs (#4015)
   - description: Reported by the maintainer: running python/Examples/ROS2MobileManipulator.py, the glfw render window crashes. Find the cause (the render window may be opened for this case) and repair it.
   - date raised: 2026-12-10

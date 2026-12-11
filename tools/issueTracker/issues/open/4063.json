@@ -1,0 +1,12 @@
+{
+  "number": 4063,
+  "title": "CreateSolidFEM of a mixed mesh: the tetrahedral object numbers only the nodes its elements use, so rows of the FEMmodel do not fit it",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found in the evaluation of RG15.11: in a mixed mesh the node numbers of the ObjectSolidFEM differ from those of the FEMmodel, so rows of GetSolidElementFaceNodes used on it are wrong unless mapped; to be resolved by RG15.11.4 (one object for the whole mesh) or documented.",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09",
+  "file": "python/exudyn/FEM/nonlinear.py"
+}
