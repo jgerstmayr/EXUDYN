@@ -110,8 +110,14 @@ python/exudyn/analysis/
 - **rotordynamics**: the whirl is +1 when the orbit of `whirlOutput` turns positively about `rotationAxis`; double
   modes (speed 0) give 0. `ComputeCampbellDiagramFromMatrices` solves $\mathbf{M}\ddot{\mathbf{q}} + (\mathbf{D} +
   \Omega\mathbf{G})\dot{\mathbf{q}} + \mathbf{K}\mathbf{q} = 0$ dense (the standard eigenproblem) or sparse
-  (shift-invert on the negative real axis), each eigenvalue refined by the quadratic Rayleigh quotient of its vector
-  so that the zeros of rigid-body motions are left out. `ComputeUnbalanceResponse` uses harmonic balance: the
+  (shift-invert on the negative real axis by the sparse LU of the n x n pencil
+  $\mathbf{K} + \sigma(\mathbf{D} + \Omega\mathbf{G}) + \sigma^2\mathbf{M}$, which solves the first-order shift-invert
+  of size 2n, and an ARPACK basis of 2k + 20 vectors for the Jordan blocks of free motions at standstill), each
+  eigenvalue refined by the quadratic Rayleigh quotient of its vector
+  so that the zeros of rigid-body motions are left out. The circumferential harmonics of the modes of a mesh of
+  revolution (`_CircumferentialHarmonics`) and the mapping from the turning to the fixed frame (`_FixedFrameModes`)
+  are shared by `ComputeCampbellDiagram(rotatingFrameBody=...)` and `FEMmodel.ComputeCampbellDiagram`, whose
+  `GetCircumferentialHarmonics` calls the first. `ComputeUnbalanceResponse` uses harmonic balance: the
   coordinates must be periodic over a turn, so the rotor is modelled without its angle of rotation and the unbalance
   is a force turning with the speed.
 

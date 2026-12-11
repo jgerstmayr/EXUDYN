@@ -441,6 +441,11 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Which Hurty-Craig-Bampton interfaces for a free body** (#4047): the manual and `ComputeHurtyCraigBamptonModes`
   say what the basis converges to - with RBE3 interfaces the free mesh, with RBE2, the default, the mesh with rigid
   interfaces, on the coarse rotor of the test 2.8 percent stiff in the conical mode with any number of eigenmodes.
+- **The Campbell diagram of a reduced rotor in the fixed frame** (#4009): `exudyn.analysis.ComputeCampbellDiagram`
+  takes `rotatingFrameBody`, an `ObjectFFRFreducedOrder` of a mesh of revolution whose frame turns with the rotor,
+  and maps each mode from the turning frame to the fixed frame by the circumferential harmonic of its mesh
+  displacements, with the whirl of the fixed frame and the harmonics in the entry `'harmonics'`
+  ([ffrfRotorCampbellTest.py](../../python/TestModels/analysis/ffrfRotorCampbellTest.py)).
 - **The spin-up of a reduced body against the full mesh** (#4041): the beam of Kane, Ryan and Banerjee as
   `ObjectFFRFreducedOrder` with `geometricStiffnessMatrices` follows `ObjectSolidFEM` of the same mesh in the frame
   of the hub, with `LoadDistributed` of type `FrameMotion`, within 0.5 percent
@@ -467,6 +472,10 @@ The development versions after 1.14.6, which lead to 1.15.
   and the critical speed is that of the full mesh to 2e-5. Without the stress stiffening of the centrifugal prestress
   the whirl falls below that of a Timoshenko beam with the speed, and the umbrella mode of a thin disk stays constant
   ([ffrfRotorCampbellTest.py](../../python/TestModels/analysis/ffrfRotorCampbellTest.py)).
+- **A faster sparse Campbell diagram** (#4010): `ComputeCampbellDiagramFromMatrices(useSparseSolver=True)`, also
+  used by `FEMmodel.ComputeCampbellDiagram`, factorizes the quadratic pencil of size n instead of the first-order system
+  of size 2n: 0.1 s per speed for a rotor mesh of 2535 coordinates, 1.8 s before and 23 s dense, with the same
+  eigenvalues.
 - **Meshes placed by an HT** (#3947): `FEMmodel.CreateBlockMesh(size, divisions, elementType, transformation)`
   makes the mesh of a block without a mesher, moved and rotated by an `exu.HT` or a 4x4 matrix, and
   `FEMmodel.Transform(HT)` moves and rotates a mesh with its mass and stiffness matrices, e.g. a part before `Merge`

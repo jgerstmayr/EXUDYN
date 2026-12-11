@@ -818,7 +818,9 @@ A rotor as one reduced body whose frame turns with it - held but for the rotatio
 the rigid motions (`frame='none'`), on bearings at the interfaces - has its modal coordinates in the rotating frame,
 and so have the eigenvalues of `ComputeLinearizedMotion` and `ComputeCampbellDiagram`: a mode of the circumferential
 harmonic $n$ (1 for the bending modes, 0 for the axial, torsional and umbrella modes) that turns with $s = \pm 1$ at
-$f$ in the rotating frame has $|f + s\,n\,\Omega/(2\pi)|$ in the fixed frame. The equations are those of the full
+$f$ in the rotating frame has $|f + s\,n\,\Omega/(2\pi)|$ in the fixed frame;
+`exudyn.analysis.ComputeCampbellDiagram(..., rotatingFrameBody=oBody)` gives the diagram of the fixed frame, with $n$
+from the mesh displacements of each mode and the whirl in the fixed frame. The equations are those of the full
 mesh in the rotating frame,
 
 $$

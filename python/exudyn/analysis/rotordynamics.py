@@ -124,12 +124,32 @@ def _OrbitJacobian(mbs, marker, rotationAxis):
     return J
 
 
+def _ReducedBodyHarmonics(mbs, objectNumber, rotationAxis):
+    """Harmonics(vectors): the circumferential harmonics and turning senses of the mesh displacements Psi zeta of the
+    ObjectFFRFreducedOrder objectNumber in the modes, the columns of vectors of the ODE2 coordinates of mbs"""
+    where = 'ComputeCampbellDiagram(rotatingFrameBody=' + str(objectNumber) + ')'
+    try:
+        item = mbs.GetObject(objectNumber)
+    except Exception:
+        raise ValueError(where + ': no object of this number') from None
+    if item['objectType'] != 'FFRFreducedOrder':
+        raise ValueError(where + ': needs an ObjectFFRFreducedOrder, not Object' + item['objectType'])
+    Psi = np.asarray(item['modeBasis'], dtype=float)
+    positions = np.asarray(item['referencePositions'], dtype=float)
+    iModal = mbs.GetNodeODE2Index(item['nodeNumbers'][1])
+    _CircumferentialHarmonics(positions, np.zeros(Psi.shape[0]), rotationAxis, 3, where) #a mesh of revolution
+    def Harmonics(vectors):
+        return _CircumferentialHarmonics(positions, Psi @ vectors[iModal:iModal + Psi.shape[1]], rotationAxis, 3, where)
+    return Harmonics
+
+
 def ComputeCampbellDiagram(mbs, SetSpeed, speeds, numberOfModes=10, trackModes=True, whirlOutput=None,
-                           rotationAxis=2, simulationSettings=None, steadyMotion=False):
+                           rotationAxis=2, simulationSettings=None, steadyMotion=False, rotatingFrameBody=None):
     """the Campbell diagram of a rotor: the eigenfrequencies and damping ratios of the steadily rotating mbs over its
     speed, from mbs.ComputeLinearizedMotion at each speed (gyroscopic and circulatory terms included); the rotation
     angle of the rotor is a cyclic coordinate and left out, so the rotations are given by nodes with Tait-Bryan angles
-    (RotationRxyz) or rotation vectors
+    (RotationRxyz) or rotation vectors; a reduced flexible body whose frame turns with the rotor has the frequencies
+    of the turning frame, which rotatingFrameBody maps to the fixed frame
 
     Args:
         mbs: the assembled MainSystem of the rotor; its initial state at a speed is the steady rotation
@@ -150,12 +170,20 @@ def ComputeCampbellDiagram(mbs, SetSpeed, speeds, numberOfModes=10, trackModes=T
         steadyMotion: if True, each speed is linearized about the steady motion of ComputeSteadyMotion, the rotor
             deformed by its centrifugal loads (from the state of the previous speed), e.g. for a spinning reduced
             flexible body, whose undeformed state is no steady motion; if False, about the initial state
+        rotatingFrameBody: None, or the object number of an ObjectFFRFreducedOrder of a mesh of revolution about
+            rotationAxis (e.g. of FEMmodel.CreateRotorMesh), whose frame turns with the speed about that axis and is
+            held otherwise, so that the system is constant in time: the frequencies of the fixed frame instead of those
+            of the turning frame - each mode, of the circumferential harmonic n and the turning sense s of its mesh
+            displacements (FEMmodel.GetCircumferentialHarmonics), at |f + s n speed/(2 pi)| - with the whirl in the fixed
+            frame and the entry 'harmonics'; the mesh axis is rotationAxis of the body frame, through its origin; not
+            together with whirlOutput
 
     Returns:
         :dict: 'speeds' [nS]; 'eigenvalues' complex [nS, m]; 'frequenciesHz' [nS, m] = Im(lambda)/(2 pi);
             'dampingRatios' [nS, m] = -Re(lambda)/|lambda|; 'whirl' [nS, m], +1 forward, -1 backward, 0 not given or
-            undecided; 'MAC' [nS, m], the MAC of each mode to its predecessor in the tracking (1 at the first speed);
-            a mode that is not found at a speed has nan there
+            undecided (and for n = 0); 'MAC' [nS, m], the MAC of each mode to its predecessor in the tracking (1 at the
+            first speed); with rotatingFrameBody 'harmonics' [nS, m], the circumferential harmonic n of each mode;
+            a mode that is not found at a speed has nan there (harmonic -1)
 
     Example:
         def SetSpeed(mbs, speed):
@@ -172,11 +200,19 @@ def ComputeCampbellDiagram(mbs, SetSpeed, speeds, numberOfModes=10, trackModes=T
         raise ValueError('ComputeCampbellDiagram: speeds must be a non-empty 1D array')
     if not mbs.systemIsConsistent:
         raise ValueError('ComputeCampbellDiagram: mbs is not assembled; call mbs.Assemble() first')
+    if rotatingFrameBody is not None and whirlOutput is not None:
+        raise ValueError('ComputeCampbellDiagram: rotatingFrameBody gives the whirl in the fixed frame; whirlOutput must be None')
 
     initialState = mbs.systemData.GetSystemState(exudyn.ConfigurationType.Initial)
     def Modes(speed):
         [values, data] = _LinearizedMotion(mbs, SetSpeed, speed, simulationSettings, True, steadyMotion)
         return _OscillatingModes(values, data['eigenvectors'], numberOfModes)
+    if rotatingFrameBody is not None:
+        Harmonics = _ReducedBodyHarmonics(mbs, rotatingFrameBody, rotationAxis)
+        def RotatingModes(speed): #all of them: the order changes in the fixed frame
+            [values, data] = _LinearizedMotion(mbs, SetSpeed, speed, simulationSettings, True, steadyMotion)
+            return _OscillatingModes(values, data['eigenvectors'], len(values))
+        Modes = _FixedFrameModes(RotatingModes, Harmonics, numberOfModes)
     def Orbit(vectors): #the complex amplitudes of the two directions normal to the axis
         orbit = _OrbitJacobian(mbs, whirlOutput, rotationAxis) @ vectors
         return (np.imag(np.conj(orbit[0])*orbit[1]), np.sum(np.abs(orbit)**2, axis=0))
@@ -188,15 +224,17 @@ def ComputeCampbellDiagram(mbs, SetSpeed, speeds, numberOfModes=10, trackModes=T
 
 def _CampbellDiagram(speeds, Modes, numberOfModes, trackModes, Orbit):
     """the dict of a Campbell diagram from Modes(speed), the oscillating eigenvalues and their vectors at a speed,
-    tracked between the speeds; Orbit(vectors): None, or (sense, size) of the modes, the sense Im(conj(x) y) of the
-    amplitudes x, y normal to the axis negative for an orbit that turns positively"""
+    tracked between the speeds; Modes may return a third item, a dict of 'whirl' and 'harmonics' per mode (of
+    _FixedFrameModes), which gives the whirl and the entry 'harmonics'; Orbit(vectors): None, or (sense, size) of the
+    modes, the sense Im(conj(x) y) of the amplitudes x, y normal to the axis negative for an orbit that turns positively"""
     m = numberOfModes
     eigenvalues = np.full((len(speeds), m), np.nan + 1j*np.nan)
     whirl = np.zeros((len(speeds), m), dtype=int)
+    harmonics = None
     MAC = np.full((len(speeds), m), np.nan)
     previous = None
     for (k, speed) in enumerate(speeds):
-        (values, vectors) = Modes(speed)
+        (values, vectors, *perMode) = Modes(speed)
         order = np.arange(len(values))
         if trackModes and previous is not None and len(values):
             tracked = TrackModes(previous, vectors, minimumMAC=0.)['order']
@@ -207,15 +245,75 @@ def _CampbellDiagram(speeds, Modes, numberOfModes, trackModes, Orbit):
         for j in range(n): #the MAC of each mode to the mode of its column at the previous speed
             MAC[k, j] = 1. if previous is None else (ComputeMAC(previous[:, j], vectors[:, j])[0, 0]
                                                      if j < previous.shape[1] else np.nan)
-        if Orbit is not None and n:
+        if perMode:
+            if harmonics is None:
+                harmonics = np.full((len(speeds), m), -1, dtype=int)
+            whirl[k, :n] = perMode[0]['whirl'][order]
+            harmonics[k, :n] = perMode[0]['harmonics'][order]
+        elif Orbit is not None and n:
             (sense, size) = Orbit(vectors)
             decided = np.abs(sense) > 1e-6*np.maximum(size, 1e-300)
             whirl[k, :n] = np.where(decided, -np.sign(sense), 0).astype(int)
         previous = vectors if n else previous
-    return {'speeds': speeds, 'eigenvalues': eigenvalues,
-            'frequenciesHz': np.abs(eigenvalues.imag)/(2*np.pi),
-            'dampingRatios': -eigenvalues.real/np.abs(eigenvalues),
-            'whirl': whirl, 'MAC': MAC}
+    diagram = {'speeds': speeds, 'eigenvalues': eigenvalues,
+               'frequenciesHz': np.abs(eigenvalues.imag)/(2*np.pi),
+               'dampingRatios': -eigenvalues.real/np.abs(eigenvalues),
+               'whirl': whirl, 'MAC': MAC}
+    if harmonics is not None:
+        diagram['harmonics'] = harmonics
+    return diagram
+
+
+def _CircumferentialHarmonics(positions, displacements, rotationAxis, maxHarmonic, where):
+    """the circumferential harmonic n and the turning sense s of the modes of a mesh of revolution, the columns of
+    displacements (3 rows per node), about the axis rotationAxis through the origin of the node positions; see
+    FEMmodel.GetCircumferentialHarmonics; where: the name of the calling function in the errors"""
+    X = np.array(positions, dtype=float).reshape((-1, 3))
+    U = np.asarray(displacements)
+    if U.ndim == 1:
+        U = U.reshape((-1, 1))
+    if rotationAxis not in (0, 1, 2) or U.shape[0] != 3*len(X):
+        raise ValueError(where + ': displacements need 3 rows per node, rotationAxis 0, 1 or 2')
+    (i1, i2) = ((rotationAxis + 1) % 3, (rotationAxis + 2) % 3)
+    size = max(np.max(np.abs(X)), 1e-300)
+    (radius, theta) = (np.sqrt(X[:, i1]**2 + X[:, i2]**2), cMath.atan2(X[:, i2], X[:, i1]))
+    onRing = radius > 1e-9*size #the nodes off the axis, on the rings (r, axial position) of the revolved mesh
+    ring = np.unique(np.round(np.c_[radius, X[:, rotationAxis]][onRing]/size, 9), axis=0, return_inverse=True)[1].ravel()
+    #the largest ring decides: on a smaller one the higher harmonics alias, with less weight in the sums
+    kMax = min(maxHarmonic, (np.max(np.bincount(ring)) - 1)//2) if len(ring) else 0
+    if kMax < 1:
+        raise ValueError(where + ': the mesh is no mesh of revolution about the axis: it needs rings of at least 3 '
+                         'nodes about it')
+    (cosT, sinT) = (cMath.cos(theta[onRing]), cMath.sin(theta[onRing]))
+    kTheta = np.outer(np.arange(-kMax, kMax + 1), theta[onRing])
+    phase = cMath.cos(kTheta) - 1j*cMath.sin(kTheta) #exp(-i k theta)
+    (n, s) = ([], [])
+    for u in U.T:
+        u = u.reshape((-1, 3))[onRing]
+        energy = np.zeros(len(phase))
+        for c in (cosT*u[:, i1] + sinT*u[:, i2], -sinT*u[:, i1] + cosT*u[:, i2], u[:, rotationAxis]):
+            for (j, p) in enumerate(phase):
+                energy[j] += np.sum(np.abs(np.bincount(ring, (c*p).real) + 1j*np.bincount(ring, (c*p).imag))**2)
+        k = int(np.argmax(energy)) - kMax
+        (n, s) = (n + [abs(k)], s + [-int(np.sign(k))])
+    return (np.array(n, dtype=int), np.array(s, dtype=int))
+
+
+def _FixedFrameModes(RotatingModes, Harmonics, numberOfModes):
+    """Modes(speed) of the fixed frame from RotatingModes(speed), the oscillating modes of a frame turning with the
+    speed: a mode of the circumferential harmonic n and the turning sense s of Harmonics(vectors) at |omega + s n speed|,
+    the lowest numberOfModes, with the whirl in the fixed frame (0 for n = 0) and n per mode"""
+    def Modes(speed):
+        (values, vectors) = RotatingModes(speed)
+        (n, s) = Harmonics(vectors)
+        signed = values.imag + s*n*speed
+        omega = np.abs(signed)
+        #a rigid translation normal to the axis turns at the speed: zero in the fixed frame
+        keep = np.nonzero(omega > 1e-6*np.max(np.abs(values.imag), initial=1.))[0]
+        keep = keep[np.argsort(omega[keep], kind='stable')][:numberOfModes]
+        whirl = np.where(n == 0, 0, s*np.sign(signed)).astype(int)
+        return (values.real[keep] + 1j*omega[keep], vectors[:, keep], {'whirl': whirl[keep], 'harmonics': n[keep]})
+    return Modes
 
 
 def _MatrixModes(massMatrix, stiffnessMatrix, gyroscopicMatrix, numberOfModes, dampingMatrix=None,
@@ -229,22 +327,32 @@ def _MatrixModes(massMatrix, stiffnessMatrix, gyroscopicMatrix, numberOfModes, d
     n = M.shape[0]
     #the frequency of a node: the scale of the shift of shift-invert and of the zero eigenvalues of rigid body motions
     nodal = np.sqrt(np.max(np.abs(K.diagonal()))/np.max(np.abs(M.diagonal())))
-    E = sparse.bmat([[sparse.identity(n), None], [None, M]], format='csc')
     Mfactor = None if useSparseSolver else scipy.linalg.cho_factor(M.toarray())
 
     def Modes(speed): #the first-order system E x' = A x, x = [q, q']
         Ks = K if K2 is None else K + speed**2*K2
-        A = sparse.bmat([[None, sparse.identity(n)], [-Ks, -(D + speed*G)]], format='csc')
+        Dt = D + speed*G
         if useSparseSolver:
-            from scipy.sparse.linalg import eigs
+            from scipy.sparse.linalg import eigs, splu, LinearOperator
             from exudyn.advancedUtilities import _ArpackStartVector
             k = min(2*numberOfModes + 12, 2*n - 2) #with the zeros of up to 6 rigid body motions
             #shift-invert on the negative real axis: a free system is singular at 0, its eigenvalues i omega keep their
-            #order of distance to a real shift
-            [values, vectors] = eigs(A, k=k, M=E, sigma=-1e-3*nodal, which='LM', v0=_ArpackStartVector(2*n))
+            #order of distance to a real shift; (A - sigma E) x = E y of x = [q, q'] needs only the n x n factorization
+            #of the quadratic pencil P = Ks + sigma Dt + sigma^2 M: q = -P^-1 (M y2 + (Dt + sigma M) y1), q' = y1 + sigma q
+            sigma = -1e-3*nodal
+            factorization = splu(sparse.csc_matrix(Ks + sigma*Dt + sigma**2*M))
+            Ds = sparse.csr_matrix(Dt + sigma*M)
+            def ShiftInvert(y):
+                q = -factorization.solve(M @ y[n:] + Ds @ y[:n])
+                return np.concatenate([q, y[:n] + sigma*q])
+            operator = LinearOperator((2*n, 2*n), matvec=ShiftInvert, dtype=float)
+            #a Lanczos basis well above k: the Jordan block of a free rotation at standstill needs thousands of
+            #iterations with the default 2k + 1
+            [mu, vectors] = eigs(operator, k=k, ncv=min(2*k + 20, 2*n), v0=_ArpackStartVector(2*n))
+            values = sigma + 1/mu
         else:
             #the standard problem of E^-1 A, E = diag(I, M): faster than the generalized one
-            MinvA = A.toarray()
+            MinvA = sparse.bmat([[None, sparse.identity(n)], [-Ks, -Dt]]).toarray()
             MinvA[n:] = scipy.linalg.cho_solve(Mfactor, MinvA[n:])
             [values, vectors] = scipy.linalg.eig(MinvA)
         keep = np.isfinite(values)
@@ -252,7 +360,7 @@ def _MatrixModes(massMatrix, stiffnessMatrix, gyroscopicMatrix, numberOfModes, d
         #each eigenvalue refined as the root next to it of the quadratic Rayleigh quotient of its vector,
         #lambda^2 q^H M q + lambda q^H Dt q + q^H K q = 0: the Jordan blocks of rigid body motions leave their zero
         #eigenvalues at 1e-7 of the nodal frequency, the quotient at 1e-8, below the zeros left out
-        (mq, dq, kq) = [np.sum(np.conj(q)*(X @ q), axis=0) for X in (M, D + speed*G, Ks)]
+        (mq, dq, kq) = [np.sum(np.conj(q)*(X @ q), axis=0) for X in (M, Dt, Ks)]
         root = np.sqrt(dq**2 - 4*mq*kq + 0j)
         roots = np.array([(-dq + root)/(2*mq), (-dq - root)/(2*mq)])
         values = roots[np.argmin(np.abs(roots - values), axis=0), np.arange(len(values))]
@@ -277,8 +385,10 @@ def ComputeCampbellDiagramFromMatrices(massMatrix, stiffnessMatrix, gyroscopicMa
         dampingMatrix: D, n x n, or None
         whirlCoordinates: None, or two index arrays of the coordinates along the two directions normal to the axis
             (e.g. x and y of all nodes): the whirl of each mode from the sum of their orbits
-        useSparseSolver: if True, scipy.sparse.linalg.eigs by shift-invert (from a fixed start vector) for large systems;
-            if False, the dense eigenvalue problem
+        useSparseSolver: if True, for large systems, scipy.sparse.linalg.eigs by shift-invert of the first-order
+            system with one sparse LU factorization of the n x n quadratic pencil per speed (from a fixed start vector);
+            it finds the eigenvalues next to a small negative real shift, so a strongly overdamped mode of a small
+            imaginary part may be missing; if False, the dense eigenvalue problem
         speedSquaredStiffnessMatrix: K2, n x n, or None: the stiffness that grows with the square of the speed, e.g.
             the spin softening -M_perp of a rotating frame
 
