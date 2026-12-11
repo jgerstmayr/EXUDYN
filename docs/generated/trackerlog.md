@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.293.dev1
+- Exudyn version = 1.14.298.dev1
 - last change = 2026-12-11
-- Number of issues = 4077
-- Number of resolved issues = 4046 (293 in current version)
+- Number of issues = 4078
+- Number of resolved issues = 4051 (298 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12613,9 +12613,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectSolidFEM: per-element node counts and offsets, parallel tasks by cost (#4075)
   - description: Second stage of one ObjectSolidFEM for mixed meshes (FEMredesign.md S7): the node count and the offsets of the element data per element instead of per object, the parallel tasks split by cost (points x nodes^2), a mesh of one type keeps its tasks; tetrahedral meshes bit-identical and at most 1 percent slower (the timing gate, also of RG15.11.1).
   - date raised: 2026-12-11
-- `CHECK` `LOW EFF` `raised by: Claude-JG` ObjectFFRFreducedOrder: geometric and parametric stiffening together refused at Assemble (#4071)
-  - description: Both contain the stiffening of the spin; mbs.CreateFFRFReducedOrderObject refuses the combination, but the C++ object accepts geometricStiffnessMatrices together with parametricStiffnessMatrices and adds both. Found in RG16.16.19.
-  - date raised: 2026-12-11
 - `CHECK` `LOW EFF` `raised by: Claude-JG` Explicit solvers with computeMassMatrixInversePerBody on bodies that share nodes, e.g. solid elements of a mixed mesh (#4062)
   - description: Found in the evaluation of RG15.11: single ObjectSolidElement of a mixed mesh share nodes across bodies; the lumped-mass inverse per body is then wrong. To check whether it is refused with a message, and refuse it if not.
   - date raised: 2026-12-11
@@ -12693,20 +12690,11 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` mbs.AddObject (and the other Add functions) accept a dict with a key the item does not have (#4077)
+  - description: mbs.AddObject({'objectType':'MassPoint', ..., 'fooBar':3}) is accepted silently; also {'objectType':'SolidFEM', ..., 'activeElement':False}. A misspelled parameter given as a dict is lost without notice, while the item classes of itemInterface refuse unknown keywords. Found in RG15.11.8.
+  - date raised: 2026-12-11
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
   - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.
-  - date raised: 2026-12-11
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ObjectFFRFreducedOrderInterface.SaveToFile saves neither geometric nor parametric stiffening (#4073)
-  - description: SaveToFile and LoadFromFile of ObjectFFRFreducedOrderInterface drop geometricStiffening and parametricStiffening, so a reloaded interface creates a body without the stiffening. Found in RG16.16.19.
-  - date raised: 2026-12-11
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ObjectSolidFEM ignores activeElement (#4072)
-  - description: The parameter activeElement has no effect on ObjectSolidFEM; it is silently ignored. Refuse it clearly (or support it, with the per-element data of RG15.11.2). Found in RG15.11.1.
-  - date raised: 2026-12-11
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ObjectSolidFEM skips CheckTriangleMesh without a temperature node (#4070)
-  - description: MainObjectSolidFEM::CheckPreAssembleConsistency returns true before CheckTriangleMesh when no temperature node is given, so the triangle mesh of the drawing or the contact is not checked in the usual case. Found in RG15.11.1.
-  - date raised: 2026-12-11
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The stubs cMath.pyi, cUtilities.pyi and cFEM.pyi are not in the wheel (#4069)
-  - description: setup.py ships only \_\_init\_\_.pyi and symbolic.pyi as package data, so editors and type checkers of an installed exudyn get no types for the compiled submodules cMath, cUtilities and cFEM. Found in RG15.7.29.
   - date raised: 2026-12-11
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` CreateSolidFEM of a mixed mesh: the tetrahedral object numbers only the nodes its elements use, so rows of the FEMmodel do not fit it (#4063)
   - description: Found in the evaluation of RG15.11: in a mixed mesh the node numbers of the ObjectSolidFEM differ from those of the FEMmodel, so rows of GetSolidElementFaceNodes used on it are wrong unless mapped; to be resolved by RG15.11.4 (one object for the whole mesh) or documented.

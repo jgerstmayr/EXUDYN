@@ -1,0 +1,11 @@
+{
+  "number": 4077,
+  "title": "mbs.AddObject (and the other Add functions) accept a dict with a key the item does not have",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "mbs.AddObject({'objectType':'MassPoint', ..., 'fooBar':3}) is accepted silently; also {'objectType':'SolidFEM', ..., 'activeElement':False}. A misspelled parameter given as a dict is lost without notice, while the item classes of itemInterface refuse unknown keywords. Found in RG15.11.8.",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09"
+}

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 290 | 1.14.293 |
+| 1.14 | Parker | 295 | 1.14.298 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,26 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.298** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectFFRFreducedOrderInterface.SaveToFile saves neither geometric nor parametric stiffening (#4073)
+  - description: SaveToFile and LoadFromFile of ObjectFFRFreducedOrderInterface drop geometricStiffening and parametricStiffening, so a reloaded interface creates a body without the stiffening. Found in RG16.16.19.
+  - **notes:** ObjectFFRFreducedOrderInterface.SaveToFile and LoadFromFile keep the geometric and the parametric stiffening, so that a body of a loaded interface can use them.
+  - date resolved: **2026-12-11 23:05**, date raised: 2026-12-11
+- **1.14.297** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidFEM ignores activeElement (#4072)
+  - description: The parameter activeElement has no effect on ObjectSolidFEM; it is silently ignored. Refuse it clearly (or support it, with the per-element data of RG15.11.2). Found in RG15.11.1.
+  - **notes:** CreateSolidFEM refuses activeElement=False for the elements of an ObjectSolidFEM, which are always active, instead of ignoring it.
+  - date resolved: **2026-12-11 23:05**, date raised: 2026-12-11
+- **1.14.296** `CHECK` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectFFRFreducedOrder: geometric and parametric stiffening together refused at Assemble (#4071)
+  - description: Both contain the stiffening of the spin; mbs.CreateFFRFReducedOrderObject refuses the combination, but the C++ object accepts geometricStiffnessMatrices together with parametricStiffnessMatrices and adds both. Found in RG16.16.19.
+  - **notes:** ObjectFFRFreducedOrder refuses geometricStiffnessMatrices together with parametricStiffnessMatrices at Assemble, as both contain the stiffening of the spin.
+  - date resolved: **2026-12-11 23:05**, date raised: 2026-12-11
+- **1.14.295** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidFEM skips CheckTriangleMesh without a temperature node (#4070)
+  - description: MainObjectSolidFEM::CheckPreAssembleConsistency returns true before CheckTriangleMesh when no temperature node is given, so the triangle mesh of the drawing or the contact is not checked in the usual case. Found in RG15.11.1.
+  - **notes:** ObjectSolidFEM checks its triangleMesh and faceColors at Assemble also without the heat equation.
+  - date resolved: **2026-12-11 23:05**, date raised: 2026-12-11
+- **1.14.294** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The stubs cMath.pyi, cUtilities.pyi and cFEM.pyi are not in the wheel (#4069)
+  - description: setup.py ships only \_\_init\_\_.pyi and symbolic.pyi as package data, so editors and type checkers of an installed exudyn get no types for the compiled submodules cMath, cUtilities and cFEM. Found in RG15.7.29.
+  - **notes:** The wheel contains the type stubs of exudyn.cMath, exudyn.cUtilities and exudyn.cFEM.
+  - date resolved: **2026-12-11 23:05**, date raised: 2026-12-11
 - **1.14.293** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Geometric stiffening of the reduced body: the examples of Holzinger et al. and the spin-up against the full mesh (#4041)
   - description: Left from RG16.16.7: the three examples of Holzinger et al. (MSD 68, 2026) need their geometry, material and reference results, which are not in the repository; the spin-up beam of the reduced body with geometricStiffnessMatrices against the full ObjectSolidFEM with LoadDistributed FrameMotion (RG16.16.9) on the same mesh.
   - **notes:** The three rotors of Holzinger et al. (2025) are examples (ffrfRotorWithDisks.py, ffrfBladedRotor.py): the reduced body with and without the secant stiffening against the full mesh in the turning frame, the meshes built with Exudyn.

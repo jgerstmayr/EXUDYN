@@ -6690,6 +6690,72 @@ may cite an issue. CODING_STYLE.md names the check. No test result changes.
   `exudyn.cUtilities.Solid*`; CHANGELOG.md regenerated, no `cUtilities.Solid` left in it. #3955, #4028, #4057 and #4060
   name the C++ file SolidShapeFunctions.h or the move itself and stay.
 
+<a id="rg1-9-18"></a>
+### RG1.9.18 — The stubs cMath.pyi, cUtilities.pyi and cFEM.pyi in the wheel (2026-12-11, #4069)
+
+**Log.** Done by a sub-agent in a worktree: `setup.py` shipped `__init__.pyi`, `symbolic.pyi` and `py.typed` as package
+data, by name; the stubs of the compiled submodules, which `createStubFiles.py` writes for every entry of
+`cSubmodules` (cMath, cUtilities, cFEM), stayed out of the wheel. The package data is now `'*.pyi'` and `py.typed`, so
+a submodule added to `cSubmodules` ships its stub without a change of setup.py. `py.typed` was shipped already; there
+are no other `.pyi` in the package (none in the subpackages). The wheel of the build (cp311) holds the six files
+`__init__.pyi`, `cFEM.pyi`, `cMath.pyi`, `cUtilities.pyi`, `py.typed`, `symbolic.pyi` (listed with zipfile), and the
+install in venvP311 has them. One line in revisions.md.
+
+<a id="rg15-11-7"></a>
+### RG15.11.7 — ObjectSolidFEM checks its triangle mesh also without a temperature node (2026-12-11, #4070)
+
+**Log.** Done by a sub-agent in a worktree: in `MainObjectSolidFEM::CheckPreAssembleConsistency`
+(`src/System/checkPreAssembleConsistenciesObjects.cpp`, hand-written) the call of `CheckTriangleMesh` stood after the
+block of the heat equation, which returns true without a `temperatureNodeNumber` - so `triangleMesh` and `faceColors`
+were checked only with the heat equation. The call moved before that block. All test models, mini examples and the
+seven examples and performance models with an `ObjectSolidFEM` (contactFlexibleHalfPipe, ballOnRubberMat,
+flexBodyDemoPlasticCantilever, flexBodyDemoTiedBodies, solidFEMCantilever, solidFEMPlasticClip, perfSolidFEM, run to
+their first `Assemble`) pass the now active check: no model had a wrong surface. `femMeshDrawingTest.py` refuses a
+row with an invalid node number and `faceColors` of the wrong size on an `ObjectSolidFEM` of `CreateSolidFEM` without
+the heat equation, the messages naming the object and the parameter; result unchanged (883).
+
+<a id="rg16-16-20"></a>
+### RG16.16.20 — ObjectFFRFreducedOrder refuses geometric and parametric stiffening together (2026-12-11, #4071)
+
+**Log.** Done by a sub-agent in a worktree: `MainObjectFFRFreducedOrder::CheckPreAssembleConsistency` refuses
+`geometricStiffnessMatrices` together with `parametricStiffnessMatrices`, after the size check of the geometric ones:
+"geometricStiffnessMatrices and parametricStiffnessMatrices must not be given together: both contain the stiffening
+of the spin, which would be added twice; the parametric stiffening replaces the geometric one". The description of
+the parametric stiffening says that `Assemble` refuses the combination (one sentence, instead of "is not used
+together with it"). `ffrfParametricStiffeningRotorTest.py` sets zero geometric matrices of 6 m x m on the rotor with
+the parametric stiffening and checks that `Assemble` refuses it with both names in the message; result unchanged.
+
+<a id="rg15-11-8"></a>
+### RG15.11.8 — ObjectSolidFEM refuses activeElement (2026-12-11, #4072)
+
+**Log.** Done by a sub-agent in a worktree: `ObjectSolidFEM` has no parameter `activeElement` - `ObjectSolidFEM(...,
+activeElement=False)` is a TypeError of itemInterface already. Where it was silently ignored is `CreateSolidFEM`,
+which takes `activeElement` for its `ObjectSolidElement` and dropped it for the `ObjectSolidFEM` (a mesh of one type,
+any type since RG15.11.1, and the tetrahedra of a mesh of several types). So the refusal is in `CreateSolidFEM`
+(Python, `ValueError` as its other refusals), not at `Assemble`: `activeElement=False` is refused when an
+`ObjectSolidFEM` is created; a mesh of several types without tetrahedra still gives inactive `ObjectSolidElement`.
+The docstring of `CreateSolidFEM` and the description of `ObjectSolidFEM` (one sentence in the paragraph of
+CreateSolidFEM) say so. No model or example passes `activeElement=False` to `CreateSolidFEM`.
+`femSolidElementTypesTest.py` checks the refusal for the mixed Tet4/Hex8 mesh and for the Hex8 mesh of one type, and
+the inactive elements of the Hex8/Wedge6/Pyramid5 bar; result unchanged.
+Found on the way: a dictionary for `mbs.AddObject` with a key the item does not have (`{'objectType': 'SolidFEM', ...,
+'activeElement': False}`, also `'fooBar'` on a MassPoint) is accepted silently.
+
+<a id="rg16-16-21"></a>
+### RG16.16.21 — ObjectFFRFreducedOrderInterface saves and loads the stiffening (2026-12-11, #4073)
+
+**Log.** Done by a sub-agent in a worktree: `GetDictionary` of `ObjectFFRFreducedOrderInterface` (FEM/CMS.py) adds
+`geometricStiffening` and `parametricStiffening` (the dicts of FEMmodel, empty for an interface without them), and
+`SetWithDictionary` reads them, empty for a file without them; NPZ stores them as objects, unpacked with `.item()` as
+`postProcessingModes`; PKL and HDF5 (nested dicts of SaveDictToHDF5) need nothing more. `femParametricStiffeningTest.py`
+saves the interface of the blade with both stiffenings to NPZ, PKL and HDF5 (if h5py is installed), loads each, and
+compares the stiffening parameters of the ObjectFFRFreducedOrder of the loaded and of the saved interface
+(geometricStiffnessMatrices; the parametric matrices, offsets, reference speed and axis): equal bit by bit; a
+dictionary without the two keys loads with empty stiffening. Result unchanged, the model takes 6.5 s as before
+(it is in SlowTests).
+
+Merged into v2-dev (venvExuP313) with the five steps above: build, regeneration a no-op, suite --parallel 584 and 133 pass, pytest exit 0, checkAll. Finding of the agent, confirmed: mbs.AddObject accepts a dict with a key the item does not have, e.g. fooBar on a MassPoint, silently (#4077).
+
 <a id="rg1-9-12"></a>
 ### RG1.9.12 — The reference of exudyn.cUtilities: a heading for the functions after the classes (2026-12-11, #4057)
 

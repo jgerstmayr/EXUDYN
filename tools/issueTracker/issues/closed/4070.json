@@ -2,10 +2,14 @@
   "number": 4070,
   "title": "ObjectSolidFEM skips CheckTriangleMesh without a temperature node",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "MainObjectSolidFEM::CheckPreAssembleConsistency returns true before CheckTriangleMesh when no temperature node is given, so the triangle mesh of the drawing or the contact is not checked in the usual case. Found in RG15.11.1.",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "dateResolved": "2026-12-11 23:05",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectSolidFEM checks its triangleMesh and faceColors at Assemble also without the heat equation.",
+  "resolvedInVersion": "1.14.295"
 }

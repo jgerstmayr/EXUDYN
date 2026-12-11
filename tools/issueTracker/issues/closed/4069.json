@@ -2,11 +2,15 @@
   "number": 4069,
   "title": "The stubs cMath.pyi, cUtilities.pyi and cFEM.pyi are not in the wheel",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "setup.py ships only __init__.pyi and symbolic.pyi as package data, so editors and type checkers of an installed exudyn get no types for the compiled submodules cMath, cUtilities and cFEM. Found in RG15.7.29.",
   "dateRaised": "2026-12-11",
   "deadline": "2027-06-09",
-  "file": "setup.py"
+  "dateResolved": "2026-12-11 23:05",
+  "resolvedAuthor": "Claude-JG",
+  "file": "setup.py",
+  "releaseNotes": "The wheel contains the type stubs of exudyn.cMath, exudyn.cUtilities and exudyn.cFEM.",
+  "resolvedInVersion": "1.14.294"
 }

@@ -2,10 +2,14 @@
   "number": 4072,
   "title": "ObjectSolidFEM ignores activeElement",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "The parameter activeElement has no effect on ObjectSolidFEM; it is silently ignored. Refuse it clearly (or support it, with the per-element data of RG15.11.2). Found in RG15.11.1.",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "dateResolved": "2026-12-11 23:05",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "CreateSolidFEM refuses activeElement=False for the elements of an ObjectSolidFEM, which are always active, instead of ignoring it.",
+  "resolvedInVersion": "1.14.297"
 }

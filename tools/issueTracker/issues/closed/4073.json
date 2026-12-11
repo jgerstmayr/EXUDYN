@@ -2,10 +2,14 @@
   "number": 4073,
   "title": "ObjectFFRFreducedOrderInterface.SaveToFile saves neither geometric nor parametric stiffening",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "SaveToFile and LoadFromFile of ObjectFFRFreducedOrderInterface drop geometricStiffening and parametricStiffening, so a reloaded interface creates a body without the stiffening. Found in RG16.16.19.",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "dateResolved": "2026-12-11 23:05",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectFFRFreducedOrderInterface.SaveToFile and LoadFromFile keep the geometric and the parametric stiffening, so that a body of a loaded interface can use them.",
+  "resolvedInVersion": "1.14.298"
 }
