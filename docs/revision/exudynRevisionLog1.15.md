@@ -6212,6 +6212,71 @@ Done by a sub-agent in a worktree: the experiment of degree 3 against degree 2 a
   dots to 100 percent, exit 0; checkAll only the known solver.py `__all__` order. Not raytraced: no geometry changed
   (the blade of RG16.16.10). Commit ef534df6b on rg161619a.
 
+<a id="rg16-16-19b"></a>
+### RG16.16.19 (part 2) — ObjectFFRFreducedOrder with the speed polynomial of ComputeParametricStiffeningMatrices (2026-12-11, #4054)
+
+Done by a sub-agent in a worktree (wt_RG16.16.19b, branch rg161619b, venvP315): the decisions of the maintainer - new
+parameters, the speed the spin about the body axis, the static offset added.
+- **Parameters of `ObjectFFRFreducedOrder`**, named after `geometricStiffnessMatrices`: `parametricStiffnessMatrices`
+  (NumpyMatrix, $nm \times m$: $\bar{K}_1 \ldots \bar{K}_n$ stacked; $\bar{K}_0$ is `stiffnessMatrixReduced`),
+  `parametricStiffnessOffsets` (NumpyMatrix, $n \times m$: the rows $f_1 \ldots f_n$; empty: no offset),
+  `parametricStiffnessReferenceSpeed` (Real, $\Omega_{ref}$, must be positive with the matrices) and
+  `parametricStiffnessAxis` (Vector3D, default [0,0,1], a unit vector in the body frame). The degree n follows from
+  the rows. The force added to the left-hand side of the modal coordinates: $\sum_{k=1}^n p^k(\bar{K}_k q - f_k)$,
+  $p = (a^T \omega_{local}/\Omega_{ref})^2$ - the spin about the body axis; the angular velocity across the axis does
+  not enter. `computeFFRFterms=False` ignores them, as the geometric stiffening. Checks at Assemble
+  (checkPreAssembleConsistenciesObjects.cpp): the matrix n m x m, the offsets empty or n x m, offsets without matrices,
+  the reference speed positive, the axis of unit length (1e-10).
+- **Jacobian** (CObjectFFRFreducedOrder.cpp, `ParametricStiffening`): analytic and exact. By $q$:
+  $\sum_k p^k \bar{K}_k$; by the angular velocity through $p$: $C = (\sum_k k p^{k-1}(\bar{K}_k q - f_k))\,
+  (2 a^T\omega/\Omega_{ref}^2)\,a^T$ ($m \times 3$), added into the matrix $C$ of the geometric stiffening, which the
+  existing code maps to the rotation parameters ($C\,\partial(G\dot\theta)/\partial\theta$) and their velocities
+  ($C G$) for Euler parameters and Tait-Bryan angles; the block of the geometric stiffening became one block for both.
+  The other nodes and a forceUserFunction take the numerical Jacobian as before. Against the numerical one 1.6e-7
+  (Euler parameters) and 2.2e-7 (Tait-Bryan angles), relative to the stiffening part.
+- **Python**: `_ParametricStiffnessParameters` (stiffening.py, internal) maps fem.parametricStiffening to the four
+  parameters (matrices 1..d, offsets 1..d, 'referenceSpeed', the axis e_rotationAxis) and refuses a fit of another
+  basis; `ObjectFFRFreducedOrderInterface` copies `parametricStiffening` from the FEMmodel;
+  `AddObjectFFRFreducedOrder(..., parametricStiffening=False)` and `mbs.CreateFFRFReducedOrderObject(...,
+  parametricStiffening=False)` pass it, both stiffenings together are refused (they both contain the spin stiffening).
+  By argument, as geometricStiffening, not automatically.
+- **femParametricStiffeningTest.py (5)** switched to `parametricStiffening=True`; the forceUserFunction kept as the
+  reference of the force: the steady motions agree to 3.3e-14, the steady state against the full mesh 1.05e-4 as
+  before, the linearized eigenvalues against the diagram 2.3e-12. Result unchanged: 26.834018666673405 in venvP315
+  before and after the change (the reference 26.834018666661382 of venvP312, 1.2e-11 apart, the numpy of the
+  environment; tolerance 1e-8).
+- **ffrfParametricStiffeningRotorTest.py** (new, ffrf, 1.3 s): two unbalanced rotors on isotropic spring bearings,
+  free-free modes (10, frame free) plus the static states of ComputeParametricStiffeningMatrices([Omega/2, Omega])
+  with inertia relief, the modes started at the static state, an initial nutation of 5 percent of the spin, an
+  unbalance mass by AddNodeMass: a steel disk rotor (the rotor of femParametricStiffeningTest (7)) at 1500 rad/s,
+  0.008 s, and a soft bladed rotor (a hub of 0.1 x 0.1 x 0.15 with four blades 0.4 x 0.1 x 0.05 merged, E = 1e6,
+  rho = 1000, 4 percent strain at the root) at 20 rad/s, 0.6 s, 200 steps each. (1) the frame tilted by R =
+  RotX(30 deg) RotY(20 deg) (reference rotation and bearings turned) and (2) the mesh turned by R in the body frame
+  (modes T Psi, the same reduced matrices, `parametricStiffnessAxis` = R e_z) against the rotor along z: modal
+  coordinates 3.6e-13 / 2.9e-12 (disk), 7.5e-14 / 1.7e-13 (bladed), the unbalance node turned back 1e-14 .. 1e-13 m; a
+  wrong axis (e_z for the tilted mesh) gives 2.3 - the test sees the axis. (3) the parameters against the same force
+  in a forceUserFunction (Tait-Bryan angles, tilted mesh) 8.7e-14. (4) without stiffening the modal coordinates differ
+  by 0.51 (disk) and 9.5 (bladed) of their size. (5) the Jacobian as above. (6) refusals: both stiffenings, the
+  reference speed 0, an axis of length 2, offsets without matrices. Result 0.011587894915589314 (failed checks + the
+  radial stretch of the blade tip at the end; default tolerance). In SlowTests (1.4 s).
+- Found: the frame of free-free modes barely tilts with the unbalance alone (the cross angular velocity 3e-5 rad/s at
+  20 rad/s), so the test starts a nutation (5 percent of the spin) to make the angular velocity across the axis count.
+- **Docs**: the item (parameters, a section *Parametric stiffening* with the force, the Jacobian paragraph); FEMmodes.md:
+  the paragraph of the linear reduced body points to a new section *The stiffening of rotating bodies*
+  (sec-theory-cms-stiffening): the three effects (spin softening and Coriolis, stress stiffening with Southwell, the
+  umbrella mode and the centrifugal moment of a tilted disk, the nonlinearity of a large prestress), a table of
+  geometric against parametric stiffening (functions, storage, CreateFFRFReducedOrderObject argument, object
+  parameters, Campbell diagram, stiffness, speed, static state, when to use which), the forceUserFunction remark
+  replaced by the parameters and the two tests; revisions.md (What is new to use); FEMredesign.md R6 *built*.
+- Raytraced (wt_RG16.16.19b_out: bladed_start.png, bladed_end.png, disk_start.png, disk_end.png): both rotors with
+  the frame tilted, at the start and after 0.6 s / 0.008 s; the hub with its four blades and the shaft with the disk
+  along the tilted axis, the bearings at the seats, turned about the tilted axis by about two turns.
+- Gates (venvP315): build ok; regeneration a no-op after the commit; runTestSuite.py --parallel: all 577 test models (5 skipped, packages not installed) and 133 mini examples successful, no reference value changed (femParametricStiffeningTest 26.834018666673405 against 26.834018666661382, the environment; the new ffrfParametricStiffeningRotorTest 1.1e-16 in parallel); pytest -q: one failure, test_parameterConversion (the four new parameters not in the record), parameterConversionReference.txt re-recorded with --record - the new parameters only join the rows of their types, no new outcome row - then passes; checkAll only the known solver.py `__all__` order. Commit 327b4c9f6 on rg161619b.
+- Merged into v2-dev (venvExuP313): build, regeneration clean, suite --parallel 582 and 133 pass; pytest -n 16 only
+  the netgen localheap failures under memory load (FEMmaterialArgumentsTest, NGsolveBackendTest pass alone).
+- Open findings: combining geometric and parametric stiffening is refused in Python only (the C++ object adds
+  both); ObjectFFRFreducedOrderInterface.SaveToFile saves neither stiffening.
+
 <a id="rg15-11"></a>
 ### RG15.11 — ObjectSolidFEM of several element types: the evaluation of FEMredesign.md S7 (2026-12-11, #4061, open)
 

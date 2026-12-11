@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 284 | 1.14.287 |
+| 1.14 | Parker | 285 | 1.14.288 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.288** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectFFRFreducedOrder with the speed polynomial of ComputeParametricStiffeningMatrices (#4054)
+  - description: Found in RG16.16.10: the fit K0 + Omega^2 K1 + Omega^4 K2 is used by ComputeCampbellDiagram and, in femParametricStiffeningTest.py, by a forceUserFunction of the object only. Open: the storage (a new parameter of K1 and K2 with the body axis, or more rows of geometricStiffnessMatrices, or a user function), the speed of a general angular velocity (omega\_axis^2 consistent with the R3 block, or the six R3 blocks for the tilt rates plus the axis part), and the static offset: K(Omega) q gives the steady stretch 4.4 percent low at 8.84 rad/s (0.02437 against 0.02548 m); an affine force f0(Omega) + K(Omega)(q - q0(Omega)) would reproduce it.
+  - **notes:** ObjectFFRFreducedOrder takes the reduced stiffness of a large centrifugal prestress fitted over the speed by FEMmodel.ComputeParametricStiffeningMatrices through the new parameters parametricStiffnessMatrices, parametricStiffnessOffsets, parametricStiffnessReferenceSpeed and parametricStiffnessAxis, with the spin about the body axis as the speed and an analytic Jacobian; mbs.CreateFFRFReducedOrderObject passes the fit with parametricStiffening=True.
+  - date resolved: **2026-12-11 20:56**, date raised: 2026-12-11
 - **1.14.287** `FIX` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GlfwRenderer::MouseSelect ignores its arguments mouseX and mouseY (#4065)
   - description: Found in the cleanup review of RG6: it uses stateMachine.selectionMouseCoordinates instead; the arguments used or removed.
   - **notes:** GlfwRenderer::MouseSelect selects at the pixel given by its arguments instead of a copy of the mouse coordinates in the state machine; the selection by mouse is unchanged.
