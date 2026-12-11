@@ -220,6 +220,9 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ComputeSens
 
 
 
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfSpinUpSolidTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/ffrfSpinUpSolidTest.py) (TM)
+
+
 (sec-basicutilities-outputfilepath)=
 ## Function: OutputFilePath
 

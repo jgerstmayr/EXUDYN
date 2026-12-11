@@ -786,7 +786,9 @@ contains them and their derivatives by the rotation of the frame, see
 [](#sec-objectffrfreducedorder-geometricstiffening). In
 [ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py) a beam spun up
 beyond its first bending frequency follows `ObjectBeamGeometricallyExact2D`, where the linear reduced body
-diverges, its flapwise frequency at a constant speed is that of the Euler-Bernoulli beam within 0.3 percent, and the
+diverges - in [ffrfSpinUpSolidTest.py](../../python/TestModels/ffrf/ffrfSpinUpSolidTest.py) it follows
+`ObjectSolidFEM` of the same mesh in the frame of the hub (`LoadDistributed` of type `FrameMotion`) within 0.5
+percent of the largest tip deflection -, its flapwise frequency at a constant speed is that of the Euler-Bernoulli beam within 0.3 percent, and the
 backward conical whirl of a rotor with a disk rises by 16 percent at 1500 rad/s; the rotor struck sideways moves
 alike with frame `'none'`, the tilt in the modes, and in the mean-axis frame, the tilt in the frame, with the
 stiffening, but not without it.

@@ -1037,6 +1037,9 @@ mbs.CreateFFRFReducedOrderObject(fem, ..., geometricStiffening=True)   #takes fe
 **Tests:**
 1. **Spin-up beam** (Kane, Ryan, Banerjee 1987): a cantilever on a hub spun up to $\Omega = 6$ rad/s in 15 s.
    Linear FFRF diverges; R4 is compared with `ObjectBeamGeometricallyExact`, ANCF and the full `ObjectSolidFEM`.
+   Built 2026-12-11 (#4041): ffrfSpinUpSolidTest.py, the reduced body against `ObjectSolidFEM` of the same TET10
+   mesh with `LoadDistributed` FrameMotion in the frame of the hub, 0.5 percent of the largest tip deflection; ANCF
+   left out.
 2. **Rotating blade:** eigenfrequency against $\Omega$ (Southwell, $\omega^2 = \omega_0^2 + S\,\Omega^2$), against
    the prestressed full mesh (R2).
 3. **Rotor with disk on bearings:** `ffrfRotorCampbellTest.py` (5.2) with stiffening: the backward conical whirl

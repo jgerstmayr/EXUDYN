@@ -332,6 +332,7 @@ The test models of [ffrf](https://github.com/jgerstmayr/EXUDYN/tree/master/pytho
 |---|---|
 | {doc}`createFFRFReducedOrderObjectTest.py <createFFRFReducedOrderObjectTest>` | Test for MainSystem.CreateFFRFReducedOrderObject (#3164): a flexible pendulum from the mesh of testData/netgenTestMesh, ... |
 | {doc}`ffrfGeometricStiffeningTest.py <ffrfGeometricStiffeningTest>` | The geometric stiffening of a reduced body in the simulation: ObjectFFRFreducedOrder with geometricStiffnessMatrices, ... |
+| {doc}`ffrfSpinUpSolidTest.py <ffrfSpinUpSolidTest>` | The spin-up beam of Kane, Ryan and Banerjee (1987) as a reduced body with geometric stiffening against the full mesh: a ... |
 | {doc}`freeFreeDampingTest.py <freeFreeDampingTest>` | Damping ratios measured on the free body applied to a reduced body of Hurty-Craig-Bampton modes ... |
 | {doc}`freeInterfaceModesTest.py <freeInterfaceModesTest>` | Inertia-relief and free-interface modes in the mean-axis frame (FEMmodel.ComputeInertiaReliefModes, ... |
 | {doc}`hurtyCraigBamptonModesTest.py <hurtyCraigBamptonModesTest>` | FEMmodel.ComputeHurtyCraigBamptonModes on a block: (1) computationMode noStaticModes gives only the eigen modes of the ... |
