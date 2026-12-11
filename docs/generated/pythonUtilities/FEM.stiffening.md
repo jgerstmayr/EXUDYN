@@ -6,8 +6,8 @@
 The geometric stiffening of reduced bodies (the mixin _StiffeningMixin of FEMmodel): the unit inertia loads
 of a moving frame, their static responses, and the geometric stiffness of these prestresses projected on the
 mode basis; the reduced stiffness of a large prestress fitted over the speed from the nonlinear static
-centrifugal states; the tangent of the mesh at a displacement from a temporary system of CreateSolidFEM, for
-all element types.
+centrifugal states; the tangent of the mesh and its derivative from the MeshEvaluator, for all element
+types.
 
 - **Author**: Johannes Gerstmayr
 - **Date**: 2026-12-10
@@ -21,7 +21,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-getinertialoadvectors)=
 ### Class function: GetInertiaLoadVectors
 
-[`GetInertiaLoadVectors(self, loadCases = ('omegaSquared',))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/stiffening.py#L46)
+[`GetInertiaLoadVectors(self, loadCases = ('omegaSquared',))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/stiffening.py#L69)
 
 - **class function description**: the nodal loads of the inertia of a moving frame per unit load parameter, the mass matrix times the field of the body force per unit density, about the origin of the mesh: for the angular velocity omega of the frame the centrifugal force -rho omega x (omega x x), linear in the six products omega_i omega_j; for its angular acceleration alpha the force -rho alpha x x; for its acceleration a the force -rho a; the loads of ComputeInertiaReliefModes and ComputeGeometricStiffeningMatrices
 - **input**:
@@ -41,11 +41,11 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computegeometricstiffeningmatrices)=
 ### Class function: ComputeGeometricStiffeningMatrices
 
-[`ComputeGeometricStiffeningMatrices(self, material = None, loadCases = ('omegaSquared',), support = None, numberOfIntegrationPoints = 0, enforceFullIntegration = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/stiffening.py#L160)
+[`ComputeGeometricStiffeningMatrices(self, material = None, loadCases = ('omegaSquared',), support = None, numberOfIntegrationPoints = 0, enforceFullIntegration = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/stiffening.py#L121)
 
-- **class function description**: the geometric stiffening matrices of the reduced body, the stiffness of the prestress of each unit load parameter p_k of GetInertiaLoadVectors projected on modeBasis, Kbar_k = Psi^T (dK_T/du . u_k) Psi, so that the stiffness of the body is K_r + sum_k p_k Kbar_k, e.g. with p the products omega_i omega_j of the angular velocity of the frame of a rotor or a blade; u_k is the linear static response to the unit load k with the support; the derivative of the tangent of the mesh along u_k comes from a temporary system of the solid elements with nonlinear kinematics (CreateSolidFEM, all element types), exact for St. Venant-Kirchhoff (MaterialSolidBasic); the basis should contain the static shapes u_k, added before by ComputeInertiaReliefModes(GetInertiaLoadVectors(...)), or by ComputeStaticResponseModes with the support clamped, else the deformation itself is missing: the part of each u_k outside the span of the basis is reported ('outsideBasis'), with a warning if the basis lacks the centrifugal deformation of all three axes; the basis is not changed
+- **class function description**: the geometric stiffening matrices of the reduced body, the stiffness of the prestress of each unit load parameter p_k of GetInertiaLoadVectors projected on modeBasis, Kbar_k = Psi^T (dK_T/du . u_k) Psi, so that the stiffness of the body is K_r + sum_k p_k Kbar_k, e.g. with p the products omega_i omega_j of the angular velocity of the frame of a rotor or a blade; u_k is the linear static response to the unit load k with the support; the derivative of the tangent of the mesh along u_k comes from the element formulas of the solid elements with nonlinear kinematics (MeshEvaluator, all element types), exact for St. Venant-Kirchhoff (MaterialSolidBasic); the basis should contain the static shapes u_k, added before by ComputeInertiaReliefModes(GetInertiaLoadVectors(...)), or by ComputeStaticResponseModes with the support clamped, else the deformation itself is missing: the part of each u_k outside the span of the basis is reported ('outsideBasis'), with a warning if the basis lacks the centrifugal deformation of all three axes; the basis is not changed
 - **input**:
-  - `material`: the material as in ComputeMassAndStiffnessMatrices; None: the materials stored (SetMaterial)
+  - `material`: the material as in ComputeMassAndStiffnessMatrices; None: the materials stored (SetMaterial); elastic materials only, as in MeshEvaluator
   - `loadCases`: the load cases of GetInertiaLoadVectors, by default 'omegaSquared'
   - `support`: None: from the frame of the basis - the first interface clamped for HCB modes with frame='firstInterface' (blades, arms), inertia relief otherwise (frame 'none' or 'meanAxis', the other
   - `bases`: rotors, free bodies); 'inertiaRelief': the load balanced by the inertia of the rigid-body motion it causes, the prestress of a free body; or the index of an interface of the Hurty-Craig-Bampton modes of modeBasis, whose nodes are clamped numberOfIntegrationPoints, enforceFullIntegration: as in ComputeMassAndStiffnessMatrices
@@ -54,7 +54,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 *example*:
 
 ```python
-  fem.ComputeHurtyCraigBamptonModes([interface0, interface1], 8, frame='none')
+  fem.ComputeHurtyCraigBamptonModes([interface0, interface1], 8, computationMode=HCBstaticModeSelection.RBE3, frame='none')
   fem.ComputeInertiaReliefModes(fem.GetInertiaLoadVectors(['omegaSquared'])[:, 2]) #rotation about z
   stiffening = fem.ComputeGeometricStiffeningMatrices()
   Psi = fem.modeBasis['matrix']
@@ -66,15 +66,15 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computeparametricstiffeningmatrices)=
 ### Class function: ComputeParametricStiffeningMatrices
 
-[`ComputeParametricStiffeningMatrices(self, speeds, material = None, rotationAxis = 2, support = None, basisFunction = None, numberOfModes = None, numberOfIntegrationPoints = 0, enforceFullIntegration = False, tolerance = 1e-10, verbose = False, degree = 2)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/stiffening.py#L345)
+[`ComputeParametricStiffeningMatrices(self, speeds, material = None, rotationAxis = 2, support = None, basisFunction = None, numberOfModes = None, numberOfIntegrationPoints = 0, enforceFullIntegration = False, tolerance = 1e-10, verbose = False, degree = 2)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/stiffening.py#L292)
 
-- **class function description**: the reduced stiffness of the mesh spinning about a global axis at large prestress, fitted over the speed as a polynomial of p = (Omega/Omega_ref)^2, Kbar(p) = Kbar_0 + p Kbar_1 + ... + p^d Kbar_d, d the degree and Omega_ref the largest speed: for each speed Omega_s the nonlinear static centrifugal state u0(Omega_s) of the mesh, with the centrifugal load at the deformed position and the support of the basis, and the tangent stiffness K_T(u0(Omega_s)) there without the spin softening, projected on the mode basis; Kbar_0 is the reduced linear stiffness and Kbar_1, ..., Kbar_d the least-squares fit of (Kbar_T(Omega_s) - Kbar_0)/p_s = Kbar_1 + p_s Kbar_2 + ... + p_s^(d-1) Kbar_d; the higher terms measure the nonlinearity of the prestress in the speed, which a small prestress does not have - then Kbar_1/Omega_ref^2 is the geometric stiffening matrix of the axis of ComputeGeometricStiffeningMatrices -, and one speed gives the secant Kbar_1 = Kbar_T(Omega_1) - Kbar_0, the higher terms zero; the static offset f(p) = f_1 p + ... + f_d p^d is fitted the same way from f_s = Kbar(p_s) q0_s - Psi^T f_int(u0(Omega_s)), q0_s the reduced static state and f_int the internal forces of the mesh, so that the reduced elastic force Kbar(p) q - f(p) is that of the mesh at the static state; the spin softening and the gyroscopic terms come from the kinetic energy, as in the reduced body; the static states are added to modeBasis where they are not in its span (to 1e-4 of their size) - for a basis with the rigid body motions (frame 'none') also their small rotations, the rigid motions of the deformed mesh, which keeps them zero modes -, and with basisFunction the basis is the global one of the bases of the tangents of all speeds; the reference stays the undeformed mesh; the tangent comes from a temporary system of the solid elements with nonlinear kinematics (CreateSolidFEM, all element types)
+- **class function description**: the reduced stiffness of the mesh spinning about a global axis at large prestress, fitted over the speed as a polynomial of p = (Omega/Omega_ref)^2, Kbar(p) = Kbar_0 + p Kbar_1 + ... + p^d Kbar_d, d the degree and Omega_ref the largest speed: for each speed Omega_s the nonlinear static centrifugal state u0(Omega_s) of the mesh, with the centrifugal load at the deformed position and the support of the basis, and the tangent stiffness K_T(u0(Omega_s)) there without the spin softening, projected on the mode basis; Kbar_0 is the reduced linear stiffness and Kbar_1, ..., Kbar_d the least-squares fit of (Kbar_T(Omega_s) - Kbar_0)/p_s = Kbar_1 + p_s Kbar_2 + ... + p_s^(d-1) Kbar_d; the higher terms measure the nonlinearity of the prestress in the speed, which a small prestress does not have - then Kbar_1/Omega_ref^2 is the geometric stiffening matrix of the axis of ComputeGeometricStiffeningMatrices -, and one speed gives the secant Kbar_1 = Kbar_T(Omega_1) - Kbar_0, the higher terms zero; the static offset f(p) = f_1 p + ... + f_d p^d is fitted the same way from f_s = Kbar(p_s) q0_s - Psi^T f_int(u0(Omega_s)), q0_s the reduced static state and f_int the internal forces of the mesh, so that the reduced elastic force Kbar(p) q - f(p) is that of the mesh at the static state; the spin softening and the gyroscopic terms come from the kinetic energy, as in the reduced body; the static states are added to modeBasis where they are not in its span (to 1e-4 of their size) - for a basis with the rigid body motions (frame 'none') also their small rotations, the rigid motions of the deformed mesh, which keeps them zero modes -, and with basisFunction the basis is the global one of the bases of the tangents of all speeds; the reference stays the undeformed mesh; the tangent comes from the element formulas of the solid elements with nonlinear kinematics (MeshEvaluator, all element types)
 - **input**:
   - `speeds`: the speeds Omega_s in rad/s at which the static states and tangents are computed, a list of distinct positive values, e.g. three up to the largest speed of the model; one speed gives the secant
   - `material`: the material as in ComputeMassAndStiffnessMatrices; None: the materials stored (SetMaterial)
   - `rotationAxis`: the axis of rotation, 0, 1 or 2 for x, y, z, through the origin of the mesh
   - `support`: of the static states, as in ComputeGeometricStiffeningMatrices: None from the frame of the basis - the first interface clamped for Hurty-Craig-Bampton modes with frame='firstInterface' (blades, arms), inertia relief otherwise (rotors, free bodies; the six mean-axis conditions R^T M u = 0); 'inertiaRelief' or the index of an interface of the Hurty-Craig-Bampton modes of modeBasis
-  - `basisFunction`: None: modeBasis is the basis, the static states added; or a function basisFunction(fem) that computes modeBasis from the stiffness matrix of fem, e.g. lambda fem: fem.ComputeHurtyCraigBamptonModes( interfaces, 8, frame='firstInterface'): it is called with the linear stiffness and with the tangent of each speed, and the global basis is the leading part of the singular value decomposition of all these modes, each normalized by the mass matrix and weighted by 1/omega, omega^2 its Rayleigh quotient in the stiffness of its speed (the rigid body motions kept exactly if the first basis has them), with the static states added; the modes of a large prestress change with the speed, and a basis of the linear stiffness alone may miss them by percents
+  - `basisFunction`: None: modeBasis is the basis, the static states added; or a function basisFunction(fem) that computes modeBasis from the stiffness matrix of fem, e.g. lambda fem: fem.ComputeHurtyCraigBamptonModes( interfaces, 8, computationMode=HCBstaticModeSelection.RBE2, frame='firstInterface'): it is called with the linear stiffness and with the tangent of each speed, and the global basis is the leading part of the singular value decomposition of all these modes, each normalized by the mass matrix and weighted by 1/omega, omega^2 its Rayleigh quotient in the stiffness of its speed (the rigid body motions kept exactly if the first basis has them), with the static states added; the modes of a large prestress change with the speed, and a basis of the linear stiffness alone may miss them by percents
   - `numberOfModes`: with basisFunction, the number of modes of the global basis before the static states are added; None: that of the basis of the linear stiffness numberOfIntegrationPoints, enforceFullIntegration: as in ComputeMassAndStiffnessMatrices
   - `tolerance`: of Newton's method for the static states, of the residual relative to the centrifugal load or of the correction relative to the state
   - `verbose`: if True, the residuals of Newton's method and the size of the basis are printed
@@ -85,7 +85,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 
 ```python
   root = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])
-  fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 6, frame='firstInterface')
+  fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 6, computationMode=HCBstaticModeSelection.RBE2, frame='firstInterface')
   fem.ComputeStaticResponseModes(fem.GetInertiaLoadVectors()[:, 2], root) #the stretch of a rotation about z
   stiffening = fem.ComputeParametricStiffeningMatrices([200, 400, 600])
   p = (Omega/stiffening['referenceSpeed'])**2

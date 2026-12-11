@@ -1316,7 +1316,7 @@ class _CMSMixin:
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeMassAndStiffnessMatrices(self, material=None, numberOfIntegrationPoints=0, lumpedMass=False,
-                                        enforceFullIntegration=False, prestressState=None):
+                                        enforceFullIntegration=False, prestressState=None, meanDilatation=False):
         """the mass and stiffness matrices of the mesh from the elements of ObjectSolidFEM (the tetrahedra) and
         ObjectSolidElement (the other types, also in a mesh of several types), with linear kinematics, at the reference
         configuration, without NGsolve (CreateSolidFEM); or, with prestressState, the tangent stiffness of the nonlinear
@@ -1328,7 +1328,9 @@ class _CMSMixin:
         Args:
             material: a material item, e.g. MaterialSolidBasic(...), or its dict; or a dict {elementSet: material} with the
                 names or indices of the element sets (GetSolidElements) for several regions; stored with SetMaterial, so
-                that CreateSolidFEM takes the same material without one; None: the materials stored (SetMaterial)
+                that CreateSolidFEM takes the same material without one; None: the materials stored (SetMaterial); the
+                matrices are those of CreateSolidFEM with the materials stored: an element in several element sets has
+                the material of the last, and every element needs one
             numberOfIntegrationPoints: of the tetrahedra, as in ObjectSolidFEM: 0 for the default, 1 for Tet4 and 4 for Tet10
             lumpedMass: as in ObjectSolidFEM and ObjectSolidElement: True for the lumped (HRZ) mass matrix
             enforceFullIntegration: of the other types, as in ObjectSolidElement: True for the full rule of each type,
@@ -1338,7 +1340,10 @@ class _CMSMixin:
                 in the order of nodes['Position'], e.g. the result of a static solve of the mesh in a system of
                 CreateSolidFEM, np.array([mbs.GetNodeOutput(n, exu.OutputVariableType.Displacement) for n in nodeNumbers]);
                 the loads that hold this state are taken as dead loads, which add no stiffness; the mass matrix stays
-                the one of the reference configuration; zero displacements give the linear stiffness matrix
+                the one of the reference configuration; zero displacements give the linear stiffness matrix; the
+                tangent comes from MeshEvaluator, for elastic materials
+            meanDilatation: as in ObjectSolidFEM and ObjectSolidElement, for MaterialSolidMooneyRivlin; for the tangent
+                of prestressState, as the linear kinematics have no mean dilatation
 
         Returns:
             [M, K]: the mass and the stiffness matrix as SciPy CSR matrices
@@ -1364,14 +1369,16 @@ class _CMSMixin:
         for (elementSet, regionMaterial) in regions: #the colors of SetMaterial kept
             setName = self._ElementSetName(elementSet, 'ComputeMassAndStiffnessMatrices')
             self.SetMaterial(regionMaterial, elementSet, color=colors.get('' if setName is None else setName))
-        (SC, mbs) = self._TemporarySolidSystem(regions, linearKinematics=prestressState is None,
-                                               numberOfIntegrationPoints=numberOfIntegrationPoints, lumpedMass=lumpedMass,
-                                               enforceFullIntegration=enforceFullIntegration)
-        if prestressState is not None: #the coordinates of the temporary system are the displacements of the mesh nodes
-            initial = exu.ConfigurationType.Initial
-            q0 = np.array(mbs.systemData.GetODE2Coordinates(initial))
-            mbs.systemData.SetODE2Coordinates(q0 + u0, configuration=initial)
+        from .nonlinear import CreateSolidFEM, MeshEvaluator
+        SC = exu.SystemContainer() #the mesh in a system of its own, with the materials stored above
+        mbs = SC.AddSystem()
+        CreateSolidFEM(mbs, self, linearKinematics=True, lumpedMass=lumpedMass, numberOfIntegrationPoints=numberOfIntegrationPoints,
+                       enforceFullIntegration=enforceFullIntegration)
+        mbs.Assemble()
         [M, K, _] = mbs.ComputeLinearizedSystem(useSparseMatrices=True)
+        if prestressState is not None: #the tangent of the element formulas, of the same materials
+            K = MeshEvaluator(self, numberOfIntegrationPoints=numberOfIntegrationPoints, enforceFullIntegration=enforceFullIntegration,
+                              meanDilatation=meanDilatation).TangentStiffness(u0)
         self.massMatrix = M
         self.stiffnessMatrix = K
         return [M, K]

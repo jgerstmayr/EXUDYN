@@ -194,8 +194,8 @@ its options are those of the elements, the number of integration points of the t
 of the other types and `lumpedMass` (see {ref}`sec-theory-solids-integration`). `ImportMeshFromNGsolve` computes the
 matrices by NGsolve instead, and the imports of Abaqus, Ansys and Matrix Market files read those of the other program.
 With `prestressState`, the displacements of the mesh nodes, e.g. of a static solve of the mesh by `CreateSolidFEM`,
-the stiffness matrix is the tangent of the nonlinear kinematics at that state, with the geometric stiffness of its
-stress: the modes and the reduced bodies then see the prestress, e.g. a membrane tension that raises the bending
+the stiffness matrix is the tangent of the nonlinear kinematics at that state (of `MeshEvaluator` below, elastic
+materials, with `meanDilatation` for Mooney-Rivlin), with the geometric stiffness of its stress: the modes and the reduced bodies then see the prestress, e.g. a membrane tension that raises the bending
 frequencies of a plate ([femPrestressedStiffnessTest.py](../../python/TestModels/fem/femPrestressedStiffnessTest.py)).
 
 The nonlinear element formulas themselves are available without a system:
@@ -213,7 +213,8 @@ elastic and at rest, in C++ and in parallel, with the integration rules of `Crea
 
 These are the ingredients of the nonlinear reduced bodies - the modal derivatives
 $\mathbf{K}_0\boldsymbol{\theta}_{ij} = -\frac{d}{d\varepsilon}\mathbf{K}_T(\varepsilon\boldsymbol{\psi}_j)\,\boldsymbol{\psi}_i$, the
-hyper-reduction of the forces - and of the stiffening of a prestress; a static solution by Newton on
+hyper-reduction of the forces - and of the stiffening of a prestress, `ComputeGeometricStiffeningMatrices` and
+`ComputeParametricStiffeningMatrices` take their tangents from it; a static solution by Newton on
 `InternalForces` and `TangentStiffness` equals that of the static solver on `CreateSolidFEM`. The tangent of a mesh
 of 70000 coordinates takes 0.05 to 0.08 s on 32 cores, 15 to 20 times less than through a system of `CreateSolidFEM`
 ([femMeshEvaluatorTest.py](../../python/TestModels/fem/femMeshEvaluatorTest.py)).

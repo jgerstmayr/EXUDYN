@@ -266,16 +266,7 @@ public:
 					const Real* grad = &gradients[((size_t)e * nPoints + g) * nNodes * 3];
 					const Real w = weights[(size_t)e * nPoints + g];
 					const Real* sp = &s[((size_t)e * nPoints + g) * 6];
-					const Matrix3D St = Solids::FromVoigt(Vector6D({ sp[0], sp[1], sp[2], sp[3], sp[4], sp[5] }));
-					for (Index i = 0; i < nNodes; i++)
-					{
-						for (Index j = 0; j < nNodes; j++)
-						{
-							Real gSg = 0.;
-							for (Index a = 0; a < 3; a++) { for (Index b = 0; b < 3; b++) { gSg += grad[3 * i + a] * St(a, b) * grad[3 * j + b]; } }
-							for (Index k = 0; k < 3; k++) { K(3 * i + k, 3 * j + k) += w * gSg; }
-						}
-					}
+					Solids::AddGeometricStiffness(nNodes, grad, Solids::FromVoigt(Vector6D({ sp[0], sp[1], sp[2], sp[3], sp[4], sp[5] })), w, K);
 				}
 			});
 	}

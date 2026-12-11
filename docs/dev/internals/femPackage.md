@@ -65,15 +65,20 @@ with a default, the names removed on purpose are listed with their replacement i
 ## 2. The matrices from ObjectSolidFEM
 
 `FEMmodel.ComputeMassAndStiffnessMatrices(material, numberOfIntegrationPoints=0, lumpedMass=False)` (#3729) builds a
-temporary `SystemContainer`, adds `nonlinear.CreateSolidFEM` per element set on shared nodes with
-`linearKinematics=True`, and takes `ComputeLinearizedSystem(useSparseMatrices=True)`: SciPy CSR matrices without dense
+temporary `SystemContainer`, stores the materials (`SetMaterial`) and adds one `nonlinear.CreateSolidFEM` of the
+stored materials with `linearKinematics=True` - an element in several element sets has the material of the last, as in
+`MeshEvaluator`, and an element of no set is refused -, and takes `ComputeLinearizedSystem(useSparseMatrices=True)`: SciPy CSR matrices without dense
 intermediates, $\Km = -\partial \fv/\partial\qv$ as for the other bodies, nothing else in the system. `CreateSolidFEM`
 adds one `NodePoint` per mesh node in the order of `nodes['Position']`, so the coordinates of the system are the rows
 of the matrices. `material` is a material item, its dict or `{elementSet: material}`, not a material number (no `mbs`
 is given); the same material is then given to `CreateSolidFEM` for the full model, so that the reduced and the full
-model come from one material. With `prestressState` the same system has `linearKinematics=False` and its initial
-coordinates are set to the given displacements before `ComputeLinearizedSystem`, which then gives the tangent at that
-state (#4036); the mass matrix is the same, total Lagrangian.
+model come from one material. With `prestressState` the stiffness matrix is the tangent of
+`nonlinear.MeshEvaluator` at the given displacements (#4036, #4055), the mass matrix that of the system, total
+Lagrangian; the tangents and their derivatives of `ComputeGeometricStiffeningMatrices` and
+`ComputeParametricStiffeningMatrices` (stiffening.py) and the residual of its Newton's method come from the evaluator
+as well; the evaluator takes elastic materials only. The derivative of the tangent of the geometric stiffening is the
+central difference of two tangents with the step of 1e-3 of the mesh size, not `TangentDirectionalDerivative` with
+1e-4, whose round-off is ten times larger in the reduced matrices.
 
 After it every computation on `massMatrix`/`stiffnessMatrix` runs without NGsolve: the eigenmodes, Hurty-Craig-Bampton
 (RBE2, RBE3, the interface elements), `GetGyroscopicMatrix`, `GetRigidBodyInertia`, `ComputeCampbellDiagram`. For
