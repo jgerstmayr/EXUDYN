@@ -935,6 +935,8 @@ The development versions after 1.14.6, which lead to 1.15.
   single elements, of a Hex20 block of 320 elements the same, and with `linearKinematics`, whose element matrices the
   mesh computes once, a quarter of it
   ([solidFEMElementTypesTest.py](../../python/TestModels/fem/solidFEMElementTypesTest.py)).
+- **The type stubs of `exudyn.cMath`, `exudyn.cUtilities` and `exudyn.cFEM` are in the wheel** (#4069), next to
+  those of `exudyn` and `exudyn.symbolic`, so editors and type checkers of an installed Exudyn know their functions.
 
 ### Errors that say more
 
