@@ -10,6 +10,6 @@
   "deadline": "2027-06-07",
   "dateResolved": "2026-12-09 21:09",
   "resolvedAuthor": "Claude-JG",
-  "releaseNotes": "FEMmodel.CheckMesh finds inverted and degenerate elements of all solid element types, unused and duplicate nodes and disconnected parts of a mesh, and exudyn.cUtilities.SolidMeshJacobians gives the Jacobians of the elements at their corners and centroid.",
+  "releaseNotes": "FEMmodel.CheckMesh finds inverted and degenerate elements of all solid element types, unused and duplicate nodes and disconnected parts of a mesh, and exudyn.cFEM.MeshJacobians gives the Jacobians of the elements at their corners and centroid.",
   "resolvedInVersion": "1.14.219"
 }

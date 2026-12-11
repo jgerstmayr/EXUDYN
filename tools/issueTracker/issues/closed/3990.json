@@ -10,6 +10,6 @@
   "deadline": "2027-06-07",
   "dateResolved": "2026-12-09 21:34",
   "resolvedAuthor": "Claude-JG",
-  "releaseNotes": "FEMmodel.TieSurfaces ties to master faces of every solid element type - the quadrilaterals of Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 as well as the triangles -, e.g. a hexahedral part to a tetrahedral one, with the new exudyn.cUtilities.SolidFaceShapeFunctions and SolidFaceClosestPoint.",
+  "releaseNotes": "FEMmodel.TieSurfaces ties to master faces of every solid element type - the quadrilaterals of Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 as well as the triangles -, e.g. a hexahedral part to a tetrahedral one, with the new exudyn.cFEM.FaceShapeFunctions and FaceClosestPoint.",
   "resolvedInVersion": "1.14.222"
 }

@@ -11,6 +11,6 @@
   "deadline": "2027-06-09",
   "dateResolved": "2026-12-11 12:25",
   "resolvedAuthor": "Claude-JG",
-  "releaseNotes": "exudyn.FEM.nonlinear.MeshEvaluator(fem, material) evaluates the elements of ObjectSolidFEM and ObjectSolidElement of a mesh of any types without a system - internal forces, strain energy, tangent stiffness and its directional derivative, the stresses at the integration points and the geometric stiffness of a given stress, the element forces projected on a basis - in C++ and in parallel (exudyn.cUtilities.SolidMeshEvaluator); its tangent is 15 to 20 times faster than through a system of CreateSolidFEM. revision1.15 step RG16.15.3",
+  "releaseNotes": "exudyn.FEM.nonlinear.MeshEvaluator(fem, material) evaluates the elements of ObjectSolidFEM and ObjectSolidElement of a mesh of any types without a system - internal forces, strain energy, tangent stiffness and its directional derivative, the stresses at the integration points and the geometric stiffness of a given stress, the element forces projected on a basis - in C++ and in parallel (exudyn.cFEM.MeshEvaluator); its tangent is 15 to 20 times faster than through a system of CreateSolidFEM. revision1.15 step RG16.15.3",
   "resolvedInVersion": "1.14.277"
 }

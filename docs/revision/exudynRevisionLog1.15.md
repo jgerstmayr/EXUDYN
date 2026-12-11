@@ -6632,6 +6632,15 @@ generated itemInterface.py) and in docs/generated/items, structures and cInterfa
 the definitions descriptions; a code comment of an example in a page (Symbolic.md, from the notebook symbolic.ipynb)
 may cite an issue. CODING_STYLE.md names the check. No test result changes.
 
+<a id="rg1-9-19"></a>
+### RG1.9.19 — The release notes of closed 1.15 issues name exudyn.cFEM (2026-12-11, #4074)
+
+- Done in the main session through the tracker (`exudev issue modify --force`, the issues unreleased): the releaseNotes of
+  #3939, #3975, #3989, #3990, #3996 and #4052 and the title of #3939 name `exudyn.cFEM.MeshNodalOutputs`, `ShapeFunctions`,
+  `LocalPosition`, `FaceShapeFunctions`, `FaceClosestPoint`, `MeshJacobians` and `MeshEvaluator` instead of
+  `exudyn.cUtilities.Solid*`; CHANGELOG.md regenerated, no `cUtilities.Solid` left in it. #3955, #4028, #4057 and #4060
+  name the C++ file SolidShapeFunctions.h or the move itself and stay.
+
 <a id="rg1-9-12"></a>
 ### RG1.9.12 — The reference of exudyn.cUtilities: a heading for the functions after the classes (2026-12-11, #4057)
 

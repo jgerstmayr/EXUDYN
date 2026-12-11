@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.291.dev1
+- Exudyn version = 1.14.292.dev1
 - last change = 2026-12-11
 - Number of issues = 4076
-- Number of resolved issues = 4044 (291 in current version)
+- Number of resolved issues = 4045 (292 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12612,9 +12612,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectSolidFEM: per-element node counts and offsets, parallel tasks by cost (#4075)
   - description: Second stage of one ObjectSolidFEM for mixed meshes (FEMredesign.md S7): the node count and the offsets of the element data per element instead of per object, the parallel tasks split by cost (points x nodes^2), a mesh of one type keeps its tasks; tetrahedral meshes bit-identical and at most 1 percent slower (the timing gate, also of RG15.11.1).
-  - date raised: 2026-12-11
-- `DOCU` `LOW EFF` `raised by: Claude-JG` The release notes of closed 1.15 issues name cUtilities.Solid\* functions moved to exudyn.cFEM (#4074)
-  - description: The releaseNotes of \#3939, \#3989, \#3990, \#3996, \#4052 and others name exudyn.cUtilities.SolidMeshEvaluator and the other functions now in exudyn.cFEM without the prefix Solid; the generated CHANGELOG repeats them. Found in RG15.7.29.
   - date raised: 2026-12-11
 - `CHECK` `LOW EFF` `raised by: Claude-JG` ObjectFFRFreducedOrder: geometric and parametric stiffening together refused at Assemble (#4071)
   - description: Both contain the stiffening of the spin; mbs.CreateFFRFReducedOrderObject refuses the combination, but the C++ object accepts geometricStiffnessMatrices together with parametricStiffnessMatrices and adds both. Found in RG16.16.19.

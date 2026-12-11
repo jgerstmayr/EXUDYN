@@ -2,10 +2,14 @@
   "number": 4074,
   "title": "The release notes of closed 1.15 issues name cUtilities.Solid* functions moved to exudyn.cFEM",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "effort": "LOW",
   "description": "The releaseNotes of #3939, #3989, #3990, #3996, #4052 and others name exudyn.cUtilities.SolidMeshEvaluator and the other functions now in exudyn.cFEM without the prefix Solid; the generated CHANGELOG repeats them. Found in RG15.7.29.",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "dateResolved": "2026-12-11 22:13",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The release notes of the 1.15 issues name the solid mesh functions by their place in exudyn.cFEM.",
+  "resolvedInVersion": "1.14.292"
 }

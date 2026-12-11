@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 288 | 1.14.291 |
+| 1.14 | Parker | 289 | 1.14.292 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.292** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The release notes of closed 1.15 issues name cUtilities.Solid\* functions moved to exudyn.cFEM (#4074)
+  - description: The releaseNotes of \#3939, \#3989, \#3990, \#3996, \#4052 and others name exudyn.cUtilities.SolidMeshEvaluator and the other functions now in exudyn.cFEM without the prefix Solid; the generated CHANGELOG repeats them. Found in RG15.7.29.
+  - **notes:** The release notes of the 1.15 issues name the solid mesh functions by their place in exudyn.cFEM.
+  - date resolved: **2026-12-11 22:13**, date raised: 2026-12-11
 - **1.14.291** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidFEM of any one element type (#4068)
   - description: ObjectSolidFEM takes the elements of any one solid type (Tet4, Tet10, Hex8, Hex20, and the other types of SolidKernel), the type from the number of columns of elementNodes; enforceFullIntegration as in ObjectSolidElement; the checks per type; CreateSolidFEM makes one ObjectSolidFEM for a mesh of one element type instead of ObjectSolidElement objects. First stage of one ObjectSolidFEM for mixed meshes (FEMredesign.md S7).
   - **notes:** ObjectSolidFEM takes a mesh of any one solid element type - Hex8, Hex20, Wedge6, Wedge15 or Pyramid5 besides the tetrahedra, the type given by the number of columns of elementNodes - with enforceFullIntegration, and CreateSolidFEM creates one ObjectSolidFEM for a mesh of one type instead of one ObjectSolidElement per element.
@@ -85,7 +89,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
   - date resolved: **2026-12-11 12:25**, date raised: 2026-12-11
 - **1.14.277** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MeshEvaluator: internal forces, tangent, its directional derivative, geometric stiffness of a given stress, projected element forces and strain energy of a mesh in C++ (#4052)
   - description: Stateless evaluations of the solid element kernel on a mesh without a time integration (FEMredesign.md R0): the enabler of the modal derivatives, ECSW training and SVK tensors of the nonlinear reduced bodies; for the element types of ObjectSolidFEM and ObjectSolidElement. revision1.15 step RG16.15.3
-  - **notes:** exudyn.FEM.nonlinear.MeshEvaluator(fem, material) evaluates the elements of ObjectSolidFEM and ObjectSolidElement of a mesh of any types without a system - internal forces, strain energy, tangent stiffness and its directional derivative, the stresses at the integration points and the geometric stiffness of a given stress, the element forces projected on a basis - in C++ and in parallel (exudyn.cUtilities.SolidMeshEvaluator); its tangent is 15 to 20 times faster than through a system of CreateSolidFEM. revision1.15 step RG16.15.3
+  - **notes:** exudyn.FEM.nonlinear.MeshEvaluator(fem, material) evaluates the elements of ObjectSolidFEM and ObjectSolidElement of a mesh of any types without a system - internal forces, strain energy, tangent stiffness and its directional derivative, the stresses at the integration points and the geometric stiffness of a given stress, the element forces projected on a basis - in C++ and in parallel (exudyn.cFEM.MeshEvaluator); its tangent is 15 to 20 times faster than through a system of CreateSolidFEM. revision1.15 step RG16.15.3
   - date resolved: **2026-12-11 12:25**, date raised: 2026-12-11
 - **1.14.276** `DOCU` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectFFRF description without the rows of Tait-Bryan angles; a copied docstring in ngsolveInterface.py (#4051)
   - description: Found in RG16.16.14: the ObjectFFRF description writes theta in R^4 and the rows of the rigid body coordinates for Euler parameters only, the three Tait-Bryan coordinates are missing; the docstring of the material class \_\_init\_\_ in python/exudyn/FEM/ngsolveInterface.py starts with the text copied from AddObjectFFRF (nodes, objects and constraints for an FFRF object, only Euler parameters).
@@ -301,11 +305,11 @@ This file is generated; it is written by the tracker whenever an issue closes.
   - date resolved: **2026-12-09 21:35**, date raised: 2026-12-09
 - **1.14.222** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` TieSurfaces with quadrilateral master faces (#3990)
   - description: TieSurfaces ties slave nodes to master faces of 4 and 8 nodes of the hexahedra, wedges and pyramids; left over from RG15.8.8.
-  - **notes:** FEMmodel.TieSurfaces ties to master faces of every solid element type - the quadrilaterals of Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 as well as the triangles -, e.g. a hexahedral part to a tetrahedral one, with the new exudyn.cUtilities.SolidFaceShapeFunctions and SolidFaceClosestPoint.
+  - **notes:** FEMmodel.TieSurfaces ties to master faces of every solid element type - the quadrilaterals of Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 as well as the triangles -, e.g. a hexahedral part to a tetrahedral one, with the new exudyn.cFEM.FaceShapeFunctions and FaceClosestPoint.
   - date resolved: **2026-12-09 21:34**, date raised: 2026-12-09
 - **1.14.221** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.GetEmbeddedPoint for the hexahedra, wedges and pyramids (#3989)
   - description: The shape functions of SolidShapeFunctions.h bound in cUtilities and a Newton inverse map, so that GetEmbeddedPoint works in meshes of all seven element types; left over from RG15.8.8.
-  - **notes:** FEMmodel.GetEmbeddedPoint finds points in meshes of every solid element type (Hex8, Hex20, Wedge6, Wedge15, Pyramid5 besides the tetrahedra), also of several types, by the new exudyn.cUtilities.SolidShapeFunctions and the Newton inverse map SolidLocalPosition.
+  - **notes:** FEMmodel.GetEmbeddedPoint finds points in meshes of every solid element type (Hex8, Hex20, Wedge6, Wedge15, Pyramid5 besides the tetrahedra), also of several types, by the new exudyn.cFEM.ShapeFunctions and the Newton inverse map LocalPosition.
   - date resolved: **2026-12-09 21:32**, date raised: 2026-12-09
 - **1.14.220** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.ScaleGeometry for meshes in other units (#3997)
   - description: fem.ScaleGeometry(factor) scales the node positions of a mesh, e.g. from mm to m; the docstring says what is and what is not scaled.
@@ -313,7 +317,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
   - date resolved: **2026-12-09 21:10**, date raised: 2026-12-09
 - **1.14.219** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMmodel.CheckMesh: inverted and degenerate elements, unused and duplicate nodes, connected components (#3996)
   - description: A check of the mesh of a FEMmodel for all solid element types, returning True if the mesh is clean, with a short report and the details on request.
-  - **notes:** FEMmodel.CheckMesh finds inverted and degenerate elements of all solid element types, unused and duplicate nodes and disconnected parts of a mesh, and exudyn.cUtilities.SolidMeshJacobians gives the Jacobians of the elements at their corners and centroid.
+  - **notes:** FEMmodel.CheckMesh finds inverted and degenerate elements of all solid element types, unused and duplicate nodes and disconnected parts of a mesh, and exudyn.cFEM.MeshJacobians gives the Jacobians of the elements at their corners and centroid.
   - date resolved: **2026-12-09 21:09**, date raised: 2026-12-09
 - **1.14.218** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Reduced bodies: the frame of the Hurty-Craig-Bampton modes as an enum instead of excludeRigidBodyMotion (#3971)
   - description: excludeRigidBodyMotion=True leaves out the static modes of the first interface, so the floating frame is attached to it. An enum (as for the RBE2/RBE3 interfaces) chooses the frame: the first interface fixed, the mean axis frame (with the inertia relief of RG15.7.14), and possibly others; the boolean stays as an alias of the first. Maintainer 2026-12-09.
@@ -373,7 +377,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
   - date resolved: **2026-12-09 09:01**, date raised: 2026-12-09
 - **1.14.204** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidElement: the outputs per type and what stays with the tetrahedra (#3975)
   - description: Every output of ObjectSolidElement checked for each type and rule; StrainPlasticLocal at the integration points refused for objects without that output (it returned zeros); the history refusal names the type; SolidMeshNodalOutputs for meshes of all seven types.
-  - **notes:** exudyn.cUtilities.SolidMeshNodalOutputs takes meshes of Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 as well as the tetrahedra; the outputs of ObjectSolidElement are checked for every type.
+  - **notes:** exudyn.cFEM.MeshNodalOutputs takes meshes of Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 as well as the tetrahedra; the outputs of ObjectSolidElement are checked for every type.
   - date resolved: **2026-12-09 08:19**, date raised: 2026-12-09
 - **1.14.203** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` reducedIntegration of the single solid elements (#3973)
   - description: A flag reducedIntegration of ObjectSolidElement (and ObjectSolidTetrahedron where a reduced rule exists) selects the reduced rule of the type - Hex8 1 or 2x2x2 with hourglass control decided, Hex20 2x2x2 (C3D20R), Wedge6 1x2 - and the full rule is the default, so that Wedge6 has no spurious mode by default; numberOfIntegrationPoints stays for the explicit choice. For ObjectSolidFEM the flag comes per element type with the meshes of several types (FEMredesign.md S7), not now. Maintainer 2026-12-09.
@@ -515,9 +519,9 @@ This file is generated; it is written by the tracker whenever an issue closes.
   - description: ComputeUnbalanceResponse adds a rotating force m e Omega^2 per unbalance (a load user function), follows the branch of periodic solutions over the speed with ContinuationOfHarmonicBalance (frequency = speed, pseudo arc length through the folds), returns the amplitudes of the first harmonic and the peaks of output channels, the Floquet stability and the fold points, and removes the loads afterwards. Tested on a Jeffcott rotor, linear against the analytic amplitude and with an isotropic cubic bearing against the analytic circular whirl and HarmonicBalance (rotorUnbalanceTest.py).
   - **notes:** exudyn.analysis.ComputeUnbalanceResponse gives the response of a rotor to its unbalances over the speed by harmonic balance: the unbalance a force turning with the speed, the branch of periodic solutions followed through the fold points of nonlinear bearings, with the amplitudes and peaks of output channels, their stability and the folds; the loads are removed afterwards.
   - date resolved: **2026-12-07 22:55**, date raised: 2026-12-07
-- **1.14.168** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Stress and strain modes from the element kernel in C++: exudyn.cUtilities.SolidMeshNodalOutputs, FEMmodel.ComputePostProcessingModes on it with the material per element set (#3939)
+- **1.14.168** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Stress and strain modes from the element kernel in C++: exudyn.cFEM.MeshNodalOutputs, FEMmodel.ComputePostProcessingModes on it with the material per element set (#3939)
   - description: revision1.15 step RG15.7.5, FEMredesign.md L3: a stateless C++ function on the element formulas of ObjectSolidFEM (linear kinematics) for a matrix of displacement fields, parallel over the fields, averaged over the elements of a node; ComputePostProcessingModes calls it, replacing the Python loop over Tet4 elements with its multiprocessing pool and the numpy Tet10 code; material=None takes the materials stored per element set.
-  - **notes:** exudyn.cUtilities.SolidMeshNodalOutputs: the strains or stresses at the nodes of a tetrahedral mesh (Tet4, Tet10) for many displacement fields, with the element formulas of ObjectSolidFEM in linear kinematics, in C++ and parallel over the fields; FEMmodel.ComputePostProcessingModes computes on it, takes the materials stored per element set with material=None and all cores with numberOfThreads=0, without a multiprocessing pool; the results agree with the earlier Python code to 1e-15
+  - **notes:** exudyn.cFEM.MeshNodalOutputs: the strains or stresses at the nodes of a tetrahedral mesh (Tet4, Tet10) for many displacement fields, with the element formulas of ObjectSolidFEM in linear kinematics, in C++ and parallel over the fields; FEMmodel.ComputePostProcessingModes computes on it, takes the materials stored per element set with material=None and all cores with numberOfThreads=0, without a multiprocessing pool; the results agree with the earlier Python code to 1e-15
   - date resolved: **2026-12-07 22:38**, date raised: 2026-12-07
 - **1.14.167** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeHurtyCraigBamptonModes: the interface type per interface dict ('type'), RBE2, RBE3, FlexibleIE and PolynomialIE mixed in one basis (#3938)
   - description: revision1.15 step RG15.7.4.1, FEMredesign.md L1, decision P2: an interface dict may carry its own 'type' (a HCBstaticModeSelection or its name), which replaces computationMode for it; interfaces of one type take the code of that type unchanged; different types: the nodes of the rigid interfaces (RBE2, PolynomialIE) are prescribed, the averaging ones (RBE3, FlexibleIE) are constraint rows on the other coordinates, one saddle-point solve for the static modes and the eigenmodes; fem.interfaces holds all interfaces with their type.

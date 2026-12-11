@@ -10,6 +10,6 @@
   "deadline": "2027-06-07",
   "dateResolved": "2026-12-09 21:32",
   "resolvedAuthor": "Claude-JG",
-  "releaseNotes": "FEMmodel.GetEmbeddedPoint finds points in meshes of every solid element type (Hex8, Hex20, Wedge6, Wedge15, Pyramid5 besides the tetrahedra), also of several types, by the new exudyn.cUtilities.SolidShapeFunctions and the Newton inverse map SolidLocalPosition.",
+  "releaseNotes": "FEMmodel.GetEmbeddedPoint finds points in meshes of every solid element type (Hex8, Hex20, Wedge6, Wedge15, Pyramid5 besides the tetrahedra), also of several types, by the new exudyn.cFEM.ShapeFunctions and the Newton inverse map LocalPosition.",
   "resolvedInVersion": "1.14.221"
 }

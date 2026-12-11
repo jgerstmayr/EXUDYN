@@ -1,6 +1,6 @@
 {
   "number": 3939,
-  "title": "Stress and strain modes from the element kernel in C++: exudyn.cUtilities.SolidMeshNodalOutputs, FEMmodel.ComputePostProcessingModes on it with the material per element set",
+  "title": "Stress and strain modes from the element kernel in C++: exudyn.cFEM.MeshNodalOutputs, FEMmodel.ComputePostProcessingModes on it with the material per element set",
   "author": "Claude-JG",
   "status": "RESOLVED",
   "type": "EXTENSION",
@@ -11,6 +11,6 @@
   "dateResolved": "2026-12-07 22:38",
   "resolvedAuthor": "Claude-JG",
   "file": "src/Pymodules/PySolidMeshOutputs.h",
-  "releaseNotes": "exudyn.cUtilities.SolidMeshNodalOutputs: the strains or stresses at the nodes of a tetrahedral mesh (Tet4, Tet10) for many displacement fields, with the element formulas of ObjectSolidFEM in linear kinematics, in C++ and parallel over the fields; FEMmodel.ComputePostProcessingModes computes on it, takes the materials stored per element set with material=None and all cores with numberOfThreads=0, without a multiprocessing pool; the results agree with the earlier Python code to 1e-15",
+  "releaseNotes": "exudyn.cFEM.MeshNodalOutputs: the strains or stresses at the nodes of a tetrahedral mesh (Tet4, Tet10) for many displacement fields, with the element formulas of ObjectSolidFEM in linear kinematics, in C++ and parallel over the fields; FEMmodel.ComputePostProcessingModes computes on it, takes the materials stored per element set with material=None and all cores with numberOfThreads=0, without a multiprocessing pool; the results agree with the earlier Python code to 1e-15",
   "resolvedInVersion": "1.14.168"
 }
