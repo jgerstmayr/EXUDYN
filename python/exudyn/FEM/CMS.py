@@ -2206,12 +2206,18 @@ class _CMSMixin:
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeCampbellDiagram(self, terminalFrequency, nEigenfrequencies=10, frequencySteps=25,
                                rotationAxis=2, plotDiagram=False, verbose=False,
-                               useCorotationalFrame=False, useSparseSolver=False, trackModes=False):
+                               useCorotationalFrame=False, useSparseSolver=False, trackModes=False,
+                               reduced=False, geometricStiffening=False):
         """the Campbell diagram of the free mesh rotating about a global axis: its eigenfrequencies over the speed
         Omega, from the linear equations of the frame turning with it, M q'' + 2 Omega X M q' + (K - Omega^2 M_perp) q = 0,
         with X M of GetGyroscopicMatrix and the spin softening M_perp, the mass matrix of the displacements normal to the
-        axis, by exudyn.analysis.ComputeCampbellDiagramFromMatrices; without the stress stiffening of the centrifugal
-        prestress; the zero frequencies of the rigid body motions are left out
+        axis, by exudyn.analysis.ComputeCampbellDiagramFromMatrices; the zero frequencies of the rigid body motions are
+        left out; with reduced=True the same equations projected on modeBasis, q = Psi zeta, the free reduced body of
+        CreateFFRFReducedOrderObject with its frame turning with the speed; with geometricStiffening=True the reduced
+        body gets the stress stiffening of the centrifugal prestress, Omega^2 Kbar of the products omega_i omega_j of
+        ComputeGeometricStiffeningMatrices about the axis, as the object with geometricStiffnessMatrices; the mesh
+        itself has no stress stiffening here: its prestressed tangent at a speed comes from
+        ComputeMassAndStiffnessMatrices(prestressState=...)
 
         Args:
             terminalFrequency: the largest speed in Hz
@@ -2228,6 +2234,12 @@ class _CMSMixin:
             useSparseSolver: if True, the sparse eigenvalue solver (ARPACK, shift-invert, from a fixed start vector) for
                 large meshes; if False, dense, for up to about 1000 coordinates
             trackModes: if True, the columns follow the modes over the speed (by MAC), else sorted by frequency
+            reduced: if True, the reduced body of modeBasis, a dense eigenproblem of 2m per speed (useSparseSolver is
+                not used); the modes of the mesh Psi zeta decide the harmonics and the tracking; with frame='none' of
+                the Hurty-Craig-Bampton modes the rigid motions are in the basis
+            geometricStiffening: if True, with reduced=True, the geometric stiffening matrices of the load case
+                'omegaSquared' of fem.geometricStiffening, computed for modeBasis; the basis should contain the
+                centrifugal deformation about the axis (ComputeInertiaReliefModes)
 
         Returns:
             [listFrequencies, campbellFrequencies]: the speeds in Hz, and per speed the list of the eigenfrequencies in
@@ -2237,7 +2249,14 @@ class _CMSMixin:
         from exudyn.analysis.rotordynamics import _MatrixModes, _CampbellDiagram
         if self.ties:
             raise ValueError('FEMmodel.ComputeCampbellDiagram: the mesh has ties of TieSurfaces, which the matrices do not contain')
-        if self.NumberOfCoordinates() > 1000 and not useSparseSolver:
+        if rotationAxis not in (0, 1, 2):
+            raise ValueError('FEMmodel.ComputeCampbellDiagram: rotationAxis must be 0, 1 or 2')
+        if geometricStiffening and not reduced:
+            raise ValueError('FEMmodel.ComputeCampbellDiagram: geometricStiffening=True needs reduced=True; the prestressed '
+                             'mesh at a speed comes from ComputeMassAndStiffnessMatrices(prestressState=...)')
+        if reduced and 'matrix' not in self.modeBasis:
+            raise ValueError('FEMmodel.ComputeCampbellDiagram: reduced=True needs a modeBasis; compute the modes first')
+        if self.NumberOfCoordinates() > 1000 and not useSparseSolver and not reduced:
             exu.diagnostics.Warn('FEM.denseSolver', 'ComputeCampbellDiagram(...): system has more than 1000 coordinates, set useSparseSolver=True')
             if self.NumberOfCoordinates() > 5000:
                 raise ValueError('ComputeCampbellDiagram(...): system has more than 5000 coordinates, MUST set useSparseSolver=True')
@@ -2246,10 +2265,25 @@ class _CMSMixin:
         normal = np.ones(3)
         normal[rotationAxis] = 0
         Mperp = scipySparse.kron(scipySparse.eye(self.NumberOfNodes()), scipySparse.diags(normal), format='csr') @ M
+        (K, G) = (self.GetStiffnessMatrix(sparse=True), 2*self.GetGyroscopicMatrix(rotationAxis=rotationAxis))
         #the fixed frame: more modes of the turning frame, as the mapped free translations are left out and the order changes
         nModes = nEigenfrequencies if useCorotationalFrame else nEigenfrequencies + 8
-        RotatingModes = _MatrixModes(M, self.GetStiffnessMatrix(sparse=True), 2*self.GetGyroscopicMatrix(rotationAxis=rotationAxis),
-                                     nModes, speedSquaredStiffnessMatrix=-Mperp, useSparseSolver=useSparseSolver)
+        if reduced:
+            Psi = np.asarray(self.modeBasis['matrix'], dtype=float)
+            def Project(A):
+                return Psi.T @ np.asarray(A @ Psi)
+            (Mr, Kr, Gr, K2) = (Project(M), Project(K), Project(G), -Project(Mperp))
+            if geometricStiffening:
+                from .stiffening import _GeometricStiffnessMatrices
+                m = Psi.shape[1]
+                Kbar = _GeometricStiffnessMatrices(self.geometricStiffening, m, 'FEMmodel.ComputeCampbellDiagram')
+                K2 = K2 + Kbar[rotationAxis*m:(rotationAxis + 1)*m] #the block of omega_axis^2
+            ReducedModes = _MatrixModes(Mr, Kr, Gr, nModes, speedSquaredStiffnessMatrix=K2, useSparseSolver=False)
+            def RotatingModes(speed): #the modes of the mesh, for the harmonics and the tracking
+                (values, vectors) = ReducedModes(speed)
+                return (values, Psi @ vectors)
+        else:
+            RotatingModes = _MatrixModes(M, K, G, nModes, speedSquaredStiffnessMatrix=-Mperp, useSparseSolver=useSparseSolver)
         Modes = RotatingModes
         if not useCorotationalFrame:
             self.GetCircumferentialHarmonics(np.zeros(self.NumberOfCoordinates()), rotationAxis) #a mesh of revolution

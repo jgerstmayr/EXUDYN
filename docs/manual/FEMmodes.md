@@ -786,10 +786,22 @@ contains them and their derivatives by the rotation of the frame, see
 [](#sec-objectffrfreducedorder-geometricstiffening). In
 [ffrfGeometricStiffeningTest.py](../../python/TestModels/ffrf/ffrfGeometricStiffeningTest.py) a beam spun up
 beyond its first bending frequency follows `ObjectBeamGeometricallyExact2D`, where the linear reduced body
-diverges, its flapwise frequency at a constant speed is that of the Euler-Bernoulli beam within 0.3 percent, and the
+diverges - in [ffrfSpinUpSolidTest.py](../../python/TestModels/ffrf/ffrfSpinUpSolidTest.py) it follows
+`ObjectSolidFEM` of the same mesh in the frame of the hub (`LoadDistributed` of type `FrameMotion`) within 0.5
+percent of the largest tip deflection -, its flapwise frequency at a constant speed is that of the Euler-Bernoulli beam within 0.3 percent, and the
 backward conical whirl of a rotor with a disk rises by 16 percent at 1500 rad/s; the rotor struck sideways moves
 alike with frame `'none'`, the tilt in the modes, and in the mean-axis frame, the tilt in the frame, with the
 stiffening, but not without it.
+
+`ComputeCampbellDiagram(reduced=True)` gives the diagram of the free reduced body: the equations of the turning frame
+projected on `modeBasis`, a dense eigenproblem of size $2m$ per speed, mapped to the fixed frame by the harmonics of
+the modes of the mesh; `geometricStiffening=True` adds $\Omega^2\bar{\Km}_k$ of the square of the speed about the
+axis, the stiffness of `ObjectFFRFreducedOrder` with `geometricStiffnessMatrices`. The mesh itself has no stiffening
+there; its tangent at the centrifugal state of one speed comes from `ComputeMassAndStiffnessMatrices(prestressState=...)`.
+In [femReducedCampbellTest.py](../../python/TestModels/fem/femReducedCampbellTest.py) a free rotor with 16 free-free
+modes and the inertia-relief mode follows the full mesh within 2e-4 without stiffening and the prestressed full mesh
+within 3e-3 with it at 1500 rad/s, where the stiffening raises the bending modes by 3.5 to 12 percent; in the
+turning frame the diagram has the eigenvalues of the linearized object.
 
 A rotor as one reduced body whose frame turns with it - held but for the rotation about the axis, its modes holding
 the rigid motions (`frame='none'`), on bearings at the interfaces - has its modal coordinates in the rotating frame,
