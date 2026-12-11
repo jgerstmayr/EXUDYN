@@ -2201,8 +2201,8 @@ class _CMSMixin:
         CreateFFRFReducedOrderObject with its frame turning with the speed; with geometricStiffening=True the reduced
         body gets the stress stiffening of the centrifugal prestress, Omega^2 Kbar of the products omega_i omega_j of
         ComputeGeometricStiffeningMatrices about the axis, as the object with geometricStiffnessMatrices; with
-        parametricStiffening=True the stiffness Kbar_0 + Omega^2 Kbar_1 + Omega^4 Kbar_2 of the large prestress of
-        ComputeParametricStiffeningMatrices; the mesh itself has no stress stiffening here: its prestressed tangent at
+        parametricStiffening=True the stiffness Kbar_0 + p Kbar_1 + ... + p^d Kbar_d, p = (Omega/Omega_ref)^2, of the
+        large prestress of ComputeParametricStiffeningMatrices; the mesh itself has no stress stiffening here: its prestressed tangent at
         a speed comes from ComputeMassAndStiffnessMatrices(prestressState=...)
 
         Args:
@@ -2270,17 +2270,19 @@ class _CMSMixin:
                 m = Psi.shape[1]
                 Kbar = _GeometricStiffnessMatrices(self.geometricStiffening, m, 'FEMmodel.ComputeCampbellDiagram')
                 K2 = K2 + Kbar[rotationAxis*m:(rotationAxis + 1)*m] #the block of omega_axis^2
-            K4 = None
+            higher = []
             if parametricStiffening:
                 fitted = self.parametricStiffening
                 if not fitted or int(fitted['basisColumns']) != Psi.shape[1] or int(fitted['rotationAxis']) != rotationAxis:
                     raise ValueError('FEMmodel.ComputeCampbellDiagram: parametricStiffening=True needs the matrices of '
                                      'ComputeParametricStiffeningMatrices for modeBasis and the rotationAxis ' + str(rotationAxis))
-                (Kr, K2, K4) = (fitted['matrices'][0], K2 + fitted['matrices'][1], fitted['matrices'][2])
+                (matrices, referenceSpeed) = (np.asarray(fitted['matrices'], dtype=float), float(fitted['referenceSpeed']))
+                (Kr, K2) = (matrices[0], K2 + matrices[1]/referenceSpeed**2) #the polynomial in p as one in Omega^2
+                higher = [matrices[k]/referenceSpeed**(2*k) for k in range(2, len(matrices))]
             #the zeros of the rigid motions in the basis at the scale of the mesh, whose round-off Kr carries
             nodal = np.sqrt(np.max(np.abs(K.diagonal()))/np.max(np.abs(M.diagonal())))
             ReducedModes = _MatrixModes(Mr, Kr, Gr, nModes, speedSquaredStiffnessMatrix=K2, useSparseSolver=False,
-                                        nodalFrequency=nodal, speedFourthStiffnessMatrix=K4)
+                                        nodalFrequency=nodal, speedPowerStiffnessMatrices=higher)
             def RotatingModes(speed): #the modes of the mesh, for the harmonics and the tracking
                 (values, vectors) = ReducedModes(speed)
                 return (values, Psi @ vectors)

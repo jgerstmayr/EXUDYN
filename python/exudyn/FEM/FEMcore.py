@@ -86,7 +86,7 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
         self.surfaceSets = []           # [{'Name':'identifier', 'Faces':np.array([[element, face],...])},...]                                  #faces for pressures, ties, interfaces
 
         self.geometricStiffening = {}   # of ComputeGeometricStiffeningMatrices: {'loadCases', 'matrices' (k x m x m), 'support', 'basisColumns', 'outsideBasis'}; cleared by a new modeBasis
-        self.parametricStiffening = {}  # of ComputeParametricStiffeningMatrices: {'rotationAxis', 'speeds', 'matrices' (3 x m x m), 'support', 'basisColumns', 'staticStates', 'fitError'}; cleared by a new modeBasis
+        self.parametricStiffening = {}  # of ComputeParametricStiffeningMatrices: {'rotationAxis', 'speeds', 'degree', 'referenceSpeed', 'matrices' (d+1 x m x m), 'offsets' (d+1 x m), 'support', 'basisColumns', 'staticStates', 'reducedStaticStates', 'fitError', 'offsetFitError', 'addedModes'}; cleared by a new modeBasis
         self.modeBasis = {}             # {'matrix':np.array([[Psi_00,Psi_01, ..., Psi_0m],...,[Psi_n0,Psi_n1, ..., Psi_nm]]),'type':'NormalModes'}
         self.eigenValues = []           # np.array([ev0, ev1, ...])                                                                             #eigenvalues according to eigenvectors in mode basis
         self.postProcessingModes = {}   # {'matrix':<matrix (np.array) containing stress components (xx,yy,zz,yz,xz,xy) in each column, rows are for every mesh node>,'outputVariableType':exudyn.OutputVariableType.StressLocal}

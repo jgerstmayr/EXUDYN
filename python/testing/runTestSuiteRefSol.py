@@ -634,7 +634,7 @@ def SlowTests():
     starts them first, longest first, so that none of them is left running alone at the end (#3497)"""
 
     return {
-        'femParametricStiffeningTest.py': 6.4, #the Hurty-Craig-Bampton modes of four stiffness matrices, the full mesh at five states (2026-12-11)
+        'femParametricStiffeningTest.py': 8.0, #the Hurty-Craig-Bampton modes of four stiffness matrices twice (degree 2 and 3), the full mesh at five states (2026-12-11)
         'solidFEMFrameMotionTest.py': 5.5, #the spin-up of the full mesh and the eigenvalues of the rotating beam
         'ffrfGeometricStiffeningTest.py': 3.6, #the spin-up beam three times, the rotor with two bases (2026-12-10)
         'ffrfSpinUpSolidTest.py': 3.0, #the spin-up of the full mesh, the reduced body and the beam (2026-12-11)

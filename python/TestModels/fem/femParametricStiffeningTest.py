@@ -2,17 +2,18 @@
 # This is an EXUDYN example
 #
 # Details:  The reduced stiffness of a large centrifugal prestress fitted over the speed,
-#           FEMmodel.ComputeParametricStiffeningMatrices, Kbar(Omega) = Kbar_0 + Omega^2 Kbar_1 + Omega^4 Kbar_2: a soft
+#           FEMmodel.ComputeParametricStiffeningMatrices, Kbar(p) = Kbar_0 + p Kbar_1 + p^2 Kbar_2, p = (Omega/Omega_ref)^2: a soft
 #           blade of HEX20 clamped at its root, spinning about z up to a strain of 6 percent: (1) the nonlinear static
 #           centrifugal state against the static solve of the solid elements with LoadDistributed of type FrameMotion;
 #           (2) the Campbell diagram of the reduced blade in the turning frame (ComputeCampbellDiagram with reduced and
 #           parametricStiffening), its global basis of the Hurty-Craig-Bampton modes of the linear stiffness and of the
 #           tangents of three speeds (basisFunction) with the static states, against the full mesh with the tangent at
 #           its static state at four speeds, where the linear stiffening of ComputeGeometricStiffeningMatrices is 18
-#           percent low; (3) a small prestress: Omega^2 Kbar_2 is negligible against Kbar_1, which is the geometric
-#           stiffening matrix of the axis; (4) one speed gives the secant of Holzinger et al., (K_T(Omega) - K)/Omega^2
-#           projected on the basis; (5) the stiffness of the fit in ObjectFFRFreducedOrder through a forceUserFunction,
-#           linearized at the steady motion, has the eigenvalues of the diagram; (6) the refusals and the clearing by
+#           percent low, and the polynomial of degree 3 through the three speeds closer; (3) a small prestress: Omega^2 Kbar_2 is negligible against Kbar_1, which is the geometric
+#           stiffening matrix of the axis times Omega_ref^2; (4) one speed gives the secant of Holzinger et al., (K_T(Omega) - K)/Omega^2
+#           projected on the basis; (5) the stiffness and the static offset of the fit in ObjectFFRFreducedOrder through a
+#           forceUserFunction: the steady motion has the static state of the full mesh, linearized there the eigenvalues of
+#           the diagram; (6) the refusals and the clearing by
 #           a new basis; (7) a free steel rotor with inertia relief against the full mesh at its nonlinear static
 #           state, without spurious low frequencies of the rigid motions. The result is the number of failed checks
 #           plus the frequencies of the reduced blade at the largest speed in Hz.
@@ -70,7 +71,8 @@ stiffening = blade.ComputeParametricStiffeningMatrices(speeds[1:], basisFunction
                                                        enforceFullIntegration=True) #support: the root clamped
 blade.ComputeGeometricStiffeningMatrices(enforceFullIntegration=True) #the linear stiffening on the same basis
 m = blade.modeBasis['matrix'].shape[1]
-Check(stiffening['support'] == 0 and stiffening['matrices'].shape == (3, m, m) and m == 24 + stiffening['addedModes'],
+Check(stiffening['support'] == 0 and stiffening['matrices'].shape == (3, m, m) and m == 24 + stiffening['addedModes']
+      and stiffening['referenceSpeed'] == speedMax and stiffening['offsets'].shape == (3, m),
       'the support and the size of the matrices: ' + str(stiffening['matrices'].shape))
 exu.Print('femParametricStiffeningTest: a basis of', m, 'modes,', stiffening['addedModes'], 'of the static states; fit error',
           stiffening['fitError'])
@@ -102,19 +104,26 @@ exu.Print('femParametricStiffeningTest: the static state at', speedMax, 'rad/s, 
 Check(stateError < 1e-8 and 0.05 < np.max(u0[0::3]) < 0.08, 'the static state against FrameMotion: ' + str(stateError))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(2) the Campbell diagram of the turning frame, the reduced blade with the fit and with the linear stiffening, against
-#    the full mesh with the tangent at its static state: M q'' + 2 Omega X M q' + (K_T(u0) - Omega^2 M_perp) q = 0
+#(2) the Campbell diagram of the turning frame, the reduced blade with the fit, with the polynomial of degree 3 and with
+#    the linear stiffening, against the full mesh with the tangent at its static state:
+#    M q'' + 2 Omega X M q' + (K_T(u0) - Omega^2 M_perp) q = 0
 nF = 6
 [_, parametric] = blade.ComputeCampbellDiagram(speedMax/(2*np.pi), nF, 4, reduced=True, parametricStiffening=True, useCorotationalFrame=True)
 [_, linear] = blade.ComputeCampbellDiagram(speedMax/(2*np.pi), nF, 4, reduced=True, geometricStiffening=True, useCorotationalFrame=True)
+cubicBlade = Blade()
+cubic = cubicBlade.ComputeParametricStiffeningMatrices(speeds[1:], basisFunction=BasisFunction, numberOfModes=24,
+                                                       enforceFullIntegration=True, degree=3) #interpolates the three speeds
+[_, cubicDiagram] = cubicBlade.ComputeCampbellDiagram(speedMax/(2*np.pi), nF, 4, reduced=True, parametricStiffening=True,
+                                                      useCorotationalFrame=True)
 staticStates = Blade()
 staticStates.modeBasis = {'matrix': np.eye(nC)[:, free], 'type': 'free coordinates', 'frame': 'firstInterface', 'interfaceNodes': [root]}
-states = staticStates.ComputeParametricStiffeningMatrices(speeds, enforceFullIntegration=True)['staticStates']
+speedBetween = 0.5*(speeds[1] + speeds[2]) #a speed between those of the fit, for (5)
+states = staticStates.ComputeParametricStiffeningMatrices(np.r_[speeds, speedBetween], enforceFullIntegration=True)['staticStates']
 M = blade.GetMassMatrix(sparse=True)
 def Free(A):
     return sparse.csr_matrix(A)[free][:, free]
 (Mperp, G) = (Free(sparse.kron(sparse.eye(nC//3), sparse.diags([1., 1., 0.])) @ M), Free(2*blade.GetGyroscopicMatrix(rotationAxis=2)))
-(parametricErrors, linearErrors) = ([], [])
+(parametricErrors, linearErrors, cubicErrors) = ([], [], [])
 for (k, speed) in enumerate(speeds):
     prestressed = Blade()
     prestressed.ComputeMassAndStiffnessMatrices(material, enforceFullIntegration=True, prestressState=states[:, k])
@@ -122,15 +131,18 @@ for (k, speed) in enumerate(speeds):
                                               trackModes=False, speedSquaredStiffnessMatrix=-Mperp)['frequenciesHz'][0]
     parametricErrors.append(Deviation(parametric[k + 1], full))
     linearErrors.append(Deviation(linear[k + 1], full))
+    cubicErrors.append(Deviation(cubicDiagram[k + 1], full))
     exu.Print('femParametricStiffeningTest: at', round(speed, 3), 'rad/s the full mesh', np.round(full, 4), 'Hz; fit',
-              round(parametricErrors[-1], 6), ', linear stiffening', round(linearErrors[-1], 4))
+              round(parametricErrors[-1], 6), ', degree 3', round(cubicErrors[-1], 6), ', linear stiffening', round(linearErrors[-1], 4))
 Check(max(parametricErrors) < 1e-3, 'the fitted stiffness against the full mesh: ' + str(parametricErrors))
+Check(max(cubicErrors) < 2e-4 and np.max(cubic['fitError']) < 1e-12 and cubic['matrices'].shape == (4, m, m),
+      'the polynomial of degree 3 against the full mesh: ' + str(cubicErrors))
 Check(linearErrors[-1] > 0.1, 'the linear stiffening deviates at the largest speed: ' + str(linearErrors[-1]))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(3) a small prestress (speeds 1/100, strain 6e-6) on the basis of the Hurty-Craig-Bampton modes and the stretch:
-#    Omega^4 Kbar_2 is 5e-6 of Omega^2 Kbar_1, which scales with the prestress, and Kbar_1 is the geometric stiffening
-#    matrix of the axis
+#    p^2 Kbar_2 is 5e-6 of p Kbar_1 at the largest speed, which scales with the prestress, and Kbar_1/Omega_ref^2 is the
+#    geometric stiffening matrix of the axis
 small = Blade()
 BasisFunction(small)
 small.ComputeStaticResponseModes(small.GetInertiaLoadVectors()[:, 2], root)
@@ -139,35 +151,39 @@ Check(small.parametricStiffening['addedModes'] == 0, 'the static states of a sma
 Kz = small.ComputeGeometricStiffeningMatrices(enforceFullIntegration=True)['matrices'][2]
 def Norm(A): #the Frobenius norm
     return cMath.norm(np.ravel(A))
-(smallK1, smallK2) = (Norm(K1 - Kz)/Norm(Kz), (speedMax/100)**2*Norm(K2)/Norm(K1))
+(smallK1, smallK2) = (Norm(K1/small.parametricStiffening['referenceSpeed']**2 - Kz)/Norm(Kz), Norm(K2)/Norm(K1))
 exu.Print('femParametricStiffeningTest: small prestress, Kbar_1 against the geometric stiffening matrix', smallK1,
-          ', Omega^2 Kbar_2 against Kbar_1', smallK2)
+          ', Kbar_2 against Kbar_1', smallK2)
 Check(smallK1 < 1e-6 and smallK2 < 2e-5, 'a small prestress: ' + str([smallK1, smallK2]))
 Check(Norm(K0 - small.modeBasis['matrix'].T @ small.GetStiffnessMatrix() @ small.modeBasis['matrix']) < 1e-12*Norm(K0),
       'Kbar_0 is the reduced stiffness')
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(4) one speed: the secant of Holzinger et al., (Psi^T K_T(u0) Psi - Psi^T K Psi)/Omega^2, Kbar_2 = 0
+#(4) one speed: the secant of Holzinger et al., (Psi^T K_T(u0) Psi - Psi^T K Psi)/Omega^2 = Kbar_1/Omega_ref^2, Kbar_2 = 0
 secant = blade.ComputeParametricStiffeningMatrices([speedMax], enforceFullIntegration=True)
 Psi = blade.modeBasis['matrix']
 prestressed = Blade()
 prestressed.ComputeMassAndStiffnessMatrices(material, enforceFullIntegration=True, prestressState=secant['staticStates'][:, 0])
 holzinger = Psi.T @ (prestressed.GetStiffnessMatrix(sparse=True) - blade.GetStiffnessMatrix(sparse=True)) @ Psi/speedMax**2
-secantError = Norm(secant['matrices'][1] - holzinger)/Norm(holzinger)
+secantError = Norm(secant['matrices'][1]/speedMax**2 - holzinger)/Norm(holzinger)
 exu.Print('femParametricStiffeningTest: one speed against the secant of Holzinger et al.', secantError)
 Check(secantError < 1e-10 and np.all(secant['matrices'][2] == 0) and secant['addedModes'] == 0, 'the secant: ' + str(secantError))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(5) ObjectFFRFreducedOrder with the stiffness of the fit through a forceUserFunction, -(Omega^2 Kbar_1 + Omega^4 Kbar_2) q,
-#    Omega the angular velocity of the frame about z; its frame turning about z at a speed between those of the fit,
-#    held otherwise, linearized at the steady motion: the eigenvalues of the diagram of the turning frame
+#(5) ObjectFFRFreducedOrder with the stiffness and the static offset of the fit through a forceUserFunction,
+#    -(p Kbar_1 + p^2 Kbar_2) q + p f_1 + p^2 f_2, p = (Omega/Omega_ref)^2, Omega the angular velocity of the frame about
+#    z; its frame turning about z at a speed between those of the fit, held otherwise: the steady motion has the static
+#    state of the full mesh (without the offset 4.4 percent low), linearized there the eigenvalues of the diagram of the
+#    turning frame
 blade.parametricStiffening = stiffening #the fit of (2), for the same basis
 (K1, K2) = stiffening['matrices'][1:]
-speed = 0.5*(speeds[1] + speeds[2])
+(f1, f2) = stiffening['offsets'][1:]
+speed = speedBetween
 def UFforce(mbs, t, itemNumber, q, q_t):
     omegaZ = (RotXYZ2GLocal(q[3:6]) @ q_t[3:6])[2]
     f = np.zeros(len(q))
-    f[6:] = -(omegaZ**2*K1 + omegaZ**4*K2) @ q[6:]
+    p = (omegaZ/stiffening['referenceSpeed'])**2
+    f[6:] = -(p*K1 + p**2*K2) @ q[6:] + p*f1 + p**2*f2
     return f
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
@@ -180,6 +196,11 @@ for k in range(6):
                                        offset=speed if k == 5 else 0., velocityLevel=(k == 5)))
 mbs.Assemble()
 ComputeSteadyMotion(mbs)
+uSteady = blade.modeBasis['matrix'] @ mbs.GetNodeOutput(body['nGenericODE2'], exu.OutputVariableType.Coordinates)
+steadyError = cMath.norm(uSteady - states[:, -1])/cMath.norm(states[:, -1])
+exu.Print('femParametricStiffeningTest: the steady motion of the object at', round(speed, 3), 'rad/s against the static state of the full mesh',
+          steadyError)
+Check(steadyError < 1e-3, 'the steady motion of the object with the static offset: ' + str(steadyError))
 [values, _] = mbs.ComputeLinearizedMotion()
 objectHz = np.sort(values.imag[values.imag > 1e-6*np.abs(values)])/(2*np.pi)
 [_, diagram] = blade.ComputeCampbellDiagram(speed/(2*np.pi), nF, 1, reduced=True, parametricStiffening=True, useCorotationalFrame=True)

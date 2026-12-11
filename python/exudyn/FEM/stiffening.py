@@ -123,6 +123,27 @@ class _StiffeningMixin:
             mbs.systemData.SetODE2Coordinates(q0, configuration=initial)
         return K
 
+    @staticmethod
+    def _InternalForces(mbs, U):
+        """the internal forces f_int(u) of the nonlinear temporary system, which has no loads, at the displacements u
+        of the mesh nodes, the columns of U (n x S); the current state of mbs is restored"""
+        current = exu.ConfigurationType.Current
+        settings = exu.SimulationSettings()
+        settings.solution.file.write = False
+        settings.solution.sensors.active = False
+        solver = exu.MainSolverStatic()
+        solver.InitializeSolver(mbs, settings)
+        q0 = np.array(mbs.systemData.GetODE2Coordinates(current))
+        forces = np.zeros(U.shape)
+        try:
+            for (s, u) in enumerate(U.T):
+                mbs.systemData.SetODE2Coordinates(q0 + u, configuration=current)
+                solver.ComputeODE2RHS(mbs) #the ODE2 RHS of a system without loads is -f_int
+                forces[:, s] = -np.array(solver.GetSystemResidual())[:U.shape[0]]
+        finally:
+            mbs.systemData.SetODE2Coordinates(q0, configuration=current)
+        return forces
+
     def _GeometricStiffness(self, mbs, u):
         """the derivative of the tangent stiffness along the displacement u, dK_T/du . u, by the central difference
         (K_T(e u) - K_T(-e u))/(2 e) of the temporary system: exact for St. Venant-Kirchhoff, whose tangent is quadratic
@@ -323,16 +344,20 @@ class _StiffeningMixin:
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeParametricStiffeningMatrices(self, speeds, material=None, rotationAxis=2, support=None, basisFunction=None,
                                             numberOfModes=None, numberOfIntegrationPoints=0, enforceFullIntegration=False,
-                                            tolerance=1e-10, verbose=False):
+                                            tolerance=1e-10, verbose=False, degree=2):
         """the reduced stiffness of the mesh spinning about a global axis at large prestress, fitted over the speed as
-        Kbar(Omega) = Kbar_0 + Omega^2 Kbar_1 + Omega^4 Kbar_2: for each speed Omega_s the nonlinear static centrifugal
-        state u0(Omega_s) of the mesh, with the centrifugal load at the deformed position and the support of the basis,
-        and the tangent stiffness K_T(u0(Omega_s)) there without the spin softening, projected on the mode basis;
-        Kbar_0 is the reduced linear stiffness and Kbar_1, Kbar_2 the least-squares fit of
-        (Kbar_T(Omega_s) - Kbar_0)/Omega_s^2 = Kbar_1 + Omega_s^2 Kbar_2; Kbar_2 measures the nonlinearity of the
-        prestress in the speed, which a small prestress does not have - then Kbar_1 is the geometric stiffening matrix
-        of the axis of ComputeGeometricStiffeningMatrices -, and one speed gives the secant
-        Kbar_1 = (Kbar_T(Omega_1) - Kbar_0)/Omega_1^2 with Kbar_2 = 0; the spin softening and the gyroscopic terms
+        a polynomial of p = (Omega/Omega_ref)^2, Kbar(p) = Kbar_0 + p Kbar_1 + ... + p^d Kbar_d, d the degree and
+        Omega_ref the largest speed: for each speed Omega_s the nonlinear static centrifugal state u0(Omega_s) of the
+        mesh, with the centrifugal load at the deformed position and the support of the basis, and the tangent
+        stiffness K_T(u0(Omega_s)) there without the spin softening, projected on the mode basis; Kbar_0 is the reduced
+        linear stiffness and Kbar_1, ..., Kbar_d the least-squares fit of
+        (Kbar_T(Omega_s) - Kbar_0)/p_s = Kbar_1 + p_s Kbar_2 + ... + p_s^(d-1) Kbar_d; the higher terms measure the
+        nonlinearity of the prestress in the speed, which a small prestress does not have - then Kbar_1/Omega_ref^2 is
+        the geometric stiffening matrix of the axis of ComputeGeometricStiffeningMatrices -, and one speed gives the
+        secant Kbar_1 = Kbar_T(Omega_1) - Kbar_0, the higher terms zero; the static offset f(p) = f_1 p + ... + f_d p^d
+        is fitted the same way from f_s = Kbar(p_s) q0_s - Psi^T f_int(u0(Omega_s)), q0_s the reduced static state
+        and f_int the internal forces of the mesh, so that the reduced elastic force Kbar(p) q - f(p) is that of the
+        mesh at the static state; the spin softening and the gyroscopic terms
         come from the kinetic energy, as in the reduced body; the static states are added to modeBasis where they are
         not in its span (to 1e-4 of their size) - for a basis with the rigid body motions (frame 'none') also their
         small rotations, the rigid motions of the deformed mesh, which keeps them zero modes -, and with basisFunction
@@ -362,21 +387,25 @@ class _StiffeningMixin:
             tolerance: of Newton's method for the static states, of the residual relative to the centrifugal load or
                 of the correction relative to the state
             verbose: if True, the residuals of Newton's method and the size of the basis are printed
+            degree: the degree d of the polynomial in p, at least 1; with fewer speeds S than d the terms above S are
+                zero
 
         Returns:
             :dict: also stored as fem.parametricStiffening, and saved with the file: 'rotationAxis', 'speeds',
-            'matrices' (3 x m x m: Kbar_0, Kbar_1, Kbar_2), 'support', 'basisColumns' (m), 'staticStates' (the
-            displacements u0 of the mesh, n x S, one column per speed), 'fitError' (per speed the relative error of
-            the fit of the stiffening Kbar_T(Omega_s) - Kbar_0), 'addedModes' (the number of columns of the static
-            states added to the basis); a new modeBasis clears it
+            'degree' (d), 'referenceSpeed' (Omega_ref), 'matrices' (d+1 x m x m: Kbar_0, ..., Kbar_d), 'offsets'
+            (d+1 x m: f_0 = 0, f_1, ..., f_d), 'support', 'basisColumns' (m), 'staticStates' (the displacements u0
+            of the mesh, n x S, one column per speed), 'reducedStaticStates' (q0, m x S, their mass-weighted
+            projection on the basis), 'fitError' (per speed the relative error of the fit of the stiffening
+            Kbar_T(Omega_s) - Kbar_0), 'offsetFitError' (per speed the relative error of the fit of f_s), 'addedModes'
+            (the number of columns of the static states added to the basis); a new modeBasis clears it
 
         Example:
             root = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])
             fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 6, frame='firstInterface')
             fem.ComputeStaticResponseModes(fem.GetInertiaLoadVectors()[:, 2], root) #the stretch of a rotation about z
             stiffening = fem.ComputeParametricStiffeningMatrices([200, 400, 600])
-            [K0, K1, K2] = stiffening['matrices']
-            Kbar = K0 + Omega**2*K1 + Omega**4*K2 #the stiffness of the reduced body at the speed Omega
+            p = (Omega/stiffening['referenceSpeed'])**2
+            Kbar = sum(p**k*K for (k, K) in enumerate(stiffening['matrices'])) #the stiffness of the reduced body at the speed Omega
         """
         where = 'FEMmodel.ComputeParametricStiffeningMatrices'
         speeds = np.array(speeds, dtype=float).ravel()
@@ -384,6 +413,9 @@ class _StiffeningMixin:
             raise ValueError(where + ': speeds must be distinct positive values, at least one; got ' + str(list(speeds)))
         if rotationAxis not in (0, 1, 2):
             raise ValueError(where + ': rotationAxis must be 0, 1 or 2')
+        if int(degree) != degree or degree < 1:
+            raise ValueError(where + ': degree must be an integer of at least 1; got ' + str(degree))
+        degree = int(degree)
         if self.ties:
             raise ValueError(where + ': the mesh has ties of TieSurfaces, which the temporary system does not contain')
         regions = self._MaterialRegions(material, 'ComputeParametricStiffeningMatrices')
@@ -454,21 +486,41 @@ class _StiffeningMixin:
             reduced = Psi.T @ np.asarray(A @ Psi)
             return 0.5*(reduced + reduced.T)
         K0 = Project(self.GetStiffnessMatrix(sparse=True))
-        speedSquared = speeds**2
+        referenceSpeed = np.max(speeds)
+        p = (speeds/referenceSpeed)**2 #the scaled variable of the polynomial, in (0, 1]: a well conditioned fit
+        nFit = min(degree, len(speeds)) #the terms 1..nFit fitted, the higher ones zero
+        powers = p[:, None]**np.arange(nFit) #(Kbar_T(p_s) - Kbar_0)/p_s = sum_k p_s^(k-1) Kbar_k
+
+        def Fit(values): #the coefficients 1..degree of the polynomial through zero of the rows of values (S x ...)
+            slopes = (values/p.reshape((-1,) + (1,)*(values.ndim - 1))).reshape(len(speeds), -1)
+            coefficients = np.zeros((degree, slopes.shape[1]))
+            coefficients[:nFit] = np.linalg.lstsq(powers, slopes, rcond=None)[0]
+            return coefficients.reshape((degree,) + values.shape[1:])
+
+        def Evaluate(coefficients, ps): #the polynomial through zero of the coefficients 1..degree at ps
+            return sum(ps**(k + 1)*C for (k, C) in enumerate(coefficients))
+
+        def FitErrors(values, coefficients):
+            return np.array([cMath.norm(np.ravel(values[s] - Evaluate(coefficients, ps)))/max(cMath.norm(np.ravel(values[s])), 1e-300)
+                             for (s, ps) in enumerate(p)])
         stiffening = np.array([Project(KT - tangentZero) for KT in tangents]) #the tangent of each speed less the linear one
-        slopes = (stiffening/speedSquared[:, None, None]).reshape(len(speeds), -1)
-        if len(speeds) == 1: #the secant
-            (K1, K2) = (slopes[0].reshape(m, m), np.zeros((m, m)))
-        else:
-            coefficients = np.linalg.lstsq(np.column_stack([np.ones(len(speeds)), speedSquared]), slopes, rcond=None)[0]
-            (K1, K2) = (coefficients[0].reshape(m, m), coefficients[1].reshape(m, m))
-        fitError = np.array([cMath.norm(np.ravel(stiffening[s] - w2*K1 - w2**2*K2))/max(cMath.norm(np.ravel(stiffening[s])), 1e-300)
-                             for (s, w2) in enumerate(speedSquared)])
+        Kfit = Fit(stiffening)
+        fitError = FitErrors(stiffening, Kfit)
+        #the static offset: the reduced elastic force Kbar(p) q - f(p) is Psi^T f_int(u0) at the reduced static state q0
+        MPsi = np.asarray(M @ Psi)
+        reducedStates = np.linalg.solve(Psi.T @ MPsi, MPsi.T @ states)
+        forces = self._InternalForces(mbs, states)
+        offsetValues = np.array([(K0 + Evaluate(Kfit, ps)) @ reducedStates[:, s] - Psi.T @ forces[:, s] for (s, ps) in enumerate(p)])
+        offsets = Fit(offsetValues)
+        offsetFitError = FitErrors(offsetValues, offsets)
         if added.shape[1] or changed:
             self.modeBasis = dict(basis, matrix=Psi) #clears the stiffening matrices of the former basis
-        self.parametricStiffening = {'rotationAxis': rotationAxis, 'speeds': speeds, 'matrices': np.array([K0, K1, K2]),
-                                     'support': support, 'basisColumns': m, 'staticStates': states, 'fitError': fitError,
+        self.parametricStiffening = {'rotationAxis': rotationAxis, 'speeds': speeds, 'degree': degree, 'referenceSpeed': referenceSpeed,
+                                     'matrices': np.concatenate([[K0], Kfit]), 'offsets': np.concatenate([np.zeros((1, m)), offsets]),
+                                     'support': support, 'basisColumns': m, 'staticStates': states,
+                                     'reducedStaticStates': reducedStates, 'fitError': fitError, 'offsetFitError': offsetFitError,
                                      'addedModes': added.shape[1]}
         if verbose:
-            exu.Print(where + ': a basis of', m, 'modes,', added.shape[1], 'of them of the static states; fit error', fitError)
+            exu.Print(where + ': a basis of', m, 'modes,', added.shape[1], 'of them of the static states; fit error', fitError,
+                      '; of the offset', offsetFitError)
         return self.parametricStiffening

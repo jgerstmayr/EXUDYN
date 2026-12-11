@@ -318,17 +318,17 @@ def _FixedFrameModes(RotatingModes, Harmonics, numberOfModes):
 
 def _MatrixModes(massMatrix, stiffnessMatrix, gyroscopicMatrix, numberOfModes, dampingMatrix=None,
                  speedSquaredStiffnessMatrix=None, useSparseSolver=False, nodalFrequency=None,
-                 speedFourthStiffnessMatrix=None):
+                 speedPowerStiffnessMatrices=()):
     """Modes(speed): the oscillating eigenvalues and their vectors (the displacements) of
-    M q'' + (D + Omega G) q' + (K + Omega^2 K2 + Omega^4 K4) q = 0, the lowest numberOfModes, without the zeros of rigid
-    body motions;
+    M q'' + (D + Omega G) q' + (K + Omega^2 K2 + Omega^4 K4 + Omega^6 K6 + ...) q = 0, [K4, K6, ...] the
+    speedPowerStiffnessMatrices, the lowest numberOfModes, without the zeros of rigid body motions;
     nodalFrequency, the scale of these zeros, is that of the matrices if None; matrices projected on a basis pass the
     one of the mesh, whose round-off they carry"""
     from scipy import sparse
     (M, K, G) = (sparse.csr_matrix(massMatrix), sparse.csr_matrix(stiffnessMatrix), sparse.csr_matrix(gyroscopicMatrix))
     D = sparse.csr_matrix(M.shape) if dampingMatrix is None else sparse.csr_matrix(dampingMatrix)
     K2 = None if speedSquaredStiffnessMatrix is None else sparse.csr_matrix(speedSquaredStiffnessMatrix)
-    K4 = None if speedFourthStiffnessMatrix is None else sparse.csr_matrix(speedFourthStiffnessMatrix)
+    higher = [sparse.csr_matrix(A) for A in speedPowerStiffnessMatrices]
     n = M.shape[0]
     #the frequency of a node: the scale of the shift of shift-invert and of the zero eigenvalues of rigid body motions
     nodal = np.sqrt(np.max(np.abs(K.diagonal()))/np.max(np.abs(M.diagonal())))
@@ -337,8 +337,8 @@ def _MatrixModes(massMatrix, stiffnessMatrix, gyroscopicMatrix, numberOfModes, d
 
     def Modes(speed): #the first-order system E x' = A x, x = [q, q']
         Ks = K if K2 is None else K + speed**2*K2
-        if K4 is not None:
-            Ks = Ks + speed**4*K4
+        for (k, A) in enumerate(higher):
+            Ks = Ks + speed**(2*k + 4)*A
         Dt = D + speed*G
         if useSparseSolver:
             from scipy.sparse.linalg import eigs, splu, LinearOperator
