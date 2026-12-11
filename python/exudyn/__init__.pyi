@@ -1975,7 +1975,7 @@ class VSettingsContourAdvanced:
 
 
 class VSettingsContour:
-    """Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range (#3539)."""
+    """Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range."""
     advanced: VSettingsContourAdvanced
     """advanced settings for contour."""
     alphaTransparency: float
@@ -2167,7 +2167,7 @@ class VSettingsLoads:
     drawSimplified: bool
     """draw loads with simplified symbols."""
     drawWithUserFunction: bool
-    """draw loads with the value of their user function, time dependent; make sure that fixedLoadSize=false, while otherwise only the direction will change; a load with a user function is drawn in the main thread for it, as the render thread cannot call Python (#3003)."""
+    """draw loads with the value of their user function, time dependent; make sure that fixedLoadSize=false, while otherwise only the direction will change; a load with a user function is drawn in the main thread for it, as the render thread cannot call Python."""
     fixedLoadSize: bool
     """if true, the load is drawn with a fixed vector length in direction of the load vector, independently of the load size."""
     loadSizeFactor: float
@@ -4915,7 +4915,7 @@ class Renderer:
         ...
     @overload
     def SetModelView(self, zoom: float=0, rotationVector: [float,float,float]=[0,0,0], centerPoint: [float,float,float]=[0,0,0], viewID: int=0) -> None: 
-        """Function to adjusts the current view in renderState; rotationVector and centerPoint transform the modelView while zoom equals the visible scene height; rotationVector is the axis of rotation times the angle in radiant; zoom=0 fits the scene in the rotation given, as ZoomAll: zoom and centerPoint are computed from the scene and the centerPoint given is not used; use this function in particular for raytracing before RedrawAndGetImage() or with regular OpenGL after renderer.Start(); you can also store the renderState and write the full renderState alternatively; NOTE: without an active renderer, the first call initializes renderState from visualizationSettings and computes the scene size of the view; the view set is kept for the following images.
+        """Adjusts the current view in renderState; rotationVector and centerPoint transform the modelView while zoom equals the visible scene height; rotationVector is the axis of rotation times the angle in radiant; zoom=0 fits the scene in the rotation given, as ZoomAll: zoom and centerPoint are computed from the scene and the centerPoint given is not used; use this function in particular for raytracing before RedrawAndGetImage() or with regular OpenGL after renderer.Start(); you can also store the renderState and write the full renderState alternatively; NOTE: without an active renderer, the first call initializes renderState from visualizationSettings and computes the scene size of the view; the view set is kept for the following images.
         
         Examples:
             SC.renderer.SetModelView(10,[0,0,pi],[2.5,0,0])

@@ -620,6 +620,15 @@ private: //to be called internally only!
 	//! zoom in to mouse position, used to render that area lateron (replacement for gluPickMatrix(...)
 	static void SetViewOnMouseCursor(GLdouble x, GLdouble y, GLdouble deltax, GLdouble deltay, GLint viewport[4]);
 	
+	//! a click within doubleClickTime seconds and doubleClickDistance pixels of the click before is a double click, in
+	//! the render window and on the scopes
+	static constexpr double doubleClickTime = 0.4;
+	static constexpr double doubleClickDistance = 5.;
+	static bool IsDoubleClick(double lastTime, double lastX, double lastY, double now, double x, double y)
+	{
+		return now - lastTime < doubleClickTime && std::fabs(x - lastX) < doubleClickDistance && std::fabs(y - lastY) < doubleClickDistance;
+	}
+
 	//! function to evaluate selection of items
 	static void MouseSelectOpenGL(Index viewID, Index mouseX, Index mouseY, Index& itemID, float& zDepth);
 

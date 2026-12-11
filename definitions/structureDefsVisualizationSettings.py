@@ -303,7 +303,7 @@ definitions.append(StructureDefinition(
     writeFile='VisualizationSettings.h',
     addDictionaryAccess=False,
     appendToFile=True,
-    classDescription=r'Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range (#3539).',
+    classDescription=r'Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range.',
     typicalPaths='SC.visualizationSettings',
     writePybindIncludes=True,
     members=[
@@ -756,7 +756,7 @@ definitions.append(StructureDefinition(
         StructureParameter(type=Tbool, 
             pythonName='drawWithUserFunction',
             defaultValue=True,
-            description=r'draw loads with the value of their user function, time dependent; make sure that fixedLoadSize=false, while otherwise only the direction will change; a load with a user function is drawn in the main thread for it, as the render thread cannot call Python (#3003)'),
+            description=r'draw loads with the value of their user function, time dependent; make sure that fixedLoadSize=false, while otherwise only the direction will change; a load with a user function is drawn in the main thread for it, as the render thread cannot call Python'),
         StructureParameter(type=TFloat4, 
             pythonName='defaultColor',
             defaultValue='Float4({0.7f,0.1f,0.1f,1.f})',

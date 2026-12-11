@@ -91,7 +91,7 @@ VSettingsContourAdvanced has the following items:
 (sec-vsettingscontour)=
 ### VSettingsContour
 
-Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range (#3539).
+Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range.
 
 Reached as `SC.visualizationSettings.contour`.
 
@@ -309,7 +309,7 @@ VSettingsLoads has the following items:
 | `defaultRadius` | float | 0.005 | global radius of load axis if drawn in 3D |
 | `defaultSize` | float | 0.2 | global load size; if -1.f, load size is relative to maxSceneSize |
 | `drawSimplified` | bool | True | draw loads with simplified symbols |
-| `drawWithUserFunction` | bool | True | draw loads with the value of their user function, time dependent; make sure that fixedLoadSize=false, while otherwise only the direction will change; a load with a user function is drawn in the main thread for it, as the render thread cannot call Python (#3003) |
+| `drawWithUserFunction` | bool | True | draw loads with the value of their user function, time dependent; make sure that fixedLoadSize=false, while otherwise only the direction will change; a load with a user function is drawn in the main thread for it, as the render thread cannot call Python |
 | `fixedLoadSize` | bool | True | if true, the load is drawn with a fixed vector length in direction of the load vector, independently of the load size |
 | `loadSizeFactor` | float | 0.1 | if fixedLoadSize=false, then this scaling factor is used to draw the load vector |
 | `show` | bool | True | flag to decide, whether the loads are shown |

@@ -43,7 +43,8 @@ mouseBindings = [
                'hold and drag'),
     KeyBinding('left mouse button', 'select item',
                'double click on any node, object, etc. to highlight it and see its basic information in '
-               'the status line; a single click only activates the window; selection is deactivated if '
+               'the status line; a single click only activates the window, or selects with '
+               'interactive.advanced.selectionDoubleClick=False; selection is deactivated if '
                'mouse coordinates are shown (see F3)',
                'double click; deactivated if mouse coordinates are shown'),
     KeyBinding('SHIFT + left mouse button', 'zoom to region',
@@ -200,10 +201,10 @@ keyBindings = [
     KeyBinding('F3', 'show mouse coordinates', 'shown in the status line', '', 'GLFW_KEY_F3'),
     KeyBinding('CTRL+A', 'zoom to the selected item',
                'centers the view on the item selected by a double click and zooms such that it fills the '
-               'window, as SC.renderer.ZoomToItem (#3027)', 'zoom to selection', 'GLFW_KEY_A+CONTROL'),
+               'window, as SC.renderer.ZoomToItem', 'zoom to selection', 'GLFW_KEY_A+CONTROL'),
     KeyBinding('F5', 'show ruler',
                'a ruler along the bottom and the left border, in model units; in an axis-aligned view with the '
-               'coordinates of the view, else with the distance from its end; only with perspective 0 (#2244)',
+               'coordinates of the view, else with the distance from its end; only with perspective 0',
                'ruler at the bottom and left border', 'GLFW_KEY_F5'),
     KeyBinding('CTRL+F3', 'show model view parameters',
                'shown in the status line: zoom, rotationVector (rot) and centerPoint (pos), as '

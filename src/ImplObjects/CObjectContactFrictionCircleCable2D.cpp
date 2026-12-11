@@ -533,8 +533,6 @@ void VisualizationObjectContactFrictionCircleCable2D::UpdateGraphics(const Visua
 
 	CObjectContactFrictionCircleCable2D* cItem = (CObjectContactFrictionCircleCable2D*)vSystem->systemData->GetCObjects()[itemNumber];
 
-	//const ArrayIndex& markerNumbers = cItem->GetMarkerNumbers();
-
 	Vector3D pos[2];
 	vSystem->systemData->GetCMarkers()[cItem->GetMarkerNumbers()[0]]->GetPosition(*vSystem->systemData, pos[0], ConfigurationType::Visualization);
 	vSystem->systemData->GetCMarkers()[cItem->GetMarkerNumbers()[1]]->GetPosition(*vSystem->systemData, pos[1], ConfigurationType::Visualization);
@@ -557,8 +555,7 @@ void VisualizationObjectContactFrictionCircleCable2D::UpdateGraphics(const Visua
 		Vector3D pContactLast; //previously computed point
 
 		Index objectNum = vSystem->systemData->GetCMarkers()[cItem->GetMarkerNumbers()[1]]->GetObjectNumber();
-		//Real lCable = ((const CObjectANCFCable2D&)vSystem->systemData->GetCObjectBody(objectNum)).GetParameters().length;
-		Real lCable = ((const CObjectANCFCable2DBase*)vSystem->systemData->GetCObjects()[objectNum])->GetLength();//GetParameters().length;
+		Real lCable = ((const CObjectANCFCable2DBase*)vSystem->systemData->GetCObjects()[objectNum])->GetLength();
 
 		LinkedDataVector visualizationState = cItem->GetCNode(0)->GetVisualizationCoordinateVector();
 		Vector3D contactForceLast;
@@ -597,9 +594,6 @@ void VisualizationObjectContactFrictionCircleCable2D::UpdateGraphics(const Visua
 						Real val = -force * visualizationSettings.contact.forcesFactor;
 						if (visualizationSettings.contact.show.forceValues && i == nSeg/2+1)
 						{
-							//const Index sizeChar = 24;
-							//char temp[sizeChar];
-							//snprintf(temp, sizeChar, "%0.*g", visualizationSettings.general.rendererPrecision, force);
 							vSystem->graphicsData.AddText(pMid + n * val*1.1, currentColor, 
 								EXUstd::Num2String(force, visualizationSettings.general.rendererPrecision), 0.f, 0.f, 0.f, itemID);
 						}
