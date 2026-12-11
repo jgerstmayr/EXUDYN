@@ -280,7 +280,9 @@ addLibrary_dirs = []
 #since revision2026 step R5.5.4, after the stubs stopped missing the module-level functions and
 #the settings classes' GetDictionary/SetDictionary (#2490) - shipping it before that would have
 #turned correct user code into reported errors.
-addPackageData = {'':['__init__.pyi', 'symbolic.pyi', 'py.typed']}
+#'*.pyi' are the stubs of the package, the merged __init__.pyi, symbolic.pyi and those of the compiled submodules
+#cMath, cUtilities and cFEM (#4069)
+addPackageData = {'':['*.pyi', 'py.typed']}
 
 if isWindows:
     addLibrary_dirs=['libs/libs64' ]

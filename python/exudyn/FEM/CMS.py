@@ -238,7 +238,9 @@ class ObjectFFRFreducedOrderInterface:
                 'mPhitTPsi': self.mPhitTPsi,
                 'mPhitTPsiTilde': self.mPhitTPsiTilde,
                 'mXRefTildePsi': self.mXRefTildePsi,
-                'mXRefTildePsiTilde': self.mXRefTildePsiTilde
+                'mXRefTildePsiTilde': self.mXRefTildePsiTilde,
+                'geometricStiffening': getattr(self, 'geometricStiffening', {}),
+                'parametricStiffening': getattr(self, 'parametricStiffening', {})
             }
         return data
     
@@ -275,12 +277,19 @@ class ObjectFFRFreducedOrderInterface:
             self.mPhitTPsiTilde = data['mPhitTPsiTilde']
             self.mXRefTildePsi = data['mXRefTildePsi']
             self.mXRefTildePsiTilde = data['mXRefTildePsiTilde']
+            #the files before 1.15 have no stiffening
+            self.geometricStiffening = data['geometricStiffening'] if 'geometricStiffening' in data else {}
+            self.parametricStiffening = data['parametricStiffening'] if 'parametricStiffening' in data else {}
 
         else:
             raise ValueError(f"Unsupported fileVersion in ObjectFFRFreducedOrderInterface.LoadFromFile (NPZ): {fileVersion}")
 
         if not isinstance(self.postProcessingModes,dict): #NPZ
             self.postProcessingModes = self.postProcessingModes.item()
+        if not isinstance(self.geometricStiffening, dict): #NPZ
+            self.geometricStiffening = self.geometricStiffening.item()
+        if not isinstance(self.parametricStiffening, dict): #NPZ
+            self.parametricStiffening = self.parametricStiffening.item()
 
         if not isinstance(self.trigList,list): #NPZ
             self.trigList = self.trigList.tolist()

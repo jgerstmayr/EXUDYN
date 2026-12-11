@@ -48,7 +48,8 @@ def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, c
     parameters of the objects: of the ObjectSolidFEM, e.g. numberOfIntegrationPoints=27, enforceFullIntegration=True;
     in a mesh of several types lumpedMass, linearKinematics, meanDilatation and numericalJacobian of both,
     enforceFullIntegration and activeElement of ObjectSolidElement, the others, e.g. numberOfIntegrationPoints=5, of
-    the ObjectSolidFEM of the tetrahedra; activeElement is not used for an ObjectSolidFEM; for a material with
+    the ObjectSolidFEM of the tetrahedra; activeElement=False is refused for the elements of an ObjectSolidFEM, which
+    are always active; for a material with
     plasticity, viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per tetrahedron for the
     history, as dataNodeNumbers, with no data coordinates for a tetrahedron of a material without history; with
     initialTemperature the heat equation of the tetrahedra, a NodeGenericODE1 of the temperatures of their mesh nodes
@@ -109,6 +110,12 @@ def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, c
         if len(refused):
             raise ValueError('CreateSolidFEM: ' + ', '.join(refused) + ' for the tetrahedra only; the mesh has '
                              + ', '.join(others) + ' elements')
+    #an ObjectSolidFEM has no activeElement: it would be ignored (#4072)
+    if not parameters.get('activeElement', True) and (len(byType) == 1 or len(others) < len(byType)):
+        raise ValueError('CreateSolidFEM: activeElement=False is available for ObjectSolidElement only, but the '
+                         + ('mesh becomes' if len(byType) == 1 else 'tetrahedra of the mesh become') + ' an ObjectSolidFEM, '
+                         'whose elements are always active; inactive views of its elements are single elements on its '
+                         'nodes, e.g. of CreateSolidTetrahedraFromFEM for tetrahedra')
     if perSet is None:
         materialNumbers = [material if isinstance(material, (int, exu.MaterialIndex)) else mbs.AddMaterial(material)]
         colors = [color]

@@ -941,6 +941,12 @@ The development versions after 1.14.6, which lead to 1.15.
   single elements, of a Hex20 block of 320 elements the same, and with `linearKinematics`, whose element matrices the
   mesh computes once, a quarter of it
   ([solidFEMElementTypesTest.py](../../python/TestModels/fem/solidFEMElementTypesTest.py)).
+- **The type stubs of `exudyn.cMath`, `exudyn.cUtilities` and `exudyn.cFEM` are in the wheel** (#4069), next to
+  those of `exudyn` and `exudyn.symbolic`, so editors and type checkers of an installed Exudyn know their functions.
+- **`ObjectFFRFreducedOrderInterface.SaveToFile` and `LoadFromFile` keep the geometric and the parametric stiffening**
+  (#4073), so that a reduced body of a loaded interface takes `geometricStiffening=True` or `parametricStiffening=True`;
+  files without them load as before
+  ([femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py)).
 
 ### Errors that say more
 
@@ -994,6 +1000,13 @@ The development versions after 1.14.6, which lead to 1.15.
 - `processing.Minimize` with `storeFunctionValues=False` and `showProgress=True` shows its progress instead of
   failing, `GeneticOptimization` with `numberOfGenerations < 1` and `robotics.mobile.MobileKinematics` with a
   `wheeltype` other than 0 and 1 raise a `ValueError` (#3805).
+- **The `triangleMesh` and `faceColors` of `ObjectSolidFEM`** are checked at `Assemble` also without the heat equation
+  (#4070), as for the reduced bodies; a wrong row was accepted and drawn wrong before.
+- **`ObjectFFRFreducedOrder` refuses `geometricStiffnessMatrices` together with `parametricStiffnessMatrices`** at
+  `Assemble` (#4071): both contain the stiffening of the spin, which was added twice; `CreateFFRFReducedOrderObject`
+  refuses the combination already.
+- **`CreateSolidFEM` refuses `activeElement=False` for the elements of an `ObjectSolidFEM`** (#4072), which are always
+  active and ignored it; a mesh of several types without tetrahedra gives inactive `ObjectSolidElement` as before.
 - **The exception of a failing user function keeps its traceback on Python 3.11** (#4038): the `__cause__` of the
   `ModelError` shows the line of the user function that failed, as on Python 3.12 and later.
 

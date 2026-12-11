@@ -4433,7 +4433,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     that of the mesh at these states; `mbs.CreateFFRFReducedOrderObject(..., parametricStiffening=True)` passes the
     matrices, the offsets, the reference speed and the axis of the fit to the object, see
     [](#sec-theory-cms-stiffening). The parametric stiffening contains the stiffening of the spin; it replaces the
-    geometric stiffening and is not used together with it. The potential energy does not contain it.
+    geometric stiffening, and `Assemble` refuses `geometricStiffnessMatrices` together with it. The potential energy does not contain it.
     <!-- -->
     Note that in case of Euler parameters for the parameterization of rotations for the reference frame, the Euler parameter constraint equation is added automatically by this object.
     <!-- -->
@@ -8042,6 +8042,8 @@ definitions.append(ItemDefinition(
     `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds the nodes, the data nodes and the object from a mesh of the
     `FEMmodel`: one object for a mesh of one element type; for a mesh of several types one object for the tetrahedra of
     each type, and the hexahedra, wedges and pyramids become one `ObjectSolidElement` each, on the same nodes.
+    The elements of the object are always active; `activeElement = False`, an element that contributes nothing to
+    the equations, is a parameter of the single elements, and `CreateSolidFEM` refuses it for an `ObjectSolidFEM`.
 
     The material of element $e$ is `materialNumbers[elementMaterials[e]]`, or `materialNumbers[0]` for all elements
     if `elementMaterials` is empty, so that a mesh of several materials is one object, whose markers, loads and

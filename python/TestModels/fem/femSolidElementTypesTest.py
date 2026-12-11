@@ -8,7 +8,8 @@
 #           of a homogeneous deformation across the faces of the types), the eigenmodes, the postprocessing modes of a
 #           homogeneous deformation against the analytic strains and stresses; CreateSolidFEM with one
 #           ObjectSolidElement per element: the static deflection of the clamped bar against the matrices; a mesh of
-#           tetrahedra and hexahedra as an ObjectSolidFEM and ObjectSolidElement; the surface sets of
+#           tetrahedra and hexahedra as an ObjectSolidFEM and ObjectSolidElement, activeElement=False refused for an
+#           ObjectSolidFEM; the surface sets of
 #           CreateExtrudedMesh with HEX20. The result is the number of failed checks plus the static tip deflection of
 #           the clamped bar.
 #
@@ -165,6 +166,17 @@ try:
     Check(False, 'the heat equation of a mesh with hexahedra')
 except ValueError as error:
     Check('initialTemperature' in str(error) and 'Hex8' in str(error), 'the heat equation refused: ' + str(error))
+#activeElement=False is refused where elements become an ObjectSolidFEM, whose elements are always active, and gives
+#inactive ObjectSolidElement for a mesh of several types without tetrahedra
+for (mesh, name) in [(mixed, 'the tetrahedra of a mixed mesh'), (part, 'a mesh of one type')]:
+    try:
+        CreateSolidFEM(exu.SystemContainer().AddSystem(), mesh, material, activeElement=False)
+        Check(False, 'activeElement=False not refused for ' + name)
+    except ValueError as error:
+        Check('activeElement' in str(error) and 'ObjectSolidFEM' in str(error), 'activeElement=False refused for ' + name + ': ' + str(error))
+mbs3 = exu.SystemContainer().AddSystem()
+[objects3, _] = CreateSolidFEM(mbs3, fem, material, activeElement=False)
+Check(all(not mbs3.GetObject(o)['activeElement'] for o in objects3), 'inactive ObjectSolidElement of a mesh without tetrahedra')
 [M2, K2] = mixed.ComputeMassAndStiffnessMatrices(material)
 mass2 = np.tile([0., 1., 0.], len(nodes2)) @ M2 @ np.tile([0., 1., 0.], len(nodes2))
 eigenvalues2 = np.linalg.eigvalsh(K2.toarray())
