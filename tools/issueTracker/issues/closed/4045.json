@@ -2,11 +2,15 @@
   "number": 4045,
   "title": "ObjectFFRF: the dG/dt theta_t terms of Tait-Bryan angles are missing in the frame terms",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "priority": "LOW",
   "effort": "LOW",
   "description": "Found in RG16.16.11: CObjectFFRF::ComputeFrameTerms has no Glocal_t theta_t terms, the gap fixed for ObjectFFRFreducedOrder in #4039. ObjectFFRFinterface.AddObjectFFRF says it is only implemented for Euler parameters, so it matters only for a frame node of Tait-Bryan angles added by hand: add the terms or refuse such a node.",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "dateResolved": "2026-12-11 09:41",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectFFRF on a frame node of Tait-Bryan angles (NodeRigidBodyRxyz) moves correctly when its frame turns about more than one axis: the quadratic velocity vector and its Jacobian contain the terms of dG/dt theta_t; Euler parameter frames, as AddObjectFFRF creates them, are unchanged.",
+  "resolvedInVersion": "1.14.270"
 }

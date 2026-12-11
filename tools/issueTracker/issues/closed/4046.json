@@ -2,11 +2,15 @@
   "number": 4046,
   "title": "test_testModels.py does not skip models whose optional package is missing",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "TESTING",
   "priority": "NORMAL",
   "effort": "LOW",
   "description": "Found in RG16.16.8: in an environment without ngsolve or h5py, pytest fails at FEMmaterialArgumentsTest, NGsolveBackendTest, NGsolveTetrahedraImportTest, robotFromURDFdataTest and urdfRobotHDF5Test, while runTestSuite.py skips them. The pytest wrapper should skip them the same way, from the same list.",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "dateResolved": "2026-12-11 09:41",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The pytest wrapper of the test models skips a model that fails for a missing optional package of the [tests] extra, as runTestSuite.py does; the URDF tests skip with a roboticstoolbox older than 1.5.",
+  "resolvedInVersion": "1.14.271"
 }

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.267.dev1
+- Exudyn version = 1.14.272.dev1
 - last change = 2026-12-11
-- Number of issues = 4048
-- Number of resolved issues = 4020 (267 in current version)
+- Number of issues = 4052
+- Number of resolved issues = 4025 (272 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,11 +12610,14 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `CHECK` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` Hurty-Craig-Bampton basis on a coarse free rotor does not converge with the number of modes (#4047)
-  - description: Found in RG16.16.8: the basis of RG16.16.1 (RBE3 seats, frame none) on the coarse rotor of CreateRotorMesh (shaft 1 + 2 divisions) is 3 percent stiff in the free conical mode at standstill (667 against 648.6 Hz), the same with 8, 12 and 16 eigenmodes; on the finer mesh of RG16.16.1 2.5e-3, and free-free modes give the full mesh. Check whether the static modes of the seats or the interface constraint stiffen it.
+- `DOCU` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` ObjectFFRF description without the rows of Tait-Bryan angles; a copied docstring in ngsolveInterface.py (#4051)
+  - description: Found in RG16.16.14: the ObjectFFRF description writes theta in R^4 and the rows of the rigid body coordinates for Euler parameters only, the three Tait-Bryan coordinates are missing; the docstring of the material class \_\_init\_\_ in python/exudyn/FEM/ngsolveInterface.py starts with the text copied from AddObjectFFRF (nodes, objects and constraints for an FFRF object, only Euler parameters).
   - date raised: 2026-12-11
-- `TESTING` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` test\_testModels.py does not skip models whose optional package is missing (#4046)
-  - description: Found in RG16.16.8: in an environment without ngsolve or h5py, pytest fails at FEMmaterialArgumentsTest, NGsolveBackendTest, NGsolveTetrahedraImportTest, robotFromURDFdataTest and urdfRobotHDF5Test, while runTestSuite.py skips them. The pytest wrapper should skip them the same way, from the same list.
+- `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` pyproject.toml: roboticstoolbox-python without the lower bound 1.5 that LoadURDFrobot needs (#4050)
+  - description: Found in RG1.9.10: the \[all\] extra lists roboticstoolbox-python without a version; LoadURDFrobot imports roboticstoolbox.models.URDF.URDFRobot, which needs 1.5 (venvP313 has 1.1.1). A pin \>=1.5 in the extra, or the requirement stated where LoadURDFrobot is documented.
+  - date raised: 2026-12-11
+- `TESTING` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` ffrfGeometricStiffeningTest.py (5): the Jacobian is compared at the initial state, not after five steps (#4048)
+  - description: Found in RG16.16.14: MainSolverImplicitSecondOrder.InitializeSolver starts from the initial state, so SolveDynamic followed by InitializeSolver and ComputeJacobianODE2RHS gives the Jacobian at the initial state (identical with 0 and 5 steps). ODE2Jacobian of ffrfGeometricStiffeningTest.py (5) says after five steps; copy the current state into the initial one first, as objectFFRFtaitBryanTest.py does.
   - date raised: 2026-12-11
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Geometric stiffening of the reduced body: the examples of Holzinger et al. and the spin-up against the full mesh (#4041)
   - description: Left from RG16.16.7: the three examples of Holzinger et al. (MSD 68, 2026) need their geometry, material and reference results, which are not in the repository; the spin-up beam of the reduced body with geometricStiffnessMatrices against the full ObjectSolidFEM with LoadDistributed FrameMotion (RG16.16.9) on the same mesh.
@@ -12625,12 +12628,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `CHANGE` `HIGH EFF` `raised by: Claude-JG` Authorship and AI use in the file headers: the files written or changed by Claude Code since 2026-09-09 say so (#4018)
   - description: The C++ and Python files created since 2026-09-09 carry '\# Author: Johannes Gerstmayr' or '\* @author Gerstmayr Johannes', though they were written by Claude Code on the prompts and with the review of the maintainer; files changed by it carry no note either. For the highest transparency each header gets an AI-use line: for a file created by Claude Code e.g. '\# Author: Johannes Gerstmayr (maintainer, prompts and review)' and '\# AI-use: implemented by Claude Code (Anthropic)', for a file modified by it '\# AI-use: modified with Claude Code (Anthropic)'. To decide: the exact wording for Python and C++, the criterion of created and modified (the header date against the first commit of the file, git log --follow --diff-filter=A), the files without header (generated files, Markdown, test models), the rule for new files (CODING\_STYLE.md, a check in tools/checkAll.py); then the list of files and one scripted change.
   - **remarks:** Maintainer 2026-12-10: the header wording as proposed - created: Author Johannes Gerstmayr (Maintainer / Prompting), AI-use: Implemented by Anthropic Claude Code; changed: Author unchanged, AI-use: Modified by Anthropic Claude Code; the files from the dates of the headers and git, the list decided before the change.
-  - date raised: 2026-12-10
-- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeCampbellDiagramFromMatrices: the sparse path by the n x n factorization of K + sigma Omega G + sigma^2 M and a larger ncv (#4010)
-  - description: Found in RG16.16.1 (\#4008): with useSparseSolver=True 2.5 s per speed for 2535 coordinates (dense 36 s); the factorization of the quadratic pencil in n x n takes 0.1 s; ARPACK needs ncv about 2k+20, with the default 7-22 s at standstill because of the Jordan block of a free torsion.
-  - date raised: 2026-12-10
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Campbell diagram of a reduced rotor whose frame spins: the rotating-frame frequencies mapped to the fixed frame by the circumferential harmonic (#4009)
-  - description: Found in RG16.16.1 (\#4008): ComputeCampbellDiagram of an mbs whose reduced FFRF rotor spins with its frame gives the frequencies and whirls of the rotating frame; whirlOutput cannot tell the harmonic n (n = 0 and n \>= 2 have orbits of round-off size on the axis). ffrfRotorCampbellTest.py classifies the modes by their circumferential harmonic from the mesh and maps \|f + s n Omega/2 pi\|. Proposed: an option of the rotordynamics functions for this, the basis of R5 and of an example.
   - date raised: 2026-12-10
 - `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` One helper for the thread limits of the parallel child processes of the test runners (#3927)
   - description: RunModelsInParallel sets OMP, OPENBLAS and MKL threads to 1 by hand (\#3497), while the examples use ParallelProcessEnvironment, which divides the cores among the processes and covers NGsolve too (\#3019); one helper for both. Found by the cleanup review of group RG2.
@@ -12695,8 +12692,8 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` ObjectFFRF: the dG/dt theta\_t terms of Tait-Bryan angles are missing in the frame terms (#4045)
-  - description: Found in RG16.16.11: CObjectFFRF::ComputeFrameTerms has no Glocal\_t theta\_t terms, the gap fixed for ObjectFFRFreducedOrder in \#4039. ObjectFFRFinterface.AddObjectFFRF says it is only implemented for Euler parameters, so it matters only for a frame node of Tait-Bryan angles added by hand: add the terms or refuse such a node.
+- <span class="textred">`BUG`</span> <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` ComputeCampbellDiagram(reduced=True) reports the rigid motions as frequencies of about 0.002 Hz at standstill (#4049)
+  - description: Found in RG16.16.15: the projected rigid modes have eigenvalues of round-off (1e-5 to 1e-4, omega about 0.01 rad/s); the filter keeps omega \> 1e-6 times the largest frequency, about 0.01 rad/s too. Seen with 16 free-free modes without the inertia-relief mode and with HCB bases of 12 to 32 modes; depends on the round-off of the basis. A threshold relative to the eigenvalues of the reduced pencil, or the rigid motions of the basis left out.
   - date raised: 2026-12-11
 - <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Raytracer: dark pixels on a large plane seen at a skew angle from far away (#4026)
   - description: Found by the maintainer: a light grey plane of 100 m x 100 m in x/y, SC.renderer.SetModelView(zoom=19.61411, rotationVector=\[0.4824716,1.020225,-0.3655118\], centerPoint=\[21.63869,18.05521,0\]), zoomed out: many dark pixels on the plane. Suspected: the offset of the shadow and reflection rays from the surface is too small for the scene size or the float precision at the distance (self-shadowing); to be reproduced with a test of the plane, the image looked at.

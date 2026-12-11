@@ -1,0 +1,12 @@
+{
+  "number": 4050,
+  "title": "pyproject.toml: roboticstoolbox-python without the lower bound 1.5 that LoadURDFrobot needs",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "priority": "LOW",
+  "effort": "LOW",
+  "description": "Found in RG1.9.10: the [all] extra lists roboticstoolbox-python without a version; LoadURDFrobot imports roboticstoolbox.models.URDF.URDFRobot, which needs 1.5 (venvP313 has 1.1.1). A pin >=1.5 in the extra, or the requirement stated where LoadURDFrobot is documented.",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09"
+}

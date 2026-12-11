@@ -5661,7 +5661,7 @@ Done by a sub-agent in a worktree: R5 of FEMredesign.md.
   Result 2.5546085091386814 (failed checks plus the frequencies with stiffening at 1500 rad/s in kHz), tolerance 1e-8.
 - The cost: the reduced diagram 0.07 s for 7 speeds; the full mesh with the sparse branch 0.4 s per speed at 1419
   coordinates, 2.5 s per speed at 2535 (the rotor of RG16.16.1).
-- Found (not raised): the Hurty-Craig-Bampton basis of RG16.16.1 (RBE3 seats, frame none) on the coarse rotor (shaft
+- Found (not raised): the Hurty-Craig-Bampton basis of RG16.16.1 (RBE3 seats, frame none - in fact the default RBE2, see rg16-16-15) on the coarse rotor (shaft
   1 + 2 divisions) is 3 percent stiff in the free conical mode at standstill (667 against 648.6 Hz), with 8, 12 and
   16 eigenmodes alike; on the finer mesh of RG16.16.1 (3 + 6 divisions) 2.5e-3. The free-free eigenmodes give the
   full mesh on the coarse mesh to the digits printed at standstill and to 2e-4 at 1500 rad/s, so the test uses them. A free rotor is not what the fixed-interface basis is made for, but the
@@ -5748,6 +5748,201 @@ Done by a sub-agent in a worktree:
   it, the settings are unchanged; after SetModelView(zoom 6, ...) a call with the rotation gives the same image.
   Images show_a.png, show_b.png in the out folder (a box with a sphere in two rotations).
 - No reference value changed; the notebook tutorials call ShowImage with one rotation per container.
+
+<a id="rg1-9-10"></a>
+### RG1.9.10 — test_testModels.py skips the models whose optional package is missing (2026-12-11, #4046)
+
+- Done by a sub-agent in a worktree (branch rg1910, venvP315 - no ngsolve, no h5py): `runTestSuite.py` does not
+  skip by a list but by the error - a model that fails is skipped when `testRunnerTools.MissingTestsExtraPackage()`
+  reads a missing package of the `[tests]` extra (`testsExtraPackages`: matplotlib, scipy, h5py, networkx, psutil,
+  ngsolve/netgen) from its output (#2832); `OptionalPackageTests()` only drives `--fast` and the pytest marker.
+  `test_testModels.py` ran the same model in its own interpreter but asserted `not run['failed']`; it now calls the
+  same function on the output of a failed run and skips with "<model> needs <package>, which is not installed". In
+  venvP315 the five models FEMmaterialArgumentsTest, NGsolveBackendTest, NGsolveTetrahedraImportTest (ngsolve),
+  robotFromURDFdataTest and urdfRobotHDF5Test (h5py) are skipped instead of failing. FEMmaterialArgumentsTest imports
+  ngsolve and netgen.occ unconditionally at the top (NGsolve in every part), so it is skipped as a whole, by the
+  ImportError, in both runners. `test_urdfRobotData.py` already used `pytest.importorskip`; it failed in venvP313
+  because that has roboticstoolbox 1.1.1, while `LoadURDFrobot` needs 1.5 (`roboticstoolbox.models.URDF.URDFRobot`):
+  `importorskip('roboticstoolbox', minversion='1.5')`. WORKFLOW.md §5 says how both runners skip a missing package.
+- Raised: #4050 (the lower bound 1.5 of roboticstoolbox-python in pyproject.toml, RG1.9.11).
+
+<a id="rg16-16-14"></a>
+### RG16.16.14 — ObjectFFRF: the dG/dt theta_t terms of Tait-Bryan angles (2026-12-11, #4045)
+
+- Done by a sub-agent in a worktree: `CObjectFFRF::ComputeFrameTerms` takes g = Glocal_t theta_t of the frame and
+  adds the blocks of the mass matrix at the rotation parameters without their Glocal, times g, to the left-hand side:
+  -A PHItTM rfTilde g, Glocal^T rfTilde^T M rfTilde g and -M rfTilde g = M (I x gTilde) rF - three short additions
+  to the existing omega terms (the g term rides on the products PHItTM rfTilde and rfTilde^T M rfTilde already
+  formed, and the mesh rows use omegaTilde^2 + gTilde). These are the terms that the item description lists
+  ($\dot{\mathbf{G}}\dot{\boldsymbol{\theta}}$ in the quadratic velocity vector). `ComputeODE2LHS` computes g only
+  for nodes of `RotationRxyz` (`GetGlocal_t`), as in RG16.16.11; for Euler parameters g vanishes identically.
+- The analytic Jacobian (#3447): the columns of the rotation parameters and their velocities come from the local
+  differences of `ComputeFrameTerms`, whose `Frame` now also computes g (`RotXYZ2Glocal_tTemplate`); the columns of
+  the mesh coordinates get the derivatives of the g terms analytic: M (I x gTilde) in the mesh rows,
+  A PHItTM_i gTilde in the translation rows and -G^T (tilde((M c)_i) + (rfTilde^T M)_i gTilde), c = gTilde rF, in the
+  rotation rows. M c uses `tempCoordinates` (free after the positions are copied), no new temporary.
+- The decision was to add the terms (not to refuse a Tait-Bryan frame): the object already took a `NodeRigidBodyRxyz`
+  frame (consistency check: any rigid body node; analytic Jacobian for Euler parameters and Tait-Bryan angles), and
+  the change is small.
+- New test objectFFRFtaitBryanTest.py (python/TestModels/ffrf): the rotor of testData/rotorDiscTest (115 nodes, 351
+  coordinates) free in a Tisserand frame, omega = (20, 0, 100), 0.02 s, 200 steps; the frame node on Tait-Bryan
+  angles added by hand (`GetRigidBodyNode`), as `AddObjectFFRF` does on Euler parameters. The end of the shaft (the
+  frame point (0, 0, 0.5)) on Tait-Bryan angles: 1.48e-5 m from the rigid body (before the fix 0.183 m; Euler
+  parameters against the rigid body 1.45e-5, the flexibility of the rotor), 2.5e-7 m from Euler parameters (the time
+  integration). The ODE2 Jacobian on Tait-Bryan angles, frame RotZ(0.3) RotX(0.2), omega = (30, -50, 40), stiffness
+  scaled by 1e-4 (so that K does not hide the frame terms in the mesh rows), at the state after 5 steps, against
+  numericalJacobian=True, blocks (frame columns, frame rows of the mesh columns, mesh block): d/dq 1.8e-8, 1.2e-6,
+  3.2e-9; d/dq_t 2.9e-9, 3.6e-5, 6.8e-7 - the 3.6e-5 is round-off of the numerical differences of the large frame
+  terms (on Euler parameters alike, 6.0e-5; the g terms do not depend on the mesh velocities). With the analytic
+  g terms of the mesh columns switched off, the d/dq errors are 0.43 and 2.0e-3: the test sees them. Result
+  0.4519951374422514 (the end of the shaft summed, plus failed checks), 1.9 s in parallel: in SlowTests().
+  The raytraced images at the start and the end show the shaft with the disk tilted, the bending (x1000) smooth.
+- Finding on the way: `MainSolverImplicitSecondOrder.InitializeSolver` starts from the initial state, so a Jacobian
+  "after five steps" by `SolveDynamic` and then `InitializeSolver` + `ComputeJacobianODE2RHS` is the Jacobian at the
+  initial state; the new test copies the state into the initial configuration first. ffrfGeometricStiffeningTest.py
+  (5) of RG16.16.11 (`ODE2Jacobian`, docstring "after five steps") likely compares at the initial state (deformation
+  and mesh velocities zero there).
+- Item description of ObjectFFRF: "6 coordinates for Tait-Bryan angles and 7 in case of Euler parameters" without
+  "currently only the Euler parameter case is implemented"; the test among its examples. `ObjectFFRFinterface.AddObjectFFRF`:
+  "the reference frame is a NodeRigidBodyEP (Euler parameters); ObjectFFRF also takes a frame node on Tait-Bryan
+  angles (NodeRigidBodyRxyz), added by hand" in place of "only implemented for Euler parameters". revisions.md: entry
+  under "What can break a script", after the one of #4039.
+- Suite (parallel, venvP312): 578 and 133 pass; no reference value changed (the Euler-parameter frames of all other
+  ObjectFFRF models have g = 0).
+- Raised: #4048 (the Jacobian check of ffrfGeometricStiffeningTest.py (5) at the initial state, RG16.16.16), #4051 (the ObjectFFRF description for Tait-Bryan angles and the copied docstring in ngsolveInterface.py, RG16.16.18).
+
+<a id="rg16-16-2"></a>
+### RG16.16.2 — The Campbell diagram of a reduced rotor spinning with its frame, mapped to the fixed frame: ComputeCampbellDiagram(rotatingFrameBody=...) (2026-12-11, #4009)
+
+Done by a sub-agent in a worktree (wt_RG16.16.2, branch rg16162, venvP314).
+- Found: `FEMmodel.ComputeCampbellDiagram` (RG16.16.4, RG16.16.8) already mapped the modes of the turning frame to the
+  fixed frame, inline in CMS.py, with the classification `GetCircumferentialHarmonics` as a method of the FEMmodel
+  (node positions of the mesh). An mbs has no FEMmodel, but the `ObjectFFRFreducedOrder` holds what the classification
+  needs: `referencePositions` and `modeBasis`.
+- One place for both: the classification moved from `FEMmodel.GetCircumferentialHarmonics` into
+  `_CircumferentialHarmonics(positions, displacements, rotationAxis, maxHarmonic, where)` of
+  analysis/rotordynamics.py (the method calls it, its errors unchanged), and the mapping |f + s n Omega/(2 pi)| with
+  the drop of the free translations into `_FixedFrameModes(RotatingModes, Harmonics, numberOfModes)`, which
+  `FEMmodel.ComputeCampbellDiagram` now uses instead of its own closure (femModalToolsTest and femReducedCampbellTest
+  unchanged to the bit). `_FixedFrameModes` also returns per mode the whirl of the fixed frame (s sign(f + s n
+  Omega/2pi), 0 for n = 0) and n; `_CampbellDiagram` takes them as an optional third item of Modes, reordered with the
+  tracking.
+- New: `exudyn.analysis.ComputeCampbellDiagram(..., rotatingFrameBody=None)` (the last argument): the object number of
+  an `ObjectFFRFreducedOrder` of a mesh of revolution about `rotationAxis`, its frame turning with the speed and held
+  otherwise; each mode of `ComputeLinearizedMotion` (all of them, as the order changes) is classified by the harmonics
+  of its mesh displacements Psi zeta (the modal coordinates of the body's second node) and mapped; the whirl is that
+  of the fixed frame and the dict gets `'harmonics'` [nS, m] (-1 where no mode). Refused: together with
+  `whirlOutput`, an object that is not `ObjectFFRFreducedOrder`, a mesh without rings of 3 nodes about the axis.
+  The frame translations and tilts are not part of the mesh displacements; the docstring asks for a frame held but
+  for the rotation, the only case of a constant system with bearings.
+- ffrfRotorCampbellTest.py: the reduced diagram by `ComputeCampbellDiagram(steadyMotion=True,
+  rotatingFrameBody=oBody, numberOfModes=14)` instead of its own loop and classification; a new check against the
+  own mapping of the modes of ComputeLinearizedMotion at 1500 rad/s (lowest 8: frequencies 1e-9, n and whirl equal)
+  and the two refusals. Result 4.471943137477596 unchanged (reference 4.47194313747759), 1.3 s.
+- Documentation: the docstring, solver.md (rotordynamics), FEMmodes.md (the reduced rotor), analysisPackage.md (the
+  shared helpers), revisions.md.
+- Not changed (finding): ffrfGeometricStiffeningTest.py (line 245) still maps its rotor modes by hand and could use the
+  option.
+- Gates (venvP314): build ok; regeneration clean after the commit; runTestSuite.py --parallel: all 577 test models and
+  133 mini examples successful; pytest exit 0; checkAll: only the known solver.py `__all__` order. Commit 311a7d80f on
+  branch rg16162.
+
+<a id="rg16-16-3"></a>
+### RG16.16.3 — ComputeCampbellDiagramFromMatrices: the sparse path by the n x n factorization of the quadratic pencil (2026-12-11, #4010)
+
+Done by a sub-agent in a worktree (wt_RG16.16.2, branch rg16162, venvP314).
+- Before: `_MatrixModes` (rotordynamics.py, used by `ComputeCampbellDiagramFromMatrices` and
+  `FEMmodel.ComputeCampbellDiagram`) called `eigs(A, M=E, sigma=...)` on the 2n first-order system, so SciPy factorized
+  A - sigma E of size 2n per speed, with the default ncv = 2k + 1.
+- Now: shift-invert by a LinearOperator: (A - sigma E) x = E y gives q = -P^-1 (M y2 + (Dt + sigma M) y1),
+  q' = y1 + sigma q with the quadratic pencil P = Ks + sigma Dt + sigma^2 M (Ks = K + Omega^2 K2, Dt = D + Omega G),
+  one real sparse LU (`scipy.sparse.linalg.splu`) of size n per speed; eigs on the operator with
+  ncv = min(2k + 20, 2n), lambda = sigma + 1/mu. The shift stays -1e-3 times the nodal frequency, so the same
+  eigenvalues are selected; the refinement by the quadratic Rayleigh quotient and the rest unchanged. The dense
+  branch builds A only where it uses it. scipy is used where the sparse path used it already.
+- Timing (the rotor of ffrfRotorCampbellTest.py, full mesh in the rotating frame, 2535 coordinates, 10 modes,
+  speeds 0 and 1500 rad/s, venvP314): sparse 1.83 -> 0.096 s per speed, dense 22.8 s; with the bearings the eigenvalues
+  equal the dense ones to 2.6e-11 (old sparse) and 1.1e-11 between old and new sparse. Free mesh (Jordan blocks of the
+  free motions at standstill): 1.66 -> 0.096 s per speed; old and new agree to 1e-6, the accuracy of the defective
+  pair of the free translations at the speed (RG16.16.4), the other frequencies to the digits printed.
+  femReducedCampbellTest.py 2.5 -> 1.0 s (its two full-mesh diagrams).
+- Found: with stiffness-proportional damping 1e-5 K both sparse paths miss a strongly overdamped high mode
+  (-2e5 + 3742i rad/s) that the dense path lists among the lowest by frequency: shift-invert finds the eigenvalues
+  next to the real shift, not the smallest imaginary parts. Documented in the docstring of useSparseSolver; the test
+  uses milder damping.
+- Test: femModalToolsTest.py (4) compares the complex eigenvalues of `ComputeCampbellDiagramFromMatrices` dense and
+  sparse for the coarse beam on springs in x and y at both ends (torsion and axial motion free, the Jordan block at
+  standstill), in the turning frame with spin softening, at 0, 1000 and 3000 rad/s, without and with damping
+  20 M + 1e-7 K: 1.1e-11 at most, checked to 1e-9. Result unchanged 0.13280689912230556; femReducedCampbellTest.py
+  and ffrfRotorCampbellTest.py unchanged.
+- Not changed (finding): ffrfRotorCampbellTest.py keeps its own FullModes, the same shift-invert, as it needs the
+  eigenvectors for the harmonics, which ComputeCampbellDiagramFromMatrices does not return.
+- Gates (venvP314): build ok; regeneration clean after the commit; runTestSuite.py --parallel: all 577 test models and
+  133 mini examples successful; pytest exit 0; checkAll: only the known solver.py `__all__` order. Commit bcb3c5c22 on
+  branch rg16162.
+
+<a id="rg16-16-15"></a>
+### RG16.16.15 — The Hurty-Craig-Bampton basis of a coarse free rotor: RBE2 seats, not a defect of the basis (2026-12-11, #4047)
+
+Done by a sub-agent in a worktree: the analysis of the stiff conical mode found in RG16.16.8.
+- **Cause.** The probe of RG16.16.8 (wt_RG16.16.8_out/proto1.py) called `ComputeHurtyCraigBamptonModes(interfaces, 8,
+  frame='none')` without `computationMode`, so the seats were RBE2 (the default), not RBE3 as the log said. With RBE2
+  the seat nodes are prescribed by the rigid motion in the static modes and fixed in the eigenmodes, so no mode of the
+  basis deforms the seat ring: the basis converges with the eigenmodes to the mesh with rigid seats, not to the free
+  mesh. No bug in the basis.
+- **Numbers, coarse rotor** (femReducedCampbellTest.py, 1419 coordinates, the elastic free-free frequencies of the
+  projected K, M at standstill; the full mesh 298.49 / 648.58 / 831.10 Hz). RBE3: 8 eigenmodes 298.75 / 649.35 /
+  831.76 (1.2e-3), 12 the same (the fixed-interface modes 9 to 12 are the disk modes of 994.9 and 1002.5 Hz and higher,
+  which do not enter these modes), 16: 649.04 (7e-4), 32: 648.66 (1.3e-4), 64: 648.58 (3e-6); the M-weighted residual
+  of the full conical mode projected on the basis 3.8e-3 (8), 1.9e-3 (16), 3.4e-5 (64). RBE2: 667.14 (8), 666.94 (16),
+  666.65 (32), 666.64 Hz (64), the full mesh with the seat nodes constrained to a rigid motion (a transformation of the
+  free coordinates and 6 per seat) 666.63 Hz: converged, 2.8 percent above the free mesh. The 12 static modes of RBE3
+  alone (no eigenmodes) give 1130 Hz.
+- **Finer mesh of RG16.16.1** (shaft 3 + 6 divisions, 2535 coordinates; full 648.16 Hz): RBE2 8 modes 649.80
+  (2.5e-3, the number of the issue), 64: 649.10, rigid seats 649.09 (1.4e-3); RBE3 8: 649.22, 64: 648.22 (9e-5). The
+  seat is one element of 0.04 m in both meshes; the coarse shaft element next to it (0.21 m in one element) feels the
+  rigid seat face much more.
+- **Done.** The docstring of `computationMode` in `ComputeHurtyCraigBamptonModes` and FEMmodes.md (section RBE3
+  interfaces) say what the basis converges to and what to choose for a free body or seats that are not rigid (RBE3,
+  FlexibleIE or free-free eigenmodes), with the numbers above. femReducedCampbellTest.py (5): HCB of the two seats,
+  frame none, against the free-free frequencies of the mesh at standstill: RBE3 with 8 eigenmodes 1.18e-3 (< 2e-3),
+  with 32 2.8e-4 (< 5e-4), RBE2 with 32 2.7e-2 (> 2.5e-2); the result unchanged, 2.5546085091386814; the test 4.0 s
+  in the suite (was about 3.2 s).
+- **Found (not raised):** `FEMmodel.ComputeCampbellDiagram(reduced=True)` at standstill sometimes keeps the rigid
+  motions as frequencies of about 0.002 Hz: the projected rigid modes have eigenvalues of round-off (about 1e-5 to
+  1e-4 for M, K of the coarse rotor, omega about 0.01 rad/s), while the rule that leaves them out keeps omega > 1e-6 of
+  the largest of the frequencies computed (about 0.01 rad/s here). Seen with the 16 free-free modes without the
+  inertia-relief mode and with HCB of 12 to 32 modes (RBE2 and RBE3), and also with RBE3 12 on the finer mesh; whether
+  it shows depends on the round-off of the basis. femReducedCampbellTest.py is not affected (its 17 modes give no
+  zero). A threshold relative to the largest eigenvalue of the reduced pencil (or leaving out the six rigid motions by
+  their known count when the basis holds them) would fix it.
+- Gates (venvP311): build ok; regeneration clean after the commit; runTestSuite.py --parallel: 574 of 577 test
+  models and all 133 mini examples successful, the three failing are the known solid element models of numpy 2.4.6
+  (solidElementHex20Test, solidElementWedgeTest, solidElementReducedIntegrationTest, 1e-12); pytest: only the three known solid element models fail;
+  checkAll: only the known solver.py `__all__` order. Commit cff513da5 on branch rg161615.
+- Raised: #4049 (the rigid motions as frequencies of about 0.002 Hz in the reduced Campbell diagram, RG16.16.17). Open question to the maintainer: the default computationMode RBE2.
+
+<a id="rg6-46"></a>
+### RG6.46 — Raytracer: dark pixels on a large plane, not reproduced (2026-12-11, #4026, open)
+
+Done by a sub-agent in a worktree: the dark pixels were NOT reproduced without a window (venvP313, build of v2-dev
+3effd5d62, worktree wt_RG6.46, branch rg646 without commits). The plane of 100 m x 100 m in x/y and
+SetModelView(zoom=19.61411, rotationVector=[0.4824716,1.020225,-0.3655118], centerPoint=[21.63869,18.05521,0]),
+RedrawAndGetImage(useRaytracer=True), every pixel of the plane counted against the median of the plane: 0 dark pixels in
+all of these cases:
+- plane: graphics.Quad (2 triangles), CheckerBoard with texture (default), CheckerBoard without texture nTiles 10, 50,
+  200 (up to 80000 triangles), Brick 100x100x0.1 (only its visible side faces darker);
+- zoom 19.6, 40, 50, 60, 80, 100, 160, 300, 1000; window 400x300, 800x600, 1024x768, 1920x1200; multiSampling 1, 2;
+- light0.shadow 0 and 0.3/1 with the default soft shadows (lightRadius 0.1, 12 samples, shadow map), lightRadius 0;
+  directional lights [2,2,10,0], [2,-3,6,0] and grazing [1,0,0.2,0], [1,0,0.02,0], [0,1,0.05,0]; point lights
+  [2,2,10,1], [2,2,2,1], [20,20,3,1], [200,0,5,1];
+- materials default, steel, chrome, mirror (reflection rays with the fixed reflRefrOffset 1e-4);
+- perspective 0, 0.1, 0.5, 1; all default view settings (texts, coordinate triad).
+Estimate: in the orthographic view the hit points are of size ~400 (ray origin at zMaxSceneFactor*maxSceneSize), the
+float error ~1e-4, the shadow ray offset 2e-3*R = 0.14 m along the light: self-shadowing would need a light within
+~1e-3 rad of the plane. Needed from the maintainer: the script or the settings of the case (lights, materials, other
+items in the scene, window size, perspective, Exudyn version), or a screenshot.
+- Also seen: with perspective 0.1 the plane disappears at zoom 100 and above (probably behind the far plane, as in OpenGL).
 
 <a id="rg15-8-16"></a>
 ### RG15.8.16 — ObjectSolidFEM of several materials (2026-12-10, #4028)

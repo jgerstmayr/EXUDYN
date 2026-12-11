@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 265 | 1.14.267 |
+| 1.14 | Parker | 270 | 1.14.272 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,26 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.272** `CHECK` `LOW` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Hurty-Craig-Bampton basis on a coarse free rotor does not converge with the number of modes (#4047)
+  - description: Found in RG16.16.8: the basis of RG16.16.1 (RBE3 seats, frame none) on the coarse rotor of CreateRotorMesh (shaft 1 + 2 divisions) is 3 percent stiff in the free conical mode at standstill (667 against 648.6 Hz), the same with 8, 12 and 16 eigenmodes; on the finer mesh of RG16.16.1 2.5e-3, and free-free modes give the full mesh. Check whether the static modes of the seats or the interface constraint stiffen it.
+  - **notes:** The documentation of ComputeHurtyCraigBamptonModes and the manual say what the basis converges to: with RBE3 interfaces the free mesh, with RBE2 interfaces, the default, the mesh with rigid interfaces, which on a coarse mesh is stiffer by percents.
+  - date resolved: **2026-12-11 09:41**, date raised: 2026-12-11
+- **1.14.271** `TESTING` `NORMAL` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` test\_testModels.py does not skip models whose optional package is missing (#4046)
+  - description: Found in RG16.16.8: in an environment without ngsolve or h5py, pytest fails at FEMmaterialArgumentsTest, NGsolveBackendTest, NGsolveTetrahedraImportTest, robotFromURDFdataTest and urdfRobotHDF5Test, while runTestSuite.py skips them. The pytest wrapper should skip them the same way, from the same list.
+  - **notes:** The pytest wrapper of the test models skips a model that fails for a missing optional package of the \[tests\] extra, as runTestSuite.py does; the URDF tests skip with a roboticstoolbox older than 1.5.
+  - date resolved: **2026-12-11 09:41**, date raised: 2026-12-11
+- **1.14.270** <span class="textred">`BUG`</span> `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectFFRF: the dG/dt theta\_t terms of Tait-Bryan angles are missing in the frame terms (#4045)
+  - description: Found in RG16.16.11: CObjectFFRF::ComputeFrameTerms has no Glocal\_t theta\_t terms, the gap fixed for ObjectFFRFreducedOrder in \#4039. ObjectFFRFinterface.AddObjectFFRF says it is only implemented for Euler parameters, so it matters only for a frame node of Tait-Bryan angles added by hand: add the terms or refuse such a node.
+  - **notes:** ObjectFFRF on a frame node of Tait-Bryan angles (NodeRigidBodyRxyz) moves correctly when its frame turns about more than one axis: the quadratic velocity vector and its Jacobian contain the terms of dG/dt theta\_t; Euler parameter frames, as AddObjectFFRF creates them, are unchanged.
+  - date resolved: **2026-12-11 09:41**, date raised: 2026-12-11
+- **1.14.269** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeCampbellDiagramFromMatrices: the sparse path by the n x n factorization of K + sigma Omega G + sigma^2 M and a larger ncv (#4010)
+  - description: Found in RG16.16.1 (\#4008): with useSparseSolver=True 2.5 s per speed for 2535 coordinates (dense 36 s); the factorization of the quadratic pencil in n x n takes 0.1 s; ARPACK needs ncv about 2k+20, with the default 7-22 s at standstill because of the Jordan block of a free torsion.
+  - **notes:** ComputeCampbellDiagramFromMatrices(useSparseSolver=True), also used by FEMmodel.ComputeCampbellDiagram, factorizes the quadratic pencil of size n instead of the first-order system of size 2n: about 20 times faster for large meshes, with the same eigenvalues.
+  - date resolved: **2026-12-11 09:41**, date raised: 2026-12-10
+- **1.14.268** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Campbell diagram of a reduced rotor whose frame spins: the rotating-frame frequencies mapped to the fixed frame by the circumferential harmonic (#4009)
+  - description: Found in RG16.16.1 (\#4008): ComputeCampbellDiagram of an mbs whose reduced FFRF rotor spins with its frame gives the frequencies and whirls of the rotating frame; whirlOutput cannot tell the harmonic n (n = 0 and n \>= 2 have orbits of round-off size on the axis). ffrfRotorCampbellTest.py classifies the modes by their circumferential harmonic from the mesh and maps \|f + s n Omega/2 pi\|. Proposed: an option of the rotordynamics functions for this, the basis of R5 and of an example.
+  - **notes:** exudyn.analysis.ComputeCampbellDiagram takes rotatingFrameBody, an ObjectFFRFreducedOrder of a mesh of revolution whose frame turns with the rotor, and gives the frequencies and whirls of the fixed frame by the circumferential harmonic of each mode, in the new entry 'harmonics'.
+  - date resolved: **2026-12-11 09:41**, date raised: 2026-12-10
 - **1.14.267** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The reduced Campbell diagram with geometric stiffening (#4044)
   - description: ComputeCampbellDiagram(reduced=True, geometricStiffening=True): per speed the dense 2m eigenproblem of the reduced body with the gyroscopic matrix and the geometric stiffness at that speed, the modes tracked; checked against the full-mesh diagram and the prestressed full mesh (revision1.15 step RG16.16.8).
   - **notes:** FEMmodel.ComputeCampbellDiagram computes the Campbell diagram of the reduced body with reduced=True, and with the geometric stiffening of the centrifugal prestress with geometricStiffening=True.
