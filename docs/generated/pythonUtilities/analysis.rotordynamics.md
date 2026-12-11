@@ -79,17 +79,20 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToo
 (sec-rotordynamics-computecampbelldiagramfrommatrices)=
 ## Function: ComputeCampbellDiagramFromMatrices
 
-[`ComputeCampbellDiagramFromMatrices(massMatrix, stiffnessMatrix, gyroscopicMatrix, speeds, numberOfModes = 10, trackModes = True, dampingMatrix = None, whirlCoordinates = None, useSparseSolver = False, speedSquaredStiffnessMatrix = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L362)
+[`ComputeCampbellDiagramFromMatrices(massMatrix, stiffnessMatrix, gyroscopicMatrix, speeds, numberOfModes = 10, trackModes = True, dampingMatrix = None, whirlCoordinates = None, useSparseSolver = False, speedSquaredStiffnessMatrix = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L372)
 
 - **function description**: the Campbell diagram of the linear system M q'' + (D + Omega G) q' + (K + Omega^2 K2) q = 0 over the speed Omega, e.g. of the mesh of a FEMmodel with its gyroscopic matrix (FEMmodel.ComputeCampbellDiagram calls it); the modes are those of the state space, tracked between the speeds as in ComputeCampbellDiagram; the zero eigenvalues of rigid body motions are left out
-- **input**: massMatrix, stiffnessMatrix, gyroscopicMatrix: M, K, G, n x n, dense or SciPy sparse speeds: the speeds Omega in rad/s, a 1D array numberOfModes: the number of modes kept, the lowest by frequency (one of each complex pair) trackModes: if True, the columns follow the modes by TrackModes between the speeds; if False, by frequency dampingMatrix: D, n x n, or None whirlCoordinates: None, or two index arrays of the coordinates along the two directions normal to the axis (e.g. x and y of all nodes): the whirl of each mode from the sum of their orbits useSparseSolver: if True, scipy.sparse.linalg.eigs by shift-invert (from a fixed start vector) for large systems; if False, the dense eigenvalue problem speedSquaredStiffnessMatrix: K2, n x n, or None: the stiffness that grows with the square of the speed, e.g. the spin softening -M_perp of a rotating frame
+- **input**: massMatrix, stiffnessMatrix, gyroscopicMatrix: M, K, G, n x n, dense or SciPy sparse speeds: the speeds Omega in rad/s, a 1D array numberOfModes: the number of modes kept, the lowest by frequency (one of each complex pair) trackModes: if True, the columns follow the modes by TrackModes between the speeds; if False, by frequency dampingMatrix: D, n x n, or None whirlCoordinates: None, or two index arrays of the coordinates along the two directions normal to the axis (e.g. x and y of all nodes): the whirl of each mode from the sum of their orbits useSparseSolver: if True, for large systems, scipy.sparse.linalg.eigs by shift-invert of the first-order system with one sparse LU factorization of the n x n quadratic pencil per speed (from a fixed start vector); it finds the eigenvalues next to a small negative real shift, so a strongly overdamped mode of a small imaginary part may be missing; if False, the dense eigenvalue problem speedSquaredStiffnessMatrix: K2, n x n, or None: the stiffness that grows with the square of the speed, e.g. the spin softening -M_perp of a rotating frame
 - **output**: (type: dict) as ComputeCampbellDiagram: 'speeds', 'eigenvalues', 'frequenciesHz', 'dampingRatios', 'whirl', 'MAC'
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femModalToolsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femModalToolsTest.py) (TM)
 
 
 (sec-rotordynamics-computecriticalspeeds)=
 ## Function: ComputeCriticalSpeeds
 
-[`ComputeCriticalSpeeds(campbellDiagram, orders = (1,), whirl = 'forward')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L400)
+[`ComputeCriticalSpeeds(campbellDiagram, orders = (1,), whirl = 'forward')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L412)
 
 - **function description**: the critical speeds of a Campbell diagram: the speeds at which an eigenfrequency crosses an order line f = order*speed/(2 pi), by linear interpolation between the speeds of the diagram
 - **input**:
@@ -105,7 +108,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfRotorCa
 (sec-rotordynamics-computestabilitythreshold)=
 ## Function: ComputeStabilityThreshold
 
-[`ComputeStabilityThreshold(mbs, SetSpeed, speedStart, speedEnd, numberOfSteps = 20, tolerance = 1e-6, simulationSettings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L438)
+[`ComputeStabilityThreshold(mbs, SetSpeed, speedStart, speedEnd, numberOfSteps = 20, tolerance = 1e-6, simulationSettings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L450)
 
 - **function description**: the lowest speed between speedStart and speedEnd at which the steady rotation of a rotor becomes unstable, e.g. by internal (rotating) damping or by the cross-coupled stiffness of fluid bearings: the largest real part of the eigenvalues of mbs.ComputeLinearizedMotion is scanned over numberOfSteps speeds, and its first change of sign is refined by the secant method; there a complex pair crosses the imaginary axis (a Hopf bifurcation)
 - **input**:
@@ -133,7 +136,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`rotordynami
 (sec-rotordynamics-computeunbalanceresponse)=
 ## Function: ComputeUnbalanceResponse
 
-[`ComputeUnbalanceResponse(mbs, SetSpeed, speeds, unbalances, outputs, rotationAxis = 2, numberOfHarmonics = 3, computeStability = True, maxSteps = 1000, coordinateScale = None, simulationSettings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L504)
+[`ComputeUnbalanceResponse(mbs, SetSpeed, speeds, unbalances, outputs, rotationAxis = 2, numberOfHarmonics = 3, computeStability = True, maxSteps = 1000, coordinateScale = None, simulationSettings = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/analysis/rotordynamics.py#L516)
 
 - **function description**: the response of a rotor to its unbalances over the speed by harmonic balance, also with nonlinear bearings, stops or clearances: the branch of periodic solutions of the speed Omega, followed by the pseudo arc length through its fold points (the jumps of a nonlinear rotor), by exudyn.analysis.nonlinear.ContinuationOfHarmonicBalance with the frequency Omega Each unbalance is a force of the size m e Omega^2 that turns with the rotor in the plane normal to rotationAxis, F = m e Omega^2 (cos(Omega t + phase) e1 + sin(Omega t + phase) e2), (e1, e2, rotationAxis) right-handed; it is added as a LoadForceVector for the run and deleted afterwards (mbs is assembled again). Harmonic balance needs coordinates that are periodic over a turn: the rotor is modelled without its angle of rotation, e.g. the disks as mass points or rigid bodies that do not spin, the gyroscopic and the speed-dependent terms by SetSpeed (e.g. in user functions that read mbs.variables).
 - **input**:

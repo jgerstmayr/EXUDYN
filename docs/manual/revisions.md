@@ -463,6 +463,10 @@ The development versions after 1.14.6, which lead to 1.15.
   and the critical speed is that of the full mesh to 2e-5. Without the stress stiffening of the centrifugal prestress
   the whirl falls below that of a Timoshenko beam with the speed, and the umbrella mode of a thin disk stays constant
   ([ffrfRotorCampbellTest.py](../../python/TestModels/analysis/ffrfRotorCampbellTest.py)).
+- **A faster sparse Campbell diagram** (#4010): `ComputeCampbellDiagramFromMatrices(useSparseSolver=True)`, also
+  used by `FEMmodel.ComputeCampbellDiagram`, factorizes the quadratic pencil of size n instead of the first-order system
+  of size 2n: 0.1 s per speed for a rotor mesh of 2535 coordinates, 1.8 s before and 23 s dense, with the same
+  eigenvalues.
 - **Meshes placed by an HT** (#3947): `FEMmodel.CreateBlockMesh(size, divisions, elementType, transformation)`
   makes the mesh of a block without a mesher, moved and rotated by an `exu.HT` or a 4x4 matrix, and
   `FEMmodel.Transform(HT)` moves and rotates a mesh with its mass and stiffness matrices, e.g. a part before `Merge`

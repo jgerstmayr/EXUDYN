@@ -327,22 +327,32 @@ def _MatrixModes(massMatrix, stiffnessMatrix, gyroscopicMatrix, numberOfModes, d
     n = M.shape[0]
     #the frequency of a node: the scale of the shift of shift-invert and of the zero eigenvalues of rigid body motions
     nodal = np.sqrt(np.max(np.abs(K.diagonal()))/np.max(np.abs(M.diagonal())))
-    E = sparse.bmat([[sparse.identity(n), None], [None, M]], format='csc')
     Mfactor = None if useSparseSolver else scipy.linalg.cho_factor(M.toarray())
 
     def Modes(speed): #the first-order system E x' = A x, x = [q, q']
         Ks = K if K2 is None else K + speed**2*K2
-        A = sparse.bmat([[None, sparse.identity(n)], [-Ks, -(D + speed*G)]], format='csc')
+        Dt = D + speed*G
         if useSparseSolver:
-            from scipy.sparse.linalg import eigs
+            from scipy.sparse.linalg import eigs, splu, LinearOperator
             from exudyn.advancedUtilities import _ArpackStartVector
             k = min(2*numberOfModes + 12, 2*n - 2) #with the zeros of up to 6 rigid body motions
             #shift-invert on the negative real axis: a free system is singular at 0, its eigenvalues i omega keep their
-            #order of distance to a real shift
-            [values, vectors] = eigs(A, k=k, M=E, sigma=-1e-3*nodal, which='LM', v0=_ArpackStartVector(2*n))
+            #order of distance to a real shift; (A - sigma E) x = E y of x = [q, q'] needs only the n x n factorization
+            #of the quadratic pencil P = Ks + sigma Dt + sigma^2 M: q = -P^-1 (M y2 + (Dt + sigma M) y1), q' = y1 + sigma q
+            sigma = -1e-3*nodal
+            factorization = splu(sparse.csc_matrix(Ks + sigma*Dt + sigma**2*M))
+            Ds = sparse.csr_matrix(Dt + sigma*M)
+            def ShiftInvert(y):
+                q = -factorization.solve(M @ y[n:] + Ds @ y[:n])
+                return np.concatenate([q, y[:n] + sigma*q])
+            operator = LinearOperator((2*n, 2*n), matvec=ShiftInvert, dtype=float)
+            #a Lanczos basis well above k: the Jordan block of a free rotation at standstill needs thousands of
+            #iterations with the default 2k + 1
+            [mu, vectors] = eigs(operator, k=k, ncv=min(2*k + 20, 2*n), v0=_ArpackStartVector(2*n))
+            values = sigma + 1/mu
         else:
             #the standard problem of E^-1 A, E = diag(I, M): faster than the generalized one
-            MinvA = A.toarray()
+            MinvA = sparse.bmat([[None, sparse.identity(n)], [-Ks, -Dt]]).toarray()
             MinvA[n:] = scipy.linalg.cho_solve(Mfactor, MinvA[n:])
             [values, vectors] = scipy.linalg.eig(MinvA)
         keep = np.isfinite(values)
@@ -350,7 +360,7 @@ def _MatrixModes(massMatrix, stiffnessMatrix, gyroscopicMatrix, numberOfModes, d
         #each eigenvalue refined as the root next to it of the quadratic Rayleigh quotient of its vector,
         #lambda^2 q^H M q + lambda q^H Dt q + q^H K q = 0: the Jordan blocks of rigid body motions leave their zero
         #eigenvalues at 1e-7 of the nodal frequency, the quotient at 1e-8, below the zeros left out
-        (mq, dq, kq) = [np.sum(np.conj(q)*(X @ q), axis=0) for X in (M, D + speed*G, Ks)]
+        (mq, dq, kq) = [np.sum(np.conj(q)*(X @ q), axis=0) for X in (M, Dt, Ks)]
         root = np.sqrt(dq**2 - 4*mq*kq + 0j)
         roots = np.array([(-dq + root)/(2*mq), (-dq - root)/(2*mq)])
         values = roots[np.argmin(np.abs(roots - values), axis=0), np.arange(len(values))]
@@ -375,8 +385,10 @@ def ComputeCampbellDiagramFromMatrices(massMatrix, stiffnessMatrix, gyroscopicMa
         dampingMatrix: D, n x n, or None
         whirlCoordinates: None, or two index arrays of the coordinates along the two directions normal to the axis
             (e.g. x and y of all nodes): the whirl of each mode from the sum of their orbits
-        useSparseSolver: if True, scipy.sparse.linalg.eigs by shift-invert (from a fixed start vector) for large systems;
-            if False, the dense eigenvalue problem
+        useSparseSolver: if True, for large systems, scipy.sparse.linalg.eigs by shift-invert of the first-order
+            system with one sparse LU factorization of the n x n quadratic pencil per speed (from a fixed start vector);
+            it finds the eigenvalues next to a small negative real shift, so a strongly overdamped mode of a small
+            imaginary part may be missing; if False, the dense eigenvalue problem
         speedSquaredStiffnessMatrix: K2, n x n, or None: the stiffness that grows with the square of the speed, e.g.
             the spin softening -M_perp of a rotating frame
 

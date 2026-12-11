@@ -9,7 +9,9 @@
 #           (exact), and with Hurty-Craig-Bampton modes; (3) modal damping of the reduced body (dampingRatios of
 #           AddObjectFFRFreducedOrder): the damping ratios of its eigenvalues, clamped by a joint, from
 #           mbs.ComputeLinearizedMotion; (4) ComputeCampbellDiagram, dense and sparse alike, in the turning frame
-#           the free translations at the speed, in the fixed frame left out; GetCircumferentialHarmonics. The result is the first eigenfrequency (in kHz) of the reduced body and the
+#           the free translations at the speed, in the fixed frame left out; GetCircumferentialHarmonics; the complex
+#           eigenvalues of ComputeCampbellDiagramFromMatrices dense and sparse on springs, without and with damping.
+#           The result is the first eigenfrequency (in kHz) of the reduced body and the
 #           number of failed checks.
 #
 # Author:   Johannes Gerstmayr
@@ -120,6 +122,24 @@ Check(all(np.min(np.abs(row - speed)) > 1e-3*speed and np.min(row) > 1e-3*speed 
 X = np.array(coarse.GetNodePositionsAsArray())
 shapes = np.c_[np.tile([1, 1j, 0], len(X)), np.tile([1, -1j, 0], len(X)), np.c_[-X[:, 1], X[:, 0], 0*X[:, 0]].ravel()]
 Check([list(v) for v in coarse.GetCircumferentialHarmonics(shapes)] == [[1, 1, 0], [-1, 1, 0]], 'the circumferential harmonics')
+
+#ComputeCampbellDiagramFromMatrices, dense and sparse (shift-invert by the factorization of the quadratic pencil): the
+#same complex eigenvalues of the coarse beam on springs in x and y at both ends, its torsion and axial motion free (a
+#Jordan block at standstill), in the turning frame, without and with damping
+from exudyn.analysis import ComputeCampbellDiagramFromMatrices
+from scipy import sparse as scipySparse
+X = np.array(coarse.GetNodePositionsAsArray())
+ends = np.nonzero((X[:, 2] < 1e-9) | (X[:, 2] > L - 1e-9))[0]
+springs = np.zeros(3*len(X))
+springs[3*ends] = springs[3*ends + 1] = 1e7
+(Mc, Kc) = (coarse.GetMassMatrix(sparse=True), coarse.GetStiffnessMatrix(sparse=True) + scipySparse.diags(springs))
+Mperp = scipySparse.kron(scipySparse.eye(len(X)), scipySparse.diags([1., 1., 0.])) @ Mc
+for D in (None, 20*Mc + 1e-7*Kc):
+    (dense, sparse) = [ComputeCampbellDiagramFromMatrices(Mc, Kc, 2*coarse.GetGyroscopicMatrix(rotationAxis=2), [0., 1000., 3000.],
+                                                          numberOfModes=8, trackModes=False, dampingMatrix=D, useSparseSolver=useSparse,
+                                                          speedSquaredStiffnessMatrix=-Mperp)['eigenvalues'] for useSparse in (False, True)]
+    Check(np.max(np.abs(sparse - dense)/np.abs(dense)) < 1e-9, 'the dense and the sparse eigenvalues of ComputeCampbellDiagramFromMatrices, damping '
+          + str(D is not None) + ': ' + str(np.max(np.abs(sparse - dense)/np.abs(dense))))
 
 u = 1e-3*firstFrequency + failed
 exu.Print('solution of femModalToolsTest=', u)
