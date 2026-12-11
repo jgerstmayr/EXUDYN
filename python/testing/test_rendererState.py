@@ -260,3 +260,26 @@ def testSetModelViewWithZoom0FitsTheScene():
     assert (image == reference.renderer.RedrawAndGetImage(useRaytracer=True)).all()
     background = image[0, -1]
     assert (image != background).any(axis=2).sum() > 0.3 * image.shape[0] * image.shape[1], 'the scene is drawn'
+
+
+#exudyn.interactive.ShowImage with modelRotation draws in that rotation also on a container whose render state is
+#initialized (#4043); the rotation went into the settings, which initialize the render state only at its first use
+def testShowImageTakesTheModelRotationOfEachCall():
+    import numpy as np
+    from exudyn.interactive import ShowImage
+    from exudyn.rigidBodyUtilities import RotationMatrixX, RotationMatrixY
+    rotation1 = RotationMatrixX(0.4) @ RotationMatrixY(-0.5)
+    rotation2 = RotationMatrixX(-0.8) @ RotationMatrixY(1.0)
+    SC = LargeScene()
+    initialRotation = np.array(SC.visualizationSettings.openGL.advanced.initialModelRotation)
+    first = ShowImage(SC, size=[200, 150], modelRotation=rotation1, show=False)
+    second = ShowImage(SC, size=[200, 150], modelRotation=rotation2, show=False)
+    assert (first != second).any()
+    assert (second == ShowImage(LargeScene(), size=[200, 150], modelRotation=rotation2, show=False)).all()
+    assert np.allclose(SC.renderer.GetState()['modelRotation'], rotation2)
+    assert (ShowImage(SC, size=[200, 150], show=False) == second).all(), 'None keeps the rotation of the view'
+    assert np.allclose(SC.visualizationSettings.openGL.advanced.initialModelRotation, initialRotation)
+
+    SC = LargeScene()                                   #after SetModelView
+    SC.renderer.SetModelView(zoom=6., rotationVector=[-0.6, 0, 0.3], centerPoint=[4, 3, 0])
+    assert (ShowImage(SC, size=[200, 150], modelRotation=rotation2, show=False) == second).all()

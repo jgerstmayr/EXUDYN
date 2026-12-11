@@ -709,6 +709,9 @@ The development versions after 1.14.6, which lead to 1.15.
   before `SetModelView` any more.
 - **`renderer.SetModelView(zoom=0, ...)` fits the scene** (#4042), as `ZoomAll` does, in the rotation given: zoom and
   center are computed from the scene; the zoom 0 was kept and the image showed nothing of the scene.
+- **`exudyn.interactive.ShowImage(SC, modelRotation=...)` draws in the rotation given at every call** (#4043), also
+  after an earlier image or `renderer.SetModelView`; the rotation stays the one of the view for the following images.
+  It went into `openGL.advanced.initialModelRotation`, which sets the view only at the first image of a container.
 - **Surface contacts**: a ball crossing the seam of a sphere patch close to its pole no longer falls through the
   surface; a bowl may have its pole at the bottom, as `Examples/demos/marbleSpiral.py` has now (#3889).
 - **`AddURDFgraphics`** (`exudyn.robotics.urdfImport`) reads Collada (.dae) visual meshes with the colors of their
