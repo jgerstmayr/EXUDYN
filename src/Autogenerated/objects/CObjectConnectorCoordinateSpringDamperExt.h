@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-05  02:15:16 (last modified)
+* @date         2026-12-11  20:34:37 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -192,7 +192,7 @@ public: // AUTO:
         return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_t + JacobianType::ODE2_ODE2_function + JacobianType::ODE2_ODE2_t_function);
     }
 
-    //! AUTO:  the right-hand side on the connector interface of coordinate markers (#2745)
+    //! AUTO:  the right-hand side on the connector interface of coordinate markers
     virtual bool ComputeODE2LHSConnector(const CSystemData& systemData, TemporaryComputationData& temp, Vector& localODE2Lhs) const override
     {
         ConnectorODE2LHSCoordinateMarkers(systemData, temp, *this, localODE2Lhs); return true;

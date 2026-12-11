@@ -574,7 +574,7 @@ def SaveDictToHDF5(fileName, dataDict, compression=None):
     Args:
         fileName: file name (possibly including path) for HDF5 file, including file ending
         dataDict: the dictionary containing the hierarchical data to be saved; the data may contain the following data types in hierarchical form: int, bool, float, str (utf-8), list, dict, numpy array, scipy csr_matrix, exudyn.MatrixContainer, the lists exudyn.Vector2DList, Vector3DList, Vector6DList, Matrix3DList and Matrix6DList, Python function; a list of only int or only float values is stored as one dataset
-        compression: None, or a compression of h5py such as 'gzip', for the arrays in the file (#3387)
+        compression: None, or a compression of h5py such as 'gzip', for the arrays in the file
 
     Returns:
         None
@@ -816,10 +816,10 @@ def LoadDictFromHDF5(fileName, callerGlobals=None):
 
 
 class _SymbolicMainSystem:
-    """the mbs of a function recorded by CreateSymbolicUserFunction (#2984): GetNodeOutput, GetObjectOutput,
+    """the mbs of a function recorded by CreateSymbolicUserFunction: GetNodeOutput, GetObjectOutput,
     GetObjectOutputBody, GetMarkerOutput and GetSensorValues give symbolic expressions, which read the item at every call
     of the user function in C++; mbs.variables are Python values, constants of the recording; the named variables of
-    mbs.symbolicVariables are read at every call (#3208); every other attribute
+    mbs.symbolicVariables are read at every call; every other attribute
     raises, as its value would be a constant of the recording"""
 
     def __init__(self, mbs, pointArguments=None):
@@ -834,12 +834,12 @@ class _SymbolicMainSystem:
 
     @property
     def systemData(self):
-        """mbs.systemData with GetTime, read at every call (#3689)"""
+        """mbs.systemData with GetTime, read at every call"""
         return _SymbolicSystemData(self._mbs)
 
     @property
     def symbolicVariables(self):
-        """mbs.symbolicVariables, the scope of the named variables of the model, which the recording reads at every call (#3208)"""
+        """mbs.symbolicVariables, the scope of the named variables of the model, which the recording reads at every call"""
         return self._mbs.symbolicVariables
 
     def _Output(self, kind, function, itemNumber, variableType, configuration, localPosition=None):
@@ -877,14 +877,14 @@ class _SymbolicMainSystem:
     def GetObjectOutputBody(self, objectNumber, variableType, localPosition=[0, 0, 0],
                             configuration=exudyn.ConfigurationType.Current):
         """as MainSystem.GetObjectOutputBody, read at every call; in a user law with its arguments itemNumber and X, the
-        value of the integration point that the element evaluates (#3689)"""
+        value of the integration point that the element evaluates"""
         if self._pointArguments is not None and (objectNumber is self._pointArguments[0] or localPosition is self._pointArguments[1]):
             return self._PointOutput(objectNumber, variableType, localPosition, configuration)
         return self._Output('ObjectBody', self._mbs.GetObjectOutputBody, objectNumber, variableType, configuration,
                             localPosition)
 
     def _PointOutput(self, objectNumber, variableType, localPosition, configuration):
-        """the value of the integration point of a user law, read from the element at every call (#3689)"""
+        """the value of the integration point of a user law, read from the element at every call"""
         offsets = {exudyn.OutputVariableType.Temperature: (0, 1), exudyn.OutputVariableType.Position: (1, 3),
                    exudyn.OutputVariableType.Displacement: (4, 3), exudyn.OutputVariableType.Velocity: (7, 3)}
         if objectNumber is not self._pointArguments[0] or localPosition is not self._pointArguments[1]:
@@ -922,7 +922,7 @@ class _SymbolicMainSystem:
 
 
 class _SymbolicSystemData:
-    """mbs.systemData of a function recorded by CreateSymbolicUserFunction (#3689): GetTime gives a symbolic expression,
+    """mbs.systemData of a function recorded by CreateSymbolicUserFunction: GetTime gives a symbolic expression,
     read at every call of the user function in C++, e.g. the step size t - mbs.systemData.GetTime(StartOfStep); every
     other attribute raises, as its value would be a constant of the recording"""
 
@@ -968,7 +968,7 @@ def ConvertFunctionToSymbolic(mbs, function, userFunctionName, itemIndex=None, i
         itemIndex: item index, such as ObjectIndex, LoadIndex or the MarkerIndex of a MarkerBodyUser; -1 indicates MainSystem
         userFunctionName: name of user function item, see documentation; this is required, because some items have several user functions, which need to be distinguished
         verbose: if > 0, according output is printed
-        optimize: True: the recorded result is optimized by exudyn.symbolic.Optimize with level=1 and mergeDuplicates=True, which keep the result; a dict: the arguments of Optimize; False: as recorded (#3085)
+        optimize: True: the recorded result is optimized by exudyn.symbolic.Optimize with level=1 and mergeDuplicates=True, which keep the result; a dict: the arguments of Optimize; False: as recorded
 
     Returns:
         return dictionary with 'functionName', 'argList', and 'returnList'
@@ -1144,11 +1144,11 @@ def ConvertFunctionToSymbolic(mbs, function, userFunctionName, itemIndex=None, i
 
 
 def _ObjectParametersSize(mbs, itemIndex):
-    """the length of the parameters of a user item, which its user functions get, or 0 where it is not known (#3056)
+    """the length of the parameters of a user item, which its user functions get, or 0 where it is not known
 
     Args:
         mbs: the MainSystem of the object
-        itemIndex: the ObjectIndex, the MarkerIndex of a MarkerBodyUser (#3513), or anything else, which gives 0
+        itemIndex: the ObjectIndex, the MarkerIndex of a MarkerBodyUser, or anything else, which gives 0
 
     Returns:
         int: the length of the parameters of the item, 0 if it has none
@@ -1165,7 +1165,7 @@ def _ObjectParametersSize(mbs, itemIndex):
 
 def _ObjectCoordinatesSize(mbs, itemIndex):
     """the number of coordinates q of the nodes of an object, which its user functions get, or 0 where it is not known;
-    a vector argument recorded with its size can be combined with constant vectors and has len() (#3015)
+    a vector argument recorded with its size can be combined with constant vectors and has len()
 
     Args:
         mbs: the MainSystem of the object
@@ -1199,12 +1199,12 @@ def CreateSymbolicUserFunction(mbs, function, userFunctionName, itemIndex=None, 
 
     Args:
         mbs: MainSystem, needed currently for interface
-        function: Python function with interface according to desired user function; in it, mbs.GetNodeOutput, GetObjectOutput, GetObjectOutputBody, GetMarkerOutput and GetSensorValues are symbolic expressions read at every call, and every other attribute of mbs raises (#2984)
+        function: Python function with interface according to desired user function; in it, mbs.GetNodeOutput, GetObjectOutput, GetObjectOutputBody, GetMarkerOutput and GetSensorValues are symbolic expressions read at every call, and every other attribute of mbs raises
         itemIndex: item index, such as ObjectIndex, LoadIndex or the MarkerIndex of a MarkerBodyUser; -1 indicates MainSystem; if None, itemTypeName must be provided instead
         itemTypeName: use of type name, such as ObjectConnectorSpringDamper; in this case, itemIndex must be None
         userFunctionName: name of user function item, see documentation; this is required, because some items have several user functions, which need to be distinguished
         verbose: if > 0, according output may be printed
-        optimize: True (default): the recording is optimized by exudyn.symbolic.Optimize(level=1, mergeDuplicates=True) - equal subexpressions are computed once, 1*x, x+0 and operations of numbers are removed, and the results stay the same; a dict: the arguments of Optimize, e.g. dict(level=2); False: evaluated as recorded (#3085)
+        optimize: True (default): the recording is optimized by exudyn.symbolic.Optimize(level=1, mergeDuplicates=True) - equal subexpressions are computed once, 1*x, x+0 and operations of numbers are removed, and the results stay the same; a dict: the arguments of Optimize, e.g. dict(level=2); False: evaluated as recorded
 
     Returns:
         returns symbolic user function; this can be transfered into an item using TransferUserFunction2Item
@@ -1236,7 +1236,7 @@ def CreateSymbolicUserFunction(mbs, function, userFunctionName, itemIndex=None, 
 
 
 class ParameterLayout:
-    """The layout of the parameter vector of a user item, ObjectUserBody or NodeUser (#3056): named entries and their
+    """The layout of the parameter vector of a user item, ObjectUserBody or NodeUser: named entries and their
     sizes, mapped to a dict of named quantities and back. The layout belongs to the kind of user item, next to its user
     functions: `ToVector` gives the `parameters` of each item, `ToDict` names them inside the user functions.
 

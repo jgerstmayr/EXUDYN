@@ -440,7 +440,7 @@ def AddSensorRecorder(mbs, sensorNumber, endTime, sensorsWritePeriod, sensorOutp
 _uiWindowNoticePrinted = set()
 
 def UIWindowSuppressed(kind, callerInfo=''):
-    """ask exudyn.special.userInterface whether this kind of window must not open (#2477)
+    """ask exudyn.special.userInterface whether this kind of window must not open
 
     Note:
         The flags are set for automated runs - test runners, CI, AI-assisted development - where a
@@ -469,7 +469,7 @@ def UIWindowSuppressed(kind, callerInfo=''):
 
 def OutputFilePath(fileName, callerInfo=''):
     """merge a local file name with the global exudyn.config.outputDirectory, exactly as the solver
-    does when it writes solution, sensor, image and print files (#2454)
+    does when it writes solution, sensor, image and print files
 
     Note:
         The rule in Exudyn is: everything WRITTEN as output of a run follows
@@ -518,7 +518,7 @@ def CreateDirectoryForFile(fileName):
         caller having to create the directory. Failure is deliberately ignored: creating a
         directory can fail for reasons that do not stop the write (a read-only parent on a network
         share, a race with another process that just created it), and the write itself reports the
-        real problem with a better message (#2493).
+        real problem with a better message.
 
     Args:
         fileName: file name including its path; a name without any path is left alone

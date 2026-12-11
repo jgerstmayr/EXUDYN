@@ -70,7 +70,7 @@ def GetComboBoxListsDict(exu = None):
     EVERY enum of the module, not a hand-written list of three:
     this named OutputVariableType, LinearSolverType and ItemType, and
     timeIntegration.solverType - a DynamicSolverType - was therefore
-    edited as free text, where a typo is a silent wrong value (#2597). A pybind11 enum is
+    edited as free text, where a typo is a silent wrong value. A pybind11 enum is
     recognised by its __members__, so an enum added to the module arrives here by itself.
 
     Args:
@@ -317,7 +317,7 @@ def EnumDisplayName(valueStr, vType):
 
     An enum is edited in a combo box as wide as the value column, and every entry of a list
     begins with the same type name - which is already in the type column beside it - so the
-    part that tells the entries apart was pushed out of sight (#2635). Since #2640 this is
+    part that tells the entries apart was pushed out of sight. So this is
     **the** value string of an enum - what `ConvertValue2String` produces, what the cell
     shows, and what `ChangedSettings` compares - because shortening only the list left the
     cell unreadable the moment the box collapsed. The full name lives in exactly one place:
@@ -407,7 +407,7 @@ def CompiledSettingsClass(settingsStructure):
 
     A settings structure can be an instance of a Python subclass: `import exudyn` installs one for
     VisualizationSettings when ~/.exudyn/config.json holds any, so that a stored setting reaches
-    every structure that is created (#2684). Constructing that subclass
+    every structure that is created. Constructing that subclass
     to find the DEFAULTS would apply the overrides to it and report them as the defaults - measured
     on the first attempt: openGL.multiSampling came back with 4 as its own default - so everything
     that shows a difference has to construct the compiled class instead.
@@ -433,12 +433,12 @@ def DefaultSettingsDictionary(settingsStructure):
     ATTACHES IT TO THE RUNNING RENDER ENGINE (MainSystemContainer() calls
     AttachToRenderEngineInternal) and destroying one DETACHES it (Reset() ->
     DetachFromRenderEngine), so a temporary container opened for a moment takes the render window
-    away from the container that owns it - the window closes (#2625). The settings a container
-    initialises are listed in containerInitialisedSettings above, and #2626 moves them where
+    away from the container that owns it - the window closes. The settings a container
+    initialises are listed in containerInitialisedSettings above, and they are moved where
     this function can see them.
 
     AND NOT BY CONSTRUCTING ANYTHING when the override settings are in use: the constructor
-    of the compiled class itself applies a stored setting (#2691), so
+    of the compiled class itself applies a stored setting, so
     `exudyn.misc.overrideSettings.structureDefaults` holds what it produced BEFORE it was wrapped,
     and that is used when it is there.
 

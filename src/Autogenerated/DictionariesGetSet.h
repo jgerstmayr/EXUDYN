@@ -1015,7 +1015,7 @@ inline py::dict GetDictionaryWithTypeInfo(const ExplicitIntegrationSettings& dat
     d["value"] = data.computeMassMatrixInversePerBody;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "If true, the solver assumes the bodies to be independent and computes the inverse of the mass matrix for all bodies independently; this may lead to WRONG RESULTS, if bodies share nodes, e.g., two MassPoint objects put on the same node or a beam with a mass point attached at a shared node; however, it may speed up explicit time integration for large systems significantly (multi-threaded) - together with a sparse solver, linearSolver.solverType = exu.LinearSolverType.EigenSparse: with the dense default the inverse is stored as a dense matrix and every step costs O(n^2) (#2400)";
+    d["description"] = "If true, the solver assumes the bodies to be independent and computes the inverse of the mass matrix for all bodies independently; this may lead to WRONG RESULTS, if bodies share nodes, e.g., two MassPoint objects put on the same node or a beam with a mass point attached at a shared node; however, it may speed up explicit time integration for large systems significantly (multi-threaded) - together with a sparse solver, linearSolver.solverType = exu.LinearSolverType.EigenSparse: with the dense default the inverse is stored as a dense matrix and every step costs O(n^2)";
     structureDict["computeMassMatrixInversePerBody"] = d;
 
     d = py::dict(); //reset local dict

@@ -701,6 +701,8 @@ The development versions after 1.14.6, which lead to 1.15.
   (`ObjectContactCylinderTriangle`) is the recommended foot contact, the same gait for step sizes up to $10^{-3}$.
 - **`mbs.Inspect` and `mbs.ComputeItem`** are documented with the general functions of `MainSystem`, after `Assemble`
   (#3859).
+- **The docstrings and the reference pages cite no issue numbers** (#4066): about 480 were removed from the Python
+  library and the descriptions of the items and functions; the issues are found in the issue list.
 - **The implicit solvers scale the constraint equations by the stiffness of the coordinates** (#3863, #3867): the
   static solver, generalized-alpha, Newmark, the trapezoidal rule and the implicit Runge-Kutta solvers scale the
   algebraic equations and the Lagrange multipliers in their Jacobian by the power of 2 of its largest diagonal entry of

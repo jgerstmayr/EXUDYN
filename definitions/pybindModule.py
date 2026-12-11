@@ -448,7 +448,7 @@ pb.DefDataAccess('special.deprecations.warnOnce','if True (=default), each depre
 pb.DefDataAccess('special.deprecations.userFunctionListArguments','if True, Python user functions get their vector arguments (q, q_t, ...) as lists, as before version 1.13.104, instead of read-only numpy arrays; False (=default); for the transition of scripts that change their arguments or add lists to them',
                         dataType='bool', isTopLevel = True,
                         deprecated=Deprecated('1.13.104', 2031, advice='the read-only numpy arrays of the arguments; copy one to change it'))
-pb.DefDataAccess('special.deprecations.symbolicStarProduct','if True, * of two exudyn.symbolic vectors is their scalar product and * with a symbolic matrix the matrix product, as before version 1.13.115; False (=default): it raises a TypeError, because numpy multiplies the components - dot() or @ give the products and multiply() the product of the components, alike for numpy arrays and symbolic vectors; removed when * becomes the product of the components, as in numpy (#3015, #3016)',
+pb.DefDataAccess('special.deprecations.symbolicStarProduct','if True, * of two exudyn.symbolic vectors is their scalar product and * with a symbolic matrix the matrix product, as before version 1.13.115; False (=default): it raises a TypeError, because numpy multiplies the components - dot() or @ give the products and multiply() the product of the components, alike for numpy arrays and symbolic vectors; removed when * becomes the product of the components, as in numpy',
                         dataType='bool', isTopLevel = True,
                         deprecated=Deprecated('1.13.115', 2029, advice='dot() or @ for the products, multiply() for the product of the components'))
 

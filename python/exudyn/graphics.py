@@ -288,7 +288,7 @@ def SpheresToTriangleList(graphicsData):
 def _SphereTriangles6(point=[0,0,0], radius=0.1, color=[0.,0.,0.,1.], nTiles = 8,
                       addEdges = False, edgeColor=color.black, addFaces=True,
                       majorAngleMin = -0.5*pi, majorAngleMax = 0.5*pi):
-    """a sphere or a part of it between two latitudes, of 6-node triangles (#2709): nTiles quadratic elements around
+    """a sphere or a part of it between two latitudes, of 6-node triangles: nTiles quadratic elements around
     (the 2*nTiles flat segments of _SphereTriangleList) and ceil(nTiles/2) from majorAngleMin to majorAngleMax, the
     latitudes and meridians of addEdges as edges3; see Sphere"""
     if majorAngleMin < -0.5*pi or majorAngleMax > 0.5*pi or majorAngleMax <= majorAngleMin:
@@ -332,7 +332,7 @@ def _SphereTriangles6(point=[0,0,0], radius=0.1, color=[0.,0.,0.,1.], nTiles = 8
 
 def _SphereHollowTriangles6(point=[0,0,0], radius=0.1, color=[0.,0.,0.,1.], nTiles = 8, addEdges = False,
                             edgeColor=color.black, majorAngleMin = -0.5*pi, majorAngleMax = 0.5*pi, innerRadius = 0.05):
-    """a hollow sphere between two latitudes, of 6-node triangles (#2709): the outer sphere as _SphereTriangles6, the inner
+    """a hollow sphere between two latitudes, of 6-node triangles: the outer sphere as _SphereTriangles6, the inner
     one between the cut planes - or closed where a plane does not reach it -, and the flat faces at the cuts, a ring
     between the two spheres or a disc where the inner sphere is closed; with addEdges, the circles of the cuts as edges3;
     see Sphere"""
@@ -826,7 +826,7 @@ def _RoundedBrickTriangles6(centerPoint, size, r, nTiles, color, addFaces=True):
 
 
 def _QuadraticPatch(PointAndNormal, nu, nv, closedU, closedV, offset=0):
-    """6-node triangles on a parametric patch (#2709): nu x nv quadratic elements, PointAndNormal(u, v) with u, v in [0,1]
+    """6-node triangles on a parametric patch: nu x nv quadratic elements, PointAndNormal(u, v) with u, v in [0,1]
     gives a point and its (outward) normal; the grid holds the corners and the mid nodes of the elements,
     (2nu (+1)) x (2nv (+1)) points; each element is two 6-node triangles, oriented so that their corners turn
     counterclockwise about the given normals. Returns (points, normals, triangles6, Index), Index(i, j) the number of the
@@ -888,7 +888,7 @@ def _OrientTriangle(t, points, normal):
 
 
 def _NumberOfQuadraticElements(nSegments):
-    """the quadratic elements that replace nSegments flat segments: each covers two of them (#2709)"""
+    """the quadratic elements that replace nSegments flat segments: each covers two of them"""
     return max(1, int(np.ceil(nSegments/2)))
 
 @_ReturnsRows
@@ -915,7 +915,7 @@ def Cylinder(pAxis=[0,0,0], vAxis=[0,0,1], radius=0.1, color=[0.,0.,0.,1.], nTil
         alternatingColor: if given, optionally another color in order to see rotation of solid; only works, if angleRange=[0,2*pi]
         texture: the name of a texture added with SC.renderer.AddTexture: around the mantle and along the axis, and on
             each face once across the diameter, by ProjectTexture(..., projection='cylindrical'); the color, if given, is
-            multiplied with it, default white (#3031)
+            multiplied with it, default white
         textureTiles: the number of images around the mantle and along the axis
 
     Returns:
@@ -1304,7 +1304,7 @@ def RigidLink(p0,p1,axis0=[0,0,0], axis1=[0,0,0], radius=[0.1,0.1],
 @_ReturnsRows
 def Capsule(pAxis=[0,0,0], vAxis=[0,0,1], radius=0.1, color=[0.,0.,0.,1.], nTiles=16, addEdges=False, edgeColor=color.black, addFaces=True):
     """generate graphics data for a capsule, a cylinder closed by two half spheres: the shape of the option isCapsule0 of
-    ObjectContactCylinderCylinder and of ContactPrimitiveType.Capsule (#3366)
+    ObjectContactCylinderCylinder and of ContactPrimitiveType.Capsule
 
     Args:
         pAxis: the center of the first half sphere (3D list or np.array)
@@ -1592,7 +1592,7 @@ def Quad(pList, color=None, texture=None, textureTiles=[1,1], **kwargs):
         pList: list of 4 quad points [[x0,y0,z0],[x1,y1,z1],...]
         color: provided as list of 4 RGBA values; default black, or white with a texture, which is multiplied with it
         texture: the name of a texture added with SC.renderer.AddTexture; the quad is drawn with it, the bottom left
-            corner of the image at p0, its bottom edge along p0-p1 (#3031)
+            corner of the image at p0, its bottom edge along p0-p1
         textureTiles: the number of images along p0-p1 and along p0-p3
         alternatingColor: second color; if defined, a checkerboard pattern (default: 10x10) is drawn with color and alternatingColor; not with a texture
         nTiles: number of tiles for checkerboard pattern (default: 10)
@@ -1692,7 +1692,7 @@ def CheckerBoard(point=[0,0,0], normal=[0,0,1], size = 1,
         nTiles2: number of tiles for checkerboard pattern in second direction; default: nTiles
         useTexture: True: one quad of two triangles with a texture of the two colors, which is added when this function is
             called, named 'exudyn.checkerBoard.' and the colors; the points are white; False: 2 nTiles nTiles2 triangles
-            with the colors of their points (#3036)
+            with the colors of their points
         materialIndex: use special graphics material for both colors; drawn with triangles, as colors with values
             outside [0, 1], which encode a material
 
@@ -2562,7 +2562,7 @@ def ScrewThread(pAxis, vAxis, nominalDiameter, pitch, profile='metric', depth=No
     r"""graphics data of a screw thread, external (a bolt) or internal (a nut), single- or multi-start, with the
     profile given by name or as points; the thread surface is the helical sweep of the profile, sharp at its corners,
     with the ends cut, chamfered or running out; for ObjectJointHelicalZ, a turn about the axis by $\varphi$ moves along
-    it by $p\,n_{starts}\varphi/(2\pi)$, the pitch per radian of the joint is $p\,n_{starts}/(2\pi)$ (#3425)
+    it by $p\,n_{starts}\varphi/(2\pi)$, the pitch per radian of the joint is $p\,n_{starts}/(2\pi)$
 
     Args:
         pAxis: the point on the axis where the thread starts (3D list or np.array)
@@ -2695,7 +2695,7 @@ def ScrewThread(pAxis, vAxis, nominalDiameter, pitch, profile='metric', depth=No
 @_ReturnsRows
 def HexagonPrism(pAxis, vAxis, widthAcrossFlats, boreDiameter=0., drawBore=True, color=[0.,0.,0.,1.], nTiles=36):
     """graphics data of a hexagonal prism, the head of a bolt or a nut, optionally with a bore; one corner of the hexagon
-    lies on the local x axis of ComputeOrthonormalBasisVectors(vAxis) (#3425)
+    lies on the local x axis of ComputeOrthonormalBasisVectors(vAxis)
 
     Args:
         pAxis: the center of the first end face (3D list or np.array)
@@ -2759,7 +2759,7 @@ def _ThreadData(size, nominalDiameter, pitch, function):
 def Bolt(pAxis, vAxis, length, size=None, nominalDiameter=None, pitch=None, threadLength=None, headHeight=None,
          widthAcrossFlats=None, profile='metric', starts=1, rightHanded=True, color=[0.,0.,0.,1.], nTiles=36):
     """graphics data of a hexagon bolt: the head, an unthreaded shank and the thread with a chamfer at the tip; with
-    length 0 only the head (#3425)
+    length 0 only the head
 
     Args:
         pAxis: the point on the axis at the bearing face of the head, where the shaft starts (3D list or np.array)
@@ -2809,7 +2809,7 @@ def Bolt(pAxis, vAxis, length, size=None, nominalDiameter=None, pitch=None, thre
 @_ReturnsRows
 def Nut(pAxis, vAxis, size=None, nominalDiameter=None, pitch=None, height=None, widthAcrossFlats=None,
         profile='metric', starts=1, rightHanded=True, clearance=None, color=[0.,0.,0.,1.], nTiles=36):
-    """graphics data of a hexagon nut: the hexagon and the internal thread, countersunk at both faces (#3425)
+    """graphics data of a hexagon nut: the hexagon and the internal thread, countersunk at both faces
 
     Args:
         pAxis: the center of the first face of the nut (3D list or np.array)
@@ -2957,7 +2957,7 @@ def FromPointsAndTrigs(points, triangles, color=[0.,0.,0.,1.], normals=None, ori
         color: provided as list of 4 RGBA values or single list of (np)*[4 RGBA values]
         normals: if not None, they have to be provided per point (as matrix, list of lists or flattened) and will be added to returned GraphicsData
         orientTriangles: if True, the triangles are oriented consistently and closed parts outward with OrientTriangles;
-            given normals are then replaced by the normals of the oriented triangles (#2281)
+            given normals are then replaced by the normals of the oriented triangles
 
     Returns:
         returns GraphicsData with type TriangleList
@@ -3180,7 +3180,7 @@ def MergeTriangleLists(g1,g2):
         graphicsData dictionaries g1 and g2 obtained from GraphicsData functions
 
     Returns:
-        one graphicsData dictionary with single triangle lists and compatible points and normals, to be used in visualization of EXUDYN objects; edges are merged; edgeColor is taken from graphicsData g1; the texture of one of them is kept, and the points of the other get the texture coordinates nan, so that their triangles are drawn without it; two different textures cannot be merged (#3031)
+        one graphicsData dictionary with single triangle lists and compatible points and normals, to be used in visualization of EXUDYN objects; edges are merged; edgeColor is taken from graphicsData g1; the texture of one of them is kept, and the points of the other get the texture coordinates nan, so that their triangles are drawn without it; two different textures cannot be merged
     """
     g1 = _Flat(SpheresToTriangleList(g1))
     g2 = _Flat(SpheresToTriangleList(g2))
@@ -3435,12 +3435,12 @@ def _OrientTrianglesAnalysis(graphicsData, outward, tolerance):
 def OrientTriangles(graphicsData, outward=True, normals='recompute', tolerance=None, returnReport=False):
     """orient the triangles of a TriangleList consistently - two triangles that share an edge run it in opposite
     directions - and, for every closed part, outward; for imported geometry such as STL files, whose orientation is
-    often not consistent (#2281)
+    often not consistent
 
     Args:
         graphicsData: GraphicsData of type TriangleList, with 'triangles' and/or 'triangles6'
         outward: if True, every closed part is oriented such that its triangle normals point outward (positive
-            volume), and so is an open part that encloses a volume, as a housing with gaps of an STL file does (#3275):
+            volume), and so is an open part that encloses a volume, as a housing with gaps of an STL file does:
             its signed volume about its center, at least 5 percent of that of a sphere of its area; another open
             surface keeps the orientation that most of its triangles have
         normals: 'recompute': the normals of the points are computed from the oriented triangles, area-weighted (a
@@ -3497,7 +3497,7 @@ def OrientTriangles(graphicsData, outward=True, normals='recompute', tolerance=N
 
 
 def CheckTriangleOrientation(graphicsData, tolerance=None):
-    """check the orientation of the triangles of a TriangleList without changing it (#2281)
+    """check the orientation of the triangles of a TriangleList without changing it
 
     Args:
         graphicsData: GraphicsData of type TriangleList
@@ -3653,7 +3653,7 @@ def NGsolveMesh2PointsAndTrigs(mesh=None, ngMesh=None, meshOrder=2, scale=1, add
 
 
 def ImageFromFile(fileName):
-    """load an image file - PNG, JPG and the other formats of Pillow - as a numpy array for SC.renderer.AddTexture (#3035);
+    """load an image file - PNG, JPG and the other formats of Pillow - as a numpy array for SC.renderer.AddTexture;
     uses Pillow (PIL), else matplotlib, which reads PNG without Pillow; neither is a dependency of Exudyn
 
     Args:
@@ -3689,8 +3689,8 @@ def ImageFromFile(fileName):
 @_ReturnsRows
 def ProjectTexture(graphicsData, texture, projection='box', point=[0,0,0], rotationMatrix=np.eye(3), size=1., tiles=1,
                    color=[1.,1.,1.,1.]):
-    """add a texture to a TriangleList with texture coordinates computed by a projection, for geometry that has none
-    (#3031); 6-node triangles become flat ones (which the renderer does with a texture anyway)
+    """add a texture to a TriangleList with texture coordinates computed by a projection, for geometry that has none;
+    6-node triangles become flat ones (which the renderer does with a texture anyway)
 
     Args:
         graphicsData: GraphicsData of type TriangleList
@@ -3792,13 +3792,13 @@ def FromSTLfileASCII(fileName,color=[0.,0.,0.,1.], verbose=False, invertNormals=
         fileName: string containing directory and filename of STL-file (in text / SCII format) to load
         color: provided as list of 4 RGBA values
         verbose: if True, useful information is provided during reading
-        invertNormals: if True, the normals of the file are inverted; an STL file has them outward, as Exudyn (#3275)
+        invertNormals: if True, the normals of the file are inverted; an STL file has them outward, as Exudyn
         invertTriangles: if True, the triangle orientation is inverted; an STL file has the corners counterclockwise
-            seen from outside, as Exudyn (#3275)
+            seen from outside, as Exudyn
         orientTriangles: if True, the triangles are oriented consistently and closed parts outward with OrientTriangles,
-            and the normals are computed from them (#2281)
+            and the normals are computed from them
         checkOrientation: if True and orientTriangles is False, a warning if the triangles enclose a volume but point
-            inward, which draws the mesh inside out (#3275)
+            inward, which draws the mesh inside out
 
     Returns:
         creates graphicsData from the STL triangles, their points and normals
@@ -3893,7 +3893,7 @@ def FromSTLfileASCII(fileName,color=[0.,0.,0.,1.], verbose=False, invertNormals=
 
 def _CheckTrianglesOutward(corners, fileName):
     """a warning if the triangles (corners of shape (n, 3, 3)) enclose a volume - their signed volume about their center
-    at least 5 percent of that of a sphere of their area - with the triangles pointing inward (#3275); STL files are often
+    at least 5 percent of that of a sphere of their area - with the triangles pointing inward; STL files are often
     wrong in this"""
     if len(corners) == 0:
         return
@@ -3990,7 +3990,7 @@ def FromPyMeshlabFile(fileName, defaultColor=color.defaultBody,
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def _ReadSTL(fileName):
     """the triangles of an STL file, binary or text, as an array (nTriangles, 3, 3) of the points and (nTriangles, 3) of the
-    normals stored in the file; numpy only (#3264)"""
+    normals stored in the file; numpy only"""
     with open(fileName, 'rb') as file:
         data = file.read()
     if len(data) >= 84:
@@ -4008,7 +4008,7 @@ def _ReadSTL(fileName):
 def _MassPropertiesOfTriangles(points, density):
     """[volume, mass, COM, inertia] of the solid of density enclosed by the triangles points (nTriangles, 3, 3), oriented
     consistently, outward or inward; the inertia tensor at the COM; summed over the tetrahedra of each triangle with the
-    origin (#3264)"""
+    origin"""
     (a, b, c) = (points[:, 0], points[:, 1], points[:, 2])
     v = np.einsum('ij,ij->i', a, np.cross(b, c))/6. #signed volumes of the tetrahedra
     if np.sum(v) < 0: #triangles oriented inward
@@ -4025,7 +4025,7 @@ def _MassPropertiesOfTriangles(points, density):
 @_ReturnsRows
 def FromSTLfile(fileName, color=[0.,0.,0.,1.], verbose=False, density=0., scale=1., Aoff=[], pOff=[], invertNormals=False, invertTriangles=False,
                 orientTriangles=False, useNumpySTL=False, checkOrientation=True):
-    """generate graphics data from STL file, allowing text or binary format, read with numpy (#3264); additionally can scale, rotate and translate
+    """generate graphics data from STL file, allowing text or binary format, read with numpy; additionally can scale, rotate and translate
 
     Args:
         fileName: string containing directory and filename of STL-file (binary or text format) to load
@@ -4033,16 +4033,16 @@ def FromSTLfile(fileName, color=[0.,0.,0.,1.], verbose=False, density=0., scale=
         verbose: if True, useful information is provided during reading
         density: if not 0, mass, volume, inertia, etc. are computed for a closed mesh and returned
         scale: point coordinates are transformed by scaling factor, or by three factors for x, y, z
-        invertNormals: if True, the normals (computed from the triangles) are inverted; an STL file has them outward, as Exudyn (#3275)
+        invertNormals: if True, the normals (computed from the triangles) are inverted; an STL file has them outward, as Exudyn
         invertTriangles: if True, the triangle orientation is inverted; an STL file has the corners counterclockwise
-            seen from outside, as Exudyn (#3275)
+            seen from outside, as Exudyn
         orientTriangles: if True, the triangles are oriented consistently and closed parts - and open ones that enclose
             a volume - outward with OrientTriangles, and the normals are computed from them - for STL files whose
-            triangles are not oriented consistently (#2281, #3275)
+            triangles are not oriented consistently
         useNumpySTL: if True, the file is read and the mass properties are computed with numpy-stl (pip install numpy-stl),
             for a file the reader of Exudyn does not handle
         checkOrientation: if True and orientTriangles is False, a warning if the triangles enclose a volume but point
-            inward, which draws the mesh inside out (#3275)
+            inward, which draws the mesh inside out
 
     Returns:
         creates graphicsData from the STL triangles; with density != 0, [graphicsData, dict] with the keys minPos, maxPos, volume, mass, COM and inertia (the inertia tensor at the COM)
@@ -4293,9 +4293,9 @@ def ExportSTL(graphicsData, fileName, solidName='ExudynSolid', invertNormals=Fal
         graphicsData: a single GraphicsData dictionary with type='TriangleList', no list of GraphicsData
         fileName: file name including (local) path to export STL file
         solidName: optional name used in STL file
-        invertNormals: if True, the normals are written inverted; STL files and Exudyn have them outward (#3275)
+        invertNormals: if True, the normals are written inverted; STL files and Exudyn have them outward
         invertTriangles: if True, the triangles are written inverted; STL files and Exudyn have the corners
-            counterclockwise seen from outside (#3275)
+            counterclockwise seen from outside
     """
     graphicsData = _Flat(Triangles6ToTriangles(SpheresToTriangleList(graphicsData)))
     if graphicsData['type'] != 'TriangleList':

@@ -86,8 +86,7 @@ def LoadSettings():
     """Read the stored monitor settings, filled up with the defaults.
 
     The settings are the `resultsMonitor` section of the override settings, `~/.exudyn/config.json`,
-    which `import exudyn` has already read - one file for everything Exudyn remembers between runs
-    (#2684).
+    which `import exudyn` has already read - one file for everything Exudyn remembers between runs.
 
     Note:
         Nothing here is an error: a section that is not there, or a key that is not known, leaves
@@ -394,7 +393,7 @@ class ResultsMonitor:
         Note:
             The file does not have to exist yet, which is the point of starting a monitor before the
             solver: `StartResultsMonitor` does exactly that, and so do the two examples. Only
-            `--once` requires the file to be there, because it plots what exists and returns (#2672).
+            `--once` requires the file to be there, because it plots what exists and returns.
 
             What is waited for is announced, naming the file, because waiting without limit for a
             file that will never appear is what a typo in the name looks like.

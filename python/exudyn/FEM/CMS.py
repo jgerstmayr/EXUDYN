@@ -694,7 +694,7 @@ def _PostProcessingModesToStorage(postProcessingModes):
     return storedModes
 
 def _PostProcessingModesFromStorage(postProcessingModes):
-    """turn the outputVariableType name back into the enum; files written before #2471 hold the
+    """turn the outputVariableType name back into the enum; files of older versions hold the
     enum itself and are left as they are"""
     if not isinstance(postProcessingModes, dict) or 'outputVariableType' not in postProcessingModes:
         return postProcessingModes

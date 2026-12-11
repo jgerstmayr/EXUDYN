@@ -68,7 +68,7 @@ default, or `exu.MarkerType.Position | exu.MarkerType.Orientation` for a rigid m
 the rotationMatrixUserFunction, and a rotation function given with Position alone is refused at Assemble; a joint
 or a torque on a marker of type Position is refused as on any position marker. The user functions
 are called serially, in the main thread; the marker and what depends on it are drawn in the main thread. What
-needs a Jacobian function that is not given raises, the Jacobians are not approximated (#3107); the Jacobians of
+needs a Jacobian function that is not given raises, the Jacobians are not approximated; the Jacobians of
 connectors on the marker are computed numerically.
 
 **Userfunction**: `positionUserFunction(mbs, t, itemNumber, qRef, qTotal, q_t, parameters)`

@@ -34,9 +34,9 @@ __all__ = [
 
 class _ErrorStepSize(_StepSize):
     """the step size controller of the solvers of this module: with timeIntegration.automaticStepSize controlled by
-    an estimate of the local error (#3242), in the norm of the automatic step size of Exudyn's explicit solvers - the
+    an estimate of the local error, in the norm of the automatic step size of Exudyn's explicit solvers - the
     root mean square of the errors over absoluteTolerance + relativeTolerance times the values - by the PI controller
-    of Gustafsson (#3243): after an accepted step of error e and the previous one e_p, the next step h stepSizeSafety
+    of Gustafsson: after an accepted step of error e and the previous one e_p, the next step h stepSizeSafety
     (1/e)^(0.7/k) e_p^(0.4/k), k the order of the local error; a step of e > 1 is repeated with h stepSizeSafety
     (1/e)^(1/k), and the step after it does not grow; at most stepSizeMaxIncrease times h and the maximum (endTime -
     startTime)/numberOfSteps, at least minimumStepSize, where the step is accepted with a warning; an error that is nan
@@ -141,7 +141,7 @@ def _RefuseConstraintsBeyondPositions(system, q, q_t, y, t):
 
 def SolveTrapezoidalGGL(system, simulationSettings=None, errorEstimate='oneStep'):
     """the implicit time integration of a SymbolicSystemBase by the trapezoidal rule with the stabilization of Gear,
-    Gupta and Leimkuhler (GGL) for index-3 constraints (#3242): per step v1 = v0 + h/2 (a0 + a1), q1 = q0 + h/2 (v0 +
+    Gupta and Leimkuhler (GGL) for index-3 constraints: per step v1 = v0 + h/2 (a0 + a1), q1 = q0 + h/2 (v0 +
     v1) - C_q^T mu, M a1 = f(q1, v1, t1) - C_q^T z1, c(q1, t1) = 0 and C_q v1 + c_t = 0, with C_q = C_q(q1) - in the term of mu that of the previous Newton iterate -, the multiplier mu of the velocity
     constraints, which moves the positions back onto the constraints, and the ODE1 coordinates by the trapezoidal rule
     as well; Newton's method for a1, y1, z1 and mu with the Jacobian of the system, the ODE2 rows scaled by h^2/4 and
@@ -155,7 +155,7 @@ def SolveTrapezoidalGGL(system, simulationSettings=None, errorEstimate='oneStep'
     of the velocities, h^3/12 a_tt by the second difference of the mean accelerations (v1 - v0)/h of the last three
     steps - the accelerations a of the trapezoidal rule alternate with constraints, their means do not;
     errorEstimate='twoSteps': the trapezoidal rule against the integral of the parabola through the velocities at the
-    start of the previous step, the start and the end of this step (#3253), for the velocities the same with the
+    start of the previous step, the start and the end of this step, for the velocities the same with the
     accelerations without constraints and the mean accelerations as 'oneStep' with them; the first step as 'oneStep'.
     For the trapezoidal rule both are of the order of the method and give the same steps (a bouncing ball, a whipping
     chain); 'twoSteps' is there to compare with SolveImplicitRungeKutta. With the PI controller of
@@ -351,7 +351,7 @@ _rungeKuttaTableaus = {'LobattoIIIA': (np.array([[0., 0., 0.], [5./24., 1./3., -
 
 def _QuadratureError(points, b, stageValues):
     """the error of the quadrature of the method, sum_j b_j stageValues_j, against the integral over the step of the
-    polynomial through points, a list of (tau, value) with tau the time from the start of the step in steps (#3250)"""
+    polynomial through points, a list of (tau, value) with tau the time from the start of the step in steps"""
     tau = np.array([point[0] for point in points])
     weights = scipy.linalg.solve(np.vander(tau, len(tau), increasing=True).T, 1./np.arange(1., len(tau) + 1.))
     return sum(bj*value for (bj, value) in zip(b, stageValues)) - sum(w*point[1] for (w, point) in zip(weights, points))
@@ -364,14 +364,14 @@ implicitRungeKuttaMethods = {'LobattoIIIA4': ('LobattoIIIA', 'end'), 'LobattoIII
 
 def _SolveRungeKutta(system, simulationSettings, tableau, constraints, name, errorEstimate='twoSteps'):
     """the stage equations of a stiffly accurate implicit Runge-Kutta method of the tableau (A, c) for q_t = v, v_t = a,
-    M a = f - C_q^T z, and the ODE1 equations y_t = g (#3244, #3246, #3253); the stages of a first row of zeros are the
+    M a = f - C_q^T z, and the ODE1 equations y_t = g; the stages of a first row of zeros are the
     start of the step (Lobatto IIIA). The constraints: 'GGL', c = 0 and C_q V_i + c_t = 0 at the implicit stages, with a
     multiplier z_i per implicit stage and the positions Q_i - C_q^T mu_i; 'end', c = 0 and C_q v + c_t = 0 at the end of
     the step only, with a multiplier z_i per stage after the start, the one of a stage at the start the multiplier of
     the end of the previous step - an equation of each kind for the two unknown multipliers; with three unknown
-    multipliers (Radau5), also C_q v + c_t = 0 at the middle implicit stage (#3318). With
+    multipliers (Radau5), also C_q v + c_t = 0 at the middle implicit stage. With
     timeIntegration.automaticStepSize the step by _ErrorStepSize: errorEstimate 'twoSteps', the error of the quadrature
-    of the method against the polynomial through the stage values of the previous and this step (#3250), the first
+    of the method against the polynomial through the stage values of the previous and this step, the first
     step as 'oneStep'; 'oneStep', the difference to the embedded trapezoidal solution of the first and the last stage
     (of the start and the last stage if no stage is at the start). Data coordinates by the post-Newton step, as
     SolveTrapezoidalGGL"""
@@ -612,8 +612,8 @@ def _SolveRungeKutta(system, simulationSettings, tableau, constraints, name, err
 
 
 def SolveImplicitRungeKutta(system, simulationSettings=None, method='LobattoIIIA4', errorEstimate='twoSteps'):
-    """the implicit time integration of a SymbolicSystemBase by an implicit Runge-Kutta method for index-3 constraints
-    (#3244, #3246, #3247), of implicitRungeKuttaMethods, with two implicit stages, Radau5 with three:
+    """the implicit time integration of a SymbolicSystemBase by an implicit Runge-Kutta method for index-3 constraints,
+    of implicitRungeKuttaMethods, with two implicit stages, Radau5 with three:
 
     - 'LobattoIIIA4': Lobatto IIIA with the stages at the start, the middle and the end of the step, the constraints and
       the velocity constraints at the end of the step only and a multiplier per stage after the start, the one of the
@@ -626,12 +626,12 @@ def SolveImplicitRungeKutta(system, simulationSettings=None, method='LobattoIIIA
     - 'Radau3': Radau IIA with the stages at 1/3 and the end of the step, the constraints as LobattoIIIA4; of order 3,
       L-stable;
     - 'Radau5': Radau IIA with the stages at (4 - sqrt 6)/10, (4 + sqrt 6)/10 and the end of the step, the constraints as
-      LobattoIIIA4; of order 5, L-stable (#3318).
+      LobattoIIIA4; of order 5, L-stable.
 
     All of order 2 in the accelerations and multipliers (measured on a pendulum and a slider crank) and stiffly
     accurate: the end of the step is the last stage. The ODE1 coordinates are integrated by the same method, with
-    their velocities at the stages as unknowns (#3253). With timeIntegration.automaticStepSize (the default) the step
-    size is controlled with errorEstimate='twoSteps' by an estimate of the local error of the order of the method (#3250): the quadrature of the
+    their velocities at the stages as unknowns. With timeIntegration.automaticStepSize (the default) the step
+    size is controlled with errorEstimate='twoSteps' by an estimate of the local error of the order of the method: the quadrature of the
     method, h sum_j b_j V_j, against the integral of the polynomial through the stage velocities of the previous and
     this step - for the Lobatto methods of degree 4, Simpson's error h^5/2880 v'''' -, and the same for the stage
     accelerations without constraints (with them, their stage values are of order 2, and the error of q decides); no

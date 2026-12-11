@@ -115,7 +115,7 @@ def ShownFileName():
 
 
 def NoteSuppressed():
-    """True if the file says `"suppressOverrideSettingsWarning": true` (#2705)
+    """True if the file says `"suppressOverrideSettingsWarning": true`
 
     Returns:
         bool
@@ -436,7 +436,7 @@ def ApplyVisualizationSettings(visualizationSettings, settings=None, record=True
         visualizationSettings: `SC.visualizationSettings` of a SystemContainer
         settings: the section dictionary; `exudyn.special.overrideSettings` when None is given
         record: False keeps what is applied out of `Applied()` and `Ignored()`, which describe the
-            file as `import exudyn` applies it; a stored configuration (#3043) is not that
+            file as `import exudyn` applies it; a stored configuration is not that
 
     Returns:
         the number of settings applied
@@ -562,7 +562,7 @@ def PositionIsReachable(position, screen, margin=80):
         True if a window placed there can be reached with the mouse
 
     Note:
-        This is the rule of #2608: **the size is restored always, the
+        The rule: **the size is restored always, the
         position only when it is still reachable**. A monitor that is unplugged, a laptop
         undocked, a resolution changed - each of them would otherwise put a dialog where nobody
         can close it, and a modal settings dialog that cannot be closed is a stuck session.

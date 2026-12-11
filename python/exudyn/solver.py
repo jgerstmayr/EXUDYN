@@ -138,7 +138,7 @@ def SolverErrorMessage(solver, mbs, isStatic=False,
 def _SolverFailed(solver, mbs, functionName, isStatic, showCausingItems, showHints, exception=None):
     """(internal) a failed solve: without an exception, raise SolverError with what the solver reports and the
     reasons and remedies of SolverErrorMessage; with one, add them to it as a note, which the traceback shows, and
-    let the caller raise it - so the exception carries the whole message and nothing is printed (#1977);
+    let the caller raise it - so the exception carries the whole message and nothing is printed;
     a KeyboardInterrupt is CTRL-C, not a failure, and gets no note"""
     if isinstance(exception, KeyboardInterrupt): #(#3628)
         return
@@ -692,7 +692,7 @@ def SolveDynamic(mbs,
         autoAssemble: if True: if mbs.systemIsConsistent=False (system is not assembled), call mbs.Assemble() before solver calls
         index2CheckConstraints: if True, the solver TrapezoidalIndex2, whose velocity-level (index 2) constraints let the
             positions drift, checks the drift of the position-level constraints during this run, as
-            timeIntegration.generalizedAlpha.checkConstraintDrift = True does, and stops above constraintDriftTolerance (#565)
+            timeIntegration.generalizedAlpha.checkConstraintDrift = True does, and stops above constraintDriftTolerance
 
     Returns:
         :bool: returns True, if successful, False if fails; if storeSolver = True, mbs.sys contains dynamicSolver, which allows to investigate solver problems (see [Section](#sec:solverSubstructures) and the items described in [Section](#sec:MainSolverImplicitSecondOrder))
@@ -870,7 +870,7 @@ def RestoreSimulationSettings(simulationSettings, store):
 
 def UseSparseLinearSolver(simulationSettings, sparse):
     """with sparse, set simulationSettings.linearSolver.solverType to EigenSparse, so that the solver computes sparse system
-    matrices (#1529); returns the type before, which the caller restores"""
+    matrices; returns the type before, which the caller restores"""
     stored = simulationSettings.linearSolver.solverType
     if sparse and stored not in [exudyn.LinearSolverType.EigenSparse, exudyn.LinearSolverType.EigenSparseSymmetric]:
         simulationSettings.linearSolver.solverType = exudyn.LinearSolverType.EigenSparse

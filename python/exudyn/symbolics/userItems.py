@@ -287,7 +287,7 @@ def _TreeJoint(jointType):
     return (value <= 3, (value - 1) % 3)
 
 def _TreeBase(qTotal, q_t, n, parameters, F, offsetIndex):
-    """the floating base on a NodeRigidBodyEP, coordinates n to n+6 of the body (#3511): its rotation A and local G
+    """the floating base on a NodeRigidBodyEP, coordinates n to n+6 of the body: its rotation A and local G
     matrix as lists, its position, its motion (omega, v) in its frame, its bias acceleration - the gravity as an
     acceleration of the base; GLocal(theta_t) theta_t = 0 for Euler parameters - and the base offset of the root links"""
     theta = qTotal[n + 3:n + 7]
@@ -492,11 +492,11 @@ def _TreeParametersSize(n, linkLoads, floating):
     return 3 + (_treeLinkSize + _treeJointSize + (_treeLoadSize if linkLoads else 0))*n + (3 if floating else 0)
 
 def _TreeMarkerFunctions(jointTypes, linkParents, linkNumber, linkLoads=False, floating=False):
-    """the user functions of a MarkerBodyUser on link linkNumber of a user kinematic tree (#3513), as
+    """the user functions of a MarkerBodyUser on link linkNumber of a user kinematic tree, as
     MarkerKinematicTreeRigid: the frame of the link at the local position and its geometric Jacobians, by the joints
     from the root to the link - a revolute joint the axis and its moment about the point, a prismatic joint the axis -
     and with a floating base its translations and the rotations A GLocal e_k; the parameters are those of the tree,
-    then the base offset of a fixed base, the local position and the local rotation (row by row, #3517), which turns
+    then the base offset of a fixed base, the local position and the local rotation (row by row), which turns
     the frame of the marker against the link"""
     joints = [_TreeJoint(jointType) for jointType in jointTypes]
     parents = [int(parent) for parent in linkParents]
@@ -783,7 +783,7 @@ def _JointJacobianProgram(constraintUserFunction, nParameters, format):
     return ToFunction(jacobian.GetFlatProgramData(), format)
 
 def JointJacobianUserFunction(constraintUserFunction, numberOfParameters=None):
-    """the jacobianUserFunction of an ObjectJointUser from its constraintUserFunction (#3235): the derivative of the
+    """the jacobianUserFunction of an ObjectJointUser from its constraintUserFunction: the derivative of the
     constraints by the variations [dp0, theta0, dp1, theta1] of the frames of the two markers - their translations and
     global rotation increments, A -> (I + skew(theta)) A, p -> p + dp -, by esym.Jacobian of the constraints of the
     varied frames, at zero variation; the counterpart of the automatic differentiation of the built-in joints. The
@@ -911,7 +911,7 @@ _rigidBodyEPFunctions = [('massMatrixUserFunction', _UFrigidBodyEPMass),
 
 
 def _Numbers(values):
-    """the values of parameters given as numbers or expressions, exudyn.symbolic.Real, for the item (#3152, #3159)"""
+    """the values of parameters given as numbers or expressions, exudyn.symbolic.Real, for the item"""
     return [float(value.Evaluate()) if isinstance(value, exudyn.symbolic.Real) else value for value in values]
 
 
@@ -927,7 +927,7 @@ def _Refuse(where, name, value, default, reason=''):
 
 
 def _JointGraphics(markers, shape, size, length, color):
-    """the graphicsDataUserFunction of a joint of UserItemCreator (#3147), a simplified drawing at its markers in the
+    """the graphicsDataUserFunction of a joint of UserItemCreator, a simplified drawing at its markers in the
     visualization configuration: 'revolute' a cylinder along the z-axis of marker 0, 'prismatic' along its x-axis,
     'spherical' a sphere at marker 0, 'distance' a line - or a cylinder of diameter size > 0 - between the markers"""
     drawColor = list(color) if color[0] >= 0 else graphics.color.grey
@@ -953,9 +953,9 @@ def _JointGraphics(markers, shape, size, length, color):
 
 
 class ParameterBindings:
-    """the symbolic parameters of the user items of a system (#3159): for each item with one, the list of its
+    """the symbolic parameters of the user items of a system: for each item with one, the list of its
     parameters - a number, or an exudyn.symbolic.Real expression of named variables of the scope of the model,
-    mbs.symbolicVariables (#3208) -, whose values are the numbers of the item. UserItemCreator keeps them for every user
+    mbs.symbolicVariables -, whose values are the numbers of the item. UserItemCreator keeps them for every user
     item it creates, as parameterBindings; SymbolicSystem(mbs, parameters=creator.parameterBindings) reads them
 
     Args:
@@ -1050,7 +1050,7 @@ class ParameterBindings:
 
 
 class UserItemCreator:
-    """creates user items with the Create functions of mbs and their arguments (#3125): ObjectUserBody and
+    """creates user items with the Create functions of mbs and their arguments: ObjectUserBody and
     ObjectConnectorUser with Python user functions instead of the built-in objects, recorded as symbolic user functions
     by Record, one recording per kind of item; see the Details of this module
 
@@ -1063,7 +1063,7 @@ class UserItemCreator:
         list of the loads with a user function created by CreateForce; recordings, the symbolic user functions of
         Record, which must live as long as the system; parameterBindings, the ParameterBindings of the parameters of the
         items with an exudyn.symbolic.Real among them - CreateMassPoint(mass=m1) -, as SymbolicSystem(mbs,
-        parameters=...) takes them (#3152, #3159). Example:
+        parameters=...) takes them. Example:
 
         creator = UserItemCreator(mbs) #or creator = mbs: the same script with the built-in items
         b0 = creator.CreateMassPoint(referencePosition=[1,0,0], mass=2, gravity=[0,-9.81,0])
@@ -1084,7 +1084,7 @@ class UserItemCreator:
         self.parameterBindings = ParameterBindings(mbs)
 
     def _AddUserItem(self, kind, item, parameters=None, variant=None):
-        """add a user item of a kind (#3159): the item, which has the numbers of its parameters, into mbs, its number
+        """add a user item of a kind: the item, which has the numbers of its parameters, into mbs, its number
         into items[kind], its parameters - numbers and exudyn.symbolic.Real - into parameterBindings, the user functions
         of its variant"""
         itemNumber = self.mbs.AddObject(item)
@@ -1164,7 +1164,7 @@ class UserItemCreator:
                         graphicsDataList=[], graphicsDataUserFunction=0, drawSize=-1, color=[-1., -1., -1., -1.],
                         show=True, create2D=False, returnDict=False, referenceHT=None, initialHT=None):
         """a rigid body as ObjectUserBody on a NodeRigidBodyEP or a NodeRigidBodyRxyz, with the node, markers and loads
-        of mbs.CreateRigidBody and its arguments; on Euler parameters the node has their algebraic equation (#3238)
+        of mbs.CreateRigidBody and its arguments; on Euler parameters the node has their algebraic equation
 
         Args:
             name: as in mbs.CreateRigidBody
@@ -1177,7 +1177,7 @@ class UserItemCreator:
             inertia: as in mbs.CreateRigidBody; its mass, inertia about the node and center of mass are the parameters
                 of the user body, also as expressions of named variables of the model, e.g.
                 InertiaCuboid(density=rho, sideLengths=[L, 0.1, 0.1]) with rho and L of mbs.symbolicVariables, kept in
-                parameterBindings (#3159)
+                parameterBindings
             gravity: as in mbs.CreateRigidBody
             nodeType: exu.NodeType.RotationEulerParameters (the default) or RotationRxyz; RotationRotationVector is
                 refused (a Lie group node)
@@ -1313,9 +1313,9 @@ class UserItemCreator:
         """a sphere-sphere contact as ObjectConnectorUser on the markers of mbs.CreateSphereSphereContact, with the
         normal force of ObjectContactSphereSphere, k delta - d dg/dt, with impactModel 1 or 2 the damping of the
         restitution coefficient - the model 2 is the recommended one -, and with dynamicFriction the friction of the
-        built-in contact, regularized below frictionProportionalZone (#3219); switched as the built-in contact by the
-        data node in the post-Newton step - contact and no contact, stick and slip -, which is recorded as the force
-        (#3187, #3197); drawn as two spheres by a graphicsDataUserFunction
+        built-in contact, regularized below frictionProportionalZone; switched as the built-in contact by the
+        data node in the post-Newton step - contact and no contact, stick and slip -, which is recorded as the force;
+        drawn as two spheres by a graphicsDataUserFunction
 
         Args:
             name: as in mbs.CreateSphereSphereContact
@@ -1415,7 +1415,7 @@ class UserItemCreator:
                                     color=exudyn.graphics.color.default, bodyNumbers=None, bodyOrNodeList=None):
         """a torsional spring-damper as ObjectConnectorUser on the rigid markers of mbs.CreateTorsionalSpringDamper,
         with its arguments and its torque about the axis; with unlimitedRotations, the angle continues over the turns by
-        a data node that the post-Newton step updates, as the built-in item (#3218); drawn by a graphicsDataUserFunction
+        a data node that the post-Newton step updates, as the built-in item; drawn by a graphicsDataUserFunction
 
         Args:
             name: as in mbs.CreateTorsionalSpringDamper
@@ -1487,7 +1487,7 @@ class UserItemCreator:
     def _JointMarkers(self, where, name, itemNumbers, position, axis, useGlobalFrame, show, frame):
         """the two rigid markers of a joint at position, as mbs.Create...Joint computes them: their rotation the joint
         frame - frame 'z' its z-axis the axis (revolute), 'x' its x-axis the axis (prismatic), None the body frame; a
-        marker of AddKinematicTreeMarker sets the position, and the joint takes a copy turned into its frame (#3517)"""
+        marker of AddKinematicTreeMarker sets the position, and the joint takes a copy turned into its frame"""
         if any(isinstance(item, exudyn.MarkerIndex) and int(item) not in self._treeMarkers for item in itemNumbers):
             raise ValueError('UserItemCreator.' + where + ': the argument itemNumbers with a marker other than one of '
                              'AddKinematicTreeMarker is not supported by the user item (give the bodies)')
@@ -1524,7 +1524,7 @@ class UserItemCreator:
                                     offset=[0., 0., 0.], springForceUserFunction=0, show=True, drawSize=-1,
                                     color=exudyn.graphics.color.default, bodyNumbers=None, bodyOrNodeList=None):
         """a Cartesian spring-damper as ObjectConnectorUser on the position markers of mbs.CreateCartesianSpringDamper,
-        with its arguments and the force of ObjectConnectorCartesianSpringDamper; drawn as a line (#3193)
+        with its arguments and the force of ObjectConnectorCartesianSpringDamper; drawn as a line
 
         Args:
             name: as in mbs.CreateCartesianSpringDamper
@@ -1567,7 +1567,7 @@ class UserItemCreator:
         """a rigid-body spring-damper as ObjectConnectorUser on the rigid markers of mbs.CreateRigidBodySpringDamper, with
         its arguments and the forces and torques of ObjectConnectorRigidBodySpringDamper in both formulations - the
         intrinsic one by the logarithm on SE(3) of the relative frame, the other by the Tait-Bryan angles of the relative
-        rotation -; the joint rotations are parameters of the connector; drawn as a line (#3193)
+        rotation -; the joint rotations are parameters of the connector; drawn as a line
 
         Args:
             name: as in mbs.CreateRigidBodySpringDamper
@@ -1629,7 +1629,7 @@ class UserItemCreator:
                                    factorValue1=None, bodyNumbers=None, bodyOrNodeList=None):
         """a coordinate constraint as ObjectGenericDAE with the equation of ObjectConnectorCoordinate, factor1 q1 - q0 -
         offset = 0, on the coordinates of mbs.CreateCoordinateConstraint: the nodes of the coordinates are its ODE2 nodes,
-        a NodeGenericAE its multiplier, the equation its constraintMatrixODE2 and constraintVector (#3193)
+        a NodeGenericAE its multiplier, the equation its constraintMatrixODE2 and constraintVector
 
         Args:
             name: as in mbs.CreateCoordinateConstraint
@@ -1700,7 +1700,7 @@ class UserItemCreator:
                             axisRadius=0.1, axisLength=0.4, color=exudyn.graphics.color.default, bodyNumbers=None,
                             bodyOrNodeList=None):
         """a revolute joint as ObjectJointUser on the rigid markers of mbs.CreateRevoluteJoint, with its arguments and
-        the equations of ObjectJointRevoluteZ; drawn as a cylinder along the axis (#3147)
+        the equations of ObjectJointRevoluteZ; drawn as a cylinder along the axis
 
         Args:
             name: as in mbs.CreateRevoluteJoint
@@ -1727,7 +1727,7 @@ class UserItemCreator:
                              axisRadius=0.1, axisLength=0.4, color=exudyn.graphics.color.default, bodyNumbers=None,
                              bodyOrNodeList=None):
         """a prismatic joint as ObjectJointUser on the rigid markers of mbs.CreatePrismaticJoint, with its arguments and
-        the equations of ObjectJointPrismaticX; drawn as a cylinder along the axis (#3147)
+        the equations of ObjectJointPrismaticX; drawn as a cylinder along the axis
 
         Args:
             name: as in mbs.CreatePrismaticJoint
@@ -1754,7 +1754,7 @@ class UserItemCreator:
                              useGlobalFrame=True, show=True, jointRadius=0.1, color=exudyn.graphics.color.default,
                              bodyNumbers=None, bodyOrNodeList=None):
         """a spherical joint as ObjectJointUser on rigid markers at the points of mbs.CreateSphericalJoint, with its
-        arguments and the equations of ObjectJointSpherical; drawn as a sphere (#3147)
+        arguments and the equations of ObjectJointSpherical; drawn as a sphere
 
         Args:
             name: as in mbs.CreateSphericalJoint
@@ -1784,11 +1784,11 @@ class UserItemCreator:
                                  color=exudyn.graphics.color.default, bodyNumbers=None, bodyOrNodeList=None):
         """a distance constraint as ObjectJointUser on rigid markers of the two bodies, with the arguments of
         mbs.CreateDistanceConstraint and the equation of ObjectConnectorDistance; on a user mass point the marker is on
-        the body; drawn as a line between the markers (#3147)
+        the body; drawn as a line between the markers
 
         Args:
             name: as in mbs.CreateDistanceConstraint
-            itemNumbers: two bodies, the ground or markers - such as those of AddKinematicTreeMarker (#3515) -; a node is
+            itemNumbers: two bodies, the ground or markers - such as those of AddKinematicTreeMarker -; a node is
                 refused
             localPosition0: as in mbs.CreateDistanceConstraint
             localPosition1: as in mbs.CreateDistanceConstraint
@@ -1846,7 +1846,7 @@ class UserItemCreator:
     def CreateTorque(self, name='', itemNumber=None, loadVector=[0., 0., 0.], localPosition=[0., 0., 0.], bodyFixed=False,
                      loadVectorUserFunction=0, show=True, bodyNumber=None):
         """the built-in LoadTorqueVector of mbs.CreateTorque, with its arguments: on a user rigid body, its marker acts by
-        the rotation Jacobian of the user body (#3193)
+        the rotation Jacobian of the user body
 
         Args:
             name: as in mbs.CreateTorque
@@ -1875,7 +1875,7 @@ class UserItemCreator:
                             colors=exudyn.graphics.color.default, colorsJoints=exudyn.graphics.color.default,
                             baseGraphicsDataList=None, linkRoundness=0.2, show=True, baseNodeNumber=None):
         """a kinematic tree as ObjectUserBody on the NodeGenericODE2 of its joints - and a floating base -, with the node and the
-        graphics of mbs.CreateKinematicTree and its arguments (#3508): the mass matrix by composite rigid bodies and the
+        graphics of mbs.CreateKinematicTree and its arguments: the mass matrix by composite rigid bodies and the
         forces by recursive Newton-Euler - gravity, joint forces, P and D control -, as ObjectKinematicTree computes them;
         the joint types and parents are constants of the user functions, one recording per topology, and the link data,
         the gravity, the joint forces, gains and offsets and the forces and torques per link are the parameters of the
@@ -1905,7 +1905,7 @@ class UserItemCreator:
             linkRoundness: as in mbs.CreateKinematicTree
             show: as in mbs.CreateKinematicTree
             baseNodeNumber: None for a fixed base, or a NodeRigidBodyEP as floating base, as baseNodeNumber of
-                ObjectKinematicTree (#3511): the root links in its frame, shifted by baseOffset; the mass of the base is a
+                ObjectKinematicTree: the root links in its frame, shifted by baseOffset; the mass of the base is a
                 body of its own on the node, and the Euler-parameter constraint of the node is handled by the solvers;
                 baseGraphicsDataList is not drawn, the body of the base draws it
 
@@ -1965,7 +1965,7 @@ class UserItemCreator:
 
     def GetKinematicTreeParameter(self, objectNumber, parameterName):
         """a parameter of a kinematic tree of CreateKinematicTree by its name of ObjectKinematicTree, as
-        SetKinematicTreeParameter sets it (#3519)
+        SetKinematicTreeParameter sets it
 
         Args:
             objectNumber: the tree, an ObjectIndex returned by CreateKinematicTree of this creator
@@ -1997,7 +1997,7 @@ class UserItemCreator:
     def SetKinematicTreeParameter(self, objectNumber, parameterName, value):
         """set a parameter of a kinematic tree of CreateKinematicTree, with the name of the parameter of
         ObjectKinematicTree for mbs.SetObjectParameter, in the parameters of the tree and of its markers of
-        AddKinematicTreeMarker (#3518); e.g. in a preStepUserFunction for the control of the joints, as
+        AddKinematicTreeMarker; e.g. in a preStepUserFunction for the control of the joints, as
         PreStepControl of exudyn.robotics does with ObjectKinematicTree
 
         Args:
@@ -2033,7 +2033,7 @@ class UserItemCreator:
     def AddKinematicTreeMarker(self, objectNumber, linkNumber, localPosition=[0., 0., 0.], localRotation=None, name='',
                                show=True):
         """a rigid marker on a link of a kinematic tree of CreateKinematicTree, as MarkerKinematicTreeRigid on
-        ObjectKinematicTree (#3513): a MarkerBodyUser on the tree whose position, rotation - the frame of the link - and
+        ObjectKinematicTree: a MarkerBodyUser on the tree whose position, rotation - the frame of the link - and
         Jacobians are user functions, recorded by Record with one recording per link and topology; joints, connectors,
         loads and sensors use it as a rigid marker
 
@@ -2041,7 +2041,7 @@ class UserItemCreator:
             objectNumber: the tree, an ObjectIndex returned by CreateKinematicTree of this creator
             linkNumber: the link, 0 to the number of links - 1
             localPosition: the position of the marker in the frame of the link
-            localRotation: None, or the rotation matrix of the frame of the marker in the frame of the link (#3517); the
+            localRotation: None, or the rotation matrix of the frame of the marker in the frame of the link; the
                 joints of the creator on the marker add a marker turned into the frame of the joint by it
             name: the name of the marker
             show: the marker is drawn

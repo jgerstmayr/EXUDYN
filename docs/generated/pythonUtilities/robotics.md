@@ -94,7 +94,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
   - `coulombFriction`: the Coulomb friction torque (force) of the joint, in Nm or N, regularized below Robot.frictionRegularization
   - `endStopStiffness`: the stiffness of the end stops at the jointLimits, in Nm/rad or N/m
   - `endStopDamping`: the damping of the end stops, in Nm/(rad/s) or N/(m/s)
-  - `collisionShapes`: a list of shapes of the link for Robot.GetCollisionModel, each a dict of a capsule as in exudyn.robotics.models or a tuple (ConvexShape, HT) (#3380)
+  - `collisionShapes`: a list of shapes of the link for Robot.GetCollisionModel, each a dict of a capsule as in exudyn.robotics.models or a tuple (ConvexShape, HT)
 
 
 (sec-roboticscore-robotlink-localht)=
@@ -258,7 +258,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`q0(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L492)
 
-- **class function description**: the initial joint coordinates of the models, a numpy array; the referenceConfiguration if not set (#3270)
+- **class function description**: the initial joint coordinates of the models, a numpy array; the referenceConfiguration if not set
 
 
 (sec-roboticscore-robot-setjointfriction)=
@@ -289,8 +289,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`GetDictionary(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L539)
 
-- **class function description**: the robot as a dict of its parameters, links, base and tool with their graphics data (#3267) and the textures that the graphics data name, as renderer.GetTexture gives them (#3268), for SetDictionary; save and load it, e.g., with exudyn.advancedUtilities.SaveDictToHDF5 and LoadDictFromHDF5; the data of a created model (SetControl, the item numbers) are not included
-- **output**: a dict of numbers, strings, lists and numpy arrays; 'dictionaryVersion' is the version of its format, which SetDictionary uses to read dicts of earlier versions (#3273)
+- **class function description**: the robot as a dict of its parameters, links, base and tool with their graphics data and the textures that the graphics data name, as renderer.GetTexture gives them, for SetDictionary; save and load it, e.g., with exudyn.advancedUtilities.SaveDictToHDF5 and LoadDictFromHDF5; the data of a created model (SetControl, the item numbers) are not included
+- **output**: a dict of numbers, strings, lists and numpy arrays; 'dictionaryVersion' is the version of its format, which SetDictionary uses to read dicts of earlier versions
 
 
 (sec-roboticscore-robot-setdictionary)=
@@ -298,7 +298,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`SetDictionary(self, robotDict)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L581)
 
-- **class function description**: set the robot from a dict of GetDictionary (#3267), replacing its links, base and tool; the textures of the dict are added as renderer.AddTexture adds them, replacing the images of their names (#3268)
+- **class function description**: set the robot from a dict of GetDictionary, replacing its links, base and tool; the textures of the dict are added as renderer.AddTexture adds them, replacing the images of their names
 - **input**:
   - `robotDict`: the dict, e.g. loaded with exudyn.advancedUtilities.LoadDictFromHDF5
 
@@ -318,10 +318,10 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`SaveToHDF5(self, fileName, compression = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L622)
 
-- **class function description**: save the robot with its graphics and textures to an HDF5 file, the dict of GetDictionary (#3356)
+- **class function description**: save the robot with its graphics and textures to an HDF5 file, the dict of GetDictionary
 - **input**:
   - `fileName`: the file name, including its ending, usually .h5
-  - `compression`: None, or 'gzip' for smaller files, as graphics data compress well (#3387)
+  - `compression`: None, or 'gzip' for smaller files, as graphics data compress well
 - **notes**: requires h5py and scipy
 
 
@@ -330,7 +330,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`LoadFromHDF5(self, fileName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L635)
 
-- **class function description**: set the robot from an HDF5 file of SaveToHDF5, as SetDictionary does (#3356)
+- **class function description**: set the robot from an HDF5 file of SaveToHDF5, as SetDictionary does
 - **input**:
   - `fileName`: the file name, including its ending, usually .h5
 - **notes**: requires h5py and scipy
@@ -405,7 +405,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`GetGlobalToolHT(self, q)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L706)
 
-- **class function description**: the tool frame (TCP) in global coordinates at the joint coordinates q, an exudyn.HT (#3273), computed in Python by LinkHT; for many q, e.g. along a trajectory, create the C++ chain once, chain = robot.GetKinematicChain(), and call chain.ToolHT(q), about 100 times faster (some 100000 evaluations per second)
+- **class function description**: the tool frame (TCP) in global coordinates at the joint coordinates q, an exudyn.HT, computed in Python by LinkHT; for many q, e.g. along a trajectory, create the C++ chain once, chain = robot.GetKinematicChain(), and call chain.ToolHT(q), about 100 times faster (some 100000 evaluations per second)
 - **input**:
   - `q`: the joint coordinates
 - **output**: the exudyn.HT of the tool in global coordinates
@@ -416,10 +416,10 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`SetControl(self, trajectory, compensation = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L719)
 
-- **class function description**: the joint control of the model of CreateKinematicTree or CreateRedundantCoordinateMBS, by PreStepControl (#3262, #3270): the PD control of the links (RobotLink PDcontrol) towards the joint coordinates and velocities of trajectory; the model, created before or after SetControl, starts with the control of the trajectory at time 0, also when its initial joint coordinates are set at the node rather than by q0
+- **class function description**: the joint control of the model of CreateKinematicTree or CreateRedundantCoordinateMBS, by PreStepControl: the PD control of the links (RobotLink PDcontrol) towards the joint coordinates and velocities of trajectory; the model, created before or after SetControl, starts with the control of the trajectory at time 0, also when its initial joint coordinates are set at the node rather than by q0
 - **input**:
   - `trajectory`: an exudyn.robotics.motion.Trajectory (or an object with Evaluate(t) returning [q, q_t, q_tt])
-  - `compensation`: None; 'static': the joint forces that hold the robot against gravity at the coordinates of the trajectory (-KinematicChain.StaticTorques); 'dynamic': the joint forces of the inverse dynamics with the velocities and accelerations of the trajectory (KinematicChain.InverseDynamics, #3276), a feed-forward that leaves the PD control the errors only
+  - `compensation`: None; 'static': the joint forces that hold the robot against gravity at the coordinates of the trajectory (-KinematicChain.StaticTorques); 'dynamic': the joint forces of the inverse dynamics with the velocities and accelerations of the trajectory (KinematicChain.InverseDynamics), a feed-forward that leaves the PD control the errors only
 
 
 (sec-roboticscore-robot-prestepcontrol)=
@@ -427,7 +427,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`PreStepControl(self, mbs, t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L750)
 
-- **class function description**: the PreStepUserFunction of the joint control of SetControl (#3262, #3270), for the model created last by CreateKinematicTree or CreateRedundantCoordinateMBS: the joint position and velocity offsets of the PD control from the trajectory at time t, and the joint forces of the compensation; pass it directly, mbs.SetPreStepUserFunction(robot.PreStepControl), or call it in the PreStepUserFunction of the script for several robots
+- **class function description**: the PreStepUserFunction of the joint control of SetControl, for the model created last by CreateKinematicTree or CreateRedundantCoordinateMBS: the joint position and velocity offsets of the PD control from the trajectory at time t, and the joint forces of the compensation; pass it directly, mbs.SetPreStepUserFunction(robot.PreStepControl), or call it in the PreStepUserFunction of the script for several robots
 - **input**:
   - `mbs`: the MainSystem of the model
   - `t`: the time
@@ -439,7 +439,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`AddSensors(self, mbs, outputVariables = [exudyn.OutputVariableType.Coordinates, exudyn.OutputVariableType.Coordinates_t], storeInternal = True, fileName = '', writeToFile = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L793)
 
-- **class function description**: add sensors of the joints to the model created last by CreateKinematicTree or CreateRedundantCoordinateMBS (#3270); each sensor gives the vector of one quantity over all joints, the same in both models
+- **class function description**: add sensors of the joints to the model created last by CreateKinematicTree or CreateRedundantCoordinateMBS; each sensor gives the vector of one quantity over all joints, the same in both models
 - **input**:
   - `mbs`: the MainSystem of the model
   - `outputVariables`: a list of exudyn.OutputVariableType: Coordinates (the joint coordinates q), Coordinates_t (the joint velocities), Force (the joint torques and forces of the PD control and the compensation, acting on the link of the joint)
@@ -454,7 +454,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`GetKinematicChain(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L901)
 
-- **class function description**: the kinematics of the robot in C++, an exudyn.cUtilities.KinematicChain of its links, base, tool and gravity (#3259): JointHT, LinkHT, ToolHT, Jacobian and StaticTorques of the chain compute what the functions of the same names of Robot compute in Python, some hundred times faster; create it again after the robot is changed
+- **class function description**: the kinematics of the robot in C++, an exudyn.cUtilities.KinematicChain of its links, base, tool and gravity: JointHT, LinkHT, ToolHT, Jacobian and StaticTorques of the chain compute what the functions of the same names of Robot compute in Python, some hundred times faster; create it again after the robot is changed
 
 
 (sec-roboticscore-robot-getcollisionmodel)=
@@ -462,7 +462,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`GetCollisionModel(self, obstacles = None, baseShapes = None, excludeCollidingAt = None, excludeMargin = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L915)
 
-- **class function description**: the collision check of the robot and its environment in C++, an exudyn.cUtilities.CollisionModel, from the collisionShapes of its links (#3380); create it again after the robot is changed
+- **class function description**: the collision check of the robot and its environment in C++, an exudyn.cUtilities.CollisionModel, from the collisionShapes of its links; create it again after the robot is changed
 - **input**:
   - `obstacles`: None or a list of shapes in the global frame
   - `baseShapes`: None for the collisionShapes of the base, or a list of shapes on the base, in its frame
@@ -501,7 +501,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`StaticTorques(self, HT)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L990)
 
-- **class function description**: compute the generalized forces of gravity on the joints (gravity and masses as given in robot), the sum over the links j of J_j^T m_j g with the Jacobian J_j of the center of mass of link j, taking HT from Robot.JointHT(); in one backward pass (#3259): the mass and its first moment summed over the links after each joint, then tau_i = axis . ((S_i - M_i o_i) x g) for a revolute joint at o_i, axis . (M_i g) for a prismatic one; the joint torques that hold the robot are their negative; the C++ version is KinematicChain.StaticTorques of GetKinematicChain()
+- **class function description**: compute the generalized forces of gravity on the joints (gravity and masses as given in robot), the sum over the links j of J_j^T m_j g with the Jacobian J_j of the center of mass of link j, taking HT from Robot.JointHT(); in one backward pass: the mass and its first moment summed over the links after each joint, then tau_i = axis . ((S_i - M_i o_i) x g) for a revolute joint at o_i, axis . (M_i g) for a prismatic one; the joint torques that hold the robot are their negative; the C++ version is KinematicChain.StaticTorques of GetKinematicChain()
 
 
 (sec-roboticscore-robot-inversedynamics)=
@@ -509,7 +509,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`InverseDynamics(self, q, q_t, q_tt)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1012)
 
-- **class function description**: the joint torques and forces that move the robot with the joint accelerations q_tt at the joint coordinates q and velocities q_t against gravity (#3276), M(q) q_tt + h(q, q_t) minus the generalized forces of gravity - at q_t = q_tt = 0 the negative of StaticTorques; the recursive Newton-Euler algorithm in global vectors: forward the angular velocity and acceleration of each link and the acceleration of its joint origin (the base accelerated by -g, which gives the weights), the force m a_c at the COM and the moment I alpha + omega x I omega; backward the force and the moment about the joint origin, summed over the subtree, projected on the joint axis; the C++ version is KinematicChain.InverseDynamics of GetKinematicChain(), about 100 times faster
+- **class function description**: the joint torques and forces that move the robot with the joint accelerations q_tt at the joint coordinates q and velocities q_t against gravity, M(q) q_tt + h(q, q_t) minus the generalized forces of gravity - at q_t = q_tt = 0 the negative of StaticTorques; the recursive Newton-Euler algorithm in global vectors: forward the angular velocity and acceleration of each link and the acceleration of its joint origin (the base accelerated by -g, which gives the weights), the force m a_c at the COM and the moment I alpha + omega x I omega; backward the force and the moment about the joint origin, summed over the subtree, projected on the joint axis; the C++ version is KinematicChain.InverseDynamics of GetKinematicChain(), about 100 times faster
 - **input**:
   - `q`: the joint coordinates
   - `q_t`: the joint velocities
@@ -536,7 +536,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`InverseKinematicsNumerical(self, HT, qInitial, weights = None, tolerance = 1e-10, maxIterations = 100, restarts = 0)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1132)
 
-- **class function description**: the numerical inverse kinematics by Levenberg-Marquardt (#3269): joint coordinates q with the tool frame LinkHT(q)[-1]*tool.HT equal to HT (exu.HT or 4x4 matrix), starting from qInitial, for any serial robot (also with fewer or more than 6 joints). The error e is the position difference and the rotation vector of R_HT R(q)^T, multiplied by weights; the step solves (J^T J + lambda I) dq = J^T e, which lowers E = e.e/2; lambda divided by 10 after a step that lowers E and multiplied by 10 until one does
+- **class function description**: the numerical inverse kinematics by Levenberg-Marquardt: joint coordinates q with the tool frame LinkHT(q)[-1]*tool.HT equal to HT (exu.HT or 4x4 matrix), starting from qInitial, for any serial robot (also with fewer or more than 6 joints). The error e is the position difference and the rotation vector of R_HT R(q)^T, multiplied by weights; the step solves (J^T J + lambda I) dq = J^T e, which lowers E = e.e/2; lambda divided by 10 after a step that lowers E and multiplied by 10 until one does
 - **input**:
   - `HT`: the desired tool frame, exu.HT or 4x4 matrix
   - `qInitial`: the joint coordinates to start from
@@ -553,7 +553,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`ArmConfiguration(self, q)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1203)
 
-- **class function description**: the configuration of the arm at the joint coordinates q, which tells the solutions of InverseKinematicsAnalytic apart (#3265): [shoulder, elbow, wrist], each +1 or -1, and 0 in the singular configuration between them; from the joint axes omega_i at q, independent of the DH convention and the zero angles of the joints, for the robots of InverseKinematicsAnalytic. The wrist center W is the point of the axes 5 and 6 (of 4, 5, 6 for a spherical wrist), or the tool position (3 links); a, b are the vectors from axis 2 to axis 3 and from axis 3 to W (to axis 4 for the UR), normal to omega_2: shoulder = sign((W - p_1) . (omega_1 x omega_2)), W in front of (+1) or behind axis 1, 0 for W on axis 1; elbow = sign(omega_3 . (a x b)), the bend of the elbow about axis 3, 0 for the arm stretched; wrist = sign(omega_5 . (omega_4 x omega_6)), 0 for axis 6 parallel to axis 4 (always 0 for 3 links). The signs follow the directions of the axes; which sign is called up or down, left or right is that of the robot.
+- **class function description**: the configuration of the arm at the joint coordinates q, which tells the solutions of InverseKinematicsAnalytic apart: [shoulder, elbow, wrist], each +1 or -1, and 0 in the singular configuration between them; from the joint axes omega_i at q, independent of the DH convention and the zero angles of the joints, for the robots of InverseKinematicsAnalytic. The wrist center W is the point of the axes 5 and 6 (of 4, 5, 6 for a spherical wrist), or the tool position (3 links); a, b are the vectors from axis 2 to axis 3 and from axis 3 to W (to axis 4 for the UR), normal to omega_2: shoulder = sign((W - p_1) . (omega_1 x omega_2)), W in front of (+1) or behind axis 1, 0 for W on axis 1; elbow = sign(omega_3 . (a x b)), the bend of the elbow about axis 3, 0 for the arm stretched; wrist = sign(omega_5 . (omega_4 x omega_6)), 0 for axis 6 parallel to axis 4 (always 0 for 3 links). The signs follow the directions of the axes; which sign is called up or down, left or right is that of the robot.
 - **input**:
   - `q`: the joint coordinates
 - **output**: a list of three ints
@@ -565,7 +565,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 
 [`InverseKinematicsAnalytic(self, HT, qReference = None, configuration = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/roboticsCore.py#L1250)
 
-- **class function description**: the analytic inverse kinematics: all joint coordinates q with the tool frame LinkHT(q)[-1]*tool.HT equal to HT (an exu.HT or 4x4 matrix in global coordinates), for three geometries of revolute joints in series: 3 links with the axes 2 and 3 parallel (the position of the tool only, up to 4 solutions); 6 links with the axes 2 and 3 parallel and the axes 4, 5, 6 through one point, a spherical wrist (the Puma560, KUKA, Staeubli; up to 8); 6 links with the axes 2, 3 and 4 parallel and the axes 5 and 6 crossing (the UR robots; up to 8); a ValueError for other robots. The robot is a product of exponentials, T(q) = E_1(q_1) ... E_n(q_n) T(0), solved by the subproblems of Paden and Kahan (#3260); every solution is checked by the forward kinematics. In a singular configuration, where a joint angle is free, it takes the value of qReference (or 0).
+- **class function description**: the analytic inverse kinematics: all joint coordinates q with the tool frame LinkHT(q)[-1]*tool.HT equal to HT (an exu.HT or 4x4 matrix in global coordinates), for three geometries of revolute joints in series: 3 links with the axes 2 and 3 parallel (the position of the tool only, up to 4 solutions); 6 links with the axes 2 and 3 parallel and the axes 4, 5, 6 through one point, a spherical wrist (the Puma560, KUKA, Staeubli; up to 8); 6 links with the axes 2, 3 and 4 parallel and the axes 5 and 6 crossing (the UR robots; up to 8); a ValueError for other robots. The robot is a product of exponentials, T(q) = E_1(q_1) ... E_n(q_n) T(0), solved by the subproblems of Paden and Kahan; every solution is checked by the forward kinematics. In a singular configuration, where a joint angle is free, it takes the value of qReference (or 0).
 - **input**:
   - `HT`: the desired tool frame, exu.HT or 4x4 matrix
   - `qReference`: None, or joint coordinates; then the angles are shifted by multiples of 2 pi to be nearest to qReference and the solutions are sorted by their distance from it, the nearest first
@@ -584,10 +584,10 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
   - `mbs`: the multibody system, which will be extended
   - `name`: object name in KinematicTree; transferred to KinematicTree, default = ''
   - `forceUserFunction`: defines the user function for computation of joint forces in KinematicTree; transferred to KinematicTree, default = 0
-  - `floatingBase`: None for a base fixed at base.HT; else a RigidBodyInertia of the base, which becomes a free rigid body with a Lie group node at base.HT, with the graphics of the base, on which the tree moves (#3359); the initial velocity of the base is zero
-  - `userItemCreator`: None for ObjectKinematicTree; else a UserItemCreator of exudyn.symbolics.userItems on mbs, which creates the tree as its user kinematic tree (#3519) - recorded by its Record() and taken by SymbolicSystem -, with a floating base on a NodeRigidBodyEP of its CreateRigidBody; forceUserFunction must then be 0; PreStepControl and AddSensors act on it as on ObjectKinematicTree
+  - `floatingBase`: None for a base fixed at base.HT; else a RigidBodyInertia of the base, which becomes a free rigid body with a Lie group node at base.HT, with the graphics of the base, on which the tree moves; the initial velocity of the base is zero
+  - `userItemCreator`: None for ObjectKinematicTree; else a UserItemCreator of exudyn.symbolics.userItems on mbs, which creates the tree as its user kinematic tree - recorded by its Record() and taken by SymbolicSystem -, with a floating base on a NodeRigidBodyEP of its CreateRigidBody; forceUserFunction must then be 0; PreStepControl and AddSensors act on it as on ObjectKinematicTree
 - **output**: the function returns a dictionary containing 'nodeBase' and 'objectBase' with a floating base (else None), 'nodeGeneric': generic ODE2 node number ,'objectKinematicTree': the kinematic tree object, 'baseObject': the base object if created, otherwise None, 'jointConnectorList': per link the CoordinateSpringDamperExt of the joint, which has its friction and its end stops, where the link has friction or end stops, else None
-- **notes**: the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate (#3270); PreStepControl and AddSensors act on this model until another one is created
+- **notes**: the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate; PreStepControl and AddSensors act on this model until another one is created
 
 
 (sec-roboticscore-robot-createredundantcoordinatembs)=
@@ -603,7 +603,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
   - `rotationMarkerBase`: add a numpy 3x3 matrix for rotation of the base, in order that the robot can be attached to any rotated base marker; the rotationMarkerBase is according to the definition in GenericJoint; note, that for moving base, the static compensation does not work (base rotation must be updated)
   - `rigidBodyNodeType`: specify node type of rigid body node, e.g., exudyn.NodeType.RotationEulerParameters, etc.
 - **output**: the function returns a dictionary containing per link nodes and object (body) numbers, 'nodeList', 'bodyList', the object numbers for joints, 'jointList'; unit torque vectors in local coordinates of the bodies to which the torques are applied (unitTorque0List, unitTorque1List); springDamperList contains the spring dampers if defined by PDcontrol of links; 'jointCoordinateMarkerList': per joint the marker of its coordinate (MarkerBodiesRelativeRotationCoordinate or MarkerBodiesRelativeTranslationCoordinate, the absolute joint coordinate), 'jointConnectorList': per link the CoordinateSpringDamperExt of the joint, which has its friction and its end stops, where the link has friction or end stops, else None
-- **notes**: the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate marker (#3270), which needs a baseMarker on a body (e.g. MarkerBodyRigid of the ground); PreStepControl and AddSensors act on this model until another one is created
+- **notes**: the initial joint coordinates are q0; the friction and the end stops of the links act by a CoordinateSpringDamperExt on the joint coordinate marker, which needs a baseMarker on a body (e.g. MarkerBodyRigid of the ground); PreStepControl and AddSensors act on this model until another one is created
 
 
 (sec-roboticscore-robot-getkinematictree66)=
@@ -628,7 +628,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicTr
 (sec-module-robotics-class-inversekinematicsnumerical())=
 ## CLASS InverseKinematicsNumerical() (in module robotics)
 
-**class description**: DEPRECATED: the numerical inverse kinematics of a serial robot, by the Levenberg-Marquardt iteration of KinematicChain.InverseKinematicsNumerical (#3269); it solved a static problem of a kinematic tree before; use Robot.InverseKinematicsNumerical or robot.GetKinematicChain().InverseKinematicsNumerical instead
+**class description**: DEPRECATED: the numerical inverse kinematics of a serial robot, by the Levenberg-Marquardt iteration of KinematicChain.InverseKinematicsNumerical; it solved a static problem of a kinematic tree before; use Robot.InverseKinematicsNumerical or robot.GetKinematicChain().InverseKinematicsNumerical instead
 
 - **author**: Peter Manzl, Johannes Gerstmayr
 

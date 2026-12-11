@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-11-10  21:43:04 (last modified)
+* @date         2026-12-11  20:34:37 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -36,7 +36,7 @@ public: // AUTO:
     Vector parameters;                            //!< AUTO: the parameters of the joint, of any length, passed to the user functions; see exudyn.advancedUtilities.ParameterLayout
     bool activeConnector;                         //!< AUTO: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint
     PythonUserFunctionBase< std::function<StdVector(const MainSystem&,Real,Index,const HomogeneousTransformation&,const HomogeneousTransformation&,const StdVector&)> > constraintUserFunction;//!< AUTO: A Python user function which computes the constraint equations from the frames of the two markers; needed for an active joint
-    PythonUserFunctionBase< std::function<py::object(const MainSystem&,Real,Index,const HomogeneousTransformation&,const HomogeneousTransformation&,const StdVector&)> > jacobianUserFunction;//!< AUTO: A Python user function which computes the derivative of the constraint equations by the translations and rotation increments of the markers; needed for an active joint, it is not approximated numerically (#3101)
+    PythonUserFunctionBase< std::function<py::object(const MainSystem&,Real,Index,const HomogeneousTransformation&,const HomogeneousTransformation&,const StdVector&)> > jacobianUserFunction;//!< AUTO: A Python user function which computes the derivative of the constraint equations by the translations and rotation increments of the markers; needed for an active joint, it is not approximated numerically
     //! AUTO: default constructor with parameter initialization
     CObjectJointUserParameters()
     {
@@ -121,7 +121,7 @@ public: // AUTO:
         return parameters.activeConnector ? (JacobianType::Type)(JacobianType::AE_ODE2 + JacobianType::AE_ODE2_function) : (JacobianType::Type)(JacobianType::AE_AE + JacobianType::AE_AE_function);
     }
 
-    //! AUTO:  the equations on the connector interface of rigid markers (#2745)
+    //! AUTO:  the equations on the connector interface of rigid markers
     virtual bool ComputeAlgebraicEquationsConnector(const CSystemData& systemData, TemporaryComputationData& temp, bool velocityLevel, Vector& localAE) const override
     {
         if (!OnConnectorInterface()) { return false; } ConstraintEquationsRigidMarkers(systemData, temp, *this, velocityLevel, localAE); return true;

@@ -2970,7 +2970,7 @@ class VNodeRigidBodyRotVecLG:
 class NodeRigidBodyRotVecLG:
     r"""A 3D rigid body node based on rotation vector and Lie group methods for rigid bodies.
     
-    The node has 3 displacement coordinates and three rotation coordinates and can be used in combination with explicit Lie Group time integration methods and the implicit generalized-alpha solver; the static solver cannot update its rotation and refuses it (#1493).
+    The node has 3 displacement coordinates and three rotation coordinates and can be used in combination with explicit Lie Group time integration methods and the implicit generalized-alpha solver; the static solver cannot update its rotation and refuses it.
     
     Args:
         name: node's unique name; type: str
@@ -5040,7 +5040,7 @@ class ObjectFFRFreducedOrder:
 
         computeFFRFterms: flag decides whether the standard FFRF/CMS terms are computed; use this flag for user-defined definition of FFRF terms in mass matrix and quadratic velocity vector; type: bool
 
-        numericalJacobian: False: the object computes its ODE2 Jacobian, in parallel with the other objects; True: the system differentiates the object numerically, serially, as with a forceUserFunction or a node other than Euler parameters and Tait-Bryan angles (#3212); type: bool
+        numericalJacobian: False: the object computes its ODE2 Jacobian, in parallel with the other objects; True: the system differentiates the object numerically, serially, as with a forceUserFunction or a node other than Euler parameters and Tait-Bryan angles; type: bool
 
         precomputeMarkerModes: True: MarkerSuperElementPosition and MarkerSuperElementRigid on this body compute their position, rotation and Jacobians from the weighted sums of the modes over their mesh nodes, which are computed once at Assemble, so that their work per evaluation grows with the number of modes only; False: from the mesh nodes on every evaluation, whose work grows with the number of mesh nodes of the marker times the number of modes; both agree up to round-off; with the best-fit rotation (useAlternativeApproach = 2) of a MarkerSuperElementRigid, the matrix of the polar decomposition is a weighted sum of the modes as well; type: bool
 
@@ -7707,7 +7707,7 @@ class ObjectConnectorUser:
 
         forceUserFunction: A Python or symbolic user function which returns the forces (and torques) on the two markers from their states; without it and without markerAccessUserFunction, the connector applies no forces; type: ObjectConnectorUserForceUserFunction
 
-        markerAccessUserFunction: A Python user function which reads the markers and applies forces through them, also at points of their bodies it computes, e.g. for a contact on a flexible body; instead of forceUserFunction, not recordable (#2975); type: ObjectConnectorUserMarkerAccessUserFunction
+        markerAccessUserFunction: A Python user function which reads the markers and applies forces through them, also at points of their bodies it computes, e.g. for a contact on a flexible body; instead of forceUserFunction, not recordable; type: ObjectConnectorUserMarkerAccessUserFunction
 
         postNewtonStepUserFunction: A Python user function of the frames and twists of the markers which returns the error of the switch, a recommended step size and the new data coordinates of the data node after each Newton iteration, for contact, friction and other discontinuous states; needs nodeNumber; type: ObjectConnectorUserPostNewtonStepUserFunction
 
@@ -7792,7 +7792,7 @@ class ObjectJointUser:
 
         constraintUserFunction: A Python user function which computes the constraint equations from the frames of the two markers; needed for an active joint; type: ObjectJointUserConstraintUserFunction
 
-        jacobianUserFunction: A Python user function which computes the derivative of the constraint equations by the translations and rotation increments of the markers; needed for an active joint, it is not approximated numerically (#3101); type: ObjectJointUserJacobianUserFunction
+        jacobianUserFunction: A Python user function which computes the derivative of the constraint equations by the translations and rotation increments of the markers; needed for an active joint, it is not approximated numerically; type: ObjectJointUserJacobianUserFunction
 
         visualization: visualization data, see VObjectJointUser
 
@@ -9045,7 +9045,7 @@ class ObjectContactSphereTriangle:
 
         includeEdges: Binary flag, where 1 defines contact with edges 0, 2 with edge 1 and 4 with edge 2; 7 means that contact with all edges is included; edge 0 is the edge between node 0 and node 1; type: int
 
-        infinitePlane: if True, the contact is with the infinite plane of the triangle instead of the triangle: one-sided along the normal of the triangle by the order of its points, of any depth, without edges; includeEdges is then ignored (#3323); type: bool
+        infinitePlane: if True, the contact is with the infinite plane of the triangle instead of the triangle: one-sided along the normal of the triangle by the order of its points, of any depth, without edges; includeEdges is then ignored; type: bool
 
         dynamicFriction: dynamic friction coefficient for friction model, see StribeckFunction in exudyn.physics, sec-module-physics; type: float
 
@@ -11259,7 +11259,7 @@ class ObjectJointGeneric:
 
         offsetUserFunction_t: time derivative of offsetUserFunction using the same parameters; needed at velocity level (index 2); type: ObjectJointGenericOffsetUserFunction_t
 
-        alternativeConstraints: DEPRECATED (since 1.13.755, removed in 2031): leave it out; True is refused. the alternative equations of three locked rotations, :math:`{}^{0}{\mathbf{t}}_{x0}\tp ({}^{0}{\mathbf{t}}_{y1} \times {}^{0}{\mathbf{t}}_{z0}) - 1` and alike, are quadratic at aligned frames, so that their Jacobian is singular at the solution and the reaction forces are meaningless (#3582); type: bool
+        alternativeConstraints: DEPRECATED (since 1.13.755, removed in 2031): leave it out; True is refused. the alternative equations of three locked rotations, :math:`{}^{0}{\mathbf{t}}_{x0}\tp ({}^{0}{\mathbf{t}}_{y1} \times {}^{0}{\mathbf{t}}_{z0}) - 1` and alike, are quadratic at aligned frames, so that their Jacobian is singular at the solution and the reaction forces are meaningless; type: bool
 
         visualization: visualization data, see VObjectJointGeneric
 
@@ -13065,7 +13065,7 @@ class MarkerSuperElementRigid:
 
         rotationMode: how the rotation of the marker follows from its mesh nodes, see MarkerRotationMode: Alternative (the default), for bodies with a reference frame such as ObjectFFRFreducedOrder; BestFit, for large rotations of the interface on superelements without a reference frame such as ObjectSolidFEM; the integers 0 (Standard), 1 (Alternative) and 2 (BestFit) are accepted as well; the value 0: DEPRECATED (since 1.13.796, removed in 2029): rotationMode = Alternative, or BestFit for large rotations of the interface
 
-        rotationsExponentialMap: DEPRECATED (since 1.13.796, removed in 2031): leave it out: the rotation is the exponential map and its angular velocity the rate of it. 2, the default, is the exponential map for the rotation and its rate for the angular velocity and the rotation Jacobian (3 is the same); 0 linearized rotations and angular velocities, 1 the exponential map with linearized angular velocities, 4 to 6 other variants of the tangent map, none of them consistent (#3613); type: int
+        rotationsExponentialMap: DEPRECATED (since 1.13.796, removed in 2031): leave it out: the rotation is the exponential map and its angular velocity the rate of it. 2, the default, is the exponential map for the rotation and its rate for the angular velocity and the rotation Jacobian (3 is the same); 0 linearized rotations and angular velocities, 1 the exponential map with linearized angular velocities, 4 to 6 other variants of the tangent map, none of them consistent; type: int
 
         useAlternativeApproach: DEPRECATED (since 1.13.796, removed in 2031): use rotationMode
 

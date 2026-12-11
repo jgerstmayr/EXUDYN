@@ -119,7 +119,7 @@ def Noise(t, step, length, seed=0, amplitude=1., distribution='uniform', outside
 
 
 def IfThenElse(condition, ifTrue, ifFalse):
-    """ifTrue if the condition is true, else ifFalse, decided by the type of the condition (#3203): for an
+    """ifTrue if the condition is true, else ifFalse, decided by the type of the condition: for an
     exudyn.symbolic.Real - an expression of the variables of a recording - exudyn.symbolic.IfThenElse, which records
     both branches and decides at every evaluation; for a number or a bool a Python if, so that a recording takes only
     the branch of a condition known when it is recorded, such as a setting of the script. The parameters of a recorded
@@ -146,7 +146,7 @@ def _IsSymbolic(value):
 
 
 class SparseMatrix:
-    """a matrix of few nonzero entries, numbers or exudyn.symbolic.Real, declared by its triplets (#3199): its pattern
+    """a matrix of few nonzero entries, numbers or exudyn.symbolic.Real, declared by its triplets: its pattern
     is fixed when it is made, and its products are the scalar operations of the entries, each row summed in the order
     of the columns as the dense product does - so that a recording does not multiply the zeros, and the results and the
     one-pass derivatives are those of the dense product to the bit wherever no left-out entry would meet an inf or a

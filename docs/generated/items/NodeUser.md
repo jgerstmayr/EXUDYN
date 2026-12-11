@@ -91,13 +91,13 @@ coordinates $\qv_{tot} = \qv\cRef + \qv \in \Rcal^n$ (`qTotal`), the velocities 
 The velocity is $\LU{0}{\vv} = \Jm_{pos} \dot\qv$, the acceleration $\LU{0}{\av} = \Jm_{pos} \ddot\qv + \dot\Jm_{pos}
 \dot\qv$ with $\dot\Jm_{pos}\dot\qv$ by central differences along $\dot\qv$, the global angular velocity
 $\LU{0}{\tomega} = \Jm_{rot} \dot\qv$ and the local one $\LU{n}{\tomega} = \LU{n0}{\Rot}\LU{0}{\tomega}$; what
-needs a Jacobian function that is not given raises, the Jacobians are not approximated (#3107). The derivative of $\Jm_{rot}\tp \mv$ with respect to $\qv$, which the Jacobians
+needs a Jacobian function that is not given raises, the Jacobians are not approximated. The derivative of $\Jm_{rot}\tp \mv$ with respect to $\qv$, which the Jacobians
 of connectors on MarkerNodeRigid need, is computed by central differences; a MarkerNodePosition treats
 $\Jm_{pos}$ as constant in the Jacobians, so a position that is not linear in $\qv$ makes the Newton iteration
 converge slower, not wrong.
 
 The user functions are called serially in the main thread; a renderer that runs in a thread of its own draws the
-node, the markers on it and what depends on them in the main thread (#3003).
+node, the markers on it and what depends on them in the main thread.
 
 **Userfunction**: `positionUserFunction(mbs, t, itemNumber, qRef, qTotal, q_t, parameters)`
 A user function, which computes the global position of the node from its coordinates: the position interface of the node.

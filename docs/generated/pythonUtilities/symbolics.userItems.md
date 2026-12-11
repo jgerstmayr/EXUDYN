@@ -29,7 +29,7 @@ SymbolicSystem(mbs, parameters=creator.parameterBindings) (#3152, #3159).
 
 [`JointJacobianUserFunction(constraintUserFunction, numberOfParameters = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L785)
 
-- **function description**: the jacobianUserFunction of an ObjectJointUser from its constraintUserFunction (#3235): the derivative of the constraints by the variations [dp0, theta0, dp1, theta1] of the frames of the two markers - their translations and global rotation increments, A -> (I + skew(theta)) A, p -> p + dp -, by esym.Jacobian of the constraints of the varied frames, at zero variation; the counterpart of the automatic differentiation of the built-in joints. The constraint function must compute with numbers and with symbolic values, as with exudyn.symbolics.kinematics, and it is called once with mbs None and itemNumber 0 to build the derivative; the jacobianUserFunction computes numbers and is recorded
+- **function description**: the jacobianUserFunction of an ObjectJointUser from its constraintUserFunction: the derivative of the constraints by the variations [dp0, theta0, dp1, theta1] of the frames of the two markers - their translations and global rotation increments, A -> (I + skew(theta)) A, p -> p + dp -, by esym.Jacobian of the constraints of the varied frames, at zero variation; the counterpart of the automatic differentiation of the built-in joints. The constraint function must compute with numbers and with symbolic values, as with exudyn.symbolics.kinematics, and it is called once with mbs None and itemNumber 0 to build the derivative; the jacobianUserFunction computes numbers and is recorded
 - **input**:
   - `constraintUserFunction`: the Python function constraintUserFunction(mbs, t, itemNumber, HT0, HT1, parameters)
   - `numberOfParameters`: the length of the parameters of the joint; None: the length of the parameters of the call, which a recording for a kind of items, of parameters of run-time size, does not have
@@ -53,7 +53,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 (sec-module-symbolics.useritems-class-parameterbindings)=
 ## CLASS ParameterBindings (in module symbolics.userItems)
 
-**class description**: the symbolic parameters of the user items of a system (#3159): for each item with one, the list of its parameters - a number, or an exudyn.symbolic.Real expression of named variables of the scope of the model, mbs.symbolicVariables (#3208) -, whose values are the numbers of the item. UserItemCreator keeps them for every user item it creates, as parameterBindings; SymbolicSystem(mbs, parameters=creator.parameterBindings) reads them
+**class description**: the symbolic parameters of the user items of a system: for each item with one, the list of its parameters - a number, or an exudyn.symbolic.Real expression of named variables of the scope of the model, mbs.symbolicVariables -, whose values are the numbers of the item. UserItemCreator keeps them for every user item it creates, as parameterBindings; SymbolicSystem(mbs, parameters=creator.parameterBindings) reads them
 
 - **input**:
   - `mbs`: the MainSystem of the items
@@ -128,11 +128,11 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 (sec-module-symbolics.useritems-class-useritemcreator)=
 ## CLASS UserItemCreator (in module symbolics.userItems)
 
-**class description**: creates user items with the Create functions of mbs and their arguments (#3125): ObjectUserBody and ObjectConnectorUser with Python user functions instead of the built-in objects, recorded as symbolic user functions by Record, one recording per kind of item; see the Details of this module
+**class description**: creates user items with the Create functions of mbs and their arguments: ObjectUserBody and ObjectConnectorUser with Python user functions instead of the built-in objects, recorded as symbolic user functions by Record, one recording per kind of item; see the Details of this module
 
 - **input**:
   - `mbs`: the MainSystem where the items are created
-- **notes**: Its members: mbs; items, the dict of the item numbers of each kind ('massPoint', 'rigidBody', 'springDamper', 'torsionalSpringDamper', 'revoluteJoint', 'prismaticJoint', 'sphericalJoint', 'distanceConstraint', 'kinematicTree', ...); loads, the list of the loads with a user function created by CreateForce; recordings, the symbolic user functions of Record, which must live as long as the system; parameterBindings, the ParameterBindings of the parameters of the items with an exudyn.symbolic.Real among them - CreateMassPoint(mass=m1) -, as SymbolicSystem(mbs, parameters=...) takes them (#3152, #3159). Example: creator = UserItemCreator(mbs) #or creator = mbs: the same script with the built-in items b0 = creator.CreateMassPoint(referencePosition=[1,0,0], mass=2, gravity=[0,-9.81,0]) creator.CreateSpringDamper(itemNumbers=[creator.CreateGround(), b0], stiffness=100, damping=1) creator.Record() mbs.Assemble()
+- **notes**: Its members: mbs; items, the dict of the item numbers of each kind ('massPoint', 'rigidBody', 'springDamper', 'torsionalSpringDamper', 'revoluteJoint', 'prismaticJoint', 'sphericalJoint', 'distanceConstraint', 'kinematicTree', ...); loads, the list of the loads with a user function created by CreateForce; recordings, the symbolic user functions of Record, which must live as long as the system; parameterBindings, the ParameterBindings of the parameters of the items with an exudyn.symbolic.Real among them - CreateMassPoint(mass=m1) -, as SymbolicSystem(mbs, parameters=...) takes them. Example: creator = UserItemCreator(mbs) #or creator = mbs: the same script with the built-in items b0 = creator.CreateMassPoint(referencePosition=[1,0,0], mass=2, gravity=[0,-9.81,0]) creator.CreateSpringDamper(itemNumbers=[creator.CreateGround(), b0], stiffness=100, damping=1) creator.Record() mbs.Assemble()
 
 (sec-useritems-useritemcreator-createground)=
 ### Class function: CreateGround
@@ -179,7 +179,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 
 [`CreateRigidBody(self, name = '', referencePosition = None, referenceRotationMatrix = None, initialVelocity = [0., 0., 0.], initialAngularVelocity = [0., 0., 0.], initialDisplacement = None, initialRotationMatrix = None, inertia = None, gravity = [0., 0., 0.], nodeType = exudyn.NodeType.RotationEulerParameters, graphicsDataList = [], graphicsDataUserFunction = 0, drawSize = -1, color = [-1., -1., -1., -1.], show = True, create2D = False, returnDict = False, referenceHT = None, initialHT = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1161)
 
-- **class function description**: a rigid body as ObjectUserBody on a NodeRigidBodyEP or a NodeRigidBodyRxyz, with the node, markers and loads of mbs.CreateRigidBody and its arguments; on Euler parameters the node has their algebraic equation (#3238)
+- **class function description**: a rigid body as ObjectUserBody on a NodeRigidBodyEP or a NodeRigidBodyRxyz, with the node, markers and loads of mbs.CreateRigidBody and its arguments; on Euler parameters the node has their algebraic equation
 - **input**:
   - `name`: as in mbs.CreateRigidBody
   - `referencePosition`: as in mbs.CreateRigidBody
@@ -188,7 +188,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
   - `initialAngularVelocity`: as in mbs.CreateRigidBody
   - `initialDisplacement`: as in mbs.CreateRigidBody
   - `initialRotationMatrix`: as in mbs.CreateRigidBody
-  - `inertia`: as in mbs.CreateRigidBody; its mass, inertia about the node and center of mass are the parameters of the user body, also as expressions of named variables of the model, e.g. InertiaCuboid(density=rho, sideLengths=[L, 0.1, 0.1]) with rho and L of mbs.symbolicVariables, kept in parameterBindings (#3159)
+  - `inertia`: as in mbs.CreateRigidBody; its mass, inertia about the node and center of mass are the parameters of the user body, also as expressions of named variables of the model, e.g. InertiaCuboid(density=rho, sideLengths=[L, 0.1, 0.1]) with rho and L of mbs.symbolicVariables, kept in parameterBindings
   - `gravity`: as in mbs.CreateRigidBody
   - `nodeType`: exu.NodeType.RotationEulerParameters (the default) or RotationRxyz; RotationRotationVector is refused (a Lie group node)
   - `graphicsDataList`: as in mbs.CreateRigidBody, the graphicsData of the user body; empty: the graphics of inertia
@@ -233,7 +233,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 
 [`CreateSphereSphereContact(self, name = '', itemNumbers = [None, None], localPosition0 = [0., 0., 0.], localPosition1 = [0., 0., 0.], spheresRadii = [-1, -1], isHollowSphere1 = False, dynamicFriction = 0., frictionProportionalZone = 1e-3, contactStiffness = 0., contactDamping = 0., contactStiffnessExponent = 1, constantPullOffForce = 0, contactPlasticityRatio = 0, adhesionCoefficient = 0, adhesionExponent = 1, restitutionCoefficient = 1, minimumImpactVelocity = 0, impactModel = 0, dataInitialCoordinates = [0, 0, 0, 0], activeConnector = True, show = False, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1305)
 
-- **class function description**: a sphere-sphere contact as ObjectConnectorUser on the markers of mbs.CreateSphereSphereContact, with the normal force of ObjectContactSphereSphere, k delta - d dg/dt, with impactModel 1 or 2 the damping of the restitution coefficient - the model 2 is the recommended one -, and with dynamicFriction the friction of the built-in contact, regularized below frictionProportionalZone (#3219); switched as the built-in contact by the data node in the post-Newton step - contact and no contact, stick and slip -, which is recorded as the force (#3187, #3197); drawn as two spheres by a graphicsDataUserFunction
+- **class function description**: a sphere-sphere contact as ObjectConnectorUser on the markers of mbs.CreateSphereSphereContact, with the normal force of ObjectContactSphereSphere, k delta - d dg/dt, with impactModel 1 or 2 the damping of the restitution coefficient - the model 2 is the recommended one -, and with dynamicFriction the friction of the built-in contact, regularized below frictionProportionalZone; switched as the built-in contact by the data node in the post-Newton step - contact and no contact, stick and slip -, which is recorded as the force; drawn as two spheres by a graphicsDataUserFunction
 - **input**:
   - `name`: as in mbs.CreateSphereSphereContact
   - `itemNumbers`: as in mbs.CreateSphereSphereContact
@@ -267,7 +267,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 
 [`CreateTorsionalSpringDamper(self, name = '', itemNumbers = [None, None], position = [0., 0., 0.], axis = [0., 0., 0.], stiffness = 0., damping = 0., offset = 0., velocityOffset = 0., torque = 0., useGlobalFrame = True, springTorqueUserFunction = 0, unlimitedRotations = True, show = True, drawSize = -1, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1412)
 
-- **class function description**: a torsional spring-damper as ObjectConnectorUser on the rigid markers of mbs.CreateTorsionalSpringDamper, with its arguments and its torque about the axis; with unlimitedRotations, the angle continues over the turns by a data node that the post-Newton step updates, as the built-in item (#3218); drawn by a graphicsDataUserFunction
+- **class function description**: a torsional spring-damper as ObjectConnectorUser on the rigid markers of mbs.CreateTorsionalSpringDamper, with its arguments and its torque about the axis; with unlimitedRotations, the angle continues over the turns by a data node that the post-Newton step updates, as the built-in item; drawn by a graphicsDataUserFunction
 - **input**:
   - `name`: as in mbs.CreateTorsionalSpringDamper
   - `itemNumbers`: as in mbs.CreateTorsionalSpringDamper, two bodies or the ground
@@ -294,7 +294,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 
 [`CreateCartesianSpringDamper(self, name = '', itemNumbers = [None, None], localPosition0 = [0., 0., 0.], localPosition1 = [0., 0., 0.], stiffness = [0., 0., 0.], damping = [0., 0., 0.], offset = [0., 0., 0.], springForceUserFunction = 0, show = True, drawSize = -1, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1522)
 
-- **class function description**: a Cartesian spring-damper as ObjectConnectorUser on the position markers of mbs.CreateCartesianSpringDamper, with its arguments and the force of ObjectConnectorCartesianSpringDamper; drawn as a line (#3193)
+- **class function description**: a Cartesian spring-damper as ObjectConnectorUser on the position markers of mbs.CreateCartesianSpringDamper, with its arguments and the force of ObjectConnectorCartesianSpringDamper; drawn as a line
 - **input**:
   - `name`: as in mbs.CreateCartesianSpringDamper
   - `itemNumbers`: as in mbs.CreateCartesianSpringDamper
@@ -317,7 +317,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 
 [`CreateRigidBodySpringDamper(self, name = '', itemNumbers = [None, None], localPosition0 = [0., 0., 0.], localPosition1 = [0., 0., 0.], stiffness = np.zeros((6, 6)), damping = np.zeros((6, 6)), offset = [0., 0., 0., 0., 0., 0.], rotationMatrixJoint = np.eye(3), useGlobalFrame = True, useIntrinsicFormulation = True, springForceTorqueUserFunction = 0, postNewtonStepUserFunction = 0, show = True, drawSize = -1, color = exudyn.graphics.color.default, intrinsicFormulation = None, bodyNumbers = None, bodyOrNodeList = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1561)
 
-- **class function description**: a rigid-body spring-damper as ObjectConnectorUser on the rigid markers of mbs.CreateRigidBodySpringDamper, with its arguments and the forces and torques of ObjectConnectorRigidBodySpringDamper in both formulations - the intrinsic one by the logarithm on SE(3) of the relative frame, the other by the Tait-Bryan angles of the relative rotation -; the joint rotations are parameters of the connector; drawn as a line (#3193)
+- **class function description**: a rigid-body spring-damper as ObjectConnectorUser on the rigid markers of mbs.CreateRigidBodySpringDamper, with its arguments and the forces and torques of ObjectConnectorRigidBodySpringDamper in both formulations - the intrinsic one by the logarithm on SE(3) of the relative frame, the other by the Tait-Bryan angles of the relative rotation -; the joint rotations are parameters of the connector; drawn as a line
 - **input**:
   - `name`: as in mbs.CreateRigidBodySpringDamper
   - `itemNumbers`: as in mbs.CreateRigidBodySpringDamper, two bodies, rigid nodes or the ground
@@ -345,7 +345,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 
 [`CreateCoordinateConstraint(self, name = '', itemNumbers = [None, None], coordinates = [None, None], offset = 0., factor1 = 1., velocityLevel = False, offsetUserFunction = 0, offsetUserFunction_t = 0, show = True, drawSize = -1., color = exudyn.graphics.color.default, includeReferenceCoordinates = [False, False], factorValue1 = None, bodyNumbers = None, bodyOrNodeList = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1626)
 
-- **class function description**: a coordinate constraint as ObjectGenericDAE with the equation of ObjectConnectorCoordinate, factor1 q1 - q0 - offset = 0, on the coordinates of mbs.CreateCoordinateConstraint: the nodes of the coordinates are its ODE2 nodes, a NodeGenericAE its multiplier, the equation its constraintMatrixODE2 and constraintVector (#3193)
+- **class function description**: a coordinate constraint as ObjectGenericDAE with the equation of ObjectConnectorCoordinate, factor1 q1 - q0 - offset = 0, on the coordinates of mbs.CreateCoordinateConstraint: the nodes of the coordinates are its ODE2 nodes, a NodeGenericAE its multiplier, the equation its constraintMatrixODE2 and constraintVector
 - **input**:
   - `name`: as in mbs.CreateCoordinateConstraint
   - `itemNumbers`: as in mbs.CreateCoordinateConstraint: a body, a node, or None or a ground object for the ground
@@ -370,7 +370,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 
 [`CreateRevoluteJoint(self, name = '', itemNumbers = [None, None], position = [], axis = [], useGlobalFrame = True, show = True, axisRadius = 0.1, axisLength = 0.4, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1699)
 
-- **class function description**: a revolute joint as ObjectJointUser on the rigid markers of mbs.CreateRevoluteJoint, with its arguments and the equations of ObjectJointRevoluteZ; drawn as a cylinder along the axis (#3147)
+- **class function description**: a revolute joint as ObjectJointUser on the rigid markers of mbs.CreateRevoluteJoint, with its arguments and the equations of ObjectJointRevoluteZ; drawn as a cylinder along the axis
 - **input**:
   - `name`: as in mbs.CreateRevoluteJoint
   - `itemNumbers`: as in mbs.CreateRevoluteJoint, two bodies or the ground
@@ -391,7 +391,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 
 [`CreatePrismaticJoint(self, name = '', itemNumbers = [None, None], position = [], axis = [], useGlobalFrame = True, show = True, axisRadius = 0.1, axisLength = 0.4, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1726)
 
-- **class function description**: a prismatic joint as ObjectJointUser on the rigid markers of mbs.CreatePrismaticJoint, with its arguments and the equations of ObjectJointPrismaticX; drawn as a cylinder along the axis (#3147)
+- **class function description**: a prismatic joint as ObjectJointUser on the rigid markers of mbs.CreatePrismaticJoint, with its arguments and the equations of ObjectJointPrismaticX; drawn as a cylinder along the axis
 - **input**:
   - `name`: as in mbs.CreatePrismaticJoint
   - `itemNumbers`: as in mbs.CreatePrismaticJoint, two bodies or the ground
@@ -412,7 +412,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 
 [`CreateSphericalJoint(self, name = '', itemNumbers = [None, None], position = [], constrainedAxes = [1, 1, 1], useGlobalFrame = True, show = True, jointRadius = 0.1, color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1753)
 
-- **class function description**: a spherical joint as ObjectJointUser on rigid markers at the points of mbs.CreateSphericalJoint, with its arguments and the equations of ObjectJointSpherical; drawn as a sphere (#3147)
+- **class function description**: a spherical joint as ObjectJointUser on rigid markers at the points of mbs.CreateSphericalJoint, with its arguments and the equations of ObjectJointSpherical; drawn as a sphere
 - **input**:
   - `name`: as in mbs.CreateSphericalJoint
   - `itemNumbers`: as in mbs.CreateSphericalJoint, two bodies or the ground
@@ -432,10 +432,10 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 
 [`CreateDistanceConstraint(self, name = '', itemNumbers = [None, None], localPosition0 = [0., 0., 0.], localPosition1 = [0., 0., 0.], distance = None, show = True, drawSize = -1., color = exudyn.graphics.color.default, bodyNumbers = None, bodyOrNodeList = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1782)
 
-- **class function description**: a distance constraint as ObjectJointUser on rigid markers of the two bodies, with the arguments of mbs.CreateDistanceConstraint and the equation of ObjectConnectorDistance; on a user mass point the marker is on the body; drawn as a line between the markers (#3147)
+- **class function description**: a distance constraint as ObjectJointUser on rigid markers of the two bodies, with the arguments of mbs.CreateDistanceConstraint and the equation of ObjectConnectorDistance; on a user mass point the marker is on the body; drawn as a line between the markers
 - **input**:
   - `name`: as in mbs.CreateDistanceConstraint
-  - `itemNumbers`: two bodies, the ground or markers - such as those of AddKinematicTreeMarker (#3515) -; a node is refused
+  - `itemNumbers`: two bodies, the ground or markers - such as those of AddKinematicTreeMarker -; a node is refused
   - `localPosition0`: as in mbs.CreateDistanceConstraint
   - `localPosition1`: as in mbs.CreateDistanceConstraint
   - `distance`: as in mbs.CreateDistanceConstraint; None: the distance in the reference configuration; 0 is refused (mbs.CreateDistanceConstraint creates a spherical joint then)
@@ -470,7 +470,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 
 [`CreateTorque(self, name = '', itemNumber = None, loadVector = [0., 0., 0.], localPosition = [0., 0., 0.], bodyFixed = False, loadVectorUserFunction = 0, show = True, bodyNumber = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1846)
 
-- **class function description**: the built-in LoadTorqueVector of mbs.CreateTorque, with its arguments: on a user rigid body, its marker acts by the rotation Jacobian of the user body (#3193)
+- **class function description**: the built-in LoadTorqueVector of mbs.CreateTorque, with its arguments: on a user rigid body, its marker acts by the rotation Jacobian of the user body
 - **input**:
   - `name`: as in mbs.CreateTorque
   - `itemNumber`: as in mbs.CreateTorque
@@ -488,7 +488,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 
 [`CreateKinematicTree(self, name = '', listOfTreeLinks = [], referenceCoordinates = None, initialCoordinates = None, initialCoordinates_t = None, gravity = [0., 0., 0.], baseOffset = [0., 0., 0.], linkForces = None, linkTorques = None, jointForceVector = None, jointPositionOffsetVector = None, jointVelocityOffsetVector = None, forceUserFunction = 0, jointRadius = 0.05, jointWidth = 0.12, colors = exudyn.graphics.color.default, colorsJoints = exudyn.graphics.color.default, baseGraphicsDataList = None, linkRoundness = 0.2, show = True, baseNodeNumber = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1871)
 
-- **class function description**: a kinematic tree as ObjectUserBody on the NodeGenericODE2 of its joints - and a floating base -, with the node and the graphics of mbs.CreateKinematicTree and its arguments (#3508): the mass matrix by composite rigid bodies and the forces by recursive Newton-Euler - gravity, joint forces, P and D control -, as ObjectKinematicTree computes them; the joint types and parents are constants of the user functions, one recording per topology, and the link data, the gravity, the joint forces, gains and offsets and the forces and torques per link are the parameters of the body; the links are drawn by a graphicsDataUserFunction
+- **class function description**: a kinematic tree as ObjectUserBody on the NodeGenericODE2 of its joints - and a floating base -, with the node and the graphics of mbs.CreateKinematicTree and its arguments: the mass matrix by composite rigid bodies and the forces by recursive Newton-Euler - gravity, joint forces, P and D control -, as ObjectKinematicTree computes them; the joint types and parents are constants of the user functions, one recording per topology, and the link data, the gravity, the joint forces, gains and offsets and the forces and torques per link are the parameters of the body; the links are drawn by a graphicsDataUserFunction
 - **input**:
   - `name`: as in mbs.CreateKinematicTree
   - `listOfTreeLinks`: as in mbs.CreateKinematicTree; the joint types RevoluteX to PrismaticZ
@@ -510,7 +510,8 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
   - `baseGraphicsDataList`: as in mbs.CreateKinematicTree
   - `linkRoundness`: as in mbs.CreateKinematicTree
   - `show`: as in mbs.CreateKinematicTree
-  - `baseNodeNumber`: None for a fixed base, or a NodeRigidBodyEP as floating base, as baseNodeNumber of ObjectKinematicTree (#3511): the root links in its frame, shifted by baseOffset; the mass of the base is a body of its own on the node, and the Euler-parameter constraint of the node is handled by the solvers; baseGraphicsDataList is not drawn, the body of the base draws it
+  - `baseNodeNumber`: None for a fixed base, or a NodeRigidBodyEP as floating base, as baseNodeNumber of
+  - `ObjectKinematicTree`: the root links in its frame, shifted by baseOffset; the mass of the base is a body of its own on the node, and the Euler-parameter constraint of the node is handled by the solvers; baseGraphicsDataList is not drawn, the body of the base draws it
 - **output**: the ObjectIndex of the body
 
 
@@ -519,7 +520,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 
 [`GetKinematicTreeParameter(self, objectNumber, parameterName)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1966)
 
-- **class function description**: a parameter of a kinematic tree of CreateKinematicTree by its name of ObjectKinematicTree, as SetKinematicTreeParameter sets it (#3519)
+- **class function description**: a parameter of a kinematic tree of CreateKinematicTree by its name of ObjectKinematicTree, as SetKinematicTreeParameter sets it
 - **input**:
   - `objectNumber`: the tree, an ObjectIndex returned by CreateKinematicTree of this creator
   - `parameterName`: a name SetKinematicTreeParameter takes
@@ -531,7 +532,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 
 [`SetKinematicTreeParameter(self, objectNumber, parameterName, value)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L1997)
 
-- **class function description**: set a parameter of a kinematic tree of CreateKinematicTree, with the name of the parameter of ObjectKinematicTree for mbs.SetObjectParameter, in the parameters of the tree and of its markers of AddKinematicTreeMarker (#3518); e.g. in a preStepUserFunction for the control of the joints, as PreStepControl of exudyn.robotics does with ObjectKinematicTree
+- **class function description**: set a parameter of a kinematic tree of CreateKinematicTree, with the name of the parameter of ObjectKinematicTree for mbs.SetObjectParameter, in the parameters of the tree and of its markers of AddKinematicTreeMarker; e.g. in a preStepUserFunction for the control of the joints, as PreStepControl of exudyn.robotics does with ObjectKinematicTree
 - **input**:
   - `objectNumber`: the tree, an ObjectIndex returned by CreateKinematicTree of this creator
   - `parameterName`: 'gravity'; one value per joint: 'jointForceVector', 'jointPositionOffsetVector', 'jointVelocityOffsetVector', 'jointPControlVector', 'jointDControlVector'; a 3D vector per link, if the tree was created with them: 'linkForces', 'linkTorques'
@@ -543,12 +544,12 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`symbolicJoi
 
 [`AddKinematicTreeMarker(self, objectNumber, linkNumber, localPosition = [0., 0., 0.], localRotation = None, name = '', show = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/symbolics/userItems.py#L2033)
 
-- **class function description**: a rigid marker on a link of a kinematic tree of CreateKinematicTree, as MarkerKinematicTreeRigid on ObjectKinematicTree (#3513): a MarkerBodyUser on the tree whose position, rotation - the frame of the link - and Jacobians are user functions, recorded by Record with one recording per link and topology; joints, connectors, loads and sensors use it as a rigid marker
+- **class function description**: a rigid marker on a link of a kinematic tree of CreateKinematicTree, as MarkerKinematicTreeRigid on ObjectKinematicTree: a MarkerBodyUser on the tree whose position, rotation - the frame of the link - and Jacobians are user functions, recorded by Record with one recording per link and topology; joints, connectors, loads and sensors use it as a rigid marker
 - **input**:
   - `objectNumber`: the tree, an ObjectIndex returned by CreateKinematicTree of this creator
   - `linkNumber`: the link, 0 to the number of links - 1
   - `localPosition`: the position of the marker in the frame of the link
-  - `localRotation`: None, or the rotation matrix of the frame of the marker in the frame of the link (#3517); the joints of the creator on the marker add a marker turned into the frame of the joint by it
+  - `localRotation`: None, or the rotation matrix of the frame of the marker in the frame of the link; the joints of the creator on the marker add a marker turned into the frame of the joint by it
   - `name`: the name of the marker
   - `show`: the marker is drawn
 - **output**: the MarkerIndex of the marker
