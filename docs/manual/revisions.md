@@ -546,6 +546,10 @@ The development versions after 1.14.6, which lead to 1.15.
   `view0.scene.showMeshEdges` instead of `showFaces` and `showFaceEdges`. `SC.renderer.GetGraphicsData()`
   gives the edges that are not drawn as `hiddenEdges` of the triangles
   ([femMeshDrawingTest.py](../../python/TestModels/fem/femMeshDrawingTest.py)).
+- **The single solid elements drawn with `bodies.deformationScaleFactor`** (#4037): `ObjectSolidElement` and
+  `ObjectSolidTetrahedron` draw their faces through the nodes at the reference position plus the scaled displacement,
+  as `ObjectSolidFEM` and the other superelements draw their mesh; the contour colors are those of the unscaled
+  deformation ([solidDeformationScaleTest.py](../../python/TestModels/solids/solidDeformationScaleTest.py)).
 - **Linear meshes converted to quadratic ones** (#4007): `FEMmodel.ConvertToQuadraticElements()` turns Tet4 into
   Tet10, Hex8 into Hex20 and Wedge6 into Wedge15 elements, with one mid node per edge on the straight edge, shared by
   all elements at the edge (also by quadratic elements of a mixed mesh); the element and surface sets stay, the node

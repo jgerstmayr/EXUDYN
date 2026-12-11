@@ -400,7 +400,8 @@ namespace SolidObjects
 
 	//! draws the faces of the element of the table of its type as faces of a mesh (EXUvis::AddMeshFace), curved through
 	//! their mid nodes, outward for the positive orientation, with the contour colors of the output of the element at the
-	//! nodes (#3585, #4014)
+	//! nodes (#3585, #4014); the nodes at their reference position plus the displacement scaled by
+	//! bodies.deformationScaleFactor, as the superelements draw their mesh nodes (#4037); the contour values unscaled
 	template<class TObject>
 	void DrawSolidElement(const TObject& cObject, const Float4& color, const VisualizationSettings& visualizationSettings, VisualizationSystem* vSystem, Index itemNumber)
 	{
@@ -409,8 +410,18 @@ namespace SolidObjects
 		const Index nNodes = cObject.GetParameters().nodeNumbers.NumberOfItems();
 		const Solids::SolidElementInfo& info = Solids::ElementInfo(nNodes);
 		const Index nCorners = info.numberOfCorners;
+		const Real scale = visualizationSettings.bodies.deformationScaleFactor;
 		Vector3D positions[Solids::typeMaxNodes];
-		for (Index i = 0; i < nNodes; i++) { positions[i] = ((const CNodeODE2*)cObject.GetCNode(i))->GetPosition(ConfigurationType::Visualization); }
+		for (Index i = 0; i < nNodes; i++)
+		{
+			const CNodeODE2* node = (const CNodeODE2*)cObject.GetCNode(i);
+			positions[i] = node->GetPosition(ConfigurationType::Visualization);
+			if (scale != 1.)
+			{
+				const Vector3D reference = node->GetPosition(ConfigurationType::Reference);
+				positions[i] = reference + scale * (positions[i] - reference);
+			}
+		}
 		Float4 nodeColors[Solids::typeMaxNodes];
 		for (Index i = 0; i < nNodes; i++) { nodeColors[i] = currentColor; }
 		const OutputVariableType contourVariable = visualizationSettings.contour.outputVariable;

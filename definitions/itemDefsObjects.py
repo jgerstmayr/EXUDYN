@@ -7373,8 +7373,8 @@ definitions.append(ItemDefinition(
     className='ObjectSolidTetrahedron',
     addIncludesC=r"""#include "Solids/SolidKernel.h" //the element formulas, shared with ObjectSolidFEM and ObjectSolidElement (#3531)
 """,
-    drawing=r'Its four faces as the faces of a mesh, with `view0.scene.showMeshFaces` and `view0.scene.showMeshEdges`: flat triangles through the corner nodes, of TET10 curved through the mid nodes, in the current configuration, with the contour colors of `contour.outputVariable` at the nodes.',
-    drawingSettings=['contour.outputVariable', 'contour.outputVariableComponent'],
+    drawing=r'Its four faces as the faces of a mesh, with `view0.scene.showMeshFaces` and `view0.scene.showMeshEdges`: flat triangles through the corner nodes, of TET10 curved through the mid nodes, in the current configuration with the displacements scaled by `bodies.deformationScaleFactor`, with the contour colors of `contour.outputVariable` at the nodes.',
+    drawingSettings=['bodies.deformationScaleFactor', 'contour.outputVariable', 'contour.outputVariableComponent'],
     addProtectedC=r"""    static constexpr Index maxNodes = 10; //!< TET10
     static constexpr Index maxCoordinates = SolidTetrahedron::maxCoordinates; //!< the size of the vectors of the kernel
     typedef SolidTetrahedron::ElementVector ElementVector;
@@ -7592,8 +7592,8 @@ definitions.append(ItemDefinition(
     className='ObjectSolidElement',
     addIncludesC=r"""#include "Solids/SolidKernel.h" //the element formulas, shared with ObjectSolidTetrahedron and ObjectSolidFEM
 """,
-    drawing=r'Its faces as the faces of a mesh, with `view0.scene.showMeshFaces` and `view0.scene.showMeshEdges`: quadrilaterals and triangles through the corner nodes, of the quadratic types curved through the mid nodes, a quadrilateral as two triangles whose common edge is not drawn as an edge, in the current configuration, with the contour colors of `contour.outputVariable` at the nodes.',
-    drawingSettings=['contour.outputVariable', 'contour.outputVariableComponent'],
+    drawing=r'Its faces as the faces of a mesh, with `view0.scene.showMeshFaces` and `view0.scene.showMeshEdges`: quadrilaterals and triangles through the corner nodes, of the quadratic types curved through the mid nodes, a quadrilateral as two triangles whose common edge is not drawn as an edge, in the current configuration with the displacements scaled by `bodies.deformationScaleFactor`, with the contour colors of `contour.outputVariable` at the nodes.',
+    drawingSettings=['bodies.deformationScaleFactor', 'contour.outputVariable', 'contour.outputVariableComponent'],
     addProtectedC=r"""    static constexpr Index maxNodes = SolidTetrahedron::maxNodes; //!< the most nodes of an element type
     static constexpr Index maxCoordinates = SolidTetrahedron::maxCoordinates; //!< 3 per node
     typedef SolidTetrahedron::ElementVector ElementVector;

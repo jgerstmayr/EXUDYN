@@ -255,6 +255,7 @@ The test models of [solids](https://github.com/jgerstmayr/EXUDYN/tree/master/pyt
 | {doc}`materialSolidUserHistoryTest.py <materialSolidUserHistoryTest>` | The history of the user material law MaterialSolidUser: numberOfHistoryVariables per integration point, h0 of the start ... |
 | {doc}`materialSolidUserPostNewtonTest.py <materialSolidUserPostNewtonTest>` | The postNewtonUserFunction of the user material law MaterialSolidUser: a switch in the history of each integration ... |
 | {doc}`materialSolidUserTest.py <materialSolidUserTest>` | The user material law MaterialSolidUser (#3688): the second Piola-Kirchhoff stress of a stressUserFunction of the ... |
+| {doc}`solidDeformationScaleTest.py <solidDeformationScaleTest>` | visualizationSettings.bodies.deformationScaleFactor for the drawing of the solids: a block of HEX20 as ... |
 | {doc}`solidElementHex20Test.py <solidElementHex20Test>` | ObjectSolidElement with the serendipity hexahedron HEX20 (Abaqus C3D20): the shape functions at the nodes, the patch ... |
 | {doc}`solidElementHex8Test.py <solidElementHex8Test>` | ObjectSolidElement with the trilinear hexahedron HEX8 (Abaqus C3D8): the patch test on a cube of 2 x 2 x 2 distorted ... |
 | {doc}`solidElementOutputsTest.py <solidElementOutputsTest>` | The outputs of ObjectSolidElement for each element type and each of its integration rules, on an affine element in a ... |

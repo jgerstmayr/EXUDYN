@@ -44,9 +44,9 @@ The parameters of `VObjectSolidElement`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); its faces as the faces of a mesh, with `view0.scene.showMeshFaces` and `view0.scene.showMeshEdges`: quadrilaterals and triangles through the corner nodes, of the quadratic types curved through the mid nodes, a quadrilateral as two triangles whose common edge is not drawn as an edge, in the current configuration, with the contour colors of `contour.outputVariable` at the nodes.
+Drawn as [all finite elements](#sec-drawing-objectsfiniteelement); its faces as the faces of a mesh, with `view0.scene.showMeshFaces` and `view0.scene.showMeshEdges`: quadrilaterals and triangles through the corner nodes, of the quadratic types curved through the mid nodes, a quadrilateral as two triangles whose common edge is not drawn as an edge, in the current configuration with the displacements scaled by `bodies.deformationScaleFactor`, with the contour colors of `contour.outputVariable` at the nodes.
 
-Settings beyond those of all finite elements: [`contour.outputVariable`](#sec-vsettingscontour), [`contour.outputVariableComponent`](#sec-vsettingscontour).
+Settings beyond those of all finite elements: [`bodies.deformationScaleFactor`](#sec-vsettingsbodies), [`contour.outputVariable`](#sec-vsettingscontour), [`contour.outputVariableComponent`](#sec-vsettingscontour).
 
 ## Output variables
 
