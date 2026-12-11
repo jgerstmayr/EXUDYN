@@ -20,7 +20,9 @@
 #           independence: the rotor struck sideways moves alike with frame none (the tilt in the modes) and in the
 #           mean-axis frame (the tilt in the frame) with the stiffening, not without it; (5) the Jacobian of the object
 #           against the numerical one, for Tait-Bryan angles and Euler parameters, the frame turning about all three
-#           axes. The result is a combination of the errors and frequency ratios.
+#           axes, also of the quadratic velocity terms; (6) the free rotor spinning and tilting, its frame on Tait-Bryan
+#           angles, against the rigid body, Euler parameters and the user functions of the FEM module. The result is a
+#           combination of the errors and frequency ratios.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-10
@@ -33,6 +35,7 @@ import exudyn as exu
 from exudyn.utilities import *
 from exudyn.FEM import FEMmodel, HCBstaticModeSelection, ObjectFFRFreducedOrderInterface
 from exudyn.analysis import ComputeSteadyMotion
+from exudyn.rigidBodyUtilities import ComputeSkewMatrix
 import exudyn.cMath as cMath
 import numpy as np
 
@@ -271,7 +274,7 @@ def StruckRotor(frame, stiffening, speed=1500., endTime=0.02, numberOfSteps=1000
     """the lateral position of the disk over time after a half-sine force pulse of 1 ms"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    #Euler parameters for the frame that tilts: with Tait-Bryan angles the object lacks the terms of dG/dt theta_t (#4039)
+    #Euler parameters for the frame that tilts; Tait-Bryan angles move alike, see (6) (#4039)
     nodeType = exu.NodeType.RotationRxyz if frame == 'none' else exu.NodeType.RotationEulerParameters
     body = mbs.CreateFFRFReducedOrderObject(name=None, femInterface=rotor, rigidBodyNodeType=nodeType, initialAngularVelocity=[0, 0, speed],
                                             geometricStiffening=(stiffening == 'object'))['FFRFReducedOrderObjectDict']
@@ -351,13 +354,99 @@ def NewtonJacobian(nodeType, stiffening, numericalJacobian):
     solver.ComputeNewtonJacobian(mbs, simulationSettings)
     return np.array(solver.GetSystemJacobian())
 
-jacobianErrors = []
+def ODE2Jacobian(nodeType, numericalJacobian, factors):
+    """the ODE2 Jacobian factors[0] d/dq + factors[1] d/dq_t of the free beam after five steps, without stiffening, the
+    frame tilting fast"""
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    cms = ObjectFFRFreducedOrderInterface(fem, rigidBodyNodeType=nodeType)
+    body = cms.AddObjectFFRFreducedOrder(mbs, rotationMatrixRef=RotationMatrixZ(0.3) @ RotationMatrixX(0.2), initialAngularVelocity=[30, -50, 40])
+    mbs.SetObjectParameter(body['oFFRFreducedOrder'], 'numericalJacobian', numericalJacobian)
+    mbs.Assemble()
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.timeIntegration.numberOfSteps = 5
+    simulationSettings.timeIntegration.endTime = 5e-3
+    simulationSettings.solution.file.write = False
+    mbs.SolveDynamic(simulationSettings)
+    solver = exu.MainSolverImplicitSecondOrder()
+    solver.InitializeSolver(mbs, simulationSettings)
+    solver.ComputeJacobianODE2RHS(mbs, scalarFactor_ODE2=factors[0], scalarFactor_ODE2_t=factors[1], scalarFactor_ODE1=0)
+    jacobian = np.array(solver.GetSystemJacobian())
+    solver.FinalizeSolver(mbs, simulationSettings)
+    return jacobian
+
+(jacobianErrors, velocityJacobianErrors) = ([], [])
 for nodeType in [exu.NodeType.RotationRxyz, exu.NodeType.RotationEulerParameters]:
     linearJacobian = NewtonJacobian(nodeType, False, False)
     stiffeningPart = NewtonJacobian(nodeType, True, True) - linearJacobian #numerical
     jacobianErrors.append(np.max(np.abs(NewtonJacobian(nodeType, True, False) - linearJacobian - stiffeningPart))/np.max(np.abs(stiffeningPart)))
-exu.Print('ffrfGeometricStiffeningTest: the stiffening part of the Jacobian, relative error against the numerical one', jacobianErrors)
+    #the quadratic velocity terms, with those of dG/dt theta_t of Tait-Bryan angles: the columns of the frame and the rows
+    #of the frame in the columns of the modes, where the reduced stiffness matrix does not hide them
+    nFrame = 6 if nodeType == exu.NodeType.RotationRxyz else 7
+    for factors in [(1., 0.), (0., 1.)]:
+        (analytic, numerical) = (ODE2Jacobian(nodeType, False, factors), ODE2Jacobian(nodeType, True, factors))
+        for block in [np.s_[:, :nFrame], np.s_[:nFrame, nFrame:]]:
+            velocityJacobianErrors.append(np.max(np.abs(analytic[block] - numerical[block]))/np.max(np.abs(numerical[block])))
+exu.Print('ffrfGeometricStiffeningTest: the stiffening part of the Jacobian, relative error against the numerical one', jacobianErrors,
+          '; the quadratic velocity terms', velocityJacobianErrors)
 Check(np.max(jacobianErrors) < 1e-5, 'the Jacobian of the stiffening ' + str(jacobianErrors))
+Check(np.max(velocityJacobianErrors) < 1e-5, 'the Jacobian of the quadratic velocity terms ' + str(velocityJacobianErrors))
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(6) the free rotor in the mean-axis frame, spinning about its axis and tilting, omega = (20, 0, 100): the end of the
+#shaft against the rigid body; the frame on Tait-Bryan angles, which turn about all three axes, and on Euler parameters,
+#and the user functions of the FEM module on Tait-Bryan angles
+M = rotor.GetMassMatrix(sparse=True)
+X = np.array(rotor.GetNodePositionsAsArray())
+ones = np.kron(np.ones((len(X), 1)), np.eye(3))
+rotorMass = (ones.T @ (M @ ones))[0, 0]
+rotorCOM = (ones.T @ (M @ X.ravel()))/rotorMass
+XTilde = ComputeSkewMatrix((X - rotorCOM).ravel())
+rotorInertia = XTilde.T @ (M @ XTilde)
+omegaTilting = [20., 0., 100.]
+def TiltingRotor(model, nodeType=exu.NodeType.RotationRxyz, endTime=0.02, numberOfSteps=400):
+    """the position of the end of the shaft over time; model 'rigid', 'object' or 'userFunctions'"""
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    v0 = list(-np.cross(omegaTilting, rotorCOM)) #the center of mass at rest
+    if model == 'rigid':
+        oBody = mbs.CreateRigidBody(inertia=RigidBodyInertia(rotorMass, rotorInertia, [0, 0, 0]).Translated(rotorCOM),
+                                    initialVelocity=v0, initialAngularVelocity=omegaTilting, nodeType=nodeType, returnDict=True)['bodyNumber']
+    else:
+        cms = ObjectFFRFreducedOrderInterface(rotor, rigidBodyNodeType=nodeType)
+        if model == 'userFunctions':
+            def UFforce(mbs, t, itemNumber, q, q_t):
+                return cms.UFforceFFRFreducedOrder(exu, mbs, t, q, q_t)
+            def UFmassMatrix(mbs, t, itemNumber, q, q_t):
+                return cms.UFmassFFRFreducedOrder(exu, mbs, t, q, q_t)
+            body = cms.AddObjectFFRFreducedOrderWithUserFunctions(exu, mbs, initialVelocity=v0, initialAngularVelocity=omegaTilting,
+                                                                  UFforce=UFforce, UFmassMatrix=UFmassMatrix)
+        else:
+            body = cms.AddObjectFFRFreducedOrder(mbs, initialVelocity=v0, initialAngularVelocity=omegaTilting)
+        oBody = body['oFFRFreducedOrder']
+    mEnd = mbs.AddMarker(MarkerBodyPosition(bodyNumber=oBody, localPosition=[0, 0, 0.8]))
+    sEnd = mbs.AddSensor(SensorMarker(markerNumber=mEnd, outputVariableType=exu.OutputVariableType.Position, storeInternal=True))
+    mbs.Assemble()
+    simulationSettings = exu.SimulationSettings()
+    simulationSettings.timeIntegration.endTime = endTime
+    simulationSettings.timeIntegration.numberOfSteps = numberOfSteps
+    simulationSettings.timeIntegration.generalizedAlpha.spectralRadius = 1.
+    simulationSettings.solution.file.write = False
+    simulationSettings.solution.sensors.writePeriod = endTime/numberOfSteps
+    mbs.SolveDynamic(simulationSettings)
+    return mbs.GetSensorStoredData(sEnd)[:, 1:]
+
+tiltingRigid = TiltingRotor('rigid', exu.NodeType.RotationEulerParameters)
+tiltingTaitBryan = TiltingRotor('object')
+tiltingEP = TiltingRotor('object', exu.NodeType.RotationEulerParameters)
+tiltingUserFunctions = TiltingRotor('userFunctions', numberOfSteps=100, endTime=0.005)
+tiltingErrors = [np.max(np.abs(tiltingTaitBryan - tiltingRigid)), np.max(np.abs(tiltingTaitBryan - tiltingEP)),
+                 np.max(np.abs(tiltingTaitBryan[:len(tiltingUserFunctions)] - tiltingUserFunctions))]
+exu.Print('ffrfGeometricStiffeningTest: the tilting rotor on Tait-Bryan angles against the rigid body, Euler parameters and the user functions',
+          tiltingErrors)
+#the rotor bends by 4e-5 m under its gyroscopic moment; the two parametrizations differ by the time integration, 3.5e-7 m;
+#without the terms of dG/dt theta_t the frame on Tait-Bryan angles was 0.25 m off
+Check(tiltingErrors[0] < 1e-4 and tiltingErrors[1] < 2e-6 and tiltingErrors[2] < 1e-10, 'the tilting rotor ' + str(tiltingErrors))
 
 if not testIsActive:
     import exudyn.plot

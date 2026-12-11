@@ -288,11 +288,19 @@ void CObjectFFRFreducedOrder::ComputeODE2LHS(Vector& ode2Lhs) const
 
 		//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 		//the quadratic velocity terms, at the rotation and angular velocity of the node (#3212)
+		const CNodeRigidBody& node = *(const CNodeRigidBody*)GetCNode(rigidBodyNodeNumber);
 		ConstSizeMatrix<CNodeRigidBody::maxRotationCoordinates * CNodeRigidBody::nDim3D> Glocal;
-		((CNodeRigidBody*)GetCNode(rigidBodyNodeNumber))->GetGlocal(Glocal);
-		Matrix3D A = ((CNodeRigidBody*)GetCNode(rigidBodyNodeNumber))->GetRotationMatrix();
-		Vector3D omega3D = ((CNodeRigidBody*)GetCNode(rigidBodyNodeNumber))->GetAngularVelocityLocal(); //omega3D == local!
-		ComputeQuadraticVelocityVector(A, Glocal, omega3D, coordinatesFF, coordinatesFF_t, ode2Lhs);
+		node.GetGlocal(Glocal);
+		Matrix3D A = node.GetRotationMatrix();
+		Vector3D omega3D = node.GetAngularVelocityLocal(); //omega3D == local!
+		Vector3D Glocal_tTheta_t(0.); //zero for Euler parameters and the rotation vector of the Lie group nodes
+		if (node.GetType() & Node::RotationRxyz)
+		{
+			ConstSizeMatrix<CNodeRigidBody::maxRotationCoordinates * CNodeRigidBody::nDim3D> Glocal_t;
+			node.GetGlocal_t(Glocal_t);
+			EXUmath::MultMatrixVector(Glocal_t, node.GetRotationParameters_t(), Glocal_tTheta_t);
+		}
+		ComputeQuadraticVelocityVector(A, Glocal, omega3D, Glocal_tTheta_t, coordinatesFF, coordinatesFF_t, ode2Lhs);
 
 		//the geometric stiffening sum_k p_k Kbar_k zeta of the products p_k = omega_i omega_j
 		const Matrix& Kg = parameters.geometricStiffnessMatrices;
@@ -330,10 +338,11 @@ void CObjectFFRFreducedOrder::ComputeODE2LHS(Vector& ode2Lhs) const
 
 
 //! the quadratic velocity vector of the FFRF terms, added to the left-hand side ode2Lhs of the object, at the rotation A,
-//! the matrix Glocal and the local angular velocity omega3D of the reference frame and at the modal coordinates and their
-//! velocities (#3212); without the stiffness and damping terms
+//! the matrix Glocal, the local angular velocity omega3D and g = Glocal_t theta_t of the reference frame and at the modal
+//! coordinates and their velocities (#3212); without the stiffness and damping terms; g, nonzero only for Tait-Bryan
+//! angles, is the part of the local angular acceleration that the mass matrix does not give (#4039)
 void CObjectFFRFreducedOrder::ComputeQuadraticVelocityVector(const Matrix3D& A, const ConstSizeMatrix<12>& Glocal, const Vector3D& omega3D,
-	const LinkedDataVector& coordinatesFF, const LinkedDataVector& coordinatesFF_t, Vector& ode2Lhs) const
+	const Vector3D& Glocal_tTheta_t, const LinkedDataVector& coordinatesFF, const LinkedDataVector& coordinatesFF_t, Vector& ode2Lhs) const
 {
 	const Index GMaxSize = CNodeRigidBody::maxRotationCoordinates * CNodeRigidBody::nDim3D; //12
 	Index nODE2Rigid = GetCNode(rigidBodyNodeNumber)->GetNumberOfODE2Coordinates(); //number of rigid body coordinates
@@ -464,6 +473,33 @@ void CObjectFFRFreducedOrder::ComputeQuadraticVelocityVector(const Matrix3D& A, 
 	EXUmath::MultMatrixVector(tempKronZetaI_t, (-2.)*omega3D, tempVector);
 	EXUmath::MultMatrixTransposedVectorAdd(parameters.mPsiTildePsi, tempVector, ode2LhsFF);		
 
+	//+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+	//the terms of g = Glocal_t theta_t, the blocks of the mass matrix at the rotation parameters without their Glocal,
+	//times g, added to the left-hand side: -A (m chi~ + P Z) g, Glocal^T (J + X Z + Z^T X^T + Z^T S Z) g and
+	//-(mXRefTildePsi^T + R^T Z) g, with Z = zeta x I, P = mPhitTPsiTilde, X = mXRefTildePsiTilde, S = mPsiTildePsiTilde,
+	//R = mPsiTildePsi (#4039)
+	const Vector3D& g = Glocal_tTheta_t;
+	if (g[0] != 0. || g[1] != 0. || g[2] != 0.)
+	{
+		//Q_tt: temp = m chi~ + P Z from above
+		ode2LhsTT -= A * (temp * g);
+
+		//Q_rr: (J + X Z + Z^T X^T + Z^T S Z) g
+		Vector3D Jg = inertia * g;
+		EXUmath::MultMatrixVector(tempKronZetaI, g, tempVector2); //tempVector2 = Z g
+		EXUmath::MultMatrixVectorAdd(parameters.mXRefTildePsiTilde, tempVector2, Jg);
+		EXUmath::MultMatrixTransposedVector(parameters.mXRefTildePsiTilde, g, tempVector);
+		EXUmath::MultMatrixTransposedVectorAdd(tempKronZetaI, tempVector, Jg);
+		EXUmath::MultMatrixVector(parameters.mPsiTildePsiTilde, tempVector2, tempVector);
+		EXUmath::MultMatrixTransposedVectorAdd(tempKronZetaI, tempVector, Jg);
+		EXUmath::MultMatrixVectorAdd(GlocalT, Jg, ode2LhsRR); //-= -Glocal^T (...) g
+
+		//Q_ff: -(mXRefTildePsi^T + R^T Z) g, tempVector2 = Z g
+		EXUmath::MultMatrixTransposedVector(parameters.mXRefTildePsi, g, tempVector);
+		EXUmath::MultMatrixTransposedVectorAdd(parameters.mPsiTildePsi, tempVector2, tempVector);
+		ode2LhsFF -= tempVector;
+	}
+
 	////+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	////Q_ff SLOW:
 	////		force[self.nODE2rigid:] -= (IZetadiadicOmega.T @ (self.mXRefTildePsiTilde.T + self.mPsiTildePsiTilde @ zetaI) @ omega3D +
@@ -478,18 +514,6 @@ void CObjectFFRFreducedOrder::ComputeQuadraticVelocityVector(const Matrix3D& A, 
 	//EXUmath::MultMatrixVector(tempKronZetaI_t, -2 * omega3D, tempVector);
 	//EXUmath::MultMatrixTransposedVectorAdd(parameters.mPsiTildePsi, tempVector, ode2LhsFF);
 
-	
-//#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//			#additional terms for Euler angles :
-//		if self.rigidBodyNodeType == exu.NodeType.RotationRxyz :
-//			force[0:self.dim3D] -= A @ (self.totalMass*self.chiUtilde + self.mPhitTPsiTilde @ zetaI) @ G_tRp_t
-//
-//			force[self.dim3D:self.nODE2rigid] -= -G.T @ (self.inertiaLocal + self.mXRefTildePsiTilde @ zetaI +
-//				zetaI.T @ self.mXRefTildePsiTilde.T +
-//				zetaI.T @ self.mPsiTildePsiTilde @ zetaI) @ G_tRp_t
-//
-//			force[self.nODE2rigid:] -= (self.mXRefTildePsi.T + self.mPsiTildePsi.T @ zetaI) @ G_tRp_t
-//
 
 
 
@@ -507,10 +531,10 @@ void CObjectFFRFreducedOrder::ComputeQuadraticVelocityVector(const Matrix3D& A, 
 //! f_T = -A (omega~ (P (zeta x omega) + m chi~ omega) + 2 P (zeta_t x omega)),
 //! f_R = G^T (omega~ (J omega + X (zeta x omega) + Z^T X^T omega + Z^T S (zeta x omega)) + 2 (X + Z^T S) (zeta_t x omega)),
 //! f_F = -(I x omega)^T (S (zeta x omega) + X^T omega) - 2 R^T (zeta_t x omega), Z = zeta x I, with P = mPhitTPsiTilde,
-//! X = mXRefTildePsiTilde, S = mPsiTildePsiTilde, R = mPsiTildePsi; by the rotation parameters and their velocities by
-//! local differences of ComputeQuadraticVelocityVector, with the rotation and G of the node's parametrization at the
-//! changed parameters, which gives also the direction along the Euler parameters; the terms do not depend on the
-//! translation
+//! X = mXRefTildePsiTilde, S = mPsiTildePsiTilde, R = mPsiTildePsi, and the terms of g = Glocal_t theta_t of Tait-Bryan
+//! angles; by the rotation parameters and their velocities by local differences of ComputeQuadraticVelocityVector, with
+//! the rotation, G and g of the node's parametrization at the changed parameters, which gives also the direction along
+//! the Euler parameters; the terms do not depend on the translation
 void CObjectFFRFreducedOrder::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer& jacobianODE2, JacobianTemp& temp,
 	Real factorODE2, Real factorODE2_t, const ArrayIndex& ltg) const
 {
@@ -556,10 +580,16 @@ void CObjectFFRFreducedOrder::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 	Matrix3D A;
 	ConstSizeMatrix<CNodeRigidBody::maxRotationCoordinates * CNodeRigidBody::nDim3D> Glocal;
 	Vector3D omega;
+	Vector3D g(0.); //Glocal_t theta_t, zero for Euler parameters
 	auto Frame = [&](const CSVector4D& rotation, const CSVector4D& rotation_t)
 	{
 		if (eulerParameters) { A = RigidBodyMath::EP2RotationMatrix(rotation); Glocal = RigidBodyMath::EP2Glocal(rotation); }
-		else { A = RigidBodyMath::RotXYZ2RotationMatrix(rotation); Glocal = RigidBodyMath::RotXYZ2GlocalTemplate<CSVector4D>(rotation); }
+		else
+		{
+			A = RigidBodyMath::RotXYZ2RotationMatrix(rotation);
+			Glocal = RigidBodyMath::RotXYZ2GlocalTemplate<CSVector4D>(rotation);
+			EXUmath::MultMatrixVector(RigidBodyMath::RotXYZ2Glocal_tTemplate<CSVector4D, CSVector4D>(rotation, rotation_t), rotation_t, g);
+		}
 		EXUmath::MultMatrixVector(Glocal, rotation_t, omega);
 	};
 
@@ -570,7 +600,7 @@ void CObjectFFRFreducedOrder::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 	f1.SetNumberOfItems(n);
 	Frame(theta, theta_t);
 	f0.SetAll(0.);
-	ComputeQuadraticVelocityVector(A, Glocal, omega, zeta, zeta_t, f0);
+	ComputeQuadraticVelocityVector(A, Glocal, omega, g, zeta, zeta_t, f0);
 	const Real relativeEpsilon = 1e-7;
 	const Real minimumValue = 0.01;
 	for (Index level = 0; level < 2; level++)
@@ -585,7 +615,7 @@ void CObjectFFRFreducedOrder::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 			value += eps;
 			Frame(rotation, rotation_t);
 			f1.SetAll(0.);
-			ComputeQuadraticVelocityVector(A, Glocal, omega, zeta, zeta_t, f1);
+			ComputeQuadraticVelocityVector(A, Glocal, omega, g, zeta, zeta_t, f1);
 			for (Index r = 0; r < n; r++) { jacobian(r, ffrfNodeDim + k) += (factor / eps) * (f1[r] - f0[r]); }
 		}
 	}
@@ -667,6 +697,20 @@ void CObjectFFRFreducedOrder::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 		tempVector[i] = value;
 		tempVector2[i] = value_t;
 	}
+	//the terms of g = Glocal_t theta_t of the left-hand side by zeta_k, with the columns 3k..3k+2 of P, X, S and the rows
+	//3k..3k+2 of R: -A P_k g, Glocal^T (X_k g + v_k + Z^T S_k g) with v = X^T g + S (zeta x g), -R_k^T g
+	const bool gNonzero = (g[0] != 0. || g[1] != 0. || g[2] != 0.);
+	ResizableMatrix& vg = temp.matrix1; //X^T g + S (zeta x g), 3m x 1
+	if (gNonzero)
+	{
+		vg.SetNumberOfRowsAndColumns(3 * m, 1);
+		for (Index i = 0; i < 3 * m; i++)
+		{
+			Real value = X(0, i) * g[0] + X(1, i) * g[1] + X(2, i) * g[2];
+			for (Index k = 0; k < m; k++) { value += (S(i, 3 * k) * g[0] + S(i, 3 * k + 1) * g[1] + S(i, 3 * k + 2) * g[2]) * zeta[k]; }
+			vg(i, 0) = value;
+		}
+	}
 	for (Index k = 0; k < m; k++)
 	{
 		Vector3D Pk, Xk, ZTW; //P_k omega, X_k omega, Z^T S_k omega
@@ -680,9 +724,23 @@ void CObjectFFRFreducedOrder::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 		}
 		const Vector3D vk({ tempVector[3 * k], tempVector[3 * k + 1], tempVector[3 * k + 2] });
 		const Vector3D vk_t({ tempVector2[3 * k], tempVector2[3 * k + 1], tempVector2[3 * k + 2] });
-		const Vector3D translation_q = -1. * (A * (omegaTilde * Pk));
+		Vector3D translation_q = -1. * (A * (omegaTilde * Pk));
 		const Vector3D translation_qt = -2. * (A * Pk);
-		const Vector3D rotation_q = omegaTilde * (Xk + vk + ZTW) + 2. * vk_t;
+		Vector3D rotation_q = omegaTilde * (Xk + vk + ZTW) + 2. * vk_t;
+		if (gNonzero)
+		{
+			Vector3D Pkg, Xkg, ZTSg; //P_k g, X_k g, Z^T S_k g
+			for (Index r = 0; r < 3; r++)
+			{
+				Pkg[r] = P(r, 3 * k) * g[0] + P(r, 3 * k + 1) * g[1] + P(r, 3 * k + 2) * g[2];
+				Xkg[r] = X(r, 3 * k) * g[0] + X(r, 3 * k + 1) * g[1] + X(r, 3 * k + 2) * g[2];
+				Real value = 0.;
+				for (Index i = 0; i < m; i++) { value += zeta[i] * (S(3 * i + r, 3 * k) * g[0] + S(3 * i + r, 3 * k + 1) * g[1] + S(3 * i + r, 3 * k + 2) * g[2]); }
+				ZTSg[r] = value;
+			}
+			translation_q -= A * Pkg;
+			rotation_q += Xkg + Vector3D({ vg(3 * k, 0), vg(3 * k + 1, 0), vg(3 * k + 2, 0) }) + ZTSg;
+		}
 		const Vector3D rotation_qt = 2. * (Xk + ZTW);
 		const Index column = nODE2Rigid + k;
 		for (Index r = 0; r < ffrfNodeDim; r++)
@@ -697,7 +755,8 @@ void CObjectFFRFreducedOrder::ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer&
 		}
 		for (Index i = 0; i < m; i++)
 		{
-			const Real flexible_q = -(omega[0] * W(3 * i, k) + omega[1] * W(3 * i + 1, k) + omega[2] * W(3 * i + 2, k));
+			Real flexible_q = -(omega[0] * W(3 * i, k) + omega[1] * W(3 * i + 1, k) + omega[2] * W(3 * i + 2, k));
+			if (gNonzero) { flexible_q -= R(3 * k, i) * g[0] + R(3 * k + 1, i) * g[1] + R(3 * k + 2, i) * g[2]; }
 			const Real flexible_qt = -2. * (R(3 * k, i) * omega[0] + R(3 * k + 1, i) * omega[1] + R(3 * k + 2, i) * omega[2]);
 			jacobian(nODE2Rigid + i, column) += factorODE2 * flexible_q + factorODE2_t * flexible_qt;
 		}

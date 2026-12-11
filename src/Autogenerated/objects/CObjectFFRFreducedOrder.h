@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes, Zwölfer Andreas
 * @date         2019-07-01 (generated)
-* @date         2026-12-10  23:25:17 (last modified)
+* @date         2026-12-11  07:34:54 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -308,8 +308,8 @@ public: // AUTO:
     //! AUTO:  Computational function: compute jacobian (dense or sparse mode, see parent CObject function)
     virtual void ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer& jacobianODE2, JacobianTemp& temp, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltg) const override;
 
-    //! AUTO:  the quadratic velocity vector of the FFRF terms at a given rotation and angular velocity of the reference frame, added to the left-hand side, for the left-hand side and its Jacobian (#3212)
-    void ComputeQuadraticVelocityVector(const Matrix3D& A, const ConstSizeMatrix<12>& Glocal, const Vector3D& omega3D, const LinkedDataVector& coordinatesFF, const LinkedDataVector& coordinatesFF_t, Vector& ode2Lhs) const;
+    //! AUTO:  the quadratic velocity vector of the FFRF terms at a given rotation, local angular velocity and Glocal_t theta_t (zero but for Tait-Bryan angles) of the reference frame, added to the left-hand side, for the left-hand side and its Jacobian (#3212)
+    void ComputeQuadraticVelocityVector(const Matrix3D& A, const ConstSizeMatrix<12>& Glocal, const Vector3D& omega3D, const Vector3D& Glocal_tTheta_t, const LinkedDataVector& coordinatesFF, const LinkedDataVector& coordinatesFF_t, Vector& ode2Lhs) const;
 
     //! AUTO:  Flags to determine, which access (forces, moments, connectors, ...) to object are possible
     virtual AccessFunctionType GetAccessFunctionTypes() const override
