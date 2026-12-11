@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 276 | 1.14.278 |
+| 1.14 | Parker | 277 | 1.14.279 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.279** `DOCU` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The reference of exudyn.cUtilities lists the free functions after the class Surface under its heading (#4057)
+  - description: Found in RG16.15.3: in docs/generated/cInterface/Exudyn.md the functions Distance, SolidMeshNodalOutputs and the others after the class Surface appear under the heading of Surface.
+  - **notes:** The reference of exudyn.cUtilities lists the functions after the classes under a heading of their own instead of under the class Surface.
+  - date resolved: **2026-12-11 15:07**, date raised: 2026-12-11
 - **1.14.278** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Prestressed and parametric reduced models of large prestress: the reduced stiffness as a polynomial of the speed (#4053)
   - description: FEMredesign.md R6: the nonlinear centrifugal static solutions per speed, the tangents without spin softening, a global basis by SVD with the centrifugal shapes, and the fit of the reduced stiffness K(Omega) = K0 + Omega^2 K1 + Omega^4 K2; the secant of Holzinger et al. as the case of one speed. revision1.15 step RG16.16.10
   - **notes:** FEMmodel.ComputeParametricStiffeningMatrices fits the reduced stiffness of a large centrifugal prestress over the speed, K0 + Omega^2 K1 + Omega^4 K2, from the nonlinear static states of the mesh and its tangents there, with a global basis of the modes of all speeds; one speed gives the secant of Holzinger et al.; ComputeCampbellDiagram(reduced=True, parametricStiffening=True) takes the fit. revision1.15 step RG16.16.10

@@ -2,11 +2,15 @@
   "number": 4057,
   "title": "The reference of exudyn.cUtilities lists the free functions after the class Surface under its heading",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "priority": "LOW",
   "effort": "LOW",
   "description": "Found in RG16.15.3: in docs/generated/cInterface/Exudyn.md the functions Distance, SolidMeshNodalOutputs and the others after the class Surface appear under the heading of Surface.",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "dateResolved": "2026-12-11 15:07",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The reference of exudyn.cUtilities lists the functions after the classes under a heading of their own instead of under the class Surface.",
+  "resolvedInVersion": "1.14.279"
 }

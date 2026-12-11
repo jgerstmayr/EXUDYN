@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.278.dev1
+- Exudyn version = 1.14.280.dev1
 - last change = 2026-12-11
 - Number of issues = 4062
-- Number of resolved issues = 4031 (278 in current version)
+- Number of resolved issues = 4033 (280 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12618,12 +12618,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-11
 - `CHANGE` `LOW EFF` `raised by: Claude-JG` ComputeHurtyCraigBamptonModes: computationMode None by default, computing RBE2 with a warning that explains the choice (#4059)
   - description: The default RBE2 makes the interfaces rigid, which is stiff for free bodies (found in RG16.16.15 and RG16.16.8). Decision of the maintainer 2026-12-11: computationMode=None is the default; None computes as RBE2 does and warns with the explanation of RBE2, RBE3 and the flexible interfaces and how to pass the mode explicitly; the models that rely on the default pass the mode, so that they do not warn.
-  - date raised: 2026-12-11
-- `TESTING` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` constraintScalingStiffTest.py failed once in pytest with -n 16 (#4058)
-  - description: Found in RG16.16.10 (venvP312): the model failed once in a pytest run with 16 workers and passes alone; load-dependent, not analysed.
-  - date raised: 2026-12-11
-- `DOCU` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` The reference of exudyn.cUtilities lists the free functions after the class Surface under its heading (#4057)
-  - description: Found in RG16.15.3: in docs/generated/cInterface/Exudyn.md the functions Distance, SolidMeshNodalOutputs and the others after the class Surface appear under the heading of Surface.
   - date raised: 2026-12-11
 - `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` \_TemporarySolidSystem without meanDilatation; an element in several element sets counted once per set (#4056)
   - description: Found in RG16.15.3: the temporary system of ComputeMassAndStiffnessMatrices has no meanDilatation option, which MeshEvaluator has; an element in several element sets gets one material in MeshEvaluator (the last set) but is added once per set in the temporary system.

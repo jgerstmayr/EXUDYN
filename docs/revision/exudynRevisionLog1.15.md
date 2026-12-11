@@ -6099,6 +6099,25 @@ design question, see below).
   order; checkPythonMath clean (cMath.norm). Commit 135cdb97c on rg161610.
 - Raised: #4054 (the speed polynomial in ObjectFFRFreducedOrder, RG16.16.19, a decision of the maintainer), #4058 (constraintScalingStiffTest.py failed once in pytest -n 16, RG1.9.13).
 
+<a id="rg1-9-12"></a>
+### RG1.9.12 — The reference of exudyn.cUtilities: a heading for the functions after the classes (2026-12-11, #4057)
+
+- The generator writes the documentation in the order of the declarations of definitions/pybindCUtilities.py; the free
+  functions Distance and the solid mesh functions follow the class Surface and stood under its heading as if they were
+  its functions. A section "Functions of shapes and meshes" (sec-cutilities-shapemeshfunctions) before them, by
+  `module.AddDocu`; the C++ bindings and the stubs unchanged. RG15.7.29 moves the solid mesh functions to exudyn.cFEM
+  and adapts the heading.
+
+<a id="rg1-9-13"></a>
+### RG1.9.13 — constraintScalingStiffTest.py under pytest with 16 workers: not reproduced (2026-12-11, #4058)
+
+- The failure of RG16.16.10 (venvP312, pytest -n 16, beside other builds) left no message: the log of that run was
+  overwritten by the passing rerun. The model runs in its own interpreter (testRunnerTools.RunModelInProcess, timeout
+  1800 s), has no timing or random input, EigenSparse and EXUdense single-threaded.
+- Not reproduced (venvExuP313, 1.14.278.dev1, while three sub-agents built and tested): 128 runs 16 at a time and 24 at
+  a time all give -0.01320236354810185 bit for bit with no failed check; pytest -n 16 of test_testModels.py, 713
+  passed. Closed as not reproducible; a new failure gets a new issue with the message of pytest.
+
 <a id="rg15-8-16"></a>
 ### RG15.8.16 — ObjectSolidFEM of several materials (2026-12-10, #4028)
 
