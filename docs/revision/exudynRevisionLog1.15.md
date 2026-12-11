@@ -6144,6 +6144,74 @@ Done by a sub-agent in a worktree (wt_RG15.7.28, branch rg15728, venvP315):
 - **Gates**: build OK (venvP315); regeneration a no-op after the commit; runTestSuite.py --parallel: all 575 test models (5 skipped: ngsolve, h5py not in venvP315, among them NGsolveBackendTest.py) and 133 mini examples pass, no reference value changed, warnings.FEM.defaultComputationMode 2 - both the expected ones of hurtyCraigBamptonModesTest.py; pytest in python/testing passes; checkAll: only the known solver.py __all__ order. Commit 5d9b77bf8.
 - Left for after RG16.15.4: three docstring examples of stiffening.py call without a mode.
 
+<a id="rg16-16-19"></a>
+### RG16.16.19 (part 1) — the degree of the speed polynomial of ComputeParametricStiffeningMatrices, and the static offset (2026-12-11, #4054)
+
+Done by a sub-agent in a worktree: the experiment of degree 3 against degree 2 asked by the maintainer, and the
+`degree` argument with the scaled speed variable and the static offset vectors; ObjectFFRFreducedOrder unchanged (part 2).
+- `ComputeParametricStiffeningMatrices(..., degree=2)` (stiffening.py): Kbar(p) = Kbar_0 + p Kbar_1 + ... + p^d Kbar_d,
+  p = (Omega/Omega_ref)^2, Omega_ref the largest speed given; Kbar_1..Kbar_d the least-squares fit of
+  (Kbar_T(p_s) - Kbar_0)/p_s with the Vandermonde matrix of p_s in (0, 1] (the weighting of degree 2 kept), the terms
+  above the number of speeds zero (one speed: the secant). The static offset f(p) = p f_1 + ... + p^d f_d fitted the
+  same way from f_s = Kbar(p_s) q0_s - Psi^T f_int(u0_s), q0_s the mass-weighted projection of u0_s on the basis,
+  f_int the internal forces of the temporary system (new helper `_InternalForces`, the ODE2 RHS of the system without
+  loads): the reduced elastic force Kbar(p) q - f(p) is that of the mesh at its static state, the affine form of
+  RG16.16.10 in one vector polynomial. New keys of the result / fem.parametricStiffening: 'degree', 'referenceSpeed',
+  'offsets' ((d+1) x m, f_0 = 0), 'reducedStaticStates' (m x S), 'offsetFitError'; 'matrices' is (d+1) x m x m of the
+  scaled variable (Kbar_k = Kbar_k(Omega) Omega_ref^(2k)).
+- ComputeCampbellDiagram(parametricStiffening=True) takes any degree (the polynomial in p as one in Omega^2);
+  `_MatrixModes` (rotordynamics.py, internal) takes `speedPowerStiffnessMatrices` [K4, K6, ...] instead of
+  `speedFourthStiffnessMatrix`.
+- femParametricStiffeningTest.py: the result unchanged (26.834018666661386 against 26.834018666661382, 2e-16); (2) also
+  degree 3 through the three speeds: fit error 1e-16, the diagram against the full mesh 1.9e-5, 3.3e-5, 5.8e-5, 8.9e-5
+  at the four speeds (degree 2: 3.9e-4, 2.2e-4, 5.7e-4, 3.2e-4); (5) the forceUserFunction with the offset
+  p f_1 + p^2 f_2: the steady motion of the object at 8.84 rad/s has the static state of the full mesh within 1.05e-4
+  (without the offset 4.4 percent short), the linearized eigenvalues against the diagram 3.5e-12 as before. 8.8 s alone.
+- The experiment (C:/DATA/cpp/ClaudeTemp_nosync/wt_RG16.16.19a_out/experiment.py, output experiment.txt): the blade
+  of the test, alpha = rho Omega_max^2 L^2/E = 0.02 (stiff, tip stretch 0.66 percent), 0.2 (the test, 6.4 percent)
+  and 0.45 (14 percent); the 6 lowest frequencies of the turning frame against the full mesh with the tangent at its
+  static state at Omega/Omega_max = 0.1 ... 1.2; fits through 3 speeds (0.5, 0.75, 1.0) or 5 (0.2 ... 1.0); the global
+  basis of the test (24 HCB modes + static state) and all free coordinates (only the polynomial error left).
+  Free coordinates, the largest relative frequency error:
+
+  | alpha | speeds | degree | cond | at fit | between | at 1.1 | at 1.2 | static state, max |
+  |---|---|---|---|---|---|---|---|---|
+  | 0.02 | 3 | 1 | 1 | 1.7e-3 | 1.1e-3 | 3.0e-3 | 4.7e-3 | 1.0e-2 |
+  | 0.02 | 3 | 2 | 4.5 | 1.0e-6 | 3.0e-6 | 7.3e-6 | 1.9e-5 | 1.9e-5 |
+  | 0.02 | 3 | 3 | 33 | 6e-11 | 1.6e-8 | 5.2e-8 | 2.1e-7 | 2.5e-7 |
+  | 0.2 | 3 | 1 | 1 | 6.4e-2 | 3.0e-2 | 1.1e-1 | 1.7e-1 | 8.2e-2 |
+  | 0.2 | 3 | 2 | 4.5 | 3.2e-4 | 6.5e-4 | 2.1e-3 | 5.1e-3 | 1.1e-3 |
+  | 0.2 | 3 | 3 | 33 | 2e-11 | 2.2e-5 | 1.3e-4 | 4.7e-4 | 1.1e-4 |
+  | 0.2 | 5 | 2 | 3.5 | 8.9e-4 | 7.7e-4 | 3.1e-3 | 6.8e-3 | 1.4e-3 |
+  | 0.2 | 5 | 3 | 18 | 2.4e-5 | 3.6e-5 | 1.9e-4 | 6.3e-4 | 1.6e-4 |
+  | 0.2 | 5 | 4 | 115 | 3.7e-7 | 1.8e-6 | 1.9e-5 | 8.5e-5 | 2.9e-5 |
+  | 0.45 | 3 | 2 | 4.5 | 1.8e-3 | 3.8e-3 | 1.1e-2 | 2.6e-2 | 3.7e-3 |
+  | 0.45 | 3 | 3 | 33 | 2e-11 | 2.6e-4 | 1.3e-3 | 4.8e-3 | 5.0e-4 |
+  | 0.45 | 5 | 3 | 18 | 3.0e-4 | 4.2e-4 | 2.1e-3 | 6.8e-3 | 7.3e-4 |
+  | 0.45 | 5 | 4 | 115 | 9.3e-6 | 4.0e-5 | 3.8e-4 | 1.7e-3 | 2.6e-4 |
+
+  With the global basis of 25 modes the basis error is the floor: 1.1e-3 at alpha 0.02 (all degrees from 2 on), at
+  alpha 0.2 degree 2 3.2e-4/6.4e-4/5.1e-3 (fit/between/1.2), degree 3 8.9e-5/7.8e-5/4.3e-4, degree 4 (5 speeds)
+  8.8e-5/7.1e-5/1.5e-4; at alpha 0.45 degree 2 1.8e-3/3.7e-3/2.6e-2, degree 3 2.4e-4/2.8e-4/4.5e-3. "between" holds
+  also the speeds below the lowest fit speed. The static state of the reduced body
+  (Kbar(p) - Omega^2 Mperp_r) q = Omega^2 Psi^T M P X + f(p) against the full mesh: with the offset as in the table,
+  without it 1.3e-2, 1.1e-1, 2.1e-1 at the top speed for alpha 0.02, 0.2, 0.45.
+- Found: no over-fitting up to degree 4 - each degree is closer than the one below also between the fit speeds and
+  beyond them (up to 1.2 Omega_max); the Vandermonde of p in (0, 1] has the condition 33 for degree 3 through three
+  speeds and 115 for degree 4 through five, harmless. Degree 1 is useless for a large prestress (6 percent at alpha
+  0.2). The degree d through d speeds interpolates (fit error 1e-16), so 'fitError' says nothing then; more speeds
+  than d give the error indicator at the cost of a static solve and a tangent each.
+- Found: the offset fit of degree 1 is 140 percent off (f_s is O(p^2): the tangent minus the secant), of degree 2
+  2-50 percent, of degree 3 with 3 speeds exact - the offset needs at least degree 2, better 3.
+- Recommendation: degree 3 as the default, with three speeds as today (same cost, exact interpolation, 4 to 10 times
+  closer than degree 2 everywhere, the static state 10 times closer); degree 4 with five speeds for strains above
+  10 percent. The default stays 2 in this part, as asked (the test value unchanged).
+- Gates (venvP312): build ok; regeneration clean after the commit (it also brought docs/generated/testModels/
+  ffrfRotorCampbellTest.md up to the title change of a426b499c); runTestSuite.py --parallel all 580 test models and
+  133 mini examples successful, no reference value changed (femParametricStiffeningTest 3.6e-15); pytest -q all
+  dots to 100 percent, exit 0; checkAll only the known solver.py `__all__` order. Not raytraced: no geometry changed
+  (the blade of RG16.16.10). Commit ef534df6b on rg161619a.
+
 <a id="rg1-9-12"></a>
 ### RG1.9.12 — The reference of exudyn.cUtilities: a heading for the functions after the classes (2026-12-11, #4057)
 
