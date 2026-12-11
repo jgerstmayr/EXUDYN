@@ -85,7 +85,7 @@ interfaces = [fem.GetInterface(left), fem.GetInterface(right)]
 interfaces[0]['type'] = 'RBE2'
 interfaces[1]['type'] = 'RBE3'
 for backend in ['native', 'ngsolve']:
-    fem.ComputeHurtyCraigBamptonModes(interfaces, nEigenModes=4, backend=backend)
+    fem.ComputeHurtyCraigBamptonModes(interfaces, nEigenModes=4, backend=backend, computationMode=HCBstaticModeSelection.RBE2)
     results[backend] = [fem.GetEigenFrequenciesHz(), fem.modeBasis['matrix']]
 exu.Print('eigenfrequencies of the Hurty-Craig-Bampton modes (Hz):', results['native'][0])
 Check(RelativeDifference(results['ngsolve'][0], results['native'][0]) < 1e-12, 'the HCB eigenfrequencies of both backends')
@@ -124,7 +124,7 @@ def Uses(name):
 deprecatedNames = ['ComputeEigenmodesNGsolve', 'ComputeHurtyCraigBamptonModesNGsolve', 'ComputePostProcessingModesNGsolve']
 used = [Uses(name) for name in deprecatedNames]
 facesNG = [femNG.GetNodesInPlane([0, 0, 0], [1, 0, 0]), femNG.GetNodesInPlane([1.6, 0, 0], [1, 0, 0])]
-femNG.ComputeHurtyCraigBamptonModes(facesNG, nEigenModes=2, backend='ngsolve')
+femNG.ComputeHurtyCraigBamptonModes(facesNG, nEigenModes=2, backend='ngsolve', computationMode=HCBstaticModeSelection.RBE2)
 modesHCB = femNG.modeBasis['matrix']
 femNG.ComputeHurtyCraigBamptonModesNGsolve(bfM, bfK, facesNG, nEigenModes=2)
 Check(RelativeDifference(femNG.modeBasis['matrix'], modesHCB) < 1e-11, 'ComputeHurtyCraigBamptonModesNGsolve is the backend')

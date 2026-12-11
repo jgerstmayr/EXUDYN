@@ -1450,7 +1450,7 @@ class _CMSMixin:
                                       interfaces,
                                       nEigenModes,
                                       useSparseSolver=True,
-                                      computationMode=HCBstaticModeSelection.RBE2,
+                                      computationMode=None,
                                       excludeRigidBodyMotion=None,
                                       RBE3secondMomentOfAreaWeighting=True,
                                       numberOfRigidBodyModes=None,
@@ -1463,7 +1463,7 @@ class _CMSMixin:
             interfaces: [interface0, interface1, ...] the interfaces, each a set of 'Position' nodes for which a rigid body interface (displacement/rotation and force/torque) is created: a list of node numbers, whose nodes are weighted equally, or a dict with 'nodes' and 'weights', e.g. of GetInterface(nodeList, weights), the weights normalized to the sum 1; a dict may carry its own 'type', a HCBstaticModeSelection RBE2, RBE3, FlexibleIE or PolynomialIE or its name, which replaces computationMode for this interface, to mix rigid and averaging interfaces in one basis; with RBE3 and FlexibleIE, interfaces may share nodes, whose displacements then enter the averages of each of them; the rigid interfaces of RBE2, PolynomialIE and allBoundaryNodes may not (a ValueError names the interfaces and nodes); the nodes of an interface must not lie on a line or at one point, which leaves its rotation undetermined (a ValueError; the first interface of RBE2 and PolynomialIE without its rigid motion may)
             nEigenModes: number of eigen modes in addition to static modes (may be zero for RBE2/RBE3 computationMode); eigen modes are computed for the case where all rigid body motions at boundaries are fixed; only smallest nEigenModes absolute eigenvalues are considered
             useSparseSolver: for more than approx.~500 nodes, it is recommended to use the sparse solver; dense mode not available for RBE3 and for the ties of TieSurfaces, which join the constraints of interfaces of different types (with RBE2, RBE3, FlexibleIE or PolynomialIE)
-            computationMode: see class HCBstaticModeSelection for available modes; select RBE2 / RBE3 as standard, which is both efficient and accurate and which uses rigid-body-interfaces (6 independent modes) per boundary; RBE2 keeps the interface nodes rigid in every mode, so that the modes converge with nEigenModes to the body with rigid interfaces, stiffer near them than the mesh (on a coarse mesh by percents), while RBE3 leaves the interfaces free and converges to the mesh - for a free body or interfaces that are not rigid, use RBE3 or the free-free eigenmodes of ComputeEigenmodes; RBE3 and FlexibleIE solve one sparse saddle-point system of the stiffness matrix and the constraint rows of the interfaces, whose factorization serves the static modes and the eigenmodes; the type of the interfaces without a 'type' of their own; with interfaces of different types, the nodes of the RBE2 and PolynomialIE interfaces are prescribed (by their rigid motion and fields in their static modes, fixed in all other modes) and the RBE3 and FlexibleIE interfaces are constraints on the other coordinates, in one sparse saddle-point system
+            computationMode: see class HCBstaticModeSelection for available modes; None (the default) computes RBE2 and warns (FEM.defaultComputationMode) if an interface has no 'type' of its own - pass the mode to choose it; select RBE2 / RBE3 as standard, which is both efficient and accurate and which uses rigid-body-interfaces (6 independent modes) per boundary; RBE2 keeps the interface nodes rigid in every mode, so that the modes converge with nEigenModes to the body with rigid interfaces, stiffer near them than the mesh (on a coarse mesh by percents), while RBE3 leaves the interfaces free and converges to the mesh - for a free body or interfaces that are not rigid, use RBE3 or the free-free eigenmodes of ComputeEigenmodes; RBE3 and FlexibleIE solve one sparse saddle-point system of the stiffness matrix and the constraint rows of the interfaces, whose factorization serves the static modes and the eigenmodes; the type of the interfaces without a 'type' of their own; with interfaces of different types, the nodes of the RBE2 and PolynomialIE interfaces are prescribed (by their rigid motion and fields in their static modes, fixed in all other modes) and the RBE3 and FlexibleIE interfaces are constraints on the other coordinates, in one sparse saddle-point system
             excludeRigidBodyMotion: True is frame=HCBframe.firstInterface, False is frame=HCBframe.none; None: given by frame
             RBE3secondMomentOfAreaWeighting: if True, the weighting of RBE3 boundaries is done according to second moment of area; if False, the more conventional (but less appropriate) quadratic distance to reference point weighting is used
             numberOfRigidBodyModes: only used in case that no boundary interfaces (node lists) exist, then the rigid body motion can be excluded using this number of rigid body modes (in 3D usually)
@@ -1495,7 +1495,7 @@ class _CMSMixin:
             right = fem.GetNodesInPlane([1,0,0], [1,0,0])
             fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(left, fem.GetNodeWeightsFromSurfaceAreas(left)),
                                                           fem.GetInterface(right, fem.GetNodeWeightsFromSurfaceAreas(right))],
-                                              nEigenModes=8)
+                                              nEigenModes=8, computationMode=HCBstaticModeSelection.RBE3)
         """
         from .linearAlgebra import _SmallestEigenvalues, _CheckBackend
         where = 'FEMmodel.ComputeHurtyCraigBamptonModes'
@@ -1508,6 +1508,16 @@ class _CMSMixin:
         frame = _HCBframeOf(frame, excludeRigidBodyMotion, where)
         excludeRigidBodyMotion = frame != HCBframe.none #the rigid motion of the first interface left out
         [boundaryNodesList, BNWlist] = _InterfaceNodesAndWeights(interfaces, where)
+        if computationMode is None: #RBE2, with a warning where an interface takes it without a 'type' of its own
+            computationMode = HCBstaticModeSelection.RBE2
+            if any(not (isinstance(interface, dict) and 'type' in interface) for interface in interfaces):
+                exu.diagnostics.Warn('FEM.defaultComputationMode', where + ': no computationMode given, the interfaces '
+                                     'are RBE2: each interface is rigid, which makes the body stiff near it, in particular '
+                                     'a free body; RBE3 distributes the motion of an interface over its nodes and leaves '
+                                     'them free, FlexibleIE and PolynomialIE add the deformation of an interface, and a '
+                                     "dict of an interface may carry its own 'type'; pass "
+                                     'computationMode=HCBstaticModeSelection.RBE2 to keep the rigid interfaces without '
+                                     'this warning')
         #the type of each interface: its own 'type', else computationMode; one type for all takes the code of that type
         types = _InterfaceTypes(interfaces, computationMode, where)
         mixed = len(set(types)) > 1
@@ -1690,7 +1700,8 @@ class _CMSMixin:
 
         Example:
             root = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])
-            fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 6, frame='firstInterface')
+            fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 6, computationMode=HCBstaticModeSelection.RBE2,
+                                              frame='firstInterface')
             fem.ComputeStaticResponseModes(fem.GetInertiaLoadVectors()[:, 2], root) #the stretch of a rotation about z
         """
         where = 'FEMmodel.ComputeStaticResponseModes'
@@ -1926,7 +1937,7 @@ class _CMSMixin:
                 'beyondAccurateRange' [k], True for a measured mode above it
 
         Example:
-            fem.ComputeHurtyCraigBamptonModes(interfaces, nEigenModes=12)
+            fem.ComputeHurtyCraigBamptonModes(interfaces, nEigenModes=12, computationMode=HCBstaticModeSelection.RBE3)
             damping = fem.ComputeFreeFreeDampingRatios([412., 1130., 1610.], [0.004, 0.006, 0.009], verbose=True)
             mbs.CreateFFRFReducedOrderObject('body', fem, dampingRatios=damping['dampingRatios'], stiffnessProportionalDamping=2e-6)
         """

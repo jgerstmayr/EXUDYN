@@ -31,7 +31,7 @@ You can view and download this file on Github: [femGeometricStiffeningTest.py](h
 
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
-from exudyn.FEM import FEMmodel
+from exudyn.FEM import FEMmodel, HCBstaticModeSelection
 import numpy as np
 import scipy.linalg
 import scipy.sparse as sparse
@@ -66,7 +66,7 @@ Check(loads.shape == (fem.NumberOfCoordinates(), 12) and np.max(np.abs(resultant
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(2) the blade clamped at x = 0, spinning about z: flapwise bending along z, no spin softening along the axis
 root = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])
-fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 6, frame='firstInterface')
+fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 6, frame='firstInterface', computationMode=HCBstaticModeSelection.RBE2)
 #the stretch of the blade, the static response to omega3^2 with the root clamped, added to the basis
 fem.ComputeStaticResponseModes(loads[:, 2], root)
 nC = fem.NumberOfCoordinates()
@@ -103,7 +103,7 @@ rotor = FEMmodel()
 rotor.CreateRotorMesh(contour, circumferentialDivisions=8, radialDivisions=1, elementType='Hex20')
 rotor.ComputeMassAndStiffnessMatrices(steel)
 interfaces = [rotor.GetInterface(rotor.GetNodeSet(name + '.outer')) for name in ['bearing0', 'bearing1']]
-rotor.ComputeHurtyCraigBamptonModes(interfaces, 8, frame='none')
+rotor.ComputeHurtyCraigBamptonModes(interfaces, 8, frame='none', computationMode=HCBstaticModeSelection.RBE2)
 rotor.ComputeInertiaReliefModes(rotor.GetInertiaLoadVectors(['omegaSquared'])[:, 2]) #the stretch of the rotation about z
 stiffening = rotor.ComputeGeometricStiffeningMatrices() #support: inertia relief, from the frame none
 Check(stiffening['support'] == 'inertiaRelief' and stiffening['outsideBasis'][2] < 1e-8,

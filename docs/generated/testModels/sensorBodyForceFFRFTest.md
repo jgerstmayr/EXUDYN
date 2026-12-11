@@ -33,7 +33,7 @@ You can view and download this file on Github: [sensorBodyForceFFRFTest.py](http
 import os
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
-from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface
+from exudyn.FEM import FEMmodel, HCBstaticModeSelection, ObjectFFRFreducedOrderInterface
 from exudyn import cMath
 import numpy as np
 
@@ -50,7 +50,7 @@ nodesLeft = fem.GetNodesInPlane([0, 0, 0], [-1, 0, 0])
 weightsLeft = fem.GetNodeWeightsFromSurfaceAreas(nodesLeft)
 nTip = fem.GetNodeAtPoint([L, -a, -a])
 #the dense solver, as the sparse one starts from a random vector
-fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(nodesLeft, weightsLeft)], nEigenModes=nModes, useSparseSolver=False)
+fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(nodesLeft, weightsLeft)], nEigenModes=nModes, useSparseSolver=False, computationMode=HCBstaticModeSelection.RBE2)
 
 def Beam(mbs, gravity):
     cms = ObjectFFRFreducedOrderInterface(fem)

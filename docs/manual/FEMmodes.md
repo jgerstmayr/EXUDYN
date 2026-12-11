@@ -181,6 +181,14 @@ For so-called RBE3 boundaries, the kinematics is significantly different. The di
 The (linearized) rotation of RBE3 boundaries is computed as the weighted displacements of the boundaries and including the distance to the rotation axes.
 Forces due to torques at RBE3 boundaries are computed according to the weighting, again considering the distance to the rotation axes, see the according formulas later on. The computation of RBE3 boundaries widely follows the formulation of the `MarkerSuperElementRigid`, see {ref}`sec-item-markersuperelementrigid`.
 
+`FEMmodel.ComputeHurtyCraigBamptonModes` takes the type of the interfaces from `computationMode`, or from the `'type'`
+of an interface dict: `HCBstaticModeSelection.RBE2`, `RBE3`, or the interface elements `FlexibleIE` and `PolynomialIE`
+of {ref}`sec-theory-cms-interfaceelements`. RBE2 suits an interface that is rigid in the real part, e.g. a flange
+bolted to a stiff part; a free body, a shaft in its bearing seats or the cut between two reduced bodies take RBE3 or
+FlexibleIE, as RBE2 stiffens them (see the next sections). Without `computationMode`, the interfaces without a type of
+their own are RBE2 and a warning (`FEM.defaultComputationMode`) recalls the choice;
+`computationMode=HCBstaticModeSelection.RBE2` keeps them rigid without it.
+
 ### Computation of Hurty-Craig-Bampton modes with RBE2 interfaces
 
 In the following section, we show the procedure for the computation of static modes for the RBE2 rigid-body interfaces.
@@ -736,7 +744,7 @@ any order. It returns the `dampingRatios`, `None` for the modes without a measur
 against the measured frequencies with their deviations and MAC values:
 
 ```python
-fem.ComputeHurtyCraigBamptonModes(interfaces, nEigenModes=12)
+fem.ComputeHurtyCraigBamptonModes(interfaces, nEigenModes=12, computationMode=HCBstaticModeSelection.RBE3)
 damping = fem.ComputeFreeFreeDampingRatios(measuredHz, measuredZeta, verbose=True) #prints the table
 mbs.CreateFFRFReducedOrderObject('body', fem, dampingRatios=damping['dampingRatios'], dampingModes='freeFree',
                                  stiffnessProportionalDamping=beta) #Rayleigh for the modes not measured
@@ -831,7 +839,8 @@ $\bar{\Km}_1$ is the geometric stiffening matrix of the axis; one speed gives th
 $(\bar{\Km}_T(\Omega_1) - \bar{\Km}_0)/\Omega_1^2$ of Holzinger et al. The reference stays the undeformed mesh: the
 static states are added to the basis where they are not in its span, and for a basis with the rigid body motions
 also their rotations, so that the rigid motions of the deformed mesh stay zero modes. As the modes change with the
-speed, `basisFunction`, e.g. `lambda fem: fem.ComputeHurtyCraigBamptonModes(interfaces, 8, frame='firstInterface')`,
+speed, `basisFunction`, e.g.
+`lambda fem: fem.ComputeHurtyCraigBamptonModes(interfaces, 8, computationMode=HCBstaticModeSelection.RBE2, frame='firstInterface')`,
 is called with the linear stiffness and with the tangent of each speed, and the basis becomes the leading part of
 the singular value decomposition of all these modes, weighted by their mass and by $1/\omega$. The result is stored in
 `parametricStiffening`, saved with the file and cleared by a new basis; `ComputeCampbellDiagram(reduced=True,

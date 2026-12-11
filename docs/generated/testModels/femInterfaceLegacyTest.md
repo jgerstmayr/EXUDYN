@@ -97,7 +97,7 @@ for mode in [HCBstaticModeSelection.RBE2, HCBstaticModeSelection.RBE3]:
     Check(Same(old.eigenValues, new.eigenValues, 1e-10), 'the HCB eigenvalues of ' + mode.name)
 #node lists without weights are weighted equally
 old.ComputeHurtyCraigBamptonModes(faces, 2)
-new.ComputeHurtyCraigBamptonModes(faces, 2)
+new.ComputeHurtyCraigBamptonModes(faces, 2, computationMode=HCBstaticModeSelection.RBE2)
 Check(Same(old.modeBasis['matrix'], new.modeBasis['matrix'], 1e-8), 'the HCB modes of node lists')
 #FlexibleIE with the fields of interfaceFields
 old.ComputeHurtyCraigBamptonModes(faces, 2, computationMode=HCBstaticModeSelection.FlexibleIE,
@@ -125,12 +125,12 @@ def ExcludeRigidBodyMotionUses():
     return exu.diagnostics.deprecation.counts.get('library.FEMmodel.ComputeHurtyCraigBamptonModes.excludeRigidBodyMotion', 0)
 used = ExcludeRigidBodyMotionUses()
 for (exclude, frame) in [(True, HCBframe.firstInterface), (False, HCBframe.none)]:
-    new.ComputeHurtyCraigBamptonModes(faces, 2, frame=frame)
+    new.ComputeHurtyCraigBamptonModes(faces, 2, frame=frame, computationMode=HCBstaticModeSelection.RBE2)
     modes = new.modeBasis['matrix']
-    new.ComputeHurtyCraigBamptonModes(faces, 2, excludeRigidBodyMotion=exclude)
+    new.ComputeHurtyCraigBamptonModes(faces, 2, excludeRigidBodyMotion=exclude, computationMode=HCBstaticModeSelection.RBE2)
     Check(np.array_equal(new.modeBasis['matrix'], modes), 'excludeRigidBodyMotion=' + str(exclude) + ' is the frame ' + frame.name)
 try:
-    new.ComputeHurtyCraigBamptonModes(faces, 2, excludeRigidBodyMotion=False, frame=HCBframe.meanAxis)
+    new.ComputeHurtyCraigBamptonModes(faces, 2, excludeRigidBodyMotion=False, frame=HCBframe.meanAxis, computationMode=HCBstaticModeSelection.RBE2)
     Check(False, 'excludeRigidBodyMotion=False and frame meanAxis refused')
 except ValueError as e:
     exu.Print('femInterfaceLegacyTest: refused as expected:', str(e)[:90] + '...')

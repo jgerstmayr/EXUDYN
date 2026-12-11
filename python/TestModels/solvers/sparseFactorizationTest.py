@@ -23,7 +23,7 @@
 
 import exudyn as exu
 from exudyn.itemInterface import MaterialSolidBasic
-from exudyn.FEM import FEMmodel
+from exudyn.FEM import FEMmodel, HCBstaticModeSelection
 from exudyn.solver import SparseFactorization
 import numpy as np
 from scipy.sparse.linalg import spsolve
@@ -77,7 +77,7 @@ def Interfaces(case):
     return interfaces
 hcbCases = ['RBE2', 'RBE3', 'RBE2 and RBE3']
 for case in hcbCases:
-    fem.ComputeHurtyCraigBamptonModes(Interfaces(case), nEigenModes=4)
+    fem.ComputeHurtyCraigBamptonModes(Interfaces(case), nEigenModes=4, computationMode=HCBstaticModeSelection.RBE2)
     reference[case] = [fem.GetEigenFrequenciesHz(), fem.modeBasis['matrix']]
     exu.Print('eigenfrequencies of the Hurty-Craig-Bampton modes, ' + case + ' (Hz):', reference[case][0])
 
@@ -122,7 +122,7 @@ if info['available']:
     Check(RelativeDifference(fem.GetEigenFrequenciesHz(), reference['free'][0]) < 1e-10, 'the free-free eigenfrequencies')
     Check(RelativeDifference(fem.modeBasis['matrix'], reference['free'][1]) < 1e-6, 'the free-free eigenmodes')
     for case in hcbCases:
-        fem.ComputeHurtyCraigBamptonModes(Interfaces(case), nEigenModes=4, backend='pardiso')
+        fem.ComputeHurtyCraigBamptonModes(Interfaces(case), nEigenModes=4, backend='pardiso', computationMode=HCBstaticModeSelection.RBE2)
         Check(RelativeDifference(fem.GetEigenFrequenciesHz(), reference[case][0]) < 1e-10, case + ': the HCB eigenfrequencies')
         Check(RelativeDifference(fem.modeBasis['matrix'], reference[case][1]) < 1e-8, case + ': the HCB modes')
 else:

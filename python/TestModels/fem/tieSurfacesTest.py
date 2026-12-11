@@ -63,7 +63,7 @@ Check(len(tied.ties) == 1 and len(tied.ties[0]['slaveNodes']) == 4, 'the 4 slave
 for (name, Compute) in [('ComputeEigenmodes', lambda fem: fem.ComputeEigenmodes(6, excludeRigidBodyModes=6)),
                         ('ComputeEigenmodesWithBoundaryNodes',
                          lambda fem: fem.ComputeEigenmodesWithBoundaryNodes(fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]), 6)),
-                        ('RBE2', lambda fem: fem.ComputeHurtyCraigBamptonModes(Faces(fem), 4)),
+                        ('RBE2', lambda fem: fem.ComputeHurtyCraigBamptonModes(Faces(fem), 4, computationMode=HCBstaticModeSelection.RBE2)),
                         ('RBE3', lambda fem: fem.ComputeHurtyCraigBamptonModes(Faces(fem), 4, computationMode=HCBstaticModeSelection.RBE3))]:
     values = []
     for fem in [whole, tied]:
@@ -76,7 +76,7 @@ for fem in [whole, tied]:
     f = np.zeros(fem.NumberOfCoordinates())
     f[3*np.array(fem.GetNodesInPlane([4, 0, 0], [1, 0, 0])) + 1] = 1e6 #in y at the end
     tip = fem.GetNodeAtPoint([4, 1, 1])
-    fem.ComputeHurtyCraigBamptonModes(Faces(fem), 4)
+    fem.ComputeHurtyCraigBamptonModes(Faces(fem), 4, computationMode=HCBstaticModeSelection.RBE2)
     response = fem.CheckStaticResponse(f, fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]))
     forces.append((response['full'][3*tip + 1], response['reduced'][3*tip + 1])) #the error norms differ by the slave nodes
 exu.Print("tieSurfacesTest: tip deflection, full and by the modes, whole and tied:", forces)
@@ -106,7 +106,7 @@ Check(np.all(frequencies[2] < frequencies[1]) and np.all(frequencies[1] < freque
 C = fem._TieConstraintMatrix()
 modes = fem.modeBasis['matrix']
 Check(np.max(np.abs(C @ modes)) < 1e-12*np.max(np.abs(modes)), 'the eigenmodes fulfill the ties')
-fem.ComputeHurtyCraigBamptonModes(Faces(fem), 4)
+fem.ComputeHurtyCraigBamptonModes(Faces(fem), 4, computationMode=HCBstaticModeSelection.RBE2)
 modes = fem.modeBasis['matrix']
 Check(np.max(np.abs(C @ modes)) < 1e-12*np.max(np.abs(modes)), 'the Hurty-Craig-Bampton modes fulfill the ties')
 

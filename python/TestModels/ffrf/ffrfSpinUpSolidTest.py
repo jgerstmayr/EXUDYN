@@ -20,7 +20,7 @@
 
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
-from exudyn.FEM import FEMmodel
+from exudyn.FEM import FEMmodel, HCBstaticModeSelection
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
@@ -46,7 +46,7 @@ fem.CreateBlockMesh(size=[L, h, h], divisions=[10, 1, 1], elementType='Tet10', t
 fem.ComputeMassAndStiffnessMatrices(steel)
 root = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])
 tip = fem.GetNodesInPlane([L, 0, 0], [1, 0, 0])
-fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 6, frame='firstInterface')
+fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 6, frame='firstInterface', computationMode=HCBstaticModeSelection.RBE2)
 fem.ComputeStaticResponseModes(fem.GetInertiaLoadVectors()[:, 2], root) #the stretch of a rotation about z
 fem.ComputeGeometricStiffeningMatrices() #the root clamped, stored in fem
 

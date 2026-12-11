@@ -59,13 +59,13 @@ def test_MixedTypesRefused(block):
     (fem, faces) = block
     interfaces = [fem.GetInterface(face) for face in faces]
     with pytest.raises(ValueError, match='RBE2, RBE3, FlexibleIE or PolynomialIE'):
-        fem.ComputeHurtyCraigBamptonModes([dict(interfaces[0], type='allBoundaryNodes'), interfaces[1]], nEigenModes)
+        fem.ComputeHurtyCraigBamptonModes([dict(interfaces[0], type='allBoundaryNodes'), interfaces[1]], nEigenModes, computationMode=HCBstaticModeSelection.RBE2)
     with pytest.raises(ValueError, match="'type' of interface 1"):
-        fem.ComputeHurtyCraigBamptonModes([interfaces[0], dict(interfaces[1], type='RBE4')], nEigenModes)
+        fem.ComputeHurtyCraigBamptonModes([interfaces[0], dict(interfaces[1], type='RBE4')], nEigenModes, computationMode=HCBstaticModeSelection.RBE2)
     with pytest.raises(ValueError, match='sparse mode'):
         fem.ComputeHurtyCraigBamptonModes([interfaces[0], dict(interfaces[1], type='RBE3')], nEigenModes,
-                                          useSparseSolver=False)
+                                          useSparseSolver=False, computationMode=HCBstaticModeSelection.RBE2)
     #a node of a rigid interface in another interface
     shared = dict(fem.GetInterface(faces[1] + faces[0][:1]), type='RBE3')
     with pytest.raises(ValueError, match='may not be in another interface'):
-        fem.ComputeHurtyCraigBamptonModes([interfaces[0], shared], nEigenModes)
+        fem.ComputeHurtyCraigBamptonModes([interfaces[0], shared], nEigenModes, computationMode=HCBstaticModeSelection.RBE2)

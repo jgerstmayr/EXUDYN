@@ -11,7 +11,9 @@
 #           (4) ComputeEigenmodesWithBoundaryNodes, sparse and dense, gives the eigenvalues of its nEigenModes;
 #           (5) an RBE2 and an RBE3 interface in one basis by the 'type' of the interface dicts, either first: the
 #           RBE2 face follows its rigid motions in its static modes and is fixed in the others, the eigenvalues those of
-#           the dense problem with the RBE2 face fixed and the RBE3 constraints; the types saved with the FEMmodel.
+#           the dense problem with the RBE2 face fixed and the RBE3 constraints; the types saved with the FEMmodel;
+#           (6) without computationMode the modes of RBE2 and one warning per call, none if every interface has its
+#           own 'type'.
 #           The result is the number of failed checks.
 #
 # Author:   Johannes Gerstmayr
@@ -167,6 +169,31 @@ fem.SaveToFile(fileName, mode='NPZ')
 fem2 = FEMmodel()
 fem2.LoadFromFile(fileName, mode='NPZ')
 Check([interface['type'] for interface in fem2.interfaces] == ['RBE3', 'RBE2'], 'the types of the loaded interfaces')
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(6) without computationMode: the modes of RBE2 and one warning per call where an interface has no 'type' of its own
+warnings = exu.diagnostics.warnings
+warningEvent = 'FEM.defaultComputationMode'
+suppressWarnings = exu.config.suppressWarnings #the warnings are expected; they are counted also when suppressed
+exu.config.suppressWarnings = True
+def Warned(compute):
+    """the number of warnings of warningEvent during compute()"""
+    count = warnings.counts.get(warningEvent, 0)
+    compute()
+    return warnings.counts.get(warningEvent, 0) - count
+Check(Warned(lambda: fem.ComputeHurtyCraigBamptonModes(faces, 2)) == 1, 'one warning without computationMode')
+Check('computationMode=HCBstaticModeSelection.RBE2' in warnings.GetRecords()[-1]['message'],
+      'the warning names computationMode=HCBstaticModeSelection.RBE2')
+basis = fem.modeBasis['matrix']
+Check(Warned(lambda: fem.ComputeHurtyCraigBamptonModes(faces, 2, computationMode=HCBstaticModeSelection.RBE2)) == 0,
+      'no warning with computationMode=RBE2')
+Check(np.array_equal(basis, fem.modeBasis['matrix']), 'the modes without computationMode are those of RBE2')
+Check(Warned(lambda: fem.ComputeHurtyCraigBamptonModes([dict(interfaces[0], type='RBE2'), dict(interfaces[1], type='RBE3')], 2)) == 0,
+      'no warning if every interface has its type')
+Check(Warned(lambda: fem.ComputeHurtyCraigBamptonModes([dict(interfaces[0], type='RBE3'), interfaces[1]], 2)) == 1,
+      'a warning if an interface has no type')
+Check([interface['type'] for interface in fem.interfaces] == ['RBE3', 'RBE2'], 'the interface without type is RBE2')
+exu.config.suppressWarnings = suppressWarnings
 
 testResult = failed
 exu.Print('solution of hurtyCraigBamptonModesTest=', testResult)

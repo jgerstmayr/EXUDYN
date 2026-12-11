@@ -51,7 +51,7 @@ cuboidFemInterface.ImportMeshFromNGsolve(mesh=mesh,
                                          meshOrder=1)
 [boundaryNodesList, boundaryWeightsList] = cuboidFemInterface.GetBoundaryNodeSetsAsLists()
 cuboidFemInterface.ComputeHurtyCraigBamptonModes(interfaces=[cuboidFemInterface.GetInterface(nodes, weights) for (nodes, weights) in zip(boundaryNodesList, boundaryWeightsList)],
-                                                 nEigenModes=6)
+                                                 nEigenModes=6, computationMode=HCBstaticModeSelection.RBE2)
 createFFRFObjectDict0 = mbs.CreateFFRFReducedOrderObject(name='cuboid0',
                                                         femInterface=cuboidFemInterface,
                                                         gravity=[0,0,-9.81])

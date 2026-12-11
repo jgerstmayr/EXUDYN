@@ -20,7 +20,7 @@
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMmodel, CMSObjectComputeNorm, ObjectFFRFreducedOrderInterface
+from exudyn.FEM import FEMmodel, HCBstaticModeSelection, CMSObjectComputeNorm, ObjectFFRFreducedOrderInterface
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn.basicUtilities import OutputFilePath
 import numpy as np
@@ -138,7 +138,7 @@ Check(Raises(lambda: FEMmodel().SetWithDictionary({'nodes': {'Position2D': np.ze
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #CreateFFRFReducedOrderObject: one marker per boundary node set, named after it, beside the other sets
-fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(left), fem.GetInterface(right)], 2)
+fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(left), fem.GetInterface(right)], 2, computationMode=HCBstaticModeSelection.RBE2)
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 body = mbs.CreateFFRFReducedOrderObject(name='block', femInterface=fem)
