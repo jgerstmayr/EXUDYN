@@ -1,0 +1,11 @@
+{
+  "number": 4072,
+  "title": "ObjectSolidFEM ignores activeElement",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The parameter activeElement has no effect on ObjectSolidFEM; it is silently ignored. Refuse it clearly (or support it, with the per-element data of RG15.11.2). Found in RG15.11.1.",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09"
+}

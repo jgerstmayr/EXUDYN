@@ -1,0 +1,11 @@
+{
+  "number": 4071,
+  "title": "ObjectFFRFreducedOrder: geometric and parametric stiffening together refused at Assemble",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHECK",
+  "effort": "LOW",
+  "description": "Both contain the stiffening of the spin; mbs.CreateFFRFReducedOrderObject refuses the combination, but the C++ object accepts geometricStiffnessMatrices together with parametricStiffnessMatrices and adds both. Found in RG16.16.19.",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09"
+}
