@@ -195,7 +195,7 @@ of the other types and `lumpedMass` (see {ref}`sec-theory-solids-integration`). 
 matrices by NGsolve instead, and the imports of Abaqus, Ansys and Matrix Market files read those of the other program.
 With `prestressState`, the displacements of the mesh nodes, e.g. of a static solve of the mesh by `CreateSolidFEM`,
 the stiffness matrix is the tangent of the nonlinear kinematics at that state (of `MeshEvaluator` below, elastic
-materials), with the geometric stiffness of its stress: the modes and the reduced bodies then see the prestress, e.g. a membrane tension that raises the bending
+materials, with `meanDilatation` for Mooney-Rivlin), with the geometric stiffness of its stress: the modes and the reduced bodies then see the prestress, e.g. a membrane tension that raises the bending
 frequencies of a plate ([femPrestressedStiffnessTest.py](../../python/TestModels/fem/femPrestressedStiffnessTest.py)).
 
 The nonlinear element formulas themselves are available without a system:

@@ -5,7 +5,7 @@
 #           of a moving frame, their static responses, and the geometric stiffness of these prestresses projected on the
 #           mode basis; the reduced stiffness of a large prestress fitted over the speed from the nonlinear static
 #           centrifugal states; the tangent of the mesh and its derivative from the MeshEvaluator, for all element
-#           types; the temporary system of CreateSolidFEM of the mass and stiffness matrices.
+#           types.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-10
@@ -106,22 +106,6 @@ class _StiffeningMixin:
         return np.asarray(self.GetMassMatrix(sparse=True) @ F)
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-    def _TemporarySolidSystem(self, regions, linearKinematics, numberOfIntegrationPoints=0, lumpedMass=False,
-                              enforceFullIntegration=False):
-        """the mesh as solid elements in a system of its own (CreateSolidFEM), assembled: for the mass and stiffness
-        matrices of the mesh, for all element types; regions: [(elementSet, material), ...]"""
-        from .nonlinear import CreateSolidFEM
-        SC = exu.SystemContainer()
-        mbs = SC.AddSystem()
-        nodeNumbers = None
-        for (elementSet, regionMaterial) in regions:
-            [_, nodeNumbers] = CreateSolidFEM(mbs, self, mbs.AddMaterial(regionMaterial), elementSet=elementSet,
-                                              nodeNumbers=nodeNumbers, linearKinematics=linearKinematics,
-                                              lumpedMass=lumpedMass, numberOfIntegrationPoints=numberOfIntegrationPoints,
-                                              enforceFullIntegration=enforceFullIntegration)
-        mbs.Assemble()
-        return (SC, mbs)
-
     def _MaterialRegions(self, material, where):
         """the regions [(elementSet, material), ...] of a material argument as ComputeMassAndStiffnessMatrices takes it"""
         if material is None:

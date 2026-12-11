@@ -7,7 +7,7 @@ The geometric stiffening of reduced bodies (the mixin _StiffeningMixin of FEMmod
 of a moving frame, their static responses, and the geometric stiffness of these prestresses projected on the
 mode basis; the reduced stiffness of a large prestress fitted over the speed from the nonlinear static
 centrifugal states; the tangent of the mesh and its derivative from the MeshEvaluator, for all element
-types; the temporary system of CreateSolidFEM of the mass and stiffness matrices.
+types.
 
 - **Author**: Johannes Gerstmayr
 - **Date**: 2026-12-10
@@ -41,7 +41,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computegeometricstiffeningmatrices)=
 ### Class function: ComputeGeometricStiffeningMatrices
 
-[`ComputeGeometricStiffeningMatrices(self, material = None, loadCases = ('omegaSquared',), support = None, numberOfIntegrationPoints = 0, enforceFullIntegration = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/stiffening.py#L137)
+[`ComputeGeometricStiffeningMatrices(self, material = None, loadCases = ('omegaSquared',), support = None, numberOfIntegrationPoints = 0, enforceFullIntegration = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/stiffening.py#L121)
 
 - **class function description**: the geometric stiffening matrices of the reduced body, the stiffness of the prestress of each unit load parameter p_k of GetInertiaLoadVectors projected on modeBasis, Kbar_k = Psi^T (dK_T/du . u_k) Psi, so that the stiffness of the body is K_r + sum_k p_k Kbar_k, e.g. with p the products omega_i omega_j of the angular velocity of the frame of a rotor or a blade; u_k is the linear static response to the unit load k with the support; the derivative of the tangent of the mesh along u_k comes from the element formulas of the solid elements with nonlinear kinematics (MeshEvaluator, all element types), exact for St. Venant-Kirchhoff (MaterialSolidBasic); the basis should contain the static shapes u_k, added before by ComputeInertiaReliefModes(GetInertiaLoadVectors(...)), or by ComputeStaticResponseModes with the support clamped, else the deformation itself is missing: the part of each u_k outside the span of the basis is reported ('outsideBasis'), with a warning if the basis lacks the centrifugal deformation of all three axes; the basis is not changed
 - **input**:
@@ -66,7 +66,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computeparametricstiffeningmatrices)=
 ### Class function: ComputeParametricStiffeningMatrices
 
-[`ComputeParametricStiffeningMatrices(self, speeds, material = None, rotationAxis = 2, support = None, basisFunction = None, numberOfModes = None, numberOfIntegrationPoints = 0, enforceFullIntegration = False, tolerance = 1e-10, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/stiffening.py#L308)
+[`ComputeParametricStiffeningMatrices(self, speeds, material = None, rotationAxis = 2, support = None, basisFunction = None, numberOfModes = None, numberOfIntegrationPoints = 0, enforceFullIntegration = False, tolerance = 1e-10, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/stiffening.py#L292)
 
 - **class function description**: the reduced stiffness of the mesh spinning about a global axis at large prestress, fitted over the speed as Kbar(Omega) = Kbar_0 + Omega^2 Kbar_1 + Omega^4 Kbar_2: for each speed Omega_s the nonlinear static centrifugal state u0(Omega_s) of the mesh, with the centrifugal load at the deformed position and the support of the basis, and the tangent stiffness K_T(u0(Omega_s)) there without the spin softening, projected on the mode basis; Kbar_0 is the reduced linear stiffness and Kbar_1, Kbar_2 the least-squares fit of (Kbar_T(Omega_s) - Kbar_0)/Omega_s^2 = Kbar_1 + Omega_s^2 Kbar_2; Kbar_2 measures the nonlinearity of the prestress in the speed, which a small prestress does not have - then Kbar_1 is the geometric stiffening matrix of the axis of ComputeGeometricStiffeningMatrices -, and one speed gives the secant Kbar_1 = (Kbar_T(Omega_1) - Kbar_0)/Omega_1^2 with Kbar_2 = 0; the spin softening and the gyroscopic terms come from the kinetic energy, as in the reduced body; the static states are added to modeBasis where they are not in its span (to 1e-4 of their size) - for a basis with the rigid body motions (frame 'none') also their small rotations, the rigid motions of the deformed mesh, which keeps them zero modes -, and with basisFunction the basis is the global one of the bases of the tangents of all speeds; the reference stays the undeformed mesh; the tangent comes from the element formulas of the solid elements with nonlinear kinematics (MeshEvaluator, all element types)
 - **input**:

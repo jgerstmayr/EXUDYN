@@ -65,8 +65,9 @@ with a default, the names removed on purpose are listed with their replacement i
 ## 2. The matrices from ObjectSolidFEM
 
 `FEMmodel.ComputeMassAndStiffnessMatrices(material, numberOfIntegrationPoints=0, lumpedMass=False)` (#3729) builds a
-temporary `SystemContainer`, adds `nonlinear.CreateSolidFEM` per element set on shared nodes with
-`linearKinematics=True`, and takes `ComputeLinearizedSystem(useSparseMatrices=True)`: SciPy CSR matrices without dense
+temporary `SystemContainer`, stores the materials (`SetMaterial`) and adds one `nonlinear.CreateSolidFEM` of the
+stored materials with `linearKinematics=True` - an element in several element sets has the material of the last, as in
+`MeshEvaluator`, and an element of no set is refused -, and takes `ComputeLinearizedSystem(useSparseMatrices=True)`: SciPy CSR matrices without dense
 intermediates, $\Km = -\partial \fv/\partial\qv$ as for the other bodies, nothing else in the system. `CreateSolidFEM`
 adds one `NodePoint` per mesh node in the order of `nodes['Position']`, so the coordinates of the system are the rows
 of the matrices. `material` is a material item, its dict or `{elementSet: material}`, not a material number (no `mbs`

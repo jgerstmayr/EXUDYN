@@ -468,6 +468,11 @@ The development versions after 1.14.6, which lead to 1.15.
   derivative and the forces of the static states from `MeshEvaluator` instead of a system of `CreateSolidFEM`: the
   same results to round-off, the geometric stiffening matrices of a mesh of 12000 to 16000 coordinates 6 to 10 times
   faster; elastic materials only, as the evaluator.
+- **The matrices of a mesh of several materials as in CreateSolidFEM** (#4056): `ComputeMassAndStiffnessMatrices`
+  computes the matrices of `CreateSolidFEM` with the materials it stores, so that an element in several element sets
+  has the material of the last set, as in `MeshEvaluator`, and is counted once - before it was added once per set -,
+  and an element of no set is refused; `meanDilatation` gives the tangent of `prestressState` with the mean dilatation
+  of `MaterialSolidMooneyRivlin`.
 - **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
   A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
   at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest

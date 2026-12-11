@@ -10,7 +10,9 @@
 #           geometric stiffness of that stress, w^T K_G(S) w = V S : H^T H, and the material part
 #           w^T (K_T(u) - K_G(S(u))) w = V dE : C : dE, dE = sym(F^T H); the projected element forces summed over the
 #           elements against Psi^T f(Psi q); (2) the mixed mesh of Hex8, Wedge6 and Pyramid5 with two materials per
-#           element set against the system; (3) a cantilever of HEX20 bent by a tip load, solved by Newton
+#           element set against the system, an element in two element sets in ComputeMassAndStiffnessMatrices as in the
+#           evaluator (the material of the last set, the mass once), the tangent of prestressState with and without
+#           meanDilatation for Mooney-Rivlin against the system; (3) a cantilever of HEX20 bent by a tip load, solved by Newton
 #           on the internal forces and the tangent of the evaluator, against the static solver of CreateSolidFEM.
 #           The result is the number of failed checks plus the tip displacement of (3).
 #
@@ -140,6 +142,29 @@ error = RelativeError(ev.TangentStiffness(u), SystemTangent(fem, materials, u))
 exu.Print('femMeshEvaluatorTest: mixed mesh, the tangent against the system', error)
 Check(error < 1e-12, 'the tangent of the mixed mesh against the system')
 Check(len(ev.elementNumbers) == 88 and ev.NumberOfIntegrationPoints() == 24*8 + 16*6 + 48*8, 'the elements and points of the mixed mesh')
+
+#an element in two element sets has the material of the last, in ComputeMassAndStiffnessMatrices as in the evaluator
+[M0, K0] = fem.ComputeMassAndStiffnessMatrices(materials)
+fem.AddElementSet('someHexa', fem.GetElementSet('hexa')[:6])
+overlapping = dict(materials, someHexa=MaterialSolidBasic(density=rho, youngsModulus=0.1*E, poissonsRatio=nu))
+[M, K] = fem.ComputeMassAndStiffnessMatrices(overlapping)
+error = RelativeError(K, MeshEvaluator(fem, overlapping).TangentStiffness(0*u))
+exu.Print('femMeshEvaluatorTest: elements in two sets, the stiffness against the evaluator', error, ', the mass against one set', RelativeError(M, M0))
+Check(error < 1e-12 and RelativeError(K, K0) > 1e-2, 'the stiffness of an element in two sets, of the material of the last')
+Check(RelativeError(M, M0) < 1e-14, 'the mass of an element in two sets counted once')
+
+#the tangent of a prestress with meanDilatation (Mooney-Rivlin) against the system of the elements
+rubber = MaterialSolidMooneyRivlin(density=rho, c10=200., c01=50., bulkModulus=3000.)
+block = FEMmodel()
+block.CreateBlockMesh(size=list(size), divisions=[2, 1, 1], elementType='Hex8')
+uBlock = 0.02*np.random.default_rng(3).standard_normal(3*block.NumberOfNodes())
+tangents = []
+for meanDilatation in [False, True]:
+    tangents.append(block.ComputeMassAndStiffnessMatrices(rubber, prestressState=uBlock, meanDilatation=meanDilatation)[1])
+    error = RelativeError(tangents[-1], SystemTangent(block, rubber, uBlock, meanDilatation=meanDilatation))
+    exu.Print('femMeshEvaluatorTest: prestressState with meanDilatation=' + str(meanDilatation) + ' against the system', error)
+    Check(error < 1e-12, 'the tangent of prestressState with meanDilatation=' + str(meanDilatation))
+Check(RelativeError(tangents[1], tangents[0]) > 1e-3, 'meanDilatation changes the tangent')
 
 #refused: a material with a history, a stress of a wrong shape
 for (name, Call) in [('plasticity', lambda: MeshEvaluator(fem, MaterialSolidBasic(density=rho, youngsModulus=E, poissonsRatio=nu,
