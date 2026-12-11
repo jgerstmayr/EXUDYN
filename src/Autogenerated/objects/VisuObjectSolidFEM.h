@@ -1,10 +1,10 @@
 /** ***********************************************************************************************
 * @class        VisualizationObjectSolidFEM
-* @brief        A mesh of solid tetrahedral finite elements with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item; the elements of ObjectSolidTetrahedron in one object, for large meshes.
+* @brief        A mesh of solid finite elements of one type on nodes of type NodePoint - tetrahedra with 4 or 10 nodes (Tet4, Tet10), hexahedra with 8 or 20 nodes (Hex8, Hex20), wedges with 6 or 15 nodes (Wedge6, Wedge15) or pyramids with 5 nodes (Pyramid5) -, total Lagrangian, geometrically nonlinear, of material items; the elements of ObjectSolidTetrahedron and ObjectSolidElement in one object, for large meshes.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-10  17:38:36 (last modified)
+* @date         2026-12-11  20:30:32 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:

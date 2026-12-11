@@ -26,7 +26,7 @@ The modules of the package, each on a page of its own with its functions and cla
 - [FEM.stiffening](FEM.stiffening.md): The geometric stiffening of reduced bodies (the mixin _StiffeningMixin of FEMmodel): the unit inertia loads of a moving frame, their static responses, and the geometric stiffness of these prestresses projected on the mode basis; the reduced stiffness of a large prestress fitted over the speed from the nonlinear static centrifugal states; the tangent of the mesh and its derivative from the MeshEvaluator, for all element types.
 - [FEM.FFRF](FEM.FFRF.md): The full floating frame of reference formulation with Python user functions (ObjectFFRFinterface), the research file of exudyn.FEM.
 - [FEM.legacy](FEM.legacy.md): The deprecated class FEMinterface - FEMmodel with the names and arguments of its earlier functions.
-- [FEM.nonlinear](FEM.nonlinear.md): ObjectSolidFEM: the tetrahedra of a mesh as one object, the other solid elements as ObjectSolidElement, the tetrahedra as single objects, the initial stress; the MeshEvaluator of the element formulas on a mesh without a system; imported as exudyn.FEM.nonlinear, not by the star import of exudyn.FEM.
+- [FEM.nonlinear](FEM.nonlinear.md): ObjectSolidFEM: a mesh of one element type as one object, in a mesh of several types the tetrahedra as one object and the other solid elements as ObjectSolidElement, the tetrahedra as single objects, the initial stress; the MeshEvaluator of the element formulas on a mesh without a system; imported as exudyn.FEM.nonlinear, not by the star import of exudyn.FEM.
 
 
 (sec-module-fem-class-femmodel)=

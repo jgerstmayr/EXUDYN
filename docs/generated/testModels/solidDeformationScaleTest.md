@@ -96,8 +96,14 @@ for elementType in ['Hex20', 'Tet10']:
     fem.CreateBlockMesh(size=[1, 0.25, 0.25], divisions=[4, 1, 1], elementType=elementType)
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
-    [objects, nodes] = CreateSolidFEM(mbs, fem, material, enforceFullIntegration=True) if elementType == 'Hex20' else CreateSolidFEM(mbs, fem, material)
-    objects = objects if isinstance(objects, list) else [objects]
+    if elementType == 'Hex20': #one ObjectSolidElement per element
+        nodes = [mbs.AddNode(NodePoint(referenceCoordinates=list(p))) for p in fem.GetNodePositionsAsArray()]
+        m = mbs.AddMaterial(material)
+        objects = [mbs.AddObject(ObjectSolidElement(nodeNumbers=[nodes[k] for k in row], materialNumber=m, enforceFullIntegration=True))
+                   for row in fem.GetSolidElements()]
+    else:
+        [objects, nodes] = CreateSolidFEM(mbs, fem, material)
+        objects = [objects]
     Check(mbs.GetObject(objects[0])['objectType'] == ('SolidElement' if elementType == 'Hex20' else 'SolidFEM'),
           elementType + ': the object type')
     mbs.Assemble()

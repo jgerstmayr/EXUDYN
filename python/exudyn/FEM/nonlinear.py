@@ -1,9 +1,10 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN python utility library
 #
-# Details:  ObjectSolidFEM: the tetrahedra of a mesh as one object, the other solid elements as ObjectSolidElement, the
-#           tetrahedra as single objects, the initial stress; the MeshEvaluator of the element formulas on a mesh without
-#           a system; imported as exudyn.FEM.nonlinear, not by the star import of exudyn.FEM.
+# Details:  ObjectSolidFEM: a mesh of one element type as one object, in a mesh of several types the tetrahedra as one
+#           object and the other solid elements as ObjectSolidElement, the tetrahedra as single objects, the initial
+#           stress; the MeshEvaluator of the element formulas on a mesh without a system; imported as
+#           exudyn.FEM.nonlinear, not by the star import of exudyn.FEM.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
@@ -30,27 +31,30 @@ def _SolidPointsPerElement(nodesPerElement, numberOfIntegrationPoints):
     return 1 if nodesPerElement == 4 else 4
 
 
-#the parameters of ObjectSolidElement besides nodeNumbers, materialNumber and visualization; those of ObjectSolidFEM besides
-#elementNodes apply to the tetrahedra only
+#the parameters of ObjectSolidElement besides nodeNumbers, materialNumber and visualization; in a mesh of several types,
+#those of ObjectSolidFEM besides elementNodes apply to the tetrahedra only
 _solidElementParameters = ('lumpedMass', 'linearKinematics', 'meanDilatation', 'numericalJacobian', 'enforceFullIntegration',
                            'activeElement')
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, color=None, initialTemperature=None,
                    **parameters):
-    """add the solid elements of a mesh on NodePoint nodes with material items, geometrically nonlinear: the
-    tetrahedra as an ObjectSolidFEM of TET4 or TET10, with its surface as triangleMesh, curved for TET10, and the
-    elements of the other types (Hex8, Hex20, Wedge6, Wedge15, Pyramid5) as one ObjectSolidElement each, on the same
-    nodes; a mesh with materials stored per element set (SetMaterial) gives one ObjectSolidFEM per type of tetrahedra
-    with all their materials (materialNumbers, elementMaterials) and its faces in the colors of the materials
-    (faceColors); further keyword arguments are parameters of the objects: lumpedMass, linearKinematics, meanDilatation and
-    numericalJacobian of both, enforceFullIntegration and activeElement of ObjectSolidElement, the others, e.g.
-    numberOfIntegrationPoints=5, of ObjectSolidFEM; for a material with plasticity, viscoelasticity or the history of a
-    MaterialSolidUser, one NodeGenericData per tetrahedron for the history, as dataNodeNumbers, with no data coordinates
-    for a tetrahedron of a material without history; with initialTemperature
-    the heat equation of the tetrahedra, a NodeGenericODE1 of the temperatures of their mesh nodes as
-    temperatureNodeNumber; the history, the heat equation and the parameters per element or node of ObjectSolidFEM
-    (initialStress, temperature, convectionFaces, ...) are refused for a mesh with other types; Hex20 elements with
+    """add the solid elements of a mesh on NodePoint nodes with material items, geometrically nonlinear: a mesh of one
+    element type (Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15, Pyramid5) as one ObjectSolidFEM, with its surface as
+    triangleMesh, curved for the quadratic types; in a mesh of several types the tetrahedra as an ObjectSolidFEM per
+    type and the elements of the other types as one ObjectSolidElement each, on the same nodes; a mesh with materials
+    stored per element set (SetMaterial) gives the ObjectSolidFEM all their materials (materialNumbers,
+    elementMaterials) and its faces in the colors of the materials (faceColors); further keyword arguments are
+    parameters of the objects: of the ObjectSolidFEM, e.g. numberOfIntegrationPoints=27, enforceFullIntegration=True;
+    in a mesh of several types lumpedMass, linearKinematics, meanDilatation and numericalJacobian of both,
+    enforceFullIntegration and activeElement of ObjectSolidElement, the others, e.g. numberOfIntegrationPoints=5, of
+    the ObjectSolidFEM of the tetrahedra; activeElement is not used for an ObjectSolidFEM; for a material with
+    plasticity, viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per tetrahedron for the
+    history, as dataNodeNumbers, with no data coordinates for a tetrahedron of a material without history; with
+    initialTemperature the heat equation of the tetrahedra, a NodeGenericODE1 of the temperatures of their mesh nodes
+    as temperatureNodeNumber; the history and the heat equation are available for the tetrahedra only, and the
+    parameters per element or node of ObjectSolidFEM (initialStress, temperature, convectionFaces, ...) are refused
+    for a mesh of several types with other types than the tetrahedra; Hex20 elements with
     their default reduced rule that have a neighbour across a face in fewer than two of their three directions - a
     single element, a row of elements one element thick in two directions - give a warning, as the rule has spurious
     zero-energy modes there, which enforceFullIntegration=True avoids
@@ -74,9 +78,9 @@ def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, c
 
     Returns:
         [objectNumber, nodeList]: the number of the ObjectSolidFEM and the mbs node numbers of all mesh nodes, in the
-        order of fem.nodes['Position']; for a mesh with other types than the tetrahedra objectNumber is the list of the
-        objects: the ObjectSolidFEM of the tetrahedra, if any (one per type, Tet4 before Tet10), then the
-        ObjectSolidElement in the order of the element numbers (GetSolidElementsByType)
+        order of fem.nodes['Position']; for a mesh of several types objectNumber is the list of the objects: the
+        ObjectSolidFEM of the tetrahedra, if any (one per type, Tet4 before Tet10), then the ObjectSolidElement in the
+        order of the element numbers (GetSolidElementsByType)
 
     Example:
         from exudyn.FEM.nonlinear import CreateSolidFEM
@@ -95,7 +99,10 @@ def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, c
     if len(byType) == 0:
         raise ValueError('CreateSolidFEM: the mesh' + ('' if elementSet is None else ' (its element set)') + ' has no solid elements')
     others = [elementType for elementType in byType if elementType not in ('Tet4', 'Tet10')]
-    if len(others):
+    if len(byType) == 1 and len(others) and initialTemperature is not None:
+        raise ValueError('CreateSolidFEM: initialTemperature, the heat equation, is available for the tetrahedra only; '
+                         'the mesh has ' + others[0] + ' elements')
+    if len(byType) > 1 and len(others):
         refused = [name for name in parameters if name not in _solidElementParameters + ('numberOfIntegrationPoints',)]
         if initialTemperature is not None:
             refused.append('initialTemperature')
@@ -119,17 +126,23 @@ def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, c
         nodeNumbers = [mbs.AddNode(eii.NodePoint(referenceCoordinates=list(p))) for p in fem.GetNodePositionsAsArray()]
     elif len(nodeNumbers) != fem.NumberOfNodes():
         raise ValueError('CreateSolidFEM: nodeNumbers must have one node per mesh node')
+    hex20FullRule = parameters.get('enforceFullIntegration', False) or (len(byType) == 1 and parameters.get('numberOfIntegrationPoints', 0) == 27)
+    if 'Hex20' in byType and not hex20FullRule:
+        _WarnHex20InRows(fem, byType['Hex20'][1])
     elementParameters = {name: value for (name, value) in parameters.items() if name in _solidElementParameters}
-    for name in ['enforceFullIntegration', 'activeElement']:
-        parameters.pop(name, None)
-    objects = [_CreateSolidFEMtetrahedra(mbs, fem, byType[elementType][1], materialNumbers,
-                                         typeMaterials[elementType], nodeNumbers,
-                                         colors, initialTemperature, dict(parameters))
+    parameters.pop('activeElement', None)
+    if len(byType) == 1: #one ObjectSolidFEM of any type
+        (elementType, (numbers, elements)) = next(iter(byType.items()))
+        oMesh = _CreateSolidFEMobject(mbs, fem, elementType, elements, materialNumbers, typeMaterials[elementType],
+                                      nodeNumbers, colors, initialTemperature, parameters)
+        return [oMesh, list(nodeNumbers)]
+    parameters.pop('enforceFullIntegration', None) #of the ObjectSolidElement; the tetrahedra have the full rule by default
+    objects = [_CreateSolidFEMobject(mbs, fem, elementType, byType[elementType][1], materialNumbers,
+                                     typeMaterials[elementType], nodeNumbers,
+                                     colors, initialTemperature, dict(parameters))
                for elementType in ['Tet4', 'Tet10'] if elementType in byType]
     if len(others) == 0:
-        return [objects[0] if len(objects) == 1 else objects, list(nodeNumbers)]
-    if 'Hex20' in byType and not elementParameters.get('enforceFullIntegration', False):
-        _WarnHex20InRows(fem, byType['Hex20'][1])
+        return [objects, list(nodeNumbers)]
     numbers = np.concatenate([byType[elementType][0] for elementType in others])
     elements = [row for elementType in others for row in byType[elementType][1]]
     materials = np.concatenate([typeMaterials[elementType] for elementType in others])
@@ -156,22 +169,22 @@ def _WarnHex20InRows(fem, elements):
                              + ' Hex20 elements have neighbours in fewer than two directions, where the reduced rule '
                              'leaves spurious zero-energy modes; set enforceFullIntegration=True')
 
-def _CreateSolidFEMtetrahedra(mbs, fem, elements, materialNumbers, elementMaterials, nodeNumbers, colors,
-                              initialTemperature, parameters):
-    """the ObjectSolidFEM of the tetrahedra elements of one type of CreateSolidFEM, with the materials of
-    elementMaterials, indices of materialNumbers and colors; returns its object number"""
+def _CreateSolidFEMobject(mbs, fem, elementType, elements, materialNumbers, elementMaterials, nodeNumbers, colors,
+                          initialTemperature, parameters):
+    """the ObjectSolidFEM of the elements of one type of CreateSolidFEM, with the materials of elementMaterials, indices
+    of materialNumbers and colors; the data nodes of the history for the tetrahedra; returns its object number"""
+    elements = np.asarray(elements, dtype=int)
     used = np.unique(elements)                       #the mesh nodes of the object
     local = -np.ones(fem.NumberOfNodes(), dtype=int)
     local[used] = np.arange(len(used))
     (usedMaterials, elementMaterials) = np.unique(elementMaterials, return_inverse=True) #the materials of the object
-    (triangles, rows) = _SolidElementsSurface('Tet4' if elements.shape[1] == 4 else 'Tet10', elements,
-                                              fem.GetNodePositionsAsArray(), returnRows=True)
+    (faces, rows) = _SolidElementsSurface(elementType, elements, fem.GetNodePositionsAsArray(), returnRows=True)
     materialNumbers = [materialNumbers[k] for k in usedMaterials]
-    visualization = {'triangleMesh': local[triangles], 'color': list(colors[usedMaterials[0]])}
+    visualization = {'triangleMesh': np.where(faces >= 0, local[faces], -1), 'color': list(colors[usedMaterials[0]])}
     if len(usedMaterials) > 1:
         parameters['elementMaterials'] = [int(k) for k in elementMaterials]
         visualization['faceColors'] = np.array([colors[k] for k in usedMaterials], dtype=float)[elementMaterials[rows]]
-    if 'dataNodeNumbers' not in parameters:
+    if 'dataNodeNumbers' not in parameters and elementType in ('Tet4', 'Tet10'): #the history of the other types is refused by the object
         nHistory = np.array([mbs.GetMaterialHistorySize(m) for m in materialNumbers])[elementMaterials] #per integration point
         if np.any(nHistory != 0):
             nData = nHistory*_SolidPointsPerElement(elements.shape[1], parameters.get('numberOfIntegrationPoints', 0))
@@ -216,6 +229,10 @@ def CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements=None, point=None,
                          'whose temperatures a single ObjectSolidTetrahedron does not take')
     nodeNumbers = np.array(data['nodeNumbers'], dtype=int)
     elementNodes = np.array(data['elementNodes'], dtype=int)
+    if elementNodes.shape[1] not in (4, 10):
+        raise ValueError('CreateSolidTetrahedraFromFEM: the ObjectSolidFEM has elements of ' + str(elementNodes.shape[1])
+                         + ' nodes, but the views are tetrahedra (4 or 10 nodes); for the other types add an '
+                         'ObjectSolidElement on the nodes of the element')
     localPosition = None
     if elements is None and point is not None:
         point = np.array(point, dtype=float)

@@ -3073,8 +3073,9 @@ bool MainObjectSolidElement::CheckPreAssembleConsistency(const MainSystem& mainS
 	return true;
 }
 
-//! the nodes (NodePoint), the elements (4 or 10 columns, mesh node numbers in range, the corners positively
-//! oriented), the material with an active solid law, the integration points (#3531)
+//! the nodes (NodePoint), the elements (the columns the nodes of a type, mesh node numbers in range, the corners
+//! positively oriented), the material with an active solid law, the integration points; the history and the heat
+//! equation for the tetrahedra only (#3531, #4068)
 bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
 	CObjectSolidFEM* cObject = (CObjectSolidFEM*)GetCObject();
@@ -3089,12 +3090,19 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 		}
 	}
 	const MatrixI& elements = cObject->GetParameters().elementNodes;
-	if (elements.NumberOfRows() == 0 || (elements.NumberOfColumns() != 4 && elements.NumberOfColumns() != 10))
+	if (elements.NumberOfRows() == 0 || Solids::TypeIndex(elements.NumberOfColumns()) < 0)
 	{
-		errorString = "ObjectSolidFEM: elementNodes must have one element per row and 4 (TET4) or 10 (TET10) columns, but has "
-			+ EXUstd::ToString(elements.NumberOfRows()) + " rows and " + EXUstd::ToString(elements.NumberOfColumns()) + " columns";
+		STDstring types; //the node counts of the types
+		for (Index k = 0; k < Solids::numberOfBuiltTypes; k++)
+		{
+			types += (types.empty() ? "" : ", ") + EXUstd::ToString(Solids::builtTypes[k]->numberOfNodes) + " (" + Solids::builtTypes[k]->name + ")";
+		}
+		errorString = "ObjectSolidFEM: elementNodes must have one element per row and as many columns as its elements have nodes, which gives their type: "
+			+ types + "; but it has " + EXUstd::ToString(elements.NumberOfRows()) + " rows and " + EXUstd::ToString(elements.NumberOfColumns()) + " columns";
 		return false;
 	}
+	const Solids::SolidElementInfo& info = Solids::ElementInfo(elements.NumberOfColumns());
+	const bool tetrahedra = info.type == Solids::SolidElementType::Tet4 || info.type == Solids::SolidElementType::Tet10;
 	for (Index e = 0; e < elements.NumberOfRows(); e++)
 	{
 		for (Index i = 0; i < elements.NumberOfColumns(); i++)
@@ -3109,7 +3117,11 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 		if (!SolidCornersPositivelyOriented(elements.NumberOfColumns(), [cObject, &elements, e](Index i)
 			{ return ((const CNodeODE2*)cObject->GetCNode(elements(e, i)))->GetPosition(ConfigurationType::Reference); }))
 		{
-			errorString = "ObjectSolidFEM: the corners of element " + EXUstd::ToString(e) + " are not positively oriented, (p1-p0) x (p2-p0) . (p3-p0) <= 0; the nodes must be in the order of Abaqus C3D4/C3D10";
+			const Index* o = info.orientation;
+			auto P = [](Index i) { return "p" + EXUstd::ToString(i); };
+			errorString = "ObjectSolidFEM: the corners of element " + EXUstd::ToString(e) + " are not positively oriented, (" + P(o[1]) + "-" + P(o[0]) + ") x ("
+				+ P(o[2]) + "-" + P(o[0]) + ") . (" + P(o[3]) + "-" + P(o[0]) + ") <= 0; the nodes must be in the order of Abaqus "
+				+ (tetrahedra ? STDstring("C3D4/C3D10") : STDstring(info.abaqusName));
 			return false;
 		}
 	}
@@ -3122,7 +3134,13 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 	}
 	const Index points = cObject->GetParameters().numberOfIntegrationPoints;
 	if (!CheckSolidIntegrationPoints("ObjectSolidFEM", elements.NumberOfColumns(), points, errorString)) { return false; }
-	const Index nPointsUsed = SolidTetrahedron::NumberOfPoints(elements.NumberOfColumns(), points);
+	if (cObject->GetParameters().enforceFullIntegration && points != 0)
+	{
+		errorString = "ObjectSolidFEM: enforceFullIntegration=True chooses the full rule of the type, so numberOfIntegrationPoints must be 0, but received "
+			+ EXUstd::ToString(points);
+		return false;
+	}
+	const Index nPointsUsed = SolidTetrahedron::NumberOfPoints(elements.NumberOfColumns(), points, cObject->GetParameters().enforceFullIntegration);
 	//the initial stress: one row of 6 values (Voigt) per integration point of the elements (#3597)
 	const Matrix& initialStress = cObject->GetParameters().initialStress;
 	const Index rowsFEM = nPointsUsed * elements.NumberOfRows();
@@ -3165,6 +3183,12 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 	//the history: one NodeGenericData of numberOfIntegrationPoints x nHistory coordinates of its material per element (#3550, #3551, #4028)
 	Index nHistoryAll = 0;
 	for (Index e = 0; e < nElements; e++) { nHistoryAll += MaterialNumberOfHistoryVariables(ElementMaterial(e)); }
+	if (nHistoryAll != 0 && !info.historyAllowed)
+	{
+		errorString = "ObjectSolidFEM: a material has a history (plasticity, viscoelasticity, the numberOfHistoryVariables of MaterialSolidUser), "
+			"which is available for a mesh of tetrahedra only, not for " + STDstring(info.name);
+		return false;
+	}
 	const Index nData = cObject->GetParameters().dataNodeNumbers.NumberOfItems();
 	if (nHistoryAll != 0 && nData != nElements)
 	{
@@ -3202,6 +3226,11 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 		}
 		return true;
 	}
+	if (!tetrahedra)
+	{
+		errorString = "ObjectSolidFEM: the heat equation (temperatureNodeNumber) is available for a mesh of tetrahedra only, not for " + STDstring(info.name);
+		return false;
+	}
 	const CNode* temperatureNode = cObject->GetCNode(nNodes + nData);
 	if (temperatureNode->GetType() != Node::GenericODE1 || temperatureNode->GetNumberOfODE1Coordinates() != nNodes)
 	{
@@ -3237,10 +3266,10 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 	}
 	for (Index k = 0; k < nConvection; k++)
 	{
-		if (!EXUstd::IndexIsInRange(p.convectionFaces(k, 0), 0, nElements) || !EXUstd::IndexIsInRange(p.convectionFaces(k, 1), 0, Solids::ElementInfo(elements.NumberOfColumns()).numberOfFaces))
+		if (!EXUstd::IndexIsInRange(p.convectionFaces(k, 0), 0, nElements) || !EXUstd::IndexIsInRange(p.convectionFaces(k, 1), 0, info.numberOfFaces))
 		{
 			errorString = "ObjectSolidFEM: row " + EXUstd::ToString(k) + " of convectionFaces must be [element, face] with an element of elementNodes (0.."
-				+ EXUstd::ToString(nElements - 1) + ") and a local face 0..3, but is [" + EXUstd::ToString(p.convectionFaces(k, 0)) + ", "
+				+ EXUstd::ToString(nElements - 1) + ") and a local face 0.." + EXUstd::ToString(info.numberOfFaces - 1) + ", but is [" + EXUstd::ToString(p.convectionFaces(k, 0)) + ", "
 				+ EXUstd::ToString(p.convectionFaces(k, 1)) + "]";
 			return false;
 		}

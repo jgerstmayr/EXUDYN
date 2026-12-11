@@ -7754,7 +7754,8 @@ definitions.append(ItemDefinition(
 
     #### A mesh of elements
 
-    `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds one element per hexahedron, wedge and pyramid of a mesh of the
+    A mesh of one of these types is one `ObjectSolidFEM`, with the same elements. `CreateSolidFEM` of
+    `exudyn.FEM.nonlinear` adds one element per hexahedron, wedge and pyramid of a mesh of several types of the
     `FEMmodel` - made by its generators or imported from Abaqus, Ansys or gmsh -, on the nodes of the mesh, beside an
     `ObjectSolidFEM` of its tetrahedra. Elements of different types conform where they share a face of the same nodes:
     the quadrilaterals of Hex8 and Wedge6 and the base of Pyramid5 are bilinear, the triangles of Tet4, Wedge6 and
@@ -7773,7 +7774,8 @@ definitions.append(ItemDefinition(
       neighbour across a face in fewer than two of their three directions. Wedge6 with the reduced rule (`numberOfIntegrationPoints`
       = 2) is softer in bending than with the full rule, which locks as Hex8.
     - A material with a history - `LawPlasticityJ2`, `LawViscoelasticMaxwell`, a `MaterialSolidUser` with
-      numberOfHistoryVariables - is available for the tetrahedra (`ObjectSolidTetrahedron`, `ObjectSolidFEM`) only.
+      numberOfHistoryVariables - is available for the tetrahedra (`ObjectSolidTetrahedron`, `ObjectSolidFEM` of
+      tetrahedra) only.
     - The heat equation is available for the tetrahedra only.
 
     #### A body of one element
@@ -7931,13 +7933,13 @@ definitions.append(ItemDefinition(
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 definitions.append(ItemDefinition(
     className='ObjectSolidFEM',
-    addIncludesC=r"""#include "Solids/SolidKernel.h" //the element formulas, shared with ObjectSolidTetrahedron (#3531)
+    addIncludesC=r"""#include "Solids/SolidKernel.h" //the element formulas, shared with ObjectSolidTetrahedron and ObjectSolidElement (#3531)
 """,
     drawing=r'Its `triangleMesh` on the mesh nodes, deformed with `bodies.deformationScaleFactor`, with the contour colors of `contour.outputVariable` at the mesh nodes, and with `showNodes` its nodes.',
     drawingSettings=['nodes.defaultSize', 'nodes.drawSimplified', 'nodes.show', 'nodes.showNumbers', 'nodes.tiling', 'openGL.advanced.initialMaxSceneSize'],
     addProtectedC=r"""    typedef SolidTetrahedron::ElementVector ElementVector;
     typedef SolidTetrahedron::ElementMatrix ElementMatrix;
-    static constexpr Index maxNodes = SolidTetrahedron::maxNodes; //!< TET10
+    static constexpr Index maxNodes = SolidTetrahedron::maxNodes; //!< HEX20
     mutable bool precomputed = false; //!< the reference data of the elements is computed
     mutable std::vector<Index> precomputedCounters; //!< the change counters of the materials of the reference data (#3522)
     mutable Index numberOfPoints = 0; //!< the integration points of the forces per element
@@ -7957,7 +7959,7 @@ definitions.append(ItemDefinition(
 """,
     addPublicC=r"""    //! the number of elements, the rows of elementNodes
     Index NumberOfElements() const { return parameters.elementNodes.NumberOfRows(); }
-    //! the nodes per element, 4 (TET4) or 10 (TET10)
+    //! the nodes per element, the columns of elementNodes, which give the element type
     Index NodesPerElement() const { return parameters.elementNodes.NumberOfColumns(); }
     //! the material item materialNumbers[i]
     const CMaterial& Material(Index i) const;
@@ -8008,20 +8010,38 @@ definitions.append(ItemDefinition(
     Vector3D GetMeshNodeAcceleration(Index meshNodeNumber, ConfigurationType configuration = ConfigurationType::Current) const override;
 """,
     cParentClass=ParentClassCObjectSuperElement,
-    overallDescription=r'A mesh of solid tetrahedral finite elements with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item; the elements of ObjectSolidTetrahedron in one object, for large meshes.',
+    overallDescription=r'A mesh of solid finite elements of one type on nodes of type NodePoint - tetrahedra with 4 or 10 nodes (Tet4, Tet10), hexahedra with 8 or 20 nodes (Hex8, Hex20), wedges with 6 or 15 nodes (Wedge6, Wedge15) or pyramids with 5 nodes (Pyramid5) -, total Lagrangian, geometrically nonlinear, of material items; the elements of ObjectSolidTetrahedron and ObjectSolidElement in one object, for large meshes.',
     classType=ClassTypeObject,
     detailedDescription=r"""
     The elements, their strains, equations, integration, materials, history, loads and outputs:
     [](#sec-theory-solids). This page gives what is particular to the mesh; the elements are those of
-    `ObjectSolidTetrahedron`, and a mesh and the same mesh of single elements agree to round-off.
+    `ObjectSolidTetrahedron` and `ObjectSolidElement`, and a mesh and the same mesh of single elements agree to round-off.
 
     #### Mesh, nodes and elements
 
     The mesh nodes are the `NodePoint` nodes of `nodeNumbers`; mesh node $k$ is node `nodeNumbers[k]`. Each row of
-    `elementNodes` is an element, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10
-    columns, TET10). `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds the nodes, the data nodes and the object from a mesh of the
-    `FEMmodel`, one object for the tetrahedra of each type; the hexahedra, wedges and pyramids of the mesh become one
-    `ObjectSolidElement` each, on the same nodes.
+    `elementNodes` is an element, its mesh node numbers in the node order of Abaqus, and the number of columns gives
+    the type of all elements:
+
+    | columns | type | Abaqus | points of the forces: the default | full | other |
+    |---|---|---|---|---|---|
+    | 4 | Tet4 | C3D4 | 1 | 1 | 4, 5 |
+    | 10 | Tet10 | C3D10 | 4 | 4 | 1, 5 |
+    | 8 | Hex8 | C3D8 | 8 | 8 | 27 |
+    | 20 | Hex20 | C3D20R, C3D20 | 8 (the reduced rule) | 27 | |
+    | 6 | Wedge6 | C3D6 | 6 | 6 | 2 |
+    | 15 | Wedge15 | C3D15 | 9 | 9 | 6, 18 |
+    | 5 | Pyramid5 | C3D5 | 8 | 8 | 27 |
+
+    The node orders, shape functions, integration rules and faces of the types are given on the pages of
+    `ObjectSolidTetrahedron` and `ObjectSolidElement`. The forces are integrated with the default rule of the type, with
+    `enforceFullIntegration` with its full rule, or with `numberOfIntegrationPoints` with the rule of that number of
+    points; a number that is no rule of the type, and the two together, are refused. A mesh of Hex20 with the
+    reduced rule needs two elements or more in at least two of the directions, as on the page of `ObjectSolidElement`.
+
+    `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds the nodes, the data nodes and the object from a mesh of the
+    `FEMmodel`: one object for a mesh of one element type; for a mesh of several types one object for the tetrahedra of
+    each type, and the hexahedra, wedges and pyramids become one `ObjectSolidElement` each, on the same nodes.
 
     The material of element $e$ is `materialNumbers[elementMaterials[e]]`, or `materialNumbers[0]` for all elements
     if `elementMaterials` is empty, so that a mesh of several materials is one object, whose markers, loads and
@@ -8049,7 +8069,8 @@ definitions.append(ItemDefinition(
       `elementNodes`, if a material has a history, each with `mbs.GetMaterialHistorySize(material)` values of the
       material of its element per integration point, none for a material without (section
       [](#sec-theory-solids-history)). The data nodes are nodes of the object after the mesh nodes; the mesh node
-      numbers of the markers, the outputs and `elementNodes` count only the mesh nodes.
+      numbers of the markers, the outputs and `elementNodes` count only the mesh nodes. A material with a history is
+      available for the tetrahedra only.
     - `initialStress`: a matrix of one row per integration point of the elements - the points of element 0, then those
       of element 1, ... -, with 6 columns in Voigt form; empty: none. `mbs.GetObjectOutputIntegrationPoints` gives the
       points and their stresses in this order.
@@ -8070,14 +8091,15 @@ definitions.append(ItemDefinition(
     material acts with these temperatures. The Jacobians by the temperatures - of the heat equation and of the forces
     - are analytic. `CreateSolidFEM` with `initialTemperature` adds the node; the steady state is the static solution
     with `staticSolver.constrainODE1Coordinates = False`. A single `ObjectSolidTetrahedron` does not take the
-    temperature node.
+    temperature node. The heat equation is available for a mesh of tetrahedra only.
 
     #### Markers, loads and outputs
 
     `MarkerSuperElementPosition` and `MarkerSuperElementRigid` act on the mesh nodes, `MarkerNodePosition` on a single
     node, `MarkerBodyMass` - and so `LoadMassProportional` and `LoadDistributed` - on the whole mesh. `MarkerBodyPosition`
     and `MarkerBodyRigid` are refused; a point inside an element is reached by an inactive `ObjectSolidTetrahedron` on
-    the nodes of that element, see `CreateSolidTetrahedraFromFEM` in `exudyn.FEM.nonlinear`.
+    the nodes of that element, see `CreateSolidTetrahedraFromFEM` in `exudyn.FEM.nonlinear`, or for the other types by
+    an inactive `ObjectSolidElement` on its nodes.
 
     As a body, the mesh has the position and velocity of its center of mass, plus `localPosition` in global axes; its
     energies are those of all elements. At the mesh nodes (`GetObjectOutputSuperElement`, `SensorSuperElement`, the
@@ -8130,7 +8152,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TNumpyMatrixI, destination=DestComp+DestParam,
             pythonName='elementNodes',
             defaultValue='MatrixI()',
-            description=r'one element per row, its mesh node numbers in the node order of Abaqus C3D4 (4 columns, TET4) or C3D10 (10 columns, TET10)'),
+            description=r'one element per row, its mesh node numbers in the node order of Abaqus; the number of columns gives the type of the elements: 4 (Tet4, C3D4), 10 (Tet10, C3D10), 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5)'),
         ItemParameter(type=TArrayIndex(ItemMaterial), destination=DestComp+DestParam,
             pythonName='materialNumbers',
             defaultValue='ArrayIndex()',
@@ -8142,7 +8164,11 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
             pythonName='numberOfIntegrationPoints',
             defaultValue=0,
-            description=r'the points of the integration of the forces per element: 0 the default, 1 for TET4 and 4 for TET10; or 1, 4 or 5'),
+            description=r'the points of the integration of the forces per element: 0 the default rule of the type, or its full rule with enforceFullIntegration; or one of the numbers of the type: 1, 4 or 5 for the tetrahedra, 8 ($2 \times 2 \times 2$) or 27 ($3 \times 3 \times 3$) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='enforceFullIntegration',
+            defaultValue=False,
+            description=r'False: the forces with the default rule of the type, the reduced rule $2 \times 2 \times 2$ of Hex20 (C3D20R) and the full rule of the other types; True: with the full rule of every type, $3 \times 3 \times 3$ points of Hex20 (C3D20) - refused together with a numberOfIntegrationPoints other than 0'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='lumpedMass',
             defaultValue=False,
@@ -8174,7 +8200,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(itemKind=ItemNode), destination=DestComp+DestParam,
             pythonName='temperatureNodeNumber',
             defaultValue=DVInvalidIndex,
-            description=r'a NodeGenericODE1 with one coordinate per mesh node, the temperatures $T_k$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature'),
+            description=r'a NodeGenericODE1 with one coordinate per mesh node, the temperatures $T_k$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature; for a mesh of tetrahedra only'),
         ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
             pythonName='heatSource',
             defaultValue='Vector()',
@@ -8194,7 +8220,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TArrayIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='dataNodeNumbers',
             defaultValue='ArrayIndex()',
-            description=r'one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law'),
+            description=r'one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law; for a mesh of tetrahedra only'),
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
             pythonName='HasPreCompute', implementation='return true;',
             description=r'the reference data of the elements is computed by PreCompute, before the parallel loops'),

@@ -160,7 +160,8 @@ $\xi = 0$; of the pyramid the base, then the triangles 0-1-4, 1-2-4, 2-3-4, 3-0-
 
 ### A mesh of elements
 
-`CreateSolidFEM` of `exudyn.FEM.nonlinear` adds one element per hexahedron, wedge and pyramid of a mesh of the
+A mesh of one of these types is one `ObjectSolidFEM`, with the same elements. `CreateSolidFEM` of
+`exudyn.FEM.nonlinear` adds one element per hexahedron, wedge and pyramid of a mesh of several types of the
 `FEMmodel` - made by its generators or imported from Abaqus, Ansys or gmsh -, on the nodes of the mesh, beside an
 `ObjectSolidFEM` of its tetrahedra. Elements of different types conform where they share a face of the same nodes:
 the quadrilaterals of Hex8 and Wedge6 and the base of Pyramid5 are bilinear, the triangles of Tet4, Wedge6 and
@@ -179,7 +180,8 @@ Hex20 or a row of them needs `enforceFullIntegration`, and `CreateSolidFEM` warn
 neighbour across a face in fewer than two of their three directions. Wedge6 with the reduced rule (`numberOfIntegrationPoints`
 = 2) is softer in bending than with the full rule, which locks as Hex8.
 - A material with a history - `LawPlasticityJ2`, `LawViscoelasticMaxwell`, a `MaterialSolidUser` with
-numberOfHistoryVariables - is available for the tetrahedra (`ObjectSolidTetrahedron`, `ObjectSolidFEM`) only.
+numberOfHistoryVariables - is available for the tetrahedra (`ObjectSolidTetrahedron`, `ObjectSolidFEM` of
+tetrahedra) only.
 - The heat equation is available for the tetrahedra only.
 
 ### A body of one element
@@ -213,4 +215,4 @@ exu.sys['testResult'] = mbs.GetObjectOutputBody(oHex, exu.OutputVariableType.Dis
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidElementHex20Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementHex20Test.py) (TM), [`solidElementHex8Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementHex8Test.py) (TM), [`solidElementOutputsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementOutputsTest.py) (TM), [`solidElementPyramidTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementPyramidTest.py) (TM), [`solidElementReducedIntegrationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementReducedIntegrationTest.py) (TM), [`solidElementWedgeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementWedgeTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidDeformationScaleTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidDeformationScaleTest.py) (TM), [`solidElementHex20Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementHex20Test.py) (TM), [`solidElementHex8Test.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementHex8Test.py) (TM), [`solidElementOutputsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementOutputsTest.py) (TM), [`solidElementPyramidTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementPyramidTest.py) (TM), [`solidElementReducedIntegrationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementReducedIntegrationTest.py) (TM), [`solidElementWedgeTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidElementWedgeTest.py) (TM), [`solidFEMElementTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/solidFEMElementTypesTest.py) (TM)

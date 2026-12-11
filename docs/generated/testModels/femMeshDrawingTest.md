@@ -12,7 +12,7 @@ You can view and download this file on Github: [femMeshDrawingTest.py](https://g
 #
 # Details:  The drawing of the faces of solid meshes, counted with SC.renderer.GetGraphicsData() without a window: a
 #           block of HEX8 and of HEX20 elements as a reduced body (ObjectFFRFreducedOrder, the faces of
-#           FEMmodel.GetSurfaceFaceNodes as triangleMesh) and as solid elements (CreateSolidFEM, ObjectSolidElement):
+#           FEMmodel.GetSurfaceFaceNodes as triangleMesh) and as solid elements (CreateSolidFEM, ObjectSolidFEM):
 #           each quadrilateral face is drawn as two triangles whose diagonal is hidden, so that only the edges of the
 #           mesh are drawn, and the 8-node faces of HEX20 as two 6-node triangles through the mid nodes, the mid node of
 #           the diagonal at the centre of the face; a block of TET10 draws the 6-node triangles of its surface as
@@ -74,7 +74,7 @@ def ReducedBody(fem):
     return (SC, mbs)
 
 def SolidElements(fem):
-    """a SystemContainer with the elements of fem as ObjectSolidElement"""
+    """a SystemContainer with the elements of fem as ObjectSolidFEM"""
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
     CreateSolidFEM(mbs, fem, material)
@@ -107,7 +107,7 @@ for elementType in ['Hex8', 'Hex20']:
     (SC, mbs) = SolidElements(fem)
     counts = Counts(SC)
     exu.Print(elementType, 'solid elements: triangles, 6-node triangles, drawn edges =', counts)
-    expected = (96, 0, 192) if elementType == 'Hex8' else (0, 96, 192) #all 6 faces of each of the 8 elements, 4 edges each
+    expected = (48, 0, 96) if elementType == 'Hex8' else (0, 48, 96) #the faces of the surface, as the reduced body
     Check(counts == expected, elementType + ' solid elements: ' + str(counts))
     result += sum(counts)
     showSystems += [SC]

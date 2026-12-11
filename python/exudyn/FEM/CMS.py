@@ -1328,8 +1328,8 @@ class _CMSMixin:
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeMassAndStiffnessMatrices(self, material=None, numberOfIntegrationPoints=0, lumpedMass=False,
                                         enforceFullIntegration=False, prestressState=None, meanDilatation=False):
-        """the mass and stiffness matrices of the mesh from the elements of ObjectSolidFEM (the tetrahedra) and
-        ObjectSolidElement (the other types, also in a mesh of several types), with linear kinematics, at the reference
+        """the mass and stiffness matrices of the mesh from the elements of ObjectSolidFEM (a mesh of one type, the
+        tetrahedra of a mesh of several types) and ObjectSolidElement (the other types of a mesh of several types), with linear kinematics, at the reference
         configuration, without NGsolve (CreateSolidFEM); or, with prestressState, the tangent stiffness of the nonlinear
         kinematics at a deformed state, which contains the geometric stiffness of its stress, e.g. of a membrane tension
         or of a centrifugal load; stored in massMatrix and stiffnessMatrix, so that the eigenmodes, the
@@ -1383,8 +1383,11 @@ class _CMSMixin:
         from .nonlinear import CreateSolidFEM, MeshEvaluator
         SC = exu.SystemContainer() #the mesh in a system of its own, with the materials stored above
         mbs = SC.AddSystem()
-        CreateSolidFEM(mbs, self, linearKinematics=True, lumpedMass=lumpedMass, numberOfIntegrationPoints=numberOfIntegrationPoints,
-                       enforceFullIntegration=enforceFullIntegration)
+        types = self.GetSolidElementsByType()
+        tetrahedra = [elementType for elementType in types if elementType in ('Tet4', 'Tet10')]
+        CreateSolidFEM(mbs, self, linearKinematics=True, lumpedMass=lumpedMass, #each option for the types it belongs to
+                       numberOfIntegrationPoints=numberOfIntegrationPoints if len(tetrahedra) else 0,
+                       enforceFullIntegration=bool(enforceFullIntegration) and len(tetrahedra) < len(types))
         mbs.Assemble()
         [M, K, _] = mbs.ComputeLinearizedSystem(useSparseMatrices=True)
         if prestressState is not None: #the tangent of the element formulas, of the same materials
