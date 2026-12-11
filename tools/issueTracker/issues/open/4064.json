@@ -1,0 +1,12 @@
+{
+  "number": 4064,
+  "title": "Commented-out code in GlfwClient.cpp, GlfwClientExtended.cpp and rendererPythonInterface.cpp",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "Found in the cleanup review of RG6: about 100 lines in GlfwClient.cpp (mostly verboseRenderer prints), 30 in GlfwClientExtended.cpp and 20 in rendererPythonInterface.cpp; removed or made a working option.",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09",
+  "file": "src/Graphics/GlfwClient.cpp"
+}

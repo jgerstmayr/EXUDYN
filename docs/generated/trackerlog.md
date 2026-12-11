@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.284.dev1
 - last change = 2026-12-11
-- Number of issues = 4064
+- Number of issues = 4067
 - Number of resolved issues = 4037 (284 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `DOCU` `MEDIUM EFF` `raised by: Claude-JG` Issue numbers in the docstrings of the Python library, and a check in checkAll.py (#4066)
+  - description: Found in the cleanup review of RG6: about 450 issue numbers in docstrings against CLAUDE.md rule 7 (103 in symbolics/systemModel.py, 34 in graphics.py, 29 in misc/GUI.py) and one in a description of structureDefsSimulationSettings.py; removed where a reader meets them, and checkAll.py reports new ones.
+  - date raised: 2026-12-11
+- `FIX` `LOW EFF` `raised by: Claude-JG` GlfwRenderer::MouseSelect ignores its arguments mouseX and mouseY (#4065)
+  - description: Found in the cleanup review of RG6: it uses stateMachine.selectionMouseCoordinates instead; the arguments used or removed.
+  - date raised: 2026-12-11
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` Commented-out code in GlfwClient.cpp, GlfwClientExtended.cpp and rendererPythonInterface.cpp (#4064)
+  - description: Found in the cleanup review of RG6: about 100 lines in GlfwClient.cpp (mostly verboseRenderer prints), 30 in GlfwClientExtended.cpp and 20 in rendererPythonInterface.cpp; removed or made a working option.
+  - date raised: 2026-12-11
 - `CHECK` `LOW EFF` `raised by: Claude-JG` Explicit solvers with computeMassMatrixInversePerBody on bodies that share nodes, e.g. solid elements of a mixed mesh (#4062)
   - description: Found in the evaluation of RG15.11: single ObjectSolidElement of a mixed mesh share nodes across bodies; the lumped-mass inverse per body is then wrong. To check whether it is refused with a message, and refuse it if not.
   - date raised: 2026-12-11

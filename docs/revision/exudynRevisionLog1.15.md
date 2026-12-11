@@ -6342,6 +6342,44 @@ Done by a sub-agent in a worktree (wt_RG16.15.4, branch rg16154, venvP311), afte
 - Merged with the first part of RG16.16.19, which fitted the static offset from the internal forces of the
   temporary system: these come from MeshEvaluator.InternalForces now.
 
+<a id="rg6-cleanup"></a>
+### RG6 closed — the cleanup review of the group (2026-12-11)
+
+Done by a sub-agent in a worktree:
+- The steps RG6.36 to RG6.46 read once more: the solution viewer and the stored view (SetState, the window geometry),
+  drawSimplified, the icon bar, the double click and selectionDoubleClick, contact.color.curves and the cable contacts,
+  EnableView/DisableView, the near plane of a raytraced camera, SetModelView and ShowImage without a window, the
+  secondary rays of the raytracer; with GUI.md, the key and mouse bindings, the settings descriptions and the tests.
+  Changed, no reference value moved:
+  - MainRenderer: the update of the graphics data without a window (the visualization states of all systems,
+    UpdateGraphicsDataNow, UpdateGraphicsData) was written out five times - RedrawAndGetImage with the raytracer,
+    GetGraphicsData, ZoomAll, ZoomToItem and the copy SetModelView got with #4022 - and the scene size after it three
+    times; now `UpdateGraphicsDataWithoutWindow` and `ComputeSceneSizeWithoutWindow(viewID)`, private.
+  - The double click of the render window (#3804) and that of the scopes had the 0.4 s and the 5 pixels each:
+    `GlfwRenderer::IsDoubleClick` with `doubleClickTime` and `doubleClickDistance`.
+  - Leftovers removed in the code the steps touched: the commented-out debug lines of MouseSelect, of SetModelView and
+    ZoomAll, the commented-out force drawing of ObjectContactCircleCable2D ("test and adapt") and three commented lines
+    of ObjectContactFrictionCircleCable2D; in ComputePixelColor the comment of reflRefrOffset ("original: 0.002f ...
+    should be proportional to maxSceneSize?") says what it is beside secondaryRayOffset, `// OLD` and a commented
+    assignment of alphaUsed gone.
+  - Texts: the help of the left mouse button (help H, mouseBindings.md) names selectionDoubleClick, as GUI.md and the
+    settings do since #3812; the issue numbers out of the descriptions of contour and loads.drawWithUserFunction and of
+    two key bindings (CODING_STYLE.md, references in comments); "Function to adjusts" of SetModelView;
+    internals/raytracer.md where a secondary ray starts (secondaryRayOffset, #4026) and raytracerTransparentPlaneTest
+    among its tests.
+- Checked and kept: GUI.md, GUI_MANUAL_CHECK.md, the tooltips and IconBarState after the icon bar of #3797 (nothing of
+  lastView, lastDisplay, lastContour left); drawNodesAsPoint only as the deprecated member; the workaround of
+  rosInterface.py (#3908) gone; the docs of SetModelView, ZoomAll and ShowImage agree with the code; no design note
+  of the group.
+- Raised (proposed, see the report): the commented-out code of GlfwClient.cpp (about 100 lines, mostly
+  `verboseRenderer` prints) and rendererPythonInterface.cpp; the unused arguments mouseX, mouseY of
+  GlfwRenderer::MouseSelect; the issue numbers in the docstrings of the Python library (about 450, 34 in graphics.py,
+  29 in misc/GUI.py), best with a check in checkAll.py.
+- Gates (venvP313): build; regenerate clean after the commit; suite --parallel 581 and 133 pass, the raytracer
+  results unchanged (raytracerNOGLFWtest 0.28118192946363, raytracerTransparentPlaneTest 0.17, raytracerBackFaceTest
+  0.7); pytest; checkAll (the known solver.py order).
+- Raised: #4064, #4065, #4066 (RG1.9.14-16).
+
 <a id="rg1-9-12"></a>
 ### RG1.9.12 — The reference of exudyn.cUtilities: a heading for the functions after the classes (2026-12-11, #4057)
 
