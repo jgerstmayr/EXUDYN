@@ -603,7 +603,7 @@ class VSettingsContourAdvanced:
 
 #information for VSettingsContour
 class VSettingsContour:
-    """Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range (#3539)."""
+    """Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range."""
     advanced: VSettingsContourAdvanced
     """advanced settings for contour."""
     alphaTransparency: float
@@ -795,7 +795,7 @@ class VSettingsLoads:
     drawSimplified: bool
     """draw loads with simplified symbols."""
     drawWithUserFunction: bool
-    """draw loads with the value of their user function, time dependent; make sure that fixedLoadSize=false, while otherwise only the direction will change; a load with a user function is drawn in the main thread for it, as the render thread cannot call Python (#3003)."""
+    """draw loads with the value of their user function, time dependent; make sure that fixedLoadSize=false, while otherwise only the direction will change; a load with a user function is drawn in the main thread for it, as the render thread cannot call Python."""
     fixedLoadSize: bool
     """if true, the load is drawn with a fixed vector length in direction of the load vector, independently of the load size."""
     loadSizeFactor: float

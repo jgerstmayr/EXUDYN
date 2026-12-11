@@ -1752,7 +1752,7 @@ bool GlfwRenderer::ScopesMouseButton(GLFWwindow* window, Index viewID, int butto
 	if (j < 0) { return false; }
 	RenderState::ScopeView& view = renderViews.State(viewID)->scopeViews[j];
 	double now = EXUstd::GetTimeInSeconds();
-	if (mouse.lastClickScope == j && now - mouse.lastClickTime < 0.4 && std::fabs(x - mouse.lastClickX) < 5. && std::fabs(y - mouse.lastClickY) < 5.)
+	if (mouse.lastClickScope == j && IsDoubleClick(mouse.lastClickTime, mouse.lastClickX, mouse.lastClickY, now, x, y))
 	{
 		view.active = false; //a double click: the ranges of the settings again
 		mouse.lastClickScope = -1;

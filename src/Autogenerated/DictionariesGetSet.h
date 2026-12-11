@@ -2695,7 +2695,7 @@ inline void SetDictionary(VSettingsContourAdvanced& data, const py::dict& d) {
 inline py::dict GetDictionaryWithTypeInfo(const VSettingsContour& data) {
     auto structureDict = py::dict();
     auto d = py::dict(); //local dict
-    structureDict["structureDescription"] = "Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range (#3539).";
+    structureDict["structureDescription"] = "Settings for contour plots; use these options to visualize field data, such as displacements, stresses, strains, etc. for bodies, nodes and finite elements. The value is computed at the vertices of the drawn triangles and lines and normalized to the range; between the vertices the raytracer interpolates the value and takes its color from the color bar (contourColor0 to contourColor4), while OpenGL interpolates the colors of the vertices, which differs from the color bar where the value of a triangle spans more than a quarter of the range.";
     structureDict["advanced"] = GetDictionaryWithTypeInfo(data.advanced);
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
@@ -3519,7 +3519,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsLoads& data) {
     d["value"] = data.drawWithUserFunction;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "draw loads with the value of their user function, time dependent; make sure that fixedLoadSize=false, while otherwise only the direction will change; a load with a user function is drawn in the main thread for it, as the render thread cannot call Python (#3003)";
+    d["description"] = "draw loads with the value of their user function, time dependent; make sure that fixedLoadSize=false, while otherwise only the direction will change; a load with a user function is drawn in the main thread for it, as the render thread cannot call Python";
     structureDict["drawWithUserFunction"] = d;
 
     d = py::dict(); //reset local dict

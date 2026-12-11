@@ -684,14 +684,7 @@ py::array_t<uint8_t> MainRenderer::RedrawAndGetImage(bool useRaytracer, Index vi
 		RenderStateMachine stateMachine;
 		stateMachine.Reset();
 
-		//get up to date visualization state
-		for (MainSystem* mainSystem : mainSystemContainer->GetMainSystems())
-		{
-			mainSystem->GetCSystem().UpdateVisualizationStateForGraphics();
-		}
-
-		VSC.UpdateGraphicsDataNow();
-		VSC.UpdateGraphicsData();
+		UpdateGraphicsDataWithoutWindow();
 
 		raytracer.SoftwareRenderer(viewID, &VSC, stateMachine, true, true); //storeImage=true
 
@@ -722,13 +715,7 @@ inline void GraphicsDataItem(Index itemID, int* item)
 py::dict MainRenderer::GetGraphicsData(bool flatShapes)
 {
 	VisualizationSystemContainer& VSC = mainSystemContainer->GetVisualizationSystemContainer();
-
-	for (MainSystem* mainSystem : mainSystemContainer->GetMainSystems())
-	{
-		mainSystem->GetCSystem().UpdateVisualizationStateForGraphics();
-	}
-	VSC.UpdateGraphicsDataNow();
-	VSC.UpdateGraphicsData();
+	UpdateGraphicsDataWithoutWindow();
 
 	const ResizableArray<GraphicsData*>& list = VSC.GetGraphicsDataList();
 	{
@@ -1043,22 +1030,28 @@ void MainRenderer::ZoomAll(bool computeMaxScene, Index viewID)
 		RenderViewDataVSC& RVD = VSC.GetRenderViewData(viewID);
 		VSC.InitializeRenderState(true, true); //if first call to inactive renderer->initialize RenderState
 
-		if (computeMaxScene)
-		{
-			//get up to date visualization state
-			for (MainSystem* mainSystem : mainSystemContainer->GetMainSystems())
-			{
-				mainSystem->GetCSystem().UpdateVisualizationStateForGraphics();
-			}
-
-			VSC.UpdateGraphicsDataNow();
-			VSC.UpdateGraphicsData();
-			RVD.renderState.ComputeMaxSceneSize(VSC.GetVisualizationSettings(), &VSC.GetGraphicsDataList(), &VSC, viewID);
-		}
+		if (computeMaxScene) { ComputeSceneSizeWithoutWindow(viewID); }
 
 		RVD.renderState.ComputeZoomAll(VSC.GetVisualizationSettings(), &VSC, viewID);
-		//std::cout << "ZoomAll-inactive: zoom=" << VSC.GetRenderState().zoom << "\n";
 	}
+}
+
+void MainRenderer::UpdateGraphicsDataWithoutWindow()
+{
+	for (MainSystem* mainSystem : mainSystemContainer->GetMainSystems())
+	{
+		mainSystem->GetCSystem().UpdateVisualizationStateForGraphics();
+	}
+	VisualizationSystemContainer& VSC = mainSystemContainer->GetVisualizationSystemContainer();
+	VSC.UpdateGraphicsDataNow();
+	VSC.UpdateGraphicsData();
+}
+
+void MainRenderer::ComputeSceneSizeWithoutWindow(Index viewID)
+{
+	UpdateGraphicsDataWithoutWindow();
+	VisualizationSystemContainer& VSC = mainSystemContainer->GetVisualizationSystemContainer();
+	VSC.GetRenderViewData(viewID).renderState.ComputeMaxSceneSize(VSC.GetVisualizationSettings(), &VSC.GetGraphicsDataList(), &VSC, viewID);
 }
 
 //! zoom to the graphics of one item (#3027): with an active renderer at its next update, else now, from the graphics data
@@ -1092,13 +1085,7 @@ bool MainRenderer::ZoomToItem(const py::object& itemIndex, Index mbsNumber, Inde
 		return true;
 	}
 	VSC.InitializeRenderState(true, true); //if first call to inactive renderer->initialize RenderState
-	for (MainSystem* mainSystem : mainSystemContainer->GetMainSystems())
-	{
-		mainSystem->GetCSystem().UpdateVisualizationStateForGraphics();
-	}
-	VSC.UpdateGraphicsDataNow();
-	VSC.UpdateGraphicsData();
-	RVD.renderState.ComputeMaxSceneSize(VSC.GetVisualizationSettings(), &VSC.GetGraphicsDataList(), &VSC, viewID); //clipping planes of the scene
+	ComputeSceneSizeWithoutWindow(viewID); //clipping planes of the scene
 	return RVD.renderState.ComputeZoomToItem(VSC.GetVisualizationSettings(), &VSC.GetGraphicsDataList(), &VSC, viewID, itemID);
 }
 
@@ -1125,8 +1112,6 @@ void MainRenderer::SetModelView(float zoom, const std::vector<Real>& rotationVec
 	Matrix3D Rot = EXUlie::ExpSO3(-rot); //transposed!
 
 	Matrix4DF& MV = RVD.renderState.modelRotation;
-	//MV.SetAll(1.f); //MV is already initialized!
-
 	for (Index i = 0; i < 3; i++)
 	{
 		for (Index j = 0; j < 3; j++)
@@ -1142,16 +1127,8 @@ void MainRenderer::SetModelView(float zoom, const std::vector<Real>& rotationVec
 	}
 	RVD.renderState.zoom = zoom;
 
-	if (!IsActive()) //the scene size of the view in its rotation, for the clipping planes; the camera is not moved
-	{
-		for (MainSystem* mainSystem : mainSystemContainer->GetMainSystems())
-		{
-			mainSystem->GetCSystem().UpdateVisualizationStateForGraphics();
-		}
-		VSC.UpdateGraphicsDataNow();
-		VSC.UpdateGraphicsData();
-		RVD.renderState.ComputeMaxSceneSize(VSC.GetVisualizationSettings(), &VSC.GetGraphicsDataList(), &VSC, viewID);
-	}
+	//the scene size of the view in its rotation, for the clipping planes; the camera is not moved
+	if (!IsActive()) { ComputeSceneSizeWithoutWindow(viewID); }
 }
 
 //! send redraw signal for renderer (e.g. if no simulaiton runs, but graphicsData has changed)

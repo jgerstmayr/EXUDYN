@@ -1012,9 +1012,8 @@ void GlfwRenderer::mouse_button_callback(GLFWwindow* window, int button, int act
 			//with selectionDoubleClick=False a single click selects
 			double now = EXUstd::GetTimeInSeconds();
 			if (!visSettings->interactive.advanced.selectionDoubleClick ||
-				(stateMachine.lastLeftClickTime >= 0. && now - stateMachine.lastLeftClickTime < 0.4 &&
-				std::fabs(stateMachine.mousePositionX - stateMachine.lastLeftClickX) < 5. &&
-				std::fabs(stateMachine.mousePositionY - stateMachine.lastLeftClickY) < 5.))
+				(stateMachine.lastLeftClickTime >= 0. && IsDoubleClick(stateMachine.lastLeftClickTime, stateMachine.lastLeftClickX,
+					stateMachine.lastLeftClickY, now, stateMachine.mousePositionX, stateMachine.mousePositionY)))
 			{
 				stateMachine.lastLeftClickTime = -1.; //a third click starts a new double click
 				stateMachine.selectionMouseCoordinates = state->mouseCoordinates;
@@ -1356,7 +1355,6 @@ bool GlfwRenderer::MouseSelect(Index viewID, Index mouseX, Index mouseY, Index& 
 	stateMachine.highlightIndex = EXUstd::InvalidIndex;
 	stateMachine.highlightTimeout = 0.;
 
-	//if (verboseRenderer) { std::cout << "Mouse select" << std::flush; }
 	float zDepth;
 	MouseSelectOpenGL(viewID,
 		(Index)stateMachine.selectionMouseCoordinates[0],
@@ -1371,23 +1369,17 @@ bool GlfwRenderer::MouseSelect(Index viewID, Index mouseX, Index mouseY, Index& 
 	state->mouseSelectionItemID = stateMachine.highlightIndex;
 	state->mouseSelectionZdepth = zDepth;
 
-	//if (verboseRenderer) { std::cout << "  select=" << EXUstd::ToString(itemID) << std::flush; }
-
-	//PrintDelayed("itemID=" + EXUstd::ToString(itemID));
-
 	if (stateMachine.highlightType != ItemType::_None && stateMachine.highlightIndex != EXUstd::InvalidIndex)
 	{
 		stateMachine.highlightTimeout = EXUstd::GetTimeInSeconds() + timeOutHighlightItem;
 
 		STDstring itemTypeName;
 		STDstring itemName;
-		//STDstring itemInfo;
-		bool rv = GetItemInformation(itemID, itemTypeName, itemName);// , itemInfo);
+		bool rv = GetItemInformation(itemID, itemTypeName, itemName);
 
 		if (rv)
 		{
 			ShowMessage("Selected item: " + itemTypeName +
-				//"type = " + EXUstd::ToString(itemType) + 
 				", index = " + EXUstd::ToString(stateMachine.highlightIndex) + " (" + itemName + ")", 0);
 		}
 		return true;

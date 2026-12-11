@@ -175,9 +175,8 @@ void VisualizationObjectContactCircleCable2D::UpdateGraphics(const Visualization
 		Vector3D pContactLast; //previously computed point
 
 		Index objectNum = vSystem->systemData->GetCMarkers()[cItem->GetMarkerNumbers()[1]]->GetObjectNumber();
-		Real lCable = ((const CObjectANCFCable2DBase*)vSystem->systemData->GetCObjects()[objectNum])->GetLength();//GetParameters().length;
+		Real lCable = ((const CObjectANCFCable2DBase*)vSystem->systemData->GetCObjects()[objectNum])->GetLength();
 
-		//Vector3D contactForceLast;
 		for (Index i = 0; i <= nSeg; i++)
 		{
 			Real locPos = (Real)i / (Real)nSeg * lCable;
@@ -191,26 +190,6 @@ void VisualizationObjectContactCircleCable2D::UpdateGraphics(const Visualization
 				if (cItem->GetCNode(0)->GetVisualizationCoordinateVector()[i - 1] < 0) //this is the gap at the end of the discontinuous iteration
 				{
 					contactColor = Float4({ 1.,0.,0.,1. });//red color means contact ...
-
-					//test and adapt
-					//if (visualizationSettings.contact.show.forces)
-					//{
-					//	Vector3D pMid = 0.5*(pContact + pContactLast); //segment midpoint
-					//	Vector3D n = pMid - pos[0];
-					//	Real norm = n.GetL2Norm();
-					//	if (norm != 0.) { n *= 1. / norm; }
-					//
-					//	Real val = -visualizationSettings.contact.forcesFactor * cItem->GetCNode(0)->GetVisualizationCoordinateVector()[i - 1];
-					//	const Float4 forceColor = Float4({ 1.,0.,0.,1. });
-					//	vSystem->graphicsData.AddLine(pMid, pMid + n*val, forceColor, forceColor, itemID);
-					//
-					//	if (i > 1)
-					//	{
-					//		vSystem->graphicsData.AddLine(contactForceLast, pMid + n * val, forceColor, forceColor, itemID);
-					//	}
-					//	contactForceLast = pMid + n * val;
-					//
-					//}
 				} 
 				vSystem->graphicsData.AddLine(pContact, pContactLast, contactColor, contactColor, itemID);
 			}

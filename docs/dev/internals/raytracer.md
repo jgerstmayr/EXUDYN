@@ -69,6 +69,9 @@ each item until it returns true. It is the one traversal of closest-hit and shad
   averaged; a ray into the surface takes the mirror direction (#3473).
 - **Refraction**: with alpha < 1, up to `maxTransparencyDepth`, by `ior`; total internal reflection gives the
   background. The colour is `(local·(1-r) + reflected·r)·alpha + refracted·(1-alpha)`, then fog by the distance.
+- A reflected or refracted ray starts 1e-4 along its direction from the hit and `secondaryRayOffset`, 1e-5 of the
+  scene size, off the surface on the side it leaves to: at a grazing angle the offset along the ray alone lies within
+  the round-off of the hit, and the ray hit the same surface again (#4026).
 - `weight` is the share of the ray in the pixel: the product of the reflectivities and of 1 - alpha passed, divided
   by the rays of a blurred reflection.
 
@@ -183,6 +186,7 @@ well, not an effect of the map.
 ## 10. Tests
 
 `raytracerNOGLFWtest.py` (checksum of the benchmark scene, soft shadows, reflections, transparency),
-`raytracerGlossyReflectionTest.py` (#3473, #3486), `raytracerBackFaceTest.py`, `raytracerDuringSolveTest.py` (the own
+`raytracerGlossyReflectionTest.py` (#3473, #3486), `raytracerBackFaceTest.py`, `raytracerTransparentPlaneTest.py`
+(the transparent plane at a grazing angle, #4026), `raytracerDuringSolveTest.py` (the own
 threads while a solver runs), `rendererMaterialsTest.py`, `scopeTest.py`; the low-resolution images of
 `python/testing/test_graphicsRegression.py` compare with reference PNGs within a tolerance (#2704).

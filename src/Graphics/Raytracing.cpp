@@ -803,8 +803,8 @@ RTVector3D Raytracer::ComputePixelColor(const RTVector3D& rayOrigin, const RTVec
 		return shadedColor;
 	}
 
-	RTfloat reflRefrOffset = 0.0001f; //original: 0.002f; distance at which we search for next triangle intersection with reflection and refraction; should be proportional to maxSceneSize? * 1e-5
-	//a secondary ray starts off the surface on the side it leaves to: the offset along the ray alone lies within the
+	RTfloat reflRefrOffset = 0.0001f; //a reflected or refracted ray starts this far along its direction from the hit
+	//and secondaryRayOffset off the surface on the side it leaves to: the offset along the ray alone lies within the
 	//round-off of the hit at a grazing angle, and the ray hit the same surface again - dark pixels on a transparent plane (#4026)
 	auto SecondaryOrigin = [&](const RTVector3D& direction)
 	{
@@ -812,7 +812,7 @@ RTVector3D Raytracer::ComputePixelColor(const RTVector3D& rayOrigin, const RTVec
 		return hitPoint + direction * reflRefrOffset + closestHit.normal * side;
 	};
 	// Reflection (recursive)
-	RTVector3D reflectionColor = RTS.backgroundColorReflections; // OLD: { 0, 0, 0 };
+	RTVector3D reflectionColor = RTS.backgroundColorReflections;
 	if (material.reflectivity > 0 && reflectionDepth < RTS.maxReflectionDepth )
 	{
 		RTVector3D reflectDir = rayDirection - 2.0f * (rayDirection * closestHit.normal) * closestHit.normal;
@@ -854,7 +854,6 @@ RTVector3D Raytracer::ComputePixelColor(const RTVector3D& rayOrigin, const RTVec
 	//Transparency/Refraction
 	RTVector3D refractionColor = { 0,0,0 };
 	RTfloat alphaUsed = closestHit.alpha;
-	//alphaUsed = 1.f;
 
 	if (alphaUsed < 1.0f && transparencyDepth < RTS.maxTransparencyDepth) {
 		RTVector3D refractDir = Refract(rayDirection, closestHit.normal, material.ior);

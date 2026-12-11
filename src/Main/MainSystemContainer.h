@@ -112,6 +112,10 @@ class MainRenderer
 {
 private:
 	MainSystemContainer* mainSystemContainer;
+	//! the graphics data of the current state of all systems, built in the calling thread without a window
+	void UpdateGraphicsDataWithoutWindow();
+	//! UpdateGraphicsDataWithoutWindow and the scene size of the view, for the clipping planes and the zoom
+	void ComputeSceneSizeWithoutWindow(Index viewID);
 public:
 	//public access to alleviate pybind interface:
 	MainGraphicsMaterialList materials;			//!< also accessible with Pybind11
