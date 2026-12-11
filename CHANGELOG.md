@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 259 | 1.14.260 |
+| 1.14 | Parker | 262 | 1.14.264 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.264** <span class="textred">`BUG`</span> `HIGH` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectFFRFreducedOrder: the quadratic velocity vector lacks the dG/dt theta\_t terms of Tait-Bryan angles (#4039)
+  - description: Found in RG16.16.7: ComputeQuadraticVelocityVector of ObjectFFRFreducedOrder in C++ lacks the terms of dG/dt theta\_t, which the item description lists and the Python user functions of FEM/FFRF.py have; they vanish for Euler parameters and for Tait-Bryan angles turning about z only. A stiff free rotor with Tait-Bryan angles and omega = (20, 0, 100) is 0.25 m off the rigid body after 0.02 s (Euler parameters 5e-8). The analytic Jacobian (\#3212) differentiates the same function.
+  - **notes:** ObjectFFRFreducedOrder with a frame node of Tait-Bryan angles moves correctly when the frame turns about more than one axis: the quadratic velocity vector and its analytic Jacobian contain the terms of the time derivative of G.
+  - date resolved: **2026-12-11 08:08**, date raised: 2026-12-11
+- **1.14.263** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Two pytests fail on Python 3.11: eval in a comprehension, the traceback of a cause (#4038)
+  - description: Found in RG16.16.9 (venvP311): test\_graphicsRegression.py testTheMostUsedSettings calls eval('SC....') inside a dict comprehension, which before Python 3.12 has its own scope (NameError SC); test\_exceptions.py test\_theCauseKeepsTheTracebackIntoTheUserFunction finds the \_\_traceback\_\_ of the cause None under 3.11. The version matrix covers 3.11 to 3.15.
+  - **notes:** On Python 3.11, the \_\_cause\_\_ of the error raised for a failing user function keeps its traceback, so the line of the user function that failed is shown, as on Python 3.12 and later; the graphics settings test runs on 3.11.
+  - date resolved: **2026-12-11 08:08**, date raised: 2026-12-11
+- **1.14.262** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` visualizationSettings.bodies.deformationScaleFactor does not scale the drawing of ObjectSolidElement and ObjectSolidFEM (#4037)
+  - description: Found in RG15.8.9: the deformation of the solid elements is drawn at scale 1 whatever bodies.deformationScaleFactor is; the factor acts on some markers and loads only. The drawn mesh should take the scaled displacements, as the other flexible bodies do.
+  - **notes:** visualizationSettings.bodies.deformationScaleFactor scales the drawn displacements of ObjectSolidElement and ObjectSolidTetrahedron as it does for ObjectSolidFEM and the other superelements; the contour colors show the unscaled values.
+  - date resolved: **2026-12-11 08:08**, date raised: 2026-12-10
 - **1.14.260** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` geometricStiffnessMatrices of ObjectFFRFreducedOrder (#4034)
   - description: The geometric stiffening of a reduced body in C++: the 6m x m blocks of the products omega\_i omega\_j as a parameter of ObjectFFRFreducedOrder, their analytic Jacobian, and CreateFFRFReducedOrderObject(geometricStiffening=True); an empty parameter reproduces the present object exactly; tested against the forceUserFunction prototype of ffrfGeometricStiffeningTest.py.
   - **notes:** ObjectFFRFreducedOrder has geometricStiffnessMatrices, the stress stiffening of the centrifugal prestress of the reduced body with its analytic Jacobian; CreateFFRFReducedOrderObject(geometricStiffening=True) takes the matrices of FEMmodel.ComputeGeometricStiffeningMatrices

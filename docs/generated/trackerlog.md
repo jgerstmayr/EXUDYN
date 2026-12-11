@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.261.dev1
+- Exudyn version = 1.14.264.dev1
 - last change = 2026-12-11
-- Number of issues = 4045
-- Number of resolved issues = 4014 (261 in current version)
+- Number of issues = 4048
+- Number of resolved issues = 4017 (264 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,14 +12610,17 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `CHECK` <span class="textblue">`LOW`</span> `MEDIUM EFF` `raised by: Claude-JG` Hurty-Craig-Bampton basis on a coarse free rotor does not converge with the number of modes (#4047)
+  - description: Found in RG16.16.8: the basis of RG16.16.1 (RBE3 seats, frame none) on the coarse rotor of CreateRotorMesh (shaft 1 + 2 divisions) is 3 percent stiff in the free conical mode at standstill (667 against 648.6 Hz), the same with 8, 12 and 16 eigenmodes; on the finer mesh of RG16.16.1 2.5e-3, and free-free modes give the full mesh. Check whether the static modes of the seats or the interface constraint stiffen it.
+  - date raised: 2026-12-11
+- `TESTING` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` test\_testModels.py does not skip models whose optional package is missing (#4046)
+  - description: Found in RG16.16.8: in an environment without ngsolve or h5py, pytest fails at FEMmaterialArgumentsTest, NGsolveBackendTest, NGsolveTetrahedraImportTest, robotFromURDFdataTest and urdfRobotHDF5Test, while runTestSuite.py skips them. The pytest wrapper should skip them the same way, from the same list.
+  - date raised: 2026-12-11
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` The reduced Campbell diagram with geometric stiffening (#4044)
   - description: ComputeCampbellDiagram(reduced=True, geometricStiffening=True): per speed the dense 2m eigenproblem of the reduced body with the gyroscopic matrix and the geometric stiffness at that speed, the modes tracked; checked against the full-mesh diagram and the prestressed full mesh (revision1.15 step RG16.16.8).
   - date raised: 2026-12-11
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Geometric stiffening of the reduced body: the examples of Holzinger et al. and the spin-up against the full mesh (#4041)
   - description: Left from RG16.16.7: the three examples of Holzinger et al. (MSD 68, 2026) need their geometry, material and reference results, which are not in the repository; the spin-up beam of the reduced body with geometricStiffnessMatrices against the full ObjectSolidFEM with LoadDistributed FrameMotion (RG16.16.9) on the same mesh.
-  - date raised: 2026-12-11
-- `TESTING` `LOW EFF` `raised by: Claude-JG` Two pytests fail on Python 3.11: eval in a comprehension, the traceback of a cause (#4038)
-  - description: Found in RG16.16.9 (venvP311): test\_graphicsRegression.py testTheMostUsedSettings calls eval('SC....') inside a dict comprehension, which before Python 3.12 has its own scope (NameError SC); test\_exceptions.py test\_theCauseKeepsTheTracebackIntoTheUserFunction finds the \_\_traceback\_\_ of the cause None under 3.11. The version matrix covers 3.11 to 3.15.
   - date raised: 2026-12-11
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` FEMredesign.md tier 4 revised: ECSW or DEIM combined with the SVK tensors, modal derivatives instead of the quadratic manifold (N6 dropped), the interface markers of nonlinear reduced bodies (#4020)
   - description: The maintainer's revision of tier 4 of docs/dev/design/FEMredesign.md: (1) instead of pure ECSW consider ECSW/DEIM combined with the SVK tensors; (2) the quadratic manifold N6 will not be done, modal derivatives instead; (3) check whether MarkerSuperElementInterface works with a nonlinear reduced body: in the linear FFRF the rotation of a cross-section is small, with large deformation its in-plane deformation must be considered.
@@ -12695,18 +12698,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` ObjectFFRF: the dG/dt theta\_t terms of Tait-Bryan angles are missing in the frame terms (#4045)
+  - description: Found in RG16.16.11: CObjectFFRF::ComputeFrameTerms has no Glocal\_t theta\_t terms, the gap fixed for ObjectFFRFreducedOrder in \#4039. ObjectFFRFinterface.AddObjectFFRF says it is only implemented for Euler parameters, so it matters only for a frame node of Tait-Bryan angles added by hand: add the terms or refuse such a node.
+  - date raised: 2026-12-11
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` interactive.ShowImage: modelRotation of a second image on an initialized container (#4043)
   - description: Found in RG6.45 (not verified by a run): ShowImage passes modelRotation through openGL.advanced.initialModelRotation, which takes effect only at the first initialization of the render state; a second ShowImage with another rotation may keep the old one.
   - date raised: 2026-12-11
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` renderer.SetModelView with zoom=0 gives an empty raytraced image, although its description says 0 computes the zoom (#4042)
   - description: Found in RG6.45: the description of SetModelView says zoom=0 (the default) computes the zoom automatically; the code sets zoom 0 and the raytracer returns an empty image.
   - date raised: 2026-12-11
-- <span class="textred">`BUG`</span> <span class="textred">`HIGH`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectFFRFreducedOrder: the quadratic velocity vector lacks the dG/dt theta\_t terms of Tait-Bryan angles (#4039)
-  - description: Found in RG16.16.7: ComputeQuadraticVelocityVector of ObjectFFRFreducedOrder in C++ lacks the terms of dG/dt theta\_t, which the item description lists and the Python user functions of FEM/FFRF.py have; they vanish for Euler parameters and for Tait-Bryan angles turning about z only. A stiff free rotor with Tait-Bryan angles and omega = (20, 0, 100) is 0.25 m off the rigid body after 0.02 s (Euler parameters 5e-8). The analytic Jacobian (\#3212) differentiates the same function.
-  - date raised: 2026-12-11
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` visualizationSettings.bodies.deformationScaleFactor does not scale the drawing of ObjectSolidElement and ObjectSolidFEM (#4037)
-  - description: Found in RG15.8.9: the deformation of the solid elements is drawn at scale 1 whatever bodies.deformationScaleFactor is; the factor acts on some markers and loads only. The drawn mesh should take the scaled displacements, as the other flexible bodies do.
-  - date raised: 2026-12-10
 - <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Raytracer: dark pixels on a large plane seen at a skew angle from far away (#4026)
   - description: Found by the maintainer: a light grey plane of 100 m x 100 m in x/y, SC.renderer.SetModelView(zoom=19.61411, rotationVector=\[0.4824716,1.020225,-0.3655118\], centerPoint=\[21.63869,18.05521,0\]), zoomed out: many dark pixels on the plane. Suspected: the offset of the shadow and reflection rays from the surface is too small for the scene size or the float precision at the distance (self-shadowing); to be reproduced with a test of the plane, the image looked at.
   - date raised: 2026-12-10

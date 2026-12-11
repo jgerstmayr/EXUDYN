@@ -5542,6 +5542,166 @@ Done by a sub-agent in a worktree:
   spectralRadius 1 stops at t = 0.36 (minimum step size), 0.95 and TrapezoidalGGL run through.
 - solver.md, parameter selection of generalized-alpha, says it; #4040 closed (won't fix).
 
+<a id="rg1-9-9"></a>
+### RG1.9.9 — Two pytests on Python 3.11: eval in a comprehension, the traceback of a cause (2026-12-11, #4038)
+
+Done by a sub-agent in a worktree: both failures reproduced in venvP311 (1.14.260.dev1, built in the worktree).
+
+- `test_graphicsRegression.testTheMostUsedSettings`: `NameError: name 'SC' is not defined` from
+  `eval('SC.visualizationSettings.' + path)` inside a dict comprehension. Up to Python 3.11 a comprehension is a
+  function scope of its own, and `eval` there sees neither the enclosing locals nor a closure (none is created for a
+  name only in the string); PEP 709 inlines comprehensions from 3.12. The fault was in the test only: it reads the
+  default value of each setting through `GetSetting(visualizationSettings, path)` (getattr along the path, the
+  counterpart of `SetSettings`), the same check on all versions; no eval left in python/testing.
+- `test_exceptions.test_theCauseKeepsTheTracebackIntoTheUserFunction`: `cause.__traceback__ is None` - a fault of the
+  library a user meets: on 3.11 the chained ZeroDivisionError of a failing user function printed without the frame of
+  the user function. pybind11 2.12 fetches with `PyErr_Fetch` up to 3.11 and keeps the traceback in
+  `error_already_set::trace()`, apart from the value; only from 3.12 does the exception object carry it.
+  `UserFunctionExceptionHandling` (src/Utilities/ExceptionsTemplates.h) stored `ex.value()` as the pending cause
+  without it. It now sets the traceback on the value (`PyException_SetTraceback`) when the value has none, before
+  storing the cause; on 3.12+ nothing changes. The printed chain on 3.11 shows `test_exceptions.py, line 148, in
+  DivideByZero` again. The only place that stores a cause is this handler.
+- Gates in venvP311: build ok; regenerate clean in content (only line endings of the worktree checkout); runTestSuite
+  --parallel 571 of 574, the three known solidElement models through numpy 2.4.6 (Hex20 4.3e-12, Wedge 2.3e-12,
+  ReducedIntegration 2.3e-13); pytest only those three fail, both tests of #4038 pass; checkAll only the known
+  solver.py order. The check on 3.12+ is left to the main session. Commit 1a96f57fa on rg199.
+
+<a id="rg16-16-11"></a>
+### RG16.16.11 — ObjectFFRFreducedOrder: the dG/dt theta_t terms of Tait-Bryan angles (2026-12-11, #4039)
+
+- Done by a sub-agent in a worktree: `CObjectFFRFreducedOrder::ComputeQuadraticVelocityVector` takes
+  g = Glocal_t theta_t of the frame and adds, for g != 0, the blocks of the mass matrix at the rotation parameters
+  without their Glocal times g: -A (m chi~ + P Z) g, Glocal^T (J + X Z + Z^T X^T + Z^T S Z) g and
+  -(mXRefTildePsi^T + R^T Z) g on the left-hand side, the terms the item description and `UFforceFFRFreducedOrder`
+  have. `ComputeODE2LHS` computes g only for nodes of `RotationRxyz` (`GetGlocal_t`); for Euler parameters g vanishes
+  identically, for `NodeRigidBodyRotVecLG` Glocal is the unit matrix and `GetGlocal_t` zero - no gap there, and its
+  Jacobian is the numerical one of the system anyway (`GetAvailableJacobians`: Euler parameters and Tait-Bryan
+  angles only). The commented Python of these terms in the C++ is removed.
+- The analytic Jacobian: the columns of the rotation parameters and their velocities come from the local differences
+  of `ComputeQuadraticVelocityVector`, whose `Frame` now also computes g (`RotXYZ2Glocal_tTemplate`); the columns of the
+  modal coordinates get the derivatives of the g terms analytic (-A P_k g, Glocal^T (X_k g + v_k + Z^T S_k g) with
+  v = X^T g + S (zeta x g), -R_k^T g). The geometric stiffening needs nothing new: omega = Glocal theta_t, and its
+  dOmega/dtheta of Tait-Bryan angles was already in RG16.16.7.
+- The reproducer of RG16.16.7 (the rotor in the mean-axis frame, free, omega = (20, 0, 100), 0.02 s): the end of the
+  shaft on Tait-Bryan angles 4.06e-5 m from the rigid body (before 0.25 m), as with Euler parameters (4.06e-5, the
+  bending of the rotor), the user-function path and the numerical Jacobian the same distance to 1e-12;
+  with geometric stiffening on both parametrizations 4.04e-5.
+- ffrfGeometricStiffeningTest.py: (5) also compares the quadratic velocity terms of the ODE2 Jacobian, d/dq and d/dq_t,
+  the columns of the frame and the frame rows of the modal columns, against numericalJacobian=True, the free beam
+  tilting fast (omega = (30, -50, 40)): 1.1e-7 to 4.8e-6 (the largest in the d/dq_t block, also with Euler parameters
+  1.8e-6); (6) the tilting rotor (400 steps): Tait-Bryan against the rigid body 4.0e-5, against Euler parameters
+  3.5e-7, against the user functions (100 steps) 1.1e-16. The comment of (4) on #4039 updated; (4) keeps Euler
+  parameters. Result 3.2008301563978367 unchanged within 5e-13 (the tiny tilt of the spin-up beam in the constraints);
+  the test runs 3.8 s.
+- Item description: "6 in case of Tait-Bryan angles" without "(not fully available for ObjectFFRFreducedOrder)".
+  revisions.md: entry under "What can break a script".
+- Suite (parallel, venvP312): 574 and 133 pass; changed against the run of RG16.16.7 only ffrfGeometricStiffeningTest
+  (2.5e-13), ffrfRotorCampbellTest (1.3e-14) and flexibleRotorSteadyMotionTest (3e-15) - Tait-Bryan frames turning
+  about z, g of the order of round-off; no reference value changed. pytest and checkAll: see the report.
+- Found: `ObjectFFRF` (the full mesh) has the same gap - `ComputeFrameTerms` has no Glocal_t theta_t terms;
+  `ObjectFFRFinterface.AddObjectFFRF` says "only implemented for Euler parameters", so it matters only for a frame node
+  of Tait-Bryan angles added by hand. To be raised as an issue.
+- Raised: #4045 (ObjectFFRF, RG16.16.14).
+
+<a id="rg15-8-17"></a>
+### RG15.8.17 — bodies.deformationScaleFactor for ObjectSolidElement and ObjectSolidTetrahedron (2026-12-11, #4037)
+
+Done by a sub-agent in a worktree: `bodies.deformationScaleFactor` did not act on the single solid elements.
+`ObjectSolidElement` and `ObjectSolidTetrahedron` are drawn by one template, `SolidObjects::DrawSolidElement`
+(src/Solids/SolidSingleElement.h), which took the node positions of the Visualization configuration as they are.
+`ObjectSolidFEM` was not affected: its visualization derives from `VisualizationObjectSuperElement`, which draws the
+`triangleMesh` through `GetMeshNodePositionVisualization(i, deformationScaleFactor)`, reference plus scaled
+displacement (#1813); the new test confirms this. DrawSolidElement now draws each node at reference + factor *
+(visualization - reference), as the superelements and the beams do (factor 1 unchanged, without the extra lookup);
+the contour colors still come from `GetOutputVariableBody(..., Visualization)`, the unscaled deformation, as in the
+superelements. The node markers stay at the true positions (as on the beams); `MarkerNodesSurface` already draws its
+nodes scaled, so it now follows the drawn faces. Documentation: the description of `bodies.deformationScaleFactor`
+names SolidFEM among the superelements and the single solid elements; the drawing texts of ObjectSolidTetrahedron
+and ObjectSolidElement say "with the displacements scaled by `bodies.deformationScaleFactor`" and list the setting.
+Test solidDeformationScaleTest.py (solids): a HEX20 block (ObjectSolidElement, 288 drawn 6-node triangle points), a
+TET10 block (ObjectSolidFEM, 216) and a TET4 ObjectSolidTetrahedron (12) with a prescribed displacement field in the
+Visualization configuration, drawn with the scales 0, 1, 10 via GetGraphicsData: the largest drawn displacement with
+scale 1 equals the largest nodal one (0.0103125, to float precision), with scale 10 the drawn offsets are ten times
+those of scale 1 (atol 1e-5), the StressLocal contour colors equal for all scales; result 0.103125. Raytraced images
+with scale 1 and 10 looked at: both blocks bent tenfold, the contour unchanged.
+
+<a id="rg16-16-8"></a>
+### RG16.16.8 — The reduced Campbell diagram with geometric stiffening: ComputeCampbellDiagram(reduced=True, geometricStiffening=True) (2026-12-11, #4044)
+
+Done by a sub-agent in a worktree: R5 of FEMredesign.md.
+- `FEMmodel.ComputeCampbellDiagram(..., reduced=False, geometricStiffening=False)` (CMS.py, the two arguments last):
+  `reduced=True` projects M, K, the gyroscopic matrix 2 X M and the spin softening M_perp of the turning frame on
+  `modeBasis` and solves the dense first-order problem of size 2m per speed (`_MatrixModes`, useSparseSolver not
+  used); the eigenvectors are returned as the modes of the mesh Psi zeta, so that the circumferential harmonics of
+  the mapping to the fixed frame and `TrackModes` work unchanged. `geometricStiffening=True` adds the block of
+  omega_axis^2 of `fem.geometricStiffening` (through `_GeometricStiffnessMatrices` of stiffening.py, which refuses
+  missing matrices or those of another basis) to the speed-squared stiffness: -M_perp,r + Kbar_axis, the stiffness of
+  ObjectFFRFreducedOrder with geometricStiffnessMatrices turning about the axis. `geometricStiffening` without
+  `reduced` is refused: no K_G of the full mesh is stored; its prestressed tangent at a speed comes from
+  `ComputeMassAndStiffnessMatrices(prestressState=...)` (RG16.15.2). `reduced` without a modeBasis is refused.
+- The prestressed full mesh of the check is the tangent of `prestressState` at the linear inertia-relief state
+  u = Omega^2 u_z (one sparse saddle-point solve of K with the six rows R^T M in the test), not a nonlinear static
+  solve with FrameMotion (R2): for steel they differ by O(Omega^4), and the R3 matrices are the derivative at u = 0.
+- femReducedCampbellTest.py (fem, 3.2 s alone, in SlowTests): a coarse free rotor of CreateRotorMesh (HEX20, 8
+  around, shaft 1 + 2 axial divisions, 1419 coordinates), 16 free-free eigenmodes with the six rigid motions and the
+  inertia-relief mode of the rotation about z, the stiffening with inertia relief.
+  (1) Without stiffening against the full mesh (sparse) at 0 and 1500 rad/s: 2e-4 (fixed frame, 6 frequencies:
+  21.27, 21.27, 217.09/217.12, 331.85/331.86, 523.85/523.91, 525.31 Hz at 1500 rad/s).
+  (2) With stiffening against the full mesh with the tangent at its centrifugal state at 1500 rad/s: the nutation
+  27.44 against 27.51 Hz (2.6e-3), the bending modes 242.67/242.67, 347.02/347.01, 542.24/542.23, 590.19/590.23,
+  805.05/804.97 Hz (at most 1e-4); the stiffening raises them by 3.5 to 12 percent (217.12 -> 242.67). The prestressed
+  mesh has two more low frequencies (0.08 and 4.35 Hz) of its rigid motions, as its tangent lacks the stiffness of
+  the centrifugal load that holds the state. Zero matrices give the diagram without stiffening bit by bit; the
+  tracked diagram has the frequencies of the sorted one.
+  (3) In the turning frame (`useCorotationalFrame=True`) against ComputeLinearizedMotion of ObjectFFRFreducedOrder
+  with geometricStiffnessMatrices (CreateFFRFReducedOrderObject(geometricStiffening=True), Tait-Bryan frame turning
+  about z at the speed by a velocity-level constraint, held otherwise, after ComputeSteadyMotion): 3.9e-10, the
+  defective pair of the free translations at the speed left out.
+  (4) The refusals: geometricStiffening without reduced, reduced without modeBasis, the matrices of a cleared basis.
+  Result 2.5546085091386814 (failed checks plus the frequencies with stiffening at 1500 rad/s in kHz), tolerance 1e-8.
+- The cost: the reduced diagram 0.07 s for 7 speeds; the full mesh with the sparse branch 0.4 s per speed at 1419
+  coordinates, 2.5 s per speed at 2535 (the rotor of RG16.16.1).
+- Found (not raised): the Hurty-Craig-Bampton basis of RG16.16.1 (RBE3 seats, frame none) on the coarse rotor (shaft
+  1 + 2 divisions) is 3 percent stiff in the free conical mode at standstill (667 against 648.6 Hz), with 8, 12 and
+  16 eigenmodes alike; on the finer mesh of RG16.16.1 (3 + 6 divisions) 2.5e-3. The free-free eigenmodes give the
+  full mesh on the coarse mesh to the digits printed at standstill and to 2e-4 at 1500 rad/s, so the test uses them. A free rotor is not what the fixed-interface basis is made for, but the
+  missing convergence with the number of modes may deserve a look.
+- Raytraced: the reduced rotor of the test at the steady motion at 1500 rad/s and after 2 ms (out folder
+  wt_RG16.16.8_out, campbell_start.png, campbell_end.png): the disk at z = 0.25 on the shaft of 0.8 m, as meant.
+- Gates (venvP315): build ok; regeneration clean after the commit; runTestSuite.py --parallel: all 571 test models and
+  133 mini examples successful; pytest: only five test models fail that need ngsolve or h5py, not installed in venvP315
+  (the runner of the suite skips them, test_testModels.py does not); checkAll: only the known solver.py `__all__` order.
+  Commit dd538465d on branch rg16168.
+- Raised: #4046 (pytest and the optional packages, RG1.9.10), #4047 (the HCB basis of the coarse free rotor, RG16.16.15).
+
+<a id="rg16-16-13"></a>
+### RG16.16.13 — The spin-up (part) of the reduced body with stiffening against the full mesh (2026-12-11, #4041)
+
+Done by a sub-agent in a worktree: the spin-up part of the step; the three examples of Holzinger et al. are not done
+(they wait for the data of the paper), so the step stays open.
+- ffrfSpinUpSolidTest.py (ffrf, 3.2 s alone, in SlowTests): the spin-up beam of Kane, Ryan and Banerjee (1987) in
+  their ratios (Omega_s/omega_1 = 1.58, T_s omega_1 = 57), a steel beam 1 x 0.02 x 0.02 m of 10 cells of TET10 clamped
+  at the hub, the mesh of solidFEMFrameMotionTest.py (RG16.16.9); 1000 steps over 4/3 T_s, generalized-alpha 0.8.
+  (1) ObjectFFRFreducedOrder of that mesh: 6 Hurty-Craig-Bampton modes with the root clamped (frame
+  firstInterface) and the stretch of ComputeStaticResponseModes, `CreateFFRFReducedOrderObject(geometricStiffening=True)`,
+  the frame of Tait-Bryan angles turning about z only by the angle of the hub (CoordinateConstraint with
+  offsetUserFunction), held otherwise - the terms of #4039 vanish for this motion. (2) ObjectSolidFEM of the same
+  mesh, nonlinear kinematics, in the frame of the hub: LoadDistributed FrameMotion with omega and omega_t of the
+  hub at the end of each step (preStepUserFunction), computeLoadsJacobian = 2. (3) ObjectBeamGeometricallyExact2D,
+  20 elements, in the fixed frame.
+- Results, the tip deflection in the rotating frame: the largest -0.05574 L (reduced), -0.05567 L (full mesh),
+  -0.05756 L (beam); the reduced body against the full mesh 0.48 percent of the largest deflection over the whole
+  run, against the beam 3.5 percent (the solid of 10 cells is about 1.4 percent stiffer in bending than the
+  Euler-Bernoulli beam, RG16.16.9: the full mesh against the beam 3.9 percent); the linear reduced body (no
+  stiffening) diverges, 26 L at 0.7 T_s. Result 0.039847367485296895 (failed checks plus the two errors), tolerance
+  1e-8.
+- The geometrically exact beam is in the test as the third reference (cheap, 20 elements); ANCF left out.
+- Raytraced (out folder wt_RG16.16.8_out, spinup_reduced_start/end.png, spinup_solid_start/end.png): the reduced
+  body at 0.6 T_s turned by 12.08 rad (5.79 mod 2 pi, as the angle of the hub), the solid in the hub frame along x,
+  its tip bent back against the rotation.
+- Documentation: FEMmodes.md (the spin-up paragraph), revisions.md, the design note R4 test 1.
+- Gates as for RG16.16.8 (the same run). Commit cb5a67b2b on branch rg16168.
+
 <a id="rg15-8-16"></a>
 ### RG15.8.16 — ObjectSolidFEM of several materials (2026-12-10, #4028)
 

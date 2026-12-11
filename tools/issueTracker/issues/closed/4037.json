@@ -2,10 +2,14 @@
   "number": 4037,
   "title": "visualizationSettings.bodies.deformationScaleFactor does not scale the drawing of ObjectSolidElement and ObjectSolidFEM",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "Found in RG15.8.9: the deformation of the solid elements is drawn at scale 1 whatever bodies.deformationScaleFactor is; the factor acts on some markers and loads only. The drawn mesh should take the scaled displacements, as the other flexible bodies do.",
   "dateRaised": "2026-12-10",
-  "deadline": "2027-06-08"
+  "deadline": "2027-06-08",
+  "dateResolved": "2026-12-11 08:08",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "visualizationSettings.bodies.deformationScaleFactor scales the drawn displacements of ObjectSolidElement and ObjectSolidTetrahedron as it does for ObjectSolidFEM and the other superelements; the contour colors show the unscaled values.",
+  "resolvedInVersion": "1.14.262"
 }

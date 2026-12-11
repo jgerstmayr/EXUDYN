@@ -1,0 +1,12 @@
+{
+  "number": 4047,
+  "title": "Hurty-Craig-Bampton basis on a coarse free rotor does not converge with the number of modes",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHECK",
+  "priority": "LOW",
+  "effort": "MEDIUM",
+  "description": "Found in RG16.16.8: the basis of RG16.16.1 (RBE3 seats, frame none) on the coarse rotor of CreateRotorMesh (shaft 1 + 2 divisions) is 3 percent stiff in the free conical mode at standstill (667 against 648.6 Hz), the same with 8, 12 and 16 eigenmodes; on the finer mesh of RG16.16.1 2.5e-3, and free-free modes give the full mesh. Check whether the static modes of the seats or the interface constraint stiffen it.",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09"
+}

@@ -83,7 +83,7 @@ that they are cleaned up.
    modal tools are built, the Abaqus import and export, merged meshes, surface ties and the generated meshes
    (extruded profiles, split into tetrahedra, wedges, pyramids) of tier 2 as well; RG15.8 (hexahedra, wedges and pyramids in C++ as ObjectSolidElement) and RG15.10 (the surface pressure as a load)
    are under way, NGsolve is a backend of the FEMmodel functions; meshes of mixed types from Abaqus or gmsh are
-   computed, RG15.8.17 (the deformation scale of the drawn solids) is next.
+   computed and drawn with the deformation scale.
 2. **The GeneralContact remarks under development** (introductionAdvanced.md, theoryContact.md; RG1.9): the same
    evaluation as for the other remarks.
 
@@ -136,7 +136,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (1 open sub-step)
-  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements (1 open sub-step)
+  - RG15.8 Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements
   - RG15.10 Surface pressure as a load: LoadSurfacePressure on surface markers instead of the pressure faces of the solid objects
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra (1 open sub-step)
@@ -164,7 +164,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 5 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 4 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 15 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -235,9 +235,13 @@ Maintainer 2026-12-03: the deprecation warning of localPosition accepted for thi
 
 #3968, found by the sub-agents of RG15.7.17 and RG15.8 in venvP314 and venvP315: the cases CreateMassPoint and CreateRigidBody compare with Union[...], newer Pythons print dict | ObjectIndex; the comparison normalized, so that the version matrix of RG1.12 passes. S.
 
-#### **OPEN_RG1.9.9** Two pytests on Python 3.11: eval in a comprehension, the traceback of a cause
+#### **CLOSED_RG1.9.9** Two pytests on Python 3.11: eval in a comprehension, the traceback of a cause
 
-#4038. Found in RG16.16.9 (venvP311): test_graphicsRegression.testTheMostUsedSettings and test_exceptions.test_theCauseKeepsTheTracebackIntoTheUserFunction. S.
+#4038. Found in RG16.16.9 (venvP311): test_graphicsRegression.testTheMostUsedSettings and test_exceptions.test_theCauseKeepsTheTracebackIntoTheUserFunction. S. Done 2026-12-11 (agent): the graphics test reads the default settings by getattr instead of eval in a comprehension; the exception of a failing user function keeps its traceback as the cause also on Python 3.11 (pybind11 keeps it apart from the value there). [log](exudynRevisionLog1.15.md#rg1-9-9)
+
+#### **OPEN_RG1.9.10** test_testModels.py skips the models whose optional package is missing, as runTestSuite.py does
+
+#4046. Found in RG16.16.8: without ngsolve or h5py five models fail in pytest. S.
 
 ### **OPEN_RG1.10** Before the transition: README.rst with the highlights of 1.15, those of 1.14 removed
 
@@ -1834,9 +1838,9 @@ Done 2026-12-08: FEMredesign.md S7 (elementNodes padded with -1 and elementTypes
 
 #4028. Maintainer 2026-12-10: while ObjectSolidFEM is new, materialNumber replaced without deprecation, so that one object, marker, load and output spans a body of several materials; the nodal stresses averaged per material domain; CreateSolidFEM one object per mesh. With RG15.7.27 (the color per material) and FEMredesign.md S7. M.
 
-#### **OPEN_RG15.8.17** bodies.deformationScaleFactor for ObjectSolidElement and ObjectSolidFEM
+#### **CLOSED_RG15.8.17** bodies.deformationScaleFactor for ObjectSolidElement and ObjectSolidFEM
 
-#4037. Found in RG15.8.9: the solid elements are drawn with the displacements at scale 1 whatever the factor. S.
+#4037. Found in RG15.8.9: the solid elements are drawn with the displacements at scale 1 whatever the factor. S. Done 2026-12-11 (agent): ObjectSolidElement and ObjectSolidTetrahedron draw their nodes at reference + deformationScaleFactor * displacement, the contour colors unscaled; ObjectSolidFEM already did as a superelement; solidDeformationScaleTest.py. [log](exudynRevisionLog1.15.md#rg15-8-17)
 
 ### **CLOSED_RG15.9** The chapter FEM of the manual: exudyn.FEM, its FEMmodel and the solid finite elements
 
@@ -1950,9 +1954,9 @@ R4 prototype (with a function for the static load responses of a clamped support
 
 #4034. R4 in C++ (P6, P9, P15, P18): empty reproduces the present object exactly (test 4); the basis independence of test 5 (frame none against the mean-axis frame); the three examples of Holzinger et al.; the spin-up beam of ffrfGeometricStiffeningTest.py against the full ObjectSolidFEM once RG16.16.9 gives it the frame loads. M-L. Done 2026-12-10 (agent): geometricStiffnessMatrices (6m x m) of ObjectFFRFreducedOrder with its analytic Jacobian, geometricStiffening=True of CreateFFRFReducedOrderObject and AddObjectFFRFreducedOrder; the prototype reproduced to 1e-12, zero matrices bit by bit, the basis independence 2.6 percent (15 percent without stiffening). The examples of Holzinger et al. and the spin-up against the full mesh moved to RG16.16.13. [log](exudynRevisionLog1.15.md#rg16-16-7)
 
-#### **OPEN_RG16.16.8** The reduced Campbell diagram with stiffening: ComputeCampbellDiagram(reduced=True, geometricStiffening=True)
+#### **CLOSED_RG16.16.8** The reduced Campbell diagram with stiffening: ComputeCampbellDiagram(reduced=True, geometricStiffening=True)
 
-#4044. R5, after RG16.16.2 and RG16.16.5: the dense 2m eigenproblem per speed, TrackModes; against the full-mesh diagram and the prestressed full mesh. S.
+#4044. R5, after RG16.16.2 and RG16.16.5: the dense 2m eigenproblem per speed, TrackModes; against the full-mesh diagram and the prestressed full mesh. S. Done 2026-12-11 (agent): the dense 2m problem on modeBasis with the omega_axis^2 block of the stiffening; against the full mesh 2e-4, against the prestressed full mesh 1e-4 in the bending modes and 2.6e-3 in the nutation at 1500 rad/s, against the linearized object 4e-10 (femReducedCampbellTest.py). [log](exudynRevisionLog1.15.md#rg16-16-8)
 
 #### **CLOSED_RG16.16.9** Euler and Coriolis loads of a moving frame in ObjectSolidFEM
 
@@ -1962,9 +1966,9 @@ R4 prototype (with a function for the static load responses of a clamped support
 
 R6, after RG16.15.2, RG16.16.5 and RG16.16.9: the nonlinear centrifugal solutions per speed, the tangents without spin softening, a global basis by SVD, the fit K(Omega) = K0 + Omega^2 K1 + Omega^4 K2; the secant of Holzinger et al. as one speed. M.
 
-#### **OPEN_RG16.16.11** ObjectFFRFreducedOrder: the dG/dt theta_t terms of Tait-Bryan angles in the quadratic velocity vector and its Jacobian
+#### **CLOSED_RG16.16.11** ObjectFFRFreducedOrder: the dG/dt theta_t terms of Tait-Bryan angles in the quadratic velocity vector and its Jacobian
 
-#4039. Found in RG16.16.7: a frame of Tait-Bryan angles that tilts while it spins moves wrongly (0.25 m after 0.02 s in a stiff free rotor). S-M.
+#4039. Found in RG16.16.7: a frame of Tait-Bryan angles that tilts while it spins moves wrongly (0.25 m after 0.02 s in a stiff free rotor). S-M. Done 2026-12-11 (agent): the terms in the vector and the analytic Jacobian; the tilting rotor on Tait-Bryan angles 4e-5 m from the rigid body (before 0.25 m), as Euler parameters and the user functions. [log](exudynRevisionLog1.15.md#rg16-16-11)
 
 #### **CLOSED_RG16.16.12** A free reduced rotor with Euler parameters and spectralRadius 1
 
@@ -1972,7 +1976,15 @@ R6, after RG16.15.2, RG16.16.5 and RG16.16.9: the nonlinear centrifugal solution
 
 #### **OPEN_RG16.16.13** The examples of Holzinger et al. and the spin-up of the reduced body against the full mesh
 
-#4041. From RG16.16.7: the examples need the data of the paper from the maintainer; the spin-up with geometricStiffnessMatrices against ObjectSolidFEM with LoadDistributed FrameMotion on the same mesh. M.
+#4041. From RG16.16.7: the examples need the data of the paper from the maintainer; the spin-up with geometricStiffnessMatrices against ObjectSolidFEM with LoadDistributed FrameMotion on the same mesh. M. Spin-up part done 2026-12-11 (agent): ffrfSpinUpSolidTest.py, the reduced body against the full mesh 0.48 percent, against ObjectBeamGeometricallyExact2D 3.5 percent; open for the examples of Holzinger et al. (the maintainer looks for the data). [log](exudynRevisionLog1.15.md#rg16-16-13)
+
+#### **OPEN_RG16.16.14** ObjectFFRF: the dG/dt theta_t terms of Tait-Bryan angles, or such a frame node refused
+
+#4045. Found in RG16.16.11: the full-mesh object has the gap fixed in ObjectFFRFreducedOrder; its interface supports Euler parameters only, so it concerns a frame node added by hand. S.
+
+#### **OPEN_RG16.16.15** The Hurty-Craig-Bampton basis of a coarse free rotor: no convergence with the number of modes
+
+#4047. Found in RG16.16.8: 3 percent stiff in the free conical mode at standstill with 8, 12 and 16 modes on the coarse rotor, 2.5e-3 on the finer mesh. S-M.
 
 ### **OPEN_RG16.17** Part C: the geometric nonlinearity of the reduced body by an enriched basis and a hyper-reduced force
 

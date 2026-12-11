@@ -2,12 +2,16 @@
   "number": 4039,
   "title": "ObjectFFRFreducedOrder: the quadratic velocity vector lacks the dG/dt theta_t terms of Tait-Bryan angles",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "priority": "HIGH",
   "effort": "MEDIUM",
   "description": "Found in RG16.16.7: ComputeQuadraticVelocityVector of ObjectFFRFreducedOrder in C++ lacks the terms of dG/dt theta_t, which the item description lists and the Python user functions of FEM/FFRF.py have; they vanish for Euler parameters and for Tait-Bryan angles turning about z only. A stiff free rotor with Tait-Bryan angles and omega = (20, 0, 100) is 0.25 m off the rigid body after 0.02 s (Euler parameters 5e-8). The analytic Jacobian (#3212) differentiates the same function.",
   "dateRaised": "2026-12-11",
   "deadline": "2027-06-09",
-  "file": "src/ImplObjects/CObjectFFRFreducedOrder.cpp"
+  "dateResolved": "2026-12-11 08:08",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectFFRFreducedOrder.cpp",
+  "releaseNotes": "ObjectFFRFreducedOrder with a frame node of Tait-Bryan angles moves correctly when the frame turns about more than one axis: the quadratic velocity vector and its analytic Jacobian contain the terms of the time derivative of G.",
+  "resolvedInVersion": "1.14.264"
 }
