@@ -88,7 +88,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 - **input**:
   - `systemContainer`: the SystemContainer whose systems are drawn, with its visualizationSettings
   - `size`: [width, height] of the image in pixels; the render window size of the settings is set back afterwards
-  - `modelRotation`: the rotation of the view as 3x3 matrix, e.g. RotationMatrixX(0.4)@RotationMatrixY(-0.5), for this image; None takes openGL.advanced.initialModelRotation of the settings
+  - `modelRotation`: the rotation of the view as 3x3 matrix, e.g. RotationMatrixX(0.4)@RotationMatrixY(-0.5), for this image and the following ones; None keeps the rotation of the view, at the first image of the container openGL.advanced.initialModelRotation of the settings
   - `zoomAll`: if True, the view is fitted to the scene first; set False to keep a view set by SC.renderer.SetModelView(...) or a stored render state
   - `show`: if True, the image is drawn with matplotlib (inline in a notebook); False only returns it
   - `fileName`: if not empty, the image is also written to this file (e.g. 'images/scene.png')
@@ -106,7 +106,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-interactive-convertimages2video)=
 ## Function: ConvertImages2Video
 
-[`ConvertImages2Video(workingDir = 'images', inputPattern = 'frame%05d.png', outputFile = 'animation.mp4', inputFrameRate = 25, outputFrameRate = 25, compressionCRF = 28, startNumber = 0, totalFrames = None, videoCodec = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1259)
+[`ConvertImages2Video(workingDir = 'images', inputPattern = 'frame%05d.png', outputFile = 'animation.mp4', inputFrameRate = 25, outputFrameRate = 25, compressionCRF = 28, startNumber = 0, totalFrames = None, videoCodec = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1258)
 
 - **function description**: function to call ffmpeg in the background and convert images to video; requires the program ffmpeg and the package ffmpeg-python ("conda install ffmpeg", "pip install ffmpeg-python")
 - **input**:
@@ -138,7 +138,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 (sec-interactive-exportedimageslocation)=
 ## Function: ExportedImagesLocation
 
-[`ExportedImagesLocation(visualizationSettings)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1347)
+[`ExportedImagesLocation(visualizationSettings)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1346)
 
 - **function description**: the directory and the file pattern of the images the renderer writes with the export settings, as ConvertImages2Video takes them
 - **input**:
@@ -160,7 +160,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 (sec-interactive-interactiveimages2video)=
 ## Function: InteractiveImages2Video
 
-[`InteractiveImages2Video(closeAfterCreation = False, fontSize = 11, workingDir = 'images', inputPattern = 'frame%05d.png')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1370)
+[`InteractiveImages2Video(closeAfterCreation = False, fontSize = 11, workingDir = 'images', inputPattern = 'frame%05d.png')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1369)
 
 - **function description**: interactive dialog to convert generated images to videos using ffmpeg library; see also ConvertImages2Video() for meaning of values; requires ffmpeg-python to be installed
 - **input**:

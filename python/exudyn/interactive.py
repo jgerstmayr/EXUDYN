@@ -1211,7 +1211,8 @@ def ShowImage(systemContainer, size=[800, 600], modelRotation=None, zoomAll=True
         systemContainer: the SystemContainer whose systems are drawn, with its visualizationSettings
         size: [width, height] of the image in pixels; the render window size of the settings is set back afterwards
         modelRotation: the rotation of the view as 3x3 matrix, e.g. RotationMatrixX(0.4)@RotationMatrixY(-0.5), for this
-                       image; None takes openGL.advanced.initialModelRotation of the settings
+                       image and the following ones; None keeps the rotation of the view, at the first image of the
+                       container openGL.advanced.initialModelRotation of the settings
         zoomAll: if True, the view is fitted to the scene first; set False to keep a view set by
                  SC.renderer.SetModelView(...) or a stored render state
         show: if True, the image is drawn with matplotlib (inline in a notebook); False only returns it
@@ -1225,19 +1226,17 @@ def ShowImage(systemContainer, size=[800, 600], modelRotation=None, zoomAll=True
         exudyn.interactive.ShowImage(SC)   #the scene in the reference configuration
     """
     window = systemContainer.visualizationSettings.view0.window
-    advanced = systemContainer.visualizationSettings.openGL.advanced
     sizeBefore = list(window.renderWindowSize)
-    rotationBefore = np.array(advanced.initialModelRotation)
     window.renderWindowSize = list(size)
-    if modelRotation is not None: #the raytracer without a window takes its view from the settings
-        advanced.initialModelRotation = np.array(modelRotation).tolist()
     try:
+        if modelRotation is not None: #into the render state, which the settings initialize only at its first use (#4043)
+            systemContainer.renderer.SetState({'modelRotation': np.array(modelRotation).tolist()},
+                                              waitForRendererFullStartup=False)
         if zoomAll:
             systemContainer.renderer.ZoomAll()
         image = systemContainer.renderer.RedrawAndGetImage(useRaytracer=True)
     finally:
         window.renderWindowSize = sizeBefore
-        advanced.initialModelRotation = rotationBefore.tolist()
 
     if show or fileName != '':
         try:

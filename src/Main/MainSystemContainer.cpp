@@ -1113,8 +1113,6 @@ void MainRenderer::SetModelView(float zoom, const std::vector<Real>& rotationVec
 	//keeps it (#4022)
 	if (!IsActive()) { VSC.InitializeRenderState(true, true); }
 
-	RVD.renderState.zoom = zoom;
-
 	CHECKandTHROW(centerPoint.size() == 3, "renderer.SetModelView: centerPoint must be a list of numpy array with 3 floats", ExudynValueError);
 	CHECKandTHROW(rotationVector.size() == 3, "renderer.SetModelView: rotationVector must be a list of numpy array with 3 floats", ExudynValueError);
 
@@ -1136,6 +1134,13 @@ void MainRenderer::SetModelView(float zoom, const std::vector<Real>& rotationVec
 			MV(i, j) = (float)Rot(i, j);
 		}
 	}
+
+	if (zoom == 0.f) //fits the scene in the rotation set, as ZoomAll: zoom and center from the scene; with an active renderer at its next update (#4042)
+	{
+		ZoomAll(true, viewID);
+		return;
+	}
+	RVD.renderState.zoom = zoom;
 
 	if (!IsActive()) //the scene size of the view in its rotation, for the clipping planes; the camera is not moved
 	{
