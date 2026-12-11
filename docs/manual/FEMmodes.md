@@ -298,6 +298,17 @@ interface follow the weighted mean motion of its nodes (RBE3) instead of a rigid
 interface deforms, and the weights - usually the surface areas of the nodes, `FEMmodel.GetNodeWeightsFromSurfaceAreas` -
 distribute the forces of a joint on it.
 
+With the number of eigenmodes, the static modes and the eigenmodes with the interfaces fixed span all displacements
+that the interface conditions allow: with RBE3 every displacement of the mesh, so that the free-free modes of the
+basis converge to those of the free mesh; with RBE2 only those in which the interface nodes move rigidly, so that they
+converge to the mesh with rigid interfaces, not to the free mesh. On the coarse free rotor of
+[femReducedCampbellTest.py](../../python/TestModels/fem/femReducedCampbellTest.py) (Hex20, the bearing seats of
+0.04 m as interfaces, `frame='none'`) the conical free-free mode is 649.35 Hz with RBE3 and 8 eigenmodes and 648.66 Hz
+with 32, against 648.58 Hz of the mesh; with RBE2 it is 667.14 Hz with 8 and 666.65 Hz with 32 eigenmodes, near the
+666.63 Hz of the mesh with rigid seats, 2.8 percent stiff. With three times as many shaft elements the rigid seats
+stiffen it by 1.4e-3. A body whose interfaces are not rigid - a free body, a shaft in its bearing seats - takes RBE3
+or FlexibleIE interfaces, or the free-free eigenmodes of `ComputeEigenmodes`.
+
 (sec-theory-cms-interfaceelements)=
 ### Interface elements between RBE2 and RBE3
 
