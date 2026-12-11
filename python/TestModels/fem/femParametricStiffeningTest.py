@@ -14,7 +14,7 @@
 #           projected on the basis; (5) the stiffness and the static offset of the fit in ObjectFFRFreducedOrder
 #           (parametricStiffening=True of CreateFFRFReducedOrderObject): the steady motion has the static state of the full
 #           mesh, the same as with the force of the fit in a forceUserFunction, linearized there the eigenvalues of the
-#           diagram; (6) the refusals and the clearing by
+#           diagram, saved and loaded with ObjectFFRFreducedOrderInterface; (6) the refusals and the clearing by
 #           a new basis; (7) a free steel rotor with inertia relief against the full mesh at its nonlinear static
 #           state, without spurious low frequencies of the rigid motions. The result is the number of failed checks
 #           plus the frequencies of the reduced blade at the largest speed in Hz.
@@ -28,7 +28,8 @@
 
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
-from exudyn.FEM import FEMmodel, HCBstaticModeSelection
+from exudyn.FEM import FEMmodel, HCBstaticModeSelection, ObjectFFRFreducedOrderInterface
+from exudyn.basicUtilities import OutputFilePath
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn.analysis import ComputeCampbellDiagramFromMatrices, ComputeSteadyMotion
 import exudyn.cMath as cMath
@@ -218,6 +219,37 @@ objectError = Deviation(diagram[-1], objectHz[:nF])
 exu.Print('femParametricStiffeningTest: ObjectFFRFreducedOrder with the fit at', round(speed, 3), 'rad/s', np.round(objectHz[:nF], 4),
           'Hz, against the diagram', objectError)
 Check(objectError < 1e-7, 'the object with the fit against the diagram: ' + str(objectError))
+#the geometric and the parametric stiffening in the files of ObjectFFRFreducedOrderInterface: the body of the loaded
+#interface has the parameters of the stiffening of the saved one; a file without them loads without stiffening
+stiffeningParameters = {'geometricStiffening': ['geometricStiffnessMatrices'],
+                        'parametricStiffening': ['parametricStiffnessMatrices', 'parametricStiffnessOffsets',
+                                                 'parametricStiffnessReferenceSpeed', 'parametricStiffnessAxis']}
+def StiffeningParameters(interface, stiffening):
+    """the parameters of the stiffening of the ObjectFFRFreducedOrder of interface"""
+    mbs = exu.SystemContainer().AddSystem()
+    body = mbs.GetObject(interface.AddObjectFFRFreducedOrder(mbs, **{stiffening: True})['oFFRFreducedOrder'])
+    return [np.asarray(body[name], dtype=float) for name in stiffeningParameters[stiffening]]
+interface = ObjectFFRFreducedOrderInterface(blade)
+endings = ['.npz', '.pkl']
+try:
+    import h5py #optional
+    endings.append('.hdf5')
+except ImportError:
+    pass
+for ending in endings:
+    fileName = OutputFilePath('solution/testFEM', 'femParametricStiffeningTest' + ending)
+    interface.SaveToFile(fileName)
+    loaded = ObjectFFRFreducedOrderInterface()
+    loaded.LoadFromFile(fileName)
+    for stiffening in stiffeningParameters:
+        Check(all(np.array_equal(a, b) for (a, b) in zip(StiffeningParameters(interface, stiffening), StiffeningParameters(loaded, stiffening))),
+              'the ' + stiffening + ' of the interface loaded from ' + ending)
+data = interface.GetDictionary()
+for stiffening in stiffeningParameters:
+    del data[stiffening]
+loaded = ObjectFFRFreducedOrderInterface()
+loaded.SetWithDictionary(data)
+Check(loaded.geometricStiffening == {} and loaded.parametricStiffening == {}, 'a file without the stiffening')
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(6) the refusals; a new basis clears the matrices

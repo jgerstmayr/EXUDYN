@@ -937,6 +937,10 @@ The development versions after 1.14.6, which lead to 1.15.
   ([solidFEMElementTypesTest.py](../../python/TestModels/fem/solidFEMElementTypesTest.py)).
 - **The type stubs of `exudyn.cMath`, `exudyn.cUtilities` and `exudyn.cFEM` are in the wheel** (#4069), next to
   those of `exudyn` and `exudyn.symbolic`, so editors and type checkers of an installed Exudyn know their functions.
+- **`ObjectFFRFreducedOrderInterface.SaveToFile` and `LoadFromFile` keep the geometric and the parametric stiffening**
+  (#4073), so that a reduced body of a loaded interface takes `geometricStiffening=True` or `parametricStiffening=True`;
+  files without them load as before
+  ([femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py)).
 
 ### Errors that say more
 
