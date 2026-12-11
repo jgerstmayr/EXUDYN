@@ -779,7 +779,7 @@ load parameters of a moving frame - the six products $\omega_i\omega_j$ of its a
 translational acceleration -, and `ComputeGeometricStiffeningMatrices` the stiffness of the prestress of each,
 projected on the mode basis, $\bar{\Km}_k = \boldsymbol{\Psi}\tp (\partial\Km_T/\partial\uv \cdot \uv_k)
 \boldsymbol{\Psi}$, with $\uv_k$ the linear static response to the unit load and the derivative of the tangent of
-the mesh from a temporary system of the solid elements with nonlinear kinematics, for all element types, exact for
+the mesh from the element formulas of the solid elements with nonlinear kinematics (`MeshEvaluator`), for all element types, exact for
 St. Venant-Kirchhoff. The stiffness of the body spinning with $\Omega$ about $z$ is then
 $\bar{\Km} + \Omega^2\bar{\Km}_3$. The support of $\uv_k$ follows the frame of the basis: the first interface
 clamped for Hurty-Craig-Bampton modes with `frame='firstInterface'` (a blade or an arm), inertia relief otherwise (a

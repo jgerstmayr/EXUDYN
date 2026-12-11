@@ -474,6 +474,23 @@ namespace Solids
 		}
 	}
 
+	//! add the geometric stiffness w (g_i . S g_j) I_3 of the stress S (second Piola-Kirchhoff) of one integration point
+	//! of weight w to the element matrix K (3 nNodes x 3 nNodes), g_i the reference gradients of the shape functions
+	//! (grad, 3 per node): the diagonal of each 3 x 3 block; the part of the tangent of ElementForces and the matrix of a
+	//! given stress of SolidMeshEvaluator
+	inline void AddGeometricStiffness(Index nNodes, const Real* grad, const Matrix3D& S, Real w, ElementMatrix& K)
+	{
+		for (Index i = 0; i < nNodes; i++)
+		{
+			for (Index j = 0; j < nNodes; j++)
+			{
+				Real gSg = 0.;
+				for (Index a = 0; a < 3; a++) { for (Index b = 0; b < 3; b++) { gSg += grad[3 * i + a] * S(a, b) * grad[3 * j + b]; } }
+				for (Index k = 0; k < 3; k++) { K(3 * i + k, 3 * j + k) += w * gSg; }
+			}
+		}
+	}
+
 	//! the element forces (elastic and damping, left-hand side) of the nodal displacements u and velocities v (3 per
 	//! node), with the reference data of ReferenceData; with computeJacobian the derivatives by the positions
 	//! (jacobianX) and by v (jacobianV). The displacements are the coordinates of the nodes, not differences of
@@ -701,17 +718,7 @@ namespace Solids
 			}
 			if (linear) { continue; } //no geometric terms
 
-			//the geometric stiffness of the total stress, g_i^T S g_j on the diagonal of each 3 x 3 block
-			const Matrix3D St = FromVoigt(Stotal);
-			for (Index i = 0; i < nNodes; i++)
-			{
-				for (Index j = 0; j < nNodes; j++)
-				{
-					Real gSg = 0.;
-					for (Index a = 0; a < 3; a++) { for (Index b = 0; b < 3; b++) { gSg += grad[3 * i + a] * St(a, b) * grad[3 * j + b]; } }
-					for (Index k = 0; k < 3; k++) { jacobianX(3 * i + k, 3 * j + k) += w * gSg; }
-				}
-			}
+			AddGeometricStiffness(nNodes, grad, FromVoigt(Stotal), w, jacobianX); //of the total stress
 			if (beta != 0.) //the strain rate B(F) v by the positions: B of the velocity gradient
 			{
 				const Matrix3D Fdot = NodalGradient(nNodes, grad, v);

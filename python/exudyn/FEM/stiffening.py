@@ -4,8 +4,8 @@
 # Details:  The geometric stiffening of reduced bodies (the mixin _StiffeningMixin of FEMmodel): the unit inertia loads
 #           of a moving frame, their static responses, and the geometric stiffness of these prestresses projected on the
 #           mode basis; the reduced stiffness of a large prestress fitted over the speed from the nonlinear static
-#           centrifugal states; the tangent of the mesh at a displacement from a temporary system of CreateSolidFEM, for
-#           all element types.
+#           centrifugal states; the tangent of the mesh and its derivative from the MeshEvaluator, for all element
+#           types; the temporary system of CreateSolidFEM of the mass and stiffness matrices.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-10
@@ -37,6 +37,29 @@ def _GeometricStiffnessMatrices(geometricStiffening, numberOfModes, where):
     loadCases = list(geometricStiffening['loadCases'])
     first = sum(len(_inertiaLoadCases[case]) for case in loadCases[:loadCases.index('omegaSquared')])
     return np.vstack(np.asarray(geometricStiffening['matrices'], dtype=float)[first:first + 6])
+
+def _MeshEvaluator(fem, material, numberOfIntegrationPoints, enforceFullIntegration):
+    """the MeshEvaluator of the tangents of the mesh, with the warning of CreateSolidFEM for Hex20 elements in a row
+    with the reduced rule"""
+    from .nonlinear import MeshEvaluator, _WarnHex20InRows
+    evaluator = MeshEvaluator(fem, material, numberOfIntegrationPoints=numberOfIntegrationPoints,
+                              enforceFullIntegration=enforceFullIntegration)
+    byType = fem.GetSolidElementsByType()
+    if 'Hex20' in byType and not enforceFullIntegration:
+        _WarnHex20InRows(fem, byType['Hex20'][1])
+    return evaluator
+
+def _TangentDerivative(evaluator, u, size):
+    """the derivative of the tangent stiffness along the displacement u at the reference, dK_T/du . u, by the central
+    difference (K_T(e u) - K_T(-e u))/(2 e) of the tangents of the MeshEvaluator: exact for St. Venant-Kirchhoff, whose
+    tangent is quadratic in the displacements, O(e^2) for other laws; e scaled so that e u reaches 1e-3 of the size of
+    the mesh, which keeps the round-off of the reduced matrices near 1e-10 (1e-4 of TangentDirectionalDerivative gives
+    1e-9): the geometric stiffness of the stress of the linear displacement u with its initial displacement part"""
+    largest = np.max(np.abs(u))
+    if largest == 0.:
+        return 0.*evaluator.TangentStiffness(0.*u)
+    e = 1e-3*size/largest
+    return (evaluator.TangentStiffness(e*u) - evaluator.TangentStiffness(-e*u))/(2*e)
 
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -85,8 +108,8 @@ class _StiffeningMixin:
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def _TemporarySolidSystem(self, regions, linearKinematics, numberOfIntegrationPoints=0, lumpedMass=False,
                               enforceFullIntegration=False):
-        """the mesh as solid elements in a system of its own (CreateSolidFEM), assembled: for the matrices of the
-        mesh and the tangent at a displacement, for all element types; regions: [(elementSet, material), ...]"""
+        """the mesh as solid elements in a system of its own (CreateSolidFEM), assembled: for the mass and stiffness
+        matrices of the mesh, for all element types; regions: [(elementSet, material), ...]"""
         from .nonlinear import CreateSolidFEM
         SC = exu.SystemContainer()
         mbs = SC.AddSystem()
@@ -110,31 +133,6 @@ class _StiffeningMixin:
             return list(material.items()) #{elementSet: material}
         return [(None, material)]
 
-    @staticmethod
-    def _TangentStiffness(mbs, u):
-        """the tangent stiffness of the nonlinear temporary system at the displacements u of the mesh nodes (sparse);
-        the initial state of mbs is restored"""
-        initial = exu.ConfigurationType.Initial
-        q0 = np.array(mbs.systemData.GetODE2Coordinates(initial))
-        try:
-            mbs.systemData.SetODE2Coordinates(q0 + u, configuration=initial)
-            K = mbs.ComputeLinearizedSystem(useSparseMatrices=True)[1]
-        finally:
-            mbs.systemData.SetODE2Coordinates(q0, configuration=initial)
-        return K
-
-    def _GeometricStiffness(self, mbs, u):
-        """the derivative of the tangent stiffness along the displacement u, dK_T/du . u, by the central difference
-        (K_T(e u) - K_T(-e u))/(2 e) of the temporary system: exact for St. Venant-Kirchhoff, whose tangent is quadratic
-        in the displacements, O(e^2) for other laws; e scaled so that e u reaches 1e-3 of the size of the mesh: the
-        geometric stiffness of the stress of the linear displacement u with its initial displacement part"""
-        size = np.max(np.ptp(np.array(self.GetNodePositionsAsArray()), axis=0))
-        largest = np.max(np.abs(u))
-        if largest == 0.:
-            return 0.*self._TangentStiffness(mbs, 0.*u)
-        e = 1e-3*size/largest
-        return (self._TangentStiffness(mbs, e*u) - self._TangentStiffness(mbs, -e*u))/(2*e)
-
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeGeometricStiffeningMatrices(self, material=None, loadCases=('omegaSquared',), support=None,
                                            numberOfIntegrationPoints=0, enforceFullIntegration=False):
@@ -142,8 +140,8 @@ class _StiffeningMixin:
         parameter p_k of GetInertiaLoadVectors projected on modeBasis, Kbar_k = Psi^T (dK_T/du . u_k) Psi, so that the
         stiffness of the body is K_r + sum_k p_k Kbar_k, e.g. with p the products omega_i omega_j of the angular
         velocity of the frame of a rotor or a blade; u_k is the linear static response to the unit load k with the
-        support; the derivative of the tangent of the mesh along u_k comes from a temporary system of the solid
-        elements with nonlinear kinematics (CreateSolidFEM, all element types), exact for St. Venant-Kirchhoff
+        support; the derivative of the tangent of the mesh along u_k comes from the element formulas of the solid
+        elements with nonlinear kinematics (MeshEvaluator, all element types), exact for St. Venant-Kirchhoff
         (MaterialSolidBasic); the basis should contain the static shapes u_k, added before by
         ComputeInertiaReliefModes(GetInertiaLoadVectors(...)), or by ComputeStaticResponseModes with the support
         clamped, else the deformation itself is missing: the part of
@@ -151,7 +149,8 @@ class _StiffeningMixin:
         centrifugal deformation of all three axes; the basis is not changed
 
         Args:
-            material: the material as in ComputeMassAndStiffnessMatrices; None: the materials stored (SetMaterial)
+            material: the material as in ComputeMassAndStiffnessMatrices; None: the materials stored (SetMaterial); elastic
+                materials only, as in MeshEvaluator
             loadCases: the load cases of GetInertiaLoadVectors, by default 'omegaSquared'
             support: None: from the frame of the basis - the first interface clamped for HCB modes with
                 frame='firstInterface' (blades, arms), inertia relief otherwise (frame 'none' or 'meanAxis', the other
@@ -195,12 +194,11 @@ class _StiffeningMixin:
                                                  self._NodePositions('ComputeGeometricStiffeningMatrices'), where)
         else:
             U = self._FixedStaticResponse(loads, self.modeBasis['interfaceNodes'][support], where)
-        (SC, mbs) = self._TemporarySolidSystem(self._MaterialRegions(material, 'ComputeGeometricStiffeningMatrices'),
-                                               linearKinematics=False, numberOfIntegrationPoints=numberOfIntegrationPoints,
-                                               enforceFullIntegration=enforceFullIntegration)
+        evaluator = _MeshEvaluator(self, material, numberOfIntegrationPoints, enforceFullIntegration)
+        size = np.max(np.ptp(np.array(self.GetNodePositionsAsArray()), axis=0))
         matrices = []
         for u in U.T:
-            reduced = Psi.T @ (self._GeometricStiffness(mbs, u) @ Psi)
+            reduced = Psi.T @ (_TangentDerivative(evaluator, u, size) @ Psi)
             matrices.append(0.5*(reduced + reduced.T))
         #the part of each static response outside the span of the basis, mass-weighted
         MPsi = np.asarray(M @ Psi)
@@ -239,12 +237,12 @@ class _StiffeningMixin:
                              'modes of modeBasis (' + str(len(interfaceNodes)) + ' interfaces)')
         return int(support)
 
-    def _CentrifugalStaticStates(self, mbs, speeds, rotationAxis, support, tolerance, where, verbose):
+    def _CentrifugalStaticStates(self, evaluator, speeds, rotationAxis, support, tolerance, where, verbose):
         """the nonlinear static states u0 of the mesh spinning with each speed about the axis through the origin, n x S:
         f_int(u) = Omega^2 M P (X + u), P the projection normal to the axis, the centrifugal load at the deformed
         position, as LoadDistributed of type FrameMotion; the interface support clamped, or inertia relief by the six
         rows R^T M u = 0 and their multipliers; Newton's method on K_T(u) - Omega^2 M P, continued in Omega^2 from the
-        state of the previous speed, the step halved where it fails"""
+        state of the previous speed, the step halved where it fails; the forces and tangents of the MeshEvaluator"""
         from scipy import sparse
         from scipy.sparse.linalg import splu
         M = self.GetMassMatrix(sparse=True)
@@ -260,20 +258,9 @@ class _StiffeningMixin:
         else:
             fixed = [3*int(node) + i for node in self.modeBasis['interfaceNodes'][support] for i in range(3)]
             (free, C) = (np.delete(np.arange(n), fixed), None)
-        current = exu.ConfigurationType.Current
-        settings = exu.SimulationSettings() #an evaluation solver of the residual, sparse, without files
-        settings.solution.file.write = False
-        settings.solution.sensors.active = False
-        settings.staticSolver.verboseMode = 0
-        settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
-        solver = exu.MainSolverStatic()
-        solver.InitializeSolver(mbs, settings)
-        q0 = np.array(mbs.systemData.GetODE2Coordinates(current))
 
-        def Residual(u, speedSquared): #f_int(u) - f_cf(u); the temporary system has no loads, its ODE2 RHS is -f_int
-            mbs.systemData.SetODE2Coordinates(q0 + u, configuration=current)
-            solver.ComputeODE2RHS(mbs)
-            return -np.array(solver.GetSystemResidual())[:n] - speedSquared*(load + MP @ u)
+        def Residual(u, speedSquared): #f_int(u) - f_cf(u)
+            return evaluator.InternalForces(u) - speedSquared*(load + MP @ u)
 
         def Solve(speedSquared, u): #Newton's method; None if it does not converge
             (scale, multipliers) = (speedSquared*cMath.norm(load), np.zeros(0 if C is None else C.shape[0]))
@@ -286,7 +273,7 @@ class _StiffeningMixin:
                     return u
                 if not np.isfinite(error) or (iteration > 3 and error > 1.):
                     return None
-                J = self._TangentStiffness(mbs, u) - speedSquared*MP
+                J = evaluator.TangentStiffness(u) - speedSquared*MP
                 du = np.zeros(n)
                 if C is None:
                     du[free] = splu(sparse.csc_matrix(J[free][:, free])).solve(-r[free])
@@ -301,23 +288,20 @@ class _StiffeningMixin:
 
         states = np.zeros((n, len(speeds)))
         (u, done) = (np.zeros(n), 0.)
-        try:
-            for s in np.argsort(speeds):
-                target = speeds[s]**2
-                step = target - done
-                while done < target:
-                    speedSquared = min(done + step, target)
-                    state = Solve(speedSquared, u*(speedSquared/done) if done > 0. else u)
-                    if state is None:
-                        step *= 0.5
-                        if step < 1e-4*target:
-                            raise ValueError(where + ': no static state found at the speed ' + str(np.sqrt(speedSquared))
-                                             + ' (Newton does not converge); the load may exceed the stability of the support')
-                        continue
-                    (u, done) = (state, speedSquared)
-                states[:, s] = u
-        finally:
-            mbs.systemData.SetODE2Coordinates(q0, configuration=current)
+        for s in np.argsort(speeds):
+            target = speeds[s]**2
+            step = target - done
+            while done < target:
+                speedSquared = min(done + step, target)
+                state = Solve(speedSquared, u*(speedSquared/done) if done > 0. else u)
+                if state is None:
+                    step *= 0.5
+                    if step < 1e-4*target:
+                        raise ValueError(where + ': no static state found at the speed ' + str(np.sqrt(speedSquared))
+                                         + ' (Newton does not converge); the load may exceed the stability of the support')
+                    continue
+                (u, done) = (state, speedSquared)
+            states[:, s] = u
         return states
 
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -336,8 +320,8 @@ class _StiffeningMixin:
         come from the kinetic energy, as in the reduced body; the static states are added to modeBasis where they are
         not in its span (to 1e-4 of their size) - for a basis with the rigid body motions (frame 'none') also their
         small rotations, the rigid motions of the deformed mesh, which keeps them zero modes -, and with basisFunction
-        the basis is the global one of the bases of the tangents of all speeds; the reference stays the undeformed mesh; the tangent comes from a temporary system
-        of the solid elements with nonlinear kinematics (CreateSolidFEM, all element types)
+        the basis is the global one of the bases of the tangents of all speeds; the reference stays the undeformed mesh; the tangent comes from the element formulas
+        of the solid elements with nonlinear kinematics (MeshEvaluator, all element types)
 
         Args:
             speeds: the speeds Omega_s in rad/s at which the static states and tangents are computed, a list of
@@ -385,8 +369,8 @@ class _StiffeningMixin:
         if rotationAxis not in (0, 1, 2):
             raise ValueError(where + ': rotationAxis must be 0, 1 or 2')
         if self.ties:
-            raise ValueError(where + ': the mesh has ties of TieSurfaces, which the temporary system does not contain')
-        regions = self._MaterialRegions(material, 'ComputeParametricStiffeningMatrices')
+            raise ValueError(where + ': the mesh has ties of TieSurfaces, which the element formulas do not contain')
+        evaluator = _MeshEvaluator(self, material, numberOfIntegrationPoints, enforceFullIntegration)
         if basisFunction is not None:
             basisFunction(self)
         if 'matrix' not in self.modeBasis:
@@ -394,11 +378,9 @@ class _StiffeningMixin:
         basis = dict(self.modeBasis)
         Psi = np.asarray(basis['matrix'], dtype=float)
         support = self._SupportOfBasis(support, where)
-        (SC, mbs) = self._TemporarySolidSystem(regions, linearKinematics=False, numberOfIntegrationPoints=numberOfIntegrationPoints,
-                                               enforceFullIntegration=enforceFullIntegration)
-        states = self._CentrifugalStaticStates(mbs, speeds, rotationAxis, support, tolerance, where, verbose)
-        tangentZero = self._TangentStiffness(mbs, 0.*states[:, 0])
-        tangents = [self._TangentStiffness(mbs, u) for u in states.T]
+        states = self._CentrifugalStaticStates(evaluator, speeds, rotationAxis, support, tolerance, where, verbose)
+        tangentZero = evaluator.TangentStiffness(0.*states[:, 0])
+        tangents = [evaluator.TangentStiffness(u) for u in states.T]
         M = self.GetMassMatrix(sparse=True)
 
         def Outside(A, B): #the part of the columns B mass-orthogonal to the span of A

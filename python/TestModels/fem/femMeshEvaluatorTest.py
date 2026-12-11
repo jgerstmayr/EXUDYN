@@ -4,13 +4,13 @@
 # Details:  The MeshEvaluator of exudyn.FEM.nonlinear, the element formulas of the solid elements on a mesh without a
 #           system: (1) for the seven element types and St. Venant-Kirchhoff, at a random displacement u: the internal
 #           forces against the strain energy, the tangent against the internal forces and the directional derivative
-#           against the tangent, by central differences; the tangent against the temporary system of
-#           ComputeMassAndStiffnessMatrices and dK_T/du . u against its geometric stiffness; for linear fields
+#           against the tangent, by central differences; the tangent against the Jacobian of a system of the solid
+#           elements of CreateSolidFEM, the linear stiffness against ComputeMassAndStiffnessMatrices; for linear fields
 #           u = G X, w = H X, which every type represents exactly, the stresses at the integration points, the
 #           geometric stiffness of that stress, w^T K_G(S) w = V S : H^T H, and the material part
 #           w^T (K_T(u) - K_G(S(u))) w = V dE : C : dE, dE = sym(F^T H); the projected element forces summed over the
 #           elements against Psi^T f(Psi q); (2) the mixed mesh of Hex8, Wedge6 and Pyramid5 with two materials per
-#           element set against the temporary system; (3) a cantilever of HEX20 bent by a tip load, solved by Newton
+#           element set against the system; (3) a cantilever of HEX20 bent by a tip load, solved by Newton
 #           on the internal forces and the tangent of the evaluator, against the static solver of CreateSolidFEM.
 #           The result is the number of failed checks plus the tip displacement of (3).
 #
@@ -38,6 +38,20 @@ def Check(condition, message):
     if not condition:
         exu.Print('femMeshEvaluatorTest: FAILED: ' + message)
         failed += 1
+
+def SystemTangent(fem, material, u, **parameters):
+    """the tangent stiffness of the solid elements of CreateSolidFEM with nonlinear kinematics at the displacements u,
+    the system Jacobian; material: one, or {elementSet: material}"""
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    nodeNumbers = None
+    for (elementSet, setMaterial) in (material.items() if isinstance(material, dict) else [(None, material)]):
+        [_, nodeNumbers] = CreateSolidFEM(mbs, fem, mbs.AddMaterial(setMaterial), elementSet=elementSet,
+                                          nodeNumbers=nodeNumbers, linearKinematics=False, **parameters)
+    mbs.Assemble()
+    initial = exu.ConfigurationType.Initial
+    mbs.systemData.SetODE2Coordinates(np.array(mbs.systemData.GetODE2Coordinates(initial)) + u, configuration=initial)
+    return mbs.ComputeLinearizedSystem(useSparseMatrices=True)[1]
 
 def RelativeError(A, B):
     A = A.toarray() if hasattr(A, 'toarray') else np.asarray(A)
@@ -80,10 +94,8 @@ for elementType in ['Tet4', 'Tet10', 'Hex8', 'Hex20', 'Wedge6', 'Wedge15', 'Pyra
                                    ev.TangentDirectionalDerivative(u, v))
     errors['K symmetric'] = RelativeError(KT.T, KT)
 
-    #the temporary system of ComputeMassAndStiffnessMatrices, the Python path
-    (SC, mbs) = fem._TemporarySolidSystem([(None, material)], linearKinematics=False, enforceFullIntegration=True)
-    errors['K-system'] = RelativeError(KT, fem._TangentStiffness(mbs, u))
-    errors['dK.u-system'] = RelativeError(ev.TangentDirectionalDerivative(0*u, u), fem._GeometricStiffness(mbs, u))
+    #the Jacobian of the system of the solid elements
+    errors['K-system'] = RelativeError(KT, SystemTangent(fem, material, u, enforceFullIntegration=True))
     errors['K0-linear'] = RelativeError(ev.TangentStiffness(0*u), fem.ComputeMassAndStiffnessMatrices(material, enforceFullIntegration=True)[1])
 
     #linear fields: the stress of u = G X at all points, K_G of it and the material part of the tangent
@@ -124,10 +136,9 @@ materials = {'hexa': material, 'wedges': MaterialSolidNeoHooke(density=rho, youn
 ev = MeshEvaluator(fem, materials)
 exu.Print('femMeshEvaluatorTest:', ev)
 u = 0.01*rng.standard_normal(3*fem.NumberOfNodes())
-(SC, mbs) = fem._TemporarySolidSystem(fem._MaterialRegions(materials, 'femMeshEvaluatorTest'), linearKinematics=False)
-error = RelativeError(ev.TangentStiffness(u), fem._TangentStiffness(mbs, u))
-exu.Print('femMeshEvaluatorTest: mixed mesh, the tangent against the temporary system', error)
-Check(error < 1e-12, 'the tangent of the mixed mesh against the temporary system')
+error = RelativeError(ev.TangentStiffness(u), SystemTangent(fem, materials, u))
+exu.Print('femMeshEvaluatorTest: mixed mesh, the tangent against the system', error)
+Check(error < 1e-12, 'the tangent of the mixed mesh against the system')
 Check(len(ev.elementNumbers) == 88 and ev.NumberOfIntegrationPoints() == 24*8 + 16*6 + 48*8, 'the elements and points of the mixed mesh')
 
 #refused: a material with a history, a stress of a wrong shape

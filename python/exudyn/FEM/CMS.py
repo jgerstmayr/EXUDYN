@@ -1338,7 +1338,8 @@ class _CMSMixin:
                 in the order of nodes['Position'], e.g. the result of a static solve of the mesh in a system of
                 CreateSolidFEM, np.array([mbs.GetNodeOutput(n, exu.OutputVariableType.Displacement) for n in nodeNumbers]);
                 the loads that hold this state are taken as dead loads, which add no stiffness; the mass matrix stays
-                the one of the reference configuration; zero displacements give the linear stiffness matrix
+                the one of the reference configuration; zero displacements give the linear stiffness matrix; the
+                tangent comes from MeshEvaluator, for elastic materials
 
         Returns:
             [M, K]: the mass and the stiffness matrix as SciPy CSR matrices
@@ -1364,14 +1365,14 @@ class _CMSMixin:
         for (elementSet, regionMaterial) in regions: #the colors of SetMaterial kept
             setName = self._ElementSetName(elementSet, 'ComputeMassAndStiffnessMatrices')
             self.SetMaterial(regionMaterial, elementSet, color=colors.get('' if setName is None else setName))
-        (SC, mbs) = self._TemporarySolidSystem(regions, linearKinematics=prestressState is None,
+        (SC, mbs) = self._TemporarySolidSystem(regions, linearKinematics=True,
                                                numberOfIntegrationPoints=numberOfIntegrationPoints, lumpedMass=lumpedMass,
                                                enforceFullIntegration=enforceFullIntegration)
-        if prestressState is not None: #the coordinates of the temporary system are the displacements of the mesh nodes
-            initial = exu.ConfigurationType.Initial
-            q0 = np.array(mbs.systemData.GetODE2Coordinates(initial))
-            mbs.systemData.SetODE2Coordinates(q0 + u0, configuration=initial)
         [M, K, _] = mbs.ComputeLinearizedSystem(useSparseMatrices=True)
+        if prestressState is not None: #the tangent of the element formulas
+            from .nonlinear import MeshEvaluator
+            K = MeshEvaluator(self, dict(regions), numberOfIntegrationPoints=numberOfIntegrationPoints,
+                              enforceFullIntegration=enforceFullIntegration).TangentStiffness(u0)
         self.massMatrix = M
         self.stiffnessMatrix = K
         return [M, K]
