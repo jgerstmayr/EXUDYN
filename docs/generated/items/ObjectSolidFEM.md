@@ -6,7 +6,7 @@
 (sec-item-objectsolidfem)=
 # ObjectSolidFEM
 
-A mesh of solid finite elements of one type on nodes of type NodePoint - tetrahedra with 4 or 10 nodes (Tet4, Tet10), hexahedra with 8 or 20 nodes (Hex8, Hex20), wedges with 6 or 15 nodes (Wedge6, Wedge15) or pyramids with 5 nodes (Pyramid5) -, total Lagrangian, geometrically nonlinear, of material items; the elements of ObjectSolidTetrahedron and ObjectSolidElement in one object, for large meshes.
+A mesh of solid finite elements on nodes of type NodePoint - tetrahedra with 4 or 10 nodes (Tet4, Tet10), hexahedra with 8 or 20 nodes (Hex8, Hex20), wedges with 6 or 15 nodes (Wedge6, Wedge15) and pyramids with 5 nodes (Pyramid5), of one type or of several -, total Lagrangian, geometrically nonlinear, of material items; the elements of ObjectSolidTetrahedron and ObjectSolidElement in one object, for large meshes.
 
 ## Interface
 
@@ -21,10 +21,10 @@ The parameters of the item; in a dictionary, its type is 'SolidFEM':
 |---|---|---|---|---|
 | **name** | String |  | '' | objects's unique name |
 | **nodeNumbers** | ArrayNodeIndex |  | [] | the NodePoint nodes of the mesh; mesh node $k$ is nodeNumbers[k] |
-| **elementNodes** | NumpyMatrixI |  | [] | one element per row, its mesh node numbers in the node order of Abaqus; the number of columns gives the type of the elements: 4 (Tet4, C3D4), 10 (Tet10, C3D10), 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5) |
+| **elementNodes** | NumpyMatrixI |  | [] | one element per row, its mesh node numbers in the node order of Abaqus, followed by -1 up to the columns of the matrix in a mesh of several types; the number of its nodes gives the type of an element: 4 (Tet4, C3D4), 10 (Tet10, C3D10), 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5) |
 | **materialNumbers** | ArrayMaterialIndex |  | [] | the material items, at least one, each with a solid law; of the material of an element its density, solid law, damping and thermal expansion are used, with temperatureNodeNumber also its thermal conduction and capacity |
 | **elementMaterials** | ArrayIndex |  | [] | per element, in the order of the rows of elementNodes, the index of its material in materialNumbers; empty: all elements have materialNumbers[0] |
-| **numberOfIntegrationPoints** | UInt |  | 0 | the points of the integration of the forces per element: 0 the default rule of the type, or its full rule with enforceFullIntegration; or one of the numbers of the type: 1, 4 or 5 for the tetrahedra, 8 ($2 \times 2 \times 2$) or 27 ($3 \times 3 \times 3$) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15 |
+| **numberOfIntegrationPoints** | UInt |  | 0 | the points of the integration of the forces per element: 0 the default rule of the type of each element, or its full rule with enforceFullIntegration; or one of the numbers of the type, which must be one of every type of the mesh: 1, 4 or 5 for the tetrahedra, 8 ($2 \times 2 \times 2$) or 27 ($3 \times 3 \times 3$) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15 |
 | **enforceFullIntegration** | Bool |  | False | False: the forces with the default rule of the type, the reduced rule $2 \times 2 \times 2$ of Hex20 (C3D20R) and the full rule of the other types; True: with the full rule of every type, $3 \times 3 \times 3$ points of Hex20 (C3D20) - refused together with a numberOfIntegrationPoints other than 0 |
 | **lumpedMass** | Bool |  | False | True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix |
 | **linearKinematics** | Bool |  | False | True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; for a material without history and user law the element matrices are computed once |
@@ -32,13 +32,13 @@ The parameters of the item; in a dictionary, its type is 'SolidFEM':
 | **numericalJacobian** | Bool |  | False | True: the Jacobian of each element by central differences of its forces, a check of the analytic one; the forces are evaluated at the integration points also with linearKinematics |
 | **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain, or the temperatures of temperatureNodeNumber |
 | **initialStress** | NumpyMatrix |  | [] | [SI:Pa] the initial stress $\Sm_0$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none |
-| **elementsPerTask** | UInt |  | 64 | the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task |
+| **elementsPerTask** | UInt |  | 64 | the elements of one task of the parallel loops of the system, in a mesh of several types the cost of this number of elements of the mean cost; a mesh of at most this number of elements is one task |
 | **temperatureNodeNumber** | NodeIndex |  | invalid (-1) | a NodeGenericODE1 with one coordinate per mesh node, the temperatures $T_k$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature; for a mesh of tetrahedra only |
 | **heatSource** | NumpyVector |  | [] | [SI:W/m^3] the heat generated per unit reference volume, one value per mesh node or one for the whole mesh; empty: none; needs temperatureNodeNumber |
-| **convectionFaces** | NumpyMatrixI |  | [] | the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber |
+| **convectionFaces** | NumpyMatrixI |  | [] | the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face of its type in the numbering of Abaqus, 0..3 of C3D4/C3D10, as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber |
 | **convectionCoefficients** | NumpyVector |  | [] | [SI:W/(m^2 K)] the heat transfer coefficients $h$ of convectionFaces, one per face or one for all faces |
 | **ambientTemperatures** | NumpyVector |  | [] | [SI:K] the ambient temperatures $T_a$ of convectionFaces, one per face or one for all faces |
-| **dataNodeNumbers** | ArrayNodeIndex |  | [] | one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law; for a mesh of tetrahedra only |
+| **dataNodeNumbers** | ArrayNodeIndex |  | [] | one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law; a material with a history for the tetrahedra only |
 | **visualization** | VObjectSolidFEM |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -55,7 +55,7 @@ The parameters of `VObjectSolidFEM`, given as `visualization`:
 
 ## Drawing
 
-Drawn as [all super elements](#sec-drawing-objectssuperelement); its `triangleMesh` on the mesh nodes, deformed with `bodies.deformationScaleFactor`, with the contour colors of `contour.outputVariable` at the mesh nodes, and with `showNodes` its nodes.
+Drawn as [all super elements](#sec-drawing-objectssuperelement); its `triangleMesh` on the mesh nodes - the faces of the surface of the mesh, of the elements of all types -, deformed with `bodies.deformationScaleFactor`, with the contour colors of `contour.outputVariable` at the mesh nodes, and with `showNodes` its nodes.
 
 Settings beyond those of all super elements: [`nodes.defaultSize`](#sec-vsettingsnodes), [`nodes.drawSimplified`](#sec-vsettingsnodes), [`nodes.show`](#sec-vsettingsnodes), [`nodes.showNumbers`](#sec-vsettingsnodes), [`nodes.tiling`](#sec-vsettingsnodes), [`openGL.advanced.initialMaxSceneSize`](#sec-vsettingsopengladvanced).
 
@@ -84,10 +84,13 @@ The elements, their strains, equations, integration, materials, history, loads a
 ### Mesh, nodes and elements
 
 The mesh nodes are the `NodePoint` nodes of `nodeNumbers`; mesh node $k$ is node `nodeNumbers[k]`. Each row of
-`elementNodes` is an element, its mesh node numbers in the node order of Abaqus, and the number of columns gives
-the type of all elements:
+`elementNodes` is an element, its mesh node numbers in the node order of Abaqus, and the number of its nodes gives
+its type. A mesh of one type has as many columns as its elements have nodes; in a mesh of several types the
+matrix has the columns of the largest element, and the row of a smaller element is padded with -1 after its nodes,
+e.g. `np.full((nElements, 20), -1)` filled row by row. The elements of the types share the nodes of their common
+faces, so that a face of the same nodes conforms, e.g. a quadrilateral face of a Hex8 and of a Pyramid5:
 
-| columns | type | Abaqus | points of the forces: the default | full | other |
+| nodes | type | Abaqus | points of the forces: the default | full | other |
 |---|---|---|---|---|---|
 | 4 | Tet4 | C3D4 | 1 | 1 | 4, 5 |
 | 10 | Tet10 | C3D10 | 4 | 4 | 1, 5 |
@@ -98,10 +101,11 @@ the type of all elements:
 | 5 | Pyramid5 | C3D5 | 8 | 8 | 27 |
 
 The node orders, shape functions, integration rules and faces of the types are given on the pages of
-`ObjectSolidTetrahedron` and `ObjectSolidElement`. The forces are integrated with the default rule of the type, with
-`enforceFullIntegration` with its full rule, or with `numberOfIntegrationPoints` with the rule of that number of
-points; a number that is no rule of the type, and the two together, are refused. A mesh of Hex20 with the
-reduced rule needs two elements or more in at least two of the directions, as on the page of `ObjectSolidElement`.
+`ObjectSolidTetrahedron` and `ObjectSolidElement`. The forces are integrated with the default rule of the type of
+each element, with `enforceFullIntegration` with its full rule, or with `numberOfIntegrationPoints` with the rule
+of that number of points, which must then be a rule of every type of the mesh; a number that is no rule of a type,
+and the two together, are refused. A mesh of Hex20 with the reduced rule needs two elements or more in at least
+two of the directions, as on the page of `ObjectSolidElement`.
 
 `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds the nodes, the data nodes and the object from a mesh of the
 `FEMmodel`: one object for a mesh of one element type; for a mesh of several types one object for the tetrahedra of
@@ -131,17 +135,19 @@ iteration.
 - `temperature`: one prescribed temperature per mesh node, or empty; not with `temperatureNodeNumber`.
 - `dataNodeNumbers`: for a material with a history, one `NodeGenericData` per element in the order of the rows of
 `elementNodes`, if a material has a history, each with `mbs.GetMaterialHistorySize(material)` values of the
-material of its element per integration point, none for a material without (section
+material of its element per integration point of the element, none for a material without (section
 [](#sec-theory-solids-history)). The data nodes are nodes of the object after the mesh nodes; the mesh node
 numbers of the markers, the outputs and `elementNodes` count only the mesh nodes. A material with a history is
-available for the tetrahedra only.
+available for the tetrahedra only, and refused for an element of another type.
 - `initialStress`: a matrix of one row per integration point of the elements - the points of element 0, then those
-of element 1, ... -, with 6 columns in Voigt form; empty: none. `mbs.GetObjectOutputIntegrationPoints` gives the
-points and their stresses in this order.
+of element 1, ..., each element with the points of its type -, with 6 columns in Voigt form; empty: none.
+`mbs.GetObjectOutputIntegrationPoints` gives the points and their stresses in this order.
 - A pressure on faces of the mesh is `LoadSurfacePressure` on a `MarkerSuperElementSurface` of the object, its
 faces the rows of `FEMmodel.GetSolidElementFaceNodes`.
 - `elementsPerTask`: the elements of one task of the parallel loops of the residual, the Jacobian and the mass
-matrix, so that one mesh is computed on all threads.
+matrix, so that one mesh is computed on all threads. In a mesh of several types a task has the cost of
+`elementsPerTask` elements of the mean cost, the cost of an element being its integration points times the
+square of its nodes, so that the tasks take about equal time.
 
 ### The heat equation
 
@@ -155,7 +161,8 @@ first order equations $\dot \mathbf{T} = \Cm^{-1}(\mathbf{Q} - \Km_T \mathbf{T} 
 material acts with these temperatures. The Jacobians by the temperatures - of the heat equation and of the forces
 - are analytic. `CreateSolidFEM` with `initialTemperature` adds the node; the steady state is the static solution
 with `staticSolver.constrainODE1Coordinates = False`. A single `ObjectSolidTetrahedron` does not take the
-temperature node. The heat equation is available for a mesh of tetrahedra only.
+temperature node. The heat equation is available for a mesh of tetrahedra only, and refused if an element is of
+another type.
 
 ### Markers, loads and outputs
 
@@ -201,4 +208,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nodes[7], exu.OutputVariableType.Displ
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMElementTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/solidFEMElementTypesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMElementTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/solidFEMElementTypesTest.py) (TM), [`solidFEMMixedMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/solidFEMMixedMeshTest.py) (TM)

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-11  20:30:32 (last modified)
+* @date         2026-12-11  23:07:51 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -29,10 +29,10 @@ class CObjectSolidFEMParameters // AUTO:
 {
 public: // AUTO:
     ArrayIndex nodeNumbers;                       //!< AUTO: the NodePoint nodes of the mesh; mesh node \f$k\f$ is nodeNumbers[k]
-    MatrixI elementNodes;                         //!< AUTO: one element per row, its mesh node numbers in the node order of Abaqus; the number of columns gives the type of the elements: 4 (Tet4, C3D4), 10 (Tet10, C3D10), 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5)
+    MatrixI elementNodes;                         //!< AUTO: one element per row, its mesh node numbers in the node order of Abaqus, followed by -1 up to the columns of the matrix in a mesh of several types; the number of its nodes gives the type of an element: 4 (Tet4, C3D4), 10 (Tet10, C3D10), 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5)
     ArrayIndex materialNumbers;                   //!< AUTO: the material items, at least one, each with a solid law; of the material of an element its density, solid law, damping and thermal expansion are used, with temperatureNodeNumber also its thermal conduction and capacity
     ArrayIndex elementMaterials;                  //!< AUTO: per element, in the order of the rows of elementNodes, the index of its material in materialNumbers; empty: all elements have materialNumbers[0]
-    Index numberOfIntegrationPoints;              //!< AUTO: must be >= 0; the points of the integration of the forces per element: 0 the default rule of the type, or its full rule with enforceFullIntegration; or one of the numbers of the type: 1, 4 or 5 for the tetrahedra, 8 (\f$2 \times 2 \times 2\f$) or 27 (\f$3 \times 3 \times 3\f$) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15
+    Index numberOfIntegrationPoints;              //!< AUTO: must be >= 0; the points of the integration of the forces per element: 0 the default rule of the type of each element, or its full rule with enforceFullIntegration; or one of the numbers of the type, which must be one of every type of the mesh: 1, 4 or 5 for the tetrahedra, 8 (\f$2 \times 2 \times 2\f$) or 27 (\f$3 \times 3 \times 3\f$) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15
     bool enforceFullIntegration;                  //!< AUTO: False: the forces with the default rule of the type, the reduced rule \f$2 \times 2 \times 2\f$ of Hex20 (C3D20R) and the full rule of the other types; True: with the full rule of every type, \f$3 \times 3 \times 3\f$ points of Hex20 (C3D20) - refused together with a numberOfIntegrationPoints other than 0
     bool lumpedMass;                              //!< AUTO: True: a diagonal mass matrix, for explicit integration; False: the consistent mass matrix
     bool linearKinematics;                        //!< AUTO: True: the linearized strain and the linear elasticity of the small-strain limit of the material, a linear mesh; for a material without history and user law the element matrices are computed once
@@ -40,13 +40,13 @@ public: // AUTO:
     bool numericalJacobian;                       //!< AUTO: True: the Jacobian of each element by central differences of its forces, a check of the analytic one; the forces are evaluated at the integration points also with linearKinematics
     Vector temperature;                           //!< AUTO: [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain, or the temperatures of temperatureNodeNumber
     Matrix initialStress;                         //!< AUTO: [SI:Pa] the initial stress \f$\Sm_0\f$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none
-    Index elementsPerTask;                        //!< AUTO: must be >= 0; the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task
+    Index elementsPerTask;                        //!< AUTO: must be >= 0; the elements of one task of the parallel loops of the system, in a mesh of several types the cost of this number of elements of the mean cost; a mesh of at most this number of elements is one task
     Index temperatureNodeNumber;                  //!< AUTO: a NodeGenericODE1 with one coordinate per mesh node, the temperatures \f$T_k\f$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature; for a mesh of tetrahedra only
     Vector heatSource;                            //!< AUTO: [SI:W/m^3] the heat generated per unit reference volume, one value per mesh node or one for the whole mesh; empty: none; needs temperatureNodeNumber
-    MatrixI convectionFaces;                      //!< AUTO: the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber
+    MatrixI convectionFaces;                      //!< AUTO: the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face of its type in the numbering of Abaqus, 0..3 of C3D4/C3D10, as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber
     Vector convectionCoefficients;                //!< AUTO: [SI:W/(m^2 K)] the heat transfer coefficients \f$h\f$ of convectionFaces, one per face or one for all faces
     Vector ambientTemperatures;                   //!< AUTO: [SI:K] the ambient temperatures \f$T_a\f$ of convectionFaces, one per face or one for all faces
-    ArrayIndex dataNodeNumbers;                   //!< AUTO: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law; for a mesh of tetrahedra only
+    ArrayIndex dataNodeNumbers;                   //!< AUTO: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law; a material with a history for the tetrahedra only
     //! AUTO: default constructor with parameter initialization
     CObjectSolidFEMParameters()
     {
@@ -75,7 +75,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CObjectSolidFEM
-* @brief        A mesh of solid finite elements of one type on nodes of type NodePoint - tetrahedra with 4 or 10 nodes (Tet4, Tet10), hexahedra with 8 or 20 nodes (Hex8, Hex20), wedges with 6 or 15 nodes (Wedge6, Wedge15) or pyramids with 5 nodes (Pyramid5) -, total Lagrangian, geometrically nonlinear, of material items; the elements of ObjectSolidTetrahedron and ObjectSolidElement in one object, for large meshes.
+* @brief        A mesh of solid finite elements on nodes of type NodePoint - tetrahedra with 4 or 10 nodes (Tet4, Tet10), hexahedra with 8 or 20 nodes (Hex8, Hex20), wedges with 6 or 15 nodes (Wedge6, Wedge15) and pyramids with 5 nodes (Pyramid5), of one type or of several -, total Lagrangian, geometrically nonlinear, of material items; the elements of ObjectSolidTetrahedron and ObjectSolidElement in one object, for large meshes.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -102,7 +102,21 @@ protected: // AUTO:
     static constexpr Index maxNodes = SolidTetrahedron::maxNodes; //!< HEX20
     mutable bool precomputed = false; //!< the reference data of the elements is computed
     mutable std::vector<Index> precomputedCounters; //!< the change counters of the materials of the reference data (#3522)
-    mutable Index numberOfPoints = 0; //!< the integration points of the forces per element
+    //! per element its nodes, its integration points of the forces and where its data starts in the arrays below (#4075)
+    struct ElementLayout
+    {
+        Index nodes; //!< the nodes, the entries of its row of elementNodes before the -1 padding, which give its type
+        Index points; //!< the integration points of the forces
+        size_t point; //!< its first point in weights, initialStress, the outputs at the points
+        size_t gradient; //!< its first value in gradients, points x nodes x 3
+        size_t mass; //!< its first value in nodalMass, nodes x nodes
+        size_t stiffness; //!< its first value in elementStiffness and elementDamping, (3 nodes)^2
+        size_t force; //!< its first value in elementForces0, 3 nodes
+    };
+    mutable std::vector<ElementLayout> elementLayout; //!< per element in a mesh of several types, computed in PreCompute; empty for one type
+    mutable ElementLayout uniformLayout = {}; //!< a mesh of one type: its nodes and points, the offsets those of element 1, so that element e starts at e times them; nodes = 0 for several types
+    mutable size_t numberOfPointsAll = 0; //!< the integration points of all elements
+    mutable std::vector<Index> taskStart; //!< the elements of task t are taskStart[t] ... taskStart[t+1]-1; empty: to be computed
     mutable std::vector<Real> gradients; //!< per element, integration point and node the reference gradient of the shape function
     mutable std::vector<Real> weights; //!< per element and integration point its weight times det J0
     mutable std::vector<Real> nodalMass; //!< per element its nodal mass matrix, nodes x nodes, row by row
@@ -121,8 +135,31 @@ protected: // AUTO:
 public: // AUTO:
     //! the number of elements, the rows of elementNodes
     Index NumberOfElements() const { return parameters.elementNodes.NumberOfRows(); }
-    //! the nodes per element, the columns of elementNodes, which give the element type
-    Index NodesPerElement() const { return parameters.elementNodes.NumberOfColumns(); }
+    //! the nodes of an element, the entries of its row of elementNodes before the -1 padding, which give its type
+    Index RowNodeCount(Index element) const
+    {
+        Index n = parameters.elementNodes.NumberOfColumns();
+        while (n > 0 && parameters.elementNodes(element, n - 1) == -1) { n--; }
+        return n;
+    }
+    //! the nodes of an element, after PreCompute
+    Index ElementNodes(Index element) const { return uniformLayout.nodes ? uniformLayout.nodes : elementLayout[element].nodes; }
+    //! the nodes, the points and the offsets of an element, after PreCompute; a mesh of one type by the strides of one
+    //! element, as fast as a mesh of one type was before the types could be mixed (#4075)
+    ElementLayout Layout(Index element) const
+    {
+        if (uniformLayout.nodes == 0) { return elementLayout[element]; }
+        const size_t e = (size_t)element;
+        return ElementLayout{ uniformLayout.nodes, uniformLayout.points, e * uniformLayout.point, e * uniformLayout.gradient,
+            e * uniformLayout.mass, e * uniformLayout.stiffness, e * uniformLayout.force };
+    }
+    //! the integration points of the forces of an element of nNodes nodes, by numberOfIntegrationPoints and enforceFullIntegration
+    Index ElementPoints(Index nNodes) const { return SolidTetrahedron::NumberOfPoints(nNodes, parameters.numberOfIntegrationPoints, parameters.enforceFullIntegration); }
+    //! the nodes, the points and the offsets of the elements into elementLayout
+    void ComputeElementLayout() const;
+    //! the task boundaries taskStart: tasks of about elementsPerTask elements of the mean cost, the cost of an element
+    //! its points x nodes^2, so that a mesh of one type has tasks of elementsPerTask elements (#4075)
+    void ComputeTasks() const;
     //! the material item materialNumbers[i]
     const CMaterial& Material(Index i) const;
     //! the index in materialNumbers of the material of an element (#4028)
@@ -186,7 +223,7 @@ public: // AUTO:
     //! AUTO:  the reference data of the elements, the mass integrals of the mesh nodes and the elements of each mesh node; computed again if the material changed (#3522); inside a parallel loop it is only read
     virtual void PreCompute() const override;
 
-    //! AUTO:  one task per elementsPerTask elements, if there are more (#3530)
+    //! AUTO:  the tasks of the parallel loops, of about elementsPerTask elements of the mean cost each, one if there are not more elements (#3530, #4075)
     virtual Index NumberOfTasks() const override;
 
     //! AUTO:  the forces of the elements of a task, plus M q_tt, added to sparseVector (#3530)
@@ -318,7 +355,7 @@ public: // AUTO:
     //! AUTO:  This flag is reset upon change of parameters; says that mass matrix (future: other pre-computed values) need to be recomputed
     virtual void ParametersHaveChanged() override
     {
-        precomputed = false;
+        precomputed = false; taskStart.clear();
     }
 
     //! AUTO:  return true, if object has reference frame; return according LOCAL node number
