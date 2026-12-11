@@ -450,6 +450,12 @@ The development versions after 1.14.6, which lead to 1.15.
   `ObjectFFRFreducedOrder` with `geometricStiffnessMatrices` follows `ObjectSolidFEM` of the same mesh in the frame
   of the hub, with `LoadDistributed` of type `FrameMotion`, within 0.5 percent
   ([ffrfSpinUpSolidTest.py](../../python/TestModels/ffrf/ffrfSpinUpSolidTest.py)).
+- **Reduced bodies of a large centrifugal prestress** (#4053): `FEMmodel.ComputeParametricStiffeningMatrices` fits
+  the reduced stiffness over the speed, $\bar{\Km}_0 + \Omega^2\bar{\Km}_1 + \Omega^4\bar{\Km}_2$, from the
+  nonlinear static centrifugal states of the mesh and its tangents there, for soft or thin blades and disks; with
+  `basisFunction` the basis joins the modes of the tangents of all speeds, and one speed gives the secant of Holzinger
+  et al.; `ComputeCampbellDiagram(reduced=True, parametricStiffening=True)` takes the fit
+  ([femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py)).
 - **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
   A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
   at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest

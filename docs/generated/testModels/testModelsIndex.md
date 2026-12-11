@@ -306,6 +306,7 @@ The test models of [fem](https://github.com/jgerstmayr/EXUDYN/tree/master/python
 | {doc}`femMixedMeshImportTest.py <femMixedMeshImportTest>` | A mesh of hexahedra, wedges and pyramids imported from Abaqus and gmsh and computed against its all-HEX8 counterpart: a ... |
 | {doc}`femModalToolsTest.py <femModalToolsTest>` | The modal tools of the FEMmodel on a clamped beam of Tet4: (1) ComputeModalMasses with the rigid-body directions of ... |
 | {doc}`femModelSetsTest.py <femModelSetsTest>` | The data of a FEMmodel: named node, element and surface sets (AddNodeSet, AddElementSet, AddSurfaceSet, GetNodeSet, ... |
+| {doc}`femParametricStiffeningTest.py <femParametricStiffeningTest>` | The reduced stiffness of a large centrifugal prestress fitted over the speed, ... |
 | {doc}`femPrestressedStiffnessTest.py <femPrestressedStiffnessTest>` | The tangent stiffness of a mesh at a prestressed state (FEMmodel.ComputeMassAndStiffnessMatrices with prestressState): ... |
 | {doc}`femQuadraticElementsTest.py <femQuadraticElementsTest>` | FEMmodel.ConvertToQuadraticElements, linear meshes converted to quadratic ones: (1) blocks of Tet4, Hex8 and Wedge6 ... |
 | {doc}`femReducedCampbellTest.py <femReducedCampbellTest>` | The Campbell diagram of the reduced body, FEMmodel.ComputeCampbellDiagram(reduced=True, geometricStiffening=True), on a ... |

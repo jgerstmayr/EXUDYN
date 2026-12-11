@@ -3,8 +3,9 @@
 #
 # Details:  The geometric stiffening of reduced bodies (the mixin _StiffeningMixin of FEMmodel): the unit inertia loads
 #           of a moving frame, their static responses, and the geometric stiffness of these prestresses projected on the
-#           mode basis; the tangent of the mesh at a displacement from a temporary system of CreateSolidFEM, for all
-#           element types.
+#           mode basis; the reduced stiffness of a large prestress fitted over the speed from the nonlinear static
+#           centrifugal states; the tangent of the mesh at a displacement from a temporary system of CreateSolidFEM, for
+#           all element types.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-10
@@ -181,12 +182,9 @@ class _StiffeningMixin:
         M = self.GetMassMatrix(sparse=True)
         K = self.GetStiffnessMatrix(sparse=True)
         loads = self.GetInertiaLoadVectors(loadCases)
-        if support is None:
-            support = 0 if self.modeBasis.get('frame', 'none') == 'firstInterface' else 'inertiaRelief'
+        support = self._SupportOfBasis(support, where)
         U = np.zeros(loads.shape)
         if isinstance(support, str):
-            if support != 'inertiaRelief':
-                raise ValueError(where + ": support must be None, 'inertiaRelief' or the index of an interface")
             R = self.GetRigidBodyDirections()
             MR = M @ R
             balanced = loads - MR @ np.linalg.solve(R.T @ MR, R.T @ loads)
@@ -196,12 +194,7 @@ class _StiffeningMixin:
                 U[:, deforming] = _InertiaRelief(K, M, R, loads[:, deforming], self._TieRows(np.arange(K.shape[0]), where),
                                                  self._NodePositions('ComputeGeometricStiffeningMatrices'), where)
         else:
-            interfaceNodes = self.modeBasis.get('interfaceNodes', [])
-            if not 0 <= int(support) < len(interfaceNodes):
-                raise ValueError(where + ': support ' + str(support) + ' is no index of the interfaces of the Hurty-Craig-Bampton '
-                                 'modes of modeBasis (' + str(len(interfaceNodes)) + ' interfaces)')
-            U = self._FixedStaticResponse(loads, interfaceNodes[int(support)], where)
-            support = int(support)
+            U = self._FixedStaticResponse(loads, self.modeBasis['interfaceNodes'][support], where)
         (SC, mbs) = self._TemporarySolidSystem(self._MaterialRegions(material, 'ComputeGeometricStiffeningMatrices'),
                                                linearKinematics=False, numberOfIntegrationPoints=numberOfIntegrationPoints,
                                                enforceFullIntegration=enforceFullIntegration)
@@ -229,3 +222,253 @@ class _StiffeningMixin:
         self.geometricStiffening = {'loadCases': list(loadCases), 'matrices': np.array(matrices).reshape(-1, Psi.shape[1], Psi.shape[1]),
                                     'support': support, 'basisColumns': Psi.shape[1], 'outsideBasis': outside}
         return self.geometricStiffening
+
+    #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def _SupportOfBasis(self, support, where):
+        """the support of the static states: None follows the frame of modeBasis (the first interface clamped for
+        frame='firstInterface', else inertia relief), 'inertiaRelief' or the index of an interface of modeBasis"""
+        if support is None:
+            return 0 if self.modeBasis.get('frame', 'none') == 'firstInterface' else 'inertiaRelief'
+        if isinstance(support, str):
+            if support != 'inertiaRelief':
+                raise ValueError(where + ": support must be None, 'inertiaRelief' or the index of an interface")
+            return support
+        interfaceNodes = self.modeBasis.get('interfaceNodes', [])
+        if not 0 <= int(support) < len(interfaceNodes):
+            raise ValueError(where + ': support ' + str(support) + ' is no index of the interfaces of the Hurty-Craig-Bampton '
+                             'modes of modeBasis (' + str(len(interfaceNodes)) + ' interfaces)')
+        return int(support)
+
+    def _CentrifugalStaticStates(self, mbs, speeds, rotationAxis, support, tolerance, where, verbose):
+        """the nonlinear static states u0 of the mesh spinning with each speed about the axis through the origin, n x S:
+        f_int(u) = Omega^2 M P (X + u), P the projection normal to the axis, the centrifugal load at the deformed
+        position, as LoadDistributed of type FrameMotion; the interface support clamped, or inertia relief by the six
+        rows R^T M u = 0 and their multipliers; Newton's method on K_T(u) - Omega^2 M P, continued in Omega^2 from the
+        state of the previous speed, the step halved where it fails"""
+        from scipy import sparse
+        from scipy.sparse.linalg import splu
+        M = self.GetMassMatrix(sparse=True)
+        n = M.shape[0]
+        normal = np.ones(3)
+        normal[rotationAxis] = 0.
+        MP = sparse.csr_matrix(M @ sparse.diags(np.tile(normal, n//3)))
+        load = MP @ np.array(self.GetNodePositionsAsArray(), dtype=float).ravel() #of the unit speed at the reference
+        if cMath.norm(load) == 0.:
+            raise ValueError(where + ': the mesh has no centrifugal load about the axis ' + str(rotationAxis))
+        if support == 'inertiaRelief':
+            (free, C) = (np.arange(n), sparse.csr_matrix((M @ self.GetRigidBodyDirections()).T))
+        else:
+            fixed = [3*int(node) + i for node in self.modeBasis['interfaceNodes'][support] for i in range(3)]
+            (free, C) = (np.delete(np.arange(n), fixed), None)
+        current = exu.ConfigurationType.Current
+        settings = exu.SimulationSettings() #an evaluation solver of the residual, sparse, without files
+        settings.solution.file.write = False
+        settings.solution.sensors.active = False
+        settings.staticSolver.verboseMode = 0
+        settings.linearSolver.solverType = exu.LinearSolverType.EigenSparse
+        solver = exu.MainSolverStatic()
+        solver.InitializeSolver(mbs, settings)
+        q0 = np.array(mbs.systemData.GetODE2Coordinates(current))
+
+        def Residual(u, speedSquared): #f_int(u) - f_cf(u); the temporary system has no loads, its ODE2 RHS is -f_int
+            mbs.systemData.SetODE2Coordinates(q0 + u, configuration=current)
+            solver.ComputeODE2RHS(mbs)
+            return -np.array(solver.GetSystemResidual())[:n] - speedSquared*(load + MP @ u)
+
+        def Solve(speedSquared, u): #Newton's method; None if it does not converge
+            (scale, multipliers) = (speedSquared*cMath.norm(load), np.zeros(0 if C is None else C.shape[0]))
+            for iteration in range(25):
+                r = Residual(u, speedSquared)
+                error = cMath.norm((r if C is None else r + C.T @ multipliers)[free])/scale
+                if verbose:
+                    exu.Print(where + ': Omega^2 =', speedSquared, ', iteration', iteration, ', residual', error)
+                if error <= tolerance:
+                    return u
+                if not np.isfinite(error) or (iteration > 3 and error > 1.):
+                    return None
+                J = self._TangentStiffness(mbs, u) - speedSquared*MP
+                du = np.zeros(n)
+                if C is None:
+                    du[free] = splu(sparse.csc_matrix(J[free][:, free])).solve(-r[free])
+                else: #the rows R^T M scaled to the size of the stiffness
+                    c = np.max(np.abs(J.diagonal()))/np.max(np.abs(C))
+                    x = splu(sparse.bmat([[J, c*C.T], [c*C, None]], format='csc')).solve(-np.r_[r, c*(C @ u)])
+                    (du, multipliers) = (x[:n], c*x[n:])
+                u = u + du
+                if iteration > 0 and cMath.norm(du) <= tolerance*cMath.norm(u): #a small prestress: the residual
+                    return u                                                           #at the round-off of the stresses
+            return None
+
+        states = np.zeros((n, len(speeds)))
+        (u, done) = (np.zeros(n), 0.)
+        try:
+            for s in np.argsort(speeds):
+                target = speeds[s]**2
+                step = target - done
+                while done < target:
+                    speedSquared = min(done + step, target)
+                    state = Solve(speedSquared, u*(speedSquared/done) if done > 0. else u)
+                    if state is None:
+                        step *= 0.5
+                        if step < 1e-4*target:
+                            raise ValueError(where + ': no static state found at the speed ' + str(np.sqrt(speedSquared))
+                                             + ' (Newton does not converge); the load may exceed the stability of the support')
+                        continue
+                    (u, done) = (state, speedSquared)
+                states[:, s] = u
+        finally:
+            mbs.systemData.SetODE2Coordinates(q0, configuration=current)
+        return states
+
+    #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def ComputeParametricStiffeningMatrices(self, speeds, material=None, rotationAxis=2, support=None, basisFunction=None,
+                                            numberOfModes=None, numberOfIntegrationPoints=0, enforceFullIntegration=False,
+                                            tolerance=1e-10, verbose=False):
+        """the reduced stiffness of the mesh spinning about a global axis at large prestress, fitted over the speed as
+        Kbar(Omega) = Kbar_0 + Omega^2 Kbar_1 + Omega^4 Kbar_2: for each speed Omega_s the nonlinear static centrifugal
+        state u0(Omega_s) of the mesh, with the centrifugal load at the deformed position and the support of the basis,
+        and the tangent stiffness K_T(u0(Omega_s)) there without the spin softening, projected on the mode basis;
+        Kbar_0 is the reduced linear stiffness and Kbar_1, Kbar_2 the least-squares fit of
+        (Kbar_T(Omega_s) - Kbar_0)/Omega_s^2 = Kbar_1 + Omega_s^2 Kbar_2; Kbar_2 measures the nonlinearity of the
+        prestress in the speed, which a small prestress does not have - then Kbar_1 is the geometric stiffening matrix
+        of the axis of ComputeGeometricStiffeningMatrices -, and one speed gives the secant
+        Kbar_1 = (Kbar_T(Omega_1) - Kbar_0)/Omega_1^2 with Kbar_2 = 0; the spin softening and the gyroscopic terms
+        come from the kinetic energy, as in the reduced body; the static states are added to modeBasis where they are
+        not in its span (to 1e-4 of their size) - for a basis with the rigid body motions (frame 'none') also their
+        small rotations, the rigid motions of the deformed mesh, which keeps them zero modes -, and with basisFunction
+        the basis is the global one of the bases of the tangents of all speeds; the reference stays the undeformed mesh; the tangent comes from a temporary system
+        of the solid elements with nonlinear kinematics (CreateSolidFEM, all element types)
+
+        Args:
+            speeds: the speeds Omega_s in rad/s at which the static states and tangents are computed, a list of
+                distinct positive values, e.g. three up to the largest speed of the model; one speed gives the secant
+            material: the material as in ComputeMassAndStiffnessMatrices; None: the materials stored (SetMaterial)
+            rotationAxis: the axis of rotation, 0, 1 or 2 for x, y, z, through the origin of the mesh
+            support: of the static states, as in ComputeGeometricStiffeningMatrices: None from the frame of the basis -
+                the first interface clamped for Hurty-Craig-Bampton modes with frame='firstInterface' (blades, arms),
+                inertia relief otherwise (rotors, free bodies; the six mean-axis conditions R^T M u = 0);
+                'inertiaRelief' or the index of an interface of the Hurty-Craig-Bampton modes of modeBasis
+            basisFunction: None: modeBasis is the basis, the static states added; or a function basisFunction(fem) that
+                computes modeBasis from the stiffness matrix of fem, e.g. lambda fem: fem.ComputeHurtyCraigBamptonModes(
+                interfaces, 8, frame='firstInterface'): it is called with the linear stiffness and with the tangent of
+                each speed, and the global basis is the leading part of the singular value decomposition of all these
+                modes, each normalized by the mass matrix and weighted by 1/omega, omega^2 its Rayleigh quotient in the
+                stiffness of its speed (the rigid body motions kept exactly if the first basis has them), with the static
+                states added; the modes of a large prestress change with the speed, and a basis of the linear stiffness
+                alone may miss them by percents
+            numberOfModes: with basisFunction, the number of modes of the global basis before the static states are
+                added; None: that of the basis of the linear stiffness
+            numberOfIntegrationPoints, enforceFullIntegration: as in ComputeMassAndStiffnessMatrices
+            tolerance: of Newton's method for the static states, of the residual relative to the centrifugal load or
+                of the correction relative to the state
+            verbose: if True, the residuals of Newton's method and the size of the basis are printed
+
+        Returns:
+            :dict: also stored as fem.parametricStiffening, and saved with the file: 'rotationAxis', 'speeds',
+            'matrices' (3 x m x m: Kbar_0, Kbar_1, Kbar_2), 'support', 'basisColumns' (m), 'staticStates' (the
+            displacements u0 of the mesh, n x S, one column per speed), 'fitError' (per speed the relative error of
+            the fit of the stiffening Kbar_T(Omega_s) - Kbar_0), 'addedModes' (the number of columns of the static
+            states added to the basis); a new modeBasis clears it
+
+        Example:
+            root = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])
+            fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 6, frame='firstInterface')
+            fem.ComputeStaticResponseModes(fem.GetInertiaLoadVectors()[:, 2], root) #the stretch of a rotation about z
+            stiffening = fem.ComputeParametricStiffeningMatrices([200, 400, 600])
+            [K0, K1, K2] = stiffening['matrices']
+            Kbar = K0 + Omega**2*K1 + Omega**4*K2 #the stiffness of the reduced body at the speed Omega
+        """
+        where = 'FEMmodel.ComputeParametricStiffeningMatrices'
+        speeds = np.array(speeds, dtype=float).ravel()
+        if len(speeds) == 0 or np.any(speeds <= 0.) or len(np.unique(speeds)) != len(speeds):
+            raise ValueError(where + ': speeds must be distinct positive values, at least one; got ' + str(list(speeds)))
+        if rotationAxis not in (0, 1, 2):
+            raise ValueError(where + ': rotationAxis must be 0, 1 or 2')
+        if self.ties:
+            raise ValueError(where + ': the mesh has ties of TieSurfaces, which the temporary system does not contain')
+        regions = self._MaterialRegions(material, 'ComputeParametricStiffeningMatrices')
+        if basisFunction is not None:
+            basisFunction(self)
+        if 'matrix' not in self.modeBasis:
+            raise ValueError(where + ': no modeBasis; compute the modes first')
+        basis = dict(self.modeBasis)
+        Psi = np.asarray(basis['matrix'], dtype=float)
+        support = self._SupportOfBasis(support, where)
+        (SC, mbs) = self._TemporarySolidSystem(regions, linearKinematics=False, numberOfIntegrationPoints=numberOfIntegrationPoints,
+                                               enforceFullIntegration=enforceFullIntegration)
+        states = self._CentrifugalStaticStates(mbs, speeds, rotationAxis, support, tolerance, where, verbose)
+        tangentZero = self._TangentStiffness(mbs, 0.*states[:, 0])
+        tangents = [self._TangentStiffness(mbs, u) for u in states.T]
+        M = self.GetMassMatrix(sparse=True)
+
+        def Outside(A, B): #the part of the columns B mass-orthogonal to the span of A
+            MA = np.asarray(M @ A)
+            return B - A @ np.linalg.solve(A.T @ MA, MA.T @ B)
+
+        def LeadingSpan(A, count, threshold=0.): #the leading directions of the columns of A, mass-orthonormal
+            [values, vectors] = np.linalg.eigh(A.T @ np.asarray(M @ A))
+            order = np.argsort(values)[::-1][:count]
+            order = order[values[order] > threshold**2]
+            return (A @ vectors[:, order])/np.sqrt(values[order])
+
+        R = self.GetRigidBodyDirections()
+        rigid = Outside(Psi, R)
+        rigidInBasis = np.max(np.sum(rigid*np.asarray(M @ rigid), axis=0)/np.sum(R*np.asarray(M @ R), axis=0)) < 1e-16
+        changed = basisFunction is not None
+        if basisFunction is not None:
+            (stiffness, bases) = (self.stiffnessMatrix, [Psi])
+            try:
+                for KT in tangents:
+                    self.stiffnessMatrix = KT
+                    basisFunction(self)
+                    bases.append(np.asarray(self.modeBasis['matrix'], dtype=float))
+            finally:
+                self.stiffnessMatrix = stiffness
+            count = Psi.shape[1] if numberOfModes is None else int(numberOfModes)
+            #each mode normalized by its mass and weighted by 1/omega, omega^2 its Rayleigh quotient in the stiffness of its speed:
+            #the low modes of every speed dominate the decomposition
+            weighted = []
+            for (modes, KT) in zip(bases, [self.GetStiffnessMatrix(sparse=True)] + tangents):
+                masses = np.sum(modes*np.asarray(M @ modes), axis=0)
+                omegaSquared = np.abs(np.sum(modes*np.asarray(KT @ modes), axis=0))/masses
+                omegaSquared = np.maximum(omegaSquared, 1e-6*np.max(omegaSquared))
+                weighted.append(modes/np.sqrt(masses*omegaSquared))
+            columns = np.hstack(weighted)
+            if rigidInBasis:
+                Psi = np.hstack([R, LeadingSpan(Outside(R, columns), count - R.shape[1])]) #the rigid motions exactly
+            else:
+                Psi = LeadingSpan(columns, count)
+        #the static states outside the span of the basis
+        size = np.sqrt(np.max(np.sum(states*np.asarray(M @ states), axis=0)))
+        shapes = states
+        if rigidInBasis: #the rigid motions of the deformed mesh, the rotations of the states, for the zero modes
+            shapes = np.hstack([states] + [np.cross(np.eye(3)[k], states.T.reshape(len(speeds), -1, 3)).reshape(len(speeds), -1).T
+                                           for k in range(3)])
+        added = LeadingSpan(Outside(Psi, shapes), shapes.shape[1], 1e-4*size)
+        if added.shape[1] or changed:
+            Psi = np.hstack([Psi, added])
+            Psi = Psi/np.max(np.abs(Psi), axis=0)
+        m = Psi.shape[1]
+
+        def Project(A):
+            reduced = Psi.T @ np.asarray(A @ Psi)
+            return 0.5*(reduced + reduced.T)
+        K0 = Project(self.GetStiffnessMatrix(sparse=True))
+        speedSquared = speeds**2
+        stiffening = np.array([Project(KT - tangentZero) for KT in tangents]) #the tangent of each speed less the linear one
+        slopes = (stiffening/speedSquared[:, None, None]).reshape(len(speeds), -1)
+        if len(speeds) == 1: #the secant
+            (K1, K2) = (slopes[0].reshape(m, m), np.zeros((m, m)))
+        else:
+            coefficients = np.linalg.lstsq(np.column_stack([np.ones(len(speeds)), speedSquared]), slopes, rcond=None)[0]
+            (K1, K2) = (coefficients[0].reshape(m, m), coefficients[1].reshape(m, m))
+        fitError = np.array([cMath.norm(np.ravel(stiffening[s] - w2*K1 - w2**2*K2))/max(cMath.norm(np.ravel(stiffening[s])), 1e-300)
+                             for (s, w2) in enumerate(speedSquared)])
+        if added.shape[1] or changed:
+            self.modeBasis = dict(basis, matrix=Psi) #clears the stiffening matrices of the former basis
+        self.parametricStiffening = {'rotationAxis': rotationAxis, 'speeds': speeds, 'matrices': np.array([K0, K1, K2]),
+                                     'support': support, 'basisColumns': m, 'staticStates': states, 'fitError': fitError,
+                                     'addedModes': added.shape[1]}
+        if verbose:
+            exu.Print(where + ': a basis of', m, 'modes,', added.shape[1], 'of them of the static states; fit error', fitError)
+        return self.parametricStiffening

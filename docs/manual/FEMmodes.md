@@ -814,6 +814,35 @@ modes and the inertia-relief mode follows the full mesh within 2e-4 without stif
 within 3e-3 with it at 1500 rad/s, where the stiffening raises the bending modes by 3.5 to 12 percent; in the
 turning frame the diagram has the eigenvalues of the linearized object.
 
+**Large prestress.** The geometric stiffening matrices are the derivative of the stiffness at zero prestress; a soft
+or thin blade or disk stretches so far that its tangent grows faster than $\Omega^2$ and its mode shapes change with
+the speed. `ComputeParametricStiffeningMatrices(speeds)` solves the nonlinear static centrifugal state
+$\uv_0(\Omega_s)$ of the mesh at each speed - the centrifugal load at the deformed position, the support that of the
+basis, as in `ComputeGeometricStiffeningMatrices` -, takes the tangent $\Km_T(\uv_0(\Omega_s))$ there without the
+spin softening, which comes from the kinetic energy of the reduced body, and fits the reduced stiffness
+
+$$
+  \bar{\Km}(\Omega) = \bar{\Km}_0 + \Omega^2\bar{\Km}_1 + \Omega^4\bar{\Km}_2 \, ,
+$$
+
+$\bar{\Km}_0$ the reduced linear stiffness, $\bar{\Km}_1$ and $\bar{\Km}_2$ the least-squares fit of
+$(\bar{\Km}_T(\Omega_s) - \bar{\Km}_0)/\Omega_s^2$. For a small prestress $\Omega^2\bar{\Km}_2$ is negligible and
+$\bar{\Km}_1$ is the geometric stiffening matrix of the axis; one speed gives the secant
+$(\bar{\Km}_T(\Omega_1) - \bar{\Km}_0)/\Omega_1^2$ of Holzinger et al. The reference stays the undeformed mesh: the
+static states are added to the basis where they are not in its span, and for a basis with the rigid body motions
+also their rotations, so that the rigid motions of the deformed mesh stay zero modes. As the modes change with the
+speed, `basisFunction`, e.g. `lambda fem: fem.ComputeHurtyCraigBamptonModes(interfaces, 8, frame='firstInterface')`,
+is called with the linear stiffness and with the tangent of each speed, and the basis becomes the leading part of
+the singular value decomposition of all these modes, weighted by their mass and by $1/\omega$. The result is stored in
+`parametricStiffening`, saved with the file and cleared by a new basis; `ComputeCampbellDiagram(reduced=True,
+parametricStiffening=True)` takes it. In
+[femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py) a blade stretched by 6
+percent follows the full mesh with the tangent at its static state within 6e-4 at four speeds with a global basis of
+25 modes, where the geometric stiffening matrices are 18 percent low and a basis of 16 Hurty-Craig-Bampton modes of
+the linear stiffness with the fitted stiffness 18 percent high. `ObjectFFRFreducedOrder` has no parameter for the fit;
+a `forceUserFunction` adds $-(\Omega^2\bar{\Km}_1 + \Omega^4\bar{\Km}_2)\qv$ with the speed about the axis, as in
+the test.
+
 A rotor as one reduced body whose frame turns with it - held but for the rotation about the axis, its modes holding
 the rigid motions (`frame='none'`), on bearings at the interfaces - has its modal coordinates in the rotating frame,
 and so have the eigenvalues of `ComputeLinearizedMotion` and `ComputeCampbellDiagram`: a mode of the circumferential
