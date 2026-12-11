@@ -1,0 +1,12 @@
+{
+  "number": 4061,
+  "title": "ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09",
+  "file": "python/exudyn/FEM/FEMcore.py"
+}

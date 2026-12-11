@@ -106,7 +106,7 @@ when there is more time; RG14 is done by someone else.
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
 - **RG6** Graphics and rendering
-  - RG6.46 Raytracer: no dark pixels on a large plane seen at a skew angle
+  - RG6.46 Raytracer: no dark pixels on a large plane seen at a skew angle Maintainer 2026-12-11: the case is tmp/testPlaneRaytracer.py with a screenshot of the dark pixels; a larger imageSizeFactor shows more of them.
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -133,7 +133,8 @@ when there is more time; RG14 is done by someone else.
   - RG14.4 Evaluate the kinds by one Numba-compiled function per kind, with explicit integration
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
-  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases
+  - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases (2 open sub-steps)
+  - RG15.11 ObjectSolidFEM of several element types (FEMredesign.md S7)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra (2 open sub-steps)
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices (2 open sub-steps)
@@ -160,7 +161,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 1 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 4 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 12 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -691,7 +692,7 @@ Done 2026-12-05, otherwise than proposed: the near distance exists - camera.near
 
 #4043. Found in RG6.45, to be verified first. S. Done 2026-12-11 (agent): real - only the first image of a container took the rotation; ShowImage puts modelRotation into the render state (SetState) instead of initialModelRotation; testShowImageTakesTheModelRotationOfEachCall in test_rendererState.py. [log](exudynRevisionLog1.15.md#rg6-45-2)
 
-### **OPEN_RG6.46** Raytracer: no dark pixels on a large plane seen at a skew angle
+### **OPEN_RG6.46** Raytracer: no dark pixels on a large plane seen at a skew angle Maintainer 2026-12-11: the case is tmp/testPlaneRaytracer.py with a screenshot of the dark pixels; a larger imageSizeFactor shows more of them.
 
 #4026, found by the maintainer. Not reproduced 2026-12-11 (agent, no change): 0 dark pixels in the view of the issue over planes, zooms, image sizes, lights, shadows and materials; needs the script or the settings of the case from the maintainer. [log](exudynRevisionLog1.15.md#rg6-46)
 
@@ -1736,11 +1737,19 @@ Maintainer 2026-12-08: the damping ratios are measured for the free body (hung o
 
 #4027. Done 2026-12-10: SetMaterial(color=...), FEMmodel.GetSurfaceFaceColors, the visualization parameter faceColors of ObjectGenericODE2, ObjectFFRF, ObjectFFRFreducedOrder and ObjectSolidFEM, passed by the reduced, FFRF and linear bodies; CreateSolidFEM the color of the material of its element set. [log](exudynRevisionLog1.15.md#rg15-7-27)
 
-#4027. Maintainer 2026-12-10: the colors per material, not a contour of the material index.
-
 ##### **CLOSED_RG15.7.27.1** GetSurfaceFaceColors for a surface with faces between the domains of an NGsolve mesh
 
 #4030, found by the examples set with RG2.16 (NGsolveFFRF.py). Done 2026-12-10: such a face takes the color of an element with all its corners; checked in femMeshDrawingTest.py. [log](exudynRevisionLog1.15.md#rg15-7-27-1)
+
+#### **OPEN_RG15.7.28** ComputeHurtyCraigBamptonModes: computationMode None by default, RBE2 with a warning
+
+#4059. Maintainer 2026-12-11: RBE2 is stiff for free bodies (RG16.16.8, RG16.16.15); None computes as RBE2 and warns with the explanation of the choices and how to keep the previous results; the models relying on the default pass the mode. S.
+
+#### **OPEN_RG15.7.29** The solid mesh functions of exudyn.cUtilities in a module exudyn.cFEM
+
+#4060. Maintainer 2026-12-11: SolidMeshNodalOutputs, SolidMeshJacobians, SolidMeshEvaluator, SolidShapeFunctions, SolidFaceShapeFunctions, SolidLocalPosition, SolidFaceClosestPoint; the names in cUtilities kept small; new in 1.15, so moved without deprecation. S-M.
+
+#4027. Maintainer 2026-12-10: the colors per material, not a contour of the material index.
 
 ### **CLOSED_RG15.8** Solid elements beyond the tetrahedra in C++: Hex8, Hex20, Wedge6, Wedge15, Pyramid5 as ObjectSolidElement, in a folder of the solid elements
 
@@ -1896,6 +1905,10 @@ S-M.
 
 #### **CLOSED_RG15.10.5** The quad faces of the elements of RG15.8
 
+### **OPEN_RG15.11** ObjectSolidFEM of several element types (FEMredesign.md S7)
+
+#4061. Approved by the maintainer 2026-12-11: an evaluation first - the design S7 against the code of today (C++ data, FEMmodel functions, markers, loads, outputs, cost) - then the sub-steps. M-L.
+
 #3985. Done 2026-12-09: LoadSurfacePressure on the quadrilaterals of 4 and 8 nodes through MarkerNodesSurface and MarkerSuperElementSurface (2x2 and 3x3 Gauss points, the analytic follower stiffness), one face size per marker; FEMmodel.GetSolidElementFaceNodes for every type with nodesPerFace; the quads of MarkerSuperElementSurface are refused for the contacts. [log](exudynRevisionLog1.15.md#rg15-10-5)
 
 #3985. S.
@@ -1944,7 +1957,7 @@ Found 2026-12-10 (#4021): the reduced rotor of RG16.16.1 in steady motion has 1/
 
 #4008. Maintainer 2026-12-10: the FFRF rotor test on CreateRotorMesh; the rotor features for FFRF (R0-R4) may follow. The baseline of R4 (tests 3 and 4): the reduced FFRF rotor without geometric stiffening. S-M.
 
-#### **CLOSED_RG16.16.2** The Campbell diagram of a reduced rotor spinning with its frame, mapped to the fixed frame by the circumferential harmonic
+#### **CLOSED_RG16.16.2** The Campbell diagram of a reduced rotor spinning with its frame, mapped to the fixed frame by the circumferential harmonic Maintainer 2026-12-11: the names rotatingFrameBody and 'harmonics' kept.
 
 #4009. Found in RG16.16.1; the basis of R5 and of an example of the reduced rotor. S-M. Done 2026-12-11: `ComputeCampbellDiagram(rotatingFrameBody=...)` maps the modes of a reduced body turning with its frame to the fixed frame by the circumferential harmonics of its mesh, through the classification and mapping shared with `FEMmodel.ComputeCampbellDiagram`; ffrfRotorCampbellTest.py uses it, result unchanged. [log](exudynRevisionLog1.15.md#rg16-16-2)
 
@@ -1992,7 +2005,7 @@ R4 prototype (with a function for the static load responses of a clamped support
 
 #4040. Found in RG16.16.7. S. Closed 2026-12-11 as expected (the maintainer): the constraint of Euler parameters is an index 3 constraint, generalized-alpha needs spectralRadius < 1, TrapezoidalGGL integrates it undamped (checked on a free spinning body); said in solver.md, #4040 closed.
 
-#### **OPEN_RG16.16.13** The examples of Holzinger et al. and the spin-up of the reduced body against the full mesh
+#### **OPEN_RG16.16.13** The examples of Holzinger et al. and the spin-up of the reduced body against the full mesh Maintainer 2026-12-11: the paper is in tmp/FEM-FFRF-revision (2025 Holzinger, Zwoelfer, Trainotti); replicate its examples and curves without the data (the meshes may differ slightly) - what matters is the agreement of the full FE and the reduced FFRF models; the three models become examples, the simpler rotor also a test model.
 
 #4041. From RG16.16.7: the examples need the data of the paper from the maintainer; the spin-up with geometricStiffnessMatrices against ObjectSolidFEM with LoadDistributed FrameMotion on the same mesh. M. Spin-up part done 2026-12-11 (agent): ffrfSpinUpSolidTest.py, the reduced body against the full mesh 0.48 percent, against ObjectBeamGeometricallyExact2D 3.5 percent; open for the examples of Holzinger et al. (the maintainer looks for the data). [log](exudynRevisionLog1.15.md#rg16-16-13)
 
@@ -2018,7 +2031,7 @@ R4 prototype (with a function for the static load responses of a clamped support
 
 #### **OPEN_RG16.16.19** ObjectFFRFreducedOrder with the speed polynomial of ComputeParametricStiffeningMatrices
 
-#4054. Found in RG16.16.10, prototyped by a forceUserFunction there. Decision of the maintainer: the storage (a new parameter of K1, K2 and the body axis, more rows of geometricStiffnessMatrices, or a user function), the speed of a general angular velocity (omega_axis^2, or the R3 blocks for the tilt rates plus the axis part), the static offset (an affine force f0 + K(Omega)(q - q0(Omega)); K(Omega) q gives the steady stretch 4.4 percent low). Recommended by the agent: the parameter or the rows with omega_axis^2, and the affine offset. S-M.
+#4054. Found in RG16.16.10, prototyped by a forceUserFunction there. Decision of the maintainer: the storage (a new parameter of K1, K2 and the body axis, more rows of geometricStiffnessMatrices, or a user function), the speed of a general angular velocity (omega_axis^2, or the R3 blocks for the tilt rates plus the axis part), the static offset (an affine force f0 + K(Omega)(q - q0(Omega)); K(Omega) q gives the steady stretch 4.4 percent low). Recommended by the agent: the parameter or the rows with omega_axis^2, and the affine offset. S-M. Maintainer 2026-12-11: new parameters - a list of n reduced matrices K_k of p = (omega_axis/Omega_ref)^2 (any degree, default 2), the offset vectors f_k, Omega_ref and the body axis; ComputeParametricStiffeningMatrices with a degree argument; first the experiment of degree 3 against degree 2 on the soft blade. The speed is the spin about the body axis; tested with unbalanced rotors (a disk rotor and a bladed rotor, axis z) tilted by alpha (e.g. 30 degrees) about x and beta about y, rotating about the tilted axis, against the same rotor along z. The static offset added. The names ComputeParametricStiffeningMatrices, fem.parametricStiffening and parametricStiffening=True kept; the manual describes the effects of geometric and parametric stiffening in detail, cross-referenced with the Python functions.
 
 ### **OPEN_RG16.17** Part C: the geometric nonlinearity of the reduced body by an enriched basis and a hyper-reduced force
 
@@ -2026,7 +2039,7 @@ FEMredesign.md section 6, work packages N1-N6. Sub-steps added 2026-12-10 as sec
 
 #### **OPEN_RG16.17.1** Tier 4 of FEMredesign.md revised: ECSW or DEIM with the SVK tensors, modal derivatives instead of the quadratic manifold, the interface markers of nonlinear reduced bodies
 
-#4020.
+#4020. Maintainer 2026-12-11 on the changes of MeshEvaluator.ProjectedElementForces (a subset of elements, about 2.4 GB at 1e5 elements otherwise): start with a feasible recommended way; tests show what is suitable in the end.
 
 #### **OPEN_RG16.17.2** The enriched basis: modal derivatives, nonlinear snapshots and EnrichBasis
 

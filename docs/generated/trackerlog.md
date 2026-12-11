@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.278.dev1
 - last change = 2026-12-11
-- Number of issues = 4059
+- Number of issues = 4062
 - Number of resolved issues = 4031 (278 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
+  - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.
+  - date raised: 2026-12-11
+- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` The solid mesh functions of exudyn.cUtilities in a module exudyn.cFEM of their own (#4060)
+  - description: SolidMeshNodalOutputs, SolidMeshJacobians, SolidMeshEvaluator, SolidShapeFunctions, SolidFaceShapeFunctions, SolidLocalPosition and SolidFaceClosestPoint are FEM functions and do not belong into the general cUtilities (decision of the maintainer 2026-12-11); all are new in 1.15, so they move without deprecation, the callers and the reference updated.
+  - date raised: 2026-12-11
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` ComputeHurtyCraigBamptonModes: computationMode None by default, computing RBE2 with a warning that explains the choice (#4059)
+  - description: The default RBE2 makes the interfaces rigid, which is stiff for free bodies (found in RG16.16.15 and RG16.16.8). Decision of the maintainer 2026-12-11: computationMode=None is the default; None computes as RBE2 does and warns with the explanation of RBE2, RBE3 and the flexible interfaces and how to pass the mode explicitly; the models that rely on the default pass the mode, so that they do not warn.
+  - date raised: 2026-12-11
 - `TESTING` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` constraintScalingStiffTest.py failed once in pytest with -n 16 (#4058)
   - description: Found in RG16.16.10 (venvP312): the model failed once in a pytest run with 16 workers and passes alone; load-dependent, not analysed.
   - date raised: 2026-12-11
@@ -12624,12 +12633,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-11
 - `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectFFRFreducedOrder with the speed polynomial of ComputeParametricStiffeningMatrices (#4054)
   - description: Found in RG16.16.10: the fit K0 + Omega^2 K1 + Omega^4 K2 is used by ComputeCampbellDiagram and, in femParametricStiffeningTest.py, by a forceUserFunction of the object only. Open: the storage (a new parameter of K1 and K2 with the body axis, or more rows of geometricStiffnessMatrices, or a user function), the speed of a general angular velocity (omega\_axis^2 consistent with the R3 block, or the six R3 blocks for the tilt rates plus the axis part), and the static offset: K(Omega) q gives the steady stretch 4.4 percent low at 8.84 rad/s (0.02437 against 0.02548 m); an affine force f0(Omega) + K(Omega)(q - q0(Omega)) would reproduce it.
+  - **remarks:** Maintainer 2026-12-11: new parameters (list of K\_k of p=(omega\_axis/Omega\_ref)^2, offsets f\_k, Omega\_ref, axis); degree experiment first; tilted unbalanced disk and bladed rotors as tests; static offset added; manual section on geometric and parametric stiffening.
   - date raised: 2026-12-11
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Geometric stiffening of the reduced body: the examples of Holzinger et al. and the spin-up against the full mesh (#4041)
   - description: Left from RG16.16.7: the three examples of Holzinger et al. (MSD 68, 2026) need their geometry, material and reference results, which are not in the repository; the spin-up beam of the reduced body with geometricStiffnessMatrices against the full ObjectSolidFEM with LoadDistributed FrameMotion (RG16.16.9) on the same mesh.
+  - **remarks:** Maintainer 2026-12-11: paper in tmp/FEM-FFRF-revision; replicate without data; full FE against reduced FFRF; three examples, the simpler rotor also a test model.
   - date raised: 2026-12-11
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` FEMredesign.md tier 4 revised: ECSW or DEIM combined with the SVK tensors, modal derivatives instead of the quadratic manifold (N6 dropped), the interface markers of nonlinear reduced bodies (#4020)
   - description: The maintainer's revision of tier 4 of docs/dev/design/FEMredesign.md: (1) instead of pure ECSW consider ECSW/DEIM combined with the SVK tensors; (2) the quadratic manifold N6 will not be done, modal derivatives instead; (3) check whether MarkerSuperElementInterface works with a nonlinear reduced body: in the linear FFRF the rotation of a cross-section is small, with large deformation its in-plane deformation must be considered.
+  - **remarks:** Maintainer 2026-12-11: ProjectedElementForces subset of elements - start with a feasible recommended way, tests decide.
   - date raised: 2026-12-10
 - `CHANGE` `HIGH EFF` `raised by: Claude-JG` Authorship and AI use in the file headers: the files written or changed by Claude Code since 2026-09-09 say so (#4018)
   - description: The C++ and Python files created since 2026-09-09 carry '\# Author: Johannes Gerstmayr' or '\* @author Gerstmayr Johannes', though they were written by Claude Code on the prompts and with the review of the maintainer; files changed by it carry no note either. For the highest transparency each header gets an AI-use line: for a file created by Claude Code e.g. '\# Author: Johannes Gerstmayr (maintainer, prompts and review)' and '\# AI-use: implemented by Claude Code (Anthropic)', for a file modified by it '\# AI-use: modified with Claude Code (Anthropic)'. To decide: the exact wording for Python and C++, the criterion of created and modified (the header date against the first commit of the file, git log --follow --diff-filter=A), the files without header (generated files, Markdown, test models), the rule for new files (CODING\_STYLE.md, a check in tools/checkAll.py); then the list of files and one scripted change.
@@ -12700,6 +12712,7 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - <span class="textred">`BUG`</span> <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Raytracer: dark pixels on a large plane seen at a skew angle from far away (#4026)
   - description: Found by the maintainer: a light grey plane of 100 m x 100 m in x/y, SC.renderer.SetModelView(zoom=19.61411, rotationVector=\[0.4824716,1.020225,-0.3655118\], centerPoint=\[21.63869,18.05521,0\]), zoomed out: many dark pixels on the plane. Suspected: the offset of the shadow and reflection rays from the surface is too small for the scene size or the float precision at the distance (self-shadowing); to be reproduced with a test of the plane, the image looked at.
+  - **remarks:** Maintainer 2026-12-11: the case is tmp/testPlaneRaytracer.py; a larger imageSizeFactor shows more dark pixels.
   - date raised: 2026-12-10
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ROS2MobileManipulator.py: the glfw render window crashes when the example runs (#4015)
   - description: Reported by the maintainer: running python/Examples/ROS2MobileManipulator.py, the glfw render window crashes. Find the cause (the render window may be opened for this case) and repair it.

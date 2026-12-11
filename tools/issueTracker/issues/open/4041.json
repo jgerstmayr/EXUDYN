@@ -7,5 +7,6 @@
   "effort": "MEDIUM",
   "description": "Left from RG16.16.7: the three examples of Holzinger et al. (MSD 68, 2026) need their geometry, material and reference results, which are not in the repository; the spin-up beam of the reduced body with geometricStiffnessMatrices against the full ObjectSolidFEM with LoadDistributed FrameMotion (RG16.16.9) on the same mesh.",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "workingRemarks": "Maintainer 2026-12-11: paper in tmp/FEM-FFRF-revision; replicate without data; full FE against reduced FFRF; three examples, the simpler rotor also a test model."
 }

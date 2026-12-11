@@ -8,5 +8,6 @@
   "effort": "MEDIUM",
   "description": "Found in RG16.16.10: the fit K0 + Omega^2 K1 + Omega^4 K2 is used by ComputeCampbellDiagram and, in femParametricStiffeningTest.py, by a forceUserFunction of the object only. Open: the storage (a new parameter of K1 and K2 with the body axis, or more rows of geometricStiffnessMatrices, or a user function), the speed of a general angular velocity (omega_axis^2 consistent with the R3 block, or the six R3 blocks for the tilt rates plus the axis part), and the static offset: K(Omega) q gives the steady stretch 4.4 percent low at 8.84 rad/s (0.02437 against 0.02548 m); an affine force f0(Omega) + K(Omega)(q - q0(Omega)) would reproduce it.",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "workingRemarks": "Maintainer 2026-12-11: new parameters (list of K_k of p=(omega_axis/Omega_ref)^2, offsets f_k, Omega_ref, axis); degree experiment first; tilted unbalanced disk and bladed rotors as tests; static offset added; manual section on geometric and parametric stiffening."
 }
