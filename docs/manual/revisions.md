@@ -457,9 +457,10 @@ The development versions after 1.14.6, which lead to 1.15.
   geometrically nonlinear and elastic, in C++ (`exudyn.cUtilities.SolidMeshEvaluator`) and in parallel; the tangent of
   a mesh of 70000 coordinates 15 to 20 times faster than through a system of `CreateSolidFEM`
   ([femMeshEvaluatorTest.py](../../python/TestModels/fem/femMeshEvaluatorTest.py)).
-- **Reduced bodies of a large centrifugal prestress** (#4053): `FEMmodel.ComputeParametricStiffeningMatrices` fits
-  the reduced stiffness over the speed, $\bar{\Km}_0 + \Omega^2\bar{\Km}_1 + \Omega^4\bar{\Km}_2$, from the
-  nonlinear static centrifugal states of the mesh and its tangents there, for soft or thin blades and disks; with
+- **Reduced bodies of a large centrifugal prestress** (#4053, #4054): `FEMmodel.ComputeParametricStiffeningMatrices`
+  fits the reduced stiffness over the speed as a polynomial of `degree` in $p = (\Omega/\Omega_{\rm ref})^2$,
+  $\bar{\Km}_0 + p\,\bar{\Km}_1 + \ldots + p^d\,\bar{\Km}_d$, and the static offset of the reduced elastic force, from
+  the nonlinear static centrifugal states of the mesh and its tangents there, for soft or thin blades and disks; with
   `basisFunction` the basis joins the modes of the tangents of all speeds, and one speed gives the secant of Holzinger
   et al.; `ComputeCampbellDiagram(reduced=True, parametricStiffening=True)` takes the fit
   ([femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py)).

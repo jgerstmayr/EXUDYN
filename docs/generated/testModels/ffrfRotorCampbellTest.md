@@ -306,6 +306,7 @@ if not testIsActive:
     for (x, style) in [(full, 'k+'), (beam, 'rx'), (beamLinear, 'b.')]:
         plt.plot(speeds, x, style)
     plt.title('reduced (lines), full (+), beam (x), beam without centrifugal moment (.)', fontsize=9)
+    plt.gcf().tight_layout() #the layout again with the title
     plt.show()
 
     #the reduced rotor at 1000 rad/s, from its steady motion, with an initial lateral velocity of 0.05 m/s, in the
