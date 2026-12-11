@@ -1729,6 +1729,47 @@ bool MainObjectFFRFreducedOrder::CheckPreAssembleConsistency(const MainSystem& m
 		return false;
 	}
 
+	const CObjectFFRFreducedOrderParameters& parameters = cObject->GetParameters();
+	Index rowsParametric = parameters.parametricStiffnessMatrices.NumberOfRows();
+	Index columnsParametric = parameters.parametricStiffnessMatrices.NumberOfColumns();
+	if (rowsParametric != 0 || columnsParametric != 0)
+	{
+		if (nODE2FF == 0 || columnsParametric != nODE2FF || rowsParametric == 0 || rowsParametric % nODE2FF != 0)
+		{
+			errorString = "ObjectFFRFreducedOrder: parametricStiffnessMatrices must be empty or have n m rows and m columns for the m = " + EXUstd::ToString(nODE2FF) +
+				" modal coordinates (the n matrices of the powers of the speed parameter), but has size (" +
+				EXUstd::ToString(rowsParametric) + " x " + EXUstd::ToString(columnsParametric) + ")";
+			return false;
+		}
+		Index nPowers = rowsParametric / nODE2FF;
+		Index rowsOffsets = parameters.parametricStiffnessOffsets.NumberOfRows();
+		Index columnsOffsets = parameters.parametricStiffnessOffsets.NumberOfColumns();
+		if (!(rowsOffsets == nPowers && columnsOffsets == nODE2FF) && !(rowsOffsets == 0 && columnsOffsets == 0))
+		{
+			errorString = "ObjectFFRFreducedOrder: parametricStiffnessOffsets must be empty or have n = " + EXUstd::ToString(nPowers) +
+				" rows (one per matrix of parametricStiffnessMatrices) and m = " + EXUstd::ToString(nODE2FF) + " columns, but has size (" +
+				EXUstd::ToString(rowsOffsets) + " x " + EXUstd::ToString(columnsOffsets) + ")";
+			return false;
+		}
+		if (!(parameters.parametricStiffnessReferenceSpeed > 0.))
+		{
+			errorString = "ObjectFFRFreducedOrder: parametricStiffnessReferenceSpeed must be positive with parametricStiffnessMatrices, but is " +
+				EXUstd::ToString(parameters.parametricStiffnessReferenceSpeed);
+			return false;
+		}
+		if (std::fabs(parameters.parametricStiffnessAxis.GetL2Norm() - 1.) > 1e-10)
+		{
+			errorString = "ObjectFFRFreducedOrder: parametricStiffnessAxis must be a unit vector, but has the length " +
+				EXUstd::ToString(parameters.parametricStiffnessAxis.GetL2Norm());
+			return false;
+		}
+	}
+	else if (parameters.parametricStiffnessOffsets.NumberOfRows() != 0)
+	{
+		errorString = "ObjectFFRFreducedOrder: parametricStiffnessOffsets needs parametricStiffnessMatrices";
+		return false;
+	}
+
 	//check node reference positions and mode Basis
 	Index modeRows = cObject->GetParameters().modeBasis.NumberOfRows();
 	if (cObject->GetParameters().referencePositions.NumberOfItems() % 3 != 0)

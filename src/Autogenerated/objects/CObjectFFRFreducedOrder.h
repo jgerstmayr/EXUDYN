@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes, Zwölfer Andreas
 * @date         2019-07-01 (generated)
-* @date         2026-12-11  07:34:54 (last modified)
+* @date         2026-12-11  20:13:08 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -41,6 +41,10 @@ public: // AUTO:
     PyMatrixContainer stiffnessMatrixReduced;     //!< AUTO: body-fixed and ONLY flexible coordinates part of reduced stiffness matrix; provided as MatrixContainer(sparse/dense matrix)
     PyMatrixContainer dampingMatrixReduced;       //!< AUTO: body-fixed and ONLY flexible coordinates part of reduced damping matrix; provided as MatrixContainer(sparse/dense matrix)
     Matrix geometricStiffnessMatrices;            //!< AUTO: the six reduced geometric stiffness matrices \f$\bar \Km_{\mathrm{G},k}\f$ of the load parameters \f$p_k = \omega_1^2,\, \omega_2^2,\, \omega_3^2,\, \omega_1\omega_2,\, \omega_2\omega_3,\, \omega_1\omega_3\f$, with the angular velocity \f$\LU{b}{\tomega}\f$ of the frame in body coordinates, stacked in this order, as `FEMmodel.ComputeGeometricStiffeningMatrices` computes them; they add the stress stiffening of the centrifugal prestress, see the equations of motion; empty: no geometric stiffening; ignored with `computeFFRFterms = False`
+    Matrix parametricStiffnessMatrices;           //!< AUTO: the \f$n\f$ reduced stiffness matrices \f$\bar \Km_1, \ldots, \bar \Km_n\f$ of the powers \f$p, \ldots, p^n\f$ of the speed parameter \f$p = (\omega_\mathrm{a}/\Omega_\mathrm{ref})^2\f$, with \f$\omega_\mathrm{a} = \LU{b}{\av}\tp \LU{b}{\tomega}\f$ the spin about the body axis `parametricStiffnessAxis`, stacked in this order, as the matrices 1 to \f$n\f$ of `FEMmodel.ComputeParametricStiffeningMatrices`, whose matrix 0 is `stiffnessMatrixReduced`; they add the stiffness of a large centrifugal prestress fitted over the speed, see the equations of motion; empty: no parametric stiffening; ignored with `computeFFRFterms = False`
+    Matrix parametricStiffnessOffsets;            //!< AUTO: the static offsets \f$\fv_1, \ldots, \fv_n\f$ of the powers \f$p, \ldots, p^n\f$ as rows, as the offsets 1 to \f$n\f$ of `FEMmodel.ComputeParametricStiffeningMatrices`, so that the reduced elastic force at the static centrifugal state is \f$\bar \Km(p)\tzeta - \fv(p)\f$; empty: no offset
+    Real parametricStiffnessReferenceSpeed;       //!< AUTO: must be >= 0; the reference speed [SI:rad/s] of the speed parameter \f$p\f$ of `parametricStiffnessMatrices`, the largest speed of the fit; must be positive if `parametricStiffnessMatrices` is given
+    Vector3D parametricStiffnessAxis;             //!< AUTO: the unit vector of the axis of rotation of the fit in body coordinates, about which the spin \f$\omega_\mathrm{a}\f$ of `parametricStiffnessMatrices` is measured
     PythonUserFunctionBase< std::function<StdVector(const MainSystem&,Real,Index,const StdVector&,const StdVector&)> > forceUserFunction;//!< AUTO: A Python user function which computes the generalized user force vector for the ABRV:ODE2 equations; see description below
     PythonUserFunctionBase< std::function<NumpyMatrix(const MainSystem&,Real,Index,const StdVector&,const StdVector&)> > massMatrixUserFunction;//!< AUTO: A Python user function which computes the TOTAL mass matrix (including reference node) and adds the local constant mass matrix; see description below
     bool computeFFRFterms;                        //!< AUTO: flag decides whether the standard ABRV:FFRF/ABRV:CMS terms are computed; use this flag for user-defined definition of ABRV:FFRF terms in mass matrix and quadratic velocity vector
@@ -64,6 +68,10 @@ public: // AUTO:
         stiffnessMatrixReduced = PyMatrixContainer();
         dampingMatrixReduced = PyMatrixContainer();
         geometricStiffnessMatrices = Matrix();
+        parametricStiffnessMatrices = Matrix();
+        parametricStiffnessOffsets = Matrix();
+        parametricStiffnessReferenceSpeed = 0.;
+        parametricStiffnessAxis = Vector3D({0,0,1});
         forceUserFunction = 0;
         massMatrixUserFunction = 0;
         computeFFRFterms = true;

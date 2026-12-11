@@ -1108,8 +1108,15 @@ basisFunction=None, numberOfModes=None, ...)`, stored in `fem.parametricStiffeni
   mesh are not in the span and the free rotor gets spurious frequencies of 0.05 and 1.3 Hz. A fixed basis of the
   linear stiffness is not enough for a large prestress: on the soft blade of the test 16 HCB modes give 18 percent,
   the global basis 6e-4.
-- The object is not built: the speed polynomial as a parameter of `ObjectFFRFreducedOrder` is open (report of the
-  step); the test adds the fit by a `forceUserFunction`.
+- The object, built 2026-12-11 (#4054): the parameters `parametricStiffnessMatrices` ($dm \times m$, $\bar{\mathbf{K}}_1
+  \ldots \bar{\mathbf{K}}_d$; $\bar{\mathbf{K}}_0$ is `stiffnessMatrixReduced`), `parametricStiffnessOffsets` ($d \times m$),
+  `parametricStiffnessReferenceSpeed` and `parametricStiffnessAxis` (unit vector in the body frame) of
+  `ObjectFFRFreducedOrder`; the force $\sum_k p^k(\bar{\mathbf{K}}_k\mathbf{q} - \mathbf{f}_k)$ with
+  $p = (\mathbf{a}^\mathrm{T}\boldsymbol{\omega}/\Omega_\mathrm{ref})^2$, the spin about the body axis (the tilt rates do
+  not enter); the analytic Jacobian by $\mathbf{q}$ and, through $\partial p/\partial\boldsymbol{\omega}$, by the rotation
+  parameters and their velocities in the same blocks as the geometric stiffening; `CreateFFRFReducedOrderObject(...,
+  parametricStiffening=True)`, refused together with `geometricStiffening`. ffrfParametricStiffeningRotorTest.py: unbalanced
+  disk and bladed rotors, tilted frame or tilted mesh against the rotor along z to 1e-11.
 
 **Beyond R6:** with the nonlinear force of tier 4 and the centrifugal shapes in the basis, the stiffening (and its
 nonlinearity in $\Omega$) appears without interpolation.
