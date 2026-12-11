@@ -362,7 +362,7 @@ The test models of [ffrf](https://github.com/jgerstmayr/EXUDYN/tree/master/pytho
 | {doc}`objectFFRFtaitBryanTest.py <objectFFRFtaitBryanTest>` | ObjectFFRF with its frame on Tait-Bryan angles (NodeRigidBodyRxyz): a free rotor (the Abaqus mesh of ... |
 | {doc}`objectFFRFTest.py <objectFFRFTest>` | Test for ObjectFFRF with C++ implementation user function for reduced order equations of motion |
 | {doc}`objectFFRFTest2.py <objectFFRFTest2>` | Test for ObjectFFRF with C++ implementation user function for reduced order equations of motion |
-| {doc}`postProcessingModesTest.py <postProcessingModesTest>` | FEMmodel.ComputePostProcessingModes and exudyn.cUtilities.SolidMeshNodalOutputs, the stress and strain modes of a ... |
+| {doc}`postProcessingModesTest.py <postProcessingModesTest>` | FEMmodel.ComputePostProcessingModes and exudyn.cFEM.MeshNodalOutputs, the stress and strain modes of a reduced body ... |
 | {doc}`superElementRigidJointTest.py <superElementRigidJointTest>` | Test for ObjectFFRFreducedOrder with python user function for reduced order equations of motion |
 
 ## Robotics

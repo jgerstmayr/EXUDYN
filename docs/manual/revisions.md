@@ -354,7 +354,7 @@ The development versions after 1.14.6, which lead to 1.15.
   in about the 9th digit. RBE2 gives the same eigenmodes as before. `ComputeEigenmodesWithBoundaryNodes` takes
   `useSparseSolver=True`, its default, which it refused, prints nothing and stores the eigenvalues of its modes (#3931).
 - **Stress and strain modes in C++** (#3939): `FEMmodel.ComputePostProcessingModes` computes with the element
-  formulas of `ObjectSolidFEM`, parallel over the modes, through `exudyn.cUtilities.SolidMeshNodalOutputs`, which gives
+  formulas of `ObjectSolidFEM`, parallel over the modes, through `exudyn.cFEM.MeshNodalOutputs`, which gives
   the nodal strains or stresses of any displacement fields of a tetrahedral mesh; `material=None` (the new default)
   takes the materials stored per element set, and `numberOfThreads=0` (the new default) all cores, on threads instead
   of a multiprocessing pool, so the `if __name__ == '__main__'` guard is no longer needed. The values agree with the
@@ -459,7 +459,7 @@ The development versions after 1.14.6, which lead to 1.15.
   gives the internal forces, the strain energy, the tangent stiffness and its directional derivative, the stresses at
   the integration points and the geometric stiffness of a given stress, and the element forces projected on a basis,
   of the elements of `ObjectSolidFEM` and `ObjectSolidElement` of all types at a displacement of the mesh nodes,
-  geometrically nonlinear and elastic, in C++ (`exudyn.cUtilities.SolidMeshEvaluator`) and in parallel; the tangent of
+  geometrically nonlinear and elastic, in C++ (`exudyn.cFEM.MeshEvaluator`) and in parallel; the tangent of
   a mesh of 70000 coordinates 15 to 20 times faster than through a system of `CreateSolidFEM`
   ([femMeshEvaluatorTest.py](../../python/TestModels/fem/femMeshEvaluatorTest.py)).
 - **Reduced bodies of a large centrifugal prestress** (#4053, #4054): `FEMmodel.ComputeParametricStiffeningMatrices`
@@ -479,6 +479,11 @@ The development versions after 1.14.6, which lead to 1.15.
   has the material of the last set, as in `MeshEvaluator`, and is counted once - before it was added once per set -,
   and an element of no set is refused; `meanDilatation` gives the tangent of `prestressState` with the mean dilatation
   of `MaterialSolidMooneyRivlin`.
+- **The solid elements on meshes in C++: `exudyn.cFEM`** ({ref}`sec-exudyn-cfem`, #4060): the shape functions of the
+  solid elements and of their faces with their inverse maps (`ShapeFunctions`, `FaceShapeFunctions`, `LocalPosition`,
+  `FaceClosestPoint`), the Jacobians of the elements (`MeshJacobians`), the nodal strains and stresses
+  (`MeshNodalOutputs`) and the element formulas of a mesh (`MeshEvaluator`), without a system; `exudyn.FEM` computes
+  with them.
 - **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
   A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
   at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest
@@ -575,7 +580,7 @@ The development versions after 1.14.6, which lead to 1.15.
   ([matrixMarketImportTest.py](../../python/TestModels/fem/matrixMarketImportTest.py)).
 - **Mesh checks** (#3996): `FEMmodel.CheckMesh(verbose, returnDetails)` finds inverted and degenerate elements of
   all seven element types, also in a mesh of several types, by the scaled Jacobian at the corners and the centroid
-  (`exudyn.cUtilities.SolidMeshJacobians`, with the shape functions of `ObjectSolidFEM`), nodes of no element,
+  (`exudyn.cFEM.MeshJacobians`, with the shape functions of `ObjectSolidFEM`), nodes of no element,
   coincident nodes and the parts of the mesh that are not connected; it returns True for a mesh without findings, or
   the dict of the findings ([femCheckMeshTest.py](../../python/TestModels/fem/femCheckMeshTest.py)).
 - **Meshes in mm** (#3997): `FEMmodel.ScaleGeometry(factor)` scales the node positions, e.g. by 1e-3 for a mesh of a
@@ -620,8 +625,8 @@ The development versions after 1.14.6, which lead to 1.15.
   eigenmodes, the Hurty-Craig-Bampton modes and `CheckStaticResponse` fulfill the ties
   ([tieSurfacesTest.py](../../python/TestModels/fem/tieSurfacesTest.py)). The master faces are the triangles and the
   quadrilaterals of 4 and 8 nodes of every element type (#3990), e.g. a hexahedral part tied to a tetrahedral one,
-  with the face shape functions `exudyn.cUtilities.SolidFaceShapeFunctions` and the closest point
-  `SolidFaceClosestPoint` ([tieSurfacesQuadTest.py](../../python/TestModels/fem/tieSurfacesQuadTest.py)).
+  with the face shape functions `exudyn.cFEM.FaceShapeFunctions` and the closest point
+  `FaceClosestPoint` ([tieSurfacesQuadTest.py](../../python/TestModels/fem/tieSurfacesQuadTest.py)).
 - **Merged meshes** (#3944): `FEMmodel.Merge` adds the mesh of another `FEMmodel` (nodes, elements, sets,
   surface, the matrices block-diagonally) and `FEMmodel.MergeCoincidentNodes` joins the nodes at the same position,
   so that parts meshed separately with matching faces become one mesh
@@ -860,7 +865,7 @@ The development versions after 1.14.6, which lead to 1.15.
   e.g. the reduced rules of Wedge6 and Wedge15 (#3973, #3982,
   [solidElementReducedIntegrationTest.py](../../python/TestModels/solids/solidElementReducedIntegrationTest.py)). Every
   output of the element works for every type, at the nodes, at the apex of the pyramid and at the integration points,
-  and `exudyn.cUtilities.SolidMeshNodalOutputs` takes meshes of each of the seven types (#3975,
+  and `exudyn.cFEM.MeshNodalOutputs` takes meshes of each of the seven types (#3975,
   [solidElementOutputsTest.py](../../python/TestModels/solids/solidElementOutputsTest.py)). A `FEMmodel` of these types, also
   of several types in one mesh (#3984): `GetSolidElementsByType` gives the elements of each type with their element
   numbers, `GetSolidElements` those of a mesh of one type or of one type given, `GetSolidElementFaces` the faces of
@@ -869,7 +874,7 @@ The development versions after 1.14.6, which lead to 1.15.
   `ComputeMassAndStiffnessMatrices` and `ComputePostProcessingModes` take such meshes
   ([femSolidElementTypesTest.py](../../python/TestModels/fem/femSolidElementTypesTest.py)). `GetEmbeddedPoint` finds a
   point in the elements of every type (#3989), with the shape functions of the elements bound as
-  `exudyn.cUtilities.SolidShapeFunctions` and their Newton inverse map `SolidLocalPosition`, also in distorted and
+  `exudyn.cFEM.ShapeFunctions` and their Newton inverse map `LocalPosition`, also in distorted and
   curved elements ([femEmbeddedPointTypesTest.py](../../python/TestModels/fem/femEmbeddedPointTypesTest.py)).
 - **`LoadSurfacePressure`** (#3976): a pressure on the faces of a `MarkerSuperElementSurface` of `ObjectSolidFEM` or
   `ObjectGenericODE2`, or of a `MarkerNodesSurface` of point nodes - the nodes of single `ObjectSolidTetrahedron` or

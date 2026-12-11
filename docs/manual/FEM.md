@@ -38,8 +38,8 @@ FEMsolids
 | `exudyn.FEM.FFRF` | `ObjectFFRFinterface`, the full floating frame of reference formulation |
 
 The functions are listed in the reference manual, {ref}`sec-module-fem` and the pages of its modules;
-`exudyn.cUtilities` has the shape functions of the elements and the computations on meshes in C++ that they use
-(`SolidShapeFunctions`, `SolidLocalPosition`, `SolidMeshJacobians`, `SolidMeshNodalOutputs`, `SolidMeshEvaluator`, ...).
+`exudyn.cFEM` ({ref}`sec-exudyn-cfem`) has the shape functions of the elements and the computations on meshes in
+C++ that they use (`ShapeFunctions`, `LocalPosition`, `MeshJacobians`, `MeshNodalOutputs`, `MeshEvaluator`, ...).
 
 (sec-fem-femmodel)=
 ## The FEMmodel
@@ -172,7 +172,7 @@ A point inside the mesh, which moves with the deformed body, is a `MarkerSuperEl
 element containing the point, weighted by the values of its shape functions there;
 [`GetEmbeddedPoint`](#sec-fem-femmodel-getembeddedpoint) returns them, for a sensor, a load or a joint inside a body,
 for every element type: the natural coordinates of the point come from the Newton inverse map of the element,
-`exudyn.cUtilities.SolidLocalPosition`, the weights from `exudyn.cUtilities.SolidShapeFunctions`
+`exudyn.cFEM.LocalPosition`, the weights from `exudyn.cFEM.ShapeFunctions`
 ([femEmbeddedPointTest.py](../../python/TestModels/fem/femEmbeddedPointTest.py),
 [femEmbeddedPointTypesTest.py](../../python/TestModels/fem/femEmbeddedPointTypesTest.py)).
 

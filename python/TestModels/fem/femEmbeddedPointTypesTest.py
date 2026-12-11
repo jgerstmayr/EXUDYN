@@ -3,10 +3,10 @@
 #
 # Details:  FEMmodel.GetEmbeddedPoint for every element type: (1) blocks of Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15
 #           and Pyramid5 with their inner nodes moved at random (the quadratic elements curved): points at random
-#           natural coordinates of random elements (by exudyn.cUtilities.SolidShapeFunctions) are found in their
+#           natural coordinates of random elements (by exudyn.cFEM.ShapeFunctions) are found in their
 #           element at their natural coordinates, and the weighted nodes reproduce them; a point at an inner node has
 #           the weight 1 there, also at the apex of the pyramids; (2) a mesh of Hex8, Wedge6 and Pyramid5 merged; (3)
-#           SolidLocalPosition of a point outside an element; (4) a cantilever of Hex20 as a linear ObjectGenericODE2:
+#           LocalPosition of a point outside an element; (4) a cantilever of Hex20 as a linear ObjectGenericODE2:
 #           the deflection of embedded points follows the bending line of the beam.
 #           The result is the sum of the deflections of the embedded points over the end deflection plus the number of
 #           failed checks.
@@ -21,7 +21,7 @@
 import exudyn as exu
 from exudyn.utilities import *
 from exudyn.FEM import FEMmodel
-from exudyn.cUtilities import SolidShapeFunctions, SolidLocalPosition
+from exudyn.cFEM import ShapeFunctions, LocalPosition
 from exudyn import cMath #the norm of the C++ code, the same bits on every platform
 import numpy as np
 
@@ -70,7 +70,7 @@ for elementType in types:
     (errorPosition, errorLocal) = (0., 0.)
     for e in rng.choice(len(elements), size=12, replace=False):
         local = RandomNaturalCoordinates(elementType)
-        point = SolidShapeFunctions(nodesOfType[elementType], local)[0] @ positions[elements[e]]
+        point = ShapeFunctions(nodesOfType[elementType], local)[0] @ positions[elements[e]]
         embedded = fem.GetEmbeddedPoint(point)
         Check(embedded['element'] == e and embedded['elementType'] == elementType,
               elementType + ': the point is found in element ' + str(embedded['element']) + ', not in ' + str(e))
@@ -114,13 +114,13 @@ for (point, elementType) in [([0.3, 0.6, 0.2], 'Hex8'), ([1.45, 0.3, 0.8], 'Wedg
     Check(cMath.norm(np.array(embedded['weights']) @ positions[embedded['nodes']] - point) < 1e-13, 'the merged mesh: the weighted nodes are not the point')
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(3) SolidLocalPosition: a point outside a Hex20 has a negative depth; several elements at once
+#(3) LocalPosition: a point outside a Hex20 has a negative depth; several elements at once
 fem = DistortedBlock('Hex20', divisions=(1, 1, 1))
 X = fem.GetNodePositionsAsArray()[fem.GetSolidElements()[0]]
-(local, depth, iterations) = SolidLocalPosition(X, [1.2, 0.3, 0.3])
-Check(iterations >= 0 and depth < -0.05, 'SolidLocalPosition: a point outside the element: depth ' + str(depth))
-(local, depth, iterations) = SolidLocalPosition(np.array([X, X + [2, 0, 0]]), [0.5, 0.3, 0.3])
-Check(local.shape == (2, 3) and depth[0] > 0 and depth[1] < 0, 'SolidLocalPosition of two elements')
+(local, depth, iterations) = LocalPosition(X, [1.2, 0.3, 0.3])
+Check(iterations >= 0 and depth < -0.05, 'LocalPosition: a point outside the element: depth ' + str(depth))
+(local, depth, iterations) = LocalPosition(np.array([X, X + [2, 0, 0]]), [0.5, 0.3, 0.3])
+Check(local.shape == (2, 3) and depth[0] > 0 and depth[1] < 0, 'LocalPosition of two elements')
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(4) the deflection of points on the axis of a cantilever of Hex20, between the nodes, as a linear ObjectGenericODE2

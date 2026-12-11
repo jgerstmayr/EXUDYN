@@ -49,6 +49,7 @@ tier1Paths = [
     'python/exudyn/symbolic.pyi',
     'python/exudyn/cMath.pyi',
     'python/exudyn/cUtilities.pyi',
+    'python/exudyn/cFEM.pyi',
     'tools/generators/generated',
     'python/MiniExamples',
     ]

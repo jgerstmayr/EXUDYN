@@ -208,13 +208,14 @@ SolveDynamic = _DeprecatedSolverFunction(SolveDynamic, 'functions', 'exudyn.Solv
 ComputeODE2Eigenvalues = _DeprecatedSolverFunction(ComputeODE2Eigenvalues, 'functions', 'exudyn.ComputeODE2Eigenvalues')
 
 #exudyn.cMath and exudyn.cUtilities: the math and kinematics functions of the C++ code, the same bits on every platform
-#(#2958, #2960)
+#(#2958, #2960); exudyn.cFEM: the solid elements on meshes (#4060)
 try:
-    from . import cMath, cUtilities #noqa: F401 - re-export, available as exudyn.cMath, exudyn.cUtilities
+    from . import cMath, cUtilities, cFEM #noqa: F401 - re-export, available as exudyn.cMath, exudyn.cUtilities, exudyn.cFEM
 except ImportError:
     #for run inside Visual Studio (exudynCPP lies in Release or Debug folders):
     import cMath #noqa: F401
     import cUtilities #noqa: F401
+    import cFEM #noqa: F401
 
 #exudyn.HT and exudyn.Twist of symbolic parts give the classes of exudyn.symbolics.kinematics, which hold them, as
 #exudyn.cMath gives symbolic functions for symbolic arguments (#3186); a value of numbers is not looked into further

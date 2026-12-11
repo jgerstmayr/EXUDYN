@@ -3,8 +3,8 @@
 #
 # Details:  exudyn.cMath (#2958, #2959): its functions give the bits of what the C++ code calls (EM::Sin, ...,
 #           experimental.EvaluateMathFunction with implementation 'exudyn'), a float for a float and an array of the
-#           same shape for a list or an array, and norm the same bits for any order; exudyn.cMath and exudyn.cUtilities
-#           have what their __all__ and their stubs say.
+#           same shape for a list or an array, and norm the same bits for any order; exudyn.cMath, exudyn.cUtilities and
+#           exudyn.cFEM have what their __all__ and their stubs say.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-10-10 (created)
@@ -24,6 +24,7 @@ import pytest
 import exudyn as exu
 import exudyn.cMath as cMath
 import exudyn.cUtilities as cUtilities
+import exudyn.cFEM as cFEM
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mathFunctionsPlatform                                                    # noqa: E402
@@ -63,7 +64,7 @@ def testNormIsTheSameEverywhere():
     assert cMath.norm(values) == pytest.approx(np.linalg.norm(values), rel=1e-15)
 
 
-@pytest.mark.parametrize('module', [cMath, cUtilities])
+@pytest.mark.parametrize('module', [cMath, cUtilities, cFEM])
 def testTheModuleHasWhatItsStubSays(module):
     name = module.__name__.split('.')[-1]
     assert getattr(exu, name) is module

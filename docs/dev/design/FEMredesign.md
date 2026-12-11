@@ -291,7 +291,7 @@ Built 2026-12-07 (#3932): one numpy expression per function selects the candidat
 **Method:** a stateless function on the element kernel, for a matrix of displacement fields, parallel over modes.
 
 ```python
-out = exudyn.cUtilities.SolidMeshNodalOutputs(positions, elements, displacementFields, material,
+out = exudyn.cFEM.MeshNodalOutputs(positions, elements, displacementFields, material,
                                               outputVariableType=exu.OutputVariableType.StressLocal,
                                               numberOfThreads=0)
 # positions n x 3, elements e x 4 or e x 10 (C3D4/C3D10 order), displacementFields 3n x m
@@ -745,7 +745,7 @@ elements by their cost (points x nodes^2) instead of their count. A mesh of one 
 
 **FEMmodel.** `GetSolidElements` returns the padded matrix with the types (an argument, so that its result for one
 type stays), `CreateSolidFEM` adds one object for all blocks instead of the `ObjectSolidElement` per element of
-decision 1, `ComputeMassAndStiffnessMatrices` and `ComputePostProcessingModes` follow; `SolidMeshNodalOutputs` takes
+decision 1, `ComputeMassAndStiffnessMatrices` and `ComputePostProcessingModes` follow; `MeshNodalOutputs` takes
 the types.
 
 **Open, for the build.** Whether `ObjectSolidElement` objects already in a model are replaced by `CreateSolidFEM`
@@ -904,7 +904,7 @@ built on this path in Python, for all types; the C++ evaluator of R0 is needed f
 Stateless functions on the element kernel, without a time integration:
 
 ```python
-ev = exudyn.FEM.nonlinear.MeshEvaluator(fem, material)     #or on an ObjectSolidFEM; C++ in exudyn.cUtilities
+ev = exudyn.FEM.nonlinear.MeshEvaluator(fem, material)     #or on an ObjectSolidFEM; C++ in exudyn.cFEM
 f  = ev.InternalForces(u)                                   #3n
 K  = ev.TangentStiffness(u)                                 #sparse CSR
 dK = ev.TangentDirectionalDerivative(u, v)                  #d/de K_T(u + e v) at e=0, sparse
@@ -1294,7 +1294,7 @@ documentation.
 | **L0** | `FEMmodel`; `FEMinterface` its deprecated subclass in FEM/legacy.py; the conventions of 1.4; the 101 models and the manual migrated | - | M |
 | **L1** | HCB on interface dicts, constraint rows, one factorization, `v0`, helpers | L0 | M |
 | **L2** | vectorized node selection and weights, `GetNodesInBox` | - | S |
-| **L3** | `SolidMeshNodalOutputs` in C++, `ComputePostProcessingModes(backend=...)` | L5 (material per set) | S-M |
+| **L3** | `MeshNodalOutputs` in C++, `ComputePostProcessingModes(backend=...)` | L5 (material per set) | S-M |
 | L4 | one surface extraction, patches; C++ if the timing asks | - | S |
 | **L5** | `surfaceSets`, set functions, the material per element set in `metaData`, the Position check | - | S |
 | **L6** | `AddObjectFFRFreducedOrder` through `CreateFFRFReducedOrderObject` | - | S |
