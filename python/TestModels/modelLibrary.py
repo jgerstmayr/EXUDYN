@@ -23,7 +23,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 import exudyn.cMath as cMath #the math functions of the C++ code, the same bits on every platform
-from exudyn.FEM import FEMmodel
+from exudyn.FEM import FEMmodel, HCBstaticModeSelection
 import numpy as np
 import os
 
@@ -145,7 +145,7 @@ def _FFRFreducedOrder(mbs):
     nodesLeft = fem.GetNodesInPlane([0, 0, 0], [-1, 0, 0])
     weightsLeft = fem.GetNodeWeightsFromSurfaceAreas(nodesLeft)
     fem.nodeSets = [{'Name': 'left', 'NodeNumbers': np.array(nodesLeft), 'NodeWeights': np.array(weightsLeft), 'type': 'boundary'}]
-    fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(nodesLeft, weightsLeft)], nEigenModes=4, useSparseSolver=False)
+    fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(nodesLeft, weightsLeft)], nEigenModes=4, useSparseSolver=False, computationMode=HCBstaticModeSelection.RBE2)
     jointHT = exu.HT(rotation=RotationMatrixY(-0.5*cMath.pi), translation=[0.02, 0, 0]) #the joint axis in z of the marker
     createDict = mbs.CreateFFRFReducedOrderObject(name='pendulum', femInterface=fem, gravity=[0, -9.81, 0],
                                                   superElementRigidMarkersLocalHTs=[jointHT])

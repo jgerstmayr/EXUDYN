@@ -35,7 +35,7 @@ You can view and download this file on Github: [femParametricStiffeningTest.py](
 
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
-from exudyn.FEM import FEMmodel
+from exudyn.FEM import FEMmodel, HCBstaticModeSelection
 from exudyn.FEM.nonlinear import CreateSolidFEM
 from exudyn.analysis import ComputeCampbellDiagramFromMatrices, ComputeSteadyMotion
 import exudyn.cMath as cMath
@@ -68,7 +68,7 @@ def Blade():
 blade = Blade()
 root = blade.GetNodesInPlane([0, 0, 0], [1, 0, 0])
 def BasisFunction(fem):
-    fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 8, frame='firstInterface')
+    fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 8, frame='firstInterface', computationMode=HCBstaticModeSelection.RBE2)
 nC = blade.NumberOfCoordinates()
 free = np.delete(np.arange(nC), [3*node + i for node in root for i in range(3)])
 

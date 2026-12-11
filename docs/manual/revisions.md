@@ -220,6 +220,11 @@ The development versions after 1.14.6, which lead to 1.15.
   `KirchhoffMaterial(materials=..., fes=fes)` of the regions of an NGsolve mesh is `{name: material}` or no material,
   the materials that `ImportMeshFromNGsolve` stores per region. It warns, and each `KirchhoffMaterial()` is counted in
   `exudyn.diagnostics.deprecation`.
+- **`ComputeHurtyCraigBamptonModes` without `computationMode` warns** (#4059): the default `computationMode=None`
+  computes RBE2 interfaces as before and warns (`FEM.defaultComputationMode`, once per call) where an interface has no
+  `'type'` of its own, as RBE2 makes each interface rigid and stiffens a free body or a body in soft seats, where RBE3
+  or FlexibleIE fit; `computationMode=HCBstaticModeSelection.RBE2` keeps the results without the warning. The
+  deprecated `FEMinterface` and `ComputeHurtyCraigBamptonModesNGsolve` stay RBE2 without a warning.
 - **`ObjectFFRFreducedOrder` on Tait-Bryan angles moves correctly when its frame turns about more than one axis**
   (#4039): the quadratic velocity vector and its Jacobian contain the terms of $\dot{\mathbf{G}}\dot{\boldsymbol{\theta}}$ of the rotation parameters, which
   the description lists and the user functions `UFforceFFRFreducedOrder` have; a free rotor tilting while it spins

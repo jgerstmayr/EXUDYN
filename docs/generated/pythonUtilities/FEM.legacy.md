@@ -37,7 +37,7 @@ functions are those of FEMmodel. The file is removed with the class.
 
 [`ComputeHurtyCraigBamptonModes(self, boundaryNodesList, nEigenModes, useSparseSolver = True, computationMode = HCBstaticModeSelection.RBE2, boundaryNodesWeights = (), excludeRigidBodyMotion = True, RBE3secondMomentOfAreaWeighting = True, numberOfRigidBodyModes = None, verboseMode = False, timerTreshold = 20000, interfaceFields = ())`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/legacy.py#L43)
 
-- **class function description**: FEMmodel.ComputeHurtyCraigBamptonModes with the node lists boundaryNodesList and their weights boundaryNodesWeights in place of interfaces, and verboseMode and timerTreshold (the CPU times printed for more coordinates) in place of verbose
+- **class function description**: FEMmodel.ComputeHurtyCraigBamptonModes with the node lists boundaryNodesList and their weights boundaryNodesWeights in place of interfaces, and verboseMode and timerTreshold (the CPU times printed for more coordinates) in place of verbose, and computationMode RBE2 by default
 
 
 (sec-fem-feminterface(femmodel)-getnodesincube)=

@@ -25,7 +25,7 @@
 
 import exudyn as exu
 from exudyn.utilities import *
-from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface
+from exudyn.FEM import FEMmodel, HCBstaticModeSelection, ObjectFFRFreducedOrderInterface
 import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
@@ -111,7 +111,7 @@ deflection = {}
 for (name, fem) in meshes.items():
     fem.ComputeMassAndStiffnessMatrices(steel)
     ends = [fem.GetNodesInPlane([x, 0, 0], [1, 0, 0]) for x in [0, L]]
-    fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(nodes) for nodes in ends], 4) #also the basis of (5)
+    fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(nodes) for nodes in ends], 4, computationMode=HCBstaticModeSelection.RBE2) #also the basis of (5)
     u = fem.CheckStaticResponse(fem.GetMassMatrix() @ np.tile([0, g, 0], len(fem.GetNodePositionsAsArray())), ends[0])['full'].reshape(-1, 3)
     embedded = fem.GetEmbeddedPoint([L, 0.5, 0.5]) #the centre of the end face
     deflection[name] = float(np.array(embedded['weights']) @ u[embedded['nodes'], 1])

@@ -324,14 +324,14 @@ def BuildConstraintModel(kind):
         #MarkerSuperElementRigid, with a turned and shifted localHT, and a spherical joint on MarkerSuperElementPosition:
         #C_q along the Euler parameters of the reference frame
         import os
-        from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface
+        from exudyn.FEM import FEMmodel, HCBstaticModeSelection, ObjectFFRFreducedOrderInterface
         from exudyn.utilities import MarkerSuperElementRigid, MarkerSuperElementPosition, HomogeneousTransformation
         fem = FEMmodel()
         fem.LoadFromFile(os.path.join(os.path.dirname(__file__), '../TestModels/testData/netgenTestMesh'), mode='NPZ')
         xRight = np.max(fem.GetNodePositionsAsArray()[:, 0])
         faces = [fem.GetNodesInPlane([0, 0, 0], [-1, 0, 0]), fem.GetNodesInPlane([xRight, 0, 0], [1, 0, 0])]
         weights = [fem.GetNodeWeightsFromSurfaceAreas(nodes) for nodes in faces]
-        fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(nodes, weights) for (nodes, weights) in zip(faces[:1], weights[:1])], nEigenModes=4, useSparseSolver=False)
+        fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(nodes, weights) for (nodes, weights) in zip(faces[:1], weights[:1])], nEigenModes=4, useSparseSolver=False, computationMode=HCBstaticModeSelection.RBE2)
         cms = ObjectFFRFreducedOrderInterface(fem, rigidBodyNodeType=exu.NodeType.RotationEulerParameters)
         ffrf = cms.AddObjectFFRFreducedOrder(mbs, positionRef=[0.1, 0.2, 0], rotationMatrixRef=RotXYZ2RotationMatrix([0.2, 0.1, 0.3]),
                                              gravity=[0, -9.81, 0])

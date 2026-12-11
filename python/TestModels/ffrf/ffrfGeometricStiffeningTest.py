@@ -80,7 +80,7 @@ fem.CreateBlockMesh(size=[L, h, h], divisions=[nElements, 1, 1], elementType='He
 fem.ComputeMassAndStiffnessMatrices(steel, enforceFullIntegration=True)
 root = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])
 tip = fem.GetNodesInPlane([L, 0, 0], [1, 0, 0])
-fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 6, frame='firstInterface')
+fem.ComputeHurtyCraigBamptonModes([fem.GetInterface(root)], 6, frame='firstInterface', computationMode=HCBstaticModeSelection.RBE2)
 fem.ComputeStaticResponseModes(fem.GetInertiaLoadVectors()[:, 2], root) #the stretch of a rotation about z
 Kbar = fem.ComputeGeometricStiffeningMatrices(enforceFullIntegration=True)['matrices'] #the root clamped, stored in fem
 Psi = fem.modeBasis['matrix']

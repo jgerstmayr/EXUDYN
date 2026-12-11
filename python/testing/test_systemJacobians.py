@@ -183,13 +183,13 @@ femCache = {}
 def FFRFreducedOrder(mbs, nodeType=exu.NodeType.RotationEulerParameters):
     """ObjectFFRFreducedOrder of the netgen test mesh with four Hurty-Craig-Bampton modes, turning, hung at its left
     face by a spring-damper: the stiffness, damping and quadratic velocity terms of the object's own Jacobian (#3212)"""
-    from exudyn.FEM import FEMmodel, ObjectFFRFreducedOrderInterface
+    from exudyn.FEM import FEMmodel, HCBstaticModeSelection, ObjectFFRFreducedOrderInterface
     if 'fem' not in femCache:
         fem = FEMmodel()
         fem.LoadFromFile(os.path.join(os.path.dirname(__file__), '../TestModels/testData/netgenTestMesh'), mode='NPZ')
         nodesLeft = fem.GetNodesInPlane([0, 0, 0], [-1, 0, 0])
         weightsLeft = fem.GetNodeWeightsFromSurfaceAreas(nodesLeft)
-        fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(nodesLeft, weightsLeft)], nEigenModes=4, useSparseSolver=False)
+        fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(nodesLeft, weightsLeft)], nEigenModes=4, useSparseSolver=False, computationMode=HCBstaticModeSelection.RBE2)
         femCache['fem'] = (fem, nodesLeft, weightsLeft)
     (fem, nodesLeft, weightsLeft) = femCache['fem']
     cms = ObjectFFRFreducedOrderInterface(fem, rigidBodyNodeType=nodeType)

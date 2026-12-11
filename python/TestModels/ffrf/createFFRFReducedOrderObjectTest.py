@@ -48,7 +48,7 @@ fem.nodeSets = [{'Name':'left', 'NodeNumbers':np.array(nodesLeft), 'NodeWeights'
 #the dense solver, because the sparse solver starts from a random vector and gives non-repeatable results
 fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(nodesLeft, weightsLeft)],
                                   nEigenModes=nModes,
-                                  useSparseSolver=False)
+                                  useSparseSolver=False, computationMode=HCBstaticModeSelection.RBE2)
 
 #the frame of the hinge: the rotation maps the marker x-axis to the z-axis of the body; the area weights give the
 #midpoint of the left face, which is the origin, so the hinge is at the offset

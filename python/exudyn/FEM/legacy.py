@@ -47,7 +47,7 @@ class FEMinterface(FEMmodel):
                                       interfaceFields=()):
         """FEMmodel.ComputeHurtyCraigBamptonModes with the node lists boundaryNodesList and their weights
         boundaryNodesWeights in place of interfaces, and verboseMode and timerTreshold (the CPU times printed for more
-        coordinates) in place of verbose"""
+        coordinates) in place of verbose, and computationMode RBE2 by default"""
         for nodes in boundaryNodesList:
             if not IsListOrArray(nodes, checkIfNoneEmpty=True):
                 raise ValueError('ComputeHurtyCraigBamptonModes: boundaryNodesList must contain non-empty node lists')

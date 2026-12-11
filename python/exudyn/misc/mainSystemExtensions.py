@@ -4058,7 +4058,7 @@ def MainSystemCreateFFRFReducedOrderObject(mbs, name, femInterface,
         [boundaryNodesList, boundaryWeightsList] = fem.GetBoundaryNodeSetsAsLists()
         fem.ComputeHurtyCraigBamptonModes(interfaces=[fem.GetInterface(nodes, weights) for (nodes, weights)
                                                       in zip(boundaryNodesList, boundaryWeightsList)],
-                                          nEigenModes=6)
+                                          nEigenModes=6, computationMode=HCBstaticModeSelection.RBE2)
         createFFRFObjectDict = mbs.CreateFFRFReducedOrderObject(name='cuboid', femInterface=fem)
         mboundary0 = createFFRFObjectDict['cuboid:boundary0']
         mboundary1 = createFFRFObjectDict['cuboid:boundary1']
