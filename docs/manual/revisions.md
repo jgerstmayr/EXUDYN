@@ -225,6 +225,12 @@ The development versions after 1.14.6, which lead to 1.15.
   the description lists and the user functions `UFforceFFRFreducedOrder` have; a free rotor tilting while it spins
   was 0.25 m off the rigid body after 0.02 s. Results with Euler parameters, with the rotation vector of the Lie group
   nodes and with Tait-Bryan angles turning about $z$ only are unchanged.
+- **`ObjectFFRF` on Tait-Bryan angles moves correctly when its frame turns about more than one axis** (#4045): the
+  quadratic velocity vector and its Jacobian contain the terms of $\dot{\mathbf{G}}\dot{\boldsymbol{\theta}}$ of the
+  rotation parameters, which the description lists; a free rotor of 115 mesh nodes tilting while it spins was 0.18 m
+  off the rigid body after 0.02 s. `ObjectFFRFinterface.AddObjectFFRF` adds the frame on Euler parameters, whose
+  results are unchanged; a frame node on Tait-Bryan angles is added by hand
+  ([objectFFRFtaitBryanTest.py](../../python/TestModels/ffrf/objectFFRFtaitBryanTest.py)).
 
 ### What is new to use
 

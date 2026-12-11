@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes, Zwölfer Andreas
 * @date         2019-07-01 (generated)
-* @date         2026-11-12  08:37:30 (last modified)
+* @date         2026-12-11  08:38:35 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -296,8 +296,8 @@ public: // AUTO:
     //! AUTO:  Computational function: compute jacobian (dense or sparse mode, see parent CObject function)
     virtual void ComputeJacobianODE2_ODE2(EXUmath::MatrixContainer& jacobianODE2, JacobianTemp& temp, Real factorODE2, Real factorODE2_t, const ArrayIndex& ltg) const override;
 
-    //! AUTO:  the terms of the left-hand side that depend on the rotation of the reference frame - the quadratic velocity vector and the forceVector -, at the local positions and velocities of the mesh nodes, added to ode2Lhs; for the left-hand side and its Jacobian (#3447)
-    void ComputeFrameTerms(const Matrix3D& A, const ConstSizeMatrix<12>& Glocal, const Vector3D& omega3D, const VectorBase<Real>& positionsFF, const VectorBase<Real>& velocitiesFF, Vector& ode2Lhs) const;
+    //! AUTO:  the terms of the left-hand side that depend on the rotation of the reference frame - the quadratic velocity vector and the forceVector -, at the rotation, local angular velocity and Glocal_t theta_t (zero but for Tait-Bryan angles) of the reference frame and the local positions and velocities of the mesh nodes, added to ode2Lhs; for the left-hand side and its Jacobian (#3447)
+    void ComputeFrameTerms(const Matrix3D& A, const ConstSizeMatrix<12>& Glocal, const Vector3D& omega3D, const Vector3D& Glocal_tTheta_t, const VectorBase<Real>& positionsFF, const VectorBase<Real>& velocitiesFF, Vector& ode2Lhs) const;
 
     //! AUTO:  Flags to determine, which access (forces, moments, connectors, ...) to object are possible
     virtual AccessFunctionType GetAccessFunctionTypes() const override

@@ -73,7 +73,9 @@ class ObjectFFRFinterface:
                       constrainRigidBodyMotion=True, 
                       massProportionalDamping = 0, stiffnessProportionalDamping = 0,
                       color=(0.1,0.9,0.1,1.)):
-        """add according nodes, objects and constraints for FFRF object to MainSystem mbs; only implemented for Euler parameters
+        """add according nodes, objects and constraints for FFRF object to MainSystem mbs; the reference frame is a
+        NodeRigidBodyEP (Euler parameters); ObjectFFRF also takes a frame node on Tait-Bryan angles (NodeRigidBodyRxyz),
+        added by hand
 
         Args:
               exu: the exudyn module

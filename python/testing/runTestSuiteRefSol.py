@@ -577,6 +577,7 @@ def TestExamplesReferenceSolution():
         'viewHideMbsTest.py':0.0, #new 2026-11-11: view0.scene.hideMbs, the number of failed checks (#3442)
         'objectFFRFsparseMassMatrixTest.py':0.0030218806901878416, #new 2026-11-12: ObjectFFRF.sparseMassMatrix, the mass matrix as triplets (#2183, #3449)
         'linearSolverDropThresholdTest.py':0.8802969138878017, #new 2026-11-12: linearSolver.dropThreshold, the near-zero entries of the sparse Newton Jacobian left out (#3448)
+        'objectFFRFtaitBryanTest.py':0.4519951374422514, #new 2026-12-11: ObjectFFRF on Tait-Bryan angles, the free rotor spinning and tilting against the rigid body and Euler parameters, the Jacobian with the terms of dG/dt theta_t (#4045)
         'objectFFRFanalyticJacobianTest.py':0.00011154128519423781, #2026-11-29: shorter (#3798), before 0.002746006960099919; new 2026-11-12: the analytic ODE2 Jacobian of ObjectFFRF against numericalJacobian = True (#3447)
         'objectFFRFreducedOrderMarkerModesTest.py':0.06127724952195418, #2026-11-20: the tangent operator as the rate of the rotation (#3451), a BestFit case (#3613); new 2026-11-12: ObjectFFRFreducedOrder.precomputeMarkerModes, the superelement markers from the weighted modes, HCB RBE2/RBE3 with 0-11 eigenmodes (#2184, #3450)
         'raytracerDuringSolveTest.py':2, #new 2026-11-12: the raytracer on threads of its own while the solver runs on 4 threads, images on 1 and 4 threads equal (#3438)
@@ -639,6 +640,7 @@ def SlowTests():
         'interfaceJointFFRFTest.py': 2.6,
         'contactBeamImpactTest.py': 2.4,
         'symbolicImplicitRungeKuttaTest.py': 2.3, #the solvers of exudyn.symbolics in Python
+        'objectFFRFtaitBryanTest.py': 1.9, #the tilting rotor as full mesh twice, its Jacobian four times (2026-12-11)
         'markerSuperElementCurveTest.py': 1.8,
         'rollerChainDriveTest.py': 1.5,
         'symbolicTrapezoidalGGLStepSizeTest.py': 1.5,

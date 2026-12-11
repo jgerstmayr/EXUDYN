@@ -3667,7 +3667,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     cParentClass=ParentClassCObjectSuperElement,
     overallDescription=r"""This object is used to represent equations modelled by the ABRV:FFRF. It contains a RigidBodyNode (always node 0) and a list of other nodes representing the finite element nodes used in the ABRV:FFRF. Note that temporary matrices and vectors are subject of change in future. NOTE: Usually you SHOULD NOT USE THIS OBJECT - use the much more efficient ObjectFFRFreducedOrder object with modal reduction instead.""",
     classType=ClassTypeObject,
-    examples=['Examples/NGsolveFFRF.py', 'TestModels/ffrf/objectFFRFTest.py', 'TestModels/ffrf/objectFFRFTest2.py'],
+    examples=['Examples/NGsolveFFRF.py', 'TestModels/ffrf/objectFFRFTest.py', 'TestModels/ffrf/objectFFRFTest2.py', 'TestModels/ffrf/objectFFRFtaitBryanTest.py'],
     detailedDescription=r"""    #### Additional output variables for superelement node access
 
     Functions like `GetObjectOutputSuperElement(...)`, see [](#sec-mainsystem-object), 
@@ -3732,8 +3732,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     
      The total number of equations (=coordinates) of the object is $n_c$.
     The first node $n_0$ represents the rigid body motion of the underlying reference frame with $n_{c\indr} = n_{c_0}$ coordinates  (e.g., 
-    $n_{c\indr}=6$ coordinates for Euler angles and $n_{c\indr}=7$ coordinates in case of Euler parameters; currently only the Euler parameter
-    case is implemented.). 
+    $n_{c\indr}=6$ coordinates for Tait-Bryan angles and $n_{c\indr}=7$ coordinates in case of Euler parameters).
     
     #### Kinematics
 
@@ -4077,8 +4076,8 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
         ItemFunctionDef('ComputeJacobianODE2_ODE2'),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst, isVirtual=False,
             pythonName='ComputeFrameTerms',
-            args='const Matrix3D& A, const ConstSizeMatrix<12>& Glocal, const Vector3D& omega3D, const VectorBase<Real>& positionsFF, const VectorBase<Real>& velocitiesFF, Vector& ode2Lhs',
-            description=r'the terms of the left-hand side that depend on the rotation of the reference frame - the quadratic velocity vector and the forceVector -, at the local positions and velocities of the mesh nodes, added to ode2Lhs; for the left-hand side and its Jacobian (#3447)'),
+            args='const Matrix3D& A, const ConstSizeMatrix<12>& Glocal, const Vector3D& omega3D, const Vector3D& Glocal_tTheta_t, const VectorBase<Real>& positionsFF, const VectorBase<Real>& velocitiesFF, Vector& ode2Lhs',
+            description=r'the terms of the left-hand side that depend on the rotation of the reference frame - the quadratic velocity vector and the forceVector -, at the rotation, local angular velocity and Glocal_t theta_t (zero but for Tait-Bryan angles) of the reference frame and the local positions and velocities of the mesh nodes, added to ode2Lhs; for the left-hand side and its Jacobian (#3447)'),
         ItemAccessFunctionTypes(ownMarkers='SuperElement', ownMarkerTypes=['TranslationalVelocity_qt', 'AngularVelocity_qt', 'DisplacementMassIntegral_q']),
         ItemFunctionDef('GetPositionJacobian'),
         ItemFunctionDef('GetRotationJacobian'),

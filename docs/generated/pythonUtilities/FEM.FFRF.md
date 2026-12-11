@@ -28,7 +28,7 @@ research file of exudyn.FEM.
 
 [`AddObjectFFRF(self, exu, mbs, positionRef = (0,0,0), eulerParametersRef = (1,0,0,0), initialVelocity = (0,0,0), initialAngularVelocity = (0,0,0), gravity = (0,0,0), constrainRigidBodyMotion = True, massProportionalDamping = 0, stiffnessProportionalDamping = 0, color = (0.1,0.9,0.1,1.))`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FFRF.py#L69)
 
-- **class function description**: add according nodes, objects and constraints for FFRF object to MainSystem mbs; only implemented for Euler parameters
+- **class function description**: add according nodes, objects and constraints for FFRF object to MainSystem mbs; the reference frame is a NodeRigidBodyEP (Euler parameters); ObjectFFRF also takes a frame node on Tait-Bryan angles (NodeRigidBodyRxyz), added by hand
 - **input**:
   - `exu`: the exudyn module
   - `mbs`: a MainSystem object
@@ -44,7 +44,7 @@ research file of exudyn.FEM.
 (sec-fem-objectffrfinterface-ufforce)=
 ### Class function: UFforce
 
-[`UFforce(self, exu, mbs, t, q, q_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FFRF.py#L171)
+[`UFforce(self, exu, mbs, t, q, q_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FFRF.py#L173)
 
 - **class function description**: optional forceUserFunction for ObjectFFRF (per default, this user function is ignored)
 
@@ -52,9 +52,9 @@ research file of exudyn.FEM.
 (sec-fem-objectffrfinterface-ufmassgenericode2)=
 ### Class function: UFmassGenericODE2
 
-[`UFmassGenericODE2(self, exu, mbs, t, q, q_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FFRF.py#L218)
+[`UFmassGenericODE2(self, exu, mbs, t, q, q_t)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/FFRF.py#L220)
 
 - **class function description**: optional massMatrixUserFunction for ObjectFFRF (per default, this user function is ignored)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`loadSurfacePressureFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/loadSurfacePressureFFRFTest.py) (TM), [`markerSuperElementCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/markerSuperElementCurveTest.py) (TM), [`objectFFRFanalyticJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFanalyticJacobianTest.py) (TM), [`objectFFRFsparseMassMatrixTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFsparseMassMatrixTest.py) (TM), [`objectFFRFTest2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFTest2.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`loadSurfacePressureFFRFTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/loadSurfacePressureFFRFTest.py) (TM), [`markerSuperElementCurveTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/markerSuperElementCurveTest.py) (TM), [`objectFFRFanalyticJacobianTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFanalyticJacobianTest.py) (TM), [`objectFFRFsparseMassMatrixTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFsparseMassMatrixTest.py) (TM), [`objectFFRFtaitBryanTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFtaitBryanTest.py) (TM), [`objectFFRFTest2.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/ffrf/objectFFRFTest2.py) (TM)
