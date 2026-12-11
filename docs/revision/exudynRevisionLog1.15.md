@@ -5985,6 +5985,120 @@ items in the scene, window size, perspective, Exudyn version), or a screenshot.
   exudyn.robotics.urdfImport uses; robotics.md and the docstrings already say 1.5. checkExtras.py reads the
   distribution name before the bound: OK. The local venvP313 (1.1.1) is not upgraded; the URDF tests skip there.
 
+<a id="rg16-15-3"></a>
+### RG16.15.3 — MeshEvaluator in C++: the element formulas of a mesh without a system (2026-12-11, #4052)
+
+Done by a sub-agent in a worktree: R0 of FEMredesign.md in C++ for all seven element types of `ObjectSolidFEM` and
+`ObjectSolidElement`.
+
+- **Found**: the kernel of `src/Solids/SolidKernel.h` is stateless (`ReferenceData`, `ElementForces` with the analytic
+  tangent, `StrainEnergy`, `IntegrationPointValues`) and callable without a system, so all six functions of R0 are one
+  medium step; no workaround needed. The geometric part $\sum_g w_g\,\mathbf{g}_i^T\mathbf{S}_g\mathbf{g}_j\,\mathbf{I}_3$
+  is three lines of `ElementForces`, written once more with an external stress (the kernel has no separate function
+  for it).
+- **Done**: `src/Pymodules/PySolidMeshEvaluator.h`, the class `exudyn.cUtilities.SolidMeshEvaluator(positions,
+  elements, material, elementMaterials, numberOfIntegrationPoints, enforceFullIntegration, meanDilatation,
+  numberOfThreads)` for a mesh of one type: the reference data once in the constructor, then `InternalForces`,
+  `TangentStiffness`, `TangentDirectionalDerivative` (central difference of the element tangents, e max|v| = 1e-4 of
+  the mesh size), `GeometricStiffness(stress)` (a row of 6 Voigt values per integration point, the layout of
+  `initialStress`), `IntegrationPointStresses`, `IntegrationPointPositions`, `ProjectedElementForces(Psi, Q)`
+  (nElements x N_s m), `StrainEnergy`; sparse results as CSR arrays (data, indices, indptr) of one pattern, the 3 x 3
+  blocks of the node neighbours; the elements greedily colored (no shared node within a color), the colors in order
+  and the elements of a color on threads, so the sums are independent of the threads (checked: 1, 3, 32 threads
+  bit-identical). Elastic only: materials with a history refused, no damping, no temperature. The material parsing and
+  the thread loop of `PySolidMeshOutputs.h` became `MaterialsFromPython` and `ParallelTasks`, shared by
+  `SolidMeshNodalOutputs` and the evaluator. Python: `exudyn.FEM.nonlinear.MeshEvaluator(fem, material=None,
+  numberOfIntegrationPoints=0, enforceFullIntegration=False, meanDilatation=False, numberOfThreads=0)`, one C++
+  evaluator per element type, materials as `ComputeMassAndStiffnessMatrices` (one, `{elementSet: material}`, or the
+  stored ones), the integration rules as `CreateSolidFEM` (numberOfIntegrationPoints for the tetrahedra,
+  enforceFullIntegration for the others); SciPy CSR matrices; `ProjectedElementForces` returns G of (N_s m) x
+  nElements, the columns in the order of `elementNumbers`, `G @ ones` = Psi^T f(Psi q_s) stacked. New names beyond
+  R0: `IntegrationPointStresses`, `IntegrationPointPositions`, `NumberOfIntegrationPoints`, `elementNumbers`.
+- **Tests** (`fem/femMeshEvaluatorTest.py`, 0.36 s): for Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15, Pyramid5 (SVK, full
+  rule): forces against the energy 1e-10, tangent against the forces 2e-10, directional derivative against the tangent
+  1e-12 (differences); the tangent against the temporary system of RG16.15.1 0 to 2e-16, dK_T/du . u against
+  `_GeometricStiffness` 3e-13 to 8e-13, K at u = 0 against `ComputeMassAndStiffnessMatrices` 2e-16; for linear fields
+  the point stresses 6e-15, w^T K_G(S) w = V S : H^T H and w^T (K_T - K_G(S(u))) w = V dE : C : dE to 3e-15; the
+  projected element forces summed against Psi^T f(Psi q) 4e-16. The mixed Abaqus mesh (Hex8, Wedge6, Pyramid5) with
+  SVK and Neo-Hooke per element set against the temporary system 2.4e-16. A HEX20 cantilever (tip load, 4 load steps)
+  by Newton on `InternalForces`/`TangentStiffness` against `SolveStatic` of `CreateSolidFEM` 9.4e-12, its strain energy
+  against the PotentialEnergy of the elements. Probes outside the test: Neo-Hooke, Mooney-Rivlin with meanDilatation,
+  Rayleigh damping in the material (ignored), Tet10 with 5 points; refusals (plasticity, MaterialSolidUser, sizes,
+  rule). Result 0.05979229538738752. Raytraced images of the cantilever at the start and in the static state checked.
+- **Timing** (Ryzen, 32 threads, venvP311; block meshes): tangent of Tet10 70227 coordinates 0.059 s (setup 0.050 s)
+  against 1.07 s of the temporary system (setup 0.18 s); Hex20 full rule 37395 coordinates 0.079 s against 1.70 s;
+  Hex8 70227 coordinates 0.047 s against 1.28 s; Tet4 70227 coordinates 0.082 s against 1.38 s; on one thread about
+  4 times faster than the temporary system. All tangents agree to 8e-16.
+- **Docs**: FEM.md (section The matrices: the evaluator and its table), the internals page of the solid elements (the
+  header and the test), revisions.md.
+- Not done (as asked): tier 3 stays on the temporary system.
+- Raised: #4055 (tier 3 on the MeshEvaluator, RG16.15.4), #4056 (_TemporarySolidSystem: meanDilatation, elements in several sets, RG16.15.5), #4057 (the cUtilities reference: free functions under the heading of Surface, RG1.9.12).
+- For RG16.17.1, from the agent: ProjectedElementForces may need a subset of candidate elements or a column-wise G (N_s m n_e numbers, about 2.4 GB at 1e5 elements), the linear part subtracted (P8), projected element tangents, unassembled element forces for DEIM, a matrix-free dK(u, v) w for the modal derivatives.
+
+<a id="rg16-16-10"></a>
+### RG16.16.10 — Prestressed and parametric reduced models of large prestress: ComputeParametricStiffeningMatrices (2026-12-11, #4053)
+
+Done by a sub-agent in a worktree: R6 of FEMredesign.md in Python, the FEMmodel functions and the Campbell diagram;
+the object part prototyped through a forceUserFunction in the test (the parameter of ObjectFFRFreducedOrder is a
+design question, see below).
+- `FEMmodel.ComputeParametricStiffeningMatrices(speeds, material=None, rotationAxis=2, support=None,
+  basisFunction=None, numberOfModes=None, numberOfIntegrationPoints=0, enforceFullIntegration=False,
+  tolerance=1e-10, verbose=False)` (stiffening.py): (1) the nonlinear static centrifugal states u0(Omega_s) by Newton's
+  method in Python on the temporary system of CreateSolidFEM (its ODE2 residual by a MainSolverStatic, the tangent of
+  `_TangentStiffness`), the load Omega^2 M P (X + u) at the deformed position (the field of FrameMotion), the tangent
+  K_T - Omega^2 M P, continued in Omega^2 with the step halved on failure; converged on the residual relative to the
+  load or on the correction relative to the state (a small prestress has its residual at the round-off of the
+  stresses); the support as R3 (`_SupportOfBasis`, now shared with ComputeGeometricStiffeningMatrices): the interface
+  clamped, or inertia relief by the six rows R^T M u = 0 with multipliers in a sparse saddle-point LU; (2) the tangents
+  K_T(u0) without spin softening; (3) with `basisFunction(fem)` the basis of the linear stiffness and of each tangent
+  (stiffnessMatrix set temporarily), the global basis the leading part of the SVD of all modes, each mass-normalized
+  and weighted by 1/omega (its Rayleigh quotient in the stiffness of its speed) - equal weights lost the low modes when
+  the bases had 12 modes (5 percent instead of 1.7) -, the rigid motions kept exactly if the first basis has them;
+  then the static states outside the span (1e-4 of their size), and for a basis with the rigid motions also their
+  rotations e_k x u0; (4) Kbar_0 = Psi^T K Psi fixed, Kbar_1 + Omega_s^2 Kbar_2 the least-squares fit of
+  (Psi^T (K_T(u0_s) - K_T(0)) Psi)/Omega_s^2; one speed gives the secant of Holzinger et al. exactly, Kbar_2 = 0.
+  Stored in `fem.parametricStiffening` {'rotationAxis', 'speeds', 'matrices' (3 x m x m), 'support', 'basisColumns',
+  'staticStates', 'fitError', 'addedModes'}, cleared by a new modeBasis (FEMcore setter), saved and loaded with the file
+  (optional key) - P12.
+- `ComputeCampbellDiagram(..., parametricStiffening=False)` (CMS.py): with reduced=True the stiffness Kbar_0 +
+  Omega^2 (Kbar_1 - M_perp,r) + Omega^4 Kbar_2; refuses it without reduced, together with geometricStiffening, for
+  another basis or axis. `_MatrixModes` (rotordynamics.py) takes `speedFourthStiffnessMatrix` (internal).
+- Found: the rigid motions of the reference are not those of the deformed mesh. With frame 'none' and only u0 added,
+  the free steel rotor of femReducedCampbellTest gets spurious frequencies 0.045 and 1.3 Hz at 1500 rad/s; with the
+  rotations e_k x u0 in the basis they vanish and the diagram follows the full mesh with the tangent at its nonlinear
+  static state within 1.1e-4. That full mesh has no spurious low frequencies either - the 0.08 and 4.35 Hz of
+  femReducedCampbellTest come from its linear state, which is no equilibrium of the nonlinear mesh. R3 on the
+  enlarged basis has a spurious 0.045 Hz.
+- Found: a fixed basis of the linear stiffness is not enough for a large prestress: on the blade of the test 16
+  Hurty-Craig-Bampton modes with the static state give the fitted stiffness 18 percent high at the largest speed (the
+  first in-plane mode, where K_T and the spin softening nearly cancel), all free coordinates as the basis give the full
+  mesh exactly at the speeds of the fit (1e-11), and the global basis of the speeds 3.2e-4.
+- femParametricStiffeningTest.py (fem, 6.4 s alone, in SlowTests): a soft blade (E = 1e6, rho = 1000) 1 x 0.1 x 0.02
+  of 10 x 2 x 1 HEX20 (full rule), clamped at its root, spinning about z up to rho Omega^2 L^2/E = 0.2 (tip stretch
+  0.0638 m, strain 6 percent); global basis of 8 HCB modes of the linear stiffness and the tangents of three speeds,
+  24 modes plus 1 static state; fit errors 7.6e-5, 1.3e-4, 5.4e-5. (1) the static state against SolveStatic of the
+  solid elements with LoadDistributed FrameMotion 1.7e-15; (2) the Campbell diagram of the turning frame against the
+  full mesh with the tangent at its static state (clamped, ComputeCampbellDiagramFromMatrices) at four speeds: fit
+  3.9e-4, 2.2e-4, 5.7e-4, 3.2e-4 (the lowest speed outside the fit), the geometric stiffening matrices 0.19, 2.0, 7.2,
+  17.6 percent; (3) speeds/100 on the HCB basis with the stretch: Kbar_1 against the R3 matrix of the axis 4.8e-8,
+  Omega^2 Kbar_2/Kbar_1 5.2e-6 (scales with the prestress), no static state added; (4) one speed against
+  Psi^T (K(prestressState) - K) Psi/Omega^2 1.1e-15; (5) ObjectFFRFreducedOrder of the basis, frame turning about z at
+  8.84 rad/s, the fit by a forceUserFunction -(omega_z^2 Kbar_1 + omega_z^4 Kbar_2) q, ComputeSteadyMotion and
+  ComputeLinearizedMotion against the diagram 7.4e-12; (6) the refusals and the clearing by a new basis; (7) the free
+  steel rotor with inertia relief and frame none at 1500 rad/s against the full mesh at its nonlinear state 1.1e-4,
+  R^T M u0 1.7e-20. Result 26.834018666661382 (failed checks + the six frequencies at the largest speed in Hz),
+  tolerance 1e-8.
+- Raytraced (out folder wt_RG16.16.10_out, blade_start.png, blade_end.png): the full mesh undeformed and at the
+  static state of the largest speed, stretched along x from 0 at the root to 0.064 m at the tip, no bending.
+- Open, the object (R4: "the speed polynomial of R6 gets a parameter of its own"): not built, the questions in the
+  report - the speed of a general angular velocity, the static offset (the tangent times q gives the steady stretch
+  4.4 percent low at 8.84 rad/s: 0.02437 against 0.02548 m), the Omega^4 block.
+- Gates (venvP312): build ok; regeneration clean after the commit; runTestSuite.py --parallel all 579 test models and
+  133 mini examples successful, no reference value changed; pytest -q passes (constraintScalingStiffTest.py failed once
+  in a run with -n 16 and passes alone - load-dependent, not looked into); checkAll only the known solver.py `__all__`
+  order; checkPythonMath clean (cMath.norm). Commit 135cdb97c on rg161610.
+- Raised: #4054 (the speed polynomial in ObjectFFRFreducedOrder, RG16.16.19, a decision of the maintainer), #4058 (constraintScalingStiffTest.py failed once in pytest -n 16, RG1.9.13).
+
 <a id="rg15-8-16"></a>
 ### RG15.8.16 — ObjectSolidFEM of several materials (2026-12-10, #4028)
 

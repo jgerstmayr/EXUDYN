@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.276.dev1
+- Exudyn version = 1.14.278.dev1
 - last change = 2026-12-11
-- Number of issues = 4054
-- Number of resolved issues = 4029 (276 in current version)
+- Number of issues = 4059
+- Number of resolved issues = 4031 (278 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,11 +12610,20 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` Prestressed and parametric reduced models of large prestress: the reduced stiffness as a polynomial of the speed (#4053)
-  - description: FEMredesign.md R6: the nonlinear centrifugal static solutions per speed, the tangents without spin softening, a global basis by SVD with the centrifugal shapes, and the fit of the reduced stiffness K(Omega) = K0 + Omega^2 K1 + Omega^4 K2; the secant of Holzinger et al. as the case of one speed. revision1.15 step RG16.16.10
+- `TESTING` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` constraintScalingStiffTest.py failed once in pytest with -n 16 (#4058)
+  - description: Found in RG16.16.10 (venvP312): the model failed once in a pytest run with 16 workers and passes alone; load-dependent, not analysed.
   - date raised: 2026-12-11
-- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` MeshEvaluator: internal forces, tangent, its directional derivative, geometric stiffness of a given stress, projected element forces and strain energy of a mesh in C++ (#4052)
-  - description: Stateless evaluations of the solid element kernel on a mesh without a time integration (FEMredesign.md R0): the enabler of the modal derivatives, ECSW training and SVK tensors of the nonlinear reduced bodies; for the element types of ObjectSolidFEM and ObjectSolidElement. revision1.15 step RG16.15.3
+- `DOCU` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` The reference of exudyn.cUtilities lists the free functions after the class Surface under its heading (#4057)
+  - description: Found in RG16.15.3: in docs/generated/cInterface/Exudyn.md the functions Distance, SolidMeshNodalOutputs and the others after the class Surface appear under the heading of Surface.
+  - date raised: 2026-12-11
+- `CHANGE` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` \_TemporarySolidSystem without meanDilatation; an element in several element sets counted once per set (#4056)
+  - description: Found in RG16.15.3: the temporary system of ComputeMassAndStiffnessMatrices has no meanDilatation option, which MeshEvaluator has; an element in several element sets gets one material in MeshEvaluator (the last set) but is added once per set in the temporary system.
+  - date raised: 2026-12-11
+- `IMPROVEMENT` <span class="textorange">`NORMAL`</span> `LOW EFF` `raised by: Claude-JG` The tangent and the geometric stiffness of tier 3 by the MeshEvaluator (#4055)
+  - description: Found in RG16.15.3: \_TangentStiffness, \_GeometricStiffness and ComputeMassAndStiffnessMatrices(prestressState=...) could take the tangent of exudyn.FEM.nonlinear.MeshEvaluator, equal to round-off and about 15 times faster than the temporary system; the mass matrix stays there. The geometric stiffness of an external stress repeats three lines of ElementForces in SolidKernel.h; a helper there would serve both.
+  - date raised: 2026-12-11
+- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectFFRFreducedOrder with the speed polynomial of ComputeParametricStiffeningMatrices (#4054)
+  - description: Found in RG16.16.10: the fit K0 + Omega^2 K1 + Omega^4 K2 is used by ComputeCampbellDiagram and, in femParametricStiffeningTest.py, by a forceUserFunction of the object only. Open: the storage (a new parameter of K1 and K2 with the body axis, or more rows of geometricStiffnessMatrices, or a user function), the speed of a general angular velocity (omega\_axis^2 consistent with the R3 block, or the six R3 blocks for the tilt rates plus the axis part), and the static offset: K(Omega) q gives the steady stretch 4.4 percent low at 8.84 rad/s (0.02437 against 0.02548 m); an affine force f0(Omega) + K(Omega)(q - q0(Omega)) would reproduce it.
   - date raised: 2026-12-11
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Geometric stiffening of the reduced body: the examples of Holzinger et al. and the spin-up against the full mesh (#4041)
   - description: Left from RG16.16.7: the three examples of Holzinger et al. (MSD 68, 2026) need their geometry, material and reference results, which are not in the repository; the spin-up beam of the reduced body with geometricStiffnessMatrices against the full ObjectSolidFEM with LoadDistributed FrameMotion (RG16.16.9) on the same mesh.

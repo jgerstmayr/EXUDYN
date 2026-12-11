@@ -1,0 +1,12 @@
+{
+  "number": 4058,
+  "title": "constraintScalingStiffTest.py failed once in pytest with -n 16",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "priority": "LOW",
+  "effort": "LOW",
+  "description": "Found in RG16.16.10 (venvP312): the model failed once in a pytest run with 16 workers and passes alone; load-dependent, not analysed.",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09"
+}

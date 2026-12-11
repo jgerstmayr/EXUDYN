@@ -2,11 +2,15 @@
   "number": 4053,
   "title": "Prestressed and parametric reduced models of large prestress: the reduced stiffness as a polynomial of the speed",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "priority": "NORMAL",
   "effort": "MEDIUM",
   "description": "FEMredesign.md R6: the nonlinear centrifugal static solutions per speed, the tangents without spin softening, a global basis by SVD with the centrifugal shapes, and the fit of the reduced stiffness K(Omega) = K0 + Omega^2 K1 + Omega^4 K2; the secant of Holzinger et al. as the case of one speed. revision1.15 step RG16.16.10",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "dateResolved": "2026-12-11 12:25",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "FEMmodel.ComputeParametricStiffeningMatrices fits the reduced stiffness of a large centrifugal prestress over the speed, K0 + Omega^2 K1 + Omega^4 K2, from the nonlinear static states of the mesh and its tangents there, with a global basis of the modes of all speeds; one speed gives the secant of Holzinger et al.; ComputeCampbellDiagram(reduced=True, parametricStiffening=True) takes the fit. revision1.15 step RG16.16.10",
+  "resolvedInVersion": "1.14.278"
 }

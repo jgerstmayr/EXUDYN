@@ -1,0 +1,12 @@
+{
+  "number": 4056,
+  "title": "_TemporarySolidSystem without meanDilatation; an element in several element sets counted once per set",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "priority": "LOW",
+  "effort": "LOW",
+  "description": "Found in RG16.15.3: the temporary system of ComputeMassAndStiffnessMatrices has no meanDilatation option, which MeshEvaluator has; an element in several element sets gets one material in MeshEvaluator (the last set) but is added once per set in the temporary system.",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09"
+}

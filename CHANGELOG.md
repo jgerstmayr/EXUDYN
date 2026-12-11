@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 274 | 1.14.276 |
+| 1.14 | Parker | 276 | 1.14.278 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.278** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Prestressed and parametric reduced models of large prestress: the reduced stiffness as a polynomial of the speed (#4053)
+  - description: FEMredesign.md R6: the nonlinear centrifugal static solutions per speed, the tangents without spin softening, a global basis by SVD with the centrifugal shapes, and the fit of the reduced stiffness K(Omega) = K0 + Omega^2 K1 + Omega^4 K2; the secant of Holzinger et al. as the case of one speed. revision1.15 step RG16.16.10
+  - **notes:** FEMmodel.ComputeParametricStiffeningMatrices fits the reduced stiffness of a large centrifugal prestress over the speed, K0 + Omega^2 K1 + Omega^4 K2, from the nonlinear static states of the mesh and its tangents there, with a global basis of the modes of all speeds; one speed gives the secant of Holzinger et al.; ComputeCampbellDiagram(reduced=True, parametricStiffening=True) takes the fit. revision1.15 step RG16.16.10
+  - date resolved: **2026-12-11 12:25**, date raised: 2026-12-11
+- **1.14.277** `EXTENSION` `NORMAL` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` MeshEvaluator: internal forces, tangent, its directional derivative, geometric stiffness of a given stress, projected element forces and strain energy of a mesh in C++ (#4052)
+  - description: Stateless evaluations of the solid element kernel on a mesh without a time integration (FEMredesign.md R0): the enabler of the modal derivatives, ECSW training and SVK tensors of the nonlinear reduced bodies; for the element types of ObjectSolidFEM and ObjectSolidElement. revision1.15 step RG16.15.3
+  - **notes:** exudyn.FEM.nonlinear.MeshEvaluator(fem, material) evaluates the elements of ObjectSolidFEM and ObjectSolidElement of a mesh of any types without a system - internal forces, strain energy, tangent stiffness and its directional derivative, the stresses at the integration points and the geometric stiffness of a given stress, the element forces projected on a basis - in C++ and in parallel (exudyn.cUtilities.SolidMeshEvaluator); its tangent is 15 to 20 times faster than through a system of CreateSolidFEM. revision1.15 step RG16.15.3
+  - date resolved: **2026-12-11 12:25**, date raised: 2026-12-11
 - **1.14.276** `DOCU` `LOW` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectFFRF description without the rows of Tait-Bryan angles; a copied docstring in ngsolveInterface.py (#4051)
   - description: Found in RG16.16.14: the ObjectFFRF description writes theta in R^4 and the rows of the rigid body coordinates for Euler parameters only, the three Tait-Bryan coordinates are missing; the docstring of the material class \_\_init\_\_ in python/exudyn/FEM/ngsolveInterface.py starts with the text copied from AddObjectFFRF (nodes, objects and constraints for an FFRF object, only Euler parameters).
   - **notes:** The ObjectFFRF description gives the coordinates of Tait-Bryan angles beside those of Euler parameters; the docstring of the NGsolve material class says what it is. revision1.15 step RG16.16.18
