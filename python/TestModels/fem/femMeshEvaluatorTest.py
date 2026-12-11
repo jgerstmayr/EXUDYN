@@ -222,7 +222,7 @@ uSystem = np.array([mbs.GetNodeOutput(n, exu.OutputVariableType.Displacement) fo
 error = np.max(np.abs(u - uSystem))/np.max(np.abs(uSystem))
 exu.Print('femMeshEvaluatorTest: cantilever, the displacements against the static solver', error)
 Check(error < 1e-9, 'the Newton solution of the evaluator against the static solver')
-energySystem = sum(float(np.ravel(mbs.GetObjectOutputBody(o, exu.OutputVariableType.PotentialEnergy, localPosition=[0, 0, 0]))[0]) for o in oMesh)
+energySystem = float(np.ravel(mbs.GetObjectOutputBody(oMesh, exu.OutputVariableType.PotentialEnergy, localPosition=[0, 0, 0]))[0])
 Check(abs(ev.StrainEnergy(u)/energySystem - 1) < 1e-9, 'the strain energy of the static state against the elements of the system')
 
 if not testIsActive: #the static state

@@ -322,6 +322,7 @@ The test models of [fem](https://github.com/jgerstmayr/EXUDYN/tree/master/python
 | {doc}`matrixMarketImportTest.py <matrixMarketImportTest>` | FEMmodel.ReadMassMatrixFromMatrixMarket and ReadStiffnessMatrixFromMatrixMarket: the matrices of a block of Tet10 ... |
 | {doc}`NGsolveBackendTest.py <NGsolveBackendTest>` | NGsolve as the backend of the FEMmodel functions: ComputeEigenmodes, ComputeHurtyCraigBamptonModes and ... |
 | {doc}`NGsolveTetrahedraImportTest.py <NGsolveTetrahedraImportTest>` | The tetrahedra of FEMmodel.ImportMeshFromNGsolve (#3528): a box of steel glued to a cylinder of aluminium, meshed by ... |
+| {doc}`solidFEMElementTypesTest.py <solidFEMElementTypesTest>` | ObjectSolidFEM of the element types beyond the tetrahedra: a cantilever block of Hex8, Hex20 (default and full rule), ... |
 | {doc}`solidFEMInterfaceWeightsTest.py <solidFEMInterfaceWeightsTest>` | The node weights of an interface, FEMmodel.GetNodeWeightsFromSurfaceAreas: on the face of a Tet10 mesh every node ... |
 | {doc}`solidFEMMassStiffnessTest.py <solidFEMMassStiffnessTest>` | FEMmodel.ComputeMassAndStiffnessMatrices: the mass and stiffness matrices of a tetrahedral mesh from the elements of ... |
 | {doc}`tieSurfacesQuadTest.py <tieSurfacesQuadTest>` | FEMmodel.TieSurfaces with quadrilateral master faces: a bar of 4 x 1 x 1, its half x = 0..2 meshed with hexahedra, ... |

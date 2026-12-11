@@ -1,7 +1,8 @@
 /** ***********************************************************************************************
-* @brief        CObjectSolidFEM implementation: a mesh of solid tetrahedra TET4 or TET10 on NodePoint nodes, total
-*               Lagrangian, on a material item, with the element formulas of Solids/SolidKernel.h; it gives the
-*               parallel loops of the system one task per block of elements (#3453, #3530, #3531)
+* @brief        CObjectSolidFEM implementation: a mesh of solid elements of one type (Tet4, Tet10, Hex8, Hex20, Wedge6,
+*               Wedge15, Pyramid5; the columns of elementNodes) on NodePoint nodes, total Lagrangian, on material
+*               items, with the element formulas of Solids/SolidKernel.h; it gives the parallel loops of the system
+*               one task per block of elements (#3453, #3530, #3531, #4068)
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-16 (created)
@@ -106,7 +107,7 @@ void CObjectSolidFEM::PreCompute() const
 	const Index nNodes = NodesPerElement();
 	const Index nElements = NumberOfElements();
 	const Index nMeshNodes = GetNumberOfMeshNodes();
-	numberOfPoints = SolidTetrahedron::NumberOfPoints(nNodes, parameters.numberOfIntegrationPoints);
+	numberOfPoints = SolidTetrahedron::NumberOfPoints(nNodes, parameters.numberOfIntegrationPoints, parameters.enforceFullIntegration);
 	IntegrationRule(nNodes, numberOfPoints); //refuses a wrong number
 
 	gradients.assign(nElements * numberOfPoints * nNodes * 3, 0.);

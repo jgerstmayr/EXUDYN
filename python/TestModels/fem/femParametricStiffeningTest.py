@@ -82,11 +82,10 @@ Check(np.max(stiffening['fitError']) < 1e-3, 'the fit of the stiffening: ' + str
 #(1) the static state at the largest speed against the solid elements in the turning frame (FrameMotion)
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-[objects, nodes] = CreateSolidFEM(mbs, blade, material, linearKinematics=False, enforceFullIntegration=True)
-for body in objects:
-    mbs.AddLoad(LoadDistributed(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=body)),
-                                distributedLoadType=exu.DistributedLoadType.FrameMotion,
-                                parameters=[0, 0, 0] + [0, 0, speedMax] + [0, 0, 0] + [0, 0, 0]))
+[oMesh, nodes] = CreateSolidFEM(mbs, blade, material, linearKinematics=False, enforceFullIntegration=True)
+mbs.AddLoad(LoadDistributed(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=oMesh)),
+                            distributedLoadType=exu.DistributedLoadType.FrameMotion,
+                            parameters=[0, 0, 0] + [0, 0, speedMax] + [0, 0, 0] + [0, 0, 0]))
 mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
 for node in root:
     for k in range(3):

@@ -2,8 +2,9 @@
 # Solid finite elements
 
 Exudyn has geometrically nonlinear solid finite elements: tetrahedra with 4 and 10 nodes (TET4, TET10), one element as
-[](#sec-item-objectsolidtetrahedron) and a whole mesh of them as one object, [](#sec-item-objectsolidfem); and the
-hexahedra, wedges and pyramids, one element each as [](#sec-item-objectsolidelement). All are computed by the same
+[](#sec-item-objectsolidtetrahedron); hexahedra, wedges and pyramids, one element as
+[](#sec-item-objectsolidelement); and a whole mesh of elements of one type as one object,
+[](#sec-item-objectsolidfem). All are computed by the same
 element formulas - only the shape functions, the integration points and the faces are those of each type -, so that a
 mesh and the same mesh of single elements give the same results to round-off. This page is the theory they share:
 the element, the strains, the equations, the integration, the materials and their history, the loads and the
@@ -19,9 +20,10 @@ contact of the mesh nodes and other nonlinear effects.
 ## The workflow: a mesh and its objects
 
 A mesh comes from a `FEMmodel`, made by its generators or imported, see {ref}`sec-fem-femmodel`.
-[`CreateSolidFEM`](#sec-fem-createsolidfem)`(mbs, fem, material, elementSet, ...)` of `exudyn.FEM.nonlinear` then adds the nodes (`NodePoint`), the object `ObjectSolidFEM` with the tetrahedra of an
-element set and, for a material with a history, one data node per element; the elements of the other types - hexahedra,
-wedges, pyramids, also in a mesh of several types - become one [](#sec-item-objectsolidelement) each, on the same
+[`CreateSolidFEM`](#sec-fem-createsolidfem)`(mbs, fem, material, elementSet, ...)` of `exudyn.FEM.nonlinear` then adds the nodes (`NodePoint`), the object `ObjectSolidFEM` with the elements of an
+element set of one type and, for a material with a history, one data node per element; in a mesh of several types
+the tetrahedra form an `ObjectSolidFEM` per type, and the elements of the other types - hexahedra, wedges, pyramids -
+become one [](#sec-item-objectsolidelement) each, on the same
 nodes. A mesh of several materials stored per element set is one `ObjectSolidFEM` with all of them; several calls
 with `elementSet` and the `nodeNumbers` of the first give several objects on shared nodes. Elements of different types
 conform where they share a face of the same nodes, as a hexahedral mesh with wedges and pyramids imported from Abaqus
@@ -46,8 +48,8 @@ The geometry and the displacements are interpolated with the same functions (iso
 positions $\mathbf{X}_i$ and the displacements $\uv_i$ of the nodes, $\mathbf{X}(\xi) = \sum_i N_i \mathbf{X}_i$ and
 $\xv = \mathbf{X} + \sum_i N_i \uv_i$. TET10 elements may have curved edges in the reference configuration.
 
-The other types of [](#sec-item-objectsolidelement), in the node order of Abaqus as well, take the same formulas with
-their own shape functions in the natural coordinates of the type:
+The other types, of [](#sec-item-objectsolidelement) and [](#sec-item-objectsolidfem), in the node order of Abaqus as
+well, take the same formulas with their own shape functions in the natural coordinates of the type:
 
 | type | nodes | Abaqus | shape functions |
 |---|---|---|---|
@@ -383,17 +385,17 @@ its equivalent strain $\sqrt{\frac{2}{3}\, \mathbf{e}' : \mathbf{e}'}$ of the de
 (sec-theory-solids-views)=
 ## The single element and the mesh
 
-`ObjectSolidFEM` is one object for a mesh of any size: the parallel loops of the solver get one task per
+`ObjectSolidFEM` is one object for a mesh of any size and of one element type: the parallel loops of the solver get one task per
 `elementsPerTask` elements, so that one mesh is computed on all threads; its mass matrix and Jacobian are sparse
 triplets, for the sparse solvers. As a body it has the position and velocity of its center of mass; the superelement
 markers (`MarkerSuperElementPosition`, `MarkerSuperElementRigid`) act on its mesh nodes, `MarkerNodePosition` on a single
 node.
 
-`ObjectSolidTetrahedron` is a body of one element: `MarkerBodyPosition`, `MarkerBodyRigid` and `SensorBody` reach any
+`ObjectSolidTetrahedron` and `ObjectSolidElement` are bodies of one element: `MarkerBodyPosition`, `MarkerBodyRigid` and `SensorBody` reach any
 point in it. With `activeElement = False` it adds nothing to the equations - no mass, no forces, no distributed load -,
 while its outputs, markers and drawing work on the coordinates of its nodes: a **view** of an element of a mesh, which
-gives a point inside the mesh, e.g. for a sensor or a joint. `CreateSolidTetrahedraFromFEM` adds such views with the
-data node, the temperatures and the initial stress of their element.
+gives a point inside the mesh, e.g. for a sensor or a joint. `CreateSolidTetrahedraFromFEM` adds such views of the
+tetrahedra with the data node, the temperatures and the initial stress of their element.
 
 ## Accuracy and limits
 
@@ -408,7 +410,7 @@ data node, the temperatures and the initial stress of their element.
 - St. Venant-Kirchhoff loses stability in large compression (the force of a uniaxial compression has its largest
   magnitude at the stretch $1/\sqrt{3}$); use Neo-Hooke for large compressive strains.
 - Nearly incompressible materials lock without `meanDilatation`.
-- A material with a history and the heat equation are available for the tetrahedra only, not for
-  `ObjectSolidElement`.
+- A material with a history and the heat equation are available for the tetrahedra only, `ObjectSolidTetrahedron`
+  and `ObjectSolidFEM` of tetrahedra.
 - The test models that verify the theory are listed in the developer documentation of the solid elements,
   {doc}`/docs/dev/internals/solidTetrahedra`.

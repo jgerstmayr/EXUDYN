@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-10  22:51:58 (last modified)
+* @date         2026-12-11  20:30:32 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -38,7 +38,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        MainObjectSolidFEM
-* @brief        A mesh of solid tetrahedral finite elements with 4 or 10 nodes of type NodePoint (TET4, TET10), total Lagrangian, geometrically nonlinear, of a material item; the elements of ObjectSolidTetrahedron in one object, for large meshes.
+* @brief        A mesh of solid finite elements of one type on nodes of type NodePoint - tetrahedra with 4 or 10 nodes (Tet4, Tet10), hexahedra with 8 or 20 nodes (Hex8, Hex20), wedges with 6 or 15 nodes (Wedge6, Wedge15) or pyramids with 5 nodes (Pyramid5) -, total Lagrangian, geometrically nonlinear, of material items; the elements of ObjectSolidTetrahedron and ObjectSolidElement in one object, for large meshes.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -119,6 +119,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "materialNumbers")) { EPyUtils::ItemIndexFromPython<MaterialIndex>(d["materialNumbers"], cObjectSolidFEM->GetParameters().materialNumbers); }
         if (EPyUtils::DictItemExists(d, "elementMaterials")) { EPyUtils::FromPython(d["elementMaterials"], cObjectSolidFEM->GetParameters().elementMaterials, "ObjectSolidFEM.elementMaterials"); }
         if (EPyUtils::DictItemExists(d, "numberOfIntegrationPoints")) { EPyUtils::FromPython(d["numberOfIntegrationPoints"], cObjectSolidFEM->GetParameters().numberOfIntegrationPoints, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.numberOfIntegrationPoints"); }
+        if (EPyUtils::DictItemExists(d, "enforceFullIntegration")) { EPyUtils::FromPython(d["enforceFullIntegration"], cObjectSolidFEM->GetParameters().enforceFullIntegration, "ObjectSolidFEM.enforceFullIntegration"); }
         if (EPyUtils::DictItemExists(d, "lumpedMass")) { EPyUtils::FromPython(d["lumpedMass"], cObjectSolidFEM->GetParameters().lumpedMass, "ObjectSolidFEM.lumpedMass"); }
         if (EPyUtils::DictItemExists(d, "linearKinematics")) { EPyUtils::FromPython(d["linearKinematics"], cObjectSolidFEM->GetParameters().linearKinematics, "ObjectSolidFEM.linearKinematics"); }
         if (EPyUtils::DictItemExists(d, "meanDilatation")) { EPyUtils::FromPython(d["meanDilatation"], cObjectSolidFEM->GetParameters().meanDilatation, "ObjectSolidFEM.meanDilatation"); }
@@ -151,6 +152,7 @@ public: // AUTO:
         d["materialNumbers"] = EPyUtils::ItemIndexToPython<MaterialIndex>(cObjectSolidFEM->GetParameters().materialNumbers);
         d["elementMaterials"] = EPyUtils::ToPythonMember(cObjectSolidFEM->GetParameters().elementMaterials);
         d["numberOfIntegrationPoints"] = (Index)cObjectSolidFEM->GetParameters().numberOfIntegrationPoints;
+        d["enforceFullIntegration"] = (bool)cObjectSolidFEM->GetParameters().enforceFullIntegration;
         d["lumpedMass"] = (bool)cObjectSolidFEM->GetParameters().lumpedMass;
         d["linearKinematics"] = (bool)cObjectSolidFEM->GetParameters().linearKinematics;
         d["meanDilatation"] = (bool)cObjectSolidFEM->GetParameters().meanDilatation;
@@ -176,15 +178,15 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"Vcolor", 20}, {"VfaceColors", 22}, {"Vshow", 19}, {"VshowNodes", 23}, {"VtriangleMesh", 21},
-            {"ambientTemperatures", 17}, {"convectionCoefficients", 16}, {"convectionFaces", 15},
-            {"dataNodeNumbers", 18}, {"elementMaterials", 4}, {"elementNodes", 2}, {"elementsPerTask", 12},
-            {"heatSource", 14}, {"initialStress", 11}, {"linearKinematics", 7}, {"lumpedMass", 6},
-            {"materialNumbers", 3}, {"meanDilatation", 8}, {"name", 0}, {"nodeNumbers", 1},
-            {"numberOfIntegrationPoints", 5}, {"numericalJacobian", 9}, {"temperature", 10},
-            {"temperatureNodeNumber", 13},
+            {"Vcolor", 21}, {"VfaceColors", 23}, {"Vshow", 20}, {"VshowNodes", 24}, {"VtriangleMesh", 22},
+            {"ambientTemperatures", 18}, {"convectionCoefficients", 17}, {"convectionFaces", 16},
+            {"dataNodeNumbers", 19}, {"elementMaterials", 4}, {"elementNodes", 2}, {"elementsPerTask", 13},
+            {"enforceFullIntegration", 6}, {"heatSource", 15}, {"initialStress", 12}, {"linearKinematics", 8},
+            {"lumpedMass", 7}, {"materialNumbers", 3}, {"meanDilatation", 9}, {"name", 0}, {"nodeNumbers", 1},
+            {"numberOfIntegrationPoints", 5}, {"numericalJacobian", 10}, {"temperature", 11},
+            {"temperatureNodeNumber", 14},
         };
-        static const ParameterIDTable table = {41, "ObjectSolidFEM", 24, 19, 24, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {41, "ObjectSolidFEM", 25, 20, 25, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -199,24 +201,25 @@ public: // AUTO:
         case 3: return py::cast(EPyUtils::ItemIndexToPython<MaterialIndex>(cObjectSolidFEM->GetParameters().materialNumbers)); //materialNumbers
         case 4: return py::cast(EPyUtils::ToPythonMember(cObjectSolidFEM->GetParameters().elementMaterials)); //elementMaterials
         case 5: return py::cast((Index)cObjectSolidFEM->GetParameters().numberOfIntegrationPoints); //numberOfIntegrationPoints
-        case 6: return py::cast((bool)cObjectSolidFEM->GetParameters().lumpedMass); //lumpedMass
-        case 7: return py::cast((bool)cObjectSolidFEM->GetParameters().linearKinematics); //linearKinematics
-        case 8: return py::cast((bool)cObjectSolidFEM->GetParameters().meanDilatation); //meanDilatation
-        case 9: return py::cast((bool)cObjectSolidFEM->GetParameters().numericalJacobian); //numericalJacobian
-        case 10: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().temperature); //temperature
-        case 11: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().initialStress); //initialStress
-        case 12: return py::cast((Index)cObjectSolidFEM->GetParameters().elementsPerTask); //elementsPerTask
-        case 13: return py::cast((NodeIndex)cObjectSolidFEM->GetParameters().temperatureNodeNumber); //temperatureNodeNumber
-        case 14: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().heatSource); //heatSource
-        case 15: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().convectionFaces); //convectionFaces
-        case 16: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().convectionCoefficients); //convectionCoefficients
-        case 17: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().ambientTemperatures); //ambientTemperatures
-        case 18: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectSolidFEM->GetParameters().dataNodeNumbers)); //dataNodeNumbers
-        case 19: return py::cast((bool)visualizationObjectSolidFEM->GetShow()); //Vshow
-        case 20: return py::cast(EPyUtils::ToPythonMember(visualizationObjectSolidFEM->GetColor())); //Vcolor
-        case 21: return EPyUtils::ToPython(visualizationObjectSolidFEM->GetTriangleMesh()); //VtriangleMesh
-        case 22: return EPyUtils::ToPython(visualizationObjectSolidFEM->GetFaceColors()); //VfaceColors
-        case 23: return py::cast((bool)visualizationObjectSolidFEM->GetShowNodes()); //VshowNodes
+        case 6: return py::cast((bool)cObjectSolidFEM->GetParameters().enforceFullIntegration); //enforceFullIntegration
+        case 7: return py::cast((bool)cObjectSolidFEM->GetParameters().lumpedMass); //lumpedMass
+        case 8: return py::cast((bool)cObjectSolidFEM->GetParameters().linearKinematics); //linearKinematics
+        case 9: return py::cast((bool)cObjectSolidFEM->GetParameters().meanDilatation); //meanDilatation
+        case 10: return py::cast((bool)cObjectSolidFEM->GetParameters().numericalJacobian); //numericalJacobian
+        case 11: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().temperature); //temperature
+        case 12: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().initialStress); //initialStress
+        case 13: return py::cast((Index)cObjectSolidFEM->GetParameters().elementsPerTask); //elementsPerTask
+        case 14: return py::cast((NodeIndex)cObjectSolidFEM->GetParameters().temperatureNodeNumber); //temperatureNodeNumber
+        case 15: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().heatSource); //heatSource
+        case 16: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().convectionFaces); //convectionFaces
+        case 17: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().convectionCoefficients); //convectionCoefficients
+        case 18: return EPyUtils::ToPython(cObjectSolidFEM->GetParameters().ambientTemperatures); //ambientTemperatures
+        case 19: return py::cast(EPyUtils::ItemIndexToPython<NodeIndex>(cObjectSolidFEM->GetParameters().dataNodeNumbers)); //dataNodeNumbers
+        case 20: return py::cast((bool)visualizationObjectSolidFEM->GetShow()); //Vshow
+        case 21: return py::cast(EPyUtils::ToPythonMember(visualizationObjectSolidFEM->GetColor())); //Vcolor
+        case 22: return EPyUtils::ToPython(visualizationObjectSolidFEM->GetTriangleMesh()); //VtriangleMesh
+        case 23: return EPyUtils::ToPython(visualizationObjectSolidFEM->GetFaceColors()); //VfaceColors
+        case 24: return py::cast((bool)visualizationObjectSolidFEM->GetShowNodes()); //VshowNodes
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -233,24 +236,25 @@ public: // AUTO:
         case 3: EPyUtils::ItemIndexFromPython<MaterialIndex>(value, cObjectSolidFEM->GetParameters().materialNumbers); break; //materialNumbers
         case 4: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().elementMaterials, "ObjectSolidFEM.elementMaterials"); break; //elementMaterials
         case 5: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().numberOfIntegrationPoints, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.numberOfIntegrationPoints"); break; //numberOfIntegrationPoints
-        case 6: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().lumpedMass, "ObjectSolidFEM.lumpedMass"); break; //lumpedMass
-        case 7: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().linearKinematics, "ObjectSolidFEM.linearKinematics"); break; //linearKinematics
-        case 8: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().meanDilatation, "ObjectSolidFEM.meanDilatation"); break; //meanDilatation
-        case 9: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().numericalJacobian, "ObjectSolidFEM.numericalJacobian"); break; //numericalJacobian
-        case 10: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().temperature); break; //temperature
-        case 11: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().initialStress); break; //initialStress
-        case 12: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().elementsPerTask, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.elementsPerTask"); break; //elementsPerTask
-        case 13: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidFEM->GetParameters().temperatureNodeNumber); break; //temperatureNodeNumber
-        case 14: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().heatSource); break; //heatSource
-        case 15: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().convectionFaces); break; //convectionFaces
-        case 16: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().convectionCoefficients); break; //convectionCoefficients
-        case 17: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().ambientTemperatures); break; //ambientTemperatures
-        case 18: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidFEM->GetParameters().dataNodeNumbers); break; //dataNodeNumbers
-        case 19: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShow(), "ObjectSolidFEM.Vshow"); break; //Vshow
-        case 20: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetColor(), "ObjectSolidFEM.Vcolor"); break; //Vcolor
-        case 21: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetTriangleMesh()); break; //VtriangleMesh
-        case 22: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetFaceColors()); break; //VfaceColors
-        case 23: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShowNodes(), "ObjectSolidFEM.VshowNodes"); break; //VshowNodes
+        case 6: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().enforceFullIntegration, "ObjectSolidFEM.enforceFullIntegration"); break; //enforceFullIntegration
+        case 7: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().lumpedMass, "ObjectSolidFEM.lumpedMass"); break; //lumpedMass
+        case 8: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().linearKinematics, "ObjectSolidFEM.linearKinematics"); break; //linearKinematics
+        case 9: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().meanDilatation, "ObjectSolidFEM.meanDilatation"); break; //meanDilatation
+        case 10: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().numericalJacobian, "ObjectSolidFEM.numericalJacobian"); break; //numericalJacobian
+        case 11: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().temperature); break; //temperature
+        case 12: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().initialStress); break; //initialStress
+        case 13: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().elementsPerTask, EPyUtils::RangeCheck::nonNegative, "ObjectSolidFEM.elementsPerTask"); break; //elementsPerTask
+        case 14: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidFEM->GetParameters().temperatureNodeNumber); break; //temperatureNodeNumber
+        case 15: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().heatSource); break; //heatSource
+        case 16: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().convectionFaces); break; //convectionFaces
+        case 17: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().convectionCoefficients); break; //convectionCoefficients
+        case 18: EPyUtils::FromPython(value, cObjectSolidFEM->GetParameters().ambientTemperatures); break; //ambientTemperatures
+        case 19: EPyUtils::ItemIndexFromPython<NodeIndex>(value, cObjectSolidFEM->GetParameters().dataNodeNumbers); break; //dataNodeNumbers
+        case 20: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShow(), "ObjectSolidFEM.Vshow"); break; //Vshow
+        case 21: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetColor(), "ObjectSolidFEM.Vcolor"); break; //Vcolor
+        case 22: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetTriangleMesh()); break; //VtriangleMesh
+        case 23: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetFaceColors()); break; //VfaceColors
+        case 24: EPyUtils::FromPython(value, visualizationObjectSolidFEM->GetShowNodes(), "ObjectSolidFEM.VshowNodes"); break; //VshowNodes
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
         GetCObject()->ParametersHaveChanged();

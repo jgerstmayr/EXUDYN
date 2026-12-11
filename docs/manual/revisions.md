@@ -909,6 +909,17 @@ The development versions after 1.14.6, which lead to 1.15.
   takes a quarter to a half of the time, e.g. 20 steps of a Tet10 cantilever of 61,854 coordinates 7 instead of 26 s,
   500 steps of a chain of 1000 rigid bodies 2.8 instead of 4.9 s; the results change by round-off.
   `simulationSettings.linearSolver.pardiso.parameters = {7: 2}` refines every solve twice, as before.
+- **`ObjectSolidFEM` of every element type** (#4068): a mesh of Hex8, Hex20, Wedge6, Wedge15 or Pyramid5 elements is
+  one `ObjectSolidFEM` as a mesh of tetrahedra is, the type given by the number of columns of `elementNodes`, with
+  `enforceFullIntegration` as in `ObjectSolidElement` and `numberOfIntegrationPoints` any rule of the type; a material
+  with a history and the heat equation stay with the tetrahedra and are refused for the other types.
+  `CreateSolidFEM` creates one `ObjectSolidFEM` for a mesh of one type - its markers, loads, gravity, nodal outputs
+  and surface drawing span the whole mesh - and returns its object number instead of a list of `ObjectSolidElement`;
+  a mesh of several types keeps one `ObjectSolidElement` per element of the other types. The results equal those of
+  the single elements to round-off; the Jacobian of a Hex8 block of 2560 elements takes 0.84 of the time of the
+  single elements, of a Hex20 block of 320 elements the same, and with `linearKinematics`, whose element matrices the
+  mesh computes once, a quarter of it
+  ([solidFEMElementTypesTest.py](../../python/TestModels/fem/solidFEMElementTypesTest.py)).
 
 ### Errors that say more
 

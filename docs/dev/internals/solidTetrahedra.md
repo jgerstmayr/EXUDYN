@@ -1,6 +1,6 @@
 # The solid elements inside
 
-How `ObjectSolidFEM` (a mesh of tetrahedra), `ObjectSolidTetrahedron` (one tetrahedron) and `ObjectSolidElement` (one
+How `ObjectSolidFEM` (a mesh of one element type), `ObjectSolidTetrahedron` (one tetrahedron) and `ObjectSolidElement` (one
 hexahedron, wedge or pyramid) compute: the shared element kernel, the integration, the materials and their history,
 the outputs, the surface pressure, the parallel tasks, the heat equation of the mesh, the element types beyond the
 tetrahedra and meshes of several types, the decisions and the measurements. For whoever changes these objects; the theory a user needs is the manual section
@@ -285,8 +285,12 @@ rules of each type are on the item page; here what is behind them.
   need a data node per element as `ObjectSolidTetrahedron`, which is left for an `ObjectSolidFEM` of all types
   (`docs/dev/design/FEMredesign.md`). Thermal strain from prescribed temperatures, the user law without history, mean
   dilatation, initial stress, the distributed loads and the outputs at positions, nodes and points work per type.
-- **Meshes of several types**: `ObjectSolidFEM` stays with Tet4 and Tet10. `CreateSolidFEM` adds, on the nodes of the
-  mesh, an `ObjectSolidFEM` per type of tetrahedra and one `ObjectSolidElement` per element of the other types, so
+- **Meshes of one and of several types**: `ObjectSolidFEM` takes the elements of any one type, the type from the
+  number of columns of `elementNodes`; its loops were written with the node count and the point count of the type
+  (strides `e * nPoints * nNodes * 3`, `e * nNodes * nNodes`, `e * (3 nNodes)^2`), so only the checks, the rule
+  (`enforceFullIntegration`) and the refusal of the history and of the heat equation for the other types are per type.
+  `CreateSolidFEM` adds one `ObjectSolidFEM` for a mesh of one type and, for a mesh of several types, on the nodes of
+  the mesh, an `ObjectSolidFEM` per type of tetrahedra and one `ObjectSolidElement` per element of the other types, so
   that `ComputeMassAndStiffnessMatrices` (`linearKinematics`, `ComputeLinearizedSystem`) and
   `ComputePostProcessingModes` (`SolidMeshNodalOutputs` per type, the nodal values of the types weighted by their
   elements at the node) take any mix. The element numbers of a `FEMmodel` count the blocks of `elements` in their
