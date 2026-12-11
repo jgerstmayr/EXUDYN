@@ -2,11 +2,14 @@
   "number": 4041,
   "title": "Geometric stiffening of the reduced body: the examples of Holzinger et al. and the spin-up against the full mesh",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "TESTING",
   "effort": "MEDIUM",
   "description": "Left from RG16.16.7: the three examples of Holzinger et al. (MSD 68, 2026) need their geometry, material and reference results, which are not in the repository; the spin-up beam of the reduced body with geometricStiffnessMatrices against the full ObjectSolidFEM with LoadDistributed FrameMotion (RG16.16.9) on the same mesh.",
   "dateRaised": "2026-12-11",
   "deadline": "2027-06-09",
-  "workingRemarks": "Maintainer 2026-12-11: paper in tmp/FEM-FFRF-revision; replicate without data; full FE against reduced FFRF; three examples, the simpler rotor also a test model."
+  "dateResolved": "2026-12-11 22:43",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The three rotors of Holzinger et al. (2025) are examples (ffrfRotorWithDisks.py, ffrfBladedRotor.py): the reduced body with and without the secant stiffening against the full mesh in the turning frame, the meshes built with Exudyn.",
+  "resolvedInVersion": "1.14.293"
 }

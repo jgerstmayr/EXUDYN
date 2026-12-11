@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.292.dev1
+- Exudyn version = 1.14.293.dev1
 - last change = 2026-12-11
-- Number of issues = 4076
-- Number of resolved issues = 4045 (292 in current version)
+- Number of issues = 4077
+- Number of resolved issues = 4046 (293 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12622,10 +12622,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.
   - date raised: 2026-12-11
-- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Geometric stiffening of the reduced body: the examples of Holzinger et al. and the spin-up against the full mesh (#4041)
-  - description: Left from RG16.16.7: the three examples of Holzinger et al. (MSD 68, 2026) need their geometry, material and reference results, which are not in the repository; the spin-up beam of the reduced body with geometricStiffnessMatrices against the full ObjectSolidFEM with LoadDistributed FrameMotion (RG16.16.9) on the same mesh.
-  - **remarks:** Maintainer 2026-12-11: paper in tmp/FEM-FFRF-revision; replicate without data; full FE against reduced FFRF; three examples, the simpler rotor also a test model.
-  - date raised: 2026-12-11
 - `DOCU` `MEDIUM EFF` `raised by: Claude-JG` FEMredesign.md tier 4 revised: ECSW or DEIM combined with the SVK tensors, modal derivatives instead of the quadratic manifold (N6 dropped), the interface markers of nonlinear reduced bodies (#4020)
   - description: The maintainer's revision of tier 4 of docs/dev/design/FEMredesign.md: (1) instead of pure ECSW consider ECSW/DEIM combined with the SVK tensors; (2) the quadratic manifold N6 will not be done, modal derivatives instead; (3) check whether MarkerSuperElementInterface works with a nonlinear reduced body: in the linear FFRF the rotation of a cross-section is small, with large deformation its in-plane deformation must be considered.
   - **remarks:** Maintainer 2026-12-11: ProjectedElementForces subset of elements - start with a feasible recommended way, tests decide.
@@ -12697,6 +12693,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
+  - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.
+  - date raised: 2026-12-11
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ObjectFFRFreducedOrderInterface.SaveToFile saves neither geometric nor parametric stiffening (#4073)
   - description: SaveToFile and LoadFromFile of ObjectFFRFreducedOrderInterface drop geometricStiffening and parametricStiffening, so a reloaded interface creates a body without the stiffening. Found in RG16.16.19.
   - date raised: 2026-12-11

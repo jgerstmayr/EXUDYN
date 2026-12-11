@@ -6345,6 +6345,55 @@ Done by a sub-agent in a worktree (wt_RG15.11.1, branch rg15111, venvP311).
   Findings: MainObjectSolidFEM::CheckPreAssembleConsistency returns before CheckTriangleMesh without a temperature
   node; activeElement is ignored by ObjectSolidFEM.
 
+<a id="rg16-16-13b"></a>
+### RG16.16.13 (part) — The rotors of Holzinger et al. (2025) as examples (2026-12-11, #4041)
+
+Done by a sub-agent in a worktree: the three examples of the paper without its data and without NGsolve, the meshes
+built from the geometry of the paper with Exudyn's own meshing.
+- python/Examples/ffrfRotorWithDisks.py: the two-disk rotor (default) and the rotor with a thick disk ('thickDisk'),
+  CreateRotorMesh with TET10. python/Examples/ffrfBladedRotor.py: the three-bladed rotor with a damaged bearing,
+  CreateRotorMesh for shaft and hub, QuadMeshBetweenLines and CreateExtrudedMesh for the blades, HEX20, 2600 nodes.
+- Each compares the reduced body without stiffening (12 free-free modes for the disks, 20 Hurty-Craig-Bampton modes
+  with rigid bearing rings for the bladed rotor), the same body with the secant stiffness of the largest speed
+  (ComputeParametricStiffeningMatrices with one speed and degree 1, the approach of the paper) and the full mesh with
+  nonlinear kinematics in the frame turning with the speed: ObjectSolidFEM with LoadDistributed FrameMotion (TET10);
+  for HEX20 (ObjectSolidElement takes no FrameMotion) an ObjectGenericODE2 with the centrifugal and Coriolis matrices
+  of the mass matrix. The bearings fixed in space are an ObjectGenericODE2 in the turning frame with the circulatory
+  term d Omega of the damping; the matrices of the anisotropic damaged bearing and gravity are turned in a
+  preStepUserFunction. With isotropic bearings the steady whirl of the unbalance is the static solution in the turning
+  frame (a few seconds per speed): the full-mesh curves of Figs. 5 and 9; the reduced curves by time integration as in
+  the paper. 'full' gives the spans, steps and speeds of the paper; the default runs 2 min (two disks), 3.5 min
+  (thick disk), 25 s (bladed).
+- Two disks (Young's modulus scaled to the first free-free bending 866.9 Hz as in the paper): torsion 2062 Hz (paper
+  1841 Hz), 2nd/3rd bending 2343/4234 Hz (2312/4128 Hz), on the bearings 21.0, 34.7, 867.9 Hz (21.6, 35.6, 868.0 Hz);
+  critical speed full mesh and proposed 930 Hz (paper 937 Hz for both), conventional 900 Hz (901 Hz); largest steady
+  deflection 6.8e-5 m (6.1e-5 m); proposed against full within 8 percent over 50 to 1200 Hz, 13 percent on the flank
+  of the resonance.
+- Thick disk: free-free 149.4 Hz (136.5 Hz; a converged mesh gives 146.9 Hz, the mesh of the paper is softer), on the
+  bearings 30.4, 33.0, 106.4, 259.7 Hz (28.5, 33.2, 102.3, 259.4 Hz); critical speeds full 41/440 Hz, proposed
+  45/440 Hz (37/422 Hz); the conventional body twice the full mesh at 200 Hz, diverging from 300 Hz (paper: above
+  230 Hz).
+- Bladed: mass 0.649 kg (0.788 kg; the shaft length read as 0.0935 m, the 0.935 m of the paper taken as a typo);
+  free-free 17.7, 25.9, 105.9, 108.3, 182.6 Hz (18.0, 26.5, 110.0, 112.6, 194.5 Hz); on the bearings 13.9, 17.1, 23.8,
+  104.7 Hz (14.1, 17.4, 24.2, 108.7 Hz), which confirms k2 as the stiffness in y of the bearing at the hub; critical
+  speeds proposed 9/24 Hz (9.9/24.2 Hz), conventional 8/20 Hz (8.4/19.4 Hz), diverging from 26 Hz; at 20 Hz over
+  0.01 s the blade tip in z of the full mesh and the proposed body 2.97e-5 m, conventional 1.22e-4 m.
+- Not reproduced: the full mesh of the disk rotors in time (Figs. 3, 4, 7, 8) - in the turning frame its Newton
+  iteration fails within a few ms at 500 Hz, at steps down to 1e-5, independent of the bearing damping and of the
+  sign of its circulatory term, so the time histories show the reduced bodies. The bladed full mesh in time is slow
+  (the Jacobian of the ObjectGenericODE2 with about 7800 coordinates, about 0.3 s per step) and runs in 'full' over
+  the first 0.1 s only.
+- Test python/TestModels/ffrf/ffrfRotorTwoDisksTest.py: a coarse two-disk mesh, the steady whirl at 933 Hz: full
+  6.73e-5 m, stiffened 6.06e-5 m, linear 2.47e-5 m; 9 s; result 0.6058117809942124; in SlowTests and SerialTests (it
+  differs by 1.4e-13 in parallel, through the dense eigenmodes).
+- Raytraced at the start and the end (out folder wt_RG16.16.13_out): the reduced body and the full mesh of each rotor.
+- Docs: FEMmodes.md (a paragraph after the Campbell test), revisions.md.
+- Gates (venvP315, 1.14.290.dev1, branch at 3e6df100c): build OK; regenerate.py clean after the commit; runTestSuite.py --parallel 578 test models and 133 mini examples successful (ffrfRotorTwoDisksTest.py new, 0.6058117809942124); pytest in python/testing passed; checkAll.py only the known solver.py __all__ order. Commit 235702e9a on branch rg161613.
+- Merged into v2-dev (venvExuP313): regeneration a no-op, suite --parallel 584 and 133 pass, checkAll.
+- Raised: #4076 (the full mesh with FrameMotion diverges in time integration), RG16.16.22. Open questions to the
+  maintainer: the shaft length of the bladed rotor read as 0.0935 m and k2 as the stiffness in y of the bearing at
+  the hub; the default run times of the disk examples, 2 and 3.5 min.
+
 <a id="rg15-11"></a>
 ### RG15.11 — ObjectSolidFEM of several element types: the evaluation of FEMredesign.md S7 (2026-12-11, #4061, open)
 

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 289 | 1.14.292 |
+| 1.14 | Parker | 290 | 1.14.293 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.293** `TESTING` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Geometric stiffening of the reduced body: the examples of Holzinger et al. and the spin-up against the full mesh (#4041)
+  - description: Left from RG16.16.7: the three examples of Holzinger et al. (MSD 68, 2026) need their geometry, material and reference results, which are not in the repository; the spin-up beam of the reduced body with geometricStiffnessMatrices against the full ObjectSolidFEM with LoadDistributed FrameMotion (RG16.16.9) on the same mesh.
+  - **notes:** The three rotors of Holzinger et al. (2025) are examples (ffrfRotorWithDisks.py, ffrfBladedRotor.py): the reduced body with and without the secant stiffening against the full mesh in the turning frame, the meshes built with Exudyn.
+  - date resolved: **2026-12-11 22:43**, date raised: 2026-12-11
 - **1.14.292** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The release notes of closed 1.15 issues name cUtilities.Solid\* functions moved to exudyn.cFEM (#4074)
   - description: The releaseNotes of \#3939, \#3989, \#3990, \#3996, \#4052 and others name exudyn.cUtilities.SolidMeshEvaluator and the other functions now in exudyn.cFEM without the prefix Solid; the generated CHANGELOG repeats them. Found in RG15.7.29.
   - **notes:** The release notes of the 1.15 issues name the solid mesh functions by their place in exudyn.cFEM.

@@ -2061,9 +2061,9 @@ R4 prototype (with a function for the static load responses of a clamped support
 
 #4040. Found in RG16.16.7. S. Closed 2026-12-11 as expected (the maintainer): the constraint of Euler parameters is an index 3 constraint, generalized-alpha needs spectralRadius < 1, TrapezoidalGGL integrates it undamped (checked on a free spinning body); said in solver.md, #4040 closed.
 
-#### **OPEN_RG16.16.13** The examples of Holzinger et al. and the spin-up of the reduced body against the full mesh Maintainer 2026-12-11: the paper is in tmp/FEM-FFRF-revision (2025 Holzinger, Zwoelfer, Trainotti); replicate its examples and curves without the data (the meshes may differ slightly) - what matters is the agreement of the full FE and the reduced FFRF models; the three models become examples, the simpler rotor also a test model.
+#### **CLOSED_RG16.16.13** The examples of Holzinger et al. and the spin-up of the reduced body against the full mesh
 
-#4041. From RG16.16.7: the examples need the data of the paper from the maintainer; the spin-up with geometricStiffnessMatrices against ObjectSolidFEM with LoadDistributed FrameMotion on the same mesh. M. Spin-up part done 2026-12-11 (agent): ffrfSpinUpSolidTest.py, the reduced body against the full mesh 0.48 percent, against ObjectBeamGeometricallyExact2D 3.5 percent; open for the examples of Holzinger et al. (the maintainer looks for the data). [log](exudynRevisionLog1.15.md#rg16-16-13)
+#4041. From RG16.16.7: the examples need the data of the paper from the maintainer; the spin-up with geometricStiffnessMatrices against ObjectSolidFEM with LoadDistributed FrameMotion on the same mesh. M. Spin-up part done 2026-12-11 (agent): ffrfSpinUpSolidTest.py, the reduced body against the full mesh 0.48 percent, against ObjectBeamGeometricallyExact2D 3.5 percent; open for the examples of Holzinger et al. (the maintainer looks for the data). [log](exudynRevisionLog1.15.md#rg16-16-13) Maintainer 2026-12-11: the paper is in tmp/FEM-FFRF-revision (2025 Holzinger, Zwoelfer, Trainotti); replicate its examples and curves without the data (the meshes may differ slightly) - what matters is the agreement of the full FE and the reduced FFRF models; the three models become examples, the simpler rotor also a test model. Done 2026-12-11: the two-disk, thick-disk and bladed rotors of the paper as examples with meshes of Exudyn (ffrfRotorWithDisks.py, ffrfBladedRotor.py) and the test ffrfRotorTwoDisksTest.py; the stiffened reduced bodies follow the full mesh (critical speed 930 Hz against the paper's 937 Hz, conventional 900 Hz against 901 Hz); the full mesh of the disk rotors does not converge in time integration in the turning frame (finding). [log](exudynRevisionLog1.15.md#rg16-16-13b)
 
 #### **CLOSED_RG16.16.14** ObjectFFRF: the dG/dt theta_t terms of Tait-Bryan angles, or such a frame node refused
 
@@ -2096,6 +2096,10 @@ R4 prototype (with a function for the static load responses of a clamped support
 #### **OPEN_RG16.16.21** ObjectFFRFreducedOrderInterface saves and loads the stiffening
 
 #4073. Found in RG16.16.19. S.
+
+#### **OPEN_RG16.16.22** The full mesh with LoadDistributed FrameMotion diverges in time integration in the turning frame
+
+#4076. Found in RG16.16.13: the disk rotors of ffrfRotorWithDisks.py; the static solution is right. M.
 
 ### **OPEN_RG16.17** Part C: the geometric nonlinearity of the reduced body by an enriched basis and a hyper-reduced force
 
