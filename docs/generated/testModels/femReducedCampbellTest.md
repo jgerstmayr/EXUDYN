@@ -17,7 +17,8 @@ You can view and download this file on Github: [femReducedCampbellTest.py](https
 #           the tangent at its centrifugal state (ComputeMassAndStiffnessMatrices with prestressState), and zero
 #           matrices give the diagram without stiffening; (3) in the turning frame the diagram has the eigenvalues
 #           of ObjectFFRFreducedOrder with geometricStiffnessMatrices, linearized at its steady motion; (4) the
-#           refusals. The result is the number of failed checks plus the frequencies of the reduced body with
+#           refusals; (5) Hurty-Craig-Bampton modes of the bearing seats: with RBE3 the free-free frequencies
+#           converge to the free mesh, with RBE2 to the mesh with rigid seats. The result is the number of failed checks plus the frequencies of the reduced body with
 #           stiffening at the largest speed in kHz.
 #
 # Author:   Johannes Gerstmayr
@@ -142,6 +143,27 @@ Check(Refused(lambda: RotorMesh().ComputeCampbellDiagram(speedHz, 4, 1, reduced=
 rotor.modeBasis = dict(rotor.modeBasis) #a new basis clears the stiffening matrices
 Check(Refused(lambda: rotor.ComputeCampbellDiagram(speedHz, 4, 1, reduced=True, geometricStiffening=True)),
       'geometricStiffening without the matrices of the basis')
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(5) Hurty-Craig-Bampton modes of the bearing seats, frame none, against the free-free frequencies of the mesh at
+#    standstill: RBE3 converges with the eigenmodes to the free mesh, RBE2 to the mesh with rigid seats (666.63 Hz
+#    in the conical mode, 2.8 percent stiff)
+from exudyn.FEM import HCBstaticModeSelection
+import scipy.linalg
+seats = [rotor.GetInterface(rotor.GetNodeSet(name + '.outer')) for name in ['bearing0', 'bearing1']]
+def SeatModesHz(computationMode, nEigenModes):
+    """the lowest six elastic free-free frequencies of the Hurty-Craig-Bampton basis of the seats"""
+    rotor.ComputeHurtyCraigBamptonModes(seats, nEigenModes, computationMode=computationMode, frame='none')
+    Psi = rotor.modeBasis['matrix']
+    values = scipy.linalg.eigh(Psi.T @ np.asarray(rotor.GetStiffnessMatrix(sparse=True) @ Psi),
+                               Psi.T @ np.asarray(M @ Psi), eigvals_only=True)
+    return np.sqrt(np.abs(values[6:12]))/(2*np.pi)
+seatDeviations = [Deviation(SeatModesHz(mode, nModes), full[0]) for (mode, nModes) in
+                  [(HCBstaticModeSelection.RBE3, 8), (HCBstaticModeSelection.RBE3, 32), (HCBstaticModeSelection.RBE2, 32)]]
+exu.Print('femReducedCampbellTest: seat modes against the free mesh at standstill, RBE3 with 8 and 32 eigenmodes, RBE2 with 32:',
+          seatDeviations)
+Check(seatDeviations[0] < 2e-3 and seatDeviations[1] < 5e-4, 'RBE3 seats converge to the free mesh: ' + str(seatDeviations[:2]))
+Check(seatDeviations[2] > 0.025, 'RBE2 seats stay stiff: ' + str(seatDeviations[2]))
 
 result = failed + np.sum(stiffened[-1])/1000
 exu.Print('solution of femReducedCampbellTest=', result)

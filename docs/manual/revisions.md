@@ -432,6 +432,9 @@ The development versions after 1.14.6, which lead to 1.15.
   equations of the turning frame projected on the mode basis, and `geometricStiffening=True` adds the geometric
   stiffening of the speed; it follows the full mesh with the tangent at its centrifugal state
   ([femReducedCampbellTest.py](../../python/TestModels/fem/femReducedCampbellTest.py)).
+- **Which Hurty-Craig-Bampton interfaces for a free body** (#4047): the manual and `ComputeHurtyCraigBamptonModes`
+  say what the basis converges to - with RBE3 interfaces the free mesh, with RBE2, the default, the mesh with rigid
+  interfaces, on the coarse rotor of the test 2.8 percent stiff in the conical mode with any number of eigenmodes.
 - **The spin-up of a reduced body against the full mesh** (#4041): the beam of Kane, Ryan and Banerjee as
   `ObjectFFRFreducedOrder` with `geometricStiffnessMatrices` follows `ObjectSolidFEM` of the same mesh in the frame
   of the hub, with `LoadDistributed` of type `FrameMotion`, within 0.5 percent
