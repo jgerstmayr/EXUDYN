@@ -995,6 +995,8 @@ The development versions after 1.14.6, which lead to 1.15.
 - **`ObjectFFRFreducedOrder` refuses `geometricStiffnessMatrices` together with `parametricStiffnessMatrices`** at
   `Assemble` (#4071): both contain the stiffening of the spin, which was added twice; `CreateFFRFReducedOrderObject`
   refuses the combination already.
+- **`CreateSolidFEM` refuses `activeElement=False` for the elements of an `ObjectSolidFEM`** (#4072), which are always
+  active and ignored it; a mesh of several types without tetrahedra gives inactive `ObjectSolidElement` as before.
 - **The exception of a failing user function keeps its traceback on Python 3.11** (#4038): the `__cause__` of the
   `ModelError` shows the line of the user function that failed, as on Python 3.12 and later.
 

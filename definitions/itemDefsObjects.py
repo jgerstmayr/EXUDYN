@@ -8042,6 +8042,8 @@ definitions.append(ItemDefinition(
     `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds the nodes, the data nodes and the object from a mesh of the
     `FEMmodel`: one object for a mesh of one element type; for a mesh of several types one object for the tetrahedra of
     each type, and the hexahedra, wedges and pyramids become one `ObjectSolidElement` each, on the same nodes.
+    The elements of the object are always active; `activeElement = False`, an element that contributes nothing to
+    the equations, is a parameter of the single elements, and `CreateSolidFEM` refuses it for an `ObjectSolidFEM`.
 
     The material of element $e$ is `materialNumbers[elementMaterials[e]]`, or `materialNumbers[0]` for all elements
     if `elementMaterials` is empty, so that a mesh of several materials is one object, whose markers, loads and
