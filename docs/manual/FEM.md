@@ -34,12 +34,12 @@ FEMsolids
 | `exudyn.FEM.meshExport` | the export of a mesh with its sets and materials as an Abaqus input file |
 | `exudyn.FEM.CMS` | the matrices, the eigenmodes, the Hurty-Craig-Bampton, inertia-relief and free-interface modes, the stress modes, the modal tools, `ObjectFFRFreducedOrderInterface` |
 | `exudyn.FEM.stiffening` | the inertia loads of a moving frame and the geometric stiffening matrices of the reduced body |
-| `exudyn.FEM.nonlinear` | `CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`, `InitialStressFromFunction` |
+| `exudyn.FEM.nonlinear` | `CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`, `InitialStressFromFunction`, `MeshEvaluator` |
 | `exudyn.FEM.FFRF` | `ObjectFFRFinterface`, the full floating frame of reference formulation |
 
 The functions are listed in the reference manual, {ref}`sec-module-fem` and the pages of its modules;
 `exudyn.cUtilities` has the shape functions of the elements and the computations on meshes in C++ that they use
-(`SolidShapeFunctions`, `SolidLocalPosition`, `SolidMeshJacobians`, `SolidMeshNodalOutputs`, ...).
+(`SolidShapeFunctions`, `SolidLocalPosition`, `SolidMeshJacobians`, `SolidMeshNodalOutputs`, `SolidMeshEvaluator`, ...).
 
 (sec-fem-femmodel)=
 ## The FEMmodel
@@ -197,6 +197,26 @@ With `prestressState`, the displacements of the mesh nodes, e.g. of a static sol
 the stiffness matrix is the tangent of the nonlinear kinematics at that state, with the geometric stiffness of its
 stress: the modes and the reduced bodies then see the prestress, e.g. a membrane tension that raises the bending
 frequencies of a plate ([femPrestressedStiffnessTest.py](../../python/TestModels/fem/femPrestressedStiffnessTest.py)).
+
+The nonlinear element formulas themselves are available without a system:
+`MeshEvaluator(fem, material)` of `exudyn.FEM.nonlinear` evaluates the elements of `ObjectSolidFEM` and
+`ObjectSolidElement` of a mesh of any types at the displacements $\mathbf{u}$ of its nodes, geometrically nonlinear,
+elastic and at rest, in C++ and in parallel, with the integration rules of `CreateSolidFEM`:
+
+| function | what it gives |
+|---|---|
+| `InternalForces(u)`, `StrainEnergy(u)` | the internal forces $\mathbf{f}(\mathbf{u})$ and the strain energy, whose gradient they are |
+| `TangentStiffness(u)` | $\mathbf{K}_T(\mathbf{u}) = \partial\mathbf{f}/\partial\mathbf{u}$, sparse; the linear stiffness matrix at $\mathbf{u} = \mathbf{0}$ |
+| `TangentDirectionalDerivative(u, v)` | $\frac{d}{d\varepsilon}\mathbf{K}_T(\mathbf{u} + \varepsilon\mathbf{v})$ at $\varepsilon = 0$, by central differences of the element tangents: exact to round-off for St. Venant-Kirchhoff, whose tangent is quadratic in $\mathbf{u}$ |
+| `IntegrationPointStresses(u)`, `GeometricStiffness(stress)` | the second Piola-Kirchhoff stress at the integration points, and the geometric stiffness $\mathbf{K}_G$ of a given stress per point, the stress part of the tangent |
+| `ProjectedElementForces(Psi, Q)` | per element $e$ and snapshot $\mathbf{q}_s$ the projected element forces $\mathbf{\Psi}_e^T\mathbf{f}_e(\mathbf{\Psi}_e\mathbf{q}_s)$, the matrix of the training of a hyper-reduction by element weights |
+
+These are the ingredients of the nonlinear reduced bodies - the modal derivatives
+$\mathbf{K}_0\boldsymbol{\theta}_{ij} = -\frac{d}{d\varepsilon}\mathbf{K}_T(\varepsilon\boldsymbol{\psi}_j)\,\boldsymbol{\psi}_i$, the
+hyper-reduction of the forces - and of the stiffening of a prestress; a static solution by Newton on
+`InternalForces` and `TangentStiffness` equals that of the static solver on `CreateSolidFEM`. The tangent of a mesh
+of 70000 coordinates takes 0.05 to 0.08 s on 32 cores, 15 to 20 times less than through a system of `CreateSolidFEM`
+([femMeshEvaluatorTest.py](../../python/TestModels/fem/femMeshEvaluatorTest.py)).
 
 The computations on the matrices - the eigenmodes, the Hurty-Craig-Bampton modes and the stress modes - factorize
 large sparse matrices, and choose how:

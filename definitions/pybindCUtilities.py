@@ -279,5 +279,31 @@ for (name, argList, defaultArgs, argTypes, returnType, description) in [
     module.DefPyFunctionAccess(cClass='', pyName=name, cName='PyCUtilities::' + name, description=description,
                                argList=argList, defaultArgs=defaultArgs, argTypes=argTypes, returnType=returnType)
 
+
+#the element formulas of the solid elements on a mesh without a system, for exudyn.FEM.nonlinear.MeshEvaluator (#4052)
+classStr = 'PySolidMeshEvaluator'
+module.DefPyStartClass(classStr, 'SolidMeshEvaluator', 'A SolidMeshEvaluator evaluates the element formulas of ObjectSolidFEM and ObjectSolidElement on a mesh of solid elements of one type without a system and without a time integration: geometrically nonlinear (total Lagrangian), elastic, at rest - no damping, no temperature; the reference data of the elements are computed once, every function is stateless. Displacements are 3 values per mesh node, a vector of 3n (x, y, z per node) or n x 3; sparse matrices are returned as the arrays (data, indices, indptr) of a CSR matrix of 3n x 3n, e.g. for scipy.sparse.csr_matrix((data, indices, indptr), shape=(3*n, 3*n)), with 3 x 3 blocks of all pairs of nodes of an element; the elements run on threads, colored so that the elements at a time share no node and the sums do not depend on the threads. exudyn.FEM.nonlinear.MeshEvaluator holds one per element type of a FEMmodel.',
+                       subSection=True, labelName='sec:cutilities-solidmeshevaluator', forbidPythonConstructor=True)
+module.DefStartTable('SolidMeshEvaluator')
+module.CppCode('        .def(py::init<const py::object&, const py::object&, const py::object&, const py::object&, Index, bool, bool, Index>(), py::arg("positions"), py::arg("elements"), py::arg("material"), py::arg("elementMaterials") = py::none(), py::arg("numberOfIntegrationPoints") = 0, py::arg("enforceFullIntegration") = false, py::arg("meanDilatation") = false, py::arg("numberOfThreads") = 0)\n')
+module.AddDocuList(['SolidMeshEvaluator(positions, elements, material, elementMaterials=None, numberOfIntegrationPoints=0, enforceFullIntegration=False, meanDilatation=False, numberOfThreads=0): positions n x 3; elements rows of the node numbers of one element type in the order of Abaqus, as for SolidMeshNodalOutputs; material a material item, e.g. MaterialSolidBasic, or its dict, or a list of them with elementMaterials, the index of the material of each element; materials with a history (plasticity, viscoelasticity) and MaterialSolidUser are refused; numberOfIntegrationPoints, enforceFullIntegration and meanDilatation as the parameters of ObjectSolidFEM and ObjectSolidElement; numberOfThreads 0 for all cores'])
+for (name, argList, argTypes, evaluatorReturnType, description) in [
+    ('NumberOfElements', [], [], 'int', 'the number of elements'),
+    ('NumberOfPoints', [], [], 'int', 'the number of integration points of an element'),
+    ('InternalForces', ['u'], [vector], 'NDArray', 'the internal forces f(u) of the elements, 3n, of the displacements u; the left-hand side of the static equations f(u) = external forces'),
+    ('TangentStiffness', ['u'], [vector], 'tuple[NDArray, NDArray, NDArray]', 'the tangent stiffness K_T(u) = df/du at the displacements u, as CSR arrays (data, indices, indptr); at u = 0 the linear stiffness matrix'),
+    ('TangentDirectionalDerivative', ['u', 'v'], [vector, vector], 'tuple[NDArray, NDArray, NDArray]', 'the derivative d/de K_T(u + e v) at e = 0 of the tangent stiffness at the displacements u in the direction v, as CSR arrays (data, indices, indptr); by the central difference of the element tangents with e max|v| = 1e-4 of the largest extent of the positions: exact to round-off for St. Venant-Kirchhoff (MaterialSolidBasic), whose tangent is quadratic in u, of the order e^2 for the other laws'),
+    ('GeometricStiffness', ['stress'], [vector], 'tuple[NDArray, NDArray, NDArray]', 'the geometric stiffness K_G of a given stress, the part sum_g w_g (dN_i/dX . S_g dN_j/dX) I_3 of the tangent stiffness, with the second Piola-Kirchhoff stress S_g of each integration point, as CSR arrays (data, indices, indptr); stress: one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per integration point, the points of element 0 first, the layout of IntegrationPointStresses and of initialStress of ObjectSolidFEM'),
+    ('IntegrationPointStresses', ['u'], [vector], 'NDArray', 'the second Piola-Kirchhoff stress (Voigt: xx, yy, zz, yz, xz, xy) at the integration points of the displacements u, one row per point, the points of element 0 first: the stress of GeometricStiffness, the StressLocal of the points of ObjectSolidFEM'),
+    ('IntegrationPointPositions', [], [], 'NDArray', 'the reference positions of the integration points, one row of 3 per point, the points of element 0 first'),
+    ('ProjectedElementForces', ['Psi', 'Q'], [vector, vector], 'NDArray', 'the element forces projected on a basis, Psi_e^T f_e(Psi_e q_s) of each element e and snapshot s, Psi_e the rows of the basis Psi (3n x m) of the nodes of the element, q_s the columns of Q (m x N_s); returns nElements x (N_s m), row e the m values of snapshot 0, then of snapshot 1, ...; summed over the elements, Psi^T f(Psi q_s)'),
+    ('StrainEnergy', ['u'], [vector], 'float', 'the strain energy of the displacements u, whose gradient is InternalForces(u)'),
+    ]:
+    module.DefPyFunctionAccess(cClass=classStr, pyName=name, cName=name, description=description,
+                               argList=argList, argTypes=argTypes, returnType=evaluatorReturnType)
+module.DefPyFunctionAccess(cClass=classStr, pyName='__repr__', cName='[](const PySolidMeshEvaluator &item) {\n            return item.ToString(); }',
+                           description='the string representation of the SolidMeshEvaluator', returnType='str', isLambdaFunction=True)
+module.DefPyFinishClass('SolidMeshEvaluator')
+
 module.CppCode('        }\n        }\n')
 module.DefFinishTable()

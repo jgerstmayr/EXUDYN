@@ -4,8 +4,8 @@
 # Module: FEM.nonlinear
 
 ObjectSolidFEM: the tetrahedra of a mesh as one object, the other solid elements as ObjectSolidElement, the
-tetrahedra as single objects, the initial stress; imported as exudyn.FEM.nonlinear, not by the star import of
-exudyn.FEM.
+tetrahedra as single objects, the initial stress; the MeshEvaluator of the element formulas on a mesh without
+a system; imported as exudyn.FEM.nonlinear, not by the star import of exudyn.FEM.
 
 - **Author**: Johannes Gerstmayr
 - **Date**: 2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
@@ -87,3 +87,108 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMMat
 
 
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitialStressTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidInitialStressTest.py) (TM)
+
+
+(sec-module-fem-class-meshevaluator)=
+## CLASS MeshEvaluator (in module FEM.nonlinear)
+
+**class description**: the element formulas of ObjectSolidFEM and ObjectSolidElement on the solid elements of a FEMmodel, without a system and without a time integration: the internal forces, the tangent stiffness and its directional derivative, the geometric stiffness of a given stress, the element forces projected on a basis and the strain energy, for the displacements of the mesh nodes; geometrically nonlinear (total Lagrangian), elastic, at rest - no damping, no temperature; all element types, one exudyn.cUtilities.SolidMeshEvaluator per type, in C++ and parallel, with the integration rules of CreateSolidFEM; for the nonlinear reduced bodies (modal derivatives, the training of a hyper-reduction) and the stiffening of a prestress
+
+- **input**:
+  - `fem`: the FEMmodel with the mesh
+  - `material`: a material item, e.g. MaterialSolidBasic(...), or its dict; or a dict {elementSet: material} with the names or indices of the element sets (GetSolidElements), the elements of no set left out; None: the materials stored (SetMaterial); as in ComputeMassAndStiffnessMatrices, without storing them; materials with a history (plasticity, viscoelasticity) and MaterialSolidUser are refused
+  - `numberOfIntegrationPoints`: of the tetrahedra, as in ObjectSolidFEM: 0 for the default
+  - `enforceFullIntegration`: of the other types, as in ObjectSolidElement: True for the full rule of each type
+  - `meanDilatation`: as in ObjectSolidFEM and ObjectSolidElement, for MaterialSolidMooneyRivlin
+  - `numberOfThreads`: 0 for all cores
+- **notes**: Displacements u, v are 3 values per mesh node, a vector x0, y0, z0, x1, ... or an array of one row per node, in the order of nodes['Position']; matrices are SciPy CSR matrices of the coordinates in this order. Stresses and positions of the integration points have one row per point, the points of the elements in the order of elementNumbers. An element in several element sets of material takes the material of the last.
+
+*example*:
+
+```python
+  from exudyn.FEM.nonlinear import MeshEvaluator
+  fem = FEMmodel()
+  fem.CreateBlockMesh(size=[1,0.1,0.1], divisions=[20,2,2], elementType='Hex20')
+  ev = MeshEvaluator(fem, MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
+  K0 = ev.TangentStiffness(0*u)       #the linear stiffness matrix
+  KT = ev.TangentStiffness(u)         #the tangent at the displacements u
+  dK = ev.TangentDirectionalDerivative(0*u, psi) #dK_T/du . psi at the reference, for modal derivatives
+  KG = ev.GeometricStiffness(ev.IntegrationPointStresses(u)) #the geometric stiffness of the stress of u
+  G = ev.ProjectedElementForces(Psi, Q) #per element the forces of the snapshots Q projected on the basis Psi
+```
+
+
+(sec-fem-meshevaluator-numberofintegrationpoints)=
+### Class function: NumberOfIntegrationPoints
+
+[`NumberOfIntegrationPoints(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L420)
+
+- **class function description**: the number of integration points of all elements, the rows of the stresses
+
+
+(sec-fem-meshevaluator-internalforces)=
+### Class function: InternalForces
+
+[`InternalForces(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L424)
+
+- **class function description**: the internal forces f(u) of the elements at the displacements u, a vector of 3n; the left-hand side of the static equations f(u) = external forces
+
+
+(sec-fem-meshevaluator-tangentstiffness)=
+### Class function: TangentStiffness
+
+[`TangentStiffness(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L429)
+
+- **class function description**: the tangent stiffness K_T(u) = df/du at the displacements u, a SciPy CSR matrix; at u = 0 the linear stiffness matrix
+
+
+(sec-fem-meshevaluator-tangentdirectionalderivative)=
+### Class function: TangentDirectionalDerivative
+
+[`TangentDirectionalDerivative(self, u, v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L434)
+
+- **class function description**: the derivative d/de K_T(u + e v) at e = 0 of the tangent stiffness at the displacements u in the direction v, a SciPy CSR matrix: the central difference of the element tangents with e max|v| = 1e-4 of the size of the mesh, exact to round-off for St. Venant-Kirchhoff (MaterialSolidBasic), whose tangent is quadratic in u, of the order e^2 for the other laws; with u = 0 the matrix of the modal derivatives, K_0 theta_ij = -TangentDirectionalDerivative(0, psi_j) psi_i
+
+
+(sec-fem-meshevaluator-geometricstiffness)=
+### Class function: GeometricStiffness
+
+[`GeometricStiffness(self, stress)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L442)
+
+- **class function description**: the geometric stiffness K_G of a given stress, the part sum_g w_g (dN_i/dX . S_g dN_j/dX) I_3 of the tangent stiffness, with the second Piola-Kirchhoff stress S_g of each integration point, a SciPy CSR matrix; stress: one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per integration point (NumberOfIntegrationPoints), e.g. of IntegrationPointStresses or of a function of IntegrationPointPositions
+
+
+(sec-fem-meshevaluator-integrationpointstresses)=
+### Class function: IntegrationPointStresses
+
+[`IntegrationPointStresses(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L453)
+
+- **class function description**: the second Piola-Kirchhoff stress (Voigt: xx, yy, zz, yz, xz, xy) at the integration points of the displacements u, one row per point, the stress of GeometricStiffness
+
+
+(sec-fem-meshevaluator-integrationpointpositions)=
+### Class function: IntegrationPointPositions
+
+[`IntegrationPointPositions(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L461)
+
+- **class function description**: the reference positions of the integration points, one row of 3 per point, in the order of the stresses
+
+
+(sec-fem-meshevaluator-projectedelementforces)=
+### Class function: ProjectedElementForces
+
+[`ProjectedElementForces(self, Psi, Q)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L468)
+
+- **class function description**: the element forces projected on a basis, G[s m + i, e] = (Psi_e^T f_e(Psi_e q_s))_i of each element e (the columns, in the order of elementNumbers) and snapshot s, Psi_e the rows of the basis Psi (3n x m) of the nodes of element e, q_s the columns of Q (m x N_s); G @ ones is Psi^T f(Psi q_s) stacked over the snapshots: the matrix of the training of a hyper-reduction by element weights (ECSW)
+- **output**: (type: ArrayLike) G, (N_s m) x nElements
+
+
+(sec-fem-meshevaluator-strainenergy)=
+### Class function: StrainEnergy
+
+[`StrainEnergy(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L484)
+
+- **class function description**: the strain energy of the displacements u, whose gradient is InternalForces(u)
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshEvaluatorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshEvaluatorTest.py) (TM)

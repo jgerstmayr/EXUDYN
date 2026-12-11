@@ -450,6 +450,13 @@ The development versions after 1.14.6, which lead to 1.15.
   `ObjectFFRFreducedOrder` with `geometricStiffnessMatrices` follows `ObjectSolidFEM` of the same mesh in the frame
   of the hub, with `LoadDistributed` of type `FrameMotion`, within 0.5 percent
   ([ffrfSpinUpSolidTest.py](../../python/TestModels/ffrf/ffrfSpinUpSolidTest.py)).
+- **The element formulas of a mesh without a system** (#4052): `exudyn.FEM.nonlinear.MeshEvaluator(fem, material)`
+  gives the internal forces, the strain energy, the tangent stiffness and its directional derivative, the stresses at
+  the integration points and the geometric stiffness of a given stress, and the element forces projected on a basis,
+  of the elements of `ObjectSolidFEM` and `ObjectSolidElement` of all types at a displacement of the mesh nodes,
+  geometrically nonlinear and elastic, in C++ (`exudyn.cUtilities.SolidMeshEvaluator`) and in parallel; the tangent of
+  a mesh of 70000 coordinates 15 to 20 times faster than through a system of `CreateSolidFEM`
+  ([femMeshEvaluatorTest.py](../../python/TestModels/fem/femMeshEvaluatorTest.py)).
 - **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
   A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
   at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest

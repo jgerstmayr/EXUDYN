@@ -370,6 +370,30 @@ The class **Surface** has the following **functions and structures**:
 - **`SolidLocalPosition(nodePositions, point, tolerance = 1e-13, maxIterations = 30)`**: the natural coordinates of SolidShapeFunctions of a point in a solid element given by its node positions (n x 3, n nodes in the order of Abaqus), the inverse of the map x = sum_i N_i x_i: Newton from the centroid of the element, converged when the distance of the mapped point from point is below tolerance times the size of the element (the largest distance of a node from the first); nodePositions may also be m x n x 3, m elements of one type at once; returns for one element (localPosition, depth, iterations), for m elements the arrays of them: depth the smallest distance of localPosition from the faces of the element, in the barycentric coordinates of the triangles and tetrahedra and in the coordinates on [-1, 1] halved, negative outside the element; iterations the Newton iterations, -1 if not converged in maxIterations or the Jacobian singular (an element turned inside out, or a point far outside)
 - **`SolidFaceClosestPoint(nodePositions, point, tolerance = 1e-13, maxIterations = 30)`**: the point of a face of SolidFaceShapeFunctions (n x 3 node positions, n = 3, 4, 6 or 8) closest to point: Gauss-Newton from the centre of the face, each step moved into the face, converged when the step of the natural coordinates is below tolerance; nodePositions may also be m x n x 3, m faces of one size at once; returns for one face (localPosition, distance, iterations), for m faces the arrays of them: localPosition (xi, eta) of the face point, distance its distance from point, iterations -1 if not converged in maxIterations
 
+(sec-cutilities-solidmeshevaluator)=
+### SolidMeshEvaluator
+
+A SolidMeshEvaluator evaluates the element formulas of ObjectSolidFEM and ObjectSolidElement on a mesh of solid elements of one type without a system and without a time integration: geometrically nonlinear (total Lagrangian), elastic, at rest - no damping, no temperature; the reference data of the elements are computed once, every function is stateless. Displacements are 3 values per mesh node, a vector of 3n (x, y, z per node) or n x 3; sparse matrices are returned as the arrays (data, indices, indptr) of a CSR matrix of 3n x 3n, e.g. for scipy.sparse.csr_matrix((data, indices, indptr), shape=(3*n, 3*n)), with 3 x 3 blocks of all pairs of nodes of an element; the elements run on threads, colored so that the elements at a time share no node and the sums do not depend on the threads. exudyn.FEM.nonlinear.MeshEvaluator holds one per element type of a FEMmodel.
+
+
+The class **SolidMeshEvaluator** has the following **functions and structures**:
+
+- SolidMeshEvaluator(positions, elements, material, elementMaterials=None, numberOfIntegrationPoints=0, enforceFullIntegration=False, meanDilatation=False, numberOfThreads=0): positions n x 3; elements rows of the node numbers of one element type in the order of Abaqus, as for SolidMeshNodalOutputs; material a material item, e.g. MaterialSolidBasic, or its dict, or a list of them with elementMaterials, the index of the material of each element; materials with a history (plasticity, viscoelasticity) and MaterialSolidUser are refused; numberOfIntegrationPoints, enforceFullIntegration and meanDilatation as the parameters of ObjectSolidFEM and ObjectSolidElement; numberOfThreads 0 for all cores
+
+- **`NumberOfElements()`**: the number of elements
+- **`NumberOfPoints()`**: the number of integration points of an element
+- **`InternalForces(u)`**: the internal forces f(u) of the elements, 3n, of the displacements u; the left-hand side of the static equations f(u) = external forces
+- **`TangentStiffness(u)`**: the tangent stiffness K_T(u) = df/du at the displacements u, as CSR arrays (data, indices, indptr); at u = 0 the linear stiffness matrix
+- **`TangentDirectionalDerivative(u, v)`**: the derivative d/de K_T(u + e v) at e = 0 of the tangent stiffness at the displacements u in the direction v, as CSR arrays (data, indices, indptr); by the central difference of the element tangents with e max|v| = 1e-4 of the largest extent of the positions: exact to round-off for St. Venant-Kirchhoff (MaterialSolidBasic), whose tangent is quadratic in u, of the order e^2 for the other laws
+- **`GeometricStiffness(stress)`**: the geometric stiffness K_G of a given stress, the part sum_g w_g (dN_i/dX . S_g dN_j/dX) I_3 of the tangent stiffness, with the second Piola-Kirchhoff stress S_g of each integration point, as CSR arrays (data, indices, indptr); stress: one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per integration point, the points of element 0 first, the layout of IntegrationPointStresses and of initialStress of ObjectSolidFEM
+- **`IntegrationPointStresses(u)`**: the second Piola-Kirchhoff stress (Voigt: xx, yy, zz, yz, xz, xy) at the integration points of the displacements u, one row per point, the points of element 0 first: the stress of GeometricStiffness, the StressLocal of the points of ObjectSolidFEM
+- **`IntegrationPointPositions()`**: the reference positions of the integration points, one row of 3 per point, the points of element 0 first
+- **`ProjectedElementForces(Psi, Q)`**: the element forces projected on a basis, Psi_e^T f_e(Psi_e q_s) of each element e and snapshot s, Psi_e the rows of the basis Psi (3n x m) of the nodes of the element, q_s the columns of Q (m x N_s); returns nElements x (N_s m), row e the m values of snapshot 0, then of snapshot 1, ...; summed over the elements, Psi^T f(Psi q_s)
+- **`StrainEnergy(u)`**: the strain energy of the displacements u, whose gradient is InternalForces(u)
+- **`__repr__()`**: the string representation of the SolidMeshEvaluator
+
+
+
 (sec-exudyn-diagnostics)=
 ## exudyn.diagnostics
 

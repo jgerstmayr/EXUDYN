@@ -302,6 +302,7 @@ The test models of [fem](https://github.com/jgerstmayr/EXUDYN/tree/master/python
 | {doc}`FEMmaterialArgumentsTest.py <FEMmaterialArgumentsTest>` | The material arguments of exudyn.FEM: ImportMeshFromNGsolve, ComputePostProcessingModes (also with backend='ngsolve') ... |
 | {doc}`femMergeMeshesTest.py <femMergeMeshesTest>` | FEMmodel.Merge and MergeCoincidentNodes: two blocks of CreateBlockMesh (2 cells of 6 Tet4 each), meshed separately with ... |
 | {doc}`femMeshDrawingTest.py <femMeshDrawingTest>` | The drawing of the faces of solid meshes, counted with SC.renderer.GetGraphicsData() without a window: a block of HEX8 ... |
+| {doc}`femMeshEvaluatorTest.py <femMeshEvaluatorTest>` | The MeshEvaluator of exudyn.FEM.nonlinear, the element formulas of the solid elements on a mesh without a system: (1) ... |
 | {doc}`femMeshGeneratorsTest.py <femMeshGeneratorsTest>` | The meshes of FEM/meshGenerators.py placed by a homogeneous transformation: (1) CreateBlockMesh of Tet4 and Tet10 with ... |
 | {doc}`femMixedMeshImportTest.py <femMixedMeshImportTest>` | A mesh of hexahedra, wedges and pyramids imported from Abaqus and gmsh and computed against its all-HEX8 counterpart: a ... |
 | {doc}`femModalToolsTest.py <femModalToolsTest>` | The modal tools of the FEMmodel on a clamped beam of Tet4: (1) ComputeModalMasses with the rigid-body directions of ... |

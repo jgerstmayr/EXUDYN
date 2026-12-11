@@ -62,6 +62,73 @@ namespace PyCUtilities {
 
 	using ArrayIndex64 = py::array_t<int64_t, py::array::c_style | py::array::forcecast>;
 
+	//! the materials of a material item or its dict, or of a list of them with elementMaterials, the index of the material
+	//! of each of the nElements elements (None: all the first), into cMaterials (mainMaterials sets them) and
+	//! materialOfElement
+	inline void MaterialsFromPython(const py::object& material, const py::object& elementMaterials, Index nElements, const char* where,
+		std::vector<std::unique_ptr<CMaterial>>& cMaterials, std::vector<std::unique_ptr<MainMaterial>>& mainMaterials,
+		std::vector<Index>& materialOfElement)
+	{
+		materialOfElement.assign(nElements, 0);
+		py::list materialItems;
+		if (py::isinstance<py::list>(material) || py::isinstance<py::tuple>(material)) { materialItems = py::list(material); }
+		else { materialItems.append(material); }
+		for (const py::handle item : materialItems)
+		{
+			cMaterials.emplace_back(new CMaterial());
+			mainMaterials.emplace_back(new MainMaterial());
+			MaterialFromPython(item, *cMaterials.back(), *mainMaterials.back(), where);
+		}
+		if (cMaterials.size() == 0) { PyError(STDstring(where) + ": the list of materials is empty", PyErrorType::valueError); }
+		if (!elementMaterials.is_none())
+		{
+			ArrayIndex64 M = ArrayIndex64::ensure(elementMaterials);
+			if (!M || M.size() != nElements) { PyError(STDstring(where) + ": elementMaterials must have one material index per element", PyErrorType::valueError); }
+			for (Index e = 0; e < nElements; e++)
+			{
+				if (M.data()[e] < 0 || M.data()[e] >= (int64_t)cMaterials.size())
+				{
+					PyError(STDstring(where) + ": elementMaterials of element " + EXUstd::ToString(e) + " is not an index of the materials", PyErrorType::indexError);
+				}
+				materialOfElement[e] = (Index)M.data()[e];
+			}
+		}
+		else if (cMaterials.size() != 1) { PyError(STDstring(where) + ": a list of materials needs elementMaterials", PyErrorType::valueError); }
+	}
+
+	//! function(task) for task = 0 ... numberOfTasks-1 on numberOfThreads threads of their own (0: all cores), the calling
+	//! thread being one of them, the tasks taken one after the other as threads become free; an exception of a thread is
+	//! passed on after all threads ended; the caller releases the GIL if no Python object is touched
+	template<class TFunction>
+	inline void ParallelTasks(Index numberOfThreads, Index numberOfTasks, const TFunction& function)
+	{
+		if (numberOfThreads <= 0) { numberOfThreads = (Index)std::thread::hardware_concurrency(); }
+		numberOfThreads = EXUstd::Minimum(numberOfThreads, numberOfTasks);
+		if (numberOfThreads <= 1)
+		{
+			for (Index task = 0; task < numberOfTasks; task++) { function(task); }
+			return;
+		}
+		std::atomic<Index> next(0);
+		std::exception_ptr exception = nullptr;
+		std::mutex exceptionMutex;
+		auto Worker = [&]()
+		{
+			try { for (Index task = next++; task < numberOfTasks; task = next++) { function(task); } }
+			catch (...)
+			{
+				std::lock_guard<std::mutex> lock(exceptionMutex);
+				if (!exception) { exception = std::current_exception(); }
+				next = numberOfTasks; //the other threads stop after their current task
+			}
+		};
+		std::vector<std::thread> threads;
+		for (Index i = 1; i < numberOfThreads; i++) { threads.emplace_back(Worker); }
+		Worker();
+		for (auto& thread : threads) { thread.join(); }
+		if (exception) { std::rethrow_exception(exception); }
+	}
+
 	//! the positions (n x 3) and the elements (rows of the node numbers of one element type, in the order of Abaqus) of a
 	//! solid mesh from Python, checked: the shapes, a type of the number of columns, the node numbers within the positions
 	inline void MeshArrays(const py::object& positions, const py::object& elements, const char* where, ArrayReal& X, ArrayIndex64& E)
@@ -178,31 +245,8 @@ namespace PyCUtilities {
 		//the materials: one, or a list with the index of the material of each element
 		std::vector<std::unique_ptr<CMaterial>> cMaterials;
 		std::vector<std::unique_ptr<MainMaterial>> mainMaterials;
-		std::vector<Index> materialOfElement(nElements, 0);
-		py::list materialItems;
-		if (py::isinstance<py::list>(material) || py::isinstance<py::tuple>(material)) { materialItems = py::list(material); }
-		else { materialItems.append(material); }
-		for (const py::handle item : materialItems)
-		{
-			cMaterials.emplace_back(new CMaterial());
-			mainMaterials.emplace_back(new MainMaterial());
-			MaterialFromPython(item, *cMaterials.back(), *mainMaterials.back(), where);
-		}
-		if (cMaterials.size() == 0) { PyError(STDstring(where) + ": the list of materials is empty", PyErrorType::valueError); }
-		if (!elementMaterials.is_none())
-		{
-			ArrayIndex64 M = ArrayIndex64::ensure(elementMaterials);
-			if (!M || M.size() != nElements) { PyError(STDstring(where) + ": elementMaterials must have one material index per element", PyErrorType::valueError); }
-			for (Index e = 0; e < nElements; e++)
-			{
-				if (M.data()[e] < 0 || M.data()[e] >= (int64_t)cMaterials.size())
-				{
-					PyError(STDstring(where) + ": elementMaterials of element " + EXUstd::ToString(e) + " is not an index of the materials", PyErrorType::indexError);
-				}
-				materialOfElement[e] = (Index)M.data()[e];
-			}
-		}
-		else if (cMaterials.size() != 1) { PyError(STDstring(where) + ": a list of materials needs elementMaterials", PyErrorType::valueError); }
+		std::vector<Index> materialOfElement;
+		MaterialsFromPython(material, elementMaterials, nElements, where, cMaterials, mainMaterials, materialOfElement);
 
 		//the elements of each node, as element*maxNodes + local node
 		std::vector<Index> count(nMeshNodes + 1, 0), nodeElements(nElements * nNodes);
@@ -252,28 +296,9 @@ namespace PyCUtilities {
 		};
 
 		//the fields on threads of their own, taken one after the other as threads become free
-		if (numberOfThreads <= 0) { numberOfThreads = (Index)std::thread::hardware_concurrency(); }
-		numberOfThreads = EXUstd::Maximum((Index)1, EXUstd::Minimum(numberOfThreads, nFields));
 		{
 			py::gil_scoped_release release; //no Python object is touched by the threads
-			std::atomic<Index> next(0);
-			std::exception_ptr exception = nullptr;
-			std::mutex exceptionMutex;
-			auto Worker = [&]()
-			{
-				try { for (Index j = next++; j < nFields; j = next++) { Field(j); } }
-				catch (...)
-				{
-					std::lock_guard<std::mutex> lock(exceptionMutex);
-					if (!exception) { exception = std::current_exception(); }
-					next = nFields; //the other threads stop after their current field
-				}
-			};
-			std::vector<std::thread> threads;
-			for (Index i = 1; i < numberOfThreads; i++) { threads.emplace_back(Worker); }
-			Worker();
-			for (auto& thread : threads) { thread.join(); }
-			if (exception) { std::rethrow_exception(exception); }
+			ParallelTasks(numberOfThreads, nFields, Field);
 		}
 		return result;
 	}

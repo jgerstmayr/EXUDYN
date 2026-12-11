@@ -2,8 +2,8 @@
 # This is an EXUDYN python utility library
 #
 # Details:  ObjectSolidFEM: the tetrahedra of a mesh as one object, the other solid elements as ObjectSolidElement, the
-#           tetrahedra as single objects, the initial stress; imported as exudyn.FEM.nonlinear, not by the star import of
-#           exudyn.FEM.
+#           tetrahedra as single objects, the initial stress; the MeshEvaluator of the element formulas on a mesh without
+#           a system; imported as exudyn.FEM.nonlinear, not by the star import of exudyn.FEM.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2020-03-10 (created as FEM.py), 2026-11-25 (the package exudyn.FEM)
@@ -18,7 +18,7 @@ from .mesh import _SolidElementsSurface, _SolidFaceCounts, _materialColors
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'CreateSolidFEM', 'CreateSolidTetrahedraFromFEM', 'InitialStressFromFunction',
+    'CreateSolidFEM', 'CreateSolidTetrahedraFromFEM', 'InitialStressFromFunction', 'MeshEvaluator',
     ]
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -300,3 +300,187 @@ def InitialStressFromFunction(mbs, objectNumber, function):
     if mbs.GetObject(objectNumber)['objectType'] == 'SolidTetrahedron':
         return list(stress.flatten())
     return stress
+
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+class MeshEvaluator:
+    """the element formulas of ObjectSolidFEM and ObjectSolidElement on the solid elements of a FEMmodel, without a
+    system and without a time integration: the internal forces, the tangent stiffness and its directional derivative,
+    the geometric stiffness of a given stress, the element forces projected on a basis and the strain energy, for the
+    displacements of the mesh nodes; geometrically nonlinear (total Lagrangian), elastic, at rest - no damping, no
+    temperature; all element types, one exudyn.cUtilities.SolidMeshEvaluator per type, in C++ and parallel, with the
+    integration rules of CreateSolidFEM; for the nonlinear reduced bodies (modal derivatives, the training of a
+    hyper-reduction) and the stiffening of a prestress
+
+    Args:
+        fem: the FEMmodel with the mesh
+        material: a material item, e.g. MaterialSolidBasic(...), or its dict; or a dict {elementSet: material} with the
+            names or indices of the element sets (GetSolidElements), the elements of no set left out; None: the
+            materials stored (SetMaterial); as in ComputeMassAndStiffnessMatrices, without storing them; materials with a
+            history (plasticity, viscoelasticity) and MaterialSolidUser are refused
+        numberOfIntegrationPoints: of the tetrahedra, as in ObjectSolidFEM: 0 for the default
+        enforceFullIntegration: of the other types, as in ObjectSolidElement: True for the full rule of each type
+        meanDilatation: as in ObjectSolidFEM and ObjectSolidElement, for MaterialSolidMooneyRivlin
+        numberOfThreads: 0 for all cores
+
+    Note:
+        Displacements u, v are 3 values per mesh node, a vector x0, y0, z0, x1, ... or an array of one row per node, in
+        the order of nodes['Position']; matrices are SciPy CSR matrices of the coordinates in this order. Stresses and
+        positions of the integration points have one row per point, the points of the elements in the order of
+        elementNumbers. An element in several element sets of material takes the material of the last.
+
+    Example:
+        from exudyn.FEM.nonlinear import MeshEvaluator
+        fem = FEMmodel()
+        fem.CreateBlockMesh(size=[1,0.1,0.1], divisions=[20,2,2], elementType='Hex20')
+        ev = MeshEvaluator(fem, MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
+        K0 = ev.TangentStiffness(0*u)       #the linear stiffness matrix
+        KT = ev.TangentStiffness(u)         #the tangent at the displacements u
+        dK = ev.TangentDirectionalDerivative(0*u, psi) #dK_T/du . psi at the reference, for modal derivatives
+        KG = ev.GeometricStiffness(ev.IntegrationPointStresses(u)) #the geometric stiffness of the stress of u
+        G = ev.ProjectedElementForces(Psi, Q) #per element the forces of the snapshots Q projected on the basis Psi
+    """
+    def __init__(self, fem, material=None, numberOfIntegrationPoints=0, enforceFullIntegration=False,
+                 meanDilatation=False, numberOfThreads=0):
+        from exudyn.cUtilities import SolidMeshEvaluator
+        from .CMS import _SolidMaterialOf
+        where = 'MeshEvaluator'
+        byType = fem.GetSolidElementsByType()
+        if len(byType) == 0:
+            raise ValueError(where + ': the mesh has no solid elements')
+        nElements = sum(len(numbers) for (numbers, elements) in byType.values())
+        elementMaterials = None #the index of the material of each element of the mesh, -1 for none
+        if material is None:
+            stored = fem.metaData.get('materials', [])
+            if len(stored) == 0:
+                raise ValueError(where + ': no material given and none stored (SetMaterial)')
+            if len(stored) == 1 and stored[0]['elementSet'] == '':
+                materials = [stored[0]['material']]
+            else:
+                (entries, elementMaterials) = fem._ElementMaterials(where)
+                materials = [entry['material'] for entry in entries]
+        elif isinstance(material, dict) and 'materialType' not in material: #{elementSet: material}
+            materials = []
+            elementMaterials = np.full(nElements, -1)
+            for (elementSet, setMaterial) in material.items():
+                name = fem._ElementSetName(elementSet, where)
+                elementMaterials[slice(None) if name is None else fem.GetElementSet(name)] = len(materials)
+                materials.append(_SolidMaterialOf(setMaterial, where))
+        else:
+            materials = [_SolidMaterialOf(material, where)]
+        if elementMaterials is None:
+            elementMaterials = np.zeros(nElements, dtype=int)
+
+        positions = np.array(fem.GetNodePositionsAsArray(), dtype=float)
+        self.numberOfNodes = len(positions)
+        self._evaluators = [] #per type: (evaluator, the indices of its elements in elementNumbers)
+        numbers = {}
+        for (elementType, (typeNumbers, elements)) in byType.items():
+            used = elementMaterials[typeNumbers] >= 0
+            if not np.any(used):
+                continue
+            tetrahedra = elementType in ('Tet4', 'Tet10')
+            evaluator = SolidMeshEvaluator(positions, np.array(elements)[used], materials, elementMaterials[typeNumbers][used],
+                                           numberOfIntegrationPoints=numberOfIntegrationPoints if tetrahedra else 0,
+                                           enforceFullIntegration=False if tetrahedra else bool(enforceFullIntegration),
+                                           meanDilatation=bool(meanDilatation), numberOfThreads=max(int(numberOfThreads), 0))
+            numbers[elementType] = np.array(typeNumbers)[used]
+            self._evaluators.append((elementType, evaluator))
+        if len(self._evaluators) == 0:
+            raise ValueError(where + ': no element of the mesh has a material')
+        #: the element numbers of the mesh (GetSolidElementsByType) of the evaluator, sorted: the order of the elements in
+        #: ProjectedElementForces and of their integration points in the stresses
+        self.elementNumbers = np.sort(np.concatenate(list(numbers.values())))
+        pointCounts = np.zeros(len(self.elementNumbers), dtype=int)
+        for (elementType, evaluator) in self._evaluators:
+            pointCounts[np.searchsorted(self.elementNumbers, numbers[elementType])] = evaluator.NumberOfPoints()
+        pointStart = np.concatenate([[0], np.cumsum(pointCounts)])
+        self._elementIndices = [] #per type the rows of its elements in elementNumbers, and of their points
+        self._pointRows = []
+        for (elementType, evaluator) in self._evaluators:
+            indices = np.searchsorted(self.elementNumbers, numbers[elementType])
+            self._elementIndices.append(indices)
+            self._pointRows.append((pointStart[indices][:, None] + np.arange(evaluator.NumberOfPoints())).ravel())
+        self._numberOfPoints = int(pointStart[-1])
+
+    def __repr__(self):
+        return ('MeshEvaluator(' + str(self.numberOfNodes) + ' nodes, ' + str(len(self.elementNumbers)) + ' elements: '
+                + ', '.join(elementType + ' ' + str(evaluator.NumberOfElements()) for (elementType, evaluator) in self._evaluators) + ')')
+
+    def _Matrix(self, function):
+        """the sum of the CSR matrices function(k, evaluator) of the types k"""
+        import scipy.sparse
+        n = 3*self.numberOfNodes
+        matrix = None
+        for (k, (elementType, evaluator)) in enumerate(self._evaluators):
+            part = scipy.sparse.csr_matrix(function(k, evaluator), shape=(n, n))
+            matrix = part if matrix is None else matrix + part
+        return matrix
+
+    def NumberOfIntegrationPoints(self):
+        """the number of integration points of all elements, the rows of the stresses"""
+        return self._numberOfPoints
+
+    def InternalForces(self, u):
+        """the internal forces f(u) of the elements at the displacements u, a vector of 3n; the left-hand side of the
+        static equations f(u) = external forces"""
+        return sum(evaluator.InternalForces(u) for (elementType, evaluator) in self._evaluators)
+
+    def TangentStiffness(self, u):
+        """the tangent stiffness K_T(u) = df/du at the displacements u, a SciPy CSR matrix; at u = 0 the linear
+        stiffness matrix"""
+        return self._Matrix(lambda k, evaluator: evaluator.TangentStiffness(u))
+
+    def TangentDirectionalDerivative(self, u, v):
+        """the derivative d/de K_T(u + e v) at e = 0 of the tangent stiffness at the displacements u in the direction v, a
+        SciPy CSR matrix: the central difference of the element tangents with e max|v| = 1e-4 of the size of the mesh,
+        exact to round-off for St. Venant-Kirchhoff (MaterialSolidBasic), whose tangent is quadratic in u, of the order
+        e^2 for the other laws; with u = 0 the matrix of the modal derivatives,
+        K_0 theta_ij = -TangentDirectionalDerivative(0, psi_j) psi_i"""
+        return self._Matrix(lambda k, evaluator: evaluator.TangentDirectionalDerivative(u, v))
+
+    def GeometricStiffness(self, stress):
+        """the geometric stiffness K_G of a given stress, the part sum_g w_g (dN_i/dX . S_g dN_j/dX) I_3 of the tangent
+        stiffness, with the second Piola-Kirchhoff stress S_g of each integration point, a SciPy CSR matrix; stress: one
+        row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per integration point (NumberOfIntegrationPoints), e.g. of
+        IntegrationPointStresses or of a function of IntegrationPointPositions"""
+        stress = np.asarray(stress, dtype=float)
+        if stress.shape != (self._numberOfPoints, 6):
+            raise ValueError('MeshEvaluator.GeometricStiffness: stress must have one row of 6 values per integration point, '
+                             + str(self._numberOfPoints) + ' x 6; it has the shape ' + str(stress.shape))
+        return self._Matrix(lambda k, evaluator: evaluator.GeometricStiffness(stress[self._pointRows[k]]))
+
+    def IntegrationPointStresses(self, u):
+        """the second Piola-Kirchhoff stress (Voigt: xx, yy, zz, yz, xz, xy) at the integration points of the
+        displacements u, one row per point, the stress of GeometricStiffness"""
+        stress = np.zeros((self._numberOfPoints, 6))
+        for (k, (elementType, evaluator)) in enumerate(self._evaluators):
+            stress[self._pointRows[k]] = evaluator.IntegrationPointStresses(u)
+        return stress
+
+    def IntegrationPointPositions(self):
+        """the reference positions of the integration points, one row of 3 per point, in the order of the stresses"""
+        positions = np.zeros((self._numberOfPoints, 3))
+        for (k, (elementType, evaluator)) in enumerate(self._evaluators):
+            positions[self._pointRows[k]] = evaluator.IntegrationPointPositions()
+        return positions
+
+    def ProjectedElementForces(self, Psi, Q):
+        """the element forces projected on a basis, G[s m + i, e] = (Psi_e^T f_e(Psi_e q_s))_i of each element e (the
+        columns, in the order of elementNumbers) and snapshot s, Psi_e the rows of the basis Psi (3n x m) of the nodes of
+        element e, q_s the columns of Q (m x N_s); G @ ones is Psi^T f(Psi q_s) stacked over the snapshots: the matrix of
+        the training of a hyper-reduction by element weights (ECSW)
+
+        Returns:
+            :ArrayLike: G, (N_s m) x nElements
+        """
+        Q = np.asarray(Q, dtype=float)
+        rows = (Q.shape[1] if Q.ndim == 2 else 1)*(np.shape(Psi)[1] if np.ndim(Psi) == 2 else 1)
+        G = np.zeros((len(self.elementNumbers), rows))
+        for (k, (elementType, evaluator)) in enumerate(self._evaluators):
+            G[self._elementIndices[k]] = evaluator.ProjectedElementForces(Psi, Q)
+        return G.T
+
+    def StrainEnergy(self, u):
+        """the strain energy of the displacements u, whose gradient is InternalForces(u)"""
+        return sum(evaluator.StrainEnergy(u) for (elementType, evaluator) in self._evaluators)
