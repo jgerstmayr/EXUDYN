@@ -5533,6 +5533,15 @@ Done by a sub-agent in a worktree:
 - Suite (parallel, venvP312): 571 and 133 pass; pytest passes after the parameter conversion record was re-recorded
   (the new matrix parameter in the rows of ObjectFFRFreducedOrder); checkAll (the known solver.py order); commit bd85940e1.
 
+<a id="rg16-16-12"></a>
+### RG16.16.12 — A free reduced rotor with Euler parameters and spectralRadius 1: expected, closed (2026-12-11, #4040)
+
+- The maintainer: expected - the constraint of Euler parameters is an index 3 constraint, and generalized-alpha needs
+  spectralRadius < 1 for index 3; the GGL solvers integrate it without numerical damping.
+- Checked on a free rigid body (Euler parameters, omega = (20, 1, 100), 2000 steps over 1 s): generalized-alpha with
+  spectralRadius 1 stops at t = 0.36 (minimum step size), 0.95 and TrapezoidalGGL run through.
+- solver.md, parameter selection of generalized-alpha, says it; #4040 closed (won't fix).
+
 <a id="rg15-8-16"></a>
 ### RG15.8.16 — ObjectSolidFEM of several materials (2026-12-10, #4028)
 

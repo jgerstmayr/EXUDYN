@@ -831,6 +831,7 @@ which shows that numerical damping is very low for moderately small step sizes (
 
 Obviously, $\rho_\infty$ does not have a large influence for very high or low frequencies in the system as long as it is $\neq 1$ and we could even use $\rho_\infty=0$.
 Regarding differential algebraic equations (DAEs), $\rho_\infty<1$ allows to integrate index 3 DAEs. Typically a value of $\rho_\infty=0.7$ leads to a stable integration, but values depend on the structure of the multibody system.
+The constraint of Euler parameters is such an index 3 constraint: a model with Euler parameter nodes needs $\rho_\infty<1$, or the GGL solvers (`TrapezoidalGGL` integrates without numerical damping).
 
 Once having chosen $\rho_\infty$, all other parameters follow automatically [Chung1993], regarding the $\alpha$s
 

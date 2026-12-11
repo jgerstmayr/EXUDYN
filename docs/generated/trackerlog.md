@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.260.dev1
+- Exudyn version = 1.14.261.dev1
 - last change = 2026-12-11
-- Number of issues = 4044
-- Number of resolved issues = 4013 (260 in current version)
+- Number of issues = 4045
+- Number of resolved issues = 4014 (261 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` <span class="textorange">`NORMAL`</span> `MEDIUM EFF` `raised by: Claude-JG` The reduced Campbell diagram with geometric stiffening (#4044)
+  - description: ComputeCampbellDiagram(reduced=True, geometricStiffening=True): per speed the dense 2m eigenproblem of the reduced body with the gyroscopic matrix and the geometric stiffness at that speed, the modes tracked; checked against the full-mesh diagram and the prestressed full mesh (revision1.15 step RG16.16.8).
+  - date raised: 2026-12-11
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` Geometric stiffening of the reduced body: the examples of Holzinger et al. and the spin-up against the full mesh (#4041)
   - description: Left from RG16.16.7: the three examples of Holzinger et al. (MSD 68, 2026) need their geometry, material and reference results, which are not in the repository; the spin-up beam of the reduced body with geometricStiffnessMatrices against the full ObjectSolidFEM with LoadDistributed FrameMotion (RG16.16.9) on the same mesh.
   - date raised: 2026-12-11
@@ -12697,9 +12700,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-11
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` renderer.SetModelView with zoom=0 gives an empty raytraced image, although its description says 0 computes the zoom (#4042)
   - description: Found in RG6.45: the description of SetModelView says zoom=0 (the default) computes the zoom automatically; the code sets zoom 0 and the raytracer returns an empty image.
-  - date raised: 2026-12-11
-- <span class="textred">`BUG`</span> <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` A free reduced rotor with Euler parameters fails with spectralRadius 1 (#4040)
-  - description: Found in RG16.16.7: the free rotor of ffrfGeometricStiffeningTest.py in the mean-axis frame with Euler parameters stops with 'reduction of step size reached minimum step size' with generalizedAlpha spectralRadius 1 (bearings, 10000 steps); 0.95 works. Not investigated.
   - date raised: 2026-12-11
 - <span class="textred">`BUG`</span> <span class="textred">`HIGH`</span> `MEDIUM EFF` `raised by: Claude-JG` ObjectFFRFreducedOrder: the quadratic velocity vector lacks the dG/dt theta\_t terms of Tait-Bryan angles (#4039)
   - description: Found in RG16.16.7: ComputeQuadraticVelocityVector of ObjectFFRFreducedOrder in C++ lacks the terms of dG/dt theta\_t, which the item description lists and the Python user functions of FEM/FFRF.py have; they vanish for Euler parameters and for Tait-Bryan angles turning about z only. A stiff free rotor with Tait-Bryan angles and omega = (20, 0, 100) is 0.25 m off the rigid body after 0.02 s (Euler parameters 5e-8). The analytic Jacobian (\#3212) differentiates the same function.
