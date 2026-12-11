@@ -1732,6 +1732,12 @@ bool MainObjectFFRFreducedOrder::CheckPreAssembleConsistency(const MainSystem& m
 	const CObjectFFRFreducedOrderParameters& parameters = cObject->GetParameters();
 	Index rowsParametric = parameters.parametricStiffnessMatrices.NumberOfRows();
 	Index columnsParametric = parameters.parametricStiffnessMatrices.NumberOfColumns();
+	if ((rowsParametric != 0 || columnsParametric != 0) && (rowsGeometric != 0 || columnsGeometric != 0))
+	{
+		errorString = "ObjectFFRFreducedOrder: geometricStiffnessMatrices and parametricStiffnessMatrices must not be given together: both contain the stiffening of the spin, "
+			"which would be added twice; the parametric stiffening replaces the geometric one";
+		return false;
+	}
 	if (rowsParametric != 0 || columnsParametric != 0)
 	{
 		if (nODE2FF == 0 || columnsParametric != nODE2FF || rowsParametric == 0 || rowsParametric % nODE2FF != 0)

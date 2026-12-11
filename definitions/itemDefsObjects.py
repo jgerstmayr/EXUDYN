@@ -4433,7 +4433,7 @@ class MainSystem; //AUTO; for std::function / userFunction; avoid including Main
     that of the mesh at these states; `mbs.CreateFFRFReducedOrderObject(..., parametricStiffening=True)` passes the
     matrices, the offsets, the reference speed and the axis of the fit to the object, see
     [](#sec-theory-cms-stiffening). The parametric stiffening contains the stiffening of the spin; it replaces the
-    geometric stiffening and is not used together with it. The potential energy does not contain it.
+    geometric stiffening, and `Assemble` refuses `geometricStiffnessMatrices` together with it. The potential energy does not contain it.
     <!-- -->
     Note that in case of Euler parameters for the parameterization of rotations for the reference frame, the Euler parameter constraint equation is added automatically by this object.
     <!-- -->

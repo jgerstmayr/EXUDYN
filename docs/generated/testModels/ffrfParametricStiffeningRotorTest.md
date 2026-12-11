@@ -200,8 +200,8 @@ exu.Print('ffrfParametricStiffeningRotorTest: the stiffening part of the Jacobia
 Check(np.max(jacobianErrors) < 1e-5, 'the Jacobian of the stiffening ' + str(jacobianErrors))
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#(6) the refusals: the geometric and the parametric stiffening together, a reference speed of zero, an axis of another
-#length, offsets without matrices
+#(6) the refusals: the geometric and the parametric stiffening together, in CreateFFRFReducedOrderObject and in the
+#object, a reference speed of zero, an axis of another length, offsets without matrices
 def Refused(Function, error):
     try:
         Function()
@@ -216,6 +216,15 @@ for (parameter, value) in [('parametricStiffnessReferenceSpeed', 0.), ('parametr
     (mbs, oBody, _) = Rotor(rotor, stiffening=rotor['stiffening'])
     mbs.SetObjectParameter(oBody, parameter, value)
     Check(Refused(mbs.Assemble, exu.ExudynError), 'the parameter ' + parameter + ' = ' + str(value))
+#the object refuses geometricStiffnessMatrices together with parametricStiffnessMatrices, which contain the same stiffening
+(mbs, oBody, _) = Rotor(rotor, stiffening=rotor['stiffening'])
+m = mbs.GetObject(oBody)['parametricStiffnessMatrices'].shape[1]
+mbs.SetObjectParameter(oBody, 'geometricStiffnessMatrices', np.zeros((6*m, m)))
+try:
+    mbs.Assemble()
+    Check(False, 'geometricStiffnessMatrices together with parametricStiffnessMatrices not refused')
+except exu.ExudynError as error:
+    Check('geometricStiffnessMatrices' in str(error) and 'parametricStiffnessMatrices' in str(error), 'the message ' + str(error))
 
 if not testIsActive: #the bladed rotor with its frame tilted
     (mbs, _, _) = Rotor(rotor, R0=Rtilt, stiffening=rotor['stiffening'])
