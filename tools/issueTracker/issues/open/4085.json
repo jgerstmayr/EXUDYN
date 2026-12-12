@@ -1,0 +1,12 @@
+{
+  "number": 4085,
+  "title": "The point outputs of ObjectSolidFEM in the reference configuration fail on a mesh with data nodes, so InitialStressFromFunction fails with a history material",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "The outputs at the integration points in ConfigurationType.Reference throw for an ObjectSolidFEM with data nodes (a history material such as the J2 plasticity), and InitialStressFromFunction, which evaluates the points in the reference configuration, therefore fails on a plastic mesh. Found in RG15.11.3 (#4080). The reference configuration needs no history: the outputs should take the initial history (or none) there.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10",
+  "file": "src/ImplObjects/CObjectSolidFEM.cpp"
+}

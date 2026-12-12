@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.305.dev1
 - last change = 2026-12-12
-- Number of issues = 4084
+- Number of issues = 4086
 - Number of resolved issues = 4058 (305 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12686,6 +12686,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The point outputs of ObjectSolidFEM in the reference configuration fail on a mesh with data nodes, so InitialStressFromFunction fails with a history material (#4085)
+  - description: The outputs at the integration points in ConfigurationType.Reference throw for an ObjectSolidFEM with data nodes (a history material such as the J2 plasticity), and InitialStressFromFunction, which evaluates the points in the reference configuration, therefore fails on a plastic mesh. Found in RG15.11.3 (\#4080). The reference configuration needs no history: the outputs should take the initial history (or none) there.
+  - date raised: 2026-12-12
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The HistoryLocal output of solids fits only the first 6 history variables; the others are not initialized (#4084)
+  - description: PointFieldAt (SolidKernel.h) fits 6 components, as for the Voigt stress, but the HistoryLocal output of ObjectSolidFEM (node output) and ObjectSolidTetrahedron (local position) passes the history of the material with its stride nHistory, which is 7 for the J2 plasticity and more for Maxwell: the components from 7 on are read from uninitialized memory. Found in RG15.11.3 (\#4080). PointFieldAt should take the number of components.
+  - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` An Exudyn error that Python catches stops the open render window (#4082)
   - description: Every PyError sets the flag that stops the render loop (StopRendererOnError in PyError, Stdoutput.cpp), also when the script catches the exception and goes on: e.g. try: SC.renderer.GetState(viewID=1) except exudyn.ModelError, for a view not enabled, during a simulation with the render window open ends the window and the simulation ('render window stopped because of error', 'solver stopped by user'). Found in \#4015 (ROSInterface.AddCameraPublisher, worked around there). The flag should be set where an error ends the run (the solver boundary), not where it is raised.
   - date raised: 2026-12-12
