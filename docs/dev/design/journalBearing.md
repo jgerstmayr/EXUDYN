@@ -286,3 +286,14 @@ Evaluated with the maintainer in the chat before they are planned (2026-12-12); 
   slider, C5 the realtime factor changed during the simulation, C6 the trace of a point magnified about a reference;
 - D1 the planar bearing (`ObjectRigidBody2D` with `MarkerBodyRigid`) on the item page and as a mini example; D2 the
   steady locus of the short bearing $\tan\beta = \pi\sqrt{1-\varepsilon^2}/(4\varepsilon)$ on the item page.
+
+Decided by the maintainer 2026-12-12 and planned:
+
+| | decision | step, issue |
+|---|---|---|
+| C1 | add: `logX`, `logY` of the scopes | RG6.47, #4099 |
+| C2 | yes; the default keeps working without component names | RG6.48, #4100 |
+| C3 | add; and a larger default height of the labels, sliders and buttons | RG6.49, #4101; RG6.50, #4102 |
+| C4 | yes | RG6.51, #4103 |
+| C5 | yes, the paced time accumulated step by step | RG4.89, #4097 |
+| C6 | no: a sensor user function can magnify the trace as well | - |

@@ -1,0 +1,13 @@
+{
+  "number": 4093,
+  "title": "The doc generator cuts the summary of a module at the first '. ', also after an abbreviation",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The one-line summary of a Python module in the generated documentation (e.g. docs/generated/pythonUtilities/FEM.md) ends at the first '. ' of the module docstring (utilityDocsModel.py, text.find('. ')), so an abbreviation such as 'St.' (St. Venant-Kirchhoff), 'e.g. ' or 'i.e. ' cuts the sentence. Found in RG16.17.3, where the module header was reworded to avoid it. The summary should end at the end of the first sentence, not at an abbreviation.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10",
+  "file": "tools/generators/utilityDocsModel.py",
+  "line": "517"
+}

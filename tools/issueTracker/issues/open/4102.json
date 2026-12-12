@@ -1,0 +1,12 @@
+{
+  "number": 4102,
+  "title": "WindowControls: a larger default height of the buttons, sliders and labels",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "Maintainer 2026-12-12: the default height of the elements of WindowControls (rowHeight=0.055 of the window height, and the size of their text) is usually too small. The default is to be increased so that the elements are readable and easy to hit at the usual window sizes, with the column layout (columnWidth, top) adjusted.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10",
+  "file": "python/exudyn/interactive.py"
+}

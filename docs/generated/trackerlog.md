@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.315.dev1
 - last change = 2026-12-12
-- Number of issues = 4093
+- Number of issues = 4104
 - Number of resolved issues = 4068 (315 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,30 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXTENSION` `LOW EFF` `raised by: Claude-JG` WindowControls.Slider with a logarithmic scale (log=True) (#4103)
+  - description: A slider that spans several decades, e.g. the speed of the journal bearing from 0.1 to 30000 rpm (tmp/journalBearing/exudynSuggestions.md C4), cannot be set at the low end with a linear scale. Wanted: controls.Slider(..., log=True): the position of the slider is the logarithm of the value, minMax positive, the shown value and the value passed to the function are the value itself. Maintainer 2026-12-12: yes.
+  - date raised: 2026-12-12
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` WindowControls: a larger default height of the buttons, sliders and labels (#4102)
+  - description: Maintainer 2026-12-12: the default height of the elements of WindowControls (rowHeight=0.055 of the window height, and the size of their text) is usually too small. The default is to be increased so that the elements are readable and easy to hit at the usual window sizes, with the column layout (columnWidth, top) adjusted.
+  - date raised: 2026-12-12
+- `EXTENSION` `LOW EFF` `raised by: Claude-JG` WindowControls.Label: a text in the render window updated by a function (#4101)
+  - description: WindowControls has buttons and sliders but no element that shows a value continuously (speed, Sommerfeld number, eccentricity, minimum gap, friction coefficient in the journal bearing examples, tmp/journalBearing/exudynSuggestions.md C3); the text is now part of a graphics user function. Wanted: controls.Label(function, location=None, ...), the function returns the text, called at each redraw (or a given period). Maintainer 2026-12-12: add it.
+  - date raised: 2026-12-12
+- `EXTENSION` `LOW EFF` `raised by: Claude-JG` Sensors with a name per component (componentNames) for the legends of scopes and PlotSensor (#4100)
+  - description: A sensor with several values, e.g. a SensorUserFunction with 3 values, appears in the legend of a scope as 'mu\[0\]', 'mu\[1\]', ...; the journal bearing examples therefore create 13 sensors with one value each (tmp/journalBearing/exudynSuggestions.md C2). Wanted: an optional list componentNames of a sensor, used by the scopes and by PlotSensor. Maintainer 2026-12-12: yes, but the default must keep working without component names, as now.
+  - date raised: 2026-12-12
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Logarithmic axes of the scopes of the render window (logX, logY) (#4099)
+  - description: The scopes of the render window have linear axes only. A Stribeck curve (speed over 4 decades, friction coefficient over 3) or the eccentricity over the Sommerfeld number need logarithmic axes; the journal bearing examples (tmp/journalBearing/exudynSuggestions.md C1) therefore draw them with matplotlib. Wanted: logX and logY per scope, with decade ticks and labels, in the OpenGL renderer and in the raytracer; values \<= 0 are left out. Maintainer 2026-12-12: add it.
+  - date raised: 2026-12-12
+- `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` gearBacklash.py: the backlash is hardly visible, neither in the motion nor in the drawing of the teeth (#4098)
+  - description: Maintainer 2026-12-12: the example looks nice, but the results look strange. (1) The distance of the gear wheels should be larger so that the real backlash is modelled and seen (or other tooth profiles); (2) a backlash effect is expected at the beginning, then the arm should move back towards the bottom, e.g. giving an oscillatory motion - the difference between the stage with and without play is not visible; (3) the tooth geometry of exudyn.machines.InvoluteGear and graphics.InvoluteGear (backlash, center distance) is to be checked, possibly revised; (4) the gears overlap in the drawing with the same width: the smaller gear (pinion) gets a larger width. Raytraced images at the start and the end checked against the intended geometry.
+  - date raised: 2026-12-12
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` An Exudyn error that the script does not catch closes the render window again (#4096)
+  - description: Follow-up of \#4082. Since \#4082 an error raised by PyError or SysError no longer stops the render window when it is raised, so that a caught error leaves the window and the simulation running. An uncaught Exudyn error at the top of a script therefore leaves the window open in an IDE that keeps the interpreter (Spyder, Jupyter). Maintainer 2026-12-12: a window that stays open after an error is annoying, which is why it was closed - an Exudyn error (raised by PyError or SysError) that reaches the top level closes the window again, a caught one does not. To be done at the top level, e.g. by sys.excepthook for python.exe and IPython's set\_custom\_exc for IPython kernels (Spyder, Jupyter), which do not call sys.excepthook; caughtErrorRendererTest keeps its results.
+  - date raised: 2026-12-12
+- `DOCU` `LOW EFF` `raised by: Claude-JG` GetObjectParameter and SetObjectParameter say that BodyGraphicsData cannot be got or set, but it can (#4095)
+  - description: The descriptions of mbs.GetObjectParameter and mbs.SetObjectParameter say 'NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead'. Checked 2026-12-12: mbs.GetObjectParameter(o, 'VgraphicsData') returns the list of graphics dicts, and SetObjectParameter(o, 'VgraphicsData', \[graphics.Sphere(...)\]) replaces it. The note is to be removed or replaced by what holds (also for nodes, markers, loads and sensors if they carry the same note).
+  - date raised: 2026-12-12
 - `CHECK` `LOW EFF` `raised by: Claude-JG` Explicit solvers with computeMassMatrixInversePerBody on bodies that share nodes, e.g. solid elements of a mixed mesh (#4062)
   - description: Found in the evaluation of RG15.11: single ObjectSolidElement of a mixed mesh share nodes across bodies; the lumped-mass inverse per body is then wrong. To check whether it is refused with a message, and refuse it if not.
   - date raised: 2026-12-11
@@ -12683,6 +12707,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` realtime.factor changed during a simulation makes the simulation time jump or stall (#4097)
+  - description: The realtime pacing of the solver compares the simulation time with factor times the wall time elapsed since the start (CSolverBase.cpp, RealtimeElapsed), so a change of timeIntegration.realtime.factor during the run, e.g. by a slider for slow motion, scales the whole elapsed time at once: the simulation jumps ahead or stalls. Found with the journal bearing examples (tmp/journalBearing/exudynSuggestions.md C5), where the film dynamics (ms) and the rotation (up to 500 rev/s) need very different factors. Fix: accumulate the paced time step by step (paced time += factor \* wall time of the step); check that a change of the factor from a slider or a user function reaches the running solver.
+  - date raised: 2026-12-12
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` A script run by python.exe that ends with the render window open exits with code 127 (#4094)
+  - description: A script with the render window open that ends without SC.renderer.Stop(), or ends by an uncaught Exudyn error, ends within 1 s but with the process exit code 127 instead of 0 (or 1 for the uncaught error). Found in RG4.82. A caller (a batch run, a CI job, the test runners) cannot tell a correct end from a failure; the exit code should be that of the Python interpreter.
+  - date raised: 2026-12-12
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The doc generator cuts the summary of a module at the first '. ', also after an abbreviation (#4093)
+  - description: The one-line summary of a Python module in the generated documentation (e.g. docs/generated/pythonUtilities/FEM.md) ends at the first '. ' of the module docstring (utilityDocsModel.py, text.find('. ')), so an abbreviation such as 'St.' (St. Venant-Kirchhoff), 'e.g. ' or 'i.e. ' cuts the sentence. Found in RG16.17.3, where the module header was reworded to avoid it. The summary should end at the end of the first sentence, not at an abbreviation.
+  - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` RedrawAndGetImage with the raytracer does not return when a graphicsDataUserFunction raises an exception (#4092)
   - description: Without a running renderer, a graphicsDataUserFunction that raises (here GetObjectOutput of a connector with ConfigurationType.Visualization) makes SC.renderer.RedrawAndGetImage(useRaytracer=True) hang (aborted after 120 s) instead of raising the exception to the caller. Found with the journal bearing examples (tmp/journalBearing/exudynSuggestions.md, A3); to be reproduced first. The exception of the user function should reach the caller as for the other user functions.
   - date raised: 2026-12-12

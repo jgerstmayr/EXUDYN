@@ -1,0 +1,12 @@
+{
+  "number": 4101,
+  "title": "WindowControls.Label: a text in the render window updated by a function",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "WindowControls has buttons and sliders but no element that shows a value continuously (speed, Sommerfeld number, eccentricity, minimum gap, friction coefficient in the journal bearing examples, tmp/journalBearing/exudynSuggestions.md C3); the text is now part of a graphics user function. Wanted: controls.Label(function, location=None, ...), the function returns the text, called at each redraw (or a given period). Maintainer 2026-12-12: add it.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10",
+  "file": "python/exudyn/interactive.py"
+}

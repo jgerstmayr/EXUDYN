@@ -1,0 +1,12 @@
+{
+  "number": 4103,
+  "title": "WindowControls.Slider with a logarithmic scale (log=True)",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "A slider that spans several decades, e.g. the speed of the journal bearing from 0.1 to 30000 rpm (tmp/journalBearing/exudynSuggestions.md C4), cannot be set at the low end with a linear scale. Wanted: controls.Slider(..., log=True): the position of the slider is the logarithm of the value, minMax positive, the shown value and the value passed to the function are the value itself. Maintainer 2026-12-12: yes.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10",
+  "file": "python/exudyn/interactive.py"
+}

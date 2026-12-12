@@ -1,0 +1,13 @@
+{
+  "number": 4097,
+  "title": "realtime.factor changed during a simulation makes the simulation time jump or stall",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "The realtime pacing of the solver compares the simulation time with factor times the wall time elapsed since the start (CSolverBase.cpp, RealtimeElapsed), so a change of timeIntegration.realtime.factor during the run, e.g. by a slider for slow motion, scales the whole elapsed time at once: the simulation jumps ahead or stalls. Found with the journal bearing examples (tmp/journalBearing/exudynSuggestions.md C5), where the film dynamics (ms) and the rotation (up to 500 rev/s) need very different factors. Fix: accumulate the paced time step by step (paced time += factor * wall time of the step); check that a change of the factor from a slider or a user function reaches the running solver.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10",
+  "file": "src/Solver/CSolverBase.cpp",
+  "line": "1322"
+}

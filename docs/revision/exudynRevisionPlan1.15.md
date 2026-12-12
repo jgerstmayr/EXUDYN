@@ -100,13 +100,25 @@ when there is more time; RG14 is done by someone else.
   - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG4** Implementation problems and bugs
+  - RG4.82 An Exudyn error that Python catches stops the open render window (1 open sub-step)
   - RG4.83 ObjectContactCylinderCylinder with a hollow cylinder: the contact direction is wrong at a small clearance
   - RG4.84 Raytracer: a line segment shorter than one pixel is not drawn
   - RG4.85 RedrawAndGetImage with the raytracer hangs on an exception of a graphicsDataUserFunction
+  - RG4.86 The doc generator ends the summary of a module at the end of its first sentence, not at an abbreviation
+  - RG4.87 A script that ends with the render window open exits with the exit code of Python, not 127
+  - RG4.88 GetObjectParameter and SetObjectParameter: the note that graphics data cannot be got or set removed
+  - RG4.89 realtime.factor changed during a simulation: the paced time accumulated step by step
+  - RG4.90 gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
+- **RG6** Graphics and rendering
+  - RG6.47 Logarithmic axes of the scopes (logX, logY) in OpenGL and the raytracer
+  - RG6.48 componentNames of sensors in the legends of the scopes and of PlotSensor
+  - RG6.49 WindowControls.Label: a text updated by a function
+  - RG6.50 WindowControls: larger default height of the buttons, sliders and labels
+  - RG6.51 WindowControls.Slider with a logarithmic scale (log=True)
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -151,9 +163,9 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 3 | Implementation problems and bugs |
+| RG4 | OPEN | 10 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
-| RG6 | CLOSED | 0 | Graphics and rendering |
+| RG6 | OPEN | 5 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
 | RG10 | OPEN | 1 | Tooling and process |
@@ -533,9 +545,13 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4081. Found in RG4.80. Maintainer 2026-12-12 (approved as a step): ideally fixed (the round trip works), at least refused with a clear message. Also: the internal entries of the parameter tables (the temp* values), which a dict can set and which are then ignored, stay as they are. S. Done 2026-12-12: the placeholder of the graphics data of GetObject is taken by ModifyObject/SetObjectParameter as 'keep the graphics data'; VgraphicsDataList of ObjectKinematicTree returned by GetObject (was empty); a scan of all test models and mini examples writes every item back unchanged; test itemDictionaryRoundTripTest.py. [log](exudynRevisionLog1.15.md#rg4-81)
 
-### **CLOSED_RG4.82** An Exudyn error that Python catches stops the open render window
+### **OPEN_RG4.82** An Exudyn error that Python catches stops the open render window
 
 #4082. Found in RG4.77 (#4015, worked around in ROSInterface.AddCameraPublisher): every PyError sets the flag that stops the render loop, also when the script catches the exception. The flag set where an error ends the run (the solver boundary), not where it is raised. Approved by the maintainer 2026-12-12. M. Done 2026-12-12: the flag that stops the render window is set where an error ends a run - the solver boundary (SolverExceptionHandling, all catches) and an error in a user function (UserFunctionExceptionHandling) - not by PyError and SysError, so an error the script catches leaves the window and the simulation running; exu.special.exceptions.stopRendererFlag shows it; test model caughtErrorRendererTest.py; checked with the window open. [log](exudynRevisionLog1.15.md#rg4-82)
+
+#### **OPEN_RG4.82.1** An uncaught Exudyn error closes the render window again, a caught one does not
+
+#4096. Maintainer 2026-12-12: a window left open after an error is annoying; as suggested, an error of PyError or SysError that reaches the top level closes the window (sys.excepthook, IPython custom exception handler). S.
 
 ### **OPEN_RG4.83** ObjectContactCylinderCylinder with a hollow cylinder: the contact direction is wrong at a small clearance
 
@@ -548,6 +564,26 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 ### **OPEN_RG4.85** RedrawAndGetImage with the raytracer hangs on an exception of a graphicsDataUserFunction
 
 #4092. Found with the journal bearing examples (A3), to be reproduced first. Maintainer 2026-12-12: into RG4. S.
+
+### **OPEN_RG4.86** The doc generator ends the summary of a module at the end of its first sentence, not at an abbreviation
+
+#4093. Found in RG16.17.3; maintainer 2026-12-12: raise. S.
+
+### **OPEN_RG4.87** A script that ends with the render window open exits with the exit code of Python, not 127
+
+#4094. Found in RG4.82; maintainer 2026-12-12: raise. S.
+
+### **OPEN_RG4.88** GetObjectParameter and SetObjectParameter: the note that graphics data cannot be got or set removed
+
+#4095. Found 2026-12-12 (checked: VgraphicsData is got and set); maintainer 2026-12-12: raise. S.
+
+### **OPEN_RG4.89** realtime.factor changed during a simulation: the paced time accumulated step by step
+
+#4097. Suggestion C5 of the journal bearing examples; maintainer 2026-12-12: yes, fix as suggested. S.
+
+### **OPEN_RG4.90** gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
+
+#4098. Maintainer 2026-12-12: center distance and tooth geometry for the real play, an oscillation about the bottom that differs between the two stages, a wider pinion. M.
 
 ## **OPEN_RG5** Performance
 
@@ -667,12 +703,14 @@ Done 2026-12-02. [log](exudynRevisionLog1.15.md#rg5-20-2)
 
 #3890. Found by the demos (RG11.18, hydraulicTipper.py); maintainer 2026-12-04: a step. From about 4.5 s the explicit solver warns of memory allocations in every step, from the convex contacts. Done 2026-12-04: not the contacts - the Euler-parameter term of the explicit solvers allocated in every evaluation; members of the solver now. [log](exudynRevisionLog1.15.md#rg5-26)
 
-## **CLOSED_RG6** Graphics and rendering
+## **OPEN_RG6** Graphics and rendering
 
 The renderer, the settings dialogs, and the rendering revision they are heading for. Not planned, by decision: a
 raytracer for curved geometry and curved Hex20 faces (#2709).
 
 Closed 2026-12-11 with its cleanup review: one helper for the graphics data without a window and one for the double click, leftovers and stale texts of the steps removed, no result changed. [log](exudynRevisionLog1.15.md#rg6-cleanup) Raised: #4064, #4065, #4066 (RG1.9.14-16).
+
+2026-12-12: open again for the scopes and the window controls of the journal bearing examples (decided in the chat, recorded in [journalBearing.md](../dev/design/journalBearing.md) section 11), RG6.47 to RG6.51.
 
 ### **CLOSED_RG6.36** The solution viewer reopens with the view of the renderer before
 
@@ -745,6 +783,26 @@ Done 2026-12-05, otherwise than proposed: the near distance exists - camera.near
 ### **CLOSED_RG6.46** Raytracer: no dark pixels on a large plane seen at a skew angle
 
 #4026, found by the maintainer. Not reproduced 2026-12-11 (agent, no change): 0 dark pixels in the view of the issue over planes, zooms, image sizes, lights, shadows and materials; needs the script or the settings of the case from the maintainer. Maintainer 2026-12-11: the case is tmp/testPlaneRaytracer.py with a screenshot of the dark pixels; a larger imageSizeFactor shows more of them. Done 2026-12-11: reproduced - the plane transparent; the refracted ray hit the plane again within the round-off at the skew angle; secondary rays start off the surface, raytracerTransparentPlaneTest.py. [log](exudynRevisionLog1.15.md#rg6-46)
+
+### **OPEN_RG6.47** Logarithmic axes of the scopes (logX, logY) in OpenGL and the raytracer
+
+#4099. Suggestion C1 of the journal bearing examples; maintainer 2026-12-12: add. M.
+
+### **OPEN_RG6.48** componentNames of sensors in the legends of the scopes and of PlotSensor
+
+#4100. Suggestion C2; maintainer 2026-12-12: yes, the default keeps working without names. S.
+
+### **OPEN_RG6.49** WindowControls.Label: a text updated by a function
+
+#4101. Suggestion C3; maintainer 2026-12-12: add. S.
+
+### **OPEN_RG6.50** WindowControls: larger default height of the buttons, sliders and labels
+
+#4102. Maintainer 2026-12-12: the elements are usually too small. S.
+
+### **OPEN_RG6.51** WindowControls.Slider with a logarithmic scale (log=True)
+
+#4103. Suggestion C4; maintainer 2026-12-12: yes. S.
 
 ## **OPEN_RG8** Compiled C++ user items
 
