@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-09  08:26:42 (last modified)
+* @date         2026-12-12  21:08:50 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -116,6 +116,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "fileName")) { EPyUtils::FromPython(d["fileName"], cSensorUserFunction->GetParameters().fileName); }
         if (EPyUtils::DictItemExists(d, "sensorUserFunction")) { cSensorUserFunction->GetParameters().sensorUserFunction = d["sensorUserFunction"]; }
         if (EPyUtils::DictItemExists(d, "storeInternal")) { EPyUtils::FromPython(d["storeInternal"], cSensorUserFunction->GetParameters().storeInternal, "SensorUserFunction.storeInternal"); }
+        if (EPyUtils::DictItemExists(d, "componentNames")) { EPyUtils::FromPython(d["componentNames"], cSensorUserFunction->GetParameters().componentNames, "SensorUserFunction.componentNames"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
     }
 
@@ -131,6 +132,7 @@ public: // AUTO:
         d["fileName"] = (std::string)cSensorUserFunction->GetParameters().fileName;
         d["sensorUserFunction"] = (py::object)cSensorUserFunction->GetParameters().sensorUserFunction;
         d["storeInternal"] = (bool)cSensorUserFunction->GetParameters().storeInternal;
+        d["componentNames"] = (std::vector<std::string>)cSensorUserFunction->GetParameters().componentNames;
         d["name"] = (std::string)name;
         return d;
     }
@@ -138,10 +140,10 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"factors", 3}, {"fileName", 5}, {"itemNumbers", 2}, {"name", 0}, {"sensorNumbers", 1},
-            {"sensorUserFunction", 6}, {"storeInternal", 7}, {"writeToFile", 4},
+            {"componentNames", 8}, {"factors", 3}, {"fileName", 5}, {"itemNumbers", 2}, {"name", 0},
+            {"sensorNumbers", 1}, {"sensorUserFunction", 6}, {"storeInternal", 7}, {"writeToFile", 4},
         };
-        static const ParameterIDTable table = {137, "SensorUserFunction", 8, 8, 8, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {137, "SensorUserFunction", 9, 9, 9, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -158,6 +160,7 @@ public: // AUTO:
         case 5: return py::cast((std::string)cSensorUserFunction->GetParameters().fileName); //fileName
         case 6: return cSensorUserFunction->GetParameters().sensorUserFunction.GetPythonDictionary(); //sensorUserFunction
         case 7: return py::cast((bool)cSensorUserFunction->GetParameters().storeInternal); //storeInternal
+        case 8: return py::cast((std::vector<std::string>)cSensorUserFunction->GetParameters().componentNames); //componentNames
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -176,6 +179,7 @@ public: // AUTO:
         case 5: EPyUtils::FromPython(value, cSensorUserFunction->GetParameters().fileName); break; //fileName
         case 6: cSensorUserFunction->GetParameters().sensorUserFunction = value; break; //sensorUserFunction
         case 7: EPyUtils::FromPython(value, cSensorUserFunction->GetParameters().storeInternal, "SensorUserFunction.storeInternal"); break; //storeInternal
+        case 8: EPyUtils::FromPython(value, cSensorUserFunction->GetParameters().componentNames, "SensorUserFunction.componentNames"); break; //componentNames
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
     }

@@ -170,12 +170,14 @@
 //#define __STDC_WANT_LIB_EXT1__ 1 //==> according to cppreference this shall enable strcpy_s, but does not work in gcc
 #include <string> //std::string
 #include <map>    //std::map, IndexMap
+#include <vector> //std::vector, StringList
 #include <cstdint> //for uint32_t
 #include <limits>  //not tested if works with MAC or linux
 
 //#include "System/versionCpp.h" //exclude here, in order to avoid re-compile when version changes
 
 typedef std::string STDstring;	//!< decouple std::string for future extensions, performance, etc.; all Exudyn strings must be STDstring; do not use std::string directly!
+typedef std::vector<STDstring> StringList; //!< a list of strings, a list of str in Python
 
 
 #define USE_INDEX_AS_INT

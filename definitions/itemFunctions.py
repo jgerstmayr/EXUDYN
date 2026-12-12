@@ -1138,6 +1138,11 @@ loadFunctions = [
 #the declarations for sensors
 #**************************************************************************************************
 sensorFunctions = [
+    ItemFunctionLib(classType='Sensor', pythonName='GetComponentNames',
+        type=TStringList, destination=DestComp,
+        cFlags=CFConst,
+        description='get the names of the sensor values; empty if not given'),
+
     ItemFunctionLib(classType='Sensor', pythonName='GetFileName',
         type=TSTDstring, destination=DestComp,
         cFlags=CFConst,

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-09  08:26:42 (last modified)
+* @date         2026-12-12  21:08:50 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -114,6 +114,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "fileName")) { EPyUtils::FromPython(d["fileName"], cSensorSuperElement->GetParameters().fileName); }
         if (EPyUtils::DictItemExists(d, "outputVariableType")) { cSensorSuperElement->GetParameters().outputVariableType = (OutputVariableType)py::cast<Index64>(d["outputVariableType"]); }
         if (EPyUtils::DictItemExists(d, "storeInternal")) { EPyUtils::FromPython(d["storeInternal"], cSensorSuperElement->GetParameters().storeInternal, "SensorSuperElement.storeInternal"); }
+        if (EPyUtils::DictItemExists(d, "componentNames")) { EPyUtils::FromPython(d["componentNames"], cSensorSuperElement->GetParameters().componentNames, "SensorSuperElement.componentNames"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationSensorSuperElement->GetShow(), "SensorSuperElement.Vshow"); }
     }
@@ -129,6 +130,7 @@ public: // AUTO:
         d["fileName"] = (std::string)cSensorSuperElement->GetParameters().fileName;
         d["outputVariableType"] = (OutputVariableType)cSensorSuperElement->GetParameters().outputVariableType;
         d["storeInternal"] = (bool)cSensorSuperElement->GetParameters().storeInternal;
+        d["componentNames"] = (std::vector<std::string>)cSensorSuperElement->GetParameters().componentNames;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationSensorSuperElement->GetShow();
         return d;
@@ -137,10 +139,10 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"Vshow", 7}, {"bodyNumber", 1}, {"fileName", 4}, {"meshNodeNumber", 2}, {"name", 0},
-            {"outputVariableType", 5}, {"storeInternal", 6}, {"writeToFile", 3},
+            {"Vshow", 8}, {"bodyNumber", 1}, {"componentNames", 7}, {"fileName", 4}, {"meshNodeNumber", 2},
+            {"name", 0}, {"outputVariableType", 5}, {"storeInternal", 6}, {"writeToFile", 3},
         };
-        static const ParameterIDTable table = {133, "SensorSuperElement", 8, 7, 8, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {133, "SensorSuperElement", 9, 8, 9, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -156,7 +158,8 @@ public: // AUTO:
         case 4: return py::cast((std::string)cSensorSuperElement->GetParameters().fileName); //fileName
         case 5: return py::cast((OutputVariableType)cSensorSuperElement->GetParameters().outputVariableType); //outputVariableType
         case 6: return py::cast((bool)cSensorSuperElement->GetParameters().storeInternal); //storeInternal
-        case 7: return py::cast((bool)visualizationSensorSuperElement->GetShow()); //Vshow
+        case 7: return py::cast((std::vector<std::string>)cSensorSuperElement->GetParameters().componentNames); //componentNames
+        case 8: return py::cast((bool)visualizationSensorSuperElement->GetShow()); //Vshow
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -174,7 +177,8 @@ public: // AUTO:
         case 4: EPyUtils::FromPython(value, cSensorSuperElement->GetParameters().fileName); break; //fileName
         case 5: cSensorSuperElement->GetParameters().outputVariableType = py::cast<OutputVariableType>(value); break; //outputVariableType
         case 6: EPyUtils::FromPython(value, cSensorSuperElement->GetParameters().storeInternal, "SensorSuperElement.storeInternal"); break; //storeInternal
-        case 7: EPyUtils::FromPython(value, visualizationSensorSuperElement->GetShow(), "SensorSuperElement.Vshow"); break; //Vshow
+        case 7: EPyUtils::FromPython(value, cSensorSuperElement->GetParameters().componentNames, "SensorSuperElement.componentNames"); break; //componentNames
+        case 8: EPyUtils::FromPython(value, visualizationSensorSuperElement->GetShow(), "SensorSuperElement.Vshow"); break; //Vshow
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
     }

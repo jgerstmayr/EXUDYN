@@ -156,7 +156,9 @@ with `window.showScopes` or the scope icon of the icon bar. OpenGL and the raytr
   console and the window say once that it is not shown.
 - **The legend** writes the name of the sensor and, for a sensor of more than one component, the component:
   `m0.Pos-X`, and `m0.Pos-Y over m0.Pos-X` for a line over another sensor; a sensor name that says what it measures
-  makes the legend.
+  makes the legend. A sensor with `componentNames`, one name per value, shows these instead: `bearing-mu`,
+  `bearing-h0` for a `SensorUserFunction` named `bearing` with `componentNames=['mu','h0']`; `PlotSensor` takes
+  them as well.
 - **Without any sensor list** in the three scopes of the view, they show the first three sensors of mbs 0 that store
   their values, one per scope, with all their components - a look at the results without a setting.
 - **The values** are those up to the visualization time, as the sensor traces show them; `timeHistory` limits them

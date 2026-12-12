@@ -638,6 +638,7 @@ The test models of [graphics](https://github.com/jgerstmayr/EXUDYN/tree/master/p
 | {doc}`rendererMaterialsTest.py <rendererMaterialsTest>` | The materials of the raytracer in both of their places (#3490): the ten predefined materials are ... |
 | {doc}`scopeTest.py <scopeTest>` | The scopes of the render window (#3237): visualizationSettings.view0.window.showScopes and scope0, scope1, scope2 with ... |
 | {doc}`screwGraphicsTest.py <screwGraphicsTest>` | The screw graphics (#3425): machines.MetricThread, the ISO metric coarse threads M2 to M60 with the sizes of the ... |
+| {doc}`sensorComponentNamesTest.py <sensorComponentNamesTest>` | The names of the values of a sensor, componentNames: a SensorUserFunction with three values named 'mu', 'h0' and 'eps' ... |
 | {doc}`stlFileImportTest.py <stlFileImportTest>` | graphics.FromSTLfile without numpy-stl (#3264): a brick written as a binary and as a text STL file, read with scale, ... |
 | {doc}`textureGraphicsTest.py <textureGraphicsTest>` | Textures in the raytracer and in exudyn.graphics (#3031, #3034, #3035, #3036): the raytracer samples a texture with ... |
 | {doc}`textureTest.py <textureTest>` | Textures (#2154, #2155, #3029, #3030): SC.renderer.AddTexture with images of uint8 and of floats, grey, RGB and RGBA, ... |

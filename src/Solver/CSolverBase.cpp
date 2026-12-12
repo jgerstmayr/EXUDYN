@@ -2752,6 +2752,15 @@ void CSolverBase::WriteSensorsToFile(const CSystem& computationalSystem, const S
 				//evaluate sensors, especially for UserSensors, which may do some tricky (recording) things internally, but which are not written
 				item->GetSensorValues(computationalSystem.GetSystemData(), output.sensorValuesTemp, ConfigurationType::Current); //only for checking size of sensor output, computed values not used
 			}
+			if (t == startTime) //the number of values is known only now, e.g. for a user function (#4100)
+			{
+				Index nNames = (Index)item->GetComponentNames().size();
+				if (nNames != 0 && nNames != output.sensorValuesTemp.NumberOfItems())
+				{
+					PyError("sensor " + EXUstd::ToString(cnt) + ": componentNames has " + EXUstd::ToString(nNames) + " names, but the sensor has "
+						+ EXUstd::ToString(output.sensorValuesTemp.NumberOfItems()) + " values; give one name per value or none", PyErrorType::modelError);
+				}
+			}
 			cnt++;
 		}
 	}

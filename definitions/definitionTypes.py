@@ -149,6 +149,7 @@ emptyContainerValues = {
     'ResizableVector':      ('[]', '[]'),
     'ResizableMatrix':      ('[]', '[]'),
     'JointTypeList':        ('[]', '[]'),
+    'StringList':           ('[]', '[]'),
     'PyMatrixContainer':    ('None', '[]'),
     'Vector2DList':         ('None', '[]'),
     'Vector3DList':         ('None', '[]'),
@@ -674,6 +675,7 @@ TAccessFunctionType                = TypeSpec('AccessFunctionType')
 TBodyGraphicsDataList              = TypeSpec('BodyGraphicsDataList')
 TCNodeGroup                        = TypeSpec('CNodeGroup')
 TJointTypeList                     = TypeSpec('JointTypeList')
+TStringList                        = TypeSpec('StringList')    #a list of str in Python, std::vector<STDstring> in C++
 TSuperElementMarkerInterface       = TypeSpec('SuperElementMarkerInterface') #the interface of the superelement markers, C++ only (#3450)
 TCMarkerSuperElementRigid          = TypeSpec('CMarkerSuperElementRigid') #the pose of MarkerSuperElementInterface, C++ only
 TCurve                             = TypeSpec('EGeometry::Curve') #the curve of the curve markers, C++ only

@@ -177,6 +177,12 @@ public:
 		return false;
 	}
 
+	//! the names of the sensor values, for legends; empty: not given
+	virtual StringList GetComponentNames() const {
+		CHECKandTHROWstring("Invalid call to CSensor::GetComponentNames");
+		return StringList();
+	}
+
 	//! RotationVector (#3824): the principal rotation vector in values is continued from the previous value of the
 	//! sensor - the last stored row, or before the first write of a simulation the row set by SetStoredDataRow - to the
 	//! candidate (|theta| + 2 pi k) n, k an integer, closest to it; returns false if the continued value is more than

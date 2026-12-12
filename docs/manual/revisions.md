@@ -1059,6 +1059,12 @@ The development versions after 1.14.6, which lead to 1.15.
   with an internal error, and with it `InitialStressFromFunction` on such a mesh; the reference configuration takes the
   history of the initial configuration, the initial values of the data nodes
   ([solidInitialStressTest.py](../../python/TestModels/solids/solidInitialStressTest.py)).
+- **Names of the values of a sensor** (#4100): every sensor takes `componentNames`, one name per value, e.g.
+  `SensorUserFunction(name='bearing', ..., componentNames=['mu','h0','eps'])`; the legends of the scopes
+  (`bearing-mu`) and of `PlotSensor` (`bearing, mu`) show them instead of `bearing[0]` and `bearing, UserFunction0`,
+  so that one sensor with several values replaces one sensor per value. Without names the legends are as before; a
+  number of names other than the number of values is an error at the start of the simulation
+  ([sensorComponentNamesTest.py](../../python/TestModels/graphics/sensorComponentNamesTest.py)).
 
 ### Errors that say more
 
