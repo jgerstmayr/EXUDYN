@@ -101,6 +101,9 @@ when there is more time; RG14 is done by someone else.
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG4** Implementation problems and bugs
   - RG4.82 An Exudyn error that Python catches stops the open render window
+  - RG4.83 ObjectContactCylinderCylinder with a hollow cylinder: the contact direction is wrong at a small clearance
+  - RG4.84 Raytracer: a line segment shorter than one pixel is not drawn
+  - RG4.85 RedrawAndGetImage with the raytracer hangs on an exception of a graphicsDataUserFunction
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -149,7 +152,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 1 | Implementation problems and bugs |
+| RG4 | OPEN | 4 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -534,6 +537,18 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 ### **OPEN_RG4.82** An Exudyn error that Python catches stops the open render window
 
 #4082. Found in RG4.77 (#4015, worked around in ROSInterface.AddCameraPublisher): every PyError sets the flag that stops the render loop, also when the script catches the exception. The flag set where an error ends the run (the solver boundary), not where it is raised. Approved by the maintainer 2026-12-12. M.
+
+### **OPEN_RG4.83** ObjectContactCylinderCylinder with a hollow cylinder: the contact direction is wrong at a small clearance
+
+#4090. Found with the journal bearing examples of the maintainer (tmp/journalBearing/exudynSuggestions.md A1; docs/dev/design/journalBearing.md section 2): the eccentricity of the rim measured relative to the radius, blended with the x axis of marker 0 - at a relative clearance of 1e-3 the deepest point is up to 35 degrees off and turns with the journal. Maintainer 2026-12-12: the bugs of the examples into the steps of RG4. S.
+
+### **OPEN_RG4.84** Raytracer: a line segment shorter than one pixel is not drawn
+
+#4091. Found with the journal bearing examples (A2): RasterizeLine with 0 steps divides 0 by 0. Maintainer 2026-12-12: into RG4. S.
+
+### **OPEN_RG4.85** RedrawAndGetImage with the raytracer hangs on an exception of a graphicsDataUserFunction
+
+#4092. Found with the journal bearing examples (A3), to be reproduced first. Maintainer 2026-12-12: into RG4. S.
 
 ## **OPEN_RG5** Performance
 
