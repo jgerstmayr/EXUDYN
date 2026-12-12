@@ -36,10 +36,34 @@ ISO metric screw threads and roller chain drives
 - **notes**: uses Newton-Raphson method (iteratively); usually converges within 4-5 steps
 
 
+(sec-machines-involutegearmesh)=
+## Function: InvoluteGearMesh
+
+[`InvoluteGearMesh(gear0, gear1, centerDistance = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L289)
+
+- **function description**: the mesh of two external involute gears of the class InvoluteGear at a center distance $a'$: with the standard center distance $a = r_0 + r_1$ (the pitch radii) and the operating pressure angle $\alpha'$, $a' \cos \alpha' = a \cos \alpha$, the play in the angle of gear1 at fixed gear0 is $b_1 = 2\pi/z_1 - \vartheta_1 - \vartheta_0\, z_0/z_1 + 2 (1 + z_0/z_1) (\mathrm{inv}\,\alpha' - \mathrm{inv}\,\alpha)$, with the tooth angles $\vartheta_i$ at the pitch circles (thinned by the backlash of InvoluteGear); a center distance larger than $a$ gives a play of about $2 (a' - a) \tan \alpha$ on the pitch circle; the interference of the tips with the root of a pinion with few teeth (fewer than about 14 to 17 at 20 degrees), which a real pinion avoids by undercut or profile shift, is not checked
+- **input**:
+  - `gear0`: the first gear, an InvoluteGear (e.g. the pinion)
+  - `gear1`: the second gear, an InvoluteGear with the same module and pressure angle
+  - `centerDistance`: the distance of the axes; None: the standard center distance $r_0 + r_1$
+- **output**: dict with 'centerDistance'; 'pressureAngle', the operating pressure angle $\alpha'$ in radians; 'backlash', the circumferential play on the pitch circles, $b_1 r_1$, so that the play in the angle of gear1 is backlash/gear1.pitchRadius and of gear0 backlash/gear0.pitchRadius, as the backlash of ObjectConnectorCoordinateSpringDamperExt on the joint angles; 'contactRatio', the number of tooth pairs in contact on average, which should be larger than 1 for a continuous motion
+
+*example*:
+
+```python
+  mesh = machines.InvoluteGearMesh(machines.InvoluteGear(module=0.01, nTeeth=14), machines.InvoluteGear(module=0.01, nTeeth=42), centerDistance=0.283)
+  #mesh['backlash'] = 0.00227, about 2*0.003*tan(20 deg) = 0.00218; mesh['contactRatio'] = 1.31
+```
+
+
+
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklash.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gearBacklash.py) (Ex), [`involuteGearMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/involuteGearMeshTest.py) (TM)
+
+
 (sec-machines-metricthreadsizes)=
 ## Function: MetricThreadSizes
 
-[`MetricThreadSizes()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L299)
+[`MetricThreadSizes()`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L356)
 
 - **function description**: the sizes of the ISO metric coarse threads known to MetricThread, from M2 to M60
 - **output**: list of strings, e.g. ['M2', 'M2.5', 'M3', ...]
@@ -51,7 +75,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 (sec-machines-metricthread)=
 ## Function: MetricThread
 
-[`MetricThread(size)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L307)
+[`MetricThread(size)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L364)
 
 - **function description**: the data of an ISO metric coarse thread and of its hexagon bolt and nut, in metres; nominal values for drawing and rough design: the pitch by ISO 261/262, the width across flats and the head height by ISO 4014, the nut height by ISO 4032; the depth is that of the basic profile of ISO 68-1, $5/8 H$ with $H = \sqrt{3}/2\,P$
 - **input**:
@@ -72,7 +96,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`screwGraphi
 (sec-machines-getballbearingdata)=
 ## Function: GetBallBearingData
 
-[`GetBallBearingData(axis, outsideDiameter, boreDiameter, width, nBalls, radiusBalls = None, ballsAngleOffset = 0, radiusCage = None, innerGrooveRadius = None, outerGrooveRadius = None, innerRingShoulderRadius = None, outerRingShoulderRadius = None, widthCage = None, heightCage = None, innerEdgeChamfer = None, outerEdgeChamfer = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L336)
+[`GetBallBearingData(axis, outsideDiameter, boreDiameter, width, nBalls, radiusBalls = None, ballsAngleOffset = 0, radiusCage = None, innerGrooveRadius = None, outerGrooveRadius = None, innerRingShoulderRadius = None, outerRingShoulderRadius = None, widthCage = None, heightCage = None, innerEdgeChamfer = None, outerEdgeChamfer = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L393)
 
 - **function description**: based on some nominal data, this function computes the data for a ball bearning, using a couple of common assumptions
 - **input**:
@@ -99,7 +123,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 (sec-machines-createballbearing)=
 ## Function: CreateBallBearing
 
-[`CreateBallBearing(mbs, bearingData, markerInnerRing, markerOuterRing, densityBalls, densityCage, cageInitialAngularVelocity = [0,0,0], ballsInitialAngularVelocity = [0,0,0], gravity = [0,0,0], springStiffnessCage = 0, springDampingCage = 0, contactParametersRingBalls = {'contactStiffness':2e6,'contactDamping':2e2,'dynamicFriction':0.2,'contactStiffnessExponent':1}, nTilesRings = 32, nTilesGrooves = 12, colorCage = [0.6,0.57,0.4,0.4], colorInnerRing = [0.5,0.5,0.5,1], colorOuterRing = [0.5,0.5,0.5,1], nTilesBalls = 32, colorBalls = [0.6,0.6,0.65,1], addBallsBasis = False, ballsDrawRadiusFactor = 1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L427)
+[`CreateBallBearing(mbs, bearingData, markerInnerRing, markerOuterRing, densityBalls, densityCage, cageInitialAngularVelocity = [0,0,0], ballsInitialAngularVelocity = [0,0,0], gravity = [0,0,0], springStiffnessCage = 0, springDampingCage = 0, contactParametersRingBalls = {'contactStiffness':2e6,'contactDamping':2e2,'dynamicFriction':0.2,'contactStiffnessExponent':1}, nTilesRings = 32, nTilesGrooves = 12, colorCage = [0.6,0.57,0.4,0.4], colorInnerRing = [0.5,0.5,0.5,1], colorOuterRing = [0.5,0.5,0.5,1], nTilesBalls = 32, colorBalls = [0.6,0.6,0.65,1], addBallsBasis = False, ballsDrawRadiusFactor = 1)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L484)
 
 - **function description**: create ball bearing in mbs using bearingData from function GetBallBearingData; requires rigid body markers for inner ring and outer ring and creates rigid bodies for cage and balls; also adds contact between balls and inner ring and balls and outer ring
 - **input**:
@@ -147,7 +171,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
   - `nTeeth`: number of teeth on the gear
   - `pressureAngleDeg`: pressure angle of the gear in degrees
   - `fillet`: radius of the fillet connecting a tooth to the root circle
-  - `backlash`: circumferential play between meshed teeth
+  - `backlash`: circumferential play on the pitch circle between two meshed gears, both generated with this backlash at the standard center distance: each tooth is thinned by backlash/2, the gap of an internal gear widened by backlash/2; InvoluteGearMesh gives the play of two gears at any center distance
   - `maxSteps`: maximum steps for generating the involute profile, not all of them used
   - `arcStepSize`: step size for generating arcs for root
   - `reductionToleranceDeg`: angle tolerance for polyline reduction in degrees
@@ -160,7 +184,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 (sec-machines-involutegear-mirrormatrixv)=
 ### Class function: MirrorMatrixV
 
-[`MirrorMatrixV(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L136)
+[`MirrorMatrixV(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L139)
 
 - **class function description**: returns a 2x2 numpy array for vertical mirroring
 
@@ -168,7 +192,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 (sec-machines-involutegear-rotationmatrix2d)=
 ### Class function: RotationMatrix2D
 
-[`RotationMatrix2D(self, angleRad)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L141)
+[`RotationMatrix2D(self, angleRad)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L144)
 
 - **class function description**: compute 2D rotation matrix; not imported from exudyn.rigidBodyUtilities to avoid cyclic imports
 - **input**: angle around out-of-plane axis in radiant
@@ -178,7 +202,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 (sec-machines-involutegear-polartocartesian)=
 ### Class function: PolarToCartesian
 
-[`PolarToCartesian(self, polarCoordinates)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L153)
+[`PolarToCartesian(self, polarCoordinates)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L156)
 
 - **class function description**: convert polarCoordinates as [radius,angle] into Cartesian coordinates [x,y]
 
@@ -186,7 +210,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 (sec-machines-involutegear-cartesiantopolar)=
 ### Class function: CartesianToPolar
 
-[`CartesianToPolar(self, cartesianCoordinates)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L160)
+[`CartesianToPolar(self, cartesianCoordinates)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L163)
 
 - **class function description**: convert cartesianCoordinates [x,y] into polar coordinates as [radius,angle]
 
@@ -194,7 +218,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 (sec-machines-involutegear-generatehalftooth)=
 ### Class function: GenerateHalfTooth
 
-[`GenerateHalfTooth(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L166)
+[`GenerateHalfTooth(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L169)
 
 - **class function description**: generate half of an involute tooth profile; later on mirrored for full tooth
 - **output**: numpy array of shape (2, n) representing the half-tooth profile
@@ -203,7 +227,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 (sec-machines-involutegear-generatehalfroot)=
 ### Class function: GenerateHalfRoot
 
-[`GenerateHalfRoot(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L202)
+[`GenerateHalfRoot(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L208)
 
 - **class function description**: generate half of the root profile between teeth; later on mirrored for full root profile
 - **output**: numpy array of shape (2, n) representing the half-root profile
@@ -212,7 +236,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 (sec-machines-involutegear-generateroots)=
 ### Class function: GenerateRoots
 
-[`GenerateRoots(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L225)
+[`GenerateRoots(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L233)
 
 - **class function description**: generate roots on either side of the first tooth
 - **output**: list of two numpy arrays, each of shape (2, n)
@@ -221,7 +245,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 (sec-machines-involutegear-generatetooth)=
 ### Class function: GenerateTooth
 
-[`GenerateTooth(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L237)
+[`GenerateTooth(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L245)
 
 - **class function description**: generate a single involute tooth profile
 - **output**: numpy array of shape (2, n) representing the tooth profile
@@ -230,7 +254,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 (sec-machines-involutegear-generatetoothandgap)=
 ### Class function: GenerateToothAndGap
 
-[`GenerateToothAndGap(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L250)
+[`GenerateToothAndGap(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L258)
 
 - **class function description**: a single tooth and the adjacent root profile
 - **output**: numpy array of shape (2, n) representing the tooth and gap profile
@@ -239,13 +263,13 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/ballB
 (sec-machines-involutegear-generategear)=
 ### Class function: GenerateGear
 
-[`GenerateGear(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L261)
+[`GenerateGear(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L269)
 
 - **class function description**: generate gear according to dimensions and return Cartesian coordinates of profile
 - **output**: numpy array of shape (n, 2) representing the gear outline; [x,y] coordinates are in rows of 2D numpy array
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklash.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gearBacklash.py) (Ex), [`demos/involuteGearGraphics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/involuteGearGraphics.py) (Ex)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklash.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/gearBacklash.py) (Ex), [`demos/involuteGearGraphics.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/involuteGearGraphics.py) (Ex), [`involuteGearMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/involuteGearMeshTest.py) (TM)
 
 
 (sec-module-machines-class-rollerchain)=
@@ -257,7 +281,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-machines-rollerchain---init--)=
 ### Class function: __init__
 
-[`__init__(self, pitch, rollerDiameter, innerWidth = None, pinDiameter = None, plateDepth = None, toothWidth = None, plateThickness = None, reliefF = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L612)
+[`__init__(self, pitch, rollerDiameter, innerWidth = None, pinDiameter = None, plateDepth = None, toothWidth = None, plateThickness = None, reliefF = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L669)
 
 - **class function description**: the chain from its dimensions; a dimension not given gets the ratio to the pitch of chain 08B
 - **input**:
@@ -274,7 +298,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-machines-rollerchain-fromstandard)=
 ### Class function: FromStandard
 
-[`FromStandard(chainNumber)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L638)
+[`FromStandard(chainNumber)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L695)
 
 - **class function description**: the chain of a chain number of rollerChainDimensions, e.g. '08B', in metres
 - **input**:
@@ -291,7 +315,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-machines-rollerchainsprocket---init--)=
 ### Class function: __init__
 
-[`__init__(self, chain, nTeeth, profile = 'mean', tipDiameter = None, seatingRadius = None, flankRadius = None, seatingAngle = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L679)
+[`__init__(self, chain, nTeeth, profile = 'mean', tipDiameter = None, seatingRadius = None, flankRadius = None, seatingAngle = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L736)
 
 - **class function description**: the sprocket for chain with nTeeth teeth; the limits of DIN 8196 leave room for tolerances, profile picks the values from them, and each may be given instead
 - **input**:
@@ -307,7 +331,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-machines-rollerchainsprocket-seatangles)=
 ### Class function: SeatAngles
 
-[`SeatAngles(self, phase = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L780)
+[`SeatAngles(self, phase = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L837)
 
 - **class function description**: the angles of the seats (pitch points) of the teeth gaps, with the sprocket turned by phase
 - **input**:
@@ -318,7 +342,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-machines-rollerchainsprocket-generateprofile)=
 ### Class function: GenerateProfile
 
-[`GenerateProfile(self, pointsPerArc = 8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L801)
+[`GenerateProfile(self, pointsPerArc = 8)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L858)
 
 - **class function description**: the closed outline as points, counterclockwise, for the drawing
 - **input**:
@@ -329,7 +353,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`gearBacklas
 (sec-machines-rollerchainsprocket-generatesegments)=
 ### Class function: GenerateSegments
 
-[`GenerateSegments(self, polynomial = True, maxSegmentAngle = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L817)
+[`GenerateSegments(self, polynomial = True, maxSegmentAngle = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L874)
 
 - **class function description**: the contact segments of the outline for ObjectContactCurveCircles, counterclockwise, so that the exterior is on the right of each segment
 - **input**:
@@ -350,7 +374,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chainDriveE
 (sec-machines-rollerchaindrive---init--)=
 ### Class function: __init__
 
-[`__init__(self, chain, sprockets, nLinks = None, slackSpan = -1, slackSide = None, phase = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L848)
+[`__init__(self, chain, sprockets, nLinks = None, slackSpan = -1, slackSide = None, phase = 0.)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L905)
 
 - **class function description**: compute the poses of the links and the phases of the sprockets
 - **input**:
@@ -365,7 +389,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chainDriveE
 (sec-machines-rollerchaindrive-centerdistance)=
 ### Class function: CenterDistance
 
-[`CenterDistance(chain, nTeeth0, nTeeth1, nLinks)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L980)
+[`CenterDistance(chain, nTeeth0, nTeeth1, nLinks)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L1037)
 
 - **class function description**: the distance of two sprockets at which a chain of nLinks links is taut on their pitch circles, both passed on the same side: the inverse of the chain length; a RollerChainDrive at this distance has a slack span of nearly zero sag
 - **input**:
@@ -379,7 +403,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`chainDriveE
 (sec-machines-rollerchaindrive-createitems)=
 ### Class function: CreateItems
 
-[`CreateItems(self, mbs, sprocketMarkers, contactStiffness, contactDamping = 0., dynamicFriction = 0., frictionProportionalZone = 1e-3, contactModel = 1, linkMass = None, linkInertia = None, gravity = [0,0,0], show = True, showContact = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L1076)
+[`CreateItems(self, mbs, sprocketMarkers, contactStiffness, contactDamping = 0., dynamicFriction = 0., frictionProportionalZone = 1e-3, contactModel = 1, linkMass = None, linkInertia = None, gravity = [0,0,0], show = True, showContact = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/machines.py#L1133)
 
 - **class function description**: create the chain: the links as 2D rigid bodies with their reference point at their first pin, the revolute joints between them, and per sprocket an ObjectContactCurveCircles with all rollers as circles; the sprocket bodies are the caller's, at the centers and turned by the phases
 - **input**:

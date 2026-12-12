@@ -11,12 +11,18 @@ You can view and download this file on Github: [gearBacklash.py](https://github.
 # This is an EXUDYN example
 #
 # Details:  A gear stage with backlash: a pinion, driven by a PD servo, turns a gear wheel with a pendulum arm through
-#           ratio 3; the servo swings the arm in a step from 60 degrees left of the bottom to 60 degrees right. The
-#           mesh is an ObjectConnectorCoordinateSpringDamperExt on the joint angles of the two shafts, with factor0 =
-#           -1/n for the external mesh, and a backlash of the circumferential play of the teeth over the pitch radius
-#           of the wheel; the stage on the right has the same mesh stiffness without play. While the arm passes the
-#           bottom, the gravity torque reverses and the wheel of the left stage crosses the play: it runs ahead of
-#           the pinion and hits the other flanks, which the stage without play does not do.
+#           ratio 3; the servo swings the arm from 60 degrees left down to the bottom and holds it there. The mesh is an
+#           ObjectConnectorCoordinateSpringDamperExt on the joint angles of the two shafts, with factor0 = -1/n for the
+#           external mesh; the stage on the left has play, the stage on the right the same mesh stiffness without play.
+#           The play of the left stage is that of the drawn teeth, by exudyn.machines.InvoluteGearMesh: the center
+#           distance 4 mm larger than the standard one gives 3.1 mm of play on the pitch circle (the contact ratio drops
+#           from 1.59 to 1.18), and both gears are generated with a backlash of 6 mm (each tooth 3 mm thinner); together
+#           9.1 mm, 2.75 degrees of the wheel and 8.3 degrees of the pinion, exaggerated to be seen; this is the backlash
+#           of the connector. With play, the arm at the start falls through half the play onto the flanks of the pinion,
+#           crosses the play when the servo accelerates it faster than gravity and back when the servo slows it down;
+#           at the bottom it swings as a pendulum inside the play, +-1.4 degrees at about 0.7 Hz (ball 2 kg on 0.45 m,
+#           wheel 0.51 kgm^2), while the servo holds the pinion. The arm without play stops at the bottom: the servo,
+#           200 Nm/rad and 8 Nms/rad, is 1800 Nm/rad and 72 Nms/rad at the wheel, damping ratio 1.1, and the mesh is stiffer.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-04
@@ -28,24 +34,22 @@ You can view and download this file on Github: [gearBacklash.py](https://github.
 import exudyn as exu
 from exudyn.utilities import *
 import exudyn.graphics as graphics
-from exudyn.machines import InvoluteGear
+from exudyn.machines import InvoluteGear, InvoluteGearMesh
 import numpy as np
 from exudyn import cMath #the functions of the C++ code, the same bits on every platform
 
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
 
-#gears: pinion (motor) and wheel (load), ratio n = 3
-(module, nTeeth0, nTeeth1, width) = (0.012, 10, 30, 0.02)
+#gears: pinion (motor) and wheel (load), ratio n = 3; the pinion wider, so that the faces do not coincide
+(module, nTeeth0, nTeeth1, widthPinion, widthWheel) = (0.009, 14, 42, 0.03, 0.02) #14 teeth: no interference without undercut
 n = nTeeth1/nTeeth0
-(r0, r1) = (0.5*module*nTeeth0, 0.5*module*nTeeth1) #pitch radii
-circumferentialBacklash = 0.005             #the play of the teeth on the pitch circle; exaggerated to be seen
-backlash = circumferentialBacklash/r1       #the play in the angle of the wheel, as factor1 = 1
+(centerDistanceIncrease, toothBacklash) = (0.004, 0.006) #the play of the stage on the left; exaggerated to be seen
 (kMesh, dMesh) = (1e4, 20.)                 #mesh stiffness and damping, as torques on the wheel
 (kServo, dServo) = (200., 8.)               #PD servo of the pinion
-(density, armLength, ballMass) = (2700., 0.35, 2.)
+(density, armLength, ballMass) = (2700., 0.45, 2.)
 phiStart = -np.pi/3                         #the arm, 60 degrees left of the bottom
-swing = 2*np.pi/3                           #the step of the arm
+swing = np.pi/3                             #the motion of the arm, down to the bottom
 gravity = [0, -9.81, 0]
 
 gGround = graphics.CheckerBoard(point=[0.35, 0.05, -0.06], normal=[0, 0, 1], size=1.4, nTiles=14)
@@ -62,29 +66,37 @@ def AddShaft(position, inertia, graphicsList):
     return (body, marker)
 
 stages = []
-for (stage, play) in enumerate([backlash, 0.]):
+for stage in range(2):
+    hasPlay = (stage == 0)
     x = 0.7*stage
-    #the wheel with the arm and its ball, the arm at phiStart from the bottom
-    gearWheel = InvoluteGear(module=module, nTeeth=nTeeth1, backlash=0.5*circumferentialBacklash if play else 0)
+    gearWheel = InvoluteGear(module=module, nTeeth=nTeeth1, backlash=toothBacklash if hasPlay else 0)
+    gearPinion = InvoluteGear(module=module, nTeeth=nTeeth0, backlash=toothBacklash if hasPlay else 0)
+    mesh = InvoluteGearMesh(gearPinion, gearWheel, centerDistance=gearPinion.pitchRadius + gearWheel.pitchRadius
+                            + (centerDistanceIncrease if hasPlay else 0))
+    play = mesh['backlash']/gearWheel.pitchRadius #the play in the angle of the wheel, as factor1 = 1
+    if hasPlay:
+        exu.Print('play on the pitch circle:', round(mesh['backlash'], 6), 'm, of the wheel', round(play*180/np.pi, 3),
+                  'deg, of the pinion', round(n*play*180/np.pi, 3), 'deg; contact ratio', round(mesh['contactRatio'], 3))
+
+    #the wheel with the arm and its ball, the arm at phiStart from the bottom; a gap of the wheel on top (y-axis)
     armDirection = np.array([cMath.sin(phiStart), -cMath.cos(phiStart), 0])
-    gWheel = [graphics.InvoluteGear(gearWheel, width=width, centerPoint=[0, 0, 0], radius=0.02,
+    gWheel = [graphics.InvoluteGear(gearWheel, width=widthWheel, centerPoint=[0, 0, 0], radius=0.02,
                                     color=graphics.color.dodgerblue, smoothNormals=True),
-              graphics.Cylinder(pAxis=[0, 0, 0.5*width], vAxis=armLength*armDirection, radius=0.008, color=graphics.color.grey),
-              graphics.Sphere(point=armLength*armDirection + [0, 0, 0.5*width], radius=0.04, color=graphics.color.red, nTiles=24)]
-    inertiaWheel = (InertiaCylinder(density, width, r1, axis=2)
-                    + InertiaSphere(ballMass, 0.04).Translated(armLength*armDirection + [0, 0, 0.5*width]))
+              graphics.Cylinder(pAxis=[0, 0, 0.5*widthWheel], vAxis=armLength*armDirection, radius=0.008, color=graphics.color.grey),
+              graphics.Sphere(point=armLength*armDirection + [0, 0, 0.5*widthWheel], radius=0.04, color=graphics.color.red, nTiles=24)]
+    inertiaWheel = (InertiaCylinder(density, widthWheel, gearWheel.pitchRadius, axis=2)
+                    + InertiaSphere(ballMass, 0.04).Translated(armLength*armDirection + [0, 0, 0.5*widthWheel]))
     (bodyWheel, mWheel) = AddShaft([x, 0, 0], inertiaWheel, gWheel)
 
-    #the pinion above, its teeth in the gaps of the wheel; for the wheel turning by phiStart, it turns by -n*phiStart
-    gearPinion = InvoluteGear(module=module, nTeeth=nTeeth0, backlash=0.5*circumferentialBacklash if play else 0)
-    gPinion = [graphics.InvoluteGear(gearPinion, width=width, centerPoint=[0, 0, 0], radius=0.01, relativeAngleOffset=np.pi/nTeeth0,
+    #the pinion above, turned by half a tooth pitch: its tooth in the middle of the gap of the wheel
+    gPinion = [graphics.InvoluteGear(gearPinion, width=widthPinion, centerPoint=[0, 0, 0], radius=0.01, relativeAngleOffset=0.5,
                                      color=graphics.color.orange, smoothNormals=True),
                graphics.Cylinder(pAxis=[0, 0, -0.05], vAxis=[0, 0, 0.1], radius=0.012, color=graphics.color.grey)]
-    (bodyPinion, mPinion) = AddShaft([x, r0 + r1, 0], InertiaCylinder(7800., width, r0, axis=2), gPinion)
+    (bodyPinion, mPinion) = AddShaft([x, mesh['centerDistance'], 0], InertiaCylinder(7800., widthPinion, gearPinion.pitchRadius, axis=2), gPinion)
 
     #the mesh: q = phiWheel + phiPinion/n, the play about q = 0
-    nDataMesh = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[0]*4))
-    if play:
+    if hasPlay:
+        nDataMesh = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[0]*4))
         oMesh = mbs.AddObject(ObjectConnectorCoordinateSpringDamperExt(markerNumbers=[mPinion, mWheel], nodeNumber=nDataMesh,
                               factor0=-1/n, factor1=1, backlash=play, backlashStiffness=kMesh, backlashDamping=dMesh,
                               visualization=VObjectConnectorCoordinateSpringDamperExt(show=False)))
@@ -95,18 +107,19 @@ for (stage, play) in enumerate([backlash, 0.]):
     #the PD servo of the pinion; its set value follows in the PreStepUserFunction
     oServo = mbs.AddObject(ObjectConnectorCoordinateSpringDamperExt(markerNumbers=[mGroundCoordinate, mPinion],
                            stiffness=kServo, damping=dServo, visualization=VObjectConnectorCoordinateSpringDamperExt(show=False)))
+    name = ' with play' if hasPlay else ' without play'
     sWheel = mbs.AddSensor(SensorMarker(markerNumber=mWheel, outputVariableType=exu.OutputVariableType.Coordinates, storeInternal=True,
-                                        name='wheel angle' + (' with backlash' if play else '')))
+                                        name='wheel angle' + name))
     sMesh = mbs.AddSensor(SensorObject(objectNumber=oMesh, outputVariableType=exu.OutputVariableType.Displacement, storeInternal=True,
-                                       name='q of the mesh' + (' with backlash' if play else '')))
-    stages.append((oServo, sWheel, sMesh))
+                                       name='q of the mesh' + name))
+    stages.append((oServo, sWheel, sMesh, play))
 
-#the step of the set value of the pinion: the arm swings by swing, the pinion by -n*swing
-(tStep0, tStep1) = (0.2, 1.0)
+#the set value of the pinion: the arm moves by swing, the pinion by -n*swing
+(tStep0, tStep1) = (0.2, 0.7)
 def PreStepUserFunction(mbs, t):
     setValue = SmoothStep(t, tStep0, tStep1, 0, -n*swing)
     setRate = SmoothStepDerivative(t, tStep0, tStep1, 0, -n*swing)
-    for (oServo, sWheel, sMesh) in stages:
+    for (oServo, sWheel, sMesh, play) in stages:
         mbs.SetObjectParameter(oServo, 'offset', setValue)
         mbs.SetObjectParameter(oServo, 'velocityOffset', setRate)
     return True
@@ -114,7 +127,7 @@ mbs.SetPreStepUserFunction(PreStepUserFunction)
 
 mbs.Assemble()
 
-tEnd = 3
+tEnd = 4
 stepSize = 1e-3
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.numberOfSteps = int(tEnd/stepSize)
@@ -137,9 +150,11 @@ SC.visualizationSettings.view0.window.renderWindowSize = [1600, 1000]
 
 mbs.SolveDynamic(simulationSettings)
 
-for (oServo, sWheel, sMesh) in stages:
-    exu.Print(mbs.GetSensor(sWheel)['name'], ': final', mbs.GetSensorValues(sWheel), ', target', swing,
-              '; largest |q|', np.max(np.abs(mbs.GetSensorStoredData(sMesh)[:, 1])))
+for (oServo, sWheel, sMesh, play) in stages:
+    angles = mbs.GetSensorStoredData(sWheel)
+    late = angles[angles[:, 0] >= tEnd - 1.5, 1] - swing #the last 1.5 s, about two periods of the pendulum
+    exu.Print(mbs.GetSensor(sWheel)['name'], ': swing of the arm about the bottom in the last 1.5 s',
+              round((late.max() - late.min())*180/np.pi, 3), 'deg; play', round(play*180/np.pi, 3), 'deg')
 
 mbs.SolutionViewer()
 

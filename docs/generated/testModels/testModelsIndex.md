@@ -625,6 +625,7 @@ The test models of [graphics](https://github.com/jgerstmayr/EXUDYN/tree/master/p
 | {doc}`graphicsDataErrorsTest.py <graphicsDataErrorsTest>` | What graphics data refuses, and how the message says where (#2304, #2305): an error names the item - AddObject, ... |
 | {doc}`GraphicsDataTest.py <GraphicsDataTest>` | Builds an ObjectGround carrying graphics data - a textured background and a rigid body assembled from primitives - ... |
 | {doc}`imagesToVideoTest.py <imagesToVideoTest>` | The images of a run to a video (#3403): ExportedImagesLocation gives the directory and the pattern of the images the ... |
+| {doc}`involuteGearMeshTest.py <involuteGearMeshTest>` | The tooth geometry of machines.InvoluteGear and the play of two meshed gears by machines.InvoluteGearMesh: the tooth ... |
 | {doc}`itemVisualizationArgumentTest.py <itemVisualizationArgumentTest>` | The visualization of an item is given as its VItem class, or as a dict with only the parameters that differ from the ... |
 | {doc}`orientTrianglesTest.py <orientTrianglesTest>` | graphics.OrientTriangles and graphics.CheckTriangleOrientation (#2281): triangles of a brick, a cylinder and a sphere ... |
 | {doc}`plotSensorTest.py <plotSensorTest>` | Test model and example for exudyn.plot.PlotSensor, using several sensors and plotting results |
