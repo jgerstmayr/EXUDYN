@@ -1,0 +1,11 @@
+{
+  "number": 4127,
+  "title": "The raytracer draws the buttons, sliders and labels with iconBarAndControlsInImages, also without a render window",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "The elements of the render window (AddButton, AddSlider, AddLabel) are drawn by OpenGL only (GlfwClient DrawControls), on top of the frame; in the window, also over a raytraced frame, and into the saved frames with general.iconBarAndControlsInImages. RedrawAndGetImage(useRaytracer=True) without a render window and the frames of the offline raytracer have the scopes but not the elements, although the description of iconBarAndControlsInImages says they are in RedrawAndGetImage. Maintainer 2026-12-12: the controls and scopes are to stay in the recorded frames of an animation; the raytracer draws the elements as it draws the scopes (one builder of their primitives for both renderers, as ScopePlot), so that they are in every recorded frame and can be tested in raytraced images.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10"
+}

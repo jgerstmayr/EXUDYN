@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.343.dev1
 - last change = 2026-12-12
-- Number of issues = 4127
+- Number of issues = 4129
 - Number of resolved issues = 4096 (343 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` One journal bearing demo from the three teaching examples (#4128)
+  - description: The three teaching examples of the maintainer (tmp/journalBearing: the build-up of the film, Guembel's half circle, the Stribeck curve) joined into one demo with the features mixed, using the features of RG26 (film boundary, friction torque, Info outputs, mixed friction, 3D drawing): at least Guembel's half circle with similar options and switches (sliders of speed and load, run-up, extra damping, pressure, trace, scopes). Maintainer 2026-12-12.
+  - date raised: 2026-12-12
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` The raytracer draws the buttons, sliders and labels with iconBarAndControlsInImages, also without a render window (#4127)
+  - description: The elements of the render window (AddButton, AddSlider, AddLabel) are drawn by OpenGL only (GlfwClient DrawControls), on top of the frame; in the window, also over a raytraced frame, and into the saved frames with general.iconBarAndControlsInImages. RedrawAndGetImage(useRaytracer=True) without a render window and the frames of the offline raytracer have the scopes but not the elements, although the description of iconBarAndControlsInImages says they are in RedrawAndGetImage. Maintainer 2026-12-12: the controls and scopes are to stay in the recorded frames of an animation; the raytracer draws the elements as it draws the scopes (one builder of their primitives for both renderers, as ScopePlot), so that they are in every recorded frame and can be tested in raytraced images.
+  - date raised: 2026-12-12
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` GetObjectOutput of connectors in ConfigurationType.Visualization (#4120)
   - description: journalBearing.md section 2 (B5); decision J9 of the maintainer 2026-12-12: yes, a small general step, from the marker data of the visualization; connectors where this is a problem raise.
   - date raised: 2026-12-12

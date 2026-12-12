@@ -1,0 +1,11 @@
+{
+  "number": 4128,
+  "title": "One journal bearing demo from the three teaching examples",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXAMPLE",
+  "effort": "MEDIUM",
+  "description": "The three teaching examples of the maintainer (tmp/journalBearing: the build-up of the film, Guembel's half circle, the Stribeck curve) joined into one demo with the features mixed, using the features of RG26 (film boundary, friction torque, Info outputs, mixed friction, 3D drawing): at least Guembel's half circle with similar options and switches (sliders of speed and load, run-up, extra damping, pressure, trace, scopes). Maintainer 2026-12-12.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10"
+}
