@@ -7,6 +7,6 @@ A Object provides equations, using coordinates from Nodes. General objects lead 
 :maxdepth: 1
 
 objectObjectGeneral
-ObjectGenericODE1
 ObjectGenericDAE
+ObjectGenericODE1
 ```

@@ -258,7 +258,9 @@ def WriteMaterialPages(Write, Banner, kindEntries):
     general = LatexText2Markdown(textwrap.dedent(kindEntry['detailedDescription']).strip())
     (banner, rest) = Banner('General info for all materials').split('\n', 1)
     Write('materialGeneral.md', banner + clearPage + rest + general + '\n')
-    for definition in MaterialDefinitions():
+    #the material types, then the laws of their groups, each in alphabetical order
+    for definition in sorted(MaterialDefinitions(), key=lambda d: (not d['className'].startswith('Material'),
+                                                                   d['className'].lower())):
         (banner, _) = Banner(definition['className']).split('\n', 1)
         Write(definition['className'] + '.md', banner + clearPage + MaterialPage(definition))
         names.append(definition['className'])
