@@ -72,6 +72,17 @@ file**, whatever raised it.
 
  On a long unattended run those files are the only record that anything happened.
 
+(sec-overview-basics-errors-renderer)=
+### The render window after an error
+
+An Exudyn error that **ends the script** closes the render window, also in Spyder or Jupyter, where the interpreter
+and with it the window stay; the view is kept in `exu.sys['renderState']`, as by `SC.renderer.Stop()`, and the
+traceback is shown as usual. An error that ends a simulation -- an exception of the solver, an error in a user
+function -- closes it as well. An error that the script **catches** leaves the window open, and so does an uncaught
+error that is not an Exudyn error. For this, `import exudyn` chains a hook into `sys.excepthook` and, in an IPython
+shell (Spyder, Jupyter), into its `showtraceback`; the hook that was there before is called after it.
+`exu.special.exceptions.stopRendererFlag` tells whether an error closed the window.
+
 (sec-overview-basics-errors-deprecation)=
 ### Deprecation warnings
 
