@@ -2,11 +2,15 @@
   "number": 4089,
   "title": "ECSW training and a Python prototype of the hyper-reduced force of a geometrically nonlinear reduced body",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "Revision1.15 step RG16.17.3 (FEMredesign.md section 6, P19, P20): the energy-conserving sampling and weighting (ECSW) of the elements, trained on the snapshots of the enriched basis with the linear stiffness rows (P19), streamed in blocks of elements (P20); a Python prototype of the hyper-reduced force and tangent, checked against the full projected force.",
   "dateRaised": "2026-12-12",
   "deadline": "2027-06-10",
-  "file": "python/exudyn/FEM/reducedNonlinear.py"
+  "dateResolved": "2026-12-12 18:42",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/exudyn/FEM/reducedNonlinear.py",
+  "releaseNotes": "FEMmodel.TrainECSW hyper-reduces the elastic force of a geometrically nonlinear reduced body by a few sampled and weighted elements (ECSW), MeshEvaluator.ProjectedElementForces takes the sampled elements, and ComputeReducedSVKTensors gives the exact cubic reduced force of St. Venant-Kirchhoff material as the reference.",
+  "resolvedInVersion": "1.14.315"
 }

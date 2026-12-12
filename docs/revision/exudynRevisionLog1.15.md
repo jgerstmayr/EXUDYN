@@ -7493,3 +7493,151 @@ Done by a sub-agent in a worktree (wt_RG4.82, branch rg482, venvP311):
 - Finding, not fixed: a script run by python.exe that ends while the render window is open (no `SC.renderer.Stop()`)
   exits with code 127 instead of 0 - probably the joinable static `std::thread GlfwRenderer::rendererThread` at
   process exit; independent of this step.
+
+<a id="rg15-11-11"></a>
+### RG15.11.11 — The point outputs of ObjectSolidFEM in the reference configuration with data nodes (2026-12-12, #4085)
+
+Done by a sub-agent in a worktree (wt_RG15.11.12, branch rg151112, venvP313, after RG15.11.12).
+
+- **Found**: `ElementHistory` of `CObjectSolidFEM` and `CObjectSolidTetrahedron::History` read the data node with
+  `GetCoordinateVector(configuration)`, which a `CNodeData` refuses for `ConfigurationType.Reference` ("CODE2Node::
+  GetCoordinateVector: invalid ConfigurationType (Reference not possible)"). `GetOutputVariableIntegrationPoints`
+  evaluates the history (and the UserLawContext) for every variable, so even `Position` at the points in the reference
+  configuration threw on a mesh with data nodes - and with it `InitialStressFromFunction` on a mesh of a history
+  material. Shown on a TET4 mesh of J2: Position, StressLocal at the points in Reference and InitialStressFromFunction
+  failed; the mesh of the heat equation (temperature node) was not affected (`NodeTemperature` handles Reference).
+- **Checked**: `ObjectSolidElement` has no history (`History` returns nullptr), not affected. `HistoryLocal`,
+  `StressLocal`, `StrainPlasticLocal` at the nodes of `ObjectSolidFEM` (`GetObjectOutputSuperElement`) and at a local
+  position of `ObjectSolidTetrahedron` (`GetObjectOutputBody`) in the reference configuration are refused before the
+  object by the generic check of the output ("called with ConfigurationType.Reference is only possible with an
+  OutputVariableType suitable for reference configuration"), for every mesh, with or without data nodes - a clear
+  error, left as it is.
+- **Done (C++)**: both take in the reference configuration the history of the initial configuration (the
+  initialCoordinates of the data nodes, or the state a user set as initial) - the reference configuration has no
+  history of its own; a nullptr is no option, as the laws with a history refuse it.
+- **Docs**: the description of `mbs.GetObjectOutputIntegrationPoints` (definitions/pybindMainSystem.py: "in the
+  reference configuration with the history of the initial configuration, for a material with a history"),
+  regenerated; revisions.md under "What is new to use".
+- **Test** `python/TestModels/solids/solidInitialStressTest.py`, part (4) (the J2 cube with a residual stress): the
+  residual stress now from `InitialStressFromFunction` on the J2 mesh (before `np.tile`) and on a single element of
+  `CreateSolidElementsFromFEM` (ObjectSolidTetrahedron with its own data node): both exactly S0 (0.0); the StressLocal
+  at the points in the reference configuration of mesh and element S0 (0.0). Result unchanged (1.10932655); +0.0 s.
+- Gates (venvP313): build ok; regenerate.py a no-op after the commit; it changed the description in MainSystem.md, pybind_manual_classes.h, the stubs and
+  the page of the test model, committed with it; runTestSuite.py --parallel: 591 test models and 133 mini examples successful, no reference value changed;
+  pytest in python/testing: all pass (exit 0); checkAll only the known solver.py __all__ order. Commit 970349f9b on branch
+  rg151112.
+
+<a id="rg15-11-12"></a>
+### RG15.11.12 — LoadSurfacePressure on an ObjectSolidFEM with data nodes (2026-12-12, #4088)
+
+Done by a sub-agent in a worktree (wt_RG15.11.12, branch rg151112, venvP313).
+
+- **Found**: as the issue says. `CMarkerSuperElementSurface::GetSurfaceODE2Coordinates` gives for a patch without a
+  coordinate subset - always for the pressure, which asks for the patch -1 - the coordinates of all nodes of the object
+  and called `GetGlobalODE2CoordinateIndex` also on the nodes without ODE2 coordinates: the `NodeGenericData` of
+  `dataNodeNumbers` (plasticity, viscoelasticity, MaterialSolidUser with history) and the `NodeGenericODE1` of
+  `temperatureNodeNumber` (heat equation), so the pressure on such a mesh threw "InternalError:
+  CNode::GetGlobalODE2CoordinateIndex" at the first solve - also for the heat equation, not only for the data nodes.
+  Reproduced with the installed build of v2-dev (1.14.309) on the new test.
+- **Same pattern elsewhere** (`GetGlobalODE2CoordinateIndex` in a loop over all nodes of an object):
+  `CMarkerSuperElementCurve::GetCurveODE2Coordinates` - the same mechanism on the same objects (a curve on an
+  ObjectSolidFEM): fixed alike. Not the same bug: `CMarkerShellSurface::GetSurfaceODE2Coordinates` (plates without data
+  nodes), `CMarkerBeamCurve::GetCurveODE2Coordinates` (beam nodes); `CSystemAssemble` (ltg lists) and
+  `CSystemJacobians::MassProportionalLoadIsConstant` already skip the nodes without ODE2 coordinates;
+  `CObjectBody::GetODE2LocalToGlobalCoordinates` calls it only in the loop over the coordinates of the node;
+  `CObjectSuperElement::InitializeMarkerCoordinates` refuses the subset with ODE2 coordinates after the mesh nodes and
+  adds only frame and mesh nodes. `CObjectBody::GatherCoordinates` casts every node to `CNodeODE2` and reads its
+  coordinates also for nc = 0 - reached only from MarkerBodyUser (refused on superelements) and ObjectUserBody, not with
+  data nodes; not changed (finding).
+- **Done (C++)**: both markers skip the nodes without ODE2 coordinates (the data nodes and the temperature node come
+  after the mesh nodes, so the order of the coordinates is that of the object, `GetODE2Size`).
+- **Test** `python/TestModels/solids/solidFEMPressureTest.py` extended by (5): the cube of (1) (TET4, 2 x 2 x 2 cells,
+  linearKinematics, symmetry conditions, pressure on z = 1 in the reference configuration) of LawPlasticityJ2 (yield
+  stress 1, hardening 100, 48 data nodes) and of the heat equation (initialTemperature, temperature node): at p = 0.5
+  below the yield stress the displacements equal those of the elastic cube exactly (0.0 both); at p = 3 the corner
+  against the uniaxial strain of linear isotropic hardening, eps_z = -p/E - alpha, eps_x = eps_y = nu p/E + alpha/2,
+  alpha = (p - yieldStress)/H: below 1e-12. Result unchanged (0.0038124301514771146), +0.03 s (0.47 s in the parallel
+  suite).
+- **Docs**: revisions.md under "What is new to use".
+- Gates (venvP313): build ok; regenerate.py: only the generated page of the test model changed, committed with it; a no-op after the commits;
+  runTestSuite.py --parallel: 591 test models and 133 mini examples successful, no reference value changed; pytest in
+  python/testing: passed except solidInitialStressTest.py, whose extension of RG15.11.11 was already in the working tree without its C++ fix; all pass (exit 0) after RG15.11.11; checkAll: only the known solver.py __all__ order. Commit b6faf4b02 on branch rg151112.
+- No raytraced images: no new geometry (the cube of (1)).
+
+<a id="rg16-17-3"></a>
+### RG16.17.3 — ECSW training and a Python prototype of the hyper-reduced force (2026-12-12, #4089)
+
+Done by a sub-agent in a worktree (wt_RG16.17.3, branch rg16173, venvP314): N2 and N5 of FEMredesign.md section 6 in
+`python/exudyn/FEM/reducedNonlinear.py`, beside the enriched basis of RG16.17.2; no C++ item (RG16.17.4).
+
+- `MeshEvaluator.ProjectedElementForces(Psi, Q, elementNumbers=None)`: the projected forces of a subset of the elements
+  (P20), in C++ (`PySolidMeshEvaluator::ProjectedElementForces`, a list of element indices, parallel over the list) and
+  in `exudyn.FEM.nonlinear.MeshEvaluator` (mesh element numbers, mapped to the evaluators of the types, any order);
+  bit-identical to the columns of all elements.
+- `FEMmodel.TrainECSW(material=None, snapshotCoordinates, tolerance=1e-3, linearStiffness=True, memoryLimit=2**28,
+  numberOfIntegrationPoints=0, enforceFullIntegration=False, verbose=False)`: the whole elastic force (P19); the
+  snapshots as coordinates (m x N_s) or as mesh displacements (n x N_s, projected in the mass metric, so that the
+  states of ComputeNonlinearSnapshots go in directly); the targets of the whole mesh by `InternalForces`, each snapshot
+  block scaled by the norm of its target; the linear rows by central differences of the projected forces at
+  +-e psi_j (e max|psi_j| = 1e-4 of the mesh size); an own Lawson-Hanson NNLS (`_NNLS`, numpy only, stopped at the
+  tolerance, warm-started with the weights of the former blocks; scipy.optimize.nnls has no early stop); streamed
+  (P20): the elements in a fixed random order, blocks of memoryLimit/(8 (N_s + 2m) m) elements, each block trained
+  with the elements kept so far, only positive weights kept, up to three sweeps while the residual is above the
+  tolerance; a warning `FEM.trainingTolerance` if the tolerance is not reached. Stored in `fem.hyperReduction`
+  {'elementNumbers' (sorted), 'weights', 'tolerance', 'error', 'basisColumns', 'material' (dict, or None for the stored
+  materials), 'numberOfIntegrationPoints', 'enforceFullIntegration', 'linearStiffness', 'numberOfSnapshots',
+  'numberOfBlocks'}; FEMcore: in GetDictionary/SetWithDictionary (saved with the file, optional for old files) and
+  cleared by the modeBasis setter, as the stiffening data (P12).
+- Found: the linear rows scaled as one block by ||K_r|| (the design) hardly help the low frequencies: K_r is dominated
+  by the stiff modal-derivative (membrane) coordinates, the bending entries are 1e-4 of it. Scaled entry-wise by
+  sqrt(K_ii K_jj) (then the block to norm 1) the soft modes count as the stiff ones: on the 6.2 cantilever (480 TET10,
+  m = 22, 40 snapshots) the largest error of the six lowest frequencies at 1e-3 is 8.5e-4 (100 elements), against
+  5.6e-3 with the ||K_r|| scaling (102) and 7.8e-3 without linear rows (97); at 1e-4 3.0e-4 (158) / 4.1e-4 (147) /
+  2.0e-4 (135). In the test (60 elements, m = 7) 3.1e-4 against 4.7e-2 with the ||K_r|| scaling. Taken as the scaling.
+- Found: one sweep of the streamed training loses elements dropped in early blocks: 1e-4 with 5 blocks ended at 2.3e-4
+  (warning); with the further sweeps it reaches the tolerance (166 elements against 158 in one block).
+- `FEMmodel.ComputeReducedSVKTensors(material=None, numberOfIntegrationPoints=0, enforceFullIntegration=False)` ->
+  {'K1', 'K2', 'K3'}, f_i = K1_ij q_j + K2_ijk q_j q_k + K3_ijkl q_j q_k q_l (the notation of FEMredesign 4.2), K2 and K3
+  symmetrized in the indices of q, tangent K1 + 2 K2.q + 3 K3.q.q; B_k by `_TangentDerivative`, C_kl from
+  `TangentDirectionalDerivative(a psi_k, psi_l)` - B_l, divided by 2a: m(m+3)/2 derivatives. Found: the round-off of C
+  falls with a (exact for SVK at any a): a max|psi_k| = 1e-2 of the size gave 3.7e-7 against the Galerkin force on the
+  test, 0.3 gives 2.9e-9; on the 6.2 cantilever 4.5e-11 (m = 16) and 1.8e-9 (m = 22).
+- Test `fem/femHyperReducedForceTest.py` (0.5 s serial, 0.84 s in the parallel suite): TET10 10 x 1 x 1 (60 elements,
+  567 coordinates), SVK, the basis of 4 clamped modes + 3 modal derivatives of modes 0, 1 (m = 7); training on 4 tip
+  loads (y, z, 45 and 135 degrees in y-z) in 2 steps (8 snapshots) with the linear rows; validation apart (30 degrees,
+  z with an axial load of -50). Sampled elements 13 / 23 / 31 of 60 at 1e-2 / 1e-3 / 1e-4; streamed in 3 blocks 21
+  elements, residual 8.0e-4; static tip error against the full mesh: Galerkin 2.46e-2 (the basis), sampled 2.94e-2;
+  the sampled force against the Galerkin force at the validation states 9.2e-2; SVK tensors against Galerkin 2.9e-9
+  (force), 7.6e-14 (tangent); linear frequencies 3.1e-4; hyperReduction through GetDictionary/SetWithDictionary and
+  cleared by a new basis; ProjectedElementForces of a subset bit-identical. Free vibration released from the static
+  deflection at 30 degrees (tip 0.35), 0.3 s (half the lowest period) in 30 steps of generalized-alpha (rho 0.8):
+  ObjectSolidFEM against ObjectFFRFreducedOrder (frame held, `stiffnessMatrixReduced` zero, the sampled force in a
+  forceUserFunction, its tangent by the numerical Jacobian of the system), tip error 2.5e-2 of the amplitude, tip at
+  the end (-0.068, -0.290, -0.167) against (-0.070, -0.294, -0.169). Result 0.07761053471575599 (failed checks + tip
+  error + vibration error + elements/1000). Raytraced images of both bodies at start and end checked: the same bent
+  shape at both ends of the swing, with the shortening.
+- The 6.2 case (20 x 2 x 2, 480 elements, 3075 coordinates; basis 6 modes + 10 derivatives (m = 16) or + 6 snapshots
+  (m = 22); 4 tip-load paths of 10 steps = 40 snapshots): m = 22, tolerance 1e-2 / 1e-3 / 1e-4: 65 / 100 / 158
+  elements, tip error 3.0e-3 / 9.1e-4 / 5.9e-4 (Galerkin 5.5e-4; 6.2: 62/97/151, 2.2e-3/6.6e-4/2.6e-4); streamed in
+  5 blocks 73 / 113-115 / 166. m = 16: 53 elements at 1e-3.
+- Timings for P21 (6.2 case, 32 threads): the 40 full nonlinear static states 3.0 s; training at 1e-3 0.13 s (m = 16)
+  and 0.59 s (m = 22) in one block, 0.18 s and 2.1 s streamed in 5 blocks; at 1e-4 (m = 22) 1.6 s / 5.8 s - the NNLS
+  (a least-squares solve per added element) dominates. One reduced force: full mesh (InternalForces + projection)
+  0.68 / 0.74 ms; ECSW (ProjectedElementForces of the sample, Python call) 0.17 / 0.38 ms with all threads, 0.067 /
+  0.134 ms on one thread (the thread start of each call costs more than the 50-100 elements); SVK tensors as K3
+  reshaped m x m^3 times (q x q x q) 0.014 / 0.033 ms (einsum 0.12 / 0.66 ms); computing the tensors 1.7 s (m = 16,
+  152 derivatives) / 3.1 s (m = 22, 275); the projected full tangent 6 ms. So for m <= 22 the tensors are 4-5 times
+  faster online than ECSW on one thread, and K3 has m^4 = 234k doubles (1.9 MB) at m = 22.
+- Gates (venvP314): build OK; regenerate.py clean after the commit; runTestSuite.py --parallel: all 592 test models
+  and 133 mini examples successful, no reference value changed; pytest in python/testing: no failure (dots and
+  skips); checkAll: only the known __all__ order of solver.py. Commit e1fd7c977 on branch rg16173.
+- Docs: FEMmodes.md (section The hyper-reduced elastic force, `sec-theory-cms-hyperreduction`), FEM.md (module table),
+  internals/femPackage.md, revisions.md; the C++ binding description in definitions/pybindCFEM.py.
+- Deviations from the design note: the linear rows scaled entry-wise by sqrt(K_ii K_jj) instead of ||K_r|| (above);
+  the streamed training sweeps the blocks up to three times; `snapshotCoordinates` also takes mesh displacements;
+  `fem.hyperReduction` has further keys (integration rule, linearStiffness, numberOfSnapshots, numberOfBlocks); new
+  arguments numberOfIntegrationPoints, enforceFullIntegration, verbose of TrainECSW and ComputeReducedSVKTensors;
+  ComputeReducedSVKTensors returns K1, K2, K3 of 4.2 (symmetrized) rather than B and C of N5; the prototype lives in
+  the test (no public helper), the tangent of the sampled force there by central differences in one
+  ProjectedElementForces call; ProjectedElementForces of a subset needed a small C++ change of the evaluator (an
+  optional argument), not of an item.

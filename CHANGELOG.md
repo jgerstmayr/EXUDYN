@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 309 | 1.14.312 |
+| 1.14 | Parker | 312 | 1.14.315 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,18 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.315** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ECSW training and a Python prototype of the hyper-reduced force of a geometrically nonlinear reduced body (#4089)
+  - description: Revision1.15 step RG16.17.3 (FEMredesign.md section 6, P19, P20): the energy-conserving sampling and weighting (ECSW) of the elements, trained on the snapshots of the enriched basis with the linear stiffness rows (P19), streamed in blocks of elements (P20); a Python prototype of the hyper-reduced force and tangent, checked against the full projected force.
+  - **notes:** FEMmodel.TrainECSW hyper-reduces the elastic force of a geometrically nonlinear reduced body by a few sampled and weighted elements (ECSW), MeshEvaluator.ProjectedElementForces takes the sampled elements, and ComputeReducedSVKTensors gives the exact cubic reduced force of St. Venant-Kirchhoff material as the reference.
+  - date resolved: **2026-12-12 18:42**, date raised: 2026-12-12
+- **1.14.314** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` LoadSurfacePressure on an ObjectSolidFEM with data nodes fails with an internal error (#4088)
+  - description: CMarkerSuperElementSurface::GetSurfaceODE2Coordinates loops over all nodes of the object (GetNumberOfNodes, with the data nodes) and calls GetGlobalODE2CoordinateIndex on a NodeGenericData, so a LoadSurfacePressure on a MarkerSuperElementSurface of an ObjectSolidFEM of a history material (plastic or viscoelastic, also a mesh of one type) fails at the first solve with 'InternalError: CNode::GetGlobalODE2CoordinateIndex'. Found in RG15.11.4 (\#4086). The loop should take only the nodes with ODE2 coordinates.
+  - **notes:** LoadSurfacePressure on a MarkerSuperElementSurface of an ObjectSolidFEM with data nodes (plasticity, viscoelasticity) or with the temperature node of the heat equation no longer fails with an internal error at the first solve; the same for the coordinates of MarkerSuperElementCurve.
+  - date resolved: **2026-12-12 18:42**, date raised: 2026-12-12
+- **1.14.313** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The point outputs of ObjectSolidFEM in the reference configuration fail on a mesh with data nodes, so InitialStressFromFunction fails with a history material (#4085)
+  - description: The outputs at the integration points in ConfigurationType.Reference throw for an ObjectSolidFEM with data nodes (a history material such as the J2 plasticity), and InitialStressFromFunction, which evaluates the points in the reference configuration, therefore fails on a plastic mesh. Found in RG15.11.3 (\#4080). The reference configuration needs no history: the outputs should take the initial history (or none) there.
+  - **notes:** mbs.GetObjectOutputIntegrationPoints in ConfigurationType.Reference and InitialStressFromFunction work on an ObjectSolidFEM or ObjectSolidTetrahedron of a material with a history (plasticity, viscoelasticity); the reference configuration takes the history of the initial configuration.
+  - date resolved: **2026-12-12 18:42**, date raised: 2026-12-12
 - **1.14.312** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` An Exudyn error that Python catches stops the open render window (#4082)
   - description: Every PyError sets the flag that stops the render loop (StopRendererOnError in PyError, Stdoutput.cpp), also when the script catches the exception and goes on: e.g. try: SC.renderer.GetState(viewID=1) except exudyn.ModelError, for a view not enabled, during a simulation with the render window open ends the window and the simulation ('render window stopped because of error', 'solver stopped by user'). Found in \#4015 (ROSInterface.AddCameraPublisher, worked around there). The flag should be set where an error ends the run (the solver boundary), not where it is raised.
   - **notes:** An Exudyn error that the script catches - also in a user function, e.g. SC.renderer.GetState(viewID) of a view not enabled - no longer stops the render window and the simulation; the window closes where an error ends a run (an exception that ends the solver, an error in a user function), which exu.special.exceptions.stopRendererFlag shows.

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.312.dev1
+- Exudyn version = 1.14.315.dev1
 - last change = 2026-12-12
 - Number of issues = 4093
-- Number of resolved issues = 4065 (312 in current version)
+- Number of resolved issues = 4068 (315 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ECSW training and a Python prototype of the hyper-reduced force of a geometrically nonlinear reduced body (#4089)
-  - description: Revision1.15 step RG16.17.3 (FEMredesign.md section 6, P19, P20): the energy-conserving sampling and weighting (ECSW) of the elements, trained on the snapshots of the enriched basis with the linear stiffness rows (P19), streamed in blocks of elements (P20); a Python prototype of the hyper-reduced force and tangent, checked against the full projected force.
-  - date raised: 2026-12-12
 - `CHECK` `LOW EFF` `raised by: Claude-JG` Explicit solvers with computeMassMatrixInversePerBody on bodies that share nodes, e.g. solid elements of a mixed mesh (#4062)
   - description: Found in the evaluation of RG15.11: single ObjectSolidElement of a mixed mesh share nodes across bodies; the lumped-mass inverse per body is then wrong. To check whether it is refused with a message, and refuse it if not.
   - date raised: 2026-12-11
@@ -12694,12 +12691,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ObjectContactCylinderCylinder with a hollow cylinder: the contact direction is wrong at a small clearance (#4090)
   - description: HollowPoints normalizes the eccentricity of the rim by the radius of the bore and blends in the local x axis of marker 0 with standingBlend = 1e-3; at a relative clearance of 1e-3 (c = 25 um, R = 25 mm) the blend is as large as e/R, so the point farthest from the axis lies up to 35 degrees off the eccentricity and turns with the journal: with c = 22 um and e = 20 um the smallest of the three gaps is 2.00 um at angle 0, but 5.6 to 7.5 um at other angles of eccentricity and rotation, i.e. the journal penetrates several um before the contact acts. Found with the journal bearing examples of the maintainer (tmp/journalBearing/exudynSuggestions.md, A1). The eccentricity should be measured relative to the clearance (or the direction taken exactly for parallel axes); a test of the gaps over the rotation angle and the direction of the eccentricity to 1e-3 of the clearance.
-  - date raised: 2026-12-12
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` LoadSurfacePressure on an ObjectSolidFEM with data nodes fails with an internal error (#4088)
-  - description: CMarkerSuperElementSurface::GetSurfaceODE2Coordinates loops over all nodes of the object (GetNumberOfNodes, with the data nodes) and calls GetGlobalODE2CoordinateIndex on a NodeGenericData, so a LoadSurfacePressure on a MarkerSuperElementSurface of an ObjectSolidFEM of a history material (plastic or viscoelastic, also a mesh of one type) fails at the first solve with 'InternalError: CNode::GetGlobalODE2CoordinateIndex'. Found in RG15.11.4 (\#4086). The loop should take only the nodes with ODE2 coordinates.
-  - date raised: 2026-12-12
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The point outputs of ObjectSolidFEM in the reference configuration fail on a mesh with data nodes, so InitialStressFromFunction fails with a history material (#4085)
-  - description: The outputs at the integration points in ConfigurationType.Reference throw for an ObjectSolidFEM with data nodes (a history material such as the J2 plasticity), and InitialStressFromFunction, which evaluates the points in the reference configuration, therefore fails on a plastic mesh. Found in RG15.11.3 (\#4080). The reference configuration needs no history: the outputs should take the initial history (or none) there.
   - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
   - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.

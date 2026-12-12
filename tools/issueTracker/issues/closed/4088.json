@@ -2,11 +2,15 @@
   "number": 4088,
   "title": "LoadSurfacePressure on an ObjectSolidFEM with data nodes fails with an internal error",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "CMarkerSuperElementSurface::GetSurfaceODE2Coordinates loops over all nodes of the object (GetNumberOfNodes, with the data nodes) and calls GetGlobalODE2CoordinateIndex on a NodeGenericData, so a LoadSurfacePressure on a MarkerSuperElementSurface of an ObjectSolidFEM of a history material (plastic or viscoelastic, also a mesh of one type) fails at the first solve with 'InternalError: CNode::GetGlobalODE2CoordinateIndex'. Found in RG15.11.4 (#4086). The loop should take only the nodes with ODE2 coordinates.",
   "dateRaised": "2026-12-12",
   "deadline": "2027-06-10",
-  "file": "src/ImplMarkers/CMarkerSuperElementSurface.cpp"
+  "dateResolved": "2026-12-12 18:42",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplMarkers/CMarkerSuperElementSurface.cpp",
+  "releaseNotes": "LoadSurfacePressure on a MarkerSuperElementSurface of an ObjectSolidFEM with data nodes (plasticity, viscoelasticity) or with the temperature node of the heat equation no longer fails with an internal error at the first solve; the same for the coordinates of MarkerSuperElementCurve.",
+  "resolvedInVersion": "1.14.314"
 }
