@@ -564,6 +564,7 @@ inline void CSystemData::ComputeMarkerDataStructure(const CObjectConnector* conn
 	//if (nMarkers > MarkerDataStructure::GetMaxNumberOfMarkerData()) { CHECKandTHROWstring("CSystemData::ComputeMarkerDataStructure(...): Number of connector markers exceeds maximum"); }
 	markerDataStructure.SetNumberOfMarkerData(nMarkers);
 	markerDataStructure.SetTime(GetCData().currentState.GetTime());
+	markerDataStructure.SetConfiguration(ConfigurationType::Current);
 
 	if ((Index)connector->GetType() & (Index)CObjectType::Constraint)
 	{

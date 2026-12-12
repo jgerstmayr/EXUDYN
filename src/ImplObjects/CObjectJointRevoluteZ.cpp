@@ -94,7 +94,7 @@ void CObjectJointRevoluteZ::GetOutputVariableConnector(OutputVariableType variab
 	case OutputVariableType::AngularVelocityLocal: value.CopyFrom(angVelLocal); break;
 	case OutputVariableType::ForceLocal:
 	{
-		Vector3D force({ GetCurrentAEcoordinate(0), GetCurrentAEcoordinate(1), GetCurrentAEcoordinate(2) }); //x,y and z global coordinates
+		Vector3D force({ markerData.GetLagrangeMultipliers()[0], markerData.GetLagrangeMultipliers()[1], markerData.GetLagrangeMultipliers()[2] }); //x,y and z global coordinates
 		force = Transposed(A0all) *force;
 		value.CopyFrom(force);
 		break;
@@ -103,7 +103,7 @@ void CObjectJointRevoluteZ::GetOutputVariableConnector(OutputVariableType variab
 	{
 		ConstSizeVector<maxConstraintEquations> equations;
 		Vector lambda(5);
-		for (Index i = 0; i < 5; i++) { lambda[i] = GetCurrentAEcoordinate(i); }
+		for (Index i = 0; i < 5; i++) { lambda[i] = markerData.GetLagrangeMultipliers()[i]; }
 		RigidMarkersDerivatives derivatives;
 		JointFixedAxesEquations(revoluteZConstrainedAxes, parameters.rotationMarker0, parameters.rotationMarker1,
 			MarkerRigidFromMarkerData(markerData.GetMarkerData(0)), MarkerRigidFromMarkerData(markerData.GetMarkerData(1)), false,

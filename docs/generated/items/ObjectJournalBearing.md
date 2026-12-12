@@ -6,7 +6,7 @@
 (sec-item-objectjournalbearing)=
 # ObjectJournalBearing
 
-A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis - the hydrodynamic force of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models. The axial motion and the tilting of the journal are free; other joints or connectors must supply them.
+A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis - the hydrodynamic force of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them.
 
 Author: Gerstmayr Johannes
 
@@ -31,7 +31,7 @@ The parameters of the item; in a dictionary, its type is 'JournalBearing':
 | **contactStiffness** | UReal |  | 0. | (symbol: $k_c$) stiffness of the contact where the eccentricity exceeds the clearance [SI:N/m] |
 | **contactDamping** | UReal |  | 0. | (symbol: $d_c$) damping of the contact where the eccentricity exceeds the clearance [SI:N/(m s)] |
 | **activeConnector** | Bool |  | True | flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint |
-| **forceUserFunction** | ObjectJournalBearingForceUserFunction |  | 0 | (symbol: $\mathrm{UF} \in \Rcal^3$) A Python function which replaces the force of the bearing model and of the contact and returns the force of the film on marker 0, the journal; see description below |
+| **forceUserFunction** | ObjectJournalBearingForceUserFunction |  | 0 | (symbol: $\mathrm{UF} \in \Rcal^6$) A Python function which replaces the force of the bearing model and of the contact and returns the force and the torque of the film on marker 0, the journal; see description below |
 | **visualization** | VObjectJournalBearing |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -118,31 +118,36 @@ at the attitude angle $\arctan\frac{\pi \sqrt{1-\varepsilon^2}}{4 \varepsilon}$.
 $\varepsilon_{max}$ = `maximumEccentricityRatio`, where the film forces become singular; where the eccentricity
 exceeds the clearance, the penalty contact $-(k_c (e - c) + d_c \dot e)\, \LU{0}{\uv}_r$ is added, with
 `contactStiffness` and `contactDamping`. The force acts on marker 0 (the output Force) and its negative on marker 1, on
-the line through the center of the journal. With the `forceUserFunction`, its result replaces the force of the model
-and of the contact.
+the line through the center of the journal. The `forceUserFunction` replaces the force of the model and of the
+contact: it gets the relative position and velocity of the journal center, the angular velocities and the axes of
+the journal and the bearing, and returns the force and the torque on the journal at its center; marker 1 gets the
+negative force on the same line of action and the negative torque.
 
-The item is a connector without constraints, not a revolute joint: it gives only the force normal to the axis - no
-force along the axis, no moment of a tilted journal and no friction torque of the film. The axial motion and the
+The item is a connector without constraints, not a revolute joint: the built-in models give only the force normal to
+the axis - no force along the axis, no moment of a tilted journal and no friction torque of the film. The axial motion and the
 tilting of the journal are free and must be supplied by other joints or connectors, for example an
 `ObjectJointGeneric` between the same markers with `constrainedAxes=[0,0,1,1,1,0]`.
 
-**Userfunction**: `forceUserFunction(mbs, t, itemNumber, eccentricity, eccentricity_t, angularVelocity, axis)`
-A user function which replaces the force of the bearing model and of the contact: it computes the force of the
-film on the journal from the eccentricity, its rate and the angular velocity, while the item computes the
-kinematics. The rate and the angular velocity are those seen from the bearing, as in the built-in models. The force
-is the one on marker 0, the journal, the convention of the output variable Force; marker 1 gets its negative on the
-same line of action.
+**Userfunction**: `forceUserFunction(mbs, t, itemNumber, relativePosition, relativeVelocity, angularVelocityJournal, angularVelocityBearing, axisBearing, axisJournal)`
+A user function which replaces the force of the bearing model and of the contact: it computes the force and the
+torque of the film on the journal from the motion of the journal relative to the bearing, while the item computes
+the kinematics; with the full relative position and the axes of both, it also serves a bearing of finite length or
+a misaligned journal. The relative velocity is the one seen from the bearing, as in the built-in models. The force
+and the torque are those on marker 0, the journal, at its center, the convention of the output variable Force;
+marker 1 gets the negative force on the same line of action and the negative torque.
 
 | arguments / return | type or size | description |
 |---|---|---|
 | `mbs` | MainSystem | provides MainSystem mbs in which underlying item is defined |
 | `t` | Real | current time in mbs |
 | `itemNumber` | Index | integer number $i_N$ of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, ...) |
-| `eccentricity` | Vector3D | $\LU{0}{\mathbf{e}}$, the global vector from the center of the bearing to the center of the journal, normal to the axis |
-| `eccentricity_t` | Vector3D | $\LU{0}{\dot{\mathbf{e}}}$, its rate seen from the bearing: the relative velocity of the centers less the velocity of the turning bearing at the center of the journal, normal to the axis, in global coordinates |
-| `angularVelocity` | Real | $\omega = \omega_J - \omega_B$, the angular velocity of the journal relative to the bearing about the axis |
-| `axis` | Vector3D | $\LU{0}{\av}$, the global unit axis of the bearing, the local z axis of marker 1 |
-| **return value** | Vector3D | the global force of the film on the journal (marker 0), a list or numpy array of 3 values |
+| `relativePosition` | Vector3D | $\LU{0}{\dv} = \LU{0}{\pv}_{m0} - \LU{0}{\pv}_{m1}$, the global vector from the center of the bearing to the center of the journal, with its component along the axis; the eccentricity $\LU{0}{\mathbf{e}}$ is its part normal to the axis |
+| `relativeVelocity` | Vector3D | $\LU{0}{\vv}_{m0} - \LU{0}{\vv}_{m1} - \LU{0}{\tomega}_{m1} \times \LU{0}{\dv}$, the velocity of the center of the journal seen from the bearing: the relative velocity of the centers less the velocity of the turning bearing at the center of the journal, in global coordinates |
+| `angularVelocityJournal` | Vector3D | $\LU{0}{\tomega}_{m0}$, the global angular velocity vector of the journal, marker 0 |
+| `angularVelocityBearing` | Vector3D | $\LU{0}{\tomega}_{m1}$, the global angular velocity vector of the bearing, marker 1; the angular velocity of the built-in models is $\omega = (\LU{0}{\tomega}_{m0} - \LU{0}{\tomega}_{m1})\tp \LU{0}{\av}$ |
+| `axisBearing` | Vector3D | $\LU{0}{\av}$, the global unit axis of the bearing, the local z axis of marker 1 |
+| `axisJournal` | Vector3D | the global unit axis of the journal, the local z axis of marker 0 |
+| **return value** | Vector6D | the global force and torque of the film on the journal (marker 0), a list or numpy array of 6 values $[f_x, f_y, f_z, \tau_x, \tau_y, \tau_z]$; a model of the force alone returns a zero torque |
 
 A Python user function gets its vector and matrix arguments as read-only numpy arrays, valid during the call, see [](#sec-userfunctions).
 
@@ -152,10 +157,15 @@ A Python user function gets its vector and matrix arguments as read-only numpy a
 #the infinitely short bearing as a user function, the same as bearingModel=JournalBearingModel.Short
 import numpy as np
 mu, R, c, L = 0.04, 0.02-1e-4, 1e-4, 0.01
-def UFbearing(mbs, t, itemNumber, eccentricity, eccentricity_t, angularVelocity, axis):
+def UFbearing(mbs, t, itemNumber, relativePosition, relativeVelocity, angularVelocityJournal, angularVelocityBearing,
+              axisBearing, axisJournal):
+    axis = np.array(axisBearing)
+    eccentricity = relativePosition - np.dot(relativePosition, axis)*axis #normal to the axis
+    eccentricity_t = relativeVelocity - np.dot(relativeVelocity, axis)*axis
+    angularVelocity = np.dot(np.array(angularVelocityJournal) - angularVelocityBearing, axis)
     e = np.linalg.norm(eccentricity)
-    if e == 0: return [0, 0, 0]
-    ur = np.array(eccentricity)/e
+    if e == 0: return [0]*6
+    ur = eccentricity/e
     ut = np.cross(axis, ur)
     eps = min(e/c, 0.99)
     eps_t = np.dot(eccentricity_t, ur)/c
@@ -164,7 +174,7 @@ def UFbearing(mbs, t, itemNumber, eccentricity, eccentricity_t, angularVelocity,
     w = angularVelocity - 2*gamma_t
     Fr = -K*(2*eps**2*abs(w)/(1-eps**2)**2 + np.pi*(1+2*eps**2)*eps_t/(1-eps**2)**2.5)
     Ft = K*(np.pi*eps*w/(2*(1-eps**2)**1.5) + 4*eps*eps_t/(1-eps**2)**2)
-    return Fr*ur + Ft*ut
+    return list(Fr*ur + Ft*ut) + [0, 0, 0] #the force and no torque
 
 mbs.AddObject(ObjectJournalBearing(markerNumbers=[mJournal, mBearing], journalRadius=R, bearingRadius=R+c,
               bearingLength=L, forceUserFunction=UFbearing))
@@ -196,4 +206,4 @@ exu.sys['testResult'] = mbs.GetObjectOutput(mbs.systemData.NumberOfObjects()-1, 
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/contactPrimitivesShowcase.py) (Ex), [`journalBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`demos/contactPrimitivesShowcase.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/demos/contactPrimitivesShowcase.py) (Ex), [`connectorOutputsVisualizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/connectorOutputsVisualizationTest.py) (TM), [`journalBearingTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/journalBearingTest.py) (TM)

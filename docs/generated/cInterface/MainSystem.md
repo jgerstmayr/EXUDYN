@@ -2672,7 +2672,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   objectDict = mbs.GetObjectDefaults(objectType)
   ```
 
-- **`GetObjectOutput(objectNumber, variableType, configuration = exu.ConfigurationType.Current)`**: get object's current output variable from object number (type ObjectIndex) and OutputVariableType; for connectors, it can only be computed for exu.ConfigurationType.Current configuration!; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation)
+- **`GetObjectOutput(objectNumber, variableType, configuration = exu.ConfigurationType.Current)`**: get object's current output variable from object number (type ObjectIndex) and OutputVariableType; a connector gives its outputs in the Current and the Visualization configuration, the latter from its markers and Lagrange multipliers in the visualization state (as for drawing in a graphicsDataUserFunction); connectors whose outputs need more than these, such as coordinate markers or the continuous angle of a torsional spring, and ConstraintEquation raise a NotImplementedFeatureError in the Visualization configuration; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation)
 - **`GetObjectOutputBody(objectNumber, variableType, localPosition = [0,0,0], configuration = exu.ConfigurationType.Current)`**: get body's output variable from object number (type ObjectIndex) and OutputVariableType, using the localPosition as defined in the body, and as used in MarkerBody and SensorBody; an output with one component is returned as float, with more components as numpy array (an HT for HomogeneousTransformation)
 
   *Example*:

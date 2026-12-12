@@ -11,7 +11,9 @@
 #           rests on the contact, m g/k beyond the clearance; journals turning the other way float at the mirrored
 #           eccentricities (#3345); a bearing turning about its axis, together with the journal (no film force) and about
 #           a journal at rest (the force of the journal turning in a fixed bearing), the user function getting the angular
-#           velocity relative to the bearing (#4113). Run directly, the SolutionViewer shows the six journals.
+#           velocity relative to the bearing (#4113); the arguments of the user function for a tilted journal off the
+#           center, and its torque on free bodies, whose momentum and angular momentum stay zero (#4119). Run directly,
+#           the SolutionViewer shows the six journals.
 #           The result is the sum of the checks and of the eccentricity ratios.
 #
 # Author:   Johannes Gerstmayr
@@ -49,13 +51,22 @@ def Journal(y, omega=omegaShort, displacement=[0, 0, 0], **bearing):
                                               journalRadius=R, bearingRadius=R + c, bearingLength=L, contactStiffness=kc,
                                               contactDamping=1e3, visualization=VObjectJournalBearing(show=True), **bearing))
 
-def UFshortBearing(mbs, t, itemNumber, eccentricity, eccentricity_t, angularVelocity, axis):
+def UFshortBearing(mbs, t, itemNumber, relativePosition, relativeVelocity, angularVelocityJournal, angularVelocityBearing,
+                   axisBearing, axisJournal):
+    #the eccentricity, its rate and the angular velocity about the axis, relative to the bearing as in the item; sums in a
+    #fixed order: np.dot and np.cross use the BLAS of the platform, whose last bit differs (#3482)
+    a = axisBearing
+    dAxial = relativePosition[0]*a[0] + relativePosition[1]*a[1] + relativePosition[2]*a[2]
+    vAxial = relativeVelocity[0]*a[0] + relativeVelocity[1]*a[1] + relativeVelocity[2]*a[2]
+    eccentricity = [relativePosition[0] - dAxial*a[0], relativePosition[1] - dAxial*a[1], relativePosition[2] - dAxial*a[2]]
+    eccentricity_t = [relativeVelocity[0] - vAxial*a[0], relativeVelocity[1] - vAxial*a[1], relativeVelocity[2] - vAxial*a[2]]
+    angularVelocity = ((angularVelocityJournal[0] - angularVelocityBearing[0])*a[0] + (angularVelocityJournal[1] - angularVelocityBearing[1])*a[1]
+                       + (angularVelocityJournal[2] - angularVelocityBearing[2])*a[2])
     e = cMath.norm(eccentricity)
     if e == 0:
-        return [0, 0, 0]
-    #sums in a fixed order: np.dot and np.cross use the BLAS of the platform, whose last bit differs (#3482)
+        return [0]*6
     ur = [eccentricity[0]/e, eccentricity[1]/e, eccentricity[2]/e]
-    ut = [axis[1]*ur[2] - axis[2]*ur[1], axis[2]*ur[0] - axis[0]*ur[2], axis[0]*ur[1] - axis[1]*ur[0]]
+    ut = [a[1]*ur[2] - a[2]*ur[1], a[2]*ur[0] - a[0]*ur[2], a[0]*ur[1] - a[1]*ur[0]]
     eps = min(e/c, 0.99)
     eps_t = (eccentricity_t[0]*ur[0] + eccentricity_t[1]*ur[1] + eccentricity_t[2]*ur[2])/c
     gamma_t = (eccentricity_t[0]*ut[0] + eccentricity_t[1]*ut[1] + eccentricity_t[2]*ut[2])/e
@@ -66,7 +77,7 @@ def UFshortBearing(mbs, t, itemNumber, eccentricity, eccentricity_t, angularVelo
     s = 1 - e2
     Fr = -K*(2*e2*w/(s*s) + np.pi*(1 + 2*e2)*eps_t/((s*s)*cMath.sqrt(s)))
     Ft = K*(np.pi*eps*w/(2*s*cMath.sqrt(s)) + 4*eps*eps_t/(s*s))
-    return [Fr*ur[0] + Ft*ut[0], Fr*ur[1] + Ft*ut[1], Fr*ur[2] + Ft*ut[2]]
+    return [Fr*ur[0] + Ft*ut[0], Fr*ur[1] + Ft*ut[1], Fr*ur[2] + Ft*ut[2], 0, 0, 0] #the force and no torque
 
 bShort = Journal(0, viscosity=mu, bearingModel=exu.JournalBearingModel.Short)
 bLong = Journal(0.1, omega=omegaLong, viscosity=mu, bearingModel=exu.JournalBearingModel.Long)
@@ -137,9 +148,11 @@ checks += [errorReverse < 1e-4*c] #the same equilibrium; the squeeze term of F_t
 #the force of a journal turning at Omega in a fixed bearing (the wedge velocity omega_J + omega_B - 2 gamma_t of a fixed
 #frame); the user function gets omega_J - omega_B
 userAngularVelocities = []
-def UFrecord(mbs, t, itemNumber, eccentricity, eccentricity_t, angularVelocity, axis):
-    userAngularVelocities.append(angularVelocity)
-    return UFshortBearing(mbs, t, itemNumber, eccentricity, eccentricity_t, angularVelocity, axis)
+def UFrecord(mbs, t, itemNumber, relativePosition, relativeVelocity, angularVelocityJournal, angularVelocityBearing,
+             axisBearing, axisJournal):
+    userAngularVelocities.append(np.dot(np.array(angularVelocityJournal) - angularVelocityBearing, axisBearing))
+    return UFshortBearing(mbs, t, itemNumber, relativePosition, relativeVelocity, angularVelocityJournal, angularVelocityBearing,
+                          axisBearing, axisJournal)
 
 def FilmForceTurning(omegaJournal, omegaBearing, **bearing):
     """the film force at the initial state of a journal at the offset [0.5c, 0.3c] in a bearing at the origin, both free
@@ -170,6 +183,66 @@ exu.Print('turning bearing: the film force turning together', forceTogether, '; 
           '; the angular velocities of the user function', userAngularVelocities)
 checks += [forceTogether == 0, errorInversion < 1e-12*cMath.norm(forceFixedBearing),
            abs(userAngularVelocities[-1] - 0.75*omegaShort) < 1e-12*omegaShort]
+
+#the arguments and the torque of the user function (#4119): a tilted journal off the center, also along the axis, both
+#turning about several axes; the user function gets the relative position and velocity, seen from the bearing, the
+#angular velocities and the axes, all global, and its torque acts on the journal, its negative and the moment of the
+#offset on the bearing: free bodies of isotropic inertia from rest, the journal turns at T t/J, the total momentum and
+#angular momentum stay zero
+def FreeJournalAndBearing(forceUserFunction, velocities=True):
+    SCfree = exu.SystemContainer()
+    mbsFree = SCfree.AddSystem()
+    J = 1e-3
+    tilt = RotationMatrixX(0.01)
+    bodies, markers = [], []
+    for (position, rotation, velocity, omega) in [([0.5*c, 0.3*c, 0.2*L], tilt, [0.1, 0.2, 0.3], [1, 2, 100]),
+                                                  ([0, 0, 0], np.eye(3), [0.01, -0.02, 0.03], [0.5, -0.5, 25])]:
+        node = mbsFree.AddNode(NodeRigidBodyEP(referenceCoordinates=position + list(RotationMatrix2EulerParameters(rotation)),
+                                               initialVelocities=(velocity + list(AngularVelocity2EulerParameters_t(omega, RotationMatrix2EulerParameters(rotation))))
+                                               if velocities else [0]*7))
+        bodies += [mbsFree.AddObject(ObjectRigidBody(nodeNumber=node, mass=m, inertia=[J, J, J, 0, 0, 0]))]
+        markers += [mbsFree.AddMarker(MarkerBodyRigid(bodyNumber=bodies[-1]))]
+    oBearing = mbsFree.AddObject(ObjectJournalBearing(markerNumbers=markers, journalRadius=R, bearingRadius=R + c,
+                                                      bearingLength=L, forceUserFunction=forceUserFunction))
+    mbsFree.Assemble()
+    return mbsFree, bodies, oBearing, J
+
+userArguments = []
+def UFarguments(mbs, t, itemNumber, *args):
+    userArguments.append([np.array(arg) for arg in args])
+    return [0]*6
+mbsFree, bodies, oBearing, J = FreeJournalAndBearing(UFarguments)
+mbsFree.GetObjectOutput(oBearing, exu.OutputVariableType.Force)
+def BodyState(mbs, body):
+    return [np.array(mbs.GetObjectOutputBody(body, variableType)) for variableType in
+            [exu.OutputVariableType.Position, exu.OutputVariableType.Velocity, exu.OutputVariableType.AngularVelocity,
+             exu.OutputVariableType.RotationMatrix]]
+(pJ, vJ, omegaJ, AJ), (pB, vB, omegaB, AB) = BodyState(mbsFree, bodies[0]), BodyState(mbsFree, bodies[1])
+d = pJ - pB
+expected = [d, vJ - vB - np.cross(omegaB, d), omegaJ, omegaB, AB.reshape(3, 3)[:, 2], AJ.reshape(3, 3)[:, 2]]
+errorArguments = max([cMath.norm(arg - value) for (arg, value) in zip(userArguments[-1], expected)])
+exu.Print('the arguments of the user function against the kinematics of the markers:', errorArguments)
+checks += [errorArguments < 1e-14]
+
+forceTorque = [3., -2., 1., 0.02, -0.01, 0.03] #constant, on the journal at its center
+mbsFree, bodies, oBearing, J = FreeJournalAndBearing(lambda mbs, t, itemNumber, *args: forceTorque, velocities=False)
+simulationSettingsFree = exu.SimulationSettings()
+simulationSettingsFree.timeIntegration.numberOfSteps = 100
+simulationSettingsFree.timeIntegration.endTime = 0.1
+simulationSettingsFree.solution.file.write = False
+mbsFree.SolveDynamic(simulationSettingsFree)
+momentum, angularMomentum = np.zeros(3), np.zeros(3)
+for body in bodies:
+    (p, v, omega, A) = BodyState(mbsFree, body)
+    momentum += m*v
+    angularMomentum += m*np.cross(p, v) + J*omega
+omegaJournal = BodyState(mbsFree, bodies[0])[2]
+errorTorque = cMath.norm(omegaJournal - np.array(forceTorque[3:])*0.1/J)/cMath.norm(np.array(forceTorque[3:])*0.1/J)
+exu.Print('the torque of the user function: the angular velocity of the journal against T t/J', errorTorque,
+          '; the total momentum', cMath.norm(momentum), 'and angular momentum', cMath.norm(angularMomentum))
+#the integration errors are 1e-6 and 1e-9; the torque on the bearing or its moment of the offset missing would give an
+#angular momentum of 4e-3 or 7e-4
+checks += [errorTorque < 1e-5, cMath.norm(momentum) + cMath.norm(angularMomentum) < 1e-8]
 
 if not testIsActive:
     SC.visualizationSettings.contact.show.cylinders = True

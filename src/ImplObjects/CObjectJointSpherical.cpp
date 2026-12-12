@@ -77,7 +77,7 @@ void CObjectJointSpherical::GetOutputVariableConnector(OutputVariableType variab
 	case OutputVariableType::Displacement: value.CopyFrom(markerData.GetMarkerData(1).position - markerData.GetMarkerData(0).position); break;
 	case OutputVariableType::Force:
 	{
-		value.SetVector({ GetCurrentAEcoordinate(0), GetCurrentAEcoordinate(1), GetCurrentAEcoordinate(2) });
+		value.SetVector({ markerData.GetLagrangeMultipliers()[0], markerData.GetLagrangeMultipliers()[1], markerData.GetLagrangeMultipliers()[2] });
 		break;
 	}
 	default:

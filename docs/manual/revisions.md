@@ -88,6 +88,14 @@ The development versions after 1.14.6, which lead to 1.15.
   `angularVelocity` (was $\omega_J + \omega_B$). A fixed bearing gives the same results as before. The item page
   states that the item constrains nothing: the axial motion and the tilting of the journal need other joints or
   connectors ([journalBearingTest.py](../../python/TestModels/connectors/journalBearingTest.py)).
+- **The `forceUserFunction` of `ObjectJournalBearing` returns the force and the torque** (#4119): its arguments are
+  `(mbs, t, itemNumber, relativePosition, relativeVelocity, angularVelocityJournal, angularVelocityBearing,
+  axisBearing, axisJournal)` - the full vector from the bearing center to the journal center (the eccentricity is its
+  part normal to `axisBearing`) and its rate seen from the bearing, the global angular velocity vectors and the local
+  z axes of marker 1 and marker 0 - and it returns 6 values, the force and the torque on the journal at its center;
+  the bearing gets the negative force and the negative torque with the moment of the offset. A user function of the
+  former signature computes `eccentricity`, `eccentricity_t` and `angularVelocity` from these as the item page shows
+  and appends `[0, 0, 0]` to its force; the results are the same.
 - **The teeth of `exudyn.machines.InvoluteGear` have the thickness of the standard** (#4098): $\pi m/2$ minus half
   the `backlash` on the pitch circle; the polar angle of the involute at the pitch circle came from the sampled
   profile, which made each tooth thicker by about $0.002\,z\,m$ with the default `maxSteps` (0.7 mm at 30 teeth and a
@@ -1156,6 +1164,16 @@ The development versions after 1.14.6, which lead to 1.15.
   one warning with the ID and the text of the label, which keeps its text, and is reported again only after the
   function has succeeded; it was a warning after every frame. `UpdateLabels()` raises it
   ([rendererControlsTest.py](../../python/TestModels/graphics/rendererControlsTest.py)).
+- **Outputs of connectors in the visualization configuration** (#4120): `mbs.GetObjectOutput(connector, variableType,
+  exu.ConfigurationType.Visualization)` computes the output from the markers, the Lagrange multipliers and the data
+  coordinates in the visualization state, so that a `graphicsDataUserFunction` draws the forces of the state it shows
+  and the solution viewer gets them for the loaded solution. It is available for the spring-dampers
+  (`ConnectorSpringDamper`, `CartesianSpringDamper`, `RigidBodySpringDamper`, `LinearSpringDamper`),
+  `ConnectorGravity`, `ConnectorDistance`, the joints `RevoluteZ`, `PrismaticX`, `Spherical`, `Generic`, `HelicalZ`,
+  `Revolute2D`, `Prismatic2D`, `ObjectJournalBearing` and the contacts of convex primitives (`ContactConvexConvex`,
+  `CylinderCylinder`, `CylinderTriangle`, `ConeCone`, `ConeTriangle`, `PrimitiveConvex`); the other connectors and
+  `ConstraintEquation` raise a `NotImplementedFeatureError`, `Initial` and `Reference` stay refused for all
+  connectors ([connectorOutputsVisualizationTest.py](../../python/TestModels/connectors/connectorOutputsVisualizationTest.py)).
 
 ### Errors that say more
 

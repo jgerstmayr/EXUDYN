@@ -106,14 +106,14 @@ void CObjectJointPrismatic2D::GetOutputVariableConnector(OutputVariableType vari
 		case OutputVariableType::ForceLocal: //the force normal to the axis from the first multiplier, on marker 0 as for the other joints (#2870)
 		{
 			Vector3D n1 = A1 * parameters.normalMarker1;
-			value.CopyFrom(Transposed(A0) * (GetCurrentAEcoordinate(0) * n1));
+			value.CopyFrom(Transposed(A0) * (markerData.GetLagrangeMultipliers()[0] * n1));
 			break;
 		}
 		case OutputVariableType::Torque: //the torque on marker 0 from the second multiplier: d(t0*n1) = (t0 x n1)*dtheta0 (#3583)
 		{
 			Vector3D t0 = A0 * parameters.axisMarker0;
 			Vector3D n1 = A1 * parameters.normalMarker1;
-			value.CopyFrom(-GetCurrentAEcoordinate(1) * t0.CrossProduct(n1));
+			value.CopyFrom(-markerData.GetLagrangeMultipliers()[1] * t0.CrossProduct(n1));
 			break;
 		}
 		case OutputVariableType::Distance: //the position of marker 1 along the (normalized) prismatic axis (#2735)

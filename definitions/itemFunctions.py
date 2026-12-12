@@ -653,6 +653,11 @@ objectFunctions = [
         cFlags=CFConst,
         description='true if the connector uses a penalty formulation; false if the constraint uses Lagrange multipliers'),
 
+    ItemFunctionLib(classType='Object', pythonName='OutputVariablesInVisualization',
+        type=TBool, destination=DestComp,
+        cFlags=CFConst,
+        description='true if the output variables are computed from the marker data structure alone, so also in the visualization configuration'),
+
     ItemFunctionLib(classType='Object', pythonName='IsTimeDependent',
         type=TBool, destination=DestComp,
         cFlags=CFConst,

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-12  22:30:43 (last modified)
+* @date         2026-12-12  23:55:04 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -40,7 +40,7 @@ public: // AUTO:
     Real contactStiffness;                        //!< AUTO: must be >= 0; stiffness of the contact where the eccentricity exceeds the clearance [SI:N/m]
     Real contactDamping;                          //!< AUTO: must be >= 0; damping of the contact where the eccentricity exceeds the clearance [SI:N/(m s)]
     bool activeConnector;                         //!< AUTO: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint
-    PythonUserFunctionBase< std::function<StdVector3D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,Real,StdVector3D)> > forceUserFunction;//!< AUTO: A Python function which replaces the force of the bearing model and of the contact and returns the force of the film on marker 0, the journal; see description below
+    PythonUserFunctionBase< std::function<StdVector6D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,StdVector3D,StdVector3D,StdVector3D,StdVector3D)> > forceUserFunction;//!< AUTO: A Python function which replaces the force of the bearing model and of the contact and returns the force and the torque of the film on marker 0, the journal; see description below
     //! AUTO: default constructor with parameter initialization
     CObjectJournalBearingParameters()
     {
@@ -61,7 +61,7 @@ public: // AUTO:
 
 /** ***********************************************************************************************
 * @class        CObjectJournalBearing
-* @brief        A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis - the hydrodynamic force of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models. The axial motion and the tilting of the journal are free; other joints or connectors must supply them.
+* @brief        A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis - the hydrodynamic force of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models, which returns a force and a torque. The axial motion and the tilting of the journal are free; other joints or connectors must supply them.
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
@@ -106,10 +106,10 @@ public: // AUTO:
     }
 
     //! AUTO:  call to user function implemented in separate file to avoid including pybind and MainSystem.h at too many places
-    void EvaluateUserFunctionForce(Vector3D& force, const MainSystemBase& mainSystem, Real t, const Vector3D& eccentricity, const Vector3D& eccentricity_t, Real angularVelocity, const Vector3D& axis) const;
+    void EvaluateUserFunctionForce(Vector3D& force, Vector3D& torque, const MainSystemBase& mainSystem, Real t, const Vector3D& relativePosition, const Vector3D& relativeVelocity, const Vector3D& angularVelocityJournal, const Vector3D& angularVelocityBearing, const Vector3D& axisBearing, const Vector3D& axisJournal) const;
 
-    //! AUTO:  the eccentricity, its rate, the radial direction and the force of the film and the contact on marker 0
-    void ComputeBearingForce(const MarkerDataStructure& markerData, Vector3D& eccentricity, Vector3D& eccentricity_t, Vector3D& radial, Vector3D& force) const;
+    //! AUTO:  the eccentricity, its rate, the radial direction and the force and the torque of the film and the contact on marker 0
+    void ComputeBearingForce(const MarkerDataStructure& markerData, Vector3D& eccentricity, Vector3D& eccentricity_t, Vector3D& radial, Vector3D& force, Vector3D& torque) const;
 
     //! AUTO:  default (read) function to return Marker numbers
     virtual const ArrayIndex& GetMarkerNumbers() const override
@@ -158,6 +158,12 @@ public: // AUTO:
 
     //! AUTO:  provide according output variable in 'value'
     virtual void GetOutputVariableConnector(OutputVariableType variableType, const MarkerDataStructure& markerData, Vector& value) const override;
+
+    //! AUTO:  true if the output variables are computed from the marker data structure alone, so also in the visualization configuration
+    virtual bool OutputVariablesInVisualization() const override
+    {
+        return true;
+    }
 
     //! AUTO:  provide requested markerType for connector
     virtual Marker::Type GetRequestedMarkerType() const override

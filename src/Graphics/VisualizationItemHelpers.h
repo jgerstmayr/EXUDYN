@@ -528,6 +528,7 @@ inline void VisualizationMarkerData(const CSystemData& systemData, const ArrayIn
 {
 	markerData.SetNumberOfMarkerData(markerNumbers.NumberOfItems());
 	markerData.SetTime(systemData.GetCData().GetVisualization().GetTime());
+	markerData.SetConfiguration(ConfigurationType::Visualization);
 	for (Index i = 0; i < markerNumbers.NumberOfItems(); i++)
 	{
 		const CMarker& marker = *systemData.GetCMarkers()[markerNumbers[i]];

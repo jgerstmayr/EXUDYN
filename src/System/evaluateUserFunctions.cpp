@@ -239,14 +239,17 @@ void CObjectContactConeTriangle::EvaluateUserFunctionForce(Vector3D& force, cons
 }
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//! the force of the film on the journal by the forceUserFunction (#3335)
-void CObjectJournalBearing::EvaluateUserFunctionForce(Vector3D& force, const MainSystemBase& mainSystem, Real t, const Vector3D& eccentricity,
-	const Vector3D& eccentricity_t, Real angularVelocity, const Vector3D& axis) const
+//! the force and the torque on the journal by the forceUserFunction (#3335, #4119)
+void CObjectJournalBearing::EvaluateUserFunctionForce(Vector3D& force, Vector3D& torque, const MainSystemBase& mainSystem, Real t,
+	const Vector3D& relativePosition, const Vector3D& relativeVelocity, const Vector3D& angularVelocityJournal,
+	const Vector3D& angularVelocityBearing, const Vector3D& axisBearing, const Vector3D& axisJournal) const
 {
 	UserFunctionExceptionHandling([&] //lambda function to add consistent try{..} catch(...) block
 	{
-		force = parameters.forceUserFunction.userFunction((const MainSystem&)mainSystem, t, GetObjectNumber(), eccentricity, eccentricity_t,
-			angularVelocity, axis);
+		Vector6D forceTorque = (Vector6D)parameters.forceUserFunction.userFunction((const MainSystem&)mainSystem, t, GetObjectNumber(),
+			relativePosition, relativeVelocity, angularVelocityJournal, angularVelocityBearing, axisBearing, axisJournal);
+		force = Vector3D({ forceTorque[0], forceTorque[1], forceTorque[2] });
+		torque = Vector3D({ forceTorque[3], forceTorque[4], forceTorque[5] });
 	}, "ObjectJournalBearing::forceUserFunction");
 }
 

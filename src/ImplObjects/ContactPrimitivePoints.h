@@ -336,7 +336,7 @@ namespace ContactPoints {
 	void OutputVariable(const TItem& item, OutputVariableType variableType, const MarkerDataStructure& markerData,
 		const TPoints& points, const char* itemName, Vector& value, Real rollingRadius = 0., bool bothAxes = false)
 	{
-		LinkedDataVector data = item.GetCNode(0)->GetCurrentCoordinateVector();
+		LinkedDataVector data = item.GetCNode(0)->GetCoordinateVector(markerData.GetConfiguration());
 		Vector3D force({ 0., 0., 0. }), torque({ 0., 0., 0. }), center({ 0., 0., 0. }), normalForceVector({ 0., 0., 0. });
 		Real normalForces = 0.;
 		for (Index i = 0; i < points.count; i++)

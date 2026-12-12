@@ -206,7 +206,7 @@ void CObjectJointHelicalZ::GetOutputVariableConnector(OutputVariableType variabl
 	case OutputVariableType::AngularVelocityLocal: value.CopyFrom(angVelLocal); break;
 	case OutputVariableType::ForceLocal:
 	{
-		Vector3D force({ GetCurrentAEcoordinate(0), GetCurrentAEcoordinate(1), GetCurrentAEcoordinate(2) }); //along x0, y0, z0
+		Vector3D force({ markerData.GetLagrangeMultipliers()[0], markerData.GetLagrangeMultipliers()[1], markerData.GetLagrangeMultipliers()[2] }); //along x0, y0, z0
 		value.CopyFrom(force);
 		break;
 	}
@@ -214,7 +214,7 @@ void CObjectJointHelicalZ::GetOutputVariableConnector(OutputVariableType variabl
 	{
 		ConstSizeVector<maxConstraintEquations> equations;
 		Vector lambda(5);
-		for (Index i = 0; i < 5; i++) { lambda[i] = GetCurrentAEcoordinate(i); }
+		for (Index i = 0; i < 5; i++) { lambda[i] = markerData.GetLagrangeMultipliers()[i]; }
 		RigidMarkersDerivatives derivatives;
 		HelicalJointEquations(parameters, MarkerRigidFromMarkerData(markerData.GetMarkerData(0)),
 			MarkerRigidFromMarkerData(markerData.GetMarkerData(1)), LinkedDataVector(lambda), equations, &derivatives);

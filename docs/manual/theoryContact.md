@@ -742,7 +742,10 @@ W = \frac{\mu \omega R L^3}{4 c^2} \frac{\varepsilon}{(1-\varepsilon^2)^2} \sqrt
 $$
 
 with the viscosity $\mu$, the angular velocity $\omega$, the journal radius $R$ and the length $L$. A rigid rotor whirls
-at eccentricity ratios below about 0.8; the `forceUserFunction` adds further bearing models.
+at eccentricity ratios below about 0.8. The `forceUserFunction` adds further bearing models: it gets the full relative
+position and velocity of the journal center, seen from the bearing, the angular velocities and the axes of the journal
+and the bearing, and returns the force and the torque on the journal, so that also a bearing of finite length or a
+misaligned journal can be modelled.
 
 ## Contact relations for ANCF cable $g_i$ (marker $m0$) and sphere $g_j$ (marker $m1$)
 

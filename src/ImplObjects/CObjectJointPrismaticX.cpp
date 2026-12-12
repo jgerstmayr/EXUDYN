@@ -95,7 +95,7 @@ void CObjectJointPrismaticX::GetOutputVariableConnector(OutputVariableType varia
 	case OutputVariableType::ForceLocal:
 	{
 		//force is local in Prismatic joint
-		Vector3D force({ 0., GetCurrentAEcoordinate(0), GetCurrentAEcoordinate(1) }); //x, y, z in J0 joint coordinates
+		Vector3D force({ 0., markerData.GetLagrangeMultipliers()[0], markerData.GetLagrangeMultipliers()[1] }); //x, y, z in J0 joint coordinates
 		value.CopyFrom(force);
 		break;
 	}
@@ -103,7 +103,7 @@ void CObjectJointPrismaticX::GetOutputVariableConnector(OutputVariableType varia
 	{
 		ConstSizeVector<maxConstraintEquations> equations;
 		Vector lambda(5);
-		for (Index i = 0; i < 5; i++) { lambda[i] = GetCurrentAEcoordinate(i); }
+		for (Index i = 0; i < 5; i++) { lambda[i] = markerData.GetLagrangeMultipliers()[i]; }
 		RigidMarkersDerivatives derivatives;
 		JointFixedAxesEquations(prismaticXConstrainedAxes, parameters.rotationMarker0, parameters.rotationMarker1,
 			MarkerRigidFromMarkerData(markerData.GetMarkerData(0)), MarkerRigidFromMarkerData(markerData.GetMarkerData(1)), false,

@@ -365,7 +365,7 @@ userFunctionArgsDict = {'MainSystem,preStepUserFunction': [['MainSystem', 'Real'
         'ObjectContactConvexConvex,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactConvexConvexContactForceUserFunction']],
         'ObjectContactPrimitiveConvex,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactPrimitiveConvexContactForceUserFunction']],
         'ObjectContactCylinderTriangle,contactForceUserFunction': [['MainSystem', 'Real', 'Index', 'Real', 'Real', 'StdVector3D', 'StdVector3D', 'Real'], ['mbs', 't', 'itemNumber', 'gap', 'gap_t', 'normal', 'tangentialVelocity', 'impactVelocity'], ['StdVector3D'], ['ObjectContactCylinderTriangleContactForceUserFunction']],
-        'ObjectJournalBearing,forceUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector3D', 'StdVector3D', 'Real', 'StdVector3D'], ['mbs', 't', 'itemNumber', 'eccentricity', 'eccentricity_t', 'angularVelocity', 'axis'], ['StdVector3D'], ['ObjectJournalBearingForceUserFunction']],
+        'ObjectJournalBearing,forceUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector3D', 'StdVector3D', 'StdVector3D', 'StdVector3D', 'StdVector3D', 'StdVector3D'], ['mbs', 't', 'itemNumber', 'relativePosition', 'relativeVelocity', 'angularVelocityJournal', 'angularVelocityBearing', 'axisBearing', 'axisJournal'], ['StdVector6D'], ['ObjectJournalBearingForceUserFunction']],
         'ObjectJointGeneric,offsetUserFunction': [['MainSystem', 'Real', 'Index', 'StdVector6D'], ['mbs', 't', 'itemNumber', 'offsetUserFunctionParameters'], ['StdVector6D'], ['ObjectJointGenericOffsetUserFunction']],
         'ObjectJointGeneric,offsetUserFunction_t': [['MainSystem', 'Real', 'Index', 'StdVector6D'], ['mbs', 't', 'itemNumber', 'offsetUserFunctionParameters'], ['StdVector6D'], ['ObjectJointGenericOffsetUserFunction_t']],
         'ObjectJointCurve,curveCoordinateUserFunction': [['MainSystem', 'Real', 'Index'], ['mbs', 't', 'itemNumber'], ['Real'], ['ObjectJointCurveCurveCoordinateUserFunction']],
@@ -2201,12 +2201,13 @@ class ObjectContactCylinderTriangleContactForceUserFunction(Protocol):
     def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, gap: float, gap_t: float, normal: np.ndarray, tangentialVelocity: np.ndarray, impactVelocity: float) -> np.ndarray: ...
 
 class ObjectJournalBearingForceUserFunction(Protocol):
-    r"""A user function which replaces the force of the bearing model and of the contact: it computes the force of the.
+    r"""A user function which replaces the force of the bearing model and of the contact: it computes the force and the.
     
-    film on the journal from the eccentricity, its rate and the angular velocity, while the item computes the
-    kinematics. The rate and the angular velocity are those seen from the bearing, as in the built-in models. The force
-    is the one on marker 0, the journal, the convention of the output variable Force; marker 1 gets its negative on the
-    same line of action.
+    torque of the film on the journal from the motion of the journal relative to the bearing, while the item computes
+    the kinematics; with the full relative position and the axes of both, it also serves a bearing of finite length or
+    a misaligned journal. The relative velocity is the one seen from the bearing, as in the built-in models. The force
+    and the torque are those on marker 0, the journal, at its center, the convention of the output variable Force;
+    marker 1 gets the negative force on the same line of action and the negative torque.
     
     Args:
         mbs (exudyn.MainSystem): provides MainSystem mbs in which underlying item is defined
@@ -2215,18 +2216,22 @@ class ObjectJournalBearingForceUserFunction(Protocol):
 
         itemNumber (int): integer number :math:`i_N` of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, ...)
 
-        eccentricity (np.ndarray): :math:`{}^{0}{\mathbf{e}}`, the global vector from the center of the bearing to the center of the journal, normal to the axis
+        relativePosition (np.ndarray): :math:`{}^{0}{\dv} = {}^{0}{\mathbf{p}}_{m0} - {}^{0}{\mathbf{p}}_{m1}`, the global vector from the center of the bearing to the center of the journal, with its component along the axis; the eccentricity :math:`{}^{0}{\mathbf{e}}` is its part normal to the axis
 
-        eccentricity_t (np.ndarray): :math:`{}^{0}{\dot{\mathbf{e}}}`, its rate seen from the bearing: the relative velocity of the centers less the velocity of the turning bearing at the center of the journal, normal to the axis, in global coordinates
+        relativeVelocity (np.ndarray): :math:`{}^{0}{\vv}_{m0} - {}^{0}{\vv}_{m1} - {}^{0}{\tomega}_{m1} \times {}^{0}{\dv}`, the velocity of the center of the journal seen from the bearing: the relative velocity of the centers less the velocity of the turning bearing at the center of the journal, in global coordinates
 
-        angularVelocity (float): :math:`\omega = \omega_J - \omega_B`, the angular velocity of the journal relative to the bearing about the axis
+        angularVelocityJournal (np.ndarray): :math:`{}^{0}{\tomega}_{m0}`, the global angular velocity vector of the journal, marker 0
 
-        axis (np.ndarray): :math:`{}^{0}{\av}`, the global unit axis of the bearing, the local z axis of marker 1
+        angularVelocityBearing (np.ndarray): :math:`{}^{0}{\tomega}_{m1}`, the global angular velocity vector of the bearing, marker 1; the angular velocity of the built-in models is :math:`\omega = ({}^{0}{\tomega}_{m0} - {}^{0}{\tomega}_{m1})\tp {}^{0}{\av}`
+
+        axisBearing (np.ndarray): :math:`{}^{0}{\av}`, the global unit axis of the bearing, the local z axis of marker 1
+
+        axisJournal (np.ndarray): the global unit axis of the journal, the local z axis of marker 0
 
     Returns:
-        np.ndarray: the global force of the film on the journal (marker 0), a list or numpy array of 3 values
+        np.ndarray: the global force and torque of the film on the journal (marker 0), a list or numpy array of 6 values :math:`[f_x, f_y, f_z, \tau_x, \tau_y, \tau_z]`; a model of the force alone returns a zero torque
     """
-    def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, eccentricity: np.ndarray, eccentricity_t: np.ndarray, angularVelocity: float, axis: np.ndarray) -> np.ndarray: ...
+    def __call__(self, mbs: exudyn.MainSystem, t: float, itemNumber: int, relativePosition: np.ndarray, relativeVelocity: np.ndarray, angularVelocityJournal: np.ndarray, angularVelocityBearing: np.ndarray, axisBearing: np.ndarray, axisJournal: np.ndarray) -> np.ndarray: ...
 
 class ObjectJointGenericOffsetUserFunction(Protocol):
     r"""A user function, which computes scalar offset for relative joint translation and joint rotation for the GenericJoint,.
@@ -11127,7 +11132,7 @@ class VObjectJournalBearing:
         return str(dict(self))
 
 class ObjectJournalBearing:
-    """A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis - the hydrodynamic force of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models.
+    """A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis - the hydrodynamic force of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models, which returns a force and a torque.
     
     The axial motion and the tilting of the journal are free; other joints or connectors must supply them.
     
@@ -11154,7 +11159,7 @@ class ObjectJournalBearing:
 
         activeConnector: flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint; type: bool
 
-        forceUserFunction: A Python function which replaces the force of the bearing model and of the contact and returns the force of the film on marker 0, the journal; see description below; type: ObjectJournalBearingForceUserFunction
+        forceUserFunction: A Python function which replaces the force of the bearing model and of the contact and returns the force and the torque of the film on marker 0, the journal; see description below; type: ObjectJournalBearingForceUserFunction
 
         visualization: visualization data, see VObjectJournalBearing
 
