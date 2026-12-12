@@ -2,7 +2,7 @@
 * @brief        Implementation of CObjectJournalBearing (#3335)
 * @details		Details:
 *				- the eccentricity of the journal in the bearing, normal to the axis (local z axis of marker 1), its
-*				  rate and the sum of the angular velocities about the axis
+*				  rate and the angular velocity of the journal about the axis, both relative to the bearing
 *				- the force of the film: the infinitely short bearing (Ocvirk) or the infinitely long bearing
 *				  (Sommerfeld), as in Flores, Ambrosio, Claro, Lankarani, Koshy (2009); a penalty contact beyond the
 *				  clearance; or the forceUserFunction
@@ -33,12 +33,13 @@ void CObjectJournalBearing::ComputeBearingForce(const MarkerDataStructure& marke
 	Vector3D axis({ A1(0, 2), A1(1, 2), A1(2, 2) });
 	Vector3D d = journal.position - bearing.position;
 	eccentricity = d - (d * axis) * axis;
-	//the relative velocity of the centers, the bearing turning with its marker
+	//the rate of the eccentricity and the angular velocity of the journal, both seen from the bearing turning with its
+	//marker: the wedge velocity omega - 2 gamma_t then equals omega_J + omega_B - 2 gamma_t in a fixed frame (#4113)
 	Vector3D omega0 = journal.orientation * journal.angularVelocityLocal;
 	Vector3D omega1 = A1 * bearing.angularVelocityLocal;
 	Vector3D v = journal.velocity - (bearing.velocity + omega1.CrossProduct(d));
 	eccentricity_t = v - (v * axis) * axis;
-	Real angularVelocity = (omega0 + omega1) * axis;
+	Real angularVelocity = (omega0 - omega1) * axis;
 
 	Real e = eccentricity.GetL2Norm();
 	if (e > 0.) { radial = (1. / e) * eccentricity; }

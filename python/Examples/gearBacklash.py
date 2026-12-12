@@ -11,8 +11,11 @@
 #           9.1 mm, 2.75 degrees of the wheel and 8.3 degrees of the pinion, exaggerated to be seen; this is the backlash
 #           of the connector. With play, the arm at the start falls through half the play onto the flanks of the pinion,
 #           crosses the play when the servo accelerates it faster than gravity and back when the servo slows it down;
-#           at the bottom it swings as a pendulum inside the play, +-1.4 degrees at about 0.7 Hz (ball 2 kg on 0.45 m,
-#           wheel 0.51 kgm^2), while the servo holds the pinion. The arm without play stops at the bottom: the servo,
+#           at the bottom it swings as a pendulum inside the play at about 0.7 Hz (ball 2 kg on 0.45 m, wheel 0.51 kgm^2),
+#           while the servo holds the pinion. The damping dMesh of the flanks acts only in contact and cannot stop this
+#           swing; the damping dPlay inside the play (oil, bearings) lets it settle: with dPlay = 1 Nms/rad the swing in
+#           the last 1.5 s is 0.47 degrees, with dPlay = 0 the full play of 2.76 degrees for ever; the crossings of the
+#           play at the start are the same. The arm without play stops at the bottom: the servo,
 #           200 Nm/rad and 8 Nms/rad, is 1800 Nm/rad and 72 Nms/rad at the wheel, damping ratio 1.1, and the mesh is stiffer.
 #
 # Author:   Johannes Gerstmayr
@@ -36,7 +39,8 @@ mbs = SC.AddSystem()
 (module, nTeeth0, nTeeth1, widthPinion, widthWheel) = (0.009, 14, 42, 0.03, 0.02) #14 teeth: no interference without undercut
 n = nTeeth1/nTeeth0
 (centerDistanceIncrease, toothBacklash) = (0.004, 0.006) #the play of the stage on the left; exaggerated to be seen
-(kMesh, dMesh) = (1e4, 20.)                 #mesh stiffness and damping, as torques on the wheel
+(kMesh, dMesh) = (1e4, 20.)                 #mesh stiffness and damping, as torques on the wheel; with play those of the flank contact
+dPlay = 1.                                  #damping inside the play (oil, bearings), Nms/rad at the wheel; 0: the arm swings in the play for ever
 (kServo, dServo) = (200., 8.)               #PD servo of the pinion
 (density, armLength, ballMass) = (2700., 0.45, 2.)
 phiStart = -np.pi/3                         #the arm, 60 degrees left of the bottom
@@ -89,7 +93,7 @@ for stage in range(2):
     if hasPlay:
         nDataMesh = mbs.AddNode(NodeGenericData(numberOfDataCoordinates=4, initialCoordinates=[0]*4))
         oMesh = mbs.AddObject(ObjectConnectorCoordinateSpringDamperExt(markerNumbers=[mPinion, mWheel], nodeNumber=nDataMesh,
-                              factor0=-1/n, factor1=1, backlash=play, backlashStiffness=kMesh, backlashDamping=dMesh,
+                              factor0=-1/n, factor1=1, damping=dPlay, backlash=play, backlashStiffness=kMesh, backlashDamping=dMesh,
                               visualization=VObjectConnectorCoordinateSpringDamperExt(show=False)))
     else:
         oMesh = mbs.AddObject(ObjectConnectorCoordinateSpringDamperExt(markerNumbers=[mPinion, mWheel],

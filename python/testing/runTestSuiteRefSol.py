@@ -403,7 +403,7 @@ def TestExamplesReferenceSolution():
         'convexConvexContactTest.py':9.94873907412253, #2026-12-03: the slip regime of the friction below frictionProportionalZone proportional (#3841), before 9.948739074122265; 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 9.948739073691192;2026-11-07: an icosahedron dropped flat, the points in contact in the first blocks (#3349), before 8.769306311053006; 2026-11-07: the resting icosahedron, EPA refined (#3346), before 7.769306311053007; 2026-11-07: the resting cube, EPA (#3338), before 6.769306311053007; new 2026-11-07: ObjectContactConvexConvex, Distance, the contact points of faces, friction, the user function (#3331)
         'coneContactTest.py':6.694817130343234, #new 2026-11-07: ObjectContactConeCone and ObjectContactConeTriangle, Distance, standing, upside down, lying on a side line (#3332)
         'hollowContactTest.py':5.0186324058130305, #2026-12-12: the check of the smallest gap at a clearance of 1e-3 of the radius (#4090); before 4.0186324058130305; new 2026-11-07: isHollowCylinder1 and isHollowCone1: a shaft in a bore, a shaft through a ring, a cone in a seat, the refusal of a shaft too large (#3334)
-        'journalBearingTest.py':8.7890033780527, #2026-11-29: shorter (#3798), before 8.789003041184289; 2026-11-25: a reduced step starts from the state of the start of the step (#3717), before 8.7890035111785; 2026-11-22: the Newton iteration accepted at the round-off level, the eccentricity and the load capacity closer to the closed form (#3643), before 8.789021494752873; 2026-11-12: the user function without ** and np.dot, the same bits on every platform and in both modules (#3482), before 8.789027047564257; 2026-11-07: journals turning the other way, |w| in the radial force (#3345), before 7.789028309612511; new 2026-11-07: ObjectJournalBearing, the short bearing at its closed-form equilibrium, floating journals, the long bearing, the user function, the dry contact (#3335)
+        'journalBearingTest.py':11.7890033780527, #2026-12-12: a bearing turning about its axis, three checks (#4113), +3, before 8.7890033780527; 2026-11-29: shorter (#3798), before 8.789003041184289; 2026-11-25: a reduced step starts from the state of the start of the step (#3717), before 8.7890035111785; 2026-11-22: the Newton iteration accepted at the round-off level, the eccentricity and the load capacity closer to the closed form (#3643), before 8.789021494752873; 2026-11-12: the user function without ** and np.dot, the same bits on every platform and in both modules (#3482), before 8.789027047564257; 2026-11-07: journals turning the other way, |w| in the radial force (#3345), before 7.789028309612511; new 2026-11-07: ObjectJournalBearing, the short bearing at its closed-form equilibrium, floating journals, the long bearing, the user function, the dry contact (#3335)
         'contactPlasticityTest.py':5.400193744425405, # 2026-11-18: the Jacobian update after a switch of a contact (#3574), before 5.400193744426681;new 2026-11-07: the adhesive elasto-plastic model of the contact points of ObjectContactConvexConvex (#3336)
         'capsulePrimitiveContactTest.py':16.948902336288814, #new 2026-11-08: capsules and ObjectContactPrimitiveConvex (#3364, #3365, #3366)
         'createPrimitiveContactsTest.py':11.238989678570016, #2026-12-12: the direction of the contact points in the ring relative to its clearance (#4090), before 11.238989678562266; 2026-11-07: a ball on an infinite plane given as a list (#3347), before 10.139087778562265; new 2026-11-07: the Create functions of the primitive contacts, bodies resting at their closed-form heights (#3342)
@@ -695,10 +695,7 @@ def SerialTests():
         'ansysTextMeshRotorTest.py': 'the eigenfrequencies of the imported mesh, through the linear algebra of numpy and scipy',
         'solidElementHex8Test.py': 'the bending eigenfrequency of HEX8, through the linear algebra of numpy',
         'freeFreeDampingTest.py': 'the dense free-free eigenfrequencies of the reduced body, through the linear algebra of numpy',
-        'solidElementHex20Test.py': 'the bending eigenfrequency of HEX20, through the linear algebra of numpy',
-        'solidElementWedgeTest.py': 'the bending eigenfrequencies of WEDGE6 and WEDGE15, through the linear algebra of numpy',
         'solidElementPyramidTest.py': 'the bending eigenfrequency of PYRAMID5, through the linear algebra of numpy',
-        'solidElementReducedIntegrationTest.py': 'the zero-energy modes and the bending eigenfrequency of HEX20, through the linear algebra of numpy',
         'ffrfRotorTwoDisksTest.py': 'the free-free modes and the stiffening matrices of the rotor mesh, through the linear algebra of numpy',
         }
 
@@ -790,6 +787,12 @@ def TestExamplesToleranceFactors():
         #the least squares of the interface coefficients (FEM GetInterface) differ by 1e-14 between numpy 2.3.4
         #and 2.5.5, the result by 4e-13 through the stiff clamping springs (#3912)
         'interfaceGenericODE2Test.py': 100,
+        #the lowest eigenvalue of the dense generalized problem of a block mesh, lambda_max/lambda_min = 2.6e5 for HEX20:
+        #the round-off of the Cholesky factor and of eigvalsh moves the eigenfrequency of 0.1 by up to 1.5e-11; 1.2e-11
+        #between 1, 2, 4 and all threads of OpenBLAS with numpy 2.4.6, 4e-12 between the environments (#4112)
+        'solidElementHex20Test.py': 2000,
+        'solidElementWedgeTest.py': 2000,
+        'solidElementReducedIntegrationTest.py': 2000,
         }
 
     return tolFact

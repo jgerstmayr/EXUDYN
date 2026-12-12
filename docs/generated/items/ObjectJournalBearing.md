@@ -6,7 +6,7 @@
 (sec-item-objectjournalbearing)=
 # ObjectJournalBearing
 
-A lubricated journal bearing, a revolute joint with clearance between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: the hydrodynamic force of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models.
+A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis - the hydrodynamic force of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models. The axial motion and the tilting of the journal are free; other joints or connectors must supply them.
 
 Author: Gerstmayr Johannes
 
@@ -59,7 +59,7 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | output variable | symbol | description |
 |---|---|---|
 | Displacement |  | the eccentricity: the global vector from the center of the bearing to that of the journal, normal to the axis |
-| Velocity |  | the rate of the eccentricity |
+| Velocity |  | the rate of the eccentricity seen from the bearing, normal to the axis |
 | Distance |  | the minimum thickness of the film, the clearance minus the eccentricity (< 0: contact) |
 | Director1 |  | the radial unit vector, along the eccentricity |
 | Force |  | global force of the film and the contact on marker 0, the journal; marker 1 gets its negative |
@@ -75,8 +75,9 @@ Available as `OutputVariableType` in sensors, `Get...Output()` and other functio
 | bearing axis | $\LU{0}{\av}$ | the local z axis of marker m1 |
 | eccentricity | $\LU{0}{\mathbf{e}} = (\Im - \LU{0}{\av}\LU{0}{\av}\tp)(\LU{0}{\pv}_{m0} - \LU{0}{\pv}_{m1})$ | normal to the axis, $e = \Vert \LU{0}{\mathbf{e}} \Vert$ |
 | radial and tangential directions | $\LU{0}{\uv}_r = \LU{0}{\mathbf{e}}/e$, $\LU{0}{\uv}_t = \LU{0}{\av} \times \LU{0}{\uv}_r$ | for $e = 0$, $\LU{0}{\uv}_r$ is the local x axis of marker m1 |
-| eccentricity rate | $\LU{0}{\dot{\mathbf{e}}}$, $\dot e = \LU{0}{\dot{\mathbf{e}}}\tp \LU{0}{\uv}_r$, $\dot \gamma = \LU{0}{\dot{\mathbf{e}}}\tp \LU{0}{\uv}_t / e$ | the relative velocity of the centers normal to the axis, its radial rate and the rate of the attitude angle |
-| angular velocity | $\omega = (\LU{0}{\tomega}_{m0} + \LU{0}{\tomega}_{m1})\tp \LU{0}{\av}$ | the sum of the angular velocities of journal and bearing about the axis |
+| eccentricity rate | $\LU{0}{\dot{\mathbf{e}}} = (\Im - \LU{0}{\av}\LU{0}{\av}\tp)\left(\LU{0}{\vv}_{m0} - \LU{0}{\vv}_{m1} - \LU{0}{\tomega}_{m1} \times (\LU{0}{\pv}_{m0} - \LU{0}{\pv}_{m1})\right)$ | the rate of the eccentricity seen from the bearing: the relative velocity of the centers less the velocity of the turning bearing at the center of the journal, normal to the axis |
+| radial rate, attitude rate | $\dot e = \LU{0}{\dot{\mathbf{e}}}\tp \LU{0}{\uv}_r$, $\dot \gamma = \LU{0}{\dot{\mathbf{e}}}\tp \LU{0}{\uv}_t / e$ | the rate of $e$ and the rate of the attitude angle relative to the bearing |
+| angular velocity | $\omega = (\LU{0}{\tomega}_{m0} - \LU{0}{\tomega}_{m1})\tp \LU{0}{\av}$ | the angular velocity of the journal relative to the bearing about the axis |
 | clearance, eccentricity ratio | $c = R_B - R_J$, $\varepsilon = \min(e/c,\, \varepsilon_{max})$, $\dot\varepsilon = \dot e/c$ | |
 
 ### Connector forces
@@ -102,6 +103,11 @@ F_t = \frac{12 \mu L R^3}{c^2} \left( \frac{\pi \varepsilon (\omega - 2\dot\gamm
 + \frac{2 \varepsilon \dot\varepsilon}{(2+\varepsilon^2)(1-\varepsilon^2)} \right) .
 $$
 
+The rates and the angular velocity are those seen from the bearing, so that $\omega - 2\dot\gamma$ is the velocity of
+the wedge also for a bearing turning about its axis: with the angular velocities $\omega_J$, $\omega_B$ and the rate
+$\dot\gamma_0$ of the attitude angle in a fixed frame, it equals $\omega_J + \omega_B - 2\dot\gamma_0$, the form of
+Pinkus and Sternlicht. A journal and a bearing turning together at a fixed eccentricity get no film force.
+
 The film lies in the gap converging in the direction of rotation, on either side: the first term of $F_r$, which
 pulls the journal towards the center, takes $|\omega - 2\dot\gamma|$, and $F_t$ changes its sign with
 $\omega - 2\dot\gamma$; a journal turning the other way floats at the mirrored eccentricity.
@@ -112,14 +118,20 @@ at the attitude angle $\arctan\frac{\pi \sqrt{1-\varepsilon^2}}{4 \varepsilon}$.
 $\varepsilon_{max}$ = `maximumEccentricityRatio`, where the film forces become singular; where the eccentricity
 exceeds the clearance, the penalty contact $-(k_c (e - c) + d_c \dot e)\, \LU{0}{\uv}_r$ is added, with
 `contactStiffness` and `contactDamping`. The force acts on marker 0 (the output Force) and its negative on marker 1, on
-the line through the center of the journal; no friction torque of the film. With the `forceUserFunction`, its result
-replaces the force of the model and of the contact.
+the line through the center of the journal. With the `forceUserFunction`, its result replaces the force of the model
+and of the contact.
+
+The item is a connector without constraints, not a revolute joint: it gives only the force normal to the axis - no
+force along the axis, no moment of a tilted journal and no friction torque of the film. The axial motion and the
+tilting of the journal are free and must be supplied by other joints or connectors, for example an
+`ObjectJointGeneric` between the same markers with `constrainedAxes=[0,0,1,1,1,0]`.
 
 **Userfunction**: `forceUserFunction(mbs, t, itemNumber, eccentricity, eccentricity_t, angularVelocity, axis)`
 A user function which replaces the force of the bearing model and of the contact: it computes the force of the
 film on the journal from the eccentricity, its rate and the angular velocity, while the item computes the
-kinematics. The force is the one on marker 0, the journal, the convention of the output variable Force;
-marker 1 gets its negative on the same line of action.
+kinematics. The rate and the angular velocity are those seen from the bearing, as in the built-in models. The force
+is the one on marker 0, the journal, the convention of the output variable Force; marker 1 gets its negative on the
+same line of action.
 
 | arguments / return | type or size | description |
 |---|---|---|
@@ -127,8 +139,8 @@ marker 1 gets its negative on the same line of action.
 | `t` | Real | current time in mbs |
 | `itemNumber` | Index | integer number $i_N$ of the object in mbs, allowing easy access to all object data via mbs.GetObjectParameter(itemNumber, ...) |
 | `eccentricity` | Vector3D | $\LU{0}{\mathbf{e}}$, the global vector from the center of the bearing to the center of the journal, normal to the axis |
-| `eccentricity_t` | Vector3D | $\LU{0}{\dot{\mathbf{e}}}$, its rate, the relative velocity of the centers normal to the axis |
-| `angularVelocity` | Real | $\omega$, the sum of the angular velocities of the journal and of the bearing about the axis |
+| `eccentricity_t` | Vector3D | $\LU{0}{\dot{\mathbf{e}}}$, its rate seen from the bearing: the relative velocity of the centers less the velocity of the turning bearing at the center of the journal, normal to the axis, in global coordinates |
+| `angularVelocity` | Real | $\omega = \omega_J - \omega_B$, the angular velocity of the journal relative to the bearing about the axis |
 | `axis` | Vector3D | $\LU{0}{\av}$, the global unit axis of the bearing, the local z axis of marker 1 |
 | **return value** | Vector3D | the global force of the film on the journal (marker 0), a list or numpy array of 3 values |
 
@@ -150,7 +162,7 @@ def UFbearing(mbs, t, itemNumber, eccentricity, eccentricity_t, angularVelocity,
     gamma_t = np.dot(eccentricity_t, ut)/e
     K = mu*R*L**3/(2*c**2)
     w = angularVelocity - 2*gamma_t
-    Fr = -K*(2*eps**2*w/(1-eps**2)**2 + np.pi*(1+2*eps**2)*eps_t/(1-eps**2)**2.5)
+    Fr = -K*(2*eps**2*abs(w)/(1-eps**2)**2 + np.pi*(1+2*eps**2)*eps_t/(1-eps**2)**2.5)
     Ft = K*(np.pi*eps*w/(2*(1-eps**2)**1.5) + 4*eps*eps_t/(1-eps**2)**2)
     return Fr*ur + Ft*ut
 

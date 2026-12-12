@@ -728,11 +728,13 @@ with a user function of the force draws none, as the renderer cannot call it.
 
 ### Journal bearing
 
-`ObjectJournalBearing` is a revolute joint with clearance $c = R_B - R_J$ between a journal and a bearing, whose axis is
-the local z axis of marker 1. The oil film carries the journal by the force of the infinitely short bearing (Ocvirk) or
-of the infinitely long bearing (Sommerfeld), `exu.JournalBearingModel`, as functions of the eccentricity ratio
-$\varepsilon = e/c$, its rate, the rate of the attitude angle and the sum of the angular velocities of journal and
-bearing, after Flores, Ambrosio, Claro, Lankarani and Koshy (2009); a penalty contact acts where $e > c$. For a steady
+`ObjectJournalBearing` is a connector without constraints between a journal and a bearing with the clearance
+$c = R_B - R_J$, whose axis is the local z axis of marker 1: it gives only the force normal to the axis, and the axial
+motion and the tilting of the journal are supplied by other joints or connectors. The oil film carries the journal by
+the force of the infinitely short bearing (Ocvirk) or of the infinitely long bearing (Sommerfeld),
+`exu.JournalBearingModel`, as functions of the eccentricity ratio $\varepsilon = e/c$, its rate, the rate of the
+attitude angle and the angular velocity of the journal, all relative to the bearing, after Flores, Ambrosio, Claro,
+Lankarani and Koshy (2009); a penalty contact acts where $e > c$. For a steady
 load $W$ the short bearing gives
 
 $$
