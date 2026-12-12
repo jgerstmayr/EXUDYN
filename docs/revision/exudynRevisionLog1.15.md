@@ -5280,6 +5280,24 @@ so a Hex20 mesh fell back to two flat corner triangles per quadrilateral, all ed
   1.04, the expectation of FEMredesign.md 5.2), constant without stiffening. 2.7 s.
 - Suite: 569 and 133 pass; pytest, docs, checkAll (the known solver.py order) pass.
 
+<a id="rg4-77"></a>
+### RG4.77 — ROS2MobileManipulator.py: the crash of the glfw window (2026-12-12, #4015)
+
+**Log.** Reproduced in venvROS2 (activated by activate.bat; without activation numpy's BLAS fails to load, exception
+0xc06d007f, a matter of the environment) with the render window open: "render window stopped because of error",
+"solver stopped by user" after 0.19 s - the first camera image of `ROSInterface.AddCameraPublisher`. Two causes, one
+behind the other:
+- the camera publisher found out whether its view is enabled by catching the `ModelError` of
+  `SC.renderer.GetState(viewID)`; every PyError sets the flag that stops the render loop (StopRendererOnError), also
+  when Python catches the exception. Now a flag of the publisher; the general problem is #4082 (a caught Exudyn error
+  stops the open render window).
+- the render loop zooms every enabled view at its ZoomAll request; `GlfwRenderer::ZoomAll` asked for the window of
+  the view also when it does not draw, and a view enabled without a window (`EnableView(viewID, createWindow=False)`,
+  for the raytracer) has none: "RenderView::GetWindow: not yet set". ZoomAll now draws only a view with a window.
+After both, the example runs 12 s with the render window, the autopilot and the camera. No test model: the case needs
+an open render window; the suite runs without one.
+Gates (venvExuP313): build, regeneration, suite --parallel 586 and 133 pass, pytest, checkAll.
+
 <a id="rg4-78"></a>
 ### RG4.78 — interactive.AnimateModes scales the modes of systemEigenVectors by scaleAmplitude (2026-12-10, #4016)
 

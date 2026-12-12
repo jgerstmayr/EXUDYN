@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 299 | 1.14.302 |
+| 1.14 | Parker | 300 | 1.14.303 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.303** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ROS2MobileManipulator.py: the glfw render window crashes when the example runs (#4015)
+  - description: Reported by the maintainer: running python/Examples/ROS2MobileManipulator.py, the glfw render window crashes. Find the cause (the render window may be opened for this case) and repair it.
+  - **notes:** The render window no longer stops when a view is enabled without a window for the raytracer (the camera of ROSInterface.AddCameraPublisher, ROS2MobileManipulator.py): renderer.ZoomAll draws only a view with a window, and the camera publisher no longer catches an Exudyn error to find out whether its view is enabled.
+  - date resolved: **2026-12-12 15:05**, date raised: 2026-12-10
 - **1.14.302** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeEigenmodes returns the modes with a deterministic sign (#4079)
   - description: The eigensolvers return each mode with an arbitrary sign, which may change between runs, versions and platforms; a reduced body whose data are computed in another basis than the body (as K\_omega of the speed-dependent stiffening in the rotor paper of Holzinger et al.) then gets results that change by 1-2 percent at random. A fixed convention (e.g. the entry of largest magnitude positive) makes the modes and every result built from them reproducible.
   - **notes:** The eigenmodes of exudyn.FEM (ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes, the eigenmodes of ComputeHurtyCraigBamptonModes) have a fixed sign: the first entry of at least half the largest magnitude is positive, so that modes and the results built from them do not depend on the solver, backend or platform.

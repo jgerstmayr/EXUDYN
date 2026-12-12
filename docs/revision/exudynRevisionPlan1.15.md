@@ -100,7 +100,6 @@ when there is more time; RG14 is done by someone else.
   - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG4** Implementation problems and bugs
-  - RG4.77 ROS2MobileManipulator.py: the crash of the glfw window
   - RG4.81 mbs.ModifyObject(n, mbs.GetObject(n)) fails on the placeholder of the graphics data
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
@@ -150,7 +149,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 2 | Implementation problems and bugs |
+| RG4 | OPEN | 1 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -512,9 +511,9 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #3980. Found in the work on exudyn.analysis.
 
-### **OPEN_RG4.77** ROS2MobileManipulator.py: the crash of the glfw window
+### **CLOSED_RG4.77** ROS2MobileManipulator.py: the crash of the glfw window
 
-#4015.
+#4015. Done 2026-12-12: two causes - the camera of AddCameraPublisher caught the error of GetState for its view, and every Exudyn error stops the render window, also a caught one (#4082 raised, a step to be approved); GlfwRenderer::ZoomAll asked for the window of a view enabled without one; the example runs with the render window in venvROS2. [log](exudynRevisionLog1.15.md#rg4-77)
 
 ### **CLOSED_RG4.78** interactive.AnimateModes scales the modes of systemEigenVectors by scaleAmplitude
 

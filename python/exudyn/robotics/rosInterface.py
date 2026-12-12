@@ -879,10 +879,11 @@ class ROSInterface:
         perspective = 0.5
         #the camera-centric view looks along -z of its frame, with y up: turned to look along x, with z up
         rotationVector = RotationMatrix2RotationVector(np.array([[0, 0, -1.], [-1, 0, 0], [0, 1, 0]]).T)
+        enabled = [False] #the view enabled at the first image; not by catching the error of GetState for a view not
+                          #enabled, as an error raised in Exudyn stops the render window, even if it is caught
         def Function(mbs, t):
-            try:
-                state = SC.renderer.GetState(viewID=viewID)
-            except exudyn.ModelError: #the view is not enabled yet
+            if not enabled[0]:
+                enabled[0] = True
                 view.window.renderWindowSize = list(size)
                 view.window.showComputationInfo = False
                 view.scene.drawWorldBasis = False
@@ -891,7 +892,7 @@ class ROSInterface:
                 SC.renderer.EnableView(viewID, createWindow=False)
                 SC.renderer.ZoomAll(viewID=viewID) #the size of the scene, for the angle of view
                 SC.renderer.RedrawAndGetImage(useRaytracer=True, viewID=viewID)
-                state = SC.renderer.GetState(viewID=viewID)
+            state = SC.renderer.GetState(viewID=viewID)
             camera = view.camera
             camera.modelCentricView = False
             camera.perspective = perspective

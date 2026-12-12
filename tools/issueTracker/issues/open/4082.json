@@ -1,0 +1,12 @@
+{
+  "number": 4082,
+  "title": "An Exudyn error that Python catches stops the open render window",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "MEDIUM",
+  "description": "Every PyError sets the flag that stops the render loop (StopRendererOnError in PyError, Stdoutput.cpp), also when the script catches the exception and goes on: e.g. try: SC.renderer.GetState(viewID=1) except exudyn.ModelError, for a view not enabled, during a simulation with the render window open ends the window and the simulation ('render window stopped because of error', 'solver stopped by user'). Found in #4015 (ROSInterface.AddCameraPublisher, worked around there). The flag should be set where an error ends the run (the solver boundary), not where it is raised.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10",
+  "file": "src/Main/Stdoutput.cpp"
+}

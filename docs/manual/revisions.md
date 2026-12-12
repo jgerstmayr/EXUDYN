@@ -800,6 +800,11 @@ The development versions after 1.14.6, which lead to 1.15.
   `exudyn.solver.solverCheckMemoryAllocations = False` switches that check off (#3910).
 - **`renderer.EnableView` and `DisableView` without a window** (#3908): a view enabled as the first call of a renderer
   that has not been started stays enabled, e.g. for a camera image by the raytracer; `DisableView` disables it.
+- **A view without a window next to an open render window** (#4015): `renderer.ZoomAll(viewID)` of a view enabled
+  by `EnableView(viewID, createWindow=False)`, for the camera images of the raytracer, while the render window is open,
+  stopped the render window and with it the simulation; the view is zoomed, and only a view with a window is drawn.
+  The camera of `ROSInterface.AddCameraPublisher` with the render window open stopped it the same way, by a caught
+  error ([ROS2MobileManipulator.py](../../python/Examples/robotics/ROS2MobileManipulator.py)).
 - **Views 1-3 show large scenes unclipped before a `ZoomAll`** (#4017): a view enabled by `renderer.EnableView` takes
   the scene size of view 0, which sets its near and far planes, and the renderer computes the scene of the view at its
   next update.

@@ -801,7 +801,6 @@ void GlfwRenderer::key_callback(GLFWwindow* window, int key, int scancode, int a
 void GlfwRenderer::ZoomAll(Index viewID, bool updateGraphicsData, bool computeMaxScene, bool render)
 {
 	RenderState* state = renderViews.State(viewID);
-	GLFWwindow* window = renderViews.GetWindow(viewID);
 
 	if (updateGraphicsData) { UpdateGraphicsDataNow(); }
 	if (computeMaxScene) 
@@ -811,7 +810,8 @@ void GlfwRenderer::ZoomAll(Index viewID, bool updateGraphicsData, bool computeMa
 	stateMachine.hasLastMousePressed = 0;
 	state->ComputeZoomAll(*visSettings, basicVisualizationSystemContainer, viewID);
 
-	if (render) { Render(window); }
+	//a view enabled without a window (the raytracer of renderer.EnableView(viewID, createWindow=False)) is zoomed, not drawn (#4015)
+	if (render && renderViews.IsValidWindow(viewID)) { Render(renderViews.GetWindow(viewID)); }
 }
 
 void GlfwRenderer::ZoomToItem(Index viewID, Index itemID)

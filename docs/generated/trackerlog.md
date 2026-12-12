@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.302.dev1
+- Exudyn version = 1.14.303.dev1
 - last change = 2026-12-12
-- Number of issues = 4082
-- Number of resolved issues = 4055 (302 in current version)
+- Number of issues = 4083
+- Number of resolved issues = 4056 (303 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12689,6 +12689,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` An Exudyn error that Python catches stops the open render window (#4082)
+  - description: Every PyError sets the flag that stops the render loop (StopRendererOnError in PyError, Stdoutput.cpp), also when the script catches the exception and goes on: e.g. try: SC.renderer.GetState(viewID=1) except exudyn.ModelError, for a view not enabled, during a simulation with the render window open ends the window and the simulation ('render window stopped because of error', 'solver stopped by user'). Found in \#4015 (ROSInterface.AddCameraPublisher, worked around there). The flag should be set where an error ends the run (the solver boundary), not where it is raised.
+  - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` mbs.ModifyObject(n, mbs.GetObject(n)) fails on the placeholder of the graphics data (#4081)
   - description: GetObject returns the graphics data of an item as a placeholder, which ModifyObject does not take back, so that the dict of an item cannot be modified and written back as a whole. Found in RG4.80 (\#4077); ideally the round trip works (the placeholder keeps the graphics data), at least a clear message names the key and what to do.
   - date raised: 2026-12-12
@@ -12698,6 +12701,3 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` CreateSolidFEM of a mixed mesh: the tetrahedral object numbers only the nodes its elements use, so rows of the FEMmodel do not fit it (#4063)
   - description: Found in the evaluation of RG15.11: in a mixed mesh the node numbers of the ObjectSolidFEM differ from those of the FEMmodel, so rows of GetSolidElementFaceNodes used on it are wrong unless mapped; to be resolved by RG15.11.4 (one object for the whole mesh) or documented.
   - date raised: 2026-12-11
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` ROS2MobileManipulator.py: the glfw render window crashes when the example runs (#4015)
-  - description: Reported by the maintainer: running python/Examples/ROS2MobileManipulator.py, the glfw render window crashes. Find the cause (the render window may be opened for this case) and repair it.
-  - date raised: 2026-12-10
