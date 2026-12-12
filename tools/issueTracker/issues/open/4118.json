@@ -1,0 +1,11 @@
+{
+  "number": 4118,
+  "title": "ObjectJournalBearing: the viscosity of a temperature and a lumped thermal model",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "journalBearing.md section 7.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10"
+}

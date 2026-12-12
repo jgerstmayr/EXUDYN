@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.328.dev1
 - last change = 2026-12-12
-- Number of issues = 4113
+- Number of issues = 4122
 - Number of resolved issues = 4081 (328 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,30 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `DOCU` `LOW EFF` `raised by: Claude-JG` The TOC of the type definitions and of the items reference manual sorted alphabetically (#4121)
+  - description: Maintainer 2026-12-12: the chapter Python-C++ interface, section Type definitions, lists many types unsorted in the TOC; the items of the reference manual (Node, Marker, Object, ... subsections) are also to be sorted alphabetically in the TOC.
+  - date raised: 2026-12-12
+- `EXTENSION` `LOW EFF` `raised by: Claude-JG` GetObjectOutput of connectors in ConfigurationType.Visualization (#4120)
+  - description: journalBearing.md section 2 (B5); decision J9 of the maintainer 2026-12-12: yes, a small general step, from the marker data of the visualization; connectors where this is a problem raise.
+  - date raised: 2026-12-12
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` ObjectJournalBearing: the forceUserFunction returns the force and the torque (#4119)
+  - description: journalBearing.md section 9; decision J8 of the maintainer 2026-12-12: return 6 values (force and torque); the arguments checked for what a finite-length or misaligned model needs (the axis of the journal, the angular velocities of both markers), as the signature changes anyway.
+  - date raised: 2026-12-12
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: the viscosity of a temperature and a lumped thermal model (#4118)
+  - description: journalBearing.md section 7.
+  - date raised: 2026-12-12
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: the drawing of the magnified gap, the film and the pressure in 3D (#4117)
+  - description: journalBearing.md section 8; decision J5 of the maintainer 2026-12-12: no automatic hiding of the journal; where the settings live (VObjectJournalBearing, contact.show, or a group connectors.journalBearings switchable in the visualization settings) proposed to the maintainer first.
+  - date raised: 2026-12-12
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: mixed friction, the asperity contact from a transition gap with friction (#4116)
+  - description: journalBearing.md section 5; decision J3 of the maintainer 2026-12-12: the contact law as in the contact primitives, with an exponent of default 1; no static friction coefficient.
+  - date raised: 2026-12-12
+- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: the friction torque of the film and the outputs (#4115)
+  - description: journalBearing.md sections 4 and 6; decisions J2 (full Couette shear over the circumference) and J4 (the teaching quantities by a Python function in exudyn.machines; the pressure through one C++ function; an output type for such special values proposed to the maintainer first) of 2026-12-12.
+  - date raised: 2026-12-12
+- `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: the exact moving boundary of the positive pressure, filmBoundary=ZeroPressure as default (#4114)
+  - description: journalBearing.md section 3; decision J1 of the maintainer 2026-12-12: ZeroPressure the default, FixedPiFilm selectable, a release note.
+  - date raised: 2026-12-12
 - `TESTING` `LOW EFF` `raised by: Claude-JG` solidElementHex20Test.py differs by 4e-12 from its reference under pytest -n 8 (#4112)
   - description: Found in RG6.47 (venvP312) and seen before in venvP311 together with solidElementWedge and solidElementReducedIntegration: the result differs by about 4e-12 from the reference when the tests run under heavy parallel load (pytest -n 8) or with the numpy of another environment; alone it passes. Candidates: SerialTests() of runTestSuiteRefSol.py, or a tolerance that fits the conditioning of the model.
   - date raised: 2026-12-12
@@ -12701,6 +12725,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ObjectJournalBearing: the wedge velocity is wrong when the bearing turns about its axis (#4113)
+  - description: CObjectJournalBearing::ComputeBearingForce takes the eccentricity rate relative to the turning bearing (v - omega1 x d), so gamma\_t is relative to the bearing, but the wedge velocity omega = (omega\_J + omega\_B).axis is the global sum. The film force of Pinkus and Sternlicht needs omega\_J + omega\_B - 2 gamma\_t with gamma\_t global, or omega\_J - omega\_B - 2 gamma\_t with gamma\_t relative to the bearing: the code is off by 2 omega\_B. A journal and a bearing turning together at Omega with an offset get a wedge force of 2 Omega instead of none. Correct for a bearing that does not turn (all examples). Found by the maintainer from the description 2026-12-12. With it the description: ObjectJournalBearing is a connector without constraints (not a revolute joint): only the force normal to the axis, the axial motion and the tilting are free; angularVelocity of the user function and the table described as what they are.
+  - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` RedrawAndGetImage(useRaytracer=True) while a multi-threaded render window runs waits for itself and ends in a timeout (#4109)
   - description: Found in RG4.85: RedrawAndGetImage(useRaytracer=True) called from the main thread while the multi-threaded renderer is running makes the main thread wait for itself to draw the user functions; the call ends with a timeout warning. To be reproduced with a window and fixed (draw the user functions directly in the calling thread, or refuse with a clear message).
   - date raised: 2026-12-12

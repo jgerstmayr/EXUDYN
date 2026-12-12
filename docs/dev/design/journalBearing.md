@@ -10,9 +10,9 @@ steps of RG4 (section 2); the rest waits for the maintainer's decisions (section
 | part | state | plan |
 |---|---|---|
 | section 2, the bugs of the examples | issues #4090-#4092 | RG4.83-RG4.85 |
-| sections 3-8, the simple bearing | proposed | to be planned |
-| section 9, the advanced bearing | proposed | to be planned |
-| section 10, the decisions | open | - |
+| sections 3-8, the simple bearing | decided | RG26 |
+| section 9, the advanced bearing | proposed | not planned now (J7) |
+| section 10, the decisions | decided 2026-12-12 | - |
 
 ## 1. What is there
 
@@ -277,6 +277,25 @@ al. as the application.
 | J8 | the `forceUserFunction` returning a torque as well | yes, with the advanced bearing: return 3 (force) or 6 (force and torque) values |
 | J9 | the connector outputs in `ConfigurationType.Visualization` (B5) | yes, a small general step |
 | J10 | the plan: a new group for the journal bearing (sections 3-9) | a group with steps by section: 3 (film boundary), 4+6 (torque, outputs), 5 (mixed friction), 8 (drawing), 7 (temperature), 9 (advanced, prototype first) |
+
+Decided by the maintainer 2026-12-12 and planned as group RG26:
+
+| | decision | step, issue |
+|---|---|---|
+| J1 | `ZeroPressure` the default | RG26.2, #4114 |
+| J2 | full Couette shear | RG26.3, #4115 |
+| J3 | the contact law of the contact primitives, exponent default 1; no static friction coefficient | RG26.4, #4116 |
+| J4 | a Python function in `exudyn.machines`; the pressure through one C++ function; an output type for special values (`Special` or `Info`) to be proposed first | RG26.3, #4115 |
+| J5 | no automatic hiding; the place of the settings (the item, `contact.show`, or a group `connectors.journalBearings` switchable in the visualization settings) to be proposed first | RG26.5, #4117 |
+| J6 | as recommended: not before the advanced bearing | - |
+| J7 | as recommended, but the advanced bearing is not planned now; it stays in this note | - |
+| J8 | yes, 6 values (force and torque); the arguments checked, as the signature changes anyway | RG26.7, #4119 |
+| J9 | yes, a small general step; connectors where it is a problem raise | RG26.8, #4120 |
+| J10 | the group by sections 3, 4+6, 5, 8, 7; the advanced bearing not planned | RG26 |
+
+Found with it: the wedge velocity is wrong for a bearing turning about its axis (the eccentricity rate relative to the
+bearing, the angular velocities summed globally), and the item is described as a revolute joint, though it constrains
+nothing (RG26.1, #4113). Temperature: RG26.6, #4118.
 
 ## 11. The suggestions of the window controls and scopes (C, D)
 

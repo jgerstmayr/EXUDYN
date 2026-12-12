@@ -1,0 +1,11 @@
+{
+  "number": 4115,
+  "title": "ObjectJournalBearing: the friction torque of the film and the outputs",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "journalBearing.md sections 4 and 6; decisions J2 (full Couette shear over the circumference) and J4 (the teaching quantities by a Python function in exudyn.machines; the pressure through one C++ function; an output type for such special values proposed to the maintainer first) of 2026-12-12.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10"
+}

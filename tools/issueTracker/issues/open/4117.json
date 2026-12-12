@@ -1,0 +1,11 @@
+{
+  "number": 4117,
+  "title": "ObjectJournalBearing: the drawing of the magnified gap, the film and the pressure in 3D",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "journalBearing.md section 8; decision J5 of the maintainer 2026-12-12: no automatic hiding of the journal; where the settings live (VObjectJournalBearing, contact.show, or a group connectors.journalBearings switchable in the visualization settings) proposed to the maintainer first.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10"
+}
