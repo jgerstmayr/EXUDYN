@@ -695,10 +695,7 @@ def SerialTests():
         'ansysTextMeshRotorTest.py': 'the eigenfrequencies of the imported mesh, through the linear algebra of numpy and scipy',
         'solidElementHex8Test.py': 'the bending eigenfrequency of HEX8, through the linear algebra of numpy',
         'freeFreeDampingTest.py': 'the dense free-free eigenfrequencies of the reduced body, through the linear algebra of numpy',
-        'solidElementHex20Test.py': 'the bending eigenfrequency of HEX20, through the linear algebra of numpy',
-        'solidElementWedgeTest.py': 'the bending eigenfrequencies of WEDGE6 and WEDGE15, through the linear algebra of numpy',
         'solidElementPyramidTest.py': 'the bending eigenfrequency of PYRAMID5, through the linear algebra of numpy',
-        'solidElementReducedIntegrationTest.py': 'the zero-energy modes and the bending eigenfrequency of HEX20, through the linear algebra of numpy',
         'ffrfRotorTwoDisksTest.py': 'the free-free modes and the stiffening matrices of the rotor mesh, through the linear algebra of numpy',
         }
 
@@ -790,6 +787,12 @@ def TestExamplesToleranceFactors():
         #the least squares of the interface coefficients (FEM GetInterface) differ by 1e-14 between numpy 2.3.4
         #and 2.5.5, the result by 4e-13 through the stiff clamping springs (#3912)
         'interfaceGenericODE2Test.py': 100,
+        #the lowest eigenvalue of the dense generalized problem of a block mesh, lambda_max/lambda_min = 2.6e5 for HEX20:
+        #the round-off of the Cholesky factor and of eigvalsh moves the eigenfrequency of 0.1 by up to 1.5e-11; 1.2e-11
+        #between 1, 2, 4 and all threads of OpenBLAS with numpy 2.4.6, 4e-12 between the environments (#4112)
+        'solidElementHex20Test.py': 2000,
+        'solidElementWedgeTest.py': 2000,
+        'solidElementReducedIntegrationTest.py': 2000,
         }
 
     return tolFact
