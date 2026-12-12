@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 336 | 1.14.339 |
+| 1.14 | Parker | 340 | 1.14.343 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.343** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The common parameters of the sensors in one place (#4126)
+  - description: From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). \`componentNames\` (RG6.48), like \`writeToFile\`, \`fileName\`, \`storeInternal\` and their access functions, is written out eight times in definitions/itemDefsSensors.py with the same description, so a change of the text needs eight edits that must stay identical. A list of the common sensor parameters and functions, appended to each sensor definition (or a description constant in the file), would keep them in one place; the generated files must stay byte-identical.
+  - **notes:** The parameters and access functions common to all sensors are defined once in the item definitions; nothing changes for a user.
+  - date resolved: **2026-12-12 23:50**, date raised: 2026-12-12
+- **1.14.342** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A label function that raises warns after every frame (#4125)
+  - description: From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). The renderer marks the labels as drawn after each frame, the main thread calls the user function, and WindowControls calls the function of the label again; an exception is a \`renderer.callbackFailed\` warning each time - printed up to \`exudyn.diagnostics.warnings.maxPrintedEvents\`, counted afterwards, while the failing function is still called once per frame. WindowControls should catch the error of a label function, report it once per label with the label's ID and its text, keep the last text, and report again only after the function succeeded in between; \`UpdateLabels()\`, called by the user, raises as now.
+  - **notes:** A label function of \`WindowControls\` that raises gives one warning with the ID and text of the label, which keeps its text, and warns again only after the function has succeeded in between, instead of a warning after every frame.
+  - date resolved: **2026-12-12 23:50**, date raised: 2026-12-12
+- **1.14.341** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Long text of an element is not clipped (#4124)
+  - description: From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). A text wider than its element - a label whose function returns a long string, a slider with a long format - is drawn beyond the frame over the scene or a neighbouring element. Clip it to the element (glScissor in DrawControls, or shorten it with "..." from the width of the bitmap font), and say in GUI.md what happens to a text that does not fit.
+  - **notes:** A text wider than its button, slider or label in the render window is drawn in full, on a background grown to the text and kept inside the window.
+  - date resolved: **2026-12-12 23:50**, date raised: 2026-12-12
+- **1.14.340** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The text of buttons, sliders and labels sits above the middle of the element (#4123)
+  - description: From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). DrawControls places the baseline of the bitmap text at the middle of the element plus 0.35 of the font size; with the cell of the bitmap font, the glyphs of a label (and of a button) appear in the upper half of the element, most visibly at the larger defaults of WindowControls (0.07 of the window high, 14 points). Measure the glyph box of the bitmap font, center the glyphs (not the cell) for buttons and labels, keep the place of the slider text above its track, and check it with a screenshot at two window sizes and display scalings.
+  - **notes:** The text of buttons and labels in the render window is centered vertically in its element, the text of a slider between its upper edge and its knob.
+  - date resolved: **2026-12-12 23:50**, date raised: 2026-12-12
 - **1.14.339** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` gearBacklash.py works with damped limits of the play as well (#4122)
   - description: After \#4098 the arm swings inside the play undamped. Maintainer 2026-12-12: the example should also work with damping at the limits of the play (the tooth contact); the maintainer adjusts the values. A damping parameter of the tooth contact in the example, checked to run and to settle with damping.
   - **notes:** Examples/gearBacklash.py has a damping inside the play, \`dPlay\`, with which the arm settles at the bottom instead of swinging between the flanks for ever.

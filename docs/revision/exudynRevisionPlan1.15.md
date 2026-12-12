@@ -101,10 +101,6 @@ when there is more time; RG14 is done by someone else.
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG4** Implementation problems and bugs
   - RG4.90 gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
-  - RG4.94 The text of buttons and labels centered vertically in the element
-  - RG4.95 Long text of an element drawn in full, not cut off
-  - RG4.96 A label function that raises warns once
-  - RG4.97 The common parameters of the sensors defined once in itemDefsSensors.py
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -161,7 +157,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 5 | Implementation problems and bugs |
+| RG4 | OPEN | 1 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -620,21 +616,21 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4112. Found in RG6.47 (venvP312), before in venvP311 with the wedge and reduced-integration tests; approved by the maintainer 2026-12-12. SerialTests() or a tolerance fitting the conditioning. S. Done 2026-12-12: the bending eigenfrequency of the HEX20, WEDGE and reduced-integration tests is ill-conditioned (lambda_max/lambda_min = 2.6e5, round-off moves it by up to 1.5e-11): tolerance factor 2000 (1e-10) for the three, out of SerialTests(). [log](exudynRevisionLog1.15.md#rg4-93)
 
-### **OPEN_RG4.94** The text of buttons and labels centered vertically in the element
+### **CLOSED_RG4.94** The text of buttons and labels centered vertically in the element
 
-#4123. From the cleanup review of RG6 after RG6.47 to RG6.51. Maintainer 2026-12-12: centered vertically, except the text of a slider (above its track). The glyph box of the bitmap font measured, checked with screenshots at two window sizes. S.
+#4123. From the cleanup review of RG6 after RG6.47 to RG6.51. Maintainer 2026-12-12: centered vertically, except the text of a slider (above its track). The glyph box of the bitmap font measured, checked with screenshots at two window sizes. S. Done 2026-12-12: the capitals of the text of buttons and labels centered in the element (measured on 'H' of the bitmap font; was 12.5 px above the middle), the slider text between its upper edge and its knob; checked in OpenGL images at 1024x768 and 1600x1000. [log](exudynRevisionLog1.15.md#rg4-94)
 
-### **OPEN_RG4.95** Long text of an element drawn in full, not cut off
+### **CLOSED_RG4.95** Long text of an element drawn in full, not cut off
 
-#4124. From the cleanup review of RG6 after RG6.47 to RG6.51. Maintainer 2026-12-12: long text is not cut off; what happens with a text wider than its element (the frame or background grown to the text) said in GUI.md. S.
+#4124. From the cleanup review of RG6 after RG6.47 to RG6.51. Maintainer 2026-12-12: long text is not cut off; what happens with a text wider than its element (the frame or background grown to the text) said in GUI.md. S. Done 2026-12-12: a text wider than its element is drawn in full on a background and frame grown to it, centered on the element and kept inside the window; the track of a slider and the mouse area stay the location; GUI.md says so. [log](exudynRevisionLog1.15.md#rg4-95)
 
-### **OPEN_RG4.96** A label function that raises warns once
+### **CLOSED_RG4.96** A label function that raises warns once
 
-#4125. From the cleanup review of RG6 after RG6.47 to RG6.51. Maintainer 2026-12-12: once per label, not a big issue. S.
+#4125. From the cleanup review of RG6 after RG6.47 to RG6.51. Maintainer 2026-12-12: once per label, not a big issue. S. Done 2026-12-12: an error of a label function after a frame is one `renderer.callbackFailed` warning with the ID and text of the label, which keeps its text, again only after a success; `UpdateLabels()` raises; tested in rendererControlsTest.py. [log](exudynRevisionLog1.15.md#rg4-96)
 
-### **OPEN_RG4.97** The common parameters of the sensors defined once in itemDefsSensors.py
+### **CLOSED_RG4.97** The common parameters of the sensors defined once in itemDefsSensors.py
 
-#4126. From the cleanup review of RG6 after RG6.47 to RG6.51. componentNames, writeToFile, fileName, storeInternal and their access functions written out in each of the 8 sensor definitions with the same text; one shared definition, the generated files byte-identical. Maintainer 2026-12-12: to be fixed. S.
+#4126. From the cleanup review of RG6 after RG6.47 to RG6.51. componentNames, writeToFile, fileName, storeInternal and their access functions written out in each of the 8 sensor definitions with the same text; one shared definition, the generated files byte-identical. Maintainer 2026-12-12: to be fixed. S. Done 2026-12-12: writeToFile, fileName, storeInternal, componentNames and their four access functions defined once (SensorFileParameters, SensorStorageParameters, SensorAccessFunctions in itemDefsSensors.py), unpacked at their place in the 8 sensors; the generated files byte-identical. [log](exudynRevisionLog1.15.md#rg4-97)
 
 ## **OPEN_RG5** Performance
 

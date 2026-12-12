@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.339.dev1
+- Exudyn version = 1.14.343.dev1
 - last change = 2026-12-12
 - Number of issues = 4127
-- Number of resolved issues = 4092 (339 in current version)
+- Number of resolved issues = 4096 (343 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,15 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `CHANGE` `LOW EFF` `raised by: Claude-JG` The common parameters of the sensors in one place (#4126)
-  - description: From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). \`componentNames\` (RG6.48), like \`writeToFile\`, \`fileName\`, \`storeInternal\` and their access functions, is written out eight times in definitions/itemDefsSensors.py with the same description, so a change of the text needs eight edits that must stay identical. A list of the common sensor parameters and functions, appended to each sensor definition (or a description constant in the file), would keep them in one place; the generated files must stay byte-identical.
-  - date raised: 2026-12-12
-- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` A label function that raises warns after every frame (#4125)
-  - description: From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). The renderer marks the labels as drawn after each frame, the main thread calls the user function, and WindowControls calls the function of the label again; an exception is a \`renderer.callbackFailed\` warning each time - printed up to \`exudyn.diagnostics.warnings.maxPrintedEvents\`, counted afterwards, while the failing function is still called once per frame. WindowControls should catch the error of a label function, report it once per label with the label's ID and its text, keep the last text, and report again only after the function succeeded in between; \`UpdateLabels()\`, called by the user, raises as now.
-  - date raised: 2026-12-12
-- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` Long text of an element is not clipped (#4124)
-  - description: From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). A text wider than its element - a label whose function returns a long string, a slider with a long format - is drawn beyond the frame over the scene or a neighbouring element. Clip it to the element (glScissor in DrawControls, or shorten it with "..." from the width of the bitmap font), and say in GUI.md what happens to a text that does not fit.
-  - date raised: 2026-12-12
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` GetObjectOutput of connectors in ConfigurationType.Visualization (#4120)
   - description: journalBearing.md section 2 (B5); decision J9 of the maintainer 2026-12-12: yes, a small general step, from the marker data of the visualization; connectors where this is a problem raise.
   - date raised: 2026-12-12
@@ -12719,9 +12710,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The text of buttons, sliders and labels sits above the middle of the element (#4123)
-  - description: From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). DrawControls places the baseline of the bitmap text at the middle of the element plus 0.35 of the font size; with the cell of the bitmap font, the glyphs of a label (and of a button) appear in the upper half of the element, most visibly at the larger defaults of WindowControls (0.07 of the window high, 14 points). Measure the glyph box of the bitmap font, center the glyphs (not the cell) for buttons and labels, keep the place of the slider text above its track, and check it with a screenshot at two window sizes and display scalings.
-  - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
   - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.
   - date raised: 2026-12-11

@@ -2,10 +2,14 @@
   "number": 4124,
   "title": "Long text of an element is not clipped",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "LOW",
   "description": "From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). A text wider than its element - a label whose function returns a long string, a slider with a long format - is drawn beyond the frame over the scene or a neighbouring element. Clip it to the element (glScissor in DrawControls, or shorten it with \"...\" from the width of the bitmap font), and say in GUI.md what happens to a text that does not fit.",
   "dateRaised": "2026-12-12",
-  "deadline": "2027-06-10"
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-12 23:50",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "A text wider than its button, slider or label in the render window is drawn in full, on a background grown to the text and kept inside the window.",
+  "resolvedInVersion": "1.14.341"
 }

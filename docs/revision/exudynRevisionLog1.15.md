@@ -8444,3 +8444,92 @@ Done by a sub-agent in a worktree (wt_jb26, branch jb26, venvP311):
 - involuteGearMeshTest.py does not run the example (it only cites it); its result is unchanged. revisions.md: the
   entry of #4098 (What can break a script) names dPlay. Gates as RG4.93 (suite --parallel all pass, regenerate.py
   a no-op, checkAll.py). Commit 3ad3341a2 on jb26.
+
+<a id="rg4-94"></a>
+### RG4.94 — The text of buttons and labels centered vertically in the element (2026-12-12, #4123)
+
+Done by a sub-agent in a worktree (wt_ctl494, branch ctl494, venvP312):
+- **Found**: `DrawControls` put the point of the bitmap text, which is the bottom of the font cell, at the middle of the
+  element plus 0.35 of the font size. The cell of the bitmap font (charBitmap64: 47 x 100 pixels for the font size 64)
+  is measured from its bottom: the descenders reach down to row 9 ('g', 'j'), the baseline is row 27 (the bottom of
+  'H', 'E', 'T'), the capitals reach up to row 81 (the top of 'H'), the highest glyphs to 96 ('|'). So the capitals
+  were centered 0.49 of the font size above the middle of the element. The raytracer does not draw the controls, so
+  the check needs the OpenGL window: a check script with `general.iconBarAndControlsInImages`, a window that closes
+  by itself after one saved image (WindowControls defaults: a slider, two buttons, two labels, a slider with a long
+  text), the rows of the dark text pixels measured against the frame of each element. Before: the capitals of 'PUSH'
+  and 'HEIGHT' 12.5 to 12.8 px above the middle (1024x768 and 1600x1000, elements 54 and 70 px high), 3.6 px below
+  the upper edge at 1024x768; the text of the slider crossed its upper edge by 5 px at 1024x768.
+- **Done**: `BitmapFont::GlyphRows(iChar, rowBottom, rowTop)` gives the rows of a glyph; `DrawControls` measures 'H'
+  once (static, `capMiddle` = 54 rows of the cell) and places the cell so that the middle of the capitals is at the
+  middle of a button or label; the text of a slider at y0 + 0.3 h, the middle between its upper edge and its knob
+  (0.6 h; was the cell at 0.36 h). Texts with descenders are centered on their capitals as well, as buttons usually
+  do. After: 'PUSH' and 'HEIGHT' -0.3 to -0.7 px from the middle at both sizes (15.6/16.2 px above/below at
+  1024x768, 24/25 px at 1600x1000); 'gravity' with its 'g' +2 px (the descender 9.6 px above the lower edge at
+  1024x768); the slider text 4 px below the upper edge at 1024x768, 9 px at 1600x1000, its bottom 3.3 / 8 px above
+  the top of the knob. Images before_1024/1600.png and after94_1024/1600.png in
+  C:/DATA/cpp/ClaudeTemp_nosync/wt_ctl494_out (windowCheck.py, measure.py there).
+- No test model: the position is only drawn in the OpenGL window. Docs: GUI.md (the capitals in the middle, of a
+  slider above its track), revisions.md.
+
+<a id="rg4-95"></a>
+### RG4.95 — Long text of an element drawn in full, not cut off (2026-12-12, #4124)
+
+Done by a sub-agent in a worktree (wt_ctl494, branch ctl494, venvP312):
+- **Found**: `DrawControls` centered the text on the element whatever its width, so a text wider than the element
+  ran over both edges onto the scene, and in the column of `WindowControls` at the left side of the window it was cut
+  off by the window: at 1024x768 the label 'y = -0.5000 m (a label with a long text)' started outside the window (the
+  'y = -0.500' missing), the slider text 'stiffness = 400 N/m' lost its 's'. The width of the text counted the bytes
+  of the UTF-8 string, not its characters.
+- **Done** (the reading of the maintainer's "long text should not be cut off", to be confirmed): the whole text is
+  drawn; when it is wider than the element less a margin of 0.25 of the font size on each side, the background and
+  the frame of the element grow to the text width plus the margins, centered on the element and shifted into the
+  window (at its left edge if the text is wider than the window). The text is centered on the grown background. The
+  track and the knob of a slider stay in the location of the element, and the mouse acts on the location only
+  (`ControlIndexAt` unchanged). The growth is horizontal only, so it never overlaps the neighbours of a column of
+  `WindowControls` (one element per row); an element of another location may be covered, as any later element covers
+  an earlier one. The width counts characters (the bytes that start a UTF-8 character, as the icon bar does).
+- **Check** (OpenGL window closing by itself, images after95_1024.png and after95_1600.png in
+  C:/DATA/cpp/ClaudeTemp_nosync/wt_ctl494_out): the long label is drawn from x = 8 px on a background from 0 to 731 px
+  at 1024x768 and at 1600x1000; 'stiffness = 400 N/m' at 1024x768 on a background slightly wider than its column, in
+  full; the short texts and the vertical positions of RG4.94 unchanged.
+- Docs: GUI.md (a bullet: a text wider than its element), the description of AddButton/AddSlider/AddLabel
+  (`controlLookDescription` of pybindRenderer.py), revisions.md. No test model: drawn only in the OpenGL window.
+
+<a id="rg4-96"></a>
+### RG4.96 — A label function that raises warns once (2026-12-12, #4125)
+
+Done by a sub-agent in a worktree (wt_ctl494, branch ctl494, venvP312):
+- **Found**: after each frame that shows a label, the main thread calls the user function of the controls, and
+  `WindowControls._UpdateLabel` calls the function of the label; an exception passed out of it to
+  `PyProcessRendererControlQueue`, which made it a `renderer.callbackFailed` warning after every frame.
+- **Done**: `WindowControls` keeps per label a dict (function, period, time and text of the last call, failed; was a
+  list of three). After a frame an exception of the function is caught: the first one gives one
+  `exudyn.diagnostics.Warn('renderer.callbackFailed', ...)` with the ID and the text of the label, the type and message
+  of the error ("WindowControls: the function of the label 0 with the text 'ok' raised ValueError: no contact; the
+  label keeps its text, and the error is reported again after the function has succeeded"); further errors are
+  silent until the function has succeeded once. The label keeps its last text. `UpdateLabels()` raises the error as
+  before (it also resets the flag on success). The function is still called after each frame.
+- **Test**: rendererControlsTest.py - a label whose function raises: three calls as after three frames give one
+  warning (counted in `exudyn.diagnostics.warnings.counts`, printing switched off by `exu.config.suppressWarnings`,
+  restored) and keep the text; `UpdateLabels` raises the ValueError; after a success the next error is counted again.
+  Result unchanged (-0.5). Docs: GUI.md, the docstrings of Label and UpdateLabels, revisions.md.
+
+<a id="rg4-97"></a>
+### RG4.97 — The common parameters of the sensors defined once in itemDefsSensors.py (2026-12-12, #4126)
+
+Done by a sub-agent in a worktree (wt_ctl494, branch ctl494, venvP312):
+- **Found**: the 8 sensors (Node, Object, Body, SuperElement, KinematicTree, Marker, Load, UserFunction) each wrote out
+  writeToFile, fileName, storeInternal, componentNames and the four access functions GetWriteToFileFlag,
+  GetStoreInternalFlag, GetComponentNames, GetFileName - all 8 copies identical (type, destination, default,
+  description, implementation). Their places differ: writeToFile and fileName follow the item-specific parameters,
+  then outputVariableType (6 sensors), sensorUserFunction (SensorUserFunction) or nothing (SensorLoad), then
+  storeInternal and componentNames, and after them forceSources or jointReaction in two sensors. One list appended at
+  the end would have changed the parameter order (and with it the constructors, the dicts and the pages).
+- **Done**: three functions at the top of definitions/itemDefsSensors.py, `SensorFileParameters()` (writeToFile,
+  fileName), `SensorStorageParameters()` (storeInternal, componentNames) and `SensorAccessFunctions()` (the four
+  functions), each returning new item objects; each definition unpacks them at the place where the copies stood
+  (`*SensorFileParameters(),`). 192 lines become 66. Functions rather than a shared list, so that no item object is
+  shared between two definitions.
+- **Check**: `tools/regenerate.py`: "regeneration is a no-op"; `git status`/`git diff` after it shows only
+  itemDefsSensors.py, so every generated file (C++, pybind, stubs, pages) is byte-identical. No revisions.md entry (no
+  change for a user).
