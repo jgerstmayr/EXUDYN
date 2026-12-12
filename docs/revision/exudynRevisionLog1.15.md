@@ -5469,6 +5469,40 @@ Done by a sub-agent in a worktree:
   renderer thread). Manual check for the release: a scene of 20 m x 20 m, `autoFitScene=False`, `SC.renderer.Start()`,
   `SC.renderer.EnableView(1)`; view 1 shows the whole scene without clipping, without pressing ZoomAll in it.
 
+<a id="rg4-80"></a>
+### RG4.80 — The Add and Modify functions refuse a dict key the item does not have (2026-12-12, #4077)
+
+Done by a sub-agent in a worktree: the dicts are read in the generated `SetWithDictionary` of each item, key by key,
+so a key no item reads was dropped. The check is not in the generator but in one common function,
+`CheckDictionaryKeys` (src/System/ItemParameterIDs.cpp), against the parameter table every generated item has
+(`GetParameterIDTable`: all parameters, the visualization parameters `V...`, `name`, the former names). Checked
+by script: the keys read by every `SetWithDictionary` and written by every `GetDictionary` are in the table (137 item
+types), the type key (`objectType`, ...) is accepted in addition. It is called in `MainObjectFactory::AddMain{Node,
+Object,Marker,Load,Sensor}` before `SetWithDictionary` (the item is deleted on the error, nothing is added) and in
+`MainSystem::PyModify{Node,Object,Marker,Load,Sensor}` (the same defect). The error is an `ExudynValueError`
+"AddObject: ObjectMassPoint has no parameter 'masss'; the closest names of ObjectMassPoint: mass", the closest names
+by `difflib.get_close_matches(n=4, cutoff=0.6)` as the settings give them (RG4.53), called from C++ on the error path
+only; without a close name the parameters are listed; a key that is not a str is an `ExudynTypeError`. The lookup
+reads the key with `PyUnicode_AsUTF8` (no copy) and a binary search; the former names do not warn at the check (the
+deprecation still comes from `SetWithDictionary`). Time of 1e4 `AddNode` + 1e4 `AddObject` of mass points (best of 5):
+dict 40 ms -> 42 ms, item classes 111 ms -> 114 ms. Materials refused unknown keys already.
+New test model system/itemDictionaryKeysTest.py: 8 refused cases (Add of the five kinds, ModifyObject, ModifyNode,
+typo and unknown key), nothing added, and the dict of every item class of itemInterface is accepted (137 types).
+The descriptions of the Add and Modify functions say it; revisions.md under "What can break a script".
+Models that passed keys in vain (found by the suite and an AST scan of python/, docs/, definitions/, tools/ for dict
+literals with a type key and for Modify calls): `'bodyFixed': False` on `MarkerBodyPosition` (a parameter of the
+loads) in SpringDamperMesh.py, sparseMatrixSpringDamperTest.py, Examples/springsDeactivateConnectors.py,
+3SpringsDistance.py, pendulum.py - removed, results unchanged; in 3SpringsDistance.py and pendulum.py also
+`drawSize`/`color`/`graphicsData` without the prefix V on connectors and ground - renamed to `VdrawSize`, `Vcolor`,
+`VgraphicsData`, which changes only the drawing (the ground frame of 3SpringsDistance is now drawn); `VdrawSize` on a
+MassPoint (which has none) in pendulum.py removed. No other model of the suites passes a key in vain:
+runTestSuite --parallel 585 test models and 133 mini examples successful, runTestExamples 241 of 242 (ffrfRotorWithDisks
+hit the runner's solver timeout under the parallel load and runs through alone), runPerformanceTests 12 of 12, no
+result changed.
+- Merged 2026-12-12: the Modify functions are checked too (beyond the step, same defect); ffrfRotorTwoDisksTest.py into SerialTests (1.3e-13 in a parallel pytest run, alone exact).
+- Findings, not fixed: internal entries of some parameter tables (the temp* values of FFRF/GenericODE2/ODE1/DAE, pContact of ContactConvexRoll, jointHTs of ObjectKinematicTree) are still accepted in a dict and ignored; mbs.ModifyObject(n, mbs.GetObject(n)) fails with "GraphicsData must contain a 'type'" (the placeholder of GetObject without addGraphicsData=True), as before.
+
+
 <a id="rg6-45"></a>
 ### RG6.45 — SetModelView before the first image without a window is kept (2026-12-10, #4022)
 

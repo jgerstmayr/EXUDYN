@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 297 | 1.14.300 |
+| 1.14 | Parker | 298 | 1.14.301 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.301** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` mbs.AddObject (and the other Add functions) accept a dict with a key the item does not have (#4077)
+  - description: mbs.AddObject({'objectType':'MassPoint', ..., 'fooBar':3}) is accepted silently; also {'objectType':'SolidFEM', ..., 'activeElement':False}. A misspelled parameter given as a dict is lost without notice, while the item classes of itemInterface refuse unknown keywords. Found in RG15.11.8.
+  - **notes:** A dictionary given to mbs.AddNode, AddObject, AddMarker, AddLoad, AddSensor or the Modify functions with a key that the item type does not have raises an ExudynValueError naming the key and the closest parameter names, instead of being ignored.
+  - date resolved: **2026-12-12 12:29**, date raised: 2026-12-11
 - **1.14.300** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMredesign.md tier 4 revised: ECSW or DEIM combined with the SVK tensors, modal derivatives instead of the quadratic manifold (N6 dropped), the interface markers of nonlinear reduced bodies (#4020)
   - description: The maintainer's revision of tier 4 of docs/dev/design/FEMredesign.md: (1) instead of pure ECSW consider ECSW/DEIM combined with the SVK tensors; (2) the quadratic manifold N6 will not be done, modal derivatives instead; (3) check whether MarkerSuperElementInterface works with a nonlinear reduced body: in the linear FFRF the rotation of a cross-section is small, with large deformation its in-plane deformation must be considered.
   - **notes:** The design of geometrically nonlinear reduced bodies (FEMredesign.md, tier 4) revised on measurements: enriched bases with modal derivatives and the whole elastic force by ECSW.

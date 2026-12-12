@@ -101,7 +101,6 @@ when there is more time; RG14 is done by someone else.
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG4** Implementation problems and bugs
   - RG4.77 ROS2MobileManipulator.py: the crash of the glfw window
-  - RG4.80 The Add functions refuse a dict with a key the item does not have
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -150,7 +149,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 2 | Implementation problems and bugs |
+| RG4 | OPEN | 1 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -524,9 +523,9 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4017. Done 2026-12-10 (agent): EnableView gives the view the scene size of view 0 and requests the scene of the enabled views from the active renderer; testAnEnabledViewTakesTheSceneSizeOfView0 in test_rendererState.py; the OpenGL window to be checked by hand at the release (a 20 m scene, autoFitScene=False, Start(), EnableView(1): the whole scene without ZoomAll). [log](exudynRevisionLog1.15.md#rg4-79)
 
-### **OPEN_RG4.80** The Add functions refuse a dict with a key the item does not have
+### **CLOSED_RG4.80** The Add functions refuse a dict with a key the item does not have
 
-#4077. Found in RG15.11.8: mbs.AddObject({'objectType':'MassPoint', ..., 'fooBar':3}) is accepted silently, a misspelled parameter given as a dict is lost; the item classes of itemInterface refuse unknown keywords. Approved by the maintainer 2026-12-12. Check the models of the suites for keys they pass in vain. S-M.
+#4077. Found in RG15.11.8: mbs.AddObject({'objectType':'MassPoint', ..., 'fooBar':3}) is accepted silently, a misspelled parameter given as a dict is lost; the item classes of itemInterface refuse unknown keywords. Approved by the maintainer 2026-12-12. Check the models of the suites for keys they pass in vain. S-M. Done 2026-12-12: a key of an item dict that the item type does not have raises an ExudynValueError with the closest names, in the Add and the Modify functions; 5 models with stale keys fixed, no result changed. [log](exudynRevisionLog1.15.md#rg4-80)
 
 ## **OPEN_RG5** Performance
 

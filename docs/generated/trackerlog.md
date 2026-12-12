@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.300.dev1
+- Exudyn version = 1.14.301.dev1
 - last change = 2026-12-12
 - Number of issues = 4078
-- Number of resolved issues = 4053 (300 in current version)
+- Number of resolved issues = 4054 (301 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12683,9 +12683,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` mbs.AddObject (and the other Add functions) accept a dict with a key the item does not have (#4077)
-  - description: mbs.AddObject({'objectType':'MassPoint', ..., 'fooBar':3}) is accepted silently; also {'objectType':'SolidFEM', ..., 'activeElement':False}. A misspelled parameter given as a dict is lost without notice, while the item classes of itemInterface refuse unknown keywords. Found in RG15.11.8.
-  - date raised: 2026-12-11
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
   - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.
   - date raised: 2026-12-11

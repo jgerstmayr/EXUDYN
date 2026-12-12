@@ -681,6 +681,7 @@ def SerialTests():
         'freeFreeDampingTest.py': 'the dense free-free eigenfrequencies of the reduced body, through the linear algebra of numpy',
         'solidElementHex20Test.py': 'the bending eigenfrequency of HEX20, through the linear algebra of numpy',
         'solidElementWedgeTest.py': 'the bending eigenfrequencies of WEDGE6 and WEDGE15, through the linear algebra of numpy',
+        'ffrfRotorTwoDisksTest.py': 'the modes of the reduced bodies, through the linear algebra of numpy (1.3e-13 in a parallel pytest run)',
         'solidElementPyramidTest.py': 'the bending eigenfrequency of PYRAMID5, through the linear algebra of numpy',
         'solidElementReducedIntegrationTest.py': 'the zero-energy modes and the bending eigenfrequency of HEX20, through the linear algebra of numpy',
         'ffrfRotorTwoDisksTest.py': 'the free-free modes and the stiffening matrices of the rotor mesh, through the linear algebra of numpy',

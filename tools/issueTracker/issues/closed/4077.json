@@ -2,10 +2,14 @@
   "number": 4077,
   "title": "mbs.AddObject (and the other Add functions) accept a dict with a key the item does not have",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "MEDIUM",
   "description": "mbs.AddObject({'objectType':'MassPoint', ..., 'fooBar':3}) is accepted silently; also {'objectType':'SolidFEM', ..., 'activeElement':False}. A misspelled parameter given as a dict is lost without notice, while the item classes of itemInterface refuse unknown keywords. Found in RG15.11.8.",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "dateResolved": "2026-12-12 12:29",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "A dictionary given to mbs.AddNode, AddObject, AddMarker, AddLoad, AddSensor or the Modify functions with a key that the item type does not have raises an ExudynValueError naming the key and the closest parameter names, instead of being ignored.",
+  "resolvedInVersion": "1.14.301"
 }
