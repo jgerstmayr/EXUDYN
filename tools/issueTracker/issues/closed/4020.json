@@ -2,11 +2,14 @@
   "number": 4020,
   "title": "FEMredesign.md tier 4 revised: ECSW or DEIM combined with the SVK tensors, modal derivatives instead of the quadratic manifold (N6 dropped), the interface markers of nonlinear reduced bodies",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "effort": "MEDIUM",
   "description": "The maintainer's revision of tier 4 of docs/dev/design/FEMredesign.md: (1) instead of pure ECSW consider ECSW/DEIM combined with the SVK tensors; (2) the quadratic manifold N6 will not be done, modal derivatives instead; (3) check whether MarkerSuperElementInterface works with a nonlinear reduced body: in the linear FFRF the rotation of a cross-section is small, with large deformation its in-plane deformation must be considered.",
   "dateRaised": "2026-12-10",
   "deadline": "2027-06-08",
-  "workingRemarks": "Maintainer 2026-12-11: ProjectedElementForces subset of elements - start with a feasible recommended way, tests decide."
+  "dateResolved": "2026-12-12 12:13",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The design of geometrically nonlinear reduced bodies (FEMredesign.md, tier 4) revised on measurements: enriched bases with modal derivatives and the whole elastic force by ECSW.",
+  "resolvedInVersion": "1.14.300"
 }

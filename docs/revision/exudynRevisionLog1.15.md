@@ -6824,6 +6824,61 @@ dictionary without the two keys loads with empty stiffening. Result unchanged, t
 
 Merged into v2-dev (venvExuP313) with the five steps above: build, regeneration a no-op, suite --parallel 584 and 133 pass, pytest exit 0, checkAll. Finding of the agent, confirmed: mbs.AddObject accepts a dict with a key the item does not have, e.g. fooBar on a MassPoint, silently (#4077).
 
+<a id="rg16-17-1"></a>
+### RG16.17.1 — Tier 4 of FEMredesign.md revised: enriched basis, ECSW of the whole force, SVK tensors as reference, the interface markers (2026-12-12, #4020)
+
+Done by a sub-agent in a worktree: section 6 of `docs/dev/design/FEMredesign.md` rewritten on numerical experiments
+with the installed `MeshEvaluator` (venvP314, read-only; scripts and outputs in
+`C:\DATA\cpp\ClaudeTemp_nosync\wt_RG16.17.1_out`, not in the repository). No code changed; checkAll passes (the known
+`__all__` order of solver.py); build and suite not needed.
+
+- **Experiment**: TET10 cantilever 1 x 0.1 x 0.1, 20 x 2 x 2 (480 elements, 3075 coordinates), SVK, tip load with a
+  linear deflection of 0.40 (nonlinear 0.349, shortening 0.076); the full model by Newton on `InternalForces` /
+  `TangentStiffness`; training on 5 load cases x 10 load steps (50 snapshots), validation on 6 cases (y at 0.1 to 1 on a training path, and 30 degrees and y with an axial load outside it); the error
+  of the tip displacement, maximum over the validation.
+- **Basis**: 6 clamped eigenmodes 0.83; with 10 modal derivatives of modes 1-4 (m = 16) 5.5e-3; with 5 nonlinear
+  snapshots (m = 11) 2.1e-3; both (m = 21) 3.1e-4 - all with the full projected force (Galerkin).
+- **Found: P8 fails.** ECSW of the nonlinear remainder on top of the exact K_r q needs few elements (22 of 480 at
+  tolerance 1e-3) but fails on validation (errors 0.2 to 3, an indefinite reduced tangent); training the whole force and
+  adding the exact linear part back fails the same way. ECSW of the whole element force: m = 21, 92 elements at 1e-3,
+  error 5.4e-4 (Galerkin 3.1e-4); 124 elements at 1e-4, 2.7e-4. With the m^2 entries of the linear reduced stiffness as
+  further training rows the linear eigenfrequencies converge with the tolerance (1.1e-3 at 1e-4 against 2.1e-2
+  without), 97 / 151 elements at 1e-3 / 1e-4, errors 6.6e-4 / 2.6e-4. Proposed as P19 (revises P8):
+  `stiffnessMatrixReduced` zero on a body with the hyper-reduced force.
+- **Streamed NNLS** (the elements in 5 random blocks, only the active set kept, the target of the whole mesh): 90
+  elements against 92 to the same residual - the way to bound the memory of G (P20).
+- **DEIM** (POD of the nonlinear nodal force, greedy indices, the elements around the sampled nodes): 40 to 63 elements,
+  validation errors 0.1 to 10, tangent asymmetry 1e-2: ECSW chosen.
+- **SVK tensors** from m(m+3)/2 directional derivatives (`TangentDirectionalDerivative(0, psi_k)` and
+  `(psi_k, psi_l)`), projected: m = 16 in 2.6 s, the force equal to the Galerkin force to 1e-9.
+- **Cost** (32 threads): TET10 10080 / 101400 elements (47385 / 439587 coordinates): internal force 0.025 / 0.074 s,
+  tangent 0.037 / 0.19 s; the tensors for m = 10 / 20 / 40: 4 / 17 / 74 s and 27 / 116 / 620 s; G of 100 snapshots for
+  all elements 81 / 161 / 323 MB and 0.8 / 1.6 / 3.2 GB, computed in 0.1-0.2 s and 0.8-1.8 s;
+  `ProjectedElementForces` 1-2 us per element and snapshot on one thread. Memory, not time, limits the training.
+- **Mesh independence**: the same on 40 x 4 x 4 (3840 elements, 19683 coordinates, whole force without the linear
+  rows): 93 / 127 elements at 1e-3 / 1e-4 (92 / 124 on 480 elements), errors 2.8e-4 / 3.2e-4 against Galerkin 3.0e-4,
+  streamed 90; the sample depends on basis and tolerance, not on the mesh. Lean training (snapshots of the reduced
+  Galerkin solve, no full nonlinear solve; 480 elements, with the linear rows): 99 elements, 5.6e-4 at 1e-3 against 97,
+  6.6e-4.
+- **Interface markers**: the markers keep their types and act on the constant rows of the enriched basis; modal
+  derivatives with clamped interfaces have zero interface rows (linear interface motion, the spurious strain of 4.3),
+  snapshot columns add the second-order rigid motion; BestFit gives the rotation exactly, Alternative picks up
+  1/2 W^-1 (J theta) x theta (about 0.02 rad at 0.2 rad of bending and torsion together on a round interface); BestFit
+  proposed as the default with `hyperReduction=True` (P22).
+- **Done**: section 6 replaced (the recommended way in four points, the method families with DEIM, 6.2 measurements,
+  6.3 cost table, N1-N6 and the tests of RG16.17.2-5); 4.2 cost corrected (the old 2.5e12 operations per
+  integration point replaced by the measured m(m+3)/2 directional derivatives); the tier-4 row of section 0, the work
+  packages and sub-steps of section 7; P8 marked, the open questions P19-P23 in section 8; four references added in
+  section 9 (Chaturantabut-Sorensen, Weeger-Wever-Simeon, Rutzmoser-Rixen 2017, Lawson-Hanson; marked * as not
+  checked on a fetched page).
+- **New public names proposed** (none built): `MeshEvaluator.ProjectedElementForces(Psi, Q, elementNumbers=None)`;
+  `FEMmodel.TrainECSW(material=None, snapshotCoordinates, tolerance=1e-3, linearStiffness=True, memoryLimit=2**28)`
+  storing `fem.hyperReduction`; `FEMmodel.ComputeReducedSVKTensors(material=None)`; `hyperReduction=True` of
+  `CreateFFRFReducedOrderObject`; `ComputeModalDerivatives(material=None, ...)` and
+  `ComputeNonlinearSnapshots(material=None, ...)` gained `material`. `ObjectReducedSolidForces` without
+  `subtractLinearPart`.
+- Open for the maintainer: P19-P23 of section 8.
+
 <a id="rg1-9-12"></a>
 ### RG1.9.12 — The reference of exudyn.cUtilities: a heading for the functions after the classes (2026-12-11, #4057)
 

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 296 | 1.14.299 |
+| 1.14 | Parker | 297 | 1.14.300 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.300** `DOCU` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` FEMredesign.md tier 4 revised: ECSW or DEIM combined with the SVK tensors, modal derivatives instead of the quadratic manifold (N6 dropped), the interface markers of nonlinear reduced bodies (#4020)
+  - description: The maintainer's revision of tier 4 of docs/dev/design/FEMredesign.md: (1) instead of pure ECSW consider ECSW/DEIM combined with the SVK tensors; (2) the quadratic manifold N6 will not be done, modal derivatives instead; (3) check whether MarkerSuperElementInterface works with a nonlinear reduced body: in the linear FFRF the rotation of a cross-section is small, with large deformation its in-plane deformation must be considered.
+  - **notes:** The design of geometrically nonlinear reduced bodies (FEMredesign.md, tier 4) revised on measurements: enriched bases with modal derivatives and the whole elastic force by ECSW.
+  - date resolved: **2026-12-12 12:13**, date raised: 2026-12-10
 - **1.14.299** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidFEM: per-element node counts and offsets, parallel tasks by cost (#4075)
   - description: Second stage of one ObjectSolidFEM for mixed meshes (FEMredesign.md S7): the node count and the offsets of the element data per element instead of per object, the parallel tasks split by cost (points x nodes^2), a mesh of one type keeps its tasks; tetrahedral meshes bit-identical and at most 1 percent slower (the timing gate, also of RG15.11.1).
   - **notes:** ObjectSolidFEM takes a mesh of elements of several types in one object, the rows of elementNodes padded with -1 after the nodes of the smaller elements, and splits its parallel tasks by the cost of the elements.

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.299.dev1
+- Exudyn version = 1.14.300.dev1
 - last change = 2026-12-12
 - Number of issues = 4078
-- Number of resolved issues = 4052 (299 in current version)
+- Number of resolved issues = 4053 (300 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12616,10 +12616,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.
   - date raised: 2026-12-11
-- `DOCU` `MEDIUM EFF` `raised by: Claude-JG` FEMredesign.md tier 4 revised: ECSW or DEIM combined with the SVK tensors, modal derivatives instead of the quadratic manifold (N6 dropped), the interface markers of nonlinear reduced bodies (#4020)
-  - description: The maintainer's revision of tier 4 of docs/dev/design/FEMredesign.md: (1) instead of pure ECSW consider ECSW/DEIM combined with the SVK tensors; (2) the quadratic manifold N6 will not be done, modal derivatives instead; (3) check whether MarkerSuperElementInterface works with a nonlinear reduced body: in the linear FFRF the rotation of a cross-section is small, with large deformation its in-plane deformation must be considered.
-  - **remarks:** Maintainer 2026-12-11: ProjectedElementForces subset of elements - start with a feasible recommended way, tests decide.
-  - date raised: 2026-12-10
 - `CHANGE` `HIGH EFF` `raised by: Claude-JG` Authorship and AI use in the file headers: the files written or changed by Claude Code since 2026-09-09 say so (#4018)
   - description: The C++ and Python files created since 2026-09-09 carry '\# Author: Johannes Gerstmayr' or '\* @author Gerstmayr Johannes', though they were written by Claude Code on the prompts and with the review of the maintainer; files changed by it carry no note either. For the highest transparency each header gets an AI-use line: for a file created by Claude Code e.g. '\# Author: Johannes Gerstmayr (maintainer, prompts and review)' and '\# AI-use: implemented by Claude Code (Anthropic)', for a file modified by it '\# AI-use: modified with Claude Code (Anthropic)'. To decide: the exact wording for Python and C++, the criterion of created and modified (the header date against the first commit of the file, git log --follow --diff-filter=A), the files without header (generated files, Markdown, test models), the rule for new files (CODING\_STYLE.md, a check in tools/checkAll.py); then the list of files and one scripted change.
   - **remarks:** Maintainer 2026-12-10: the header wording as proposed - created: Author Johannes Gerstmayr (Maintainer / Prompting), AI-use: Implemented by Anthropic Claude Code; changed: Author unchanged, AI-use: Modified by Anthropic Claude Code; the files from the dates of the headers and git, the list decided before the change.
