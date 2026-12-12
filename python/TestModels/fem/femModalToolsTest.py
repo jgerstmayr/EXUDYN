@@ -62,6 +62,12 @@ fem.ComputeEigenmodesWithBoundaryNodes(left, 6) #sparse
 mac = fem.ComputeMAC(denseModes)
 Check(np.allclose(np.diag(mac), 1, atol=1e-10), 'the MAC of the sparse modes against the dense ones, diagonal ' + str(np.diag(mac)))
 #the bending pairs of the square beam have the same frequency in a symmetric mesh only: MAC only on the diagonal checked
+#the sign of each mode fixed: the dense and the sparse eigensolver give the same modes, the first entry of at least half
+#the largest magnitude positive
+sparseModes = fem.modeBasis['matrix']
+Check(np.max(np.abs(sparseModes - denseModes)) < 1e-8*np.max(np.abs(denseModes)), 'the sparse modes equal the dense ones, with their sign')
+first = np.argmax(np.abs(sparseModes) >= 0.5*np.max(np.abs(sparseModes), axis=0), axis=0)
+Check(np.all(sparseModes[first, np.arange(6)] > 0), 'the sign convention of the eigenmodes')
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(2) the static check: a transverse tip load, held at the left end

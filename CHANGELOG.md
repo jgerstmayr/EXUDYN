@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 298 | 1.14.301 |
+| 1.14 | Parker | 299 | 1.14.302 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.302** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ComputeEigenmodes returns the modes with a deterministic sign (#4079)
+  - description: The eigensolvers return each mode with an arbitrary sign, which may change between runs, versions and platforms; a reduced body whose data are computed in another basis than the body (as K\_omega of the speed-dependent stiffening in the rotor paper of Holzinger et al.) then gets results that change by 1-2 percent at random. A fixed convention (e.g. the entry of largest magnitude positive) makes the modes and every result built from them reproducible.
+  - **notes:** The eigenmodes of exudyn.FEM (ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes, the eigenmodes of ComputeHurtyCraigBamptonModes) have a fixed sign: the first entry of at least half the largest magnitude is positive, so that modes and the results built from them do not depend on the solver, backend or platform.
+  - date resolved: **2026-12-12 14:42**, date raised: 2026-12-12
 - **1.14.301** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` mbs.AddObject (and the other Add functions) accept a dict with a key the item does not have (#4077)
   - description: mbs.AddObject({'objectType':'MassPoint', ..., 'fooBar':3}) is accepted silently; also {'objectType':'SolidFEM', ..., 'activeElement':False}. A misspelled parameter given as a dict is lost without notice, while the item classes of itemInterface refuse unknown keywords. Found in RG15.11.8.
   - **notes:** A dictionary given to mbs.AddNode, AddObject, AddMarker, AddLoad, AddSensor or the Modify functions with a key that the item type does not have raises an ExudynValueError naming the key and the closest parameter names, instead of being ignored.

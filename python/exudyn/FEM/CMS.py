@@ -1418,7 +1418,7 @@ class _CMSMixin:
             verbose: print the eigenfrequencies
 
         Returns:
-            eigenmodes are stored internally in FEMmodel as 'modeBasis' and the abs(eigenvalues) of these modes as 'eigenValues', for both solvers and both backends
+            eigenmodes are stored internally in FEMmodel as 'modeBasis' and the abs(eigenvalues) of these modes as 'eigenValues', for both solvers and both backends; the sign of each mode is fixed (its first entry of at least half the largest magnitude is positive), so that the modes and the results computed from them do not depend on the solver or the platform, except for the orientation of the modes of a repeated eigenvalue within their space
 
         Example:
             fem.CreateBlockMesh(size=[1,0.1,0.1], divisions=[40,4,4], elementType='Tet10')

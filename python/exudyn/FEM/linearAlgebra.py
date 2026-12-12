@@ -132,6 +132,17 @@ def _SaddlePointSolve(K, C, anchors, backend='native'):
         return np.concatenate([y - Z @ mu, mu[:m]])
     return Solve
 
+def _ModeSigns(vectors):
+    """the eigenvectors (columns) with a sign that does not depend on the solver, the factorization or the platform: in
+    each column the first entry of at least half the largest magnitude is positive - the first, and not the largest, so
+    that two entries of equal magnitude (a mode antisymmetric in a symmetric mesh) do not decide by round-off; the
+    orientation of the modes of a repeated eigenvalue within their space is not fixed by this"""
+    if vectors.size == 0:
+        return vectors
+    magnitudes = np.abs(vectors)
+    first = np.argmax(magnitudes >= 0.5*magnitudes.max(axis=0), axis=0)
+    return vectors*np.where(vectors[first, np.arange(vectors.shape[1])] < 0., -1., 1.)
+
 def _SmallestEigenvalues(K, M, k, solve=None, constraints=0, sigma=0., backend='native'):
     """the k smallest eigenvalues and the eigenvectors of K x = lambda M x, the eigenvectors normalized with M
 
@@ -149,14 +160,15 @@ def _SmallestEigenvalues(K, M, k, solve=None, constraints=0, sigma=0., backend='
             may be singular by the rigid body motions, which these factorizations do not take)
 
     Returns:
-        [eigenvalues, eigenvectors], k values (abs; ascending before abs) and n x k vectors, for both solvers
+        [eigenvalues, eigenvectors], k values (abs; ascending before abs) and n x k vectors, for both solvers, the sign
+        of each vector fixed by _ModeSigns
     """
     if not _IsSparse(K):
         if constraints:
             raise ValueError('FEMmodel: the eigenvalues with constraints need sparse matrices')
         from scipy.linalg import eigh
         [values, vectors] = eigh(K, M) #all, as subset_by_index takes another LAPACK driver, whose values differ by 1e-13
-        return [np.abs(values[:k]), vectors[:, :k]]
+        return [np.abs(values[:k]), _ModeSigns(vectors[:, :k])]
 
     from scipy.sparse.linalg import eigsh, LinearOperator
     n = K.shape[0]
@@ -176,4 +188,4 @@ def _SmallestEigenvalues(K, M, k, solve=None, constraints=0, sigma=0., backend='
         v0 = _ArpackStartVector(n)
     #"LM" (largest magnitude) of the shift-inverted problem about sigma=0: the smallest eigenvalues, also zero ones
     [values, vectors] = eigsh(A=K, k=k, M=M, v0=v0, which='LM', sigma=sigma, mode='normal', OPinv=OPinv) #ascending
-    return [np.abs(values), vectors]
+    return [np.abs(values), _ModeSigns(vectors)]

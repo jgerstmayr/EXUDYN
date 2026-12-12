@@ -243,6 +243,13 @@ The development versions after 1.14.6, which lead to 1.15.
   item classes - the type key, `name`, the parameters, the visualization parameters `V...` - and the former names of
   the parameters are accepted
   ([itemDictionaryKeysTest.py](../../python/TestModels/system/itemDictionaryKeysTest.py)).
+- **The eigenmodes of `exudyn.FEM` have a fixed sign** (#4079): `ComputeEigenmodes`,
+  `ComputeEigenmodesWithBoundaryNodes` and the eigenmodes of `ComputeHurtyCraigBamptonModes` turn each mode so that its
+  first entry of at least half the largest magnitude is positive; before, the sign came from the eigensolver and could
+  differ between the dense and the sparse solver, the backends, versions and platforms, and with it every result built
+  from modes in another basis than the body's (a stiffening matrix of a rotor moved by 1-2 percent). A mode may change
+  its sign once, and so may the modal coordinates of a reduced body; the modes of a repeated eigenvalue can still turn
+  within their space.
 
 ### What is new to use
 

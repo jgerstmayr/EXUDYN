@@ -6913,6 +6913,25 @@ with the installed `MeshEvaluator` (venvP314, read-only; scripts and outputs in
   `subtractLinearPart`.
 - Open for the maintainer: P19-P23 of section 8.
 
+<a id="rg16-16-23-1"></a>
+### RG16.16.23.1 — ComputeEigenmodes returns the modes with a deterministic sign (2026-12-12, #4079)
+
+**Log.** The sign of an eigenvector came from the eigensolver (LAPACK eigh dense, ARPACK sparse from a fixed start
+vector), so it could differ between the dense and the sparse solver, the backends, versions and platforms; reduced data
+computed in another basis than the body (the K_omega of the rotor paper of Holzinger et al.) then moved by 1-2 percent.
+`_SmallestEigenvalues` of FEM/linearAlgebra.py, through which ComputeEigenmodes, ComputeEigenmodesWithBoundaryNodes,
+the eigenmodes of ComputeHurtyCraigBamptonModes and the tied eigenmodes go, now turns each mode by `_ModeSigns`: the
+first entry (in coordinate order) of at least half the largest magnitude is positive - the first and not the largest,
+so that two entries of equal magnitude (antisymmetric modes of symmetric meshes) do not decide by round-off. Not fixed:
+the orientation of the modes of a repeated eigenvalue within their space (the bending pairs of a round rotor), and the
+modes of mbs.ComputeODE2Eigenvalues (exudyn.analysis), which are not used to build reduced bodies.
+femModalToolsTest.py checks that the dense and the sparse modes are equal with their sign and the convention itself
+(with the old code the convention check fails). Changed reference values: ffrfRotorTwoDisksTest 1.2e-13 (round-off),
+femModalToolsTest 7.8e-10 (the damping of the clamped reduced body by ComputeLinearizedMotion, whose joint constrains
+coordinates the modes fix already, ill-conditioned; 6e-9 relative).
+
+Gates (venvExuP313): build, regeneration, suite --parallel 586 and 133 pass, pytest, checkAll (the known order of solver.py).
+
 <a id="rg1-9-12"></a>
 ### RG1.9.12 — The reference of exudyn.cUtilities: a heading for the functions after the classes (2026-12-11, #4057)
 
