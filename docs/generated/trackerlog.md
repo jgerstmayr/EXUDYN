@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.301.dev1
 - last change = 2026-12-12
-- Number of issues = 4078
+- Number of issues = 4080
 - Number of resolved issues = 4054 (301 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeEigenmodes returns the modes with a deterministic sign (#4079)
+  - description: The eigensolvers return each mode with an arbitrary sign, which may change between runs, versions and platforms; a reduced body whose data are computed in another basis than the body (as K\_omega of the speed-dependent stiffening in the rotor paper of Holzinger et al.) then gets results that change by 1-2 percent at random. A fixed convention (e.g. the entry of largest magnitude positive) makes the modes and every result built from them reproducible.
+  - date raised: 2026-12-12
+- `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` The rotor examples and tests with the data of the rotor paper of Holzinger et al. (ASME two-disk, thick-disk, bladed rotor), compared with its Ansys references (#4078)
+  - description: ffrfRotorWithDisks.py and ffrfBladedRotor.py aligned with the scripts and meshes of the paper (bearings, unbalance, speeds, modes); the small Ansys text mesh of the ASME two-disk rotor as test data, also a test of the Ansys import; the other meshes in CommonData\_git; the comparison with the Ansys reference curves documented, computed with a newer Exudyn on the original files.
+  - date raised: 2026-12-12
 - `CHECK` `LOW EFF` `raised by: Claude-JG` Explicit solvers with computeMassMatrixInversePerBody on bodies that share nodes, e.g. solid elements of a mixed mesh (#4062)
   - description: Found in the evaluation of RG15.11: single ObjectSolidElement of a mixed mesh share nodes across bodies; the lumped-mass inverse per body is then wrong. To check whether it is refused with a message, and refuse it if not.
   - date raised: 2026-12-11

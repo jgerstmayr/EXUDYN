@@ -1,0 +1,12 @@
+{
+  "number": 4079,
+  "title": "ComputeEigenmodes returns the modes with a deterministic sign",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "The eigensolvers return each mode with an arbitrary sign, which may change between runs, versions and platforms; a reduced body whose data are computed in another basis than the body (as K_omega of the speed-dependent stiffening in the rotor paper of Holzinger et al.) then gets results that change by 1-2 percent at random. A fixed convention (e.g. the entry of largest magnitude positive) makes the modes and every result built from them reproducible.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10",
+  "file": "python/exudyn/FEM/CMS.py"
+}
