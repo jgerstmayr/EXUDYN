@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 315 | 1.14.318 |
+| 1.14 | Parker | 316 | 1.14.319 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.319** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectReducedSolidForces: the hyper-reduced elastic force of a nonlinear reduced body in C++ (#4104)
+  - description: The item of design note FEMredesign.md N3: the sampled elements with their ECSW weights (FEMmodel.TrainECSW) evaluate the whole elastic force of an ObjectFFRFreducedOrder body and its analytic Jacobian in C++, on the modal coordinates of the body; CreateFFRFReducedOrderObject(hyperReduction=True) sets stiffnessMatrixReduced to zero, adds the item and uses BestFit interface markers. Tests: the cantilever against the Python prototype, the energy of a free vibration, the spin-up beam against ObjectSolidFEM and R4, Neo-Hooke, the CPU time.
+  - **notes:** The new item \`ObjectReducedSolidForces\` gives the hyper-reduced, geometrically nonlinear elastic force of a reduced body in C++ - the sampled elements of \`FEMmodel.TrainECSW\` with their weights, with the analytic Jacobian and the strain energy, for St. Venant-Kirchhoff and hyperelastic materials - and \`CreateFFRFReducedOrderObject(..., hyperReduction=True)\` adds it to \`ObjectFFRFreducedOrder\` with the reduced stiffness zero and the interface markers in BestFit mode.
+  - date resolved: **2026-12-12 21:13**, date raised: 2026-12-12
 - **1.14.318** `CHECK` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Explicit solvers with computeMassMatrixInversePerBody on bodies that share nodes, e.g. solid elements of a mixed mesh (#4062)
   - description: Found in the evaluation of RG15.11: single ObjectSolidElement of a mixed mesh share nodes across bodies; the lumped-mass inverse per body is then wrong. To check whether it is refused with a message, and refuse it if not.
   - **notes:** The explicit solvers refuse timeIntegration.explicit.computeMassMatrixInversePerBody for bodies that share a node - two mass points on one node, the single elements of a mesh, several ObjectSolidFEM on the nodes of one mesh -, which gave a wrong motion without a message; one ObjectSolidFEM of a mesh of any element types with lumpedMass works with it.

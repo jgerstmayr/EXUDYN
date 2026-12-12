@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.318.dev1
+- Exudyn version = 1.14.319.dev1
 - last change = 2026-12-12
 - Number of issues = 4108
-- Number of resolved issues = 4071 (318 in current version)
+- Number of resolved issues = 4072 (319 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12618,9 +12618,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-12
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` ObjectReducedSolidForces: a reduced link between two interfaces in a joint chain at large deflection (#4105)
   - description: Remaining part of the hyper-reduced force: a reduced link with two interfaces (BestFit markers) in a chain of joints, deflected far into the nonlinear range, against the same link as ObjectSolidFEM; the basis with modal derivatives and the static snapshots of both interfaces. Needed before the hyper-reduced bodies are used in mechanisms.
-  - date raised: 2026-12-12
-- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectReducedSolidForces: the hyper-reduced elastic force of a nonlinear reduced body in C++ (#4104)
-  - description: The item of design note FEMredesign.md N3: the sampled elements with their ECSW weights (FEMmodel.TrainECSW) evaluate the whole elastic force of an ObjectFFRFreducedOrder body and its analytic Jacobian in C++, on the modal coordinates of the body; CreateFFRFReducedOrderObject(hyperReduction=True) sets stiffnessMatrixReduced to zero, adds the item and uses BestFit interface markers. Tests: the cantilever against the Python prototype, the energy of a free vibration, the spin-up beam against ObjectSolidFEM and R4, Neo-Hooke, the CPU time.
   - date raised: 2026-12-12
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` WindowControls.Slider with a logarithmic scale (log=True) (#4103)
   - description: A slider that spans several decades, e.g. the speed of the journal bearing from 0.1 to 30000 rpm (tmp/journalBearing/exudynSuggestions.md C4), cannot be set at the low end with a linear scale. Wanted: controls.Slider(..., log=True): the position of the slider is the logarithm of the value, minMax positive, the shown value and the value passed to the function are the value itself. Maintainer 2026-12-12: yes.

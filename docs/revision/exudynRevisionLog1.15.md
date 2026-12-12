@@ -7749,3 +7749,40 @@ Done by a sub-agent in a worktree (wt_RG15.11.5, branch rg15115, venvP313).
   quadrilaterals needs two markers (documented, not changed); (b) a shared ODE2 coordinate that is eliminated by a
   `CoordinateConstraint` to the ground would give correct results with the inverse per body, but is refused as well
   (kept simple: one rule).
+
+<a id="rg16-17-4"></a>
+### RG16.17.4 — ObjectReducedSolidForces: the hyper-reduced force in C++, in part (2026-12-12, #4104)
+
+Done by a sub-agent in a worktree (wt_RG16.17.4, branch rg16174, venvP314):
+- **The item** `ObjectReducedSolidForces` (definitions/itemDefsObjects.py, src/ImplObjects/CObjectReducedSolidForces.cpp,
+  the consistency check in checkPreAssembleConsistenciesObjects.cpp): on the `NodeGenericODE2` of the reduced body
+  (shared with `ObjectFFRFreducedOrder`), the parameters `referencePositions`, `modeBasis` (the rows of the used nodes),
+  `elementNodes` (padded rows of mixed types, as `ObjectSolidFEM`), `elementWeights`, `materialNumbers` with
+  `elementMaterials`, `numberOfIntegrationPoints`, `enforceFullIntegration`. `PreCompute` takes the gradients and weights
+  of the kernel (`Solids::ReferenceData`) and the rows of the basis per element; the force loops serially over the
+  sampled elements with `Solids::ElementForces` at $\boldsymbol{\Psi}_e\mathbf{q}$, the Jacobian is
+  $\sum\xi_e\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e\boldsymbol{\Psi}_e$, `PotentialEnergy` the sampled
+  `Solids::StrainEnergy`. Type Body+SingleNoded with an empty mass matrix (the system assembles it as a body); no
+  history materials, no user laws.
+- **The creation**: `FEMmodel._ReducedSolidForcesData` (reducedNonlinear.py) turns `fem.hyperReduction` into the
+  parameters (materials of the training, tetrahedra positively oriented); `AddObjectFFRFreducedOrder(hyperReduction=True)`
+  and `CreateFFRFReducedOrderObject(hyperReduction=True)` set `stiffnessMatrixReduced` zero, add the item
+  (`oReducedSolidForces` in the dict), refuse geometric and parametric stiffening, and give the interface markers
+  `MarkerRotationMode.BestFit` (P22). The damping is computed with the linear stiffness.
+- **Tests**: femReducedSolidForcesTest.py (new): the cantilever of RG16.17.3 (m = 7, 23 of 60 elements), the force of
+  the item against `ProjectedElementForces` 9.4e-16, the Jacobian against the numerical 1.3e-10, symmetric to 1.7e-16;
+  the free vibration against ObjectSolidFEM 2.5 % (as the prototype), against the prototype in a forceUserFunction
+  1.4e-13; the energy of the undamped vibration (trapezoidal) within 4.8e-4 over 1.8 s; Neo-Hooke static against the
+  full mesh 2.0 %. ffrfSpinUpSolidTest.py: the hyper-reduced body (6 HCB modes, the stretch, the modal derivatives of
+  two modes, the snapshots of six centrifugal and tip load paths, m = 18, 55 of 60 elements at 1e-4) against the full
+  mesh 0.48 %, against R4 0.12 % (the reference value changed 0.039847367485296895 -> 0.04468632246224804). Mini example
+  ObjectReducedSolidForces.py (one TET4, 0.16770118109800644).
+- **Timing** (P21, 20 x 2 x 2 TET10, one thread): the force 0.084 ms (m = 16, 53 elements) and 0.137 ms (m = 23, 102),
+  as the prototype of RG16.17.3; the Jacobian 1.35 and 2.88 ms (25-28 µs per element); the SVK tensors 0.050 and
+  0.077 ms. P21 stays. The cantilever vibration: 0.016 s against 0.14 s of ObjectSolidFEM.
+- **Found**: the stiff coordinates of modal derivatives and snapshots leave the Newton residual above the default
+  `absoluteTolerance` 1e-10: the spin-up took 27 s (6398 steps, 13289 Jacobians) against 0.73 s with 1e-6, the same
+  result; the tests set 1e-6. `ComputeNonlinearSnapshots(interfaces=[])` (inertia relief) puts rigid motion of a clamped
+  body into the basis (a mode of 7 rad/s, twice the deflection). FEMredesign.md N2 (the diagonal scaling, the three
+  sweeps) and N3 (the parameters, the timing, Newton) updated.
+- **Remaining**: the two-interface link of the step (needed by RG16.17.5), RG16.17.4.1 (#4105); the findings raised as #4106 and #4107.
