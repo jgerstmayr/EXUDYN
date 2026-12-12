@@ -152,6 +152,7 @@ def TestExamplesReferenceSolution():
         'newtonRoundOffFloorTest.py':2.9484045645266486, #new 2026-11-29: Newton at the round-off floor of a fine ANCF mesh and of LobattoIIIA4 (#3792)
         'linearizedSystemLoadsTest.py':3, #new 2026-11-28: the loads in the linearization, a non-symmetric stiffness, a singular mass matrix (#3788, #3789, #3790)
         'settingsNameErrorTest.py':9, #new 2026-11-28: a setting name that a structure does not have names the setting meant (#3787)
+        'itemDictionaryKeysTest.py':8, #new 2026-12-12: a key of an item dictionary that the item type does not have is refused with the closest names (#4077)
         'itemParameterRenamesTest.py':67, #2026-11-20: MarkerSuperElementRigid.useAlternativeApproach (#3613); new 2026-10-04: every renamed item parameter forwards in the dictionary, Get and SetObjectParameter (#2814)
         'binarySolutionFileTest.py':0.1888874815147666, #new 2026-10-04: the binary solution file as float or double by solution.precision (#2816)
         'solutionFileWithoutCoordinatesTest.py':53, #new 2026-10-10: a model without coordinates writes and reads a solution file with the time only (#2950)

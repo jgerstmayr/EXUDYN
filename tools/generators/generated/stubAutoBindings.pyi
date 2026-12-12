@@ -749,7 +749,7 @@ class MainSystem:
     """Access to SystemData structure; enables access to number of nodes, objects, ... and to (current, initial, reference, ...) state variables (ODE2, AE, Data,...) (``returns a reference``)."""
     @overload
     def AddNode(self, pyObject: Any) -> NodeIndex: 
-        """Add a node with nodeDefinition from Python node class; returns (global) node index (type NodeIndex) of newly added node; use int(nodeIndex) to convert to int, if needed (but not recommended in order not to mix up index types of nodes, objects, markers, ...).
+        """Add a node with nodeDefinition from Python node class or from a dict of its parameters, in which a key that the node type does not have raises a ValueError; returns (global) node index (type NodeIndex) of newly added node; use int(nodeIndex) to convert to int, if needed (but not recommended in order not to mix up index types of nodes, objects, markers, ...).
         
         Examples:
             item = Rigid2D( referenceCoordinates= [1,0.5,0], initialVelocities= [10,0,0])
@@ -787,7 +787,7 @@ class MainSystem:
         ...
     @overload
     def ModifyNode(self, nodeNumber: NodeIndex, nodeDict: dict) -> None: 
-        """Modify node's dictionary by node number (type NodeIndex).
+        """Modify node's dictionary by node number (type NodeIndex); a key that the node type does not have raises a ValueError.
         
         Examples:
             mbs.ModifyNode(nodeNumber, nodeDict)
@@ -852,7 +852,7 @@ class MainSystem:
         ...
     @overload
     def AddObject(self, pyObject: Any) -> ObjectIndex: 
-        """Add an object with objectDefinition from Python object class; returns (global) object number (type ObjectIndex) of newly added object.
+        """Add an object with objectDefinition from Python object class or from a dict of its parameters, in which a key that the object type does not have raises a ValueError; returns (global) object number (type ObjectIndex) of newly added object.
         
         Examples:
             item = MassPoint(name='heavy object', nodeNumber=0, mass=100)
@@ -890,7 +890,7 @@ class MainSystem:
         ...
     @overload
     def ModifyObject(self, objectNumber: ObjectIndex, objectDict: dict) -> None: 
-        """Modify object's dictionary by object number (type ObjectIndex); NOTE: visualization parameters have a prefix 'V'.
+        """Modify object's dictionary by object number (type ObjectIndex); a key that the object type does not have raises a ValueError; NOTE: visualization parameters have a prefix 'V'.
         
         Examples:
             mbs.ModifyObject(objectNumber, objectDict)
@@ -951,7 +951,7 @@ class MainSystem:
         ...
     @overload
     def AddMarker(self, pyObject: Any) -> MarkerIndex: 
-        """Add a marker with markerDefinition from Python marker class; returns (global) marker number (type MarkerIndex) of newly added marker.
+        """Add a marker with markerDefinition from Python marker class or from a dict of its parameters, in which a key that the marker type does not have raises a ValueError; returns (global) marker number (type MarkerIndex) of newly added marker.
         
         Examples:
             item = MarkerNodePosition(name='my marker',nodeNumber=1)
@@ -988,7 +988,7 @@ class MainSystem:
         ...
     @overload
     def ModifyMarker(self, markerNumber: MarkerIndex, markerDict: dict) -> None: 
-        """Modify marker's dictionary by index.
+        """Modify marker's dictionary by index; a key that the marker type does not have raises a ValueError.
         
         Examples:
             mbs.ModifyMarker(markerNumber, markerDict)
@@ -1037,7 +1037,7 @@ class MainSystem:
         ...
     @overload
     def AddLoad(self, pyObject: Any) -> LoadIndex: 
-        """Add a load with loadDefinition from Python load class; returns (global) load number (type LoadIndex) of newly added load.
+        """Add a load with loadDefinition from Python load class or from a dict of its parameters, in which a key that the load type does not have raises a ValueError; returns (global) load number (type LoadIndex) of newly added load.
         
         Examples:
             item = mbs.AddLoad(LoadForceVector(loadVector=[1,0,0], markerNumber=0, name='heavy load'))
@@ -1075,7 +1075,7 @@ class MainSystem:
         ...
     @overload
     def ModifyLoad(self, loadNumber: LoadIndex, loadDict: dict) -> None: 
-        """Modify load's dictionary by index.
+        """Modify load's dictionary by index; a key that the load type does not have raises a ValueError.
         
         Examples:
             mbs.ModifyLoad(loadNumber, loadDict)
@@ -1104,7 +1104,7 @@ class MainSystem:
         ...
     @overload
     def AddSensor(self, pyObject: Any) -> SensorIndex: 
-        """Add a sensor with sensor definition from Python sensor class; returns (global) sensor number (type SensorIndex) of newly added sensor.
+        """Add a sensor with sensor definition from Python sensor class or from a dict of its parameters, in which a key that the sensor type does not have raises a ValueError; returns (global) sensor number (type SensorIndex) of newly added sensor.
         
         Examples:
             item = mbs.AddSensor(SensorNode(sensorType= exu.SensorType.Node, nodeNumber=0, name='test sensor'))
@@ -1142,7 +1142,7 @@ class MainSystem:
         ...
     @overload
     def ModifySensor(self, sensorNumber: SensorIndex, sensorDict: dict) -> None: 
-        """Modify sensor's dictionary by index.
+        """Modify sensor's dictionary by index; a key that the sensor type does not have raises a ValueError.
         
         Examples:
             mbs.ModifySensor(sensorNumber, sensorDict)

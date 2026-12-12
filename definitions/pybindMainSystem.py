@@ -393,7 +393,7 @@ pb.AddDocuNotebook('python/Notebooks/reference/mainSystem.ipynb', part='node')
 pb.DefStartTable(classStr+':nodes')
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='AddNode', cName='AddMainNodePyClass', 
-                                description="add a node with nodeDefinition from Python node class; returns (global) node index (type NodeIndex) of newly added node; use int(nodeIndex) to convert to int, if needed (but not recommended in order not to mix up index types of nodes, objects, markers, ...)",
+                                description="add a node with nodeDefinition from Python node class or from a dict of its parameters, in which a key that the node type does not have raises a ValueError; returns (global) node index (type NodeIndex) of newly added node; use int(nodeIndex) to convert to int, if needed (but not recommended in order not to mix up index types of nodes, objects, markers, ...)",
                                 argList=['pyObject'],
                                 example = r"""item = Rigid2D( referenceCoordinates= [1,0.5,0], initialVelocities= [10,0,0]) \\mbs.AddNode(item) \\nodeDict = {'nodeType': 'Point', \\'referenceCoordinates': [1.0, 0.0, 0.0], \\'initialCoordinates': [0.0, 2.0, 0.0], \\'name': 'example node'} \\mbs.AddNode(nodeDict)""",
                                 argTypes=[itemDict],
@@ -426,7 +426,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetNode', cName='PyGetNode',
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='ModifyNode', cName='PyModifyNode', 
-                                description="modify node's dictionary by node number (type NodeIndex)",
+                                description="modify node's dictionary by node number (type NodeIndex); a key that the node type does not have raises a ValueError",
                                 argList=['nodeNumber','nodeDict'],
                                 example = "mbs.ModifyNode(nodeNumber, nodeDict)",
                                 argTypes=['NodeIndex', 'dict'],
@@ -514,7 +514,7 @@ pb.AddDocuNotebook('python/Notebooks/reference/mainSystem.ipynb', part='object')
 pb.DefStartTable(classStr+':objects')
 #pb.DefPyFunctionAccess(cClass=classStr, pyName='AddObject', cName='[](MainSystem& mainSystem, py::object pyObject) {return mainSystem.AddMainObjectPyClass(pyObject); }', 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='AddObject', cName='AddMainObjectPyClass', 
-                                description="add an object with objectDefinition from Python object class; returns (global) object number (type ObjectIndex) of newly added object",
+                                description="add an object with objectDefinition from Python object class or from a dict of its parameters, in which a key that the object type does not have raises a ValueError; returns (global) object number (type ObjectIndex) of newly added object",
                                 argList=['pyObject'],
                                 example = r"""item = MassPoint(name='heavy object', nodeNumber=0, mass=100) \\mbs.AddObject(item) \\objectDict = {'objectType': 'MassPoint', \\'mass': 10, \\'nodeNumber': 0, \\'name': 'example object'} \\mbs.AddObject(objectDict)""",
                                 argTypes=[itemDict],
@@ -548,7 +548,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObject', cName='PyGetObject',
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='ModifyObject', cName='PyModifyObject', 
-                                description="modify object's dictionary by object number (type ObjectIndex); NOTE: visualization parameters have a prefix 'V'",
+                                description="modify object's dictionary by object number (type ObjectIndex); a key that the object type does not have raises a ValueError; NOTE: visualization parameters have a prefix 'V'",
                                 argList=['objectNumber','objectDict'],
                                 argTypes=['ObjectIndex','dict'],
                                 example = "mbs.ModifyObject(objectNumber, objectDict)",
@@ -632,7 +632,7 @@ pb.AddDocuNotebook('python/Notebooks/reference/mainSystem.ipynb', part='marker')
 pb.DefStartTable(classStr+':markers')
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='AddMarker', cName='AddMainMarkerPyClass', 
-                                description="add a marker with markerDefinition from Python marker class; returns (global) marker number (type MarkerIndex) of newly added marker",
+                                description="add a marker with markerDefinition from Python marker class or from a dict of its parameters, in which a key that the marker type does not have raises a ValueError; returns (global) marker number (type MarkerIndex) of newly added marker",
                                 argList=['pyObject'],
                                 example = r"""item = MarkerNodePosition(name='my marker',nodeNumber=1) \\mbs.AddMarker(item)\\markerDict = {'markerType': 'NodePosition', \\  'nodeNumber': 0, \\  'name': 'position0'}\\mbs.AddMarker(markerDict)""",
                                 argTypes=[itemDict],
@@ -665,7 +665,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetMarker', cName='PyGetMarker',
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='ModifyMarker', cName='PyModifyMarker', 
-                                description="modify marker's dictionary by index",
+                                description="modify marker's dictionary by index; a key that the marker type does not have raises a ValueError",
                                 argList=['markerNumber','markerDict'],
                                 example = "mbs.ModifyMarker(markerNumber, markerDict)",
                                 argTypes=['MarkerIndex','dict'],
@@ -738,7 +738,7 @@ pb.AddDocuNotebook('python/Notebooks/reference/mainSystem.ipynb', part='load')
 pb.DefStartTable(classStr+':loads')
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='AddLoad', cName='AddMainLoadPyClass', 
-                                description="add a load with loadDefinition from Python load class; returns (global) load number (type LoadIndex) of newly added load",
+                                description="add a load with loadDefinition from Python load class or from a dict of its parameters, in which a key that the load type does not have raises a ValueError; returns (global) load number (type LoadIndex) of newly added load",
                                 argList=['pyObject'],
                                 example = r"""item = mbs.AddLoad(LoadForceVector(loadVector=[1,0,0], markerNumber=0, name='heavy load')) \\mbs.AddLoad(item)\\loadDict = {'loadType': 'ForceVector',\\  'markerNumber': 0,\\  'loadVector': [1.0, 0.0, 0.0],\\  'name': 'heavy load'} \\mbs.AddLoad(loadDict)""",
                                 argTypes=[itemDict],
@@ -771,7 +771,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetLoad', cName='PyGetLoad',
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='ModifyLoad', cName='PyModifyLoad', 
-                                description="modify load's dictionary by index",
+                                description="modify load's dictionary by index; a key that the load type does not have raises a ValueError",
                                 argList=['loadNumber','loadDict'],
                                 example = "mbs.ModifyLoad(loadNumber, loadDict)",
                                 argTypes=['LoadIndex','dict'],
@@ -822,7 +822,7 @@ pb.AddDocuNotebook('python/Notebooks/reference/mainSystem.ipynb', part='sensor')
 pb.DefStartTable(classStr+':sensors')
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='AddSensor', cName='AddMainSensorPyClass',
-                                description="add a sensor with sensor definition from Python sensor class; returns (global) sensor number (type SensorIndex) of newly added sensor",
+                                description="add a sensor with sensor definition from Python sensor class or from a dict of its parameters, in which a key that the sensor type does not have raises a ValueError; returns (global) sensor number (type SensorIndex) of newly added sensor",
                                 argList=['pyObject'],
                                 example = r"""item = mbs.AddSensor(SensorNode(sensorType= exu.SensorType.Node, nodeNumber=0, name='test sensor')) \\mbs.AddSensor(item)\\sensorDict = {'sensorType': 'Node',\\  'nodeNumber': 0,\\  'fileName': 'sensor.txt',\\  'name': 'test sensor'} \\mbs.AddSensor(sensorDict)""",
                                 argTypes=[itemDict],
@@ -855,7 +855,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetSensor', cName='PyGetSensor',
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='ModifySensor', cName='PyModifySensor', 
-                                description="modify sensor's dictionary by index",
+                                description="modify sensor's dictionary by index; a key that the sensor type does not have raises a ValueError",
                                 argList=['sensorNumber','sensorDict'],
                                 example = "mbs.ModifySensor(sensorNumber, sensorDict)",
                                 argTypes=['SensorIndex','dict'],

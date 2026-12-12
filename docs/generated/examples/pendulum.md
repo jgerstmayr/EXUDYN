@@ -45,10 +45,10 @@ graphics1 = {'type':'Line', 'color':[0.1,0.1,0.8,1], 'data':[-(L+Lo),-(L+Lo),0, 
 
 #add mass points and ground object:
 mbs.AddObject({'objectType': 'Ground', 'referencePosition': [0,0,0], 'VgraphicsData': [graphics1]})
-mbs.AddObject({'objectType': 'MassPoint', 'mass': mass, 'nodeNumber': n1, 'VdrawSize':0.05*L}) 
+mbs.AddObject({'objectType': 'MassPoint', 'mass': mass, 'nodeNumber': n1}) 
 
 #add markers (needed for connectors and loads):
-for i in range(nBodies): mbs.AddMarker({'markerType': 'BodyPosition',  'bodyNumber': i,  'localPosition': [0.0, 0.0, 0.0], 'bodyFixed': False})
+for i in range(nBodies): mbs.AddMarker({'markerType': 'BodyPosition',  'bodyNumber': i,  'localPosition': [0.0, 0.0, 0.0]})
 
 k = 4000 #spring stiffness
 d = 200  #damping coefficient
@@ -58,8 +58,8 @@ if useConstraint:
     mbs.AddObject({'objectType': 'ConnectorDistance', 
                    'distance': L, 
                    'markerNumbers': [0,1], 
-                   'drawSize': 0.01,
-                   'color': [1,0,0,1]})
+                   'VdrawSize': 0.01,
+                   'Vcolor': [1,0,0,1]})
 else:
     mbs.AddObject({'objectType': 'ConnectorSpringDamper', 
                    'stiffness': k, 
@@ -67,7 +67,7 @@ else:
                    'force': 0, 
                    'referenceLength':L, 
                    'markerNumbers': [0,1], 
-                   'drawSize': 0.05})
+                   'VdrawSize': 0.05})
 #add loads:
 #mbs.AddLoad({'loadType': 'ForceVector',  'markerNumber': nBodies-1,  'loadVector': [0, 20, 0]}) #gives 20N tension in Distance constraint
 mbs.AddLoad({'loadType': 'ForceVector',  'markerNumber': nBodies-1,  'loadVector': [0, -mass*g, 0]}) #gives approx. 0.001 deformation in x-direction

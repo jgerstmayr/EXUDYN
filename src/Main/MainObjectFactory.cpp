@@ -23,6 +23,7 @@
 #include "Pymodules/PybindUtilities.h"
 #include "Pymodules/PyMatrixVector.h"
 #include "Graphics/BodyGraphicsDataPython.h"
+#include "System/ItemParameterIDs.h"
 
 
 //files for minimal compilation:
@@ -260,6 +261,8 @@ Index MainObjectFactory::AddMainNode(MainSystem& mainSystem, const py::dict& d)
 
 				if (mainNode != NULL)
 				{
+					try { CheckDictionaryKeys(mainNode->GetParameterIDTable(), d, "nodeType", "AddNode"); }
+					catch (...) { delete mainNode; throw; }
 					mainNode->SetWithDictionary(d);
 					mainSystem.GetCSystem().GetSystemData().GetCNodes().Append(mainNode->GetCNode());
 					mainSystem.GetVisualizationSystem().GetVisualizationSystemData().GetVisualizationNodes().Append(mainNode->GetVisualizationNode());
@@ -329,6 +332,8 @@ Index MainObjectFactory::AddMainObject(MainSystem& mainSystem, const py::dict& d
 				if (mainObject != NULL)
 				{
 					GraphicsDataContext context("AddObject (object " + EXUstd::ToString(currentNumber) + ", " + nameString + ")"); //names it in errors of its graphics data (#2304)
+					try { CheckDictionaryKeys(mainObject->GetParameterIDTable(), d, "objectType", "AddObject"); }
+					catch (...) { delete mainObject; throw; }
 					mainObject->SetWithDictionary(d);
 					mainSystem.GetCSystem().GetSystemData().AddCObject(mainObject->GetCObject());
 					mainSystem.GetVisualizationSystem().GetVisualizationSystemData().GetVisualizationObjects().Append(mainObject->GetVisualizationObject());
@@ -393,6 +398,8 @@ Index MainObjectFactory::AddMainMarker(MainSystem& mainSystem, const py::dict& d
 
 				if (mainMarker != NULL)
 				{
+					try { CheckDictionaryKeys(mainMarker->GetParameterIDTable(), d, "markerType", "AddMarker"); }
+					catch (...) { delete mainMarker; throw; }
 					mainMarker->SetWithDictionary(d);
 					mainSystem.GetCSystem().GetSystemData().GetCMarkers().Append(mainMarker->GetCMarker());
 					mainSystem.GetVisualizationSystem().GetVisualizationSystemData().GetVisualizationMarkers().Append(mainMarker->GetVisualizationMarker());
@@ -456,6 +463,8 @@ Index MainObjectFactory::AddMainLoad(MainSystem& mainSystem, const py::dict& d)
 
 				if (mainLoad != NULL)
 				{
+					try { CheckDictionaryKeys(mainLoad->GetParameterIDTable(), d, "loadType", "AddLoad"); }
+					catch (...) { delete mainLoad; throw; }
 					mainLoad->SetWithDictionary(d);
 					mainSystem.GetCSystem().GetSystemData().GetCLoads().Append(mainLoad->GetCLoad());
 					mainSystem.GetVisualizationSystem().GetVisualizationSystemData().GetVisualizationLoads().Append(mainLoad->GetVisualizationLoad());
@@ -521,6 +530,8 @@ Index MainObjectFactory::AddMainSensor(MainSystem& mainSystem, const py::dict& d
 
 				if (mainSensor != NULL)
 				{
+					try { CheckDictionaryKeys(mainSensor->GetParameterIDTable(), d, "sensorType", "AddSensor"); }
+					catch (...) { delete mainSensor; throw; }
 					mainSensor->SetWithDictionary(d);
 					mainSystem.GetCSystem().GetSystemData().GetCSensors().Append(mainSensor->GetCSensor());
 					mainSystem.GetVisualizationSystem().GetVisualizationSystemData().GetVisualizationSensors().Append(mainSensor->GetVisualizationSensor());

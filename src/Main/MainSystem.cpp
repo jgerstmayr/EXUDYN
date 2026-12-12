@@ -691,6 +691,7 @@ void MainSystem::PyModifyNode(const py::object& itemIndex, py::dict nodeDict)
 	if (EXUstd::IndexIsInRange(nodeNumber, 0, mainSystemData.GetMainNodes().NumberOfItems()))
 	{
 		SystemHasChanged();
+		CheckDictionaryKeys(mainSystemData.GetMainNodes().GetItem(nodeNumber)->GetParameterIDTable(), nodeDict, "nodeType", "ModifyNode");
 		mainSystemData.GetMainNodes().GetItem(nodeNumber)->SetWithDictionary(nodeDict);
 		InteractiveModeActions();
 	}
@@ -1131,6 +1132,7 @@ void MainSystem::PyModifyObject(const py::object& itemIndex, py::dict d)
 	{
 		SystemHasChanged();
 		GraphicsDataContext context("ModifyObject (object " + EXUstd::ToString(itemNumber) + ")"); //names it in errors of its graphics data (#2304)
+		CheckDictionaryKeys(mainSystemData.GetMainObjects().GetItem(itemNumber)->GetParameterIDTable(), d, "objectType", "ModifyObject");
 		mainSystemData.GetMainObjects().GetItem(itemNumber)->SetWithDictionary(d);
 		InteractiveModeActions();
 	}
@@ -1969,6 +1971,7 @@ void MainSystem::PyModifyMarker(const py::object& itemIndex, py::dict d)
 	if (EXUstd::IndexIsInRange(itemNumber, 0, mainSystemData.GetMainMarkers().NumberOfItems()))
 	{
 		SystemHasChanged();
+		CheckDictionaryKeys(mainSystemData.GetMainMarkers().GetItem(itemNumber)->GetParameterIDTable(), d, "markerType", "ModifyMarker");
 		mainSystemData.GetMainMarkers().GetItem(itemNumber)->SetWithDictionary(d);
 		InteractiveModeActions();
 	}
@@ -2336,6 +2339,7 @@ void MainSystem::PyModifyLoad(const py::object& itemIndex, py::dict d)
 	if (EXUstd::IndexIsInRange(itemNumber, 0, mainSystemData.GetMainLoads().NumberOfItems()))
 	{
 		SystemHasChanged();
+		CheckDictionaryKeys(mainSystemData.GetMainLoads().GetItem(itemNumber)->GetParameterIDTable(), d, "loadType", "ModifyLoad");
 		mainSystemData.GetMainLoads().GetItem(itemNumber)->SetWithDictionary(d);
 		InteractiveModeActions();
 	}
@@ -2588,6 +2592,7 @@ void MainSystem::PyModifySensor(const py::object& itemIndex, py::dict d)
 	if (EXUstd::IndexIsInRange(itemNumber, 0, mainSystemData.GetMainSensors().NumberOfItems()))
 	{
 		SystemHasChanged();
+		CheckDictionaryKeys(mainSystemData.GetMainSensors().GetItem(itemNumber)->GetParameterIDTable(), d, "sensorType", "ModifySensor");
 		mainSystemData.GetMainSensors().GetItem(itemNumber)->SetWithDictionary(d);
 		InteractiveModeActions();
 	}

@@ -25,29 +25,60 @@ const char* ParameterTypeName(Index typeNumber)
 	return "";
 }
 
-Index ParameterNumberFromName(const ParameterIDTable& table, const STDstring& name)
+//! the entry of this name, nullptr if there is none; a binary search in the names, sorted as strcmp sorts them
+static const ParameterIDEntry* FindParameterEntry(const ParameterIDTable& table, const char* key)
 {
-	//binary search in the names, sorted as strcmp sorts them
 	Index low = 0;
 	Index high = table.numberOfEntries - 1;
-	const char* key = name.c_str();
 	while (low <= high)
 	{
 		Index middle = (low + high) / 2;
 		const ParameterIDEntry& entry = table.entries[middle];
 		int comparison = std::strcmp(key, entry.name);
-		if (comparison == 0)
-		{
-			if (entry.deprecation != nullptr)
-			{
-				PyDeprecated("items", STDstring(table.typeName) + "." + entry.name, entry.deprecation);
-			}
-			return entry.number;
-		}
+		if (comparison == 0) { return &entry; }
 		if (comparison < 0) { high = middle - 1; }
 		else { low = middle + 1; }
 	}
-	return -1;
+	return nullptr;
+}
+
+Index ParameterNumberFromName(const ParameterIDTable& table, const STDstring& name)
+{
+	const ParameterIDEntry* entry = FindParameterEntry(table, name.c_str());
+	if (entry == nullptr) { return -1; }
+	if (entry->deprecation != nullptr)
+	{
+		PyDeprecated("items", STDstring(table.typeName) + "." + entry->name, entry->deprecation);
+	}
+	return entry->number;
+}
+
+void CheckDictionaryKeys(const ParameterIDTable& table, const py::dict& d, const char* typeKey, const char* where)
+{
+	for (auto item : d)
+	{
+		if (!py::isinstance<py::str>(item.first))
+		{
+			PyError(STDstring(where) + ": the keys of the dictionary of " + table.typeName + " are names (str), but received " +
+				py::str(item.first).cast<STDstring>(), PyErrorType::typeError);
+		}
+		const char* key = PyUnicode_AsUTF8(item.first.ptr()); //no copy: AddObject of many items must stay fast
+		if (key == nullptr) { throw py::error_already_set(); }
+		if (std::strcmp(key, typeKey) == 0 || FindParameterEntry(table, key) != nullptr) { continue; }
+
+		//the error path only: the closest names as the settings give them, by difflib
+		py::list names;
+		for (Index i = 0; i < table.numberOfEntries; i++)
+		{
+			if (table.entries[i].deprecation == nullptr) { names.append(table.entries[i].name); }
+		}
+		py::list close = py::module_::import("difflib").attr("get_close_matches")(key, names, 4, 0.6);
+		STDstring hint;
+		for (auto name : close) { hint += (hint.size() ? ", " : "") + name.cast<STDstring>(); }
+		hint = hint.size() ? "; the closest names of " + STDstring(table.typeName) + ": " + hint
+			: "; its parameters are: " + ParameterNames(table);
+		PyError(STDstring(where) + ": " + table.typeName + " has no parameter '" + STDstring(key) + "'" + hint, PyErrorType::valueError);
+	}
 }
 
 const char* ParameterName(const ParameterIDTable& table, Index number)
