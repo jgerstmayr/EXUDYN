@@ -460,6 +460,7 @@ def TestExamplesReferenceSolution():
         'abaqusMaterialsMatrixTest.py':10550.0, #new 2026-12-08: the Abaqus materials per element set and the matrices of *MATRIX OUTPUT as MATRIX INPUT and COORDINATE with a dofMapping (#3951)
         'abaqusExportTest.py':5.451992202083431, #new 2026-12-08: FEMmodel.ExportToAbaqusInputFile read back by the import: nodes, elements of all types, sets, materials, eigenfrequencies (#3952)
         'ansysArchiveImportTest.py':15.618075705853599, #new 2026-12-08: FEMmodel.ImportFromAnsysArchive of .cdb files: NBLOCK, EBLOCK with the degenerate bricks, CMBLOCK as sets, MPDATA (#3957)
+        'ansysTextMeshRotorTest.py':5.858836032934229, #new 2026-12-12: the Ansys text export of the mesh of the two-disk rotor of Holzinger et al. (2025), read by ReadNodalCoordinatesFromAnsys and ReadElementsFromAnsys, its mass and eigenfrequencies with Exudyn's Hex8 (#4078)
         'gmshImportTest.py':15.541947530123192, #new 2026-12-08: FEMmodel.ImportFromGmsh of files of gmsh 4.15: Tet10, Hex20 and Wedge15 with their mid nodes, the physical groups as sets (#3953)
         'matrixMarketImportTest.py':16.179943914767378, #new 2026-12-08: mass and stiffness matrices read from Matrix Market files, symmetric and general with a dofMapping (#3954)
         'femMeshGeneratorsTest.py':4.421062339361532, #new 2026-12-08: CreateBlockMesh placed by an HT against FEMmodel.Transform (#3947), the 2D quad meshes (#3948), the extrusion (#3949), the hexahedra split (#3950)
@@ -678,6 +679,7 @@ def SerialTests():
         'gmshImportTest.py': 'the dense eigenfrequencies of the imported mesh, through the linear algebra of numpy',
         'matrixMarketImportTest.py': 'the eigenfrequencies of the read matrices, through the linear algebra of numpy',
         'ansysArchiveImportTest.py': 'the dense eigenfrequencies of the imported mesh, through the linear algebra of numpy',
+        'ansysTextMeshRotorTest.py': 'the eigenfrequencies of the imported mesh, through the linear algebra of numpy and scipy',
         'solidElementHex8Test.py': 'the bending eigenfrequency of HEX8, through the linear algebra of numpy',
         'freeFreeDampingTest.py': 'the dense free-free eigenfrequencies of the reduced body, through the linear algebra of numpy',
         'solidElementHex20Test.py': 'the bending eigenfrequency of HEX20, through the linear algebra of numpy',

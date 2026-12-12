@@ -940,23 +940,29 @@ umbrella mode of the disk does not rise with the speed
 ([ffrfRotorCampbellTest.py](../../python/TestModels/analysis/ffrfRotorCampbellTest.py)).
 
 **The rotors of Holzinger et al.** The three rotors of Holzinger, Zwoelfer, Trainotti and Gerstmayr (2025) are
-examples, their meshes built from the geometry of the paper: the high-speed rotor with two disks on soft bearings and
-the rotor with a thick disk in [ffrfRotorWithDisks.py](../../python/Examples/ffrfRotorWithDisks.py), the three-bladed
-rotor with a damaged bearing in [ffrfBladedRotor.py](../../python/Examples/ffrfBladedRotor.py). Each compares the
-reduced body without stiffening, the reduced body with the secant stiffness of the largest speed
+examples on the Ansys meshes of the paper, with the bearings, unbalances and sensors of its scripts: the high-speed
+rotor with two disks on soft bearings and the rotor with a thick disk in
+[ffrfRotorWithDisks.py](../../python/Examples/ffrfRotorWithDisks.py), the three-bladed rotor with a damaged bearing in
+[ffrfBladedRotor.py](../../python/Examples/ffrfBladedRotor.py). Each compares the reduced body without stiffening, the
+reduced body with the secant stiffness of the speed of the paper's tangent stiffness
 (`ComputeParametricStiffeningMatrices` with one speed and the degree 1, the approach of the paper) and the full mesh
 with nonlinear kinematics in the frame turning with the speed: `ObjectSolidFEM` with `LoadDistributed` of type
-`FrameMotion` for the tetrahedra, `ObjectSolidElement` with the centrifugal and Coriolis forces of the mass matrix in
-an `ObjectGenericODE2` for the hexahedra. Bearings fixed in space are seen from the turning frame with the damping of
-the fixed frame, $-d\,(\dot\uv + \Omega\,\mathbf{e}_z \times \uv)$, a circulatory stiffness $d\,\Omega$; for isotropic
-bearings the steady whirl of an unbalance is the static solution in that frame, a few seconds per speed for the full
-mesh. With the stiffening the reduced bodies follow the full mesh: the critical speed of the two-disk rotor is 930 Hz
-for both (paper 937 Hz), 900 Hz without the stiffening (paper 901 Hz), and the steady deflection agrees within 8
-percent over the speed, 13 percent on the flank of the resonance; without the stiffening the rotor with the thick disk
-diverges from 300 Hz, as in the paper from 230 Hz. In the bladed rotor at 20 Hz the stiffening brings the axial
-deflection of the blade tips from four times that of the full mesh to the same value. The steady whirl of the
-two-disk rotor is tested in
-[ffrfRotorTwoDisksTest.py](../../python/TestModels/ffrf/ffrfRotorTwoDisksTest.py).
+`FrameMotion`, or with the centrifugal and Coriolis forces of the mass matrix in an `ObjectGenericODE2` for the
+bladed rotor, whose bearings and gravity turn in that frame. Bearings fixed in space are seen from the turning frame
+with the damping of the fixed frame, $-d\,(\dot\uv + \Omega\,\mathbf{e}_z \times \uv)$, a circulatory stiffness
+$d\,\Omega$; for isotropic bearings the steady whirl of an unbalance is the static solution in that frame, a few
+seconds per speed for the full mesh. The Hex8 elements of the meshes are converted to Hex20 where Exudyn's Hex8 are
+too stiff in bending - the blades, one element thick, would give the first mode at 107 Hz instead of 18 Hz. The references are the results of the
+paper's scripts and Ansys data, computed with a newer Exudyn on the original files. With the stiffening the reduced
+bodies follow the full mesh: the critical speed of the two-disk rotor is 935 Hz for the full mesh and 940 Hz for the
+reduced body (Ansys 937 Hz), 900 Hz without the stiffening, and the steady deflection agrees within 12 percent over
+the speed; the rotor with the thick disk has its critical speeds at 38 Hz in both and at 415 Hz (full mesh) and 425 Hz
+(reduced body; paper 37 and 422 Hz), up to 300 Hz within 15 percent, while at the second resonance, at 2.5 times the
+reference speed, the reduced body gives 1.8 times the peak deflection of the full mesh; without the stiffening it diverges from 300 Hz. In the bladed rotor at 20 Hz
+the stiffening brings the axial deflection of the blade tips from 1.1 mm to 2.36 mm, that of Ansys 2.37 mm. The steady
+whirl of the two-disk rotor is tested in
+[ffrfRotorTwoDisksTest.py](../../python/TestModels/ffrf/ffrfRotorTwoDisksTest.py), the import of its mesh in
+[ansysTextMeshRotorTest.py](../../python/TestModels/fem/ansysTextMeshRotorTest.py).
 
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes
