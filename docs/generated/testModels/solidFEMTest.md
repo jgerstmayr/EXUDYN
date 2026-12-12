@@ -30,7 +30,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import exudyn.graphics as graphics
 from exudyn.FEM import FEMmodel
-from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidTetrahedraFromFEM
+from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidElementsFromFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
 
@@ -163,7 +163,7 @@ mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGro
 clamped = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])
 constraints = [mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[k], coordinate=c))]))
                for k in clamped for c in range(3)]
-[views, localPosition] = CreateSolidTetrahedraFromFEM(mbs, oMesh, point=[1.03, 0.41, 0.52]) #a view, for its stress
+[views, localPosition] = CreateSolidElementsFromFEM(mbs, oMesh, point=[1.03, 0.41, 0.52]) #a view, for its stress
 mbs.Assemble()
 mass = np.sum(np.array(mbs.ComputeItem(oMesh, exu.ComputeItemType.MassWeightedPositionJacobian))[0])
 exu.Print('mass of the block', mass, '; density times volume', density*4)

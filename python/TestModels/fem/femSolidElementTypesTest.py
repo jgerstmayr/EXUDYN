@@ -6,10 +6,10 @@
 #           GetSolidElements per type, GetSolidElementFaces per type and in an element set; the mass and stiffness
 #           matrices of ComputeMassAndStiffnessMatrices (the mass of the bar, the six rigid body modes, the patch test
 #           of a homogeneous deformation across the faces of the types), the eigenmodes, the postprocessing modes of a
-#           homogeneous deformation against the analytic strains and stresses; CreateSolidFEM with one
-#           ObjectSolidElement per element: the static deflection of the clamped bar against the matrices; a mesh of
-#           tetrahedra and hexahedra as an ObjectSolidFEM and ObjectSolidElement, activeElement=False refused for an
-#           ObjectSolidFEM; the surface sets of
+#           homogeneous deformation against the analytic strains and stresses; CreateSolidFEM as one ObjectSolidFEM
+#           of the three types: the static deflection of the clamped bar against the matrices; a mesh of
+#           tetrahedra and hexahedra as one ObjectSolidFEM, with the heat equation, activeElement=False refused; the
+#           surface sets of
 #           CreateExtrudedMesh with HEX20. The result is the number of failed checks plus the static tip deflection of
 #           the clamped bar.
 #
@@ -120,12 +120,13 @@ for (outputVariableType, expected) in [(exu.OutputVariableType.StrainLocal, [E[0
     Check(error < 1e-12, str(outputVariableType) + ' of the homogeneous deformation: ' + str(error))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#CreateSolidFEM: one ObjectSolidElement per element; the bar clamped at x = 0 and loaded at x = L, linear kinematics:
-#the static deflection against the matrices
+#CreateSolidFEM: one ObjectSolidFEM of the three types; the bar clamped at x = 0 and loaded at x = L, linear
+#kinematics: the static deflection against the matrices
 SC = exu.SystemContainer()
 mbs = SC.AddSystem()
-[objects, nodes] = CreateSolidFEM(mbs, fem, material, linearKinematics=True)
-Check(len(objects) == 72 and all(mbs.GetObject(o)['objectType'] == 'SolidElement' for o in objects), 'the objects of CreateSolidFEM')
+[oMesh, nodes] = CreateSolidFEM(mbs, fem, material, linearKinematics=True)
+Check(mbs.GetObject(oMesh)['objectType'] == 'SolidFEM' and np.array_equal(mbs.GetObject(oMesh)['elementNodes'], fem.GetSolidElements(padded=True))
+      and len(fem.GetSolidElements(padded=True)) == 72, 'the object of CreateSolidFEM')
 mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
 clamped = fem.GetNodesInPlane([0, 0, 0], [1, 0, 0])
 for n in clamped:
@@ -151,7 +152,7 @@ exu.Print('the tip deflection of CreateSolidFEM:', uTip[2], ', of the matrices:'
 Check(abs(uTip[2]/uTipMatrices[2] - 1) < 1e-10, 'the tip deflection against the matrices: ' + str(uTip[2]/uTipMatrices[2]))
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-#a mesh of tetrahedra and hexahedra, apart: an ObjectSolidFEM of the TET4 and an ObjectSolidElement per HEX8
+#a mesh of tetrahedra and hexahedra, apart: one ObjectSolidFEM
 mixed = FEMmodel()
 mixed.CreateBlockMesh(size=[0.5, b, b], divisions=[2, 1, 1], elementType='Tet4')
 part = FEMmodel()
@@ -159,24 +160,18 @@ part.CreateBlockMesh(size=[0.5, b, b], divisions=[2, 1, 1], elementType='Hex8', 
 mixed.Merge(part)
 SC2 = exu.SystemContainer()
 mbs2 = SC2.AddSystem()
-[objects2, nodes2] = CreateSolidFEM(mbs2, mixed, material, linearKinematics=True)
-Check([mbs2.GetObject(o)['objectType'] for o in objects2] == ['SolidFEM', 'SolidElement', 'SolidElement'], 'an ObjectSolidFEM and two ObjectSolidElement')
-try:
-    CreateSolidFEM(mbs2, mixed, material, nodeNumbers=nodes2, initialTemperature=20.)
-    Check(False, 'the heat equation of a mesh with hexahedra')
-except ValueError as error:
-    Check('initialTemperature' in str(error) and 'Hex8' in str(error), 'the heat equation refused: ' + str(error))
-#activeElement=False is refused where elements become an ObjectSolidFEM, whose elements are always active, and gives
-#inactive ObjectSolidElement for a mesh of several types without tetrahedra
-for (mesh, name) in [(mixed, 'the tetrahedra of a mixed mesh'), (part, 'a mesh of one type')]:
+[oMixed, nodes2] = CreateSolidFEM(mbs2, mixed, material, linearKinematics=True)
+Check(mbs2.GetObject(oMixed)['objectType'] == 'SolidFEM' and np.array(mbs2.GetObject(oMixed)['elementNodes']).shape == (len(mixed.GetSolidElements(padded=True)), 8),
+      'one ObjectSolidFEM of the tetrahedra and the hexahedra')
+[oHeat, _] = CreateSolidFEM(mbs2, mixed, material, nodeNumbers=nodes2, initialTemperature=20.)
+Check(mbs2.GetObject(oHeat)['temperatureNodeNumber'] != exu.InvalidIndex(), 'the heat equation of a mesh of tetrahedra and hexahedra')
+#activeElement=False is refused, as the elements of an ObjectSolidFEM are always active
+for (mesh, name) in [(mixed, 'a mesh of tetrahedra and hexahedra'), (fem, 'a mesh without tetrahedra'), (part, 'a mesh of one type')]:
     try:
         CreateSolidFEM(exu.SystemContainer().AddSystem(), mesh, material, activeElement=False)
         Check(False, 'activeElement=False not refused for ' + name)
     except ValueError as error:
         Check('activeElement' in str(error) and 'ObjectSolidFEM' in str(error), 'activeElement=False refused for ' + name + ': ' + str(error))
-mbs3 = exu.SystemContainer().AddSystem()
-[objects3, _] = CreateSolidFEM(mbs3, fem, material, activeElement=False)
-Check(all(not mbs3.GetObject(o)['activeElement'] for o in objects3), 'inactive ObjectSolidElement of a mesh without tetrahedra')
 [M2, K2] = mixed.ComputeMassAndStiffnessMatrices(material)
 mass2 = np.tile([0., 1., 0.], len(nodes2)) @ M2 @ np.tile([0., 1., 0.], len(nodes2))
 eigenvalues2 = np.linalg.eigvalsh(K2.toarray())

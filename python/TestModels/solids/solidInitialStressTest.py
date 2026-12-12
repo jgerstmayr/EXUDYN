@@ -5,7 +5,7 @@
 #           (Voigt) per integration point, added to the stress of the law. (1) A free cube of TET10 with a constant
 #           initial stress relaxes in a static solve to the strain -D0^-1 S0 and zero stress, linear and nonlinear, its
 #           strain energy is -1/2 S0 D0^-1 S0 V; the points of mbs.GetObjectOutputIntegrationPoints and a single element
-#           of CreateSolidTetrahedraFromFEM give the same stress. (2) A bar clamped at both ends with an axial initial
+#           of CreateSolidElementsFromFEM give the same stress. (2) A bar clamped at both ends with an axial initial
 #           stress: the square of its first bending frequency rises by the stress stiffening as the Rayleigh quotient of
 #           the clamped beam predicts (10 elements of TET10 along the bar), and the analytic and the numerical Jacobian
 #           give the same frequency on a bar of 4 elements. (3) An open ring with a hoop
@@ -25,7 +25,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
 from exudyn.FEM import FEMmodel
-from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidTetrahedraFromFEM, InitialStressFromFunction
+from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidElementsFromFEM, InitialStressFromFunction
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the ring
@@ -71,7 +71,7 @@ for linear in [True, False]:
     fem, oCube, nodes = Mesh(mbs, [1, 1, 1], [2, 2, 2], material, linearKinematics=linear)
     nPoints = 4*len(fem.GetSolidElements())
     mbs.SetObjectParameter(oCube, 'initialStress', np.tile(S0, (nPoints, 1)))
-    [[oView], _] = CreateSolidTetrahedraFromFEM(mbs, oCube, point=[0.3, 0.2, 0.1], activeElement=False)
+    [[oView], _] = CreateSolidElementsFromFEM(mbs, oCube, point=[0.3, 0.2, 0.1], activeElement=False)
     mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
     X = fem.nodes['Position']
     corner = lambda p: int(np.argmin(np.sqrt(np.sum((X - np.array(p))**2, axis=1))))

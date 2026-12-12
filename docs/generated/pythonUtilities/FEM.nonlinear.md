@@ -3,9 +3,8 @@
 (sec-module-fem.nonlinear)=
 # Module: FEM.nonlinear
 
-ObjectSolidFEM: a mesh of one element type as one object, in a mesh of several types the tetrahedra as one
-object and the other solid elements as ObjectSolidElement, the tetrahedra as single objects, the initial
-stress; the MeshEvaluator of the element formulas on a mesh without a system; imported as
+ObjectSolidFEM: a mesh of one or several element types as one object, its elements as single objects, the
+initial stress; the MeshEvaluator of the element formulas on a mesh without a system; imported as
 exudyn.FEM.nonlinear, not by the star import of exudyn.FEM.
 
 - **Author**: Johannes Gerstmayr
@@ -14,9 +13,9 @@ exudyn.FEM.nonlinear, not by the star import of exudyn.FEM.
 (sec-fem-createsolidfem)=
 ## Function: CreateSolidFEM
 
-[`CreateSolidFEM(mbs, fem, material = None, elementSet = None, nodeNumbers = None, color = None, initialTemperature = None, **parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L40)
+[`CreateSolidFEM(mbs, fem, material = None, elementSet = None, nodeNumbers = None, color = None, initialTemperature = None, **parameters)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L49)
 
-- **function description**: add the solid elements of a mesh on NodePoint nodes with material items, geometrically nonlinear: a mesh of one element type (Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15, Pyramid5) as one ObjectSolidFEM, with its surface as triangleMesh, curved for the quadratic types; in a mesh of several types the tetrahedra as an ObjectSolidFEM per type and the elements of the other types as one ObjectSolidElement each, on the same nodes; a mesh with materials stored per element set (SetMaterial) gives the ObjectSolidFEM all their materials (materialNumbers, elementMaterials) and its faces in the colors of the materials (faceColors); further keyword arguments are parameters of the objects: of the ObjectSolidFEM, e.g. numberOfIntegrationPoints=27, enforceFullIntegration=True; in a mesh of several types lumpedMass, linearKinematics, meanDilatation and numericalJacobian of both, enforceFullIntegration and activeElement of ObjectSolidElement, the others, e.g. numberOfIntegrationPoints=5, of the ObjectSolidFEM of the tetrahedra; activeElement=False is refused for the elements of an ObjectSolidFEM, which are always active; for a material with plasticity, viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per tetrahedron for the history, as dataNodeNumbers, with no data coordinates for a tetrahedron of a material without history; with initialTemperature the heat equation of the mesh, a NodeGenericODE1 of the temperatures of its mesh nodes as temperatureNodeNumber; the history is available for the tetrahedra only; the heat equation and the parameters per element or node of ObjectSolidFEM (initialStress, temperature, convectionFaces, ...) are refused for a mesh of several types with other types than the tetrahedra, whose single elements take none; Hex20 elements with their default reduced rule that have a neighbour across a face in fewer than two of their three directions - a single element, a row of elements one element thick in two directions - give a warning, as the rule has spurious zero-energy modes there, which enforceFullIntegration=True avoids
+- **function description**: add the solid elements of a mesh on NodePoint nodes with material items, geometrically nonlinear, as one ObjectSolidFEM, for a mesh of one element type (Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15, Pyramid5) and for a mesh of several: its elementNodes are GetSolidElements(elementSet, padded=True), one row per element number of the mesh (of the set), the rows of the smaller elements ending with -1; its surface as triangleMesh, curved for the quadratic types; its nodes are the mesh nodes of its elements in the order of the mesh, so the mesh node numbers of the FEMmodel, e.g. of GetSolidElementFaceNodes, are those of the object if every mesh node belongs to an element of it; a mesh with materials stored per element set (SetMaterial) gives the object all their materials (materialNumbers, elementMaterials) and its faces in the colors of the materials (faceColors); further keyword arguments are parameters of the ObjectSolidFEM, e.g. enforceFullIntegration=True, numberOfIntegrationPoints=27 (a nonzero number must be a rule of every type of the mesh), convectionFaces with the element numbers of the mesh (of the set); activeElement=False is refused, as the elements of an ObjectSolidFEM are always active; for a material with plasticity, viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per element for the history, as dataNodeNumbers, with no data coordinates for an element of a material without history; the history is available for the tetrahedra only; with initialTemperature the heat equation of the mesh, a NodeGenericODE1 of the temperatures of its mesh nodes as temperatureNodeNumber; Hex20 elements with their default reduced rule that have a neighbour across a face in fewer than two of their three directions - a single element, a row of elements one element thick in two directions - give a warning, as the rule has spurious zero-energy modes there, which enforceFullIntegration=True avoids
 - **input**:
   - `mbs`: the system to which the nodes and the object are added
   - `fem`: the FEMmodel with the mesh
@@ -25,7 +24,7 @@ exudyn.FEM.nonlinear, not by the star import of exudyn.FEM.
   - `nodeNumbers`: None: a NodePoint is added for every node of the mesh; or the node list a former call returned, so that the objects share their nodes
   - `color`: the color of the drawn surface; None: the color of the material of elementSet stored in fem (SetMaterial, GetSurfaceFaceColors), the colors of the materials for several, [0.9,0.4,0.4,1] for a mesh of one material without a color
   - `initialTemperature`: None: no heat equation; else the initial temperature, one value or one per node of the mesh in the order of fem.nodes['Position']: a NodeGenericODE1 is added with one coordinate per mesh node of the object, the reference coordinates zero, so that its coordinates are the temperatures
-- **output**: [objectNumber, nodeList]: the number of the ObjectSolidFEM and the mbs node numbers of all mesh nodes, in the order of fem.nodes['Position']; for a mesh of several types objectNumber is the list of the objects: the ObjectSolidFEM of the tetrahedra, if any (one per type, Tet4 before Tet10), then the ObjectSolidElement in the order of the element numbers (GetSolidElementsByType)
+- **output**: [objectNumber, nodeList]: the number of the ObjectSolidFEM and the mbs node numbers of all mesh nodes, in the order of fem.nodes['Position']
 
 *example*:
 
@@ -42,29 +41,29 @@ exudyn.FEM.nonlinear, not by the star import of exudyn.FEM.
 Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`contactFlexibleHalfPipe.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/contactFlexibleHalfPipe.py) (Ex), [`ffrfBladedRotor.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ffrfBladedRotor.py) (Ex), [`ffrfRotorWithDisks.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/ffrfRotorWithDisks.py) (Ex), [`solidFEMCantilever.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/solidFEMCantilever.py) (Ex), [`solidFEMPlasticClip.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/Examples/solidFEMPlasticClip.py) (Ex), [`constraintScalingStiffTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solvers/constraintScalingStiffTest.py) (TM), [`contactSoftSolidSphereTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSoftSolidSphereTest.py) (TM), [`contactSphereDeformableSurfaceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/contact/contactSphereDeformableSurfaceTest.py) (TM), ...
 
 
-(sec-fem-createsolidtetrahedrafromfem)=
-## Function: CreateSolidTetrahedraFromFEM
+(sec-fem-createsolidelementsfromfem)=
+## Function: CreateSolidElementsFromFEM
 
-[`CreateSolidTetrahedraFromFEM(mbs, objectSolidFEM, elements = None, point = None, activeElement = False, show = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L209)
+[`CreateSolidElementsFromFEM(mbs, objectSolidFEM, elements = None, point = None, activeElement = False, show = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L187)
 
-- **function description**: add single ObjectSolidTetrahedron on the nodes of elements of an ObjectSolidFEM, with its parameters: inactive, as views where a sensor or marker inside an element is needed - its forces go to the nodes of the mesh -, or active, the whole mesh as single elements; the parameters are copied once, the objects stay independent; each takes the material of its element, the data node of the history of its element, the temperatures of its nodes and the initial stress of its integration points, if the mesh has them
+- **function description**: add single elements on the nodes of elements of an ObjectSolidFEM, with its parameters, an ObjectSolidTetrahedron for a tetrahedron and an ObjectSolidElement for the other types: inactive, as views where a sensor or marker inside an element is needed - its forces go to the nodes of the mesh -, or active, the whole mesh as single elements; the parameters are copied once, the objects stay independent; each takes the material of its element, the data node of the history of its element, the temperatures of its nodes and the initial stress of its integration points, if the mesh has them
 - **input**:
   - `mbs`: the system of the ObjectSolidFEM
   - `objectSolidFEM`: the object number of the ObjectSolidFEM
   - `elements`: the element numbers, rows of its elementNodes; None: all elements, or the element of point
-  - `point`: a reference position: the element containing it, if elements is None
+  - `point`: a reference position: the first element containing it, if elements is None
   - `activeElement`: False: views, which add nothing to the equations; True: elements of the equations
   - `show`: draw the single elements
-- **output**: the list of the object numbers of the ObjectSolidTetrahedron; with point, also the natural coordinates of the point in its element: [[objectNumber], localPosition]
+- **output**: the list of the object numbers of the ObjectSolidTetrahedron and ObjectSolidElement, in the order of elements; with point, also the natural coordinates of the point in its element, as the localPosition of its outputs and markers takes them: [[objectNumber], localPosition]
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMMaterialsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidFEMMaterialsTest.py) (TM), [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidFEMTest.py) (TM), [`solidHeatEquationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidHeatEquationTest.py) (TM), [`solidInitialStressTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidInitialStressTest.py) (TM), [`solidPlasticStrainNodesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidPlasticStrainNodesTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMMaterialsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidFEMMaterialsTest.py) (TM), [`solidFEMMixedMeshCreateTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/solidFEMMixedMeshCreateTest.py) (TM), [`solidFEMTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidFEMTest.py) (TM), [`solidHeatEquationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidHeatEquationTest.py) (TM), [`solidInitialStressTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidInitialStressTest.py) (TM), [`solidPlasticStrainNodesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/solids/solidPlasticStrainNodesTest.py) (TM)
 
 
 (sec-fem-initialstressfromfunction)=
 ## Function: InitialStressFromFunction
 
-[`InitialStressFromFunction(mbs, objectNumber, function)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L282)
+[`InitialStressFromFunction(mbs, objectNumber, function)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L274)
 
 - **function description**: the initial stress of an ObjectSolidFEM or ObjectSolidTetrahedron from a stress field given by a function of the reference position, evaluated once at the integration points of the object, in the form of its parameter initialStress
 - **input**:
@@ -122,7 +121,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-numberofintegrationpoints)=
 ### Class function: NumberOfIntegrationPoints
 
-[`NumberOfIntegrationPoints(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L439)
+[`NumberOfIntegrationPoints(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L431)
 
 - **class function description**: the number of integration points of all elements, the rows of the stresses
 
@@ -130,7 +129,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-internalforces)=
 ### Class function: InternalForces
 
-[`InternalForces(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L443)
+[`InternalForces(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L435)
 
 - **class function description**: the internal forces f(u) of the elements at the displacements u, a vector of 3n; the left-hand side of the static equations f(u) = external forces
 
@@ -138,7 +137,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-tangentstiffness)=
 ### Class function: TangentStiffness
 
-[`TangentStiffness(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L448)
+[`TangentStiffness(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L440)
 
 - **class function description**: the tangent stiffness K_T(u) = df/du at the displacements u, a SciPy CSR matrix; at u = 0 the linear stiffness matrix
 
@@ -146,7 +145,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-tangentdirectionalderivative)=
 ### Class function: TangentDirectionalDerivative
 
-[`TangentDirectionalDerivative(self, u, v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L453)
+[`TangentDirectionalDerivative(self, u, v)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L445)
 
 - **class function description**: the derivative d/de K_T(u + e v) at e = 0 of the tangent stiffness at the displacements u in the direction v, a SciPy CSR matrix: the central difference of the element tangents with e max|v| = 1e-4 of the size of the mesh, exact to round-off for St. Venant-Kirchhoff (MaterialSolidBasic), whose tangent is quadratic in u, of the order e^2 for the other laws; with u = 0 the matrix of the modal derivatives, K_0 theta_ij = -TangentDirectionalDerivative(0, psi_j) psi_i
 
@@ -154,7 +153,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-geometricstiffness)=
 ### Class function: GeometricStiffness
 
-[`GeometricStiffness(self, stress)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L461)
+[`GeometricStiffness(self, stress)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L453)
 
 - **class function description**: the geometric stiffness K_G of a given stress, the part sum_g w_g (dN_i/dX . S_g dN_j/dX) I_3 of the tangent stiffness, with the second Piola-Kirchhoff stress S_g of each integration point, a SciPy CSR matrix; stress: one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per integration point (NumberOfIntegrationPoints), e.g. of IntegrationPointStresses or of a function of IntegrationPointPositions
 
@@ -162,7 +161,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-integrationpointstresses)=
 ### Class function: IntegrationPointStresses
 
-[`IntegrationPointStresses(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L472)
+[`IntegrationPointStresses(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L464)
 
 - **class function description**: the second Piola-Kirchhoff stress (Voigt: xx, yy, zz, yz, xz, xy) at the integration points of the displacements u, one row per point, the stress of GeometricStiffness
 
@@ -170,7 +169,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-integrationpointpositions)=
 ### Class function: IntegrationPointPositions
 
-[`IntegrationPointPositions(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L480)
+[`IntegrationPointPositions(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L472)
 
 - **class function description**: the reference positions of the integration points, one row of 3 per point, in the order of the stresses
 
@@ -178,7 +177,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-projectedelementforces)=
 ### Class function: ProjectedElementForces
 
-[`ProjectedElementForces(self, Psi, Q)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L487)
+[`ProjectedElementForces(self, Psi, Q)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L479)
 
 - **class function description**: the element forces projected on a basis, G[s m + i, e] = (Psi_e^T f_e(Psi_e q_s))_i of each element e (the columns, in the order of elementNumbers) and snapshot s, Psi_e the rows of the basis Psi (3n x m) of the nodes of element e, q_s the columns of Q (m x N_s); G @ ones is Psi^T f(Psi q_s) stacked over the snapshots: the matrix of the training of a hyper-reduction by element weights (ECSW)
 - **output**: (type: ArrayLike) G, (N_s m) x nElements
@@ -187,7 +186,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-strainenergy)=
 ### Class function: StrainEnergy
 
-[`StrainEnergy(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L503)
+[`StrainEnergy(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L495)
 
 - **class function description**: the strain energy of the displacements u, whose gradient is InternalForces(u)
 

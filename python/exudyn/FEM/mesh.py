@@ -199,21 +199,25 @@ def _SurfaceTriangles(elementType, elements, surface):
     quads = np.vstack(quads)
     return (np.vstack(triangles), np.stack([quads[:, [0, 1, 2]], quads[:, [0, 2, 3]]], axis=1).reshape(-1, 3))
 
-def _SolidElementsSurface(elementType, elements, positions, returnRows=False):
-    """the faces of the solid elements of one type that belong to one element only, outward, as the triangleMesh of
-    ObjectSolidFEM takes them: of tetrahedra 3 columns for Tet4, 6 columns for Tet10 - the corners, then the mid nodes of
-    the edges 0-1, 1-2 and 2-0 -; of the other types the nodes of the faces as GetSurfaceFaceNodes gives them, 4 or 8
-    columns, a triangle of a wedge or a pyramid ending with -1; one row per face; with returnRows also the row in
-    elements of the element of each face"""
-    elements = np.asarray(elements, dtype=int).reshape(-1, _solidElementNodes[elementType])
-    surface = _SolidMeshSurface([(elementType, elements)], positions)[0]
-    if elementType in ('Tet4', 'Tet10'):
-        (rows, faces, triangles) = surface[3 if elementType == 'Tet4' else 6]
-    else:
-        nColumns = max(surface)
-        triangles = np.vstack([np.pad(nodes, ((0, 0), (0, nColumns - size)), constant_values=-1)
-                               for (size, (faceRows, faces, nodes)) in surface.items()])
-        rows = np.concatenate([faceRows for (size, (faceRows, faces, nodes)) in surface.items()])
+def _SolidElementsSurface(blocks, positions, returnRows=False):
+    """the faces of the solid elements of blocks [(elementType, elements)] that belong to one element only, the surface
+    of the elements of all blocks together, outward, as the triangleMesh of ObjectSolidFEM takes them: the nodes of the
+    faces as GetSurfaceFaceNodes gives them, as many columns as the largest face has nodes - of a mesh of Tet4 3, of Tet10
+    6: the corners, then the mid nodes of the edges 0-1, 1-2 and 2-0; with quadrilaterals 4 or 8 -, a face of fewer
+    nodes ending with -1; one row per face, block after block; with returnRows also the row of the element of each face
+    in the elements of all blocks, one block after the other"""
+    blocks = [(elementType, np.asarray(elements, dtype=int).reshape(-1, _solidElementNodes[elementType]))
+              for (elementType, elements) in blocks]
+    surfaces = _SolidMeshSurface(blocks, positions)
+    nColumns = max(size for surface in surfaces for size in surface)
+    (triangles, rows) = ([np.zeros((0, nColumns), dtype=int)], [np.zeros(0, dtype=int)])
+    first = 0
+    for ((elementType, elements), surface) in zip(blocks, surfaces):
+        for (size, (faceRows, faces, nodes)) in surface.items():
+            triangles.append(np.pad(nodes, ((0, 0), (0, nColumns - size)), constant_values=-1))
+            rows.append(first + faceRows)
+        first += len(elements)
+    (triangles, rows) = (np.vstack(triangles), np.concatenate(rows))
     return (triangles, rows) if returnRows else triangles
 
 def _SurfacePatches(numbers, faces, nodes, positions, featureAngle):
@@ -1107,21 +1111,25 @@ class _MeshMixin:
             result[elementType] = (numbers[order], elements[order])
         return result
 
-    def GetSolidElements(self, elementSet=None, elementType=None):
+    def GetSolidElements(self, elementSet=None, elementType=None, padded=False):
         """the solid elements of a mesh of one element type as one array, one element per row in the node order of
         Abaqus, as the importers and the mesh generators store them; the rows are the element numbers of the mesh (of
         the element sets and the surface sets, GetSolidElementsByType); with elementSet only the elements of that set,
-        in its order; a mesh of several types gives the elements of one of them by elementType
+        in its order; a mesh of several types gives the elements of one of them by elementType, or all of them with
+        padded=True, as the elementNodes of ObjectSolidFEM take them
 
         Args:
             elementSet: None for all elements, or the name or the index of an element set of fem.elementSets
             elementType: None for a mesh (or a set) of one type; else 'Tet4', 'Tet10', 'Hex8', 'Hex20', 'Wedge6',
                 'Wedge15' or 'Pyramid5', the elements of that type, whose element numbers are those of
                 GetSolidElementsByType
+            padded: True: the elements of all types, one row per element number, with as many columns as the largest
+                element has nodes, the rows of the smaller elements ending with -1, so that the type of an element is
+                the number of its nodes before the -1; for a mesh of one type the same array as without padded
 
         Returns:
             a numpy array of the mesh node numbers, 4 columns (Tet4, C3D4), 10 (Tet10, C3D10), 8 (Hex8, C3D8), 20 (Hex20,
-            C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5)
+            C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5); with padded those of the largest type
         """
         byType = self.GetSolidElementsByType(elementSet)
         if elementType is not None:
@@ -1132,9 +1140,15 @@ class _MeshMixin:
         if len(byType) == 0:
             raise ValueError('FEMmodel.GetSolidElements: the mesh' + ('' if elementSet is None else ' (its element set)')
                              + ' has no solid elements')
+        if padded:
+            nElements = sum(len(numbers) for (numbers, elements) in byType.values())
+            result = np.full((nElements, max(elements.shape[1] for (numbers, elements) in byType.values())), -1, dtype=int)
+            for (numbers, elements) in byType.values():
+                result[numbers, :elements.shape[1]] = elements
+            return result
         if len(byType) > 1:
             raise ValueError('FEMmodel.GetSolidElements: the mesh' + ('' if elementSet is None else ' (its element set)')
-                             + ' has the element types ' + ', '.join(byType) + '; give elementType, or use GetSolidElementsByType')
+                             + ' has the element types ' + ', '.join(byType) + '; give elementType or padded=True, or use GetSolidElementsByType')
         return next(iter(byType.values()))[1]
 
     def GetSolidElementFaces(self, nodeNumbers, elementSet=None):

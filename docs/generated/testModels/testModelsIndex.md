@@ -326,6 +326,7 @@ The test models of [fem](https://github.com/jgerstmayr/EXUDYN/tree/master/python
 | {doc}`solidFEMElementTypesTest.py <solidFEMElementTypesTest>` | ObjectSolidFEM of the element types beyond the tetrahedra: a cantilever block of Hex8, Hex20 (default and full rule), ... |
 | {doc}`solidFEMInterfaceWeightsTest.py <solidFEMInterfaceWeightsTest>` | The node weights of an interface, FEMmodel.GetNodeWeightsFromSurfaceAreas: on the face of a Tet10 mesh every node ... |
 | {doc}`solidFEMMassStiffnessTest.py <solidFEMMassStiffnessTest>` | FEMmodel.ComputeMassAndStiffnessMatrices: the mass and stiffness matrices of a tetrahedral mesh from the elements of ... |
+| {doc}`solidFEMMixedMeshCreateTest.py <solidFEMMixedMeshCreateTest>` | CreateSolidFEM of a mesh of several element types: one ObjectSolidFEM of the whole mesh, whose elementNodes are ... |
 | {doc}`solidFEMMixedMeshDataTest.py <solidFEMMixedMeshDataTest>` | The data per element type of one ObjectSolidFEM of several types (rows of elementNodes padded with -1): (1) seven ... |
 | {doc}`solidFEMMixedMeshTest.py <solidFEMMixedMeshTest>` | One ObjectSolidFEM of a mesh of several element types, its rows of elementNodes padded with -1: a bar of a HEX8, a ... |
 | {doc}`tieSurfacesQuadTest.py <tieSurfacesQuadTest>` | FEMmodel.TieSurfaces with quadrilateral master faces: a bar of 4 x 1 x 1, its half x = 0..2 meshed with hexahedra, ... |

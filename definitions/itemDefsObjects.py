@@ -7754,10 +7754,10 @@ definitions.append(ItemDefinition(
 
     #### A mesh of elements
 
-    A mesh of one of these types is one `ObjectSolidFEM`, with the same elements. `CreateSolidFEM` of
-    `exudyn.FEM.nonlinear` adds one element per hexahedron, wedge and pyramid of a mesh of several types of the
-    `FEMmodel` - made by its generators or imported from Abaqus, Ansys or gmsh -, on the nodes of the mesh, beside an
-    `ObjectSolidFEM` of its tetrahedra. Elements of different types conform where they share a face of the same nodes:
+    A mesh of these types, also with tetrahedra, is one `ObjectSolidFEM`, with the same elements, which
+    `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds for a mesh of the `FEMmodel` - made by its generators or imported
+    from Abaqus, Ansys or gmsh; `CreateSolidElementsFromFEM` adds single elements on the nodes of elements of the mesh.
+    Elements of different types conform where they share a face of the same nodes:
     the quadrilaterals of Hex8 and Wedge6 and the base of Pyramid5 are bilinear, the triangles of Tet4, Wedge6 and
     Pyramid5 linear, the faces of Tet10, Hex20 and Wedge15 quadratic.
 
@@ -8081,8 +8081,8 @@ definitions.append(ItemDefinition(
     two of the directions, as on the page of `ObjectSolidElement`.
 
     `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds the nodes, the data nodes and the object from a mesh of the
-    `FEMmodel`: one object for a mesh of one element type; for a mesh of several types one object for the tetrahedra of
-    each type, and the hexahedra, wedges and pyramids become one `ObjectSolidElement` each, on the same nodes.
+    `FEMmodel`: one object for the mesh or an element set, of one element type or of several, its `elementNodes` those
+    of `FEMmodel.GetSolidElements(padded=True)`, one row per element number of the mesh.
     The elements of the object are always active; `activeElement = False`, an element that contributes nothing to
     the equations, is a parameter of the single elements, and `CreateSolidFEM` refuses it for an `ObjectSolidFEM`.
 
@@ -8144,9 +8144,9 @@ definitions.append(ItemDefinition(
 
     `MarkerSuperElementPosition` and `MarkerSuperElementRigid` act on the mesh nodes, `MarkerNodePosition` on a single
     node, `MarkerBodyMass` - and so `LoadMassProportional` and `LoadDistributed` - on the whole mesh. `MarkerBodyPosition`
-    and `MarkerBodyRigid` are refused; a point inside an element is reached by an inactive `ObjectSolidTetrahedron` on
-    the nodes of that element, see `CreateSolidTetrahedraFromFEM` in `exudyn.FEM.nonlinear`, or for the other types by
-    an inactive `ObjectSolidElement` on its nodes.
+    and `MarkerBodyRigid` are refused; a point inside an element is reached by an inactive `ObjectSolidTetrahedron`, for
+    the other types `ObjectSolidElement`, on the nodes of that element, see `CreateSolidElementsFromFEM` in
+    `exudyn.FEM.nonlinear`.
 
     As a body, the mesh has the position and velocity of its center of mass, plus `localPosition` in global axes; its
     energies are those of all elements. At the mesh nodes (`GetObjectOutputSuperElement`, `SensorSuperElement`, the
