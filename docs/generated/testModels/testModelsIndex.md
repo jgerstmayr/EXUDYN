@@ -293,6 +293,7 @@ The test models of [fem](https://github.com/jgerstmayr/EXUDYN/tree/master/python
 | {doc}`abaqusMaterialsMatrixTest.py <abaqusMaterialsMatrixTest>` | The materials of an Abaqus input file and the matrices of \*MATRIX OUTPUT: (1) blockSetsC3D4.inp, two sections of the ... |
 | {doc}`abaqusSetsImportTest.py <abaqusSetsImportTest>` | FEMmodel.ImportFromAbaqusInputFile with several element blocks and types and the sets of the file: the file ... |
 | {doc}`ansysArchiveImportTest.py <ansysArchiveImportTest>` | FEMmodel.ImportFromAnsysArchive with two archive files in the layout of CDWRITE, written by ... |
+| {doc}`ansysTextMeshRotorTest.py <ansysTextMeshRotorTest>` | The text export of an Ansys mesh read by FEMmodel.ReadNodalCoordinatesFromAnsys and ReadElementsFromAnsys (decimal ... |
 | {doc}`compareAbaqusAnsysRotorEigenfrequencies.py <compareAbaqusAnsysRotorEigenfrequencies>` | Example to compute eigenfrequencies of a rotor NOTE that this example requires files from a subdirectory testData as ... |
 | {doc}`femCheckMeshTest.py <femCheckMeshTest>` | FEMmodel.CheckMesh on meshes broken on purpose: (1) the block meshes of CreateBlockMesh of all seven element types pass |
 | {doc}`femEmbeddedPointTest.py <femEmbeddedPointTest>` | FEMmodel.GetEmbeddedPoint: a point inside a mesh as MarkerSuperElementPosition, with the nodes of the tetrahedron that ... |

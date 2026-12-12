@@ -484,12 +484,17 @@ The development versions after 1.14.6, which lead to 1.15.
   the default, leaves the body as before. The manual describes the effects of the geometric and the parametric
   stiffening and when to use which, section {ref}`sec-theory-cms-stiffening`
   ([ffrfParametricStiffeningRotorTest.py](../../python/TestModels/ffrf/ffrfParametricStiffeningRotorTest.py)).
-- **The rotors of Holzinger et al. as examples** (#4041): the two-disk rotor, the rotor with a thick disk
+- **The rotors of Holzinger et al. as examples** (#4041, #4078): the two-disk rotor, the rotor with a thick disk
   ([ffrfRotorWithDisks.py](../../python/Examples/ffrfRotorWithDisks.py)) and the three-bladed rotor with a damaged
-  bearing ([ffrfBladedRotor.py](../../python/Examples/ffrfBladedRotor.py)) of the paper, their meshes built from its
-  geometry: the reduced body with and without the secant stiffening against the full mesh in the frame turning with
-  the speed, the eigenfrequencies, the time histories and the steady deflection over the speed as in the paper
-  ([ffrfRotorTwoDisksTest.py](../../python/TestModels/ffrf/ffrfRotorTwoDisksTest.py)).
+  bearing ([ffrfBladedRotor.py](../../python/Examples/ffrfBladedRotor.py)) of the paper, on the Ansys meshes of the
+  paper with the bearings, unbalances, sensors and reference speeds of its scripts: the reduced body with and without
+  the secant stiffening against the full mesh in the frame turning with the speed, the eigenfrequencies, the time
+  histories and the steady deflection over the speed as in the paper, compared with the results of the paper's
+  scripts and Ansys data, computed with a newer Exudyn on the original files. The mesh of the two-disk rotor is in
+  `TestModels/testData/ansys`, the other two in the repository CommonData_git beside Exudyn, without which the
+  examples build a mesh of the same geometry
+  ([ffrfRotorTwoDisksTest.py](../../python/TestModels/ffrf/ffrfRotorTwoDisksTest.py),
+  [ansysTextMeshRotorTest.py](../../python/TestModels/fem/ansysTextMeshRotorTest.py)).
 - **The tangents of a prestress by the MeshEvaluator** (#4055): `ComputeMassAndStiffnessMatrices(prestressState=...)`,
   `ComputeGeometricStiffeningMatrices` and `ComputeParametricStiffeningMatrices` take the tangent of the mesh, its
   derivative and the forces of the static states from `MeshEvaluator` instead of a system of `CreateSolidFEM`: the
