@@ -5,8 +5,9 @@
 
 The geometrically nonlinear reduced body (the mixin _ReducedNonlinearMixin of FEMmodel): the basis enriched
 by the modal derivatives of its modes and by the nonlinear static snapshots of its interfaces and loads,
-appended to the mode basis mass-orthonormal; the forces and tangents of the mesh from the MeshEvaluator, for
-all element types.
+appended to the mode basis mass-orthonormal; the hyper-reduction of its elastic force by sampled and weighted
+elements (ECSW), and the exact cubic force of a Saint Venant-Kirchhoff material as its reference; the forces and
+tangents of the mesh from the MeshEvaluator, for all element types.
 
 - **Author**: Johannes Gerstmayr
 - **Date**: 2026-12-12
@@ -20,7 +21,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computemodalderivatives)=
 ### Class function: ComputeModalDerivatives
 
-[`ComputeModalDerivatives(self, material = None, modeIndices = None, amplitudes = None, support = None, tolerance = 1e-3, numberOfIntegrationPoints = 0, enforceFullIntegration = False, backend = 'native', verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/reducedNonlinear.py#L49)
+[`ComputeModalDerivatives(self, material = None, modeIndices = None, amplitudes = None, support = None, tolerance = 1e-3, numberOfIntegrationPoints = 0, enforceFullIntegration = False, backend = 'native', verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/reducedNonlinear.py#L92)
 
 - **class function description**: the static modal derivatives of the modes of modeBasis, the second-order shapes that a geometrically nonlinear deformation of the modes excites - in a solid mesh the axial and thickness shapes of bending -, for the enriched basis of a reduced body (EnrichBasis); of the modes psi_i, psi_j (columns of modeBasis) with the support of the basis, K_0 theta_ij = -(dK_T/du . psi_j) psi_i, symmetric in i, j: theta_ij is the second-order displacement of the load K_0 psi_i, u(e) = e psi_i + e^2 theta_ii/2 + ..., and of a pair, of the mixed term; the derivative of the tangent of the mesh along psi_j comes from the element formulas of the solid elements with nonlinear kinematics (MeshEvaluator, all element types), exact for St. Venant-Kirchhoff (MaterialSolidBasic); one factorization of K_0 serves all pairs; with the interfaces clamped the derivatives vanish at the interface nodes, and the second-order motion of an interface that turns comes from ComputeNonlinearSnapshots; the basis is not changed
 - **input**:
@@ -49,7 +50,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-computenonlinearsnapshots)=
 ### Class function: ComputeNonlinearSnapshots
 
-[`ComputeNonlinearSnapshots(self, material = None, interfaces = None, amplitudes = None, pairs = True, loadVectors = None, support = None, loadSteps = 2, tolerance = 1e-8, numberOfIntegrationPoints = 0, enforceFullIntegration = False, backend = 'native', verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/reducedNonlinear.py#L228)
+[`ComputeNonlinearSnapshots(self, material = None, interfaces = None, amplitudes = None, pairs = True, loadVectors = None, support = None, loadSteps = 2, tolerance = 1e-8, numberOfIntegrationPoints = 0, enforceFullIntegration = False, backend = 'native', verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/reducedNonlinear.py#L271)
 
 - **class function description**: the nonlinear static snapshots of a reduced body, the displacements of the mesh along load paths, for the enriched basis (EnrichBasis) and the training of a hyper-reduced force: the interfaces turned as rigid surfaces by large motions, the nodes of interface k moved by t + (R(theta) - I)(X_i - X_c), X_c their weighted center, with the second-order rigid motion that a linear basis lacks - its linear rotation theta x (X_i - X_c) strains an interface by theta^2/2 -, and the loads of loadVectors; one path per motion of an interface, in each of the six directions (translations and rotations along x, y, z) with both signs and, with pairs, two directions together, each ramped in loadSteps steps; the static equilibrium f_int(u) = loads of the solid elements with nonlinear kinematics (MeshEvaluator, all element types) by Newton's method; the basis is not changed
 - **input**:
@@ -81,7 +82,7 @@ The methods of the class FEMmodel defined in this module; the class is described
 (sec-fem-femmodel-enrichbasis)=
 ### Class function: EnrichBasis
 
-[`EnrichBasis(self, shapes, tolerance = 1e-3, normalize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/reducedNonlinear.py#L349)
+[`EnrichBasis(self, shapes, tolerance = 1e-3, normalize = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/reducedNonlinear.py#L392)
 
 - **class function description**: append shapes to modeBasis, for the geometric nonlinearity of a reduced body: the modal derivatives of ComputeModalDerivatives or the nonlinear snapshots of ComputeNonlinearSnapshots; the part of each shape in the span of the basis is removed, r = u - Psi (Psi^T M Psi)^-1 Psi^T M u, for a basis in the mean-axis frame (all columns mass-orthogonal to the rigid-body motions) also its rigid-body part, so that the frame stays; the remainders are compressed by the singular value decomposition in the mass metric, the directions of the singular values above tolerance times the largest kept; the existing columns stay as they are, so that the coordinates of the constraint modes of interfaces keep their meaning; the new columns are mass-orthonormal, to each other and to the basis, each with a fixed sign (its first entry of at least half the largest magnitude positive); the reduced mass matrix, the quadratic velocity terms and the markers of the reduced body stay exact, and a geometrically nonlinear elastic force of the mesh projected on the enriched basis reaches much further than the linear basis; a new basis clears the stiffening matrices
 - **input**:
@@ -96,4 +97,55 @@ The methods of the class FEMmodel defined in this module; the class is described
   fem.ComputeHurtyCraigBamptonModes([root], 6, computationMode=HCBstaticModeSelection.RBE2, frame='firstInterface')
   fem.EnrichBasis(fem.ComputeModalDerivatives(modeIndices=[0, 1, 2, 3]))
   fem.EnrichBasis(fem.ComputeNonlinearSnapshots(loadVectors=tipLoad), tolerance=1e-4)
+```
+
+
+
+(sec-fem-femmodel-trainecsw)=
+### Class function: TrainECSW
+
+[`TrainECSW(self, material = None, snapshotCoordinates = None, tolerance = 1e-3, linearStiffness = True, memoryLimit = 2**28, numberOfIntegrationPoints = 0, enforceFullIntegration = False, verbose = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/reducedNonlinear.py#L460)
+
+- **class function description**: the hyper-reduction of the elastic force of a geometrically nonlinear reduced body by energy-conserving sampling and weighting (ECSW): the reduced force f_r(q) = Psi^T f(Psi q) of the mesh, Psi the columns of modeBasis, approximated by a few sampled elements e with positive weights w_e, f_r(q) ~ sum_e w_e Psi_e^T f_e(Psi_e q), Psi_e the rows of the nodes of element e; the elements and weights by non-negative least squares (Lawson-Hanson) on training snapshots, the projected forces of each snapshot scaled by the norm of their sum over all elements, stopped when the residual is below tolerance; with linearStiffness also the m^2 entries of the reduced linear stiffness Psi^T K_0 Psi in the training, so that the sampled model has the linear frequencies of the basis to the tolerance; the whole elastic force is sampled, the linear part included (a reduced body with it has no stiffnessMatrixReduced); the reduced tangent sum_e w_e Psi_e^T K_e Psi_e is symmetric and the sampled force has the potential sum_e w_e U_e, so that a time integration conserves the energy as with the full mesh; any elastic material of the solid elements (MeshEvaluator); a mesh larger than memoryLimit allows is streamed in blocks of elements in a random order (fixed), each block trained together with the elements sampled so far, of which only those with positive weights are kept, the blocks swept up to three times while the residual stays above the tolerance; the target is the force of the whole mesh; stored in fem.hyperReduction, which is saved with the FEMmodel and cleared by a new basis
+- **input**:
+  - `material`: the material as in ComputeMassAndStiffnessMatrices; None: the materials stored (SetMaterial); elastic materials only, as in MeshEvaluator
+  - `snapshotCoordinates`: the states of the training, the coordinates q_s of the columns of modeBasis, m x N_s; or the displacements of the mesh, n x N_s (e.g. of ComputeNonlinearSnapshots), projected on the basis in the metric of the mass matrix; the load paths of the application, at large and small amplitudes
+  - `tolerance`: the residual of the training, relative to the target, at which the sampling stops, e.g. 1e-2 to 1e-4; smaller values sample more elements
+  - `linearStiffness`: if True, the entries K_ij of the reduced linear stiffness, by central differences of the forces, are trained as well, each relative to sqrt(K_ii K_jj), so that the soft modes count as the stiff ones
+  - `memoryLimit`: the memory in bytes of the projected forces of the elements of one block, 8 (N_s + 2 m) m bytes per element
+  - `numberOfIntegrationPoints`: of the tetrahedra, as in ComputeMassAndStiffnessMatrices
+  - `enforceFullIntegration`: of the other element types, as in ComputeMassAndStiffnessMatrices
+  - `verbose`: if True, the blocks and the sampled elements are printed
+- **output**: (type: dict) fem.hyperReduction = {'elementNumbers': the sampled elements (numbers of GetSolidElementsByType), sorted, 'weights': their weights, 'tolerance', 'error': the relative residual of the training, 'basisColumns': m, 'material': the material given (None: the materials stored), 'numberOfIntegrationPoints', 'enforceFullIntegration', 'linearStiffness', 'numberOfSnapshots', 'numberOfBlocks'}
+
+*example*:
+
+```python
+  fem.ComputeHurtyCraigBamptonModes([root], 6, computationMode=HCBstaticModeSelection.RBE2, frame='firstInterface')
+  fem.EnrichBasis(fem.ComputeModalDerivatives(modeIndices=[0, 1, 2, 3]))
+  U = fem.ComputeNonlinearSnapshots(loadVectors=tipLoads, loadSteps=5) #the full states of the load paths
+  ecsw = fem.TrainECSW(snapshotCoordinates=U, tolerance=1e-3)
+  ev = MeshEvaluator(fem)
+  fr = ev.ProjectedElementForces(Psi, q, ecsw['elementNumbers']) @ ecsw['weights'] #the hyper-reduced force at q
+```
+
+
+
+(sec-fem-femmodel-computereducedsvktensors)=
+### Class function: ComputeReducedSVKTensors
+
+[`ComputeReducedSVKTensors(self, material = None, numberOfIntegrationPoints = 0, enforceFullIntegration = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/reducedNonlinear.py#L594)
+
+- **class function description**: the reduced elastic force of a St. Venant-Kirchhoff body as the exact cubic polynomial of the coordinates q of the columns of modeBasis, f_r(q) = Psi^T f(Psi q), f_r,i = K1_ij q_j + K2_ijk q_j q_k + K3_ijkl q_j q_k q_l, and its tangent K1_ij + 2 K2_ijk q_k + 3 K3_ijkl q_k q_l, K2 symmetric in j, k and K3 in j, k, l; from the derivatives of the tangent of the mesh, the first along each column and the second along each pair of columns, m (m + 3)/2 in all (MeshEvaluator); for other materials the tensors are those of the derivatives at the reference, not the force; the reference of a hyper-reduction (TrainECSW), separating its error from that of the basis, for small m: the cost grows with m^2 derivatives and the force with m^4
+- **input**:
+  - `material`: the material as in ComputeMassAndStiffnessMatrices; None: the materials stored (SetMaterial); MaterialSolidBasic (St. Venant-Kirchhoff)
+  - `numberOfIntegrationPoints`: of the tetrahedra, as in ComputeMassAndStiffnessMatrices
+  - `enforceFullIntegration`: of the other element types, as in ComputeMassAndStiffnessMatrices
+- **output**: (type: dict) {'K1': m x m, 'K2': m x m x m, 'K3': m x m x m x m}
+
+*example*:
+
+```python
+  T = fem.ComputeReducedSVKTensors()
+  fr = T['K1'] @ q + np.einsum('ijk,j,k->i', T['K2'], q, q) + np.einsum('ijkl,j,k,l->i', T['K3'], q, q, q)
 ```

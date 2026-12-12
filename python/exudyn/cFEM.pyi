@@ -66,11 +66,11 @@ class MeshEvaluator:
     def IntegrationPointPositions(self) -> NDArray: 
         """The reference positions of the integration points, one row of 3 per point, the points of element 0 first."""
         ...
-    def ProjectedElementForces(self, Psi: ArrayLike, Q: ArrayLike) -> NDArray: 
-        """The element forces projected on a basis, Psi_e^T f_e(Psi_e q_s) of each element e and snapshot s, Psi_e the rows of the basis Psi (3n x m) of the nodes of the element, q_s the columns of Q (m x N_s); returns nElements x (N_s m), row e the m values of snapshot 0, then of snapshot 1, ...; summed over the elements, Psi^T f(Psi q_s)."""
-        ...
     def StrainEnergy(self, u: ArrayLike) -> float: 
         """The strain energy of the displacements u, whose gradient is InternalForces(u)."""
+        ...
+    def ProjectedElementForces(self, Psi: ArrayLike, Q: ArrayLike, elementNumbers: list[int]=None) -> NDArray: 
+        """The element forces projected on a basis, Psi_e^T f_e(Psi_e q_s) of each element e and snapshot s, Psi_e the rows of the basis Psi (3n x m) of the nodes of the element, q_s the columns of Q (m x N_s), of the elements elementNumbers (indices of the elements of the evaluator, e.g. those sampled by a hyper-reduction; None: all elements); returns one row per element, the m values of snapshot 0, then of snapshot 1, ...; over all elements summed, Psi^T f(Psi q_s)."""
         ...
     def __repr__(self) -> str: 
         """The string representation of the MeshEvaluator."""

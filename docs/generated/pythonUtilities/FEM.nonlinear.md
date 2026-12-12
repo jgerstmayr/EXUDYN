@@ -177,18 +177,22 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 (sec-fem-meshevaluator-projectedelementforces)=
 ### Class function: ProjectedElementForces
 
-[`ProjectedElementForces(self, Psi, Q)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L479)
+[`ProjectedElementForces(self, Psi, Q, elementNumbers = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L479)
 
-- **class function description**: the element forces projected on a basis, G[s m + i, e] = (Psi_e^T f_e(Psi_e q_s))_i of each element e (the columns, in the order of elementNumbers) and snapshot s, Psi_e the rows of the basis Psi (3n x m) of the nodes of element e, q_s the columns of Q (m x N_s); G @ ones is Psi^T f(Psi q_s) stacked over the snapshots: the matrix of the training of a hyper-reduction by element weights (ECSW)
-- **output**: (type: ArrayLike) G, (N_s m) x nElements
+- **class function description**: the element forces projected on a basis, G[s m + i, k] = (Psi_e^T f_e(Psi_e q_s))_i of the elements e = elementNumbers[k] and the snapshots s, Psi_e the rows of the basis Psi (3n x m) of the nodes of element e, q_s the columns of Q (m x N_s); of all elements G @ ones is Psi^T f(Psi q_s) stacked over the snapshots: the matrix of the training of a hyper-reduction by element weights (ECSW), and with the sampled elements and their weights w, G @ w the hyper-reduced force
+- **input**:
+  - `Psi`: the basis, 3n x m
+  - `Q`: the coordinates of the snapshots, m x N_s, or one vector of m
+  - `elementNumbers`: the element numbers of the mesh (GetSolidElementsByType) of the columns, each of self.elementNumbers, e.g. a block of the elements or those sampled by a hyper-reduction; None: all, in the order of self.elementNumbers
+- **output**: (type: ArrayLike) G, (N_s m) x len(elementNumbers)
 
 
 (sec-fem-meshevaluator-strainenergy)=
 ### Class function: StrainEnergy
 
-[`StrainEnergy(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L495)
+[`StrainEnergy(self, u)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/FEM/nonlinear.py#L517)
 
 - **class function description**: the strain energy of the displacements u, whose gradient is InternalForces(u)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femEnrichedBasisTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femEnrichedBasisTest.py) (TM), [`femMeshEvaluatorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshEvaluatorTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femEnrichedBasisTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femEnrichedBasisTest.py) (TM), [`femHyperReducedForceTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femHyperReducedForceTest.py) (TM), [`femMeshEvaluatorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshEvaluatorTest.py) (TM)

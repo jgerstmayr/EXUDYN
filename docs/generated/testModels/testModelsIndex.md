@@ -300,6 +300,7 @@ The test models of [fem](https://github.com/jgerstmayr/EXUDYN/tree/master/python
 | {doc}`femEmbeddedPointTypesTest.py <femEmbeddedPointTypesTest>` | FEMmodel.GetEmbeddedPoint for every element type: (1) blocks of Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 ... |
 | {doc}`femEnrichedBasisTest.py <femEnrichedBasisTest>` | The enriched basis of a geometrically nonlinear reduced body (FEMmodel.ComputeModalDerivatives, ... |
 | {doc}`femGeometricStiffeningTest.py <femGeometricStiffeningTest>` | The geometric stiffening matrices of reduced bodies (FEMmodel.ComputeGeometricStiffeningMatrices): (1) the unit inertia ... |
+| {doc}`femHyperReducedForceTest.py <femHyperReducedForceTest>` | The hyper-reduced elastic force of a geometrically nonlinear reduced body (FEMmodel.TrainECSW, ... |
 | {doc}`femInterfaceLegacyTest.py <femInterfaceLegacyTest>` | The deprecated exudyn.FEM.FEMinterface, the subclass of FEMmodel with the earlier names and arguments, gives the ... |
 | {doc}`FEMmaterialArgumentsTest.py <FEMmaterialArgumentsTest>` | The material arguments of exudyn.FEM: ImportMeshFromNGsolve, ComputePostProcessingModes (also with backend='ngsolve') ... |
 | {doc}`femMergeMeshesTest.py <femMergeMeshesTest>` | FEMmodel.Merge and MergeCoincidentNodes: two blocks of CreateBlockMesh (2 cells of 6 Tet4 each), meshed separately with ... |
