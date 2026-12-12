@@ -693,7 +693,7 @@ definitions.append(StructureDefinition(
         StructureParameter(type=Tbool,
             pythonName='computeMassMatrixInversePerBody',
             defaultValue=False,
-            description=r'If true, the solver assumes the bodies to be independent and computes the inverse of the mass matrix for all bodies independently; this may lead to WRONG RESULTS, if bodies share nodes, e.g., two MassPoint objects put on the same node or a beam with a mass point attached at a shared node; however, it may speed up explicit time integration for large systems significantly (multi-threaded) - together with a sparse solver, linearSolver.solverType = exu.LinearSolverType.EigenSparse: with the dense default the inverse is stored as a dense matrix and every step costs O(n^2)'),
+            description=r'If true, the solver computes the inverse of the mass matrix of each body independently and adds them, which needs bodies that share no nodes: bodies sharing a node - two MassPoint objects on one node, a beam with a mass point at its node, the single elements of a mesh or several ObjectSolidFEM of one mesh - are refused when the solver starts, while one ObjectSolidFEM with lumpedMass for the whole mesh works; it may speed up explicit time integration for large systems significantly (multi-threaded) - together with a sparse solver, linearSolver.solverType = exu.LinearSolverType.EigenSparse: with the dense default the inverse is stored as a dense matrix and every step costs O(n^2)'),
         ],
     ))
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

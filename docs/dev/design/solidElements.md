@@ -11,6 +11,7 @@ tetrahedra; the sub-steps are in the plan.
 | section 3, the elements | Hex8 as `ObjectSolidElement` built 2026-12-08, the single element shared with the tetrahedron in `src/Solids/SolidSingleElement.h`; Hex20, Wedge6, Wedge15 and Pyramid5 built 2026-12-09; the default rules and `enforceFullIntegration` built 2026-12-09 | RG15.8.3 to RG15.8.6, RG15.8.11, RG15.8.12 done |
 | section 4, what stays with the tetrahedra | built 2026-12-09: the history refused at `Assemble` naming the type, `StrainPlasticLocal` refused also at the integration points, every output tested per type and rule, `MeshNodalOutputs` per type | RG15.8.7 done |
 | section 5, the `FEMmodel` functions and mixed meshes | decision 1 taken 2026-12-08: `ObjectSolidElement`; built 2026-12-09: the element numbers and the elements per type, the faces per type, `CreateSolidFEM`, the matrices, the postprocessing modes, the surface sets of the generators; `GetEmbeddedPoint` and `TieSurfaces` for every type built 2026-12-09 | RG15.8.8 (part), RG15.8.9, RG15.8.10, RG15.8.13, RG15.8.14 done |
+| decision 1, option (b): one `ObjectSolidFEM` of all types | built 2026-12-11/12 after the evaluation of RG15.11: `CreateSolidFEM` creates one object of any mix, with the static, implicit and explicit solvers (FEMredesign.md S7) | RG15.11.1 to RG15.11.5 done |
 
 ---
 

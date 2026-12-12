@@ -568,6 +568,14 @@ The system first order differential equations for explicit solvers thus read
 $$
   \dot \txi = \fv_e (\txi, t)
 $$
+
+The solver factorizes the system mass matrix $\Mm$ - once, if it is constant -, or, with
+`timeIntegration.explicit.computeMassMatrixInversePerBody = True`, adds the inverses of the mass matrices of the bodies,
+which is $\Mm^{-1}$ only if no two bodies share a node: bodies sharing an {ref}`ODE2 <ODE2>` coordinate - two mass
+points on one node, a mass point at the node of a beam, the single elements of a finite element mesh or several mesh
+objects on its nodes - are refused when the solver starts, naming the coordinate, its node and the two objects. A mesh
+of solid elements is one `ObjectSolidFEM` with `lumpedMass = True` for it, see {ref}`sec-theory-solids-mixedmesh`.
+
 (sec-rungekuttamethod)=
 ### Explicit Runge-Kutta method
 

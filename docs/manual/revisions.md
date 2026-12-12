@@ -1073,6 +1073,14 @@ The development versions after 1.14.6, which lead to 1.15.
   coordinates or velocities - a nan of a load or a user function, a step beyond the stability limit at the minimum step
   size of DOPRI5 - stops `SolveDynamic` with a `SolverError`, as the implicit solvers do; before, the fixed-step solvers
   continued with nan and returned success.
+- **`computeMassMatrixInversePerBody` with bodies that share a node** (#4062): the explicit solvers add the inverse
+  mass matrices of the bodies, which is wrong where two bodies share a node - two mass points on one node, the single
+  elements of a mesh, one `ObjectSolidFEM` per element set or type on the nodes of one mesh -, and gave wrong motions
+  without a message (63 percent off for three objects of a bar of Hex8, Wedge6 and Pyramid5); such bodies are refused
+  at the start with the coordinate, its node and the two objects. One `ObjectSolidFEM` of a mesh of several types with
+  `lumpedMass` gives with the inverse per body the motion of the system inverse to round-off (RK44), and the static,
+  implicit and explicit solutions of such a mesh equal those of one object per type
+  ([solidFEMMixedMeshSolversTest.py](../../python/TestModels/fem/solidFEMMixedMeshSolversTest.py)).
 - A **setting name that a settings structure does not have** raises an `AttributeError` that names the structure and the
   setting meant (#3787): for a former name under its new group, as `simulationSettings.solution.writeSolutionToFile`,
   the current name `simulationSettings.solution.file.write`; for a name of another group that group; otherwise the

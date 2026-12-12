@@ -401,6 +401,42 @@ while its outputs, markers and drawing work on the coordinates of its nodes: a *
 gives a point inside the mesh, e.g. for a sensor or a joint. `CreateSolidElementsFromFEM` adds such views of the
 elements of an `ObjectSolidFEM` with the data node, the temperatures and the initial stress of their element.
 
+(sec-theory-solids-mixedmesh)=
+## A mesh of several element types
+
+A mesh of hexahedra, wedges, pyramids and tetrahedra, linear or quadratic, imported (see {ref}`sec-fem-femmodel`) or
+merged from the blocks of the generators (`FEMmodel.Merge`), is one `ObjectSolidFEM` of `CreateSolidFEM`, the same
+object as for one type, and works as one body with every solver:
+
+- the static solver, the implicit solvers with the consistent or the lumped mass, and the explicit solvers with
+  `lumpedMass = True`, also with `timeIntegration.explicit.computeMassMatrixInversePerBody`, which inverts the masses of
+  the mesh nodes summed over the elements of all types;
+- gravity and `LoadDistributed` on its `MarkerBodyMass`, the superelement markers on mesh nodes of any type,
+  `LoadSurfacePressure` on a `MarkerSuperElementSurface` per face size (triangles and quadrilaterals in two markers);
+- the heat equation across the types, several materials (one per element set), the initial stress at the points of each
+  element, the stresses and strains at the nodes averaged over the elements of all types, the surface drawn as one
+  triangle mesh;
+- views of single elements of any type by `CreateSolidElementsFromFEM`.
+
+What a mesh of several types does not take:
+
+- a material with a history (plasticity, viscoelasticity, a user law with a history) for elements other than the
+  tetrahedra;
+- a nonzero `numberOfIntegrationPoints` that is not a rule of every type of the mesh, which for tetrahedra together with
+  the other types is any nonzero number; the `ObjectSolidFEM` refuses it at `Assemble`,
+  `FEMmodel.ComputeMassAndStiffnessMatrices` when called - the default rules (0) or `enforceFullIntegration` apply to
+  every type;
+- `computeMassMatrixInversePerBody` with several objects on the nodes of one mesh - one `ObjectSolidFEM` per element
+  set or type, or active single elements -, as each body inverts its own masses: the explicit solver refuses it at the
+  start, as it refuses any bodies sharing a node; one object of the whole mesh, or `computeMassMatrixInversePerBody =
+  False`, gives the correct masses.
+
+Elements conform only where they share a face of the same nodes: the triangles of tetrahedra meet the quadrilaterals
+of hexahedra, wedges or pyramid bases in a mesh merged from blocks of the generators, and the field is then not
+continuous across that face. The test model `solidFEMMixedMeshSolversTest.py` solves bars of Hex8, Wedge6, Pyramid5 and
+Tet4 blocks and of Hex20, Wedge15 and Tet10 blocks with the static, implicit and explicit solvers against one object
+per type on the same nodes.
+
 ## Accuracy and limits
 
 - TET4 with one point is the constant-strain element: stiff in bending, it needs fine meshes; TET10 with 4 points

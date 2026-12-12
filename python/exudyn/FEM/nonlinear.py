@@ -65,7 +65,10 @@ def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, c
     temperatures of its mesh nodes as temperatureNodeNumber; Hex20 elements with
     their default reduced rule that have a neighbour across a face in fewer than two of their three directions - a
     single element, a row of elements one element thick in two directions - give a warning, as the rule has spurious
-    zero-energy modes there, which enforceFullIntegration=True avoids
+    zero-energy modes there, which enforceFullIntegration=True avoids; the one object of a mesh of several types works
+    with the static, implicit and explicit solvers, with lumpedMass=True also with
+    timeIntegration.explicit.computeMassMatrixInversePerBody, which the explicit solvers refuse for several objects on
+    shared nodes (calls per elementSet with nodeNumbers)
 
     Args:
         mbs: the system to which the nodes and the object are added
