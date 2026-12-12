@@ -226,9 +226,12 @@ without a separate dialog, and labels show a value while it runs. `SC.renderer.A
 and `SC.renderer.AddLabel` add one and return its ID:
 
 - **location** `[[x0, y0], [x1, y1]]`, its corners relative to the window from its top left corner, so that it
-  scales with the window; the **text** is centered, in **fontSize** points as `window.globalFontSize`, scaled with the
-  display scaling; **color** is the color of the text and **backgroundColor** that of the element, whose alpha value
-  is its transparency;
+  scales with the window; the **text** is centered, its capital letters in the middle of the element (of a slider
+  above its track), in **fontSize** points as `window.globalFontSize`, scaled with the display scaling; **color** is
+  the color of the text and **backgroundColor** that of the element, whose alpha value is its transparency;
+- a text wider than its element is drawn in full: the background and the frame of the element grow to the width of
+  the text, centered on the element and kept inside the window, so that the text stays readable over the scene; the
+  mouse acts on the location of the element only;
 - a **button** is a push button, which sends 1 when it is released over it, or with `toggle=True` switches its state
   between 0 and 1;
 - a **slider** has a value in `minMax`, which follows the mouse while it is dragged, and which the mouse wheel over
@@ -257,7 +260,9 @@ location in a column at the left side of the window, below the texts of the rend
 `columnWidth` and `rowHeight` set the upper edge of the column, its width and the height of each element, relative to
 the window (0.25, 0.3 and 0.07), and `fontSize` the text of the elements (14 points). The function of a label returns
 its text; it is called after each frame that shows the label, at most once per `period` seconds if given, and by
-`UpdateLabels()`:
+`UpdateLabels()`. An error of the function after a frame is a warning (`renderer.callbackFailed`), given once with the
+ID and the text of the label, which keeps its text, and again only after the function has succeeded in between;
+`UpdateLabels()` raises it:
 
 ```python
 from exudyn.interactive import WindowControls

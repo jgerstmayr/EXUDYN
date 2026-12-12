@@ -93,7 +93,7 @@ class WindowControls:
     def __init__(self, systemContainer, columnWidth=0.3, rowHeight=0.07, top=0.25, fontSize=14):
         self.systemContainer = systemContainer
         self.functions = {}  #the function of each element by its ID
-        self.labels = {}     #the function, the period and the time of the last text of each label by its ID
+        self.labels = {}     #per label ID: its function, period, the time and the text of the last call, whether it failed
         self.columnWidth = columnWidth
         self.rowHeight = rowHeight
         self.top = top
@@ -110,11 +110,26 @@ class WindowControls:
             function(data[0])
 
     def _UpdateLabel(self, controlID, force=False):
+        #after a frame (not force) an error of the function is a warning, once until the function succeeds again,
+        #and the label keeps its last text; UpdateLabels (force) raises it
         label = self.labels[controlID]
         now = time.perf_counter()
-        if force or now - label[2] >= label[1]:
-            label[2] = now
-            self.systemContainer.renderer.SetControlText(controlID, str(label[0]()))
+        if force or now - label['time'] >= label['period']:
+            label['time'] = now
+            try:
+                text = str(label['function']())
+            except Exception as error:
+                if force:
+                    raise
+                if not label['failed']:
+                    label['failed'] = True
+                    exudyn.diagnostics.Warn('renderer.callbackFailed', 'WindowControls: the function of the label ' + str(controlID)
+                                            + " with the text '" + label['text'] + "' raised " + type(error).__name__ + ': ' + str(error)
+                                            + '; the label keeps its text, and the error is reported again after the function has succeeded')
+                return
+            label['failed'] = False
+            label['text'] = text
+            self.systemContainer.renderer.SetControlText(controlID, text)
 
     def _Location(self, location):
         if location is not None:
@@ -168,7 +183,8 @@ class WindowControls:
     def Label(self, function, location=None, period=0., **kwargs):
         """Add a label (SC.renderer.AddLabel; fontSize, color, backgroundColor and view as keyword arguments as there), a
         text that shows a value while the model runs; function() gives the text after each frame that shows the label,
-        at most once per period
+        at most once per period; an error in it is a warning, given once until the function succeeds again, and the label
+        keeps its text
 
         Args:
             function: function() returning the text, or any value converted with str(); a str for a fixed text
@@ -184,12 +200,14 @@ class WindowControls:
         elif not callable(function):
             raise TypeError('WindowControls.Label: function must be a function returning the text, or a str, but is ' + str(function))
         kwargs.setdefault('fontSize', self.fontSize)
-        controlID = self.systemContainer.renderer.AddLabel(str(function()), location=self._Location(location), **kwargs)
-        self.labels[controlID] = [function, period, time.perf_counter()]
+        text = str(function())
+        controlID = self.systemContainer.renderer.AddLabel(text, location=self._Location(location), **kwargs)
+        self.labels[controlID] = {'function': function, 'period': period, 'time': time.perf_counter(), 'text': text, 'failed': False}
         return controlID
 
     def UpdateLabels(self):
-        """call the functions of all labels and set their texts now, as after a frame regardless of the period"""
+        """call the functions of all labels and set their texts now, as after a frame regardless of the period; an error of a
+        function is raised"""
         for controlID in self.labels:
             self._UpdateLabel(controlID, force=True)
 

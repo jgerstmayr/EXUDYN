@@ -240,6 +240,26 @@ public:
 		}
 	}
 
+	//! the rows of the glyph of character iChar, counted from the bottom of its cell: the lowest row with a pixel and
+	//! the row above the highest one; [0, 0] for an empty character
+	void GlyphRows(guint iChar, guint& rowBottom, guint& rowTop) const
+	{
+		rowBottom = 0; rowTop = 0;
+		bool found = false;
+		for (guint y = 0; y < characterHeight; y++)
+		{
+			for (guint x = 0; x < characterWidth; x++)
+			{
+				if (GetPixel(iChar, x, y))
+				{
+					if (!found) { rowBottom = y; found = true; }
+					rowTop = y + 1;
+					break;
+				}
+			}
+		}
+	}
+
 	//! return a unicode char converted from UTF8 character encoding
 	//! updatedIndex jumps to next UTF8 char position after readout
 	//! returns 0xBF (inverted '?') if character cannot be converted to unicode
