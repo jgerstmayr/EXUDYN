@@ -207,10 +207,11 @@ state of the view, not in the settings. Outside the scopes, or while the simulat
 model as before.
 
 (sec-gui-controls)=
-### Buttons and sliders
+### Buttons, sliders and labels
 
 Buttons and sliders drawn in the render window, as the icon bar, let a model be changed while it is simulated,
-without a separate dialog. `SC.renderer.AddButton` and `SC.renderer.AddSlider` add one and return its ID:
+without a separate dialog, and labels show a value while it runs. `SC.renderer.AddButton`, `SC.renderer.AddSlider`
+and `SC.renderer.AddLabel` add one and return its ID:
 
 - **location** `[[x0, y0], [x1, y1]]`, its corners relative to the window from its top left corner, so that it
   scales with the window; the **text** is centered, in **fontSize** points as `window.globalFontSize`, scaled with the
@@ -220,12 +221,15 @@ without a separate dialog. `SC.renderer.AddButton` and `SC.renderer.AddSlider` a
   between 0 and 1;
 - a **slider** has a value in `minMax`, which follows the mouse while it is dragged, and which the mouse wheel over
   it changes by 1/100 of the range (1/1000 with CTRL); `format` writes the value after the text, a Python format
-  with `{}` or `{:.Nf}`, `{:.Ne}`, `{:.Ng}`.
+  with `{}` or `{:.Nf}`, `{:.Ne}`, `{:.Ng}`;
+- a **label** is a text without state, which takes no mouse; `SetControlText` changes its text, as that of a button
+  or slider.
 
 All elements call **one user function**, `SC.renderer.SetControlUserFunction(f)` with `f(controlID, data)` and
-`data = [state, 0, 0]`: 0 or 1 for a button, the value of a slider. As the key press function, it is called in the
-main (Python) thread, from a queue that the renderer fills, while a simulation runs or in
-`SC.renderer.DoIdleTasks()`; of a slider that is dragged only its last value waits. `SetControlState`,
+`data = [state, 0, 0]`: 0 or 1 for a button, the value of a slider, and 0 for each label after a frame that shows a
+label, so that the function can update its text. As the key press function, it is called in the main (Python)
+thread, from a queue that the renderer fills, while a simulation runs or in `SC.renderer.DoIdleTasks()`; of a slider
+that is dragged only its last value waits. `SetControlState`,
 `GetControlState`, `GetControls`, `DeleteControl` and `ClearControls` change and read them from Python;
 `SC.renderer.GetDictionary()` contains them, without the user function.
 
@@ -236,7 +240,8 @@ images and into `RedrawAndGetImage`; the scopes have their own switch, `window.s
 
 `exudyn.interactive.WindowControls` gives each element its own Python function and places the elements without a
 location in a column at the left side of the window, below the texts of the renderer; its argument `top` sets the
-upper edge of the column, relative to the window height:
+upper edge of the column, relative to the window height. The function of a label returns its text; it is called after
+each frame that shows the label, at most once per `period` seconds if given, and by `UpdateLabels()`:
 
 ```python
 from exudyn.interactive import WindowControls
@@ -245,9 +250,11 @@ controls.Slider('stiffness', minMax=[100, 2000], value=500,
                 function=lambda value: mbs.SetObjectParameter(oSpring, 'stiffness', value))
 controls.Button('gravity', toggle=True, state=1,
                 function=lambda state: mbs.SetLoadParameter(lGravity, 'loadVector', [0, -9.81*mass*state, 0]))
+controls.Label(lambda: 'y = {:.3f} m'.format(mbs.GetSensorValues(sHeight)[1]))
 ```
 
-`renderWindowControls.py` changes a mass on a spring-damper with sliders and buttons while it is simulated.
+`renderWindowControls.py` changes a mass on a spring-damper with sliders and buttons while it is simulated, and a
+label shows its height.
 
 (sec-overview-basics-visualizationsettings)=
 ### Visualization settings dialog

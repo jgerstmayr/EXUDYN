@@ -12,9 +12,9 @@ You can view and download this file on Github: [renderWindowControls.py](https:/
 #
 # Details:  Buttons and sliders in the render window (#3400): a mass hanging on a spring-damper, whose stiffness and
 #           damping are changed with sliders while it is simulated in real time; a toggle button switches the gravity,
-#           a push button gives the mass a push, and a scope plots its height. Pause with SPACE, then the mouse wheel
-#           zooms the scope and dragging moves its lines (#3401). exudyn.interactive.WindowControls gives each element
-#           its own function.
+#           a push button gives the mass a push, a label shows its height and a scope plots it. Pause with SPACE, then
+#           the mouse wheel zooms the scope and dragging moves its lines (#3401). exudyn.interactive.WindowControls
+#           gives each element its own function.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-10
@@ -63,6 +63,7 @@ bGravity = controls.Button('gravity', toggle=True, state=1,
 def Push(state):
     pushTime[0] = mbs.systemData.GetTime()
 controls.Button('push', function=Push, backgroundColor=[1, 0.8, 0.6, 0.8])
+controls.Label(lambda: 'height = {:.3f} m'.format(mbs.GetSensorValues(sHeight)[1]))
 
 SC.visualizationSettings.view0.window.showScopes = True
 SC.visualizationSettings.view0.window.scope0.sensors = [[sHeight, 1]]

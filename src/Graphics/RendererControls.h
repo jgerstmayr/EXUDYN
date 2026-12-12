@@ -1,10 +1,11 @@
 /** ***********************************************************************************************
-* @brief        The buttons and sliders of the render window
+* @brief        The buttons, sliders and labels of the render window
 * @details      Details:
 *               Elements drawn over the scene like the icon bar, each at a location relative to the window, which
-*               SC.renderer.AddButton and AddSlider create. A click or a drag changes the state of an element in the
+*               SC.renderer.AddButton, AddSlider and AddLabel create. A click or a drag changes the state of an element in the
 *               renderer thread, which queues the event; the main (Python) thread calls the one user function of
-*               the controls, f(id, data) with data = [state, 0, 0] (#3400).
+*               the controls, f(id, data) with data = [state, 0, 0] (#3400). A label takes no mouse; after it is drawn,
+*               the main thread calls the user function with its ID, which may set its text (#4101).
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-10 (generated)
@@ -30,13 +31,13 @@
 namespace RendererControls
 {
 	//! the kinds of elements
-	enum class ControlType { Button, Slider };
+	enum class ControlType { Button, Slider, Label };
 
-	//! one button or slider
+	//! one button, slider or label
 	class Control
 	{
 	public:
-		Index id = -1;								//!< the ID that AddButton or AddSlider returned
+		Index id = -1;								//!< the ID that AddButton, AddSlider or AddLabel returned
 		ControlType type = ControlType::Button;
 		Index view = 0;								//!< the view (window) it is drawn in
 		std::array<std::array<Real, 2>, 2> location = { { { 0., 0. }, { 0.1, 0.05 } } }; //!< [[x0, y0], [x1, y1]] relative to the window, from its top left corner
@@ -94,10 +95,10 @@ namespace RendererControls
 		return false;
 	}
 
-	//! the label of an element: the text of a button; of a slider the format with its value, after the text
+	//! the label of an element: the text of a button or label; of a slider the format with its value, after the text
 	inline STDstring Label(const Control& control)
 	{
-		if (control.type == ControlType::Button || control.format.empty()) { return control.text; }
+		if (control.type != ControlType::Slider || control.format.empty()) { return control.text; }
 		STDstring before, printfFormat, after;
 		if (!ConvertFormat(control.format, before, printfFormat, after)) { return control.text; }
 		char buffer[64];
@@ -116,6 +117,7 @@ namespace RendererControls
 		Index nextID = 0;							//!< the ID of the next element
 		Index activeID = -1;						//!< the element the mouse is pressed on, -1 for none
 		std::function<void(Index, std::vector<Real>)> userFunction; //!< f(id, data); empty: none
+		bool labelsDrawn = false;					//!< a label was drawn since the user function was last asked for the texts
 
 		//! the index in items of an ID, -1 if there is none
 		Index Find(Index id) const

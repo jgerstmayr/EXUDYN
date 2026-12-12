@@ -192,7 +192,7 @@ public:
 	py::dict GetState(Index viewID = VisualizationSystemContainer::mainViewID) const;
 
 	//! what the renderer holds besides visualizationSettings, as a dictionary (#2075): the materials, the static
-	//! graphics of the scopes, the buttons and sliders (#3400) and the render states of the enabled views
+	//! graphics of the scopes, the buttons, sliders and labels (#3400) and the render states of the enabled views
 	py::dict GetDictionary() const;
 	//! set what GetDictionary gives; a key left out stays as it is, an unknown key raises
 	void SetDictionary(const py::dict& d);
@@ -229,7 +229,7 @@ public:
 	//! a texture as a dict, see PyGetTexture (#3268)
 	py::dict GetTexture(const STDstring& name) const;
 
-	//! the buttons and sliders of the render window (#3400): add one from the dict of its keys, returns its ID
+	//! the buttons, sliders and labels of the render window (#3400): add one from the dict of its keys, returns its ID
 	Index AddControl(const py::dict& d, const STDstring& function);
 	//! add a button; None for the default location and colors
 	Index AddButton(const STDstring& text, const py::object& location, bool toggle, Real state, float fontSize,
@@ -237,6 +237,11 @@ public:
 	//! add a slider; value None: minMax[0]
 	Index AddSlider(const STDstring& text, const py::object& location, const py::object& minMax, const py::object& value,
 		const STDstring& format, float fontSize, const py::object& color, const py::object& backgroundColor, Index view);
+	//! add a label, a text without state that takes no mouse
+	Index AddLabel(const STDstring& text, const py::object& location, float fontSize, const py::object& color,
+		const py::object& backgroundColor, Index view);
+	//! set the text of an element; a redraw only if it changed
+	void SetControlText(Index controlID, const STDstring& text);
 	//! set the state of an element, data = state or [state, ...]; with callUserFunction, call the user function as a click does
 	void SetControlState(Index controlID, const py::object& data, bool callUserFunction = false);
 	//! the state of an element as [state, 0, 0]

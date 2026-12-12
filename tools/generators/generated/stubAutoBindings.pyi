@@ -1382,7 +1382,7 @@ class Renderer:
         ...
     @overload
     def GetDictionary(self) -> dict: 
-        """What the renderer holds besides visualizationSettings, as a dictionary: 'materials', the list of the materials as GraphicsMaterialList.GetDict gives them, 'scopeGraphics', the static graphics of the scopes as scopes.GetGraphics gives them, 'controls', the buttons and sliders as GetControls gives them, 'states', the render states of the enabled views by their number, as GetState gives them, and 'textures', the list of the textures as GetTexture gives them.
+        """What the renderer holds besides visualizationSettings, as a dictionary: 'materials', the list of the materials as GraphicsMaterialList.GetDict gives them, 'scopeGraphics', the static graphics of the scopes as scopes.GetGraphics gives them, 'controls', the buttons, sliders and labels as GetControls gives them, 'states', the render states of the enabled views by their number, as GetState gives them, and 'textures', the list of the textures as GetTexture gives them.
         
         Examples:
             rendererData = SC.renderer.GetDictionary()
@@ -1391,7 +1391,7 @@ class Renderer:
         ...
     @overload
     def SetDictionary(self, values: dict) -> None: 
-        """Set the materials, the static graphics of the scopes, the buttons and sliders (with their IDs; the user function stays), the render states of the views and the textures from a dictionary as GetDictionary gives it; a key left out stays as it is, an unknown key raises; materials beyond the existing ones are appended, a state is set as SetState(state, waitForRendererFullStartup=False, viewID) sets it, which needs the view enabled, and a texture is added as AddTexture adds it, replacing the image of its name."""
+        """Set the materials, the static graphics of the scopes, the buttons, sliders and labels (with their IDs; the user function stays), the render states of the views and the textures from a dictionary as GetDictionary gives it; a key left out stays as it is, an unknown key raises; materials beyond the existing ones are appended, a state is set as SetState(state, waitForRendererFullStartup=False, viewID) sets it, which needs the view enabled, and a texture is added as AddTexture adds it, replacing the image of its name."""
         ...
     @overload
     def SetState(self, renderState: dict, waitForRendererFullStartup: bool=True, viewID: int=0) -> None: 
@@ -1480,8 +1480,24 @@ class Renderer:
         """
         ...
     @overload
+    def AddLabel(self, text: str, location: list[list[float]] | None=None, fontSize: float=12., color: list[float] | None=None, backgroundColor: list[float] | None=None, view: int=0) -> int: 
+        """Add a label to the render window, a text without state that takes no mouse; after a frame that shows it, the user function is called with its ID and data = [0, 0, 0], so that it can update the text with SetControlText; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element; it is not in saved images unless visualizationSettings.general.iconBarAndControlsInImages is True.
+        
+        Examples:
+            lSpeed = SC.renderer.AddLabel('n = 0 rpm', location=[[0.02, 0.9], [0.2, 0.96]])
+        """
+        ...
+    @overload
+    def SetControlText(self, controlID: int, text: str) -> None: 
+        """Set the text of a button, slider or label; the window is redrawn if the text changed.
+        
+        Examples:
+            SC.renderer.SetControlText(lSpeed, 'n = 1500 rpm')
+        """
+        ...
+    @overload
     def SetControlUserFunction(self, function: Callable[[int, list[float]], None] | None) -> None: 
-        """Set the one user function of the buttons and sliders, f(controlID, data), with the ID of the element and data = [state, 0, 0]: 0 or 1 for a button, the value of a slider; the renderer queues the events, and the function is called in the main (Python) thread while a simulation runs or in SC.renderer.DoIdleTasks, as the key press function; a slider that is dragged sends only its last value; None removes it.
+        """Set the one user function of the buttons, sliders and labels, f(controlID, data), with the ID of the element and data = [state, 0, 0]: 0 or 1 for a button, the value of a slider, and 0 for a label after a frame that shows it; the renderer queues the events, and the function is called in the main (Python) thread while a simulation runs or in SC.renderer.DoIdleTasks, as the key press function; a slider that is dragged sends only its last value; None removes it.
         
         Examples:
             def UFcontrols(controlID, data):
@@ -1491,7 +1507,7 @@ class Renderer:
         ...
     @overload
     def SetControlState(self, controlID: int, data: float | list[float], callUserFunction: bool=False) -> None: 
-        """Set the state of a button (0 or 1) or the value of a slider (in its minMax), given as a number or as a list [state, ...] as the user function receives it; the user function is called only with callUserFunction=True, as a click would call it.
+        """Set the state of a button (0 or 1) or the value of a slider (in its minMax), given as a number or as a list [state, ...] as the user function receives it; the user function is called only with callUserFunction=True, as a click would call it; a label has no state.
         
         Examples:
             SC.renderer.SetControlState(sQ1, 0.5)
@@ -1499,7 +1515,7 @@ class Renderer:
         ...
     @overload
     def GetControlState(self, controlID: int) -> list[float]: 
-        """The state of a button or slider as [state, 0, 0], as the user function receives it.
+        """The state of a button or slider as [state, 0, 0], as the user function receives it; [0, 0, 0] for a label.
         
         Examples:
             q1 = SC.renderer.GetControlState(sQ1)[0]
@@ -1507,15 +1523,15 @@ class Renderer:
         ...
     @overload
     def GetControls(self) -> list[dict]: 
-        """The buttons and sliders as a list of dicts with all their keys: 'id', 'type' ('Button' or 'Slider'), 'view', 'location', 'text', 'fontSize', 'color', 'backgroundColor', 'state', and 'toggle' of a button, 'minMax' and 'format' of a slider."""
+        """The buttons, sliders and labels as a list of dicts with all their keys: 'id', 'type' ('Button', 'Slider' or 'Label'), 'view', 'location', 'text', 'fontSize', 'color', 'backgroundColor', and 'state' and 'toggle' of a button, 'state', 'minMax' and 'format' of a slider."""
         ...
     @overload
     def DeleteControl(self, controlID: int) -> None: 
-        """Remove a button or slider by its ID."""
+        """Remove a button, slider or label by its ID."""
         ...
     @overload
     def ClearControls(self) -> None: 
-        """Remove all buttons and sliders; the user function stays."""
+        """Remove all buttons, sliders and labels; the user function stays."""
         ...
     materials:GraphicsMaterialList
     """GraphicsMaterialList used for raytracer (possibly for OpenGL in future); list can be accessed with [] operator, reset and extended. Note that after Reset() there are at least 10 materials available, which are copied from visualizationSettings.raytracer.materials which are synced continuously (``returns a reference``)."""

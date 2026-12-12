@@ -1051,6 +1051,11 @@ The development versions after 1.14.6, which lead to 1.15.
   with an internal error, and with it `InitialStressFromFunction` on such a mesh; the reference configuration takes the
   history of the initial configuration, the initial values of the data nodes
   ([solidInitialStressTest.py](../../python/TestModels/solids/solidInitialStressTest.py)).
+- **Labels in the render window** (#4101): `controls.Label(function)` of `exudyn.interactive.WindowControls` shows the
+  text that `function()` returns, updated after each frame that shows it, or at most once per `period` seconds -
+  a speed, a gap, a friction coefficient while the model runs, without a graphics user function.
+  `SC.renderer.AddLabel` adds one to the render window, `SC.renderer.SetControlText` sets the text of a label, button
+  or slider ({ref}`sec-gui-controls`, [rendererControlsTest.py](../../python/TestModels/graphics/rendererControlsTest.py)).
 
 ### Errors that say more
 

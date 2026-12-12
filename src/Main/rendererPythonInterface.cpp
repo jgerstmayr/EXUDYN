@@ -203,23 +203,23 @@ void PyProcessExecuteQueue() //call python function and execute string as python
 	PyProcessRendererControlQueue();
 }
 
-//! call the user function of the controls, f(id, data) with data = [state, 0, 0], for the queued events, in the main
-//! (Python) thread (#3400); an error in it is a warning, as for the key press function
+//! call the user function of the controls, f(id, data) with data = [state, 0, 0], for the queued events, and with
+//! data = [0, 0, 0] for each label after a label was drawn (#4101), in the main (Python) thread (#3400); an error in
+//! it is a warning, as for the key press function
 void PyProcessRendererControlQueue()
 {
 	EXUstd::WaitAndLockSemaphore(queuedRendererControlListAtomicFlag);
-	if (queuedRendererControlList.empty())
-	{
-		EXUstd::ReleaseSemaphore(queuedRendererControlListAtomicFlag);
-		return;
-	}
 	std::vector<std::pair<Index, Real>> events = queuedRendererControlList;
 	queuedRendererControlList.clear();
 	EXUstd::ReleaseSemaphore(queuedRendererControlListAtomicFlag);
 
 	std::function<void(Index, std::vector<Real>)> userFunction;
 #ifdef USE_GLFW_GRAPHICS
-	if (GetGlfwRenderer().IsGlfwInitAndRendererActive()) { userFunction = GetGlfwRenderer().GetControlUserFunction(); }
+	if (GetGlfwRenderer().IsGlfwInitAndRendererActive())
+	{
+		for (Index label : GetGlfwRenderer().GetLabelsToUpdate()) { events.push_back(std::pair<Index, Real>(label, 0.)); }
+		if (events.size()) { userFunction = GetGlfwRenderer().GetControlUserFunction(); }
+	}
 #endif //USE_GLFW_GRAPHICS
 	if (!userFunction) { return; }
 	deactivateGlobalPyRuntimeErrorFlag = true; //errors will not crash the render window
@@ -231,11 +231,11 @@ void PyProcessRendererControlQueue()
 		}
 		catch (const pybind11::error_already_set& ex)
 		{
-			PyWarning("renderer.callbackFailed", "Error in the user function of the buttons and sliders, for the element " + EXUstd::ToString(event.first) + ":\n" + STDstring(ex.what()));
+			PyWarning("renderer.callbackFailed", "Error in the user function of the buttons, sliders and labels, for the element " + EXUstd::ToString(event.first) + ":\n" + STDstring(ex.what()));
 		}
 		catch (const EXUexception& ex)
 		{
-			PyWarning("renderer.callbackFailed", "Error in the user function of the buttons and sliders, for the element " + EXUstd::ToString(event.first) + ":\n" + STDstring(ex.what()));
+			PyWarning("renderer.callbackFailed", "Error in the user function of the buttons, sliders and labels, for the element " + EXUstd::ToString(event.first) + ":\n" + STDstring(ex.what()));
 		}
 	}
 	deactivateGlobalPyRuntimeErrorFlag = false;
