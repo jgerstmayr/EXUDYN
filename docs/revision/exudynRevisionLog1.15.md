@@ -7641,3 +7641,66 @@ Done by a sub-agent in a worktree (wt_RG16.17.3, branch rg16173, venvP314): N2 a
   the test (no public helper), the tangent of the sampled force there by central differences in one
   ProjectedElementForces call; ProjectedElementForces of a subset needed a small C++ change of the evaluator (an
   optional argument), not of an item.
+
+<a id="rg4-82-1"></a>
+### RG4.82.1 — An uncaught Exudyn error closes the render window again, a caught one does not (2026-12-12, #4096)
+
+Done by a sub-agent in a worktree (wt_RG4.83, branch rg483, venvP311):
+- Found: since RG4.82 the flag that ends the render loop is set where an error ends a run (solver, user function),
+  not by PyError/SysError, so an Exudyn error reaching the top level of a script left the window open; in python.exe
+  the process ends anyway, in Spyder and Jupyter the window stayed. IPython does not call `sys.excepthook` for a cell;
+  Spyder's `%runfile` (spyder-kernels 3.1) catches the error of the script itself in `_exec_code` and calls
+  `shell.showtraceback(tb_offset=1)`, so IPython's `set_custom_exc` (suggested) would miss Spyder: the custom handler
+  is only reached in `run_code`. The one place that sees every uncaught error of IPython, Jupyter and Spyder is the
+  shell's `showtraceback`.
+- Done: `import exudyn` (python/exudyn/__init__.py, `_InstallUncaughtErrorHooks`) chains a hook into `sys.excepthook`
+  and, if IPython is already loaded and a shell is running, into `shell.showtraceback` (an instance attribute over the
+  method of the shell class; it calls the previous bound method with the same arguments). For an exception type
+  derived from `exudyn.ExudynError` the hook (`_StopRendererOnUncaughtError`) stops the renderer of
+  `exu.special.currentRendererSystemContainer` with `renderer.Stop()` if it is active - closes the window in single-
+  and multi-threaded rendering and keeps the view in `exu.sys['renderState']` - and sets
+  `exu.special.exceptions.stopRendererFlag`; then the previous hook shows the traceback. Other errors pass untouched.
+  The hooks never raise; marked `_exudynHook`, so a second import (Spyder's module reloader) does not chain twice;
+  IPython is never imported by exudyn. A user hook set before the import is called after ours; one set after the
+  import replaces it (the user's choice).
+- Test: caughtErrorRendererTest.py extended (result 22 unchanged; a failed check adds 1000): the hook function with a
+  ValueError leaves the flag False (and run alone the window open); `sys.excepthook` with a ModelError, if it is
+  exudyn's, shows the traceback (stderr captured) and sets the flag; otherwise the hook function directly. Run alone
+  with the window: all checks pass, the window opens again and is closed by the hook.
+- Checked with real windows (close themselves, no human), venvP311: python.exe script with the window open ending by
+  `mbs.GetObject(99)`: traceback shown, at exit `IsActive()` False, flag True, renderState stored; ending by
+  `ValueError`: `IsActive()` True at exit (unchanged); with a user `sys.excepthook` set before the import: chained,
+  called. A Jupyter kernel (ipykernel 6.29.5, IPython 8.30) and a Spyder kernel (spyder-kernels 3.1.2, `%runfile`):
+  caught ModelError leaves the window open, the uncaught one shows its error (4 traceback lines, as before) and closes
+  the window (next cell: IsActive False, flag True); an uncaught ValueError leaves it open.
+- Docs: new section "The render window after an error" in docs/manual/performanceErrors.md
+  (`sec-overview-basics-errors-renderer`); the revisions.md entry of #4082 extended by #4096; the description of
+  `special.exceptions.stopRendererFlag` (definitions/pybindModule.py) names the uncaught Exudyn error.
+
+<a id="rg4-83"></a>
+### RG4.83 — ObjectContactCylinderCylinder with a hollow cylinder: the contact direction at a small clearance (2026-12-12, #4090)
+
+Done by a sub-agent in a worktree (wt_RG4.83, branch rg483, venvP311):
+- Found: `HollowPoints` (src/ImplObjects/CObjectContactCylinderCylinder.cpp; also used by `isHollowCone1` of
+  ObjectContactConeCone) blended the eccentricity of a rim, divided by the radius of the hollow shape, with
+  `standingBlend^2/(standingBlend + e/R)` times the local x axis of marker 0 (standingBlend = 1e-3). At a clearance
+  of 1e-3 of the radius, e/R is of the order of the blend, the deepest point was turned towards the x axis of the
+  journal. Reproduced the table of the suggestions exactly (R = 25 mm, c = 22 um, e = 20 um, expected smallest gap
+  2 um): 2.00, 7.04, 5.57, 7.51 um for (0 deg, 0), (0 deg, 2 rad), (-90 deg, 0), (45 deg, 3 rad); over 13 x 13
+  directions and rotations the largest error 0.25 of the clearance.
+- Done: the eccentricity is divided by the clearance of the rim, |R(t) - r| (R(t) the radius of the hollow shape at
+  the axial position of the rim, r the radius of the rim), plus `clearanceFloor` = 1e-9 times the radius of the hollow
+  shape, which keeps it defined at zero clearance (a shaft that fits exactly, a cone seated in its seat). The blend
+  with the x axis of marker 0 at a centered rim stays (the points at rest with a standing shaft, the data coordinates
+  of each point). The error of the smallest gap is then below about 1.4e-4 of the clearance for every eccentricity:
+  e/c = 0.5: 4e-12, 0.01: 4e-7, 1e-3: 1.3e-4, 1e-4: 5e-5, 1e-6: 5e-7, 0: 2e-13 (9 directions x 7 rotations each);
+  the table: 2.000000000 um in all four cases. Description of isHollowCylinder1 / isHollowCone1 (definitions):
+  "for a rim centered to within about 1e-3 of its clearance - the difference of the radii there - the direction goes
+  over into the local x axis of marker 0".
+- Test: hollowContactTest.py extended by a journal in a bore of clearance 22 um at R = 25 mm: Distance against c - e
+  for e = 20 um, 1e-3 c, 0, four directions, three rotations; check: error < 1e-3 c (largest 1.3e-4 c; old code
+  0.25 c). Result 4.0186324058130305 -> 5.0186324058130305 (one more check), the heights unchanged to all digits.
+  createPrimitiveContactsTest.py 11.238989678562266 -> 11.238989678570016 (7.8e-12): its shaft in a ring
+  (r = 0.05, R = 0.06) starts at e = c, where the blend term changed from 1e-6/(1e-3 + 0.167) to 1e-6/(1e-3 + 1).
+- No raytraced check: no geometry or drawing changed (the drawing of the points follows their computation).
+- revisions.md, "What can break a script": "A shaft in a bore of a small clearance touches where it is closest".

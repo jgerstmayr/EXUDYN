@@ -2,10 +2,14 @@
   "number": 4096,
   "title": "An Exudyn error that the script does not catch closes the render window again",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHANGE",
   "effort": "LOW",
   "description": "Follow-up of #4082. Since #4082 an error raised by PyError or SysError no longer stops the render window when it is raised, so that a caught error leaves the window and the simulation running. An uncaught Exudyn error at the top of a script therefore leaves the window open in an IDE that keeps the interpreter (Spyder, Jupyter). Maintainer 2026-12-12: a window that stays open after an error is annoying, which is why it was closed - an Exudyn error (raised by PyError or SysError) that reaches the top level closes the window again, a caught one does not. To be done at the top level, e.g. by sys.excepthook for python.exe and IPython's set_custom_exc for IPython kernels (Spyder, Jupyter), which do not call sys.excepthook; caughtErrorRendererTest keeps its results.",
   "dateRaised": "2026-12-12",
-  "deadline": "2027-06-10"
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-12 20:53",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "An Exudyn error that ends the script closes the render window again, also in Spyder and Jupyter, while an error the script catches leaves it open.",
+  "resolvedInVersion": "1.14.317"
 }

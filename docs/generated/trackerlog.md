@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.315.dev1
+- Exudyn version = 1.14.317.dev1
 - last change = 2026-12-12
 - Number of issues = 4104
-- Number of resolved issues = 4068 (315 in current version)
+- Number of resolved issues = 4070 (317 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12628,9 +12628,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` gearBacklash.py: the backlash is hardly visible, neither in the motion nor in the drawing of the teeth (#4098)
   - description: Maintainer 2026-12-12: the example looks nice, but the results look strange. (1) The distance of the gear wheels should be larger so that the real backlash is modelled and seen (or other tooth profiles); (2) a backlash effect is expected at the beginning, then the arm should move back towards the bottom, e.g. giving an oscillatory motion - the difference between the stage with and without play is not visible; (3) the tooth geometry of exudyn.machines.InvoluteGear and graphics.InvoluteGear (backlash, center distance) is to be checked, possibly revised; (4) the gears overlap in the drawing with the same width: the smaller gear (pinion) gets a larger width. Raytraced images at the start and the end checked against the intended geometry.
   - date raised: 2026-12-12
-- `CHANGE` `LOW EFF` `raised by: Claude-JG` An Exudyn error that the script does not catch closes the render window again (#4096)
-  - description: Follow-up of \#4082. Since \#4082 an error raised by PyError or SysError no longer stops the render window when it is raised, so that a caught error leaves the window and the simulation running. An uncaught Exudyn error at the top of a script therefore leaves the window open in an IDE that keeps the interpreter (Spyder, Jupyter). Maintainer 2026-12-12: a window that stays open after an error is annoying, which is why it was closed - an Exudyn error (raised by PyError or SysError) that reaches the top level closes the window again, a caught one does not. To be done at the top level, e.g. by sys.excepthook for python.exe and IPython's set\_custom\_exc for IPython kernels (Spyder, Jupyter), which do not call sys.excepthook; caughtErrorRendererTest keeps its results.
-  - date raised: 2026-12-12
 - `DOCU` `LOW EFF` `raised by: Claude-JG` GetObjectParameter and SetObjectParameter say that BodyGraphicsData cannot be got or set, but it can (#4095)
   - description: The descriptions of mbs.GetObjectParameter and mbs.SetObjectParameter say 'NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead'. Checked 2026-12-12: mbs.GetObjectParameter(o, 'VgraphicsData') returns the list of graphics dicts, and SetObjectParameter(o, 'VgraphicsData', \[graphics.Sphere(...)\]) replaces it. The note is to be removed or replaced by what holds (also for nodes, markers, loads and sensors if they carry the same note).
   - date raised: 2026-12-12
@@ -12721,9 +12718,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Raytracer: a line segment shorter than one pixel is not drawn (#4091)
   - description: RasterizeLine: steps = int(length\*1.001f) is 0 for a segment below one pixel, then t = i/steps is 0/0 = NaN and nothing is drawn; a polyline of many short segments (a trajectory, a finely resolved curve) disappears piecewise in the raytraced image, while OpenGL draws it; the scopes work around it. Found with the journal bearing examples (tmp/journalBearing/exudynSuggestions.md, A2). steps at least 1, and a test that counts the pixels of a polyline of short segments.
-  - date raised: 2026-12-12
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ObjectContactCylinderCylinder with a hollow cylinder: the contact direction is wrong at a small clearance (#4090)
-  - description: HollowPoints normalizes the eccentricity of the rim by the radius of the bore and blends in the local x axis of marker 0 with standingBlend = 1e-3; at a relative clearance of 1e-3 (c = 25 um, R = 25 mm) the blend is as large as e/R, so the point farthest from the axis lies up to 35 degrees off the eccentricity and turns with the journal: with c = 22 um and e = 20 um the smallest of the three gaps is 2.00 um at angle 0, but 5.6 to 7.5 um at other angles of eccentricity and rotation, i.e. the journal penetrates several um before the contact acts. Found with the journal bearing examples of the maintainer (tmp/journalBearing/exudynSuggestions.md, A1). The eccentricity should be measured relative to the clearance (or the direction taken exactly for parallel axes); a test of the gaps over the rotation angle and the direction of the eccentricity to 1e-3 of the clearance.
   - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
   - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.

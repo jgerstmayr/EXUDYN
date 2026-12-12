@@ -100,8 +100,7 @@ when there is more time; RG14 is done by someone else.
   - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG4** Implementation problems and bugs
-  - RG4.82 An Exudyn error that Python catches stops the open render window (1 open sub-step)
-  - RG4.83 ObjectContactCylinderCylinder with a hollow cylinder: the contact direction is wrong at a small clearance
+  - RG4.82 An Exudyn error that Python catches stops the open render window
   - RG4.84 Raytracer: a line segment shorter than one pixel is not drawn
   - RG4.85 RedrawAndGetImage with the raytracer hangs on an exception of a graphicsDataUserFunction
   - RG4.86 The doc generator ends the summary of a module at the end of its first sentence, not at an abbreviation
@@ -163,7 +162,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 10 | Implementation problems and bugs |
+| RG4 | OPEN | 8 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | OPEN | 5 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -549,13 +548,13 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4082. Found in RG4.77 (#4015, worked around in ROSInterface.AddCameraPublisher): every PyError sets the flag that stops the render loop, also when the script catches the exception. The flag set where an error ends the run (the solver boundary), not where it is raised. Approved by the maintainer 2026-12-12. M. Done 2026-12-12: the flag that stops the render window is set where an error ends a run - the solver boundary (SolverExceptionHandling, all catches) and an error in a user function (UserFunctionExceptionHandling) - not by PyError and SysError, so an error the script catches leaves the window and the simulation running; exu.special.exceptions.stopRendererFlag shows it; test model caughtErrorRendererTest.py; checked with the window open. [log](exudynRevisionLog1.15.md#rg4-82)
 
-#### **OPEN_RG4.82.1** An uncaught Exudyn error closes the render window again, a caught one does not
+#### **CLOSED_RG4.82.1** An uncaught Exudyn error closes the render window again, a caught one does not
 
-#4096. Maintainer 2026-12-12: a window left open after an error is annoying; as suggested, an error of PyError or SysError that reaches the top level closes the window (sys.excepthook, IPython custom exception handler). S.
+#4096. Maintainer 2026-12-12: a window left open after an error is annoying; as suggested, an error of PyError or SysError that reaches the top level closes the window (sys.excepthook, IPython custom exception handler). S. Done 2026-12-12: `import exudyn` chains a hook into sys.excepthook and into the showtraceback of an IPython shell (Spyder's runfile does not reach set_custom_exc); an uncaught Exudyn error stops the renderer and sets stopRendererFlag, then the traceback is shown as before; checked with real windows in python.exe, a Jupyter and a Spyder kernel; caughtErrorRendererTest.py extended, result unchanged. [log](exudynRevisionLog1.15.md#rg4-82-1)
 
-### **OPEN_RG4.83** ObjectContactCylinderCylinder with a hollow cylinder: the contact direction is wrong at a small clearance
+### **CLOSED_RG4.83** ObjectContactCylinderCylinder with a hollow cylinder: the contact direction is wrong at a small clearance
 
-#4090. Found with the journal bearing examples of the maintainer (tmp/journalBearing/exudynSuggestions.md A1; docs/dev/design/journalBearing.md section 2): the eccentricity of the rim measured relative to the radius, blended with the x axis of marker 0 - at a relative clearance of 1e-3 the deepest point is up to 35 degrees off and turns with the journal. Maintainer 2026-12-12: the bugs of the examples into the steps of RG4. S.
+#4090. Found with the journal bearing examples of the maintainer (tmp/journalBearing/exudynSuggestions.md A1; docs/dev/design/journalBearing.md section 2): the eccentricity of the rim measured relative to the radius, blended with the x axis of marker 0 - at a relative clearance of 1e-3 the deepest point is up to 35 degrees off and turns with the journal. Maintainer 2026-12-12: the bugs of the examples into the steps of RG4. S. Done 2026-12-12: the direction of the contact points on a rim inside a hollow cylinder or cone relative to the clearance of the rim (with a floor of 1e-9 of the radius), not the radius; the smallest gap at a clearance of 1e-3 of the radius is now within 1.4e-4 of the clearance (was 0.25); hollowContactTest.py extended, createPrimitiveContactsTest moves by 7.8e-12. [log](exudynRevisionLog1.15.md#rg4-83)
 
 ### **OPEN_RG4.84** Raytracer: a line segment shorter than one pixel is not drawn
 

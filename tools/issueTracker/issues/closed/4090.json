@@ -2,11 +2,15 @@
   "number": 4090,
   "title": "ObjectContactCylinderCylinder with a hollow cylinder: the contact direction is wrong at a small clearance",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "HollowPoints normalizes the eccentricity of the rim by the radius of the bore and blends in the local x axis of marker 0 with standingBlend = 1e-3; at a relative clearance of 1e-3 (c = 25 um, R = 25 mm) the blend is as large as e/R, so the point farthest from the axis lies up to 35 degrees off the eccentricity and turns with the journal: with c = 22 um and e = 20 um the smallest of the three gaps is 2.00 um at angle 0, but 5.6 to 7.5 um at other angles of eccentricity and rotation, i.e. the journal penetrates several um before the contact acts. Found with the journal bearing examples of the maintainer (tmp/journalBearing/exudynSuggestions.md, A1). The eccentricity should be measured relative to the clearance (or the direction taken exactly for parallel axes); a test of the gaps over the rotation angle and the direction of the eccentricity to 1e-3 of the clearance.",
   "dateRaised": "2026-12-12",
   "deadline": "2027-06-10",
-  "file": "src/ImplObjects/CObjectContactCylinderCylinder.cpp"
+  "dateResolved": "2026-12-12 20:53",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/ImplObjects/CObjectContactCylinderCylinder.cpp",
+  "releaseNotes": "ObjectContactCylinderCylinder with isHollowCylinder1 and ObjectContactConeCone with isHollowCone1 put the contact points in the direction of the eccentricity also at a small clearance; at a clearance of 1e-3 of the radius the deepest point was up to 35 degrees off and turned with the shaft.",
+  "resolvedInVersion": "1.14.316"
 }

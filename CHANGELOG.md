@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 312 | 1.14.315 |
+| 1.14 | Parker | 314 | 1.14.317 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.317** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` An Exudyn error that the script does not catch closes the render window again (#4096)
+  - description: Follow-up of \#4082. Since \#4082 an error raised by PyError or SysError no longer stops the render window when it is raised, so that a caught error leaves the window and the simulation running. An uncaught Exudyn error at the top of a script therefore leaves the window open in an IDE that keeps the interpreter (Spyder, Jupyter). Maintainer 2026-12-12: a window that stays open after an error is annoying, which is why it was closed - an Exudyn error (raised by PyError or SysError) that reaches the top level closes the window again, a caught one does not. To be done at the top level, e.g. by sys.excepthook for python.exe and IPython's set\_custom\_exc for IPython kernels (Spyder, Jupyter), which do not call sys.excepthook; caughtErrorRendererTest keeps its results.
+  - **notes:** An Exudyn error that ends the script closes the render window again, also in Spyder and Jupyter, while an error the script catches leaves it open.
+  - date resolved: **2026-12-12 20:53**, date raised: 2026-12-12
+- **1.14.316** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectContactCylinderCylinder with a hollow cylinder: the contact direction is wrong at a small clearance (#4090)
+  - description: HollowPoints normalizes the eccentricity of the rim by the radius of the bore and blends in the local x axis of marker 0 with standingBlend = 1e-3; at a relative clearance of 1e-3 (c = 25 um, R = 25 mm) the blend is as large as e/R, so the point farthest from the axis lies up to 35 degrees off the eccentricity and turns with the journal: with c = 22 um and e = 20 um the smallest of the three gaps is 2.00 um at angle 0, but 5.6 to 7.5 um at other angles of eccentricity and rotation, i.e. the journal penetrates several um before the contact acts. Found with the journal bearing examples of the maintainer (tmp/journalBearing/exudynSuggestions.md, A1). The eccentricity should be measured relative to the clearance (or the direction taken exactly for parallel axes); a test of the gaps over the rotation angle and the direction of the eccentricity to 1e-3 of the clearance.
+  - **notes:** ObjectContactCylinderCylinder with isHollowCylinder1 and ObjectContactConeCone with isHollowCone1 put the contact points in the direction of the eccentricity also at a small clearance; at a clearance of 1e-3 of the radius the deepest point was up to 35 degrees off and turned with the shaft.
+  - date resolved: **2026-12-12 20:53**, date raised: 2026-12-12
 - **1.14.315** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ECSW training and a Python prototype of the hyper-reduced force of a geometrically nonlinear reduced body (#4089)
   - description: Revision1.15 step RG16.17.3 (FEMredesign.md section 6, P19, P20): the energy-conserving sampling and weighting (ECSW) of the elements, trained on the snapshots of the enriched basis with the linear stiffness rows (P19), streamed in blocks of elements (P20); a Python prototype of the hyper-reduced force and tangent, checked against the full projected force.
   - **notes:** FEMmodel.TrainECSW hyper-reduces the elastic force of a geometrically nonlinear reduced body by a few sampled and weighted elements (ECSW), MeshEvaluator.ProjectedElementForces takes the sampled elements, and ComputeReducedSVKTensors gives the exact cubic reduced force of St. Venant-Kirchhoff material as the reference.
