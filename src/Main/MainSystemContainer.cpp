@@ -1038,6 +1038,14 @@ void MainRenderer::ZoomAll(bool computeMaxScene, Index viewID)
 
 void MainRenderer::UpdateGraphicsDataWithoutWindow()
 {
+	//an error, e.g. of a graphics user function, goes to the caller, as no render window shows it (#4092)
+	struct RethrowScope
+	{
+		bool before = VisualizationSystem::rethrowUpdateErrors;
+		RethrowScope() { VisualizationSystem::rethrowUpdateErrors = true; }
+		~RethrowScope() { VisualizationSystem::rethrowUpdateErrors = before; }
+	} rethrowScope;
+
 	for (MainSystem* mainSystem : mainSystemContainer->GetMainSystems())
 	{
 		mainSystem->GetCSystem().UpdateVisualizationStateForGraphics();

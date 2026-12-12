@@ -176,9 +176,9 @@ void PostProcessData::ProcessUserFunctionDrawing()
 	{
 		inUserFunctionDrawing = true; //the render thread waits for this; a user function may change visualization parameters (#3239)
 		const VisualizationSettings& visSettings = visualizationSystem->GetMainSystemBacklink()->GetMainSystemContainerConst().PyGetVisualizationSettings();
-		//std::cout << "requestUserFunctionDrawing ...\n";
-		//the bodies with bodies.show, the connectors - ObjectConnectorUser, ObjectJointUser - with connectors.show (#3161)
+		try
 		{
+			//the bodies with bodies.show, the connectors - ObjectConnectorUser, ObjectJointUser - with connectors.show (#3161)
 			Index cnt = 0;
 			for (auto item : visualizationSystem->vSystemData.GetVisualizationObjects())
 			{
@@ -191,9 +191,17 @@ void PostProcessData::ProcessUserFunctionDrawing()
 				}
 				cnt++; //synchronize itemNumber with item!!!
 			}
+			//the items that call user functions, which the render thread leaves to this thread (#3003)
+			visualizationSystem->UpdateMainThreadGraphics(visSettings);
 		}
-		//the items that call user functions, which the render thread leaves to this thread (#3003)
-		visualizationSystem->UpdateMainThreadGraphics(visSettings);
+		catch (...)
+		{
+			//an error of a graphics user function: the next drawing, of any thread, must not wait for this one (#4092)
+			inUserFunctionDrawing = false;
+			requestUserFunctionDrawing = false;
+			EXUstd::ReleaseSemaphore(requestUserFunctionDrawingAtomicFlag);
+			throw;
+		}
 		inUserFunctionDrawing = false;
 		requestUserFunctionDrawing = false;
 		if (UserFunctionCalledOutsideMainThread())

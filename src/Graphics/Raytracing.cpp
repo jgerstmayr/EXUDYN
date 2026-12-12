@@ -988,7 +988,9 @@ void Raytracer::RasterizeLine(const RTVector3D& p0, const RTVector3D& p1, const 
 	RTfloat length = std::sqrt(dx * dx + dy * dy);
 	if (length < 1e-6f) { return; }
 
-	int steps = static_cast<int>(length * 1.001f); // subpixel steps for smooth line; seems to need no more than 1
+	//steps of at most one pixel, so that the pixels of a line and of a polyline touch; a line shorter than a pixel draws
+	//its two end points (#4091)
+	int steps = std::max(1, static_cast<int>(std::ceil(length)));
 	float diameter = lineWidth / 2.001f;
 	int radiusMin = int(diameter*0.5f);
 	int radiusMax = std::max(0,int(std::round(diameter - int(diameter * 0.5f)) ) );
@@ -1287,17 +1289,7 @@ void Raytracer::DrawScopes(const ScopePlot::Graphics& scopeGraphics, Index width
 		else if (item.type == ScopePlot::ItemType::Line)
 		{
 			RTS.lineWidth = item.width / (RTfloat)RTS.imageSizeFactor; //RasterizeLine multiplies it with AAfactor
-			//RasterizeLine draws nothing for a line shorter than a pixel of the image, and a plotted line has up to
-			//xResolution values per pixel: such a line is drawn one pixel long
-			Float2 p1 = item.p1;
-			Float2 d({ (item.p1[0] - item.p0[0]) * factorX, (item.p1[1] - item.p0[1]) * factorY });
-			RTfloat length = d.GetL2Norm();
-			if (length < 1.01f)
-			{
-				if (length < 1e-6f) { d = Float2({ 1.f, 0.f }); length = 1.f; }
-				p1 = Float2({ item.p0[0] + 1.01f * d[0] / (length * factorX), item.p0[1] + 1.01f * d[1] / (length * factorY) });
-			}
-			RasterizeLine(ModelView(item.p0), ModelView(p1), item.color, item.color, RTS.zDepths, RTS.pixelsRGBA, RTS, true, nearPlaneZ);
+			RasterizeLine(ModelView(item.p0), ModelView(item.p1), item.color, item.color, RTS.zDepths, RTS.pixelsRGBA, RTS, true, nearPlaneZ);
 		}
 		else
 		{

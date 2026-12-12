@@ -95,6 +95,9 @@ public:
 
 	//! OpenGL renderer calls UpdateGraphicsData (different thread) to update graphics data; update is only done, if current state has higher counter than already existing state
 	virtual void UpdateGraphicsData(VisualizationSystemContainer& visualizationSystemContainer);
+	//! true in the thread that builds the graphics without a window: an error of UpdateGraphicsData, such as one of a
+	//! graphics user function, goes to its caller instead of to the output of the render window (#4092)
+	static inline thread_local bool rethrowUpdateErrors = false;
 
 	//! Renderer reports to CSystem that simulation shall be interrupted
 	virtual void StopSimulation();
