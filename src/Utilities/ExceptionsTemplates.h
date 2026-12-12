@@ -31,18 +31,40 @@ void SetPendingExceptionCause(PyObject* value);  //!< store a new reference to t
 void ClearPendingExceptionCause();               //!< drop it; the translator does this whenever it runs
 PyObject* PendingExceptionCause();               //!< borrowed reference, or nullptr
 
-//#undef __PYTHON_USERFUNCTION_CATCH__
-//ignore exceptions in visualization
+//! an error in the drawing of item itemNumber of kind itemKind ("object", "load", ...) in the main thread: true if the
+//! caller rethrows it - an error of the model, such as of a user function, where the graphics are built without a
+//! window -; otherwise the item is not drawn and the error is shown once (#4108); defined in VisualizationSystem.cpp
+bool ReportVisualizationError(const char* itemKind, Index itemNumber, const char* message, bool modelError = true);
+
+//! the drawing of an item in the main thread: an error leaves the item undrawn and is shown once; an error of the model
+//! reaches the caller where the graphics are built without a window, an item that Exudyn cannot draw never stops them
 template <typename Tfunction>
-void VisualizationExceptionHandling(Tfunction&& f)
+void VisualizationExceptionHandling(Tfunction&& f, const char* itemKind, Index itemNumber)
 {
 	try
 	{
 		f();
 	}
-	catch (...) //any other exception
+	catch (const pybind11::error_already_set& ex)
 	{
-		;
+		if (ex.matches(PyExc_KeyboardInterrupt)) { throw; }
+		if (ReportVisualizationError(itemKind, itemNumber, ex.what())) { throw; }
+	}
+	catch (const ExudynInternalError& ex) //e.g. a marker without a position in the drawing of a connector
+	{
+		ReportVisualizationError(itemKind, itemNumber, ex.what(), false);
+	}
+	catch (const ExudynNotImplementedError& ex)
+	{
+		ReportVisualizationError(itemKind, itemNumber, ex.what(), false);
+	}
+	catch (const std::exception& ex)
+	{
+		if (ReportVisualizationError(itemKind, itemNumber, ex.what())) { throw; }
+	}
+	catch (...)
+	{
+		if (ReportVisualizationError(itemKind, itemNumber, "unknown error")) { throw; }
 	}
 }
 

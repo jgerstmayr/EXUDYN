@@ -67,6 +67,7 @@ def TestExamplesReferenceSolution():
         'raytracerTransparentPlaneTest.py': 0.17, #new 2026-12-11: no dark pixels on a transparent plane at a skew angle (#4026)
         'raytracerShortLinesTest.py': 182, #new 2026-12-12: polylines in the raytracer without gaps, also of segments shorter than a pixel (#4091)
         'raytracerUserFunctionErrorTest.py': 7, #new 2026-12-12: an error in a graphicsDataUserFunction reaches RedrawAndGetImage(useRaytracer=True) and GetGraphicsData, no hang (#4092)
+        'drawingErrorMainThreadTest.py': 7, #new 2026-12-12: an error in the drawing of an item drawn in the main thread is raised without a window, shown once with one (#4108)
         'raytracerGlossyReflectionTest.py': 4.2, #new 2026-11-13: material.roughness and raytracer.reflectionSamples, blurred reflections (#3473); 4.2: the check of minimumShadowWeight, a low light (#3486)
         'stlFileImportTest.py': 10.398437499999995, #2026-11-05: the file outward as Exudyn, a check of orientTriangles (#3275), before 9.398437499999998; new 2026-11-05: graphics.FromSTLfile without numpy-stl, the mass properties of the mesh (#3264)
         'appendSystemTest.py': 6.274157091191782,                     #new 2026-10-04: SC.AppendSystem of a copy and of the system of another container, deleted once (#2842)

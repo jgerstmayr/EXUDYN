@@ -434,7 +434,7 @@ void VisualizationLoadForceVector::UpdateGraphics(const VisualizationSettings& v
 				Real t = vSystem->postProcessData->visualizationTime;
 				loadVector = cLoad->GetParameters().loadVectorUserFunction.userFunction((const MainSystem&)(*vSystem->GetMainSystemBacklink()),
 				                                 t, cLoad->GetParameters().loadVector);
-			});
+			}, "load", itemNumber);
 		}
 
 		if (cLoad->IsBodyFixed()) //transform load from local to global coordinates for drawing
@@ -490,7 +490,7 @@ void VisualizationLoadTorqueVector::UpdateGraphics(const VisualizationSettings& 
 					Real t = vSystem->postProcessData->visualizationTime;
 					loadVector = cLoad->GetParameters().loadVectorUserFunction.userFunction((const MainSystem&)(*vSystem->GetMainSystemBacklink()),
 						t, cLoad->GetParameters().loadVector);
-				});
+				}, "load", itemNumber);
 		}
 
 
@@ -590,7 +590,7 @@ void VisualizationLoadSurfacePressure::UpdateGraphics(const VisualizationSetting
 		VisualizationExceptionHandling([&] //in case that user function contains error, it is not drawn
 		{
 			pressure = cLoad->GetPressure(*vSystem->GetMainSystemBacklink(), vSystem->postProcessData->visualizationTime, itemNumber);
-		});
+		}, "load", itemNumber);
 	}
 	const Real direction = (pressure < 0.) ? -1. : 1.;
 	float size = visualizationSettings.loads.defaultSize;

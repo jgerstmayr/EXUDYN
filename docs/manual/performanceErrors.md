@@ -83,6 +83,12 @@ error that is not an Exudyn error. For this, `import exudyn` chains a hook into 
 shell (Spyder, Jupyter), into its `showtraceback`; the hook that was there before is called after it.
 `exu.special.exceptions.stopRendererFlag` tells whether an error closed the window.
 
+An error in the **drawing** of an item that calls a user function for it -- a load drawn with its user function, a
+user body, a `NodeUser` -- leaves this item out of the drawing and is shown once as the warning
+`renderer.drawingError`, not in every frame. Where the graphics are built without a window --
+`SC.renderer.RedrawAndGetImage(useRaytracer=True)`, `SC.renderer.GetGraphicsData()` -- the error is raised, unless it
+is an `exudyn.InternalError` of the drawing itself, which is shown once there as well.
+
 (sec-overview-basics-errors-deprecation)=
 ### Deprecation warnings
 
