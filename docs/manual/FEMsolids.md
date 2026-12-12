@@ -20,17 +20,17 @@ contact of the mesh nodes and other nonlinear effects.
 ## The workflow: a mesh and its objects
 
 A mesh comes from a `FEMmodel`, made by its generators or imported, see {ref}`sec-fem-femmodel`.
-[`CreateSolidFEM`](#sec-fem-createsolidfem)`(mbs, fem, material, elementSet, ...)` of `exudyn.FEM.nonlinear` then adds the nodes (`NodePoint`), the object `ObjectSolidFEM` with the elements of an
-element set of one type and, for a material with a history, one data node per element; in a mesh of several types
-the tetrahedra form an `ObjectSolidFEM` per type, and the elements of the other types - hexahedra, wedges, pyramids -
-become one [](#sec-item-objectsolidelement) each, on the same
-nodes. A mesh of several materials stored per element set is one `ObjectSolidFEM` with all of them; several calls
+[`CreateSolidFEM`](#sec-fem-createsolidfem)`(mbs, fem, material, elementSet, ...)` of `exudyn.FEM.nonlinear` then adds the nodes (`NodePoint`), one object `ObjectSolidFEM` with the elements of the mesh
+or of an element set, of one type or of several - its `elementNodes` are `fem.GetSolidElements(elementSet,
+padded=True)`, one row per element number, the rows of the smaller elements ending with -1 -, and, for a material with
+a history, one data node per element. A mesh of several materials stored per element set is one `ObjectSolidFEM` with all of them; several calls
 with `elementSet` and the `nodeNumbers` of the first give several objects on shared nodes. Elements of different types
 conform where they share a face of the same nodes, as a hexahedral mesh with wedges and pyramids imported from Abaqus
 or gmsh (see {ref}`sec-fem-femmodel`). The material is a material item or the number of one,
-`mbs.AddMaterial(...)` ([](#sec-item-materialsolidbasic) and the other material types). `CreateSolidTetrahedraFromFEM` adds single elements
+`mbs.AddMaterial(...)` ([](#sec-item-materialsolidbasic) and the other material types). `CreateSolidElementsFromFEM` adds single elements
 on the nodes of mesh elements, e.g. an inactive element as a view of one element of the mesh (section
-{ref}`sec-theory-solids-views`).
+{ref}`sec-theory-solids-views`): [](#sec-item-objectsolidtetrahedron) for a tetrahedron,
+[](#sec-item-objectsolidelement) for the other types.
 
 ## The element
 
@@ -398,8 +398,8 @@ node.
 `ObjectSolidTetrahedron` and `ObjectSolidElement` are bodies of one element: `MarkerBodyPosition`, `MarkerBodyRigid` and `SensorBody` reach any
 point in it. With `activeElement = False` it adds nothing to the equations - no mass, no forces, no distributed load -,
 while its outputs, markers and drawing work on the coordinates of its nodes: a **view** of an element of a mesh, which
-gives a point inside the mesh, e.g. for a sensor or a joint. `CreateSolidTetrahedraFromFEM` adds such views of the
-tetrahedra with the data node, the temperatures and the initial stress of their element.
+gives a point inside the mesh, e.g. for a sensor or a joint. `CreateSolidElementsFromFEM` adds such views of the
+elements of an `ObjectSolidFEM` with the data node, the temperatures and the initial stress of their element.
 
 ## Accuracy and limits
 

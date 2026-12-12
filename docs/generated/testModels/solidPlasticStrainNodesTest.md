@@ -15,7 +15,7 @@ You can view and download this file on Github: [solidPlasticStrainNodesTest.py](
 #           stress. The plastic strain exists only at the 4 integration points of each element, in its data node; its
 #           output at a node (StrainPlasticLocal, GetObjectOutputSuperElement) is the linear field through the 4 points
 #           of each element at the node, averaged over the elements of the node. (1) The nodal output equals that field
-#           computed here from the data nodes. (2) A single element on the mesh (CreateSolidTetrahedraFromFEM, a view)
+#           computed here from the data nodes. (2) A single element on the mesh (CreateSolidElementsFromFEM, a view)
 #           gives at an integration point the value of the point. (3) At the surface the nodes see the field of the
 #           points: the largest equivalent plastic strain of the nodes is not below that of the points. (4) The stresses
 #           at a node (StressLocal) are the linear field of the stresses of the integration points
@@ -34,7 +34,7 @@ import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
 from exudyn.FEM import FEMmodel
-from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidTetrahedraFromFEM
+from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidElementsFromFEM
 
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the SolutionViewer of the bent cantilever
 
@@ -60,7 +60,7 @@ for i in fem.GetNodesInPlane([0, 0, 0], [1, 0, 0]): #clamped
 tip = [mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[i], coordinate=2))]))
        for i in fem.GetNodesInPlane([length, 0, 0], [1, 0, 0])]
 #a view on the element at the clamped edge z = 0, where the plastic strain is largest
-[[oView], viewLocal] = CreateSolidTetrahedraFromFEM(mbs, oMesh, point=[0.02, 0.025, 0.01], activeElement=False)
+[[oView], viewLocal] = CreateSolidElementsFromFEM(mbs, oMesh, point=[0.02, 0.025, 0.01], activeElement=False)
 mbs.Assemble()
 
 settings = exu.SimulationSettings()

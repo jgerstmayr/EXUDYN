@@ -9,7 +9,7 @@ stiffness matrices and the modes of the mesh, and adds the mesh to a system as a
 | body | what it is | for |
 |---|---|---|
 | [](#sec-item-objectffrfreducedorder), by `mbs.CreateFFRFReducedOrderObject` | a floating frame of reference with a few modes of the mesh, linear in the deformation, computed in C++ | bodies of small deformation in large motion - links, housings, shafts; tens of coordinates instead of those of the mesh |
-| [](#sec-item-objectsolidfem) and [](#sec-item-objectsolidelement), by `CreateSolidFEM` | the elements of the mesh, geometrically nonlinear, on material items | large deformations, plasticity, viscoelasticity, heat conduction, contact of the mesh |
+| [](#sec-item-objectsolidfem), by `CreateSolidFEM` | the elements of the mesh, geometrically nonlinear, on material items | large deformations, plasticity, viscoelasticity, heat conduction, contact of the mesh |
 | [](#sec-item-objectgenericode2), by `FEMmodel.CreateLinearFEMObjectGenericODE2` | the mass and stiffness matrices of the whole mesh | a linear model of a body that does not rotate as a whole |
 | [](#sec-item-objectffrf), by `ObjectFFRFinterface` | all coordinates of the mesh in a floating frame | a reference solution of the reduced body, for small meshes |
 
@@ -34,7 +34,7 @@ FEMsolids
 | `exudyn.FEM.meshExport` | the export of a mesh with its sets and materials as an Abaqus input file |
 | `exudyn.FEM.CMS` | the matrices, the eigenmodes, the Hurty-Craig-Bampton, inertia-relief and free-interface modes, the stress modes, the modal tools, `ObjectFFRFreducedOrderInterface` |
 | `exudyn.FEM.stiffening` | the inertia loads of a moving frame and the geometric stiffening matrices of the reduced body |
-| `exudyn.FEM.nonlinear` | `CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`, `InitialStressFromFunction`, `MeshEvaluator` |
+| `exudyn.FEM.nonlinear` | `CreateSolidFEM`, `CreateSolidElementsFromFEM`, `InitialStressFromFunction`, `MeshEvaluator` |
 | `exudyn.FEM.FFRF` | `ObjectFFRFinterface`, the full floating frame of reference formulation |
 
 The functions are listed in the reference manual, {ref}`sec-module-fem` and the pages of its modules;
@@ -188,7 +188,7 @@ with the matrices and the modes.
 ## The matrices
 
 [`ComputeMassAndStiffnessMatrices`](#sec-fem-femmodel-computemassandstiffnessmatrices)`(material)` computes the mass
-and stiffness matrices of the mesh from the element formulas of `ObjectSolidFEM` and `ObjectSolidElement`, linear, in
+and stiffness matrices of the mesh from the element formulas of one `ObjectSolidFEM` of the whole mesh, linear, in
 C++ and without NGsolve, for all element types and meshes of several types, with one material or one per element set;
 its options are those of the elements, the number of integration points of the tetrahedra, `enforceFullIntegration`
 of the other types and `lumpedMass` (see {ref}`sec-theory-solids-integration`). `ImportMeshFromNGsolve` computes the

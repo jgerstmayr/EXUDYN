@@ -8,7 +8,7 @@
 #           stresses, these averaged per material; (2) linearKinematics: the nodal stresses of the object against
 #           exudyn.cFEM.MeshNodalOutputs with the materials per element; (3) the steady heat conduction
 #           through the two materials of different conductivity against the piecewise linear profile; (4)
-#           CreateSolidTetrahedraFromFEM takes the material of each element; (5) DeleteMaterial renumbers
+#           CreateSolidElementsFromFEM takes the material of each element; (5) DeleteMaterial renumbers
 #           materialNumbers and refuses a material in use; (6) the refusals. The result is the number of failed checks.
 #
 # Author:   Johannes Gerstmayr
@@ -21,7 +21,7 @@
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn.FEM import FEMmodel
-from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidTetrahedraFromFEM
+from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidElementsFromFEM
 from exudyn.cFEM import MeshNodalOutputs
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
@@ -195,13 +195,13 @@ result += 1e-3*T[np.argmin(np.abs(x - 0.5*L))]
 #(4) single tetrahedra take the material and the history of their element
 (mbs, fem, [oMesh], nodes) = Cantilever(False)
 data = mbs.GetObject(oMesh)
-views = CreateSolidTetrahedraFromFEM(mbs, oMesh)
+views = CreateSolidElementsFromFEM(mbs, oMesh)
 materials = [mbs.GetObjectParameter(o, 'materialNumber') for o in views]
 dataNodes = [mbs.GetObjectParameter(o, 'dataNodeNumber') for o in views]
 Check(all(int(m) == int(data['materialNumbers'][k]) for (m, k) in zip(materials, data['elementMaterials'])),
-      'CreateSolidTetrahedraFromFEM: the material of each element')
+      'CreateSolidElementsFromFEM: the material of each element')
 Check(all((d != exu.InvalidIndex()) == (k == 0) for (d, k) in zip(dataNodes, data['elementMaterials'])),
-      'CreateSolidTetrahedraFromFEM: the data node of the history for the plastic material only')
+      'CreateSolidElementsFromFEM: the data node of the history for the plastic material only')
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(5) DeleteMaterial renumbers materialNumbers and refuses a material in use

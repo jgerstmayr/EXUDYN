@@ -160,10 +160,10 @@ $\xi = 0$; of the pyramid the base, then the triangles 0-1-4, 1-2-4, 2-3-4, 3-0-
 
 ### A mesh of elements
 
-A mesh of one of these types is one `ObjectSolidFEM`, with the same elements. `CreateSolidFEM` of
-`exudyn.FEM.nonlinear` adds one element per hexahedron, wedge and pyramid of a mesh of several types of the
-`FEMmodel` - made by its generators or imported from Abaqus, Ansys or gmsh -, on the nodes of the mesh, beside an
-`ObjectSolidFEM` of its tetrahedra. Elements of different types conform where they share a face of the same nodes:
+A mesh of these types, also with tetrahedra, is one `ObjectSolidFEM`, with the same elements, which
+`CreateSolidFEM` of `exudyn.FEM.nonlinear` adds for a mesh of the `FEMmodel` - made by its generators or imported
+from Abaqus, Ansys or gmsh; `CreateSolidElementsFromFEM` adds single elements on the nodes of elements of the mesh.
+Elements of different types conform where they share a face of the same nodes:
 the quadrilaterals of Hex8 and Wedge6 and the base of Pyramid5 are bilinear, the triangles of Tet4, Wedge6 and
 Pyramid5 linear, the faces of Tet10, Hex20 and Wedge15 quadratic.
 

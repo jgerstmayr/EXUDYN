@@ -959,8 +959,8 @@ The development versions after 1.14.6, which lead to 1.15.
   `enforceFullIntegration` as in `ObjectSolidElement` and `numberOfIntegrationPoints` any rule of the type; a material
   with a history and the heat equation stay with the tetrahedra and are refused for the other types.
   `CreateSolidFEM` creates one `ObjectSolidFEM` for a mesh of one type - its markers, loads, gravity, nodal outputs
-  and surface drawing span the whole mesh - and returns its object number instead of a list of `ObjectSolidElement`;
-  a mesh of several types keeps one `ObjectSolidElement` per element of the other types. The results equal those of
+  and surface drawing span the whole mesh - and returns its object number instead of a list of `ObjectSolidElement`.
+  The results equal those of
   the single elements to round-off; the Jacobian of a Hex8 block of 2560 elements takes 0.84 of the time of the
   single elements, of a Hex20 block of 320 elements the same, and with `linearKinematics`, whose element matrices the
   mesh computes once, a quarter of it
@@ -979,15 +979,26 @@ The development versions after 1.14.6, which lead to 1.15.
   The parallel tasks hold elements of about equal cost (integration points times nodes squared); a mesh of one type
   keeps its tasks and its results to the bit. The results of a mesh of Hex8, Wedge6, Pyramid5 and Tet4 and of one of
   Hex20, Wedge15 and Tet10 equal those of one single element per element to round-off
-  ([solidFEMMixedMeshTest.py](../../python/TestModels/fem/solidFEMMixedMeshTest.py)); `CreateSolidFEM` still creates
-  one object per type for such a mesh.
+  ([solidFEMMixedMeshTest.py](../../python/TestModels/fem/solidFEMMixedMeshTest.py)).
 - **The heat equation of `ObjectSolidFEM` for every element type** (#4080): `temperatureNodeNumber` is taken by a
   mesh of hexahedra, wedges and pyramids and by a mesh of several types, with `convectionFaces` on the faces of each
-  type, and `CreateSolidFEM` takes `initialTemperature` for a mesh of any one type. One object of seven types gives
+  type, and `CreateSolidFEM` takes `initialTemperature` for a mesh of any types. One object of seven types gives
   the temperatures, the motion, the initial stress, the data nodes of plastic tetrahedra and the outputs at the points
   and the nodes of one object per type exactly, and the steady conduction through a bar of several types is the exact
   linear profile
   ([solidFEMMixedMeshDataTest.py](../../python/TestModels/fem/solidFEMMixedMeshDataTest.py)).
+- **`CreateSolidFEM` creates one `ObjectSolidFEM` for a mesh of several element types** (#4086, #4063): the mesh or an
+  element set of any types is one object, its `elementNodes` those of the new `FEMmodel.GetSolidElements(padded=True)`
+  - one row per element number, the rows of the smaller elements ending with -1 -, its nodes the mesh nodes of its
+  elements in the order of the mesh, so that `convectionFaces`, the faces of `GetSolidElementFaces` and the node
+  numbers of `GetSolidElementFaceNodes` fit the object of a whole mesh; it takes every parameter of `ObjectSolidFEM`,
+  the heat equation and the data nodes of a history material of the tetrahedra, and draws the surface of all types
+  together. `CreateSolidFEM` adds no `ObjectSolidElement` any more and refuses `activeElement=False` for every mesh;
+  `CreateSolidTetrahedraFromFEM` is renamed `CreateSolidElementsFromFEM` and adds an `ObjectSolidElement` for an
+  element of the other types; `ComputeMassAndStiffnessMatrices` of a mesh of tetrahedra and other types takes
+  `numberOfIntegrationPoints=0` only. The displacements, the history and the stresses at the points equal those of one
+  object per type to round-off
+  ([solidFEMMixedMeshCreateTest.py](../../python/TestModels/fem/solidFEMMixedMeshCreateTest.py)).
 
 ### Errors that say more
 

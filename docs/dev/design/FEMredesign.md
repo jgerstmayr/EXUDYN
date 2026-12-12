@@ -58,7 +58,7 @@ saved and loaded with the `FEMinterface` (both fixed after checking this note, #
 |---|---|---|---|---|---|
 | **FEMinterface** (own or imported) | `CreateBlockMesh`, `ImportFromAbaqusInputFile`, `ReadNodalCoordinatesFromAnsys`, `ReadElementsFromAnsys` | imported (`ReadMassMatrixFromAbaqus`, ..., `...FromAnsys`) or `ComputeMassAndStiffnessMatrices(material)` from the element kernel | `ComputeEigenmodes`, `ComputeEigenModesWithBoundaryNodes` (dense), `ComputeHurtyCraigBamptonModes` (RBE2, RBE3, FlexibleIE, PolynomialIE) | `ComputePostProcessingModes` (Tet4 in a Python loop with a pool, Tet10 vectorized) | `mbs.CreateFFRFReducedOrderObject`, `ObjectFFRFreducedOrderInterface.AddObjectFFRFreducedOrder`, `CreateLinearFEMObjectGenericODE2` |
 | **NGsolve** | `ImportMeshFromNGsolve` (boundary node sets from the boundary names) | from NGsolve's bilinear forms | `ComputeEigenmodesNGsolve`, `ComputeHurtyCraigBamptonModesNGsolve` (RBE2 only) | `ComputePostProcessingModesNGsolve` | the same; `CreateNonlinearFEMObjectGenericODE2NGsolve` (nonlinear, user function) |
-| **SolidFEM** | any `FEMinterface` with TET4/TET10 | the kernel, as above | the same | none of its own | `nonlinear.CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`, `InitialStressFromFunction` |
+| **SolidFEM** | any `FEMinterface` with TET4/TET10 | the kernel, as above | the same | none of its own | `nonlinear.CreateSolidFEM`, `CreateSolidElementsFromFEM`, `InitialStressFromFunction` |
 
 The parallel functions differ in their arguments:
 - `verbose` against `verboseMode` and `timerTreshold`.

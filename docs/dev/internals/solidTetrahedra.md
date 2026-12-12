@@ -23,7 +23,7 @@ tetrahedra and meshes of several types, the decisions and the measurements. For 
 | `src/ImplObjects/CObjectSolidElement.cpp` | `ObjectSolidElement`, one element of the types beyond the tetrahedra (Hex8, Hex20, Wedge6, Wedge15, Pyramid5), as `ObjectSolidTetrahedron` without history and pressure; `src/Pymodules/PySolidMeshOutputs.h` gives the nodal outputs of a mesh of any of the seven types |
 | `src/Solids/SolidSingleElement.h` | namespace `SolidObjects`: the single element as templates on the object - reference data, forces, Jacobians, mass, loads, outputs, drawing -, shared by `ObjectSolidTetrahedron` and `ObjectSolidElement` |
 | `src/Pymodules/PySolidMeshEvaluator.h` | `exudyn.cFEM.MeshEvaluator`: the kernel on a mesh of one type without a system - the reference data once, then the forces, the tangent, its directional derivative (central difference of the element tangents), the geometric stiffness of given point stresses, the projected element forces, the strain energy; the CSR pattern of the 3 x 3 blocks of the node neighbours, the elements greedily colored so that the elements of a color share no node and are assembled in parallel without locks, the colors in order, so that the sums do not depend on the threads; `exudyn.FEM.nonlinear.MeshEvaluator` holds one per type |
-| `python/exudyn/FEM/` | `FEMmodel.CreateBlockMesh` (`meshGenerators.py`), `GetSolidElements`, `GetSolidElementFaces` (`mesh.py`); `CreateSolidFEM`, `CreateSolidTetrahedraFromFEM`, `InitialStressFromFunction` (`nonlinear.py`, imported as `exudyn.FEM.nonlinear`) |
+| `python/exudyn/FEM/` | `FEMmodel.CreateBlockMesh` (`meshGenerators.py`), `GetSolidElements`, `GetSolidElementFaces` (`mesh.py`); `CreateSolidFEM`, `CreateSolidElementsFromFEM`, `InitialStressFromFunction` (`nonlinear.py`, imported as `exudyn.FEM.nonlinear`) |
 
 Both objects call the same kernel functions with the same parameters, so that a mesh and the same mesh of single
 elements agree to round-off (`solidFEMTest.py`). TET4 and TET10 are one object each; the number of nodes decides
@@ -33,7 +33,7 @@ elements agree to round-off (`solidFEMTest.py`). TET4 and TET10 are one object e
 equations, while its outputs, markers, sensors and drawing work on the coordinates of its nodes - the nodes and the
 data node of an element of a mesh. A view gives a point inside the mesh (`MarkerBodyPosition`, `SensorBody`); it does
 not refer to the mesh, the two objects stay independent (a view with other parameters shows another stress).
-`CreateSolidTetrahedraFromFEM` copies the parameters of the mesh once: nodes, data node, temperatures, initial stress
+`CreateSolidElementsFromFEM` copies the parameters of the mesh once: nodes, data node, temperatures, initial stress
 of the element. The system skips an inactive body everywhere it contributes - residual, Jacobian, mass matrix, M q_tt
 per body, the mass inverse of the explicit solvers -, while loads on it act (#3527).
 
@@ -206,7 +206,7 @@ evaluation of a field in the parallel tasks of the mesh.
 | `solidFEMTest.py` | mesh equal to single elements (residual, Jacobian, mass, dynamic run: 0.0); the tangent at the reference configuration equal to the Abaqus stiffness of blockC3D4/C3D10 to 1e-15, the mass to 5e-16 and 3e-15; eigenfrequencies to 1e-12; 4 threads equal to 1; the cantilever of TET10 within 0.55 percent of ObjectBeamGeometricallyExact |
 | `solidThermalExpansionTest.py` | free expansion to 3e-16, the clamped stress in closed form, a bar bent by a linear temperature |
 | `solidHeatEquationTest.py` | the heat equation: a cosine mode of an insulated bar against the analytic decay (amplitude 1.5e-3 TET4, 2.5e-3 TET10), a uniform heat source to 6e-13, the steady state with convection against the linear profile to 3e-12, the expansion by the computed temperature to round-off, the Jacobians ODE2-ODE1 and ODE1-ODE1 against system-wide differences (6e-8), 4 threads equal to 1, the refusals |
-| `solidFEMMaterialsTest.py` | two materials as one object against one object per material on the same nodes (motion and plastic history of one material to 3e-16, nodal stresses per material to round-off), the nodal stresses against `MeshNodalOutputs` (8e-12), steady conduction through two conductivities against the piecewise linear profile (5e-12), `CreateSolidTetrahedraFromFEM`, `DeleteMaterial`, the refusals |
+| `solidFEMMaterialsTest.py` | two materials as one object against one object per material on the same nodes (motion and plastic history of one material to 3e-16, nodal stresses per material to round-off), the nodal stresses against `MeshNodalOutputs` (8e-12), steady conduction through two conductivities against the piecewise linear profile (5e-12), `CreateSolidElementsFromFEM`, `DeleteMaterial`, the refusals |
 | `solidMeanDilatationTest.py` | the Jacobian, the forces as the derivative of the energy, a nearly incompressible cantilever against beam theory |
 | `solidPlasticityJ2Test.py`, `solidFEMPlasticityTest.py` | uniaxial loading and unloading against the analytic curve, the Jacobian at a plastic state, rejected steps leave no history, the release in one Newton step |
 | `solidViscoelasticMaxwellTest.py` | relaxation against the backward Euler solution of the branches, the Jacobian with a history |
@@ -222,7 +222,7 @@ evaluation of a field in the parallel tasks of the mesh.
 | `NGsolveTetrahedraImportTest.py` | the NGsolve import of TET10 in the C3D10 order, one element set per material |
 | `solidElementHex8Test.py`, `solidElementHex20Test.py`, `solidElementWedgeTest.py`, `solidElementPyramidTest.py` | `ObjectSolidElement` per type: the patch test on distorted elements with each rule, a rigid rotation, the analytic against the numerical Jacobian, the mass of an affine element, the zero-energy modes, bending eigenfrequencies of `CreateBlockMesh` against TET10 |
 | `solidElementReducedIntegrationTest.py`, `solidElementOutputsTest.py` | the default, full and reduced rules of each type and their zero-energy modes; every output of each type and rule against a homogeneous deformation, `MeshNodalOutputs` per type |
-| `femSolidElementTypesTest.py` | a `FEMmodel` of Hex8, Wedge6 and Pyramid5 blocks merged: the elements and faces per type, the matrices, the patch test across the types, the postprocessing modes, `CreateSolidFEM` with `ObjectSolidElement` beside `ObjectSolidFEM` |
+| `femSolidElementTypesTest.py` | a `FEMmodel` of Hex8, Wedge6 and Pyramid5 blocks merged: the elements and faces per type, the matrices, the patch test across the types, the postprocessing modes, `CreateSolidFEM` as one `ObjectSolidFEM` of the types |
 | `solidFEMMixedMeshDataTest.py` | one `ObjectSolidFEM` of seven separate blocks, one per type, against one `ObjectSolidFEM` per type: the heat equation with convection faces and thermal expansion, the initial stress, the data nodes of plastic tetrahedra, the outputs at the points and nodes, identical (0.0); the steady conduction through bars of Hex8+Wedge6+Pyramid5 and Hex20+Wedge15 against the linear profile (4e-12) |
 | `femMixedMeshImportTest.py` | a block of hexahedra, wedges and pyramids imported from Abaqus and gmsh against its all-Hex8 counterpart and a Hex20 reference (section 10) |
 | `femMeshEvaluatorTest.py` | `MeshEvaluator` for the seven types: the forces against the energy, the tangent against the forces and its directional derivative against the tangent by differences, the tangent against the Jacobian of a system of `CreateSolidFEM` (round-off), the point stresses, K_G and the material part K_T - K_G against closed forms of linear fields, the projected element forces; the mixed mesh with two laws; a Newton solve against the static solver (9e-12) |
@@ -255,7 +255,7 @@ then be empty.
 - **Constant stiffness** (#3857) is off with a temperature node and thermal expansion: $\fv_0$ would depend on the
   temperatures.
 - **Checks** at `Assemble`: the node type and size, an active `thermalCapacity` and a density, `heatSource`,
-  `convectionFaces` and their coefficients only with the node. `CreateSolidTetrahedraFromFEM` refuses a mesh with the
+  `convectionFaces` and their coefficients only with the node. `CreateSolidElementsFromFEM` refuses a mesh with the
   heat equation: a single element takes no temperature node.
 
 ## 10. The element types beyond the tetrahedra and meshes of several types
@@ -294,15 +294,20 @@ rules of each type are on the item page; here what is behind them.
   number of columns of `elementNodes`; its loops were written with the node count and the point count of the type
   (strides `e * nPoints * nNodes * 3`, `e * nNodes * nNodes`, `e * (3 nNodes)^2`), so only the checks, the rule
   (`enforceFullIntegration`) and the refusal of the history for the other types are per type.
-  `CreateSolidFEM` adds one `ObjectSolidFEM` for a mesh of one type and, for a mesh of several types, on the nodes of
-  the mesh, an `ObjectSolidFEM` per type of tetrahedra and one `ObjectSolidElement` per element of the other types, so
-  that `ComputeMassAndStiffnessMatrices` (`linearKinematics`, `ComputeLinearizedSystem`) and
+  `CreateSolidFEM` adds one `ObjectSolidFEM` for a mesh of one type or of several, its `elementNodes`
+  `GetSolidElements(elementSet, padded=True)` - the rows the element numbers, so `convectionFaces` and the faces of
+  `GetSolidElementFaces` fit it, and its nodes the mesh nodes of its elements in the order of the mesh -, its
+  `triangleMesh` the surface of all its types together (`_SolidElementsSurface` of the blocks of the types), its
+  data nodes sized by the points of each element (`_SolidPointsPerElement` from the node count before the -1 of a
+  row); so `ComputeMassAndStiffnessMatrices` (`linearKinematics`, `ComputeLinearizedSystem`) and
   `ComputePostProcessingModes` (`MeshNodalOutputs` per type, the nodal values of the types weighted by their
   elements at the node) take any mix. The element numbers of a `FEMmodel` count the blocks of `elements` in their
   order, in a block the types in their order - the numbering of the imports, of `ExportToAbaqusInputFile` and of the
   sets; `GetSolidElementsByType` gives the elements per type with their numbers, `GetSolidElementFaces` the faces
-  S1, S2, ... of every type (`_solidElementFaces` of `mesh.py`, the table of `SolidElementTypes.h`). The single
-  elements are slower than a mesh object: each is an item of the loops with a dense block.
+  S1, S2, ... of every type (`_solidElementFaces` of `mesh.py`, the table of `SolidElementTypes.h`).
+  `CreateSolidElementsFromFEM` adds an `ObjectSolidTetrahedron` or an `ObjectSolidElement` per element of the
+  object, with the initial stress at the point offsets of its element. Single elements are slower than a mesh
+  object: each is an item of the loops with a dense block.
 - **Conformity and accuracy** (`femMixedMeshImportTest.py`): a block 1 x 0.2 x 0.2 of cubic cells, hexahedra with a
   slice of cells split into two wedges each (extruded in z, the diagonal alternating) and a slice split into six
   pyramids about a node at the centre of the cell, written as Abaqus (C3D8, C3D6, C3D5) and gmsh files (types 5, 6,

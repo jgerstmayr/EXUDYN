@@ -32,7 +32,7 @@ You can view and download this file on Github: [solidHeatEquationTest.py](https:
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 from exudyn.FEM import FEMmodel
-from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidTetrahedraFromFEM
+from exudyn.FEM.nonlinear import CreateSolidFEM, CreateSolidElementsFromFEM
 from exudyn import cMath #the math functions of the C++ code, the same bits on every platform
 import numpy as np
 
@@ -236,7 +236,7 @@ def Refused(function, message):
         exu.Print('refused as expected:', str(e).split('\n')[0][:160])
 
 (SC, mbs, fem, oMesh, nodes, nTemperature) = Bar(1, 2, T0)
-Refused(lambda: CreateSolidTetrahedraFromFEM(mbs, oMesh), 'views of a mesh with the heat equation')
+Refused(lambda: CreateSolidElementsFromFEM(mbs, oMesh), 'views of a mesh with the heat equation')
 mbs.SetObjectParameter(oMesh, 'temperature', [T0]*len(nodes))
 Refused(mbs.Assemble, 'temperature with a temperatureNodeNumber')
 (SC, mbs, fem, oMesh, nodes, nTemperature) = Bar(1, 2, None, heatSource=[1.])

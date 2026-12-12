@@ -108,8 +108,8 @@ and the two together, are refused. A mesh of Hex20 with the reduced rule needs t
 two of the directions, as on the page of `ObjectSolidElement`.
 
 `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds the nodes, the data nodes and the object from a mesh of the
-`FEMmodel`: one object for a mesh of one element type; for a mesh of several types one object for the tetrahedra of
-each type, and the hexahedra, wedges and pyramids become one `ObjectSolidElement` each, on the same nodes.
+`FEMmodel`: one object for the mesh or an element set, of one element type or of several, its `elementNodes` those
+of `FEMmodel.GetSolidElements(padded=True)`, one row per element number of the mesh.
 The elements of the object are always active; `activeElement = False`, an element that contributes nothing to
 the equations, is a parameter of the single elements, and `CreateSolidFEM` refuses it for an `ObjectSolidFEM`.
 
@@ -171,9 +171,9 @@ does not take the temperature node.
 
 `MarkerSuperElementPosition` and `MarkerSuperElementRigid` act on the mesh nodes, `MarkerNodePosition` on a single
 node, `MarkerBodyMass` - and so `LoadMassProportional` and `LoadDistributed` - on the whole mesh. `MarkerBodyPosition`
-and `MarkerBodyRigid` are refused; a point inside an element is reached by an inactive `ObjectSolidTetrahedron` on
-the nodes of that element, see `CreateSolidTetrahedraFromFEM` in `exudyn.FEM.nonlinear`, or for the other types by
-an inactive `ObjectSolidElement` on its nodes.
+and `MarkerBodyRigid` are refused; a point inside an element is reached by an inactive `ObjectSolidTetrahedron`, for
+the other types `ObjectSolidElement`, on the nodes of that element, see `CreateSolidElementsFromFEM` in
+`exudyn.FEM.nonlinear`.
 
 As a body, the mesh has the position and velocity of its center of mass, plus `localPosition` in global axes; its
 energies are those of all elements. At the mesh nodes (`GetObjectOutputSuperElement`, `SensorSuperElement`, the

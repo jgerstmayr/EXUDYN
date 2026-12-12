@@ -1337,10 +1337,9 @@ class _CMSMixin:
     #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     def ComputeMassAndStiffnessMatrices(self, material=None, numberOfIntegrationPoints=0, lumpedMass=False,
                                         enforceFullIntegration=False, prestressState=None, meanDilatation=False):
-        """the mass and stiffness matrices of the mesh from the elements of ObjectSolidFEM (a mesh of one type, the
-        tetrahedra of a mesh of several types) and ObjectSolidElement (the other types of a mesh of several types), with linear kinematics, at the reference
-        configuration, without NGsolve (CreateSolidFEM); or, with prestressState, the tangent stiffness of the nonlinear
-        kinematics at a deformed state, which contains the geometric stiffness of its stress, e.g. of a membrane tension
+        """the mass and stiffness matrices of the mesh from the elements of one ObjectSolidFEM of all its types, with
+        linear kinematics, at the reference configuration, without NGsolve (CreateSolidFEM); or, with prestressState,
+        the tangent stiffness of the nonlinear kinematics at a deformed state, which contains the geometric stiffness of its stress, e.g. of a membrane tension
         or of a centrifugal load; stored in massMatrix and stiffnessMatrix, so that the eigenmodes, the
         Hurty-Craig-Bampton modes, the reduced bodies and the other computations of the FEMmodel follow; the rows are the
         coordinates x, y, z of the nodes in the order of nodes['Position']
@@ -1351,9 +1350,10 @@ class _CMSMixin:
                 that CreateSolidFEM takes the same material without one; None: the materials stored (SetMaterial); the
                 matrices are those of CreateSolidFEM with the materials stored: an element in several element sets has
                 the material of the last, and every element needs one
-            numberOfIntegrationPoints: of the tetrahedra, as in ObjectSolidFEM: 0 for the default, 1 for Tet4 and 4 for Tet10
+            numberOfIntegrationPoints: of the tetrahedra, as in ObjectSolidFEM: 0 for the default, 1 for Tet4 and 4 for
+                Tet10; a mesh of tetrahedra and other types takes 0 only, as no rule is one of both
             lumpedMass: as in ObjectSolidFEM and ObjectSolidElement: True for the lumped (HRZ) mass matrix
-            enforceFullIntegration: of the other types, as in ObjectSolidElement: True for the full rule of each type,
+            enforceFullIntegration: of the other types, as in ObjectSolidFEM: True for the full rule of each type,
                 e.g. 3 x 3 x 3 points of Hex20, which a single Hex20 element or a row of them needs (CreateSolidFEM warns)
             prestressState: None: linear kinematics at the reference configuration; else the displacements of the mesh
                 nodes at which the tangent is taken, as a vector x0, y0, z0, x1, ... or an array of one row per node,
@@ -1394,6 +1394,10 @@ class _CMSMixin:
         mbs = SC.AddSystem()
         types = self.GetSolidElementsByType()
         tetrahedra = [elementType for elementType in types if elementType in ('Tet4', 'Tet10')]
+        if numberOfIntegrationPoints != 0 and 0 < len(tetrahedra) < len(types):
+            raise ValueError('FEMmodel.ComputeMassAndStiffnessMatrices: numberOfIntegrationPoints=' + str(numberOfIntegrationPoints)
+                             + ' of the tetrahedra is not available for a mesh of tetrahedra and other types, one '
+                             'ObjectSolidFEM whose rule is one of every type; use 0, the default rule of each type')
         CreateSolidFEM(mbs, self, linearKinematics=True, lumpedMass=lumpedMass, #each option for the types it belongs to
                        numberOfIntegrationPoints=numberOfIntegrationPoints if len(tetrahedra) else 0,
                        enforceFullIntegration=bool(enforceFullIntegration) and len(tetrahedra) < len(types))

@@ -91,7 +91,7 @@ def test_allNamesExist():
 def test_nonlinear():
     """the functions of ObjectSolidFEM are in exudyn.FEM.nonlinear, which the star import does not give"""
     import exudyn.FEM.nonlinear as nonlinear
-    for name in ['CreateSolidFEM', 'CreateSolidTetrahedraFromFEM', 'InitialStressFromFunction']:
+    for name in ['CreateSolidFEM', 'CreateSolidElementsFromFEM', 'InitialStressFromFunction']:
         assert hasattr(nonlinear, name) and name not in FEM.__all__
     assert not hasattr(FEM.FEMinterface, 'CreateSolidFEM')
 

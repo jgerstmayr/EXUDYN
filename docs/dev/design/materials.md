@@ -15,7 +15,7 @@ one monolithic system. Open:
 
 - the thermoelastic heating $-T \beta_T\, \mathrm{tr}(\dot \Em)$ and the plastic dissipation as sources: they make the
   heat equation depend on the velocities and the history, with the Jacobian blocks ODE1-ODE2 and ODE1-ODE2_t;
-- `ObjectSolidTetrahedron` with a temperature node (today `CreateSolidTetrahedraFromFEM` refuses a mesh with the heat
+- `ObjectSolidTetrahedron` with a temperature node (today `CreateSolidElementsFromFEM` refuses a mesh with the heat
   equation), and one temperature node shared by several meshes on common nodes (today each mesh has its own node, so
   meshes of several materials conduct no heat across their interface);
 - radiation on faces (nonlinear in $T$), a prescribed surface temperature (a constraint on ODE1 coordinates) and a heat
