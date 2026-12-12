@@ -8,11 +8,11 @@ A Body is a special Object, which has physical properties such as mass. A localP
 
 objectBodyGeneral
 ObjectGround
+ObjectMass1D
 ObjectMassPoint
 ObjectMassPoint2D
-ObjectMass1D
-ObjectRotationalMass1D
 ObjectRigidBody
 ObjectRigidBody2D
+ObjectRotationalMass1D
 ObjectUserBody
 ```

@@ -566,7 +566,8 @@ def WriteMarkdownPages(markdownItemList, folderDict, typeConversion, itemIntros,
             written += 1
             typeText += generalName + '\n'
 
-        for (classType, className, text) in markdownItemList:
+        #the items of a kind in alphabetical order, after the general page
+        for (classType, className, text) in sorted(markdownItemList, key=lambda entry: entry[1].lower()):
             if classType != key:
                 continue
             #the figures of an item are in docs/figures/; a leading slash resolves against the

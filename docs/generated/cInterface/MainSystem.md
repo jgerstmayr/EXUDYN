@@ -2697,7 +2697,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   S = mbs.GetObjectOutputIntegrationPoints(objectNumber = 1, variableType = exu.OutputVariableType.StressLocal)
   ```
 
-- **`GetObjectParameter(objectNumber, parameterName)`**: get objects's parameter from object number (type ObjectIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused
+- **`GetObjectParameter(objectNumber, parameterName)`**: get objects's parameter from object number (type ObjectIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix, e.g. 'VgraphicsData' for the graphics data of a body, a list of graphics dicts; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused
 
   *Example*:
 
@@ -2705,7 +2705,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   mbs.GetObjectParameter(objectNumber = 0, parameterName = 'nodeNumber')
   ```
 
-- **`SetObjectParameter(objectNumber, parameterName, value)`**: set parameter 'parameterName' of object with object number (type ObjectIndex) to value;; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused
+- **`SetObjectParameter(objectNumber, parameterName, value)`**: set parameter 'parameterName' of object with object number (type ObjectIndex) to value; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix, e.g. 'VgraphicsData' for the graphics data of a body, a list of graphics dicts; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused
 
   *Example*:
 

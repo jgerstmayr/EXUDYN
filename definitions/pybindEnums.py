@@ -41,25 +41,24 @@ descriptionStr += r"""Available output variables and the interpreation of the ou
  The OutputVariableType does not provide information about the size of the output variable, which can be either scalar or a list (vector). For vector output quantities, the contour plot option offers an additional parameter for selection of the component of the OutputVariableType. The components are usually out of \{0,1,2\}, representing \{x,y,z\} components (e.g., of displacements, velocities, ...), or \{0,1,2,3,4,5\} representing \{xx,yy,zz,yz,xz,xy\} components (e.g., of strain or stress). In order to compute a norm, chose component=-1, which will result in the quadratic norm for other vectors and to a norm specified for stresses (if no norm is defined for an outputVariable, it does not compute anything)
 """
 
-pb.DefStartEnumClass(className = pyClass, arithmetic=True,
-                        description=descriptionStr, 
-                        subSection=True, labelName='sec:'+pyClass)
-pb.DefStartTable(pyClass)
+def DefOutputVariableType():
+    pb.DefStartEnumClass(className = pyClass, arithmetic=True,
+                            description=descriptionStr, 
+                            subSection=True, labelName='sec:'+pyClass)
+    pb.DefStartTable(pyClass)
 
-#the enum, its bit positions, the two C++ helper functions and this Python/documentation
-#table all come from definitions/outputVariableTypes.py - nothing is left to keep
-#synchronized by hand
-for outputVariable in outputVariableTypes:
-    pb.AddEnumValue(pyClass, outputVariable.name, outputVariable.description)
+    #the enum, its bit positions, the two C++ helper functions and this Python/documentation
+    #table all come from definitions/outputVariableTypes.py - nothing is left to keep
+    #synchronized by hand
+    for outputVariable in outputVariableTypes:
+        pb.AddEnumValue(pyClass, outputVariable.name, outputVariable.description)
 
-pb.CppCode('		'+enumExportValues+EnumBitOperators()+';\n\n')
-pb.DefFinishTable()
+    pb.CppCode('		'+enumExportValues+EnumBitOperators()+';\n\n')
+    pb.DefFinishTable()
 
 #the other enums: their values, the C++ enums and string functions all come from
 #definitions/enumTypes.py
-for enum in enumTypes:
-    if enum.description is None:
-        continue #C++ only
+def DefEnum(enum):
     cClass = enum.Namespace() if enum.Namespace() != '' else enum.pythonName
     if enum.Namespace() != '':
         pb.DefStartEnumClass(className=enum.pythonName, description=enum.description,
@@ -73,4 +72,11 @@ for enum in enumTypes:
             pb.AddEnumValue(cClass, value.name, value.Text(), markdownDescription=value.Text(markdown=True))
     pb.CppCode('		'+enumExportValues+(EnumBitOperators() if enum.bits else '')+';\n\n')
     pb.DefFinishTable()
+
+#the enums in alphabetical order, as the reader looks for them in the table of contents; the C++ only enums
+#(without description) are not exposed
+enumDefinitions = [('OutputVariableType', DefOutputVariableType)] + [(enum.pythonName, lambda enum=enum: DefEnum(enum))
+                                                                     for enum in enumTypes if enum.description is not None]
+for (name, Definition) in sorted(enumDefinitions, key=lambda entry: entry[0].lower()):
+    Definition()
 

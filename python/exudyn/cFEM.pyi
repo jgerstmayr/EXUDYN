@@ -16,10 +16,7 @@ def ShapeFunctions(numberOfNodes: int, localPosition: ArrayLike) -> tuple[NDArra
     """The shape functions of the solid elements of ObjectSolidFEM and ObjectSolidElement at the natural coordinates localPosition of an element of numberOfNodes nodes, 4 (Tet4), 10 (Tet10), 8 (Hex8), 20 (Hex20), 6 (Wedge6), 15 (Wedge15) or 5 (Pyramid5), in the node order of Abaqus; the natural coordinates (xi, eta, zeta) are those of the tetrahedron 0 <= xi, eta, zeta, xi + eta + zeta <= 1, of the hexahedron [-1, 1]^3, of the wedge the triangle (xi, eta) times zeta in [-1, 1], of the pyramid the hexahedron [-1, 1]^3 collapsed to the apex at zeta = 1; returns (N, dN), N the n shape functions, dN their derivatives by (xi, eta, zeta), n x 3."""
     ...
 def FaceShapeFunctions(numberOfNodes: int, localPosition: ArrayLike) -> tuple[NDArray, NDArray]: 
-    """The shape functions of a face of a solid element at its natural coordinates localPosition = (xi, eta), for numberOfNodes 3 or 6 (the triangle, corners at (0,0), (1,0), (0,1)) or 4 or 8 (the bilinear and the serendipity quadrilateral, corners at (-1,-1), (1,-1), (1,1), (-1,1)), the mid nodes of the edges 0-1, 1-2, ...
-    
-    after the corners, as the rows of FEMmodel.GetSolidElementFaceNodes; returns (N, dN), N the n shape functions, dN their derivatives by (xi, eta), n x 2
-    """
+    """The shape functions of a face of a solid element at its natural coordinates localPosition = (xi, eta), for numberOfNodes 3 or 6 (the triangle, corners at (0,0), (1,0), (0,1)) or 4 or 8 (the bilinear and the serendipity quadrilateral, corners at (-1,-1), (1,-1), (1,1), (-1,1)), the mid nodes of the edges 0-1, 1-2, ... after the corners, as the rows of FEMmodel.GetSolidElementFaceNodes; returns (N, dN), N the n shape functions, dN their derivatives by (xi, eta), n x 2."""
     ...
 def LocalPosition(nodePositions: ArrayLike, point: ArrayLike, tolerance: float=1e-13, maxIterations: int=30) -> tuple: 
     """The natural coordinates of ShapeFunctions of a point in a solid element given by its node positions (n x 3, n nodes in the order of Abaqus), the inverse of the map x = sum_i N_i x_i: Newton from the centroid of the element, converged when the distance of the mapped point from point is below tolerance times the size of the element (the largest distance of a node from the first); nodePositions may also be m x n x 3, m elements of one type at once; returns for one element (localPosition, depth, iterations), for m elements the arrays of them: depth the smallest distance of localPosition from the faces of the element, in the barycentric coordinates of the triangles and tetrahedra and in the coordinates on [-1, 1] halved, negative outside the element; iterations the Newton iterations, -1 if not converged in maxIterations or the Jacobian singular (an element turned inside out, or a point far outside)."""
@@ -49,16 +46,10 @@ class MeshEvaluator:
         """The tangent stiffness K_T(u) = df/du at the displacements u, as CSR arrays (data, indices, indptr); at u = 0 the linear stiffness matrix."""
         ...
     def TangentDirectionalDerivative(self, u: ArrayLike, v: ArrayLike) -> tuple[NDArray, NDArray, NDArray]: 
-        """The derivative d/de K_T(u + e v) at e = 0 of the tangent stiffness at the displacements u in the direction v, as CSR arrays (data, indices, indptr); by the central difference of the element tangents with e max|v| = 1e-4 of the largest extent of the positions: exact to round-off for St.
-        
-        Venant-Kirchhoff (MaterialSolidBasic), whose tangent is quadratic in u, of the order e^2 for the other laws
-        """
+        """The derivative d/de K_T(u + e v) at e = 0 of the tangent stiffness at the displacements u in the direction v, as CSR arrays (data, indices, indptr); by the central difference of the element tangents with e max|v| = 1e-4 of the largest extent of the positions: exact to round-off for St. Venant-Kirchhoff (MaterialSolidBasic), whose tangent is quadratic in u, of the order e^2 for the other laws."""
         ...
     def GeometricStiffness(self, stress: ArrayLike) -> tuple[NDArray, NDArray, NDArray]: 
-        """The geometric stiffness K_G of a given stress, the part sum_g w_g (dN_i/dX.
-        
-        S_g dN_j/dX) I_3 of the tangent stiffness, with the second Piola-Kirchhoff stress S_g of each integration point, as CSR arrays (data, indices, indptr); stress: one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per integration point, the points of element 0 first, the layout of IntegrationPointStresses and of initialStress of ObjectSolidFEM
-        """
+        """The geometric stiffness K_G of a given stress, the part sum_g w_g (dN_i/dX . S_g dN_j/dX) I_3 of the tangent stiffness, with the second Piola-Kirchhoff stress S_g of each integration point, as CSR arrays (data, indices, indptr); stress: one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per integration point, the points of element 0 first, the layout of IntegrationPointStresses and of initialStress of ObjectSolidFEM."""
         ...
     def IntegrationPointStresses(self, u: ArrayLike) -> NDArray: 
         """The second Piola-Kirchhoff stress (Voigt: xx, yy, zz, yz, xz, xy) at the integration points of the displacements u, one row per point, the points of element 0 first: the stress of GeometricStiffness, the StressLocal of the points of ObjectSolidFEM."""

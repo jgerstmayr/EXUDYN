@@ -536,10 +536,7 @@ class MainSystem:
         ...
     @overload
     def AssembleLTGLists(self) -> None: 
-        """Build LTG coordinate lists for objects (used to build global ODE2RHS, MassMatrix, etc.
-        
-        vectors and matrices) and store special object lists (body, connector, constraint, ...)
-        """
+        """Build LTG coordinate lists for objects (used to build global ODE2RHS, MassMatrix, etc. vectors and matrices) and store special object lists (body, connector, constraint, ...)."""
         ...
     @overload
     def AssembleInitializeSystemCoordinates(self) -> None: 
@@ -935,7 +932,7 @@ class MainSystem:
         ...
     @overload
     def GetObjectParameter(self, objectNumber: ObjectIndex, parameterName: Union[str, int]) -> Any: 
-        """Get objects's parameter from object number (type ObjectIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused.
+        """Get objects's parameter from object number (type ObjectIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix, e.g. 'VgraphicsData' for the graphics data of a body, a list of graphics dicts; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused.
         
         Examples:
             mbs.GetObjectParameter(objectNumber = 0, parameterName = 'nodeNumber')
@@ -943,7 +940,7 @@ class MainSystem:
         ...
     @overload
     def SetObjectParameter(self, objectNumber: ObjectIndex, parameterName: Union[str, int], value: Any) -> None: 
-        """Set parameter 'parameterName' of object with object number (type ObjectIndex) to value;; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused.
+        """Set parameter 'parameterName' of object with object number (type ObjectIndex) to value; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix, e.g. 'VgraphicsData' for the graphics data of a body, a list of graphics dicts; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused.
         
         Examples:
             mbs.SetObjectParameter(objectNumber = 0, parameterName = 'Vshow', value=True)
@@ -1449,9 +1446,7 @@ class Renderer:
         ...
     @overload
     def GetTexture(self, name: str) -> dict: 
-        """A texture as a dict: 'name', 'image', the pixels as AddTexture takes them - a numpy array of uint8 of shape (height, width) for TextureInterpretation.Grey and (height, width, channels) otherwise, its first row the top of the image -, 'interpretation', the name of the TextureInterpretation, e.g. 'RGB', and 'flags', the TextureFlags as int; GetDictionary and SC.GetDictionary give all textures this way, so that they can be saved, e.g.
-        
-        with SaveDictToHDF5; raises for an unknown name
+        """A texture as a dict: 'name', 'image', the pixels as AddTexture takes them - a numpy array of uint8 of shape (height, width) for TextureInterpretation.Grey and (height, width, channels) otherwise, its first row the top of the image -, 'interpretation', the name of the TextureInterpretation, e.g. 'RGB', and 'flags', the TextureFlags as int; GetDictionary and SC.GetDictionary give all textures this way, so that they can be saved, e.g. with SaveDictToHDF5; raises for an unknown name.
         
         Examples:
             texture = SC.renderer.GetTexture('redTop')

@@ -27,6 +27,7 @@ if toolsDirectory not in sys.path:
 import copy #for deep copies
 
 import generatorPaths as paths                                                  # noqa: E402
+from docstringText import FirstSentenceEnd                                      # noqa: E402
 from autoGenerateHelper import RemoveIndentation, MarkdownLabelName, \
           DocStringGoogleFromPlainText                                          # noqa: E402
 
@@ -514,7 +515,7 @@ def _ParsePackage(packageDirectory):
 def FirstSentence(text):
     """the first sentence of a text of a module header, for a list of the modules"""
     text = ' '.join(text.split())
-    end = text.find('. ')
+    end = FirstSentenceEnd(text)
     return text if end < 0 else text[:end + 1]
 
 def PackagePages(packageDirectory, coreModule):

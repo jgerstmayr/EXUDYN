@@ -1118,6 +1118,14 @@ The development versions after 1.14.6, which lead to 1.15.
   from then on: the solver sums the paced time step by step with the factor of the moment. It scaled the whole wall
   time since the start, so that the simulation jumped ahead when the factor grew and stalled when it shrank
   ([realtimeFactorChangeTest.py](../../python/TestModels/solvers/realtimeFactorChangeTest.py)).
+- **Summaries end at the end of the first sentence** (#4093): the summary of a module in the lists of modules of the
+  reference and the first line of a docstring in the type stubs end there, not at an abbreviation such as `St.`,
+  `e.g.` or `nr.`, an ellipsis or a dot product.
+- **The graphics data of a body by `GetObjectParameter` and `SetObjectParameter`** (#4095): their descriptions name
+  `'VgraphicsData'`, the list of graphics dicts, which both take; they said that it could not be got or set.
+- **The type definitions and the items of the reference manual in alphabetical order** (#4121): the enumeration types
+  of {ref}`sec-cinterface-typedef` and the items of each kind of the {ref}`sec-item-reference-manual` (after its
+  general page; the materials before the laws) are sorted by name.
 
 ### Errors that say more
 

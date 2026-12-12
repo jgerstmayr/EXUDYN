@@ -7,10 +7,10 @@ A Load applies a (usually constant) force, torque, mass-proportional or generali
 :maxdepth: 1
 
 loadGeneral
-LoadForceVector
-LoadTorqueVector
-LoadMassProportional
 LoadCoordinate
 LoadDistributed
+LoadForceVector
+LoadMassProportional
 LoadSurfacePressure
+LoadTorqueVector
 ```

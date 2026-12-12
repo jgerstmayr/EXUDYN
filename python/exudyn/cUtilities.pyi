@@ -61,10 +61,7 @@ def RotXYZ2RotationMatrix(rot: ArrayLike) -> NDArray:
     """The rotation matrix of the Tait-Bryan angles rot = [rotX, rotY, rotZ] (in radians), A = Ax*Ay*Az; computed by RigidBodyMath::RotXYZ2RotationMatrix of the C++ code."""
     ...
 def RotationMatrix2RotXYZ(rotationMatrix: ArrayLike) -> NDArray: 
-    """The Tait-Bryan angles [rotX, rotY, rotZ] of a rotation matrix; at the singularity rotY = pi/2, -pi/2, ...
-    
-    rotX is set 0; computed by RigidBodyMath::RotationMatrix2RotXYZ of the C++ code
-    """
+    """The Tait-Bryan angles [rotX, rotY, rotZ] of a rotation matrix; at the singularity rotY = pi/2, -pi/2, ... rotX is set 0; computed by RigidBodyMath::RotationMatrix2RotXYZ of the C++ code."""
     ...
 def RotXYZ2G(rot: ArrayLike) -> NDArray: 
     r"""The 3x3 matrix G of Tait-Bryan angles, $\LU{0}{\tomega} = \Gm \dot \ttheta$ with the global angular velocity; computed by RigidBodyMath::RotXYZ2GTemplate of the C++ code."""
@@ -141,10 +138,7 @@ class KinematicChain:
         """The numerical inverse kinematics by Levenberg-Marquardt: joint coordinates q with ToolHT(q) equal to HT (exu.HT or 4x4 matrix), starting from qInitial, for any serial chain (also with fewer or more than 6 joints); the error e is the position difference and the rotation vector of R_HT R(q)^T, multiplied by the 6 weights (None: ones; zeros for components that are free), the step (J^T J + lambda I) dq = J^T e with lambda adapted (divided by 10 after a step that lowers |e|, multiplied by 10 until one does); converged for |e| <= tolerance; restarts further starts from qInitial shifted by the fixed sequence pi (2 frac(k sqrt(p_i)) - 1) with the primes p_i for the revolute joints; returns (q, success, iterations), q of the last start if none converged; the Python version is Robot.InverseKinematicsNumerical."""
         ...
     def ArmConfiguration(self, q: ArrayLike) -> list[int]: 
-        """The configuration [shoulder, elbow, wrist] of the arm at the joint coordinates q, which tells the solutions of InverseKinematicsAnalytic apart, each +1 or -1 and 0 in the singular configuration between them; from the joint axes omega_i at q, independent of the DH convention: with the wrist center W (the point of the axes 5 and 6; the tool position for 3 links) and the vectors a, b from axis 2 to axis 3 and from axis 3 to W (to axis 4 for the UR) normal to omega_2, shoulder the sign of (W - p_1).
-        
-        (omega_1 x omega_2), elbow of omega_3 . (a x b), wrist of omega_5 . (omega_4 x omega_6) (0 for 3 links); the Python version is Robot.ArmConfiguration
-        """
+        """The configuration [shoulder, elbow, wrist] of the arm at the joint coordinates q, which tells the solutions of InverseKinematicsAnalytic apart, each +1 or -1 and 0 in the singular configuration between them; from the joint axes omega_i at q, independent of the DH convention: with the wrist center W (the point of the axes 5 and 6; the tool position for 3 links) and the vectors a, b from axis 2 to axis 3 and from axis 3 to W (to axis 4 for the UR) normal to omega_2, shoulder the sign of (W - p_1) . (omega_1 x omega_2), elbow of omega_3 . (a x b), wrist of omega_5 . (omega_4 x omega_6) (0 for 3 links); the Python version is Robot.ArmConfiguration."""
         ...
     def InverseKinematicsAnalytic(self, HT: HT, qReference: ArrayLike=None, configuration: list[int]=None) -> NDArray: 
         """The analytic inverse kinematics: all joint coordinates q with ToolHT(q) equal to HT (exu.HT or 4x4 matrix), one solution per row, no rows if the pose cannot be reached; for revolute joints in series: 3 links with the axes 2 and 3 parallel (the position of the tool only, up to 4 solutions), 6 links with the axes 2 and 3 parallel and the axes 4, 5, 6 through one point (a spherical wrist: Puma560, KUKA, Staeubli; up to 8), 6 links with the axes 2, 3, 4 parallel and the axes 5 and 6 crossing (UR; up to 8), a ValueError for other robots; by the subproblems of Paden and Kahan on the product of exponentials, every solution checked by the forward kinematics; with qReference the angles nearest to it and the solutions sorted by their distance from it, the nearest first, else in [-pi, pi); an angle that is free in a singular configuration takes its value from qReference (or 0); with configuration [shoulder, elbow, wrist] of ArmConfiguration (each 1, -1, or 0 or None for any; e.g. ArmConfiguration(qReference)) only the solutions of this configuration and of its boundary; the Python version is Robot.InverseKinematicsAnalytic."""
@@ -237,10 +231,7 @@ class Curve:
         """The norm of the difference of the derivative of order derivative (0 to 3) of the position by s at the end of segment and the start of segment+1, which tells the continuity of the curve at their joint."""
         ...
     def ClosestPoint(self, point: ArrayLike, segment: int, s: float, tolerance: float=1e-12, maxIterations: int=20) -> tuple[int, float, int]: 
-        """The point of the curve closest to point, started at segment and s (the result of the last call, for a point that moves): a Newton iteration on (r - point).
-        
-        r' = 0, the step limited to a quarter of the segment, continued into the neighbouring segment and stopped at the ends of the curve, converged when the step is below tolerance times the length of the segment; if it fails (the second derivative of the squared distance not positive, or not converged in maxIterations), it starts again from the closest of 9 points of the segment and of its neighbours; returns (segment, s, iterations), iterations -1 if it did not converge
-        """
+        """The point of the curve closest to point, started at segment and s (the result of the last call, for a point that moves): a Newton iteration on (r - point) . r' = 0, the step limited to a quarter of the segment, continued into the neighbouring segment and stopped at the ends of the curve, converged when the step is below tolerance times the length of the segment; if it fails (the second derivative of the squared distance not positive, or not converged in maxIterations), it starts again from the closest of 9 points of the segment and of its neighbours; returns (segment, s, iterations), iterations -1 if it did not converge."""
         ...
     def __repr__(self) -> str: 
         """The string representation of the Curve."""
@@ -268,10 +259,7 @@ class Surface:
         """The corners (pMin, pMax) of an axis-aligned box that contains the patch on [0, 1]^2: of a plane the box of its corners, of a Bezier patch the box of its control points, whose convex hull contains it, of a cylinder or ellipsoid patch the box of the corners of its box in the local frame, which follows its angular ranges."""
         ...
     def ClosestPoint(self, point: ArrayLike, patch: int, u: float=0.5, v: float=0.5, tolerance: float=1e-12, maxIterations: int=20) -> tuple[float, float, int]: 
-        """The point of the patch closest to point, started at (u, v) (the result of the last call, for a point that moves): a Newton iteration on (r - point).
-        
-        r_u = 0 and (r - point) . r_v = 0, bounded to [0, 1]^2 (a parameter at a bound stays there while the distance decreases outward), the step limited to a quarter of the patch, converged when the step is below tolerance; a parameter on which r does not depend, at the pole of an ellipsoid, is kept; where the Hessian of the squared distance is not positive, far from the point, the Gauss-Newton matrix of the tangents replaces it; if it fails (both not positive, or not converged in maxIterations), it starts again from the closest of 9 x 9 points of the patch; returns (u, v, iterations), iterations -1 if it did not converge
-        """
+        """The point of the patch closest to point, started at (u, v) (the result of the last call, for a point that moves): a Newton iteration on (r - point) . r_u = 0 and (r - point) . r_v = 0, bounded to [0, 1]^2 (a parameter at a bound stays there while the distance decreases outward), the step limited to a quarter of the patch, converged when the step is below tolerance; a parameter on which r does not depend, at the pole of an ellipsoid, is kept; where the Hessian of the squared distance is not positive, far from the point, the Gauss-Newton matrix of the tangents replaces it; if it fails (both not positive, or not converged in maxIterations), it starts again from the closest of 9 x 9 points of the patch; returns (u, v, iterations), iterations -1 if it did not converge."""
         ...
     def FindClosestPoint(self, point: ArrayLike, searchDistance: float) -> tuple[int, float, float, float]: 
         """The point of the surface closest to point, among the patches whose boxes are closer to point than searchDistance, each by ClosestPoint started in its middle; returns (patch, u, v, distance), or (-1, 0, 0, -1) if no box is in reach."""

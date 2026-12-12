@@ -8,13 +8,13 @@ A material holds the density and the laws of a solid's physics: the solid law, w
 
 materialGeneral
 MaterialSolidBasic
-MaterialSolidNeoHooke
 MaterialSolidMooneyRivlin
+MaterialSolidNeoHooke
 MaterialSolidUser
 LawDampingRayleigh
-LawThermalExpansion
 LawPlasticityJ2
-LawViscoelasticMaxwell
-LawThermalConduction
 LawThermalCapacity
+LawThermalConduction
+LawThermalExpansion
+LawViscoelasticMaxwell
 ```
