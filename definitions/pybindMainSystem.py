@@ -590,7 +590,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObjectOutputSuperElement', cN
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObjectOutputIntegrationPoints', cName='PyGetObjectOutputIntegrationPoints',
-                                description="get the output variable at the integration points of a body, as a numpy array of one row per point; for ObjectSolidFEM the points of its elements in their order, the order of its initialStress; available for ObjectSolidTetrahedron and ObjectSolidFEM: Position, Displacement (3 columns), StrainLocal, StressLocal, Strain, Stress, StrainPlasticLocal (6 columns, Voigt), call after mbs.Assemble()",
+                                description="get the output variable at the integration points of a body, as a numpy array of one row per point; for ObjectSolidFEM the points of its elements in their order, the order of its initialStress; available for ObjectSolidTetrahedron and ObjectSolidFEM: Position, Displacement (3 columns), StrainLocal, StressLocal, Strain, Stress, StrainPlasticLocal (6 columns, Voigt); in the reference configuration with the history of the initial configuration, for a material with a history; call after mbs.Assemble()",
                                 argList=['objectNumber', 'variableType', 'configuration'],
                                 argTypes=['ObjectIndex','OutputVariableType','ConfigurationType'],
                                 defaultArgs=['','','exu.ConfigurationType::Current'],

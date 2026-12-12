@@ -246,7 +246,7 @@ void CMarkerSuperElementCurve::PostAssemble(const CSystemData& cSystemData)
 }
 
 //! the coordinates of the segment (frame, then the mesh nodes of its samples), or all coordinates of the superelement,
-//! by its nodes
+//! by its nodes with ODE2 coordinates
 void CMarkerSuperElementCurve::GetCurveODE2Coordinates(const CSystemData& cSystemData, Index segment, ArrayIndex& ltgODE2) const
 {
 	if (segment >= 0 && segment < (Index)segmentCoordinates.size() && segmentCoordinates[segment].HasCoordinateSubset())
@@ -258,6 +258,7 @@ void CMarkerSuperElementCurve::GetCurveODE2Coordinates(const CSystemData& cSyste
 	for (Index i = 0; i < cObject.GetNumberOfNodes(); i++)
 	{
 		const CNode* cNode = cObject.GetCNode(i);
+		if (cNode->GetNumberOfODE2Coordinates() == 0) { continue; } //the data nodes and the temperature node of ObjectSolidFEM (#4088)
 		Index start = cNode->GetGlobalODE2CoordinateIndex();
 		for (Index c = 0; c < cNode->GetNumberOfODE2Coordinates(); c++) { ltgODE2.Append(start + c); }
 	}

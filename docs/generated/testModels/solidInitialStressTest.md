@@ -20,7 +20,9 @@ You can view and download this file on Github: [solidInitialStressTest.py](https
 #           give the same frequency on a bar of 4 elements. (3) An open ring with a hoop
 #           stress from InitialStressFromFunction becomes stress-free: the hoop strain is -sigma/E, the radial strain
 #           nu sigma/E, so that its radius grows by nu sigma/E and its gap opens. (4) LawPlasticityJ2 with a residual stress in a
-#           cube pulled along it yields earlier, at (yieldStress - S0)/E. (5) An initialStress of the wrong size is
+#           cube pulled along it yields earlier, at (yieldStress - S0)/E; the residual stress from InitialStressFromFunction
+#           on the mesh and on a single element with their data nodes, the stress S0 at the points of the reference
+#           configuration. (5) An initialStress of the wrong size is
 #           refused. The result is the number of failed checks plus the ratio of the frequencies of (2).
 #
 # Author:   Johannes Gerstmayr
@@ -208,7 +210,19 @@ mbs = SC.AddSystem()
 material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=E, poissonsRatio=nu,
                                               plasticity=LawPlasticityJ2(yieldStress=yieldStress, hardeningModulus=H)))
 fem, oCube, nodes = Mesh(mbs, [1, 1, 1], [2, 2, 2], material, linearKinematics=True)
-mbs.SetObjectParameter(oCube, 'initialStress', np.tile([S0x, 0, 0, 0, 0, 0], (4*len(fem.GetSolidElements()), 1)))
+mbs.Assemble() #the points of InitialStressFromFunction, in the reference configuration, which has the initial history of the data nodes
+residualStress = lambda p, point: [S0x, 0, 0, 0, 0, 0]
+mbs.SetObjectParameter(oCube, 'initialStress', InitialStressFromFunction(mbs, oCube, residualStress))
+[[oView], _] = CreateSolidElementsFromFEM(mbs, oCube, point=[0.3, 0.2, 0.1], activeElement=False) #a TET10 of J2 with its own data node
+mbs.Assemble()
+viewStress = np.array(InitialStressFromFunction(mbs, oView, residualStress)).reshape(-1, 6)
+stressReference = [mbs.GetObjectOutputIntegrationPoints(o, exu.OutputVariableType.StressLocal, exu.ConfigurationType.Reference) for o in [oCube, oView]]
+exu.Print('residual stress of the J2 mesh: initialStress', np.abs(mbs.GetObject(oCube)['initialStress'] - [S0x, 0, 0, 0, 0, 0]).max(),
+          ', of the single element', np.abs(viewStress - [S0x, 0, 0, 0, 0, 0]).max(), ', the stress at the points of the reference configuration',
+          [np.abs(np.array(stress) - [S0x, 0, 0, 0, 0, 0]).max() for stress in stressReference])
+Check(np.array(mbs.GetObject(oCube)['initialStress']).shape == (4*len(fem.GetSolidElements()), 6) and np.abs(mbs.GetObject(oCube)['initialStress'] - [S0x, 0, 0, 0, 0, 0]).max() == 0
+      and viewStress.shape == (4, 6) and np.abs(viewStress - [S0x, 0, 0, 0, 0, 0]).max() == 0, 'InitialStressFromFunction on the J2 mesh and its single element')
+Check(max(np.abs(np.array(stress) - [S0x, 0, 0, 0, 0, 0]).max() for stress in stressReference) < 1e-12, 'the stress S0 at the points of the reference configuration of J2')
 mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
 for k in range(3): #symmetry conditions on x = 0, y = 0, z = 0; the face x = 1 pulled
     for i in fem.GetNodesInPlane([0, 0, 0], list(np.eye(3)[k])):
