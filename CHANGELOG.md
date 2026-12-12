@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 308 | 1.14.311 |
+| 1.14 | Parker | 309 | 1.14.312 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.312** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` An Exudyn error that Python catches stops the open render window (#4082)
+  - description: Every PyError sets the flag that stops the render loop (StopRendererOnError in PyError, Stdoutput.cpp), also when the script catches the exception and goes on: e.g. try: SC.renderer.GetState(viewID=1) except exudyn.ModelError, for a view not enabled, during a simulation with the render window open ends the window and the simulation ('render window stopped because of error', 'solver stopped by user'). Found in \#4015 (ROSInterface.AddCameraPublisher, worked around there). The flag should be set where an error ends the run (the solver boundary), not where it is raised.
+  - **notes:** An Exudyn error that the script catches - also in a user function, e.g. SC.renderer.GetState(viewID) of a view not enabled - no longer stops the render window and the simulation; the window closes where an error ends a run (an exception that ends the solver, an error in a user function), which exu.special.exceptions.stopRendererFlag shows.
+  - date resolved: **2026-12-12 18:12**, date raised: 2026-12-12
 - **1.14.311** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The HistoryLocal output of solids fits only the first 6 history variables; the others are not initialized (#4084)
   - description: PointFieldAt (SolidKernel.h) fits 6 components, as for the Voigt stress, but the HistoryLocal output of ObjectSolidFEM (node output) and ObjectSolidTetrahedron (local position) passes the history of the material with its stride nHistory, which is 7 for the J2 plasticity and more for Maxwell: the components from 7 on are read from uninitialized memory. Found in RG15.11.3 (\#4080). PointFieldAt should take the number of components.
   - **notes:** The output HistoryLocal of ObjectSolidFEM and ObjectSolidTetrahedron gives all history variables of the material; the variables from the seventh on - the equivalent plastic strain of J2 plasticity, further Maxwell branches - held arbitrary values.

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.311.dev1
+- Exudyn version = 1.14.312.dev1
 - last change = 2026-12-12
 - Number of issues = 4093
-- Number of resolved issues = 4064 (311 in current version)
+- Number of resolved issues = 4065 (312 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12700,9 +12700,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The point outputs of ObjectSolidFEM in the reference configuration fail on a mesh with data nodes, so InitialStressFromFunction fails with a history material (#4085)
   - description: The outputs at the integration points in ConfigurationType.Reference throw for an ObjectSolidFEM with data nodes (a history material such as the J2 plasticity), and InitialStressFromFunction, which evaluates the points in the reference configuration, therefore fails on a plastic mesh. Found in RG15.11.3 (\#4080). The reference configuration needs no history: the outputs should take the initial history (or none) there.
-  - date raised: 2026-12-12
-- <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` An Exudyn error that Python catches stops the open render window (#4082)
-  - description: Every PyError sets the flag that stops the render loop (StopRendererOnError in PyError, Stdoutput.cpp), also when the script catches the exception and goes on: e.g. try: SC.renderer.GetState(viewID=1) except exudyn.ModelError, for a view not enabled, during a simulation with the render window open ends the window and the simulation ('render window stopped because of error', 'solver stopped by user'). Found in \#4015 (ROSInterface.AddCameraPublisher, worked around there). The flag should be set where an error ends the run (the solver boundary), not where it is raised.
   - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
   - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.

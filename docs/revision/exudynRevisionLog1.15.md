@@ -7443,3 +7443,53 @@ Done by a sub-agent in a worktree (wt_RG4.81, branch rg481, venvP311, after RG4.
   examples, the three numpy-sensitive solidElement tests as in RG4.81; no result changed; pytest in python/testing: all pass except the same three models; checkAll
   only the known solver.py order.
 - Not covered by a test: a Maxwell law of two branches (12 history variables) - the same code path as J2 beyond 6.
+
+<a id="rg4-82"></a>
+### RG4.82 — An Exudyn error that the script catches leaves the render window open (2026-12-12, #4082)
+
+Done by a sub-agent in a worktree (wt_RG4.82, branch rg482, venvP311):
+- Found: `PyError` and `SysError` (src/Main/Stdoutput.cpp) called `StopRendererOnError()`, so every error raised by
+  them set `globalPyRuntimeErrorFlag`, which ends the render loop ('render window stopped because of error') and with
+  it the simulation ('solver stopped by user') - also when the script catches the exception and goes on, e.g.
+  `try: SC.renderer.GetState(viewID=1) except exudyn.ModelError` in a pre-step user function (the case of
+  `ROSInterface.AddCameraPublisher`, RG4.77). The macro throws (`CHECKandTHROW`) never set the flag, so whether an
+  error stopped the window depended on the helper it was raised with.
+- Done: the flag is set where an error ends a run, not where it is raised. `PyError` and `SysError` no longer set it.
+  `SolverExceptionHandling` (src/Utilities/ExceptionsTemplates.h, the solver boundary in `CSolverBase::SolveSystem`)
+  sets it in all its catches (before: only in the two pass-through catches, #2531; the others got it through
+  `PyError`/`SysError`); `UserFunctionExceptionHandling` sets it in its three catches, as a user function is called by
+  the solver or the renderer (the drawing user functions in `DoIdleTasks`), so an error in a user function ends that
+  run as before; CTRL-C (KeyboardInterrupt) passes as before without the flag. The start of the multi-threaded renderer
+  that times out sets it explicitly (the window that the render thread opens later closes at once), as `SysError` did.
+  The flag is reset by `SC.renderer.Start()`, unchanged; `deactivateGlobalPyRuntimeErrorFlag` (calls the renderer makes
+  into Python) unchanged.
+- An uncaught Exudyn error at the top of a script no longer closes an open render window by the flag; it behaves as any
+  uncaught Python error or a script without `SC.renderer.Stop()`: run by python.exe, the process ends within 1 s and
+  the window with it (checked, below); in an IDE that keeps the interpreter (Spyder), the window stays open until closed.
+  A Python-level hook (sys.excepthook) was not added: IPython/Spyder do not call it, and an uncaught non-Exudyn error
+  never closed the window either.
+- New `exu.special.exceptions.stopRendererFlag` (read and write, a property on `globalPyRuntimeErrorFlag`, also in the
+  print of `exu.special.exceptions`): the only way to observe the flag without a window; definitions/pybindModule.py,
+  src/Pymodules/Pybind_manual_classes.cpp, src/Main/Experimental.h.
+- `ROSInterface.AddCameraPublisher` keeps its flag of the first image (simpler than a try/except), the comment that
+  justified it by this bug removed. Comments at the flag (GlfwClient.cpp, Stdoutput.cpp/.h, LinearSolverUnitTests.h)
+  say where it is set now. revisions.md under "What is new to use", after #4015.
+- New test model graphics/caughtErrorRendererTest.py (0.00 s): GetState(viewID=1) of a view not enabled and
+  `mbs.GetObject(99)` raised and caught in the script and in a pre-step user function over 10 steps (22 caught errors,
+  the result); the flag stays False and the simulation reaches its end time; then a user function that raises ends the
+  solver with ModelError and sets the flag; the flag restored. Run alone, it opens the render window (1 s real time),
+  which stays open through the first simulation and closes with the second.
+- Checked with the render window in venvP311 (closes itself, no human): a pre-step user function catching
+  GetState(viewID=1) in each of 500 real-time steps: the simulation reaches t = 0.5, `SC.renderer.IsActive()` True
+  after it, flag False (before: the window and the simulation stopped at the first step); a user function raising at
+  t = 0.2: ModelError, the window closed ('render window stopped because of error'), IsActive False, flag True; the test
+  model run alone as described. A script with the window open that ends by an uncaught `mbs.GetObject(99)` and one that
+  ends without `SC.renderer.Stop()` both end within 1 s, both with exit code 127.
+- Commit 9343827a5. Gates in venvP311: build ok; regenerate: content diff only of the change (Exudyn.md, the stubs,
+  the testModels index and page, the line links of robotics.rosInterface.md), clean after the commit; runTestSuite
+  --parallel 589 of 592 and 133 of 133 mini examples, the three numpy-sensitive solidElement tests of SerialTests()
+  (solidElementHex20Test, solidElementWedgeTest, solidElementReducedIntegrationTest) fail in venvP311 as before; no
+  reference value changed, one new; pytest in python/testing: all pass except the same three models; checkAll: only the known solver.py `__all__` order.
+- Finding, not fixed: a script run by python.exe that ends while the render window is open (no `SC.renderer.Stop()`)
+  exits with code 127 instead of 0 - probably the joinable static `std::thread GlfwRenderer::rendererThread` at
+  process exit; independent of this step.

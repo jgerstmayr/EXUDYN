@@ -100,7 +100,6 @@ when there is more time; RG14 is done by someone else.
   - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG4** Implementation problems and bugs
-  - RG4.82 An Exudyn error that Python catches stops the open render window
   - RG4.83 ObjectContactCylinderCylinder with a hollow cylinder: the contact direction is wrong at a small clearance
   - RG4.84 Raytracer: a line segment shorter than one pixel is not drawn
   - RG4.85 RedrawAndGetImage with the raytracer hangs on an exception of a graphicsDataUserFunction
@@ -152,7 +151,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 4 | Implementation problems and bugs |
+| RG4 | OPEN | 3 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -534,9 +533,9 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4081. Found in RG4.80. Maintainer 2026-12-12 (approved as a step): ideally fixed (the round trip works), at least refused with a clear message. Also: the internal entries of the parameter tables (the temp* values), which a dict can set and which are then ignored, stay as they are. S. Done 2026-12-12: the placeholder of the graphics data of GetObject is taken by ModifyObject/SetObjectParameter as 'keep the graphics data'; VgraphicsDataList of ObjectKinematicTree returned by GetObject (was empty); a scan of all test models and mini examples writes every item back unchanged; test itemDictionaryRoundTripTest.py. [log](exudynRevisionLog1.15.md#rg4-81)
 
-### **OPEN_RG4.82** An Exudyn error that Python catches stops the open render window
+### **CLOSED_RG4.82** An Exudyn error that Python catches stops the open render window
 
-#4082. Found in RG4.77 (#4015, worked around in ROSInterface.AddCameraPublisher): every PyError sets the flag that stops the render loop, also when the script catches the exception. The flag set where an error ends the run (the solver boundary), not where it is raised. Approved by the maintainer 2026-12-12. M.
+#4082. Found in RG4.77 (#4015, worked around in ROSInterface.AddCameraPublisher): every PyError sets the flag that stops the render loop, also when the script catches the exception. The flag set where an error ends the run (the solver boundary), not where it is raised. Approved by the maintainer 2026-12-12. M. Done 2026-12-12: the flag that stops the render window is set where an error ends a run - the solver boundary (SolverExceptionHandling, all catches) and an error in a user function (UserFunctionExceptionHandling) - not by PyError and SysError, so an error the script catches leaves the window and the simulation running; exu.special.exceptions.stopRendererFlag shows it; test model caughtErrorRendererTest.py; checked with the window open. [log](exudynRevisionLog1.15.md#rg4-82)
 
 ### **OPEN_RG4.83** ObjectContactCylinderCylinder with a hollow cylinder: the contact direction is wrong at a small clearance
 
