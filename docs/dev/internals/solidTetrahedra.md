@@ -223,6 +223,7 @@ evaluation of a field in the parallel tasks of the mesh.
 | `solidElementHex8Test.py`, `solidElementHex20Test.py`, `solidElementWedgeTest.py`, `solidElementPyramidTest.py` | `ObjectSolidElement` per type: the patch test on distorted elements with each rule, a rigid rotation, the analytic against the numerical Jacobian, the mass of an affine element, the zero-energy modes, bending eigenfrequencies of `CreateBlockMesh` against TET10 |
 | `solidElementReducedIntegrationTest.py`, `solidElementOutputsTest.py` | the default, full and reduced rules of each type and their zero-energy modes; every output of each type and rule against a homogeneous deformation, `MeshNodalOutputs` per type |
 | `femSolidElementTypesTest.py` | a `FEMmodel` of Hex8, Wedge6 and Pyramid5 blocks merged: the elements and faces per type, the matrices, the patch test across the types, the postprocessing modes, `CreateSolidFEM` with `ObjectSolidElement` beside `ObjectSolidFEM` |
+| `solidFEMMixedMeshDataTest.py` | one `ObjectSolidFEM` of seven separate blocks, one per type, against one `ObjectSolidFEM` per type: the heat equation with convection faces and thermal expansion, the initial stress, the data nodes of plastic tetrahedra, the outputs at the points and nodes, identical (0.0); the steady conduction through bars of Hex8+Wedge6+Pyramid5 and Hex20+Wedge15 against the linear profile (4e-12) |
 | `femMixedMeshImportTest.py` | a block of hexahedra, wedges and pyramids imported from Abaqus and gmsh against its all-Hex8 counterpart and a Hex20 reference (section 10) |
 | `femMeshEvaluatorTest.py` | `MeshEvaluator` for the seven types: the forces against the energy, the tangent against the forces and its directional derivative against the tangent by differences, the tangent against the Jacobian of a system of `CreateSolidFEM` (round-off), the point stresses, K_G and the material part K_T - K_G against closed forms of linear fields, the projected element forces; the mixed mesh with two laws; a Newton solve against the static solver (9e-12) |
 
@@ -234,12 +235,14 @@ evaluation of a field in the parallel tasks of the mesh.
 then be empty.
 
 - **Equations**: `ComputeHeatEquation` assembles per element the conduction matrix (`ConductionMatrix` of the kernel,
-  the gradients and weights of the forces' rule), per convection face $h \int N_i N_j\, dA$ (`FaceMassMatrix`, the
-  six-point rule shared with `FacePressureForces`, on the reference positions) and the source $q V_i$, and divides by
+  the gradients and weights of the forces' rule at the offsets of the element), per convection face
+  $h \int N_i N_j\, dA$ (`FaceMassMatrix`: six points on a triangle, 2 x 2 or 3 x 3 Gauss points on a quadrilateral,
+  on the reference positions; the face nodes by the type of its element) and the source $q V_i$, and divides by
   the lumped capacity $\rho c V_i$. `nodalVolumes` are the HRZ-lumped volumes (`LumpedVolumes`, the lumped mass with
   density 1), computed in `PreCompute`. The ODE1 form of the system has no mass matrix of ODE1 coordinates, so the
   capacity is lumped; a uniform field heats exactly, a field across an element of a coarse cross-section deviates a
-  little from the consistent capacity.
+  little from the consistent capacity. All of it is written with the node count of the element, so it holds for every
+  type and for a mesh of several types (#4080).
 - **Jacobians**: the system's ODE1 part was dense per object (`ComputeJacobianODE1RHS` into local matrices); a mesh
   needs sparse blocks, so `CObject` has `AppendJacobianODE1RHS` (the heat equation by the temperatures, as triplets in
   the system indices) and `AppendJacobianODE2_ODE1` (the forces by the temperatures, per task), used by
@@ -281,14 +284,16 @@ rules of each type are on the item page; here what is behind them.
   the same stiffness. Its triangles are linear and its base bilinear, conforming with Tet4 and Hex8; the faces are
   those of C3D5, orientation included.
 - **What stays with the tetrahedra**: the history (J2, Maxwell, a `MaterialSolidUser` with history variables), the
-  history output and the heat equation are refused at `Assemble` with a message naming the type; the element would
-  need a data node per element as `ObjectSolidTetrahedron`, which is left for an `ObjectSolidFEM` of all types
-  (`docs/dev/design/FEMredesign.md`). Thermal strain from prescribed temperatures, the user law without history, mean
-  dilatation, initial stress, the distributed loads and the outputs at positions, nodes and points work per type.
+  history output are refused at `Assemble` with a message naming the type; the element would need a data node per
+  element as `ObjectSolidTetrahedron` (`docs/dev/design/FEMredesign.md`). Thermal strain from prescribed temperatures,
+  the user law without history, mean dilatation, initial stress, the distributed loads and the outputs at positions,
+  nodes and points work per type. The heat equation of `ObjectSolidFEM` takes every type (section 9: the conduction
+  by the gradients and weights of the element, `LumpedVolumes` and `FaceMassMatrix` by the node count), also across
+  the types of one mesh; a single element takes no temperature node.
 - **Meshes of one and of several types**: `ObjectSolidFEM` takes the elements of any one type, the type from the
   number of columns of `elementNodes`; its loops were written with the node count and the point count of the type
   (strides `e * nPoints * nNodes * 3`, `e * nNodes * nNodes`, `e * (3 nNodes)^2`), so only the checks, the rule
-  (`enforceFullIntegration`) and the refusal of the history and of the heat equation for the other types are per type.
+  (`enforceFullIntegration`) and the refusal of the history for the other types are per type.
   `CreateSolidFEM` adds one `ObjectSolidFEM` for a mesh of one type and, for a mesh of several types, on the nodes of
   the mesh, an `ObjectSolidFEM` per type of tetrahedra and one `ObjectSolidElement` per element of the other types, so
   that `ComputeMassAndStiffnessMatrices` (`linearKinematics`, `ComputeLinearizedSystem`) and

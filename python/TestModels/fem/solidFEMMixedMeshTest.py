@@ -8,8 +8,8 @@
 #           the mass and stiffness matrices, the static and the dynamic solution, the energies, the outputs at the
 #           integration points, the stresses at the nodes (against one ObjectSolidFEM per type), four threads with
 #           small tasks; the TET4 block of a J2 plastic material in the first bar; the drawn surface; the refusals: a
-#           row of no type, a -1 between the nodes, a number of integration points not of every type, a history or
-#           the heat equation in an element other than a tetrahedron. The result is the number of failed checks plus
+#           row of no type, a -1 between the nodes, a number of integration points not of every type, a history in an
+#           element other than a tetrahedron. The result is the number of failed checks plus
 #           the static tip deflection of the first bar.
 #
 # Author:   Johannes Gerstmayr
@@ -234,7 +234,7 @@ Check(trianglesDrawn == expected, 'the triangles drawn: ' + str(trianglesDrawn) 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the refusals, at Assemble
 printToConsole = exu.config.printToConsole
-def Refused(name, words, elementNodes=None, history=False, heat=False, parameters={}):
+def Refused(name, words, elementNodes=None, history=False, parameters={}):
     fem, L, padded, elementTypes = Bar(linearTypes)
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
@@ -244,9 +244,6 @@ def Refused(name, words, elementNodes=None, history=False, heat=False, parameter
     if history:
         parameters['dataNodeNumbers'] = [mbs.AddNode(NodeGenericData(numberOfDataCoordinates=7*PointsOfType(t), initialCoordinates=[0.]*7*PointsOfType(t)))
                                          for t in elementTypes]
-    if heat:
-        parameters['temperatureNodeNumber'] = mbs.AddNode(NodeGenericODE1(numberOfODE1Coordinates=len(nodes), referenceCoordinates=[0.]*len(nodes),
-                                                                          initialCoordinates=[20.]*len(nodes)))
     mbs.AddObject(ObjectSolidFEM(nodeNumbers=nodes, elementNodes=padded if elementNodes is None else elementNodes, materialNumbers=[m], **parameters))
     exu.config.printToConsole = False #the error message only by the check
     message = None
@@ -266,7 +263,6 @@ wrong[-1, 1] = -1 #a TET4 row with a -1 between its nodes
 Refused('a -1 between the nodes', ['element ' + str(len(wrong) - 1), 'node number -1', 'padding'], elementNodes=wrong)
 Refused('8 points', ['numberOfIntegrationPoints', '1, 4 or 5 for Tet4'], parameters={'numberOfIntegrationPoints': 8})
 Refused('a history of a HEX8', ['history', 'tetrahedra only', 'Hex8'], history=True)
-Refused('the heat equation', ['heat equation', 'tetrahedra only', 'element 0 is a Hex8'], heat=True)
 
 if not testIsActive: #the deflected first bar, scaled
     SCdrawn.visualizationSettings.bodies.deformationScaleFactor = 2

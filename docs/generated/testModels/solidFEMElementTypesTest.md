@@ -17,7 +17,7 @@ You can view and download this file on Github: [solidFEMElementTypesTest.py](htt
 #           energies, the outputs at the integration points and at the nodes (hexahedra), the solution on four threads
 #           with small tasks, the drawn surface; the refusals: a column count of no type, a wrong number of integration
 #           points, enforceFullIntegration with a number of points, an element turned inside out, a material with a
-#           history, the heat equation. The result is the number of failed checks plus the static tip deflection of
+#           history; the temperature node of the heat equation. The result is the number of failed checks plus the static tip deflection of
 #           the Hex20 block.
 #
 # Author:   Johannes Gerstmayr
@@ -181,7 +181,7 @@ Check(trianglesHex20 == (0, 80), 'the faces drawn of the Hex20 block: ' + str(tr
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #the refusals, at Assemble
 printToConsole = exu.config.printToConsole
-def Refused(elementType, parameters, words, history=False, heat=False):
+def Refused(elementType, parameters, words, history=False):
     fem = Block(elementType)
     SC = exu.SystemContainer()
     mbs = SC.AddSystem()
@@ -190,9 +190,6 @@ def Refused(elementType, parameters, words, history=False, heat=False):
     nodes = [mbs.AddNode(NodePoint(referenceCoordinates=list(p))) for p in fem.GetNodePositionsAsArray()]
     parameters = dict(parameters)
     elements = parameters.pop('elementNodes', np.array(fem.GetSolidElements()))
-    if heat:
-        parameters['temperatureNodeNumber'] = mbs.AddNode(NodeGenericODE1(numberOfODE1Coordinates=len(nodes), referenceCoordinates=[0.]*len(nodes),
-                                                                          initialCoordinates=[20.]*len(nodes)))
     mbs.AddObject(ObjectSolidFEM(nodeNumbers=nodes, elementNodes=elements, materialNumbers=[m], **parameters))
     exu.config.printToConsole = False #the error message only by the check
     try:
@@ -208,12 +205,10 @@ Refused('Hex8', {'numberOfIntegrationPoints': 5}, ['numberOfIntegrationPoints', 
 Refused('Hex20', {'numberOfIntegrationPoints': 27, 'enforceFullIntegration': True}, ['enforceFullIntegration', 'numberOfIntegrationPoints'])
 Refused('Hex8', {'elementNodes': hexElements[:, [4, 5, 6, 7, 0, 1, 2, 3]]}, ['not positively oriented', 'C3D8'])
 Refused('Wedge6', {}, ['history', 'tetrahedra only', 'Wedge6'], history=True)
-Refused('Hex8', {}, ['heat equation', 'tetrahedra only', 'Hex8'], heat=True)
-try:
-    CreateSolidFEM(exu.SystemContainer().AddSystem(), Block('Hex8'), material, initialTemperature=20.)
-    Check(False, 'CreateSolidFEM: the heat equation of a Hex8 mesh')
-except ValueError as error:
-    Check('initialTemperature' in str(error) and 'Hex8' in str(error), 'CreateSolidFEM: the heat equation refused: ' + str(error))
+mbsHeat = exu.SystemContainer().AddSystem() #the heat equation of a Hex8 mesh
+[oHeat, nodesHeat] = CreateSolidFEM(mbsHeat, Block('Hex8'), material, initialTemperature=20.)
+Check(mbsHeat.GetNodeParameter(mbsHeat.GetObjectParameter(oHeat, 'temperatureNodeNumber'), 'numberOfODE1Coordinates') == len(nodesHeat),
+      'CreateSolidFEM: the temperature node of a Hex8 mesh')
 
 if not testIsActive: #the deflected Hex20 block, scaled
     SCdrawn.visualizationSettings.bodies.deformationScaleFactor = 2

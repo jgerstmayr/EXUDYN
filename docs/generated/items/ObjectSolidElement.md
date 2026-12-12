@@ -182,7 +182,7 @@ neighbour across a face in fewer than two of their three directions. Wedge6 with
 - A material with a history - `LawPlasticityJ2`, `LawViscoelasticMaxwell`, a `MaterialSolidUser` with
 numberOfHistoryVariables - is available for the tetrahedra (`ObjectSolidTetrahedron`, `ObjectSolidFEM` of
 tetrahedra) only.
-- The heat equation is available for the tetrahedra only.
+- The heat equation is that of a mesh, `ObjectSolidFEM`; a single element takes no temperature node.
 
 ### A body of one element
 

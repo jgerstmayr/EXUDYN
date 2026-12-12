@@ -970,12 +970,19 @@ The development versions after 1.14.6, which lead to 1.15.
   types, the rows of `elementNodes` padded with -1 after the nodes of the smaller elements, the type of each element
   given by the number of its nodes; the initial stress and the outputs at the integration points have the points of
   each element in the order of the elements, `numberOfIntegrationPoints` other than 0 must be a rule of every type of
-  the mesh, a material with a history is allowed for its tetrahedra and the heat equation for a mesh of tetrahedra.
+  the mesh, a material with a history is allowed for its tetrahedra.
   The parallel tasks hold elements of about equal cost (integration points times nodes squared); a mesh of one type
   keeps its tasks and its results to the bit. The results of a mesh of Hex8, Wedge6, Pyramid5 and Tet4 and of one of
   Hex20, Wedge15 and Tet10 equal those of one single element per element to round-off
   ([solidFEMMixedMeshTest.py](../../python/TestModels/fem/solidFEMMixedMeshTest.py)); `CreateSolidFEM` still creates
   one object per type for such a mesh.
+- **The heat equation of `ObjectSolidFEM` for every element type** (#4080): `temperatureNodeNumber` is taken by a
+  mesh of hexahedra, wedges and pyramids and by a mesh of several types, with `convectionFaces` on the faces of each
+  type, and `CreateSolidFEM` takes `initialTemperature` for a mesh of any one type. One object of seven types gives
+  the temperatures, the motion, the initial stress, the data nodes of plastic tetrahedra and the outputs at the points
+  and the nodes of one object per type exactly, and the steady conduction through a bar of several types is the exact
+  linear profile
+  ([solidFEMMixedMeshDataTest.py](../../python/TestModels/fem/solidFEMMixedMeshDataTest.py)).
 
 ### Errors that say more
 
