@@ -1152,6 +1152,10 @@ The development versions after 1.14.6, which lead to 1.15.
 - **A long text of a button, slider or label is drawn in full** (#4124): the background and the frame of an element
   grow to the width of a text wider than the element, kept inside the window; the text ran over the edges of the
   element and was cut off at the left edge of the window ({ref}`sec-gui-controls`).
+- **A label function of `WindowControls` that raises warns once** (#4125): the error of the function after a frame is
+  one warning with the ID and the text of the label, which keeps its text, and is reported again only after the
+  function has succeeded; it was a warning after every frame. `UpdateLabels()` raises it
+  ([rendererControlsTest.py](../../python/TestModels/graphics/rendererControlsTest.py)).
 
 ### Errors that say more
 

@@ -1,14 +1,15 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  The buttons, sliders and labels of the render window (#3400, #4101), without a window:
+# Details:  The buttons, sliders and labels of the render window (#3400, #4101, #4125), without a window:
 #           SC.renderer.AddButton, AddSlider and AddLabel return their IDs, SetControlState and GetControlState set and
 #           give [state, 0, 0], SetControlText sets a text, the user function f(id, data) is called with
 #           callUserFunction as a click calls it, a slider with log=True keeps its value on a logarithmic track,
 #           GetDictionary/SetDictionary carry them with their IDs, and what is wrong is refused.
 #           exudyn.interactive.WindowControls calls the function of each element, takes the text of a label from its
-#           function and places elements without location in a column. A mass on a spring-damper is
-#           simulated with the stiffness and the gravity set through the controls, a label shows its height.
+#           function, warns once about a label function that raises, and places elements without location in a column.
+#           A mass on a spring-damper is simulated with the stiffness and the gravity set through the controls, a
+#           label shows its height.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-10
@@ -145,6 +146,33 @@ Check(abs(y + 0.5) < 1e-10, 'without gravity the mass stays at the unloaded leng
 mbs.systemData.SetODE2Coordinates([0, -0.1, 0], configuration=exu.ConfigurationType.Current)
 windowControls.UpdateLabels() #as after a frame that shows the labels
 Check(renderer.GetControls()[3]['text'] == 'y = -0.600 m', 'the label shows the state of the model: ' + renderer.GetControls()[3]['text'])
+
+#a label function that raises after a frame: one warning until it succeeds again, the label keeps its text;
+#UpdateLabels raises; _UserFunction is called as by the renderer after a frame that shows the label
+failing = [False]
+def GapText():
+    if failing[0]:
+        raise ValueError('no contact')
+    return 'gap = 1 mm'
+lGap = windowControls.Label(GapText)
+suppressWarnings = exu.config.suppressWarnings
+exu.config.suppressWarnings = True
+def NumberOfWarnings():
+    return exu.diagnostics.warnings.counts.get('renderer.callbackFailed', 0)
+warnings0 = NumberOfWarnings()
+failing[0] = True
+for frame in range(3):
+    windowControls._UserFunction(lGap, [0., 0., 0.])
+Check(NumberOfWarnings() == warnings0 + 1 and renderer.GetControls()[-1]['text'] == 'gap = 1 mm',
+      'a failing label function warns once and keeps the text: ' + str(NumberOfWarnings() - warnings0))
+Check(Refused(windowControls.UpdateLabels, ValueError), 'UpdateLabels raises the error of a label function')
+failing[0] = False
+windowControls._UserFunction(lGap, [0., 0., 0.]) #succeeds
+failing[0] = True
+windowControls._UserFunction(lGap, [0., 0., 0.])
+Check(NumberOfWarnings() == warnings0 + 2, 'the error is reported again after the function has succeeded')
+exu.config.suppressWarnings = suppressWarnings
+windowControls.Delete(lGap)
 
 if not testIsActive: #the elements in the window; the solution viewer
     SC.renderer.Start()

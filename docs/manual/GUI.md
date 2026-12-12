@@ -260,7 +260,9 @@ location in a column at the left side of the window, below the texts of the rend
 `columnWidth` and `rowHeight` set the upper edge of the column, its width and the height of each element, relative to
 the window (0.25, 0.3 and 0.07), and `fontSize` the text of the elements (14 points). The function of a label returns
 its text; it is called after each frame that shows the label, at most once per `period` seconds if given, and by
-`UpdateLabels()`:
+`UpdateLabels()`. An error of the function after a frame is a warning (`renderer.callbackFailed`), given once with the
+ID and the text of the label, which keeps its text, and again only after the function has succeeded in between;
+`UpdateLabels()` raises it:
 
 ```python
 from exudyn.interactive import WindowControls
