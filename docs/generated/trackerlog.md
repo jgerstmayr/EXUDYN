@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.303.dev1
+- Exudyn version = 1.14.305.dev1
 - last change = 2026-12-12
-- Number of issues = 4083
-- Number of resolved issues = 4056 (303 in current version)
+- Number of issues = 4084
+- Number of resolved issues = 4058 (305 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,11 +12610,8 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` The per-type data of ObjectSolidFEM: initial stress, point outputs, data nodes, convection faces and the heat equation for every element type (#4080)
-  - description: ObjectSolidFEM takes several element types (per-element node counts and offsets); the data that still assume one type - the initial stress and the outputs per integration point, the data nodes of history materials, the convection faces and the heat equation - are addressed by the offsets of each element, so that every supported type works in one object.
-  - date raised: 2026-12-12
-- `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` The rotor examples and tests with the data of the rotor paper of Holzinger et al. (ASME two-disk, thick-disk, bladed rotor), compared with its Ansys references (#4078)
-  - description: ffrfRotorWithDisks.py and ffrfBladedRotor.py aligned with the scripts and meshes of the paper (bearings, unbalance, speeds, modes); the small Ansys text mesh of the ASME two-disk rotor as test data, also a test of the Ansys import; the other meshes in CommonData\_git; the comparison with the Ansys reference curves documented, computed with a newer Exudyn on the original files.
+- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` The results of a reduced rotor with speed-dependent stiffening must not depend on the signs of its modes (#4083)
+  - description: In the rerun of the scripts of the rotor paper of Holzinger et al. (RG16.16.23), flipping the signs of the modes of the reduced body at random moved the steady and transient results by up to 5.7 percent; a reduced body is invariant to the signs of its basis if all its data are computed in that basis, so some stiffening data (K\_omega, the parametric stiffening) are computed in another basis than the body, either in the paper's scripts or in exudyn.FEM. The fixed signs of \#4079 make the results reproducible, but hide the inconsistency: check ComputeParametricStiffeningMatrices, the geometric stiffening and ObjectFFRFreducedOrder for sign invariance (a test that flips a mode and compares).
   - date raised: 2026-12-12
 - `CHECK` `LOW EFF` `raised by: Claude-JG` Explicit solvers with computeMassMatrixInversePerBody on bodies that share nodes, e.g. solid elements of a mixed mesh (#4062)
   - description: Found in the evaluation of RG15.11: single ObjectSolidElement of a mixed mesh share nodes across bodies; the lumped-mass inverse per body is then wrong. To check whether it is refused with a message, and refuse it if not.

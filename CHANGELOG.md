@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 300 | 1.14.303 |
+| 1.14 | Parker | 302 | 1.14.305 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.305** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The per-type data of ObjectSolidFEM: initial stress, point outputs, data nodes, convection faces and the heat equation for every element type (#4080)
+  - description: ObjectSolidFEM takes several element types (per-element node counts and offsets); the data that still assume one type - the initial stress and the outputs per integration point, the data nodes of history materials, the convection faces and the heat equation - are addressed by the offsets of each element, so that every supported type works in one object.
+  - **notes:** The heat equation of ObjectSolidFEM (temperatureNodeNumber, convectionFaces) works for every element type and across the types of a mesh, and CreateSolidFEM takes initialTemperature for a mesh of any one element type.
+  - date resolved: **2026-12-12 15:15**, date raised: 2026-12-12
+- **1.14.304** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The rotor examples and tests with the data of the rotor paper of Holzinger et al. (ASME two-disk, thick-disk, bladed rotor), compared with its Ansys references (#4078)
+  - description: ffrfRotorWithDisks.py and ffrfBladedRotor.py aligned with the scripts and meshes of the paper (bearings, unbalance, speeds, modes); the small Ansys text mesh of the ASME two-disk rotor as test data, also a test of the Ansys import; the other meshes in CommonData\_git; the comparison with the Ansys reference curves documented, computed with a newer Exudyn on the original files.
+  - **notes:** The rotor examples ffrfRotorWithDisks.py and ffrfBladedRotor.py read the Ansys meshes of the rotor paper of Holzinger et al. and use the setup of its scripts; their results agree with the Ansys references and the scripts within a few percent. The new test ansysTextMeshRotorTest.py checks the Ansys text import on the two-disk rotor.
+  - date resolved: **2026-12-12 15:15**, date raised: 2026-12-12
 - **1.14.303** <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ROS2MobileManipulator.py: the glfw render window crashes when the example runs (#4015)
   - description: Reported by the maintainer: running python/Examples/ROS2MobileManipulator.py, the glfw render window crashes. Find the cause (the render window may be opened for this case) and repair it.
   - **notes:** The render window no longer stops when a view is enabled without a window for the raytracer (the camera of ROSInterface.AddCameraPublisher, ROS2MobileManipulator.py): renderer.ZoomAll draws only a view with a window, and the camera publisher no longer catches an Exudyn error to find out whether its view is enabled.

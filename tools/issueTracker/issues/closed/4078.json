@@ -2,10 +2,14 @@
   "number": 4078,
   "title": "The rotor examples and tests with the data of the rotor paper of Holzinger et al. (ASME two-disk, thick-disk, bladed rotor), compared with its Ansys references",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXAMPLE",
   "effort": "MEDIUM",
   "description": "ffrfRotorWithDisks.py and ffrfBladedRotor.py aligned with the scripts and meshes of the paper (bearings, unbalance, speeds, modes); the small Ansys text mesh of the ASME two-disk rotor as test data, also a test of the Ansys import; the other meshes in CommonData_git; the comparison with the Ansys reference curves documented, computed with a newer Exudyn on the original files.",
   "dateRaised": "2026-12-12",
-  "deadline": "2027-06-10"
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-12 15:15",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The rotor examples ffrfRotorWithDisks.py and ffrfBladedRotor.py read the Ansys meshes of the rotor paper of Holzinger et al. and use the setup of its scripts; their results agree with the Ansys references and the scripts within a few percent. The new test ansysTextMeshRotorTest.py checks the Ansys text import on the two-disk rotor.",
+  "resolvedInVersion": "1.14.304"
 }

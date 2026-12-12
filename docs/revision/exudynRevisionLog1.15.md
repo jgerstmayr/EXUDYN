@@ -6465,6 +6465,70 @@ Done by a sub-agent in a worktree (wt_RG15.11.2, branch rg15112, venvP312).
   padded matrix - for RG15.11.3/RG15.11.4.
 - Maintainer 2026-12-12: the 3 percent accepted; before RG15.11.3 the alternatives to the -1 padding and its memory are checked.
 
+<a id="rg15-11-3"></a>
+### RG15.11.3 — The per-type data of ObjectSolidFEM (2026-12-12, #4080)
+
+**Log.** Done by a sub-agent in a worktree (wt_RG15.11.3, branch rg15113, venvP313).
+
+- **Found**: RG15.11.2 had already put the initial stress, the outputs at the points and at the nodes, the data nodes
+  (sized by the points of their element) and the faces of `convectionFaces` (by the type of their element) on the
+  per-element layout; the heat equation (`ComputeHeatEquation`: `ConductionMatrix` by the gradients and weights at the
+  offsets of the element, `LumpedVolumes`, `FaceNodes`/`FaceMassMatrix` by the node count; `AppendJacobianODE2_ODE1`
+  per element) was written for any node count too. What tied the heat equation to the tetrahedra was only the
+  refusal in `MainObjectSolidFEM::CheckPreAssembleConsistency` and the refusal of `initialTemperature` for a
+  single-type non-tetrahedral mesh in `CreateSolidFEM`.
+- **Done (C++)**: the refusal "the heat equation is available for the tetrahedra only" removed; no change of the loops.
+- **Done (Python)**: `CreateSolidFEM` takes `initialTemperature` for a mesh of any one type; for a mesh of several
+  types with other types than the tetrahedra (still one ObjectSolidElement per element until RG15.11.4) it stays
+  refused with the other per-element parameters. Docstring accordingly.
+- **Docs**: item pages ObjectSolidFEM (heat equation for every type and across types, the conduction with the rule of
+  the forces, convectionFaces faces per type with their ranges, dataNodeNumbers per element and its points, no
+  "tetrahedra only" at temperatureNodeNumber) and ObjectSolidElement (the heat equation is that of a mesh);
+  FEMsolids.md (the integration of the convection on quadrilaterals, heat for every type, the limitation list);
+  internals solidTetrahedra.md (sections 8, 9, 10); revisions.md (new entry, and the clause "the heat equation for a
+  mesh of tetrahedra" removed from the #4075 entry).
+- **Test** `python/TestModels/fem/solidFEMMixedMeshDataTest.py` (new, result 0.34999999999999903): (1) seven separate
+  blocks 0.2 x 0.1 x 0.1 of 2 x 2 x 1 cells, one per type (Tet4, Tet10, Hex8, Hex20, Wedge6, Wedge15, Pyramid5, 20
+  columns padded with -1), as one ObjectSolidFEM against one ObjectSolidFEM per type on the same nodes, clamped at one
+  end, gravity, tip load, an initial stress field at the points; three cases - the heat equation with thermal
+  expansion, heat source and convection on the faces of the free ends (quadrilaterals and triangles), transient with
+  linearKinematics (10 steps); the coupled steady state, geometrically nonlinear (SolveStatic,
+  constrainODE1Coordinates=False); the tetrahedra of a J2 material with their data nodes (static, 5 load steps,
+  plastic strain 8.1e-4): the initial stress, displacements, temperatures, nodal stress and temperature, the
+  stress, strain, plastic strain and position at the points, the plastic strain at the nodes - all identical (0.0);
+  (2) the steady conduction with convection at both ends through a bar of Hex8+Wedge6+Pyramid5 blocks and one of
+  Hex20+Wedge15 blocks (one ObjectSolidFEM each) against the exact linear profile: 1.3e-12 and 4.0e-12 K. The
+  tetrahedra of CreateBlockMesh are not in the bars: their triangles meet the quadrilaterals of the other types across
+  a cell face, where the fields do not conform (0.85 K off with Hex8+Tet4). About 0.35 s of computing.
+- **Existing tests**: solidFEMElementTypesTest.py - the two refusals of the heat equation of a Hex8 mesh replaced by
+  the check that `CreateSolidFEM(..., initialTemperature=20.)` adds the temperature node of a Hex8 mesh;
+  solidFEMMixedMeshTest.py - the refusal of the heat equation in a mixed mesh removed. Results unchanged.
+- **Timing** (venvP313, one thread, residual and ODE2 Jacobian through MainSolverImplicitSecondOrder at a perturbed
+  state, the minimum of 8 x 10 / 8 x 3 calls, two runs each, base = the same tree with the C++ check of before, built
+  in the same environment; machine shared with other agents): Tet10 1536 elements Neo-Hooke residual base/new
+  2.12/2.08 ms, Jacobian 19.2/20.3 ms; Hex8 2560 Neo-Hooke 4.51/4.40 ms, 40.3/41.1 ms; the linear meshes moved by
+  up to 50 percent between runs of the same build (load). The loops are unchanged in the source (only the Assemble
+  check changed), so the single-type meshes are bit-identical (all reference values unchanged) and not slower.
+- Raytraced images at the start and the end of the three cases
+  (C:/DATA/cpp/ClaudeTemp_nosync/wt_RG15.11.3_out/transient_*.png, steady_*.png, plastic_*.png): the seven blocks,
+  the temperature contour, the steady state hotter to the right with the thermal expansion (scaled 5x), the plastic
+  zone in the Tet10 block.
+- Gates (venvP313): build ok; regenerate.py a no-op after the commit; runTestSuite.py --parallel 587 test models and
+  133 mini examples successful (one new, no reference value changed); pytest in python/testing passed after the test
+  model took `cMath.sin` instead of `np.sin` (test_checkPythonMath); checkAll only the known `solver.py __all__`
+  order. Commit 32e5ca7d1 on branch rg15113.
+- Findings: (a) `PointFieldAt` (SolidKernel.h) fits 6 components (`b[4][6]`, the loops to 6), but the nodal output
+  `HistoryLocal` of ObjectSolidFEM calls it with the number of history variables (J2: 7, Maxwell: 6 per branch), so
+  component 7 of J2 (and the branches beyond the first) is uninitialized memory (seen as 1e-311 values differing
+  between runs); (b) `GetObjectOutputIntegrationPoints(..., ConfigurationType.Reference)` of an ObjectSolidFEM or
+  ObjectSolidTetrahedron with data nodes throws ("CODE2Node::GetCoordinateVector: invalid ConfigurationType
+  (Reference not possible)") as the history of a data node has no reference configuration - so
+  `InitialStressFromFunction` fails on a mesh with a plastic material; (c) a nonlinear SVK block (MaterialSolidBasic)
+  with a sudden load diverges in implicit dynamics at steps of 5 ms or more (also without the heat equation), not
+  a solver issue but worth knowing for test models.
+
+Merged into v2-dev (venvExuP313) together with RG16.16.23: build, regeneration a no-op, suite --parallel 588 and 133 pass, pytest exit 0, checkAll. The findings (a)-(c) are not yet issues (proposed to the maintainer).
+
 <a id="rg16-16-13b"></a>
 ### RG16.16.13 (part) — The rotors of Holzinger et al. (2025) as examples (2026-12-11, #4041)
 
@@ -6930,6 +6994,68 @@ with the installed `MeshEvaluator` (venvP314, read-only; scripts and outputs in
   `ComputeNonlinearSnapshots(material=None, ...)` gained `material`. `ObjectReducedSolidForces` without
   `subtractLinearPart`.
 - Open for the maintainer: P19-P23 of section 8.
+
+<a id="rg16-16-23"></a>
+### RG16.16.23 — The rotor examples on the Ansys meshes and data of Holzinger et al. (2026-12-12, #4078)
+
+**Log.** Done by a sub-agent in a worktree:
+ffrfRotorWithDisks.py and ffrfBladedRotor.py read the Ansys text meshes of the paper with
+`ReadNodalCoordinatesFromAnsys`/`ReadElementsFromAnsys` and use the bearings, unbalances, sensors, reference speeds and
+mode numbers of the paper's scripts; the comparison is with the results of the paper's scripts and Ansys data, computed
+with the dev Exudyn on the original files (`wt_RG16.16.23_out/paper/rerunPaper.py`; a fix there: `Rotor1FFR` adds the
+unbalance to the fem it receives, so the scripts' speed loop accumulated it - deep copy per speed).
+- Meshes: the two-disk (ASME) mesh in `python/TestModels/testData/ansys/asmeTwoDiskRotor{Nodes,Elements}.txt`
+  (58,630 B + 43,262 B), the thick-disk and bladed meshes in `CommonData_git/data/Exudyn/FEM/rotors/`
+  (`midSpanRotor` 75,696 + 55,361 B, `threeBladedRotor` 81,100 + 73,979 B; not committed there). Without CommonData the
+  examples fall back to the built `CreateRotorMesh` contour with the same geometry (runTestExamples skips only for
+  humanRobotInteraction; a fallback keeps the examples in the suite); checked by running all three cases without data.
+- Exudyn's Hex8 lock in bending in the thick-disk and bladed meshes (148.6 Hz against 136.6 Hz; the blades, one element
+  thick, 107 Hz against 18 Hz); both are converted to Hex20 (`ConvertToQuadraticElements`) and then match Ansys. The
+  two-disk mesh stays Hex8.
+- Material: two disks - the paper's E already gives the Ansys bending mode (866.9 against 866.93 Hz); E scaled by
+  1.0007 to it, not by 1.038 (that matches torsion, 1841.7 Hz, but puts bending 1.9 percent high); said in the model.
+  Bladed - blade E fitted to the Ansys first free-free mode 18.05 Hz (factor 1.1213, the hub keeps its E).
+- Mass and length from the meshes: two disks 0.10767 kg aluminium (= Ansys), thick disk 22.744 kg, bladed 0.622 kg.
+- New test `python/TestModels/fem/ansysTextMeshRotorTest.py` (0.21-0.32 s): reads the ASME mesh, checks size, bounding
+  box, the mass of the disks and the first bending and torsion modes.
+- The examples start the renderer right after the first model and run with verboseMode=1; raytraced start and end
+  images of all four models (two disks reduced and full, thick disk, bladed) looked at, geometry correct (a load arrow
+  in the full mesh switched off).
+
+Comparison (steady deflection maximum = critical speed; transients: maximum and largest difference to Ansys):
+
+| quantity | Ansys | scripts (dev Exudyn) | proposed (ours) | conventional / full (ours) |
+|---|---|---|---|---|
+| two disks f free-free (Hz) | 866.9, 1841.7, 2312.0, 4127.4 | - | 866.9, 1807.7, 2318.6, 4173.2 | - |
+| two disks crit. speed | 937 Hz, 6.10e-5 m | 937 Hz, 6.03e-5 (1FFR 900 Hz) | 940 Hz | conv. 900 Hz; full 935 Hz, 5.79e-5 |
+| two disks 900 Hz left bearing | 9.86e-5 | 9.81e-5 (diff 7.3e-6); 1FFR 1.175e-4 | 9.47e-5 (diff 4.3e-6) | conv. 1.178e-4 (diff 7.6e-5) |
+| two disks 500 Hz left bearing | 3.836e-5 | 3.835e-5 (diff 1.3e-7) | 3.82e-5 (diff 3.2e-7) | - |
+| thick disk f free-free (Hz) | 136.6, 618.0, 659.3, 1508.1, 1672.1 | - | 137.2, 618.4, 656.3, 1524.5, 1662.9 (Hex20) | Hex8: 148.6 |
+| thick disk crit. speeds | 416 Hz 1.39e-3, 420 Hz 1.89e-3 (only) | 38 Hz 5.84e-4; 420 Hz 1.71e-3 | 38 Hz 5.61e-4; 425 Hz 3.34e-3 | full 38 Hz 5.85e-4, 415 Hz 1.82e-3; conv. diverges from 300 Hz (scripts 1FFR from 380 Hz) |
+| thick disk 166.7 Hz left / middle | 4.04e-5 / 3.53e-4 | 3.96e-5 / 3.53e-4 (diff 2.3e-6 / 3.7e-5) | 3.96e-5 / 3.51e-4 (diff 2.8e-6 / 2.0e-5) | conv. 4.77e-5 / 4.15e-4 (scripts 4.80e-5 / 4.13e-4) |
+| thick disk 30 Hz left / middle | 3.58e-5 / 1.99e-4 | 3.54e-5 / 1.96e-4 | 3.44e-5 / 1.87e-4 | conv. 3.55e-5 |
+| bladed f free-free (Hz) | 18.05, 26.58, 109.96, 112.66, 194.47 | - | 18.0, 26.6, 110.1, 112.3, 192.4 | Hex8: 107 |
+| bladed crit. speeds | 9.6 Hz 3.47e-4; 24.0 Hz 2.39e-3 | 9.6 Hz 3.41e-4; 24.0 Hz 2.41e-3 | 9.6 Hz 3.52e-4; 23.5 Hz 2.38e-3 | conv. 9.6 / 19 Hz, diverges at 26 Hz (scripts 1FFR the same) |
+| bladed 5 Hz hub / tip | 3.31e-5 / 1.256e-4 | 3.49e-5 / 1.249e-4 | 3.43e-5 / 1.248e-4 | - |
+| bladed 20 Hz hub / tip | 1.178e-3 / 2.373e-3 | 1.159e-3 / 2.354e-3 (diff 3.6e-5 / 6.5e-5) | 1.248e-3 / 2.361e-3 (diff 9.9e-5 / 3.1e-4) | conv. 1.774e-3 / 1.080e-3 (scripts 1.829e-3 / 1.147e-3) |
+
+Bladed with 20 modes (6 static + 14 eigen, the scripts' HCB) against nEigenModes = 20 (26 modes; argument
+`eigenModes20`): hub at 20 Hz 1.2476e-3 / 1.2481e-3, tip 2.3612e-3 / 2.3589e-3 (within 0.1 percent); the scripts' HCB
+with 14 / 20 eigenmodes 1.1586e-3 / 1.1591e-3 and 2.3536e-3 / 2.3513e-3.
+
+Mode signs (for RG16.16.23.1, #4079): with the fixed ARPACK start vector of the dev Exudyn the scripts are reproducible
+(three runs identical). Flipping the signs of the body's modes at random, as a random start vector does, moves the
+results: two disks at 900 Hz down to -1.1 percent; thick disk middle -1.8, left bearing +4.4 to +5.0 percent
+(difference to Ansys 6.3-9.7e-6 instead of 2.3e-6); bladed at 20 Hz hub +1.4 to +3.1, tip +4.1 to +5.7 percent. The
+sign presumably enters through the parametric stiffening matrices, built from the modes (a linear reduction alone is
+invariant to it; not traced further); a fixed sign (#4079) makes the reduced body reproducible.
+
+Findings: `ffrfRotorTwoDisksTest.py` appears twice in `SerialTests()` of runTestSuiteRefSol.py (duplicate key); the
+ASME disks in the mesh sit at z 0.072-0.076 and -0.064 to -0.060, not centred on the paper's positions; the Ansys
+shafts are polygonal; the proposed approach overestimates the second resonance of the thick disk (425 Hz, 2.5 times the
+reference speed of the secant) by 1.8 against the full mesh.
+
+Merged into v2-dev with RG15.11.3 (gates above). The numbers were computed before the fixed mode signs of RG16.16.23.1 (merged before); the duplicate key of SerialTests removed at the merge (it was added by the main session in RG4.80, the entry existed). Open for the maintainer: the E factor of the two-disk rotor (1.0007 to the bending mode instead of 1.038 to torsion), the blade material of the Ansys model (E factor 1.1213 to its first mode), and that random mode signs moved the paper scripts' results by up to 5.7 percent, which a reduced body with stiffening should not do (#4083).
 
 <a id="rg16-16-23-1"></a>
 ### RG16.16.23.1 — ComputeEigenmodes returns the modes with a deterministic sign (2026-12-12, #4079)

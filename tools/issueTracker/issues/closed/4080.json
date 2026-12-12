@@ -2,11 +2,15 @@
   "number": 4080,
   "title": "The per-type data of ObjectSolidFEM: initial stress, point outputs, data nodes, convection faces and the heat equation for every element type",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "ObjectSolidFEM takes several element types (per-element node counts and offsets); the data that still assume one type - the initial stress and the outputs per integration point, the data nodes of history materials, the convection faces and the heat equation - are addressed by the offsets of each element, so that every supported type works in one object.",
   "dateRaised": "2026-12-12",
   "deadline": "2027-06-10",
-  "file": "src/Objects/ObjectSolidFEM.cpp"
+  "dateResolved": "2026-12-12 15:15",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Objects/ObjectSolidFEM.cpp",
+  "releaseNotes": "The heat equation of ObjectSolidFEM (temperatureNodeNumber, convectionFaces) works for every element type and across the types of a mesh, and CreateSolidFEM takes initialTemperature for a mesh of any one element type.",
+  "resolvedInVersion": "1.14.305"
 }
