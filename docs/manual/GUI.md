@@ -226,8 +226,8 @@ without a separate dialog, and labels show a value while it runs. `SC.renderer.A
 and `SC.renderer.AddLabel` add one and return its ID:
 
 - **location** `[[x0, y0], [x1, y1]]`, its corners relative to the window from its top left corner, so that it
-  scales with the window; the **text** is centered, in **fontSize** points as `window.globalFontSize`, scaled with the
-  display scaling; **color** is the color of the text and **backgroundColor** that of the element, whose alpha value
+  scales with the window; the **text** is centered, its capital letters in the middle of the element (of a slider
+  above its track), in **fontSize** points as `window.globalFontSize`, scaled with the display scaling; **color** is the color of the text and **backgroundColor** that of the element, whose alpha value
   is its transparency;
 - a **button** is a push button, which sends 1 when it is released over it, or with `toggle=True` switches its state
   between 0 and 1;

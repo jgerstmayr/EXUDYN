@@ -1568,6 +1568,14 @@ void GlfwRenderer::DrawControls(GLFWwindow* window, Index viewID, int width, int
 		glBegin(GL_LINE_LOOP); glVertex2f(x0, y0); glVertex2f(x1, y0); glVertex2f(x1, y1); glVertex2f(x0, y1); glEnd();
 	};
 	float fontScaling = GetFontScaling(viewID);
+	//the middle of the capitals above the bottom of the cell, in pixels of the font, measured on 'H': the text is
+	//centered on its capitals, not on the cell, whose room for the descenders is below them (#4123)
+	static const float capMiddle = []()
+	{
+		guint rowBottom, rowTop;
+		bitmapFont.GlyphRows((guint)'H' - bitmapFont.characterOffset, rowBottom, rowTop);
+		return 0.5f * (float)(rowBottom + rowTop);
+	}();
 	for (const RendererControls::Control& control : items)
 	{
 		float x0, y0, x1, y1;
@@ -1595,7 +1603,7 @@ void GlfwRenderer::DrawControls(GLFWwindow* window, Index viewID, int width, int
 			float hk = 0.15f * (y1 - y0);
 			glColor4f(c[0], c[1], c[2], c[3]);
 			Quad(xk - knob, yTrack - hk, xk + knob, yTrack + hk);
-			textCenterY = y0 + 0.36f * (y1 - y0);
+			textCenterY = y0 + 0.3f * (y1 - y0); //the middle between the top and the knob
 		}
 
 		STDstring text = RendererControls::DisplayedText(control);
@@ -1604,8 +1612,8 @@ void GlfwRenderer::DrawControls(GLFWwindow* window, Index viewID, int width, int
 			float fontPixels = control.fontSize * fontScaling;
 			float scale = fontPixels / (float)bitmapFont.fontSize;
 			float textWidth = scale * (float)bitmapFont.characterWidth * (float)text.size();
-			glPushMatrix(); //the font draws upward from its point, so the y axis is turned for it
-			glTranslatef(0.5f * (x0 + x1 - textWidth), textCenterY + 0.35f * fontPixels, 0.f);
+			glPushMatrix(); //the font draws upward from its point, the bottom of its cell, so the y axis is turned for it
+			glTranslatef(0.5f * (x0 + x1 - textWidth), textCenterY + scale * capMiddle, 0.f); //the capitals centered at textCenterY
 			glScalef(1.f, -1.f, 1.f);
 			DrawStringWithTextures(text.c_str(), scale, Float3({ 0.f, 0.f, 0.f }), control.color, bitmapFont, charBuffer, bitmapFontListBase, true);
 			glPopMatrix();

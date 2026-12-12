@@ -1146,6 +1146,9 @@ The development versions after 1.14.6, which lead to 1.15.
 - **The type definitions and the items of the reference manual in alphabetical order** (#4121): the enumeration types
   of {ref}`sec-cinterface-typedef` and the items of each kind of the {ref}`sec-item-reference-manual` (after its
   general page; the materials before the laws) are sorted by name.
+- **The text of buttons and labels in the middle of the element** (#4123): its capital letters are centered
+  vertically in the element; they sat in its upper half, about 12 pixels above the middle of an element of
+  `WindowControls`. The text of a slider is in the middle between its upper edge and its knob ({ref}`sec-gui-controls`).
 
 ### Errors that say more
 
