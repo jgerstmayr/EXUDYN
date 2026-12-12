@@ -176,10 +176,10 @@ with `window.showScopes` or the scope icon of the icon bar. OpenGL and the raytr
   Stribeck curve, the friction coefficient over the speed. The ticks are at the decades, labeled as on a linear axis
   (`0.001`, `100`, `1e+05`), every 2nd or 5th decade where the labels would not fit, with sub-ticks at 2 to 9 times
   them; where fewer than two decades are in the range, the sub-ticks are labeled as far as they fit, and a range of
-  less than a decade with fewer than three labels gets the ticks of a linear axis. Values <= 0 are left out, and a line breaks there; over time on a logarithmic horizontal axis the
-  values from the first positive time are drawn. `minMaxX` and `minMaxY` are values, e.g. `[0.01, 100]`; a range with
-  a value <= 0 is fitted to the positive values. The margin of a fitted range, the zoom and the drag with the mouse
-  act on the logarithms.
+  less than a decade with fewer than three labels gets the ticks of a linear axis. Values <= 0 are left out, and a
+  line breaks there; over time on a logarithmic horizontal axis the values from the first positive time are drawn.
+  `minMaxX` and `minMaxY` are values, e.g. `[0.01, 100]`; a range with a value <= 0 is fitted to the positive values.
+  The margin of a fitted range, the zoom and the drag with the mouse act on the logarithms.
 - **The look of all scopes** is in `visualizationSettings.sensors.scopes`: `backgroundColor`, `frameColor`,
   `axesColor`, `lineWidth` and `fontSizeFactor`, the font size relative to `window.globalFontSize` of the view. The
   lines take 16 colors, the first seven those of `PlotSensor`, and are dotted beyond 16 lines and dashed beyond 32.
@@ -215,9 +215,8 @@ stopped, so that no new state arrives -, the mouse wheel over the plot of a scop
 only the horizontal axis and with CTRL only the vertical one, and dragging with the left mouse button moves its lines.
 The tick labels follow; on a logarithmic axis the zoom and the drag act on the logarithms. A double click on the
 scope, a new state of the simulation, or a change of the `location`, `minMaxX`, `minMaxY`, `logX` or `logY` of the
-scope shows the ranges of its settings again; the zoomed ranges are kept in the render
-state of the view, not in the settings. Outside the scopes, or while the simulation runs, the mouse acts on the
-model as before.
+scope shows the ranges of its settings again; the zoomed ranges are kept in the render state of the view, not in the
+settings. Outside the scopes, or while the simulation runs, the mouse acts on the model as before.
 
 (sec-gui-controls)=
 ### Buttons, sliders and labels
@@ -236,7 +235,7 @@ and `SC.renderer.AddLabel` add one and return its ID:
   it moves by 1/100 of its track (1/1000 with CTRL); `format` writes the value after the text, a Python format
   with `{}` or `{:.Nf}`, `{:.Ne}`, `{:.Ng}`; with `log=True` the position on the track is the logarithm of the value,
   each decade equally long, for a range over several decades such as a speed from 0.1 to 30000 rpm (`minMax` positive);
-  the label and the user function get the value itself;
+  its text and the user function get the value itself;
 - a **label** is a text without state, which takes no mouse; `SetControlText` changes its text, as that of a button
   or slider.
 
@@ -244,9 +243,9 @@ All elements call **one user function**, `SC.renderer.SetControlUserFunction(f)`
 `data = [state, 0, 0]`: 0 or 1 for a button, the value of a slider, and 0 for each label after a frame that shows a
 label, so that the function can update its text. As the key press function, it is called in the main (Python)
 thread, from a queue that the renderer fills, while a simulation runs or in `SC.renderer.DoIdleTasks()`; of a slider
-that is dragged only its last value waits. `SetControlState`,
-`GetControlState`, `GetControls`, `DeleteControl` and `ClearControls` change and read them from Python;
-`SC.renderer.GetDictionary()` contains them, without the user function.
+that is dragged only its last value waits. `SetControlState`, `GetControlState`, `GetControls`, `DeleteControl` and
+`ClearControls` change and read them from Python; `SC.renderer.GetDictionary()` contains them, without the user
+function.
 
 The mouse acts on the icon bar first, then on the buttons and sliders, then on the scopes, and only then on the
 model, so that a click on a button never rotates the model. The elements are not part of saved images, unless
@@ -256,8 +255,9 @@ images and into `RedrawAndGetImage`; the scopes have their own switch, `window.s
 `exudyn.interactive.WindowControls` gives each element its own Python function and places the elements without a
 location in a column at the left side of the window, below the texts of the renderer; its arguments `top`,
 `columnWidth` and `rowHeight` set the upper edge of the column, its width and the height of each element, relative to
-the window (0.25, 0.3 and 0.07), and `fontSize` the text of the elements (14 points). The function of a label returns its text; it is called after
-each frame that shows the label, at most once per `period` seconds if given, and by `UpdateLabels()`:
+the window (0.25, 0.3 and 0.07), and `fontSize` the text of the elements (14 points). The function of a label returns
+its text; it is called after each frame that shows the label, at most once per `period` seconds if given, and by
+`UpdateLabels()`:
 
 ```python
 from exudyn.interactive import WindowControls

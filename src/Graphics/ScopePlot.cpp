@@ -140,11 +140,17 @@ namespace ScopePlot
 		graphics.AddLine(Float2({ p0[0], p1[1] }), Float2({ p0[0], p0[1] }), color, width);
 	}
 
+	//! true for 2 times a power of 10, such as 0.2, 2 or 20
+	inline bool IsTwoTimesPowerOfTen(Real value)
+	{
+		Real factor = value / std::pow(10., std::floor(std::log10(value) + 1e-9));
+		return std::fabs(factor - 2.) < 1e-6;
+	}
+
 	//! the sub-ticks between two ticks: 4 for a spacing of 2 times a power of 10, else 5
 	Index SubTicks(Real spacing)
 	{
-		Real factor = spacing / std::pow(10., std::floor(std::log10(spacing) + 1e-9));
-		return (std::fabs(factor - 2.) < 1e-6) ? 4 : 5;
+		return IsTwoTimesPowerOfTen(spacing) ? 4 : 5;
 	}
 
 	//! the coordinate of a value on an axis: the value, or its decimal logarithm on a logarithmic axis, there NaN for a
@@ -153,6 +159,13 @@ namespace ScopePlot
 	{
 		if (!logarithmic) { return value; }
 		return value > 0. ? std::log10(value) : std::numeric_limits<Real>::quiet_NaN();
+	}
+
+	//! the label of the decade 10^u on a logarithmic axis, as the linear axis writes the number
+	inline STDstring DecadeLabel(Real u)
+	{
+		const Real decade = std::pow(10., u);
+		return TickLabel(decade, decade);
 	}
 
 	//! a tick of an axis at a position in the coordinates of the axis; a label, if not empty
@@ -198,14 +211,13 @@ namespace ScopePlot
 		STDstring longest;
 		for (Index k = first; k <= last; k++)
 		{
-			STDstring label = TickLabel(std::pow(10., (Real)k), std::pow(10., (Real)k));
+			STDstring label = DecadeLabel((Real)k);
 			if (label.size() > longest.size()) { longest = label; }
 		}
 		Real step = 1.; //the labeled decades: 1, 2, 5, 10 ... decades apart
 		while (step * pixelsPerDecade < Distance(longest, longest) && step < 1e3)
 		{
-			Real factor = step / std::pow(10., std::floor(std::log10(step) + 1e-9));
-			step *= (std::fabs(factor - 2.) < 1e-6) ? 2.5 : 2.;
+			step *= IsTwoTimesPowerOfTen(step) ? 2.5 : 2.;
 		}
 		const bool minor = step == 1. && pixelsPerDecade * (1. - std::log10(9.)) >= 2.5;
 		std::vector<std::pair<size_t, Index>> minorTicks; //the index of a tick 2 to 9 times a decade, and its factor
@@ -213,12 +225,11 @@ namespace ScopePlot
 		Index labeled = 0;
 		for (Index k = first; k <= last; k++)
 		{
-			const Real decade = std::pow(10., (Real)k);
 			if ((Real)k >= uMin - 1e-9)
 			{
 				bool major = std::fmod(std::fabs((Real)k), step) < 0.5;
 				decadeTicks.push_back(ticks.size());
-				ticks.push_back({ (Real)k, major, major ? TickLabel(decade, decade) : STDstring() });
+				ticks.push_back({ (Real)k, major, major ? DecadeLabel((Real)k) : STDstring() });
 				if (major) { labeled++; }
 			}
 			for (Index m = 2; minor && m <= 9; m++)
@@ -231,8 +242,8 @@ namespace ScopePlot
 		{
 			Tick& firstTick = ticks[decadeTicks.front()];
 			Tick& lastTick = ticks[decadeTicks.back()];
-			STDstring firstLabel = TickLabel(std::pow(10., firstTick.position), std::pow(10., firstTick.position));
-			STDstring lastLabel = TickLabel(std::pow(10., lastTick.position), std::pow(10., lastTick.position));
+			STDstring firstLabel = DecadeLabel(firstTick.position);
+			STDstring lastLabel = DecadeLabel(lastTick.position);
 			if ((lastTick.position - firstTick.position) * pixelsPerDecade >= Distance(firstLabel, lastLabel))
 			{
 				for (Index k : decadeTicks) { ticks[k].major = false; ticks[k].label.clear(); }

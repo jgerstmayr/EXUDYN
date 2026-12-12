@@ -60,7 +60,9 @@ size and color (`ScopePlot::Graphics`). `BuildScopes` is called by both renderer
   length along the line (`AddPolyline`).
 - **The legend** in the top right corner of the plot, as many entries as fit: the sensor name and, for a sensor of
   more than one component, `-` and the component (`m0.Pos-X`; `X`, `Y`, `Z` for vectors, `XX` ... `XY` for strain and
-  stress, else `[i]`), and `m0.Pos-Y over m0.Pos-X` over another sensor (#3248); then the named static lines.
+  stress, else `[i]`), and `m0.Pos-Y over m0.Pos-X` over another sensor (#3248); with `componentNames` of the
+  sensor its names for every component, also a single one (`bearing-mu`, `LineName`, #4100); then the named static
+  lines.
 - **The message**: a line that cannot be shown (no such mbs or sensor, a sensor without `storeInternal`, a component
   out of range, rows of a wrong length) gives one message per start of the renderer, as a renderer message for 30 s
   and in the console (`MessageIsNew`, `ResetMessage`).

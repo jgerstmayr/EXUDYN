@@ -1526,7 +1526,7 @@ bool GlfwRenderer::ControlsScroll(GLFWwindow* window, Index viewID, double yoffs
 	return used;
 }
 
-//! draw the elements of the view in pixels of the frame buffer, the label centered, the background with its alpha value;
+//! draw the elements of the view in pixels of the frame buffer, the text centered, the background with its alpha value;
 //! a drawn label marks that the main thread asks the user function for its text
 void GlfwRenderer::DrawControls(GLFWwindow* window, Index viewID, int width, int height)
 {
@@ -1598,7 +1598,7 @@ void GlfwRenderer::DrawControls(GLFWwindow* window, Index viewID, int width, int
 			textCenterY = y0 + 0.36f * (y1 - y0);
 		}
 
-		STDstring text = RendererControls::Label(control);
+		STDstring text = RendererControls::DisplayedText(control);
 		if (text.size())
 		{
 			float fontPixels = control.fontSize * fontScaling;

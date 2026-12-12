@@ -129,7 +129,7 @@ class WindowControls:
         with the new state 0 or 1 for a toggle button
 
         Args:
-            text: the label of the button
+            text: the text of the button
             location: [[x0, y0], [x1, y1]] relative to the window, from its top left corner; None: the next row of the column
             function: function(state), or None
             toggle: True: the button switches between 0 and 1
@@ -148,13 +148,13 @@ class WindowControls:
         function(value) is called with each new value
 
         Args:
-            text: the label of the slider, before its value
+            text: the text of the slider, before its value
             location: [[x0, y0], [x1, y1]] relative to the window, from its top left corner; None: the next row of the column
             function: function(value), or None
             minMax: [min, max], the range of the value
             value: the initial value; None: min
-            format: the value in the label, a Python format with {} or {:.Nf}, {:.Ne}, {:.Ng}; empty: no value
-            log: True: the position on the slider is the logarithm of the value, each decade equally long, for a range over several decades; needs 0 < min
+            format: the value after the text, a Python format with {} or {:.Nf}, {:.Ne}, {:.Ng}; empty: no value
+            log: True: the position on the track is the logarithm of the value, each decade equally long, for a range over several decades; needs 0 < min
 
         Returns:
             the ID of the slider

@@ -5,8 +5,9 @@
 #           SC.renderer.AddButton, AddSlider and AddLabel return their IDs, SetControlState and GetControlState set and
 #           give [state, 0, 0], SetControlText sets a text, the user function f(id, data) is called with
 #           callUserFunction as a click calls it, a slider with log=True keeps its value on a logarithmic track,
-#           GetDictionary/SetDictionary carry them with their IDs, and what is wrong is refused. exudyn.interactive.WindowControls calls the function of each element, takes the text of
-#           a label from its function and places elements without location in a column. A mass on a spring-damper is
+#           GetDictionary/SetDictionary carry them with their IDs, and what is wrong is refused.
+#           exudyn.interactive.WindowControls calls the function of each element, takes the text of a label from its
+#           function and places elements without location in a column. A mass on a spring-damper is
 #           simulated with the stiffness and the gravity set through the controls, a label shows its height.
 #
 # Author:   Johannes Gerstmayr
@@ -112,9 +113,9 @@ sStiffness = windowControls.Slider('stiffness', minMax=[50, 2000], value=400.,
                                    function=lambda value: mbs.SetObjectParameter(oSpring, 'stiffness', value))
 bGravity = windowControls.Button('gravity', toggle=True, state=1,
                                  function=lambda state: mbs.SetLoadParameter(lGravity, 'loadVector', [0, -9.81*mass*state, 0]))
-#a label takes its text from its function: when added, after each frame that shows it, and in UpdateLabels
 sDamping = windowControls.Slider('damping', minMax=[0.1, 20], value=2., log=True,
                                  function=lambda value: mbs.SetObjectParameter(oSpring, 'damping', value))
+#a label takes its text from its function: when added, after each frame that shows it, and in UpdateLabels
 lHeight = windowControls.Label(lambda: 'y = {:.3f} m'.format(mbs.GetObjectOutputBody(oMass, exu.OutputVariableType.Position)[1]))
 lFixed = windowControls.Label('spring-damper', period=0.5)
 controls = renderer.GetControls()
