@@ -391,8 +391,9 @@ public:
 	//! use most of openGL settings also for RTS
 	void CopyVisSettings2RTS(Index viewID);
 
-	//! the primitives of the scopes, in pixels of the window, drawn into the image (#3237)
-	void DrawScopes(const ScopePlot::Graphics& scopeGraphics, Index width, Index height, RTfloat nearPlaneZ);
+	//! the primitives of the scopes (#3237) or of the buttons, sliders and labels (#4127), in pixels of the window, drawn
+	//! into the image
+	void DrawPixelGraphics(const ScopePlot::Graphics& pixelGraphics, Index width, Index height, RTfloat nearPlaneZ);
 
 	//! print delayed via safe communication with main thread
 	void PrintDelayed(const STDstring& str, bool lineFeed = true, bool flush = false)

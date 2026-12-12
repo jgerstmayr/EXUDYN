@@ -1370,34 +1370,12 @@ void GlfwRenderer::DrawIconBar(GLFWwindow* window, Index viewID, int width, int 
 
 namespace
 {
-	//! the pixel rectangle of an element, x0 < x1, y0 < y1 from the top left
-	void ControlRectangle(const RendererControls::Control& control, int width, int height, float& x0, float& y0, float& x1, float& y1)
-	{
-		x0 = (float)control.location[0][0] * (float)width;
-		x1 = (float)control.location[1][0] * (float)width;
-		y0 = (float)control.location[0][1] * (float)height;
-		y1 = (float)control.location[1][1] * (float)height;
-		if (x1 < x0) { std::swap(x0, x1); }
-		if (y1 < y0) { std::swap(y0, y1); }
-	}
-
-	//! the track of a slider in pixels: from xa to xb at the height yTrack, and the half width of its knob
-	void SliderTrack(float x0, float y0, float x1, float y1, float& xa, float& xb, float& yTrack, float& knob)
-	{
-		float h = y1 - y0;
-		knob = EXUstd::Maximum(3.f, EXUstd::Minimum(0.12f * h, 0.05f * (x1 - x0)));
-		xa = x0 + knob + 0.02f * h;
-		xb = x1 - knob - 0.02f * h;
-		if (xb < xa) { xb = xa; }
-		yTrack = y0 + 0.75f * h;
-	}
-
 	//! the value of a slider at the mouse position x
 	Real SliderValueAt(const RendererControls::Control& control, int width, int height, double x)
 	{
 		float x0, y0, x1, y1, xa, xb, yTrack, knob;
-		ControlRectangle(control, width, height, x0, y0, x1, y1);
-		SliderTrack(x0, y0, x1, y1, xa, xb, yTrack, knob);
+		RendererControls::ControlRectangle(control, width, height, x0, y0, x1, y1);
+		RendererControls::SliderTrack(x0, y0, x1, y1, xa, xb, yTrack, knob);
 		return control.SliderValue(xb > xa ? ((Real)x - xa) / (Real)(xb - xa) : 0.);
 	}
 }
@@ -1411,7 +1389,7 @@ Index GlfwRenderer::ControlIndexAt(const RendererControls::ControlList& controls
 		const RendererControls::Control& control = controls.items[i];
 		if (control.view != viewID || control.type == RendererControls::ControlType::Label) { continue; } //a label takes no mouse
 		float x0, y0, x1, y1;
-		ControlRectangle(control, width, height, x0, y0, x1, y1);
+		RendererControls::ControlRectangle(control, width, height, x0, y0, x1, y1);
 		if (x >= x0 && x <= x1 && y >= y0 && y <= y1) { return i; }
 	}
 	return -1;
@@ -1526,22 +1504,15 @@ bool GlfwRenderer::ControlsScroll(GLFWwindow* window, Index viewID, double yoffs
 	return used;
 }
 
-//! draw the elements of the view in pixels of the frame buffer, the text centered, the background with its alpha value;
-//! a drawn label marks that the main thread asks the user function for its text
+//! draw the elements of the view: the primitives of RendererControls::BuildControls, which the raytracer draws as well
+//! (#4127), in pixels of the frame buffer from the bottom left
 void GlfwRenderer::DrawControls(GLFWwindow* window, Index viewID, int width, int height)
 {
 	if (basicVisualizationSystemContainer == nullptr || width <= 0 || height <= 0) { return; }
-	RendererControls::ControlList& controls = basicVisualizationSystemContainer->GetRendererControls();
-	EXUstd::WaitAndLockSemaphore(controls.lock);
-	std::vector<RendererControls::Control> items;
-	for (const RendererControls::Control& control : controls.items)
-	{
-		if (control.view != viewID) { continue; }
-		items.push_back(control);
-		if (control.type == RendererControls::ControlType::Label) { controls.labelsDrawn = true; } //the main thread asks for its text (#4101)
-	}
-	EXUstd::ReleaseSemaphore(controls.lock);
-	if (items.empty()) { return; }
+	static ScopePlot::Graphics controlGraphics;
+	RendererControls::BuildControls(basicVisualizationSystemContainer->GetRendererControls(), viewID, width, height,
+		GetFontScaling(viewID), bitmapFont, controlGraphics);
+	if (controlGraphics.items.empty()) { return; }
 
 	glPushAttrib(GL_ENABLE_BIT | GL_TEXTURE_BIT | GL_CURRENT_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_LINE_BIT);
 	glDisable(GL_DEPTH_TEST);
@@ -1552,85 +1523,33 @@ void GlfwRenderer::DrawControls(GLFWwindow* window, Index viewID, int width, int
 	glMatrixMode(GL_PROJECTION);
 	glPushMatrix();
 	glLoadIdentity();
-	glOrtho(0.0, width, height, 0.0, -1.0, 1.0); //y down, as the mouse
+	glOrtho(0.0, width, 0.0, height, -1.0, 1.0); //y up, as the primitives; the font draws upward from its point
 	glMatrixMode(GL_MODELVIEW);
 	glPushMatrix();
 	glLoadIdentity();
 
-	auto Quad = [](float x0, float y0, float x1, float y1)
+	for (const ScopePlot::Item& item : controlGraphics.items)
 	{
-		glBegin(GL_QUADS);
-		glVertex2f(x0, y0); glVertex2f(x1, y0); glVertex2f(x1, y1); glVertex2f(x0, y1);
-		glEnd();
-	};
-	auto Frame = [](float x0, float y0, float x1, float y1)
-	{
-		glBegin(GL_LINE_LOOP); glVertex2f(x0, y0); glVertex2f(x1, y0); glVertex2f(x1, y1); glVertex2f(x0, y1); glEnd();
-	};
-	float fontScaling = GetFontScaling(viewID);
-	//the middle of the capitals above the bottom of the cell, in pixels of the font, measured on 'H': the text is
-	//centered on its capitals, not on the cell, whose room for the descenders is below them (#4123)
-	static const float capMiddle = []()
-	{
-		guint rowBottom, rowTop;
-		bitmapFont.GlyphRows((guint)'H' - bitmapFont.characterOffset, rowBottom, rowTop);
-		return 0.5f * (float)(rowBottom + rowTop);
-	}();
-	for (const RendererControls::Control& control : items)
-	{
-		float x0, y0, x1, y1;
-		ControlRectangle(control, width, height, x0, y0, x1, y1);
-		STDstring text = RendererControls::DisplayedText(control);
-		float fontPixels = control.fontSize * fontScaling;
-		float scale = fontPixels / (float)bitmapFont.fontSize;
-		Index nCharacters = 0;
-		for (unsigned char c : text) { if ((c & 0xC0) != 0x80) { nCharacters++; } } //UTF-8: the bytes that start a character
-		float textWidth = scale * (float)bitmapFont.characterWidth * (float)nCharacters;
-		//a text wider than the element is drawn in full: the background grows to it, inside the window; the mouse acts on
-		//the location of the element (#4124)
-		float bx0 = x0, bx1 = x1;
-		float margin = 0.25f * fontPixels;
-		if (textWidth + 2.f * margin > x1 - x0)
+		const Float4& c = item.color;
+		if (item.type == ScopePlot::ItemType::Rectangle)
 		{
-			bx0 = 0.5f * (x0 + x1 - textWidth) - margin;
-			bx1 = bx0 + textWidth + 2.f * margin;
-			float shift = (bx1 > (float)width) ? (float)width - bx1 : 0.f;
-			if (bx0 + shift < 0.f) { shift = -bx0; }
-			bx0 += shift; bx1 += shift;
-		}
-
-		Float4 back = control.backgroundColor;
-		bool isButton = control.type == RendererControls::ControlType::Button;
-		bool isSlider = control.type == RendererControls::ControlType::Slider;
-		float shade = (control.pressed || (isButton && control.toggle && control.state != 0.)) ? 0.75f : 1.f; //pressed or switched on
-		glColor4f(shade * back[0], shade * back[1], shade * back[2], back[3]);
-		Quad(bx0, y0, bx1, y1);
-		glLineWidth(1.f);
-		glColor4f(0.45f * back[0], 0.45f * back[1], 0.45f * back[2], EXUstd::Minimum(1.f, back[3] + 0.2f));
-		Frame(bx0 + 0.5f, y0 + 0.5f, bx1 - 0.5f, y1 - 0.5f);
-
-		float textCenterY = 0.5f * (y0 + y1);
-		if (isSlider) //the track and the knob, in the location of the element
-		{
-			float xa, xb, yTrack, knob;
-			SliderTrack(x0, y0, x1, y1, xa, xb, yTrack, knob);
-			const Float4& c = control.color;
-			glColor4f(c[0], c[1], c[2], 0.5f * c[3]);
-			glLineWidth(EXUstd::Maximum(1.f, 0.04f * (y1 - y0)));
-			glBegin(GL_LINES); glVertex2f(xa, yTrack); glVertex2f(xb, yTrack); glEnd();
-			float xk = xa + (float)control.SliderPosition() * (xb - xa);
-			float hk = 0.15f * (y1 - y0);
 			glColor4f(c[0], c[1], c[2], c[3]);
-			Quad(xk - knob, yTrack - hk, xk + knob, yTrack + hk);
-			textCenterY = y0 + 0.3f * (y1 - y0); //the middle between the top and the knob
+			glBegin(GL_QUADS);
+			glVertex2f(item.p0[0], item.p0[1]); glVertex2f(item.p1[0], item.p0[1]); glVertex2f(item.p1[0], item.p1[1]); glVertex2f(item.p0[0], item.p1[1]);
+			glEnd();
 		}
-
-		if (nCharacters)
+		else if (item.type == ScopePlot::ItemType::Line)
 		{
-			glPushMatrix(); //the font draws upward from its point, the bottom of its cell, so the y axis is turned for it
-			glTranslatef(0.5f * (bx0 + bx1 - textWidth), textCenterY + scale * capMiddle, 0.f); //the capitals centered at textCenterY
-			glScalef(1.f, -1.f, 1.f);
-			DrawStringWithTextures(text.c_str(), scale, Float3({ 0.f, 0.f, 0.f }), control.color, bitmapFont, charBuffer, bitmapFontListBase, true);
+			glLineWidth(item.width);
+			glColor4f(c[0], c[1], c[2], c[3]);
+			glBegin(GL_LINES); glVertex2f(item.p0[0], item.p0[1]); glVertex2f(item.p1[0], item.p1[1]); glEnd();
+		}
+		else
+		{
+			glPushMatrix();
+			glTranslatef(item.p0[0], item.p0[1], 0.f);
+			if (item.vertical) { glRotatef(90.f, 0.f, 0.f, 1.f); }
+			DrawStringWithTextures(item.text.c_str(), item.width / (float)bitmapFont.fontSize, Float3({ 0.f, 0.f, 0.f }), c, bitmapFont, charBuffer, bitmapFontListBase, true);
 			glPopMatrix();
 		}
 	}

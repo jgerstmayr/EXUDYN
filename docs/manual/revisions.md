@@ -1174,6 +1174,10 @@ The development versions after 1.14.6, which lead to 1.15.
   `CylinderCylinder`, `CylinderTriangle`, `ConeCone`, `ConeTriangle`, `PrimitiveConvex`); the other connectors and
   `ConstraintEquation` raise a `NotImplementedFeatureError`, `Initial` and `Reference` stay refused for all
   connectors ([connectorOutputsVisualizationTest.py](../../python/TestModels/connectors/connectorOutputsVisualizationTest.py)).
+- **Buttons, sliders and labels in raytraced images** (#4127): with `general.iconBarAndControlsInImages` the raytracer
+  draws them into the images it makes without the window, `RedrawAndGetImage(useRaytracer=True)`, as OpenGL draws them
+  into the saved frames of the window, so that every recorded frame has them with the scopes; only OpenGL drew them.
+  The icon bar stays in the saved images of the window only ({ref}`sec-gui-controls`).
 
 ### Errors that say more
 

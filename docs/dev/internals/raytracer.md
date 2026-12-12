@@ -29,7 +29,8 @@ Python thread; one image at a time (a global `Raytracer`).
 4. **The shadow map**, if a light casts soft shadows (section 5.2), at reduced resolution.
 5. **The final pass**: one primary ray per pixel through `ComputePixelColor`, in tiles on the threads (section 6).
 6. **Overlays** by rasterization into the image with its depths: lines and edges (`RasterizeLine`, in steps of at
-   most one pixel, a line shorter than a pixel as its two end points), texts (`DrawString`), scopes (`DrawScopes`).
+   most one pixel, a line shorter than a pixel as its two end points), texts (`DrawString`), scopes and the buttons,
+   sliders and labels (`DrawPixelGraphics`).
 7. **Down-sampling** by A: the mean of A×A pixels, for A = 3 the kernel 1-2-1; the result is drawn into the window or
    stored for `RedrawAndGetImage`.
 

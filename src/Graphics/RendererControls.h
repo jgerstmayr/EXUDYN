@@ -6,6 +6,8 @@
 *               renderer thread, which queues the event; the main (Python) thread calls the one user function of
 *               the controls, f(id, data) with data = [state, 0, 0] (#3400). A label takes no mouse; after it is drawn,
 *               the main thread calls the user function with its ID, which may set its text (#4101).
+*               BuildControls (RendererControls.cpp) gives their drawing as primitives, which OpenGL draws over the
+*               frame and the raytracer into the images it makes without a window (#4127).
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-10 (generated)
@@ -28,6 +30,10 @@
 #include <cstdio> //snprintf
 #include <cmath> //log10, pow of the logarithmic slider
 #include <vector>
+#include <utility> //swap
+
+class BitmapFont;
+namespace ScopePlot { class Graphics; }
 
 namespace RendererControls
 {
@@ -117,6 +123,28 @@ namespace RendererControls
 		return text + before + buffer + after;
 	}
 
+	//! the pixel rectangle of an element, x0 < x1, y0 < y1 from the top left of the window
+	inline void ControlRectangle(const Control& control, Index width, Index height, float& x0, float& y0, float& x1, float& y1)
+	{
+		x0 = (float)control.location[0][0] * (float)width;
+		x1 = (float)control.location[1][0] * (float)width;
+		y0 = (float)control.location[0][1] * (float)height;
+		y1 = (float)control.location[1][1] * (float)height;
+		if (x1 < x0) { std::swap(x0, x1); }
+		if (y1 < y0) { std::swap(y0, y1); }
+	}
+
+	//! the track of a slider in pixels from the top left: from xa to xb at the height yTrack, and the half width of its knob
+	inline void SliderTrack(float x0, float y0, float x1, float y1, float& xa, float& xb, float& yTrack, float& knob)
+	{
+		float h = y1 - y0;
+		knob = EXUstd::Maximum(3.f, EXUstd::Minimum(0.12f * h, 0.05f * (x1 - x0)));
+		xa = x0 + knob + 0.02f * h;
+		xb = x1 - knob - 0.02f * h;
+		if (xb < xa) { xb = xa; }
+		yTrack = y0 + 0.75f * h;
+	}
+
 	//! the elements of a SystemContainer and the user function, shared by the renderer thread and Python
 	class ControlList
 	{
@@ -135,6 +163,13 @@ namespace RendererControls
 			return -1;
 		}
 	};
+
+	//! the drawing of the elements of a view as one list of primitives in pixels of the window from its bottom left
+	//! corner, as the scopes, which OpenGL and the raytracer draw: per element its background, a frame of one pixel and
+	//! of a slider the track and the knob as rectangles, and the text centered on its capitals; fontScaling is the
+	//! display scaling of the font sizes, font the bitmap font of the renderer; a drawn label sets labelsDrawn
+	void BuildControls(ControlList& controls, Index viewID, Index width, Index height, float fontScaling,
+		const BitmapFont& font, ScopePlot::Graphics& graphics);
 }
 
 #endif

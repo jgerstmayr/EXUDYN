@@ -69,9 +69,17 @@ size and color (`ScopePlot::Graphics`). `BuildScopes` is called by both renderer
 
 **OpenGL** (`GlfwRenderer::RenderScopes`) converts the primitives to the modelview coordinates of the overlay and
 draws them after it, without depth test and before the image is saved - in saved images and animations, under the
-icon bar. **The raytracer** (`Raytracer::DrawScopes`) draws them into its image after the texts, before the image is
-scaled down: rectangles blended per pixel, lines as static lines with their width, texts with `DrawString`; a line
-shorter than a pixel is drawn one pixel long.
+icon bar. **The raytracer** (`Raytracer::DrawPixelGraphics`) draws them into its image after the texts, before the
+image is scaled down: rectangles blended per pixel, lines as static lines with their width, texts with `DrawString`; a
+line shorter than a pixel is drawn one pixel long.
+
+**The buttons, sliders and labels** of the render window use the same list: `RendererControls::BuildControls`
+(`RendererControls.cpp`, #4127) gives per element the background, a frame of one pixel and of a slider the track and
+the knob as rectangles, and the text centered on its capitals. `GlfwRenderer::DrawControls` draws them over every frame
+of the window; with `general.iconBarAndControlsInImages` before the frame is saved, else after. The raytracer draws them
+with `DrawPixelGraphics` after the scopes, with the flag and only into the images made without the window
+(`RedrawAndGetImage(useRaytracer=True)`, `isCalledFromMainThread`), since in the window OpenGL draws them over the
+raytraced frame. The icon bar is drawn by OpenGL only.
 
 ## 3. Static graphics in the coordinates of the graph
 
@@ -110,4 +118,5 @@ line over another sensor and the static graphics on the raytracer image, which `
 window; `scopeLogAxesTest.py` the logarithmic axes on it - y = x^2 straight with slope 2 on log-log axes, the grid
 lines of the decades equally spaced, x - 1 left out below 1, a static point at (1, 1) in the center, the fitted range;
 `scopeExample.py` shows them with a double pendulum; `rendererItemChangesTest.py` exercises the lock of the
-system.
+system; `rendererControlsTest.py` measures the buttons, sliders and labels on the raytracer image - the frame of a
+button, its text centered, the knob of a linear and a logarithmic slider at its value, nothing without the flag.

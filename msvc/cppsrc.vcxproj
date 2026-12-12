@@ -114,6 +114,7 @@
     <ClCompile Include="..\src\Graphics\PostProcessData.cpp" />
     <ClCompile Include="..\src\Graphics\Raytracing.cpp" />
     <ClCompile Include="..\src\Graphics\IconBar.cpp" />
+    <ClCompile Include="..\src\Graphics\RendererControls.cpp" />
     <ClCompile Include="..\src\Graphics\ScopePlot.cpp" />
     <ClCompile Include="..\src\Graphics\VisualizationPrimitives.cpp" />
     <ClCompile Include="..\src\Graphics\VisualizationSystem.cpp" />
