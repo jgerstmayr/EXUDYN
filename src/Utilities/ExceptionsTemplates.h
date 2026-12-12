@@ -65,6 +65,8 @@ struct UserFunctionTimer
 	};
 };
 
+//! a user function is called by the solver or the renderer, so an error in it ends that run and stops the render
+//! window; an error raised by a function the script calls directly does not (#4082)
 template <typename Tfunction>
 //void UserFunctionExceptionHandling(Tfunction&& f, STDstring functionName)
 void UserFunctionExceptionHandling(Tfunction&& f, const char* functionName)
@@ -91,17 +93,20 @@ void UserFunctionExceptionHandling(Tfunction&& f, const char* functionName)
 		//function is part of the model - and naming it as one is what keeps the solver from
 		//reporting it a second time as an internal Exudyn error (#2524)
 		SetPendingExceptionCause(ex.value().ptr()); //the real exception travels on as __cause__ (#2537)
+		StopRendererOnError();
 		PyError("Error in Python USER FUNCTION '" + STDstring(functionName) + "':\n" + STDstring(ex.what()) + "; check your Python code!",
 			PyErrorType::modelError);
 	}
 
 	catch (const EXUexception& ex)
 	{
+		StopRendererOnError();
 		PyError("Internal error in Python in USER FUNCTION '" + STDstring(functionName) + "' (referred line number my be wrong!):\n" + STDstring(ex.what()) + "; check your Python code!");
 		//not needed due to change of SysError: throw(ex); //avoid multiple exceptions trown again (don't know why!)!
 	}
 	catch (...) //any other exception
 	{
+		StopRendererOnError();
 		PyError("Unknown error in Python USER FUNCTION '" + STDstring(functionName) + "' (referred line number my be wrong!): check your Python code!");
 	}
 #else
@@ -124,6 +129,7 @@ void SolverExceptionHandling(Tfunction&& f, const char* functionName)
 	{
 		if (ex.matches(PyExc_KeyboardInterrupt)) { throw; } //CTRL-C pressed twice (#3628): KeyboardInterrupt as it is
 		SetPendingExceptionCause(ex.value().ptr()); //(#2537)
+		StopRendererOnError();
 		PyError("Error in solver function '" + STDstring(functionName) + "' originating from Python code:\n" + STDstring(ex.what()) + "; check your Python code!",
 			PyErrorType::modelError);
 	}
@@ -132,12 +138,8 @@ void SolverExceptionHandling(Tfunction&& f, const char* functionName)
 	//a user's mistake an Exudyn bug - which is exactly what happened to every user function error
 	//until #2524. These must come before catch(EXUexception): both derive from it (revision2026 fact 29)
 	//
-	//StopRendererOnError() is what the SysError below used to do on the way past (#2531).
-	//Passing the exception through skipped it, so every site given an exception type
-	//silently stopped shutting the renderer down - the behaviour came to depend on how
-	//far the typing had got. The flag belongs HERE, at the solver boundary: the renderer stalls
-	//anyway once an exception reaches the solver, while an error raised while a model is being
-	//built must not take the window down.
+	//Every catch here stops the renderer: this is the solver boundary, where an error ends the run.
+	//PyError and SysError do not, as the script may catch what they raise and go on (#2531, #4082).
 	catch (const py::builtin_exception&)
 	{
 		StopRendererOnError();
@@ -150,10 +152,12 @@ void SolverExceptionHandling(Tfunction&& f, const char* functionName)
 	}
 	catch (const EXUexception& ex)
 	{
+		StopRendererOnError();
 		SysError("EXUDYN raised internal error in '" + STDstring(functionName) + "':\n" + STDstring(ex.what()));
 	}
 	catch (...) //any other exception
 	{
+		StopRendererOnError();
 		SysError("Unexpected exception during '" + STDstring(functionName) + "'");
 	}
 #else

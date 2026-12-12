@@ -350,7 +350,7 @@ An earlier version of this module, for ROS 1 by rospy, was written by Martin Ser
 (sec-rosinterface-rosinterface-addjointtrajectorypublisher)=
 ### Class function: AddJointTrajectoryPublisher
 
-[`AddJointTrajectoryPublisher(self, jointNames, topic = standardTopics['jointTrajectory'])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L919)
+[`AddJointTrajectoryPublisher(self, jointNames, topic = standardTopics['jointTrajectory'])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L918)
 
 - **class function description**: a publisher of trajectory_msgs/JointTrajectory for the joints jointNames of a robot reached by ROS 2
 - **input**:
@@ -362,7 +362,7 @@ An earlier version of this module, for ROS 1 by rospy, was written by Martin Ser
 (sec-rosinterface-rosinterface-addjointstatesubscriber)=
 ### Class function: AddJointStateSubscriber
 
-[`AddJointStateSubscriber(self, topic = standardTopics['jointStates'], jointNames = None, robot = None, gravityCompensation = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L933)
+[`AddJointStateSubscriber(self, topic = standardTopics['jointStates'], jointNames = None, robot = None, gravityCompensation = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L932)
 
 - **class function description**: a subscription of sensor_msgs/JointState of a robot reached by ROS 2; with robot, a digital twin: the joints of the model of robot follow the received positions and velocities by its PD control
 - **input**:
@@ -376,7 +376,7 @@ An earlier version of this module, for ROS 1 by rospy, was written by Martin Ser
 (sec-rosinterface-rosinterface-addvelocitypublisher)=
 ### Class function: AddVelocityPublisher
 
-[`AddVelocityPublisher(self, topic = standardTopics['cmdVel'])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L960)
+[`AddVelocityPublisher(self, topic = standardTopics['cmdVel'])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L959)
 
 - **class function description**: a publisher of geometry_msgs/Twist for the cmd_vel of a mobile base reached by ROS 2
 - **output**: the VelocityCommand, with Send
@@ -385,7 +385,7 @@ An earlier version of this module, for ROS 1 by rospy, was written by Martin Ser
 (sec-rosinterface-rosinterface-addodometrysubscriber)=
 ### Class function: AddOdometrySubscriber
 
-[`AddOdometrySubscriber(self, topic = standardTopics['odom'])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L968)
+[`AddOdometrySubscriber(self, topic = standardTopics['odom'])`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L967)
 
 - **class function description**: a subscription of nav_msgs/Odometry of a mobile base reached by ROS 2
 - **output**: the OdometryReceiver, with Pose and Velocity
@@ -394,7 +394,7 @@ An earlier version of this module, for ROS 1 by rospy, was written by Martin Ser
 (sec-rosinterface-rosinterface-spinonce)=
 ### Class function: SpinOnce
 
-[`SpinOnce(self, mbs = None, t = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L977)
+[`SpinOnce(self, mbs = None, t = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L976)
 
 - **class function description**: receive the messages, apply the commands to the models of the robots and publish what is due at time t; called in each step by AddToSystem, or by the PreStepUserFunction of the model
 - **input**:
@@ -406,7 +406,7 @@ An earlier version of this module, for ROS 1 by rospy, was written by Martin Ser
 (sec-rosinterface-rosinterface-addtosystem)=
 ### Class function: AddToSystem
 
-[`AddToSystem(self, mbs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L1004)
+[`AddToSystem(self, mbs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L1003)
 
 - **class function description**: set the PreStepUserFunction of mbs to SpinOnce; a model with a PreStepUserFunction of its own calls SpinOnce(mbs, t) in it instead
 
@@ -414,7 +414,7 @@ An earlier version of this module, for ROS 1 by rospy, was written by Martin Ser
 (sec-rosinterface-rosinterface-shutdown)=
 ### Class function: Shutdown
 
-[`Shutdown(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L1009)
+[`Shutdown(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/robotics/rosInterface.py#L1008)
 
 - **class function description**: destroy the node; rclpy.shutdown() if this interface called rclpy.init()
 

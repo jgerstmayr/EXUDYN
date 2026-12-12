@@ -114,7 +114,7 @@ void PyError(std::string error_msg, PyErrorType errorType = PyErrorType::runtime
 //! user's script, unless exudyn.config.suppressWarnings; message is the information only, without "WARNING"
 void PyWarning(const std::string& event, const std::string& message);
 
-void StopRendererOnError(); //!< raise globalPyRuntimeErrorFlag, which shuts the renderer down, unless the renderer itself asked for errors to be survivable (#2531)
+void StopRendererOnError(); //!< raise globalPyRuntimeErrorFlag, which shuts the renderer down, unless the renderer itself asked for errors to be survivable (#2531); called where an error ends a run, not by PyError and SysError (#4082)
 
 //! the use of a deprecated name: source is "simulationSettings", "visualizationSettings", "items" or "functions", name the
 //! deprecated name; raises a Python DeprecationWarning - filterable, promotable with -W error::DeprecationWarning (#2522) -

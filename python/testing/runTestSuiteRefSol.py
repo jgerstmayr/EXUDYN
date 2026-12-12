@@ -587,6 +587,7 @@ def TestExamplesReferenceSolution():
         'userKinematicTreeMarkerTest.py':25.15828016, #new 2026-11-14: UserItemCreator.AddKinematicTreeMarker against MarkerKinematicTreeRigid, connectors, loads, sensor, joint, GeneralContact (#3513) #new 2026-11-14: UserItemCreator.CreateKinematicTree on a floating NodeRigidBodyEP against ObjectKinematicTree, implicit and explicit (#3511)
         'itemHandlesTest.py':-0.42716691117748506, #new 2026-12-04: the item handles, oMass.mass, oSpring.markerNumbers, oSpring.visualization, sensor.GetValues(), and the parameter IDs (#3878)
         'materialHandlesTest.py':-0.012251956197463804, #new 2026-12-04: the material handles, mSteel.youngsModulus, mSteel.damping.beta, dict(mSteel), the parameter IDs of the material paths, a block solved with Young's modulus doubled through the handle (#3883)
+        'caughtErrorRendererTest.py':22, #new 2026-12-12: an Exudyn error caught by the script does not stop the render window, the number of errors caught (#4082)
         'viewHideMbsTest.py':0.0, #new 2026-11-11: view0.scene.hideMbs, the number of failed checks (#3442)
         'objectFFRFsparseMassMatrixTest.py':0.0030218806901878416, #new 2026-11-12: ObjectFFRF.sparseMassMatrix, the mass matrix as triplets (#2183, #3449)
         'linearSolverDropThresholdTest.py':0.8802969138878017, #new 2026-11-12: linearSolver.dropThreshold, the near-zero entries of the sparse Newton Jacobian left out (#3448)

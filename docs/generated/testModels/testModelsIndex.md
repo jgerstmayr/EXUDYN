@@ -617,6 +617,7 @@ The test models of [graphics](https://github.com/jgerstmayr/EXUDYN/tree/master/p
 
 | file | what it shows |
 |---|---|
+| {doc}`caughtErrorRendererTest.py <caughtErrorRendererTest>` | An Exudyn error that the script catches does not stop the render window: GetState of a view that is not enabled and an ... |
 | {doc}`contourColorInterpolationTest.py <contourColorInterpolationTest>` | Contour colors interpolated by value (#3539): a rigid body drawn as a quad from x=-1 to x=1 of two triangles, the ... |
 | {doc}`graphicsDataErrorsTest.py <graphicsDataErrorsTest>` | What graphics data refuses, and how the message says where (#2304, #2305): an error names the item - AddObject, ... |
 | {doc}`GraphicsDataTest.py <GraphicsDataTest>` | Builds an ObjectGround carrying graphics data - a textured background and a rigid body assembled from primitives - ... |

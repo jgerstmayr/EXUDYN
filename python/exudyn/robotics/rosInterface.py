@@ -879,8 +879,7 @@ class ROSInterface:
         perspective = 0.5
         #the camera-centric view looks along -z of its frame, with y up: turned to look along x, with z up
         rotationVector = RotationMatrix2RotationVector(np.array([[0, 0, -1.], [-1, 0, 0], [0, 1, 0]]).T)
-        enabled = [False] #the view enabled at the first image; not by catching the error of GetState for a view not
-                          #enabled, as an error raised in Exudyn stops the render window, even if it is caught
+        enabled = [False] #the view enabled at the first image
         def Function(mbs, t):
             if not enabled[0]:
                 enabled[0] = True

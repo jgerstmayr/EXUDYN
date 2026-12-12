@@ -12,8 +12,7 @@
 *				  least-squares answer - which is what ignoreSingularJacobian is FOR, see the case -
 *				  and EXUdense overwrites its own matrix with the INVERSE while factorizing.
 *				- negative tests use the throwing paths only. Misusing the dense matrix produces a
-*				  SysError, which prints, continues and sets the process-global
-*				  globalPyRuntimeErrorFlag - a unit test must not leave that behind.
+*				  SysError.
 *
 * @author		Gerstmayr Johannes
 * @date			2026-09-17 (#2479)

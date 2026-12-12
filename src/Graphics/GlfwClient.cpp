@@ -52,7 +52,7 @@ using namespace std::string_literals; // enables s-suffix for std::string litera
 #include "Graphics/GlfwClient.h"
 
 
-extern bool globalPyRuntimeErrorFlag; //stored in Stdoutput.cpp; this flag is set true as soon as a PyError or SysError is raised; this causes to shut down secondary processes, such as graphics, etc.
+extern bool globalPyRuntimeErrorFlag; //stored in Stdoutput.cpp; set true by StopRendererOnError() where an error ends a run; this causes to shut down secondary processes, such as graphics, etc.
 
 #if defined(__EXUDYN__APPLE__)
 #include <objc/runtime.h>
@@ -1448,7 +1448,11 @@ bool GlfwRenderer::StartRenderer(Index verbose)
 				{
 					SysError("Start of OpenGL renderer failed: glfwCreateWindow() failed");
 				}
-				else { SysError("Start of OpenGL renderer failed: timeout"); }
+				else
+				{
+					StopRendererOnError(); //a window the render thread opens after the timeout closes at once
+					SysError("Start of OpenGL renderer failed: timeout");
+				}
 				return false;
 			}
 		}
