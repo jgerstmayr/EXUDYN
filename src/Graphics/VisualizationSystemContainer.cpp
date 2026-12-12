@@ -592,9 +592,35 @@ static bool GraphicsPointsAreFinite(const std::vector<float>& values)
 	return true;
 }
 
+//! the value of the graphics data in the dictionary of an item got without addGraphicsData
+static const char* graphicsDataNotRequested = "<not requested>";
+
+//! the graphics data of GetObject without addGraphicsData, [{'graphicsData': '<not requested>'}], in place of the
+//! graphics data; given back to ModifyObject or SetObjectParameter, it keeps the graphics data of the item (#4081)
+static py::list GraphicsDataPlaceholder()
+{
+	py::dict d;
+	d["graphicsData"] = std::string(graphicsDataNotRequested);
+	py::list list;
+	list.append(d);
+	return list;
+}
+
+//! true for the placeholder of GraphicsDataPlaceholder()
+static bool IsGraphicsDataPlaceholder(const py::object& object)
+{
+	if (!py::isinstance<py::list>(object)) { return false; }
+	const py::list list = py::reinterpret_borrow<py::list>(object);
+	if (list.size() != 1 || !py::isinstance<py::dict>(list[0])) { return false; }
+	const py::dict d = py::reinterpret_borrow<py::dict>(list[0]);
+	return d.size() == 1 && d.contains("graphicsData") && py::isinstance<py::str>(d["graphicsData"])
+		&& py::cast<std::string>(d["graphicsData"]) == graphicsDataNotRequested;
+}
+
 //! object graphics data for ground objects, rigid bodies and mass points
 bool PyWriteBodyGraphicsDataList(const py::dict& d, const char* item, BodyGraphicsData& data)
 {
+	if (d.contains(item) && IsGraphicsDataPlaceholder(d[item])) { return true; } //keeps the graphics data
 	data.FlushData(); //this is the body data, which cannot be filled incrementally
 	if (d.contains(item))
 	{
@@ -611,6 +637,7 @@ bool PyWriteBodyGraphicsDataList(const py::dict& d, const char* item, BodyGraphi
 bool PyWriteBodyGraphicsDataList(const py::object object, BodyGraphicsData& data, bool eraseData)
 {
 	graphicsDataEntry = -1;
+	if (IsGraphicsDataPlaceholder(object)) { return true; } //keeps the graphics data
 	if (eraseData) { data.FlushData(); }
 
 	if (EPyUtils::IsPyTypeListOrArray(object)) //must be a list of graphicsData dictionaries
@@ -1342,9 +1369,7 @@ py::list PyGetBodyGraphicsDataList(const BodyGraphicsData& data, bool addGraphic
 
 	if (!addGraphicsData)
 	{
-		auto d = py::dict();
-		d["graphicsData"] = std::string("<not requested>");
-		list.append(d);
+		return GraphicsDataPlaceholder();
 	}
 	else
 	{
@@ -1532,6 +1557,7 @@ py::list PyGetBodyGraphicsDataList(const BodyGraphicsData& data, bool addGraphic
 //! object graphics data for ground objects, rigid bodies and mass points
 bool PyWriteBodyGraphicsDataListOfLists(const py::dict& d, const char* item, BodyGraphicsDataList& data)
 {
+	if (d.contains(item) && IsGraphicsDataPlaceholder(d[item])) { return true; } //keeps the graphics data
 	data.Flush(); //erases all objects
 	if (d.contains(item))
 	{
@@ -1544,7 +1570,7 @@ bool PyWriteBodyGraphicsDataListOfLists(const py::dict& d, const char* item, Bod
 //! python function to read BodyGraphicsData from py::object, which must be a list of graphicsData dictionaries
 bool PyWriteBodyGraphicsDataListOfLists(const py::object object, BodyGraphicsDataList& data)
 {
-
+	if (IsGraphicsDataPlaceholder(object)) { return true; } //keeps the graphics data
 	if (py::isinstance<py::list>(object)) //must be a list of graphicsData dictionaries
 	{
 		GenericExceptionHandling([&]
@@ -1571,16 +1597,14 @@ bool PyWriteBodyGraphicsDataListOfLists(const py::object object, BodyGraphicsDat
 	return true;
 }
 
-//! python function to write BodyGraphicsData to dictionary, e.g. for testing; 
+//! the graphics data of each link as list of lists; without addGraphicsData the placeholder of the whole list
 py::list PyGetBodyGraphicsDataListOfLists(const BodyGraphicsDataList& data, bool addGraphicsData)
 {
+	if (!addGraphicsData) { return GraphicsDataPlaceholder(); }
 	auto listOfLists = py::list();
-
-	//CHECKandTHROWstring("GetBodyGraphicsDataList: not yet implemented");
-
 	for (auto graphicsData : data)
 	{
-		auto list = PyGetBodyGraphicsDataList(*graphicsData, addGraphicsData);
+		listOfLists.append(PyGetBodyGraphicsDataList(*graphicsData, true));
 	}
 	return listOfLists;
 }

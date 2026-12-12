@@ -671,6 +671,7 @@ The test models of [system](https://github.com/jgerstmayr/EXUDYN/tree/master/pyt
 | {doc}`homogeneousTransformationTest.py <homogeneousTransformationTest>` | exudyn.HT, the homogeneous transformation of Exudyn's C++ core (#2780), against the 4x4 numpy matrices of ... |
 | {doc}`inspectTest.py <inspectTest>` | mbs.Inspect(itemIndex, what) asks an item what it provides and requests (#2203): what is a member of exu.InspectType, ... |
 | {doc}`itemDictionaryKeysTest.py <itemDictionaryKeysTest>` | An item given as a dictionary to AddNode, AddObject, AddMarker, AddLoad, AddSensor or the Modify functions refuses a ... |
+| {doc}`itemDictionaryRoundTripTest.py <itemDictionaryRoundTripTest>` | The dictionary of an item written back unchanged: mbs.ModifyNode(i, mbs.GetNode(i)), and the same for objects, markers, ... |
 | {doc}`itemHandlesTest.py <itemHandlesTest>` | The item handles: the index that mbs.Add..., mbs.Create |
 | {doc}`itemParameterRenamesTest.py <itemParameterRenamesTest>` | The item parameters renamed in Exudyn 1.13 (#2814) - the prefix physics dropped, sphereRadius, the friction forces of ... |
 | {doc}`laserScannerTest.py <laserScannerTest>` | Simple vehicle model with 'rotating' laser scanner |

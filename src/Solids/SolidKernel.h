@@ -871,15 +871,22 @@ namespace Solids
 		return F;
 	}
 
-	//! 6 values (Voigt) at natural coordinates p from their values at the nPoints integration points of an element of
-	//! nNodes nodes, the values of point g at values[g * stride]: the value of the one point, the field linear along the
-	//! line of two points (WEDGE6), else the linear field fitted to the points by least squares, which passes through the 4
-	//! points of TET10; so that the nodes see the field of the points, not their mean (#3596)
-	inline void PointFieldAt(Index nNodes, const Real* values, Index stride, Index nPoints, const Vector3D& p, Real* result)
+	//! the components of a Voigt vector: the strains, the stresses, the initial stress
+	static constexpr Index voigtComponents = 6;
+
+	//! nComponents values at natural coordinates p from their values at the nPoints integration points of an element of
+	//! nNodes nodes, the values of point g at values[g * stride], stride >= nComponents: the value of the one point, the
+	//! field linear along the line of two points (WEDGE6), else the linear field fitted to the points by least squares,
+	//! which passes through the 4 points of TET10; so that the nodes see the field of the points, not their mean (#3596).
+	//! maxComponents bounds nComponents and sizes the buffers: voigtComponents for the Voigt vectors, maxHistory for the
+	//! history of the material (#4084); each component is computed alone, so that the result does not depend on it
+	template<Index maxComponents>
+	inline void PointFieldAt(Index nNodes, const Real* values, Index stride, Index nComponents, Index nPoints, const Vector3D& p, Real* result)
 	{
+		CHECKandTHROW(nComponents <= maxComponents && nComponents <= stride, "PointFieldAt: too many components");
 		if (nPoints == 1)
 		{
-			for (Index I = 0; I < 6; I++) { result[I] = values[I]; }
+			for (Index I = 0; I < nComponents; I++) { result[I] = values[I]; }
 			return;
 		}
 		const Rule rule = IntegrationRule(nNodes, nPoints);
@@ -887,17 +894,17 @@ namespace Solids
 		{
 			const Vector3D d = rule.points[1] - rule.points[0];
 			const Real s = ((p - rule.points[0]) * d) / (d * d);
-			for (Index I = 0; I < 6; I++) { result[I] = values[I] + s * (values[stride + I] - values[I]); }
+			for (Index I = 0; I < nComponents; I++) { result[I] = values[I] + s * (values[stride + I] - values[I]); }
 			return;
 		}
-		Real A[4][4] = {}, b[4][6] = {}; //the normal equations of v = c0 + c1 p0 + c2 p1 + c3 p2
+		Real A[4][4] = {}, b[4][maxComponents] = {}; //the normal equations of v = c0 + c1 p0 + c2 p1 + c3 p2
 		for (Index g = 0; g < nPoints; g++)
 		{
 			const Real basis[4] = { 1., rule.points[g][0], rule.points[g][1], rule.points[g][2] };
 			for (Index r = 0; r < 4; r++)
 			{
 				for (Index c = 0; c < 4; c++) { A[r][c] += basis[r] * basis[c]; }
-				for (Index I = 0; I < 6; I++) { b[r][I] += basis[r] * values[g * stride + I]; }
+				for (Index I = 0; I < nComponents; I++) { b[r][I] += basis[r] * values[g * stride + I]; }
 			}
 		}
 		for (Index k = 0; k < 4; k++) //Gauss elimination; A is symmetric positive definite for points not in a plane
@@ -906,20 +913,20 @@ namespace Solids
 			{
 				const Real f = A[r][k] / A[k][k];
 				for (Index c = k; c < 4; c++) { A[r][c] -= f * A[k][c]; }
-				for (Index I = 0; I < 6; I++) { b[r][I] -= f * b[k][I]; }
+				for (Index I = 0; I < nComponents; I++) { b[r][I] -= f * b[k][I]; }
 			}
 		}
-		Real coefficients[4][6];
+		Real coefficients[4][maxComponents];
 		for (Index r = 3; r >= 0; r--)
 		{
-			for (Index I = 0; I < 6; I++)
+			for (Index I = 0; I < nComponents; I++)
 			{
 				Real value = b[r][I];
 				for (Index c = r + 1; c < 4; c++) { value -= A[r][c] * coefficients[c][I]; }
 				coefficients[r][I] = value / A[r][r];
 			}
 		}
-		for (Index I = 0; I < 6; I++) { result[I] = coefficients[0][I] + coefficients[1][I] * p[0] + coefficients[2][I] * p[1] + coefficients[3][I] * p[2]; }
+		for (Index I = 0; I < nComponents; I++) { result[I] = coefficients[0][I] + coefficients[1][I] * p[0] + coefficients[2][I] * p[1] + coefficients[3][I] * p[2]; }
 	}
 
 	//! true for the output variables an element gives at its integration points (#3597)
@@ -934,7 +941,7 @@ namespace Solids
 	//! the plastic strain (Voigt, engineering shear) at natural coordinates p from the history of J2 at the points (#3596)
 	inline void PlasticStrainAt(Index nNodes, const Real* history, Index nPoints, const Vector3D& p, Real* plasticStrain)
 	{
-		PointFieldAt(nNodes, history, historyJ2, nPoints, p, plasticStrain);
+		PointFieldAt<voigtComponents>(nNodes, history, historyJ2, voigtComponents, nPoints, p, plasticStrain);
 	}
 
 	//! an output at the natural coordinates p, of the reference positions X and the nodal displacements u, as Voigt
@@ -1056,13 +1063,13 @@ namespace Solids
 					(pointHistory && userLaw) ? &history[g * nHistory] : nullptr);
 				for (Index I = 0; I < 6; I++) { values[g * 6 + I] = v[I]; }
 			}
-			PointFieldAt(nNodes, values, 6, nPoints, p, result.GetDataPointer());
+			PointFieldAt<voigtComponents>(nNodes, values, voigtComponents, voigtComponents, nPoints, p, result.GetDataPointer());
 			return result;
 		}
 		Real plasticStrain[6], S0[6];
 		const bool plastic = history && !userLaw;
 		if (plastic) { PlasticStrainAt(nNodes, history, nPoints, p, plasticStrain); }
-		if (initialStress) { PointFieldAt(nNodes, initialStress, 6, nPoints, p, S0); }
+		if (initialStress) { PointFieldAt<voigtComponents>(nNodes, initialStress, voigtComponents, voigtComponents, nPoints, p, S0); }
 		return StrainOrStress(variableType, material, nNodes, linear, X, u, p, temperatures, plastic ? plasticStrain : nullptr,
 			initialStress ? S0 : nullptr, userContext);
 	}

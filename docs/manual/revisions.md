@@ -1013,6 +1013,18 @@ The development versions after 1.14.6, which lead to 1.15.
   `numberOfIntegrationPoints=0` only. The displacements, the history and the stresses at the points equal those of one
   object per type to round-off
   ([solidFEMMixedMeshCreateTest.py](../../python/TestModels/fem/solidFEMMixedMeshCreateTest.py)).
+- **The dictionary of an item can be written back as it is** (#4081): `mbs.ModifyObject(n, mbs.GetObject(n))` keeps
+  the object, as the same calls of the nodes, markers, loads and sensors do. The graphics data of `GetObject` without
+  `addGraphicsData=True`, the placeholder `[{'graphicsData': '<not requested>'}]`, is taken by `ModifyObject` and
+  `SetObjectParameter` as 'keep the graphics data'; before, it was refused as graphics data without a `'type'`.
+  `GetObject(n, addGraphicsData=True)` of an `ObjectKinematicTree` gives the graphics of its links in
+  `VgraphicsDataList`, which was an empty list, so that writing it back removed them
+  ([itemDictionaryRoundTripTest.py](../../python/TestModels/system/itemDictionaryRoundTripTest.py)).
+- **`HistoryLocal` of the solids gives every history variable** (#4084): at the nodes of `ObjectSolidFEM` and at a
+  local position of `ObjectSolidTetrahedron`, the variables from the seventh on - the equivalent plastic strain of
+  `LawPlasticityJ2`, the branches of `LawViscoelasticMaxwell` after the first, the history of `MaterialSolidUser`
+  beyond six - were not computed and held arbitrary values; they are the field of the integration points as the first
+  six ([solidPlasticStrainNodesTest.py](../../python/TestModels/solids/solidPlasticStrainNodesTest.py)).
 
 ### Errors that say more
 

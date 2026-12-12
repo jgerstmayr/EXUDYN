@@ -2646,7 +2646,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   n = mbs.GetObjectNumber('heavy object')
   ```
 
-- **`GetObject(objectNumber, addGraphicsData = False)`**: get object's dictionary by object number (type ObjectIndex); NOTE: visualization parameters have a prefix 'V'; in order to also get graphicsData written, use addGraphicsData=True (which is by default False, as it would spoil the information)
+- **`GetObject(objectNumber, addGraphicsData = False)`**: get object's dictionary by object number (type ObjectIndex); NOTE: visualization parameters have a prefix 'V'; in order to also get graphicsData written, use addGraphicsData=True (which is by default False, as it would spoil the information); without it, the graphics data is the placeholder [{'graphicsData': '<not requested>'}], which ModifyObject and SetObjectParameter take as 'keep the graphics data', so that mbs.ModifyObject(n, mbs.GetObject(n)) leaves the object as it is
 
   *Example*:
 

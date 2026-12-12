@@ -954,7 +954,7 @@ void CObjectSolidFEM::GetOutputVariableSuperElement(OutputVariableType variableT
 			const Index element = nodeElements[k] / maxNodes;
 			if (ElementMaterialIndex(element) != nodeMaterial) { continue; }
 			const ElementLayout layout = Layout(element);
-			PointFieldAt(layout.nodes, ElementHistory(*this, element, configuration), nHistory, layout.points, NodeLocalPosition(layout.nodes, nodeElements[k] % maxNodes), field);
+			PointFieldAt<maxHistory>(layout.nodes, ElementHistory(*this, element, configuration), nHistory, nHistory, layout.points, NodeLocalPosition(layout.nodes, nodeElements[k] % maxNodes), field);
 			for (Index i = 0; i < nHistory; i++) { value[i] += field[i]; }
 			count++;
 		}

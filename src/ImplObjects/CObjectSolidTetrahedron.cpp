@@ -163,7 +163,7 @@ void CObjectSolidTetrahedron::GetOutputVariableBody(OutputVariableType variableT
 		const Index nHistory = MaterialNumberOfHistoryVariables(GetMaterial());
 		const Real* history = History(configuration);
 		value.SetNumberOfItems(history ? nHistory : 0);
-		if (history && nHistory) { SolidTetrahedron::PointFieldAt(parameters.nodeNumbers.NumberOfItems(), history, nHistory, elementData.numberOfPoints, localPosition, value.GetDataPointer()); }
+		if (history && nHistory) { SolidTetrahedron::PointFieldAt<SolidTetrahedron::maxHistory>(parameters.nodeNumbers.NumberOfItems(), history, nHistory, nHistory, elementData.numberOfPoints, localPosition, value.GetDataPointer()); }
 		return;
 	}
 	SysError("CObjectSolidTetrahedron::GetOutputVariableBody failed"); //error should not occur, because types are checked!
