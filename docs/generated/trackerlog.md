@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.317.dev1
+- Exudyn version = 1.14.318.dev1
 - last change = 2026-12-12
-- Number of issues = 4104
-- Number of resolved issues = 4070 (317 in current version)
+- Number of issues = 4108
+- Number of resolved issues = 4071 (318 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,18 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeNonlinearSnapshots without interfaces: a warning that the snapshots of a clamped body carry rigid motion (#4107)
+  - description: ComputeNonlinearSnapshots(interfaces=\[\]) uses inertia relief, so for a body that is clamped in the model the snapshots put rigid-body motion into the basis: a soft mode at 7 rad/s and twice the deflection in the spin-up test. Documented in FEMredesign.md N3; a warning (or an error) when the snapshots are used for a clamped body, or a clear statement in the docstring, would avoid the pitfall.
+  - date raised: 2026-12-12
+- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` Newton's absolute tolerance at the round-off level of stiff reduced coordinates (#4106)
+  - description: With an enriched reduced basis (modal derivatives, nonlinear snapshots) the default newton.absoluteTolerance 1e-10 lies at the round-off of the residual of the stiff coordinates: the spin-up of ffrfSpinUpSolidTest took 27 s (6398 steps, 13289 Jacobians) against 0.73 s with 1e-6, the same result. A tolerance scaled to the stiffness (or the size) of the coordinates would remove the need to set it by hand; the tests set 1e-6 now.
+  - date raised: 2026-12-12
+- `TESTING` `MEDIUM EFF` `raised by: Claude-JG` ObjectReducedSolidForces: a reduced link between two interfaces in a joint chain at large deflection (#4105)
+  - description: Remaining part of the hyper-reduced force: a reduced link with two interfaces (BestFit markers) in a chain of joints, deflected far into the nonlinear range, against the same link as ObjectSolidFEM; the basis with modal derivatives and the static snapshots of both interfaces. Needed before the hyper-reduced bodies are used in mechanisms.
+  - date raised: 2026-12-12
+- `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectReducedSolidForces: the hyper-reduced elastic force of a nonlinear reduced body in C++ (#4104)
+  - description: The item of design note FEMredesign.md N3: the sampled elements with their ECSW weights (FEMmodel.TrainECSW) evaluate the whole elastic force of an ObjectFFRFreducedOrder body and its analytic Jacobian in C++, on the modal coordinates of the body; CreateFFRFReducedOrderObject(hyperReduction=True) sets stiffnessMatrixReduced to zero, adds the item and uses BestFit interface markers. Tests: the cantilever against the Python prototype, the energy of a free vibration, the spin-up beam against ObjectSolidFEM and R4, Neo-Hooke, the CPU time.
+  - date raised: 2026-12-12
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` WindowControls.Slider with a logarithmic scale (log=True) (#4103)
   - description: A slider that spans several decades, e.g. the speed of the journal bearing from 0.1 to 30000 rpm (tmp/journalBearing/exudynSuggestions.md C4), cannot be set at the low end with a linear scale. Wanted: controls.Slider(..., log=True): the position of the slider is the logarithm of the value, minMax positive, the shown value and the value passed to the function are the value itself. Maintainer 2026-12-12: yes.
   - date raised: 2026-12-12
@@ -12631,9 +12643,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `DOCU` `LOW EFF` `raised by: Claude-JG` GetObjectParameter and SetObjectParameter say that BodyGraphicsData cannot be got or set, but it can (#4095)
   - description: The descriptions of mbs.GetObjectParameter and mbs.SetObjectParameter say 'NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead'. Checked 2026-12-12: mbs.GetObjectParameter(o, 'VgraphicsData') returns the list of graphics dicts, and SetObjectParameter(o, 'VgraphicsData', \[graphics.Sphere(...)\]) replaces it. The note is to be removed or replaced by what holds (also for nodes, markers, loads and sensors if they carry the same note).
   - date raised: 2026-12-12
-- `CHECK` `LOW EFF` `raised by: Claude-JG` Explicit solvers with computeMassMatrixInversePerBody on bodies that share nodes, e.g. solid elements of a mixed mesh (#4062)
-  - description: Found in the evaluation of RG15.11: single ObjectSolidElement of a mixed mesh share nodes across bodies; the lumped-mass inverse per body is then wrong. To check whether it is refused with a message, and refuse it if not.
-  - date raised: 2026-12-11
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.
   - date raised: 2026-12-11

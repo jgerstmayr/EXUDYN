@@ -1,0 +1,11 @@
+{
+  "number": 4107,
+  "title": "ComputeNonlinearSnapshots without interfaces: a warning that the snapshots of a clamped body carry rigid motion",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "ComputeNonlinearSnapshots(interfaces=[]) uses inertia relief, so for a body that is clamped in the model the snapshots put rigid-body motion into the basis: a soft mode at 7 rad/s and twice the deflection in the spin-up test. Documented in FEMredesign.md N3; a warning (or an error) when the snapshots are used for a clamped body, or a clear statement in the docstring, would avoid the pitfall.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10"
+}

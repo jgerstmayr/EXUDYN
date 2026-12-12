@@ -1,0 +1,11 @@
+{
+  "number": 4104,
+  "title": "ObjectReducedSolidForces: the hyper-reduced elastic force of a nonlinear reduced body in C++",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "HIGH",
+  "description": "The item of design note FEMredesign.md N3: the sampled elements with their ECSW weights (FEMmodel.TrainECSW) evaluate the whole elastic force of an ObjectFFRFreducedOrder body and its analytic Jacobian in C++, on the modal coordinates of the body; CreateFFRFReducedOrderObject(hyperReduction=True) sets stiffnessMatrixReduced to zero, adds the item and uses BestFit interface markers. Tests: the cantilever against the Python prototype, the energy of a free vibration, the spin-up beam against ObjectSolidFEM and R4, Neo-Hooke, the CPU time.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10"
+}

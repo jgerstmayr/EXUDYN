@@ -145,7 +145,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases
-  - RG15.11 ObjectSolidFEM of several element types (FEMredesign.md S7) (2 open sub-steps)
+  - RG15.11 ObjectSolidFEM of several element types (FEMredesign.md S7) (1 open sub-step)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices (1 open sub-step)
@@ -172,7 +172,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 4 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 3 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 6 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -2036,9 +2036,9 @@ S-M.
 
 #4086. CreateSolidFEM one object for the whole mesh, GetSolidElements(padded=True), CreateSolidElementsFromFEM; #4063 (the node numbers of the tetrahedral object of a mixed mesh) belongs here. M. From RG15.11.2: _SolidPointsPerElement in FEM/nonlinear.py takes the column count of elementNodes as the node count (history data and points of padded rows). Done 2026-12-12: CreateSolidFEM one ObjectSolidFEM for every mix (elementNodes of the new GetSolidElements(padded=True), the node numbers of the FEMmodel, #4063), CreateSolidElementsFromFEM (renamed, ObjectSolidElement for the other types), _SolidPointsPerElement from the count before the padding; new solidFEMMixedMeshCreateTest.py, no reference value changed. [log](exudynRevisionLog1.15.md#rg15-11-4)
 
-#### **OPEN_RG15.11.5** Tests and documentation of mixed meshes
+#### **CLOSED_RG15.11.5** Tests and documentation of mixed meshes
 
-With #4062 (the explicit solvers and the lumped-mass inverse per body with shared nodes). M.
+With #4062 (the explicit solvers and the lumped-mass inverse per body with shared nodes). M. Done 2026-12-12: the explicit solvers refuse computeMassMatrixInversePerBody for bodies sharing a node (#4062, 63 percent wrong before); solidFEMMixedMeshSolversTest.py - mixed meshes as one ObjectSolidFEM against one per type with the static, implicit and explicit solvers; FEMsolids.md section on meshes of several types, S7 marked built. [log](exudynRevisionLog1.15.md#rg15-11-5)
 
 #### **OPEN_RG15.11.6** History materials for the other element types (optional)
 

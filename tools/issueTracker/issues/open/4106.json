@@ -1,0 +1,11 @@
+{
+  "number": 4106,
+  "title": "Newton's absolute tolerance at the round-off level of stiff reduced coordinates",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "MEDIUM",
+  "description": "With an enriched reduced basis (modal derivatives, nonlinear snapshots) the default newton.absoluteTolerance 1e-10 lies at the round-off of the residual of the stiff coordinates: the spin-up of ffrfSpinUpSolidTest took 27 s (6398 steps, 13289 Jacobians) against 0.73 s with 1e-6, the same result. A tolerance scaled to the stiffness (or the size) of the coordinates would remove the need to set it by hand; the tests set 1e-6 now.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10"
+}

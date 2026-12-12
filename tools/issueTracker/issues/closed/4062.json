@@ -1,0 +1,15 @@
+{
+  "number": 4062,
+  "title": "Explicit solvers with computeMassMatrixInversePerBody on bodies that share nodes, e.g. solid elements of a mixed mesh",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHECK",
+  "effort": "LOW",
+  "description": "Found in the evaluation of RG15.11: single ObjectSolidElement of a mixed mesh share nodes across bodies; the lumped-mass inverse per body is then wrong. To check whether it is refused with a message, and refuse it if not.",
+  "dateRaised": "2026-12-11",
+  "deadline": "2027-06-09",
+  "dateResolved": "2026-12-12 21:02",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The explicit solvers refuse timeIntegration.explicit.computeMassMatrixInversePerBody for bodies that share a node - two mass points on one node, the single elements of a mesh, several ObjectSolidFEM on the nodes of one mesh -, which gave a wrong motion without a message; one ObjectSolidFEM of a mesh of any element types with lumpedMass works with it.",
+  "resolvedInVersion": "1.14.318"
+}

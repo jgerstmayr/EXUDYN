@@ -7704,3 +7704,48 @@ Done by a sub-agent in a worktree (wt_RG4.83, branch rg483, venvP311):
   (r = 0.05, R = 0.06) starts at e = c, where the blend term changed from 1e-6/(1e-3 + 0.167) to 1e-6/(1e-3 + 1).
 - No raytraced check: no geometry or drawing changed (the drawing of the points follows their computation).
 - revisions.md, "What can break a script": "A shaft in a bore of a small clearance touches where it is closest".
+
+<a id="rg15-11-5"></a>
+### RG15.11.5 — Tests and documentation of mixed meshes (2026-12-12, #4062)
+
+Done by a sub-agent in a worktree (wt_RG15.11.5, branch rg15115, venvP313).
+
+- **Found (#4062)**: `timeIntegration.explicit.computeMassMatrixInversePerBody` adds the inverse mass matrices of the
+  bodies (`CSystem::ComputeMassMatrix` with `computeInverse`), which is the inverse of the system mass matrix only if
+  no ODE2 coordinate belongs to two bodies. Nothing checked it: bodies sharing a node gave a wrong motion without a
+  message - a bar of Hex8, Wedge6 and Pyramid5 blocks (2 x 1 x 1 cells each) as one `ObjectSolidFEM` per type on
+  shared nodes, RK44 with the lumped mass, 200 steps: 63 percent off the system inverse; the same bar as one
+  `ObjectSolidFEM` of `CreateSolidFEM`: 4.4e-16. The settings description said "may lead to WRONG RESULTS".
+- **Done (C++)**: `CSolverExplicitTimeInt::CheckBodiesShareNoCoordinates` at the start of the explicit solvers (with
+  `computeMassMatrixInversePerBody` only): one pass over the local-to-global ODE2 coordinates of the active bodies,
+  the first coordinate of two bodies refused with a ValueError naming the coordinate, its node and the two objects and
+  pointing to one ObjectSolidFEM. Inactive bodies (views of `CreateSolidElementsFromFEM`) are skipped, as
+  `ComputeMassMatrix` skips them. The suite passes unchanged (no model used the inverse per body on shared nodes).
+- **Test** `python/TestModels/fem/solidFEMMixedMeshSolversTest.py` (new, result -0.4317479919836306, 2.3 s): a bar of
+  Hex8, Wedge6, Pyramid5 and Tet4 blocks and one of Hex20, Wedge15 and Tet10 blocks (enforceFullIntegration), each
+  block 0.5 x 0.2 x 0.2 of 2 x 1 x 1 cells, merged, Neo-Hooke E = 1e6, clamped, gravity and a tip force (large
+  deflection, 0.43 m on 2 m): one ObjectSolidFEM of `CreateSolidFEM` against one per type (`CreateSolidFEM` per element
+  set on shared nodes) - static 9.0e-16 / 8.4e-16, generalized-alpha (consistent mass) 1.1e-14 / 3.3e-14; RK44 with
+  the lumped mass, the inverse per body against the system inverse 5.9e-16 / 4.5e-15 and against the objects per type
+  4.0e-16 / 4.5e-15; the inverse per body of the objects per type refused; DOPRI5 (inverse per body) against the
+  trapezoidal rule at 400 steps 3.8e-6 / 3.1e-5; the lumped mass diagonal and summing to density x volume (1e-16); the
+  static tip deflection against the same cells of one type, Hex8 -0.4404 against -0.4317 (2 percent), Hex20 -0.26449
+  against -0.26433 (0.06 percent).
+- **Docs**: FEMsolids.md new section *A mesh of several element types* (what works with every solver, the markers and
+  loads, what is refused: history outside the tetrahedra, a nonzero `numberOfIntegrationPoints` not of every type,
+  the inverse per body with several objects on the mesh nodes; the non-conforming faces between tetrahedra and
+  quadrilaterals of merged blocks); solver.md (explicit solvers: the inverse per body and its refusal); the
+  description of `computeMassMatrixInversePerBody` (simulation settings) and the item page ObjectSolidFEM; the
+  docstring of `CreateSolidFEM`; internals solidTetrahedra.md test table; design notes FEMredesign.md S7 marked built
+  with its differences to the sketch, solidElements.md state table; revisions.md (new entry under the errors).
+- Raytraced images of both bars at the start and after 0.4 s of RK44 with the inverse per body
+  (C:/DATA/cpp/ClaudeTemp_nosync/wt_RG15.11.5_out/linear_*.png, quadratic_*.png): hexahedra at the clamp, the wedge
+  diagonals, the pyramids, the tetrahedra at the tip; the bar swung down under gravity, the Mises stress continuous
+  across the types, highest at the clamp.
+- Gates (venvP313): build ok; regenerate.py a no-op after the commit; runTestSuite.py --parallel 594 test models and 133
+  mini examples successful (one new, no reference value changed); pytest in python/testing exit 0; checkAll only the known
+  `solver.py __all__` order. Commit 557e62792 on branch rg15115.
+- Findings: (a) `MarkerSuperElementSurface` takes one face size, so a pressure on a mixed surface of triangles and
+  quadrilaterals needs two markers (documented, not changed); (b) a shared ODE2 coordinate that is eliminated by a
+  `CoordinateConstraint` to the ground would give correct results with the inverse per body, but is refused as well
+  (kept simple: one rule).

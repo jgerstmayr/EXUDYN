@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 314 | 1.14.317 |
+| 1.14 | Parker | 315 | 1.14.318 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.318** `CHECK` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Explicit solvers with computeMassMatrixInversePerBody on bodies that share nodes, e.g. solid elements of a mixed mesh (#4062)
+  - description: Found in the evaluation of RG15.11: single ObjectSolidElement of a mixed mesh share nodes across bodies; the lumped-mass inverse per body is then wrong. To check whether it is refused with a message, and refuse it if not.
+  - **notes:** The explicit solvers refuse timeIntegration.explicit.computeMassMatrixInversePerBody for bodies that share a node - two mass points on one node, the single elements of a mesh, several ObjectSolidFEM on the nodes of one mesh -, which gave a wrong motion without a message; one ObjectSolidFEM of a mesh of any element types with lumpedMass works with it.
+  - date resolved: **2026-12-12 21:02**, date raised: 2026-12-11
 - **1.14.317** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` An Exudyn error that the script does not catch closes the render window again (#4096)
   - description: Follow-up of \#4082. Since \#4082 an error raised by PyError or SysError no longer stops the render window when it is raised, so that a caught error leaves the window and the simulation running. An uncaught Exudyn error at the top of a script therefore leaves the window open in an IDE that keeps the interpreter (Spyder, Jupyter). Maintainer 2026-12-12: a window that stays open after an error is annoying, which is why it was closed - an Exudyn error (raised by PyError or SysError) that reaches the top level closes the window again, a caught one does not. To be done at the top level, e.g. by sys.excepthook for python.exe and IPython's set\_custom\_exc for IPython kernels (Spyder, Jupyter), which do not call sys.excepthook; caughtErrorRendererTest keeps its results.
   - **notes:** An Exudyn error that ends the script closes the render window again, also in Spyder and Jupyter, while an error the script catches leaves it open.
