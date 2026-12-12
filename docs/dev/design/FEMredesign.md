@@ -43,7 +43,7 @@ same. In this note `fem` is a `FEMmodel`, and `FEMinterface` names the class of 
 | **1. Linear CMS chain** | L0 the class `FEMmodel`, `FEMinterface` its deprecated subclass; L1 HCB on interface dicts, sparse and with one factorization; L2 vectorized node selection and weights; L3 stress modes in C++; L4 surface and weights in C++; L5 the data of the `FEMmodel`; L6 one function for the reduced body; L7 NGsolve as a backend; L8 a factorization of Exudyn's sparse solvers (after a timing); L9 modal tools and a tested Campbell diagram; L10 (merged into L0); L11 the deprecation of `KirchhoffMaterial` | the existing CMS.py, mesh.py, the element kernel | all | S-M each; about 4-6 weeks of agent work in total |
 | **2. Sources, substructures, free interfaces** | S1 the Abaqus parser completed; S2 gmsh, Ansys `.cdb`, Matrix Market; S3 NGsolve-free sister examples; S4 merged meshes and ties; S5 free-interface bases and the mean-axis frame; S6 mesh tools | L1, L4, L5 | all | S-M each |
 | **3. Rotordynamics** | R0 mesh evaluator; R1 tangent at a prestressed state; R2 Euler and Coriolis loads of a moving frame; R3 geometric stiffening matrices; R4 the stiffening in the reduced body; R5 reduced Campbell diagram; R6 parametric prestressed models | L1, L8, S5, the element kernel (through a temporary system, section 5.2) | SolidFEM kernel only | M each, R4 L |
-| **4. Nonlinear reduced bodies** | N1 enriched basis; N2 ECSW training; N3 the item of the hyper-reduced force; N4 the range of BestFit; N5 exact SVK tensors; N6 quadratic manifold | R0, L8 | SolidFEM kernel only | M-L, N6 research |
+| **4. Nonlinear reduced bodies** | N1 enriched basis (modal derivatives, snapshots); N2 ECSW training of the whole force, streamed; N3 the item of the hyper-reduced force, the interface markers; N4 the range of BestFit; N5 exact SVK tensors; N6 quadratic manifold (not planned) | R0, L8 | SolidFEM kernel only | M-L |
 
 `noStaticModes` of `ComputeHurtyCraigBamptonModes` gives the fixed-boundary eigen modes, and `fem.interfaces` is
 saved and loaded with the `FEMinterface` (both fixed after checking this note, #3913, #3914).
@@ -812,15 +812,15 @@ $\mathbf{K}^{(3)}$ is fully symmetric. The storage grows fast with $m$:
 | 50 | 63 750 | 292 825 | 1.1 M |
 | 100 | 505 000 | 4.4 M | 17.2 M |
 
-**Cost:**
-- Online, a force evaluation costs $O(m^4)$.
-- The pre-computation costs $O(m^4)$ per integration point: $2.5\cdot 10^{12}$ operations for $10^5$ TET10 and
-  $m = 50$.
-- This cost is why the TUM group (Rixen, Tiso, Rutzmoser, Jain) moved to hyper-reduction.
+**Cost** (measured in 6.3):
+- Online, a force evaluation costs $O(m^4)$: cheap for $m\le 20$, milliseconds at $m = 40$.
+- The pre-computation is $m(m+3)/2$ directional derivatives of the tangent, projected (N5): minutes at $10^5$ TET10
+  and $m = 20\ldots40$.
 - For Neo-Hooke and Mooney-Rivlin the force is not polynomial, so a cubic fit would be an approximation of unknown
   range.
 
-**Hence the recommendation: hyper-reduction (ECSW, N2/N3), with the tensors only as a reference (N5).**
+**Hence the recommendation: hyper-reduction (ECSW, N2/N3) for every material, the tensors as the exact reference of SVK
+(N5).**
 
 ### 4.3 Frame, interfaces and what "small" means
 
@@ -1125,169 +1125,261 @@ nonlinearity in $\Omega$) appears without interpolation.
 
 ## 6. Tier 4: geometric nonlinearity of reduced bodies
 
-Internal: the SolidFEM kernel (section 1.3).
+Internal: the SolidFEM kernel through `MeshEvaluator` (R0, built in C++ for all element types). Revised 2026-12-12
+(RG16.17.1) on the measurements of 6.2; the scripts are not in the repository, the numbers are reproduced by the tests of
+RG16.17.2-4.
 
-**Two questions, kept apart:**
-1. Which subspace or manifold?
-2. How is the reduced force evaluated?
+**Two questions, kept apart:** which subspace (the basis), and how the reduced force
+$\mathbf{f}_r(\mathbf{q}) = \boldsymbol{\Psi}^\mathrm{T}\mathbf{f}_\mathrm{int}(\boldsymbol{\Psi}\mathbf{q})$ of 4.1 is
+evaluated. The recommended way:
+1. **A constant basis, enriched** (N1): the linear basis of the body (HCB, free-interface, inertia relief) with the
+   modal derivatives of its dominant modes appended, and the nonlinear static snapshots where an interface turns
+   relative to the frame; mass-orthonormal, the existing columns unchanged. The inertia terms, the markers and the
+   frame of `ObjectFFRFreducedOrder` stay exact (4.1).
+2. **The whole elastic force by ECSW** (N2, N3): $\mathbf{f}_r(\mathbf{q}) \approx \sum_{e\in\tilde{E}} \xi_e
+   \boldsymbol{\Psi}_e^\mathrm{T}\mathbf{f}_e(\boldsymbol{\Psi}_e\mathbf{q})$, $\xi_e > 0$, the sampled elements and weights
+   by NNLS on training snapshots, with the rows of the linear reduced stiffness in the training. Not the nonlinear
+   remainder on top of the exact $\mathbf{K}_r\mathbf{q}$: that loses the stability of ECSW (6.2; this revises P8).
+3. **The reduced SVK tensors as the exact reference** (N5) for small meshes: from $m(m+3)/2$ directional derivatives of
+   the tangent, minutes at $10^5$ elements; they separate the hyper-reduction error from the basis error.
+4. **One new item**, `ObjectReducedSolidForces` (N3) on the modal node, with the analytic tangent; the markers keep their
+   types, interfaces that turn take BestFit (N4).
 
-**Recommendation:**
-- a linear basis enriched by nonlinear shapes (N1);
-- an ECSW force (N2, N3);
-- the exact SVK tensors as a reference for small $m$ (N5).
-
-This keeps the FFRF inertia machinery and supports every material of the kernel. A reduced FFRF body with ECSW
-forces on its own tetrahedra would be a distinctive feature: commercial codes use linear-in-load stiffening (SID),
-snapshot-based nonlinear flexible bodies, or full nonlinear FE inside the multibody code.
+A reduced FFRF body with ECSW forces on its own solid elements, for every hyperelastic law of the kernel, would be a
+distinctive feature: commercial codes use linear-in-load stiffening (SID), snapshot-based nonlinear flexible bodies, or
+full nonlinear FE inside the multibody code.
 
 ### 6.1 Method families
 
-| family | subspace | reduced force | pre-processing | run time | notes for Exudyn |
+| family | subspace | reduced force | pre-processing | run time | for Exudyn |
 |---|---|---|---|---|---|
-| polynomial tensors | linear $\boldsymbol{\Psi}$ | $\mathbf{K}^{(1)}, \mathbf{K}^{(2)}, \mathbf{K}^{(3)}$ | $O(n_\mathrm{ip} m^4)$ | $O(m^4)$ | exact for SVK only; reference for $m\le 30$ (N5) |
-| STEP (Muravyov-Rizzi), ICE (Hollkamp-Gordon), enforced displacement (Kuether, Allen, Mignolet) | linear (+ dual modes) | cubic fit from prescribed displacements or loads | many full evaluations or static solves | $O(m^4)$ | non-intrusive, made for closed codes; no advantage with an own kernel |
-| modal derivatives (Idelsohn-Cardona; Wu-Tiso for FFRF) | $\boldsymbol{\Psi}$ + $\boldsymbol{\theta}_{ij}$ | any | one solve per pair | depends | needs $\mathbf{K}^{-1}$ and $\partial\mathbf{K}/\partial\mathbf{u}$: R0, L8 |
-| POD of nonlinear snapshots | linear, problem-specific | any | full static or dynamic runs | depends | `ObjectSolidFEM` produces the snapshots |
-| ECSW (Farhat et al.), DEIM | - | element forces on sampled elements | NNLS training | $O(\lvert\tilde{E}\rvert m)$ force, $O(\lvert\tilde{E}\rvert m^2)$ tangent | **recommended**: the kernel, any material, energy conserving |
-| quadratic manifold (Jain, Tiso, Rutzmoser, Rixen) | $\boldsymbol{\Psi}\mathbf{q}+\tfrac12\boldsymbol{\Theta}(\mathbf{q},\mathbf{q})$ | ECSW or tensors | modal derivatives | small $m$, configuration-dependent inertia | changes all FFRF inertia terms (N6) |
+| polynomial tensors (SVK) | linear $\boldsymbol{\Psi}$ | $\mathbf{K}^{(1)}, \mathbf{K}^{(2)}, \mathbf{K}^{(3)}$ | $m(m+3)/2$ directional derivatives (6.3) | $O(m^4)$ | exact for SVK only: the reference (N5) |
+| STEP, ICE, enforced displacement (Muravyov-Rizzi, Hollkamp-Gordon, Kuether-Allen-Mignolet) | linear (+ dual modes) | cubic fit | many full static solves | $O(m^4)$ | non-intrusive, for closed codes; no advantage with an own kernel |
+| modal derivatives (Idelsohn-Cardona; Weeger et al.; Wu-Tiso for the FFRF) | $\boldsymbol{\Psi}$ + $\boldsymbol{\theta}_{ij}$ | any | one solve per pair | - | **N1**: `TangentDirectionalDerivative` and one factorization |
+| POD of nonlinear snapshots | linear, problem-specific | any | full static or dynamic runs | - | N1 for interfaces that turn; `ObjectSolidFEM` gives dynamic snapshots |
+| ECSW (Farhat et al. 2014, 2015) | - | sampled element forces, weights $\ge 0$ | NNLS on snapshots | $O(\lvert\tilde{E}\rvert)$ element evaluations | **N2, N3**: any material, symmetric tangent, energy conserving |
+| DEIM, UDEIM (Chaturantabut-Sorensen; Tiso-Rixen) | - | interpolation of sampled force entries | POD of force snapshots, greedy indices | $O(\lvert\tilde{E}\rvert)$ | not chosen: unsymmetric tangent, no energy, less accurate (6.2) |
+| quadratic manifold (Jain, Tiso, Rutzmoser, Rixen) | $\boldsymbol{\Psi}\mathbf{q}+\tfrac12\boldsymbol{\Theta}(\mathbf{q},\mathbf{q})$ | ECSW or tensors | modal derivatives | small $m$ | not planned (N6) |
 | spectral submanifolds, direct parametrisation (Haller, Jain; Touzé, Vizzaccaro, Opreni) | invariant manifold | polynomial | high-order parametrisation | very small | coupling to large rigid motion not established; offline validation only |
+
+**ECSW against DEIM.** Both sample elements. DEIM interpolates the assembled force at a few coordinates through a
+force POD and needs all elements around each sampled node; its projected tangent is not symmetric, the reduced force has
+no potential, and it is unstable when the force POD misses a state. ECSW keeps the structure: the reduced force is the
+gradient of $\sum_e \xi_e U_e(\boldsymbol{\Psi}_e\mathbf{q})$, so the tangent is symmetric, positive where the sampled
+element tangents are, and time integration conserves energy as with the full model. The choice is ECSW.
+
+### 6.2 Measurements (TET10 cantilever, SVK)
+
+Cantilever $1\times0.1\times0.1$, clamped at $x=0$, `CreateBlockMesh` TET10 20 x 2 x 2 (480 elements, 3075
+coordinates), tip load 100 (linear deflection 0.40, nonlinear 0.349 with 0.076 shortening); static, Newton on
+`MeshEvaluator` as the full model. Training: 5 load cases (y, z, 45 degrees; 10 load steps each, 50 snapshots, the full
+states projected on the basis); validation: y at 0.1 to 1 (on a training path) and two cases outside the training (30 degrees, y with an axial load).
+Error: the tip displacement, maximum over the six validation cases.
+
+| basis | $m$ | Galerkin (full force) | ECSW, tolerance 1e-2 / 1e-3 / 1e-4: elements and error |
+|---|---|---|---|
+| 6 clamped eigenmodes | 6 | 0.83 | - (the basis error) |
+| + 10 modal derivatives of modes 1-4 | 16 | 5.5e-3 | 28: 1.4e-2 / 51: 9.7e-3 / 79: 5.4e-3 |
+| + 5 snapshots | 11 | 2.1e-3 | - |
+| + modal derivatives + snapshots | 21 | 3.1e-4 | 62: 2.2e-3 / 97: 6.6e-4 / 151: 2.6e-4 |
+
+- **The basis.** The modal derivatives take the error from 83 % to 0.5 %, without any full nonlinear solve; snapshots
+  of the load cases add one order.
+- **The whole force, not the remainder.** ECSW of the nonlinear remainder on top of the exact $\mathbf{K}_r\mathbf{q}$
+  (P8 as decided) needs fewer elements (22 at 1e-3) but fails on validation: errors of 0.2 to 3 and an indefinite
+  reduced tangent. Training the whole force and adding the exact linear part back fails the same way. The remainder is a
+  small difference of large element forces, and the positive weights no longer make the tangent positive.
+- **The linear stiffness in the training.** With the $m^2$ rows of $\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e\boldsymbol{\Psi}_e$
+  added (the target $\mathbf{K}_r$), the linear eigenfrequencies of the sampled model converge with the tolerance (1.1e-3
+  at 1e-4, against 2.1e-2 without) for 5 to 20 % more elements.
+- **Lean training.** Snapshots from the reduced Galerkin solve (the full force projected, no full nonlinear solve) give
+  the same: 99 elements and 5.6e-4 at 1e-3, against 97 and 6.6e-4.
+- **Streamed training.** NNLS on the elements in 5 blocks, keeping only the active set, selects as many elements
+  to the same residual (90 against 92 at 1e-3; with the linear rows 102 against 97).
+- **DEIM** with as many interpolation coordinates as modes, or all of the force POD: 40 to 60 elements, errors 0.1 to 10,
+  tangent asymmetry 1e-2.
+- **SVK tensors** ($m = 16$, 152 directional derivatives, 2.6 s): the force equals the Galerkin force to 1e-9.
+
+**Mesh independence.** The same on 40 x 4 x 4 (3840 elements, 19683 coordinates; whole force, without the linear rows):
+93 elements at 1e-3 and 127 at 1e-4 (92 and 124 on 480 elements), error 2.8e-4 and 3.2e-4 against Galerkin 3.0e-4;
+streamed 90. The sample depends on the basis and the tolerance, not on the mesh: 2.4 percent of this mesh, about 1e-3
+of a mesh of 0^5$ elements.
+
+### 6.3 Cost against mesh size and modes
+
+Measured on TET10 block meshes (4.3-4.7 coordinates per element, 32 threads, `MeshEvaluator`): one internal force
+0.025 s at $10^4$ and 0.074 s at $10^5$ elements; one tangent 0.04 s and 0.19 s; `ProjectedElementForces` 1-2 µs per
+element and snapshot on one thread for $m = 10\ldots40$.
+
+| | $10^4$ elements, $m$ = 10 / 20 / 40 | $10^5$ elements, $m$ = 10 / 20 / 40 |
+|---|---|---|
+| ECSW training matrix $\mathbf{G}$, all elements, $N_s = 100$ ($8 N_s m n_e$ bytes) | 81 / 161 / 323 MB | 0.8 / 1.6 / 3.2 GB |
+| $\mathbf{G}$ of one block of $10^4$ elements, $N_s = 100$ | as above | 81 / 161 / 323 MB |
+| computing $\mathbf{G}$, $N_s = 100$ | 0.08 / 0.12 / 0.16 s | 0.8 / 1.1 / 1.8 s |
+| SVK tensors: $m(m+3)/2$ directional derivatives with projection | 65: 4 s / 230: 17 s / 860: 74 s | 27 s / 116 s / 620 s |
+| $\mathbf{K}^{(3)}$ stored ($m^4$ doubles; fully symmetric: $\binom{m+3}{4}$) | 0.08 / 1.3 / 20 MB (6 kB / 71 kB / 1 MB) | the same |
+| online force: tensors $\approx 2m^4$ flops | 20 k / 320 k / 5 M flops | the same |
+| online force: ECSW, 100-300 sampled elements | 0.1-0.6 ms, independent of $m$ to first order | the same |
+
+- **Memory, not time, limits the training**: $\mathbf{G}$ costs about a second at $10^5$ elements, but $N_s m n_e$
+  doubles (2.4 GB for $N_s = 100$, $m = 30$). Hence `ProjectedElementForces(Psi, Q, elementNumbers=None)` takes a
+  subset of elements, and `TrainECSW` streams the mesh in blocks (a memory limit, default 256 MB): NNLS on the active set
+  and the next block, only the active columns kept, the target $\mathbf{b} = \boldsymbol{\Psi}^\mathrm{T}
+  \mathbf{f}(\boldsymbol{\Psi}\mathbf{q}_s)$ always of the whole mesh (`InternalForces`). The elements are visited in a
+  random order, so that the first blocks do not bias the sample to one end of the body.
+- **The tensors** are feasible as the reference up to $m \approx 40$ and $10^5$ elements (minutes, MB); online they are
+  cheaper than ECSW for $m \le 20$ (tens of µs), dearer at 40 (milliseconds). They are exact only for SVK; ECSW serves every hyperelastic law
+  (P10) and grows with the sample, not with $m^4$. Whether the tensors also become an evaluation of the item for SVK is
+  decided on the timings of RG16.17.4 (P21).
 
 ### N1. Enriched basis: modal derivatives and snapshots
 
-**Modal derivatives** of the shapes $\boldsymbol{\psi}_i$, $\boldsymbol{\psi}_j$ (interface clamped):
+**Modal derivatives** of the shapes $\boldsymbol{\psi}_i$, $\boldsymbol{\psi}_j$, with the supports of the basis (the
+interfaces clamped, or inertia relief for a free body):
 
 $$
 \mathbf{K}_0\,\boldsymbol{\theta}_{ij} = -\,\frac{d}{d\varepsilon}\mathbf{K}_T(\varepsilon\boldsymbol{\psi}_j)\Big\vert_{\varepsilon=0}\boldsymbol{\psi}_i , \qquad \boldsymbol{\theta}_{ij}=\boldsymbol{\theta}_{ji}.
 $$
 
-- **Cost:** one directional derivative (R0) and one back-substitution (L8) per pair. There are $m(m+1)/2$ candidates,
-  of which a few are kept, chosen by the expected amplitudes, by frequency, or by a POD scaled by
-  $q_i^\mathrm{max}q_j^\mathrm{max}$.
-- **Not optional for solid meshes.** Bending couples to many thickness modes; a cubic fit on bending modes alone
-  converges slowly and depends on Poisson's ratio (Vizzaccaro et al. 2020).
-
-**Snapshots** (the basis proposed in the external draft): Craig-Bampton with RBE2/RBE3 interfaces, the 6 linear
-relative interface modes, and nonlinear static solutions with the interface displacements applied, compressed by SVD.
-The approach is sound and close to POD and enforced displacement. It contains the diagonal modal derivatives, the
-higher-order content at the amplitude used, and the exact second-order rigid interface motion (section 4.3); the last
-is an advantage over textbook modal derivatives.
-
-It needs four additions:
-1. **Remove the linear part before the SVD:**
-   $\mathbf{r} = \mathbf{u} - \boldsymbol{\Psi}_\mathrm{lin}(\boldsymbol{\Psi}_\mathrm{lin}^\mathrm{T}\mathbf{M}\boldsymbol{\Psi}_\mathrm{lin})^{-1}\boldsymbol{\Psi}_\mathrm{lin}^\mathrm{T}\mathbf{M}\mathbf{u}$.
-   Scale each by $1/a^2$, then do a mass-weighted SVD with a relative tolerance of $10^{-3}\ldots10^{-4}$.
-2. **Both signs and pairs of directions:** use $\pm a$. The coupling needs the 15 pairs, or the cheaper
-   $\boldsymbol{\theta}_{ij}$. For two interfaces that is about 84 nonlinear static solves, minutes for $10^5$
-   coordinates.
-3. **Other load paths:** add the inertial unit loads (R3), the modal derivatives of the dominant eigenmodes, and
-   optionally POD of a full `ObjectSolidFEM` run.
-4. **Amplitude:** the largest expected deformation and a fraction of it; or load control for interfaces whose motion
-   is not known.
-
-**Prescribing the nonlinear RBE2 motion:**
-- Interface 0 is fixed.
-- The nodes of interface 1 are set to
-  $\mathbf{u}_i = \mathbf{t} + (\mathbf{R}(\boldsymbol{\theta})-\mathbf{I})(\mathbf{X}_i-\mathbf{X}_c)$ by coordinate
-  constraints with offsets, ramped by the load steps of the static solver.
-- RBE3 uses `MarkerSuperElementRigid` (BestFit) and a joint with a prescribed offset.
+- **Cost:** one `TangentDirectionalDerivative(0, psi_j)` per $j$ (exact for SVK) and one back-substitution per pair with
+  the factorization of `FEM/linearAlgebra.py`. Of the $m(m+1)/2$ candidates a few are kept: those of the dominant modes
+  (the lowest bending and torsion modes), weighted by $q_i^\mathrm{max}q_j^\mathrm{max}$ when amplitudes are known, then
+  compressed by the mass-weighted SVD of `EnrichBasis`.
+- **Not optional for solid meshes**: bending couples to the axial and thickness shapes; 6.2 gives 83 % without them.
+- **Interfaces.** With the interfaces clamped the derivatives vanish at the interface nodes: the interface stays rigid
+  and linear, $\boldsymbol{\theta}\times\mathbf{r}$, with the spurious strain $\tfrac12\theta^2$ of 4.3 at an interface
+  that turns relative to the frame. The second-order rigid motion of the interface comes in by the **nonlinear
+  snapshots**: interface 0 fixed, the nodes of interface $k$ moved by
+  $\mathbf{t} + (\mathbf{R}(\boldsymbol{\theta})-\mathbf{I})(\mathbf{X}_i-\mathbf{X}_c)$ (RBE2; for RBE3 a joint on
+  `MarkerSuperElementRigid` BestFit with a prescribed offset), ramped by the load steps, for the six directions with
+  both signs and the pairs; the inertial unit loads (R3) and optionally POD of a full `ObjectSolidFEM` run as further
+  load paths.
+- **Before the SVD** the linear part is removed,
+  $\mathbf{r} = \mathbf{u} - \boldsymbol{\Psi}(\boldsymbol{\Psi}^\mathrm{T}\mathbf{M}\boldsymbol{\Psi})^{-1}\boldsymbol{\Psi}^\mathrm{T}\mathbf{M}\mathbf{u}$,
+  each is scaled by $1/a^2$ of its amplitude, and the SVD is mass-weighted with a relative tolerance of
+  $10^{-3}\ldots10^{-4}$.
+- **Append only:** `EnrichBasis` appends mass-orthonormal columns and leaves the existing ones as they are, so the
+  constraint-mode amplitudes of an HCB basis keep their meaning and `fem.interfaces` stays valid; it clears the
+  stiffening data and `fem.hyperReduction` as every new basis does (P12).
 
 ```python
-fem.ComputeModalDerivatives(modeIndices=None, selection='amplitude', tolerance=1e-3) -> Theta
-fem.ComputeNonlinearSnapshots(material, interfaces, amplitudes, pairs=True, loadCases=None) -> U   #3n x Ns
+fem.ComputeModalDerivatives(material=None, modeIndices=None, tolerance=1e-3) -> Theta      #3n x k, not yet in the basis
+fem.ComputeNonlinearSnapshots(material=None, interfaces=None, amplitudes=..., pairs=True, loadCases=None) -> U   #3n x Ns
 fem.EnrichBasis(shapes, tolerance=1e-3, massWeighted=True)   #projection, scaling, SVD; appends to fem.modeBasis
 ```
 
-The enriched basis alone changes nothing while the force stays $\mathbf{K}_r\mathbf{q}$. The force of N2/N3 is the
-essential part.
-
 ### N2. ECSW training
-
-The reduced force is approximated by a weighted sum over sampled elements:
 
 $$
 \mathbf{f}_r(\mathbf{q}) \approx \sum_{e\in\tilde{E}} \xi_e\,\boldsymbol{\Psi}_e^\mathrm{T}\,\mathbf{f}_e(\boldsymbol{\Psi}_e\mathbf{q}),
-\qquad \xi_e > 0.
+\qquad \xi_e > 0 .
 $$
 
-**Training:**
-- The columns of $\mathbf{G}$ are $\mathbf{G}_{(s),e} = \boldsymbol{\Psi}_e^\mathrm{T}\mathbf{f}_e(\boldsymbol{\Psi}_e\mathbf{q}_s)$
-  (R0 `ProjectedElementForces`), and the target is $\mathbf{b} = \mathbf{G}\mathbf{1}$.
-- The weights solve $\min \lVert\boldsymbol{\xi}\rVert_0$ subject to
-  $\lVert\mathbf{G}\boldsymbol{\xi}-\mathbf{b}\rVert \le \tau\lVert\mathbf{b}\rVert$, by the Lawson-Hanson NNLS
-  stopped at $\tau = 10^{-2}\ldots10^{-4}$.
-- Typically a few hundred elements for $m = 20\ldots50$.
-
-**Properties:**
-- the tangent is symmetric and positive wherever the element tangents are;
-- Lagrangian, so energy conserving;
-- any material of the kernel, with history only at the sampled elements.
-
-**Memory:** $\mathbf{G}$ needs $N_s m\, n_e$ doubles (2.4 GB for $100\cdot 30\cdot 10^5$). Train on a candidate
-subset, or build the columns on demand.
+- **The training matrix:** the column of element $e$ holds $\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{f}_e(\boldsymbol{\Psi}_e\mathbf{q}_s)$
+  for the snapshots $s$ (`ProjectedElementForces`), each snapshot block scaled by the norm of its target, and the
+  $m^2$ entries of $\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e(\mathbf{0})\boldsymbol{\Psi}_e$ (central differences of
+  `ProjectedElementForces` at $\pm\varepsilon\mathbf{I}$), scaled by $\lVert\mathbf{K}_r\rVert$; the target is the sum
+  over all elements.
+- **The weights:** Lawson-Hanson NNLS stopped at $\lVert\mathbf{G}\boldsymbol{\xi}-\mathbf{b}\rVert \le
+  \tau\lVert\mathbf{b}\rVert$, $\tau = 10^{-3}$ by default; streamed in blocks (6.3).
+- **The snapshots** $\mathbf{q}_s$: the load steps of the nonlinear static solutions of N1 projected on the basis, or
+  (lean, Rutzmoser-Rixen) those of the reduced model with the full force; for dynamics also states of a short reduced
+  Galerkin run. The training uses the load paths of the application; the validation others (6.2, RG16.17.3).
+- **Properties:** the tangent $\sum\xi_e\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e\boldsymbol{\Psi}_e$ is symmetric;
+  Lagrangian, so energy conserving; any elastic material of the kernel. The linear stiffness is that of the samples, to
+  the tolerance, not $\mathbf{K}_r$ exactly (P19).
 
 ```python
-ecsw = fem.TrainECSW(material, snapshotCoordinates, tolerance=1e-3, candidateElements=None)
-# returns dict: 'elements', 'weights', 'error'
+G = ev.ProjectedElementForces(Psi, Q, elementNumbers=None)      #(Ns m) x len(elementNumbers); None: all elements
+ecsw = fem.TrainECSW(material=None, snapshotCoordinates=Q, tolerance=1e-3, linearStiffness=True, memoryLimit=2**28)
+# returns and stores fem.hyperReduction = {'elementNumbers', 'weights', 'tolerance', 'error', 'basisColumns',
+#                                          'material'}, saved with the file (P12)
 ```
 
 ### N3. The item of the hyper-reduced force
 
-**Decided (P11):** a separate object, `ObjectReducedSolidForces`, on the `NodeGenericODE2` of the reduced body.
-Objects can share nodes, as `ObjectSolidFEM` does.
+`ObjectReducedSolidForces` (P11), on the `NodeGenericODE2` of the reduced body; objects can share nodes, as
+`ObjectSolidFEM` does.
+- **Parameters:** the modal node; the sampled elements (one element type per object, connectivity into its own list of
+  reference positions); the rows $\boldsymbol{\Psi}_e$ of their nodes; the weights; the material as `ObjectSolidFEM`;
+  the integration rule. No `subtractLinearPart`: the item gives the whole elastic force, and the reduced body has
+  `stiffnessMatrixReduced` zero (P19).
+- **Force and Jacobian:** per sampled element the kernel's `ElementForces` at $\boldsymbol{\Psi}_e\mathbf{q}$, projected;
+  the analytic Jacobian $\sum\xi_e\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e\boldsymbol{\Psi}_e$ in the block of the modal
+  coordinates only: the strain energy does not depend on the frame (4.1).
+- **The floating frame:** unchanged. The basis is constant, so the mass matrix, the quadratic velocity vector and the
+  inertia invariants of `ObjectFFRFreducedOrder` are exact for the enriched basis; they grow with $m$ only. The modal
+  derivatives are stiff (membrane) coordinates: implicit integration with numerical damping, or the damping of the body,
+  keeps them quiet.
+- **Fixed base:** the same item on `ObjectFFRFreducedOrder` with `computeFFRFterms=False`.
+- **With the stiffening:** exclusive with R4 and R6 (P18); with the centrifugal shapes and their modal derivatives in the
+  basis the force contains the stiffening and its nonlinearity in $\Omega$.
+- **Stress output:** the `outputVariableModeBasis` stresses stay linear in $\mathbf{q}$; the nonlinear stress of a state
+  is `MeshEvaluator.IntegrationPointStresses(Psi q)` in postprocessing.
+- **Parallel:** the sampled elements are 100-300 of about 1 µs each for the force; the first version loops serially,
+  the system parallelizes over objects. A loop over the element tasks of the kernel follows if the timing of RG16.17.4
+  asks.
+- **Creating:** `mbs.CreateFFRFReducedOrderObject(fem, ..., hyperReduction=True)` takes `fem.hyperReduction`, checks
+  `basisColumns`, adds the item with the stored material, sets the reduced stiffness to zero, and refuses
+  `geometricStiffening` and `parametricStiffening`.
+- **Prototype** in RG16.17.3 through `forceUserFunction`, on the measured errors of 6.2, before the C++ item.
 
-**Parameters:**
-- the modal node;
-- the sampled elements (connectivity, reference positions);
-- the weights;
-- the element rows $\boldsymbol{\Psi}_e$;
-- the material;
-- `subtractLinearPart=True`.
-
-**Linear part:** `stiffnessMatrixReduced` keeps the exact linear part, and the item adds only the nonlinear
-remainder. The ECSW error then vanishes for small deformation (decision P8).
-
-**Further:**
-- The item is also usable without a frame, for fixed-base nonlinear bodies.
-- It has an analytic Jacobian.
-- Either R4 or this item on one body, not both (P18): with the centrifugal shapes in the basis the nonlinear force
-  contains the stiffening, so both together count it twice; the creating functions refuse the pair.
-- The online cost for 300 elements and $m = 30$ is about 1 M flops per force and 16 M per tangent.
-- **Prototype** through `forceUserFunction` with `scipy.optimize.nnls`, on a small mesh, to fix the basis and the
-  training on measured errors before the C++ item.
-
-**Tests:**
-1. **Large-deflection cantilever** (TET10 block): linear, with modal derivatives and with snapshots; each with tensors
-   (SVK) and ECSW; against the full `ObjectSolidFEM` and `ObjectBeamGeometricallyExact`. Error against tip deflection,
-   and CPU time.
-2. **Two-interface link** in a mechanism, e.g. the connecting rod of a slider-crank, against the full mesh with the
-   same joints.
-3. **Energy drift** of undamped free vibration: ECSW against the tensors.
-4. **Analytic against numerical Jacobian.**
-5. **Neo-Hooke with ECSW** against the full model.
+**The interface markers of a nonlinear reduced body.** `MarkerSuperElementPosition` and `MarkerSuperElementRigid`
+stay as they are: they act on the rows of $\boldsymbol{\Psi}$ of their mesh nodes, which are constant; the added columns
+add Jacobian columns, and the reaction forces of the joints act on the added coordinates by virtual work. What changes:
+- Modal derivatives with clamped interfaces have zero interface rows: the markers see the linear interface motion only.
+- Snapshot columns move the interface nodes by the second-order rigid motion, plus stretch. BestFit (the polar
+  decomposition) ignores the stretch and gives the rotation exactly; Alternative (the rotation vector of the
+  displacements) picks up a second-order error $\tfrac12\mathbf{W}^{-1}(\mathbf{J}\boldsymbol{\theta})\times\boldsymbol{\theta}$,
+  $\mathbf{J} = \sum_i w_i\mathbf{p}_i\mathbf{p}_i^\mathrm{T}$, e.g. 0.02 rad for 0.2 rad of bending and torsion together
+  on a round interface. **BestFit is the mode of the interfaces that turn relative to the frame** (proposed default of
+  `hyperReduction=True`, P22); its precomputed `bestFitModes` grow to $9\times m$.
+- An RBE2 interface is rigid only in the span of the basis; the markers average it as RBE3 does.
 
 ### N4. The range of BestFit
 
-Measure how far `rotationMode` BestFit reaches at large relative interface rotations of a nonlinear reduced body,
-once the link tests of N3 reach them.
+Measure on the link tests of RG16.17.4 how far BestFit reaches at large relative interface rotations of the nonlinear
+reduced body, against `ObjectSolidFEM` with the same joints.
 
 ### N5. Exact SVK tensors as a reference
 
-For SVK and $m\le 30$:
-- $\mathbf{K}^{(2)}$ from $m$ directional derivatives (R0);
-- $\mathbf{K}^{(3)}$ from second differences, or per integration point in C++.
+$\mathbf{K}_T(\boldsymbol{\Psi}\mathbf{q}) = \mathbf{K}_0 + \mathbf{A}_1(\boldsymbol{\Psi}\mathbf{q}) +
+\mathbf{A}_2(\boldsymbol{\Psi}\mathbf{q},\boldsymbol{\Psi}\mathbf{q})$ for SVK, with
+$\mathbf{A}_1(\boldsymbol{\psi}_k)$ = `TangentDirectionalDerivative(0, psi_k)` and
+$\mathbf{A}_2(\boldsymbol{\psi}_k,\boldsymbol{\psi}_l) = \tfrac12$(`TangentDirectionalDerivative(psi_k, psi_l)` $-\,\mathbf{A}_1(\boldsymbol{\psi}_l)$).
+Projected, $B_{kij} = \boldsymbol{\psi}_i^\mathrm{T}\mathbf{A}_1(\boldsymbol{\psi}_k)\boldsymbol{\psi}_j$ and
+$C_{klij} = \boldsymbol{\psi}_i^\mathrm{T}\mathbf{A}_2(\boldsymbol{\psi}_k,\boldsymbol{\psi}_l)\boldsymbol{\psi}_j$, and
 
-This separates the ECSW error from the basis error. It is not a production path.
+$$
+\mathbf{f}_r(\mathbf{q}) = \mathbf{K}_r\mathbf{q} + \tfrac12\,B_{kij}q_kq_j + \tfrac13\,C_{klij}q_kq_lq_j .
+$$
 
-### N6. Quadratic manifold (research)
+$m(m+3)/2$ derivatives, no new C++ (6.3). `fem.ComputeReducedSVKTensors(material=None)` in Python, as the reference of
+the tests (RG16.17.3): it separates the ECSW error from the basis error.
 
-- $\mathbf{u}_f = \boldsymbol{\Psi}\mathbf{q} + \tfrac12\boldsymbol{\Theta}(\mathbf{q},\mathbf{q})$ keeps $m$
-  coordinates and removes the stiff membrane coordinates.
-- But $\partial\mathbf{u}_f/\partial\mathbf{q} = \boldsymbol{\Psi}+\boldsymbol{\Theta}\mathbf{q}$ makes every inertia
-  term configuration dependent:
-  - the new invariants $\boldsymbol{\Phi}_t^\mathrm{T}\mathbf{M}\boldsymbol{\Theta}$, ... ($m^3$) and
-    $\boldsymbol{\Theta}^\mathrm{T}\mathbf{M}\boldsymbol{\Theta}$ ($m^4$);
-  - convective terms.
-- It would be a new object, considered only after N1-N3 are evaluated.
+### N6. Quadratic manifold: not planned
+
+$\mathbf{u}_f = \boldsymbol{\Psi}\mathbf{q} + \tfrac12\boldsymbol{\Theta}(\mathbf{q},\mathbf{q})$ saves the coordinates
+of the modal derivatives, but $\partial\mathbf{u}_f/\partial\mathbf{q} = \boldsymbol{\Psi}+\boldsymbol{\Theta}\mathbf{q}$
+makes every inertia term configuration dependent (invariants of size $m^3$ and $m^4$, convective terms), changes the
+markers, and is a new object. With the modal derivatives in a linear basis the same accuracy costs a few more coordinates
+and nothing of the FFRF (6.2). Reconsidered only if a test of RG16.17.4 needs fewer coordinates than N1 gives.
+
+### Tests of tier 4
+
+- **RG16.17.2, the basis** (no hyper-reduction): the cantilever of 6.2 with the full projected force, linear /
+  modal derivatives / snapshots / both against the full mesh; $\boldsymbol{\theta}_{ij}$ symmetric and against the
+  difference of static solutions; `EnrichBasis` mass-orthonormal with the existing columns unchanged.
+- **RG16.17.3, training and prototype**: the cantilever, training on 5 load paths and validation on others (6.2), the
+  tolerance sweep, streamed against one-block NNLS, the linear frequencies against $\mathbf{K}_r$, the SVK tensors (N5)
+  against the Galerkin force (6.2: 1e-9) and against ECSW; the prototype through `forceUserFunction` in a free
+  vibration released from the large static deflection against `ObjectSolidFEM`.
+- **RG16.17.4, the item**: the same against the prototype to round-off; the analytic against the numerical Jacobian;
+  the energy drift of undamped free vibration; the spin-up beam of `ffrfSpinUpSolidTest.py` with the centrifugal
+  shapes and their modal derivatives in the basis against `ObjectSolidFEM` and against R4 (the same at small
+  deflection, without the stiffening matrices); the two-interface link (the rod of a slider-crank, BestFit) against the
+  full mesh with the same joints; Neo-Hooke against the full model; the CPU time against `ObjectSolidFEM`.
+- **RG16.17.5**: the range of BestFit on the link; the tensors against ECSW on the tests of RG16.17.4 (P21).
 
 ---
 
@@ -1324,19 +1416,19 @@ documentation.
 | R4 | stiffening in `ObjectFFRFreducedOrder` (prototype, then C++) | R3 | M-L |
 | R5 | reduced Campbell diagram | R3, L9, RG16.16.2 | S |
 | R6 | parametric prestressed model | R1, R2, R3 | M |
-| N1 | modal derivatives, snapshots, enrichment | R0, L8 | M |
-| N2 | ECSW training | R0, N1 | M |
-| N3 | the item of the hyper-reduced force | N2 | L |
+| N1 | modal derivatives, snapshots, `EnrichBasis` | R0, L8 | M |
+| N2 | `ProjectedElementForces` of a subset, `TrainECSW` (streamed, the linear rows), Python prototype | R0, N1 | M |
+| N3 | `ObjectReducedSolidForces`, `hyperReduction` of `CreateFFRFReducedOrderObject` | N2 | L |
 | N4 | the range of BestFit | N3 | S |
-| N5 | SVK tensors | R0 | M |
-| N6 | quadratic manifold | N1-N3 evaluated | L+ |
+| N5 | SVK tensors in Python, the reference | R0 | S |
+| N6 | quadratic manifold | not planned | - |
 
 **Sequence:**
 1. L0, L5, L2, L6, L1, L3, L9, L7; L4, L8 and L11 when measured or ready.
 2. S5, S1/S2, S3, S4, S6.
 3. R3, R4 (prototype, then C++) - the first visible result: the rotor of RG16.16.1 and the spin-up beam - then R5,
    R2, R1 and R6; R0 in C++ with tier 4.
-4. N1, N2, a Python prototype, N3, then N4 and N5.
+4. N1, N2 with N5 as its reference and the Python prototype, N3, then N4.
 
 **The sub-steps of tiers 1 and 2, in this order** (decided 2026-12-07; the plan steps RG15.3.3 and RG15.7.x). The
 small steps that others build on come first; each is one commit with its test and documentation. `FEMmodel` came
@@ -1375,10 +1467,11 @@ as section 6 stands, revised first by RG16.17.1):
 | RG16.16.8 | the reduced Campbell diagram with stiffening (built 2026-12-11, #4044) | R5 | RG16.16.2, RG16.16.5 |
 | RG16.16.9 | Euler and Coriolis frame loads in `ObjectSolidFEM` (built 2026-12-10 as `LoadDistributed` FrameMotion, #4033) | R2 | - |
 | RG16.16.10 | prestressed and parametric reduced models | R6 | RG16.15.2, RG16.16.5, RG16.16.9 |
+| RG16.17.1 | tier 4 revised on measurements (2026-12-12, #4020) | - | RG16.15.3 |
 | RG16.17.2 | modal derivatives, snapshots, `EnrichBasis` | N1 | RG16.15.3 |
-| RG16.17.3 | ECSW training and a Python prototype | N2 | RG16.17.2 |
+| RG16.17.3 | ECSW training of the whole force, streamed, the SVK tensors as its reference, and a Python prototype | N2, N5 | RG16.17.2 |
 | RG16.17.4 | `ObjectReducedSolidForces` | N3 | RG16.17.3 |
-| RG16.17.5 | SVK tensors; the range of BestFit | N5, N4 | RG16.15.3, RG16.17.4 |
+| RG16.17.5 | the range of BestFit; the tensors against ECSW (P21) | N4, N5 | RG16.17.4 |
 
 ---
 
@@ -1411,7 +1504,7 @@ as section 6 stands, revised first by RG16.17.1):
 | P5 | free-interface reduction: a function `ComputeFreeInterfaceModes` or a computation mode of the HCB function; inertia relief first | **decided 2026-12-07**: a function of its own, beside the HCB function; `ComputeInertiaReliefModes` first (smallest, most uses: gravity, centrifugal shapes for R3) |
 | P6 | geometric stiffening: parameters of `ObjectFFRFreducedOrder` or a separate item | **decided 2026-12-07**: parameters of `ObjectFFRFreducedOrder` - it needs the angular velocity of the rigid body node, which the object has |
 | P7 | the frame of nonlinear models | **decided 2026-12-07**: the interface-attached frame as default; the mean-axis frame of S5 for free rotors and disks |
-| P8 | the linear part of the nonlinear force | **decided 2026-12-07**: exact in `stiffnessMatrixReduced`, only the remainder hyper-reduced |
+| P8 | the linear part of the nonlinear force | **decided 2026-12-07**: exact in `stiffnessMatrixReduced`, only the remainder hyper-reduced; failed on the measurements of 6.2, revision proposed as P19 |
 | P9 | accelerations in the stiffening (R4) | **decided 2026-12-07**: only $\omega_i\omega_j$ in the first version; the accelerations lagged later if a test needs them |
 | P10 | materials of the hyper-reduced force | **decided 2026-12-07**: SVK and the hyperelastic laws; history materials not planned |
 | P11 | names | **decided 2026-12-07**: `ObjectReducedSolidForces` for N3; `MeshEvaluator`, `ComputeGeometricStiffeningMatrices`, `TrainECSW` as above |
@@ -1427,6 +1520,16 @@ as section 6 stands, revised first by RG16.17.1):
 | P16 | the element kernel of tier 3: the C++ `MeshEvaluator` first (tetrahedra), or the temporary system | **decided 2026-12-10**: the temporary system of `ComputeMassAndStiffnessMatrices` for R1 and R3: all element types now (the rotors are Hex20), the stiffening is computed once per model; the C++ evaluator with tier 4, for the types of `ObjectSolidFEM` and `ObjectSolidElement` |
 | P17 | a rotor in a non-rotating frame (the axisymmetric rotor, $\mathbf{M}\ddot{\mathbf{q}} + (\mathbf{D}+\Omega\mathbf{G})\dot{\mathbf{q}} + \mathbf{K}\mathbf{q}$, constant coefficients with orthotropic bearings): a new object, an option, or not | **decided 2026-12-10**: not now: the frame spinning with the rotor is general (unsymmetric rotors, blades, cracks) and simulates orthotropic bearings correctly; the constant-coefficient Campbell diagram comes from the matrices (`FEMmodel.ComputeCampbellDiagram`, fixed frame, RG16.16.4; R5 with an axisymmetric basis); a new object only if users need it in time simulations |
 | P18 | R4 together with the hyper-reduced force of N3 on one body | **decided 2026-12-10**: exclusive: the nonlinear force contains the stiffening when the basis has the centrifugal shapes; the creating functions refuse the pair |
+
+**The questions of tier 4 (2026-12-12, RG16.17.1)**, open:
+
+| # | question | recommendation |
+|---|---|---|
+| P19 | the linear part of the hyper-reduced force (revises P8) | the whole elastic force by ECSW, the $m^2$ entries of the linear reduced stiffness in the training; `stiffnessMatrixReduced` zero on a body with the item. The remainder on top of the exact $\mathbf{K}_r$ gave errors of 0.2 to 3 and an indefinite tangent (6.2) |
+| P20 | the training of a large mesh (the 2.4 GB of $\mathbf{G}$) | `ProjectedElementForces(..., elementNumbers)` and `TrainECSW` streamed in blocks under a memory limit, the elements in random order, the target of the whole mesh; no column-wise or matrix-free $\mathbf{G}$ |
+| P21 | the SVK tensors | a Python reference (N5); an evaluation of the item for SVK only if RG16.17.4 measures it faster for the $m$ of the tests |
+| P22 | the rotation mode of the interface markers of a nonlinear reduced body | BestFit by default with `hyperReduction=True`; Alternative stays the default otherwise |
+| P23 | the quadratic manifold (N6) | not planned; reconsidered only if a test needs fewer coordinates than N1 gives |
 
 ---
 
@@ -1465,6 +1568,10 @@ Marked * : bibliographic data seen only in search results (not on a fetched page
 - Farhat C., Chapman T., Avery P.: Structure-preserving, stability, and accuracy properties of the energy-conserving sampling and weighting method for the hyper reduction of nonlinear finite element dynamic models. IJNME 102 (2015). *
 - Jain S., Tiso P.: Hyper-reduction over nonlinear manifolds for large nonlinear mechanical systems. J. Comput. Nonlinear Dyn. (2019). doi:10.1115/1.4043450
 - Tiso P., Rixen D.J.: Discrete empirical interpolation method for finite element structural dynamics. IMAC-XXXI (2013) 203-212. doi:10.1007/978-1-4614-6570-6_18
+- Chaturantabut S., Sorensen D.C.: Nonlinear model reduction via discrete empirical interpolation. SIAM J. Sci. Comput. 32 (2010) 2737-2764. doi:10.1137/090766498 *
+- Weeger O., Wever U., Simeon B.: On the use of modal derivatives for nonlinear model order reduction. IJNME 108 (2016) 1579-1602. doi:10.1002/nme.5267 *
+- Rutzmoser J.B., Rixen D.J.: A lean and efficient snapshot generation technique for the hyper-reduction of nonlinear structural dynamics. CMAME 325 (2017) 330-349. doi:10.1016/j.cma.2017.07.009 *
+- Lawson C.L., Hanson R.J.: Solving Least Squares Problems. Prentice-Hall (1974); SIAM reprint (1995). *
 - Lerch C., Meyer C., Rixen D.J., Lohmann B.: Simulation-free model reduction approaches for geometric-nonlinear and linear-visco-elastic mechanical systems. LNACM 102 (2024) 189-208. doi:10.1007/978-3-031-36143-2_10
 
 **Non-intrusive methods**
