@@ -2492,7 +2492,7 @@ nMP = mbs.AddNode(NodePoint2D(referenceCoordinates=[0,0]))
 
 The class **MainSystem** has the following **functions and structures** regarding **nodes**:
 
-- **`AddNode(pyObject)`**: add a node with nodeDefinition from Python node class; returns (global) node index (type NodeIndex) of newly added node; use int(nodeIndex) to convert to int, if needed (but not recommended in order not to mix up index types of nodes, objects, markers, ...)
+- **`AddNode(pyObject)`**: add a node with nodeDefinition from Python node class or from a dict of its parameters, in which a key that the node type does not have raises a ValueError; returns (global) node index (type NodeIndex) of newly added node; use int(nodeIndex) to convert to int, if needed (but not recommended in order not to mix up index types of nodes, objects, markers, ...)
 
   *Example*:
 
@@ -2530,7 +2530,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   nodeDict = mbs.GetNode(0)
   ```
 
-- **`ModifyNode(nodeNumber, nodeDict)`**: modify node's dictionary by node number (type NodeIndex)
+- **`ModifyNode(nodeNumber, nodeDict)`**: modify node's dictionary by node number (type NodeIndex); a key that the node type does not have raises a ValueError
 
   *Example*:
 
@@ -2616,7 +2616,7 @@ oMP = mbs.AddObject(ObjectMassPoint2D(mass=10, nodeNumber=nMP ))
 
 The class **MainSystem** has the following **functions and structures** regarding **objects**:
 
-- **`AddObject(pyObject)`**: add an object with objectDefinition from Python object class; returns (global) object number (type ObjectIndex) of newly added object
+- **`AddObject(pyObject)`**: add an object with objectDefinition from Python object class or from a dict of its parameters, in which a key that the object type does not have raises a ValueError; returns (global) object number (type ObjectIndex) of newly added object
 
   *Example*:
 
@@ -2654,7 +2654,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   objectDict = mbs.GetObject(0)
   ```
 
-- **`ModifyObject(objectNumber, objectDict)`**: modify object's dictionary by object number (type ObjectIndex); NOTE: visualization parameters have a prefix 'V'
+- **`ModifyObject(objectNumber, objectDict)`**: modify object's dictionary by object number (type ObjectIndex); a key that the object type does not have raises a ValueError; NOTE: visualization parameters have a prefix 'V'
 
   *Example*:
 
@@ -2734,7 +2734,7 @@ mMP = mbs.AddMarker(MarkerNodePosition(nodeNumber = nMP))
 
 The class **MainSystem** has the following **functions and structures** regarding **markers**:
 
-- **`AddMarker(pyObject)`**: add a marker with markerDefinition from Python marker class; returns (global) marker number (type MarkerIndex) of newly added marker
+- **`AddMarker(pyObject)`**: add a marker with markerDefinition from Python marker class or from a dict of its parameters, in which a key that the marker type does not have raises a ValueError; returns (global) marker number (type MarkerIndex) of newly added marker
 
   *Example*:
 
@@ -2771,7 +2771,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   markerDict = mbs.GetMarker(0)
   ```
 
-- **`ModifyMarker(markerNumber, markerDict)`**: modify marker's dictionary by index
+- **`ModifyMarker(markerNumber, markerDict)`**: modify marker's dictionary by index; a key that the marker type does not have raises a ValueError
 
   *Example*:
 
@@ -2837,7 +2837,7 @@ lMP = mbs.AddLoad(Force(markerNumber = mMP, loadVector=[0.001,0,0]))
 
 The class **MainSystem** has the following **functions and structures** regarding **loads**:
 
-- **`AddLoad(pyObject)`**: add a load with loadDefinition from Python load class; returns (global) load number (type LoadIndex) of newly added load
+- **`AddLoad(pyObject)`**: add a load with loadDefinition from Python load class or from a dict of its parameters, in which a key that the load type does not have raises a ValueError; returns (global) load number (type LoadIndex) of newly added load
 
   *Example*:
 
@@ -2875,7 +2875,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   loadDict = mbs.GetLoad(0)
   ```
 
-- **`ModifyLoad(loadNumber, loadDict)`**: modify load's dictionary by index
+- **`ModifyLoad(loadNumber, loadDict)`**: modify load's dictionary by index; a key that the load type does not have raises a ValueError
 
   *Example*:
 
@@ -2924,7 +2924,7 @@ PlotSensor(mbs, sMP, components=[0,1,2])
 
 The class **MainSystem** has the following **functions and structures** regarding **sensors**:
 
-- **`AddSensor(pyObject)`**: add a sensor with sensor definition from Python sensor class; returns (global) sensor number (type SensorIndex) of newly added sensor
+- **`AddSensor(pyObject)`**: add a sensor with sensor definition from Python sensor class or from a dict of its parameters, in which a key that the sensor type does not have raises a ValueError; returns (global) sensor number (type SensorIndex) of newly added sensor
 
   *Example*:
 
@@ -2962,7 +2962,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   sensorDict = mbs.GetSensor(0)
   ```
 
-- **`ModifySensor(sensorNumber, sensorDict)`**: modify sensor's dictionary by index
+- **`ModifySensor(sensorNumber, sensorDict)`**: modify sensor's dictionary by index; a key that the sensor type does not have raises a ValueError
 
   *Example*:
 

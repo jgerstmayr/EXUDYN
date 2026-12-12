@@ -236,6 +236,13 @@ The development versions after 1.14.6, which lead to 1.15.
   off the rigid body after 0.02 s. `ObjectFFRFinterface.AddObjectFFRF` adds the frame on Euler parameters, whose
   results are unchanged; a frame node on Tait-Bryan angles is added by hand
   ([objectFFRFtaitBryanTest.py](../../python/TestModels/ffrf/objectFFRFtaitBryanTest.py)).
+- **An item dictionary with a key that the item does not have is refused** (#4077): `mbs.AddNode`, `AddObject`,
+  `AddMarker`, `AddLoad`, `AddSensor` and the `Modify...` functions raise an `exudyn.ExudynValueError` (a `ValueError`)
+  that names the item type, the key and the closest names of the type, as the item classes of `exudyn.itemInterface`
+  refuse an unknown keyword; before, the key was ignored, and a misspelled parameter kept its default. The keys of the
+  item classes - the type key, `name`, the parameters, the visualization parameters `V...` - and the former names of
+  the parameters are accepted
+  ([itemDictionaryKeysTest.py](../../python/TestModels/system/itemDictionaryKeysTest.py)).
 
 ### What is new to use
 

@@ -39,7 +39,7 @@ nBodies2 = 3
 
 for j in range(nBodies2): 
     body = mbs.AddObject({'objectType': 'Ground', 'referencePosition': [0,j,0]})
-    mbs.AddMarker({'markerType': 'BodyPosition',  'bodyNumber': body,  'localPosition': [0.0, 0.0, 0.0], 'bodyFixed': False})
+    mbs.AddMarker({'markerType': 'BodyPosition',  'bodyNumber': body,  'localPosition': [0.0, 0.0, 0.0]})
     for i in range(nBodies-1): 
         #does not work for analytical jacobian in static case: z-coordinate unconstrained
         # node = mbs.AddNode({'nodeType': 'Point','referenceCoordinates': [i+1, j, 0.0],
@@ -50,7 +50,7 @@ for j in range(nBodies2):
                                        initialCoordinates=[(i+1)*0.05*0, 0]))
         body = mbs.AddObject(ObjectMassPoint2D(mass= 10, nodeNumber= node,
                                                visualization=VMassPoint2D(graphicsData=[graphics.Sphere(radius=0.1, color=graphics.color.orange)])))
-        mbs.AddMarker({'markerType': 'BodyPosition',  'bodyNumber': body,  'localPosition': [0.0, 0.0, 0.0], 'bodyFixed': False})
+        mbs.AddMarker({'markerType': 'BodyPosition',  'bodyNumber': body,  'localPosition': [0.0, 0.0, 0.0]})
 
 #add spring-dampers:
 for j in range(nBodies2-1): 

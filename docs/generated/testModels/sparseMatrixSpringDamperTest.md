@@ -35,7 +35,7 @@ nBodies2 = 6
 
 for j in range(nBodies2): 
     body = mbs.AddObject({'objectType': 'Ground', 'referencePosition': [0,j,0]})
-    mbs.AddMarker({'markerType': 'BodyPosition',  'bodyNumber': body,  'localPosition': [0.0, 0.0, 0.0], 'bodyFixed': False})
+    mbs.AddMarker({'markerType': 'BodyPosition',  'bodyNumber': body,  'localPosition': [0.0, 0.0, 0.0]})
     for i in range(nBodies-1): 
         #2D:
         node = mbs.AddNode(NodePoint2D(referenceCoordinates=[i+1, j], initialCoordinates=[0, 0]))

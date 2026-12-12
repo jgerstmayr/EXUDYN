@@ -54,6 +54,10 @@ Index ParameterNumber(const ParameterIDTable& table, const py::object& parameter
 //! the number of the parameter with this name, -1 if there is none; a deprecated name warns
 Index ParameterNumberFromName(const ParameterIDTable& table, const STDstring& name);
 
+//! raises an ExudynValueError for a key of the dictionary d of an item that is neither a parameter of its type (table)
+//! nor typeKey ("objectType", ...), with the closest names; where names the function for the message, e.g. "AddObject"
+void CheckDictionaryKeys(const ParameterIDTable& table, const py::dict& d, const char* typeKey, const char* where);
+
 //! the name of the parameter of this number
 const char* ParameterName(const ParameterIDTable& table, Index number);
 
