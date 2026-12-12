@@ -48,25 +48,37 @@ static STDstring SingularMassMatrixCoordinate(const CSystemData& systemData, Ind
 }
 
 //! with computeMassMatrixInversePerBody the inverses of the bodies are added, which is the inverse of the system mass
-//! matrix only if no ODE2 coordinate belongs to two active bodies; refused otherwise (#4062)
+//! matrix only if no ODE2 coordinate belongs to two active bodies; refused otherwise (#4062); a coordinate eliminated by
+//! an active CoordinateConstraint to the ground may be shared, as FixEliminatedCoordinates overwrites its value, velocity
+//! and acceleration (#4111)
 void CSolverExplicitTimeInt::CheckBodiesShareNoCoordinates(CSystem& computationalSystem)
 {
 	const CSystemData& systemData = computationalSystem.GetSystemData();
 	ArrayIndex bodyOfCoordinate;
 	bodyOfCoordinate.SetNumberOfItems(data.nODE2);
 	bodyOfCoordinate.SetAll(-1);
+	const Index fixedCoordinate = -2; //a coordinate eliminated by an active constraint, skipped in the check
+	if (eliminateConstraints)
+	{
+		for (const EliminatedCoordinate& eliminated : eliminatedCoordinates)
+		{
+			if (systemData.GetCObjects()[eliminated.object]->IsActive()) { bodyOfCoordinate[eliminated.coordinate] = fixedCoordinate; }
+		}
+	}
 	for (Index j : systemData.objectsBodyWithODE2Coords)
 	{
 		if (!systemData.GetCObjects()[j]->IsActive()) { continue; } //an inactive body has no mass
 		for (Index coordinate : systemData.GetLocalToGlobalODE2()[j])
 		{
 			Index other = bodyOfCoordinate[coordinate];
+			if (other == fixedCoordinate) { continue; }
 			if (other != -1 && other != j)
 			{
 				PyError("SolverExplicit: timeIntegration.explicit.computeMassMatrixInversePerBody = True needs bodies that share no "
 					"nodes, as it adds the inverse mass matrices of the bodies; " + ODE2CoordinateOfNode(systemData, coordinate)
 					+ " belongs to object " + EXUstd::ToString(other) + " and object " + EXUstd::ToString(j)
-					+ "; set it False, or make a mesh one ObjectSolidFEM (CreateSolidFEM without elementSet)", PyErrorType::valueError);
+					+ "; only coordinates fixed by a CoordinateConstraint to the ground (with timeIntegration.explicit.eliminateConstraints = True) "
+					"may be shared; set it False, or make a mesh one ObjectSolidFEM (CreateSolidFEM without elementSet)", PyErrorType::valueError);
 				return;
 			}
 			bodyOfCoordinate[coordinate] = j;

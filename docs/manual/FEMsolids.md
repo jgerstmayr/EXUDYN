@@ -428,8 +428,8 @@ What a mesh of several types does not take:
   every type;
 - `computeMassMatrixInversePerBody` with several objects on the nodes of one mesh - one `ObjectSolidFEM` per element
   set or type, or active single elements -, as each body inverts its own masses: the explicit solver refuses it at the
-  start, as it refuses any bodies sharing a node; one object of the whole mesh, or `computeMassMatrixInversePerBody =
-  False`, gives the correct masses.
+  start, as it refuses any bodies sharing a node that is not fixed to the ground by `CoordinateConstraint`; one object
+  of the whole mesh, or `computeMassMatrixInversePerBody = False`, gives the correct masses.
 
 Elements conform only where they share a face of the same nodes: the triangles of tetrahedra meet the quadrilaterals
 of hexahedra, wedges or pyramid bases in a mesh merged from blocks of the generators, and the field is then not
