@@ -2,11 +2,15 @@
   "number": 4092,
   "title": "RedrawAndGetImage with the raytracer does not return when a graphicsDataUserFunction raises an exception",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "Without a running renderer, a graphicsDataUserFunction that raises (here GetObjectOutput of a connector with ConfigurationType.Visualization) makes SC.renderer.RedrawAndGetImage(useRaytracer=True) hang (aborted after 120 s) instead of raising the exception to the caller. Found with the journal bearing examples (tmp/journalBearing/exudynSuggestions.md, A3); to be reproduced first. The exception of the user function should reach the caller as for the other user functions.",
   "dateRaised": "2026-12-12",
   "deadline": "2027-06-10",
-  "file": "src/Graphics/Raytracing.cpp"
+  "dateResolved": "2026-12-12 21:24",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Graphics/Raytracing.cpp",
+  "releaseNotes": "An error in a graphicsDataUserFunction raises an exudyn.ModelError from SC.renderer.RedrawAndGetImage(useRaytracer=True) and GetGraphicsData, instead of being lost, and the next call no longer hangs.",
+  "resolvedInVersion": "1.14.321"
 }

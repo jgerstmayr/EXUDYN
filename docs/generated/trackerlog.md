@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.319.dev1
+- Exudyn version = 1.14.321.dev1
 - last change = 2026-12-12
-- Number of issues = 4108
-- Number of resolved issues = 4072 (319 in current version)
+- Number of issues = 4110
+- Number of resolved issues = 4074 (321 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12710,6 +12710,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` RedrawAndGetImage(useRaytracer=True) while a multi-threaded render window runs waits for itself and ends in a timeout (#4109)
+  - description: Found in RG4.85: RedrawAndGetImage(useRaytracer=True) called from the main thread while the multi-threaded renderer is running makes the main thread wait for itself to draw the user functions; the call ends with a timeout warning. To be reproduced with a window and fixed (draw the user functions directly in the calling thread, or refuse with a clear message).
+  - date raised: 2026-12-12
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Errors in the drawing of user items in the main thread are dropped without a message (#4108)
+  - description: VisualizationExceptionHandling, used for the items drawn in the main thread (user bodies, NodeUser, loads with user functions), drops every error silently, with or without a render window; the user sees an item missing from the drawing and no reason. Found in RG4.85, where the errors of graphicsDataUserFunction now reach the caller. The error should at least be shown once (as the other drawing errors), or raised where the graphics are built without a window.
+  - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` realtime.factor changed during a simulation makes the simulation time jump or stall (#4097)
   - description: The realtime pacing of the solver compares the simulation time with factor times the wall time elapsed since the start (CSolverBase.cpp, RealtimeElapsed), so a change of timeIntegration.realtime.factor during the run, e.g. by a slider for slow motion, scales the whole elapsed time at once: the simulation jumps ahead or stalls. Found with the journal bearing examples (tmp/journalBearing/exudynSuggestions.md C5), where the film dynamics (ms) and the rotation (up to 500 rev/s) need very different factors. Fix: accumulate the paced time step by step (paced time += factor \* wall time of the step); check that a change of the factor from a slider or a user function reaches the running solver.
   - date raised: 2026-12-12
@@ -12718,12 +12724,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The doc generator cuts the summary of a module at the first '. ', also after an abbreviation (#4093)
   - description: The one-line summary of a Python module in the generated documentation (e.g. docs/generated/pythonUtilities/FEM.md) ends at the first '. ' of the module docstring (utilityDocsModel.py, text.find('. ')), so an abbreviation such as 'St.' (St. Venant-Kirchhoff), 'e.g. ' or 'i.e. ' cuts the sentence. Found in RG16.17.3, where the module header was reworded to avoid it. The summary should end at the end of the first sentence, not at an abbreviation.
-  - date raised: 2026-12-12
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` RedrawAndGetImage with the raytracer does not return when a graphicsDataUserFunction raises an exception (#4092)
-  - description: Without a running renderer, a graphicsDataUserFunction that raises (here GetObjectOutput of a connector with ConfigurationType.Visualization) makes SC.renderer.RedrawAndGetImage(useRaytracer=True) hang (aborted after 120 s) instead of raising the exception to the caller. Found with the journal bearing examples (tmp/journalBearing/exudynSuggestions.md, A3); to be reproduced first. The exception of the user function should reach the caller as for the other user functions.
-  - date raised: 2026-12-12
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Raytracer: a line segment shorter than one pixel is not drawn (#4091)
-  - description: RasterizeLine: steps = int(length\*1.001f) is 0 for a segment below one pixel, then t = i/steps is 0/0 = NaN and nothing is drawn; a polyline of many short segments (a trajectory, a finely resolved curve) disappears piecewise in the raytraced image, while OpenGL draws it; the scopes work around it. Found with the journal bearing examples (tmp/journalBearing/exudynSuggestions.md, A2). steps at least 1, and a test that counts the pixels of a polyline of short segments.
   - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
   - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 316 | 1.14.319 |
+| 1.14 | Parker | 318 | 1.14.321 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.321** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RedrawAndGetImage with the raytracer does not return when a graphicsDataUserFunction raises an exception (#4092)
+  - description: Without a running renderer, a graphicsDataUserFunction that raises (here GetObjectOutput of a connector with ConfigurationType.Visualization) makes SC.renderer.RedrawAndGetImage(useRaytracer=True) hang (aborted after 120 s) instead of raising the exception to the caller. Found with the journal bearing examples (tmp/journalBearing/exudynSuggestions.md, A3); to be reproduced first. The exception of the user function should reach the caller as for the other user functions.
+  - **notes:** An error in a graphicsDataUserFunction raises an exudyn.ModelError from SC.renderer.RedrawAndGetImage(useRaytracer=True) and GetGraphicsData, instead of being lost, and the next call no longer hangs.
+  - date resolved: **2026-12-12 21:24**, date raised: 2026-12-12
+- **1.14.320** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Raytracer: a line segment shorter than one pixel is not drawn (#4091)
+  - description: RasterizeLine: steps = int(length\*1.001f) is 0 for a segment below one pixel, then t = i/steps is 0/0 = NaN and nothing is drawn; a polyline of many short segments (a trajectory, a finely resolved curve) disappears piecewise in the raytraced image, while OpenGL draws it; the scopes work around it. Found with the journal bearing examples (tmp/journalBearing/exudynSuggestions.md, A2). steps at least 1, and a test that counts the pixels of a polyline of short segments.
+  - **notes:** The raytracer draws lines shorter than a pixel and draws polylines, such as a traced trajectory, without gaps; small items such as the crosses of the markers now appear in raytraced images as in OpenGL.
+  - date resolved: **2026-12-12 21:24**, date raised: 2026-12-12
 - **1.14.319** `EXTENSION` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectReducedSolidForces: the hyper-reduced elastic force of a nonlinear reduced body in C++ (#4104)
   - description: The item of design note FEMredesign.md N3: the sampled elements with their ECSW weights (FEMmodel.TrainECSW) evaluate the whole elastic force of an ObjectFFRFreducedOrder body and its analytic Jacobian in C++, on the modal coordinates of the body; CreateFFRFReducedOrderObject(hyperReduction=True) sets stiffnessMatrixReduced to zero, adds the item and uses BestFit interface markers. Tests: the cantilever against the Python prototype, the energy of a free vibration, the spin-up beam against ObjectSolidFEM and R4, Neo-Hooke, the CPU time.
   - **notes:** The new item \`ObjectReducedSolidForces\` gives the hyper-reduced, geometrically nonlinear elastic force of a reduced body in C++ - the sampled elements of \`FEMmodel.TrainECSW\` with their weights, with the analytic Jacobian and the strain energy, for St. Venant-Kirchhoff and hyperelastic materials - and \`CreateFFRFReducedOrderObject(..., hyperReduction=True)\` adds it to \`ObjectFFRFreducedOrder\` with the reduced stiffness zero and the interface markers in BestFit mode.

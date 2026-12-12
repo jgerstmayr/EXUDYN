@@ -101,13 +101,13 @@ when there is more time; RG14 is done by someone else.
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG4** Implementation problems and bugs
   - RG4.82 An Exudyn error that Python catches stops the open render window
-  - RG4.84 Raytracer: a line segment shorter than one pixel is not drawn
-  - RG4.85 RedrawAndGetImage with the raytracer hangs on an exception of a graphicsDataUserFunction
   - RG4.86 The doc generator ends the summary of a module at the end of its first sentence, not at an abbreviation
   - RG4.87 A script that ends with the render window open exits with the exit code of Python, not 127
   - RG4.88 GetObjectParameter and SetObjectParameter: the note that graphics data cannot be got or set removed
   - RG4.89 realtime.factor changed during a simulation: the paced time accumulated step by step
   - RG4.90 gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
+  - RG4.91 Errors in the drawing of user items in the main thread shown, not dropped
+  - RG4.92 RedrawAndGetImage with the raytracer while a multi-threaded render window runs: no wait for itself
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -556,13 +556,13 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4090. Found with the journal bearing examples of the maintainer (tmp/journalBearing/exudynSuggestions.md A1; docs/dev/design/journalBearing.md section 2): the eccentricity of the rim measured relative to the radius, blended with the x axis of marker 0 - at a relative clearance of 1e-3 the deepest point is up to 35 degrees off and turns with the journal. Maintainer 2026-12-12: the bugs of the examples into the steps of RG4. S. Done 2026-12-12: the direction of the contact points on a rim inside a hollow cylinder or cone relative to the clearance of the rim (with a floor of 1e-9 of the radius), not the radius; the smallest gap at a clearance of 1e-3 of the radius is now within 1.4e-4 of the clearance (was 0.25); hollowContactTest.py extended, createPrimitiveContactsTest moves by 7.8e-12. [log](exudynRevisionLog1.15.md#rg4-83)
 
-### **OPEN_RG4.84** Raytracer: a line segment shorter than one pixel is not drawn
+### **CLOSED_RG4.84** Raytracer: a line segment shorter than one pixel is not drawn
 
-#4091. Found with the journal bearing examples (A2): RasterizeLine with 0 steps divides 0 by 0. Maintainer 2026-12-12: into RG4. S.
+#4091. Found with the journal bearing examples (A2): RasterizeLine with 0 steps divides 0 by 0. Maintainer 2026-12-12: into RG4. S. Done 2026-12-12: RasterizeLine in steps of at most one pixel, at least one step - sub-pixel lines and polylines drawn without gaps, the scopes' workaround removed; raytracerShortLinesTest.py; raytracerNOGLFWtest.py checksum -1.8e-5. [log](exudynRevisionLog1.15.md#rg4-84)
 
-### **OPEN_RG4.85** RedrawAndGetImage with the raytracer hangs on an exception of a graphicsDataUserFunction
+### **CLOSED_RG4.85** RedrawAndGetImage with the raytracer hangs on an exception of a graphicsDataUserFunction
 
-#4092. Found with the journal bearing examples (A3), to be reproduced first. Maintainer 2026-12-12: into RG4. S.
+#4092. Found with the journal bearing examples (A3), to be reproduced first. Maintainer 2026-12-12: into RG4. S. Done 2026-12-12: reproduced (second call hangs, first swallows the error); the semaphore of ProcessUserFunctionDrawing released on an error, UpdateGraphicsData rethrows in the thread that builds the graphics without a window - exudyn.ModelError at every call; raytracerUserFunctionErrorTest.py. [log](exudynRevisionLog1.15.md#rg4-85)
 
 ### **OPEN_RG4.86** The doc generator ends the summary of a module at the end of its first sentence, not at an abbreviation
 
@@ -583,6 +583,14 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 ### **OPEN_RG4.90** gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
 
 #4098. Maintainer 2026-12-12: center distance and tooth geometry for the real play, an oscillation about the bottom that differs between the two stages, a wider pinion. M.
+
+### **OPEN_RG4.91** Errors in the drawing of user items in the main thread shown, not dropped
+
+#4108. Found in RG4.85. S.
+
+### **OPEN_RG4.92** RedrawAndGetImage with the raytracer while a multi-threaded render window runs: no wait for itself
+
+#4109. Found in RG4.85, to be reproduced with a window. S.
 
 ## **OPEN_RG5** Performance
 

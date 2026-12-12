@@ -7786,3 +7786,74 @@ Done by a sub-agent in a worktree (wt_RG16.17.4, branch rg16174, venvP314):
   body into the basis (a mode of 7 rad/s, twice the deflection). FEMredesign.md N2 (the diagonal scaling, the three
   sweeps) and N3 (the parameters, the timing, Newton) updated.
 - **Remaining**: the two-interface link of the step (needed by RG16.17.5), RG16.17.4.1 (#4105); the findings raised as #4106 and #4107.
+
+<a id="rg4-84"></a>
+### RG4.84 — Raytracer: lines shorter than a pixel are drawn, polylines without gaps (2026-12-12, #4091)
+
+Done by a sub-agent in a worktree (wt_RG4.84, branch rg484, venvP312).
+
+- **Found**: as the issue says. `Raytracer::RasterizeLine` took `steps = int(length*1.001f)`, 0 for a line shorter
+  than a pixel; the single point then had `t = 0/0 = NaN` and was rounded outside the image - nothing drawn. Reproduced
+  with the installed build (1.14.315) on the new test: a circle of 4000 segments of about 0.1 pixel gave 0 pixels.
+  Besides: for longer lines the steps were up to 1.27 pixels long (a line of 3.8 pixels in 3 steps), so the rounded
+  points of a diagonal did not touch - the circle of 100 segments of 3.8 pixels fell into 40 separate groups of pixels.
+- **Done (C++)**: `steps = max(1, ceil(length))`: steps of at most one pixel, so the pixels of a line and of a polyline
+  touch (also across a corner), and a line shorter than a pixel draws its two end points. A line of length < 1e-6
+  pixel still draws nothing, as before. The workaround of the scopes (`DrawScopes`: a plotted line shorter than a pixel
+  lengthened to 1.01 pixels) is removed, it is no longer needed; the scope images differ in 18-39 of 172800 pixels,
+  the same curves by eye.
+- **Visible consequence**: small items drawn by short lines appear now in raytraced images as in OpenGL - e.g. the
+  crosses of the markers (0.001 m) in scopeTest.py, whose "image without scopes is uniform" check failed with 2 green
+  pixels; the test switches markers off as it does with the other items (`v.markers.show = False`, on again when run
+  alone).
+- **Test** `python/TestModels/graphics/raytracerShortLinesTest.py` (new): circles of 4000 (0.1 pixel) and 100 (3.8
+  pixel) segments, raytraced without a window in 200 x 200; groups of touching pixels 1 and 1, sectors of 4 degrees
+  hit 90 and 90; result 182 (before the fix: fine circle 0 pixels, coarse one 40 groups). Images looked at: both
+  circles closed.
+- **Reference value changed**: raytracerNOGLFWtest.py 0.28118192946363 -> 0.28116347876044 (180 of 108000 pixels, on
+  the black edges of the bricks, slightly more continuous). A probe build with only `max(1, ...)` gave the old
+  checksum unchanged, so the change is entirely from the finer steps of the longer lines.
+- **Docs**: revisions.md ("What can break a script", raytraced images change), docs/dev/internals/raytracer.md (the
+  overlays, the tests).
+- Gates (venvP312): build ok; regenerate.py a no-op after the commit; it changed only the pages of the test models (scopeTest.md, the new page,
+  testModelsIndex.md), committed with it; runTestSuite.py --parallel: all successful except raytracerNOGLFWtest.py before
+  its reference was updated (explained above); pytest in python/testing: all pass after replacing np.cos/np.sin/np.arctan2 of the new test by exudyn.cMath (test_checkPythonMath); checkAll: only the known solver.py __all__ order.
+  Commit c18b83fc0 on branch rg484.
+
+<a id="rg4-85"></a>
+### RG4.85 — An error in a graphicsDataUserFunction reaches RedrawAndGetImage with the raytracer, no hang (2026-12-12, #4092)
+
+Done by a sub-agent in a worktree (wt_RG4.84, branch rg484, venvP312, after RG4.84).
+
+- **Reproduced** with the installed build of v2-dev (1.14.315), under `timeout 60`: an `ObjectGround` whose
+  `graphicsDataUserFunction` raises a ValueError; the first `SC.renderer.RedrawAndGetImage(useRaytracer=True)` returned
+  an image without these graphics and raised nothing, the second did not return (killed after 60 s). The same for
+  `SC.renderer.GetGraphicsData()`.
+- **Cause**, two parts: (1) `PostProcessData::ProcessUserFunctionDrawing` locks the semaphore
+  `requestUserFunctionDrawingAtomicFlag` and sets `inUserFunctionDrawing`; the error of the user function
+  (`UserFunctionExceptionHandling` turns it into a ModelError) left the function with the semaphore locked, so the next
+  `ProcessUserFunctionDrawing`, of any thread, spun forever in `WaitAndLockSemaphore` - the hang. (2) Without a window
+  the user functions are called inside `VisualizationSystem::UpdateGraphicsData` (the single-threaded branch), whose
+  catch writes any error to `outputBuffer.WriteVisualization` and returns - the error never reached the script.
+- **Done (C++)**: (1) `ProcessUserFunctionDrawing` resets both flags and releases the semaphore on an error and
+  rethrows it. (2) A thread-local `VisualizationSystem::rethrowUpdateErrors`, set by `MainRenderer::
+  UpdateGraphicsDataWithoutWindow` for its scope (RAII): `UpdateGraphicsData` clears its lock (and flushes as before
+  for unknown errors) and rethrows instead of writing to the render window output. So `RedrawAndGetImage(True)`,
+  `GetGraphicsData`, `ZoomAll` and `SetModelView` where they build the graphics without a window raise the
+  `exudyn.ModelError` "Error in Python USER FUNCTION 'VisualizationObjectGround::CallUserFunction'" with the ValueError
+  as `__cause__`, at every call. The render thread (thread-local flag false) keeps writing errors to its output.
+- **Test** `python/TestModels/graphics/raytracerUserFunctionErrorTest.py` (new): 3 calls each of
+  `RedrawAndGetImage(useRaytracer=True)` and `GetGraphicsData` raise `exu.ModelError` with the ValueError as cause; then
+  the user function returns a red brick and the image shows it (1457 red pixels of 80 x 60 in the raytraced image,
+  looked at); `faulthandler.dump_traceback_later(60, exit=True)` ends the process if a call hangs; restores
+  `exu.special.exceptions.stopRendererFlag`, which the error sets. Result 7.
+- **Not changed, findings**: with a running multi-threaded render window the same leaked semaphore would also stop the
+  render thread at its next request for user function drawing (`VisualizationSystem.cpp` line 309) after an error of a
+  graphics user function in the main thread - the fix (1) covers it, not tested with a window. `VisualizationExceptionHandling`
+  (the items drawn in the main thread, #3003: user bodies, NodeUser, loads with user functions) swallows every error
+  silently, also without a window. `RedrawAndGetImage(True)` with an active multi-threaded renderer waits from the
+  main thread for the main thread to draw the user functions (timeout warning) - not examined further.
+- **Docs**: revisions.md ("What can break a script").
+- Gates (venvP312): build ok; regenerate.py a no-op after the commit; it changed only the page of the new test model and testModelsIndex.md, committed with
+  it; runTestSuite.py --parallel: all 595 test models and 133 mini examples successful, no reference value changed; pytest in python/testing: all pass (exit 0);
+  checkAll: only the known solver.py __all__ order. Commit 1e165be7e on branch rg484.
