@@ -74,6 +74,8 @@ public: //made public for simpler access via pybind; nevertheless, C++ functions
 	Real initializationComputationTime = 0.; //!< the computations of InitializeSolver, such as the factorization of the initial accelerations, which SolveSystem adds to timer.total
 	Index stepsSinceLastStepSizeReduction = 0; //!< steps since the step size was reduced; an increase waits for adaptiveStepRecoverySteps of them
 	Real pausedSeconds = 0.; //!< wall-clock time the simulation was paused (SPACE, pauseAfterEachStep), not counted by the real-time mode (#2905)
+	Real realtimePacedTime = 0.; //!< the real-time mode: the sum of realtime.factor times the wall-clock time of each piece since the start, without the pauses (#4097)
+	Real realtimeLastWallTime = 0.; //!< the real-time mode: the wall-clock time since the start without the pauses up to which realtimePacedTime is summed
 	Real scalingAE = 1.; //!< the factor, a power of 2, of the algebraic equations and the Lagrange multipliers in the Jacobian, from the stiffness of the coordinates (ComputeScalingAE); the Newton solve scales the residual and the increment by it (#3863, #3867)
 	bool stepsStarted = false; //!< true once SolveSteps ran after InitializeSolver: only then the solver sets the messages of the render window (#3923)
 	bool scalingAEsuspended = false; //!< true after a Jacobian was singular with scalingAE: the run continues without it (SuspendScalingAE)

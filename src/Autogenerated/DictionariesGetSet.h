@@ -1091,7 +1091,7 @@ inline py::dict GetDictionaryWithTypeInfo(const RealtimeSettings& data) {
     d["value"] = data.factor;
     d["type"] = "PReal";
     d["size"] = std::vector<int>{1};
-    d["description"] = "if active=True, this factor is used to make the simulation slower than realtime (factor < 1) or faster than realtime (factor > 1)";
+    d["description"] = "if active=True, this factor is used to make the simulation slower than realtime (factor < 1) or faster than realtime (factor > 1); a change during the simulation, e.g. by a slider or a user function, acts from then on, the time simulated so far stays";
     structureDict["factor"] = d;
 
     d = py::dict(); //reset local dict

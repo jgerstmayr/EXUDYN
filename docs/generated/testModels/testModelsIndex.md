@@ -575,6 +575,7 @@ The test models of [solvers](https://github.com/jgerstmayr/EXUDYN/tree/master/py
 | {doc}`parallelSubstitutionTest.py <parallelSubstitutionTest>` | exu.special.solver.eigenSparse.parallelSubstitution (#3432): EigenSparse with a nested-dissection ordering and the ... |
 | {doc}`pardisoSolverTest.py <pardisoSolverTest>` | LinearSolverType.PardisoMKL (#3431) and the workers that sleep during a factorization (#3428) |
 | {doc}`persistentThreadsTest.py <persistentThreadsTest>` | Persistent threads (#3437): exu.special.solver.multithreading.StartPersistentThreads(4) starts 4 threads, which sleep ... |
+| {doc}`realtimeFactorChangeTest.py <realtimeFactorChangeTest>` | The real-time mode with timeIntegration.realtime.factor changed during the simulation by a pre-step user function, as a ... |
 | {doc}`solverExplicitODE1ODE2test.py <solverExplicitODE1ODE2test>` | test model for ODE1 and ODE2 coordinates test explicit integrators |
 | {doc}`solverFailureMessageTest.py <solverFailureMessageTest>` | The exception of a failed SolveDynamic or SolveStatic carries the whole message (#1977): a solver that stops without an ... |
 | {doc}`solverOutputWithinStepTest.py <solverOutputWithinStepTest>` | The output of the C++ solvers at the multiples of the write periods, interpolated within the step (#3286): a mass on a ... |

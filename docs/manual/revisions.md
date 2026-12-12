@@ -1065,6 +1065,10 @@ The development versions after 1.14.6, which lead to 1.15.
   so that one sensor with several values replaces one sensor per value. Without names the legends are as before; a
   number of names other than the number of values is an error at the start of the simulation
   ([sensorComponentNamesTest.py](../../python/TestModels/graphics/sensorComponentNamesTest.py)).
+- **`timeIntegration.realtime.factor` changed during a simulation** (#4097), by a slider or a user function, acts
+  from then on: the solver sums the paced time step by step with the factor of the moment. It scaled the whole wall
+  time since the start, so that the simulation jumped ahead when the factor grew and stalled when it shrank
+  ([realtimeFactorChangeTest.py](../../python/TestModels/solvers/realtimeFactorChangeTest.py)).
 
 ### Errors that say more
 

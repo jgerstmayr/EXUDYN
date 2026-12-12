@@ -755,7 +755,7 @@ definitions.append(StructureDefinition(
         StructureParameter(type=TReal(greaterThan=0),
             pythonName='factor',
             defaultValue=1,
-            description=r'if active=True, this factor is used to make the simulation slower than realtime (factor < 1) or faster than realtime (factor > 1)'),
+            description=r'if active=True, this factor is used to make the simulation slower than realtime (factor < 1) or faster than realtime (factor > 1); a change during the simulation, e.g. by a slider or a user function, acts from then on, the time simulated so far stays'),
         StructureParameter(type=TIndex(greaterThan=0),
             pythonName='waitMicroseconds',
             defaultValue=1000,
