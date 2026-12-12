@@ -289,7 +289,9 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 
 	EXUstd::ReleaseSemaphore(postProcessData->accessState); //now visualizationStateUpdate can be written again in main thread
 
-	SystemAccessGuard systemAccess(*postProcessData, false); //the main thread does not change the items meanwhile (#3239)
+	//the main thread does not change the items meanwhile (#3239); the main thread itself - RedrawAndGetImage(useRaytracer=True)
+	//while a render window runs - draws what the render thread requests while it waits for the lock (#4109)
+	SystemAccessGuard systemAccess(*postProcessData, IsExudynMainThread());
 	try
 	{
 
@@ -329,7 +331,7 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 			}
 			if (systemHasUserFunction)
 			{
-				if (!RendererIsSingleThreadedOrNotRunning())
+				if (!RendererIsSingleThreadedOrNotRunning() && !IsExudynMainThread()) //the render thread waits for the main thread
 				{
 					EXUstd::WaitAndLockSemaphore(postProcessData->requestUserFunctionDrawingAtomicFlag);
 					postProcessData->requestUserFunctionDrawing = true;
@@ -356,7 +358,7 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 				}
 				else
 				{
-					//in single-threaded mode, ProcessUserFunctionDrawing() can be called from here
+					//single-threaded, or the main thread itself, e.g. RedrawAndGetImage(useRaytracer=True) with a render window: it would wait for itself (#4109)
 					postProcessData->requestUserFunctionDrawing = true;
 					postProcessData->ProcessUserFunctionDrawing();
 					postProcessData->requestUserFunctionDrawing = false;

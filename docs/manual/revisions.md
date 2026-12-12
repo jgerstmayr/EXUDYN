@@ -897,6 +897,9 @@ The development versions after 1.14.6, which lead to 1.15.
   `exudyn.diagnostics.warnings`), and the item is not drawn; where the graphics are built without a window,
   `RedrawAndGetImage(useRaytracer=True)` and `GetGraphicsData` raise it, except an internal error of a drawing, which
   is shown there as well ([drawingErrorMainThreadTest.py](../../python/TestModels/graphics/drawingErrorMainThreadTest.py)).
+- **`RedrawAndGetImage(useRaytracer=True)` while the render window runs** (#4109): the script draws the graphics of
+  the user functions itself; the call waited for these graphics, which only the script itself could draw, 0.2 s per
+  call, showed a timeout warning and left them out of the image.
 - **`renderer.SetModelView(zoom=0, ...)` fits the scene** (#4042), as `ZoomAll` does, in the rotation given: zoom and
   center are computed from the scene; the zoom 0 was kept and the image showed nothing of the scene.
 - **`exudyn.interactive.ShowImage(SC, modelRotation=...)` draws in the rotation given at every call** (#4043), also
