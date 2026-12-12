@@ -252,9 +252,10 @@ $$
 with the heat source $q$ per unit reference volume (`heatSource`), the heat transfer coefficient $h$ and the ambient
 temperature $T_a$ of the faces (`convectionFaces`, `convectionCoefficients`, `ambientTemperatures`); the remaining
 surface is insulated. With the shape functions of the element, the conduction matrix
-$K_{T,ij} = \int_{V_0} k\, \nabla_0 N_i \cdot \nabla_0 N_j\, dV$ is integrated with the rule of the forces, exact
-for straight-edged elements, and the convection matrix $H_{ij} = \int_A h\, N_i N_j\, dA$ with the six-point rule of
-the surface pressure. The heat capacity and the heat source are lumped to the nodes as the mass is with `lumpedMass`,
+$K_{T,ij} = \int_{V_0} k\, \nabla_0 N_i \cdot \nabla_0 N_j\, dV$ is integrated with the rule of the forces of the
+element, exact for the tetrahedra with straight edges, and the convection matrix $H_{ij} = \int_A h\, N_i N_j\, dA$
+with six points on a triangle and 2 x 2 or 3 x 3 Gauss points on a quadrilateral of 4 or 8 nodes. The heat equation
+holds for every element type, also across the types of one mesh. The heat capacity and the heat source are lumped to the nodes as the mass is with `lumpedMass`,
 $C_i = \rho c V_i$ and $Q_i = q V_i$ with the lumped volume $V_i$ of node $i$, so that the temperatures are first order
 equations,
 
@@ -413,8 +414,8 @@ tetrahedra with the data node, the temperatures and the initial stress of their 
 - St. Venant-Kirchhoff loses stability in large compression (the force of a uniaxial compression has its largest
   magnitude at the stretch $1/\sqrt{3}$); use Neo-Hooke for large compressive strains.
 - Nearly incompressible materials lock without `meanDilatation`.
-- A material with a history and the heat equation are available for the tetrahedra only, `ObjectSolidTetrahedron`
-  and the tetrahedra of `ObjectSolidFEM`; in a mesh of several types a history material is allowed for its
-  tetrahedra, the heat equation only if all elements are tetrahedra.
+- A material with a history is available for the tetrahedra only, `ObjectSolidTetrahedron` and the tetrahedra of
+  `ObjectSolidFEM`; in a mesh of several types a history material is allowed for its tetrahedra. The heat equation is
+  that of `ObjectSolidFEM`, of any element types; a single element takes no temperature node.
 - The test models that verify the theory are listed in the developer documentation of the solid elements,
   {doc}`/docs/dev/internals/solidTetrahedra`.

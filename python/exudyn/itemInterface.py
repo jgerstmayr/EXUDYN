@@ -6398,17 +6398,17 @@ class ObjectSolidFEM:
 
         elementsPerTask: the elements of one task of the parallel loops of the system, in a mesh of several types the cost of this number of elements of the mean cost; a mesh of at most this number of elements is one task; type: int
 
-        temperatureNodeNumber: a NodeGenericODE1 with one coordinate per mesh node, the temperatures :math:`T_k` [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature; for a mesh of tetrahedra only; type: NodeIndex
+        temperatureNodeNumber: a NodeGenericODE1 with one coordinate per mesh node, the temperatures :math:`T_k` [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature; type: NodeIndex
 
         heatSource: [SI:W/m^3] the heat generated per unit reference volume, one value per mesh node or one for the whole mesh; empty: none; needs temperatureNodeNumber; type: array_like
 
-        convectionFaces: the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face of its type in the numbering of Abaqus, 0..3 of C3D4/C3D10, as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber; type: array_like
+        convectionFaces: the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face of the type of that element in the numbering of Abaqus (0..3 of C3D4/C3D10, 0..5 of C3D8/C3D20, 0..4 of C3D6/C3D15/C3D5), as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber; type: array_like
 
         convectionCoefficients: [SI:W/(m^2 K)] the heat transfer coefficients :math:`h` of convectionFaces, one per face or one for all faces; type: array_like
 
         ambientTemperatures: [SI:K] the ambient temperatures :math:`T_a` of convectionFaces, one per face or one for all faces; type: array_like
 
-        dataNodeNumbers: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law; a material with a history for the tetrahedra only; type: ArrayNodeIndex
+        dataNodeNumbers: one NodeGenericData per element, aligned with the rows of elementNodes, each with the history of the material of the element per integration point of the element (as dataNodeNumber of ObjectSolidTetrahedron), no coordinates for an element of a material without history; empty without such a material; a material with a history for the tetrahedra only; type: ArrayNodeIndex
 
         visualization: visualization data, see VObjectSolidFEM
 

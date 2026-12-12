@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-11  23:07:51 (last modified)
+* @date         2026-12-12  14:27:29 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -41,12 +41,12 @@ public: // AUTO:
     Vector temperature;                           //!< AUTO: [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain, or the temperatures of temperatureNodeNumber
     Matrix initialStress;                         //!< AUTO: [SI:Pa] the initial stress \f$\Sm_0\f$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none
     Index elementsPerTask;                        //!< AUTO: must be >= 0; the elements of one task of the parallel loops of the system, in a mesh of several types the cost of this number of elements of the mean cost; a mesh of at most this number of elements is one task
-    Index temperatureNodeNumber;                  //!< AUTO: a NodeGenericODE1 with one coordinate per mesh node, the temperatures \f$T_k\f$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature; for a mesh of tetrahedra only
+    Index temperatureNodeNumber;                  //!< AUTO: a NodeGenericODE1 with one coordinate per mesh node, the temperatures \f$T_k\f$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature
     Vector heatSource;                            //!< AUTO: [SI:W/m^3] the heat generated per unit reference volume, one value per mesh node or one for the whole mesh; empty: none; needs temperatureNodeNumber
-    MatrixI convectionFaces;                      //!< AUTO: the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face of its type in the numbering of Abaqus, 0..3 of C3D4/C3D10, as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber
+    MatrixI convectionFaces;                      //!< AUTO: the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face of the type of that element in the numbering of Abaqus (0..3 of C3D4/C3D10, 0..5 of C3D8/C3D20, 0..4 of C3D6/C3D15/C3D5), as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber
     Vector convectionCoefficients;                //!< AUTO: [SI:W/(m^2 K)] the heat transfer coefficients \f$h\f$ of convectionFaces, one per face or one for all faces
     Vector ambientTemperatures;                   //!< AUTO: [SI:K] the ambient temperatures \f$T_a\f$ of convectionFaces, one per face or one for all faces
-    ArrayIndex dataNodeNumbers;                   //!< AUTO: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law; a material with a history for the tetrahedra only
+    ArrayIndex dataNodeNumbers;                   //!< AUTO: one NodeGenericData per element, aligned with the rows of elementNodes, each with the history of the material of the element per integration point of the element (as dataNodeNumber of ObjectSolidTetrahedron), no coordinates for an element of a material without history; empty without such a material; a material with a history for the tetrahedra only
     //! AUTO: default constructor with parameter initialization
     CObjectSolidFEMParameters()
     {

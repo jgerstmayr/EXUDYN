@@ -3082,7 +3082,7 @@ bool MainObjectSolidElement::CheckPreAssembleConsistency(const MainSystem& mainS
 
 //! the nodes (NodePoint), the elements (the entries of a row before its -1 padding the nodes of a type, mesh node
 //! numbers in range, the corners positively oriented), the material with an active solid law, the integration points
-//! of every type of the mesh; the history and the heat equation for the tetrahedra only (#3531, #4068, #4075)
+//! of every type of the mesh; the history for the tetrahedra only; the heat equation of all types (#3531, #4068, #4075, #4080)
 bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSystem, STDstring& errorString) const
 {
 	CObjectSolidFEM* cObject = (CObjectSolidFEM*)GetCObject();
@@ -3250,16 +3250,6 @@ bool MainObjectSolidFEM::CheckPreAssembleConsistency(const MainSystem& mainSyste
 			return false;
 		}
 		return true;
-	}
-	for (Index e = 0; e < nElements; e++)
-	{
-		const Solids::SolidElementInfo& info = Solids::ElementInfo(cObject->RowNodeCount(e));
-		if (!IsTetrahedron(info))
-		{
-			errorString = "ObjectSolidFEM: the heat equation (temperatureNodeNumber) is available for the tetrahedra only, but element " + EXUstd::ToString(e)
-				+ " is a " + STDstring(info.name);
-			return false;
-		}
 	}
 	const CNode* temperatureNode = cObject->GetCNode(nNodes + nData);
 	if (temperatureNode->GetType() != Node::GenericODE1 || temperatureNode->GetNumberOfODE1Coordinates() != nNodes)

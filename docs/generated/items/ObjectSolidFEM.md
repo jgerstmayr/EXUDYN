@@ -33,12 +33,12 @@ The parameters of the item; in a dictionary, its type is 'SolidFEM':
 | **temperature** | NumpyVector |  | [] | [SI:K] the prescribed temperatures of the mesh nodes, for the thermal expansion of the material (LawThermalExpansion); empty: no thermal strain, or the temperatures of temperatureNodeNumber |
 | **initialStress** | NumpyMatrix |  | [] | [SI:Pa] the initial stress $\Sm_0$ at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none |
 | **elementsPerTask** | UInt |  | 64 | the elements of one task of the parallel loops of the system, in a mesh of several types the cost of this number of elements of the mean cost; a mesh of at most this number of elements is one task |
-| **temperatureNodeNumber** | NodeIndex |  | invalid (-1) | a NodeGenericODE1 with one coordinate per mesh node, the temperatures $T_k$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature; for a mesh of tetrahedra only |
+| **temperatureNodeNumber** | NodeIndex |  | invalid (-1) | a NodeGenericODE1 with one coordinate per mesh node, the temperatures $T_k$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature |
 | **heatSource** | NumpyVector |  | [] | [SI:W/m^3] the heat generated per unit reference volume, one value per mesh node or one for the whole mesh; empty: none; needs temperatureNodeNumber |
-| **convectionFaces** | NumpyMatrixI |  | [] | the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face of its type in the numbering of Abaqus, 0..3 of C3D4/C3D10, as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber |
+| **convectionFaces** | NumpyMatrixI |  | [] | the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face of the type of that element in the numbering of Abaqus (0..3 of C3D4/C3D10, 0..5 of C3D8/C3D20, 0..4 of C3D6/C3D15/C3D5), as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber |
 | **convectionCoefficients** | NumpyVector |  | [] | [SI:W/(m^2 K)] the heat transfer coefficients $h$ of convectionFaces, one per face or one for all faces |
 | **ambientTemperatures** | NumpyVector |  | [] | [SI:K] the ambient temperatures $T_a$ of convectionFaces, one per face or one for all faces |
-| **dataNodeNumbers** | ArrayNodeIndex |  | [] | one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law; a material with a history for the tetrahedra only |
+| **dataNodeNumbers** | ArrayNodeIndex |  | [] | one NodeGenericData per element, aligned with the rows of elementNodes, each with the history of the material of the element per integration point of the element (as dataNodeNumber of ObjectSolidTetrahedron), no coordinates for an element of a material without history; empty without such a material; a material with a history for the tetrahedra only |
 | **visualization** | VObjectSolidFEM |  |  | parameters for visualization of item |
 
 ## Visualization parameters
@@ -157,14 +157,15 @@ With `temperatureNodeNumber`, a `NodeGenericODE1` with one coordinate per mesh n
 nodes are unknowns: the reference coordinate of the node plus its coordinate, solved together with the motion in one
 system. They follow the heat equation in the reference configuration, section [](#sec-theory-solids-heat), of the
 groups `thermalConduction` and `thermalCapacity` of the material, with the heat source `heatSource` and the
-convection on the faces `convectionFaces`, rows `[element, face]` of `FEMmodel.GetSolidElementFaces`; the remaining surface is
-insulated. The heat capacity is lumped to the nodes as the mass is with `lumpedMass`, so that the temperatures are
+convection on the faces `convectionFaces`, rows `[element, face]` of `FEMmodel.GetSolidElementFaces`, the face
+a local face of the type of its element; the remaining surface is insulated. It holds for every element type and
+across the types of a mesh; the conduction of an element is integrated with the rule of its forces. The heat
+capacity is lumped to the nodes as the mass is with `lumpedMass`, so that the temperatures are
 first order equations $\dot \mathbf{T} = \Cm^{-1}(\mathbf{Q} - \Km_T \mathbf{T} - \Hm(\mathbf{T} - \mathbf{T}_a))$, and the thermal expansion of the
 material acts with these temperatures. The Jacobians by the temperatures - of the heat equation and of the forces
 - are analytic. `CreateSolidFEM` with `initialTemperature` adds the node; the steady state is the static solution
-with `staticSolver.constrainODE1Coordinates = False`. A single `ObjectSolidTetrahedron` does not take the
-temperature node. The heat equation is available for a mesh of tetrahedra only, and refused if an element is of
-another type.
+with `staticSolver.constrainODE1Coordinates = False`. A single `ObjectSolidTetrahedron` or `ObjectSolidElement`
+does not take the temperature node.
 
 ### Markers, loads and outputs
 
@@ -210,4 +211,4 @@ exu.sys['testResult'] = mbs.GetNodeOutput(nodes[7], exu.OutputVariableType.Displ
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMElementTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/solidFEMElementTypesTest.py) (TM), [`solidFEMMixedMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/solidFEMMixedMeshTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidFEMElementTypesTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/solidFEMElementTypesTest.py) (TM), [`solidFEMMixedMeshDataTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/solidFEMMixedMeshDataTest.py) (TM), [`solidFEMMixedMeshTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/solidFEMMixedMeshTest.py) (TM)

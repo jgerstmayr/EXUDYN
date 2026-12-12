@@ -52,10 +52,10 @@ def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, c
     are always active; for a material with
     plasticity, viscoelasticity or the history of a MaterialSolidUser, one NodeGenericData per tetrahedron for the
     history, as dataNodeNumbers, with no data coordinates for a tetrahedron of a material without history; with
-    initialTemperature the heat equation of the tetrahedra, a NodeGenericODE1 of the temperatures of their mesh nodes
-    as temperatureNodeNumber; the history and the heat equation are available for the tetrahedra only, and the
-    parameters per element or node of ObjectSolidFEM (initialStress, temperature, convectionFaces, ...) are refused
-    for a mesh of several types with other types than the tetrahedra; Hex20 elements with
+    initialTemperature the heat equation of the mesh, a NodeGenericODE1 of the temperatures of its mesh nodes as
+    temperatureNodeNumber; the history is available for the tetrahedra only; the heat equation and the parameters per
+    element or node of ObjectSolidFEM (initialStress, temperature, convectionFaces, ...) are refused for a mesh of
+    several types with other types than the tetrahedra, whose single elements take none; Hex20 elements with
     their default reduced rule that have a neighbour across a face in fewer than two of their three directions - a
     single element, a row of elements one element thick in two directions - give a warning, as the rule has spurious
     zero-energy modes there, which enforceFullIntegration=True avoids
@@ -100,9 +100,6 @@ def CreateSolidFEM(mbs, fem, material=None, elementSet=None, nodeNumbers=None, c
     if len(byType) == 0:
         raise ValueError('CreateSolidFEM: the mesh' + ('' if elementSet is None else ' (its element set)') + ' has no solid elements')
     others = [elementType for elementType in byType if elementType not in ('Tet4', 'Tet10')]
-    if len(byType) == 1 and len(others) and initialTemperature is not None:
-        raise ValueError('CreateSolidFEM: initialTemperature, the heat equation, is available for the tetrahedra only; '
-                         'the mesh has ' + others[0] + ' elements')
     if len(byType) > 1 and len(others):
         refused = [name for name in parameters if name not in _solidElementParameters + ('numberOfIntegrationPoints',)]
         if initialTemperature is not None:

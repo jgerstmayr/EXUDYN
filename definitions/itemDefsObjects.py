@@ -7776,7 +7776,7 @@ definitions.append(ItemDefinition(
     - A material with a history - `LawPlasticityJ2`, `LawViscoelasticMaxwell`, a `MaterialSolidUser` with
       numberOfHistoryVariables - is available for the tetrahedra (`ObjectSolidTetrahedron`, `ObjectSolidFEM` of
       tetrahedra) only.
-    - The heat equation is available for the tetrahedra only.
+    - The heat equation is that of a mesh, `ObjectSolidFEM`; a single element takes no temperature node.
 
     #### A body of one element
 
@@ -8130,14 +8130,15 @@ definitions.append(ItemDefinition(
     nodes are unknowns: the reference coordinate of the node plus its coordinate, solved together with the motion in one
     system. They follow the heat equation in the reference configuration, section [](#sec-theory-solids-heat), of the
     groups `thermalConduction` and `thermalCapacity` of the material, with the heat source `heatSource` and the
-    convection on the faces `convectionFaces`, rows `[element, face]` of `FEMmodel.GetSolidElementFaces`; the remaining surface is
-    insulated. The heat capacity is lumped to the nodes as the mass is with `lumpedMass`, so that the temperatures are
+    convection on the faces `convectionFaces`, rows `[element, face]` of `FEMmodel.GetSolidElementFaces`, the face
+    a local face of the type of its element; the remaining surface is insulated. It holds for every element type and
+    across the types of a mesh; the conduction of an element is integrated with the rule of its forces. The heat
+    capacity is lumped to the nodes as the mass is with `lumpedMass`, so that the temperatures are
     first order equations $\dot \mathbf{T} = \Cm^{-1}(\mathbf{Q} - \Km_T \mathbf{T} - \Hm(\mathbf{T} - \mathbf{T}_a))$, and the thermal expansion of the
     material acts with these temperatures. The Jacobians by the temperatures - of the heat equation and of the forces
     - are analytic. `CreateSolidFEM` with `initialTemperature` adds the node; the steady state is the static solution
-    with `staticSolver.constrainODE1Coordinates = False`. A single `ObjectSolidTetrahedron` does not take the
-    temperature node. The heat equation is available for a mesh of tetrahedra only, and refused if an element is of
-    another type.
+    with `staticSolver.constrainODE1Coordinates = False`. A single `ObjectSolidTetrahedron` or `ObjectSolidElement`
+    does not take the temperature node.
 
     #### Markers, loads and outputs
 
@@ -8246,7 +8247,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(itemKind=ItemNode), destination=DestComp+DestParam,
             pythonName='temperatureNodeNumber',
             defaultValue=DVInvalidIndex,
-            description=r'a NodeGenericODE1 with one coordinate per mesh node, the temperatures $T_k$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature; for a mesh of tetrahedra only'),
+            description=r'a NodeGenericODE1 with one coordinate per mesh node, the temperatures $T_k$ [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature'),
         ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
             pythonName='heatSource',
             defaultValue='Vector()',
@@ -8254,7 +8255,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TNumpyMatrixI, destination=DestComp+DestParam,
             pythonName='convectionFaces',
             defaultValue='MatrixI()',
-            description=r'the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face of its type in the numbering of Abaqus, 0..3 of C3D4/C3D10, as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber'),
+            description=r'the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face of the type of that element in the numbering of Abaqus (0..3 of C3D4/C3D10, 0..5 of C3D8/C3D20, 0..4 of C3D6/C3D15/C3D5), as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber'),
         ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
             pythonName='convectionCoefficients',
             defaultValue='Vector()',
@@ -8266,7 +8267,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TArrayIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='dataNodeNumbers',
             defaultValue='ArrayIndex()',
-            description=r'one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law; a material with a history for the tetrahedra only'),
+            description=r'one NodeGenericData per element, aligned with the rows of elementNodes, each with the history of the material of the element per integration point of the element (as dataNodeNumber of ObjectSolidTetrahedron), no coordinates for an element of a material without history; empty without such a material; a material with a history for the tetrahedra only'),
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
             pythonName='HasPreCompute', implementation='return true;',
             description=r'the reference data of the elements is computed by PreCompute, before the parallel loops'),
