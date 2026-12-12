@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.301.dev1
 - last change = 2026-12-12
-- Number of issues = 4081
+- Number of issues = 4082
 - Number of resolved issues = 4054 (301 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12692,6 +12692,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` mbs.ModifyObject(n, mbs.GetObject(n)) fails on the placeholder of the graphics data (#4081)
+  - description: GetObject returns the graphics data of an item as a placeholder, which ModifyObject does not take back, so that the dict of an item cannot be modified and written back as a whole. Found in RG4.80 (\#4077); ideally the round trip works (the placeholder keeps the graphics data), at least a clear message names the key and what to do.
+  - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
   - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.
   - date raised: 2026-12-11

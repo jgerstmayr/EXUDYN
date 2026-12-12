@@ -1504,7 +1504,7 @@ as section 6 stands, revised first by RG16.17.1):
 | P5 | free-interface reduction: a function `ComputeFreeInterfaceModes` or a computation mode of the HCB function; inertia relief first | **decided 2026-12-07**: a function of its own, beside the HCB function; `ComputeInertiaReliefModes` first (smallest, most uses: gravity, centrifugal shapes for R3) |
 | P6 | geometric stiffening: parameters of `ObjectFFRFreducedOrder` or a separate item | **decided 2026-12-07**: parameters of `ObjectFFRFreducedOrder` - it needs the angular velocity of the rigid body node, which the object has |
 | P7 | the frame of nonlinear models | **decided 2026-12-07**: the interface-attached frame as default; the mean-axis frame of S5 for free rotors and disks |
-| P8 | the linear part of the nonlinear force | **decided 2026-12-07**: exact in `stiffnessMatrixReduced`, only the remainder hyper-reduced; failed on the measurements of 6.2, revision proposed as P19 |
+| P8 | the linear part of the nonlinear force | **decided 2026-12-07**: exact in `stiffnessMatrixReduced`, only the remainder hyper-reduced; failed on the measurements of 6.2, replaced by P19 |
 | P9 | accelerations in the stiffening (R4) | **decided 2026-12-07**: only $\omega_i\omega_j$ in the first version; the accelerations lagged later if a test needs them |
 | P10 | materials of the hyper-reduced force | **decided 2026-12-07**: SVK and the hyperelastic laws; history materials not planned |
 | P11 | names | **decided 2026-12-07**: `ObjectReducedSolidForces` for N3; `MeshEvaluator`, `ComputeGeometricStiffeningMatrices`, `TrainECSW` as above |
@@ -1521,15 +1521,15 @@ as section 6 stands, revised first by RG16.17.1):
 | P17 | a rotor in a non-rotating frame (the axisymmetric rotor, $\mathbf{M}\ddot{\mathbf{q}} + (\mathbf{D}+\Omega\mathbf{G})\dot{\mathbf{q}} + \mathbf{K}\mathbf{q}$, constant coefficients with orthotropic bearings): a new object, an option, or not | **decided 2026-12-10**: not now: the frame spinning with the rotor is general (unsymmetric rotors, blades, cracks) and simulates orthotropic bearings correctly; the constant-coefficient Campbell diagram comes from the matrices (`FEMmodel.ComputeCampbellDiagram`, fixed frame, RG16.16.4; R5 with an axisymmetric basis); a new object only if users need it in time simulations |
 | P18 | R4 together with the hyper-reduced force of N3 on one body | **decided 2026-12-10**: exclusive: the nonlinear force contains the stiffening when the basis has the centrifugal shapes; the creating functions refuse the pair |
 
-**The questions of tier 4 (2026-12-12, RG16.17.1)**, open:
+**The questions of tier 4 (2026-12-12, RG16.17.1)**, decided by the maintainer 2026-12-12 as recommended:
 
 | # | question | recommendation |
 |---|---|---|
-| P19 | the linear part of the hyper-reduced force (revises P8) | the whole elastic force by ECSW, the $m^2$ entries of the linear reduced stiffness in the training; `stiffnessMatrixReduced` zero on a body with the item. The remainder on top of the exact $\mathbf{K}_r$ gave errors of 0.2 to 3 and an indefinite tangent (6.2) |
-| P20 | the training of a large mesh (the 2.4 GB of $\mathbf{G}$) | `ProjectedElementForces(..., elementNumbers)` and `TrainECSW` streamed in blocks under a memory limit, the elements in random order, the target of the whole mesh; no column-wise or matrix-free $\mathbf{G}$ |
-| P21 | the SVK tensors | a Python reference (N5); an evaluation of the item for SVK only if RG16.17.4 measures it faster for the $m$ of the tests |
-| P22 | the rotation mode of the interface markers of a nonlinear reduced body | BestFit by default with `hyperReduction=True`; Alternative stays the default otherwise |
-| P23 | the quadratic manifold (N6) | not planned; reconsidered only if a test needs fewer coordinates than N1 gives |
+| P19 | the linear part of the hyper-reduced force (revises P8) | **decided 2026-12-12**: the whole elastic force by ECSW, the $m^2$ entries of the linear reduced stiffness in the training; `stiffnessMatrixReduced` zero on a body with the item. The remainder on top of the exact $\mathbf{K}_r$ gave errors of 0.2 to 3 and an indefinite tangent (6.2) |
+| P20 | the training of a large mesh (the 2.4 GB of $\mathbf{G}$) | **decided 2026-12-12**: `ProjectedElementForces(..., elementNumbers)` and `TrainECSW` streamed in blocks under a memory limit, the elements in random order, the target of the whole mesh; no column-wise or matrix-free $\mathbf{G}$ |
+| P21 | the SVK tensors | **decided 2026-12-12**: a Python reference (N5); an evaluation of the item for SVK only if RG16.17.4 measures it faster for the $m$ of the tests |
+| P22 | the rotation mode of the interface markers of a nonlinear reduced body | **decided 2026-12-12**: BestFit by default with `hyperReduction=True`; Alternative stays the default otherwise |
+| P23 | the quadratic manifold (N6) | **decided 2026-12-12**: not planned; reconsidered only if a test needs fewer coordinates than N1 gives |
 
 ---
 

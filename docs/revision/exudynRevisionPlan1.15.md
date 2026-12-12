@@ -101,6 +101,7 @@ when there is more time; RG14 is done by someone else.
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG4** Implementation problems and bugs
   - RG4.77 ROS2MobileManipulator.py: the crash of the glfw window
+  - RG4.81 mbs.ModifyObject(n, mbs.GetObject(n)) fails on the placeholder of the graphics data
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -149,7 +150,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 1 | Implementation problems and bugs |
+| RG4 | OPEN | 2 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -526,6 +527,10 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 ### **CLOSED_RG4.80** The Add functions refuse a dict with a key the item does not have
 
 #4077. Found in RG15.11.8: mbs.AddObject({'objectType':'MassPoint', ..., 'fooBar':3}) is accepted silently, a misspelled parameter given as a dict is lost; the item classes of itemInterface refuse unknown keywords. Approved by the maintainer 2026-12-12. Check the models of the suites for keys they pass in vain. S-M. Done 2026-12-12: a key of an item dict that the item type does not have raises an ExudynValueError with the closest names, in the Add and the Modify functions; 5 models with stale keys fixed, no result changed. [log](exudynRevisionLog1.15.md#rg4-80)
+
+### **OPEN_RG4.81** mbs.ModifyObject(n, mbs.GetObject(n)) fails on the placeholder of the graphics data
+
+#4081. Found in RG4.80. Maintainer 2026-12-12 (approved as a step): ideally fixed (the round trip works), at least refused with a clear message. Also: the internal entries of the parameter tables (the temp* values), which a dict can set and which are then ignored, stay as they are. S.
 
 ## **OPEN_RG5** Performance
 
@@ -2119,7 +2124,7 @@ Maintainer 2026-12-12: the scripts and data of the paper are in tmp/HolzingerRot
 
 ### **OPEN_RG16.17** Part C: the geometric nonlinearity of the reduced body by an enriched basis and a hyper-reduced force
 
-FEMredesign.md section 6, work packages N1-N6. Sub-steps added 2026-12-10 as section 6 stands; RG16.17.1 revises it first and may change them; N6 (the quadratic manifold, research) gets no step until N1-N3 are evaluated. Each gets its issue when it starts.
+FEMredesign.md section 6, work packages N1-N6. Sub-steps added 2026-12-10 as section 6 stands; RG16.17.1 revised them; N6 (the quadratic manifold) is not planned (P23). Maintainer 2026-12-12: P19-P23 of FEMredesign.md section 8 decided as recommended - P19 the whole force by ECSW with the linear stiffness rows in the training (replaces P8), P20 the training streamed in blocks of elements, P21 the SVK tensors in the item decided on the timings of RG16.17.4, P22 BestFit the default interface marker of nonlinear reduced bodies, P23 no quadratic manifold. Each gets its issue when it starts.
 
 #### **CLOSED_RG16.17.1** Tier 4 of FEMredesign.md revised: ECSW or DEIM with the SVK tensors, modal derivatives instead of the quadratic manifold, the interface markers of nonlinear reduced bodies
 
@@ -2127,19 +2132,19 @@ FEMredesign.md section 6, work packages N1-N6. Sub-steps added 2026-12-10 as sec
 
 #### **OPEN_RG16.17.2** The enriched basis: modal derivatives, nonlinear snapshots and EnrichBasis
 
-N1, on RG16.15.3 and the factorization of RG15.7.22: ComputeModalDerivatives, ComputeNonlinearSnapshots (linear part removed, both signs, the pairs), EnrichBasis (mass-weighted SVD). M.
+N1, on RG16.15.3 and the factorization of RG15.7.22: ComputeModalDerivatives (the dominant pairs, the supports of the basis), ComputeNonlinearSnapshots (the interface turned by the second-order rigid motion, linear part removed, both signs, the pairs), EnrichBasis (mass-weighted SVD, appended, the existing columns unchanged); test: the cantilever of FEMredesign.md 6.2 with the full projected force. M.
 
 #### **OPEN_RG16.17.3** ECSW training and a Python prototype of the hyper-reduced force
 
-N2: TrainECSW by NNLS on the projected element forces, the prototype through forceUserFunction on a small mesh, the basis and the training fixed on measured errors. M.
+N2 and N5: ProjectedElementForces of a subset of elements; TrainECSW of the whole force (the linear stiffness rows, P19), streamed in blocks under a memory limit (P20), stored in fem.hyperReduction; ComputeReducedSVKTensors as the reference; the prototype through forceUserFunction; training and validation load paths apart, a free vibration against ObjectSolidFEM. M.
 
 #### **OPEN_RG16.17.4** ObjectReducedSolidForces: the hyper-reduced force in C++
 
-N3 (P8, P10, P11, P18): the sampled elements with weights, only the nonlinear remainder, the analytic Jacobian; tests: the large-deflection cantilever, the two-interface link, the energy drift, Neo-Hooke. L.
+N3 (P10, P11, P18, P19, P22): ObjectReducedSolidForces, the sampled elements with weights, the whole elastic force, the analytic Jacobian; CreateFFRFReducedOrderObject(hyperReduction=True) with stiffnessMatrixReduced zero and BestFit interfaces; tests: the cantilever against the prototype, the energy drift, the spin-up beam against ObjectSolidFEM and R4, the two-interface link, Neo-Hooke, the CPU time. L.
 
 #### **OPEN_RG16.17.5** The SVK tensors as a reference, and the range of BestFit at large interface rotations
 
-N5 and N4: K2 and K3 for SVK and m up to 30, separating the ECSW error from the basis error; BestFit measured on the link tests of RG16.17.4. S-M.
+N4, and N5 against ECSW: the range of BestFit measured on the link tests of RG16.17.4; the tensor force of RG16.17.3 against ECSW on the same tests, deciding P21 (the tensors as an evaluation of the item for SVK). S.
 
 ## **CLOSED_RG17** Surfaces and curves: the markers and contacts of 3D curves and surfaces
 
