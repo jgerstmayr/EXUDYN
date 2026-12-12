@@ -7,8 +7,10 @@
 #           -p/E and the stress -p, exactly. (2) A free cube of Neo-Hooke under a follower pressure on all six faces:
 #           the Cauchy stress -p at the nodes. (3) The analytic follower stiffness against the numerical Jacobian of a
 #           deformed mesh. (4) A thick-walled cylinder of TET10 under an internal pressure, a quarter in plane strain:
-#           the radial displacement of the inner surface against the solution of Lame. The result is the number of
-#           failed checks plus the radial displacement of (4).
+#           the radial displacement of the inner surface against the solution of Lame. (5) The cube of (1) of J2
+#           plasticity, with its data nodes, and of the heat equation, with its temperature node: below the yield stress
+#           the displacements of the elastic cube, above it the uniaxial strain of linear isotropic hardening. The result
+#           is the number of failed checks plus the radial displacement of (4).
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-19
@@ -51,7 +53,7 @@ def Pressure(mbs, oMesh, fem, faces, pressure, pressureMode):
     mbs.AddLoad(LoadSurfacePressure(markerNumber=mSurface, pressure=pressure, pressureMode=pressureMode))
 
 def Cube(meshOrder, material, linearKinematics, allFaces, pressure, initialDeformation=0., numericalJacobian=False,
-         pressureMode=exu.PressureMode.Follower):
+         pressureMode=exu.PressureMode.Follower, initialTemperature=None):
     """the unit cube of 2 x 2 x 2 cells as ObjectSolidFEM with the pressure on its faces of z = 1 on symmetry
     conditions, or on all faces, free (3-2-1)"""
     SC = exu.SystemContainer()
@@ -65,7 +67,8 @@ def Cube(meshOrder, material, linearKinematics, allFaces, pressure, initialDefor
     else:
         nodesOfFaces = [fem.GetNodesInPlane([0, 0, 1], [0, 0, 1])]
     faces = np.vstack([fem.GetSolidElementFaces(nodes) for nodes in nodesOfFaces])
-    [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=linearKinematics, numericalJacobian=numericalJacobian)
+    [oMesh, nodes] = CreateSolidFEM(mbs, fem, nMaterial, linearKinematics=linearKinematics, numericalJacobian=numericalJacobian,
+                                    initialTemperature=initialTemperature)
     Pressure(mbs, oMesh, fem, faces, pressure, pressureMode)
     if initialDeformation != 0: #a deformed mesh, for the Jacobian
         rng = np.random.default_rng(1)
@@ -164,6 +167,34 @@ exu.Print('the cylinder:', len(faces), 'inner faces, radial displacement of the 
           ', relative error', errorLame)
 Check(len(faces) == 16 and errorLame < 5e-3, 'the cylinder against Lame: ' + str(errorLame))
 result = np.mean(radial)
+
+#%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(5) the pressure on a mesh with nodes without ODE2 coordinates: the data nodes of J2 plasticity, the temperature node
+#of the heat equation; the uniaxial stress of (1) below and above the yield stress
+yieldStress, H = 1., 100.
+def CubeDisplacements(material, pressure, initialTemperature=None):
+    SC, mbs, oMesh, nodes, corner, nFaces = Cube(1, material, linearKinematics=True, allFaces=False, pressure=pressure,
+                                                 pressureMode=exu.PressureMode.Reference, initialTemperature=initialTemperature)
+    mbs.SolveStatic(StaticSettings())
+    return np.array([mbs.GetNodeOutput(n, exu.OutputVariableType.Displacement) for n in nodes]), corner, len(mbs.GetObject(oMesh)['dataNodeNumbers'])
+
+elastic = MaterialSolidBasic(youngsModulus=E, poissonsRatio=nu)
+plastic = MaterialSolidBasic(youngsModulus=E, poissonsRatio=nu, plasticity=LawPlasticityJ2(yieldStress=yieldStress, hardeningModulus=H))
+pSmall = 0.5*yieldStress
+uElastic = CubeDisplacements(elastic, pSmall)[0]
+uPlastic, corner, nData = CubeDisplacements(plastic, pSmall)
+uHeat = CubeDisplacements(MaterialSolidBasic(density=1., youngsModulus=E, poissonsRatio=nu, thermalConduction=LawThermalConduction(conductivity=1.),
+                                           thermalCapacity=LawThermalCapacity(specificHeat=1.)), pSmall, initialTemperature=0.)[0]
+exu.Print('below the yield stress:', nData, 'data nodes, J2 against elastic', np.max(np.abs(uPlastic - uElastic)),
+          ', with the heat equation against elastic', np.max(np.abs(uHeat - uElastic)))
+Check(nData == 48 and np.max(np.abs(uPlastic - uElastic)) < 1e-15, 'the pressure on the J2 mesh below the yield stress: ' + str(np.max(np.abs(uPlastic - uElastic))))
+Check(np.max(np.abs(uHeat - uElastic)) < 1e-15, 'the pressure on the mesh of the heat equation: ' + str(np.max(np.abs(uHeat - uElastic))))
+pPlastic = 3*yieldStress
+uPlastic, corner, nData = CubeDisplacements(plastic, pPlastic)
+alpha = (pPlastic - yieldStress)/H #the equivalent plastic strain of the uniaxial stress -p, isochoric
+uAnalytic = np.array([nu*pPlastic/E + 0.5*alpha, nu*pPlastic/E + 0.5*alpha, -pPlastic/E - alpha])
+exu.Print('above the yield stress: the corner', uPlastic[corner], ', analytic', uAnalytic)
+Check(np.max(np.abs(uPlastic[corner] - uAnalytic)) < 1e-12, 'the pressure on the J2 mesh above the yield stress: ' + str(uPlastic[corner] - uAnalytic))
 
 if not testIsActive: #the cylinder under the pressure, deformed, with the radial stress at the nodes
     mbs.Reset()

@@ -1025,6 +1025,12 @@ The development versions after 1.14.6, which lead to 1.15.
   `LawPlasticityJ2`, the branches of `LawViscoelasticMaxwell` after the first, the history of `MaterialSolidUser`
   beyond six - were not computed and held arbitrary values; they are the field of the integration points as the first
   six ([solidPlasticStrainNodesTest.py](../../python/TestModels/solids/solidPlasticStrainNodesTest.py)).
+- **`LoadSurfacePressure` on an `ObjectSolidFEM` with data nodes or a temperature node** (#4088): the pressure on a
+  `MarkerSuperElementSurface` of a mesh of a history material (plasticity, viscoelasticity) or of the heat equation
+  failed at the first solve with an internal error, as the coordinates of the surface included the nodes without ODE2
+  coordinates; the same for the coordinates of `MarkerSuperElementCurve`. The pressure on such a mesh is that of the
+  elastic mesh, and above the yield stress the uniaxial strain of the hardening law
+  ([solidFEMPressureTest.py](../../python/TestModels/solids/solidFEMPressureTest.py)).
 
 ### Errors that say more
 
