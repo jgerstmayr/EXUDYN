@@ -3,8 +3,9 @@
 #
 # Details:  The geometrically nonlinear reduced body (the mixin _ReducedNonlinearMixin of FEMmodel): the basis enriched
 #           by the modal derivatives of its modes and by the nonlinear static snapshots of its interfaces and loads,
-#           appended to the mode basis mass-orthonormal; the forces and tangents of the mesh from the MeshEvaluator, for
-#           all element types.
+#           appended to the mode basis mass-orthonormal; the hyper-reduction of its elastic force by sampled and weighted
+#           elements (ECSW), and the exact cubic force of a Saint Venant-Kirchhoff material as its reference; the forces and
+#           tangents of the mesh from the MeshEvaluator, for all element types.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-12
@@ -28,10 +29,52 @@ def _RotationMatrix(rotationVector):
     from exudyn.rigidBodyUtilities import RotationVector2RotationMatrix
     return np.asarray(RotationVector2RotationMatrix(np.asarray(rotationVector, dtype=float)))
 
+def _NNLS(G, b, tolerance, x=None):
+    """the non-negative least squares min |G x - b|, x >= 0, by Lawson and Hanson, stopped as soon as
+    |G x - b| <= tolerance |b|, so that few columns are taken; x: the start, whose positive entries are the first active
+    set (the weights of the former blocks); returns x and the relative residual"""
+    nColumns = G.shape[1]
+    x = np.zeros(nColumns) if x is None else np.array(x, dtype=float)
+    active = x > 0.
+    x[~active] = 0.
+    bNorm = cMath.norm(b)
+    if bNorm == 0.:
+        return (np.zeros(nColumns), 0.)
+    blocked = np.zeros(nColumns, dtype=bool) #columns that left the active set at once, skipped until the next step
+    r = b - G @ x
+    for iteration in range(3*nColumns + 10):
+        if cMath.norm(r) <= tolerance*bNorm:
+            break
+        w = G.T @ r
+        w[active | blocked] = -np.inf
+        j = int(np.argmax(w))
+        if not w[j] > 1e-14*cMath.norm(G[:, j])*cMath.norm(r): #optimal: no column decreases the residual
+            break
+        active[j] = True
+        while True: #the least squares of the active columns, moved back into x >= 0 where an entry turns negative
+            columns = np.nonzero(active)[0]
+            z = np.linalg.lstsq(G[:, columns], b, rcond=None)[0]
+            if np.all(z > 0.):
+                x[:] = 0.
+                x[columns] = z
+                break
+            negative = z <= 0.
+            current = x[columns]
+            ratios = current[negative]/(current[negative] - z[negative])
+            x[columns] = current + np.min(ratios)*(z - current)
+            x[columns[negative][np.argmin(ratios)]] = 0.
+            active &= x > 0.
+            x[~active] = 0.
+        blocked[:] = False
+        if not active[j]:
+            blocked[j] = True
+        r = b - G @ x
+    return (x, cMath.norm(r)/bNorm)
+
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 class _ReducedNonlinearMixin:
-    """the enriched basis of the geometrically nonlinear reduced body; a part of FEMmodel, which holds the data"""
+    """the enriched basis and the hyper-reduced force of the geometrically nonlinear reduced body; a part of FEMmodel, which holds the data"""
 
     def _NonlinearEvaluator(self, material, numberOfIntegrationPoints, enforceFullIntegration, where):
         """the MeshEvaluator of the mesh; refuses the ties of TieSurfaces, which the element formulas do not contain"""
@@ -413,3 +456,183 @@ class _ReducedNonlinearMixin:
         if added.shape[1]:
             self.modeBasis = dict(self.modeBasis, matrix=np.hstack([Psi, added])) #clears the stiffening matrices of the former basis
         return added
+    #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def TrainECSW(self, material=None, snapshotCoordinates=None, tolerance=1e-3, linearStiffness=True, memoryLimit=2**28,
+                  numberOfIntegrationPoints=0, enforceFullIntegration=False, verbose=False):
+        """the hyper-reduction of the elastic force of a geometrically nonlinear reduced body by energy-conserving sampling
+        and weighting (ECSW): the reduced force f_r(q) = Psi^T f(Psi q) of the mesh, Psi the columns of modeBasis,
+        approximated by a few sampled elements e with positive weights w_e, f_r(q) ~ sum_e w_e Psi_e^T f_e(Psi_e q),
+        Psi_e the rows of the nodes of element e; the elements and weights by non-negative least squares (Lawson-Hanson)
+        on training snapshots, the projected forces of each snapshot scaled by the norm of their sum over all elements,
+        stopped when the residual is below tolerance; with linearStiffness also the m^2 entries of the reduced linear
+        stiffness Psi^T K_0 Psi in the training, so that the sampled model has the linear frequencies of the basis to the
+        tolerance; the whole elastic force is sampled, the linear part included (a reduced body with it has no
+        stiffnessMatrixReduced); the reduced tangent sum_e w_e Psi_e^T K_e Psi_e is symmetric and the sampled force has
+        the potential sum_e w_e U_e, so that a time integration conserves the energy as with the full mesh; any elastic
+        material of the solid elements (MeshEvaluator); a mesh larger than memoryLimit allows is streamed in blocks of
+        elements in a random order (fixed), each block trained together with the elements sampled so far, of which only
+        those with positive weights are kept, the blocks swept up to three times while the residual stays above the
+        tolerance; the target is the force of the whole mesh; stored in fem.hyperReduction, which is saved with the
+        FEMmodel and cleared by a new basis
+
+        Args:
+            material: the material as in ComputeMassAndStiffnessMatrices; None: the materials stored (SetMaterial); elastic
+                materials only, as in MeshEvaluator
+            snapshotCoordinates: the states of the training, the coordinates q_s of the columns of modeBasis, m x N_s; or
+                the displacements of the mesh, n x N_s (e.g. of ComputeNonlinearSnapshots), projected on the basis in the
+                metric of the mass matrix; the load paths of the application, at large and small amplitudes
+            tolerance: the residual of the training, relative to the target, at which the sampling stops, e.g. 1e-2 to 1e-4;
+                smaller values sample more elements
+            linearStiffness: if True, the entries K_ij of the reduced linear stiffness, by central differences of the
+                forces, are trained as well, each relative to sqrt(K_ii K_jj), so that the soft modes count as the stiff ones
+            memoryLimit: the memory in bytes of the projected forces of the elements of one block, 8 (N_s + 2 m) m bytes per
+                element
+            numberOfIntegrationPoints: of the tetrahedra, as in ComputeMassAndStiffnessMatrices
+            enforceFullIntegration: of the other element types, as in ComputeMassAndStiffnessMatrices
+            verbose: if True, the blocks and the sampled elements are printed
+
+        Returns:
+            :dict: fem.hyperReduction = {'elementNumbers': the sampled elements (numbers of GetSolidElementsByType), sorted,
+            'weights': their weights, 'tolerance', 'error': the relative residual of the training, 'basisColumns': m,
+            'material': the material given (None: the materials stored), 'numberOfIntegrationPoints',
+            'enforceFullIntegration', 'linearStiffness', 'numberOfSnapshots', 'numberOfBlocks'}
+
+        Example:
+            fem.ComputeHurtyCraigBamptonModes([root], 6, computationMode=HCBstaticModeSelection.RBE2, frame='firstInterface')
+            fem.EnrichBasis(fem.ComputeModalDerivatives(modeIndices=[0, 1, 2, 3]))
+            U = fem.ComputeNonlinearSnapshots(loadVectors=tipLoads, loadSteps=5) #the full states of the load paths
+            ecsw = fem.TrainECSW(snapshotCoordinates=U, tolerance=1e-3)
+            ev = MeshEvaluator(fem)
+            fr = ev.ProjectedElementForces(Psi, q, ecsw['elementNumbers']) @ ecsw['weights'] #the hyper-reduced force at q
+        """
+        from .CMS import _SolidMaterialOf
+        where = 'FEMmodel.TrainECSW'
+        Psi = self._ModeBasisMatrix('TrainECSW')
+        (n, m) = Psi.shape
+        if snapshotCoordinates is None:
+            raise ValueError(where + ': snapshotCoordinates must be given, the states of the training')
+        Q = np.asarray(snapshotCoordinates, dtype=float)
+        if Q.ndim == 1:
+            Q = Q[:, None]
+        if Q.ndim != 2 or Q.shape[0] not in (m, n):
+            raise ValueError(where + ': snapshotCoordinates must have ' + str(m) + ' rows (the columns of modeBasis) or ' + str(n)
+                             + ' (the coordinates of the mesh), but has the shape ' + str(Q.shape))
+        if Q.shape[0] == n and n != m: #displacements projected on the basis
+            MPsi = np.asarray(self.GetMassMatrix(sparse=True) @ Psi)
+            Q = np.linalg.solve(Psi.T @ MPsi, MPsi.T @ Q)
+        if not 0. < tolerance < 1.:
+            raise ValueError(where + ': tolerance must be between 0 and 1')
+        evaluator = self._NonlinearEvaluator(material, numberOfIntegrationPoints, enforceFullIntegration, where)
+
+        #the targets of the whole mesh, Psi^T f(Psi q_s), and the scaling of their rows
+        targets = np.column_stack([Psi.T @ evaluator.InternalForces(Psi @ q) for q in Q.T])
+        norms = np.linalg.norm(targets, axis=0)
+        used = norms > 0. #the reference state gives no row
+        (Q, targets, norms) = (Q[:, used], targets[:, used], norms[used])
+        nSnapshots = Q.shape[1]
+        if linearStiffness: #central differences along each column, e max|psi_j| = 1e-4 of the size of the mesh
+            size = np.max(np.ptp(self._NodePositions('TrainECSW'), axis=0))
+            steps = 1e-4*size/np.maximum(np.max(np.abs(Psi), axis=0), 1e-300)
+            Qlinear = np.hstack([np.diag(steps), -np.diag(steps)])
+            Klinear = np.column_stack([Psi.T @ (evaluator.InternalForces(Psi @ q) - evaluator.InternalForces(-Psi @ q)) for q in Qlinear[:, :m].T])/(2*steps)
+            Q = np.hstack([Q, Qlinear])
+        if nSnapshots == 0 and not linearStiffness:
+            raise ValueError(where + ': snapshotCoordinates contains no state other than the reference')
+        b = (targets/norms).T.ravel()
+        if linearStiffness:
+            #each entry relative to the diagonal, K_ij/sqrt(K_ii K_jj), so that the soft modes count as the stiff ones
+            diagonal = np.sqrt(np.maximum(np.diag(Klinear), 1e-12*np.max(np.abs(Klinear))))
+            linearScale = np.outer(diagonal, diagonal)
+            linearScale *= cMath.norm((Klinear/linearScale).ravel())
+            b = np.r_[b, (Klinear/linearScale).T.ravel()]
+
+        def TrainingMatrix(elements): #the scaled rows of the elements, one column each
+            G = evaluator.ProjectedElementForces(Psi, Q, elements)
+            rows = G[:nSnapshots*m].reshape(nSnapshots, m, len(elements))/norms[:, None, None]
+            if not linearStiffness:
+                return rows.reshape(nSnapshots*m, len(elements))
+            plus = G[nSnapshots*m:(nSnapshots + m)*m].reshape(m, m, len(elements))
+            minus = G[(nSnapshots + m)*m:].reshape(m, m, len(elements))
+            linear = (plus - minus)/(2*steps[:, None, None]*linearScale.T[:, :, None])
+            return np.vstack([rows.reshape(nSnapshots*m, len(elements)), linear.reshape(m*m, len(elements))])
+
+        elements = np.random.default_rng(0).permutation(evaluator.elementNumbers) #the order of the blocks
+        blockSize = max(int(memoryLimit)//(8*Q.shape[1]*m), 1)
+        blocks = [elements[k:k + blockSize] for k in range(0, len(elements), blockSize)]
+        (sampled, weights, Gsampled, error) = (np.zeros(0, dtype=int), np.zeros(0), np.zeros((len(b), 0)), 1.)
+        for sweep in range(3): #further sweeps over the blocks take up elements left out early, while above the tolerance
+            before = len(sampled)
+            for (k, block) in enumerate(blocks):
+                block = block[~np.isin(block, sampled)]
+                G = np.hstack([Gsampled, TrainingMatrix(block)])
+                (x, error) = _NNLS(G, b, tolerance, np.r_[weights, np.zeros(len(block))])
+                kept = x > 0.
+                (sampled, weights, Gsampled) = (np.r_[sampled, block][kept], x[kept], G[:, kept])
+                if verbose:
+                    exu.Print(where + ': block', k + 1, 'of', len(blocks), ',', len(sampled), 'elements sampled, residual', error)
+            if error <= tolerance or len(blocks) == 1 or len(sampled) <= before:
+                break
+        if error > tolerance:
+            exu.diagnostics.Warn('FEM.trainingTolerance', where + ': the residual ' + format(error, '.3g') + ' of the training '
+                                 'stays above the tolerance ' + str(tolerance) + ' with ' + str(len(sampled)) + ' of '
+                                 + str(len(elements)) + ' elements; the force of the basis is not reached by positive weights')
+        order = np.argsort(sampled)
+        def Stored(material): #the dict of a material, as saved with the FEMmodel
+            material = _SolidMaterialOf(material, where)
+            return material if isinstance(material, dict) else dict(material)
+        if material is not None:
+            material = ({key: Stored(value) for (key, value) in material.items()}
+                        if isinstance(material, dict) and 'materialType' not in material else Stored(material))
+        self.hyperReduction = {'elementNumbers': sampled[order], 'weights': weights[order], 'tolerance': tolerance,
+                               'error': error, 'basisColumns': m, 'material': material,
+                               'numberOfIntegrationPoints': numberOfIntegrationPoints,
+                               'enforceFullIntegration': enforceFullIntegration, 'linearStiffness': bool(linearStiffness),
+                               'numberOfSnapshots': nSnapshots, 'numberOfBlocks': len(blocks)}
+        return self.hyperReduction
+
+    #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def ComputeReducedSVKTensors(self, material=None, numberOfIntegrationPoints=0, enforceFullIntegration=False):
+        """the reduced elastic force of a St. Venant-Kirchhoff body as the exact cubic polynomial of the coordinates q of
+        the columns of modeBasis, f_r(q) = Psi^T f(Psi q), f_r,i = K1_ij q_j + K2_ijk q_j q_k + K3_ijkl q_j q_k q_l, and
+        its tangent K1_ij + 2 K2_ijk q_k + 3 K3_ijkl q_k q_l, K2 symmetric in j, k and K3 in j, k, l; from the derivatives
+        of the tangent of the mesh, the first along each column and the second along each pair of columns, m (m + 3)/2 in
+        all (MeshEvaluator); for other materials the tensors are those of the derivatives at the reference, not the force;
+        the reference of a hyper-reduction (TrainECSW), separating its error from that of the basis, for small m: the
+        cost grows with m^2 derivatives and the force with m^4
+
+        Args:
+            material: the material as in ComputeMassAndStiffnessMatrices; None: the materials stored (SetMaterial);
+                MaterialSolidBasic (St. Venant-Kirchhoff)
+            numberOfIntegrationPoints: of the tetrahedra, as in ComputeMassAndStiffnessMatrices
+            enforceFullIntegration: of the other element types, as in ComputeMassAndStiffnessMatrices
+
+        Returns:
+            :dict: {'K1': m x m, 'K2': m x m x m, 'K3': m x m x m x m}
+
+        Example:
+            T = fem.ComputeReducedSVKTensors()
+            fr = T['K1'] @ q + np.einsum('ijk,j,k->i', T['K2'], q, q) + np.einsum('ijkl,j,k,l->i', T['K3'], q, q, q)
+        """
+        from .stiffening import _TangentDerivative
+        where = 'FEMmodel.ComputeReducedSVKTensors'
+        Psi = self._ModeBasisMatrix('ComputeReducedSVKTensors')
+        m = Psi.shape[1]
+        evaluator = self._NonlinearEvaluator(material, numberOfIntegrationPoints, enforceFullIntegration, where)
+        size = np.max(np.ptp(self._NodePositions('ComputeReducedSVKTensors'), axis=0))
+        K1 = Psi.T @ np.asarray(evaluator.TangentStiffness(np.zeros(Psi.shape[0])) @ Psi)
+        B = np.zeros((m, m, m)) #B[k] = Psi^T A1(psi_k) Psi, A1 the derivative of the tangent along psi_k
+        for k in range(m):
+            B[k] = Psi.T @ np.asarray(_TangentDerivative(evaluator, Psi[:, k], size) @ Psi)
+        C = np.zeros((m, m, m, m)) #C[k, l] = Psi^T A2(psi_k, psi_l) Psi, K_T(u) = K_0 + A1(u) + A2(u, u)
+        for k in range(m):
+            a = 0.3*size/max(np.max(np.abs(Psi[:, k])), 1e-300) #the derivative at a psi_k along psi_l is A1(psi_l) + 2 a A2(psi_k, psi_l), for any a; a large a reduces the round-off
+            for l in range(k, m):
+                C[k, l] = (Psi.T @ np.asarray(evaluator.TangentDirectionalDerivative(a*Psi[:, k], Psi[:, l]) @ Psi) - B[l])/(2*a)
+                C[l, k] = C[k, l]
+        #f_r,i = K1_ij q_j + 1/2 B_kij q_k q_j + 1/3 C_klij q_k q_l q_j, symmetrized over the indices of q
+        K2 = 0.5*B.transpose(1, 0, 2)
+        K2 = 0.5*(K2 + K2.transpose(0, 2, 1))
+        K3 = C.transpose(2, 0, 1, 3)/3.
+        K3 = (K3 + K3.transpose(0, 1, 3, 2) + K3.transpose(0, 2, 1, 3) + K3.transpose(0, 2, 3, 1) + K3.transpose(0, 3, 1, 2)
+              + K3.transpose(0, 3, 2, 1))/6.
+        return {'K1': K1, 'K2': K2, 'K3': K3}

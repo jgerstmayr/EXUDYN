@@ -994,6 +994,42 @@ on the basis, the tip displacement has an error of 84 percent with six eigenmode
 derivatives of the lowest four and 0.05 percent with the snapshots of three tip loads as well. The forces and tangents
 come from `exudyn.FEM.nonlinear.MeshEvaluator`; `ObjectFFRFreducedOrder` itself has the linear reduced stiffness.
 
+(sec-theory-cms-hyperreduction)=
+### The hyper-reduced elastic force
+
+The projected force $\boldsymbol{\Psi}^\mathrm{T}\fv_\mathrm{int}(\boldsymbol{\Psi}\qv)$ evaluates every element of
+the mesh. Energy-conserving sampling and weighting (ECSW, Farhat et al.) evaluates a few sampled elements $e$ with
+positive weights $\xi_e$ instead,
+
+$$
+  \boldsymbol{\Psi}^\mathrm{T}\fv_\mathrm{int}(\boldsymbol{\Psi}\qv) \approx \sum_{e} \xi_e\, \boldsymbol{\Psi}_e^\mathrm{T}\fv_e(\boldsymbol{\Psi}_e\qv) ,
+$$
+
+$\boldsymbol{\Psi}_e$ the rows of the basis of the nodes of element $e$. The sampled force is the gradient of
+$\sum_e \xi_e U_e$, so that its tangent is symmetric and a time integration conserves the energy as with the mesh; it
+serves every elastic material of the solid elements, and the whole elastic force is sampled, the linear part included:
+- `FEMmodel.TrainECSW` selects the elements and their weights by non-negative least squares on training states, the
+  projected element forces of each state scaled by their sum over the mesh, stopped when the residual falls below a
+  tolerance; with `linearStiffness=True` the entries of the reduced linear stiffness are trained as well, each relative
+  to its diagonal, so that the linear frequencies of the sampled model follow those of the basis; a mesh larger than
+  `memoryLimit` allows is trained in blocks of elements; the result is stored in `fem.hyperReduction`, saved with the
+  `FEMmodel` and cleared by a new basis;
+- `MeshEvaluator.ProjectedElementForces(Psi, Q, elementNumbers)` gives the projected forces of the sampled elements, and
+  with their weights the sampled force;
+- `ComputeReducedSVKTensors` gives the reduced force of St. Venant-Kirchhoff material as the exact cubic polynomial
+  $f_i = K^{(1)}_{ij}q_j + K^{(2)}_{ijk}q_jq_k + K^{(3)}_{ijkl}q_jq_kq_l$, the reference that separates the error of the
+  sampling from that of the basis, for a small number of modes.
+
+The training states are those of the application, e.g. the load steps of `ComputeNonlinearSnapshots`; the sample depends
+on the basis and the tolerance rather than on the mesh. In
+[femHyperReducedForceTest.py](../../python/TestModels/fem/femHyperReducedForceTest.py) the cantilever with four modes
+and three modal derivatives is trained on four tip loads: 23 of its 60 elements are sampled at the tolerance $10^{-3}$;
+the static tip displacement under two loads apart from the training is within 3 percent of the full mesh, as with the
+force of all elements, and the free vibration through a `forceUserFunction` of `ObjectFFRFreducedOrder` (with
+`stiffnessMatrixReduced` zero) within 2.5 percent of `ObjectSolidFEM`. On a mesh of 480 elements with 22 modes, 100
+elements are sampled at $10^{-3}$ and 158 at $10^{-4}$, the tip within $10^{-3}$ of the mesh, the linear frequencies
+within $8.5\cdot10^{-4}$ and $3\cdot10^{-4}$.
+
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes
 

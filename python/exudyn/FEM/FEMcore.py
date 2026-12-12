@@ -88,6 +88,7 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
 
         self.geometricStiffening = {}   # of ComputeGeometricStiffeningMatrices: {'loadCases', 'matrices' (k x m x m), 'support', 'basisColumns', 'outsideBasis'}; cleared by a new modeBasis
         self.parametricStiffening = {}  # of ComputeParametricStiffeningMatrices: {'rotationAxis', 'speeds', 'degree', 'referenceSpeed', 'matrices' (d+1 x m x m), 'offsets' (d+1 x m), 'support', 'basisColumns', 'staticStates', 'reducedStaticStates', 'fitError', 'offsetFitError', 'addedModes'}; cleared by a new modeBasis
+        self.hyperReduction = {}        # of TrainECSW: {'elementNumbers', 'weights', 'tolerance', 'error', 'basisColumns', 'material', ...}; cleared by a new modeBasis
         self.modeBasis = {}             # {'matrix':np.array([[Psi_00,Psi_01, ..., Psi_0m],...,[Psi_n0,Psi_n1, ..., Psi_nm]]),'type':'NormalModes'}
         self.eigenValues = []           # np.array([ev0, ev1, ...])                                                                             #eigenvalues according to eigenvectors in mode basis
         self.postProcessingModes = {}   # {'matrix':<matrix (np.array) containing stress components (xx,yy,zz,yz,xz,xy) in each column, rows are for every mesh node>,'outputVariableType':exudyn.OutputVariableType.StressLocal}
@@ -141,13 +142,14 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
                 'ties':self.ties,
                 'geometricStiffening':self.geometricStiffening,
                 'parametricStiffening':self.parametricStiffening,
+                'hyperReduction':self.hyperReduction,
                 }
         return data
 
     @property
     def modeBasis(self):
-        """the mode basis {'matrix': Psi, 'type': ..., 'frame': ... for HCB modes}; a new one clears geometricStiffening
-        and parametricStiffening"""
+        """the mode basis {'matrix': Psi, 'type': ..., 'frame': ... for HCB modes}; a new one clears geometricStiffening,
+        parametricStiffening and hyperReduction"""
         return self._modeBasis
 
     @modeBasis.setter
@@ -155,6 +157,7 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
         self._modeBasis = value
         self.geometricStiffening = {} #the matrices of the former basis
         self.parametricStiffening = {}
+        self.hyperReduction = {}
 
     def SetWithDictionary(self, dictData, warn=True, fromNPZ=False):
         """set dictionary containing current data for FEMmodel; used internally
@@ -174,11 +177,11 @@ class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImport
 
         attrlist = ['metaData', 'nodes', 'elements', 'massMatrix', 'stiffnessMatrix',
                     'surface', 'nodeSets', 'elementSets', 'surfaceSets', 'modeBasis',
-                    'eigenValues', 'postProcessingModes', 'interfaces', 'ties', 'geometricStiffening', 'parametricStiffening'] #after modeBasis, which clears them
-        optionalItems = ['metaData', 'interfaces', 'surfaceSets', 'ties', 'geometricStiffening', 'parametricStiffening'] #not in the files of older versions
+                    'eigenValues', 'postProcessingModes', 'interfaces', 'ties', 'geometricStiffening', 'parametricStiffening', 'hyperReduction'] #after modeBasis, which clears them
+        optionalItems = ['metaData', 'interfaces', 'surfaceSets', 'ties', 'geometricStiffening', 'parametricStiffening', 'hyperReduction'] #not in the files of older versions
         listTypes = ['elements', 'surface', 'nodeSets', 'elementSets', 'surfaceSets', 'interfaces', 'ties']
         itemTypes = ['metaData', 'nodes', 'massMatrix', 'stiffnessMatrix', 'modeBasis', 'postProcessingModes',
-                     'geometricStiffening', 'parametricStiffening'] #can be converted with .item()
+                     'geometricStiffening', 'parametricStiffening', 'hyperReduction'] #can be converted with .item()
         
         for item in attrlist:
             if item in dictData: 

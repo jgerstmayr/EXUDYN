@@ -313,9 +313,10 @@ public:
 	}
 
 	//! per element e and snapshot s the element forces projected on the basis, Psi_e^T f_e(Psi_e q_s), of the basis Psi
-	//! (3n x m) and the snapshots Q (m x N_s, the coordinates q_s as columns); returns nElements x (N_s m), row e the
-	//! vectors of the snapshots one after the other, entry s m + i
-	py::array_t<Real> ProjectedElementForces(const py::object& basis, const py::object& snapshots) const
+	//! (3n x m) and the snapshots Q (m x N_s, the coordinates q_s as columns), of the elements elementNumbers (indices of
+	//! the elements of the evaluator; None: all); returns one row per element, the vectors of the snapshots one after the
+	//! other, entry s m + i
+	py::array_t<Real> ProjectedElementForces(const py::object& basis, const py::object& snapshots, const py::object& elementNumbers) const
 	{
 		const char* where = "MeshEvaluator.ProjectedElementForces";
 		PyCUtilities::ArrayReal Psi = PyCUtilities::ToArray(basis, where, "Psi");
@@ -334,42 +335,72 @@ public:
 				+ PyCUtilities::ShapeString(Q), PyErrorType::valueError);
 		}
 		const Index nSnapshots = (Index)Q.shape(1);
-		py::array_t<Real> result(std::vector<py::ssize_t>({ (py::ssize_t)nElements, (py::ssize_t)nSnapshots * m }));
+		std::vector<Index> selected; //the elements of the rows
+		if (elementNumbers.is_none())
+		{
+			selected.resize(nElements);
+			for (Index e = 0; e < nElements; e++) { selected[e] = e; }
+		}
+		else
+		{
+			PyCUtilities::ArrayIndex64 numbers = PyCUtilities::ArrayIndex64::ensure(elementNumbers);
+			if (!numbers || numbers.ndim() != 1)
+			{
+				PyError(STDstring(where) + ": elementNumbers must be a list of element indices or None", PyErrorType::valueError);
+			}
+			selected.resize((size_t)numbers.size());
+			for (size_t k = 0; k < selected.size(); k++)
+			{
+				const int64_t e = numbers.data()[k];
+				if (e < 0 || e >= (int64_t)nElements)
+				{
+					PyError(STDstring(where) + ": elementNumbers contains " + EXUstd::ToString((Index)e) + ", which is not an index of the "
+						+ EXUstd::ToString(nElements) + " elements", PyErrorType::indexError);
+				}
+				selected[k] = (Index)e;
+			}
+		}
+		const Index nRows = (Index)selected.size();
+		py::array_t<Real> result(std::vector<py::ssize_t>({ (py::ssize_t)nRows, (py::ssize_t)nSnapshots * m }));
 		Real* out = result.mutable_data();
 		const Real* psi = Psi.data();
 		const Real* q = Q.data();
 		{
 			py::gil_scoped_release release;
-			ForEachElement(false, [&](Index e)
+			PyCUtilities::ParallelTasks(numberOfThreads, (nRows + chunkSize - 1) / chunkSize, [&](Index task)
 				{
-					const Index n = 3 * nNodes;
-					std::vector<Real> psiE((size_t)n * m); //the rows of the element
-					for (Index i = 0; i < nNodes; i++)
+					for (Index k = task * chunkSize; k < EXUstd::Minimum(nRows, (task + 1) * chunkSize); k++)
 					{
-						for (Index a = 0; a < 3; a++)
+						const Index e = selected[k];
+						const Index n = 3 * nNodes;
+						std::vector<Real> psiE((size_t)n * m); //the rows of the element
+						for (Index i = 0; i < nNodes; i++)
 						{
-							const Real* row = &psi[(size_t)(3 * elements[e * nNodes + i] + a) * m];
-							std::copy(row, row + m, &psiE[(size_t)(3 * i + a) * m]);
+							for (Index a = 0; a < 3; a++)
+							{
+								const Real* row = &psi[(size_t)(3 * elements[e * nNodes + i] + a) * m];
+								std::copy(row, row + m, &psiE[(size_t)(3 * i + a) * m]);
+							}
 						}
-					}
-					ElementVector ue, forces;
-					ElementMatrix unused;
-					ue.SetNumberOfItems(n);
-					for (Index s = 0; s < nSnapshots; s++)
-					{
-						for (Index r = 0; r < n; r++)
+						ElementVector ue, forces;
+						ElementMatrix unused;
+						ue.SetNumberOfItems(n);
+						for (Index s = 0; s < nSnapshots; s++)
 						{
-							Real value = 0.;
-							for (Index j = 0; j < m; j++) { value += psiE[(size_t)r * m + j] * q[(size_t)j * nSnapshots + s]; }
-							ue[r] = value;
-						}
-						Forces(e, ue, forces, false, unused);
-						Real* target = &out[((size_t)e * nSnapshots + s) * m];
-						for (Index j = 0; j < m; j++)
-						{
-							Real value = 0.;
-							for (Index r = 0; r < n; r++) { value += psiE[(size_t)r * m + j] * forces[r]; }
-							target[j] = value;
+							for (Index r = 0; r < n; r++)
+							{
+								Real value = 0.;
+								for (Index j = 0; j < m; j++) { value += psiE[(size_t)r * m + j] * q[(size_t)j * nSnapshots + s]; }
+								ue[r] = value;
+							}
+							Forces(e, ue, forces, false, unused);
+							Real* target = &out[((size_t)k * nSnapshots + s) * m];
+							for (Index j = 0; j < m; j++)
+							{
+								Real value = 0.;
+								for (Index r = 0; r < n; r++) { value += psiE[(size_t)r * m + j] * forces[r]; }
+								target[j] = value;
+							}
 						}
 					}
 				});

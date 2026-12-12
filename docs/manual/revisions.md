@@ -531,6 +531,14 @@ The development versions after 1.14.6, which lead to 1.15.
   a cantilever at large deflection is 84 percent with six eigenmodes, 0.55 percent with the modal derivatives of four
   of them and 0.05 percent with the snapshots of three tip loads as well
   ([femEnrichedBasisTest.py](../../python/TestModels/fem/femEnrichedBasisTest.py)).
+- **The hyper-reduced elastic force of a geometrically nonlinear reduced body** ({ref}`sec-theory-cms-hyperreduction`,
+  #4089): `FEMmodel.TrainECSW` samples a few elements of the mesh with positive weights (ECSW) whose projected forces
+  give the whole elastic force on the basis, trained by non-negative least squares on the nonlinear states of the
+  application with the entries of the reduced linear stiffness, in blocks of elements under a memory limit, stored in
+  `fem.hyperReduction`; `MeshEvaluator.ProjectedElementForces` takes the sampled elements (`elementNumbers`), and
+  `ComputeReducedSVKTensors` gives the exact cubic force of St. Venant-Kirchhoff material as the reference. A
+  cantilever at large deflection with 23 of its 60 elements is as accurate as with all, statically and in free vibration
+  against `ObjectSolidFEM` ([femHyperReducedForceTest.py](../../python/TestModels/fem/femHyperReducedForceTest.py)).
 - **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
   A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
   at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest
