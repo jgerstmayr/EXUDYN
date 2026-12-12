@@ -161,10 +161,10 @@ public:
 	{
 	public:
 		bool active = false;							//!< the ranges are overridden
-		std::array<Real, 4> range = { 0., 1., 0., 1. };	//!< the override [xMin, xMax, yMin, yMax]
-		std::array<float, 8> settings = {};				//!< location, minMaxX and minMaxY of the scope when it began; a change resets it
+		std::array<Real, 4> range = { 0., 1., 0., 1. };	//!< the override [xMin, xMax, yMin, yMax], in the coordinates of the axes (the decimal logarithm on a logarithmic axis)
+		std::array<float, 10> settings = {};				//!< location, minMaxX, minMaxY, logX and logY of the scope when it began; a change resets it
 		bool drawn = false;								//!< drawnRange and box are those of the last frame
-		std::array<Real, 4> drawnRange = { 0., 1., 0., 1. };	//!< [xMin, xMax, yMin, yMax] of the last drawing
+		std::array<Real, 4> drawnRange = { 0., 1., 0., 1. };	//!< [xMin, xMax, yMin, yMax] of the last drawing, as range
 		std::array<float, 4> box = {};					//!< its plot area [left, bottom, right, top] in pixels from the bottom left corner
 	};
 	std::array<ScopeView, 3> scopeViews;	//!< per scope of the view, ScopePlot::numberOfScopes

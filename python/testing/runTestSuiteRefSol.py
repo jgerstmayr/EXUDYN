@@ -188,6 +188,7 @@ def TestExamplesReferenceSolution():
         'rendererDictionaryTest.py':11, #new 2026-11-05: SC.renderer.GetDictionary and SetDictionary (#2075)
         'rendererMaterialsTest.py':9, #new 2026-11-13: the predefined materials read from the settings, roughness in the dicts (#3490)
         'rendererItemChangesTest.py':1.1932480692, #new 2026-11-04: mbs.Reset, item changes and Assemble under the lock of the system, which the render thread takes too (#3239)
+        'scopeLogAxesTest.py':0, #new 2026-12-12: logarithmic axes of the scopes, logX and logY, in the raytracer image (#4099)
         'scopeTest.py':0, #new 2026-11-04: the scopes of the render window in the raytracer image, the automatic mode, the sensors as rows of 2 or 5 (#3237)
         'zoomToItemTest.py':0.02, #new 2026-10-18: SC.renderer.ZoomToItem, centered and zoomed to an item (#3027)
         'userNodeTest.py':30.45974515191901, #new 2026-10-18: NodeUser against NodePoint and NodeRigidBodyRxyz, Jacobians given and numerical (#2974)

@@ -20,6 +20,7 @@
 #include <algorithm>
 #include <array>
 #include <memory>
+#include <limits>
 
 namespace ScopePlot
 {
@@ -146,7 +147,146 @@ namespace ScopePlot
 		return (std::fabs(factor - 2.) < 1e-6) ? 4 : 5;
 	}
 
-	//! the static items of a scope with the given front flag, clipped to box; a text only if its position is inside
+	//! the coordinate of a value on an axis: the value, or its decimal logarithm on a logarithmic axis, there NaN for a
+	//! value <= 0, which is left out
+	inline Real AxisCoordinate(Real value, bool logarithmic)
+	{
+		if (!logarithmic) { return value; }
+		return value > 0. ? std::log10(value) : std::numeric_limits<Real>::quiet_NaN();
+	}
+
+	//! a tick of an axis at a position in the coordinates of the axis; a label, if not empty
+	class Tick
+	{
+	public:
+		Real position;
+		bool major;
+		STDstring label;
+	};
+
+	//! the ticks of a linear axis with the given spacing, labeled, and its sub-ticks
+	void LinearTicks(Real minValue, Real maxValue, Real spacing, std::vector<Tick>& ticks)
+	{
+		Index nSub = SubTicks(spacing);
+		Real subSpacing = spacing / (Real)nSub;
+		Index first = (Index)std::ceil(minValue / subSpacing - 1e-9), last = (Index)std::floor(maxValue / subSpacing + 1e-9);
+		if (last - first > 1000) { last = first + 1000; }
+		for (Index k = first; k <= last; k++)
+		{
+			bool major = (k % nSub) == 0;
+			Real value = k * subSpacing;
+			ticks.push_back({ value, major, major ? TickLabel(value, spacing) : STDstring() });
+		}
+	}
+
+	//! the ticks of a logarithmic axis from uMin to uMax, the decimal logarithms of the values: the decades, every
+	//! 2nd, 5th, 10th ... of them labeled so that the labels keep their distance - labelHeight on a vertical axis,
+	//! 1.5 characters between them on a horizontal one (charWidth > 0) - and else the first and the last decade; 2 to 9
+	//! times the decades where 9 and 10 are 2.5 pixels apart, labeled as far as they fit if fewer than two decades are
+	//! labeled; with fewer than two labels, or fewer than three in less than a decade, the linear ticks of the values,
+	//! targetCount many, at their logarithms
+	void LogarithmicTicks(Real uMin, Real uMax, Real pixelsPerDecade, Real labelHeight, Real charWidth, Real targetCount,
+		std::vector<Tick>& ticks)
+	{
+		ticks.clear();
+		auto Distance = [&](const STDstring& a, const STDstring& b) //the distance two labels need, in pixels
+		{
+			return charWidth > 0. ? (0.5 * (Real)(a.size() + b.size()) + 1.5) * charWidth : labelHeight;
+		};
+		Index first = (Index)std::floor(uMin + 1e-9), last = (Index)std::floor(uMax + 1e-9);
+		if (last - first > 1000) { last = first + 1000; }
+		STDstring longest;
+		for (Index k = first; k <= last; k++)
+		{
+			STDstring label = TickLabel(std::pow(10., (Real)k), std::pow(10., (Real)k));
+			if (label.size() > longest.size()) { longest = label; }
+		}
+		Real step = 1.; //the labeled decades: 1, 2, 5, 10 ... decades apart
+		while (step * pixelsPerDecade < Distance(longest, longest) && step < 1e3)
+		{
+			Real factor = step / std::pow(10., std::floor(std::log10(step) + 1e-9));
+			step *= (std::fabs(factor - 2.) < 1e-6) ? 2.5 : 2.;
+		}
+		const bool minor = step == 1. && pixelsPerDecade * (1. - std::log10(9.)) >= 2.5;
+		std::vector<std::pair<size_t, Index>> minorTicks; //the index of a tick 2 to 9 times a decade, and its factor
+		std::vector<size_t> decadeTicks;
+		Index labeled = 0;
+		for (Index k = first; k <= last; k++)
+		{
+			const Real decade = std::pow(10., (Real)k);
+			if ((Real)k >= uMin - 1e-9)
+			{
+				bool major = std::fmod(std::fabs((Real)k), step) < 0.5;
+				decadeTicks.push_back(ticks.size());
+				ticks.push_back({ (Real)k, major, major ? TickLabel(decade, decade) : STDstring() });
+				if (major) { labeled++; }
+			}
+			for (Index m = 2; minor && m <= 9; m++)
+			{
+				Real u = (Real)k + std::log10((Real)m);
+				if (u >= uMin - 1e-9 && u <= uMax + 1e-9) { minorTicks.push_back({ ticks.size(), m }); ticks.push_back({ u, false, "" }); }
+			}
+		}
+		if (labeled < 2 && decadeTicks.size() >= 2) //the first and the last decade, if their labels fit
+		{
+			Tick& firstTick = ticks[decadeTicks.front()];
+			Tick& lastTick = ticks[decadeTicks.back()];
+			STDstring firstLabel = TickLabel(std::pow(10., firstTick.position), std::pow(10., firstTick.position));
+			STDstring lastLabel = TickLabel(std::pow(10., lastTick.position), std::pow(10., lastTick.position));
+			if ((lastTick.position - firstTick.position) * pixelsPerDecade >= Distance(firstLabel, lastLabel))
+			{
+				for (Index k : decadeTicks) { ticks[k].major = false; ticks[k].label.clear(); }
+				firstTick.major = true; firstTick.label = firstLabel;
+				lastTick.major = true; lastTick.label = lastLabel;
+				labeled = 2;
+			}
+		}
+		if (labeled < 2) //labels at 5, 2 and then the other factors of the decades, as far as they keep their distance
+		{
+			for (Index m : { 5, 2, 3, 4, 6, 7, 8, 9 })
+			{
+				for (const std::pair<size_t, Index>& minorTick : minorTicks)
+				{
+					if (minorTick.second != m) { continue; }
+					Tick& tick = ticks[minorTick.first];
+					Real decade = std::pow(10., std::floor(tick.position + 1e-9));
+					STDstring label = TickLabel((Real)m * decade, decade);
+					bool fits = true;
+					for (const Tick& other : ticks)
+					{
+						if (other.label.size() && std::fabs(other.position - tick.position) * pixelsPerDecade < Distance(label, other.label)) { fits = false; }
+					}
+					if (fits) { tick.label = label; labeled++; }
+				}
+			}
+		}
+		if (labeled < 2 || (labeled < 3 && uMax - uMin < 1.)) //a small range: the ticks of a linear axis
+		{
+			const Real vMin = std::pow(10., uMin), vMax = std::pow(10., uMax);
+			std::vector<Tick> linearTicks;
+			LinearTicks(vMin, vMax, TickSpacing(vMax - vMin, targetCount), linearTicks);
+			ticks.clear();
+			for (Tick& tick : linearTicks)
+			{
+				if (tick.position > 0.) { tick.position = std::log10(tick.position); ticks.push_back(tick); }
+			}
+		}
+	}
+
+	//! the polyline through points, broken at points that are not finite (a value <= 0 on a logarithmic axis)
+	void AddBrokenPolyline(const std::vector<Float2>& points, const Float4& box, const Float4& color, float width, Index style, Graphics& graphics)
+	{
+		std::vector<Float2> part;
+		for (const Float2& point : points)
+		{
+			if (std::isfinite(point[0]) && std::isfinite(point[1])) { part.push_back(point); }
+			else { AddPolyline(part, box, color, width, style, graphics); part.clear(); }
+		}
+		AddPolyline(part, box, color, width, style, graphics);
+	}
+
+	//! the static items of a scope with the given front flag, clipped to box; a text only if its position is inside;
+	//! X and Y give NaN for a value left out on a logarithmic axis: a line breaks there, a point or a text is left out
 	template<class TX, class TY>
 	void AddStaticItems(const std::vector<StaticItem>& statics, bool front, const Float4& box, float lineWidth,
 		float fontSize, TX X, TY Y, Graphics& graphics)
@@ -163,6 +303,7 @@ namespace ScopePlot
 			{
 				for (const Vector2D& point : item.points) { points.push_back(Float2({ X(point[0]), Y(point[1]) })); }
 			}
+			else if (!(std::isfinite(p0[0]) && std::isfinite(p0[1]))) { continue; }
 			else if (item.type == StaticItemType::Point)
 			{
 				for (Index k = 0; k <= circleSegments; k++)
@@ -175,14 +316,14 @@ namespace ScopePlot
 			{
 				graphics.AddText(p0, item.text, item.color, item.size * fontSize);
 			}
-			AddPolyline(points, box, item.color, width, 0, graphics);
+			AddBrokenPolyline(points, box, item.color, width, 0, graphics);
 		}
 	}
 
-	std::array<float, 8> ScopeViewSettings(const VSettingsScope& scope)
+	std::array<float, 10> ScopeViewSettings(const VSettingsScope& scope)
 	{
 		return { scope.location[0][0], scope.location[0][1], scope.location[1][0], scope.location[1][1],
-			scope.minMaxX[0], scope.minMaxX[1], scope.minMaxY[0], scope.minMaxY[1] };
+			scope.minMaxX[0], scope.minMaxX[1], scope.minMaxY[0], scope.minMaxY[1], (float)scope.logX, (float)scope.logY };
 	}
 
 	void AddScope(const VSettingsScope& scope, const VSettingsScopes& style, const std::vector<Curve>& curves, const Vector2D& xRange,
@@ -198,26 +339,31 @@ namespace ScopePlot
 		graphics.AddRectangle(Float2({ x0, y0 }), Float2({ x1, y1 }), style.backgroundColor);
 		AddFrame(Float2({ x0, y0 }), Float2({ x1, y1 }), style.frameColor, lineWidth, graphics);
 
-		//the ranges
+		//the ranges, in the coordinates of the axes: the decimal logarithm on a logarithmic axis
+		const bool logX = scope.logX, logY = scope.logY;
 		Real xMin = xRange[0], xMax = xRange[1];
 		if (!(xMax > xMin)) { xMax = xMin + 1.; }
 		Real yMin = scope.minMaxY[0], yMax = scope.minMaxY[1];
+		const bool fitY = (yMin == 0. && yMax == 0.) || (logY && !(yMin > 0. && yMax > 0.));
 		if (yRange) { yMin = (*yRange)[0]; yMax = (*yRange)[1]; }
-		else if (yMin == 0. && yMax == 0.)
+		else if (!fitY) { yMin = AxisCoordinate(yMin, logY); yMax = AxisCoordinate(yMax, logY); }
+		else
 		{
 			yMin = EXUstd::MAXREAL; yMax = EXUstd::LOWESTREAL;
 			for (const Curve& curve : curves)
 			{
 				for (size_t i = 0; i < curve.y.size(); i++)
 				{
-					if (curve.x[i] >= xMin && curve.x[i] <= xMax && std::isfinite(curve.y[i])) { yMin = std::min(yMin, curve.y[i]); yMax = std::max(yMax, curve.y[i]); }
+					Real x = AxisCoordinate(curve.x[i], logX), y = AxisCoordinate(curve.y[i], logY);
+					if (x >= xMin && x <= xMax && std::isfinite(y)) { yMin = std::min(yMin, y); yMax = std::max(yMax, y); }
 				}
 			}
 			if (yMin > yMax) { yMin = 0.; yMax = 1.; }		//no values
 			Real size = yMax - yMin;
 			if (size <= 1e-12 * std::max((Real)1., std::fabs(yMin))) //a constant signal
 			{
-				size = (yMin != 0.) ? 0.02 * std::fabs(yMin) : 2.;
+				if (logY) { size = 2. * std::log10(1.01); }
+				else { size = (yMin != 0.) ? 0.02 * std::fabs(yMin) : 2.; }
 				yMin -= 0.5 * size; yMax += 0.5 * size;
 			}
 			else { yMin -= 0.05 * size; yMax += 0.05 * size; }
@@ -231,11 +377,12 @@ namespace ScopePlot
 		const float top = y1 - pad - 0.5f * ch;
 		const float bottom = y0 + pad + ch + (xLabel.size() ? ch : 0.f);
 		if (top - bottom < 1.5f * ch) { return; } //nothing more fits
-		Real ySpacing = TickSpacing(yMax - yMin, std::max(2.f, (top - bottom) / (2.5f * ch)));
-		Index yFirst = (Index)std::ceil(yMin / ySpacing - 1e-9), yLast = (Index)std::floor(yMax / ySpacing + 1e-9);
-		if (yLast - yFirst > 100) { yLast = yFirst + 100; }
+		std::vector<Tick> ticks[2]; //of the horizontal and the vertical axis
+		const Real yTargetCount = std::max(2.f, (top - bottom) / (2.5f * ch));
+		if (logY) { LogarithmicTicks(yMin, yMax, (top - bottom) / (yMax - yMin), 1.2f * ch, 0., yTargetCount, ticks[1]); }
+		else { LinearTicks(yMin, yMax, TickSpacing(yMax - yMin, yTargetCount), ticks[1]); }
 		size_t yLabelChars = 1;
-		for (Index k = yFirst; k <= yLast; k++) { yLabelChars = std::max(yLabelChars, TickLabel(k * ySpacing, ySpacing).size()); }
+		for (const Tick& tick : ticks[1]) { yLabelChars = std::max(yLabelChars, tick.label.size()); }
 		const float yLabelWidth = yLabel.size() ? ch : 0.f; //the vertical label left of the tick labels
 		const float left = x0 + pad + yLabelWidth + (float)yLabelChars * cw + 0.5f * pad;
 		const float right = x1 - pad - 2.f * cw;
@@ -254,41 +401,34 @@ namespace ScopePlot
 		const float tickLength = 0.4f * fontSize;
 
 		//the ticks, sub-ticks, grid and labels of both axes
-		Real xSpacing = TickSpacing(xMax - xMin, std::max(2.f, (right - left) / std::max(80.f, 8.f * cw)));
+		const Real xTargetCount = std::max(2.f, (right - left) / std::max(80.f, 8.f * cw));
+		if (logX) { LogarithmicTicks(xMin, xMax, (right - left) / (xMax - xMin), 0., cw, xTargetCount, ticks[0]); }
+		else { LinearTicks(xMin, xMax, TickSpacing(xMax - xMin, xTargetCount), ticks[0]); }
 		for (Index axis = 0; axis < 2; axis++)
 		{
-			Real spacing = axis == 0 ? xSpacing : ySpacing;
-			Real minValue = axis == 0 ? xMin : yMin;
-			Real maxValue = axis == 0 ? xMax : yMax;
-			Index nSub = SubTicks(spacing);
-			Real subSpacing = spacing / (Real)nSub;
-			Index first = (Index)std::ceil(minValue / subSpacing - 1e-9), last = (Index)std::floor(maxValue / subSpacing + 1e-9);
-			if (last - first > 1000) { last = first + 1000; }
-			for (Index k = first; k <= last; k++)
+			for (const Tick& tick : ticks[axis])
 			{
-				bool major = (k % nSub) == 0;
-				Real value = k * subSpacing;
+				const bool major = tick.major;
+				const STDstring& label = tick.label;
 				float width = major ? lineWidth : 0.5f * lineWidth;
 				float length = major ? tickLength : 0.6f * tickLength;
 				if (axis == 0)
 				{
-					float x = X(value);
+					float x = X(tick.position);
 					if ((major && scope.useGrid >= 1) || (!major && scope.useGrid >= 2)) { graphics.AddLine(Float2({ x, bottom }), Float2({ x, top }), major ? gridColor : subGridColor, 0.5f * lineWidth); }
 					graphics.AddLine(Float2({ x, bottom }), Float2({ x, bottom + length }), style.axesColor, width);
-					if (major)
+					if (label.size())
 					{
-						STDstring label = TickLabel(value, spacing);
 						graphics.AddText(Float2({ x - 0.5f * (float)label.size() * cw, bottom - 0.2f * fontSize - ch }), label, style.axesColor, fontSize);
 					}
 				}
 				else
 				{
-					float y = Y(value);
+					float y = Y(tick.position);
 					if ((major && scope.useGrid >= 1) || (!major && scope.useGrid >= 2)) { graphics.AddLine(Float2({ left, y }), Float2({ right, y }), major ? gridColor : subGridColor, 0.5f * lineWidth); }
 					graphics.AddLine(Float2({ left, y }), Float2({ left + length, y }), style.axesColor, width);
-					if (major)
+					if (label.size())
 					{
-						STDstring label = TickLabel(value, spacing);
 						graphics.AddText(Float2({ left - 0.3f * fontSize - (float)label.size() * cw, y - 0.5f * ch }), label, style.axesColor, fontSize);
 					}
 				}
@@ -306,7 +446,9 @@ namespace ScopePlot
 		}
 
 		//the lines, between the static items behind and in front of them
-		AddStaticItems(statics, false, box, lineWidth, fontSize, X, Y, graphics);
+		auto XValue = [&](Real x) { return X(AxisCoordinate(x, logX)); }; //NaN for a value left out
+		auto YValue = [&](Real y) { return Y(AxisCoordinate(y, logY)); };
+		AddStaticItems(statics, false, box, lineWidth, fontSize, XValue, YValue, graphics);
 		std::vector<Float2> points;
 		for (size_t i = 0; i < curves.size(); i++)
 		{
@@ -314,11 +456,11 @@ namespace ScopePlot
 			points.clear();
 			for (size_t k = 0; k < curve.y.size(); k++)
 			{
-				if (std::isfinite(curve.x[k]) && std::isfinite(curve.y[k])) { points.push_back(Float2({ X(curve.x[k]), Y(curve.y[k]) })); }
+				if (std::isfinite(curve.x[k]) && std::isfinite(curve.y[k])) { points.push_back(Float2({ XValue(curve.x[k]), YValue(curve.y[k]) })); }
 			}
-			AddPolyline(points, box, LineColor((Index)i), lineWidth, LineStyle((Index)i), graphics);
+			AddBrokenPolyline(points, box, LineColor((Index)i), lineWidth, LineStyle((Index)i), graphics);
 		}
-		AddStaticItems(statics, true, box, lineWidth, fontSize, X, Y, graphics);
+		AddStaticItems(statics, true, box, lineWidth, fontSize, XValue, YValue, graphics);
 
 		//the legend in the top right corner, as many entries as fit: the sensor lines, then the named static lines
 		class LegendEntry
@@ -522,12 +664,14 @@ namespace ScopePlot
 		return variable;
 	}
 
-	//! the range of the horizontal axis: horizontalZoom, else the last timeHistory seconds of the time, else the values
+	//! the range of the horizontal axis in its coordinates (the decimal logarithm on a logarithmic axis): minMaxX, else
+	//! the last timeHistory seconds of the time, else the values; on a logarithmic axis only the positive ones
 	Vector2D HorizontalRange(const VSettingsScope& scope, const std::vector<LineSource>& sources)
 	{
-		if (scope.minMaxX[0] != 0.f || scope.minMaxX[1] != 0.f)
+		const bool logX = scope.logX;
+		if ((scope.minMaxX[0] != 0.f || scope.minMaxX[1] != 0.f) && (!logX || (scope.minMaxX[0] > 0.f && scope.minMaxX[1] > 0.f)))
 		{
-			return Vector2D({ (Real)scope.minMaxX[0], (Real)scope.minMaxX[1] });
+			return Vector2D({ AxisCoordinate(scope.minMaxX[0], logX), AxisCoordinate(scope.minMaxX[1], logX) });
 		}
 		Real xMin = EXUstd::MAXREAL, xMax = EXUstd::LOWESTREAL;
 		Real tFirst = EXUstd::MAXREAL, tLatest = EXUstd::LOWESTREAL;
@@ -542,10 +686,10 @@ namespace ScopePlot
 				if (!UseRow(data, i, source.time, scope.timeHistory)) { continue; }
 				if (source.sensorX)
 				{
-					Real x = data(i, source.componentX + 1);
+					Real x = AxisCoordinate(data(i, source.componentX + 1), logX);
 					if (std::isfinite(x)) { xMin = std::min(xMin, x); xMax = std::max(xMax, x); overSensor = true; }
 				}
-				else
+				else if (!logX || data(i, 0) > 0.)
 				{
 					tFirst = std::min(tFirst, data(i, 0)); tLatest = std::max(tLatest, data(i, 0)); overTime = true;
 				}
@@ -565,7 +709,7 @@ namespace ScopePlot
 				tFirst = std::max(tFirst, time - (Real)scope.timeHistory);
 				tLatest = tFirst + (Real)scope.timeHistory;
 			}
-			xMin = std::min(xMin, tFirst); xMax = std::max(xMax, tLatest);
+			xMin = std::min(xMin, AxisCoordinate(tFirst, logX)); xMax = std::max(xMax, AxisCoordinate(tLatest, logX));
 		}
 		if (xMin > xMax) { return Vector2D({ 0., 1. }); }
 		return Vector2D({ xMin, xMax });
@@ -573,7 +717,8 @@ namespace ScopePlot
 
 	//! the values of a line, reduced to bins values per range: over time the minimum and maximum of each bin in their
 	//! order, so that peaks stay, with one value on each side outside the range; over a sensor every value, every
-	//! (1/xResolution)-th for xResolution < 1 (#3252), and the last one
+	//! (1/xResolution)-th for xResolution < 1 (#3252), and the last one; xRange and the bins in the coordinates of the
+	//! axis, the values as stored
 	void CollectCurve(const LineSource& source, const VSettingsScope& scope, const Vector2D& xRange, Index bins, Curve& curve)
 	{
 		curve.label = source.label;
@@ -617,8 +762,9 @@ namespace ScopePlot
 			{
 				if (!UseRow(dataY, i, source.time, timeHistory)) { continue; }
 				Real x = dataY(i, 0), y = dataY(i, columnY);
-				if (!std::isfinite(y)) { continue; }
-				if (x < xMin || x > xMax)
+				Real u = AxisCoordinate(x, scope.logX); //the bins are in the coordinates of the axis
+				if (!std::isfinite(y) || std::isnan(u)) { continue; }
+				if (u < xMin || u > xMax)
 				{
 					if (insideBefore) { Flush(); curve.x.push_back(x); curve.y.push_back(y); insideBefore = false; } //the first value after the range
 					else { hasOutside = true; xOutside = x; yOutside = y; } //the last value before it
@@ -626,7 +772,7 @@ namespace ScopePlot
 				}
 				if (hasOutside) { curve.x.push_back(xOutside); curve.y.push_back(yOutside); hasOutside = false; }
 				insideBefore = true;
-				Index newBin = std::min(bins - 1, (Index)((x - xMin) / binSize));
+				Index newBin = std::min(bins - 1, (Index)((u - xMin) / binSize));
 				if (newBin != bin)
 				{
 					Flush();

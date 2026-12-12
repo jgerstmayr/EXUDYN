@@ -4556,6 +4556,22 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsScope& data) {
 
     d = py::dict(); //reset local dict
     d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.logX;
+    d["type"] = "bool";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "True: a logarithmic horizontal axis, with ticks at the decades, labeled as the linear axis writes numbers (0.001, 100, 1e+05), and at 2 to 9 times them where they fit, labeled if fewer than two decades are in the range; values <= 0 are left out, so that a line breaks there; `minMaxX` is the range in values, e.g. `[0.01, 100]`; a range with a value <= 0 is fitted, to the positive values; the margin of a fitted range, the zoom and the drag with the mouse act on the logarithm";
+    structureDict["logX"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
+    d["value"] = data.logY;
+    d["type"] = "bool";
+    d["size"] = std::vector<int>{1};
+    d["description"] = "True: a logarithmic vertical axis, as `logX` for the horizontal one, with the range `minMaxY`";
+    structureDict["logY"] = d;
+
+    d = py::dict(); //reset local dict
+    d["itemIdentifier"] = std::string(""); //identifier for item
     d["value"] = EPyUtils::ToPythonMember(data.minMaxX);
     d["type"] = "VectorFloat";
     d["size"] = std::vector<int>{2};
@@ -4633,6 +4649,8 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsScope& data) {
 inline py::dict GetDictionary(const VSettingsScope& data) {
     auto structureDict = py::dict();
     structureDict["location"] = data.location;
+    structureDict["logX"] = data.logX;
+    structureDict["logY"] = data.logY;
     structureDict["minMaxX"] = EPyUtils::ToPythonMember(data.minMaxX);
     structureDict["minMaxY"] = EPyUtils::ToPythonMember(data.minMaxY);
     structureDict["sensors"] = EPyUtils::ToPythonMember(data.sensors);
@@ -4648,6 +4666,8 @@ inline py::dict GetDictionary(const VSettingsScope& data) {
 //! AUTO: write access to data structure; converting dictionary d into structure
 inline void SetDictionary(VSettingsScope& data, const py::dict& d) {
     data.location = py::cast<StdArray22F>(d["location"]);
+    EPyUtils::FromPython(d["logX"], data.logX, "VSettingsScope.logX");
+    EPyUtils::FromPython(d["logY"], data.logY, "VSettingsScope.logY");
     EPyUtils::FromPython(d["minMaxX"], data.minMaxX, "VSettingsScope.minMaxX");
     EPyUtils::FromPython(d["minMaxY"], data.minMaxY, "VSettingsScope.minMaxY");
     EPyUtils::FromPython(d["sensors"], data.sensors, "VSettingsScope.sensors");
