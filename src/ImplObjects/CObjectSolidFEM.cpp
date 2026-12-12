@@ -238,13 +238,14 @@ void CObjectSolidFEM::PreCompute() const
 }
 
 //! the history of the integration points of an element in its data node, of the configuration (#3550), in the
-//! reference configuration that of the initial configuration, as a data node has no reference values (#4085); nullptr
+//! reference configuration zero, the undeformed state, as a data node has no reference values (#4110); nullptr
 //! without data nodes
 static const Real* ElementHistory(const CObjectSolidFEM& object, Index element, ConfigurationType configuration)
 {
 	if (object.GetParameters().dataNodeNumbers.NumberOfItems() == 0) { return nullptr; }
+	if (configuration == ConfigurationType::Reference) { return Solids::ReferenceHistory(); }
 	const CNodeData* node = (const CNodeData*)object.GetCNode(object.GetNumberOfMeshNodes() + element);
-	return node->GetCoordinateVector(configuration == ConfigurationType::Reference ? ConfigurationType::Initial : configuration).GetDataPointer();
+	return node->GetCoordinateVector(configuration).GetDataPointer();
 }
 
 //! the initial stress of the integration points of an element, 6 values (Voigt) per point (#3597); nullptr without it

@@ -341,6 +341,14 @@ namespace Solids
 	static constexpr Index maxMaxwellBranches = materialMaxMaxwellBranches;
 	static constexpr Index maxHistory = materialMaxHistory;
 
+	//! the history of every integration point of an element in the reference configuration, the undeformed state: zero
+	//! (#4110)
+	inline const Real* ReferenceHistory()
+	{
+		static const Real zeros[maxPoints * maxHistory] = {};
+		return zeros;
+	}
+
 	//! the generalized Maxwell law of the element (#3551): branches and relaxation times of the same number, at most
 	//! maxMaxwellBranches, relaxation times positive; not with plasticity, temperature and mean dilatation; the history
 	inline void CheckViscoelasticity(const CMaterial& material, const Real* temperatures, bool meanDilatation, const Real* history)

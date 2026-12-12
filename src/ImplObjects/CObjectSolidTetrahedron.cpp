@@ -49,13 +49,14 @@ void CObjectSolidTetrahedron::PreCompute() const
 }
 
 //! the history of the integration points in the data node, of the configuration (#3545), in the reference
-//! configuration that of the initial configuration, as a data node has no reference values (#4085); nullptr without
-//! data node
+//! configuration zero, the undeformed state, as a data node has no reference values (#4110); nullptr without data
+//! node
 const Real* CObjectSolidTetrahedron::History(ConfigurationType configuration) const
 {
 	if (parameters.dataNodeNumber == EXUstd::InvalidIndex) { return nullptr; }
+	if (configuration == ConfigurationType::Reference) { return Solids::ReferenceHistory(); }
 	const CNodeData* node = (const CNodeData*)GetCNode(parameters.nodeNumbers.NumberOfItems());
-	return node->GetCoordinateVector(configuration == ConfigurationType::Reference ? ConfigurationType::Initial : configuration).GetDataPointer();
+	return node->GetCoordinateVector(configuration).GetDataPointer();
 }
 
 //! the history of the converged step into the data node: the return mapping once more with the current coordinates (#3545);

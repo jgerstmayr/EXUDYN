@@ -573,7 +573,9 @@ The solver factorizes the system mass matrix $\Mm$ - once, if it is constant -, 
 `timeIntegration.explicit.computeMassMatrixInversePerBody = True`, adds the inverses of the mass matrices of the bodies,
 which is $\Mm^{-1}$ only if no two bodies share a node: bodies sharing an {ref}`ODE2 <ODE2>` coordinate - two mass
 points on one node, a mass point at the node of a beam, the single elements of a finite element mesh or several mesh
-objects on its nodes - are refused when the solver starts, naming the coordinate, its node and the two objects. A mesh
+objects on its nodes - are refused when the solver starts, naming the coordinate, its node and the two objects. A shared
+coordinate that an active `CoordinateConstraint` to the ground fixes or prescribes, eliminated as in
+*Constraints with explicit solvers* below, is allowed, as the solver sets its value, velocity and acceleration itself. A mesh
 of solid elements is one `ObjectSolidFEM` with `lumpedMass = True` for it, see {ref}`sec-theory-solids-mixedmesh`.
 
 (sec-rungekuttamethod)=

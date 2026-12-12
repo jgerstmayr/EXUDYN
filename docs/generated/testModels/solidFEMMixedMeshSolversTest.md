@@ -18,8 +18,9 @@ You can view and download this file on Github: [solidFEMMixedMeshSolversTest.py]
 #           (timeIntegration.explicit.computeMassMatrixInversePerBody) against the inverse of the system mass matrix,
 #           the refusal of the inverse per body for the objects per type, which share nodes -; DOPRI5 with the lumped
 #           mass against the implicit trapezoidal rule; the lumped mass of the bar; the static tip deflection of the
-#           bar against the same cells as HEX8 or HEX20 only. The result is the number of failed checks plus the
-#           static tip deflection of the first bar.
+#           bar against the same cells as HEX8 or HEX20 only; two HEX8 blocks as two objects sharing the nodes at
+#           x = 0: the inverse per body against the system inverse with these nodes clamped, refused with them free.
+#           The result is the number of failed checks plus the static tip deflection of the first bar.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-12
@@ -191,6 +192,52 @@ for (name, types, singleType) in bars:
     trapezoidal = mbs.GetNodeOutput(tipNode, exu.OutputVariableType.Displacement)
     exu.Print(name + ': the tip displacement, DOPRI5', dopri, ', trapezoidal rule', trapezoidal, ':', Difference(dopri, trapezoidal))
     Check(Difference(dopri, trapezoidal) < 2e-3, name + ': DOPRI5 against the trapezoidal rule')
+
+#two Hex8 blocks on either side of x = 0, one ObjectSolidFEM each, sharing the nodes at x = 0: the inverse per body
+#works where the shared nodes are fixed by CoordinateConstraint to the ground and is refused where they are free
+def TwoBlocks(clampedAt):
+    fem = FEMmodel()
+    fem.CreateBlockMesh(size=[0.5, b, b], divisions=[2, 1, 1], elementType='Hex8')
+    part = FEMmodel()
+    part.CreateBlockMesh(size=[0.5, b, b], divisions=[2, 1, 1], elementType='Hex8', transformation=exu.HT(translation=[-0.5, 0, 0]))
+    fem.Merge(part, tolerance=1e-10)
+    fem.AddElementSet('right', [0, 1])
+    fem.AddElementSet('left', [2, 3])
+    SC = exu.SystemContainer()
+    mbs = SC.AddSystem()
+    nodes = None
+    for elementSet in ['right', 'left']:
+        [o, nodes] = CreateSolidFEM(mbs, fem, material, elementSet=elementSet, nodeNumbers=nodes, lumpedMass=True)
+        mbs.AddLoad(LoadMassProportional(markerNumber=mbs.AddMarker(MarkerBodyMass(bodyNumber=o)), loadVector=[0, 0, -9.81]))
+    for x in [0.5, -0.5]:
+        mbs.AddLoad(LoadForceVector(markerNumber=mbs.AddMarker(MarkerNodePosition(nodeNumber=nodes[fem.GetNodeAtPoint([x, b, b])])),
+                                    loadVector=tipForce))
+    mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
+    for k in fem.GetNodesInPlane([clampedAt, 0, 0], [1, 0, 0]):
+        for c in range(3):
+            mbs.AddObject(CoordinateConstraint(markerNumbers=[mGround, mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nodes[k], coordinate=c))]))
+    mbs.Assemble()
+    return mbs, nodes
+
+twoBlocks = {}
+for perBody in [True, False]:
+    mbs, nodes = TwoBlocks(0.)
+    mbs.SolveDynamic(Settings(steps=400, perBody=perBody), solverType=exu.DynamicSolverType.RK44)
+    twoBlocks[perBody] = Displacements(mbs, nodes)
+exu.Print('two blocks sharing the clamped nodes: the inverse per body against the system inverse',
+          Difference(twoBlocks[True], twoBlocks[False]), ', the largest displacement', np.max(np.abs(twoBlocks[False])))
+Check(Difference(twoBlocks[True], twoBlocks[False]) < 1e-12 and np.max(np.abs(twoBlocks[False])) > 1e-4,
+      'two blocks sharing the clamped nodes: the inverse per body')
+mbs, nodes = TwoBlocks(-0.5) #the shared nodes at x = 0 are free
+message = ''
+exu.config.printToConsole = False
+try:
+    mbs.SolveDynamic(Settings(steps=10, perBody=True), solverType=exu.DynamicSolverType.RK44)
+except exu.ExudynError as error:
+    message = str(error)
+exu.config.printToConsole = printToConsole
+exu.Print('two blocks sharing free nodes:', message.split('\n')[0][:160])
+Check('share no nodes' in message and 'fixed by a CoordinateConstraint' in message, 'two blocks sharing free nodes: the refusal')
 
 if not testIsActive: #the first bar swinging under gravity and the tip force, the Mises stress as contour
     SC, mbs, fem, nodes, objects, tipNode = Model(bars[0][1], True, lumpedMass=True)

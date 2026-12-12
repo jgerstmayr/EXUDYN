@@ -1092,8 +1092,8 @@ The development versions after 1.14.6, which lead to 1.15.
 - **The outputs at the integration points in the reference configuration with a history material** (#4085):
   `mbs.GetObjectOutputIntegrationPoints(..., ConfigurationType.Reference)` of an `ObjectSolidFEM` or
   `ObjectSolidTetrahedron` with data nodes (plasticity, viscoelasticity, the history of `MaterialSolidUser`) failed
-  with an internal error, and with it `InitialStressFromFunction` on such a mesh; the reference configuration takes the
-  history of the initial configuration, the initial values of the data nodes
+  with an internal error, and with it `InitialStressFromFunction` on such a mesh; the reference configuration is the
+  undeformed state with zero history, whatever the initial values of the data nodes (#4110)
   ([solidInitialStressTest.py](../../python/TestModels/solids/solidInitialStressTest.py)).
 - **Labels in the render window** (#4101): `controls.Label(function)` of `exudyn.interactive.WindowControls` shows the
   text that `function()` returns, updated after each frame that shows it, or at most once per `period` seconds -
@@ -1144,7 +1144,9 @@ The development versions after 1.14.6, which lead to 1.15.
   mass matrices of the bodies, which is wrong where two bodies share a node - two mass points on one node, the single
   elements of a mesh, one `ObjectSolidFEM` per element set or type on the nodes of one mesh -, and gave wrong motions
   without a message (63 percent off for three objects of a bar of Hex8, Wedge6 and Pyramid5); such bodies are refused
-  at the start with the coordinate, its node and the two objects. One `ObjectSolidFEM` of a mesh of several types with
+  at the start with the coordinate, its node and the two objects; a shared coordinate fixed or prescribed by an active
+  `CoordinateConstraint` to the ground is allowed - two objects clamped at their common nodes -, as the solver sets it
+  itself (#4111). One `ObjectSolidFEM` of a mesh of several types with
   `lumpedMass` gives with the inverse per body the motion of the system inverse to round-off (RK44), and the static,
   implicit and explicit solutions of such a mesh equal those of one object per type
   ([solidFEMMixedMeshSolversTest.py](../../python/TestModels/fem/solidFEMMixedMeshSolversTest.py)).
