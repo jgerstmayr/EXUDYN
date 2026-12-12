@@ -80,6 +80,7 @@ The test models of [connectors](https://github.com/jgerstmayr/EXUDYN/tree/master
 | {doc}`createLinearSpringDamperTest.py <createLinearSpringDamperTest>` | mbs.CreateLinearSpringDamper (#1953, #1954): a rigid body on a prismatic joint along an inclined axis, held by a linear ... |
 | {doc}`hydraulicActuatorSimpleTest.py <hydraulicActuatorSimpleTest>` | A one arm mechanism is actuated by the HydraulicActuatorSimple |
 | {doc}`inactiveConnectorForceTest.py <inactiveConnectorForceTest>` | An inactive connector (activeConnector = False) adds no force, and reports none (#984): each penalty connector and ... |
+| {doc}`journalBearingFilmTest.py <journalBearingFilmTest>` | The film boundary of ObjectJournalBearing (#4114): with filmBoundary=ZeroPressure the film force is the integral of the ... |
 | {doc}`journalBearingTest.py <journalBearingTest>` | ObjectJournalBearing (#3335): the film force of the short bearing at the closed-form equilibrium of Ocvirk - the ... |
 | {doc}`loadDistributedTest.py <loadDistributedTest>` | LoadDistributed (#3600), a field of force density of the position and the velocity |
 | {doc}`loadUserFunctionTest.py <loadUserFunctionTest>` | The loadVectorUserFunction of a force (CreateForce) on a mass point with a spring-damper, in two cases: 1) a symbolic ... |

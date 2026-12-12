@@ -733,9 +733,14 @@ $c = R_B - R_J$, whose axis is the local z axis of marker 1: it gives only the f
 motion and the tilting of the journal are supplied by other joints or connectors. The oil film carries the journal by
 the force of the infinitely short bearing (Ocvirk) or of the infinitely long bearing (Sommerfeld),
 `exu.JournalBearingModel`, as functions of the eccentricity ratio $\varepsilon = e/c$, its rate, the rate of the
-attitude angle and the angular velocity of the journal, all relative to the bearing, after Flores, Ambrosio, Claro,
-Lankarani and Koshy (2009); a penalty contact acts where $e > c$. For a steady
-load $W$ the short bearing gives
+attitude angle and the angular velocity of the journal, all relative to the bearing; a penalty contact acts where
+$e > c$. The oil carries no tension: with `filmBoundary` = `exu.JournalBearingFilm.ZeroPressure` the force is the
+integral of the positive pressure, over the half of the circumference between the two angles where the pressure
+vanishes, which move with the rate of the eccentricity (Alshaer and Lankarani 2023 for the long bearing), in closed
+form; `FixedPiFilm` integrates over the half from the largest gap whatever the rate, after Flores, Ambrosio, Claro,
+Lankarani and Koshy (2009). Both give the same steady state; in a squeeze motion the fixed half gives a tangential
+force, which pushes a journal sideways that falls onto the film without rotation. For a steady load $W$ the short
+bearing gives
 
 $$
 W = \frac{\mu \omega R L^3}{4 c^2} \frac{\varepsilon}{(1-\varepsilon^2)^2} \sqrt{\pi^2 (1-\varepsilon^2) + 16 \varepsilon^2} ,

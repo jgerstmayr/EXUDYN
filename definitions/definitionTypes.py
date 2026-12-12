@@ -177,6 +177,7 @@ namedDefaultValues = {
     'Marker::_None': ('exudyn.MarkerType._None', 'MarkerType._None'),
     'ContactImpactModel::Linear': ('exudyn.ContactImpactModel.Linear', 'ContactImpactModel.Linear'),
     'JournalBearingModel::Short': ('exudyn.JournalBearingModel.Short', 'JournalBearingModel.Short'),
+    'JournalBearingFilm::ZeroPressure': ('exudyn.JournalBearingFilm.ZeroPressure', 'JournalBearingFilm.ZeroPressure'),
     'ContactPrimitiveType::Sphere': ('exudyn.ContactPrimitiveType.Sphere', 'ContactPrimitiveType.Sphere'),
     'DistributedLoadType::Acceleration': ('exudyn.DistributedLoadType.Acceleration', 'DistributedLoadType.Acceleration'),
     'MarkerRotationMode::Alternative': ('exudyn.MarkerRotationMode.Alternative', 'MarkerRotationMode.Alternative'),
@@ -470,6 +471,7 @@ TPyObject                          = TypeSpec('PyObject')      #any Python objec
 TOutputVariableType                = TypeSpec('OutputVariableType')
 TContactImpactModel                = TypeSpec('ContactImpactModel')    #exu.ContactImpactModel or the int 0, 1, 2 (#3327)
 TJournalBearingModel               = TypeSpec('JournalBearingModel')   #exu.JournalBearingModel or the int 0, 1 (#3335)
+TJournalBearingFilm                = TypeSpec('JournalBearingFilm')    #exu.JournalBearingFilm or the int 0, 1 (#4114)
 TContactPrimitiveType              = TypeSpec('ContactPrimitiveType')  #exu.ContactPrimitiveType or the int 0 to 3 (#3364)
 TDistributedLoadType               = TypeSpec('DistributedLoadType')   #exu.DistributedLoadType or the int 0 to 3 (#3600)
 TMarkerRotationMode                = TypeSpec('MarkerRotationMode')    #exu.MarkerRotationMode or the int 0 to 2 (#3613)

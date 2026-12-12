@@ -24,10 +24,11 @@ axial motion and the tilting are free. It computes
   $\dot\varepsilon$, $\dot\gamma$, and the angular velocity about the axis $\omega = \omega_J - \omega_B$, all seen
   from the bearing, so that $\omega - 2\dot\gamma$ is the wedge velocity also for a turning bearing
   ($\omega_J + \omega_B - 2\dot\gamma_0$ with the attitude rate $\dot\gamma_0$ in a fixed frame, #4113);
-- the film force after Flores, Ambrósio, Claro, Lankarani and Koshy (2009) with the closed forms of Pinkus and
-  Sternlicht: the infinitely short bearing (Ocvirk, `JournalBearingModel.Short`) or the infinitely long bearing
-  (`JournalBearingModel.Long`), both with the **fixed π-film**: the pressure integrated over the half of the
-  circumference from the largest gap in the direction of $\omega - 2\dot\gamma$, whatever the squeeze velocity;
+- the film force of the infinitely short bearing (Ocvirk, `JournalBearingModel.Short`) or the infinitely long bearing
+  (`JournalBearingModel.Long`), with `filmBoundary` (RG26.2, #4114): `ZeroPressure` (default) the positive pressure
+  over the moving boundaries of section 3.2, `FixedPiFilm` the formulas of Flores, Ambrósio, Claro, Lankarani and Koshy
+  (2009) with the closed forms of Pinkus and Sternlicht, the pressure integrated over the half of the circumference
+  from the largest gap in the direction of $\omega - 2\dot\gamma$, whatever the squeeze velocity;
 - the wedge term of $F_r$ with $|\omega - 2\dot\gamma|$ (the film on either side, #3345), $\varepsilon$ limited to
   `maximumEccentricityRatio`, a linear penalty contact with damping beyond the clearance;
 - a `forceUserFunction(mbs, t, itemNumber, relativePosition, relativeVelocity, angularVelocityJournal,

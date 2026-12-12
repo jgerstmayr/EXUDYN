@@ -706,6 +706,9 @@ outcome: !ExudynValueError ContactPrimitiveType ContactPrimitiveType !ExudynType
 outcome: !ExudynValueError DistributedLoadType DistributedLoadType !ExudynTypeError !ExudynTypeError DistributedLoadType !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
   LoadDistributed: distributedLoadType(class,dict,set)
 
+outcome: !ExudynValueError JournalBearingFilm !ExudynValueError !ExudynTypeError !ExudynTypeError JournalBearingFilm !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
+  ObjectJournalBearing: filmBoundary(class,dict,set)
+
 outcome: !ExudynValueError JournalBearingModel !ExudynValueError !ExudynTypeError !ExudynTypeError JournalBearingModel !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
   ObjectJournalBearing: bearingModel(class,dict,set)
 
@@ -1797,7 +1800,7 @@ outcome: str=default
   ObjectJointSliding2D: Vcolor(omit) VdrawSize(omit) Vshow(omit) activeConnector(omit) axialForce(omit) classicalFormulation(omit) constrainRotation(omit) markerNumbers(omit) nodeNumber(omit) slidingMarkerNumbers(omit) slidingMarkerOffsets(omit) useClassicalFormulation(omit)
   ObjectJointSpherical: Vcolor(omit) VjointRadius(omit) Vshow(omit) activeConnector(omit) constrainedAxes(omit) markerNumbers(omit)
   ObjectJointUser: VgraphicsDataUserFunction(omit) Vshow(omit) activeConnector(omit) constraintUserFunction(omit) jacobianUserFunction(omit) markerNumbers(omit) numberOfConstraints(omit) parameters(omit)
-  ObjectJournalBearing: Vcolor(omit) Vshow(omit) activeConnector(omit) bearingModel(omit) contactDamping(omit) contactStiffness(omit) forceUserFunction(omit) markerNumbers(omit) maximumEccentricityRatio(omit) viscosity(omit)
+  ObjectJournalBearing: Vcolor(omit) Vshow(omit) activeConnector(omit) bearingModel(omit) contactDamping(omit) contactStiffness(omit) filmBoundary(omit) forceUserFunction(omit) markerNumbers(omit) maximumEccentricityRatio(omit) viscosity(omit)
   ObjectKinematicTree: Vcolor(omit) VgraphicsDataList(omit) Vshow(omit) VshowJoints(omit) VshowLinks(omit) baseNodeNumber(omit) baseOffset(omit) forceUserFunction(omit) gravity(omit) jacobianMassMatrixDerivative(omit) jointDControlVector(omit) jointForceVector(omit) jointHTs(omit) jointOffsets(omit) jointPControlVector(omit) jointPositionOffsetVector(omit) jointTransformations(omit) jointTypes(omit) jointVelocityOffsetVector(omit) linkCOMs(omit) linkForces(omit) linkInertiasCOM(omit) linkMasses(omit) linkParents(omit) linkTorques(omit) nodeNumber(omit)
   ObjectMass1D: VgraphicsData(omit) Vshow(omit) mass(omit) nodeNumber(omit) referencePosition(omit) referenceRotation(omit)
   ObjectMassPoint: VgraphicsData(omit) Vshow(omit) activeBody(omit) mass(omit) nodeNumber(omit)

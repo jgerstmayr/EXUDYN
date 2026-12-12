@@ -11151,6 +11151,8 @@ class ObjectJournalBearing:
 
         bearingModel: the model of the film, see JournalBearingModel: Short (Ocvirk) or Long (Sommerfeld); the integers 0, 1 are accepted as well
 
+        filmBoundary: the region of the film over which the pressure is integrated, see JournalBearingFilm: ZeroPressure, the positive pressure between the two angles where it vanishes, or FixedPiFilm, the half of the circumference from the largest gap; the integers 0, 1 are accepted as well
+
         maximumEccentricityRatio: the largest eccentricity ratio :math:`e/c` the film force is evaluated at, below 1, where it is singular [SI:1]; type: float
 
         contactStiffness: stiffness of the contact where the eccentricity exceeds the clearance [SI:N/m]; type: float
@@ -11171,10 +11173,10 @@ class ObjectJournalBearing:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, markerNumbers, journalRadius, bearingRadius, bearingLength, viscosity, bearingModel,
-         maximumEccentricityRatio, contactStiffness, contactDamping, activeConnector, forceUserFunction,
-         Vshow, Vcolor,) = range(83968, 83982)
+         filmBoundary, maximumEccentricityRatio, contactStiffness, contactDamping, activeConnector,
+         forceUserFunction, Vshow, Vcolor,) = range(83968, 83983)
 
-    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], journalRadius = 0., bearingRadius = 0., bearingLength = 0., viscosity = 0., bearingModel = exudyn.JournalBearingModel.Short, maximumEccentricityRatio = 0.99, contactStiffness = 0., contactDamping = 0., activeConnector = True, forceUserFunction: Union[ObjectJournalBearingForceUserFunction, int] = 0, visualization = None):
+    def __init__(self, name = '', markerNumbers = [ exudyn.InvalidIndex(), exudyn.InvalidIndex() ], journalRadius = 0., bearingRadius = 0., bearingLength = 0., viscosity = 0., bearingModel = exudyn.JournalBearingModel.Short, filmBoundary = exudyn.JournalBearingFilm.ZeroPressure, maximumEccentricityRatio = 0.99, contactStiffness = 0., contactDamping = 0., activeConnector = True, forceUserFunction: Union[ObjectJournalBearingForceUserFunction, int] = 0, visualization = None):
         self.name = name
         self.markerNumbers = copy.copy(markerNumbers)
         self.journalRadius = journalRadius
@@ -11182,6 +11184,7 @@ class ObjectJournalBearing:
         self.bearingLength = bearingLength
         self.viscosity = viscosity
         self.bearingModel = bearingModel
+        self.filmBoundary = filmBoundary
         self.maximumEccentricityRatio = maximumEccentricityRatio
         self.contactStiffness = contactStiffness
         self.contactDamping = contactDamping
@@ -11198,6 +11201,7 @@ class ObjectJournalBearing:
         yield 'bearingLength', self.bearingLength
         yield 'viscosity', self.viscosity
         yield 'bearingModel', self.bearingModel
+        yield 'filmBoundary', self.filmBoundary
         yield 'maximumEccentricityRatio', self.maximumEccentricityRatio
         yield 'contactStiffness', self.contactStiffness
         yield 'contactDamping', self.contactDamping

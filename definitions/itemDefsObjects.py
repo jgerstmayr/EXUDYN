@@ -20190,10 +20190,37 @@ definitions.append(ItemDefinition(
 
     #### Connector forces
 
-    The force of the film on the journal is $\LU{0}{\fv} = F_r \LU{0}{\uv}_r + F_t \LU{0}{\uv}_t$, after Flores, Ambrosio,
-    Claro, Lankarani and Koshy (2009) with the models of Pinkus and Sternlicht, with the viscosity $\mu$, the bearing
-    length $L$ and the journal radius $R = R_J$. The infinitely short bearing of Ocvirk (`JournalBearingModel.Short`,
-    length/diameter below about 0.5):
+    The force of the film on the journal is $\LU{0}{\fv} = F_r \LU{0}{\uv}_r + F_t \LU{0}{\uv}_t$, with the viscosity
+    $\mu$, the bearing length $L$ and the journal radius $R = R_J$. With the angle $\theta$ from the largest gap, positive
+    about the axis, the film thickness $h = c(1 + \varepsilon\cos\theta)$ and the wedge velocity
+    $w = \omega - 2\dot\gamma$, the pressure of the infinitely short bearing of Ocvirk (`JournalBearingModel.Short`,
+    length/diameter below about 0.5) is, in the midplane and parabolic over the length,
+
+    $$
+    p(\theta) = \frac{3\mu L^2}{4c^2}\, \frac{w \varepsilon\sin\theta - 2\dot\varepsilon\cos\theta}{(1+\varepsilon\cos\theta)^3} ,
+    $$
+
+    and that of the infinitely long bearing of Sommerfeld (`JournalBearingModel.Long`), with the constants of Alshaer and
+    Lankarani (2023),
+
+    $$
+    p(\theta) = \frac{6\mu R^2}{c^2} \left(\frac{w \varepsilon}{2+\varepsilon^2}\sin\theta - \dot\varepsilon\cos\theta\right)
+                \frac{2+\varepsilon\cos\theta}{(1+\varepsilon\cos\theta)^2} .
+    $$
+
+    The oil carries no tension. With `filmBoundary` = `JournalBearingFilm.ZeroPressure` (the default) the force is the
+    integral of the positive pressure, $F_r = R\int p\cos\theta\, d\theta$ and $F_t = R\int p\sin\theta\, d\theta$ over
+    the length, where the factor $a\sin\theta - b\cos\theta$ of both pressures is positive: from
+    $\theta_1 = \mathrm{atan2}(b, a)$ to $\theta_1 + \pi$, with $a = w\varepsilon$, $b = 2\dot\varepsilon$ for the short
+    and $a = w\varepsilon/(2+\varepsilon^2)$, $b = \dot\varepsilon$ for the long bearing. The boundaries of the film move
+    with the rate $\dot\varepsilon$; the integrals are evaluated in closed form, with the substitution of Sommerfeld. In
+    the steady state ($\dot\varepsilon = 0$) the film is the half $0 \le \theta \le \pi$; a pure squeeze motion ($w = 0$)
+    has the film in the half about the smallest gap, symmetric to the line of centers, without a tangential force; the
+    direction of rotation is that of the signs of $a$ and $b$.
+
+    With `JournalBearingFilm.FixedPiFilm` the pressure is integrated over the half $0 \le \theta \le \pi$ whatever the
+    rate $\dot\varepsilon$, after Flores, Ambrosio, Claro, Lankarani and Koshy (2009) with the closed forms of Pinkus and
+    Sternlicht, for the short bearing
 
     $$
     F_r = -\frac{\mu R L^3}{2 c^2} \left( \frac{2 \varepsilon^2 (\omega - 2\dot\gamma)}{(1-\varepsilon^2)^2}
@@ -20202,7 +20229,7 @@ definitions.append(ItemDefinition(
           + \frac{4 \varepsilon \dot\varepsilon}{(1-\varepsilon^2)^2} \right) ;
     $$
 
-    the infinitely long bearing of Sommerfeld (`JournalBearingModel.Long`):
+    and for the long bearing, of a pressure that vanishes at both ends of the half,
 
     $$
     F_r = -\frac{12 \mu L R^3}{c^2} \left( \frac{\varepsilon^2 (\omega - 2\dot\gamma)}{(2+\varepsilon^2)(1-\varepsilon^2)}
@@ -20216,9 +20243,10 @@ definitions.append(ItemDefinition(
     $\dot\gamma_0$ of the attitude angle in a fixed frame, it equals $\omega_J + \omega_B - 2\dot\gamma_0$, the form of
     Pinkus and Sternlicht. A journal and a bearing turning together at a fixed eccentricity get no film force.
 
-    The film lies in the gap converging in the direction of rotation, on either side: the first term of $F_r$, which
-    pulls the journal towards the center, takes $|\omega - 2\dot\gamma|$, and $F_t$ changes its sign with
-    $\omega - 2\dot\gamma$; a journal turning the other way floats at the mirrored eccentricity.
+    With `FixedPiFilm` the film lies in the gap converging in the direction of rotation, on either side: the first term of
+    $F_r$, which pulls the journal towards the center, takes $|\omega - 2\dot\gamma|$, and $F_t$ changes its sign with
+    $\omega - 2\dot\gamma$. With both film boundaries a journal turning the other way floats at the mirrored
+    eccentricity.
 
     For a steady load ($\dot\varepsilon = \dot\gamma = 0$) the short bearing carries
     $W = \frac{\mu \omega R L^3}{4 c^2} \frac{\varepsilon}{(1-\varepsilon^2)^2} \sqrt{\pi^2 (1-\varepsilon^2) + 16 \varepsilon^2}$
@@ -20275,6 +20303,10 @@ definitions.append(ItemDefinition(
             pythonName='bearingModel',
             defaultValue='JournalBearingModel::Short',
             description=r'the model of the film, see JournalBearingModel: Short (Ocvirk) or Long (Sommerfeld); the integers 0, 1 are accepted as well'),
+        ItemParameter(type=TJournalBearingFilm, destination=DestComp+DestParam,
+            pythonName='filmBoundary',
+            defaultValue='JournalBearingFilm::ZeroPressure',
+            description=r'the region of the film over which the pressure is integrated, see JournalBearingFilm: ZeroPressure, the positive pressure between the two angles where it vanishes, or FixedPiFilm, the half of the circumference from the largest gap; the integers 0, 1 are accepted as well'),
         ItemParameter(type=TReal(greaterThan=0), destination=DestComp+DestParam,
             pythonName='maximumEccentricityRatio',
             defaultValue=0.99,

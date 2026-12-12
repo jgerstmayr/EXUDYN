@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-12  23:55:04 (last modified)
+* @date         2026-12-13  00:29:55 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -36,6 +36,7 @@ public: // AUTO:
     Real bearingLength;                           //!< AUTO: must be > 0; length of the bearing along its axis [SI:m]
     Real viscosity;                               //!< AUTO: must be >= 0; dynamic viscosity of the lubricant [SI:Pa s]
     JournalBearingModel bearingModel;             //!< AUTO: the model of the film, see JournalBearingModel: Short (Ocvirk) or Long (Sommerfeld); the integers 0, 1 are accepted as well
+    JournalBearingFilm filmBoundary;              //!< AUTO: the region of the film over which the pressure is integrated, see JournalBearingFilm: ZeroPressure, the positive pressure between the two angles where it vanishes, or FixedPiFilm, the half of the circumference from the largest gap; the integers 0, 1 are accepted as well
     Real maximumEccentricityRatio;                //!< AUTO: must be > 0; the largest eccentricity ratio \f$e/c\f$ the film force is evaluated at, below 1, where it is singular [SI:1]
     Real contactStiffness;                        //!< AUTO: must be >= 0; stiffness of the contact where the eccentricity exceeds the clearance [SI:N/m]
     Real contactDamping;                          //!< AUTO: must be >= 0; damping of the contact where the eccentricity exceeds the clearance [SI:N/(m s)]
@@ -50,6 +51,7 @@ public: // AUTO:
         bearingLength = 0.;
         viscosity = 0.;
         bearingModel = JournalBearingModel::Short;
+        filmBoundary = JournalBearingFilm::ZeroPressure;
         maximumEccentricityRatio = 0.99;
         contactStiffness = 0.;
         contactDamping = 0.;

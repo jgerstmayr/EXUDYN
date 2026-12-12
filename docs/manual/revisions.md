@@ -88,6 +88,14 @@ The development versions after 1.14.6, which lead to 1.15.
   `angularVelocity` (was $\omega_J + \omega_B$). A fixed bearing gives the same results as before. The item page
   states that the item constrains nothing: the axial motion and the tilting of the journal need other joints or
   connectors ([journalBearingTest.py](../../python/TestModels/connectors/journalBearingTest.py)).
+- **`ObjectJournalBearing` integrates the positive pressure of the film** (#4114): the new parameter `filmBoundary`
+  of `exu.JournalBearingFilm` selects the region of the film; the default `ZeroPressure` integrates the pressure
+  between the two angles where it vanishes, which move with the rate of the eccentricity, in closed form; the former
+  formulas of Flores et al., the half of the circumference from the largest gap whatever the rate, are
+  `FixedPiFilm`. The steady states are the same, the transients differ: a squeeze motion gets the exact radial force
+  and no tangential force, which the fixed half gave it, so that the locus of a journal starting from the center or
+  after a load step, and the damping of the film, change. `filmBoundary=exu.JournalBearingFilm.FixedPiFilm` gives
+  the former results ([journalBearingFilmTest.py](../../python/TestModels/connectors/journalBearingFilmTest.py)).
 - **The `forceUserFunction` of `ObjectJournalBearing` returns the force and the torque** (#4119): its arguments are
   `(mbs, t, itemNumber, relativePosition, relativeVelocity, angularVelocityJournal, angularVelocityBearing,
   axisBearing, axisJournal)` - the full vector from the bearing center to the journal center (the eccentricity is its

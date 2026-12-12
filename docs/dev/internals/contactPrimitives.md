@@ -206,15 +206,24 @@ on contact points, and it has no data node. Its kinematics are the eccentricity 
 (the local z axis of marker 1), its rate with the bearing turning with its marker, and the sum of the angular velocities
 about the axis; tilt is not considered.
 
-- The film force in the frame of the eccentricity after Flores, Ambrosio, Claro, Lankarani and Koshy (2009), the
-  infinitely short bearing of Ocvirk and the infinitely long bearing of Sommerfeld (`JournalBearingModel` Short, Long),
-  with their squeeze terms; $\varepsilon$ limited by `maximumEccentricityRatio` (below 1, where the forces are
-  singular). Beyond the clearance a linear penalty contact $k_c (e - c) + d_c \dot e$ is added. The force acts on the
-  line through the journal center; there is no friction torque of the film.
-- The formulas assume the film converging in the direction of rotation, $w = \omega - 2\dot\gamma > 0$. The wedge term of
-  $F_r$ takes $|w|$, $F_t$ is unchanged and changes its sign with $w$ (#3345): the steady equilibrium is the exact mirror
-  for the other direction, and $F_r$ stays continuous. The exact mirror of the whole force made the squeeze term of
-  $F_t$ jump where $w$ changes its sign, which it does at the start from the center, and Newton failed.
+- The film force in the frame of the eccentricity, the infinitely short bearing of Ocvirk and the infinitely long
+  bearing of Sommerfeld (`JournalBearingModel` Short, Long), with their squeeze terms; $\varepsilon$ limited by
+  `maximumEccentricityRatio` (below 1, where the forces are singular). Beyond the clearance a linear penalty contact
+  $k_c (e - c) + d_c \dot e$ is added. The force acts on the line through the journal center. The film in
+  src/Utilities/JournalBearingFilm.h (`ExuJournalBearing::FilmForce`).
+- `filmBoundary` (#4114): `ZeroPressure` integrates the positive pressure over $[\theta_1, \theta_1 + \pi]$,
+  $\theta_1 = \mathrm{atan2}(b, a)$ from the factor $a\sin\theta - b\cos\theta$ of the pressure (design note
+  journalBearing.md, section 3.2), in closed form by Sommerfeld's substitution
+  $\tan(\delta/2) = \sqrt{(1-\varepsilon)/(1+\varepsilon)}\tan(\theta/2)$, written continuous in $\theta$. The
+  antiderivatives of the long bearing in $\cos^2$ and $\sin^2$ carry $1/\varepsilon^2$ that cancels; below
+  $\varepsilon = 0.15$ a Gauss rule of 16 points integrates the smooth integrand instead (both about 1e-14 against
+  mpmath). The force is continuous in the state: the integrals are periodic in $\theta_1$, and they vanish with
+  $(a, b)$. The Jacobian stays numerical; $p = 0$ at the moving boundaries, so they add nothing to it.
+- `FixedPiFilm` keeps the formulas of Flores, Ambrosio, Claro, Lankarani and Koshy (2009), the film over $[0, \pi]$,
+  converging in the direction of rotation, $w = \omega - 2\dot\gamma > 0$. The wedge term of $F_r$ takes $|w|$, $F_t$
+  is unchanged and changes its sign with $w$ (#3345): the steady equilibrium is the exact mirror for the other
+  direction, and $F_r$ stays continuous. The exact mirror of the whole force made the squeeze term of $F_t$ jump where
+  $w$ changes its sign, which it does at the start from the center, and Newton failed.
 - Finite bearings are not built in: `forceUserFunction(mbs, t, itemNumber, relativePosition, relativeVelocity,
   angularVelocityJournal, angularVelocityBearing, axisBearing, axisJournal)` replaces model and contact and returns the
   force and the torque on the journal; the bearing gets the negative force and torque with the moment of the offset.

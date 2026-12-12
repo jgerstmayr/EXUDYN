@@ -229,6 +229,13 @@ class JointType(Enum):
     PrismaticZ = int
     """prismatic joint type with translation along local Z axis"""
 
+class JournalBearingFilm(Enum):
+    """The enumeration type JournalBearingFilm selects the region of the oil film of ObjectJournalBearing over which the pressure is integrated, the parameter filmBoundary; the integers 0 and 1 are accepted for it as well."""
+    FixedPiFilm = int
+    """the pressure over the half of the circumference from the largest gap in the direction of rotation, whatever the rate of the eccentricity, after Flores et al. (2009): exact in the steady state, but a pure squeeze motion gets a tangential force and the wrong radial force"""
+    ZeroPressure = int
+    """the positive pressure only, between the two angles where it vanishes, which move with the rate of the eccentricity: the same steady state as FixedPiFilm, and the exact force of a squeeze motion"""
+
 class JournalBearingModel(Enum):
     """The enumeration type JournalBearingModel selects the model of the oil film of ObjectJournalBearing, the parameter bearingModel; the integers 0 and 1 are accepted for it as well."""
     Short = int

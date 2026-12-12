@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-12  23:55:04 (last modified)
+* @date         2026-12-13  00:29:55 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -115,6 +115,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "bearingLength")) { EPyUtils::RequireGiven(d["bearingLength"], 0., "ObjectJournalBearing.bearingLength"); EPyUtils::FromPython(d["bearingLength"], cObjectJournalBearing->GetParameters().bearingLength, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.bearingLength"); } else { EPyUtils::RequireGiven(py::cast(cObjectJournalBearing->GetParameters().bearingLength), 0., "ObjectJournalBearing.bearingLength"); }
         if (EPyUtils::DictItemExists(d, "viscosity")) { EPyUtils::FromPython(d["viscosity"], cObjectJournalBearing->GetParameters().viscosity, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.viscosity"); }
         if (EPyUtils::DictItemExists(d, "bearingModel")) { EPyUtils::EnumFromPython(d["bearingModel"], cObjectJournalBearing->GetParameters().bearingModel, (Index)JournalBearingModel::Long, "ObjectJournalBearing.bearingModel"); }
+        if (EPyUtils::DictItemExists(d, "filmBoundary")) { EPyUtils::EnumFromPython(d["filmBoundary"], cObjectJournalBearing->GetParameters().filmBoundary, (Index)JournalBearingFilm::ZeroPressure, "ObjectJournalBearing.filmBoundary"); }
         if (EPyUtils::DictItemExists(d, "maximumEccentricityRatio")) { EPyUtils::FromPython(d["maximumEccentricityRatio"], cObjectJournalBearing->GetParameters().maximumEccentricityRatio, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.maximumEccentricityRatio"); }
         if (EPyUtils::DictItemExists(d, "contactStiffness")) { EPyUtils::FromPython(d["contactStiffness"], cObjectJournalBearing->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.contactStiffness"); }
         if (EPyUtils::DictItemExists(d, "contactDamping")) { EPyUtils::FromPython(d["contactDamping"], cObjectJournalBearing->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.contactDamping"); }
@@ -137,6 +138,7 @@ public: // AUTO:
         d["bearingLength"] = (Real)cObjectJournalBearing->GetParameters().bearingLength;
         d["viscosity"] = (Real)cObjectJournalBearing->GetParameters().viscosity;
         d["bearingModel"] = (JournalBearingModel)cObjectJournalBearing->GetParameters().bearingModel;
+        d["filmBoundary"] = (JournalBearingFilm)cObjectJournalBearing->GetParameters().filmBoundary;
         d["maximumEccentricityRatio"] = (Real)cObjectJournalBearing->GetParameters().maximumEccentricityRatio;
         d["contactStiffness"] = (Real)cObjectJournalBearing->GetParameters().contactStiffness;
         d["contactDamping"] = (Real)cObjectJournalBearing->GetParameters().contactDamping;
@@ -151,12 +153,12 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"Vcolor", 13}, {"Vshow", 12}, {"activeConnector", 10}, {"bearingLength", 4}, {"bearingModel", 6},
-            {"bearingRadius", 3}, {"contactDamping", 9}, {"contactStiffness", 8}, {"forceUserFunction", 11},
-            {"journalRadius", 2}, {"markerNumbers", 1}, {"maximumEccentricityRatio", 7}, {"name", 0},
-            {"viscosity", 5},
+            {"Vcolor", 14}, {"Vshow", 13}, {"activeConnector", 11}, {"bearingLength", 4}, {"bearingModel", 6},
+            {"bearingRadius", 3}, {"contactDamping", 10}, {"contactStiffness", 9}, {"filmBoundary", 7},
+            {"forceUserFunction", 12}, {"journalRadius", 2}, {"markerNumbers", 1},
+            {"maximumEccentricityRatio", 8}, {"name", 0}, {"viscosity", 5},
         };
-        static const ParameterIDTable table = {82, "ObjectJournalBearing", 14, 12, 14, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {82, "ObjectJournalBearing", 15, 13, 15, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -172,13 +174,14 @@ public: // AUTO:
         case 4: return py::cast((Real)cObjectJournalBearing->GetParameters().bearingLength); //bearingLength
         case 5: return py::cast((Real)cObjectJournalBearing->GetParameters().viscosity); //viscosity
         case 6: return py::cast((JournalBearingModel)cObjectJournalBearing->GetParameters().bearingModel); //bearingModel
-        case 7: return py::cast((Real)cObjectJournalBearing->GetParameters().maximumEccentricityRatio); //maximumEccentricityRatio
-        case 8: return py::cast((Real)cObjectJournalBearing->GetParameters().contactStiffness); //contactStiffness
-        case 9: return py::cast((Real)cObjectJournalBearing->GetParameters().contactDamping); //contactDamping
-        case 10: return py::cast((bool)cObjectJournalBearing->GetParameters().activeConnector); //activeConnector
-        case 11: return cObjectJournalBearing->GetParameters().forceUserFunction.GetPythonDictionary(); //forceUserFunction
-        case 12: return py::cast((bool)visualizationObjectJournalBearing->GetShow()); //Vshow
-        case 13: return py::cast(EPyUtils::ToPythonMember(visualizationObjectJournalBearing->GetColor())); //Vcolor
+        case 7: return py::cast((JournalBearingFilm)cObjectJournalBearing->GetParameters().filmBoundary); //filmBoundary
+        case 8: return py::cast((Real)cObjectJournalBearing->GetParameters().maximumEccentricityRatio); //maximumEccentricityRatio
+        case 9: return py::cast((Real)cObjectJournalBearing->GetParameters().contactStiffness); //contactStiffness
+        case 10: return py::cast((Real)cObjectJournalBearing->GetParameters().contactDamping); //contactDamping
+        case 11: return py::cast((bool)cObjectJournalBearing->GetParameters().activeConnector); //activeConnector
+        case 12: return cObjectJournalBearing->GetParameters().forceUserFunction.GetPythonDictionary(); //forceUserFunction
+        case 13: return py::cast((bool)visualizationObjectJournalBearing->GetShow()); //Vshow
+        case 14: return py::cast(EPyUtils::ToPythonMember(visualizationObjectJournalBearing->GetColor())); //Vcolor
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -196,13 +199,14 @@ public: // AUTO:
         case 4: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().bearingLength, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.bearingLength"); break; //bearingLength
         case 5: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().viscosity, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.viscosity"); break; //viscosity
         case 6: EPyUtils::EnumFromPython(value, cObjectJournalBearing->GetParameters().bearingModel, (Index)JournalBearingModel::Long, "ObjectJournalBearing.bearingModel"); break; //bearingModel
-        case 7: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().maximumEccentricityRatio, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.maximumEccentricityRatio"); break; //maximumEccentricityRatio
-        case 8: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.contactStiffness"); break; //contactStiffness
-        case 9: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.contactDamping"); break; //contactDamping
-        case 10: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().activeConnector, "ObjectJournalBearing.activeConnector"); break; //activeConnector
-        case 11: cObjectJournalBearing->GetParameters().forceUserFunction = value; break; //forceUserFunction
-        case 12: EPyUtils::FromPython(value, visualizationObjectJournalBearing->GetShow(), "ObjectJournalBearing.Vshow"); break; //Vshow
-        case 13: EPyUtils::FromPython(value, visualizationObjectJournalBearing->GetColor(), "ObjectJournalBearing.Vcolor"); break; //Vcolor
+        case 7: EPyUtils::EnumFromPython(value, cObjectJournalBearing->GetParameters().filmBoundary, (Index)JournalBearingFilm::ZeroPressure, "ObjectJournalBearing.filmBoundary"); break; //filmBoundary
+        case 8: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().maximumEccentricityRatio, EPyUtils::RangeCheck::positive, "ObjectJournalBearing.maximumEccentricityRatio"); break; //maximumEccentricityRatio
+        case 9: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().contactStiffness, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.contactStiffness"); break; //contactStiffness
+        case 10: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().contactDamping, EPyUtils::RangeCheck::nonNegative, "ObjectJournalBearing.contactDamping"); break; //contactDamping
+        case 11: EPyUtils::FromPython(value, cObjectJournalBearing->GetParameters().activeConnector, "ObjectJournalBearing.activeConnector"); break; //activeConnector
+        case 12: cObjectJournalBearing->GetParameters().forceUserFunction = value; break; //forceUserFunction
+        case 13: EPyUtils::FromPython(value, visualizationObjectJournalBearing->GetShow(), "ObjectJournalBearing.Vshow"); break; //Vshow
+        case 14: EPyUtils::FromPython(value, visualizationObjectJournalBearing->GetColor(), "ObjectJournalBearing.Vcolor"); break; //Vcolor
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
         GetCObject()->ParametersHaveChanged();

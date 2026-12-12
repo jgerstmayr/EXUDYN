@@ -230,6 +230,18 @@ The class **JointType** has the following **functions and structures**:
 - **`PrismaticZ`**: prismatic joint type with translation along local Z axis
 
 
+(sec-journalbearingfilm)=
+## JournalBearingFilm
+
+The enumeration type JournalBearingFilm selects the region of the oil film of ObjectJournalBearing over which the pressure is integrated, the parameter filmBoundary; the integers 0 and 1 are accepted for it as well.
+
+
+The class **JournalBearingFilm** has the following **functions and structures**:
+
+- **`FixedPiFilm`**: the pressure over the half of the circumference from the largest gap in the direction of rotation, whatever the rate of the eccentricity, after Flores et al. (2009): exact in the steady state, but a pure squeeze motion gets a tangential force and the wrong radial force
+- **`ZeroPressure`**: the positive pressure only, between the two angles where it vanishes, which move with the rate of the eccentricity: the same steady state as FixedPiFilm, and the exact force of a squeeze motion
+
+
 (sec-journalbearingmodel)=
 ## JournalBearingModel
 
