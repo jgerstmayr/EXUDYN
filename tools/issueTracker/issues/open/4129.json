@@ -1,0 +1,11 @@
+{
+  "number": 4129,
+  "title": "The raytraced text \"Solver finished successfully\" ends in a wrong character",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found in RG4.98: in a raytraced image without a window the renderer message \"Solver finished successfully\" ends in \"@\"; probably a character (a symbol or a non-ASCII character) that the bitmap font of the raytracer lacks or maps wrongly. The same text drawn by OpenGL to be compared.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11"
+}

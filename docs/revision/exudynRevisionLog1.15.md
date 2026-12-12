@@ -8605,3 +8605,51 @@ Done by a sub-agent in a worktree (wt_jb26b, branch jb26b, venvP313):
 - Gates (venvP313): build ok; regenerate.py a no-op after the commit; `runTestSuite.py --parallel` ALL 603 test models
   and 134 mini examples successful, no reference value changed except the new test; pytest (serially, no xdist):
   about 2481 passed, 19 skipped, none failed; checkAll: only the known solver.py `__all__` order.
+
+<a id="rg4-98"></a>
+### RG4.98 — The raytracer draws the buttons, sliders and labels, built once for both renderers (2026-12-12, #4127)
+
+Done by a sub-agent in a worktree (wt_rt498, branch rt498, venvP312):
+- **Found**: `GlfwRenderer::DrawControls` computed and drew the elements in one OpenGL function (quads, a line loop as
+  frame, a GL line as track, the text with `DrawStringWithTextures`); the raytracer had nothing of it, so
+  `RedrawAndGetImage(useRaytracer=True)` had the scopes but not the elements, although the description of
+  `iconBarAndControlsInImages` said so. The raytracer's `DrawScopes` already drew any `ScopePlot::Graphics` (rectangles
+  blended with their alpha, lines, texts in pixels from the bottom left).
+- **Done**: `RendererControls::BuildControls` (new `src/Graphics/RendererControls.cpp`, in the vcxproj and
+  sources.json) builds the elements of a view as one `ScopePlot::Graphics` - the layout of RG4.94/RG4.95 moved there
+  unchanged: background (pressed or toggled on 0.75), the frame as four non-overlapping one-pixel rectangles, a
+  slider's track (max(1, 0.04 h) high, alpha 0.5) and knob as rectangles, the text placed by the capital middle of 'H'
+  and grown backgrounds for long texts; it sets `labelsDrawn` under the lock as before. `ControlRectangle` and
+  `SliderTrack` moved into RendererControls.h (also used by the mouse code). `DrawControls` now only draws the list
+  (glOrtho y up, no flip of the font). The raytracer's `DrawScopes` is `DrawPixelGraphics`, called for the scopes and,
+  with `iconBarAndControlsInImages` and `isCalledFromMainThread`, for the elements after the scopes: in the window
+  OpenGL keeps drawing them over the raytraced frame (sharp at any `imageSizeFactor`, no double blending), so only the
+  images made without it get them from the raytracer.
+- **Icon bar**: not in raytraced images. It is shown only for the mouse (fold animation, hover, tooltips, second
+  layer) and uses GL textures; without a window it would never be shown. In the window it stays in the saved frames
+  with the flag, also over a raytraced frame. Documented in GUI.md and the setting descriptions.
+- **Check** (raytraced, no window; images controls_on.png, controls_off.png, wc_start.png, wc_end.png in
+  C:/DATA/cpp/ClaudeTemp_nosync/wt_rt498_out, probe.py, probe2.py, measure.py): at 640x480 the frame of a button at
+  [[0.05, 0.05], [0.35, 0.15]] is exactly rows 24 and 71, columns 32 and 223 in (97, 99, 103) = 0.45 of the
+  background, inside (224, 228, 234) = alpha 0.8 over white; 'PUSH' rows 41-53 (middle 47.5, element 48), 'HEIGHT'
+  185-197 (191.5 vs 192); the knob at 2.5 of [0, 10] centered at 99.5 px (expected 99.36). WindowControls with a
+  scope at the start and the end of a simulation: column, log slider, label text updated, scope drawn under them.
+- **Not checked** (no window may be opened): the OpenGL drawing after the change. To check by hand: a window with
+  `renderWindowControls.py` and `general.iconBarAndControlsInImages`, the elements as before RG4.98 (the frame now
+  one pixel of quads instead of a line loop at +0.5, the track a quad instead of a GL line), the text upright and
+  centered; a saved frame with and without the flag; a view with `useRaytracer` shows the elements once (not doubled).
+- **Test**: rendererControlsTest.py - a second SystemContainer, 640x480, nothing but a button, a slider and a label:
+  the image without the flag is uniform; with it the frame pixels of the button, its blended background, the capitals
+  of 'PUSH' and 'HEIGHT' centered within 1 px, the knob of a linear slider at 2.5 of [0, 10] and of a logarithmic one
+  at 10 of [0.1, 1000] (the middle of its track, 160 px) within 1 px; with the flag False again equal to the plain
+  image. Result unchanged (-0.5).
+- Docs: the descriptions of `iconBarAndControlsInImages` and `iconBarStartTime`, of AddButton/AddSlider/AddLabel; GUI.md
+  (icon bar, scopes, *Buttons, sliders and labels*, *Software rendering*), internals/scope.md (the shared list, tests),
+  internals/raytracer.md, revisions.md.
+- Gates (venvP312): build ok (no warnings); regenerate clean after the commit; runTestSuite.py --parallel 602 test
+  models and 134 mini examples successful, no reference changed; pytest (xdist) passed, 0 failed; checkAll: only the
+  known solver.py `__all__` order. Commit 420229db5 on rt498.
+- **Findings**: the 'minimal' list of sources.json lacks ScopePlot.cpp (and now RendererControls.cpp) while
+  Raytracing.cpp and GlfwClientExtended.cpp, which are in it, call them - `setup.py --minimal` would not link (not
+  tried). A slider without a space in `format` shows 'stiffness2.5' with the default format '{:.3g}'. The raytraced
+  renderer text 'Solver finished successfully' ends in '@' (a character the bitmap font of the raytracer lacks?).

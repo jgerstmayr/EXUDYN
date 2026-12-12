@@ -101,7 +101,9 @@ when there is more time; RG14 is done by someone else.
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG4** Implementation problems and bugs
   - RG4.90 gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
-  - RG4.98 The raytracer draws the buttons, sliders and labels, so that they are in every recorded frame
+  - RG4.99 The raytraced renderer message ends in a wrong character
+  - RG4.100 The default format of WindowControls.Slider: a space between the text and the value
+  - RG4.101 The minimal build: ScopePlot.cpp and RendererControls.cpp in the minimal source list
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
@@ -157,7 +159,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 2 | Implementation problems and bugs |
+| RG4 | OPEN | 4 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -632,9 +634,21 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4126. From the cleanup review of RG6 after RG6.47 to RG6.51. componentNames, writeToFile, fileName, storeInternal and their access functions written out in each of the 8 sensor definitions with the same text; one shared definition, the generated files byte-identical. Maintainer 2026-12-12: to be fixed. S. Done 2026-12-12: writeToFile, fileName, storeInternal, componentNames and their four access functions defined once (SensorFileParameters, SensorStorageParameters, SensorAccessFunctions in itemDefsSensors.py), unpacked at their place in the 8 sensors; the generated files byte-identical. [log](exudynRevisionLog1.15.md#rg4-97)
 
-### **OPEN_RG4.98** The raytracer draws the buttons, sliders and labels, so that they are in every recorded frame
+### **CLOSED_RG4.98** The raytracer draws the buttons, sliders and labels, so that they are in every recorded frame
 
-#4127. Maintainer 2026-12-12: the controls and the scopes stay in the recorded frames of an animation; today only OpenGL draws the elements (over the frame, into saved frames with general.iconBarAndControlsInImages), the offline raytracer and RedrawAndGetImage(useRaytracer=True) without a window do not, contrary to the description of the flag. One builder of the primitives for both renderers, as for the scopes; the tests of the elements on raytraced images. M.
+#4127. Maintainer 2026-12-12: the controls and the scopes stay in the recorded frames of an animation; today only OpenGL draws the elements (over the frame, into saved frames with general.iconBarAndControlsInImages), the offline raytracer and RedrawAndGetImage(useRaytracer=True) without a window do not, contrary to the description of the flag. One builder of the primitives for both renderers, as for the scopes; the tests of the elements on raytraced images. M. Done 2026-12-12: RendererControls::BuildControls builds the buttons, sliders and labels as one list of primitives, which OpenGL draws in the window and the raytracer into RedrawAndGetImage(useRaytracer=True) with iconBarAndControlsInImages; the icon bar stays OpenGL only; rendererControlsTest.py measures frame, text and knob on the raytraced image (#4127). [log](exudynRevisionLog1.15.md#rg4-98)
+
+### **OPEN_RG4.99** The raytraced renderer message ends in a wrong character
+
+#4129. Found in RG4.98 (2026-12-13). S.
+
+### **OPEN_RG4.100** The default format of WindowControls.Slider: a space between the text and the value
+
+#4130. Found in RG4.98 (2026-12-13). S.
+
+### **OPEN_RG4.101** The minimal build: ScopePlot.cpp and RendererControls.cpp in the minimal source list
+
+#4131. Found in RG4.98 (2026-12-13). S.
 
 ## **OPEN_RG5** Performance
 

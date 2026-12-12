@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 342 | 1.14.345 |
+| 1.14 | Parker | 343 | 1.14.346 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.346** `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The raytracer draws the buttons, sliders and labels with iconBarAndControlsInImages, also without a render window (#4127)
+  - description: The elements of the render window (AddButton, AddSlider, AddLabel) are drawn by OpenGL only (GlfwClient DrawControls), on top of the frame; in the window, also over a raytraced frame, and into the saved frames with general.iconBarAndControlsInImages. RedrawAndGetImage(useRaytracer=True) without a render window and the frames of the offline raytracer have the scopes but not the elements, although the description of iconBarAndControlsInImages says they are in RedrawAndGetImage. Maintainer 2026-12-12: the controls and scopes are to stay in the recorded frames of an animation; the raytracer draws the elements as it draws the scopes (one builder of their primitives for both renderers, as ScopePlot), so that they are in every recorded frame and can be tested in raytraced images.
+  - **notes:** With visualizationSettings.general.iconBarAndControlsInImages, the buttons, sliders and labels of the render window are also in the raytraced images of RedrawAndGetImage(useRaytracer=True), drawn from the same primitives as in the OpenGL window, so that every recorded frame shows them with the scopes.
+  - date resolved: **2026-12-13 00:36**, date raised: 2026-12-12
 - **1.14.345** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GetObjectOutput of connectors in ConfigurationType.Visualization (#4120)
   - description: journalBearing.md section 2 (B5); decision J9 of the maintainer 2026-12-12: yes, a small general step, from the marker data of the visualization; connectors where this is a problem raise.
   - **notes:** \`mbs.GetObjectOutput\` gives the outputs of spring-dampers, the rigid joints, \`ObjectJournalBearing\` and the contacts of convex primitives also in \`ConfigurationType.Visualization\`, computed from the visualization state, so that a \`graphicsDataUserFunction\` can draw the connector forces of the state it shows; the other connectors raise a \`NotImplementedFeatureError\` there.

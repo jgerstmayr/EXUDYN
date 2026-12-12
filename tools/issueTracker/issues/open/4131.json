@@ -1,0 +1,11 @@
+{
+  "number": 4131,
+  "title": "The minimal source list of sources.json lacks ScopePlot.cpp and RendererControls.cpp",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found in RG4.98: files of the minimal list call ScopePlot and RendererControls, so setup.py --minimal probably does not link; to be tried and the list completed (or the calls kept out of the minimal build).",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11"
+}

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.345.dev1
+- Exudyn version = 1.14.346.dev1
 - last change = 2026-12-13
-- Number of issues = 4129
-- Number of resolved issues = 4098 (345 in current version)
+- Number of issues = 4132
+- Number of resolved issues = 4099 (346 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12613,9 +12613,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` One journal bearing demo from the three teaching examples (#4128)
   - description: The three teaching examples of the maintainer (tmp/journalBearing: the build-up of the film, Guembel's half circle, the Stribeck curve) joined into one demo with the features mixed, using the features of RG26 (film boundary, friction torque, Info outputs, mixed friction, 3D drawing): at least Guembel's half circle with similar options and switches (sliders of speed and load, run-up, extra damping, pressure, trace, scopes). Maintainer 2026-12-12.
   - date raised: 2026-12-12
-- `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` The raytracer draws the buttons, sliders and labels with iconBarAndControlsInImages, also without a render window (#4127)
-  - description: The elements of the render window (AddButton, AddSlider, AddLabel) are drawn by OpenGL only (GlfwClient DrawControls), on top of the frame; in the window, also over a raytraced frame, and into the saved frames with general.iconBarAndControlsInImages. RedrawAndGetImage(useRaytracer=True) without a render window and the frames of the offline raytracer have the scopes but not the elements, although the description of iconBarAndControlsInImages says they are in RedrawAndGetImage. Maintainer 2026-12-12: the controls and scopes are to stay in the recorded frames of an animation; the raytracer draws the elements as it draws the scopes (one builder of their primitives for both renderers, as ScopePlot), so that they are in every recorded frame and can be tested in raytraced images.
-  - date raised: 2026-12-12
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: the viscosity of a temperature and a lumped thermal model (#4118)
   - description: journalBearing.md section 7.
   - date raised: 2026-12-12
@@ -12710,6 +12707,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The minimal source list of sources.json lacks ScopePlot.cpp and RendererControls.cpp (#4131)
+  - description: Found in RG4.98: files of the minimal list call ScopePlot and RendererControls, so setup.py --minimal probably does not link; to be tried and the list completed (or the calls kept out of the minimal build).
+  - date raised: 2026-12-13
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` WindowControls.Slider with the default format shows the text and the value without a space (#4130)
+  - description: Found in RG4.98: a slider with the default format {:.3g} shows "stiffness2.5"; a space (or " = ") between the text and the value.
+  - date raised: 2026-12-13
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The raytraced text "Solver finished successfully" ends in a wrong character (#4129)
+  - description: Found in RG4.98: in a raytraced image without a window the renderer message "Solver finished successfully" ends in "@"; probably a character (a symbol or a non-ASCII character) that the bitmap font of the raytracer lacks or maps wrongly. The same text drawn by OpenGL to be compared.
+  - date raised: 2026-12-13
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
   - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.
   - date raised: 2026-12-11
