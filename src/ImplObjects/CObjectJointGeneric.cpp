@@ -187,7 +187,7 @@ void CObjectJointGeneric::GetOutputVariableConnector(OutputVariableType variable
 	case OutputVariableType::AngularVelocityLocal: value.CopyFrom(angVelLocal); break;
 	case OutputVariableType::ForceLocal:
 	{
-		Vector3D force({ GetCurrentAEcoordinate(0), GetCurrentAEcoordinate(1), GetCurrentAEcoordinate(2) }); 
+		Vector3D force({ markerData.GetLagrangeMultipliers()[0], markerData.GetLagrangeMultipliers()[1], markerData.GetLagrangeMultipliers()[2] }); 
 		if (parameters.constrainedAxes[0] == 1 && parameters.constrainedAxes[1] == 1 && parameters.constrainedAxes[2] == 1) //then force is global!
 		{
 			force = Transposed(A0all) *force;
@@ -200,11 +200,11 @@ void CObjectJointGeneric::GetOutputVariableConnector(OutputVariableType variable
 		Vector6D userOffset(0.);
 		if (parameters.offsetUserFunction)
 		{
-			EvaluateUserFunctionOffset(userOffset, cSystemData->GetMainSystemBacklink(), cSystemData->GetCData().GetCurrent().GetTime());
+			EvaluateUserFunctionOffset(userOffset, cSystemData->GetMainSystemBacklink(), markerData.GetTime());
 		}
 		ConstSizeVector<maxConstraintEquations> equations;
 		Vector lambda(6);
-		for (Index i = 0; i < 6; i++) { lambda[i] = GetCurrentAEcoordinate(i); }
+		for (Index i = 0; i < 6; i++) { lambda[i] = markerData.GetLagrangeMultipliers()[i]; }
 		RigidMarkersDerivatives derivatives;
 		JointGenericEquations(parameters, userOffset, MarkerRigidFromMarkerData(markerData.GetMarkerData(0)),
 			MarkerRigidFromMarkerData(markerData.GetMarkerData(1)), LinkedDataVector(lambda), equations, &derivatives);

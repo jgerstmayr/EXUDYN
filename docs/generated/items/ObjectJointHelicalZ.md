@@ -151,4 +151,4 @@ exu.sys['testResult'] = mbs.GetObjectOutput(oJoint, exu.OutputVariableType.Rotat
 ```
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`helicalJointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/helicalJointTest.py) (TM), [`jointForce3DTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/jointForce3DTest.py) (TM), [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/screwGraphicsTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`connectorOutputsVisualizationTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/connectors/connectorOutputsVisualizationTest.py) (TM), [`helicalJointTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/helicalJointTest.py) (TM), [`jointForce3DTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/rigidBodies/jointForce3DTest.py) (TM), [`screwGraphicsTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/graphics/screwGraphicsTest.py) (TM)

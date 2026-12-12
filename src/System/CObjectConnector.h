@@ -183,6 +183,10 @@ public:
 	//! Return true, if connector is time dependent (default is false); used for userFunctions in constraints, e.g., to drive offsets, etc.
 	virtual bool IsTimeDependent() const { return false; }
 
+	//! true, if the output variables are computed from the marker data structure alone - the markers, the time, the
+	//! Lagrange multipliers and the data coordinates in its configuration -, so also in the visualization configuration (#4120)
+	virtual bool OutputVariablesInVisualization() const { return false; }
+
 	//++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	//specific Connector/Marker functions!
 	//! compute left-hand-side (LHS) of second order ordinary differential equations (ODE) to 'ode2Lhs' for CONNECTORS; provides objectNumber for user functions

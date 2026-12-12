@@ -34,6 +34,7 @@
 
 #include "Main/Experimental.h"
 #include "Graphics/BodyGraphicsDataPython.h" //GraphicsDataContext (#2304)
+#include "Graphics/VisualizationItemHelpers.h" //VisualizationMarkerData (#4120)
 #include "Main/ItemHandles.h"
 extern PySpecial pySpecial;			//! special features; affects exudyn globally; treat with care
 
@@ -1621,12 +1622,40 @@ py::object MainSystem::PyGetObjectOutputVariable(const py::object& itemIndex, Ou
 
 		if ((Index)mainSystemData.GetMainObjects().GetItem(itemNumber)->GetCObject()->GetType() & (Index)CObjectType::Connector)
 		{
-			CHECKandTHROW(configuration == ConfigurationType::Current, "GetObjectOutput: may only be called for connectors with Current configuration", ExudynValueError);
+			CHECKandTHROW(configuration == ConfigurationType::Current || configuration == ConfigurationType::Visualization,
+				"GetObjectOutput: may only be called for connectors with Current or Visualization configuration", ExudynValueError);
 			TemporaryMarkerDataStructure temporary; //no allocation per call (#2745)
 			MarkerDataStructure& markerDataStructure = temporary.Get();
 			const bool computeJacobian = false; //not needed for OutputVariables
 			CObjectConnector* connector = (CObjectConnector*)(mainSystemData.GetMainObjects().GetItem(itemNumber)->GetCObject());
-			GetCSystem().GetSystemData().ComputeMarkerDataStructure(connector, computeJacobian, markerDataStructure);
+			const CSystemData& systemData = GetCSystem().GetSystemData();
+			if (configuration == ConfigurationType::Current)
+			{
+				systemData.ComputeMarkerDataStructure(connector, computeJacobian, markerDataStructure);
+			}
+			else //the markers, the Lagrange multipliers and the time of the visualization state (#4120)
+			{
+				if (!connector->OutputVariablesInVisualization())
+				{
+					PyError(STDstring("GetObjectOutput: ") + mainSystemData.GetMainObjects().GetItem(itemNumber)->GetTypeName() + " " + EXUstd::ToString(itemNumber)
+						+ " gives its output variables only in ConfigurationType.Current, as they depend on more than the positions, orientations and velocities of its markers",
+						PyErrorType::notImplementedError);
+				}
+				if (variableType == OutputVariableType::ConstraintEquation) //the equations of the system read the current state
+				{
+					PyError("GetObjectOutput: OutputVariableType.ConstraintEquation is given only in ConfigurationType.Current", PyErrorType::notImplementedError);
+				}
+				VisualizationMarkerData(systemData, connector->GetMarkerNumbers(), markerDataStructure);
+				if ((Index)connector->GetType() & (Index)CObjectType::Constraint)
+				{
+					const CObjectConstraint* constraint = (const CObjectConstraint*)connector;
+					const auto& aeCoordinates = systemData.GetCData().GetVisualization().AECoords;
+					CHECKandTHROW(constraint->GetGlobalAECoordinateIndex() + constraint->GetAlgebraicEquationsSize() <= aeCoordinates.NumberOfItems(),
+						"GetObjectOutput: the visualization state has no algebraic coordinates of this constraint", ExudynValueError);
+					markerDataStructure.GetLagrangeMultipliers().LinkDataTo(aeCoordinates,
+						constraint->GetGlobalAECoordinateIndex(), constraint->GetAlgebraicEquationsSize());
+				}
+			}
 
 			return mainSystemData.GetMainObjects().GetItem(itemNumber)->GetOutputVariableConnector(variableType, markerDataStructure);
 

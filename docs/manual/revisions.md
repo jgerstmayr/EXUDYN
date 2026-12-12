@@ -1146,6 +1146,16 @@ The development versions after 1.14.6, which lead to 1.15.
 - **The type definitions and the items of the reference manual in alphabetical order** (#4121): the enumeration types
   of {ref}`sec-cinterface-typedef` and the items of each kind of the {ref}`sec-item-reference-manual` (after its
   general page; the materials before the laws) are sorted by name.
+- **Outputs of connectors in the visualization configuration** (#4120): `mbs.GetObjectOutput(connector, variableType,
+  exu.ConfigurationType.Visualization)` computes the output from the markers, the Lagrange multipliers and the data
+  coordinates in the visualization state, so that a `graphicsDataUserFunction` draws the forces of the state it shows
+  and the solution viewer gets them for the loaded solution. It is available for the spring-dampers
+  (`ConnectorSpringDamper`, `CartesianSpringDamper`, `RigidBodySpringDamper`, `LinearSpringDamper`),
+  `ConnectorGravity`, `ConnectorDistance`, the joints `RevoluteZ`, `PrismaticX`, `Spherical`, `Generic`, `HelicalZ`,
+  `Revolute2D`, `Prismatic2D`, `ObjectJournalBearing` and the contacts of convex primitives (`ContactConvexConvex`,
+  `CylinderCylinder`, `CylinderTriangle`, `ConeCone`, `ConeTriangle`, `PrimitiveConvex`); the other connectors and
+  `ConstraintEquation` raise a `NotImplementedFeatureError`, `Initial` and `Reference` stay refused for all
+  connectors ([connectorOutputsVisualizationTest.py](../../python/TestModels/connectors/connectorOutputsVisualizationTest.py)).
 
 ### Errors that say more
 

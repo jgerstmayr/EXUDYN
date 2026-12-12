@@ -64,6 +64,7 @@ The test models of [connectors](https://github.com/jgerstmayr/EXUDYN/tree/master
 | {doc}`CartesianSpringDamperTest.py <CartesianSpringDamperTest>` | A mass point held by a CartesianSpringDamper against a constant force, integrated over 1 s in 1000 steps: the ... |
 | {doc}`connectorFrameOutputsTest.py <connectorFrameOutputsTest>` | The frame outputs of joints and connectors (#2870): HomogeneousTransformation is the joint frame J0, ... |
 | {doc}`connectorGravityTest.py <connectorGravityTest>` | Test model for ObjectConnectorGravity, realizing gravitational forces between two masses (used for astrospace or ... |
+| {doc}`connectorOutputsVisualizationTest.py <connectorOutputsVisualizationTest>` | GetObjectOutput of connectors in ConfigurationType.Visualization: during a simulation, a postStepUserFunction puts the ... |
 | {doc}`connectorOutputVariablesTest.py <connectorOutputVariablesTest>` | Reading the output variables of connectors and joints (#2735), and what happens with one an item does not declare: (1) ... |
 | {doc}`connectorRigidBodySpringDamperTest.py <connectorRigidBodySpringDamperTest>` | Test for RigidBodySpringDamper with springForceTorqueUserFunction |
 | {doc}`coordinateSpringDamperExt.py <coordinateSpringDamperExt>` | Test model for CoordinateSpringDamperExt, which allows to model contact, friction and limit stops |
