@@ -988,6 +988,13 @@ The development versions after 1.14.6, which lead to 1.15.
   and the nodes of one object per type exactly, and the steady conduction through a bar of several types is the exact
   linear profile
   ([solidFEMMixedMeshDataTest.py](../../python/TestModels/fem/solidFEMMixedMeshDataTest.py)).
+- **The dictionary of an item can be written back as it is** (#4081): `mbs.ModifyObject(n, mbs.GetObject(n))` keeps
+  the object, as the same calls of the nodes, markers, loads and sensors do. The graphics data of `GetObject` without
+  `addGraphicsData=True`, the placeholder `[{'graphicsData': '<not requested>'}]`, is taken by `ModifyObject` and
+  `SetObjectParameter` as 'keep the graphics data'; before, it was refused as graphics data without a `'type'`.
+  `GetObject(n, addGraphicsData=True)` of an `ObjectKinematicTree` gives the graphics of its links in
+  `VgraphicsDataList`, which was an empty list, so that writing it back removed them
+  ([itemDictionaryRoundTripTest.py](../../python/TestModels/system/itemDictionaryRoundTripTest.py)).
 
 ### Errors that say more
 

@@ -143,7 +143,7 @@ outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !Ex
   VisualizationSettings.view3.scene: hideMbs(attribute,dict)
   VisualizationSettings.view3.window: renderWindowPosition(attribute,dict) renderWindowSize(attribute,dict)
 
-outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError list0=[] !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
+outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError list2:list !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError
   ObjectKinematicTree: VgraphicsDataList(class,dict,set)
 
 outcome: !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !ExudynTypeError !InternalError MatrixContainer !ExudynTypeError !ExudynTypeError !ExudynTypeError MatrixContainer
