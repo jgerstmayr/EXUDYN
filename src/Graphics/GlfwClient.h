@@ -242,6 +242,17 @@ public:
 
 };
 
+//! the render thread: a script that ends without SC.renderer.Stop() leaves it joinable, and the destructor of a joinable
+//! std::thread at the exit of the process calls std::terminate, which ends the process with an abort instead of the exit
+//! code of Python (#4094); it is detached instead and ends with the process
+struct RendererThread : public std::thread
+{
+	using std::thread::thread;
+	using std::thread::operator=;
+	RendererThread() = default;
+	~RendererThread() { if (joinable()) { detach(); } }
+};
+
 
 //! this is the rendering module for displaying 3D model data
 class GlfwRenderer
@@ -265,7 +276,7 @@ private:
 	static RenderViewList renderViews; //!< link to GLFWwindow, RenderState and more
 
 	static RenderStateMachine stateMachine; //!< all variables (mouse, keyboard, ...) used for state machine (zoom, zoom-view, move, ...)
-	static std::thread rendererThread;	//!< std::thread variable for rendererThread
+	static RendererThread rendererThread;	//!< the render thread of the multi-threaded renderer
 	static Index rendererError;			//!< 0 ... no error, 1 ... glfwInit() failed, 2 ... glfwCreateWindow failed, 3 ... other error
 	static Index verboseRenderer;        //!< initialized in StartRenderer(bool verbose): output helpful information
 	//static Index firstRun; //zoom all in first run

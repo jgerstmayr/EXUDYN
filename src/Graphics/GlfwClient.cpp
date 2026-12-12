@@ -102,7 +102,7 @@ RenderViewList GlfwRenderer::renderViews; //!< link to GLFWwindow, RenderState a
 
 
 RenderStateMachine GlfwRenderer::stateMachine;
-std::thread GlfwRenderer::rendererThread;
+RendererThread GlfwRenderer::rendererThread;
 Index GlfwRenderer::verboseRenderer = 0;         //0=False, 1=True (main output), 2=more info, 3=debug
 std::atomic_flag GlfwRenderer::renderFunctionRunning = ATOMIC_FLAG_INIT;  //!< semaphore to check if Render(...)  function is currently running (prevent from calling twice); initialized with clear state
 std::atomic_flag GlfwRenderer::showMessageSemaphore = ATOMIC_FLAG_INIT;   //!< semaphore for ShowMessage

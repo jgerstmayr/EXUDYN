@@ -81,7 +81,8 @@ traceback is shown as usual. An error that ends a simulation -- an exception of 
 function -- closes it as well. An error that the script **catches** leaves the window open, and so does an uncaught
 error that is not an Exudyn error. For this, `import exudyn` chains a hook into `sys.excepthook` and, in an IPython
 shell (Spyder, Jupyter), into its `showtraceback`; the hook that was there before is called after it.
-`exu.special.exceptions.stopRendererFlag` tells whether an error closed the window.
+`exu.special.exceptions.stopRendererFlag` tells whether an error closed the window. A script run by `python` ends
+with the exit code of Python also with the window open: 0 at its end, 1 for an uncaught error.
 
 An error in the **drawing** of an item that calls a user function for it -- a load drawn with its user function, a
 user body, a `NodeUser` -- leaves this item out of the drawing and is shown once as the warning
