@@ -112,7 +112,6 @@ when there is more time; RG14 is done by someone else.
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
 - **RG6** Graphics and rendering
-  - RG6.47 Logarithmic axes of the scopes (logX, logY) in OpenGL and the raytracer
   - RG6.48 componentNames of sensors in the legends of the scopes and of PlotSensor
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
@@ -160,7 +159,7 @@ when there is more time; RG14 is done by someone else.
 | RG2 | CLOSED | 0 | Testing and verification |
 | RG4 | OPEN | 7 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
-| RG6 | OPEN | 2 | Graphics and rendering |
+| RG6 | OPEN | 1 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
 | RG10 | OPEN | 1 | Tooling and process |
@@ -787,9 +786,9 @@ Done 2026-12-05, otherwise than proposed: the near distance exists - camera.near
 
 #4026, found by the maintainer. Not reproduced 2026-12-11 (agent, no change): 0 dark pixels in the view of the issue over planes, zooms, image sizes, lights, shadows and materials; needs the script or the settings of the case from the maintainer. Maintainer 2026-12-11: the case is tmp/testPlaneRaytracer.py with a screenshot of the dark pixels; a larger imageSizeFactor shows more of them. Done 2026-12-11: reproduced - the plane transparent; the refracted ray hit the plane again within the round-off at the skew angle; secondary rays start off the surface, raytracerTransparentPlaneTest.py. [log](exudynRevisionLog1.15.md#rg6-46)
 
-### **OPEN_RG6.47** Logarithmic axes of the scopes (logX, logY) in OpenGL and the raytracer
+### **CLOSED_RG6.47** Logarithmic axes of the scopes (logX, logY) in OpenGL and the raytracer
 
-#4099. Suggestion C1 of the journal bearing examples; maintainer 2026-12-12: add. M.
+#4099. Suggestion C1 of the journal bearing examples; maintainer 2026-12-12: add. M. Done 2026-12-12: `logX`, `logY` per scope (VSettingsScope); decade ticks with sub-ticks 2..9, labels as the linear axis, ranges/zoom/drag in log10 coordinates, values <= 0 break the lines; static graphics in values; scopeLogAxesTest.py; GUI.md, internals/scope.md, revisions.md. [log](exudynRevisionLog1.15.md#rg6-47)
 
 ### **OPEN_RG6.48** componentNames of sensors in the legends of the scopes and of PlotSensor
 

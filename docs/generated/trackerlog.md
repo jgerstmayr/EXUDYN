@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.325.dev1
+- Exudyn version = 1.14.326.dev1
 - last change = 2026-12-12
-- Number of issues = 4112
-- Number of resolved issues = 4078 (325 in current version)
+- Number of issues = 4113
+- Number of resolved issues = 4079 (326 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `TESTING` `LOW EFF` `raised by: Claude-JG` solidElementHex20Test.py differs by 4e-12 from its reference under pytest -n 8 (#4112)
+  - description: Found in RG6.47 (venvP312) and seen before in venvP311 together with solidElementWedge and solidElementReducedIntegration: the result differs by about 4e-12 from the reference when the tests run under heavy parallel load (pytest -n 8) or with the numpy of another environment; alone it passes. Candidates: SerialTests() of runTestSuiteRefSol.py, or a tolerance that fits the conditioning of the model.
+  - date raised: 2026-12-12
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` computeMassMatrixInversePerBody: shared coordinates fixed to the ground are not refused (#4111)
   - description: Since \#4062 the explicit solvers refuse computeMassMatrixInversePerBody for bodies sharing a node. Coordinates that are fixed to the ground (constrained, e.g. by CoordinateConstraint to ground, or a node shared only at a support) do not change the motion when their inverse mass is per body; decided by the maintainer 2026-12-12: skip them in the check, so that such models run.
   - date raised: 2026-12-12
@@ -12627,9 +12630,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-12
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` Sensors with a name per component (componentNames) for the legends of scopes and PlotSensor (#4100)
   - description: A sensor with several values, e.g. a SensorUserFunction with 3 values, appears in the legend of a scope as 'mu\[0\]', 'mu\[1\]', ...; the journal bearing examples therefore create 13 sensors with one value each (tmp/journalBearing/exudynSuggestions.md C2). Wanted: an optional list componentNames of a sensor, used by the scopes and by PlotSensor. Maintainer 2026-12-12: yes, but the default must keep working without component names, as now.
-  - date raised: 2026-12-12
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Logarithmic axes of the scopes of the render window (logX, logY) (#4099)
-  - description: The scopes of the render window have linear axes only. A Stribeck curve (speed over 4 decades, friction coefficient over 3) or the eccentricity over the Sommerfeld number need logarithmic axes; the journal bearing examples (tmp/journalBearing/exudynSuggestions.md C1) therefore draw them with matplotlib. Wanted: logX and logY per scope, with decade ticks and labels, in the OpenGL renderer and in the raytracer; values \<= 0 are left out. Maintainer 2026-12-12: add it.
   - date raised: 2026-12-12
 - `DOCU` `LOW EFF` `raised by: Claude-JG` GetObjectParameter and SetObjectParameter say that BodyGraphicsData cannot be got or set, but it can (#4095)
   - description: The descriptions of mbs.GetObjectParameter and mbs.SetObjectParameter say 'NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead'. Checked 2026-12-12: mbs.GetObjectParameter(o, 'VgraphicsData') returns the list of graphics dicts, and SetObjectParameter(o, 'VgraphicsData', \[graphics.Sphere(...)\]) replaces it. The note is to be removed or replaced by what holds (also for nodes, markers, loads and sensors if they carry the same note).

@@ -8000,3 +8000,45 @@ Done by a sub-agent in a worktree (wt_RG6.49, branch rg649, venvP315).
 - Example renderWindowControls.py: the damping slider is logarithmic from 0.1 to 20 Ns/m (was linear 0 to 20).
   Docs: GUI.md, pybind description of AddSlider and GetControls, revisions.md.
 - Gates (venvP315): see the report.
+
+<a id="rg6-47"></a>
+### RG6.47 — Logarithmic axes of the scopes (logX, logY) in OpenGL and the raytracer (2026-12-12, #4099)
+
+Done by a sub-agent in a worktree (wt_RG6.47, branch rg647, venvP312).
+
+- **Found**: both renderers draw the primitives of `ScopePlot::BuildScopes` (pixels of the window), so the whole
+  feature lives in `src/Graphics/ScopePlot.cpp`; `GlfwRenderer::RenderScopes` and `Raytracer::DrawScopes` are
+  untouched (no conflict with RG4.84 in Raytracing.cpp). The zoom and drag of #3401 map the mouse linearly onto
+  `RenderState::ScopeView::range`/`drawnRange`; if these hold the coordinates of the axes (the logarithm on a log axis),
+  the mouse code works in log space without a change.
+- **Done (settings)**: `VSettingsScope.logX`, `logY` (bool, default False), after `minMaxY`.
+- **Done (C++, ScopePlot.cpp)**: `AxisCoordinate` (value, or log10, NaN for <= 0); the ranges (`HorizontalRange`,
+  `AddScope`), the bins of a line over time (`CollectCurve`), the drawn range and the zoom override are in axis
+  coordinates; the curves and the static items stay in values and are mapped when drawn. `minMaxX`/`minMaxY` are
+  values; on a log axis a range with a value <= 0 is fitted to the positive values, margin 5 % in the logarithm,
+  a constant signal +-1 %. Over time with `logX` the values from the first positive time. A value <= 0 breaks the
+  polyline (`AddBrokenPolyline`, no NaN line), for the sensor lines and the static lines; a static point or text
+  with such a value is left out. The ticks are now a list (`Tick`: position, major, label) from `LinearTicks` (the
+  former loop, same output for linear axes) or `LogarithmicTicks`: decades, every 1/2/5/10... -th labeled so that
+  labels keep 1.2 character heights (vertical) or 1.5 characters between them (horizontal), else the first and the
+  last decade; sub-ticks at 2..9 times the decades where 9 and 10 are >= 2.5 px apart, labeled (5, 2, 3, ...) as far as
+  they fit when fewer than two decades are labeled; with fewer than two labels, or fewer than three over less than a
+  decade, the linear ticks of the values placed at their logarithms. Labels by `TickLabel` as on a linear axis
+  (0.001, 100, 1e+05, 1e-05). `ScopeViewSettings` has 10 entries (logX, logY added), so switching resets the zoom.
+- **Test** `python/TestModels/graphics/scopeLogAxesTest.py` (new, result 0, 0.05 s; markers switched off): user function sensors y = x^2
+  and x - 1 over x = 0.01..100, one scope over the window 480 x 360, raytraced without a window: on log-log axes the
+  red line deviates at most 1.8 px from its fitted straight line, slope 2.00 decades/decade (on a linear y axis the
+  deviation is > 10 times larger); the grid lines of 0.1, 1, 10 at columns 160, 261, 362 for 159.25, 260.5, 361.75
+  expected; x - 1 starts at the grid line of x = 1; a static point at (1, 1) in the center of the plot area, one at
+  x = -1 not drawn; the fitted range keeps x^2 straight. Images looked at (out folder): log-log with given and fitted
+  ranges, narrow ranges (0.5..3: labels 0.5 0.6 0.7 0.8 1 2 3; 2..2.5: linear ticks), 1e-10..1e10 (every 5th decade),
+  a small scope (first and last decade), semilog-y, over time with logX and with timeHistory 1 (3..4 s linear ticks),
+  useGrid 2 (sub-grid at 2..9).
+- **Not tested without a window**: the zoom and drag with the mouse in log space (GLFW events); the code of the mouse
+  is unchanged and acts on the axis coordinates.
+- **Docs**: GUI.md (scopes: logarithmic axes, static graphics on a log axis, the zoom reset by logX/logY),
+  docs/dev/internals/scope.md (axis coordinates, ticks, static graphics, test), revisions.md (What is new to use).
+- Gates (venvP312): build ok; regenerate.py: only the new test page and testModelsIndex.md, VisualizationSettings.md
+  and the generated C++/stubs of the two settings, committed with it; runTestSuite.py --parallel: all 596 test models
+  and 134 mini examples successful, no reference changed; pytest -n 8 in python/testing: all pass except test_parameterConversion (the record lacked the two new settings; reference rewritten with `parameterConversionRecord.py --record`, only logX/logY of the three scopes added) and solidElementHex20Test.py (4.3e-12 off its reference under -n 8 only; passes alone and in runTestSuite --parallel; unrelated to the scopes); checkAll: only the known solver.py __all__ order.
+  Commit b1ff25102 on branch rg647.

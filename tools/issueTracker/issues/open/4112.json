@@ -1,0 +1,11 @@
+{
+  "number": 4112,
+  "title": "solidElementHex20Test.py differs by 4e-12 from its reference under pytest -n 8",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "TESTING",
+  "effort": "LOW",
+  "description": "Found in RG6.47 (venvP312) and seen before in venvP311 together with solidElementWedge and solidElementReducedIntegration: the result differs by about 4e-12 from the reference when the tests run under heavy parallel load (pytest -n 8) or with the numpy of another environment; alone it passes. Candidates: SerialTests() of runTestSuiteRefSol.py, or a tolerance that fits the conditioning of the model.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10"
+}

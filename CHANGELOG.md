@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 322 | 1.14.325 |
+| 1.14 | Parker | 323 | 1.14.326 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.326** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Logarithmic axes of the scopes of the render window (logX, logY) (#4099)
+  - description: The scopes of the render window have linear axes only. A Stribeck curve (speed over 4 decades, friction coefficient over 3) or the eccentricity over the Sommerfeld number need logarithmic axes; the journal bearing examples (tmp/journalBearing/exudynSuggestions.md C1) therefore draw them with matplotlib. Wanted: logX and logY per scope, with decade ticks and labels, in the OpenGL renderer and in the raytracer; values \<= 0 are left out. Maintainer 2026-12-12: add it.
+  - **notes:** The scopes of the render window have logarithmic axes, \`logX\` and \`logY\` per scope, with ticks at the decades, in OpenGL and the raytracer; values \<= 0 are left out, and the zoom and drag with the mouse act on the logarithms.
+  - date resolved: **2026-12-12 21:59**, date raised: 2026-12-12
 - **1.14.325** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` WindowControls.Slider with a logarithmic scale (log=True) (#4103)
   - description: A slider that spans several decades, e.g. the speed of the journal bearing from 0.1 to 30000 rpm (tmp/journalBearing/exudynSuggestions.md C4), cannot be set at the low end with a linear scale. Wanted: controls.Slider(..., log=True): the position of the slider is the logarithm of the value, minMax positive, the shown value and the value passed to the function are the value itself. Maintainer 2026-12-12: yes.
   - **notes:** \`WindowControls.Slider(..., log=True)\` and \`SC.renderer.AddSlider(..., log=True)\` give a slider on a logarithmic scale for a range over several decades, such as a speed from 0.1 to 30000 rpm.
