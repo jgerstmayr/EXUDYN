@@ -733,6 +733,12 @@ The development versions after 1.14.6, which lead to 1.15.
   the corners, of curved triangles; `roundness` in 0 to 1 (clamped, with a warning) goes smoothly from the box to a
   sphere for a cube. `nTiles` counts the tiles along each rounded edge, default 3; the blend of box and ellipsoid
   before had no smooth transition from the box, and a rounded brick looks different.
+- **Logarithmic axes of the scopes** (#4099): `logX` and `logY` of `view0.window.scope0` (and the other scopes) make
+  an axis logarithmic, in OpenGL and the raytracer - a Stribeck curve over four decades of the speed, the
+  eccentricity of a journal bearing over the Sommerfeld number. Ticks at the decades with labels as on a linear axis,
+  sub-ticks at 2 to 9 times them; values <= 0 are left out; `minMaxX`, `minMaxY` and the static graphics of
+  `SC.renderer.scopes` are values, and the fitted range, the zoom and the drag act on the logarithms
+  ({ref}`sec-gui-scopes`, [scopeLogAxesTest.py](../../python/TestModels/graphics/scopeLogAxesTest.py)).
 - **`mbs.CreateRigidBody(create2D=True)` with a center of mass** in the plane of motion, passed to
   `ObjectRigidBody2D.centerOfMass` (#3816).
 - **Bodies without mass**: when mass 0 works with the implicit, the static and the explicit solvers,

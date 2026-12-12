@@ -170,6 +170,14 @@ with `window.showScopes` or the scope icon of the icon bar. OpenGL and the raytr
   (0, 1 at the ticks, 2 also at the sub-ticks), `xLabel`, `yLabel` and `showLegend`. The label of the vertical axis is
   drawn upwards left of the tick labels: `yLabel`, or if it is empty the output variable that all lines of the scope
   show, such as `Position` or `Velocity Y`; lines of different variables, loads and user function sensors get none.
+- **Logarithmic axes**: `logX` and `logY` make an axis logarithmic, for a quantity over several decades such as a
+  Stribeck curve, the friction coefficient over the speed. The ticks are at the decades, labeled as on a linear axis
+  (`0.001`, `100`, `1e+05`), every 2nd or 5th decade where the labels would not fit, with sub-ticks at 2 to 9 times
+  them; where fewer than two decades are in the range, the sub-ticks are labeled as far as they fit, and a range of
+  less than a decade with fewer than three labels gets the ticks of a linear axis. Values <= 0 are left out, and a line breaks there; over time on a logarithmic horizontal axis the
+  values from the first positive time are drawn. `minMaxX` and `minMaxY` are values, e.g. `[0.01, 100]`; a range with
+  a value <= 0 is fitted to the positive values. The margin of a fitted range, the zoom and the drag with the mouse
+  act on the logarithms.
 - **The look of all scopes** is in `visualizationSettings.sensors.scopes`: `backgroundColor`, `frameColor`,
   `axesColor`, `lineWidth` and `fontSizeFactor`, the font size relative to `window.globalFontSize` of the view. The
   lines take 16 colors, the first seven those of `PlotSensor`, and are dotted beyond 16 lines and dashed beyond 32.
@@ -186,6 +194,8 @@ with `SC.renderer.scopes`, see {ref}`sec-rendererscopes`: one list of dicts of t
 with a `name` also in the legend), `'Text'` and `'Point'` (a circle of `radius` pixels), each with the `view` and the
 `scope` it belongs to, its `color` and whether it is drawn in `front` of the sensor lines. They are clipped to the
 plot and do not change the automatic range; they are not settings and stay until `ClearGraphics()` or `SC.Reset()`.
+On a logarithmic axis the points are given as values and placed at their logarithms; the segment between two points
+is straight in the plot, a line breaks at a point with a value <= 0, and a text or a point there is left out.
 
 ```python
 SC.renderer.scopes.SetGraphics([
@@ -201,8 +211,9 @@ shows the same plots in the solution viewer afterwards.
 **Zoom and move a scope**: while the simulation is idle - paused with SPACE, finished, or the solution viewer
 stopped, so that no new state arrives -, the mouse wheel over the plot of a scope zooms it about the mouse, with SHIFT
 only the horizontal axis and with CTRL only the vertical one, and dragging with the left mouse button moves its lines.
-The tick labels follow. A double click on the scope, a new state of the simulation, or a change of the `location`,
-`minMaxX` or `minMaxY` of the scope shows the ranges of its settings again; the zoomed ranges are kept in the render
+The tick labels follow; on a logarithmic axis the zoom and the drag act on the logarithms. A double click on the
+scope, a new state of the simulation, or a change of the `location`, `minMaxX`, `minMaxY`, `logX` or `logY` of the
+scope shows the ranges of its settings again; the zoomed ranges are kept in the render
 state of the view, not in the settings. Outside the scopes, or while the simulation runs, the mouse acts on the
 model as before.
 

@@ -640,6 +640,7 @@ The test models of [graphics](https://github.com/jgerstmayr/EXUDYN/tree/master/p
 | {doc}`rendererDictionaryTest.py <rendererDictionaryTest>` | SC.renderer.GetDictionary and SetDictionary (#2075): the materials, the static graphics of the scopes and the render ... |
 | {doc}`rendererItemChangesTest.py <rendererItemChangesTest>` | mbs.Reset(), adding, deleting and modifying items and setting visualization parameters while the renderer runs (#3239): ... |
 | {doc}`rendererMaterialsTest.py <rendererMaterialsTest>` | The materials of the raytracer in both of their places (#3490): the ten predefined materials are ... |
+| {doc}`scopeLogAxesTest.py <scopeLogAxesTest>` | Logarithmic axes of the scopes of the render window: logX and logY of visualizationSettings.view0.window.scope0, here y ... |
 | {doc}`scopeTest.py <scopeTest>` | The scopes of the render window (#3237): visualizationSettings.view0.window.showScopes and scope0, scope1, scope2 with ... |
 | {doc}`screwGraphicsTest.py <screwGraphicsTest>` | The screw graphics (#3425): machines.MetricThread, the ISO metric coarse threads M2 to M60 with the sizes of the ... |
 | {doc}`stlFileImportTest.py <stlFileImportTest>` | graphics.FromSTLfile without numpy-stl (#3264): a brick written as a binary and as a text STL file, read with scale, ... |

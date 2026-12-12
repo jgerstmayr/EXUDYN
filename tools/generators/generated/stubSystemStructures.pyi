@@ -1028,6 +1028,10 @@ class VSettingsScope:
     """A scope: stored sensor values plotted over time, or over another sensor, in a region of the render window, drawn by OpenGL and the raytracer and part of saved images; each view has three, shown with ``window.showScopes``. The values are those up to the visualization time, as the sensor traces show them, so that the solution viewer plots them in its animations; only sensors with ``storeInternal=True`` have them. Colors, line width and font size are common to all scopes, in ``sensors.scopes``."""
     location: ArrayLike
     """where the scope is in the window, ``[[xmin, ymin], [xmax, ymax]]``, its top left and its bottom right corner relative to the width and the height of the window, measured from its top left corner; e.g. ``[[0.5, 0.], [1., 0.5]]`` is the top right quarter."""
+    logX: bool
+    """True: a logarithmic horizontal axis, with ticks at the decades, labeled as the linear axis writes numbers (0.001, 100, 1e+05), and at 2 to 9 times them where they fit, labeled if fewer than two decades are in the range; values <= 0 are left out, so that a line breaks there; ``minMaxX`` is the range in values, e.g. ``[0.01, 100]``; a range with a value <= 0 is fitted, to the positive values; the margin of a fitted range, the zoom and the drag with the mouse act on the logarithm."""
+    logY: bool
+    """True: a logarithmic vertical axis, as ``logX`` for the horizontal one, with the range ``minMaxY``."""
     minMaxX: Tuple[float,float]
     """``[xmin, xmax]`` of the horizontal axis; both 0: fitted to the values, or the last ``timeHistory`` seconds."""
     minMaxY: Tuple[float,float]
