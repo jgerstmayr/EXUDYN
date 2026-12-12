@@ -18,7 +18,9 @@ You can view and download this file on Github: [journalBearingTest.py](https://g
 #           whirls, so the loads are chosen above): the short bearing, the long bearing against the steady force of
 #           Sommerfeld, the short bearing as forceUserFunction against the built-in one; without viscosity the journal
 #           rests on the contact, m g/k beyond the clearance; journals turning the other way float at the mirrored
-#           eccentricities (#3345). Run directly, the SolutionViewer shows the six journals.
+#           eccentricities (#3345); a bearing turning about its axis, together with the journal (no film force) and about
+#           a journal at rest (the force of the journal turning in a fixed bearing), the user function getting the angular
+#           velocity relative to the bearing (#4113). Run directly, the SolutionViewer shows the six journals.
 #           The result is the sum of the checks and of the eccentricity ratios.
 #
 # Author:   Johannes Gerstmayr
@@ -138,6 +140,45 @@ eShortReverse, eLongReverse = Eccentricity(bShortReverse), Eccentricity(bLongRev
 errorReverse = max(cMath.norm(eShortReverse - eShort*np.array([-1, 1, 1])), cMath.norm(eLongReverse - eLong*np.array([-1, 1, 1])))
 exu.Print('turning the other way, the eccentricities against the mirrored ones:', errorReverse)
 checks += [errorReverse < 1e-4*c] #the same equilibrium; the squeeze term of F_t differs during the transient
+
+#a turning bearing (#4113): the rates and the angular velocity are seen from the bearing. A journal and a bearing turning
+#together at Omega with a fixed eccentricity get no film force; a bearing turning at Omega about a journal at rest gives
+#the force of a journal turning at Omega in a fixed bearing (the wedge velocity omega_J + omega_B - 2 gamma_t of a fixed
+#frame); the user function gets omega_J - omega_B
+userAngularVelocities = []
+def UFrecord(mbs, t, itemNumber, eccentricity, eccentricity_t, angularVelocity, axis):
+    userAngularVelocities.append(angularVelocity)
+    return UFshortBearing(mbs, t, itemNumber, eccentricity, eccentricity_t, angularVelocity, axis)
+
+def FilmForceTurning(omegaJournal, omegaBearing, **bearing):
+    """the film force at the initial state of a journal at the offset [0.5c, 0.3c] in a bearing at the origin, both free
+    rigid bodies turning about z; turning together, the journal center moves with the bearing"""
+    SCturning = exu.SystemContainer()
+    mbsTurning = SCturning.AddSystem()
+    offset = [0.5*c, 0.3*c, 0]
+    markers = []
+    for (position, omega) in [(offset, omegaJournal), ([0, 0, 0], omegaBearing)]:
+        velocity = [-omegaBearing*position[1], omegaBearing*position[0], 0] if omegaJournal == omegaBearing else [0, 0, 0]
+        node = mbsTurning.AddNode(NodeRigidBodyEP(referenceCoordinates=position + eulerParameters0,
+                                                  initialVelocities=velocity + list(AngularVelocity2EulerParameters_t([0, 0, omega], eulerParameters0))))
+        body = mbsTurning.AddObject(ObjectRigidBody(nodeNumber=node, mass=m, inertia=[1e-3, 1e-3, 2e-3, 0, 0, 0]))
+        markers += [mbsTurning.AddMarker(MarkerBodyRigid(bodyNumber=body))]
+    oBearing = mbsTurning.AddObject(ObjectJournalBearing(markerNumbers=markers, journalRadius=R, bearingRadius=R + c,
+                                                         bearingLength=L, viscosity=mu, **bearing))
+    mbsTurning.Assemble()
+    return np.array(mbsTurning.GetObjectOutput(oBearing, exu.OutputVariableType.Force))
+
+forceTogether = max([cMath.norm(FilmForceTurning(omegaShort, omegaShort, **bearing)) for bearing in
+                     [{'bearingModel': exu.JournalBearingModel.Short}, {'bearingModel': exu.JournalBearingModel.Long},
+                      {'forceUserFunction': UFrecord}]])
+forceFixedBearing = FilmForceTurning(omegaShort, 0)
+errorInversion = cMath.norm(FilmForceTurning(0, omegaShort) - forceFixedBearing)
+FilmForceTurning(omegaShort, 0.25*omegaShort, forceUserFunction=UFrecord)
+exu.Print('turning bearing: the film force turning together', forceTogether, '; the bearing turning about the journal at rest against',
+          'the journal turning in the fixed bearing', errorInversion, 'of', cMath.norm(forceFixedBearing),
+          '; the angular velocities of the user function', userAngularVelocities)
+checks += [forceTogether == 0, errorInversion < 1e-12*cMath.norm(forceFixedBearing),
+           abs(userAngularVelocities[-1] - 0.75*omegaShort) < 1e-12*omegaShort]
 
 if not testIsActive:
     SC.visualizationSettings.contact.show.cylinders = True

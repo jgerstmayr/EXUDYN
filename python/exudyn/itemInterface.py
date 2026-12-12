@@ -2204,8 +2204,9 @@ class ObjectJournalBearingForceUserFunction(Protocol):
     r"""A user function which replaces the force of the bearing model and of the contact: it computes the force of the.
     
     film on the journal from the eccentricity, its rate and the angular velocity, while the item computes the
-    kinematics. The force is the one on marker 0, the journal, the convention of the output variable Force;
-    marker 1 gets its negative on the same line of action.
+    kinematics. The rate and the angular velocity are those seen from the bearing, as in the built-in models. The force
+    is the one on marker 0, the journal, the convention of the output variable Force; marker 1 gets its negative on the
+    same line of action.
     
     Args:
         mbs (exudyn.MainSystem): provides MainSystem mbs in which underlying item is defined
@@ -2216,9 +2217,9 @@ class ObjectJournalBearingForceUserFunction(Protocol):
 
         eccentricity (np.ndarray): :math:`{}^{0}{\mathbf{e}}`, the global vector from the center of the bearing to the center of the journal, normal to the axis
 
-        eccentricity_t (np.ndarray): :math:`{}^{0}{\dot{\mathbf{e}}}`, its rate, the relative velocity of the centers normal to the axis
+        eccentricity_t (np.ndarray): :math:`{}^{0}{\dot{\mathbf{e}}}`, its rate seen from the bearing: the relative velocity of the centers less the velocity of the turning bearing at the center of the journal, normal to the axis, in global coordinates
 
-        angularVelocity (float): :math:`\omega`, the sum of the angular velocities of the journal and of the bearing about the axis
+        angularVelocity (float): :math:`\omega = \omega_J - \omega_B`, the angular velocity of the journal relative to the bearing about the axis
 
         axis (np.ndarray): :math:`{}^{0}{\av}`, the global unit axis of the bearing, the local z axis of marker 1
 
@@ -11126,7 +11127,9 @@ class VObjectJournalBearing:
         return str(dict(self))
 
 class ObjectJournalBearing:
-    """A lubricated journal bearing, a revolute joint with clearance between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: the hydrodynamic force of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models.
+    """A lubricated journal bearing between a journal (marker 0) and a bearing (marker 1), whose axis is the local z axis of marker 1: a connector without constraints, which gives only the force normal to the axis - the hydrodynamic force of the oil film by the model of the infinitely short or the infinitely long bearing, and a penalty contact where the eccentricity exceeds the clearance; a user function for further models.
+    
+    The axial motion and the tilting of the journal are free; other joints or connectors must supply them.
     
     Args:
         name: connector's unique name; type: str

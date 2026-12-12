@@ -81,6 +81,13 @@ The development versions after 1.14.6, which lead to 1.15.
   clearance of $10^{-3}$ of the radius the deepest point was up to 35 degrees off and turned with the shaft, which
   penetrated the wall by several micrometers before the contact acted. Models of a small clearance give other results
   ([hollowContactTest.py](../../python/TestModels/contact/hollowContactTest.py)).
+- **`ObjectJournalBearing` in a bearing that turns about its axis** (#4113): the angular velocity of the film is that
+  of the journal relative to the bearing, $\omega_J - \omega_B$, as its eccentricity rate already was, so that the
+  wedge velocity is $\omega_J + \omega_B - 2\dot\gamma$ of a fixed frame; it was too large by $2\omega_B$, and a
+  journal turning together with its bearing got a film force. The `forceUserFunction` gets $\omega_J - \omega_B$ as
+  `angularVelocity` (was $\omega_J + \omega_B$). A fixed bearing gives the same results as before. The item page
+  states that the item constrains nothing: the axial motion and the tilting of the journal need other joints or
+  connectors ([journalBearingTest.py](../../python/TestModels/connectors/journalBearingTest.py)).
 - **The teeth of `exudyn.machines.InvoluteGear` have the thickness of the standard** (#4098): $\pi m/2$ minus half
   the `backlash` on the pitch circle; the polar angle of the involute at the pitch circle came from the sampled
   profile, which made each tooth thicker by about $0.002\,z\,m$ with the default `maxSteps` (0.7 mm at 30 teeth and a

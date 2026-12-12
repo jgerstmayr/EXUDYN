@@ -16,12 +16,14 @@ steps of RG4 (section 2); the rest waits for the maintainer's decisions (section
 
 ## 1. What is there
 
-`ObjectJournalBearing` (`src/ImplObjects/CObjectJournalBearing.cpp`, #3335, 2026-11) is a connector of two rigid markers:
-the journal (marker 0) and the bearing (marker 1, its local z axis the axis of the bearing). It computes
+`ObjectJournalBearing` (`src/ImplObjects/CObjectJournalBearing.cpp`, #3335, 2026-11) is a connector of two rigid markers
+without constraints: the journal (marker 0) and the bearing (marker 1, its local z axis the axis of the bearing); the
+axial motion and the tilting are free. It computes
 
 - the eccentricity $\mathbf{e}$ normal to the axis, its rate $\dot{\mathbf{e}}$, the radial and tangential directions,
-  $\dot\varepsilon$, $\dot\gamma$, and the sum of the angular velocities about the axis
-  $\omega = \omega_J + \omega_B$ (the wedge velocity);
+  $\dot\varepsilon$, $\dot\gamma$, and the angular velocity about the axis $\omega = \omega_J - \omega_B$, all seen
+  from the bearing, so that $\omega - 2\dot\gamma$ is the wedge velocity also for a turning bearing
+  ($\omega_J + \omega_B - 2\dot\gamma_0$ with the attitude rate $\dot\gamma_0$ in a fixed frame, #4113);
 - the film force after Flores, Ambrósio, Claro, Lankarani and Koshy (2009) with the closed forms of Pinkus and
   Sternlicht: the infinitely short bearing (Ocvirk, `JournalBearingModel.Short`) or the infinitely long bearing
   (`JournalBearingModel.Long`), both with the **fixed π-film**: the pressure integrated over the half of the
