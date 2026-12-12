@@ -899,6 +899,18 @@ The development versions after 1.14.6, which lead to 1.15.
   its cause, at every call. The error was written to the output of the render window and the image returned without
   these graphics; the next call did not return
   ([raytracerUserFunctionErrorTest.py](../../python/TestModels/graphics/raytracerUserFunctionErrorTest.py)).
+- **An error in the drawing of an item drawn in the main thread is shown** (#4108): the items that call user functions
+  for their drawing - a load drawn with its user function, a user body, a `NodeUser` - were left out of the drawing
+  without a message. With a render window the error is shown once, as a warning `renderer.drawingError` (counted in
+  `exudyn.diagnostics.warnings`), and the item is not drawn; where the graphics are built without a window,
+  `RedrawAndGetImage(useRaytracer=True)` and `GetGraphicsData` raise it, except an internal error of a drawing, which
+  is shown there as well ([drawingErrorMainThreadTest.py](../../python/TestModels/graphics/drawingErrorMainThreadTest.py)).
+- **`RedrawAndGetImage(useRaytracer=True)` while the render window runs** (#4109): the script draws the graphics of
+  the user functions itself; the call waited for these graphics, which only the script itself could draw, 0.2 s per
+  call, showed a timeout warning and left them out of the image.
+- **A script that ends with the render window open ends with the exit code of Python** (#4094): 0 at its end, 1 for an
+  uncaught error, the code of `sys.exit`; the render thread, still to be joined without `SC.renderer.Stop()`, aborted
+  the process at its exit (exit code 0xC0000409 on Windows, 127 in a bash), so a batch run or a CI job saw a failure.
 - **`renderer.SetModelView(zoom=0, ...)` fits the scene** (#4042), as `ZoomAll` does, in the rotation given: zoom and
   center are computed from the scene; the zoom 0 was kept and the image showed nothing of the scene.
 - **`exudyn.interactive.ShowImage(SC, modelRotation=...)` draws in the rotation given at every call** (#4043), also

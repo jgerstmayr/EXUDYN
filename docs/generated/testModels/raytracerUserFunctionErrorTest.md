@@ -14,7 +14,8 @@ You can view and download this file on Github: [raytracerUserFunctionErrorTest.p
 #           (#4092): SC.renderer.RedrawAndGetImage(useRaytracer=True) and SC.renderer.GetGraphicsData raise an
 #           exudyn.ModelError, with the error of the user function as its cause, at every call; the call returns, and
 #           once the user function works, the image shows its graphics. A watchdog ends the process if a call does
-#           not return within 60 s. The result is the number of the errors caught, 3+3, plus 1 for the image.
+#           not return within 60 s. The result is the number of the errors caught, 3+3, plus 1 for the image. Run
+#           alone, the image is taken again while the render window runs, without waiting for the render thread.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-12
@@ -68,6 +69,21 @@ image = SC.renderer.RedrawAndGetImage(useRaytracer=True).astype(int)
 faulthandler.cancel_dump_traceback_later()
 redPixels = int(np.sum((image[:, :, 0] > 100) & (image[:, :, 1] < 60) & (image[:, :, 2] < 60)))
 exu.Print('raytracerUserFunctionErrorTest: errors caught', caught, ', red pixels of the brick', redPixels)
+
+#run alone: the same image while the render window runs (multi-threaded), drawn by the calling thread without waiting
+#for itself (#4109): the brick and no timeout warning
+if not testIsActive:
+    import time
+    SC.renderer.Start()
+    windowOpen = SC.renderer.IsActive() #not with EXUDYN_SUPPRESS_UI_WINDOW_OPEN
+    SC.renderer.DoIdleTasks(waitSeconds=0.5)
+    timeImage = time.time()
+    imageWindow = SC.renderer.RedrawAndGetImage(useRaytracer=True).astype(int)
+    timeImage = time.time() - timeImage
+    SC.renderer.Stop()
+    if windowOpen:
+        redPixelsWindow = int(np.sum((imageWindow[:, :, 0] > 100) & (imageWindow[:, :, 1] < 60) & (imageWindow[:, :, 2] < 60)))
+        exu.Print('raytracerUserFunctionErrorTest: with the render window: red pixels', redPixelsWindow, ', time', round(timeImage, 3), 's (no wait of 0.2 s)')
 
 exu.special.exceptions.stopRendererFlag = stopRendererFlagStored
 

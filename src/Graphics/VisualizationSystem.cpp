@@ -29,8 +29,12 @@
 #include "Main/MainSystem.h"		//for backlink to main system
 
 #include <thread>
+#include <mutex>
+#include <set>
 
 #include "Main/rendererPythonInterface.h" //in order to link to graphics engine
+#include "Pymodules/PythonUserFunctions.h" //IsExudynMainThread
+#include "Utilities/ExceptionsTemplates.h"
 
 #ifdef USE_GLFW_GRAPHICS
 #include "Graphics/GlfwClient.h" //in order to link to graphics engine
@@ -185,6 +189,27 @@ void VisualizationSystem::DrawMarker(const VisualizationSettings& settings, Inde
 	}
 }
 
+namespace {
+	std::set<STDstring> visualizationErrorsShown; //!< the errors of the drawing in the main thread shown so far, each once
+	std::mutex visualizationErrorsShownMutex;
+	constexpr size_t visualizationErrorsShownMax = 100; //!< an error with a changing text, e.g. the time, is not shown every frame
+}
+
+bool ReportVisualizationError(const char* itemKind, Index itemNumber, const char* message, bool modelError)
+{
+	if (modelError && VisualizationSystem::rethrowUpdateErrors) { return true; } //no window shows it, the caller gets it (#4092)
+	ClearPendingExceptionCause(); //the cause stored for an exception that is not raised
+
+	STDstring text = STDstring(itemKind) + " " + EXUstd::ToString(itemNumber) + " is not drawn, because its drawing raised an error:\n" + message;
+	{
+		std::lock_guard<std::mutex> lock(visualizationErrorsShownMutex);
+		if (visualizationErrorsShown.size() >= visualizationErrorsShownMax || !visualizationErrorsShown.insert(text).second) { return false; }
+	}
+	if (IsExudynMainThread()) { PyWarning("renderer.drawingError", text); }
+	else { outputBuffer.WriteVisualization("Exception in the drawing of " + text + "\n"); } //no Python outside the main thread
+	return false;
+}
+
 //! draw the items of the main thread lists, with the settings that apply to their kind; in the main thread (#3003)
 void VisualizationSystem::UpdateMainThreadGraphics(const VisualizationSettings& settings)
 {
@@ -194,7 +219,7 @@ void VisualizationSystem::UpdateMainThreadGraphics(const VisualizationSettings& 
 	{
 		for (auto item : vSystemData.GetVisualizationNodes())
 		{
-			if (mainThreadNodes[cnt] && item->GetShow()) { VisualizationExceptionHandling([&] { item->UpdateGraphics(settings, this, cnt); }); }
+			if (mainThreadNodes[cnt] && item->GetShow()) { VisualizationExceptionHandling([&] { item->UpdateGraphics(settings, this, cnt); }, "node", cnt); }
 			cnt++;
 		}
 	}
@@ -204,7 +229,7 @@ void VisualizationSystem::UpdateMainThreadGraphics(const VisualizationSettings& 
 		if (mainThreadObjects[cnt] && item->GetShow() &&
 			((item->IsConnector() && settings.connectors.show) || (!item->IsConnector() && settings.bodies.show)))
 		{
-			VisualizationExceptionHandling([&] { item->UpdateGraphics(settings, this, cnt); });
+			VisualizationExceptionHandling([&] { item->UpdateGraphics(settings, this, cnt); }, "object", cnt);
 		}
 		cnt++;
 	}
@@ -213,7 +238,7 @@ void VisualizationSystem::UpdateMainThreadGraphics(const VisualizationSettings& 
 		cnt = 0;
 		for (auto item : vSystemData.GetVisualizationMarkers())
 		{
-			if (mainThreadMarkers[cnt] && item->GetShow()) { VisualizationExceptionHandling([&] { DrawMarker(settings, cnt); }); }
+			if (mainThreadMarkers[cnt] && item->GetShow()) { VisualizationExceptionHandling([&] { DrawMarker(settings, cnt); }, "marker", cnt); }
 			cnt++;
 		}
 	}
@@ -222,7 +247,7 @@ void VisualizationSystem::UpdateMainThreadGraphics(const VisualizationSettings& 
 		cnt = 0;
 		for (auto item : vSystemData.GetVisualizationLoads())
 		{
-			if (mainThreadLoads[cnt] && item->GetShow()) { VisualizationExceptionHandling([&] { item->UpdateGraphics(settings, this, cnt); }); }
+			if (mainThreadLoads[cnt] && item->GetShow()) { VisualizationExceptionHandling([&] { item->UpdateGraphics(settings, this, cnt); }, "load", cnt); }
 			cnt++;
 		}
 	}
@@ -231,7 +256,7 @@ void VisualizationSystem::UpdateMainThreadGraphics(const VisualizationSettings& 
 		cnt = 0;
 		for (auto item : vSystemData.GetVisualizationSensors())
 		{
-			if (mainThreadSensors[cnt] && item->GetShow()) { VisualizationExceptionHandling([&] { item->UpdateGraphics(settings, this, cnt); }); }
+			if (mainThreadSensors[cnt] && item->GetShow()) { VisualizationExceptionHandling([&] { item->UpdateGraphics(settings, this, cnt); }, "sensor", cnt); }
 			cnt++;
 		}
 	}
@@ -264,7 +289,9 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 
 	EXUstd::ReleaseSemaphore(postProcessData->accessState); //now visualizationStateUpdate can be written again in main thread
 
-	SystemAccessGuard systemAccess(*postProcessData, false); //the main thread does not change the items meanwhile (#3239)
+	//the main thread does not change the items meanwhile (#3239); the main thread itself - RedrawAndGetImage(useRaytracer=True)
+	//while a render window runs - draws what the render thread requests while it waits for the lock (#4109)
+	SystemAccessGuard systemAccess(*postProcessData, IsExudynMainThread());
 	try
 	{
 
@@ -304,7 +331,7 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 			}
 			if (systemHasUserFunction)
 			{
-				if (!RendererIsSingleThreadedOrNotRunning())
+				if (!RendererIsSingleThreadedOrNotRunning() && !IsExudynMainThread()) //the render thread waits for the main thread
 				{
 					EXUstd::WaitAndLockSemaphore(postProcessData->requestUserFunctionDrawingAtomicFlag);
 					postProcessData->requestUserFunctionDrawing = true;
@@ -331,7 +358,7 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 				}
 				else
 				{
-					//in single-threaded mode, ProcessUserFunctionDrawing() can be called from here
+					//single-threaded, or the main thread itself, e.g. RedrawAndGetImage(useRaytracer=True) with a render window: it would wait for itself (#4109)
 					postProcessData->requestUserFunctionDrawing = true;
 					postProcessData->ProcessUserFunctionDrawing();
 					postProcessData->requestUserFunctionDrawing = false;
