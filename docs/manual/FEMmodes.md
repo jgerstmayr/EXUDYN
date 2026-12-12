@@ -964,6 +964,30 @@ whirl of the two-disk rotor is tested in
 [ffrfRotorTwoDisksTest.py](../../python/TestModels/ffrf/ffrfRotorTwoDisksTest.py), the import of its mesh in
 [ansysTextMeshRotorTest.py](../../python/TestModels/fem/ansysTextMeshRotorTest.py).
 
+(sec-theory-cms-enrichedbasis)=
+### The enriched basis of a geometrically nonlinear body
+
+At large deflections the elastic force of the mesh, $\boldsymbol{\Psi}^\mathrm{T}\fv_\mathrm{int}(\boldsymbol{\Psi}\qv)$
+with nonlinear kinematics, needs shapes that a linear basis lacks: a bent beam shortens, and a solid couples its
+bending to axial and thickness shapes; an interface that turns by $\boldsymbol{\theta}$ moves its nodes by
+$(\mathbf{R}(\boldsymbol{\theta})-\mathbf{I})\,\mathbf{r}$, which the linear rotation $\boldsymbol{\theta}\times\mathbf{r}$
+of a constraint mode misses by a strain of $\theta^2/2$. The basis is enriched by these shapes and stays constant, so
+that the mass matrix, the quadratic velocity vector and the markers of the reduced body stay exact:
+- `FEMmodel.ComputeModalDerivatives` gives the static modal derivatives of the modes $\boldsymbol{\psi}_i$,
+  $\boldsymbol{\psi}_j$ of the basis, $\Km_0\boldsymbol{\theta}_{ij} = -(\partial\Km_T/\partial\uv\cdot\boldsymbol{\psi}_j)\,\boldsymbol{\psi}_i$,
+  with the interfaces clamped or by inertia relief for a free body, from one factorization of $\Km_0$;
+  $\boldsymbol{\theta}_{ii}/2$ is the second-order displacement of the load that gives $\boldsymbol{\psi}_i$ linearly;
+- `ComputeNonlinearSnapshots` gives nonlinear static states of the mesh: the interfaces turned as rigid surfaces in
+  the six directions with both signs and in pairs, the first interface clamped, and the states of given loads;
+- `EnrichBasis` removes the part of the shapes in the span of the basis, compresses the rest by the singular value
+  decomposition in the mass metric and appends it, mass-orthonormal, with the existing columns unchanged.
+
+In [femEnrichedBasisTest.py](../../python/TestModels/fem/femEnrichedBasisTest.py) a TET10 cantilever of
+St. Venant-Kirchhoff material bends under a tip load to 35 percent of its length; with the force of the mesh projected
+on the basis, the tip displacement has an error of 84 percent with six eigenmodes, 0.55 percent with the ten modal
+derivatives of the lowest four and 0.05 percent with the snapshots of three tip loads as well. The forces and tangents
+come from `exudyn.FEM.nonlinear.MeshEvaluator`; `ObjectFFRFreducedOrder` itself has the linear reduced stiffness.
+
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes
 
