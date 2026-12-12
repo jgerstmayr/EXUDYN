@@ -847,6 +847,11 @@ The development versions after 1.14.6, which lead to 1.15.
 - **No dark pixels on a transparent surface seen at a skew angle in the raytracer** (#4026): a refracted or reflected
   ray starts off the surface on the side it leaves to; it hit the same surface again within the round-off of the hit,
   which darkened pixels scattered over a large transparent plane.
+- **Lines shorter than a pixel are drawn by the raytracer** (#4091): a line is drawn in steps of at most one pixel, and
+  a line shorter than a pixel as its two end points; such lines were left out, so a trajectory or a finely resolved
+  curve of many short segments disappeared piecewise, and the pixels of longer lines could leave gaps between them.
+  Small items, such as the crosses of the markers, are now seen in raytraced images as in OpenGL
+  ([raytracerShortLinesTest.py](../../python/TestModels/graphics/raytracerShortLinesTest.py)).
 - **`renderer.SetModelView(zoom=0, ...)` fits the scene** (#4042), as `ZoomAll` does, in the rotation given: zoom and
   center are computed from the scene; the zoom 0 was kept and the image showed nothing of the scene.
 - **`exudyn.interactive.ShowImage(SC, modelRotation=...)` draws in the rotation given at every call** (#4043), also

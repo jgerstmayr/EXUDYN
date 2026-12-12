@@ -75,6 +75,7 @@ v.bodies.show = False
 v.connectors.show = False
 v.sensors.show = False
 v.loads.show = False
+v.markers.show = False
 SC.renderer.ZoomAll()
 
 def Image():
@@ -191,6 +192,7 @@ if not testIsActive:
     window.showComputationInfo = True
     v.bodies.show = True
     v.connectors.show = True
+    v.markers.show = True
     v.nodes.show = True
     v.nodes.drawSimplified = False
     simulationSettings.timeIntegration.endTime = 10
