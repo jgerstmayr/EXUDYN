@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-09  08:26:42 (last modified)
+* @date         2026-12-12  20:09:56 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -134,7 +134,7 @@ public: // AUTO:
             {"Vshow", 5}, {"bodyFixed", 3}, {"loadVector", 2}, {"loadVectorUserFunction", 4},
             {"markerNumber", 1}, {"name", 0},
         };
-        static const ParameterIDTable table = {125, "LoadTorqueVector", 6, 5, 6, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {126, "LoadTorqueVector", 6, 5, 6, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 

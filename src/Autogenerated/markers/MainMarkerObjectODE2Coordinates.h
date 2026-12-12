@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-08  22:55:48 (last modified)
+* @date         2026-12-12  20:09:56 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -128,7 +128,7 @@ public: // AUTO:
         static const ParameterIDEntry entries[] = {
             {"name", 0}, {"objectNumber", 1},
         };
-        static const ParameterIDTable table = {112, "MarkerObjectODE2Coordinates", 2, 2, 2, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {113, "MarkerObjectODE2Coordinates", 2, 2, 2, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 

@@ -539,6 +539,14 @@ The development versions after 1.14.6, which lead to 1.15.
   `ComputeReducedSVKTensors` gives the exact cubic force of St. Venant-Kirchhoff material as the reference. A
   cantilever at large deflection with 23 of its 60 elements is as accurate as with all, statically and in free vibration
   against `ObjectSolidFEM` ([femHyperReducedForceTest.py](../../python/TestModels/fem/femHyperReducedForceTest.py)).
+- **`ObjectReducedSolidForces`, the hyper-reduced elastic force in a system** ({ref}`sec-theory-cms-hyperreduction`,
+  #XXXX): the new item evaluates the sampled elements of `fem.hyperReduction` with their weights in C++ on the modal
+  coordinates of `ObjectFFRFreducedOrder`, the whole elastic force with its analytic Jacobian and the strain energy,
+  for St. Venant-Kirchhoff and hyperelastic materials; `CreateFFRFReducedOrderObject(..., hyperReduction=True)` adds it
+  with `stiffnessMatrixReduced` zero and the interface markers in `MarkerRotationMode.BestFit`. The spin-up beam with
+  the sampled force follows the full mesh as closely as with geometric stiffening
+  ([femReducedSolidForcesTest.py](../../python/TestModels/fem/femReducedSolidForcesTest.py),
+  [ffrfSpinUpSolidTest.py](../../python/TestModels/ffrf/ffrfSpinUpSolidTest.py)).
 - **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
   A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
   at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-08  22:55:48 (last modified)
+* @date         2026-12-12  20:09:55 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -137,7 +137,7 @@ public: // AUTO:
             {"Vcolor", 5}, {"VdrawSize", 4}, {"Vshow", 3}, {"activeConnector", 2}, {"markerNumbers", 1},
             {"name", 0},
         };
-        static const ParameterIDTable table = {46, "ObjectJointInterface", 6, 3, 6, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {47, "ObjectJointInterface", 6, 3, 6, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-08  22:55:48 (last modified)
+* @date         2026-12-12  20:09:56 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -139,7 +139,7 @@ public: // AUTO:
             {"Vshow", 6}, {"axis0", 4}, {"bodyNumbers", 1}, {"localPosition0", 2}, {"localPosition1", 3},
             {"name", 0}, {"offset", 5},
         };
-        static const ParameterIDTable table = {104, "MarkerBodiesRelativeTranslationCoordinate", 7, 6, 7, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {105, "MarkerBodiesRelativeTranslationCoordinate", 7, 6, 7, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 

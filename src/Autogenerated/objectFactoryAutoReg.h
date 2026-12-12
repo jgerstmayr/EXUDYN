@@ -517,6 +517,17 @@ bool MainObjectSolidFEMIsRegistered = ClassFactoryItemsSystemData<MainObject>::G
 		return object;
 	});
 
+bool MainObjectReducedSolidForcesIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("ReducedSolidForces", [](CSystemData* cSystemData)
+	{ //AUTO: 
+		CObject* cObject = new CObjectReducedSolidForces();
+		cObject->SetCSystemData(cSystemData);
+		MainObject* object = new MainObjectReducedSolidForces(); //new main object
+		object->SetCObject(cObject);
+		VisualizationObjectReducedSolidForces* vObject = new VisualizationObjectReducedSolidForces();
+		object->SetVisualizationObject(vObject);
+		return object;
+	});
+
 bool MainObjectConnectorCartesianSpringDamperIsRegistered = ClassFactoryItemsSystemData<MainObject>::Get().RegisterClass("ConnectorCartesianSpringDamper", [](CSystemData* cSystemData)
 	{ //AUTO: 
 		CObject* cObject = new CObjectConnectorCartesianSpringDamper();

@@ -12,4 +12,5 @@ ObjectKinematicTree
 ObjectFFRF
 ObjectFFRFreducedOrder
 ObjectSolidFEM
+ObjectReducedSolidForces
 ```

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-08  22:55:48 (last modified)
+* @date         2026-12-12  20:09:55 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -140,7 +140,7 @@ public: // AUTO:
             {"Vcolor", 8}, {"Vshow", 7}, {"activeConnector", 6}, {"gravitationalConstant", 2},
             {"markerNumbers", 1}, {"mass0", 3}, {"mass1", 4}, {"minDistanceRegularization", 5}, {"name", 0},
         };
-        static const ParameterIDTable table = {51, "ObjectConnectorGravity", 9, 7, 9, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {52, "ObjectConnectorGravity", 9, 7, 9, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 

@@ -636,3 +636,62 @@ class _ReducedNonlinearMixin:
         K3 = (K3 + K3.transpose(0, 1, 3, 2) + K3.transpose(0, 2, 1, 3) + K3.transpose(0, 2, 3, 1) + K3.transpose(0, 3, 1, 2)
               + K3.transpose(0, 3, 2, 1))/6.
         return {'K1': K1, 'K2': K2, 'K3': K3}
+
+    #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    def _ReducedSolidForcesData(self, where):
+        """the parameters of ObjectReducedSolidForces of fem.hyperReduction, without a system: the sampled elements as
+        padded rows into their own nodes (the tetrahedra positively oriented), the reference positions and the rows of
+        the mode basis of these nodes, the weights, the materials as dicts and the index of the material of each element,
+        the integration rule; refuses a hyper-reduction of another basis"""
+        from .CMS import _SolidMaterialOf, _PositivelyOrientedTets
+        reduction = self.hyperReduction
+        if len(reduction) == 0:
+            raise ValueError(where + ': the FEMmodel has no hyper-reduction; compute it with FEMmodel.TrainECSW for the mode basis')
+        Psi = self._ModeBasisMatrix(where)
+        if reduction['basisColumns'] != Psi.shape[1]:
+            raise ValueError(where + ': fem.hyperReduction was trained for ' + str(reduction['basisColumns']) + ' modes, but the mode basis has '
+                             + str(Psi.shape[1]) + '; train it again for this basis')
+        numbers = np.asarray(reduction['elementNumbers'], dtype=int)
+        rows = np.array(self.GetSolidElements(padded=True)[numbers])
+        nElementsMesh = sum(len(n) for (n, elements) in self.GetSolidElementsByType().values())
+        material = reduction['material']
+        elementMaterials = np.zeros(nElementsMesh, dtype=int) #the index in materials of each element of the mesh
+        if material is None: #the materials stored, as in MeshEvaluator
+            stored = self.metaData.get('materials', [])
+            if len(stored) == 1 and stored[0]['elementSet'] == '':
+                materials = [stored[0]['material']]
+            else:
+                (entries, elementMaterials) = self._ElementMaterials(where)
+                materials = [entry['material'] for entry in entries]
+        elif isinstance(material, dict) and 'materialType' not in material: #{elementSet: material}
+            materials = []
+            elementMaterials = np.full(nElementsMesh, -1)
+            for (elementSet, setMaterial) in material.items():
+                name = self._ElementSetName(elementSet, where)
+                elementMaterials[slice(None) if name is None else self.GetElementSet(name)] = len(materials)
+                materials.append(_SolidMaterialOf(setMaterial, where))
+        else:
+            materials = [_SolidMaterialOf(material, where)]
+        (usedMaterials, elementMaterials) = np.unique(np.asarray(elementMaterials)[numbers], return_inverse=True)
+        if np.any(usedMaterials < 0):
+            raise ValueError(where + ': a sampled element has no material')
+        counts = np.sum(rows >= 0, axis=1)
+        for nNodes in (4, 10): #the tetrahedra positively oriented, the order of NETGEN reversed
+            tetrahedra = counts == nNodes
+            if np.any(tetrahedra):
+                rows[tetrahedra, :nNodes] = _PositivelyOrientedTets(self.GetNodePositionsAsArray(), rows[tetrahedra, :nNodes])
+        numberOfIntegrationPoints = int(reduction.get('numberOfIntegrationPoints', 0))
+        if numberOfIntegrationPoints != 0 and np.any((counts != 4) & (counts != 10)):
+            raise ValueError(where + ': numberOfIntegrationPoints of the hyper-reduction is a rule of the tetrahedra, but sampled elements '
+                             'have other types')
+        nodes = np.unique(rows[rows >= 0])
+        local = -np.ones(self.NumberOfNodes(), dtype=int)
+        local[nodes] = np.arange(len(nodes))
+        return {'referencePositions': np.array(self.GetNodePositionsAsArray(), dtype=float)[nodes],
+                'modeBasis': np.array(Psi[(3*nodes[:, None] + np.arange(3)).ravel()]),
+                'elementNodes': np.where(rows >= 0, local[np.maximum(rows, 0)], -1),
+                'elementWeights': np.array(reduction['weights'], dtype=float),
+                'materials': [materials[k] if isinstance(materials[k], dict) else dict(materials[k]) for k in usedMaterials],
+                'elementMaterials': [int(k) for k in elementMaterials] if len(usedMaterials) > 1 else [],
+                'numberOfIntegrationPoints': numberOfIntegrationPoints,
+                'enforceFullIntegration': bool(reduction.get('enforceFullIntegration', False))}

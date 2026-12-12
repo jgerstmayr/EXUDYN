@@ -130,6 +130,7 @@
         "src/ImplObjects/CObjectMass1D.cpp",
         "src/ImplObjects/CObjectMassPoint.cpp",
         "src/ImplObjects/CObjectMassPoint2D.cpp",
+        "src/ImplObjects/CObjectReducedSolidForces.cpp",
         "src/ImplObjects/CObjectRigidBody.cpp",
         "src/ImplObjects/CObjectRigidBody2D.cpp",
         "src/ImplObjects/CObjectRotationalMass1D.cpp",

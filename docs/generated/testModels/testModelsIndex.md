@@ -314,6 +314,7 @@ The test models of [fem](https://github.com/jgerstmayr/EXUDYN/tree/master/python
 | {doc}`femPrestressedStiffnessTest.py <femPrestressedStiffnessTest>` | The tangent stiffness of a mesh at a prestressed state (FEMmodel.ComputeMassAndStiffnessMatrices with prestressState): ... |
 | {doc}`femQuadraticElementsTest.py <femQuadraticElementsTest>` | FEMmodel.ConvertToQuadraticElements, linear meshes converted to quadratic ones: (1) blocks of Tet4, Hex8 and Wedge6 ... |
 | {doc}`femReducedCampbellTest.py <femReducedCampbellTest>` | The Campbell diagram of the reduced body, FEMmodel.ComputeCampbellDiagram(reduced=True, geometricStiffening=True), on a ... |
+| {doc}`femReducedSolidForcesTest.py <femReducedSolidForcesTest>` | ObjectReducedSolidForces, the hyper-reduced elastic force of a geometrically nonlinear reduced body, added by ... |
 | {doc}`femRotorMeshTest.py <femRotorMeshTest>` | The structured meshes of cylinders, tubes and rotors, FEMmodel.CreateCylinderMesh and CreateRotorMesh: (1) full ... |
 | {doc}`femScaleGeometryTest.py <femScaleGeometryTest>` | FEMmodel.ScaleGeometry for meshes in mm: (1) a block in mm scaled by 1e-3 has the nodes of the block in m, its sets are ... |
 | {doc}`femSolidElementTypesTest.py <femSolidElementTypesTest>` | A FEMmodel of several solid element types: a bar of a HEX8, a WEDGE6 and a PYRAMID5 block of CreateBlockMesh merged at ... |

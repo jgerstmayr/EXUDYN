@@ -1278,10 +1278,12 @@ $$
 - **The training matrix:** the column of element $e$ holds $\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{f}_e(\boldsymbol{\Psi}_e\mathbf{q}_s)$
   for the snapshots $s$ (`ProjectedElementForces`), each snapshot block scaled by the norm of its target, and the
   $m^2$ entries of $\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e(\mathbf{0})\boldsymbol{\Psi}_e$ (central differences of
-  `ProjectedElementForces` at $\pm\varepsilon\mathbf{I}$), scaled by $\lVert\mathbf{K}_r\rVert$; the target is the sum
+  `ProjectedElementForces` at $\pm\varepsilon\mathbf{I}$), scaled entry by entry by the diagonal,
+  $K_{ij}/\sqrt{K_{ii}K_{jj}}$, not as a block, so that the soft modes count as the stiff ones; the target is the sum
   over all elements.
 - **The weights:** Lawson-Hanson NNLS stopped at $\lVert\mathbf{G}\boldsymbol{\xi}-\mathbf{b}\rVert \le
-  \tau\lVert\mathbf{b}\rVert$, $\tau = 10^{-3}$ by default; streamed in blocks (6.3).
+  \tau\lVert\mathbf{b}\rVert$, $\tau = 10^{-3}$ by default; streamed in blocks (6.3), the blocks swept up to three
+  times, a further sweep taking up elements left out early while the residual is above the tolerance.
 - **The snapshots** $\mathbf{q}_s$: the load steps of the nonlinear static solutions of N1 projected on the basis, or
   (lean, Rutzmoser-Rixen) those of the reduced model with the full force; for dynamics also states of a short reduced
   Galerkin run. The training uses the load paths of the application; the validation others (6.2, RG16.17.3).
@@ -1300,9 +1302,11 @@ ecsw = fem.TrainECSW(material=None, snapshotCoordinates=Q, tolerance=1e-3, linea
 
 `ObjectReducedSolidForces` (P11), on the `NodeGenericODE2` of the reduced body; objects can share nodes, as
 `ObjectSolidFEM` does.
-- **Parameters:** the modal node; the sampled elements (one element type per object, connectivity into its own list of
-  reference positions); the rows $\boldsymbol{\Psi}_e$ of their nodes; the weights; the material as `ObjectSolidFEM`;
-  the integration rule. No `subtractLinearPart`: the item gives the whole elastic force, and the reduced body has
+- **Parameters:** the modal node; the sampled elements (the element types mixed in one object, rows padded with -1 as
+  in `ObjectSolidFEM`, connectivity into its own list of reference positions); the rows $\boldsymbol{\Psi}_e$ of their
+  nodes; the weights; the materials (a list, with the index of each element) as `ObjectSolidFEM`, without history and
+  user laws; the integration rule. The item is a body on one node (`Body+SingleNoded`) with an empty mass matrix, so
+  that the system assembles it as any body; its outputs are `Force` and `PotentialEnergy`. No `subtractLinearPart`: the item gives the whole elastic force, and the reduced body has
   `stiffnessMatrixReduced` zero (P19).
 - **Force and Jacobian:** per sampled element the kernel's `ElementForces` at $\boldsymbol{\Psi}_e\mathbf{q}$, projected;
   the analytic Jacobian $\sum\xi_e\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e\boldsymbol{\Psi}_e$ in the block of the modal
@@ -1318,10 +1322,21 @@ ecsw = fem.TrainECSW(material=None, snapshotCoordinates=Q, tolerance=1e-3, linea
   is `MeshEvaluator.IntegrationPointStresses(Psi q)` in postprocessing.
 - **Parallel:** the sampled elements are 100-300 of about 1 µs each for the force; the first version loops serially,
   the system parallelizes over objects. A loop over the element tasks of the kernel follows if the timing of RG16.17.4
-  asks.
+  asks. **Measured 2026-12-12** (RG16.17.4, 20 x 2 x 2 TET10, 480 elements, one thread): the force of the item 0.084 ms
+  for $m = 16$ and 53 sampled elements, 0.137 ms for $m = 23$ and 102; the Jacobian 1.35 ms and 2.88 ms (25-28 µs per
+  element: $\mathbf{K}_e$ of TET10 and its projection); the SVK tensors in numpy 0.050 ms and 0.077 ms for the force.
+  The force of the item matches the one-thread prototype of RG16.17.3; the tensors are faster still for these $m$, and
+  the Jacobian of the item is the cost of a Newton step. P21 stays: the tensors remain the Python reference.
+- **Newton:** the stiff coordinates of modal derivatives and snapshots leave the residual at a round-off above the
+  default `newton.absoluteTolerance` $10^{-10}$; Newton then iterates and fails repeatedly (the spin-up beam: 27 s
+  against 0.73 s with $10^{-6}$, the same result). The tests set $10^{-6}$; a tolerance relative to the stiffness of the
+  coordinates would make the setting unnecessary.
 - **Creating:** `mbs.CreateFFRFReducedOrderObject(fem, ..., hyperReduction=True)` takes `fem.hyperReduction`, checks
   `basisColumns`, adds the item with the stored material, sets the reduced stiffness to zero, and refuses
-  `geometricStiffening` and `parametricStiffening`.
+  `geometricStiffening` and `parametricStiffening`. The damping of the body is computed with the linear stiffness. The
+  snapshots of `ComputeNonlinearSnapshots` need the support of the application: with `interfaces=[]` (inertia relief)
+  the snapshots of a clamped beam carry rigid motion into the basis, in the spin-up beam a soft mode of 7 rad/s and
+  twice the deflection.
 - **Prototype** in RG16.17.3 through `forceUserFunction`, on the measured errors of 6.2, before the C++ item.
 
 **The interface markers of a nonlinear reduced body.** `MarkerSuperElementPosition` and `MarkerSuperElementRigid`

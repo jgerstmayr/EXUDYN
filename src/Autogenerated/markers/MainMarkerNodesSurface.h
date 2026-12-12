@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-09  16:34:20 (last modified)
+* @date         2026-12-12  20:09:56 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -134,7 +134,7 @@ public: // AUTO:
         static const ParameterIDEntry entries[] = {
             {"Vcolor", 4}, {"Vshow", 3}, {"faces", 2}, {"name", 0}, {"nodeNumbers", 1},
         };
-        static const ParameterIDTable table = {123, "MarkerNodesSurface", 5, 3, 5, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {124, "MarkerNodesSurface", 5, 3, 5, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
