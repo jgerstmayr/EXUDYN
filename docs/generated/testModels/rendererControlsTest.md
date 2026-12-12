@@ -16,7 +16,8 @@ You can view and download this file on Github: [rendererControlsTest.py](https:/
 #           callUserFunction as a click calls it, a slider with log=True keeps its value on a logarithmic track,
 #           GetDictionary/SetDictionary carry them with their IDs, and what is wrong is refused.
 #           With general.iconBarAndControlsInImages the raytraced image of RedrawAndGetImage has them: the frame of a
-#           button, its text centered, the knob of a linear and a logarithmic slider at its value; without, nothing.
+#           button, its text centered, the knob of a linear and a logarithmic slider at its value, the ink of a text
+#           growing with the square of its size; without, nothing.
 #           exudyn.interactive.WindowControls calls the function of each element, takes the text of a label from its
 #           function, warns once about a label function that raises, and places elements without location in a column.
 #           A mass on a spring-damper is simulated with the stiffness and the gravity set through the controls, a
@@ -165,6 +166,15 @@ ri.AddSlider('n', location=[[0.05, 0.2], [0.45, 0.3]], minMax=[0.1, 1000], value
 image = RaytracedImage()
 expected, drawn = KnobCenter(10., log=True)
 Check(abs(expected - drawn) <= 1 and abs(drawn - 160) <= 1, 'the knob of a logarithmic slider at 10 of [0.1, 1000]: ' + str((expected, drawn)))
+#the text is drawn with the mean of the font pixels that each image pixel covers: its ink, the darkening summed over
+#the label, grows with the square of the font size; one sample per pixel lost thin strokes (0.91 at 7 points)
+def Ink(fontSize):
+    ri.ClearControls()
+    ri.AddLabel('HEIGHT', location=[[0.05, 0.3], [0.95, 0.6]], fontSize=fontSize) #x 32 to 608, y 144 to 288
+    gray = RaytracedImage()[150:282, 40:600].mean(axis=2)
+    return (gray[2, 2] - gray).sum()
+inkRatio = Ink(7)/Ink(28)*16
+Check(abs(inkRatio - 1) < 0.06, 'the ink of a text at 7 and 28 points, relative to the area: ' + str(inkRatio))
 vi.general.iconBarAndControlsInImages = False
 Check(np.array_equal(RaytracedImage(), plain), 'without iconBarAndControlsInImages the elements are drawn')
 
