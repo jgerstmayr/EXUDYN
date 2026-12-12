@@ -13,7 +13,7 @@
 
 import numpy as np #LoadSolutionFile
 from exudyn.cMath import sin, pi #for animation
-#import time        
+import time         #the period of a label of WindowControls
 import copy           #copy numpy objects
 import sys
 import exudyn
@@ -70,36 +70,51 @@ __all__ = [
     ]
 
 class WindowControls:
-    """The buttons and sliders of the render window, each with its own Python function: the class sets the one
-    user function of SC.renderer (SetControlUserFunction) and calls the function of the element that changed, with its
-    state - 0 or 1 for a button, the value of a slider. The functions are called in the main thread while a simulation
-    runs or in SC.renderer.DoIdleTasks. An element without a location is placed in a column at the left side of the
-    window, one below the other, starting below the texts which the renderer writes at the top left corner.
+    """The buttons, sliders and labels of the render window, each with its own Python function: the class sets the
+    one user function of SC.renderer (SetControlUserFunction) and calls the function of the element that changed, with
+    its state - 0 or 1 for a button, the value of a slider; the function of a label gives its text after each frame that
+    shows it. The functions are called in the main thread while a simulation runs or in SC.renderer.DoIdleTasks. An
+    element without a location is placed in a column at the left side of the window, one below the other, starting
+    below the texts which the renderer writes at the top left corner.
 
     Args:
         systemContainer: the SystemContainer whose render window shows the elements
         columnWidth: the width of the column of the elements without location, relative to the window width
         rowHeight: the height of each of them, relative to the window height
         top: the upper edge of the column, relative to the window height from its top
+        fontSize: the size of the texts in points, for the elements that are not given their own fontSize
 
     Example:
         controls = WindowControls(SC)
         controls.Button('reset', function=lambda state: mbs.systemData.SetODE2Coordinates(q0))
         controls.Slider('stiffness', minMax=[100, 1000], value=500, function=lambda value: mbs.SetObjectParameter(oSpring, 'stiffness', value))
+        controls.Label(lambda: 'y = {:.3f} m'.format(mbs.GetSensorValues(sPosition)[1]))
     """
-    def __init__(self, systemContainer, columnWidth=0.22, rowHeight=0.055, top=0.25):
+    def __init__(self, systemContainer, columnWidth=0.3, rowHeight=0.07, top=0.25, fontSize=14):
         self.systemContainer = systemContainer
         self.functions = {}  #the function of each element by its ID
+        self.labels = {}     #the function, the period and the time of the last text of each label by its ID
         self.columnWidth = columnWidth
         self.rowHeight = rowHeight
         self.top = top
+        self.fontSize = fontSize
         self.nextRow = 0  #the row of the next element without location
         systemContainer.renderer.SetControlUserFunction(self._UserFunction)
 
     def _UserFunction(self, controlID, data):
+        if controlID in self.labels:
+            self._UpdateLabel(controlID)
+            return
         function = self.functions.get(controlID)
         if function is not None:
             function(data[0])
+
+    def _UpdateLabel(self, controlID, force=False):
+        label = self.labels[controlID]
+        now = time.perf_counter()
+        if force or now - label[2] >= label[1]:
+            label[2] = now
+            self.systemContainer.renderer.SetControlText(controlID, str(label[0]()))
 
     def _Location(self, location):
         if location is not None:
@@ -123,11 +138,12 @@ class WindowControls:
         Returns:
             the ID of the button
         """
+        kwargs.setdefault('fontSize', self.fontSize)
         controlID = self.systemContainer.renderer.AddButton(text, location=self._Location(location), toggle=toggle, state=state, **kwargs)
         self.functions[controlID] = function
         return controlID
 
-    def Slider(self, text, location=None, function=None, minMax=[0., 1.], value=None, format='= {:.3g}', **kwargs):
+    def Slider(self, text, location=None, function=None, minMax=[0., 1.], value=None, format='= {:.3g}', log=False, **kwargs):
         """Add a slider (SC.renderer.AddSlider; fontSize, color, backgroundColor and view as keyword arguments as there);
         function(value) is called with each new value
 
@@ -138,14 +154,44 @@ class WindowControls:
             minMax: [min, max], the range of the value
             value: the initial value; None: min
             format: the value in the label, a Python format with {} or {:.Nf}, {:.Ne}, {:.Ng}; empty: no value
+            log: True: the position on the slider is the logarithm of the value, each decade equally long, for a range over several decades; needs 0 < min
 
         Returns:
             the ID of the slider
         """
+        kwargs.setdefault('fontSize', self.fontSize)
         controlID = self.systemContainer.renderer.AddSlider(text, location=self._Location(location), minMax=minMax, value=value,
-                                                            format=format, **kwargs)
+                                                            format=format, log=log, **kwargs)
         self.functions[controlID] = function
         return controlID
+
+    def Label(self, function, location=None, period=0., **kwargs):
+        """Add a label (SC.renderer.AddLabel; fontSize, color, backgroundColor and view as keyword arguments as there), a
+        text that shows a value while the model runs; function() gives the text after each frame that shows the label,
+        at most once per period
+
+        Args:
+            function: function() returning the text, or any value converted with str(); a str for a fixed text
+            location: [[x0, y0], [x1, y1]] relative to the window, from its top left corner; None: the next row of the column
+            period: the shortest time in seconds between two calls of function, for a function that takes time; 0: after each frame
+
+        Returns:
+            the ID of the label
+        """
+        if isinstance(function, str):
+            text = function
+            function = lambda: text
+        elif not callable(function):
+            raise TypeError('WindowControls.Label: function must be a function returning the text, or a str, but is ' + str(function))
+        kwargs.setdefault('fontSize', self.fontSize)
+        controlID = self.systemContainer.renderer.AddLabel(str(function()), location=self._Location(location), **kwargs)
+        self.labels[controlID] = [function, period, time.perf_counter()]
+        return controlID
+
+    def UpdateLabels(self):
+        """call the functions of all labels and set their texts now, as after a frame regardless of the period"""
+        for controlID in self.labels:
+            self._UpdateLabel(controlID, force=True)
 
     def State(self, controlID):
         """the state of a button, 0 or 1, or the value of a slider"""
@@ -159,11 +205,13 @@ class WindowControls:
         """remove an element and its function"""
         self.systemContainer.renderer.DeleteControl(controlID)
         self.functions.pop(controlID, None)
+        self.labels.pop(controlID, None)
 
     def Clear(self):
         """remove all elements and their functions; the next element without location is in the first row again"""
         self.systemContainer.renderer.ClearControls()
         self.functions = {}
+        self.labels = {}
         self.nextRow = 0
 
 class InteractiveDialog:

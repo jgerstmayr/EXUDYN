@@ -121,7 +121,7 @@ void PyProcessExecutableStringQueue(); //call python function, execute string as
 //! process waiting queue: ProcessID
 void PyProcessRendererKeyQueue();
 
-//! process waiting queue: the user function of the buttons and sliders (#3400)
+//! process waiting queue: the user function of the buttons, sliders and labels (#3400)
 void PyProcessRendererControlQueue();
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

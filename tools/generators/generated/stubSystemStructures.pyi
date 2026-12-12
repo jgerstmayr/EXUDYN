@@ -519,7 +519,7 @@ class VSettingsGeneral:
     graphicsUpdateInterval: float
     """interval of graphics update during simulation in seconds; 0.1 = 10 frames per second; low numbers might slow down computation speed."""
     iconBarAndControlsInImages: bool
-    """True: the icon bar, as far as it is shown, and the buttons and sliders of the render window (SC.renderer.AddButton, AddSlider) are in the saved images and in RedrawAndGetImage; False: only on the screen; the scopes have their own switch, window.showScopes."""
+    """True: the icon bar, as far as it is shown, and the buttons, sliders and labels of the render window (SC.renderer.AddButton, AddSlider, AddLabel) are in the saved images and in RedrawAndGetImage; False: only on the screen; the scopes have their own switch, window.showScopes."""
     iconBarFoldDistance: float
     """distance from the right border of the render window in pixels, at the display scaling, at which the icon bar folds in."""
     iconBarScaling: float

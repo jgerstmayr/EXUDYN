@@ -101,7 +101,7 @@ The class **MainRenderer** has the following **functions and structures**:
   print(renderState['zoom'])
   ```
 
-- **`GetDictionary()`**: what the renderer holds besides visualizationSettings, as a dictionary: 'materials', the list of the materials as GraphicsMaterialList.GetDict gives them, 'scopeGraphics', the static graphics of the scopes as scopes.GetGraphics gives them, 'controls', the buttons and sliders as GetControls gives them, 'states', the render states of the enabled views by their number, as GetState gives them, and 'textures', the list of the textures as GetTexture gives them
+- **`GetDictionary()`**: what the renderer holds besides visualizationSettings, as a dictionary: 'materials', the list of the materials as GraphicsMaterialList.GetDict gives them, 'scopeGraphics', the static graphics of the scopes as scopes.GetGraphics gives them, 'controls', the buttons, sliders and labels as GetControls gives them, 'states', the render states of the enabled views by their number, as GetState gives them, and 'textures', the list of the textures as GetTexture gives them
 
   *Example*:
 
@@ -110,7 +110,7 @@ The class **MainRenderer** has the following **functions and structures**:
   SC.renderer.SetDictionary(rendererData)
   ```
 
-- **`SetDictionary(values)`**: set the materials, the static graphics of the scopes, the buttons and sliders (with their IDs; the user function stays), the render states of the views and the textures from a dictionary as GetDictionary gives it; a key left out stays as it is, an unknown key raises; materials beyond the existing ones are appended, a state is set as SetState(state, waitForRendererFullStartup=False, viewID) sets it, which needs the view enabled, and a texture is added as AddTexture adds it, replacing the image of its name
+- **`SetDictionary(values)`**: set the materials, the static graphics of the scopes, the buttons, sliders and labels (with their IDs; the user function stays), the render states of the views and the textures from a dictionary as GetDictionary gives it; a key left out stays as it is, an unknown key raises; materials beyond the existing ones are appended, a state is set as SetState(state, waitForRendererFullStartup=False, viewID) sets it, which needs the view enabled, and a texture is added as AddTexture adds it, replacing the image of its name
 - **`SetState(renderState, waitForRendererFullStartup = True, viewID = 0)`**: Set current render state (openGL zoom, modelview, etc.) with given dictionary; usually, this dictionary has been obtained with GetRenderState; waitForRendererFullStartup is used to wait at startup for the first frame to be drawn (and zoom all to be set), but be be set False in case of performance issues; currentWindowSize and currentWindowPosition go into renderWindowSize and renderWindowPosition of the view, and an open window is resized and moved to them at the next update of the renderer; NOTE: before setting available state values, this function may also first initialize renderState from visualizationSettings (if renderer is inactive)
 
   *Example*:
@@ -166,7 +166,7 @@ The class **MainRenderer** has the following **functions and structures**:
   bLight = SC.renderer.AddButton('light', location=[[0.02, 0.1], [0.15, 0.16]], toggle=True)
   ```
 
-- **`AddSlider(text, location = None, minMax = None, value = None, format = "{:.3g}", fontSize = 12., color = None, backgroundColor = None, view = 0)`**: Add a slider to the render window, whose value in minMax = [min, max] (None: [0, 1]) is set by dragging it with the left mouse button or by the mouse wheel over it (1/100 of the range per step, with CTRL 1/1000); it sends each new value to the user function; value is its initial value (None: min); format is the value in its label after the text, a Python format with {} or {:.Nf}, {:.Ne}, {:.Ng}, e.g. 'q1 = {:.2f}', or empty for no value; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element, which the user function receives; elements added later are drawn over earlier ones and take the mouse first, after the icon bar; they are not in saved images unless visualizationSettings.general.iconBarAndControlsInImages is True
+- **`AddSlider(text, location = None, minMax = None, value = None, format = "{:.3g}", fontSize = 12., color = None, backgroundColor = None, view = 0, log = False)`**: Add a slider to the render window, whose value in minMax = [min, max] (None: [0, 1]) is set by dragging it with the left mouse button or by the mouse wheel over it (1/100 of the track per step, with CTRL 1/1000); with log=True the position on the track is the logarithm of the value, each decade equally long, for a range over several decades, which needs 0 < min; it sends each new value to the user function; value is its initial value (None: min); format is the value in its label after the text, a Python format with {} or {:.Nf}, {:.Ne}, {:.Ng}, e.g. 'q1 = {:.2f}', or empty for no value; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element, which the user function receives; elements added later are drawn over earlier ones and take the mouse first, after the icon bar; they are not in saved images unless visualizationSettings.general.iconBarAndControlsInImages is True
 
   *Example*:
 
@@ -174,7 +174,23 @@ The class **MainRenderer** has the following **functions and structures**:
   sQ1 = SC.renderer.AddSlider('q1', location=[[0.7, 0.9], [0.98, 0.97]], minMax=[-3.14, 3.14], value=0., format='= {:.2f} rad')
   ```
 
-- **`SetControlUserFunction(function)`**: Set the one user function of the buttons and sliders, f(controlID, data), with the ID of the element and data = [state, 0, 0]: 0 or 1 for a button, the value of a slider; the renderer queues the events, and the function is called in the main (Python) thread while a simulation runs or in SC.renderer.DoIdleTasks, as the key press function; a slider that is dragged sends only its last value; None removes it
+- **`AddLabel(text, location = None, fontSize = 12., color = None, backgroundColor = None, view = 0)`**: Add a label to the render window, a text without state that takes no mouse; after a frame that shows it, the user function is called with its ID and data = [0, 0, 0], so that it can update the text with SetControlText; location is [[x0, y0], [x1, y1]], the corners relative to the window from its top left corner, values in [0, 1], so that it scales with the window (None: [[0, 0], [0.1, 0.05]]); the text is centered; fontSize is in points as window.globalFontSize, scaled with the display scaling; color is the color of the text, backgroundColor the color of the element, whose alpha value is its transparency (None: [0, 0, 0, 1] and [0.85, 0.87, 0.9, 0.8]); view is the view it is drawn in; returns the ID of the element; it is not in saved images unless visualizationSettings.general.iconBarAndControlsInImages is True
+
+  *Example*:
+
+  ```python
+  lSpeed = SC.renderer.AddLabel('n = 0 rpm', location=[[0.02, 0.9], [0.2, 0.96]])
+  ```
+
+- **`SetControlText(controlID, text)`**: Set the text of a button, slider or label; the window is redrawn if the text changed
+
+  *Example*:
+
+  ```python
+  SC.renderer.SetControlText(lSpeed, 'n = 1500 rpm')
+  ```
+
+- **`SetControlUserFunction(function)`**: Set the one user function of the buttons, sliders and labels, f(controlID, data), with the ID of the element and data = [state, 0, 0]: 0 or 1 for a button, the value of a slider, and 0 for a label after a frame that shows it; the renderer queues the events, and the function is called in the main (Python) thread while a simulation runs or in SC.renderer.DoIdleTasks, as the key press function; a slider that is dragged sends only its last value; None removes it
 
   *Example*:
 
@@ -184,7 +200,7 @@ The class **MainRenderer** has the following **functions and structures**:
   SC.renderer.SetControlUserFunction(UFcontrols)
   ```
 
-- **`SetControlState(controlID, data, callUserFunction = False)`**: Set the state of a button (0 or 1) or the value of a slider (in its minMax), given as a number or as a list [state, ...] as the user function receives it; the user function is called only with callUserFunction=True, as a click would call it
+- **`SetControlState(controlID, data, callUserFunction = False)`**: Set the state of a button (0 or 1) or the value of a slider (in its minMax), given as a number or as a list [state, ...] as the user function receives it; the user function is called only with callUserFunction=True, as a click would call it; a label has no state
 
   *Example*:
 
@@ -192,7 +208,7 @@ The class **MainRenderer** has the following **functions and structures**:
   SC.renderer.SetControlState(sQ1, 0.5)
   ```
 
-- **`GetControlState(controlID)`**: The state of a button or slider as [state, 0, 0], as the user function receives it
+- **`GetControlState(controlID)`**: The state of a button or slider as [state, 0, 0], as the user function receives it; [0, 0, 0] for a label
 
   *Example*:
 
@@ -200,9 +216,9 @@ The class **MainRenderer** has the following **functions and structures**:
   q1 = SC.renderer.GetControlState(sQ1)[0]
   ```
 
-- **`GetControls()`**: The buttons and sliders as a list of dicts with all their keys: 'id', 'type' ('Button' or 'Slider'), 'view', 'location', 'text', 'fontSize', 'color', 'backgroundColor', 'state', and 'toggle' of a button, 'minMax' and 'format' of a slider
-- **`DeleteControl(controlID)`**: Remove a button or slider by its ID
-- **`ClearControls()`**: Remove all buttons and sliders; the user function stays
+- **`GetControls()`**: The buttons, sliders and labels as a list of dicts with all their keys: 'id', 'type' ('Button', 'Slider' or 'Label'), 'view', 'location', 'text', 'fontSize', 'color', 'backgroundColor', and 'state' and 'toggle' of a button, 'state', 'minMax', 'format' and 'log' of a slider
+- **`DeleteControl(controlID)`**: Remove a button, slider or label by its ID
+- **`ClearControls()`**: Remove all buttons, sliders and labels; the user function stays
 - **`materials`**: GraphicsMaterialList used for raytracer (possibly for OpenGL in future); list can be accessed with [] operator, reset and extended. Note that after Reset() there are at least 10 materials available, which are copied from visualizationSettings.raytracer.materials which are synced continuously (`returns a reference`)
 - **`scopes`**: RendererScopes: lines, texts and points drawn in the scopes of the views, in the coordinates of their graphs (`returns a reference`)
 

@@ -2273,7 +2273,7 @@ inline py::dict GetDictionaryWithTypeInfo(const VSettingsGeneral& data) {
     d["value"] = data.iconBarAndControlsInImages;
     d["type"] = "bool";
     d["size"] = std::vector<int>{1};
-    d["description"] = "True: the icon bar, as far as it is shown, and the buttons and sliders of the render window (SC.renderer.AddButton, AddSlider) are in the saved images and in RedrawAndGetImage; False: only on the screen; the scopes have their own switch, window.showScopes";
+    d["description"] = "True: the icon bar, as far as it is shown, and the buttons, sliders and labels of the render window (SC.renderer.AddButton, AddSlider, AddLabel) are in the saved images and in RedrawAndGetImage; False: only on the screen; the scopes have their own switch, window.showScopes";
     structureDict["iconBarAndControlsInImages"] = d;
 
     d = py::dict(); //reset local dict

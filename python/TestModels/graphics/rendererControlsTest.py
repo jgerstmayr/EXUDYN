@@ -1,12 +1,13 @@
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  The buttons and sliders of the render window (#3400), without a window: SC.renderer.AddButton and
-#           AddSlider return their IDs, SetControlState and GetControlState set and give [state, 0, 0], the user
-#           function f(id, data) is called with callUserFunction as a click calls it, GetDictionary/SetDictionary
-#           carry them with their IDs, and what is wrong is refused. exudyn.interactive.WindowControls calls the
-#           function of each element and places elements without location in a column. A mass on a spring-damper is
-#           simulated with the stiffness and the gravity set through the controls.
+# Details:  The buttons, sliders and labels of the render window (#3400, #4101), without a window:
+#           SC.renderer.AddButton, AddSlider and AddLabel return their IDs, SetControlState and GetControlState set and
+#           give [state, 0, 0], SetControlText sets a text, the user function f(id, data) is called with
+#           callUserFunction as a click calls it, a slider with log=True keeps its value on a logarithmic track,
+#           GetDictionary/SetDictionary carry them with their IDs, and what is wrong is refused. exudyn.interactive.WindowControls calls the function of each element, takes the text of
+#           a label from its function and places elements without location in a column. A mass on a spring-damper is
+#           simulated with the stiffness and the gravity set through the controls, a label shows its height.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-10
@@ -48,6 +49,21 @@ Check([bPush, bToggle, sValue] == [0, 1, 2], 'the IDs ' + str([bPush, bToggle, s
 Check(renderer.GetControlState(sValue) == [0.5, 0., 0.] and renderer.GetControlState(bToggle)[0] == 1., 'the initial states')
 Check(renderer.AddSlider('default') == 3 and renderer.GetControlState(3)[0] == 0., 'a slider starts at min of [0, 1]')
 renderer.DeleteControl(3)
+lText = renderer.AddLabel('t = 0 s', location=[[0.7, 0.02], [0.98, 0.08]])
+renderer.SetControlText(lText, 't = 1 s')
+label = renderer.GetControls()[-1]
+Check(label['type'] == 'Label' and label['text'] == 't = 1 s' and 'state' not in label, 'a label: ' + str(label))
+Check(Refused(lambda: renderer.SetControlState(lText, 0), exu.ExudynValueError), 'a label has no state')
+Check(Refused(lambda: renderer.SetControlText(99, 'a'), exu.ExudynIndexError), 'the text of an unknown ID')
+renderer.DeleteControl(lText)
+#a logarithmic slider: the value is the value itself, its position on the track its logarithm
+sLog = renderer.AddSlider('n', minMax=[0.1, 1000], value=10., log=True, format='= {:.4g} rpm')
+logSlider = renderer.GetControls()[-1]
+Check(logSlider['log'] and renderer.GetControlState(sLog)[0] == 10., 'a logarithmic slider: ' + str(logSlider))
+renderer.SetControlState(sLog, 0.1)
+Check(renderer.GetControlState(sLog)[0] == 0.1, 'the value at the low end of a logarithmic slider')
+Check(Refused(lambda: renderer.AddSlider('n', minMax=[0, 1000], log=True), ValueError), 'a logarithmic slider from 0')
+renderer.DeleteControl(sLog)
 
 calls = []
 renderer.SetControlUserFunction(lambda controlID, data: calls.append((controlID, list(data))))
@@ -96,12 +112,24 @@ sStiffness = windowControls.Slider('stiffness', minMax=[50, 2000], value=400.,
                                    function=lambda value: mbs.SetObjectParameter(oSpring, 'stiffness', value))
 bGravity = windowControls.Button('gravity', toggle=True, state=1,
                                  function=lambda state: mbs.SetLoadParameter(lGravity, 'loadVector', [0, -9.81*mass*state, 0]))
-locations = [c['location'] for c in renderer.GetControls()]
-Check(abs(locations[0][0][1] - 0.25) < 1e-12 and abs(locations[1][0][1] - (0.25 + 0.055 + 0.01)) < 1e-12
-      and locations[0][0][0] == locations[1][0][0], 'the column of elements: ' + str(locations))
+#a label takes its text from its function: when added, after each frame that shows it, and in UpdateLabels
+sDamping = windowControls.Slider('damping', minMax=[0.1, 20], value=2., log=True,
+                                 function=lambda value: mbs.SetObjectParameter(oSpring, 'damping', value))
+lHeight = windowControls.Label(lambda: 'y = {:.3f} m'.format(mbs.GetObjectOutputBody(oMass, exu.OutputVariableType.Position)[1]))
+lFixed = windowControls.Label('spring-damper', period=0.5)
+controls = renderer.GetControls()
+locations = [c['location'] for c in controls]
+Check(abs(locations[0][0][1] - 0.25) < 1e-12 and abs(locations[1][0][1] - (0.25 + 0.07 + 0.01)) < 1e-12
+      and abs(locations[0][1][0] - (0.01 + 0.3)) < 1e-12 and locations[0][0][0] == locations[2][0][0]
+      and [c['fontSize'] for c in controls] == [14.]*5, 'the column of elements: ' + str(locations))
+Check(controls[3]['text'] == 'y = -0.500 m' and controls[4]['text'] == 'spring-damper', 'the texts of the labels: ' + str(controls[3:]))
+Check(controls[2]['log'] and controls[2]['state'] == 2., 'the logarithmic slider of WindowControls: ' + str(controls[2]))
+Check(Refused(lambda: windowControls.Label(5), TypeError), 'a label needs a function or a str')
 windowControls.SetState(sStiffness, 1000., callFunction=True)
 windowControls.SetState(bGravity, 0, callFunction=True)
-Check(mbs.GetObjectParameter(oSpring, 'stiffness') == 1000. and windowControls.State(bGravity) == 0., 'the functions of WindowControls')
+windowControls.SetState(sDamping, 0.5, callFunction=True)
+Check(mbs.GetObjectParameter(oSpring, 'stiffness') == 1000. and windowControls.State(bGravity) == 0.
+      and mbs.GetObjectParameter(oSpring, 'damping') == 0.5, 'the functions of WindowControls')
 
 #the mass on the spring: with gravity switched off it oscillates about the unloaded length
 simulationSettings = exu.SimulationSettings()
@@ -113,6 +141,9 @@ simulationSettings.solution.storeInternal = not testIsActive #for the SolutionVi
 mbs.SolveDynamic(simulationSettings)
 y = mbs.GetObjectOutputBody(oMass, exu.OutputVariableType.Position)[1]
 Check(abs(y + 0.5) < 1e-10, 'without gravity the mass stays at the unloaded length: ' + str(y))
+mbs.systemData.SetODE2Coordinates([0, -0.1, 0], configuration=exu.ConfigurationType.Current)
+windowControls.UpdateLabels() #as after a frame that shows the labels
+Check(renderer.GetControls()[3]['text'] == 'y = -0.600 m', 'the label shows the state of the model: ' + renderer.GetControls()[3]['text'])
 
 if not testIsActive: #the elements in the window; the solution viewer
     SC.renderer.Start()

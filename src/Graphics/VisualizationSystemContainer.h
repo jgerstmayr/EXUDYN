@@ -112,7 +112,7 @@ public: //declared as public for direct access via pybind
 	ResizableArray<VisualizationSystem*> visualizationSystems; //! linked to all visualization systems (placed in MainSystem); links need to be kept up-to-date by MainSystem Add/Delete
 	std::vector<VSettingsMaterial> materials; //!< std::vector because of std::string in class; managed by class MainGraphicsMaterialList; located here for communication between GlfwClient and VisualizationSystemContainer
 	ScopePlot::StaticGraphics scopeStaticGraphics; //!< the static items of the scopes, managed by MainRendererScopes (#3237)
-	RendererControls::ControlList rendererControls; //!< the buttons and sliders of the render window (#3400)
+	RendererControls::ControlList rendererControls; //!< the buttons, sliders and labels of the render window (#3400)
 
 	//flags and data that affect all views:
 	bool computeMaxSceneRequest;		//! used to update max scene coordinates and center

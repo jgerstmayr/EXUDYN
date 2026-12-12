@@ -506,7 +506,7 @@ public:
 	//! check if separate thread used:
 	static bool UseMultiThreadedRendering() { return useMultiThreadedRendering; }
 
-	//! the user function of the buttons and sliders of the attached SystemContainer (#3400); empty if there is none
+	//! the user function of the buttons, sliders and labels of the attached SystemContainer (#3400); empty if there is none
 	static std::function<void(Index, std::vector<Real>)> GetControlUserFunction()
 	{
 		std::function<void(Index, std::vector<Real>)> function;
@@ -516,6 +516,25 @@ public:
 		function = controls.userFunction;
 		EXUstd::ReleaseSemaphore(controls.lock);
 		return function;
+	}
+
+	//! the IDs of the labels, if a label was drawn since the last call; empty otherwise (#4101)
+	static std::vector<Index> GetLabelsToUpdate()
+	{
+		std::vector<Index> labels;
+		if (basicVisualizationSystemContainer == nullptr) { return labels; }
+		RendererControls::ControlList& controls = basicVisualizationSystemContainer->GetRendererControls();
+		EXUstd::WaitAndLockSemaphore(controls.lock);
+		if (controls.labelsDrawn)
+		{
+			for (const RendererControls::Control& control : controls.items)
+			{
+				if (control.type == RendererControls::ControlType::Label) { labels.push_back(control.id); }
+			}
+			controls.labelsDrawn = false;
+		}
+		EXUstd::ReleaseSemaphore(controls.lock);
+		return labels;
 	}
 
 	//! access keypress user function from current SC; only available if SC linked:
@@ -808,7 +827,7 @@ public:
 	static bool IconBarMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods);
 	static void IconBarZoomToRegion(Index viewID, double x0, double y0, double x1, double y1);
 	static void DrawIconBar(GLFWwindow* window, Index viewID, int width, int height);
-	//! the buttons and sliders of the render window (#3400), see GlfwClientExtended.cpp
+	//! the buttons, sliders and labels of the render window (#3400), see GlfwClientExtended.cpp
 	static Index ControlIndexAt(const RendererControls::ControlList& controls, Index viewID, int width, int height, double x, double y);
 	static bool ControlsMouseButton(GLFWwindow* window, Index viewID, int button, int action, int mods);
 	static bool ControlsCursor(GLFWwindow* window, Index viewID);

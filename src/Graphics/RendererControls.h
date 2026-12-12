@@ -1,10 +1,11 @@
 /** ***********************************************************************************************
-* @brief        The buttons and sliders of the render window
+* @brief        The buttons, sliders and labels of the render window
 * @details      Details:
 *               Elements drawn over the scene like the icon bar, each at a location relative to the window, which
-*               SC.renderer.AddButton and AddSlider create. A click or a drag changes the state of an element in the
+*               SC.renderer.AddButton, AddSlider and AddLabel create. A click or a drag changes the state of an element in the
 *               renderer thread, which queues the event; the main (Python) thread calls the one user function of
-*               the controls, f(id, data) with data = [state, 0, 0] (#3400).
+*               the controls, f(id, data) with data = [state, 0, 0] (#3400). A label takes no mouse; after it is drawn,
+*               the main thread calls the user function with its ID, which may set its text (#4101).
 *
 * @author       Gerstmayr Johannes
 * @date         2026-11-10 (generated)
@@ -25,18 +26,19 @@
 #include <array>
 #include <functional>
 #include <cstdio> //snprintf
+#include <cmath> //log10, pow of the logarithmic slider
 #include <vector>
 
 namespace RendererControls
 {
 	//! the kinds of elements
-	enum class ControlType { Button, Slider };
+	enum class ControlType { Button, Slider, Label };
 
-	//! one button or slider
+	//! one button, slider or label
 	class Control
 	{
 	public:
-		Index id = -1;								//!< the ID that AddButton or AddSlider returned
+		Index id = -1;								//!< the ID that AddButton, AddSlider or AddLabel returned
 		ControlType type = ControlType::Button;
 		Index view = 0;								//!< the view (window) it is drawn in
 		std::array<std::array<Real, 2>, 2> location = { { { 0., 0. }, { 0.1, 0.05 } } }; //!< [[x0, y0], [x1, y1]] relative to the window, from its top left corner
@@ -47,22 +49,29 @@ namespace RendererControls
 		bool toggle = false;						//!< a button: True switches between 0 and 1, False sends 1 when released
 		Real state = 0.;							//!< a button: 0 or 1; a slider: its value
 		std::array<Real, 2> minMax = { 0., 1. };	//!< the range of a slider
+		bool log = false;							//!< a slider: its position is the logarithm of the value, 0 < min (#4103)
 		STDstring format = "{:.3g}";				//!< the value of a slider in its label: {} or {:.Nf}, {:.Ne}, {:.Ng}; empty: no value
 
 		bool pressed = false;						//!< the mouse is pressed on it (drawn darker)
 
-		//! the value of a slider at the relative position s in [0, 1] of its track
+		//! the value of a slider at the relative position s in [0, 1] of its track; with log, the decades are equally long
 		Real SliderValue(Real s) const
 		{
 			s = EXUstd::Minimum(1., EXUstd::Maximum(0., s));
+			if (log)
+			{
+				Real value = std::pow(10., std::log10(minMax[0]) + s * (std::log10(minMax[1]) - std::log10(minMax[0])));
+				return EXUstd::Minimum(minMax[1], EXUstd::Maximum(minMax[0], value)); //the round-off of pow stays in minMax
+			}
 			return minMax[0] + s * (minMax[1] - minMax[0]);
 		}
 		//! the relative position in [0, 1] of the value of a slider
 		Real SliderPosition() const
 		{
-			Real range = minMax[1] - minMax[0];
+			Real range = log ? std::log10(minMax[1]) - std::log10(minMax[0]) : minMax[1] - minMax[0];
 			if (range == 0.) { return 0.; }
-			return EXUstd::Minimum(1., EXUstd::Maximum(0., (state - minMax[0]) / range));
+			Real offset = log ? std::log10(state) - std::log10(minMax[0]) : state - minMax[0];
+			return EXUstd::Minimum(1., EXUstd::Maximum(0., offset / range));
 		}
 	};
 
@@ -94,10 +103,10 @@ namespace RendererControls
 		return false;
 	}
 
-	//! the label of an element: the text of a button; of a slider the format with its value, after the text
+	//! the label of an element: the text of a button or label; of a slider the format with its value, after the text
 	inline STDstring Label(const Control& control)
 	{
-		if (control.type == ControlType::Button || control.format.empty()) { return control.text; }
+		if (control.type != ControlType::Slider || control.format.empty()) { return control.text; }
 		STDstring before, printfFormat, after;
 		if (!ConvertFormat(control.format, before, printfFormat, after)) { return control.text; }
 		char buffer[64];
@@ -116,6 +125,7 @@ namespace RendererControls
 		Index nextID = 0;							//!< the ID of the next element
 		Index activeID = -1;						//!< the element the mouse is pressed on, -1 for none
 		std::function<void(Index, std::vector<Real>)> userFunction; //!< f(id, data); empty: none
+		bool labelsDrawn = false;					//!< a label was drawn since the user function was last asked for the texts
 
 		//! the index in items of an ID, -1 if there is none
 		Index Find(Index id) const

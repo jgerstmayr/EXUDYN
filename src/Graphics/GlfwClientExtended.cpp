@@ -1364,7 +1364,7 @@ void GlfwRenderer::DrawIconBar(GLFWwindow* window, Index viewID, int width, int 
 
 
 //+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//the buttons and sliders of the render window (#3400): drawn as the icon bar in pixels of the frame buffer, the mouse
+//the buttons, sliders and labels of the render window (#3400): drawn as the icon bar in pixels of the frame buffer, the mouse
 //after the icon bar and before the scopes and the view; a change of a state goes to PyQueueRendererControl, which the
 //main thread passes to the user function
 
@@ -1409,7 +1409,7 @@ Index GlfwRenderer::ControlIndexAt(const RendererControls::ControlList& controls
 	for (Index i = (Index)controls.items.size() - 1; i >= 0; i--)
 	{
 		const RendererControls::Control& control = controls.items[i];
-		if (control.view != viewID) { continue; }
+		if (control.view != viewID || control.type == RendererControls::ControlType::Label) { continue; } //a label takes no mouse
 		float x0, y0, x1, y1;
 		ControlRectangle(control, width, height, x0, y0, x1, y1);
 		if (x >= x0 && x <= x1 && y >= y0 && y <= y1) { return i; }
@@ -1499,7 +1499,7 @@ bool GlfwRenderer::ControlsCursor(GLFWwindow* window, Index viewID)
 	return active;
 }
 
-//! the mouse wheel over a slider changes its value by 1/100 of its range per step, with CTRL by 1/1000; true if it did
+//! the mouse wheel over a slider moves it by 1/100 of its track per step, with CTRL by 1/1000; true if it did
 bool GlfwRenderer::ControlsScroll(GLFWwindow* window, Index viewID, double yoffset)
 {
 	if (basicVisualizationSystemContainer == nullptr) { return false; }
@@ -1517,8 +1517,7 @@ bool GlfwRenderer::ControlsScroll(GLFWwindow* window, Index viewID, double yoffs
 	if (used)
 	{
 		RendererControls::Control& control = controls.items[i];
-		Real step = (control.minMax[1] - control.minMax[0]) * (ctrl ? 0.001 : 0.01);
-		Real value = control.SliderValue(control.SliderPosition() + (step == 0. ? 0. : yoffset * step / (control.minMax[1] - control.minMax[0])));
+		Real value = control.SliderValue(control.SliderPosition() + yoffset * (ctrl ? 0.001 : 0.01));
 		if (value != control.state) { control.state = value; queueID = control.id; queueState = value; }
 	}
 	EXUstd::ReleaseSemaphore(controls.lock);
@@ -1527,14 +1526,20 @@ bool GlfwRenderer::ControlsScroll(GLFWwindow* window, Index viewID, double yoffs
 	return used;
 }
 
-//! draw the elements of the view in pixels of the frame buffer, the label centered, the background with its alpha value
+//! draw the elements of the view in pixels of the frame buffer, the label centered, the background with its alpha value;
+//! a drawn label marks that the main thread asks the user function for its text
 void GlfwRenderer::DrawControls(GLFWwindow* window, Index viewID, int width, int height)
 {
 	if (basicVisualizationSystemContainer == nullptr || width <= 0 || height <= 0) { return; }
 	RendererControls::ControlList& controls = basicVisualizationSystemContainer->GetRendererControls();
 	EXUstd::WaitAndLockSemaphore(controls.lock);
 	std::vector<RendererControls::Control> items;
-	for (const RendererControls::Control& control : controls.items) { if (control.view == viewID) { items.push_back(control); } }
+	for (const RendererControls::Control& control : controls.items)
+	{
+		if (control.view != viewID) { continue; }
+		items.push_back(control);
+		if (control.type == RendererControls::ControlType::Label) { controls.labelsDrawn = true; } //the main thread asks for its text (#4101)
+	}
 	EXUstd::ReleaseSemaphore(controls.lock);
 	if (items.empty()) { return; }
 
@@ -1569,6 +1574,7 @@ void GlfwRenderer::DrawControls(GLFWwindow* window, Index viewID, int width, int
 		ControlRectangle(control, width, height, x0, y0, x1, y1);
 		Float4 back = control.backgroundColor;
 		bool isButton = control.type == RendererControls::ControlType::Button;
+		bool isSlider = control.type == RendererControls::ControlType::Slider;
 		float shade = (control.pressed || (isButton && control.toggle && control.state != 0.)) ? 0.75f : 1.f; //pressed or switched on
 		glColor4f(shade * back[0], shade * back[1], shade * back[2], back[3]);
 		Quad(x0, y0, x1, y1);
@@ -1577,7 +1583,7 @@ void GlfwRenderer::DrawControls(GLFWwindow* window, Index viewID, int width, int
 		Frame(x0 + 0.5f, y0 + 0.5f, x1 - 0.5f, y1 - 0.5f);
 
 		float textCenterY = 0.5f * (y0 + y1);
-		if (!isButton) //the track and the knob
+		if (isSlider) //the track and the knob
 		{
 			float xa, xb, yTrack, knob;
 			SliderTrack(x0, y0, x1, y1, xa, xb, yTrack, knob);

@@ -1570,10 +1570,10 @@ void MainRendererScopes::ClearGraphics(Index view, Index scope)
 
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-//the buttons and sliders of the render window (#3400)
+//the buttons, sliders and labels of the render window (#3400, #4101)
 namespace
 {
-	const char* controlTypeNames[] = { "Button", "Slider" };
+	const char* controlTypeNames[] = { "Button", "Slider", "Label" };
 
 	//! an element from its dict, every key checked; withID: the dict has the key 'id' (SetDictionary)
 	RendererControls::Control ControlFromDict(const py::dict& d, const STDstring& function, bool withID)
@@ -1590,11 +1590,12 @@ namespace
 		RendererControls::Control control;
 		STDstring type = "Button";
 		if (d.contains("type")) { Get("type", type); }
-		std::vector<STDstring> keys = { "type", "view", "location", "text", "fontSize", "color", "backgroundColor", "state" };
+		std::vector<STDstring> keys = { "type", "view", "location", "text", "fontSize", "color", "backgroundColor" };
 		if (withID) { keys.push_back("id"); }
-		if (type == "Button") { control.type = RendererControls::ControlType::Button; keys.push_back("toggle"); }
-		else if (type == "Slider") { control.type = RendererControls::ControlType::Slider; keys.insert(keys.end(), { "minMax", "format" }); }
-		else { PyError(where + "the type must be 'Button' or 'Slider', but is '" + type + "'", PyErrorType::valueError); }
+		if (type == "Button") { control.type = RendererControls::ControlType::Button; keys.insert(keys.end(), { "state", "toggle" }); }
+		else if (type == "Slider") { control.type = RendererControls::ControlType::Slider; keys.insert(keys.end(), { "state", "minMax", "format", "log" }); }
+		else if (type == "Label") { control.type = RendererControls::ControlType::Label; }
+		else { PyError(where + "the type must be 'Button', 'Slider' or 'Label', but is '" + type + "'", PyErrorType::valueError); }
 		for (auto entry : d)
 		{
 			STDstring key = py::str(entry.first);
@@ -1644,6 +1645,11 @@ namespace
 			Get("minMax", control.minMax);
 			if (!(control.minMax[0] < control.minMax[1])) { PyError(where + "minMax must be [min, max] with min < max, but is " + EXUstd::ToString(py::str(py::cast(control.minMax))), PyErrorType::valueError); }
 		}
+		if (d.contains("log")) { Get("log", control.log); }
+		if (control.log && !(control.minMax[0] > 0.))
+		{
+			PyError(where + "a slider with log=True needs minMax = [min, max] with 0 < min < max, but it is " + EXUstd::ToString(py::str(py::cast(control.minMax))), PyErrorType::valueError);
+		}
 		if (d.contains("format"))
 		{
 			Get("format", control.format);
@@ -1678,9 +1684,8 @@ namespace
 		d["fontSize"] = control.fontSize;
 		d["color"] = std::array<float, 4>({ control.color[0], control.color[1], control.color[2], control.color[3] });
 		d["backgroundColor"] = std::array<float, 4>({ control.backgroundColor[0], control.backgroundColor[1], control.backgroundColor[2], control.backgroundColor[3] });
-		d["state"] = control.state;
-		if (control.type == RendererControls::ControlType::Button) { d["toggle"] = control.toggle; }
-		else { d["minMax"] = control.minMax; d["format"] = control.format; }
+		if (control.type == RendererControls::ControlType::Button) { d["state"] = control.state; d["toggle"] = control.toggle; }
+		else if (control.type == RendererControls::ControlType::Slider) { d["state"] = control.state; d["minMax"] = control.minMax; d["format"] = control.format; d["log"] = control.log; }
 		return d;
 	}
 
@@ -1720,7 +1725,7 @@ Index MainRenderer::AddButton(const STDstring& text, const py::object& location,
 }
 
 Index MainRenderer::AddSlider(const STDstring& text, const py::object& location, const py::object& minMax, const py::object& value,
-	const STDstring& format, float fontSize, const py::object& color, const py::object& backgroundColor, Index view)
+	const STDstring& format, float fontSize, const py::object& color, const py::object& backgroundColor, Index view, bool log)
 {
 	py::dict d;
 	d["type"] = "Slider";
@@ -1729,11 +1734,38 @@ Index MainRenderer::AddSlider(const STDstring& text, const py::object& location,
 	SetIfGiven(d, "minMax", minMax);
 	SetIfGiven(d, "state", value);
 	d["format"] = format;
+	d["log"] = log;
 	d["fontSize"] = fontSize;
 	SetIfGiven(d, "color", color);
 	SetIfGiven(d, "backgroundColor", backgroundColor);
 	d["view"] = view;
 	return AddControl(d, "AddSlider");
+}
+
+Index MainRenderer::AddLabel(const STDstring& text, const py::object& location, float fontSize, const py::object& color,
+	const py::object& backgroundColor, Index view)
+{
+	py::dict d;
+	d["type"] = "Label";
+	d["text"] = text;
+	SetIfGiven(d, "location", location);
+	d["fontSize"] = fontSize;
+	SetIfGiven(d, "color", color);
+	SetIfGiven(d, "backgroundColor", backgroundColor);
+	d["view"] = view;
+	return AddControl(d, "AddLabel");
+}
+
+void MainRenderer::SetControlText(Index controlID, const STDstring& text)
+{
+	RendererControls::ControlList& controls = mainSystemContainer->GetVisualizationSystemContainer().rendererControls;
+	EXUstd::WaitAndLockSemaphore(controls.lock);
+	Index i = controls.Find(controlID);
+	bool changed = (i >= 0 && controls.items[i].text != text);
+	if (changed) { controls.items[i].text = text; }
+	EXUstd::ReleaseSemaphore(controls.lock);
+	if (i < 0) { PyError("renderer.SetControlText: there is no element with the id " + EXUstd::ToString(controlID), PyErrorType::indexError); }
+	if (changed) { SendRedrawSignal(); } //only a change: the redraw of a label asks for its text again (#4101)
 }
 
 void MainRenderer::SetControlState(Index controlID, const py::object& data, bool callUserFunction)
@@ -1756,7 +1788,11 @@ void MainRenderer::SetControlState(Index controlID, const py::object& data, bool
 	else
 	{
 		RendererControls::Control& control = controls.items[i];
-		if (control.type == RendererControls::ControlType::Button && state != 0. && state != 1.)
+		if (control.type == RendererControls::ControlType::Label)
+		{
+			error = "renderer.SetControlState: the element with the id " + EXUstd::ToString(controlID) + " is a label, which has no state; SetControlText sets its text";
+		}
+		else if (control.type == RendererControls::ControlType::Button && state != 0. && state != 1.)
 		{
 			error = "renderer.SetControlState: the state of a button must be 0 or 1, but is " + EXUstd::ToString(state);
 		}
