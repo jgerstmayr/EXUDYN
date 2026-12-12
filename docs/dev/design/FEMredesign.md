@@ -714,7 +714,15 @@ families of bases, and when to choose which.
 | thermal | thermal load cases of reduced bodies; temperature fields once the heat equation exists (revision1.15 step RG15.2) | CMS.py |
 
 
-### S7. `ObjectSolidFEM` of several element types (sketch, built later)
+### S7. `ObjectSolidFEM` of several element types (built 2026-12-12, RG15.11)
+
+Built in the sub-steps RG15.11.1 to RG15.11.5 after the evaluation of RG15.11 (log of revision 1.15), with these
+differences to the sketch below: no `elementTypes` parameter (the type is the number of entries before the -1 padding);
+the elements in the order given; a mesh of one type keeps the strides of one element, the per-element offsets are for a
+mesh of several types; `CreateSolidFEM` creates one object of any mix and no `ObjectSolidElement`;
+`CreateSolidTetrahedraFromFEM` became `CreateSolidElementsFromFEM`; a history material is still for the tetrahedra
+only (RG15.11.6). The user documentation is FEMsolids.md, section *A mesh of several element types*.
+
 
 Written 2026-12-08 by decision 1 of solidElements.md: Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 are built first as
 the single element `ObjectSolidElement`; a mesh of these types is a set of single elements on the mesh nodes, slower
@@ -1408,7 +1416,7 @@ documentation.
 | S4 | `MergeCoincidentNodes`, `Merge`, `TieSurfaces` | L4, L5 | M |
 | **S5** | `ComputeInertiaReliefModes`, `ComputeFreeInterfaceModes`, `CheckMeanAxisConditions`, `frameOrigin` | L1 | M |
 | S6 | mesh tools | L5 | S each |
-| S7 | `ObjectSolidFEM` of several element types (sketch) | RG15.8 | M-L |
+| S7 | `ObjectSolidFEM` of several element types (built 2026-12-12, RG15.11) | RG15.8 | M-L |
 | R0 | mesh evaluator: the temporary system (tier 3), then C++ for all types (tier 4) | - | M |
 | R1 | `prestressState` | the temporary system | S |
 | R2 | Euler and Coriolis frame loads in `ObjectSolidFEM` | - | S-M |

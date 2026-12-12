@@ -47,6 +47,33 @@ static STDstring SingularMassMatrixCoordinate(const CSystemData& systemData, Ind
 		"or use an implicit solver\n";
 }
 
+//! with computeMassMatrixInversePerBody the inverses of the bodies are added, which is the inverse of the system mass
+//! matrix only if no ODE2 coordinate belongs to two active bodies; refused otherwise (#4062)
+void CSolverExplicitTimeInt::CheckBodiesShareNoCoordinates(CSystem& computationalSystem)
+{
+	const CSystemData& systemData = computationalSystem.GetSystemData();
+	ArrayIndex bodyOfCoordinate;
+	bodyOfCoordinate.SetNumberOfItems(data.nODE2);
+	bodyOfCoordinate.SetAll(-1);
+	for (Index j : systemData.objectsBodyWithODE2Coords)
+	{
+		if (!systemData.GetCObjects()[j]->IsActive()) { continue; } //an inactive body has no mass
+		for (Index coordinate : systemData.GetLocalToGlobalODE2()[j])
+		{
+			Index other = bodyOfCoordinate[coordinate];
+			if (other != -1 && other != j)
+			{
+				PyError("SolverExplicit: timeIntegration.explicit.computeMassMatrixInversePerBody = True needs bodies that share no "
+					"nodes, as it adds the inverse mass matrices of the bodies; " + ODE2CoordinateOfNode(systemData, coordinate)
+					+ " belongs to object " + EXUstd::ToString(other) + " and object " + EXUstd::ToString(j)
+					+ "; set it False, or make a mesh one ObjectSolidFEM (CreateSolidFEM without elementSet)", PyErrorType::valueError);
+				return;
+			}
+			bodyOfCoordinate[coordinate] = j;
+		}
+	}
+}
+
 //! initialize things at the very beginning of initialize
 void CSolverExplicitTimeInt::PreInitializeSolverSpecific(CSystem& computationalSystem, const SimulationSettings& simulationSettings)
 {
@@ -116,6 +143,7 @@ void CSolverExplicitTimeInt::PostInitializeSolverSpecific(CSystem& computational
 				"whose Euler-parameter constraint enters the mass matrix of the system; set it False or use NodeRigidBodyRotVecLG", PyErrorType::valueError);
 		}
 	}
+	if (computeMassMatrixInversePerBody) { CheckBodiesShareNoCoordinates(computationalSystem); }
 
 	if (hasConstantMassMatrix)
 	{

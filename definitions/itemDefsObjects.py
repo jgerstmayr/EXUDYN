@@ -8093,7 +8093,8 @@ definitions.append(ItemDefinition(
 
     The mass matrix is constant and given as sparse triplets, so that the object is meant for the sparse solvers;
     `computeMassMatrixInversePerBody` of the explicit solvers needs `lumpedMass = True` and inverts the nodal masses
-    summed over the elements.
+    summed over the elements, of all element types of the mesh; it is refused if another body shares a node of the
+    mesh, e.g. a second `ObjectSolidFEM` of another element set or an active single element on the mesh nodes.
 
     With `linearKinematics = True` and a material without history and without a user law - the solid laws of
     `MaterialSolidBasic`, `MaterialSolidNeoHooke` and `MaterialSolidMooneyRivlin` in their small-strain limit, with

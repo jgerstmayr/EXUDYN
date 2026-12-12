@@ -104,6 +104,7 @@ public: //made public for access via pybind
 
 	bool hasConstantMassMatrix; //!< avoid recomputation of mass matrix
 	bool computeMassMatrixInversePerBody;
+	void CheckBodiesShareNoCoordinates(CSystem& computationalSystem); //!< refuse computeMassMatrixInversePerBody for bodies sharing an ODE2 coordinate
 
 	StepSizeController controller; //!< the PI controller of the automatic step size, shared with the implicit Runge-Kutta solvers (#3245)
 	Real nextStepSize; //!< step size the error control proposes for the NEXT step, applied when it starts; -1: none (#2109)
