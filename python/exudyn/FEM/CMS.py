@@ -152,6 +152,12 @@ class ObjectFFRFreducedOrderInterface:
             self.postProcessingModes = femInterface.postProcessingModes
             self.geometricStiffening = femInterface.geometricStiffening #of ComputeGeometricStiffeningMatrices, or empty
             self.parametricStiffening = femInterface.parametricStiffening #of ComputeParametricStiffeningMatrices, or empty
+            self.hyperReduction = {} #the parameters of ObjectReducedSolidForces of TrainECSW, or the reason why there are none
+            if femInterface.hyperReduction:
+                try:
+                    self.hyperReduction = femInterface._ReducedSolidForcesData('AddObjectFFRFreducedOrder')
+                except ValueError as error:
+                    self.hyperReduction = {'error': str(error)}
     
             # stiffnessMatrixCSR = CSRtoScipySparseCSR(femInterface.GetStiffnessMatrix(sparse=True))
             # massMatrixCSR = CSRtoScipySparseCSR(femInterface.GetMassMatrix(sparse=True))
@@ -471,7 +477,8 @@ class ObjectFFRFreducedOrderInterface:
         return {'nRigidBody':self.nRigidBody,
                 'nGenericODE2':self.nGenericODE2,
                 'oFFRFreducedOrder':self.oFFRFreducedOrder,
-                'loadGravity':self.loadGravity}
+                'loadGravity':self.loadGravity,
+                'oReducedSolidForces':getattr(self, 'oReducedSolidForces', None)}
 
     def AddObjectFFRFreducedOrder(self, mbs, 
                                   positionRef=(0,0,0), initialVelocity=(0,0,0), 
@@ -479,7 +486,7 @@ class ObjectFFRFreducedOrderInterface:
                                   massProportionalDamping = 0, stiffnessProportionalDamping = 0,
                                   gravity = (0,0,0),
                                   color=(0.1,0.9,0.1,1.), name='', dampingRatios=None, dampingModes='freeFree',
-                                  geometricStiffening=False, parametricStiffening=False):
+                                  geometricStiffening=False, parametricStiffening=False, hyperReduction=False):
         """add according nodes, objects and constraints for ObjectFFRFreducedOrder object to MainSystem mbs; the FFRF terms are computed in C++, approx. 10x faster than with AddObjectFFRFreducedOrderWithUserFunctions(...); mbs.CreateFFRFReducedOrderObject(...) builds the body with this function and adds the markers of the boundary node sets
 
         Args:
@@ -512,7 +519,20 @@ class ObjectFFRFreducedOrderInterface:
                 matrices, static offsets, reference speed and axis of FEMmodel.ComputeParametricStiffeningMatrices of the
                 FEMmodel of this interface as the parametricStiffness parameters of the object, whose stiffness then
                 follows the spin about the axis of the fit; not together with geometricStiffening
+            hyperReduction: True: the geometrically nonlinear elastic force of the sampled elements and weights of
+                FEMmodel.TrainECSW of the FEMmodel of this interface, as an ObjectReducedSolidForces on the modal node with
+                the materials of the training, and stiffnessMatrixReduced zero, as the item gives the whole elastic force;
+                the damping matrix is computed with the linear reduced stiffness; not together with geometricStiffening and
+                parametricStiffening, as the force contains the stiffening of a basis with the centrifugal shapes
         """
+        if hyperReduction and (geometricStiffening or parametricStiffening):
+            raise ValueError('AddObjectFFRFreducedOrder: hyperReduction gives the whole nonlinear elastic force, which contains the '
+                             'stiffening; it is not combined with geometricStiffening or parametricStiffening')
+        if hyperReduction:
+            reduction = getattr(self, 'hyperReduction', {})
+            if len(reduction) == 0 or 'error' in reduction:
+                raise ValueError(reduction.get('error', 'AddObjectFFRFreducedOrder: hyperReduction=True needs the hyper-reduction of '
+                                               'FEMmodel.TrainECSW, computed before the interface is created'))
         if geometricStiffening and parametricStiffening:
             raise ValueError('AddObjectFFRFreducedOrder: geometricStiffening and parametricStiffening both contain the stiffening '
                              'of the spin; use one of them')
@@ -526,6 +546,9 @@ class ObjectFFRFreducedOrderInterface:
         [outputVariableModeBasis, outputVariableTypeModeBasis] = self._OutputVariableModeBasis()
         [stiffnessMatrixMC, massMatrixMC, dampingMatrixMC] = self._MatrixContainers(massProportionalDamping, stiffnessProportionalDamping,
                                                                                     dampingRatios, dampingModes)
+        if hyperReduction: #the item gives the whole elastic force
+            stiffnessMatrixMC = exu.MatrixContainer()
+            stiffnessMatrixMC.SetWithDenseMatrix(np.zeros((self.nModes, self.nModes)), useDenseMatrix=False)
 
         self.oFFRFreducedOrder = mbs.AddObject(eii.ObjectFFRFreducedOrder(name=name,
                                                                           nodeNumbers = [self.nRigidBody, self.nGenericODE2],
@@ -552,6 +575,16 @@ class ObjectFFRFreducedOrderInterface:
                                                                                                         faceColors=getattr(self, 'faceColors', np.zeros((0, 4))),
                                                                                                         color=color,
                                                                                                         showNodes = True)))
+
+        self.oReducedSolidForces = None
+        if hyperReduction:
+            data = self.hyperReduction
+            self.oReducedSolidForces = mbs.AddObject(eii.ObjectReducedSolidForces(name=('ReducedSolidForces:' + name) if name else '',
+                nodeNumber=self.nGenericODE2, referencePositions=data['referencePositions'], modeBasis=data['modeBasis'],
+                elementNodes=data['elementNodes'], elementWeights=data['elementWeights'],
+                materialNumbers=[mbs.AddMaterial(material) for material in data['materials']],
+                elementMaterials=data['elementMaterials'], numberOfIntegrationPoints=data['numberOfIntegrationPoints'],
+                enforceFullIntegration=data['enforceFullIntegration']))
 
         if np.array(gravity) @ np.array(gravity) != 0.:
             mBody = mbs.AddMarker(eii.MarkerBodyMass(bodyNumber=self.oFFRFreducedOrder))

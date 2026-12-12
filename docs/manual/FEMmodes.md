@@ -1030,6 +1030,22 @@ force of all elements, and the free vibration through a `forceUserFunction` of `
 elements are sampled at $10^{-3}$ and 158 at $10^{-4}$, the tip within $10^{-3}$ of the mesh, the linear frequencies
 within $8.5\cdot10^{-4}$ and $3\cdot10^{-4}$.
 
+In a system, `CreateFFRFReducedOrderObject(..., hyperReduction=True)` adds the reduced body with the sampled force: the
+item `ObjectReducedSolidForces` acts on the modal coordinates (the `NodeGenericODE2`) of `ObjectFFRFreducedOrder`,
+whose `stiffnessMatrixReduced` is then zero, and evaluates the sampled elements of `fem.hyperReduction` in C++ with the
+materials of the training, St. Venant-Kirchhoff or hyperelastic; its Jacobian is the analytic, symmetric tangent
+$\sum_e \xi_e\boldsymbol{\Psi}_e^\mathrm{T}\mathbf{K}_e\boldsymbol{\Psi}_e$, and its output `PotentialEnergy` the
+sampled strain energy. The interface markers of `CreateFFRFReducedOrderObject` take the rotation of the best fit of
+the interface nodes (`MarkerRotationMode.BestFit`), as the deformation of a large deflection is no longer small. The
+damping is still computed from the linear stiffness. Geometric and parametric stiffening are not combined with it: the
+sampled force contains them. The coordinates of modal derivatives and snapshots are stiff, so that the default
+`newton.absoluteTolerance` of $10^{-10}$ lies at the round-off of their residual; $10^{-6}$ avoids the repeated Newton
+iterations. In [femReducedSolidForcesTest.py](../../python/TestModels/fem/femReducedSolidForcesTest.py) the item
+gives the force of the Python evaluation to round-off and the free vibration of the cantilever within 2.5 percent of
+`ObjectSolidFEM` at a tenth of its CPU time; in
+[ffrfSpinUpSolidTest.py](../../python/TestModels/ffrf/ffrfSpinUpSolidTest.py) the spin-up beam with 55 of 60 elements
+sampled follows the full mesh within 0.5 percent, as the reduced body with geometric stiffening does.
+
 (sec-theory-cms-stresses)=
 ## Computation of stresses and strains for CMS modes
 

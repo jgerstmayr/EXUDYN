@@ -8389,6 +8389,210 @@ definitions.append(ItemDefinition(
     ))
 
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++   ObjectReducedSolidForces   ++++++++++++++++++++++++++++++++++++++++++++++++++++
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+definitions.append(ItemDefinition(
+    className='ObjectReducedSolidForces',
+    addIncludesC=r"""#include "Solids/SolidKernel.h" //the element formulas, shared with ObjectSolidFEM
+""",
+    drawing=r'The item draws nothing.',
+    addProtectedC=r"""    typedef Solids::ElementVector ElementVector;
+    typedef Solids::ElementMatrix ElementMatrix;
+    mutable bool precomputed = false; //!< the reference data of the elements is computed
+    mutable std::vector<Index> precomputedCounters; //!< the change counters of the materials of the reference data
+    //! per element its nodes, its integration points and where its data starts in the arrays below
+    struct ElementLayout
+    {
+        Index nodes; //!< the nodes, the entries of its row of elementNodes before the -1 padding, which give its type
+        Index points; //!< the integration points of the forces
+        size_t point; //!< its first value in weights
+        size_t gradient; //!< its first value in gradients, points x nodes x 3
+        size_t mode; //!< its first value in elementModes, 3 nodes x m
+    };
+    mutable std::vector<ElementLayout> elementLayout; //!< per element, computed in PreCompute
+    mutable std::vector<Real> gradients; //!< per element, integration point and node the reference gradient of the shape function
+    mutable std::vector<Real> weights; //!< per element and integration point its weight times det J0
+    mutable std::vector<Real> elementModes; //!< per element the rows of modeBasis of its nodes, 3 nodes x m, row by row
+""",
+    addPublicC=r"""    //! the number of elements, the rows of elementNodes
+    Index NumberOfElements() const { return parameters.elementNodes.NumberOfRows(); }
+    //! the nodes of an element, the entries of its row of elementNodes before the -1 padding, which give its type
+    Index RowNodeCount(Index element) const
+    {
+        Index n = parameters.elementNodes.NumberOfColumns();
+        while (n > 0 && parameters.elementNodes(element, n - 1) == -1) { n--; }
+        return n;
+    }
+    //! the integration points of the forces of an element of nNodes nodes, by numberOfIntegrationPoints and enforceFullIntegration
+    Index ElementPoints(Index nNodes) const { return Solids::NumberOfPoints(nNodes, parameters.numberOfIntegrationPoints, parameters.enforceFullIntegration); }
+    //! the material item of element e, by elementMaterials and materialNumbers, checked
+    const CMaterial& GetMaterial(Index element) const;
+    //! the modal coordinates q of the node in a configuration
+    void ModalCoordinates(ConfigurationType configuration, Vector& q) const;
+    //! the force sum_e w_e Psi_e^T f_e(Psi_e q) of the elements, m values; with jacobian != nullptr also its derivative
+    //! by q, m x m, and with energy != nullptr the strain energy sum_e w_e U_e(Psi_e q)
+    void ReducedForces(const Vector& q, Vector& force, ResizableMatrix* jacobian, Real* energy) const;
+""",
+    cParentClass=ParentClassCObjectBody,
+    overallDescription=r"""The elastic force of a geometrically nonlinear reduced body by energy-conserving sampling and weighting (ECSW): a few solid elements of its mesh with positive weights, evaluated at the displacements of the mode basis of their nodes and projected on it, acting on the modal coordinates of the reduced body; the whole elastic force of an `ObjectFFRFreducedOrder` with `stiffnessMatrixReduced` zero, for every elastic material of the solid elements.""",
+    classType=ClassTypeObject,
+    detailedDescription=r"""
+    The method and the training of the elements and weights: section [](#sec-theory-cms-hyperreduction);
+    `mbs.CreateFFRFReducedOrderObject(..., hyperReduction=True)` adds the item from `FEMmodel.TrainECSW`.
+
+    #### Definition of quantities
+
+    | input parameter | symbol | description |
+    |---|---|---|
+    | modal coordinates | $\qv \in \Rcal^{m}$ | the coordinates of the `NodeGenericODE2` of `nodeNumber` |
+    | elements | $e = 0, \ldots, n_e - 1$ | the rows of `elementNodes`, the node numbers into `referencePositions` |
+    | weights | $\xi_e > 0$ | `elementWeights` |
+    | mode basis of an element | $\boldsymbol{\Psi}_e \in \Rcal^{3 n \times m}$ | the rows of `modeBasis` of the $n$ nodes of element $e$, 3 per node |
+    | element forces | $\fv_e(\uv_e)$, $\Km_e(\uv_e)$ | the internal forces and the tangent of the solid element at the nodal displacements $\uv_e$, total Lagrangian, with its material and integration rule as in `ObjectSolidFEM`, at rest |
+    | strain energy | $U_e(\uv_e)$ | of the element, integrated with the rule of the forces |
+
+    #### Equations of motion
+
+    The item adds to the left-hand side of the equations of the modal coordinates
+
+    $$
+    \fv_r(\qv) = \sum_{e} \xi_e\, \boldsymbol{\Psi}_e\tp \fv_e(\boldsymbol{\Psi}_e \qv) ,
+    $$
+
+    with the Jacobian
+
+    $$
+    \frac{\partial \fv_r}{\partial \qv} = \sum_{e} \xi_e\, \boldsymbol{\Psi}_e\tp \Km_e(\boldsymbol{\Psi}_e \qv)\, \boldsymbol{\Psi}_e ,
+    $$
+
+    analytic and symmetric. The force is the gradient of the potential $V = \sum_e \xi_e U_e(\boldsymbol{\Psi}_e \qv)$;
+    it does not depend on the frame of the body, whose rigid motion leaves the strain unchanged, so the item acts on
+    the modal coordinates only. It has no mass: the mass matrix, the quadratic velocity vector and the markers are those
+    of the reduced body on the same node, exact for any constant basis. The damping of the material and the
+    thermal strain are not contained: the damping is that of the reduced body; a material with a history (plasticity,
+    viscoelasticity) and `MaterialSolidUser` are refused.
+
+    #### Elements and materials
+
+    The elements are the solid elements of `ObjectSolidFEM`, of one or several types in one object, the rows of the
+    smaller types padded with -1; the reference positions are those of the mesh in the frame of the body, the rows of
+    `modeBasis` those of the mode basis of the reduced body at these nodes. The materials are given as in
+    `ObjectSolidFEM`, by `materialNumbers` and `elementMaterials`; the integration rule by `numberOfIntegrationPoints`
+    and `enforceFullIntegration`. The weights and the rule must be those of the training.
+    """,
+    mainParentClass=MainParentClassMainObjectBody,
+    miniExample=r"""    #one TET4 of steel, its corner 3 moving along z on the single modal coordinate of a NodeGenericODE2
+    steel = mbs.AddMaterial(MaterialSolidBasic(density=7850, youngsModulus=2.1e11, poissonsRatio=0.3))
+    corners = [[0,0,0], [1,0,0], [0,1,0], [0,0,1]]
+    Psi = np.zeros((12, 1))
+    Psi[11, 0] = 1 #the z-displacement of corner 3
+    nModal = mbs.AddNode(NodeGenericODE2(numberOfODE2Coordinates=1, referenceCoordinates=[0], initialCoordinates=[0], initialCoordinates_t=[0]))
+    mbs.AddObject(ObjectGenericODE2(nodeNumbers=[nModal], massMatrix=[[1000]])) #the mass of the reduced body
+    oForces = mbs.AddObject(ObjectReducedSolidForces(nodeNumber=nModal, referencePositions=corners, modeBasis=Psi,
+                                                     elementNodes=[[0,1,2,3]], elementWeights=[1], materialNumbers=[steel]))
+    mbs.AddLoad(LoadCoordinate(markerNumber=mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=nModal, coordinate=0)), load=1e10))
+
+    mbs.Assemble()
+    mbs.SolveStatic()
+
+    #the stretch of corner 3: 0.1677, stiffer than the linear 1e10/(E/6 (1-nu)/((1+nu)(1-2 nu))) = 0.2122
+    exu.sys['testResult'] = mbs.GetNodeOutput(nModal, exu.OutputVariableType.Coordinates)
+    """,
+    miniExamplePerformanceTest={'skip': True},
+    objectType=ObjectTypeSuperElement,
+    outputVariables=[
+        ItemOutputVariable(OVForce, r"""$\fv_r(\qv) = \sum_e \xi_e \boldsymbol{\Psi}_e\tp \fv_e(\boldsymbol{\Psi}_e \qv)$the elastic force of the modal coordinates, which the item adds to their left-hand side; localPosition must be $[0,0,0]$"""),
+        ItemOutputVariable(OVPotentialEnergy, r"""$V = \sum_e \xi_e U_e(\boldsymbol{\Psi}_e \qv)$the strain energy of the sampled elements with their weights, the potential of the force; localPosition must be $[0,0,0]$"""),
+        ],
+    visuParentClass=VisuParentClassVisualizationObject,
+    members=[
+        ItemParameter(type=TString, destination=DestMain, fromParent=True,
+            pythonName='name',
+            defaultValue=NoDefaultValue,
+            description=r"objects's unique name"),
+        ItemParameter(type=TIndex(itemKind=ItemNode), destination=DestComp+DestParam,
+            pythonName='nodeNumber',
+            defaultValue=DVInvalidIndex,
+            description=r'the NodeGenericODE2 of the $m$ modal coordinates $\qv$ of the reduced body, which the item shares with it'),
+        ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
+            pythonName='referencePositions',
+            defaultValue='Matrix()',
+            description=r'the reference positions of the nodes of the elements in the frame of the body, one row of 3 per node'),
+        ItemParameter(type=TNumpyMatrix, destination=DestComp+DestParam,
+            pythonName='modeBasis',
+            defaultValue='Matrix()',
+            description=r'the rows of the mode basis $\boldsymbol{\Psi}$ of the reduced body at the nodes of referencePositions, 3 rows (x, y, z) per node in their order, $m$ columns'),
+        ItemParameter(type=TNumpyMatrixI, destination=DestComp+DestParam,
+            pythonName='elementNodes',
+            defaultValue='MatrixI()',
+            description=r'the sampled elements, one per row, the numbers of their nodes in referencePositions in the node order of Abaqus, followed by -1 up to the columns of the matrix for elements of several types; the number of its nodes gives the type of an element: 4 (Tet4), 10 (Tet10), 8 (Hex8), 20 (Hex20), 6 (Wedge6), 15 (Wedge15) or 5 (Pyramid5)'),
+        ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
+            pythonName='elementWeights',
+            defaultValue='Vector()',
+            description=r'$\xi_e$the positive weight of each element, in the order of the rows of elementNodes'),
+        ItemParameter(type=TArrayIndex(ItemMaterial), destination=DestComp+DestParam,
+            pythonName='materialNumbers',
+            defaultValue='ArrayIndex()',
+            description=r'the material items, at least one, each with an elastic solid law; their damping and thermal expansion are not used'),
+        ItemParameter(type=TArrayIndex(), destination=DestComp+DestParam,
+            pythonName='elementMaterials',
+            defaultValue='ArrayIndex()',
+            description=r'per element, in the order of the rows of elementNodes, the index of its material in materialNumbers; empty: all elements have materialNumbers[0]'),
+        ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
+            pythonName='numberOfIntegrationPoints',
+            defaultValue=0,
+            description=r'the points of the integration of the forces per element, as in ObjectSolidFEM: 0 the default rule of the type of each element, or its full rule with enforceFullIntegration; or one of the numbers of the type, which must be one of every type of the elements'),
+        ItemParameter(type=TBool, destination=DestComp+DestParam,
+            pythonName='enforceFullIntegration',
+            defaultValue=False,
+            description=r'False: the forces with the default rule of the type, the reduced rule $2 \times 2 \times 2$ of Hex20 and the full rule of the other types; True: with the full rule of every type, as in ObjectSolidFEM'),
+        ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
+            pythonName='HasPreCompute', implementation='return true;',
+            description=r'the reference data of the elements is computed by PreCompute, before the parallel loops'),
+        ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst,
+            pythonName='PreCompute',
+            description=r'the reference data of the elements and their rows of the mode basis; computed again if a material changed; inside a parallel loop it is only read'),
+        ItemFunctionDef('AddMassTimesAcceleration',
+            implementation='return true;'),
+        ItemFunctionDef('ComputeMassMatrix'),
+        ItemFunctionDef('ComputeODE2LHS'),
+        ItemFunctionDef('GetAvailableJacobians',
+            implementation='return (JacobianType::Type)(JacobianType::ODE2_ODE2 + JacobianType::ODE2_ODE2_function);'),
+        ItemFunctionDef('ComputeJacobianODE2_ODE2'),
+        ItemAccessFunctionTypes(),
+        ItemFunctionDef('GetOutputVariableBody'),
+        ItemFunctionDef('GetLocalCenterOfMass',
+            implementation='return Vector3D({0.,0.,0.});'),
+        ItemFunction(type='const char*', destination=DestMain, cFlags=CFConst,
+            pythonName='GetTypeName',
+            implementation='return "ReducedSolidForces";',
+            description=r'Get type name of object; could also be realized via a string -> type conversion?'),
+        ItemFunctionDef('GetNodeNumber',
+            implementation='return parameters.nodeNumber;'),
+        ItemFunctionDef('SetNodeNumber',
+            implementation='parameters.nodeNumber = nodeNumber;'),
+        ItemFunctionDef('GetNumberOfNodes',
+            implementation='return 1;'),
+        ItemFunctionDef('GetODE2Size',
+            implementation='return GetCNode(0)->GetNumberOfODE2Coordinates();'),
+        ItemRequestedTypes('Node', ['GenericODE2']),
+        ItemFunction(type=TCObjectType, destination=DestComp, cFlags=CFConst,
+            pythonName='GetType',
+            implementation='return (CObjectType)((Index)CObjectType::Body + (Index)CObjectType::SingleNoded);',
+            description=r'Get type of object, e.g. to categorize and distinguish during assembly and computation'),
+        ItemFunctionDef('HasConstantMassMatrix',
+            implementation='return true;'),
+        ItemFunctionDef('ParametersHaveChanged',
+            implementation='precomputed = false;'),
+        ItemFunctionDef('CheckPreAssembleConsistency'),
+        ItemParameter(type=TBool, destination=DestVisu, fromParent=True,
+            pythonName='show',
+            defaultValue=True,
+            description=r'set true, if item is shown in visualization and false if it is not shown; the item draws nothing'),
+        ],
+    ))
+
+#++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++   ObjectConnectorSpringDamper   +++++++++++++++++++++++++++++++++++++++++++++++++
 #++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

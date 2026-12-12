@@ -893,6 +893,28 @@ items = {
       'showNodes': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': "set true, the mesh nodes are drawn, even if the visualization of the node is show=False; node numbers are shown with indicator 'NF'"},
     },
   },
+  'ObjectReducedSolidForces': {
+    'kind': 'Object',
+    'types': ['Body', 'SingleNoded'],
+    'requestedNodeTypes': ['GenericODE2'],
+    'accessFunctionTypes': [],
+    'outputVariables': ['Force', 'PotentialEnergy'],
+    'parameters': {
+      'name': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': "objects's unique name"},
+      'nodeNumber': {'type': 'NodeIndex', 'size': '', 'range': '', 'default': 'exudyn.InvalidIndex()', 'mustBeGiven': False, 'description': 'the NodeGenericODE2 of the :math:`m` modal coordinates :math:`\\qv` of the reduced body, which the item shares with it'},
+      'referencePositions': {'type': 'NumpyMatrix', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the reference positions of the nodes of the elements in the frame of the body, one row of 3 per node'},
+      'modeBasis': {'type': 'NumpyMatrix', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the rows of the mode basis :math:`\\boldsymbol{\\Psi}` of the reduced body at the nodes of referencePositions, 3 rows (x, y, z) per node in their order, :math:`m` columns'},
+      'elementNodes': {'type': 'NumpyMatrixI', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the sampled elements, one per row, the numbers of their nodes in referencePositions in the node order of Abaqus, followed by -1 up to the columns of the matrix for elements of several types; the number of its nodes gives the type of an element: 4 (Tet4), 10 (Tet10), 8 (Hex8), 20 (Hex20), 6 (Wedge6), 15 (Wedge15) or 5 (Pyramid5)'},
+      'elementWeights': {'type': 'NumpyVector', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the positive weight of each element, in the order of the rows of elementNodes'},
+      'materialNumbers': {'type': 'ArrayMaterialIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'the material items, at least one, each with an elastic solid law; their damping and thermal expansion are not used'},
+      'elementMaterials': {'type': 'ArrayIndex', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': 'per element, in the order of the rows of elementNodes, the index of its material in materialNumbers; empty: all elements have materialNumbers[0]'},
+      'numberOfIntegrationPoints': {'type': 'UInt', 'size': '', 'range': '>= 0', 'default': '0', 'mustBeGiven': False, 'description': 'the points of the integration of the forces per element, as in ObjectSolidFEM: 0 the default rule of the type of each element, or its full rule with enforceFullIntegration; or one of the numbers of the type, which must be one of every type of the elements'},
+      'enforceFullIntegration': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'False: the forces with the default rule of the type, the reduced rule :math:`2 \\times 2 \\times 2` of Hex20 and the full rule of the other types; True: with the full rule of every type, as in ObjectSolidFEM'},
+    },
+    'visualization': {
+      'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown; the item draws nothing'},
+    },
+  },
   'ObjectConnectorSpringDamper': {
     'kind': 'Object',
     'types': ['Connector'],

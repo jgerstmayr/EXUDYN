@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-08  22:55:48 (last modified)
+* @date         2026-12-12  20:09:55 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -161,7 +161,7 @@ public: // AUTO:
             {"minimumImpactVelocity", 7}, {"name", 0}, {"nodeNumber", 2}, {"offset", 9},
             {"restitutionCoefficient", 6},
         };
-        static const ParameterIDTable table = {61, "ObjectContactCoordinate", 14, 11, 14, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {62, "ObjectContactCoordinate", 14, 11, 14, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
