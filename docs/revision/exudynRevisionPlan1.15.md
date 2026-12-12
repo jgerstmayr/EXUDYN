@@ -1946,9 +1946,9 @@ S-M.
 
 #4068. enforceFullIntegration, the checks per type, CreateSolidFEM one ObjectSolidFEM for a mesh of one type. Approved 2026-12-11. S. Done 2026-12-11: ObjectSolidFEM takes any one of the seven element types (the type from the columns of elementNodes), enforceFullIntegration, the checks per type, history and heat refused for the non-tetrahedral types; CreateSolidFEM creates one ObjectSolidFEM for a mesh of one type; solidFEMElementTypesTest.py. [log](exudynRevisionLog1.15.md#rg15-11-1)
 
-#### **OPEN_RG15.11.2** Per-element node counts and offsets in ObjectSolidFEM
+#### **CLOSED_RG15.11.2** Per-element node counts and offsets in ObjectSolidFEM
 
-#4075. Tasks by cost, the timing gate of decision 5. M.
+#4075. Tasks by cost, the timing gate of decision 5. M. Done 2026-12-12: ObjectSolidFEM takes a mesh of several types (rows of elementNodes padded with -1, the type from the node count), per-element offsets into the data of the points and elements, a single-type mesh by the strides of before (bit-identical), the parallel tasks by cost; the checks per element; solidFEMMixedMeshTest.py. Timing: the Jacobians within 1 percent, the residual of the linear Tet4/Tet10 meshes 3 percent slower, accepted by the maintainer 2026-12-12. [log](exudynRevisionLog1.15.md#rg15-11-2)
 
 #### **OPEN_RG15.11.3** The per-type data of ObjectSolidFEM
 
@@ -1973,6 +1973,10 @@ S-M.
 #### **CLOSED_RG15.11.8** ObjectSolidFEM refuses activeElement
 
 #4072. Found in RG15.11.1: ignored silently so far; refused until the per-element data of RG15.11.2 allow it. S. Done 2026-12-11: CreateSolidFEM refuses activeElement=False for an ObjectSolidFEM, which has no such parameter; docstring and item description say so; the refusals in femSolidElementTypesTest.py. [log](exudynRevisionLog1.15.md#rg15-11-8)
+
+#### **OPEN_RG15.11.9** The element storage of a mixed mesh: the -1 padding against blocks per type or a flat list with offsets
+
+Maintainer 2026-12-12 at the merge of RG15.11.2: check the alternatives to the -1 padding and its memory before RG15.11.3 continues. First numbers (main session): the padding costs (columns - nodes) x 4 bytes per element (Tet10 in a Hex20 mesh 40 B, Tet4 in a Hex8 mesh 16 B), against the data of the element 1 to 2 kB (gradients, weights, nodal mass; Tet10 1.8 kB, Tet4 0.2 kB) and with constantStiffness 7 kB (Tet10); the per-element ElementLayout of a mixed mesh costs 48 B per element, more than the padding. Options: (a) the padding (one numpy matrix, as now); (b) one block per type (elementNodes a list of matrices or one parameter per type): no padding, no per-element layout, the stride path per block - the 3 percent of RG15.11.2 likely back - but a new parameter form of the dict interface; (c) one flat list and the starts of the elements. To decide with the maintainer, with a measurement of (b) against (a). S.
 
 ## **OPEN_RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
 

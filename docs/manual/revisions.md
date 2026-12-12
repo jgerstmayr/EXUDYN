@@ -947,6 +947,16 @@ The development versions after 1.14.6, which lead to 1.15.
   (#4073), so that a reduced body of a loaded interface takes `geometricStiffening=True` or `parametricStiffening=True`;
   files without them load as before
   ([femParametricStiffeningTest.py](../../python/TestModels/fem/femParametricStiffeningTest.py)).
+- **`ObjectSolidFEM` of several element types** (#4075): one `ObjectSolidFEM` takes a mesh of elements of several
+  types, the rows of `elementNodes` padded with -1 after the nodes of the smaller elements, the type of each element
+  given by the number of its nodes; the initial stress and the outputs at the integration points have the points of
+  each element in the order of the elements, `numberOfIntegrationPoints` other than 0 must be a rule of every type of
+  the mesh, a material with a history is allowed for its tetrahedra and the heat equation for a mesh of tetrahedra.
+  The parallel tasks hold elements of about equal cost (integration points times nodes squared); a mesh of one type
+  keeps its tasks and its results to the bit. The results of a mesh of Hex8, Wedge6, Pyramid5 and Tet4 and of one of
+  Hex20, Wedge15 and Tet10 equal those of one single element per element to round-off
+  ([solidFEMMixedMeshTest.py](../../python/TestModels/fem/solidFEMMixedMeshTest.py)); `CreateSolidFEM` still creates
+  one object per type for such a mesh.
 
 ### Errors that say more
 

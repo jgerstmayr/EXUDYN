@@ -7935,14 +7935,28 @@ definitions.append(ItemDefinition(
     className='ObjectSolidFEM',
     addIncludesC=r"""#include "Solids/SolidKernel.h" //the element formulas, shared with ObjectSolidTetrahedron and ObjectSolidElement (#3531)
 """,
-    drawing=r'Its `triangleMesh` on the mesh nodes, deformed with `bodies.deformationScaleFactor`, with the contour colors of `contour.outputVariable` at the mesh nodes, and with `showNodes` its nodes.',
+    drawing=r'Its `triangleMesh` on the mesh nodes - the faces of the surface of the mesh, of the elements of all types -, deformed with `bodies.deformationScaleFactor`, with the contour colors of `contour.outputVariable` at the mesh nodes, and with `showNodes` its nodes.',
     drawingSettings=['nodes.defaultSize', 'nodes.drawSimplified', 'nodes.show', 'nodes.showNumbers', 'nodes.tiling', 'openGL.advanced.initialMaxSceneSize'],
     addProtectedC=r"""    typedef SolidTetrahedron::ElementVector ElementVector;
     typedef SolidTetrahedron::ElementMatrix ElementMatrix;
     static constexpr Index maxNodes = SolidTetrahedron::maxNodes; //!< HEX20
     mutable bool precomputed = false; //!< the reference data of the elements is computed
     mutable std::vector<Index> precomputedCounters; //!< the change counters of the materials of the reference data (#3522)
-    mutable Index numberOfPoints = 0; //!< the integration points of the forces per element
+    //! per element its nodes, its integration points of the forces and where its data starts in the arrays below (#4075)
+    struct ElementLayout
+    {
+        Index nodes; //!< the nodes, the entries of its row of elementNodes before the -1 padding, which give its type
+        Index points; //!< the integration points of the forces
+        size_t point; //!< its first point in weights, initialStress, the outputs at the points
+        size_t gradient; //!< its first value in gradients, points x nodes x 3
+        size_t mass; //!< its first value in nodalMass, nodes x nodes
+        size_t stiffness; //!< its first value in elementStiffness and elementDamping, (3 nodes)^2
+        size_t force; //!< its first value in elementForces0, 3 nodes
+    };
+    mutable std::vector<ElementLayout> elementLayout; //!< per element in a mesh of several types, computed in PreCompute; empty for one type
+    mutable ElementLayout uniformLayout = {}; //!< a mesh of one type: its nodes and points, the offsets those of element 1, so that element e starts at e times them; nodes = 0 for several types
+    mutable size_t numberOfPointsAll = 0; //!< the integration points of all elements
+    mutable std::vector<Index> taskStart; //!< the elements of task t are taskStart[t] ... taskStart[t+1]-1; empty: to be computed
     mutable std::vector<Real> gradients; //!< per element, integration point and node the reference gradient of the shape function
     mutable std::vector<Real> weights; //!< per element and integration point its weight times det J0
     mutable std::vector<Real> nodalMass; //!< per element its nodal mass matrix, nodes x nodes, row by row
@@ -7959,8 +7973,31 @@ definitions.append(ItemDefinition(
 """,
     addPublicC=r"""    //! the number of elements, the rows of elementNodes
     Index NumberOfElements() const { return parameters.elementNodes.NumberOfRows(); }
-    //! the nodes per element, the columns of elementNodes, which give the element type
-    Index NodesPerElement() const { return parameters.elementNodes.NumberOfColumns(); }
+    //! the nodes of an element, the entries of its row of elementNodes before the -1 padding, which give its type
+    Index RowNodeCount(Index element) const
+    {
+        Index n = parameters.elementNodes.NumberOfColumns();
+        while (n > 0 && parameters.elementNodes(element, n - 1) == -1) { n--; }
+        return n;
+    }
+    //! the nodes of an element, after PreCompute
+    Index ElementNodes(Index element) const { return uniformLayout.nodes ? uniformLayout.nodes : elementLayout[element].nodes; }
+    //! the nodes, the points and the offsets of an element, after PreCompute; a mesh of one type by the strides of one
+    //! element, as fast as a mesh of one type was before the types could be mixed (#4075)
+    ElementLayout Layout(Index element) const
+    {
+        if (uniformLayout.nodes == 0) { return elementLayout[element]; }
+        const size_t e = (size_t)element;
+        return ElementLayout{ uniformLayout.nodes, uniformLayout.points, e * uniformLayout.point, e * uniformLayout.gradient,
+            e * uniformLayout.mass, e * uniformLayout.stiffness, e * uniformLayout.force };
+    }
+    //! the integration points of the forces of an element of nNodes nodes, by numberOfIntegrationPoints and enforceFullIntegration
+    Index ElementPoints(Index nNodes) const { return SolidTetrahedron::NumberOfPoints(nNodes, parameters.numberOfIntegrationPoints, parameters.enforceFullIntegration); }
+    //! the nodes, the points and the offsets of the elements into elementLayout
+    void ComputeElementLayout() const;
+    //! the task boundaries taskStart: tasks of about elementsPerTask elements of the mean cost, the cost of an element
+    //! its points x nodes^2, so that a mesh of one type has tasks of elementsPerTask elements (#4075)
+    void ComputeTasks() const;
     //! the material item materialNumbers[i]
     const CMaterial& Material(Index i) const;
     //! the index in materialNumbers of the material of an element (#4028)
@@ -8010,7 +8047,7 @@ definitions.append(ItemDefinition(
     Vector3D GetMeshNodeAcceleration(Index meshNodeNumber, ConfigurationType configuration = ConfigurationType::Current) const override;
 """,
     cParentClass=ParentClassCObjectSuperElement,
-    overallDescription=r'A mesh of solid finite elements of one type on nodes of type NodePoint - tetrahedra with 4 or 10 nodes (Tet4, Tet10), hexahedra with 8 or 20 nodes (Hex8, Hex20), wedges with 6 or 15 nodes (Wedge6, Wedge15) or pyramids with 5 nodes (Pyramid5) -, total Lagrangian, geometrically nonlinear, of material items; the elements of ObjectSolidTetrahedron and ObjectSolidElement in one object, for large meshes.',
+    overallDescription=r'A mesh of solid finite elements on nodes of type NodePoint - tetrahedra with 4 or 10 nodes (Tet4, Tet10), hexahedra with 8 or 20 nodes (Hex8, Hex20), wedges with 6 or 15 nodes (Wedge6, Wedge15) and pyramids with 5 nodes (Pyramid5), of one type or of several -, total Lagrangian, geometrically nonlinear, of material items; the elements of ObjectSolidTetrahedron and ObjectSolidElement in one object, for large meshes.',
     classType=ClassTypeObject,
     detailedDescription=r"""
     The elements, their strains, equations, integration, materials, history, loads and outputs:
@@ -8020,10 +8057,13 @@ definitions.append(ItemDefinition(
     #### Mesh, nodes and elements
 
     The mesh nodes are the `NodePoint` nodes of `nodeNumbers`; mesh node $k$ is node `nodeNumbers[k]`. Each row of
-    `elementNodes` is an element, its mesh node numbers in the node order of Abaqus, and the number of columns gives
-    the type of all elements:
+    `elementNodes` is an element, its mesh node numbers in the node order of Abaqus, and the number of its nodes gives
+    its type. A mesh of one type has as many columns as its elements have nodes; in a mesh of several types the
+    matrix has the columns of the largest element, and the row of a smaller element is padded with -1 after its nodes,
+    e.g. `np.full((nElements, 20), -1)` filled row by row. The elements of the types share the nodes of their common
+    faces, so that a face of the same nodes conforms, e.g. a quadrilateral face of a Hex8 and of a Pyramid5:
 
-    | columns | type | Abaqus | points of the forces: the default | full | other |
+    | nodes | type | Abaqus | points of the forces: the default | full | other |
     |---|---|---|---|---|---|
     | 4 | Tet4 | C3D4 | 1 | 1 | 4, 5 |
     | 10 | Tet10 | C3D10 | 4 | 4 | 1, 5 |
@@ -8034,10 +8074,11 @@ definitions.append(ItemDefinition(
     | 5 | Pyramid5 | C3D5 | 8 | 8 | 27 |
 
     The node orders, shape functions, integration rules and faces of the types are given on the pages of
-    `ObjectSolidTetrahedron` and `ObjectSolidElement`. The forces are integrated with the default rule of the type, with
-    `enforceFullIntegration` with its full rule, or with `numberOfIntegrationPoints` with the rule of that number of
-    points; a number that is no rule of the type, and the two together, are refused. A mesh of Hex20 with the
-    reduced rule needs two elements or more in at least two of the directions, as on the page of `ObjectSolidElement`.
+    `ObjectSolidTetrahedron` and `ObjectSolidElement`. The forces are integrated with the default rule of the type of
+    each element, with `enforceFullIntegration` with its full rule, or with `numberOfIntegrationPoints` with the rule
+    of that number of points, which must then be a rule of every type of the mesh; a number that is no rule of a type,
+    and the two together, are refused. A mesh of Hex20 with the reduced rule needs two elements or more in at least
+    two of the directions, as on the page of `ObjectSolidElement`.
 
     `CreateSolidFEM` of `exudyn.FEM.nonlinear` adds the nodes, the data nodes and the object from a mesh of the
     `FEMmodel`: one object for a mesh of one element type; for a mesh of several types one object for the tetrahedra of
@@ -8069,17 +8110,19 @@ definitions.append(ItemDefinition(
     - `temperature`: one prescribed temperature per mesh node, or empty; not with `temperatureNodeNumber`.
     - `dataNodeNumbers`: for a material with a history, one `NodeGenericData` per element in the order of the rows of
       `elementNodes`, if a material has a history, each with `mbs.GetMaterialHistorySize(material)` values of the
-      material of its element per integration point, none for a material without (section
+      material of its element per integration point of the element, none for a material without (section
       [](#sec-theory-solids-history)). The data nodes are nodes of the object after the mesh nodes; the mesh node
       numbers of the markers, the outputs and `elementNodes` count only the mesh nodes. A material with a history is
-      available for the tetrahedra only.
+      available for the tetrahedra only, and refused for an element of another type.
     - `initialStress`: a matrix of one row per integration point of the elements - the points of element 0, then those
-      of element 1, ... -, with 6 columns in Voigt form; empty: none. `mbs.GetObjectOutputIntegrationPoints` gives the
-      points and their stresses in this order.
+      of element 1, ..., each element with the points of its type -, with 6 columns in Voigt form; empty: none.
+      `mbs.GetObjectOutputIntegrationPoints` gives the points and their stresses in this order.
     - A pressure on faces of the mesh is `LoadSurfacePressure` on a `MarkerSuperElementSurface` of the object, its
       faces the rows of `FEMmodel.GetSolidElementFaceNodes`.
     - `elementsPerTask`: the elements of one task of the parallel loops of the residual, the Jacobian and the mass
-      matrix, so that one mesh is computed on all threads.
+      matrix, so that one mesh is computed on all threads. In a mesh of several types a task has the cost of
+      `elementsPerTask` elements of the mean cost, the cost of an element being its integration points times the
+      square of its nodes, so that the tasks take about equal time.
 
     #### The heat equation
 
@@ -8093,7 +8136,8 @@ definitions.append(ItemDefinition(
     material acts with these temperatures. The Jacobians by the temperatures - of the heat equation and of the forces
     - are analytic. `CreateSolidFEM` with `initialTemperature` adds the node; the steady state is the static solution
     with `staticSolver.constrainODE1Coordinates = False`. A single `ObjectSolidTetrahedron` does not take the
-    temperature node. The heat equation is available for a mesh of tetrahedra only.
+    temperature node. The heat equation is available for a mesh of tetrahedra only, and refused if an element is of
+    another type.
 
     #### Markers, loads and outputs
 
@@ -8154,7 +8198,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TNumpyMatrixI, destination=DestComp+DestParam,
             pythonName='elementNodes',
             defaultValue='MatrixI()',
-            description=r'one element per row, its mesh node numbers in the node order of Abaqus; the number of columns gives the type of the elements: 4 (Tet4, C3D4), 10 (Tet10, C3D10), 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5)'),
+            description=r'one element per row, its mesh node numbers in the node order of Abaqus, followed by -1 up to the columns of the matrix in a mesh of several types; the number of its nodes gives the type of an element: 4 (Tet4, C3D4), 10 (Tet10, C3D10), 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5)'),
         ItemParameter(type=TArrayIndex(ItemMaterial), destination=DestComp+DestParam,
             pythonName='materialNumbers',
             defaultValue='ArrayIndex()',
@@ -8166,7 +8210,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(minimum=0), destination=DestComp+DestParam,
             pythonName='numberOfIntegrationPoints',
             defaultValue=0,
-            description=r'the points of the integration of the forces per element: 0 the default rule of the type, or its full rule with enforceFullIntegration; or one of the numbers of the type: 1, 4 or 5 for the tetrahedra, 8 ($2 \times 2 \times 2$) or 27 ($3 \times 3 \times 3$) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15'),
+            description=r'the points of the integration of the forces per element: 0 the default rule of the type of each element, or its full rule with enforceFullIntegration; or one of the numbers of the type, which must be one of every type of the mesh: 1, 4 or 5 for the tetrahedra, 8 ($2 \times 2 \times 2$) or 27 ($3 \times 3 \times 3$) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15'),
         ItemParameter(type=TBool, destination=DestComp+DestParam,
             pythonName='enforceFullIntegration',
             defaultValue=False,
@@ -8198,7 +8242,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TIndex(minimum=1), destination=DestComp+DestParam,
             pythonName='elementsPerTask',
             defaultValue=64,
-            description=r'the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task'),
+            description=r'the elements of one task of the parallel loops of the system, in a mesh of several types the cost of this number of elements of the mean cost; a mesh of at most this number of elements is one task'),
         ItemParameter(type=TIndex(itemKind=ItemNode), destination=DestComp+DestParam,
             pythonName='temperatureNodeNumber',
             defaultValue=DVInvalidIndex,
@@ -8210,7 +8254,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TNumpyMatrixI, destination=DestComp+DestParam,
             pythonName='convectionFaces',
             defaultValue='MatrixI()',
-            description=r'the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber'),
+            description=r'the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face of its type in the numbering of Abaqus, 0..3 of C3D4/C3D10, as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber'),
         ItemParameter(type=TNumpyVector, destination=DestComp+DestParam,
             pythonName='convectionCoefficients',
             defaultValue='Vector()',
@@ -8222,7 +8266,7 @@ definitions.append(ItemDefinition(
         ItemParameter(type=TArrayIndex(ItemNode), destination=DestComp+DestParam,
             pythonName='dataNodeNumbers',
             defaultValue='ArrayIndex()',
-            description=r'one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law; for a mesh of tetrahedra only'),
+            description=r'one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law; a material with a history for the tetrahedra only'),
         ItemFunction(type=TBool, destination=DestComp, cFlags=CFConst,
             pythonName='HasPreCompute', implementation='return true;',
             description=r'the reference data of the elements is computed by PreCompute, before the parallel loops'),
@@ -8231,7 +8275,7 @@ definitions.append(ItemDefinition(
             description=r'the reference data of the elements, the mass integrals of the mesh nodes and the elements of each mesh node; computed again if the material changed (#3522); inside a parallel loop it is only read'),
         ItemFunction(type=TIndex, destination=DestComp, cFlags=CFConst,
             pythonName='NumberOfTasks',
-            description=r'one task per elementsPerTask elements, if there are more (#3530)'),
+            description=r'the tasks of the parallel loops, of about elementsPerTask elements of the mean cost each, one if there are not more elements (#3530, #4075)'),
         ItemFunction(type=Tvoid, destination=DestComp, cFlags=CFConst,
             pythonName='ComputeODE2LHSTask',
             args='Index task, const ArrayIndex& ltgODE2, const Vector* systemAccelerations, EXUmath::SparseVector& sparseVector',
@@ -8303,7 +8347,7 @@ definitions.append(ItemDefinition(
         ItemFunctionDef('HasConstantMassMatrix',
             implementation='return true;'),
         ItemFunctionDef('ParametersHaveChanged',
-            implementation='precomputed = false;'),
+            implementation='precomputed = false; taskStart.clear();'),
         ItemFunctionDef('CheckPreAssembleConsistency'),
         ItemFunctionDef('HasReferenceFrame',
             implementation='localReferenceFrameNode = 0; return false;'),

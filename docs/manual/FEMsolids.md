@@ -3,7 +3,7 @@
 
 Exudyn has geometrically nonlinear solid finite elements: tetrahedra with 4 and 10 nodes (TET4, TET10), one element as
 [](#sec-item-objectsolidtetrahedron); hexahedra, wedges and pyramids, one element as
-[](#sec-item-objectsolidelement); and a whole mesh of elements of one type as one object,
+[](#sec-item-objectsolidelement); and a whole mesh of elements of one type or of several types as one object,
 [](#sec-item-objectsolidfem). All are computed by the same
 element formulas - only the shape functions, the integration points and the faces are those of each type -, so that a
 mesh and the same mesh of single elements give the same results to round-off. This page is the theory they share:
@@ -385,9 +385,12 @@ its equivalent strain $\sqrt{\frac{2}{3}\, \mathbf{e}' : \mathbf{e}'}$ of the de
 (sec-theory-solids-views)=
 ## The single element and the mesh
 
-`ObjectSolidFEM` is one object for a mesh of any size and of one element type: the parallel loops of the solver get one task per
-`elementsPerTask` elements, so that one mesh is computed on all threads; its mass matrix and Jacobian are sparse
-triplets, for the sparse solvers. As a body it has the position and velocity of its center of mass; the superelement
+`ObjectSolidFEM` is one object for a mesh of any size, of one element type or of several: each row of `elementNodes`
+is an element, the number of its nodes gives its type, and in a mesh of several types the rows of the smaller elements
+are padded with -1 to the columns of the largest. The parallel loops of the solver get one task per `elementsPerTask`
+elements - in a mesh of several types per the cost of that many elements of the mean cost, the integration points
+times the square of the nodes of an element -, so that one mesh is computed on all threads; its mass matrix and
+Jacobian are sparse triplets, for the sparse solvers. As a body it has the position and velocity of its center of mass; the superelement
 markers (`MarkerSuperElementPosition`, `MarkerSuperElementRigid`) act on its mesh nodes, `MarkerNodePosition` on a single
 node.
 
@@ -411,6 +414,7 @@ tetrahedra with the data node, the temperatures and the initial stress of their 
   magnitude at the stretch $1/\sqrt{3}$); use Neo-Hooke for large compressive strains.
 - Nearly incompressible materials lock without `meanDilatation`.
 - A material with a history and the heat equation are available for the tetrahedra only, `ObjectSolidTetrahedron`
-  and `ObjectSolidFEM` of tetrahedra.
+  and the tetrahedra of `ObjectSolidFEM`; in a mesh of several types a history material is allowed for its
+  tetrahedra, the heat equation only if all elements are tetrahedra.
 - The test models that verify the theory are listed in the developer documentation of the solid elements,
   {doc}`/docs/dev/internals/solidTetrahedra`.

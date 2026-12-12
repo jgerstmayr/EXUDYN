@@ -6345,6 +6345,74 @@ Done by a sub-agent in a worktree (wt_RG15.11.1, branch rg15111, venvP311).
   Findings: MainObjectSolidFEM::CheckPreAssembleConsistency returns before CheckTriangleMesh without a temperature
   node; activeElement is ignored by ObjectSolidFEM.
 
+<a id="rg15-11-2"></a>
+### RG15.11.2 — Per-element node counts and offsets in ObjectSolidFEM (2026-12-12, #4075)
+
+Done by a sub-agent in a worktree (wt_RG15.11.2, branch rg15112, venvP312).
+
+- **Done (C++)**: `CObjectSolidFEM` takes the node count of each element from its row of `elementNodes`, the entries
+  before the -1 padding (`RowNodeCount`); `PreCompute` builds per element its nodes, its integration points and the
+  starts of its data in `gradients`, `weights` (and so `initialStress` and the outputs at the points), `nodalMass`,
+  `elementStiffness`/`elementDamping` and `elementForces0` (`ElementLayout`, `ComputeElementLayout`); every loop of
+  the object (forces, Jacobians, mass, lumped mass inverse, distributed load, heat equation, history, energies,
+  outputs at the points and at the nodes) uses the layout of its element. A mesh of one type keeps no per-element
+  layout but the strides of one element (`uniformLayout`, `Layout(e)` = e times the strides), so its arithmetic and
+  its offsets are those of before. The parallel tasks (`ComputeTasks`, at Assemble, kept in `taskStart`) hold
+  elements of about equal cost, the cost of an element its points x nodes^2 and the budget of a task
+  `elementsPerTask` elements of the mean cost; for a mesh of one type exactly the tasks of `elementsPerTask` elements
+  of before.
+- **The check**: each row its nodes, then only -1 (a -1 between the nodes refused with a hint at the padding), the
+  node count a type, the mesh node numbers in range and the corners positively oriented per element and type; a
+  nonzero `numberOfIntegrationPoints` must be a rule of every type of the mesh (the message names the type, also a
+  tetrahedron in a mesh of several types); the rows of `initialStress` the sum of the points of the elements; a
+  material with a history refused per element for a type without history ("the material of element 7 has a
+  history ..., available for the tetrahedra only, not for Hex8"), the data nodes sized by the points of their element;
+  the heat equation refused if an element is not a tetrahedron; the faces of `convectionFaces` by the type of their
+  element. The restrictions of RG15.11.1 are unchanged (history and heat for the tetrahedra; heat for all types is
+  RG15.11.3).
+- **Found (timing gate)**: the per-element offsets alone - for every mesh, as decision 5 asked - made the residual of
+  the linear meshes (constantStiffness, f0 + K u) 10 to 17 percent slower (Tet4 15360 elements 3.01 against 3.33 ms,
+  Tet10 1920 elements 1.19 against 1.39 ms per residual), the nonlinear residual and all Jacobians unchanged within
+  1 percent; so the single-type mesh got the stride path that decision 5 left open for this case.
+- **Timing** (venvP312, 32 cores, one thread; the residual and the ODE2 Jacobian of one ObjectSolidFEM through
+  `MainSolverImplicitSecondOrder.ComputeODE2RHS`/`ComputeJacobianODE2RHS` at a deformed state, the minimum of 4
+  interleaved rounds of base and new processes with 5-10 repeats each; base = v2-dev 28d26c9d8 built in the same
+  environment; machine load of the other agents 11-51 percent; base against base: within 1 percent):
+
+  | mesh | residual base/new ms | ratio | ODE2 Jacobian base/new ms | ratio |
+  |---|---|---|---|---|
+  | Tet4 15360, Neo-Hooke | 5.78/5.95 | 1.029 | 21.5/21.2 | 0.989 |
+  | Tet10 1920, Neo-Hooke | 2.454/2.472 | 1.007 | 25.2/24.7 | 0.979 |
+  | Tet4 15360, linearKinematics | 2.963/3.057 | 1.032 | 8.90/8.61 | 0.968 |
+  | Tet10 1920, linearKinematics | 1.156/1.186 | 1.026 | 7.16/7.01 | 0.979 |
+
+  The 1 percent gate is met by the Jacobians and the nonlinear Tet10 residual; the residuals of the linear meshes
+  and of nonlinear Tet4 are 2.6 to 3.3 percent slower, reproducibly in this build, although the uniform path computes
+  the offsets of before; between two builds that did not touch the nonlinear path its Tet4 residual moved from 1.005
+  to 1.029, so part of it is the code placement of the build. In a solve the residual is a few percent of the time
+  (10 implicit steps of the Tet4 mesh: 0.29 of 11.3 s), so the difference is below 0.1 percent of a solve. The tip
+  displacements of the four meshes are identical to all digits before and after.
+- **Test**: `solidFEMMixedMeshTest.py`: one ObjectSolidFEM of a bar of a Hex8, a Wedge6, a Pyramid5 and a Tet4 block
+  (120 elements, 8 columns) and of a bar of a Hex20, a Wedge15 and a Tet10 block with an initial stress field at the
+  points (72 elements, 20 columns), merged by `FEMmodel.Merge`, against one ObjectSolidElement or
+  ObjectSolidTetrahedron per element: mass and stiffness matrices identical (0.0), static displacements within
+  1.0e-14, dynamic 2.2e-14 relative, energies, stresses and positions at the integration points; the Tet4 block of a
+  J2 plastic material by `elementMaterials` (data nodes of 7 x 1 coordinates for the tetrahedra, empty ones for the
+  others): plastic strains 3.4e-5, to 1.7e-12; the stresses at the nodes against one ObjectSolidFEM per type (sharing
+  the nodes, the averages weighted by the elements at a node) 8.9e-14; four threads with tasks of 3 elements of the
+  mean cost 1e-12; the surface of `GetSurfaceFaceNodes` drawn (160 triangles of 112 faces); five refusals. The
+  existing tests unchanged (the single-type meshes bit-identical).
+- Raytraced images of both bars at the start and after the static solution
+  (C:/DATA/cpp/ClaudeTemp_nosync/wt_RG15.11.2_out/mixedLinear_*.png, mixedQuadratic_*.png): the hexahedra quads at
+  the clamp, the wedges with their diagonals on top, the pyramid bases and the tetrahedra at the tip, the quadratic
+  faces curved, the Mises stress averaged at the nodes continuous across the types.
+- Gates (venvP312): build ok; regenerate.py no diff after the commit; runTestSuite --parallel 584 and 133 pass;
+  pytest exit 0; checkAll only the known `solver.py __all__` order.
+- Findings: `_SolidPointsPerElement(elementNodes.shape[1], ...)` of `exudyn.FEM.nonlinear` (used by
+  `CreateSolidTetrahedraFromFEM` and `InitialStressFromFunction`) takes the columns as the node count, wrong for a
+  padded matrix - for RG15.11.3/RG15.11.4.
+- Maintainer 2026-12-12: the 3 percent accepted; before RG15.11.3 the alternatives to the -1 padding and its memory are checked.
+
 <a id="rg16-16-13b"></a>
 ### RG16.16.13 (part) — The rotors of Holzinger et al. (2025) as examples (2026-12-11, #4041)
 

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.298.dev1
-- last change = 2026-12-11
+- Exudyn version = 1.14.299.dev1
+- last change = 2026-12-12
 - Number of issues = 4078
-- Number of resolved issues = 4051 (298 in current version)
+- Number of resolved issues = 4052 (299 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,9 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectSolidFEM: per-element node counts and offsets, parallel tasks by cost (#4075)
-  - description: Second stage of one ObjectSolidFEM for mixed meshes (FEMredesign.md S7): the node count and the offsets of the element data per element instead of per object, the parallel tasks split by cost (points x nodes^2), a mesh of one type keeps its tasks; tetrahedral meshes bit-identical and at most 1 percent slower (the timing gate, also of RG15.11.1).
-  - date raised: 2026-12-11
 - `CHECK` `LOW EFF` `raised by: Claude-JG` Explicit solvers with computeMassMatrixInversePerBody on bodies that share nodes, e.g. solid elements of a mixed mesh (#4062)
   - description: Found in the evaluation of RG15.11: single ObjectSolidElement of a mixed mesh share nodes across bodies; the lumped-mass inverse per body is then wrong. To check whether it is refused with a message, and refuse it if not.
   - date raised: 2026-12-11

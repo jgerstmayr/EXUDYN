@@ -6367,20 +6367,20 @@ class VObjectSolidFEM:
         return str(dict(self))
 
 class ObjectSolidFEM:
-    r"""A mesh of solid finite elements of one type on nodes of type NodePoint - tetrahedra with 4 or 10 nodes (Tet4, Tet10), hexahedra with 8 or 20 nodes (Hex8, Hex20), wedges with 6 or 15 nodes (Wedge6, Wedge15) or pyramids with 5 nodes (Pyramid5) -, total Lagrangian, geometrically nonlinear, of material items; the elements of ObjectSolidTetrahedron and ObjectSolidElement in one object, for large meshes.
+    r"""A mesh of solid finite elements on nodes of type NodePoint - tetrahedra with 4 or 10 nodes (Tet4, Tet10), hexahedra with 8 or 20 nodes (Hex8, Hex20), wedges with 6 or 15 nodes (Wedge6, Wedge15) and pyramids with 5 nodes (Pyramid5), of one type or of several -, total Lagrangian, geometrically nonlinear, of material items; the elements of ObjectSolidTetrahedron and ObjectSolidElement in one object, for large meshes.
     
     Args:
         name: objects's unique name; type: str
 
         nodeNumbers: the NodePoint nodes of the mesh; mesh node :math:`k` is nodeNumbers[k]; type: ArrayNodeIndex
 
-        elementNodes: one element per row, its mesh node numbers in the node order of Abaqus; the number of columns gives the type of the elements: 4 (Tet4, C3D4), 10 (Tet10, C3D10), 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5); type: array_like
+        elementNodes: one element per row, its mesh node numbers in the node order of Abaqus, followed by -1 up to the columns of the matrix in a mesh of several types; the number of its nodes gives the type of an element: 4 (Tet4, C3D4), 10 (Tet10, C3D10), 8 (Hex8, C3D8), 20 (Hex20, C3D20), 6 (Wedge6, C3D6), 15 (Wedge15, C3D15) or 5 (Pyramid5, C3D5); type: array_like
 
         materialNumbers: the material items, at least one, each with a solid law; of the material of an element its density, solid law, damping and thermal expansion are used, with temperatureNodeNumber also its thermal conduction and capacity; type: ArrayMaterialIndex
 
         elementMaterials: per element, in the order of the rows of elementNodes, the index of its material in materialNumbers; empty: all elements have materialNumbers[0]; type: array_like
 
-        numberOfIntegrationPoints: the points of the integration of the forces per element: 0 the default rule of the type, or its full rule with enforceFullIntegration; or one of the numbers of the type: 1, 4 or 5 for the tetrahedra, 8 (:math:`2 \times 2 \times 2`) or 27 (:math:`3 \times 3 \times 3`) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15
+        numberOfIntegrationPoints: the points of the integration of the forces per element: 0 the default rule of the type of each element, or its full rule with enforceFullIntegration; or one of the numbers of the type, which must be one of every type of the mesh: 1, 4 or 5 for the tetrahedra, 8 (:math:`2 \times 2 \times 2`) or 27 (:math:`3 \times 3 \times 3`) for the hexahedra and Pyramid5, 2 or 6 for Wedge6, 6, 9 or 18 for Wedge15
 
         enforceFullIntegration: False: the forces with the default rule of the type, the reduced rule :math:`2 \times 2 \times 2` of Hex20 (C3D20R) and the full rule of the other types; True: with the full rule of every type, :math:`3 \times 3 \times 3` points of Hex20 (C3D20) - refused together with a numberOfIntegrationPoints other than 0; type: bool
 
@@ -6396,19 +6396,19 @@ class ObjectSolidFEM:
 
         initialStress: [SI:Pa] the initial stress :math:`\Sm_0` at the integration points, one row of 6 values (Voigt: xx, yy, zz, yz, xz, xy) per point, the points of element 0 first; empty: none; type: array_like
 
-        elementsPerTask: the elements of one task of the parallel loops of the system; a mesh of at most this number of elements is one task; type: int
+        elementsPerTask: the elements of one task of the parallel loops of the system, in a mesh of several types the cost of this number of elements of the mean cost; a mesh of at most this number of elements is one task; type: int
 
         temperatureNodeNumber: a NodeGenericODE1 with one coordinate per mesh node, the temperatures :math:`T_k` [SI:K] of the heat equation of the mesh, the reference coordinate of the node plus its coordinate; invalid: no heat equation, the temperatures are those of temperature; for a mesh of tetrahedra only; type: NodeIndex
 
         heatSource: [SI:W/m^3] the heat generated per unit reference volume, one value per mesh node or one for the whole mesh; empty: none; needs temperatureNodeNumber; type: array_like
 
-        convectionFaces: the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face 0..3 in the numbering of Abaqus C3D4/C3D10, as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber; type: array_like
+        convectionFaces: the faces with a heat exchange by convection, one row [element, face] per face: the row of elementNodes and the local face of its type in the numbering of Abaqus, 0..3 of C3D4/C3D10, as FEMmodel.GetSolidElementFaces gives them; empty: none, the surface is insulated; needs temperatureNodeNumber; type: array_like
 
         convectionCoefficients: [SI:W/(m^2 K)] the heat transfer coefficients :math:`h` of convectionFaces, one per face or one for all faces; type: array_like
 
         ambientTemperatures: [SI:K] the ambient temperatures :math:`T_a` of convectionFaces, one per face or one for all faces; type: array_like
 
-        dataNodeNumbers: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law; for a mesh of tetrahedra only; type: ArrayNodeIndex
+        dataNodeNumbers: one NodeGenericData per element, aligned with the rows of elementNodes, each with the data coordinates of dataNodeNumber of ObjectSolidTetrahedron for the history of LawPlasticityJ2 or LawViscoelasticMaxwell of the material; empty without such a law; a material with a history for the tetrahedra only; type: ArrayNodeIndex
 
         visualization: visualization data, see VObjectSolidFEM
 

@@ -260,6 +260,7 @@ def TestExamplesReferenceSolution():
         'solidElementOutputsTest.py':29.457943501726792, #new 2026-12-09: ObjectSolidElement, every output for each type and rule against the homogeneous deformation, the initial stress as a field, MeshNodalOutputs per type against the elements, history and StrainPlasticLocal refused (#3975)
         'femSolidElementTypesTest.py':0.005060184827540782, #new 2026-12-09: a FEMmodel of HEX8, WEDGE6 and PYRAMID5 merged, the elements and faces per type, the matrices, the patch test across the types, the postprocessing modes, CreateSolidFEM with ObjectSolidElement and ObjectSolidFEM, the surface sets of HEX20; failed checks plus the static tip deflection (#3984)
         'solidFEMElementTypesTest.py':0.0942242356677523, #new 2026-12-11: ObjectSolidFEM of Hex8, Hex20, Wedge6, Wedge15 and Pyramid5 against one ObjectSolidElement per element: static, dynamic, matrices, energies, outputs, threads, the drawn faces, the refusals; failed checks minus the static tip deflection of Hex20 (#4068)
+        'solidFEMMixedMeshTest.py':0.039894472287050814, #new 2026-12-11: one ObjectSolidFEM of a mesh of several types (rows padded with -1) - Hex8+Wedge6+Pyramid5+Tet4 and Hex20+Wedge15+Tet10 with an initial stress, Tet4 plastic - against one ObjectSolidElement or ObjectSolidTetrahedron per element: matrices, static, dynamic, energies, outputs at the points and nodes, threads, the drawn faces, the refusals; failed checks minus the static tip deflection (#4075)
         'femMixedMeshImportTest.py':1.0472154590206042, #new 2026-12-10: a block of HEX8, WEDGE6 and PYRAMID5 imported from Abaqus and gmsh, the patch test across the types, the eigenfrequencies and the static deflection against the HEX8 mesh of the same cells and HEX20, their convergence; failed checks plus the tip deflection in mm (#4035)
         'femGeometricStiffeningTest.py':2.2358814983606687, #new 2026-12-10: the unit inertia loads, the geometric stiffening matrices of a clamped HEX20 blade (Southwell against Euler-Bernoulli and the full mesh) and of a free rotor with the inertia-relief mode of its stretch (the umbrella mode) (#4029)
         'femReducedCampbellTest.py':2.5546085091386814, #new 2026-12-11: the Campbell diagram of a reduced free rotor with and without geometric stiffening (ComputeCampbellDiagram with reduced, geometricStiffening) against the full mesh and the full mesh prestressed at its centrifugal state, zero matrices, in the turning frame against the linearized ObjectFFRFreducedOrder, the refusals (#4044)
@@ -651,6 +652,7 @@ def SlowTests():
         'objectFFRFtaitBryanTest.py': 1.9, #the tilting rotor as full mesh twice, its Jacobian four times (2026-12-11)
         'markerSuperElementCurveTest.py': 1.8,
         'rollerChainDriveTest.py': 1.5,
+        'solidFEMMixedMeshTest.py': 1.5, #three bars as one mesh and as single elements, static and dynamic (2026-12-11)
         'ffrfParametricStiffeningRotorTest.py': 1.4, #the fit of two rotors, ten short simulations and six Jacobians (2026-12-11)
         'symbolicTrapezoidalGGLStepSizeTest.py': 1.5,
         'pardisoSolverTest.py': 1.3,

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 295 | 1.14.298 |
+| 1.14 | Parker | 296 | 1.14.299 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.299** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectSolidFEM: per-element node counts and offsets, parallel tasks by cost (#4075)
+  - description: Second stage of one ObjectSolidFEM for mixed meshes (FEMredesign.md S7): the node count and the offsets of the element data per element instead of per object, the parallel tasks split by cost (points x nodes^2), a mesh of one type keeps its tasks; tetrahedral meshes bit-identical and at most 1 percent slower (the timing gate, also of RG15.11.1).
+  - **notes:** ObjectSolidFEM takes a mesh of elements of several types in one object, the rows of elementNodes padded with -1 after the nodes of the smaller elements, and splits its parallel tasks by the cost of the elements.
+  - date resolved: **2026-12-12 11:42**, date raised: 2026-12-11
 - **1.14.298** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectFFRFreducedOrderInterface.SaveToFile saves neither geometric nor parametric stiffening (#4073)
   - description: SaveToFile and LoadFromFile of ObjectFFRFreducedOrderInterface drop geometricStiffening and parametricStiffening, so a reloaded interface creates a body without the stiffening. Found in RG16.16.19.
   - **notes:** ObjectFFRFreducedOrderInterface.SaveToFile and LoadFromFile keep the geometric and the parametric stiffening, so that a body of a loaded interface can use them.

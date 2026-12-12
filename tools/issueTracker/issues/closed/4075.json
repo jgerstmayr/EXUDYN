@@ -2,10 +2,14 @@
   "number": 4075,
   "title": "ObjectSolidFEM: per-element node counts and offsets, parallel tasks by cost",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "MEDIUM",
   "description": "Second stage of one ObjectSolidFEM for mixed meshes (FEMredesign.md S7): the node count and the offsets of the element data per element instead of per object, the parallel tasks split by cost (points x nodes^2), a mesh of one type keeps its tasks; tetrahedral meshes bit-identical and at most 1 percent slower (the timing gate, also of RG15.11.1).",
   "dateRaised": "2026-12-11",
-  "deadline": "2027-06-09"
+  "deadline": "2027-06-09",
+  "dateResolved": "2026-12-12 11:42",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectSolidFEM takes a mesh of elements of several types in one object, the rows of elementNodes padded with -1 after the nodes of the smaller elements, and splits its parallel tasks by the cost of the elements.",
+  "resolvedInVersion": "1.14.299"
 }
