@@ -11,21 +11,22 @@ You can view and download this file on Github: [gearBacklash.py](https://github.
 # This is an EXUDYN example
 #
 # Details:  A gear stage with backlash: a pinion, driven by a PD servo, turns a gear wheel with a pendulum arm through
-#           ratio 3; the servo swings the arm from 60 degrees left down to the bottom and holds it there. The mesh is an
-#           ObjectConnectorCoordinateSpringDamperExt on the joint angles of the two shafts, with factor0 = -1/n for the
-#           external mesh; the stage on the left has play, the stage on the right the same mesh stiffness without play.
-#           The play of the left stage is that of the drawn teeth, by exudyn.machines.InvoluteGearMesh: the center
-#           distance 4 mm larger than the standard one gives 3.1 mm of play on the pitch circle (the contact ratio drops
-#           from 1.59 to 1.18), and both gears are generated with a backlash of 6 mm (each tooth 3 mm thinner); together
-#           9.1 mm, 2.75 degrees of the wheel and 8.3 degrees of the pinion, exaggerated to be seen; this is the backlash
-#           of the connector. With play, the arm at the start falls through half the play onto the flanks of the pinion,
-#           crosses the play when the servo accelerates it faster than gravity and back when the servo slows it down;
-#           at the bottom it swings as a pendulum inside the play at about 0.7 Hz (ball 2 kg on 0.45 m, wheel 0.51 kgm^2),
-#           while the servo holds the pinion. The damping dMesh of the flanks acts only in contact and cannot stop this
-#           swing; the damping dPlay inside the play (oil, bearings) lets it settle: with dPlay = 1 Nms/rad the swing in
-#           the last 1.5 s is 0.47 degrees, with dPlay = 0 the full play of 2.76 degrees for ever; the crossings of the
-#           play at the start are the same. The arm without play stops at the bottom: the servo,
-#           200 Nm/rad and 8 Nms/rad, is 1800 Nm/rad and 72 Nms/rad at the wheel, damping ratio 1.1, and the mesh is stiffer.
+#           ratio 3; the servo turns the arm by 60 degrees, from 56 degrees left of the bottom to 4 degrees right of it,
+#           and holds it there. The mesh is an ObjectConnectorCoordinateSpringDamperExt on the joint angles of the two
+#           shafts, with factor0 = -1/n for the external mesh; the stage on the left has play, the stage on the right the
+#           same mesh stiffness without play. The play of the left stage is that of the drawn teeth, by
+#           exudyn.machines.InvoluteGearMesh: the center distance 4 mm larger than the standard one gives 3.1 mm of play
+#           on the pitch circle (the contact ratio drops from 1.59 to 1.18), and both gears are generated with a
+#           backlash of 6 mm (each tooth 3 mm thinner); together 9.1 mm, 2.75 degrees of the wheel and 8.3 degrees of
+#           the pinion, exaggerated to be seen; this is the backlash of the connector. With play, the arm at the start
+#           falls through half the play onto the flanks of the pinion, crosses the play when the servo accelerates it
+#           faster than gravity and back when the servo slows it down; past the bottom, gravity turns it back through
+#           the play onto the other flanks, where it rests 1.4 degrees (half the play) behind the arm without play.
+#           The damping dMesh of the flanks acts only in contact, dPlay inside the play (oil, bearings); with the end
+#           position at the bottom (phiStart = -60 degrees) the arm swings as a pendulum inside the play at about
+#           0.7 Hz (ball 2 kg on 0.45 m, wheel 0.51 kgm^2), for ever with dPlay = 0, settling with dPlay of about
+#           1 Nms/rad. The arm without play stops at its end position: the servo, 200 Nm/rad and 8 Nms/rad, is
+#           1800 Nm/rad and 72 Nms/rad at the wheel, damping ratio 1.1, and the mesh is stiffer.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-04
@@ -48,12 +49,12 @@ mbs = SC.AddSystem()
 (module, nTeeth0, nTeeth1, widthPinion, widthWheel) = (0.009, 14, 42, 0.03, 0.02) #14 teeth: no interference without undercut
 n = nTeeth1/nTeeth0
 (centerDistanceIncrease, toothBacklash) = (0.004, 0.006) #the play of the stage on the left; exaggerated to be seen
-(kMesh, dMesh) = (1e4, 20.)                 #mesh stiffness and damping, as torques on the wheel; with play those of the flank contact
-dPlay = 1.                                  #damping inside the play (oil, bearings), Nms/rad at the wheel; 0: the arm swings in the play for ever
+(kMesh, dMesh) = (1e4, 2.)                  #mesh stiffness and damping, as torques on the wheel; with play those of the flank contact
+dPlay = 0.0                                 #damping inside the play (oil, bearings), Nms/rad at the wheel
 (kServo, dServo) = (200., 8.)               #PD servo of the pinion
 (density, armLength, ballMass) = (2700., 0.45, 2.)
-phiStart = -np.pi/3                         #the arm, 60 degrees left of the bottom
-swing = np.pi/3                             #the motion of the arm, down to the bottom
+phiStart = -56*np.pi/180                    #the arm, 56 degrees left of the bottom
+swing = np.pi/3                             #the motion of the arm by the servo, to 4 degrees past the bottom
 gravity = [0, -9.81, 0]
 
 gGround = graphics.CheckerBoard(point=[0.35, 0.05, -0.06], normal=[0, 0, 1], size=1.4, nTiles=14)
@@ -156,8 +157,8 @@ mbs.SolveDynamic(simulationSettings)
 
 for (oServo, sWheel, sMesh, play) in stages:
     angles = mbs.GetSensorStoredData(sWheel)
-    late = angles[angles[:, 0] >= tEnd - 1.5, 1] - swing #the last 1.5 s, about two periods of the pendulum
-    exu.Print(mbs.GetSensor(sWheel)['name'], ': swing of the arm about the bottom in the last 1.5 s',
+    late = angles[angles[:, 0] >= tEnd - 1.5, 1] - swing #the last 1.5 s, about two periods of the pendulum, about the end position
+    exu.Print(mbs.GetSensor(sWheel)['name'], ': swing of the arm in the last 1.5 s',
               round((late.max() - late.min())*180/np.pi, 3), 'deg; play', round(play*180/np.pi, 3), 'deg')
 
 mbs.SolutionViewer()
