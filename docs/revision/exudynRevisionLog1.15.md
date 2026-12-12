@@ -8115,3 +8115,101 @@ Done by a sub-agent in a worktree (wt_RG6.48, branch rg648, venvP313):
   in RG4.89); checkAll.py only the known solver.py `__all__` order. Commit 91f1dfa7e on rg648.
 - Note: the parameter IDs of `Vshow` of the sensors move by one (componentNames is numbered before the visualization
   parameters).
+
+<a id="rg15-11-5-1"></a>
+### RG15.11.5.1 — computeMassMatrixInversePerBody with bodies sharing only fixed coordinates (2026-12-12, #4111)
+
+Done by a sub-agent in a worktree (wt_RG15.11.x, branch rg1511x, venvP315).
+
+- **Found**: the explicit solvers support constraints only as `CoordinateConstraint` to a ground node, eliminated with
+  `timeIntegration.explicit.eliminateConstraints = True` (`PrecomputeConstraintElimination` fills
+  `eliminatedCoordinates`; any other constraint raises, and with `eliminateConstraints = False` the constraints are
+  ignored). With `computeMassMatrixInversePerBody` the mass matrix is not changed for them; instead
+  `FixEliminatedCoordinates` overwrites the value, the velocity and the acceleration of each eliminated coordinate in
+  every stage and at the end of the step. So the wrong entry of the summed inverse at a shared eliminated coordinate
+  never reaches the motion: with lumped masses the free coordinates do not see it at all, and with coupled body masses
+  the per-body inverse is already approximate for any eliminated coordinate, shared or not.
+- **Criterion chosen**: a coordinate is skipped in `CheckBodiesShareNoCoordinates` if it is in `eliminatedCoordinates`
+  and its `CoordinateConstraint` is active at the start of the solver. This is the set the solver itself prescribes, so
+  it needs no second recognition of "fixed" (offset 0, factor, marker order); a nonzero offset or an offset user
+  function (a prescribed motion) is skipped as well, as it is set by the same code. Not skipped: a constraint inactive
+  at the start (`FixEliminatedCoordinates` leaves its coordinate free), and every constraint with
+  `eliminateConstraints = False`. A constraint switched off later during the run is not checked again (the check runs
+  once at the start).
+- **Done (C++)**: `src/Solver/CSolverExplicit.cpp`, `CheckBodiesShareNoCoordinates` marks these coordinates before the
+  pass over the bodies and skips them; the ValueError says that only coordinates fixed by a CoordinateConstraint to the
+  ground (with eliminateConstraints) may be shared.
+- **Docs**: `solver.md` (explicit solvers, the inverse per body), `FEMsolids.md` (what a mesh of several types does not
+  take), the description of `timeIntegration.explicit.computeMassMatrixInversePerBody`, `revisions.md` (the #4062 entry
+  extended).
+- **Test** `python/TestModels/fem/solidFEMMixedMeshSolversTest.py` extended (result unchanged, -0.4317479919836306):
+  two Hex8 blocks (0.5 x 0.2 x 0.2, 2 x 1 x 1 cells each) on either side of x = 0, one `ObjectSolidFEM` each with the
+  lumped mass, sharing the 4 nodes at x = 0; clamped there, RK44 400 steps, the inverse per body against the system
+  inverse: difference 0.0, largest displacement 5.0e-3 (refused before); clamped at x = -0.5 instead, so the shared
+  nodes are free: refused, the message names the criterion.
+- **Gates (venvP315)**: build OK; regenerate clean after commit; `runTestSuite.py --parallel` all 593 TestModels and
+  134 MiniExamples pass; pytest in python/testing passes (serial, no xdist in venvP315; run after the second step); checkAll: only the known solver.py `__all__` order. Commit 07209432d.
+
+<a id="rg15-11-11-1"></a>
+### RG15.11.11.1 — The reference configuration of solids with data nodes has zero history (2026-12-12, #4110)
+
+Done by a sub-agent in a worktree (wt_RG15.11.x, branch rg1511x, venvP315).
+
+- **Found**: `ElementHistory` (`CObjectSolidFEM.cpp`) and `CObjectSolidTetrahedron::History` returned for
+  `ConfigurationType.Reference` the initial coordinates of the data node (#4085), so the outputs at the points of the
+  reference configuration - and `InitialStressFromFunction`, which evaluates there - depended on the initial history:
+  the new check below (initial values 1e-3 in the data nodes of a J2 cube) failed with the build before the change.
+- **Done (C++)**: `Solids::ReferenceHistory()` in `src/Solids/SolidKernel.h`, a static zero array of
+  `maxPoints * maxHistory` values (27 x 48, enough for every element and material); both functions return it for the
+  reference configuration and the data node otherwise. No flag; the initial coordinates of the data nodes are
+  unchanged and still used by the initial configuration and the solvers. The comments cite #4110. Contacts and
+  connectors are not affected (only the two history accessors of the solids are changed).
+- **Docs**: the description of `mbs.GetObjectOutputIntegrationPoints` (`definitions/pybindMainSystem.py`: "in the
+  reference configuration, the undeformed state, with zero history"), the #4085 entry of `revisions.md` (says what is,
+  cites #4110).
+- **Test** `python/TestModels/solids/solidInitialStressTest.py`, part (4) extended (result unchanged, 1.10932655): the
+  data nodes of the J2 mesh and of its single element set to 1e-3, assembled - `StrainPlasticLocal` of the reference
+  configuration 0.0 for both, of the initial configuration 1e-3, the reference stress S0 to 0.0; the data nodes reset
+  to 0 before the pulling path. With the build of the previous commit this check failed (1 failed check), with this
+  one it passes.
+- **Gates (venvP315)**: build OK; regenerate clean after commit; `runTestSuite.py --parallel` all 593 TestModels and
+  134 MiniExamples pass; pytest in python/testing passes (serial); checkAll: only the known solver.py `__all__` order.
+  Commit db6ba4081.
+
+<a id="rg6-cleanup2"></a>
+### RG6 — cleanup review after RG6.47 to RG6.51 (2026-12-12)
+
+Done by a sub-agent in a worktree:
+- The changes of the steps reopened after the closing of 2026-12-11 read once more: the logarithmic axes of the scopes
+  (RG6.47, ScopePlot.cpp), componentNames of the sensors and the type StringList (RG6.48, the definitions, the
+  generators, CSolverBase, plot.py), WindowControls.Label with AddLabel and SetControlText (RG6.49), the larger
+  defaults of WindowControls (RG6.50) and the logarithmic slider (RG6.51, RendererControls.h); with GUI.md,
+  internals/scope.md, revisions.md, the docstrings, the generated descriptions and the three test models.
+  Changed, no reference value moved:
+  - ScopePlot.cpp: the label of a decade, `TickLabel(10^u, 10^u)`, was written out four times in LogarithmicTicks:
+    `DecadeLabel(u)`; the test "2 times a power of 10" of SubTicks was repeated in the step of the labeled decades:
+    `IsTwoTimesPowerOfTen`.
+  - RendererControls.h: SliderValue and SliderPosition each chose between the value and its logarithm per term:
+    `Control::TrackCoordinate`. The function that gives the text drawn on an element was `RendererControls::Label`,
+    since RG6.49 the name of an element type as well: now `DisplayedText`; the comments of `text` and `format` say
+    "text" instead of "label".
+  - Naming: "label" now means the element; the text of a slider was still its "label" in the descriptions of
+    AddSlider, WindowControls.Button/Slider (text, format), GUI.md and revisions.md (RG6.51): now its text.
+  - pybindRenderer.py: the description of location, text, fontSize, colors and view, identical in AddButton,
+    AddSlider and AddLabel, is one string `controlLookDescription` (the generated text is the same).
+  - Texts: internals/scope.md names componentNames in the legend (LineName); GUI.md re-wrapped where the steps left
+    lines of up to 190 characters (logarithmic axes, the zoom of the scopes, the user function and WindowControls);
+    the header of rendererControlsTest.py re-wrapped and its comment on the labels moved from the slider back to the
+    labels.
+- Checked and kept: no dead code or leftovers in the changed code; GUI.md, internals/scope.md, revisions.md and the
+  docstrings agree on logX/logY, componentNames, labels, the defaults 0.25/0.3/0.07/14 and the log slider; the
+  separators of the legends differ by design (scope `bearing-mu`, PlotSensor `bearing, mu`, as the generated names
+  before); the issue numbers in internals/scope.md and in C++ comments follow the style of those files; the entry of
+  the larger WindowControls defaults stays under *What is new to use* (it changes only the look).
+- Proposed (see the report): the vertical place of the text of the elements, the clipping of long texts, the repeated
+  warning of a label function that raises, one place for the common sensor parameters in itemDefsSensors.py.
+- Gates (venvP314): build; regenerate clean after the commit; suite --parallel 601 and 134 pass, no reference changed
+  (scopeLogAxesTest, scopeTest, sensorComponentNamesTest, rendererControlsTest on the raytracer image); pytest
+  passes (serial: venvP314 has no pytest-xdist); checkAll (the known solver.py order). Commit 1e55af096 on
+  rg6cleanup2.
+- Raised: #4123, #4124, #4125, #4126.

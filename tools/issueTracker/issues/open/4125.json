@@ -1,0 +1,11 @@
+{
+  "number": 4125,
+  "title": "A label function that raises warns after every frame",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "IMPROVEMENT",
+  "effort": "LOW",
+  "description": "From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). The renderer marks the labels as drawn after each frame, the main thread calls the user function, and WindowControls calls the function of the label again; an exception is a `renderer.callbackFailed` warning each time - printed up to `exudyn.diagnostics.warnings.maxPrintedEvents`, counted afterwards, while the failing function is still called once per frame. WindowControls should catch the error of a label function, report it once per label with the label's ID and its text, keep the last text, and report again only after the function succeeded in between; `UpdateLabels()`, called by the user, raises as now.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10"
+}

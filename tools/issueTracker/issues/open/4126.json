@@ -1,0 +1,11 @@
+{
+  "number": 4126,
+  "title": "The common parameters of the sensors in one place",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). `componentNames` (RG6.48), like `writeToFile`, `fileName`, `storeInternal` and their access functions, is written out eight times in definitions/itemDefsSensors.py with the same description, so a change of the text needs eight edits that must stay identical. A list of the common sensor parameters and functions, appended to each sensor definition (or a description constant in the file), would keep them in one place; the generated files must stay byte-identical.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10"
+}

@@ -2,10 +2,14 @@
   "number": 4111,
   "title": "computeMassMatrixInversePerBody: shared coordinates fixed to the ground are not refused",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "IMPROVEMENT",
   "effort": "LOW",
   "description": "Since #4062 the explicit solvers refuse computeMassMatrixInversePerBody for bodies sharing a node. Coordinates that are fixed to the ground (constrained, e.g. by CoordinateConstraint to ground, or a node shared only at a support) do not change the motion when their inverse mass is per body; decided by the maintainer 2026-12-12: skip them in the check, so that such models run.",
   "dateRaised": "2026-12-12",
-  "deadline": "2027-06-10"
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-12 22:49",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "With `timeIntegration.explicit.computeMassMatrixInversePerBody`, bodies may share coordinates that a CoordinateConstraint to the ground fixes, e.g. two meshes clamped at their common nodes.",
+  "resolvedInVersion": "1.14.330"
 }

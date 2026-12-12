@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.328.dev1
+- Exudyn version = 1.14.330.dev1
 - last change = 2026-12-12
-- Number of issues = 4123
-- Number of resolved issues = 4081 (328 in current version)
+- Number of issues = 4127
+- Number of resolved issues = 4083 (330 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,15 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` The common parameters of the sensors in one place (#4126)
+  - description: From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). \`componentNames\` (RG6.48), like \`writeToFile\`, \`fileName\`, \`storeInternal\` and their access functions, is written out eight times in definitions/itemDefsSensors.py with the same description, so a change of the text needs eight edits that must stay identical. A list of the common sensor parameters and functions, appended to each sensor definition (or a description constant in the file), would keep them in one place; the generated files must stay byte-identical.
+  - date raised: 2026-12-12
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` A label function that raises warns after every frame (#4125)
+  - description: From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). The renderer marks the labels as drawn after each frame, the main thread calls the user function, and WindowControls calls the function of the label again; an exception is a \`renderer.callbackFailed\` warning each time - printed up to \`exudyn.diagnostics.warnings.maxPrintedEvents\`, counted afterwards, while the failing function is still called once per frame. WindowControls should catch the error of a label function, report it once per label with the label's ID and its text, keep the last text, and report again only after the function succeeded in between; \`UpdateLabels()\`, called by the user, raises as now.
+  - date raised: 2026-12-12
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` Long text of an element is not clipped (#4124)
+  - description: From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). A text wider than its element - a label whose function returns a long string, a slider with a long format - is drawn beyond the frame over the scene or a neighbouring element. Clip it to the element (glScissor in DrawControls, or shorten it with "..." from the width of the bitmap font), and say in GUI.md what happens to a text that does not fit.
+  - date raised: 2026-12-12
 - `EXAMPLE` `LOW EFF` `raised by: Claude-JG` gearBacklash.py works with damped limits of the play as well (#4122)
   - description: After \#4098 the arm swings inside the play undamped. Maintainer 2026-12-12: the example should also work with damping at the limits of the play (the tooth contact); the maintainer adjusts the values. A damping parameter of the tooth contact in the example, checked to run and to settle with damping.
   - date raised: 2026-12-12
@@ -12639,12 +12648,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-12
 - `TESTING` `LOW EFF` `raised by: Claude-JG` solidElementHex20Test.py differs by 4e-12 from its reference under pytest -n 8 (#4112)
   - description: Found in RG6.47 (venvP312) and seen before in venvP311 together with solidElementWedge and solidElementReducedIntegration: the result differs by about 4e-12 from the reference when the tests run under heavy parallel load (pytest -n 8) or with the numpy of another environment; alone it passes. Candidates: SerialTests() of runTestSuiteRefSol.py, or a tolerance that fits the conditioning of the model.
-  - date raised: 2026-12-12
-- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` computeMassMatrixInversePerBody: shared coordinates fixed to the ground are not refused (#4111)
-  - description: Since \#4062 the explicit solvers refuse computeMassMatrixInversePerBody for bodies sharing a node. Coordinates that are fixed to the ground (constrained, e.g. by CoordinateConstraint to ground, or a node shared only at a support) do not change the motion when their inverse mass is per body; decided by the maintainer 2026-12-12: skip them in the check, so that such models run.
-  - date raised: 2026-12-12
-- `CHANGE` `LOW EFF` `raised by: Claude-JG` The history of data nodes in the reference configuration is zero (#4110)
-  - description: The reference configuration of ObjectSolidFEM and ObjectSolidTetrahedron takes the history (plastic strains, data nodes) of the initial configuration since \#4085. A script that copies a solved state into the initial configuration then gets reference outputs with that state's history. Decided by the maintainer 2026-12-12: the reference configuration is the undeformed, virgin state, with zero history; the initial coordinates stay unchanged. Contacts and connectors are not affected (they have outputs only in the current configuration).
   - date raised: 2026-12-12
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeNonlinearSnapshots without interfaces: a warning that the snapshots of a clamped body carry rigid motion (#4107)
   - description: ComputeNonlinearSnapshots(interfaces=\[\]) uses inertia relief, so for a body that is clamped in the model the snapshots put rigid-body motion into the basis: a soft mode at 7 rad/s and twice the deflection in the spin-up test. Documented in FEMredesign.md N3; a warning (or an error) when the snapshots are used for a clamped body, or a clear statement in the docstring, would avoid the pitfall.
@@ -12728,6 +12731,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The text of buttons, sliders and labels sits above the middle of the element (#4123)
+  - description: From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). DrawControls places the baseline of the bitmap text at the middle of the element plus 0.35 of the font size; with the cell of the bitmap font, the glyphs of a label (and of a button) appear in the upper half of the element, most visibly at the larger defaults of WindowControls (0.07 of the window high, 14 points). Measure the glyph box of the bitmap font, center the glyphs (not the cell) for buttons and labels, keep the place of the slider text above its track, and check it with a screenshot at two window sizes and display scalings.
+  - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ObjectJournalBearing: the wedge velocity is wrong when the bearing turns about its axis (#4113)
   - description: CObjectJournalBearing::ComputeBearingForce takes the eccentricity rate relative to the turning bearing (v - omega1 x d), so gamma\_t is relative to the bearing, but the wedge velocity omega = (omega\_J + omega\_B).axis is the global sum. The film force of Pinkus and Sternlicht needs omega\_J + omega\_B - 2 gamma\_t with gamma\_t global, or omega\_J - omega\_B - 2 gamma\_t with gamma\_t relative to the bearing: the code is off by 2 omega\_B. A journal and a bearing turning together at Omega with an offset get a wedge force of 2 Omega instead of none. Correct for a bearing that does not turn (all examples). Found by the maintainer from the description 2026-12-12. With it the description: ObjectJournalBearing is a connector without constraints (not a revolute joint): only the force normal to the axis, the axial motion and the tilting are free; angularVelocity of the user function and the table described as what they are.
   - date raised: 2026-12-12

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 325 | 1.14.328 |
+| 1.14 | Parker | 327 | 1.14.330 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.330** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` computeMassMatrixInversePerBody: shared coordinates fixed to the ground are not refused (#4111)
+  - description: Since \#4062 the explicit solvers refuse computeMassMatrixInversePerBody for bodies sharing a node. Coordinates that are fixed to the ground (constrained, e.g. by CoordinateConstraint to ground, or a node shared only at a support) do not change the motion when their inverse mass is per body; decided by the maintainer 2026-12-12: skip them in the check, so that such models run.
+  - **notes:** With \`timeIntegration.explicit.computeMassMatrixInversePerBody\`, bodies may share coordinates that a CoordinateConstraint to the ground fixes, e.g. two meshes clamped at their common nodes.
+  - date resolved: **2026-12-12 22:49**, date raised: 2026-12-12
+- **1.14.329** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The history of data nodes in the reference configuration is zero (#4110)
+  - description: The reference configuration of ObjectSolidFEM and ObjectSolidTetrahedron takes the history (plastic strains, data nodes) of the initial configuration since \#4085. A script that copies a solved state into the initial configuration then gets reference outputs with that state's history. Decided by the maintainer 2026-12-12: the reference configuration is the undeformed, virgin state, with zero history; the initial coordinates stay unchanged. Contacts and connectors are not affected (they have outputs only in the current configuration).
+  - **notes:** The outputs of ObjectSolidFEM and ObjectSolidTetrahedron in the reference configuration, and InitialStressFromFunction, use zero history of the data nodes, the undeformed state, independent of their initial values.
+  - date resolved: **2026-12-12 22:49**, date raised: 2026-12-12
 - **1.14.328** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Sensors with a name per component (componentNames) for the legends of scopes and PlotSensor (#4100)
   - description: A sensor with several values, e.g. a SensorUserFunction with 3 values, appears in the legend of a scope as 'mu\[0\]', 'mu\[1\]', ...; the journal bearing examples therefore create 13 sensors with one value each (tmp/journalBearing/exudynSuggestions.md C2). Wanted: an optional list componentNames of a sensor, used by the scopes and by PlotSensor. Maintainer 2026-12-12: yes, but the default must keep working without component names, as now.
   - **notes:** Sensors take \`componentNames\`, one name per value, which the legends of the render window scopes and of \`PlotSensor\` show instead of the generated component names; without names the legends are as before.

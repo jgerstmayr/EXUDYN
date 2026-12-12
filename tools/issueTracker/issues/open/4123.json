@@ -1,0 +1,11 @@
+{
+  "number": 4123,
+  "title": "The text of buttons, sliders and labels sits above the middle of the element",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). DrawControls places the baseline of the bitmap text at the middle of the element plus 0.35 of the font size; with the cell of the bitmap font, the glyphs of a label (and of a button) appear in the upper half of the element, most visibly at the larger defaults of WindowControls (0.07 of the window high, 14 points). Measure the glyph box of the bitmap font, center the glyphs (not the cell) for buttons and labels, keep the place of the slider text above its track, and check it with a screenshot at two window sizes and display scalings.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10"
+}
