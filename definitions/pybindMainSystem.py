@@ -599,7 +599,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObjectOutputIntegrationPoints
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObjectParameter', cName='PyGetObjectParameter',
-                                description="get objects's parameter from object number (type ObjectIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused",
+                                description="get objects's parameter from object number (type ObjectIndex) and parameterName; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix, e.g. 'VgraphicsData' for the graphics data of a body, a list of graphics dicts; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused",
                                 argList=['objectNumber', 'parameterName'],
                                 argTypes=['ObjectIndex','Union[str, int]'],
                                 example = "mbs.GetObjectParameter(objectNumber = 0, parameterName = 'nodeNumber')",
@@ -607,7 +607,7 @@ pb.DefPyFunctionAccess(cClass=classStr, pyName='GetObjectParameter', cName='PyGe
                                 )
 
 pb.DefPyFunctionAccess(cClass=classStr, pyName='SetObjectParameter', cName='PySetObjectParameter', 
-                                description="set parameter 'parameterName' of object with object number (type ObjectIndex) to value;; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix; NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused",
+                                description="set parameter 'parameterName' of object with object number (type ObjectIndex) to value; parameter names can be found for the specific items in the reference manual; for visualization parameters, use a 'V' as a prefix, e.g. 'VgraphicsData' for the graphics data of a body, a list of graphics dicts; the parameter is given by its name or by its ID, an int from parameterIDs of the item class, e.g. ObjectMassPoint.parameterIDs.mass, which is faster; an ID of another item type is refused",
                                 argList=['objectNumber', 'parameterName', 'value'],
                                 argTypes=['ObjectIndex','Union[str, int]','Any'],
                                 example = "mbs.SetObjectParameter(objectNumber = 0, parameterName = 'Vshow', value=True)",

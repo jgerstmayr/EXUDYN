@@ -14,7 +14,7 @@ You can view and download this file on Github: [itemDictionaryRoundTripTest.py](
 #           objects, markers, loads and sensors, leaves the item as it is. GetObject without addGraphicsData gives
 #           the graphics data as the placeholder [{'graphicsData': '<not requested>'}], which ModifyObject and
 #           SetObjectParameter take as 'keep the graphics data'; with addGraphicsData=True the graphics data itself
-#           is written back. A pendulum of a rigid body and a mass point with graphics, a ground with graphics, a
+#           is written back; GetObjectParameter and SetObjectParameter get and set 'VgraphicsData'. A pendulum of a rigid body and a mass point with graphics, a ground with graphics, a
 #           kinematic tree with the graphics of its links, a spring-damper with a user function, a load with a user
 #           function, a graphics user function of the ground and sensors: the items are compared before and after the
 #           round trip, the triangles drawn are counted, and the simulation after the round trip gives the same
@@ -137,6 +137,16 @@ for addGraphicsData in [False, True]: #the placeholder, then the graphics data i
 nGraphics = len(mbs.GetObject(0, addGraphicsData=True)['VgraphicsData'])
 mbs.SetObjectParameter(0, 'VgraphicsData', placeholder)
 errors += len(mbs.GetObjectParameter(0, 'VgraphicsData')) != nGraphics
+
+#the graphics data got and set by GetObjectParameter and SetObjectParameter: replaced by a sphere, then set back
+graphicsList = mbs.GetObjectParameter(0, 'VgraphicsData')
+mbs.SetObjectParameter(0, 'VgraphicsData', [graphics.Sphere(radius=0.1, nTiles=8)])
+sphereList = mbs.GetObjectParameter(0, 'VgraphicsData')
+mbs.SetObjectParameter(0, 'VgraphicsData', graphicsList)
+if (len(sphereList) != 1 or sphereList[0]['type'] != 'Spheres' or len(graphicsList) != nGraphics
+        or not Same(mbs.GetObjectParameter(0, 'VgraphicsData'), graphicsList)):
+    errors += 1
+    exu.Print('ERROR: the graphics data set and got by Set/GetObjectParameter:', sphereList)
 
 mbs.Assemble()
 trianglesAfter = len(SC.renderer.GetGraphicsData()['triangles']['items'])

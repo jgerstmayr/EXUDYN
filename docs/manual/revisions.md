@@ -1121,6 +1121,8 @@ The development versions after 1.14.6, which lead to 1.15.
 - **Summaries end at the end of the first sentence** (#4093): the summary of a module in the lists of modules of the
   reference and the first line of a docstring in the type stubs end there, not at an abbreviation such as `St.`,
   `e.g.` or `nr.`, an ellipsis or a dot product.
+- **The graphics data of a body by `GetObjectParameter` and `SetObjectParameter`** (#4095): their descriptions name
+  `'VgraphicsData'`, the list of graphics dicts, which both take; they said that it could not be got or set.
 
 ### Errors that say more
 
