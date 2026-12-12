@@ -784,6 +784,8 @@ bool CSolverBase::SolveSystem(CSystem& computationalSystem, const SimulationSett
 		output.cpuSolverStartTime = EXUstd::GetTimeInSeconds();
 		timer.total = initializationComputationTime - output.cpuSolverStartTime;
 		pausedSeconds = 0.;
+		realtimePacedTime = 0.;
+		realtimeLastWallTime = 0.;
 		output.cpuLastTimePrinted = output.cpuSolverStartTime; //this should be close to start of first step
 
 		if (success)
@@ -1318,20 +1320,25 @@ void CSolverBase::FinishStep(CSystem& computationalSystem, const SimulationSetti
 	if (simulationSettings.timeIntegration.realtime.active)
 	{
 		STARTTIMER(timer.realtimeIdleCPU);
-		//the wall-clock time since the start without the pauses, times the factor - also inside the loop (#2905)
-		auto RealtimeElapsed = [&]() { return simulationSettings.timeIntegration.realtime.factor *
-			(EXUstd::GetTimeInSeconds() - output.cpuSolverStartTime - pausedSeconds); };
-		Real cpuTimeElapsed = RealtimeElapsed();
+		//the paced time: the wall-clock time since the start without the pauses (#2905), each piece of it times the
+		//factor read at that moment, so that a factor changed during the run acts from then on (#4097)
+		auto AdvancePacedTime = [&]()
+		{
+			Real wallTime = EXUstd::GetTimeInSeconds() - output.cpuSolverStartTime - pausedSeconds;
+			realtimePacedTime += simulationSettings.timeIntegration.realtime.factor * (wallTime - realtimeLastWallTime);
+			realtimeLastWallTime = wallTime;
+		};
+		AdvancePacedTime();
 		Real simTimeElapsed = t - it.startTime;
 		Index waitMicroSeconds = simulationSettings.timeIntegration.realtime.waitMicroseconds; //wait time until next computation
 
-		while (cpuTimeElapsed < simTimeElapsed) //no workaround if simTimeElapsed would be much too big
+		while (realtimePacedTime < simTimeElapsed) //no workaround if simTimeElapsed would be much too big
 		{
 			if (waitMicroSeconds != 0)
 			{
 				std::this_thread::sleep_for(std::chrono::microseconds(waitMicroSeconds)); //avoid continuous computation
 			}
-			cpuTimeElapsed = RealtimeElapsed();
+			AdvancePacedTime();
 		}
 		STOPTIMER(timer.realtimeIdleCPU);
 	}
@@ -2751,6 +2758,15 @@ void CSolverBase::WriteSensorsToFile(const CSystem& computationalSystem, const S
 			{
 				//evaluate sensors, especially for UserSensors, which may do some tricky (recording) things internally, but which are not written
 				item->GetSensorValues(computationalSystem.GetSystemData(), output.sensorValuesTemp, ConfigurationType::Current); //only for checking size of sensor output, computed values not used
+			}
+			if (t == startTime) //the number of values is known only now, e.g. for a user function (#4100)
+			{
+				Index nNames = (Index)item->GetComponentNames().size();
+				if (nNames != 0 && nNames != output.sensorValuesTemp.NumberOfItems())
+				{
+					PyError("sensor " + EXUstd::ToString(cnt) + ": componentNames has " + EXUstd::ToString(nNames) + " names, but the sensor has "
+						+ EXUstd::ToString(output.sensorValuesTemp.NumberOfItems()) + " values; give one name per value or none", PyErrorType::modelError);
+				}
 			}
 			cnt++;
 		}

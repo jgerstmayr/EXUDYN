@@ -14500,19 +14500,22 @@ class SensorNode:
 
         storeInternal: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available; type: bool
 
+        componentNames: names of the sensor values, one per value, as the legends of the scopes and ``PlotSensor`` show them, e.g. ``['mu','h0','eps']``; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation; type: list of str
+
         visualization: visualization data, see VSensorNode
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, nodeNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(134144, 134151)
+        (name, nodeNumber, writeToFile, fileName, outputVariableType, storeInternal, componentNames, Vshow,) = range(134144, 134152)
 
-    def __init__(self, name = '', nodeNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
+    def __init__(self, name = '', nodeNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, componentNames = [], visualization = None):
         self.name = name
         self.nodeNumber = nodeNumber
         self.writeToFile = writeToFile
         self.fileName = fileName
         self.outputVariableType = outputVariableType
         self.storeInternal = storeInternal
+        self.componentNames = copy.copy(componentNames)
         self.visualization = _ItemVisualization(visualization, VSensorNode)
 
     def __iter__(self):
@@ -14523,6 +14526,7 @@ class SensorNode:
         yield 'fileName', self.fileName
         yield 'outputVariableType', self.outputVariableType
         yield 'storeInternal', self.storeInternal
+        yield 'componentNames', self.componentNames
         yield 'Vshow', dict(self.visualization)["show"]
 
     def __repr__(self):
@@ -14560,19 +14564,22 @@ class SensorObject:
 
         storeInternal: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available; type: bool
 
+        componentNames: names of the sensor values, one per value, as the legends of the scopes and ``PlotSensor`` show them, e.g. ``['mu','h0','eps']``; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation; type: list of str
+
         visualization: visualization data, see VSensorObject
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, objectNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(135168, 135175)
+        (name, objectNumber, writeToFile, fileName, outputVariableType, storeInternal, componentNames, Vshow,) = range(135168, 135176)
 
-    def __init__(self, name = '', objectNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
+    def __init__(self, name = '', objectNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, componentNames = [], visualization = None):
         self.name = name
         self.objectNumber = objectNumber
         self.writeToFile = writeToFile
         self.fileName = fileName
         self.outputVariableType = outputVariableType
         self.storeInternal = storeInternal
+        self.componentNames = copy.copy(componentNames)
         self.visualization = _ItemVisualization(visualization, VSensorObject)
 
     def __iter__(self):
@@ -14583,6 +14590,7 @@ class SensorObject:
         yield 'fileName', self.fileName
         yield 'outputVariableType', self.outputVariableType
         yield 'storeInternal', self.storeInternal
+        yield 'componentNames', self.componentNames
         yield 'Vshow', dict(self.visualization)["show"]
 
     def __repr__(self):
@@ -14622,6 +14630,8 @@ class SensorBody:
 
         storeInternal: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available; type: bool
 
+        componentNames: names of the sensor values, one per value, as the legends of the scopes and ``PlotSensor`` show them, e.g. ``['mu','h0','eps']``; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation; type: list of str
+
         forceSources: the items whose forces the outputs Force, ForceLocal, Torque, TorqueLocal and ForceCoordinates sum, as the sum of 1: connectors, 2: constraints, 4: loads, 8: GeneralContact; 15: all of them
 
         visualization: visualization data, see VSensorBody
@@ -14629,9 +14639,9 @@ class SensorBody:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, bodyNumber, localPosition, writeToFile, fileName, outputVariableType, storeInternal,
-         forceSources, Vshow,) = range(136192, 136201)
+         componentNames, forceSources, Vshow,) = range(136192, 136202)
 
-    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, forceSources = 15, visualization = None):
+    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, componentNames = [], forceSources = 15, visualization = None):
         self.name = name
         self.bodyNumber = bodyNumber
         self.localPosition = np.array(localPosition)
@@ -14639,6 +14649,7 @@ class SensorBody:
         self.fileName = fileName
         self.outputVariableType = outputVariableType
         self.storeInternal = storeInternal
+        self.componentNames = copy.copy(componentNames)
         self.forceSources = forceSources
         self.visualization = _ItemVisualization(visualization, VSensorBody)
 
@@ -14651,6 +14662,7 @@ class SensorBody:
         yield 'fileName', self.fileName
         yield 'outputVariableType', self.outputVariableType
         yield 'storeInternal', self.storeInternal
+        yield 'componentNames', self.componentNames
         yield 'forceSources', self.forceSources
         yield 'Vshow', dict(self.visualization)["show"]
 
@@ -14691,13 +14703,16 @@ class SensorSuperElement:
 
         storeInternal: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available; type: bool
 
+        componentNames: names of the sensor values, one per value, as the legends of the scopes and ``PlotSensor`` show them, e.g. ``['mu','h0','eps']``; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation; type: list of str
+
         visualization: visualization data, see VSensorSuperElement
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, bodyNumber, meshNodeNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(137216, 137224)
+        (name, bodyNumber, meshNodeNumber, writeToFile, fileName, outputVariableType, storeInternal,
+         componentNames, Vshow,) = range(137216, 137225)
 
-    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), meshNodeNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
+    def __init__(self, name = '', bodyNumber = exudyn.InvalidIndex(), meshNodeNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, componentNames = [], visualization = None):
         self.name = name
         self.bodyNumber = bodyNumber
         self.meshNodeNumber = meshNodeNumber
@@ -14705,6 +14720,7 @@ class SensorSuperElement:
         self.fileName = fileName
         self.outputVariableType = outputVariableType
         self.storeInternal = storeInternal
+        self.componentNames = copy.copy(componentNames)
         self.visualization = _ItemVisualization(visualization, VSensorSuperElement)
 
     def __iter__(self):
@@ -14716,6 +14732,7 @@ class SensorSuperElement:
         yield 'fileName', self.fileName
         yield 'outputVariableType', self.outputVariableType
         yield 'storeInternal', self.storeInternal
+        yield 'componentNames', self.componentNames
         yield 'Vshow', dict(self.visualization)["show"]
 
     def __repr__(self):
@@ -14757,6 +14774,8 @@ class SensorKinematicTree:
 
         storeInternal: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available; type: bool
 
+        componentNames: names of the sensor values, one per value, as the legends of the scopes and ``PlotSensor`` show them, e.g. ``['mu','h0','eps']``; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation; type: list of str
+
         jointReaction: for Force, Torque, ForceLocal and TorqueLocal: True: the force and torque the parent link, or the ground, transmits to the link through its joint; False: the external force and torque on the link, of the loads, connectors and constraints on its markers, its linkForces and linkTorques and gravity; type: bool
 
         visualization: visualization data, see VSensorKinematicTree
@@ -14764,9 +14783,9 @@ class SensorKinematicTree:
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
         (name, objectNumber, linkNumber, localPosition, writeToFile, fileName, outputVariableType,
-         storeInternal, jointReaction, Vshow,) = range(138240, 138250)
+         storeInternal, componentNames, jointReaction, Vshow,) = range(138240, 138251)
 
-    def __init__(self, name = '', objectNumber = exudyn.InvalidIndex(), linkNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, jointReaction = True, visualization = None):
+    def __init__(self, name = '', objectNumber = exudyn.InvalidIndex(), linkNumber = exudyn.InvalidIndex(), localPosition = [0.,0.,0.], writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, componentNames = [], jointReaction = True, visualization = None):
         self.name = name
         self.objectNumber = objectNumber
         self.linkNumber = linkNumber
@@ -14775,6 +14794,7 @@ class SensorKinematicTree:
         self.fileName = fileName
         self.outputVariableType = outputVariableType
         self.storeInternal = storeInternal
+        self.componentNames = copy.copy(componentNames)
         self.jointReaction = jointReaction
         self.visualization = _ItemVisualization(visualization, VSensorKinematicTree)
 
@@ -14788,6 +14808,7 @@ class SensorKinematicTree:
         yield 'fileName', self.fileName
         yield 'outputVariableType', self.outputVariableType
         yield 'storeInternal', self.storeInternal
+        yield 'componentNames', self.componentNames
         yield 'jointReaction', self.jointReaction
         yield 'Vshow', dict(self.visualization)["show"]
 
@@ -14826,19 +14847,22 @@ class SensorMarker:
 
         storeInternal: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available; type: bool
 
+        componentNames: names of the sensor values, one per value, as the legends of the scopes and ``PlotSensor`` show them, e.g. ``['mu','h0','eps']``; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation; type: list of str
+
         visualization: visualization data, see VSensorMarker
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, markerNumber, writeToFile, fileName, outputVariableType, storeInternal, Vshow,) = range(139264, 139271)
+        (name, markerNumber, writeToFile, fileName, outputVariableType, storeInternal, componentNames, Vshow,) = range(139264, 139272)
 
-    def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, visualization = None):
+    def __init__(self, name = '', markerNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', outputVariableType = 0, storeInternal = False, componentNames = [], visualization = None):
         self.name = name
         self.markerNumber = markerNumber
         self.writeToFile = writeToFile
         self.fileName = fileName
         self.outputVariableType = outputVariableType
         self.storeInternal = storeInternal
+        self.componentNames = copy.copy(componentNames)
         self.visualization = _ItemVisualization(visualization, VSensorMarker)
 
     def __iter__(self):
@@ -14849,6 +14873,7 @@ class SensorMarker:
         yield 'fileName', self.fileName
         yield 'outputVariableType', self.outputVariableType
         yield 'storeInternal', self.storeInternal
+        yield 'componentNames', self.componentNames
         yield 'Vshow', dict(self.visualization)["show"]
 
     def __repr__(self):
@@ -14884,18 +14909,21 @@ class SensorLoad:
 
         storeInternal: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available; type: bool
 
+        componentNames: names of the sensor values, one per value, as the legends of the scopes and ``PlotSensor`` show them, e.g. ``['mu','h0','eps']``; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation; type: list of str
+
         visualization: visualization data, see VSensorLoad
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, loadNumber, writeToFile, fileName, storeInternal, Vshow,) = range(140288, 140294)
+        (name, loadNumber, writeToFile, fileName, storeInternal, componentNames, Vshow,) = range(140288, 140295)
 
-    def __init__(self, name = '', loadNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', storeInternal = False, visualization = None):
+    def __init__(self, name = '', loadNumber = exudyn.InvalidIndex(), writeToFile = True, fileName = '', storeInternal = False, componentNames = [], visualization = None):
         self.name = name
         self.loadNumber = loadNumber
         self.writeToFile = writeToFile
         self.fileName = fileName
         self.storeInternal = storeInternal
+        self.componentNames = copy.copy(componentNames)
         self.visualization = _ItemVisualization(visualization, VSensorLoad)
 
     def __iter__(self):
@@ -14905,6 +14933,7 @@ class SensorLoad:
         yield 'writeToFile', self.writeToFile
         yield 'fileName', self.fileName
         yield 'storeInternal', self.storeInternal
+        yield 'componentNames', self.componentNames
         yield 'Vshow', dict(self.visualization)["show"]
 
     def __repr__(self):
@@ -14943,13 +14972,16 @@ class SensorUserFunction:
 
         storeInternal: true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available; type: bool
 
+        componentNames: names of the sensor values, one per value, as the legends of the scopes and ``PlotSensor`` show them, e.g. ``['mu','h0','eps']``; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation; type: list of str
+
         visualization: visualization data, see VSensorUserFunction
 
     """
     class parameterIDs: #the IDs of the parameters, for Get/Set...Parameter; the visualization parameters with prefix V
-        (name, sensorNumbers, itemNumbers, factors, writeToFile, fileName, sensorUserFunction, storeInternal,) = range(141312, 141320)
+        (name, sensorNumbers, itemNumbers, factors, writeToFile, fileName, sensorUserFunction, storeInternal,
+         componentNames,) = range(141312, 141321)
 
-    def __init__(self, name = '', sensorNumbers = [], itemNumbers = [], factors = [], writeToFile = True, fileName = '', sensorUserFunction: Union[SensorUserFunctionSensorUserFunction, int] = 0, storeInternal = False, visualization = None):
+    def __init__(self, name = '', sensorNumbers = [], itemNumbers = [], factors = [], writeToFile = True, fileName = '', sensorUserFunction: Union[SensorUserFunctionSensorUserFunction, int] = 0, storeInternal = False, componentNames = [], visualization = None):
         self.name = name
         self.sensorNumbers = copy.copy(sensorNumbers)
         self.itemNumbers = copy.copy(itemNumbers)
@@ -14958,6 +14990,7 @@ class SensorUserFunction:
         self.fileName = fileName
         self.sensorUserFunction = sensorUserFunction
         self.storeInternal = storeInternal
+        self.componentNames = copy.copy(componentNames)
         self.visualization = _ItemVisualization(visualization, VSensorUserFunction)
 
     def __iter__(self):
@@ -14970,6 +15003,7 @@ class SensorUserFunction:
         yield 'fileName', self.fileName
         yield 'sensorUserFunction', self.sensorUserFunction
         yield 'storeInternal', self.storeInternal
+        yield 'componentNames', self.componentNames
 
     def __repr__(self):
         return str(dict(self))

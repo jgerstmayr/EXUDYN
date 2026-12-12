@@ -138,7 +138,7 @@ def ParameterWriteStatement(parameter, typeCastStr, destStr, pyName, fromDiction
                     'MarkerType']: #an enumeration value or its int, for MarkerType also the int that | gives for a combination
         return ('EPyUtils::EnumFromPython(' + source + ', ' + destStr + ', ' + EnumMaximumValue(typeName)
                 + ', "' + context + '");')
-    if typeName in ['Float3', 'Float4', 'ArrayIndex', 'Vector']: #the same overloads as the structure members
+    if typeName in ['Float3', 'Float4', 'ArrayIndex', 'Vector', 'StringList']: #the same overloads as the structure members
         return 'EPyUtils::FromPython(' + source + ', ' + destStr + ', "' + context + '");'
     if typeCastStr in ['bool', 'Real', 'float', 'Index']: #plain scalars: None raises
         return 'EPyUtils::FromPython(' + source + ', ' + destStr + ', "' + context + '");'

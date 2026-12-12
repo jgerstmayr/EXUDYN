@@ -85,7 +85,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
   - `componentsX`: default componentsX=[] uses time in files; otherwise provide componentsX as list of components (or scalar) representing x components of sensors in plotted curves; DON'T forget to change xLabel accordingly! Using componentsX=[...] with a list of column indices specifies the respective columns used for the x-coordinates in all sensors; by default, values are plotted against the first column in the files, which is time; according to counting in PlotSensor, this represents componentX=-1; plotting y over x in a position sensor thus reads: components=[1], componentsX=[0]; plotting time over x reads: components=[-1], componentsX=[0]; the default value reads componentsX=[-1,-1,...]
   - `xLabel`: string for text at x-axis
   - `yLabel`: string for text at y-axis (default: None==> label is automatically computed from sensor value types)
-  - `labels`: string (for one sensor) or list of strings (according to number of sensors resp. components) representing the labels used in legend; if labels=[], automatically generated legend is used
+  - `labels`: string (for one sensor) or list of strings (according to number of sensors resp. components) representing the labels used in legend; if labels=[], automatically generated legend is used: the name of the sensor with its output variable and component, or with the name of the component if the sensor has componentNames
   - `legendArgs`: if string or tuple of floats, they are used for the loc arg of matplotlib legend; if dict, the replace all args of legend
   - `rangeX`: default rangeX=[]: computes range automatically; otherwise use rangeX to set range (limits) for x-axis provided as sorted list of two floats, e.g., rangeX=[0,4]
   - `rangeY`: default rangeY=[]: computes range automatically; otherwise use rangeY to set range (limits) for y-axis provided as sorted list of two floats, e.g., rangeY=[-1,1]
@@ -154,7 +154,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`robotics/se
 (sec-plot-plotfft)=
 ## Function: PlotFFT
 
-[`PlotFFT(frequency, data, xLabel = 'frequency', yLabel = 'magnitude', label = '', freqStart = 0, freqEnd = -1, logScaleX = True, logScaleY = True, majorGrid = True, minorGrid = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L918)
+[`PlotFFT(frequency, data, xLabel = 'frequency', yLabel = 'magnitude', label = '', freqStart = 0, freqEnd = -1, logScaleX = True, logScaleY = True, majorGrid = True, minorGrid = True)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L927)
 
 - **function description**: plot fft spectrum of signal
 - **input**:
@@ -178,7 +178,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`nMassOscill
 (sec-plot-plotcampbelldiagram)=
 ## Function: PlotCampbellDiagram
 
-[`PlotCampbellDiagram(campbellDiagram, orders = (1,), speedUnit = 'rpm', showDamping = False, figureName = '', fileName = '', closeAll = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L979)
+[`PlotCampbellDiagram(campbellDiagram, orders = (1,), speedUnit = 'rpm', showDamping = False, figureName = '', fileName = '', closeAll = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L988)
 
 - **function description**: the Campbell diagram of ComputeCampbellDiagram of exudyn.analysis.rotordynamics: the eigenfrequencies over the speed, with the order lines f = order*speed/(2 pi); a forward whirl solid, a backward whirl dashed, an undecided one dotted
 - **input**:
@@ -198,7 +198,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`ffrfRotorCa
 (sec-plot-plotfrequencyresponse)=
 ## Function: PlotFrequencyResponse
 
-[`PlotFrequencyResponse(frequencyResponse, outputIndex = 0, inputIndex = 0, dB = False, logFrequency = True, showPhase = True, figureName = '', colors = None, fileName = '', closeAll = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1037)
+[`PlotFrequencyResponse(frequencyResponse, outputIndex = 0, inputIndex = 0, dB = False, logFrequency = True, showPhase = True, figureName = '', colors = None, fileName = '', closeAll = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1046)
 
 - **function description**: the Bode plot of transfer functions of ComputeFrequencyResponse of exudyn.analysis.linear: the magnitude over the frequency, and the phase below it
 - **input**:
@@ -221,7 +221,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearState
 (sec-plot-filestripspaces)=
 ## Function: FileStripSpaces
 
-[`FileStripSpaces(filename, outputFilename, fileCommentChar = '', removeDoubleChars = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1098)
+[`FileStripSpaces(filename, outputFilename, fileCommentChar = '', removeDoubleChars = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1107)
 
 - **function description**: strip spaces at beginning / end of lines; this may be sometimes necessary when reading solutions from files that are space-separated
 - **input**:
@@ -235,7 +235,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`linearState
 (sec-plot-dataarrayfromsensorlist)=
 ## Function: DataArrayFromSensorList
 
-[`DataArrayFromSensorList(mbs, sensorNumbers, positionList = [], time = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1129)
+[`DataArrayFromSensorList(mbs, sensorNumbers, positionList = [], time = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1138)
 
 - **function description**: helper function to create data array from outputs defined by sensorNumbers list [+optional positionList which must have, e.g., local arc-length of beam according to sensor numbers]; if time=='', current sensor values will be used; if time!=[], evaluation will be based on loading values from file or sensor internal data and evaluate at that time
 - **input**:
@@ -252,7 +252,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`beltDriveAL
 (sec-plot-plotimage)=
 ## Function: PlotImage
 
-[`PlotImage(imageData, HT = np.eye(4), axesEqual = True, plot3D = False, lineWidths = 1, lineStyles = '-', triangleEdgeColors = 'black', triangleEdgeWidths = 0.5, removeAxes = True, orthogonalProjection = True, title = '', figureName = '', fileName = '', fontSize = 16, closeAll = False, azim = 0., elev = 0., trianglesAsLines = True, circleSegments = 16)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1220)
+[`PlotImage(imageData, HT = np.eye(4), axesEqual = True, plot3D = False, lineWidths = 1, lineStyles = '-', triangleEdgeColors = 'black', triangleEdgeWidths = 0.5, removeAxes = True, orthogonalProjection = True, title = '', figureName = '', fileName = '', fontSize = 16, closeAll = False, azim = 0., elev = 0., trianglesAsLines = True, circleSegments = 16)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/plot.py#L1229)
 
 - **function description**: plot the scene of a SystemContainer as 2D or 3D vector graphics using matplotlib, e.g. for a figure in a paper
 - **input**:

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-12  20:09:56 (last modified)
+* @date         2026-12-12  22:10:51 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -114,6 +114,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "fileName")) { EPyUtils::FromPython(d["fileName"], cSensorBody->GetParameters().fileName); }
         if (EPyUtils::DictItemExists(d, "outputVariableType")) { cSensorBody->GetParameters().outputVariableType = (OutputVariableType)py::cast<Index64>(d["outputVariableType"]); }
         if (EPyUtils::DictItemExists(d, "storeInternal")) { EPyUtils::FromPython(d["storeInternal"], cSensorBody->GetParameters().storeInternal, "SensorBody.storeInternal"); }
+        if (EPyUtils::DictItemExists(d, "componentNames")) { EPyUtils::FromPython(d["componentNames"], cSensorBody->GetParameters().componentNames, "SensorBody.componentNames"); }
         if (EPyUtils::DictItemExists(d, "forceSources")) { EPyUtils::FromPython(d["forceSources"], cSensorBody->GetParameters().forceSources, EPyUtils::RangeCheck::nonNegative, "SensorBody.forceSources"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationSensorBody->GetShow(), "SensorBody.Vshow"); }
@@ -130,6 +131,7 @@ public: // AUTO:
         d["fileName"] = (std::string)cSensorBody->GetParameters().fileName;
         d["outputVariableType"] = (OutputVariableType)cSensorBody->GetParameters().outputVariableType;
         d["storeInternal"] = (bool)cSensorBody->GetParameters().storeInternal;
+        d["componentNames"] = (std::vector<std::string>)cSensorBody->GetParameters().componentNames;
         d["forceSources"] = (Index)cSensorBody->GetParameters().forceSources;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationSensorBody->GetShow();
@@ -139,10 +141,11 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"Vshow", 8}, {"bodyNumber", 1}, {"fileName", 4}, {"forceSources", 7}, {"localPosition", 2},
-            {"name", 0}, {"outputVariableType", 5}, {"storeInternal", 6}, {"writeToFile", 3},
+            {"Vshow", 9}, {"bodyNumber", 1}, {"componentNames", 7}, {"fileName", 4}, {"forceSources", 8},
+            {"localPosition", 2}, {"name", 0}, {"outputVariableType", 5}, {"storeInternal", 6},
+            {"writeToFile", 3},
         };
-        static const ParameterIDTable table = {133, "SensorBody", 9, 8, 9, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {133, "SensorBody", 10, 9, 10, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -158,8 +161,9 @@ public: // AUTO:
         case 4: return py::cast((std::string)cSensorBody->GetParameters().fileName); //fileName
         case 5: return py::cast((OutputVariableType)cSensorBody->GetParameters().outputVariableType); //outputVariableType
         case 6: return py::cast((bool)cSensorBody->GetParameters().storeInternal); //storeInternal
-        case 7: return py::cast((Index)cSensorBody->GetParameters().forceSources); //forceSources
-        case 8: return py::cast((bool)visualizationSensorBody->GetShow()); //Vshow
+        case 7: return py::cast((std::vector<std::string>)cSensorBody->GetParameters().componentNames); //componentNames
+        case 8: return py::cast((Index)cSensorBody->GetParameters().forceSources); //forceSources
+        case 9: return py::cast((bool)visualizationSensorBody->GetShow()); //Vshow
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -177,8 +181,9 @@ public: // AUTO:
         case 4: EPyUtils::FromPython(value, cSensorBody->GetParameters().fileName); break; //fileName
         case 5: cSensorBody->GetParameters().outputVariableType = py::cast<OutputVariableType>(value); break; //outputVariableType
         case 6: EPyUtils::FromPython(value, cSensorBody->GetParameters().storeInternal, "SensorBody.storeInternal"); break; //storeInternal
-        case 7: EPyUtils::FromPython(value, cSensorBody->GetParameters().forceSources, EPyUtils::RangeCheck::nonNegative, "SensorBody.forceSources"); break; //forceSources
-        case 8: EPyUtils::FromPython(value, visualizationSensorBody->GetShow(), "SensorBody.Vshow"); break; //Vshow
+        case 7: EPyUtils::FromPython(value, cSensorBody->GetParameters().componentNames, "SensorBody.componentNames"); break; //componentNames
+        case 8: EPyUtils::FromPython(value, cSensorBody->GetParameters().forceSources, EPyUtils::RangeCheck::nonNegative, "SensorBody.forceSources"); break; //forceSources
+        case 9: EPyUtils::FromPython(value, visualizationSensorBody->GetShow(), "SensorBody.Vshow"); break; //Vshow
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
     }

@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-12  20:09:56 (last modified)
+* @date         2026-12-12  22:10:51 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -113,6 +113,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "fileName")) { EPyUtils::FromPython(d["fileName"], cSensorMarker->GetParameters().fileName); }
         if (EPyUtils::DictItemExists(d, "outputVariableType")) { cSensorMarker->GetParameters().outputVariableType = (OutputVariableType)py::cast<Index64>(d["outputVariableType"]); }
         if (EPyUtils::DictItemExists(d, "storeInternal")) { EPyUtils::FromPython(d["storeInternal"], cSensorMarker->GetParameters().storeInternal, "SensorMarker.storeInternal"); }
+        if (EPyUtils::DictItemExists(d, "componentNames")) { EPyUtils::FromPython(d["componentNames"], cSensorMarker->GetParameters().componentNames, "SensorMarker.componentNames"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationSensorMarker->GetShow(), "SensorMarker.Vshow"); }
     }
@@ -127,6 +128,7 @@ public: // AUTO:
         d["fileName"] = (std::string)cSensorMarker->GetParameters().fileName;
         d["outputVariableType"] = (OutputVariableType)cSensorMarker->GetParameters().outputVariableType;
         d["storeInternal"] = (bool)cSensorMarker->GetParameters().storeInternal;
+        d["componentNames"] = (std::vector<std::string>)cSensorMarker->GetParameters().componentNames;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationSensorMarker->GetShow();
         return d;
@@ -135,10 +137,10 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"Vshow", 6}, {"fileName", 3}, {"markerNumber", 1}, {"name", 0}, {"outputVariableType", 4},
-            {"storeInternal", 5}, {"writeToFile", 2},
+            {"Vshow", 7}, {"componentNames", 6}, {"fileName", 3}, {"markerNumber", 1}, {"name", 0},
+            {"outputVariableType", 4}, {"storeInternal", 5}, {"writeToFile", 2},
         };
-        static const ParameterIDTable table = {136, "SensorMarker", 7, 6, 7, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {136, "SensorMarker", 8, 7, 8, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -153,7 +155,8 @@ public: // AUTO:
         case 3: return py::cast((std::string)cSensorMarker->GetParameters().fileName); //fileName
         case 4: return py::cast((OutputVariableType)cSensorMarker->GetParameters().outputVariableType); //outputVariableType
         case 5: return py::cast((bool)cSensorMarker->GetParameters().storeInternal); //storeInternal
-        case 6: return py::cast((bool)visualizationSensorMarker->GetShow()); //Vshow
+        case 6: return py::cast((std::vector<std::string>)cSensorMarker->GetParameters().componentNames); //componentNames
+        case 7: return py::cast((bool)visualizationSensorMarker->GetShow()); //Vshow
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -170,7 +173,8 @@ public: // AUTO:
         case 3: EPyUtils::FromPython(value, cSensorMarker->GetParameters().fileName); break; //fileName
         case 4: cSensorMarker->GetParameters().outputVariableType = py::cast<OutputVariableType>(value); break; //outputVariableType
         case 5: EPyUtils::FromPython(value, cSensorMarker->GetParameters().storeInternal, "SensorMarker.storeInternal"); break; //storeInternal
-        case 6: EPyUtils::FromPython(value, visualizationSensorMarker->GetShow(), "SensorMarker.Vshow"); break; //Vshow
+        case 6: EPyUtils::FromPython(value, cSensorMarker->GetParameters().componentNames, "SensorMarker.componentNames"); break; //componentNames
+        case 7: EPyUtils::FromPython(value, visualizationSensorMarker->GetShow(), "SensorMarker.Vshow"); break; //Vshow
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
     }

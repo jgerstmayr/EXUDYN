@@ -1060,7 +1060,7 @@ class RealtimeSettings // AUTO:
 {
 public: // AUTO: 
   bool active;                                    //!< AUTO: True: simulate in realtime; the solver waits for computation of the next step until the CPU time reached the simulation time; if the simulation is slower than realtime, it simply continues
-  Real factor;                                    //!< AUTO: must be > 0; if active=True, this factor is used to make the simulation slower than realtime (factor < 1) or faster than realtime (factor > 1)
+  Real factor;                                    //!< AUTO: must be > 0; if active=True, this factor is used to make the simulation slower than realtime (factor < 1) or faster than realtime (factor > 1); a change during the simulation, e.g. by a slider or a user function, acts from then on, the time simulated so far stays
   Index waitMicroseconds;                         //!< AUTO: must be > 0; if active=True, a loop runs which waits waitMicroseconds until checking again if the realtime is reached; using larger values leads to less CPU usage but less accurate realtime accuracy; smaller values (< 1000) increase CPU usage but improve realtime accuracy
 
 private: // AUTO: 

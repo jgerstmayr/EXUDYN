@@ -466,6 +466,25 @@ namespace EPyUtils {
 		destination = ArrayIndex(Conversion::CastOrRaise<std::vector<Index>>(value, "a list of integers", context));
 	}
 
+	//! a list of strings of any length (StringList), e.g. ['mu','h0']; a single string raises
+	inline void FromPython(const py::object& value, StringList& destination, const char* context)
+	{
+		if (!py::isinstance<py::list>(value) && !py::isinstance<py::tuple>(value))
+		{
+			PyError(STDstring("parameter ") + context + " expects a list of strings, but received " + EXUstd::ToString(value), PyErrorType::typeError);
+		}
+		StringList strings;
+		for (const py::handle& item : value)
+		{
+			if (!py::isinstance<py::str>(item))
+			{
+				PyError(STDstring("parameter ") + context + " expects a list of strings, but received " + EXUstd::ToString(value), PyErrorType::typeError);
+			}
+			strings.push_back(py::cast<std::string>(item));
+		}
+		destination = strings;
+	}
+
 	//! a list of lists of integers, all of the same length, or a 2D numpy array of integers (#3237)
 	inline void FromPython(const py::object& value, MatrixI& destination, const char* context)
 	{

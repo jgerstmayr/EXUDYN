@@ -292,6 +292,7 @@ def ItemClasses(definition):
                   or typeName == 'BodyGraphicsData' #in this case, flat copy is ok
                   or typeName == 'BodyGraphicsDataList' #in this case, flat copy is ok
                   or typeName == 'JointTypeList'
+                  or typeName == 'StringList'
                   or typeName == 'ArrayIndex'
                   ):
                 parameterWithCheck = 'copy.copy('+parameterWithCheck+')' #flat copy is sufficient

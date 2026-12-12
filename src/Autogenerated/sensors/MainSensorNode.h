@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-12  20:09:56 (last modified)
+* @date         2026-12-12  22:10:51 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -113,6 +113,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "fileName")) { EPyUtils::FromPython(d["fileName"], cSensorNode->GetParameters().fileName); }
         if (EPyUtils::DictItemExists(d, "outputVariableType")) { cSensorNode->GetParameters().outputVariableType = (OutputVariableType)py::cast<Index64>(d["outputVariableType"]); }
         if (EPyUtils::DictItemExists(d, "storeInternal")) { EPyUtils::FromPython(d["storeInternal"], cSensorNode->GetParameters().storeInternal, "SensorNode.storeInternal"); }
+        if (EPyUtils::DictItemExists(d, "componentNames")) { EPyUtils::FromPython(d["componentNames"], cSensorNode->GetParameters().componentNames, "SensorNode.componentNames"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationSensorNode->GetShow(), "SensorNode.Vshow"); }
     }
@@ -127,6 +128,7 @@ public: // AUTO:
         d["fileName"] = (std::string)cSensorNode->GetParameters().fileName;
         d["outputVariableType"] = (OutputVariableType)cSensorNode->GetParameters().outputVariableType;
         d["storeInternal"] = (bool)cSensorNode->GetParameters().storeInternal;
+        d["componentNames"] = (std::vector<std::string>)cSensorNode->GetParameters().componentNames;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationSensorNode->GetShow();
         return d;
@@ -135,10 +137,10 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"Vshow", 6}, {"fileName", 3}, {"name", 0}, {"nodeNumber", 1}, {"outputVariableType", 4},
-            {"storeInternal", 5}, {"writeToFile", 2},
+            {"Vshow", 7}, {"componentNames", 6}, {"fileName", 3}, {"name", 0}, {"nodeNumber", 1},
+            {"outputVariableType", 4}, {"storeInternal", 5}, {"writeToFile", 2},
         };
-        static const ParameterIDTable table = {131, "SensorNode", 7, 6, 7, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {131, "SensorNode", 8, 7, 8, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -153,7 +155,8 @@ public: // AUTO:
         case 3: return py::cast((std::string)cSensorNode->GetParameters().fileName); //fileName
         case 4: return py::cast((OutputVariableType)cSensorNode->GetParameters().outputVariableType); //outputVariableType
         case 5: return py::cast((bool)cSensorNode->GetParameters().storeInternal); //storeInternal
-        case 6: return py::cast((bool)visualizationSensorNode->GetShow()); //Vshow
+        case 6: return py::cast((std::vector<std::string>)cSensorNode->GetParameters().componentNames); //componentNames
+        case 7: return py::cast((bool)visualizationSensorNode->GetShow()); //Vshow
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -170,7 +173,8 @@ public: // AUTO:
         case 3: EPyUtils::FromPython(value, cSensorNode->GetParameters().fileName); break; //fileName
         case 4: cSensorNode->GetParameters().outputVariableType = py::cast<OutputVariableType>(value); break; //outputVariableType
         case 5: EPyUtils::FromPython(value, cSensorNode->GetParameters().storeInternal, "SensorNode.storeInternal"); break; //storeInternal
-        case 6: EPyUtils::FromPython(value, visualizationSensorNode->GetShow(), "SensorNode.Vshow"); break; //Vshow
+        case 6: EPyUtils::FromPython(value, cSensorNode->GetParameters().componentNames, "SensorNode.componentNames"); break; //componentNames
+        case 7: EPyUtils::FromPython(value, visualizationSensorNode->GetShow(), "SensorNode.Vshow"); break; //Vshow
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
     }

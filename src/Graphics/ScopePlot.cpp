@@ -537,9 +537,12 @@ namespace ScopePlot
 	}
 
 	//! a line in the legend: the name of the sensor, and for a sensor of more than one component the component,
-	//! "m0.Pos-X" or "m0.F[3]"; the name says what the sensor measures (#3248)
+	//! "m0.Pos-X" or "m0.F[3]"; the name says what the sensor measures (#3248); the componentNames of the sensor,
+	//! if given, name every component, also a single one: "bearing-mu"
 	STDstring LineName(const MainSensor& mainSensor, const CSensor& sensor, Index component, Index components)
 	{
+		StringList names = sensor.GetComponentNames();
+		if ((Index)names.size() == components && component >= 0 && component < components) { return mainSensor.GetName() + "-" + names[component]; }
 		if (components <= 1) { return mainSensor.GetName(); }
 		STDstring componentName = ComponentName(VariableName(sensor), component);
 		return mainSensor.GetName() + (componentName[0] == '[' ? "" : "-") + componentName;

@@ -2862,6 +2862,7 @@ items = {
       'fileName': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': 'directory and file name for sensor file output; empty: no file is written; a relative name is placed in ``exudyn.config.outputDirectory`` if that is set; the directory is created if it does not exist'},
       'outputVariableType': {'type': 'OutputVariableType', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'OutputVariableType for sensor'},
       'storeInternal': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available'},
+      'componentNames': {'type': 'StringList', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "names of the sensor values, one per value, as the legends of the scopes and ``PlotSensor`` show them, e.g. ``['mu','h0','eps']``; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation"},
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
@@ -2878,6 +2879,7 @@ items = {
       'fileName': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': 'directory and file name for sensor file output; empty: no file is written; a relative name is placed in ``exudyn.config.outputDirectory`` if that is set; the directory is created if it does not exist'},
       'outputVariableType': {'type': 'OutputVariableType', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'OutputVariableType for sensor'},
       'storeInternal': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available'},
+      'componentNames': {'type': 'StringList', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "names of the sensor values, one per value, as the legends of the scopes and ``PlotSensor`` show them, e.g. ``['mu','h0','eps']``; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation"},
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown; sensors can be shown at the position assiciated with the object - note that in some cases, there might be no such position (e.g. data object)!'},
@@ -2895,6 +2897,7 @@ items = {
       'fileName': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': 'directory and file name for sensor file output; empty: no file is written; a relative name is placed in ``exudyn.config.outputDirectory`` if that is set; the directory is created if it does not exist'},
       'outputVariableType': {'type': 'OutputVariableType', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'OutputVariableType for sensor'},
       'storeInternal': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available'},
+      'componentNames': {'type': 'StringList', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "names of the sensor values, one per value, as the legends of the scopes and ``PlotSensor`` show them, e.g. ``['mu','h0','eps']``; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation"},
       'forceSources': {'type': 'UInt', 'size': '', 'range': '>= 0', 'default': '15', 'mustBeGiven': False, 'description': 'the items whose forces the outputs Force, ForceLocal, Torque, TorqueLocal and ForceCoordinates sum, as the sum of 1: connectors, 2: constraints, 4: loads, 8: GeneralContact; 15: all of them'},
     },
     'visualization': {
@@ -2913,6 +2916,7 @@ items = {
       'fileName': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': 'directory and file name for sensor file output; empty: no file is written; a relative name is placed in ``exudyn.config.outputDirectory`` if that is set; the directory is created if it does not exist'},
       'outputVariableType': {'type': 'OutputVariableType', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'OutputVariableType for sensor, based on the output variables available for the mesh nodes (see special section for super element output variables, e.g, in ObjectFFRFreducedOrder, sec-objectffrfreducedorder-superelementoutput)'},
       'storeInternal': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available'},
+      'componentNames': {'type': 'StringList', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "names of the sensor values, one per value, as the legends of the scopes and ``PlotSensor`` show them, e.g. ``['mu','h0','eps']``; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation"},
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
@@ -2931,6 +2935,7 @@ items = {
       'fileName': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': 'directory and file name for sensor file output; empty: no file is written; a relative name is placed in ``exudyn.config.outputDirectory`` if that is set; the directory is created if it does not exist'},
       'outputVariableType': {'type': 'OutputVariableType', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'OutputVariableType for sensor'},
       'storeInternal': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available'},
+      'componentNames': {'type': 'StringList', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "names of the sensor values, one per value, as the legends of the scopes and ``PlotSensor`` show them, e.g. ``['mu','h0','eps']``; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation"},
       'jointReaction': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'for Force, Torque, ForceLocal and TorqueLocal: True: the force and torque the parent link, or the ground, transmits to the link through its joint; False: the external force and torque on the link, of the loads, connectors and constraints on its markers, its linkForces and linkTorques and gravity'},
     },
     'visualization': {
@@ -2948,6 +2953,7 @@ items = {
       'fileName': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': 'directory and file name for sensor file output; empty: no file is written; a relative name is placed in ``exudyn.config.outputDirectory`` if that is set; the directory is created if it does not exist'},
       'outputVariableType': {'type': 'OutputVariableType', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'OutputVariableType for sensor; output variables are only possible according to markertype, see general description of SensorMarker'},
       'storeInternal': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available'},
+      'componentNames': {'type': 'StringList', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "names of the sensor values, one per value, as the legends of the scopes and ``PlotSensor`` show them, e.g. ``['mu','h0','eps']``; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation"},
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown'},
@@ -2963,6 +2969,7 @@ items = {
       'writeToFile': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': "True: write sensor output to file; flag is ignored (interpreted as False), if fileName=''"},
       'fileName': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': 'directory and file name for sensor file output; empty: no file is written; a relative name is placed in ``exudyn.config.outputDirectory`` if that is set; the directory is created if it does not exist'},
       'storeInternal': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available'},
+      'componentNames': {'type': 'StringList', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "names of the sensor values, one per value, as the legends of the scopes and ``PlotSensor`` show them, e.g. ``['mu','h0','eps']``; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation"},
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown; the sensor is drawn at the position of the marker of its load, if the marker has a position'},
@@ -2981,6 +2988,7 @@ items = {
       'fileName': {'type': 'String', 'size': '', 'range': '', 'default': '', 'mustBeGiven': False, 'description': 'directory and file name for sensor file output; empty: no file is written; a relative name is placed in ``exudyn.config.outputDirectory`` if that is set; the directory is created if it does not exist'},
       'sensorUserFunction': {'type': 'SensorUserFunctionSensorUserFunction', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'A Python function which defines the time-dependent user function, which usually evaluates one or several sensors and computes a new sensor value, see example'},
       'storeInternal': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'true: store sensor data in memory (faster, but may consume large amounts of memory); false: internal storage not available'},
+      'componentNames': {'type': 'StringList', 'size': '', 'range': '', 'default': '[]', 'mustBeGiven': False, 'description': "names of the sensor values, one per value, as the legends of the scopes and ``PlotSensor`` show them, e.g. ``['mu','h0','eps']``; empty: the names follow from the output variable, as X, Y, Z or [0], [1], ...; a number of names different from the number of values is an error at the start of a simulation"},
     },
     'visualization': {
     },

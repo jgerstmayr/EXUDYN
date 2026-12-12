@@ -389,7 +389,7 @@ def PlotSensor(mbs, sensorNumbers=[], components=0, xLabel=None, yLabel=None, la
           the default value reads componentsX=[-1,-1,...]
         xLabel: string for text at x-axis
         yLabel: string for text at y-axis (default: None==> label is automatically computed from sensor value types)
-        labels: string (for one sensor) or list of strings (according to number of sensors resp. components) representing the labels used in legend; if labels=[], automatically generated legend is used
+        labels: string (for one sensor) or list of strings (according to number of sensors resp. components) representing the labels used in legend; if labels=[], automatically generated legend is used: the name of the sensor with its output variable and component, or with the name of the component if the sensor has componentNames
         legendArgs: if string or tuple of floats, they are used for the loc arg of matplotlib legend; if dict, the replace all args of legend
         rangeX: default rangeX=[]: computes range automatically; otherwise use rangeX to set range (limits) for x-axis provided as sorted list of two floats, e.g., rangeX=[0,4]
         rangeY: default rangeY=[]: computes range automatically; otherwise use rangeY to set range (limits) for y-axis provided as sorted list of two floats, e.g., rangeY=[-1,1]
@@ -700,7 +700,11 @@ def PlotSensor(mbs, sensorNumbers=[], components=0, xLabel=None, yLabel=None, la
             sensorFileNames += [sensorDict['fileName']]
         else:
             sensorFileNames += [OutputFilePath(sensorDict['fileName'], 'PlotSensor')]
-        sensorLabels += [sensorName+', '+variableStr+sComponent]
+        componentNames = sensorDict.get('componentNames', []) #given names of the sensor values replace the generated ones
+        if len(componentNames) != 0 and 0 <= component < len(componentNames):
+            sensorLabels += [sensorName+', '+componentNames[component]]
+        else:
+            sensorLabels += [sensorName+', '+variableStr+sComponent]
         sensorTypes += [variableStr]
     
     if labels != []:
@@ -822,6 +826,11 @@ def PlotSensor(mbs, sensorNumbers=[], components=0, xLabel=None, yLabel=None, la
             else:
                 raise ValueError('PlotSensor: markerSizes must be either a single float for all sensor or list of marker sizes with length >= number of sensors / components')
                 
+        componentNames = sensorDicts[i].get('componentNames', [])
+        if len(componentNames) != 0 and len(componentNames) != data.shape[1]-1:
+            raise ValueError('PlotSensor: sensor '+str(sensorNumber)+' has '+str(len(componentNames))+' componentNames, but '
+                             +str(data.shape[1]-1)+' values; give one name per value or none')
+
         #+++++++++++++++++++++++++++++++++++        
         xData = data[:,componentX]
         if componentY != componentNorm:

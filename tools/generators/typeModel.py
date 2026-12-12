@@ -81,6 +81,7 @@ names = {
         'Int': 'Index',
         'MarkerType': 'Marker::Type',
         'JointTypeList': 'std::vector<Joint::Type>',
+        'StringList': 'std::vector<std::string>',
         'NumpyVector': 'py::array_t<Real>', 'NumpyMatrix': 'py::array_t<Real>', 'NumpyMatrixI': 'py::array_t<Index>',
         'PyObject': 'py::object',
         #lists of fixed-size vectors and matrices are exchanged through their Py... wrapper classes
@@ -98,14 +99,14 @@ names = {
     },
     'stub': {
         'ArrayIndex': 'List[int]', 'ArrayFloat': 'List[float]', 'Index2': 'Tuple[int,int]', 'MatrixI': 'List[List[int]]',
-        'IndexMap': 'Dict[int,int]',
+        'IndexMap': 'Dict[int,int]', 'StringList': 'List[str]',
         'void': 'None', 'std::string': 'str', 'PyObject': 'Any',
         'HomogeneousTransformation': 'Any',         #a 4x4 array, its 16 values or an exu.HT (#2793)
         'HomogeneousTransformationList': 'Any',     #a list of them (#2798)
     },
     'pyTyping': {
         'Vector': 'array_like', 'ArrayIndex': 'array_like', 'MatrixI': 'list of lists of int',
-        'IndexMap': 'dict of int: int',
+        'IndexMap': 'dict of int: int', 'StringList': 'list of str',
         'HomogeneousTransformation': 'array_like (4x4) or exudyn.HT',
         'HomogeneousTransformationList': 'list of array_like (4x4) or exudyn.HT',
     },

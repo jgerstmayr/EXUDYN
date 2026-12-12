@@ -4,7 +4,7 @@
 *
 * @author       Gerstmayr Johannes
 * @date         2019-07-01 (generated)
-* @date         2026-12-12  20:09:56 (last modified)
+* @date         2026-12-12  22:10:51 (last modified)
 *
 * @copyright    This file is part of Exudyn. Exudyn is free software: you can redistribute it and/or modify it under the terms of the Exudyn license. See "LICENSE.txt" for more details.
 * @note         Bug reports, support and further information:
@@ -115,6 +115,7 @@ public: // AUTO:
         if (EPyUtils::DictItemExists(d, "fileName")) { EPyUtils::FromPython(d["fileName"], cSensorKinematicTree->GetParameters().fileName); }
         if (EPyUtils::DictItemExists(d, "outputVariableType")) { cSensorKinematicTree->GetParameters().outputVariableType = (OutputVariableType)py::cast<Index64>(d["outputVariableType"]); }
         if (EPyUtils::DictItemExists(d, "storeInternal")) { EPyUtils::FromPython(d["storeInternal"], cSensorKinematicTree->GetParameters().storeInternal, "SensorKinematicTree.storeInternal"); }
+        if (EPyUtils::DictItemExists(d, "componentNames")) { EPyUtils::FromPython(d["componentNames"], cSensorKinematicTree->GetParameters().componentNames, "SensorKinematicTree.componentNames"); }
         if (EPyUtils::DictItemExists(d, "jointReaction")) { EPyUtils::FromPython(d["jointReaction"], cSensorKinematicTree->GetParameters().jointReaction, "SensorKinematicTree.jointReaction"); }
         if (EPyUtils::DictItemExists(d, "name")) { EPyUtils::FromPython(d["name"], name); }
         if (EPyUtils::DictItemExists(d, "Vshow")) { EPyUtils::FromPython(d["Vshow"], visualizationSensorKinematicTree->GetShow(), "SensorKinematicTree.Vshow"); }
@@ -132,6 +133,7 @@ public: // AUTO:
         d["fileName"] = (std::string)cSensorKinematicTree->GetParameters().fileName;
         d["outputVariableType"] = (OutputVariableType)cSensorKinematicTree->GetParameters().outputVariableType;
         d["storeInternal"] = (bool)cSensorKinematicTree->GetParameters().storeInternal;
+        d["componentNames"] = (std::vector<std::string>)cSensorKinematicTree->GetParameters().componentNames;
         d["jointReaction"] = (bool)cSensorKinematicTree->GetParameters().jointReaction;
         d["name"] = (std::string)name;
         d["Vshow"] = (bool)visualizationSensorKinematicTree->GetShow();
@@ -141,11 +143,11 @@ public: // AUTO:
     virtual const ParameterIDTable& GetParameterIDTable() const override
     {
         static const ParameterIDEntry entries[] = {
-            {"Vshow", 9}, {"fileName", 5}, {"jointReaction", 8}, {"linkNumber", 2}, {"localPosition", 3},
-            {"name", 0}, {"objectNumber", 1}, {"outputVariableType", 6}, {"storeInternal", 7},
-            {"writeToFile", 4},
+            {"Vshow", 10}, {"componentNames", 8}, {"fileName", 5}, {"jointReaction", 9}, {"linkNumber", 2},
+            {"localPosition", 3}, {"name", 0}, {"objectNumber", 1}, {"outputVariableType", 6},
+            {"storeInternal", 7}, {"writeToFile", 4},
         };
-        static const ParameterIDTable table = {135, "SensorKinematicTree", 10, 9, 10, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
+        static const ParameterIDTable table = {135, "SensorKinematicTree", 11, 10, 11, entries}; //! AUTO: typeNumber, typeName, numberOfParameters, firstVisualizationParameter, numberOfEntries, entries
         return table;
     }
 
@@ -162,8 +164,9 @@ public: // AUTO:
         case 5: return py::cast((std::string)cSensorKinematicTree->GetParameters().fileName); //fileName
         case 6: return py::cast((OutputVariableType)cSensorKinematicTree->GetParameters().outputVariableType); //outputVariableType
         case 7: return py::cast((bool)cSensorKinematicTree->GetParameters().storeInternal); //storeInternal
-        case 8: return py::cast((bool)cSensorKinematicTree->GetParameters().jointReaction); //jointReaction
-        case 9: return py::cast((bool)visualizationSensorKinematicTree->GetShow()); //Vshow
+        case 8: return py::cast((std::vector<std::string>)cSensorKinematicTree->GetParameters().componentNames); //componentNames
+        case 9: return py::cast((bool)cSensorKinematicTree->GetParameters().jointReaction); //jointReaction
+        case 10: return py::cast((bool)visualizationSensorKinematicTree->GetShow()); //Vshow
         }
         RaiseParameterNotAccessible(GetParameterIDTable(), number, false);
         return py::object();
@@ -182,8 +185,9 @@ public: // AUTO:
         case 5: EPyUtils::FromPython(value, cSensorKinematicTree->GetParameters().fileName); break; //fileName
         case 6: cSensorKinematicTree->GetParameters().outputVariableType = py::cast<OutputVariableType>(value); break; //outputVariableType
         case 7: EPyUtils::FromPython(value, cSensorKinematicTree->GetParameters().storeInternal, "SensorKinematicTree.storeInternal"); break; //storeInternal
-        case 8: EPyUtils::FromPython(value, cSensorKinematicTree->GetParameters().jointReaction, "SensorKinematicTree.jointReaction"); break; //jointReaction
-        case 9: EPyUtils::FromPython(value, visualizationSensorKinematicTree->GetShow(), "SensorKinematicTree.Vshow"); break; //Vshow
+        case 8: EPyUtils::FromPython(value, cSensorKinematicTree->GetParameters().componentNames, "SensorKinematicTree.componentNames"); break; //componentNames
+        case 9: EPyUtils::FromPython(value, cSensorKinematicTree->GetParameters().jointReaction, "SensorKinematicTree.jointReaction"); break; //jointReaction
+        case 10: EPyUtils::FromPython(value, visualizationSensorKinematicTree->GetShow(), "SensorKinematicTree.Vshow"); break; //Vshow
         default: RaiseParameterNotAccessible(GetParameterIDTable(), number, true);
         }
     }

@@ -1108,6 +1108,16 @@ The development versions after 1.14.6, which lead to 1.15.
   that a range such as 0.1 to 30000 can be set at its low end; `minMax` must be positive (else a `ValueError`), the
   label, `GetControlState` and the user function give the value itself. The mouse wheel moves a slider by 1/100 of its
   track ({ref}`sec-gui-controls`, [rendererControlsTest.py](../../python/TestModels/graphics/rendererControlsTest.py)).
+- **Names of the values of a sensor** (#4100): every sensor takes `componentNames`, one name per value, e.g.
+  `SensorUserFunction(name='bearing', ..., componentNames=['mu','h0','eps'])`; the legends of the scopes
+  (`bearing-mu`) and of `PlotSensor` (`bearing, mu`) show them instead of `bearing[0]` and `bearing, UserFunction0`,
+  so that one sensor with several values replaces one sensor per value. Without names the legends are as before; a
+  number of names other than the number of values is an error at the start of the simulation
+  ([sensorComponentNamesTest.py](../../python/TestModels/graphics/sensorComponentNamesTest.py)).
+- **`timeIntegration.realtime.factor` changed during a simulation** (#4097), by a slider or a user function, acts
+  from then on: the solver sums the paced time step by step with the factor of the moment. It scaled the whole wall
+  time since the start, so that the simulation jumped ahead when the factor grew and stalled when it shrank
+  ([realtimeFactorChangeTest.py](../../python/TestModels/solvers/realtimeFactorChangeTest.py)).
 
 ### Errors that say more
 
