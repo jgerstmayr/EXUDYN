@@ -61,7 +61,7 @@ mouseBindings = [
                'well)'),
     KeyBinding('left button, wheel', 'buttons and sliders',
                'a button acts when released over it, a slider follows the mouse while it is dragged, '
-               'and the mouse wheel over a slider changes it by 1/100 of its range (with CTRL 1/1000); '
+               'and the mouse wheel over a slider moves it by 1/100 of its track (with CTRL 1/1000); '
                'over a button or slider, the mouse does not move or zoom the model',
                'click a button, drag a slider or turn the wheel over it'),
     KeyBinding('wheel, left button', 'zoom and move a scope',

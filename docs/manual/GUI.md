@@ -220,8 +220,10 @@ and `SC.renderer.AddLabel` add one and return its ID:
 - a **button** is a push button, which sends 1 when it is released over it, or with `toggle=True` switches its state
   between 0 and 1;
 - a **slider** has a value in `minMax`, which follows the mouse while it is dragged, and which the mouse wheel over
-  it changes by 1/100 of the range (1/1000 with CTRL); `format` writes the value after the text, a Python format
-  with `{}` or `{:.Nf}`, `{:.Ne}`, `{:.Ng}`;
+  it moves by 1/100 of its track (1/1000 with CTRL); `format` writes the value after the text, a Python format
+  with `{}` or `{:.Nf}`, `{:.Ne}`, `{:.Ng}`; with `log=True` the position on the track is the logarithm of the value,
+  each decade equally long, for a range over several decades such as a speed from 0.1 to 30000 rpm (`minMax` positive);
+  the label and the user function get the value itself;
 - a **label** is a text without state, which takes no mouse; `SetControlText` changes its text, as that of a button
   or slider.
 

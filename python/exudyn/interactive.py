@@ -143,7 +143,7 @@ class WindowControls:
         self.functions[controlID] = function
         return controlID
 
-    def Slider(self, text, location=None, function=None, minMax=[0., 1.], value=None, format='= {:.3g}', **kwargs):
+    def Slider(self, text, location=None, function=None, minMax=[0., 1.], value=None, format='= {:.3g}', log=False, **kwargs):
         """Add a slider (SC.renderer.AddSlider; fontSize, color, backgroundColor and view as keyword arguments as there);
         function(value) is called with each new value
 
@@ -154,13 +154,14 @@ class WindowControls:
             minMax: [min, max], the range of the value
             value: the initial value; None: min
             format: the value in the label, a Python format with {} or {:.Nf}, {:.Ne}, {:.Ng}; empty: no value
+            log: True: the position on the slider is the logarithm of the value, each decade equally long, for a range over several decades; needs 0 < min
 
         Returns:
             the ID of the slider
         """
         kwargs.setdefault('fontSize', self.fontSize)
         controlID = self.systemContainer.renderer.AddSlider(text, location=self._Location(location), minMax=minMax, value=value,
-                                                            format=format, **kwargs)
+                                                            format=format, log=log, **kwargs)
         self.functions[controlID] = function
         return controlID
 

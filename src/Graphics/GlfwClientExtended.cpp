@@ -1499,7 +1499,7 @@ bool GlfwRenderer::ControlsCursor(GLFWwindow* window, Index viewID)
 	return active;
 }
 
-//! the mouse wheel over a slider changes its value by 1/100 of its range per step, with CTRL by 1/1000; true if it did
+//! the mouse wheel over a slider moves it by 1/100 of its track per step, with CTRL by 1/1000; true if it did
 bool GlfwRenderer::ControlsScroll(GLFWwindow* window, Index viewID, double yoffset)
 {
 	if (basicVisualizationSystemContainer == nullptr) { return false; }
@@ -1517,8 +1517,7 @@ bool GlfwRenderer::ControlsScroll(GLFWwindow* window, Index viewID, double yoffs
 	if (used)
 	{
 		RendererControls::Control& control = controls.items[i];
-		Real step = (control.minMax[1] - control.minMax[0]) * (ctrl ? 0.001 : 0.01);
-		Real value = control.SliderValue(control.SliderPosition() + (step == 0. ? 0. : yoffset * step / (control.minMax[1] - control.minMax[0])));
+		Real value = control.SliderValue(control.SliderPosition() + yoffset * (ctrl ? 0.001 : 0.01));
 		if (value != control.state) { control.state = value; queueID = control.id; queueState = value; }
 	}
 	EXUstd::ReleaseSemaphore(controls.lock);

@@ -26,6 +26,7 @@
 #include <array>
 #include <functional>
 #include <cstdio> //snprintf
+#include <cmath> //log10, pow of the logarithmic slider
 #include <vector>
 
 namespace RendererControls
@@ -48,22 +49,29 @@ namespace RendererControls
 		bool toggle = false;						//!< a button: True switches between 0 and 1, False sends 1 when released
 		Real state = 0.;							//!< a button: 0 or 1; a slider: its value
 		std::array<Real, 2> minMax = { 0., 1. };	//!< the range of a slider
+		bool log = false;							//!< a slider: its position is the logarithm of the value, 0 < min (#4103)
 		STDstring format = "{:.3g}";				//!< the value of a slider in its label: {} or {:.Nf}, {:.Ne}, {:.Ng}; empty: no value
 
 		bool pressed = false;						//!< the mouse is pressed on it (drawn darker)
 
-		//! the value of a slider at the relative position s in [0, 1] of its track
+		//! the value of a slider at the relative position s in [0, 1] of its track; with log, the decades are equally long
 		Real SliderValue(Real s) const
 		{
 			s = EXUstd::Minimum(1., EXUstd::Maximum(0., s));
+			if (log)
+			{
+				Real value = std::pow(10., std::log10(minMax[0]) + s * (std::log10(minMax[1]) - std::log10(minMax[0])));
+				return EXUstd::Minimum(minMax[1], EXUstd::Maximum(minMax[0], value)); //the round-off of pow stays in minMax
+			}
 			return minMax[0] + s * (minMax[1] - minMax[0]);
 		}
 		//! the relative position in [0, 1] of the value of a slider
 		Real SliderPosition() const
 		{
-			Real range = minMax[1] - minMax[0];
+			Real range = log ? std::log10(minMax[1]) - std::log10(minMax[0]) : minMax[1] - minMax[0];
 			if (range == 0.) { return 0.; }
-			return EXUstd::Minimum(1., EXUstd::Maximum(0., (state - minMax[0]) / range));
+			Real offset = log ? std::log10(state) - std::log10(minMax[0]) : state - minMax[0];
+			return EXUstd::Minimum(1., EXUstd::Maximum(0., offset / range));
 		}
 	};
 

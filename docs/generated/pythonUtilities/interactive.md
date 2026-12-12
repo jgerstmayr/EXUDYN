@@ -19,7 +19,7 @@ Utilities for interactive simulation and results monitoring; NOTE: does not work
 (sec-interactive-animatemodes)=
 ## Function: AnimateModes
 
-[`AnimateModes(systemContainer, mainSystem, nodeNumber, period = 0.04, stepsPerPeriod = 30, showTime = True, renderWindowText = '', runOnStart = False, runMode = 0, scaleAmplitude = 1, title = '', fontSize = 12, checkRenderEngineStopFlag = True, systemEigenVectors = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L873)
+[`AnimateModes(systemContainer, mainSystem, nodeNumber, period = 0.04, stepsPerPeriod = 30, showTime = True, renderWindowText = '', runOnStart = False, runMode = 0, scaleAmplitude = 1, title = '', fontSize = 12, checkRenderEngineStopFlag = True, systemEigenVectors = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L874)
 
 - **function description**: animate modes of ObjectFFRFreducedOrder, of nodal coordinates (changes periodically one nodal coordinate) or of a list of system modes provided as list of lists; for creating snapshots, press 'Static' and 'Record frames' and press 'Run' to save one figure in the image subfolder; for creating animations for one mode, use the same procedure but use 'One Cycle'. Modes may be inverted by pressing according '+' and '-' buttons next to Amplitude.
 - **input**:
@@ -47,7 +47,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-interactive-solutionviewer)=
 ## Function: SolutionViewer
 
-[`SolutionViewer(mainSystem, solution = None, rowIncrement = 1, timeout = 0.04, runOnStart = True, runMode = 2, fontSize = 12, title = '', checkRenderEngineStopFlag = True, windowSize = None, callPreStepUserFunction = False) -> None`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1061)
+[`SolutionViewer(mainSystem, solution = None, rowIncrement = 1, timeout = 0.04, runOnStart = True, runMode = 2, fontSize = 12, title = '', checkRenderEngineStopFlag = True, windowSize = None, callPreStepUserFunction = False) -> None`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1062)
 
 - **function description**: open interactive dialog and visulation (animate) solution of mbs.GetSolutionData() or loaded with LoadSolutionFile(...); Change slider 'Increment' to change the automatic increment of time frames; Change mode between continuous run, one cycle (fits perfect for animation recording) or 'Static' (to change Solution steps manually with the mouse); update period also lets you change the speed of animation; Press Run / Stop button to start/stop interactive mode (updating of grpahics)
 - **input**:
@@ -82,7 +82,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-interactive-showimage)=
 ## Function: ShowImage
 
-[`ShowImage(systemContainer, size = [800, 600], modelRotation = None, zoomAll = True, show = True, fileName = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1253)
+[`ShowImage(systemContainer, size = [800, 600], modelRotation = None, zoomAll = True, show = True, fileName = '')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1254)
 
 - **function description**: the current scene as an image, rendered by the raytracer without a window, and shown with matplotlib; made for notebooks, where no render window opens, and for documentation images
 - **input**:
@@ -106,7 +106,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`CMSexampleC
 (sec-interactive-convertimages2video)=
 ## Function: ConvertImages2Video
 
-[`ConvertImages2Video(workingDir = 'images', inputPattern = 'frame%05d.png', outputFile = 'animation.mp4', inputFrameRate = 25, outputFrameRate = 25, compressionCRF = 28, startNumber = 0, totalFrames = None, videoCodec = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1305)
+[`ConvertImages2Video(workingDir = 'images', inputPattern = 'frame%05d.png', outputFile = 'animation.mp4', inputFrameRate = 25, outputFrameRate = 25, compressionCRF = 28, startNumber = 0, totalFrames = None, videoCodec = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1306)
 
 - **function description**: function to call ffmpeg in the background and convert images to video; requires the program ffmpeg and the package ffmpeg-python ("conda install ffmpeg", "pip install ffmpeg-python")
 - **input**:
@@ -138,7 +138,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 (sec-interactive-exportedimageslocation)=
 ## Function: ExportedImagesLocation
 
-[`ExportedImagesLocation(visualizationSettings)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1393)
+[`ExportedImagesLocation(visualizationSettings)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1394)
 
 - **function description**: the directory and the file pattern of the images the renderer writes with the export settings, as ConvertImages2Video takes them
 - **input**:
@@ -160,7 +160,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 (sec-interactive-interactiveimages2video)=
 ## Function: InteractiveImages2Video
 
-[`InteractiveImages2Video(closeAfterCreation = False, fontSize = 11, workingDir = 'images', inputPattern = 'frame%05d.png')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1416)
+[`InteractiveImages2Video(closeAfterCreation = False, fontSize = 11, workingDir = 'images', inputPattern = 'frame%05d.png')`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L1417)
 
 - **function description**: interactive dialog to convert generated images to videos using ffmpeg library; see also ConvertImages2Video() for meaning of values; requires ffmpeg-python to be installed
 - **input**:
@@ -211,7 +211,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 (sec-interactive-windowcontrols-slider)=
 ### Class function: Slider
 
-[`Slider(self, text, location = None, function = None, minMax = [0., 1.], value = None, format, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L146)
+[`Slider(self, text, location = None, function = None, minMax = [0., 1.], value = None, format, log = False, **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L146)
 
 - **class function description**: Add a slider (SC.renderer.AddSlider; fontSize, color, backgroundColor and view as keyword arguments as there); function(value) is called with each new value
 - **input**:
@@ -221,13 +221,14 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
   - `minMax`: [min, max], the range of the value
   - `value`: the initial value; None: min
   - `format`: the value in the label, a Python format with {} or {:.Nf}, {:.Ne}, {:.Ng}; empty: no value
+  - `log`: True: the position on the slider is the logarithm of the value, each decade equally long, for a range over several decades; needs 0 < min
 - **output**: the ID of the slider
 
 
 (sec-interactive-windowcontrols-label)=
 ### Class function: Label
 
-[`Label(self, function, location = None, period = 0., **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L167)
+[`Label(self, function, location = None, period = 0., **kwargs)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L168)
 
 - **class function description**: Add a label (SC.renderer.AddLabel; fontSize, color, backgroundColor and view as keyword arguments as there), a text that shows a value while the model runs; function() gives the text after each frame that shows the label, at most once per period
 - **input**:
@@ -240,7 +241,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 (sec-interactive-windowcontrols-updatelabels)=
 ### Class function: UpdateLabels
 
-[`UpdateLabels(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L190)
+[`UpdateLabels(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L191)
 
 - **class function description**: call the functions of all labels and set their texts now, as after a frame regardless of the period
 
@@ -248,7 +249,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 (sec-interactive-windowcontrols-state)=
 ### Class function: State
 
-[`State(self, controlID)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L195)
+[`State(self, controlID)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L196)
 
 - **class function description**: the state of a button, 0 or 1, or the value of a slider
 
@@ -256,7 +257,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 (sec-interactive-windowcontrols-setstate)=
 ### Class function: SetState
 
-[`SetState(self, controlID, state, callFunction = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L199)
+[`SetState(self, controlID, state, callFunction = False)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L200)
 
 - **class function description**: set the state of a button or the value of a slider; with callFunction, its function is called as a click would
 
@@ -264,7 +265,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 (sec-interactive-windowcontrols-delete)=
 ### Class function: Delete
 
-[`Delete(self, controlID)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L203)
+[`Delete(self, controlID)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L204)
 
 - **class function description**: remove an element and its function
 
@@ -272,7 +273,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
 (sec-interactive-windowcontrols-clear)=
 ### Class function: Clear
 
-[`Clear(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L209)
+[`Clear(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L210)
 
 - **class function description**: remove all elements and their functions; the next element without location is in the first row again
 
@@ -342,7 +343,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicSo
 (sec-interactive-interactivedialog---init--)=
 ### Class function: __init__
 
-[`__init__(self, mbs, simulationSettings, simulationFunction, dialogItems, plots = None, period = 0.04, realtimeFactor = 1, userStartSimulation = None, title = '', showTime = False, fontSize = 12, doTimeIntegration = True, runOnStart = False, addLabelStringVariables = False, addSliderVariables = False, checkRenderEngineStopFlag = True, userOnChange = None, useSysVariables = False, windowSize = None, userSpaceKey = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L271)
+[`__init__(self, mbs, simulationSettings, simulationFunction, dialogItems, plots = None, period = 0.04, realtimeFactor = 1, userStartSimulation = None, title = '', showTime = False, fontSize = 12, doTimeIntegration = True, runOnStart = False, addLabelStringVariables = False, addSliderVariables = False, checkRenderEngineStopFlag = True, userOnChange = None, useSysVariables = False, windowSize = None, userSpaceKey = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L272)
 
 - **class function description**: initialize an InteractiveDialog
 - **input**:
@@ -372,7 +373,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicSo
 (sec-interactive-interactivedialog-onquit)=
 ### Class function: OnQuit
 
-[`OnQuit(self, event = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L584)
+[`OnQuit(self, event = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L585)
 
 - **class function description**: function called when pressing escape or closing dialog
 
@@ -380,7 +381,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicSo
 (sec-interactive-interactivedialog-onspacekey)=
 ### Class function: OnSpaceKey
 
-[`OnSpaceKey(self, event = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L615)
+[`OnSpaceKey(self, event = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L616)
 
 - **class function description**: the space key starts or stops, as the button does - or does what userSpaceKey says
 
@@ -388,7 +389,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicSo
 (sec-interactive-interactivedialog-startsimulation)=
 ### Class function: StartSimulation
 
-[`StartSimulation(self, event = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L622)
+[`StartSimulation(self, event = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L623)
 
 - **class function description**: function called on button 'Run'
 
@@ -396,7 +397,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicSo
 (sec-interactive-interactivedialog-processwidgetstates)=
 ### Class function: ProcessWidgetStates
 
-[`ProcessWidgetStates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L639)
+[`ProcessWidgetStates(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L640)
 
 - **class function description**: assign current values of radio buttons and sliders to mbs.variables or mbs.sys
 
@@ -404,7 +405,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicSo
 (sec-interactive-interactivedialog-continuousrunfunction)=
 ### Class function: ContinuousRunFunction
 
-[`ContinuousRunFunction(self, event = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L655)
+[`ContinuousRunFunction(self, event = None)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L656)
 
 - **class function description**: function which is repeatedly called when button 'Run' is pressed; while stopped, every 0.1 s for the render window: its keys that open a dialog (V, X, H) and Q are processed in DoIdleTasks
 
@@ -412,7 +413,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicSo
 (sec-interactive-interactivedialog-initializeplots)=
 ### Class function: InitializePlots
 
-[`InitializePlots(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L684)
+[`InitializePlots(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L685)
 
 - **class function description**: initialize figure and subplots for plots structure
 
@@ -420,7 +421,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicSo
 (sec-interactive-interactivedialog-updateplots)=
 ### Class function: UpdatePlots
 
-[`UpdatePlots(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L732)
+[`UpdatePlots(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L733)
 
 - **class function description**: update all subplots with current sensor values
 
@@ -428,7 +429,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicSo
 (sec-interactive-interactivedialog-initializesolver)=
 ### Class function: InitializeSolver
 
-[`InitializeSolver(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L789)
+[`InitializeSolver(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L790)
 
 - **class function description**: function to initialize solver for repeated calls
 
@@ -436,7 +437,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicSo
 (sec-interactive-interactivedialog-finalizesolver)=
 ### Class function: FinalizeSolver
 
-[`FinalizeSolver(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L796)
+[`FinalizeSolver(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L797)
 
 - **class function description**: stop solver (finalize correctly)
 
@@ -444,7 +445,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`kinematicSo
 (sec-interactive-interactivedialog-runsimulationperiod)=
 ### Class function: RunSimulationPeriod
 
-[`RunSimulationPeriod(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L803)
+[`RunSimulationPeriod(self)`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/exudyn/interactive.py#L804)
 
 - **class function description**: function which performs short simulation for given period
 

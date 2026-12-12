@@ -1585,7 +1585,7 @@ namespace
 		std::vector<STDstring> keys = { "type", "view", "location", "text", "fontSize", "color", "backgroundColor" };
 		if (withID) { keys.push_back("id"); }
 		if (type == "Button") { control.type = RendererControls::ControlType::Button; keys.insert(keys.end(), { "state", "toggle" }); }
-		else if (type == "Slider") { control.type = RendererControls::ControlType::Slider; keys.insert(keys.end(), { "state", "minMax", "format" }); }
+		else if (type == "Slider") { control.type = RendererControls::ControlType::Slider; keys.insert(keys.end(), { "state", "minMax", "format", "log" }); }
 		else if (type == "Label") { control.type = RendererControls::ControlType::Label; }
 		else { PyError(where + "the type must be 'Button', 'Slider' or 'Label', but is '" + type + "'", PyErrorType::valueError); }
 		for (auto entry : d)
@@ -1637,6 +1637,11 @@ namespace
 			Get("minMax", control.minMax);
 			if (!(control.minMax[0] < control.minMax[1])) { PyError(where + "minMax must be [min, max] with min < max, but is " + EXUstd::ToString(py::str(py::cast(control.minMax))), PyErrorType::valueError); }
 		}
+		if (d.contains("log")) { Get("log", control.log); }
+		if (control.log && !(control.minMax[0] > 0.))
+		{
+			PyError(where + "a slider with log=True needs minMax = [min, max] with 0 < min < max, but it is " + EXUstd::ToString(py::str(py::cast(control.minMax))), PyErrorType::valueError);
+		}
 		if (d.contains("format"))
 		{
 			Get("format", control.format);
@@ -1672,7 +1677,7 @@ namespace
 		d["color"] = std::array<float, 4>({ control.color[0], control.color[1], control.color[2], control.color[3] });
 		d["backgroundColor"] = std::array<float, 4>({ control.backgroundColor[0], control.backgroundColor[1], control.backgroundColor[2], control.backgroundColor[3] });
 		if (control.type == RendererControls::ControlType::Button) { d["state"] = control.state; d["toggle"] = control.toggle; }
-		else if (control.type == RendererControls::ControlType::Slider) { d["state"] = control.state; d["minMax"] = control.minMax; d["format"] = control.format; }
+		else if (control.type == RendererControls::ControlType::Slider) { d["state"] = control.state; d["minMax"] = control.minMax; d["format"] = control.format; d["log"] = control.log; }
 		return d;
 	}
 
@@ -1712,7 +1717,7 @@ Index MainRenderer::AddButton(const STDstring& text, const py::object& location,
 }
 
 Index MainRenderer::AddSlider(const STDstring& text, const py::object& location, const py::object& minMax, const py::object& value,
-	const STDstring& format, float fontSize, const py::object& color, const py::object& backgroundColor, Index view)
+	const STDstring& format, float fontSize, const py::object& color, const py::object& backgroundColor, Index view, bool log)
 {
 	py::dict d;
 	d["type"] = "Slider";
@@ -1721,6 +1726,7 @@ Index MainRenderer::AddSlider(const STDstring& text, const py::object& location,
 	SetIfGiven(d, "minMax", minMax);
 	SetIfGiven(d, "state", value);
 	d["format"] = format;
+	d["log"] = log;
 	d["fontSize"] = fontSize;
 	SetIfGiven(d, "color", color);
 	SetIfGiven(d, "backgroundColor", backgroundColor);

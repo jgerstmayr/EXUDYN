@@ -56,7 +56,7 @@ mbs.Assemble()
 controls = WindowControls(SC)
 sStiffness = controls.Slider('stiffness', minMax=[50, 2000], value=stiffness, format='= {:.0f} N/m',
                 function=lambda value: mbs.SetObjectParameter(oSpring, 'stiffness', value))
-controls.Slider('damping', minMax=[0, 20], value=damping, format='= {:.1f} Ns/m',
+controls.Slider('damping', minMax=[0.1, 20], value=damping, format='= {:.2g} Ns/m', log=True, #0.1 to 20 on a logarithmic scale
                 function=lambda value: mbs.SetObjectParameter(oSpring, 'damping', value))
 bGravity = controls.Button('gravity', toggle=True, state=1,
                 function=lambda state: mbs.SetLoadParameter(lGravity, 'loadVector', [0, -9.81*state, 0]))
