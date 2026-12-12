@@ -14,8 +14,9 @@ You can view and download this file on Github: [caughtErrorRendererTest.py](http
 #           enabled and an invalid object number raise, in the script and in a pre-step user function, and are caught;
 #           exu.special.exceptions.stopRendererFlag, which closes the render window, stays False and the simulation
 #           runs to its end. An error that ends the solver - a user function that raises - sets the flag, as before.
-#           Run alone, the render window is open during both simulations: it stays open after the first one and
-#           closes with the second one.
+#           An uncaught Exudyn error closes the window, by the hook of sys.excepthook (called directly), another
+#           uncaught error does not. Run alone, the render window is open during both simulations: it stays open after
+#           the first one and closes with the second one; it opens again and closes by the hook.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-12-12
@@ -27,6 +28,8 @@ You can view and download this file on Github: [caughtErrorRendererTest.py](http
 import exudyn as exu
 from exudyn.utilities import * #includes itemInterface and rigidBodyUtilities
 import numpy as np
+import sys
+import io
 testIsActive = exu.sys.get('testIsActive', False) #run alone: the render window is open during the simulations
 
 stopRendererFlagStored = exu.special.exceptions.stopRendererFlag #restored at the end
@@ -101,6 +104,31 @@ Check(exu.special.exceptions.stopRendererFlag, 'an error that ends the solver se
 
 if not testIsActive:
     SC.renderer.Stop() #closed already by the error
+
+#an Exudyn error that reaches the top level closes the render window: the hook that exudyn chains into sys.excepthook
+#(python.exe) and into the showtraceback of an IPython shell (Spyder, Jupyter) stops the renderer, then shows the
+#traceback; another error leaves it open. Called directly here, as an uncaught error would end this test
+exu.special.exceptions.stopRendererFlag = False
+if not testIsActive:
+    SC.renderer.Start()
+exu._StopRendererOnUncaughtError(ValueError)
+Check(not exu.special.exceptions.stopRendererFlag, 'an uncaught error that is not an Exudyn error leaves the flag False')
+if not testIsActive:
+    Check(SC.renderer.IsActive(), 'an uncaught error that is not an Exudyn error leaves the window open')
+if getattr(sys.excepthook, '_exudynHook', False): #not where a runner or an IDE has replaced it after the import
+    stderrStored = sys.stderr
+    sys.stderr = io.StringIO() #the traceback that the chained hook shows
+    try:
+        sys.excepthook(exu.ModelError, exu.ModelError('an uncaught error'), None)
+        shown = sys.stderr.getvalue()
+    finally:
+        sys.stderr = stderrStored
+    Check('an uncaught error' in shown, 'the hook shows the traceback')
+else:
+    exu._StopRendererOnUncaughtError(exu.ModelError)
+Check(exu.special.exceptions.stopRendererFlag, 'an uncaught Exudyn error sets the flag')
+if not testIsActive:
+    Check(not SC.renderer.IsActive(), 'an uncaught Exudyn error closes the window')
 
 exu.special.exceptions.stopRendererFlag = stopRendererFlagStored
 

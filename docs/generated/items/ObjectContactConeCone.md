@@ -117,7 +117,8 @@ With `isHollowCone1 = True`, cone 1 is hollow - a bore or a seat, open at both e
 cone 1 - and cone 0 is inside it. On each rim of cone 0 - where cone 0 leaves the hollow
 cone, the rim at its end plane - the point farthest from the axis of cone 1, in the direction of the
 eccentricity of the rim, and the points at $\pm 120$ degrees on the rim are contact points, so that a centered
-cone rests on all sides; for a centered rim the direction goes over into the local x axis of marker 0. The gap
+cone rests on all sides; for a rim centered to within about $10^{-3}$ of its clearance - the difference of the
+radii there - the direction goes over into the local x axis of marker 0. The gap
 of a point at the distance $\rho$ from the axis and the radius $R$ of the wall at its axial position is
 $g = (R - \rho)/\sqrt{1 + R'^2}$, normal to the wall with the slope $R'$ of the radius; the normal is that of the
 wall, outwards. The outer side of a rim within the hollow shape carries the contact, as the distance of a point of

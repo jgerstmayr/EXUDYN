@@ -16,9 +16,10 @@ You can view and download this file on Github: [hollowContactTest.py](https://gi
 #           its two rims (its center R - r + m g/(2k) below the axis of the bore); a long shaft through a short ring rests
 #           on the two edges of the ring, the same; a truncated cone in a conical seat of the same taper rests on its
 #           two rims all around (6 points), lower than where its surface fits the seat by m g (1 + R'^2)/(6 k R'^2) with
-#           the slope R' of the radii; and the refusal of an inner shape that does not fit. Run directly, the
-#           SolutionViewer shows the three bodies in their hollow shapes. The result is the sum of the checks and of the
-#           final heights.
+#           the slope R' of the radii; the refusal of an inner shape that does not fit; and a journal in a bore of the
+#           clearance 1e-3 of its radius, whose smallest gap is the clearance minus the eccentricity for any direction
+#           of the eccentricity and rotation of the journal. Run directly, the SolutionViewer shows the three bodies in
+#           their hollow shapes. The result is the sum of the checks and of the final heights.
 #
 # Author:   Johannes Gerstmayr
 # Date:     2026-11-07
@@ -94,6 +95,24 @@ except Exception as e:
     refused = 'must not be larger' in str(e)
 exu.Print('a cylinder larger than the bore is refused:', refused)
 checks += [refused]
+
+#a journal in a bore of a small clearance, 1e-3 of the radius: the smallest gap is the clearance minus the eccentricity,
+#for every direction of the eccentricity and every rotation of the journal about its axis, also for a centered journal
+RJ, cJ = 0.025, 22e-6
+def JournalGap(eccentricity, phi, alpha):
+    mbs3 = exu.SystemContainer().AddSystem()
+    g3 = mbs3.CreateGround()
+    n3 = mbs3.AddNode(NodeRigidBodyRotVecLG(referenceCoordinates=[eccentricity*exu.cMath.cos(phi), eccentricity*exu.cMath.sin(phi), 0, 0, 0, alpha]))
+    b3 = mbs3.AddObject(ObjectRigidBody(nodeNumber=n3, mass=1, inertia=[1, 1, 1, 0, 0, 0]))
+    o3 = mbs3.AddObject(ObjectContactCylinderCylinder(markerNumbers=[mbs3.AddMarker(MarkerBodyRigid(bodyNumber=b3)), mbs3.AddMarker(MarkerBodyRigid(bodyNumber=g3))],
+                                                      nodeNumber=mbs3.AddNode(NodeGenericData(numberOfDataCoordinates=24, initialCoordinates=[1, 0, 0]*8)),
+                                                      cylindersRadii=[RJ - cJ, RJ], cylindersLengths=[0.04, 0.05], isHollowCylinder1=True, **law))
+    mbs3.Assemble()
+    return mbs3.GetObjectOutput(o3, exu.OutputVariableType.Distance)
+gapError = max(abs(JournalGap(eccentricity, phi, alpha) - (cJ - eccentricity))
+               for eccentricity in [20e-6, 1e-3*cJ, 0.] for phi in [0, -0.5*np.pi, 0.25*np.pi, 2.] for alpha in [0, 2, 3])
+exu.Print('small clearance: largest error of the gap relative to the clearance', gapError/cJ)
+checks += [gapError < 1e-3*cJ]
 
 simulationSettings = exu.SimulationSettings()
 simulationSettings.timeIntegration.numberOfSteps = 2000

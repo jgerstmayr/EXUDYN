@@ -48,6 +48,7 @@ namespace ContactCylinder {
 	using ContactPoints::PostNewtonStep;
 	constexpr Real standingBlend = 1e-3;	//!< below this tilt (in rad) the points of a standing cylinder turn with it, not with the tilt
 	constexpr Real parallelTolerance = 1e-3; //!< a normal within this of an axis or of a face normal is along it, also with the accuracy of EPA
+	constexpr Real clearanceFloor = 1e-9;	//!< inside a hollow shape: added to the clearance of a rim, relative to the radius of the hollow shape
 
 
 	//! a cylinder or a truncated cone in global coordinates: center, unit axis, the radius at -halfLength and at
@@ -418,11 +419,14 @@ namespace ContactCylinder {
 				t = (center - c1.center) * c1.axis;
 			}
 			Real r = c0.radius + (c0.radiusTop - c0.radius) * (s + c0.halfLength) / (2. * c0.halfLength);
-			//the eccentricity in the plane of the rim; for a centered rim it goes over into the local x axis of marker 0
+			//the eccentricity in the plane of the rim; for a centered rim it goes over into the local x axis of marker 0.
+			//Relative to the clearance of the rim, not to the radius, which turned the deepest point by up to 35 degrees
+			//at a clearance of 1e-3 of the radius (#4090); the floor keeps it defined at zero clearance
 			Vector3D e = center - (c1.center + t * c1.axis);
 			e -= (e * c0.axis) * c0.axis;
-			Real eccentricity = e.GetL2Norm() / c1.radius;
-			e *= 1. / c1.radius;
+			Real clearance = fabs(c1.radius + slope * (t + H) - r) + clearanceFloor * c1.radius;
+			Real eccentricity = e.GetL2Norm() / clearance;
+			e *= 1. / clearance;
 			e += (standingBlend * standingBlend / (standingBlend + eccentricity)) * c0.side;
 			if (e.GetL2Norm() == 0.) { e = c0.side; }
 			e.Normalize();

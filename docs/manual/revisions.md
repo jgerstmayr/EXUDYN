@@ -75,6 +75,12 @@ The development versions after 1.14.6, which lead to 1.15.
   besides the corners over a face, the points where the edges of the other shape near the face cross its boundary,
   so that a box sliding over the edge of a plate, or tipping about it, has a force that changes continuously - the
   implicit solver no longer reduces its step to $10^{-7}$ s there; models with such contacts give other results.
+- **A shaft in a bore of a small clearance touches where it is closest** (#4090): with `isHollowCylinder1` of
+  `ObjectContactCylinderCylinder` and `isHollowCone1` of `ObjectContactConeCone`, the contact points on a rim lie in
+  the direction of its eccentricity relative to the clearance of the rim, no longer relative to the radius; at a
+  clearance of $10^{-3}$ of the radius the deepest point was up to 35 degrees off and turned with the shaft, which
+  penetrated the wall by several micrometers before the contact acted. Models of a small clearance give other results
+  ([hollowContactTest.py](../../python/TestModels/contact/hollowContactTest.py)).
 - **The closest point on a patch at a pole** (#3840): at the pole of an ellipsoid or sphere patch the closest point
   leaves the pole towards the point; a ball beside the bottom pole of a bowl (`SpherePatch(..., inward=True)` with its
   poles vertical) fell through it before.
@@ -832,12 +838,14 @@ The development versions after 1.14.6, which lead to 1.15.
   stopped the render window and with it the simulation; the view is zoomed, and only a view with a window is drawn.
   The camera of `ROSInterface.AddCameraPublisher` with the render window open stopped it the same way, by a caught
   error ([ROS2MobileManipulator.py](../../python/Examples/robotics/ROS2MobileManipulator.py)).
-- **An Exudyn error that the script catches leaves the render window open** (#4082): an error raised by a function the
-  script calls - `SC.renderer.GetState(viewID)` of a view not enabled, an invalid item number - and caught by the
-  script, also in a user function, stopped the render window and with it the simulation. The render window closes
-  where an error ends a run: an exception that ends the solver or an error in a user function;
-  `exu.special.exceptions.stopRendererFlag` tells whether that happened
-  ([caughtErrorRendererTest.py](../../python/TestModels/graphics/caughtErrorRendererTest.py)).
+- **An Exudyn error that the script catches leaves the render window open** (#4082, #4096): an error raised by a
+  function the script calls - `SC.renderer.GetState(viewID)` of a view not enabled, an invalid item number - and caught
+  by the script, also in a user function, stopped the render window and with it the simulation. The render window
+  closes where an error ends a run: an exception that ends the solver, an error in a user function, or an Exudyn error
+  that ends the script - also in Spyder and Jupyter, by a hook that `import exudyn` chains into `sys.excepthook` and
+  into the `showtraceback` of an IPython shell; `exu.special.exceptions.stopRendererFlag` tells whether that happened
+  ([caughtErrorRendererTest.py](../../python/TestModels/graphics/caughtErrorRendererTest.py),
+  {ref}`sec-overview-basics-errors-renderer`).
 - **Views 1-3 show large scenes unclipped before a `ZoomAll`** (#4017): a view enabled by `renderer.EnableView` takes
   the scene size of view 0, which sets its near and far planes, and the renderer computes the scene of the view at its
   next update.

@@ -413,6 +413,53 @@ except Exception as e: #a settings file that cannot be read must never stop 'imp
     _compiledModule.diagnostics.Warn('settings.applyFailed', 'exudyn could not apply its override settings: ' + str(e))
 
 
+#+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#an Exudyn error that reaches the top level of a script closes the render window; one the script catches does not
+#(#4096, #4082). python.exe reports such an error through sys.excepthook; IPython, Jupyter and Spyder do not call it,
+#but show every error of a cell or of runfile through the showtraceback() of their shell (Spyder's runfile catches the
+#error itself, so IPython's set_custom_exc would miss it). Both are chained: the hook stops the renderer and then calls
+#the one it replaced, which shows the traceback as before
+def _StopRendererOnUncaughtError(exceptionType):
+    """stop the renderer if exceptionType is an Exudyn error; called by the hooks below, never raises"""
+    try:
+        if not (isinstance(exceptionType, type) and issubclass(exceptionType, _compiledModule.ExudynError)):
+            return
+        systemContainer = special.currentRendererSystemContainer
+        if systemContainer is not None and systemContainer.renderer.IsActive():
+            systemContainer.renderer.Stop() #closes the window and keeps its view in exudyn.sys['renderState']
+        special.exceptions.stopRendererFlag = True #a render loop that Stop() did not reach ends as well
+    except Exception: #a hook that fails would hide the error it reports
+        pass
+
+def _InstallUncaughtErrorHooks():
+    import sys as _sys #exudyn.sys, the dict of the module, has replaced the name sys here
+    previousExcepthook = _sys.excepthook
+    if not getattr(previousExcepthook, '_exudynHook', False): #a second import (Spyder's module reloader) chains once
+        def ExudynExcepthook(exceptionType, value, traceback):
+            _StopRendererOnUncaughtError(exceptionType)
+            previousExcepthook(exceptionType, value, traceback)
+        ExudynExcepthook._exudynHook = True
+        _sys.excepthook = ExudynExcepthook
+
+    IPython = _sys.modules.get('IPython') #only if loaded already: a plain python.exe does not import it
+    shell = IPython.get_ipython() if IPython is not None and hasattr(IPython, 'get_ipython') else None
+    if shell is not None and not getattr(shell.showtraceback, '_exudynHook', False):
+        previousShowtraceback = shell.showtraceback #bound: the method of the shell's class or an earlier wrapper
+        def ShowTraceback(*args, **kwargs):
+            exceptionTuple = args[0] if len(args) != 0 else kwargs.get('exc_tuple', None)
+            _StopRendererOnUncaughtError(exceptionTuple[0] if isinstance(exceptionTuple, tuple) and len(exceptionTuple) != 0
+                                         else _sys.exc_info()[0])
+            return previousShowtraceback(*args, **kwargs)
+        ShowTraceback._exudynHook = True
+        shell.showtraceback = ShowTraceback
+
+try:
+    _InstallUncaughtErrorHooks()
+except Exception as e: #must never stop 'import exudyn'
+    _compiledModule.diagnostics.Warn('import.uncaughtErrorHook', 'exudyn could not install the hook that closes the '
+                                     'render window after an uncaught error: ' + str(e))
+
+
 __version__ = config.Version() #add __version__ to exudyn module ...
 
 
