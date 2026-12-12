@@ -19,7 +19,9 @@ You can view and download this file on Github: [ffrfParametricStiffeningRotorTes
 #           in the body frame, the axis of the stiffening then R e_z, give the motion of the rotor along z turned by R;
 #           (3) the parameters give the force of the fit in a forceUserFunction with the spin about the tilted body
 #           axis; (4) the stiffening changes the motion, the modes of the soft rotor by ten times their size; (5) the Jacobian
-#           of the stiffening on Euler parameters and Tait-Bryan angles against the numerical one; (6) the refusals.
+#           of the stiffening on Euler parameters and Tait-Bryan angles against the numerical one; (6) the refusals;
+#           (7) the disk rotor with the signs of some of its modes flipped before the fit gives the same motion, its
+#           modal coordinates with the flipped signs: all data of the stiffening are computed in the basis of the body.
 #           The result is the number of failed checks plus the radial stretch of the blade tip at the end.
 #
 # Author:   Johannes Gerstmayr
@@ -149,9 +151,10 @@ for (name, Mesh, speed, unbalance, bearingStiffness, endTime) in [('disk rotor',
                                                                   ('bladed rotor', BladedRotor, 20., 0.1, 2e4, 0.6)]:
     (fem, seats, unbalanceNode) = Mesh()
     fem.ComputeEigenmodes(10, excludeRigidBodyModes=6) #free-free modes: the frame moves with the rotor
+    femModes = copy.deepcopy(fem) #the modes before the static states are added, for (7)
     stiffening = fem.ComputeParametricStiffeningMatrices([speed/2, speed]) #inertia relief, the static states added
     rotor = {'fem': fem, 'seats': seats, 'unbalanceNode': unbalanceNode, 'unbalance': unbalance, 'speed': speed,
-             'bearingStiffness': bearingStiffness, 'endTime': endTime, 'stiffening': stiffening}
+             'bearingStiffness': bearingStiffness, 'endTime': endTime, 'stiffening': stiffening, 'femModes': femModes}
     rotors[name] = rotor
     #(1), (2) the frame and the mesh tilted
     (q, position) = Simulate(rotor, stiffening=stiffening)
@@ -169,6 +172,7 @@ for (name, Mesh, speed, unbalance, bearingStiffness, endTime) in [('disk rotor',
     Check(max(tiltErrors) < 1e-8, name + ': the tilted rotor against the rotor along z ' + str(tiltErrors))
     Check(effect > 0.05, name + ': the effect of the stiffening ' + str(effect))
     rotor['position'] = position
+    rotor['q'] = q
 
 #(3) the parameters against the forceUserFunction of the fit, the bladed rotor with its mesh tilted, on Tait-Bryan angles
 rotor = rotors['bladed rotor']
@@ -225,6 +229,21 @@ try:
     Check(False, 'geometricStiffnessMatrices together with parametricStiffnessMatrices not refused')
 except exu.ExudynError as error:
     Check('geometricStiffnessMatrices' in str(error) and 'parametricStiffnessMatrices' in str(error), 'the message ' + str(error))
+
+#%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+#(7) the signs of modes are arbitrary: the disk rotor with three modes flipped before the fit, the same motion
+diskRotor = rotors['disk rotor']
+signs = np.ones(diskRotor['femModes'].modeBasis['matrix'].shape[1])
+signs[[0, 3, 7]] = -1.
+femFlipped = diskRotor['femModes'] #not used before
+femFlipped.modeBasis = dict(femFlipped.modeBasis, matrix=femFlipped.modeBasis['matrix']*signs)
+flipped = dict(diskRotor, fem=femFlipped, stiffening=femFlipped.ComputeParametricStiffeningMatrices([diskRotor['speed']/2, diskRotor['speed']]))
+(qFlipped, positionFlipped) = Simulate(flipped, stiffening=flipped['stiffening'])
+signs = np.r_[signs, np.ones(len(qFlipped) - len(signs))] #the static states added after the modes
+signErrors = [np.max(np.abs(qFlipped*signs - diskRotor['q']))/np.max(np.abs(diskRotor['q'])),
+              cMath.norm(positionFlipped - diskRotor['position'])]
+exu.Print('ffrfParametricStiffeningRotorTest: the disk rotor with three modes flipped, the modal coordinates and the position against', signErrors)
+Check(max(signErrors) < 1e-10, 'the disk rotor with modes of the other sign ' + str(signErrors))
 
 if not testIsActive: #the bladed rotor with its frame tilted
     (mbs, _, _) = Rotor(rotor, R0=Rtilt, stiffening=rotor['stiffening'])

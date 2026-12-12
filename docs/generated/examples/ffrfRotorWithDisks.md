@@ -35,16 +35,15 @@ You can view and download this file on Github: [ffrfRotorWithDisks.py](https://g
 #           The references are the results of the paper's scripts and Ansys data, computed with a newer Exudyn on the
 #           original files (the paper's own results are not available).
 #           - two disks: Exudyn's Hex8 of the mesh with the materials of the paper give the mass of the Ansys matrices,
-#             0.1077 kg, and 866.6 Hz in bending, as the Ansys matrices (866.9 Hz); their torsion mode is 1808 Hz
+#             0.1077 kg, and 866.6 Hz in bending, as the Ansys matrices (866.9 Hz); their torsion mode is 1807 Hz
 #             against 1842 Hz of Ansys, which would need Young's modulus scaled by 1.038, but that would move the
-#             bending modes 1.9 percent above Ansys: Young's modulus is scaled so that the first bending mode is at
-#             866.9 Hz, as in the paper (by 1.0007). Free-free 866.9, 1807.7, 2318.6, 4173.2 Hz (Ansys 866.9, 1841.7,
-#             2312.0, 4127.4 Hz), on the bearings 21.6, 21.7, 35.7, 868.0 Hz (paper 21.6, 21.7, 35.6, 868.0 Hz); the
-#             critical speed of the full mesh 935 Hz, of the proposed approach 940 Hz, of the conventional reduced body
-#             900 Hz (Ansys 937 Hz, the scripts 937 and 900 Hz), the largest steady deflection of the full mesh 5.8e-5 m
-#             (Ansys and the scripts 6.1e-5 and 6.0e-5 m); the left bearing point at 900 Hz with the steps of the paper:
-#             proposed approach 9.5e-5 m, at most 4.3e-6 m from Ansys (9.9e-5 m; the scripts 9.8e-5 m, 7.3e-6 m from
-#             Ansys), conventional 1.18e-4 m (scripts 1.18e-4 m);
+#             bending modes 1.9 percent above Ansys: Young's modulus is that of the paper, not scaled. Free-free 866.6,
+#             1807.1, 2317.8, 4171.8 Hz (Ansys 866.9, 1841.7, 2312.0, 4127.4 Hz), on the bearings 21.6, 21.7, 35.7,
+#             867.7 Hz (paper 21.6, 21.7, 35.6, 868.0 Hz); the critical speed of the full mesh 935 Hz, of the proposed
+#             approach 940 Hz, of the conventional reduced body 900 Hz (Ansys 937 Hz, the scripts 937 and 900 Hz), the
+#             largest steady deflection of the full mesh 5.8e-5 m (Ansys and the scripts 6.1e-5 and 6.0e-5 m); the left
+#             bearing point at 900 Hz with the steps of the paper: proposed approach 9.5e-5 m, at most 4.0e-6 m from
+#             Ansys (9.9e-5 m; the scripts 9.8e-5 m, 7.3e-6 m from Ansys), conventional 1.18e-4 m (scripts 1.18e-4 m);
 #           - thick disk: the Hex8 of Exudyn are stiff in bending in this mesh (148.6 Hz against 136.6 Hz of Ansys),
 #             the mesh is converted to Hex20: free-free 137.2, 618.4, 656.3, 1524.5 Hz (Ansys 136.6, 618.0, 659.3,
 #             1508.1 Hz), on the bearings 28.6, 33.2, 102.5, 259.2 Hz (paper 28.5, 33.2, 102.3, 259.4 Hz); the
@@ -91,7 +90,6 @@ if rotor == 'twoDisks': #Section 4.1 of the paper
     bearings = [(-0.1, [1000., 1000., 1000.], 2.), (0.1, [1000., 1000., 1000.], 2.)] #z, stiffness in x, y, z, damping
     (zLeft, zMiddle) = (-0.1, 0.) #the left bearing point, at the steel disk, and the middle, the sensors of the paper
     (elementType, meshParameters) = ('Hex8', {'circumferentialDivisions': 8, 'elementSize': 0.004})
-    firstBendingHz = 866.9 #the paper scales Young's modulus so that the mesh has this free-free bending frequency
     nModes = 12
     paperFreeFree = [866.9, 866.9, 1841.0, 2312.0, 2312.2, 4127.7, 4128.0, 6545.5, 6546.7] #Table 1, without the zeros
     paperBearings = [21.6, 21.6, 21.7, 35.6, 35.6, 868.0, 868.1, 1841.0, 2312.6, 2312.8, 4128.0, 4128.3, 6545.7, 6546.8]
@@ -113,7 +111,6 @@ else: #Section 4.2 of the paper
     bearings = [(-0.56, [1e6, 1e6, 1e6], 2e4), (0.24, [1e6, 1e6, 0.], 2e4)] #the fixed and the floating bearing
     (zLeft, zMiddle) = (0.24, -0.16)
     (elementType, meshParameters) = ('Hex20', {'circumferentialDivisions': 12, 'elementSize': 0.04})
-    firstBendingHz = None
     nModes = 13
     paperFreeFree = [136.5, 136.6, 618.0, 618.0, 659.2, 659.2, 1508.1, 1672.1, 1672.1] #Table 2
     paperBearings = [28.5, 28.5, 33.2, 102.3, 102.4, 259.4, 259.4, 672.3, 672.3, 762.5, 762.5, 1508.1, 1690.3, 1690.3]
@@ -156,16 +153,10 @@ for (k, (zDisk, rDisk, material)) in enumerate(disks):
     inShaft &= ~inDisk
 fem.AddElementSet('shaft', np.nonzero(inShaft)[0])
 
-def SetMaterials(scale):
-    """the materials of the shaft and the disks, Young's modulus scaled"""
-    for (name, material) in [('shaft', shaftMaterial)] + [('disk' + str(k), disk[2]) for (k, disk) in enumerate(disks)]:
-        fem.SetMaterial(MaterialSolidBasic(density=material['density'], youngsModulus=material['youngsModulus']*scale,
-                                           poissonsRatio=material['poissonsRatio']), name)
-    fem.ComputeMassAndStiffnessMatrices()
-SetMaterials(1.)
-if firstBendingHz is not None:
-    fem.ComputeEigenmodes(1, excludeRigidBodyModes=6)
-    SetMaterials((firstBendingHz/fem.GetEigenFrequenciesHz()[0])**2)
+for (name, material) in [('shaft', shaftMaterial)] + [('disk' + str(k), disk[2]) for (k, disk) in enumerate(disks)]:
+    fem.SetMaterial(MaterialSolidBasic(density=material['density'], youngsModulus=material['youngsModulus'],
+                                       poissonsRatio=material['poissonsRatio']), name)
+fem.ComputeMassAndStiffnessMatrices()
 
 def NodeAt(point):
     """the mesh node next to point"""
