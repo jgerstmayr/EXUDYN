@@ -1580,18 +1580,37 @@ void GlfwRenderer::DrawControls(GLFWwindow* window, Index viewID, int width, int
 	{
 		float x0, y0, x1, y1;
 		ControlRectangle(control, width, height, x0, y0, x1, y1);
+		STDstring text = RendererControls::DisplayedText(control);
+		float fontPixels = control.fontSize * fontScaling;
+		float scale = fontPixels / (float)bitmapFont.fontSize;
+		Index nCharacters = 0;
+		for (unsigned char c : text) { if ((c & 0xC0) != 0x80) { nCharacters++; } } //UTF-8: the bytes that start a character
+		float textWidth = scale * (float)bitmapFont.characterWidth * (float)nCharacters;
+		//a text wider than the element is drawn in full: the background grows to it, inside the window; the mouse acts on
+		//the location of the element (#4124)
+		float bx0 = x0, bx1 = x1;
+		float margin = 0.25f * fontPixels;
+		if (textWidth + 2.f * margin > x1 - x0)
+		{
+			bx0 = 0.5f * (x0 + x1 - textWidth) - margin;
+			bx1 = bx0 + textWidth + 2.f * margin;
+			float shift = (bx1 > (float)width) ? (float)width - bx1 : 0.f;
+			if (bx0 + shift < 0.f) { shift = -bx0; }
+			bx0 += shift; bx1 += shift;
+		}
+
 		Float4 back = control.backgroundColor;
 		bool isButton = control.type == RendererControls::ControlType::Button;
 		bool isSlider = control.type == RendererControls::ControlType::Slider;
 		float shade = (control.pressed || (isButton && control.toggle && control.state != 0.)) ? 0.75f : 1.f; //pressed or switched on
 		glColor4f(shade * back[0], shade * back[1], shade * back[2], back[3]);
-		Quad(x0, y0, x1, y1);
+		Quad(bx0, y0, bx1, y1);
 		glLineWidth(1.f);
 		glColor4f(0.45f * back[0], 0.45f * back[1], 0.45f * back[2], EXUstd::Minimum(1.f, back[3] + 0.2f));
-		Frame(x0 + 0.5f, y0 + 0.5f, x1 - 0.5f, y1 - 0.5f);
+		Frame(bx0 + 0.5f, y0 + 0.5f, bx1 - 0.5f, y1 - 0.5f);
 
 		float textCenterY = 0.5f * (y0 + y1);
-		if (isSlider) //the track and the knob
+		if (isSlider) //the track and the knob, in the location of the element
 		{
 			float xa, xb, yTrack, knob;
 			SliderTrack(x0, y0, x1, y1, xa, xb, yTrack, knob);
@@ -1606,14 +1625,10 @@ void GlfwRenderer::DrawControls(GLFWwindow* window, Index viewID, int width, int
 			textCenterY = y0 + 0.3f * (y1 - y0); //the middle between the top and the knob
 		}
 
-		STDstring text = RendererControls::DisplayedText(control);
-		if (text.size())
+		if (nCharacters)
 		{
-			float fontPixels = control.fontSize * fontScaling;
-			float scale = fontPixels / (float)bitmapFont.fontSize;
-			float textWidth = scale * (float)bitmapFont.characterWidth * (float)text.size();
 			glPushMatrix(); //the font draws upward from its point, the bottom of its cell, so the y axis is turned for it
-			glTranslatef(0.5f * (x0 + x1 - textWidth), textCenterY + scale * capMiddle, 0.f); //the capitals centered at textCenterY
+			glTranslatef(0.5f * (bx0 + bx1 - textWidth), textCenterY + scale * capMiddle, 0.f); //the capitals centered at textCenterY
 			glScalef(1.f, -1.f, 1.f);
 			DrawStringWithTextures(text.c_str(), scale, Float3({ 0.f, 0.f, 0.f }), control.color, bitmapFont, charBuffer, bitmapFontListBase, true);
 			glPopMatrix();

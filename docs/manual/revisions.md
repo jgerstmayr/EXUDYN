@@ -1149,6 +1149,9 @@ The development versions after 1.14.6, which lead to 1.15.
 - **The text of buttons and labels in the middle of the element** (#4123): its capital letters are centered
   vertically in the element; they sat in its upper half, about 12 pixels above the middle of an element of
   `WindowControls`. The text of a slider is in the middle between its upper edge and its knob ({ref}`sec-gui-controls`).
+- **A long text of a button, slider or label is drawn in full** (#4124): the background and the frame of an element
+  grow to the width of a text wider than the element, kept inside the window; the text ran over the edges of the
+  element and was cut off at the left edge of the window ({ref}`sec-gui-controls`).
 
 ### Errors that say more
 
