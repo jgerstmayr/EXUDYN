@@ -2,11 +2,15 @@
   "number": 4084,
   "title": "The HistoryLocal output of solids fits only the first 6 history variables; the others are not initialized",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "PointFieldAt (SolidKernel.h) fits 6 components, as for the Voigt stress, but the HistoryLocal output of ObjectSolidFEM (node output) and ObjectSolidTetrahedron (local position) passes the history of the material with its stride nHistory, which is 7 for the J2 plasticity and more for Maxwell: the components from 7 on are read from uninitialized memory. Found in RG15.11.3 (#4080). PointFieldAt should take the number of components.",
   "dateRaised": "2026-12-12",
   "deadline": "2027-06-10",
-  "file": "src/Solids/SolidKernel.h"
+  "dateResolved": "2026-12-12 17:24",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Solids/SolidKernel.h",
+  "releaseNotes": "The output HistoryLocal of ObjectSolidFEM and ObjectSolidTetrahedron gives all history variables of the material; the variables from the seventh on - the equivalent plastic strain of J2 plasticity, further Maxwell branches - held arbitrary values.",
+  "resolvedInVersion": "1.14.311"
 }

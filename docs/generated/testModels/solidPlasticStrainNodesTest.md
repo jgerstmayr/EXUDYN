@@ -16,7 +16,7 @@ You can view and download this file on Github: [solidPlasticStrainNodesTest.py](
 #           output at a node (StrainPlasticLocal, GetObjectOutputSuperElement) is the linear field through the 4 points
 #           of each element at the node, averaged over the elements of the node. (1) The nodal output equals that field
 #           computed here from the data nodes, and so does the history of all 7 variables (HistoryLocal), with the
-#           equivalent plastic strain. (2) A single element on the mesh (CreateSolidTetrahedraFromFEM, a view) gives at an
+#           equivalent plastic strain. (2) A single element on the mesh (CreateSolidElementsFromFEM, a view) gives at an
 #           integration point the value of the point, the plastic strain and the history. (3) At the surface the nodes see the field of the
 #           points: the largest equivalent plastic strain of the nodes is not below that of the points. (4) The stresses
 #           at a node (StressLocal) are the linear field of the stresses of the integration points

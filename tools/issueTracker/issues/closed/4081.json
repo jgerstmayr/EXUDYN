@@ -2,10 +2,14 @@
   "number": 4081,
   "title": "mbs.ModifyObject(n, mbs.GetObject(n)) fails on the placeholder of the graphics data",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "GetObject returns the graphics data of an item as a placeholder, which ModifyObject does not take back, so that the dict of an item cannot be modified and written back as a whole. Found in RG4.80 (#4077); ideally the round trip works (the placeholder keeps the graphics data), at least a clear message names the key and what to do.",
   "dateRaised": "2026-12-12",
-  "deadline": "2027-06-10"
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-12 17:24",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "mbs.ModifyObject(n, mbs.GetObject(n)) keeps the object: the placeholder of the graphics data that GetObject gives without addGraphicsData keeps the graphics data, and GetObject of ObjectKinematicTree returns the graphics of its links.",
+  "resolvedInVersion": "1.14.310"
 }

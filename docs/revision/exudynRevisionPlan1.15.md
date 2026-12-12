@@ -100,7 +100,6 @@ when there is more time; RG14 is done by someone else.
   - RG1.12 The release 1.15: the minor version bump, the manual GUI check, the rehearsal on GitHub, the wheels on GitHub and PyPI
   - RG1.13 The transition to the plan of the next release: the open steps moved, the plan a record with its texts in the log, planManager.py on the new plan
 - **RG4** Implementation problems and bugs
-  - RG4.81 mbs.ModifyObject(n, mbs.GetObject(n)) fails on the placeholder of the graphics data
   - RG4.82 An Exudyn error that Python catches stops the open render window
 - **RG5** Performance
   - RG5.9 Sparse solvers: MKL PARDISO loaded at run time, the threads of the factorization, the back-substitution
@@ -133,7 +132,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases
-  - RG15.11 ObjectSolidFEM of several element types (FEMredesign.md S7) (5 open sub-steps)
+  - RG15.11 ObjectSolidFEM of several element types (FEMredesign.md S7) (4 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices (1 open sub-step)
@@ -150,7 +149,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 2 | Implementation problems and bugs |
+| RG4 | OPEN | 1 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | CLOSED | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -160,7 +159,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 7 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 6 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 7 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -528,9 +527,9 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4077. Found in RG15.11.8: mbs.AddObject({'objectType':'MassPoint', ..., 'fooBar':3}) is accepted silently, a misspelled parameter given as a dict is lost; the item classes of itemInterface refuse unknown keywords. Approved by the maintainer 2026-12-12. Check the models of the suites for keys they pass in vain. S-M. Done 2026-12-12: a key of an item dict that the item type does not have raises an ExudynValueError with the closest names, in the Add and the Modify functions; 5 models with stale keys fixed, no result changed. [log](exudynRevisionLog1.15.md#rg4-80)
 
-### **OPEN_RG4.81** mbs.ModifyObject(n, mbs.GetObject(n)) fails on the placeholder of the graphics data
+### **CLOSED_RG4.81** mbs.ModifyObject(n, mbs.GetObject(n)) fails on the placeholder of the graphics data
 
-#4081. Found in RG4.80. Maintainer 2026-12-12 (approved as a step): ideally fixed (the round trip works), at least refused with a clear message. Also: the internal entries of the parameter tables (the temp* values), which a dict can set and which are then ignored, stay as they are. S.
+#4081. Found in RG4.80. Maintainer 2026-12-12 (approved as a step): ideally fixed (the round trip works), at least refused with a clear message. Also: the internal entries of the parameter tables (the temp* values), which a dict can set and which are then ignored, stay as they are. S. Done 2026-12-12: the placeholder of the graphics data of GetObject is taken by ModifyObject/SetObjectParameter as 'keep the graphics data'; VgraphicsDataList of ObjectKinematicTree returned by GetObject (was empty); a scan of all test models and mini examples writes every item back unchanged; test itemDictionaryRoundTripTest.py. [log](exudynRevisionLog1.15.md#rg4-81)
 
 ### **OPEN_RG4.82** An Exudyn error that Python catches stops the open render window
 
@@ -1986,9 +1985,9 @@ S-M.
 
 Maintainer 2026-12-12 at the merge of RG15.11.2: check the alternatives to the -1 padding and its memory before RG15.11.3 continues. First numbers (main session): the padding costs (columns - nodes) x 4 bytes per element (Tet10 in a Hex20 mesh 40 B, Tet4 in a Hex8 mesh 16 B; the largest, Tet4 in a Hex20 mesh, 64 B - not a conforming mesh, but possible for separate parts in one object; in the numpy matrix of the dict 8 B per entry if int64), against the data of the element 1 to 2 kB (gradients, weights, nodal mass; Tet10 1.8 kB, Tet4 0.2 kB) and with constantStiffness 7 kB (Tet10); the per-element ElementLayout of a mixed mesh costs 48 B per element, more than the padding. Options: (a) the padding (one numpy matrix, as now); (b) one block per type (elementNodes a list of matrices or one parameter per type): no padding, no per-element layout, the stride path per block - the 3 percent of RG15.11.2 likely back - but a new parameter form of the dict interface; (c) one flat list and the starts of the elements. To decide with the maintainer, with a measurement of (b) against (a). S. Decided 2026-12-12 by the maintainer: (a), the padding stays - the overhead and the speed are acceptable and the data structure stays simpler; a mix of many types is unlikely, Hex8 with Tet4 differs little, and the data of a Tet10 are large anyway. No further investigation.
 
-#### **OPEN_RG15.11.10** The HistoryLocal output of solids fits only 6 history variables
+#### **CLOSED_RG15.11.10** The HistoryLocal output of solids fits only 6 history variables
 
-#4084. Found in RG15.11.3: PointFieldAt fits 6 components (the Voigt stress), the HistoryLocal output passes the history with its stride (7 for J2, more for Maxwell), the further components are not initialized. Approved by the maintainer 2026-12-12. S.
+#4084. Found in RG15.11.3: PointFieldAt fits 6 components (the Voigt stress), the HistoryLocal output passes the history with its stride (7 for J2, more for Maxwell), the further components are not initialized. Approved by the maintainer 2026-12-12. S. Done 2026-12-12: PointFieldAt takes the number of components (template on the bound of the buffers, the Voigt calls bit-identical); HistoryLocal of ObjectSolidFEM and ObjectSolidTetrahedron gives all history variables; checked in materialSolidUserHistoryTest.py (TET4) and solidPlasticStrainNodesTest.py (TET10 and the view). [log](exudynRevisionLog1.15.md#rg15-11-10)
 
 #### **OPEN_RG15.11.11** The point outputs of ObjectSolidFEM in the reference configuration with data nodes
 

@@ -7369,3 +7369,77 @@ there). No C++, no hyper-reduction (as asked).
   prescribed as a rigid surface (RBE2), also an RBE3 interface (the joint on a BestFit marker of the design needs a
   system - left to RG16.17.4/5); the inertial unit loads and the POD of an ObjectSolidFEM run are load vectors of the
   user (GetInertiaLoadVectors scaled), no own option.
+
+<a id="rg4-81"></a>
+### RG4.81 — mbs.ModifyObject(n, mbs.GetObject(n)) leaves the object as it is (2026-12-12, #4081)
+
+Done by a sub-agent in a worktree (wt_RG4.81, branch rg481, venvP311):
+- Found by a scan: every item of every test model and mini example (python/TestModels, python/MiniExamples, run with a
+  patched `Assemble` that first writes each node, object, marker, load and sensor back with its own dictionary and
+  compares it, and for the objects also with `addGraphicsData=True`). Before: 15 383 refused calls (counted at each Assemble), all of them objects with
+  `VgraphicsData` (Ground, MassPoint, MassPoint2D, Mass1D, RotationalMass1D, RigidBody, RigidBody2D, UserBody):
+  "GraphicsData must contain a 'type'" on the placeholder `[{'graphicsData': '<not requested>'}]` of `GetObject`
+  without `addGraphicsData`. Nodes, markers, loads and sensors have no placeholder and passed; the user functions
+  (`...UserFunction`, `VgraphicsDataUserFunction`, Python and symbolic) are returned as `{'function': ..., 'type': ...}`
+  or 0 and are taken back as they are. A second defect: `PyGetBodyGraphicsDataListOfLists` (`VgraphicsDataList` of
+  `ObjectKinematicTree`) never appended the lists of the links and returned `[]` also with `addGraphicsData=True`, so
+  that writing back the dictionary removed the graphics of the links silently.
+- Done (src/Graphics/VisualizationSystemContainer.cpp): the placeholder is made in one function
+  `GraphicsDataPlaceholder()` and recognized by `IsGraphicsDataPlaceholder()` (a list of one dict with the single key
+  `graphicsData` and the string `<not requested>`); the four write functions (dict and object forms, body and list of
+  lists) leave the graphics data unchanged when they get it - ModifyObject, SetObjectParameter and AddObject (where it
+  means no graphics). `PyGetBodyGraphicsDataListOfLists` returns the lists of the links, without `addGraphicsData` the
+  same placeholder as a body. Nothing in the generator changed.
+- After: the scan has no refusal; the only item that differs after the round trip is `ObjectFFRFreducedOrder`
+  (9 objects of interfaceJointFFRFTest.py) in `objectIsInitialized`, an internal flag that the Modify resets and
+  Assemble sets again - left as it is, as the other internal entries (maintainer).
+- The description of `GetObject` (definitions/pybindMainSystem.py) says what the placeholder does; revisions.md under
+  "What is new to use".
+- New test model system/itemDictionaryRoundTripTest.py (0.01 s): a pendulum of a rigid body with graphics, a mass point,
+  a ground with graphics and a graphics user function, a spring-damper with a Python user function, a load with a user
+  function, a kinematic tree of two links with graphics, sensors; all 21 items written back with the placeholder, then
+  with `addGraphicsData=True`, compared before and after (42), `SetObjectParameter` with the placeholder, the 660
+  triangles drawn before and after, and the simulation after the round trip equal to the bit to one without it.
+  Raytraced images of both identical.
+- Commit 5a9c41704. Gates in venvP311: build ok; regenerate: content diff only of the change (MainSystem.md, the stubs,
+  pybind_manual_classes.h, the testModels index, the link in ObjectKinematicTree.md), clean after the commit;
+  runTestSuite --parallel and serial 586 of 589 and 133 of 133 mini examples, the three numpy-sensitive solidElement
+  tests of SerialTests() (solidElementHex20Test, solidElementWedgeTest, solidElementReducedIntegrationTest) fail in
+  venvP311 as in RG15.8.12 and RG15.11.1; no reference value changed; pytest in python/testing: all pass except the same three models, after updating
+  python/testing/parameterConversionReference.txt (`--record`): the read-back of `ObjectKinematicTree.VgraphicsDataList`
+  is now `list2:list` (the two links) instead of `list0=[]`, and replacing `np.cos` in the new test (test_checkPythonMath); checkAll: only the known
+  solver.py `__all__` order.
+- Finding, not fixed: the description of `GetObjectParameter` says "BodyGraphicsData cannot be get or set, use
+  dictionary access instead", but `GetObjectParameter(n, 'VgraphicsData')` returns the graphics data and
+  `SetObjectParameter` sets it.
+
+<a id="rg15-11-10"></a>
+### RG15.11.10 — HistoryLocal of the solids gives every history variable (2026-12-12, #4084)
+
+Done by a sub-agent in a worktree (wt_RG4.81, branch rg481, venvP311, after RG4.81):
+- Found as the issue says: `Solids::PointFieldAt` (src/Solids/SolidKernel.h) fitted 6 components, with buffers of 6, and
+  the two callers of `HistoryLocal` - the node output of `CObjectSolidFEM` (a `Real field[maxHistory]`) and the local
+  position of `CObjectSolidTetrahedron` (the output vector of size nHistory) - passed the history with its stride
+  nHistory; the components from the seventh on stayed uninitialized (FEM: the stack buffer, so arbitrary values; the
+  tetrahedron: the vector as resized). Affected: the equivalent plastic strain alpha of LawPlasticityJ2 (component 6),
+  the Maxwell branches after the first, MaterialSolidUser with more than 6 history variables. Shown with the build before
+  the change: the new check of materialSolidUserHistoryTest.py failed with a relative difference 0.774 for the user law
+  and for LawPlasticityJ2.
+- Done: `PointFieldAt` is a template on `maxComponents` (sizes the buffers b and coefficients) and takes `nComponents`
+  (CHECKandTHROW `nComponents <= maxComponents` and `<= stride`, an internal invariant, compiled out in the fast
+  module); `voigtComponents = 6` is a new constant of the kernel. The Voigt calls (PlasticStrainAt, the stresses at the
+  points, the initial stress) are `PointFieldAt<voigtComponents>(..., voigtComponents, ...)`, the history calls
+  `PointFieldAt<maxHistory>(..., nHistory, nHistory, ...)`. Each component is computed alone in the same order of
+  operations, so the Voigt results are bit-identical: the full suite gives the same printed results to the last digit
+  as before the change (715 results compared).
+- Tests: materialSolidUserHistoryTest.py (TET4, one point: a node gets the mean of the history of its elements, read
+  from the data nodes): all 7 variables of HistoryLocal of the user law and of LawPlasticityJ2 against the history of
+  the elements, 1e-16; solidPlasticStrainNodesTest.py (TET10, four points, the least-squares path): the 7 variables at
+  every node against the linear field through the 4 points computed in Python from the data nodes, 1e-17, the
+  largest alpha 0.0132; the view (ObjectSolidTetrahedron) at its 4 points equal to the history of the point (4e-18).
+  Results and references unchanged (dated notes added); +0.0 s.
+- revisions.md under "What is new to use".
+- Commit c40040498. Gates in venvP311: build ok; regenerate clean after the commit; runTestSuite --parallel 586 of 589 and 133 of 133 mini
+  examples, the three numpy-sensitive solidElement tests as in RG4.81; no result changed; pytest in python/testing: all pass except the same three models; checkAll
+  only the known solver.py order.
+- Not covered by a test: a Maxwell law of two branches (12 history variables) - the same code path as J2 beyond 6.

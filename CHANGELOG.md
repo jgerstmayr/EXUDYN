@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 306 | 1.14.309 |
+| 1.14 | Parker | 308 | 1.14.311 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.311** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The HistoryLocal output of solids fits only the first 6 history variables; the others are not initialized (#4084)
+  - description: PointFieldAt (SolidKernel.h) fits 6 components, as for the Voigt stress, but the HistoryLocal output of ObjectSolidFEM (node output) and ObjectSolidTetrahedron (local position) passes the history of the material with its stride nHistory, which is 7 for the J2 plasticity and more for Maxwell: the components from 7 on are read from uninitialized memory. Found in RG15.11.3 (\#4080). PointFieldAt should take the number of components.
+  - **notes:** The output HistoryLocal of ObjectSolidFEM and ObjectSolidTetrahedron gives all history variables of the material; the variables from the seventh on - the equivalent plastic strain of J2 plasticity, further Maxwell branches - held arbitrary values.
+  - date resolved: **2026-12-12 17:24**, date raised: 2026-12-12
+- **1.14.310** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` mbs.ModifyObject(n, mbs.GetObject(n)) fails on the placeholder of the graphics data (#4081)
+  - description: GetObject returns the graphics data of an item as a placeholder, which ModifyObject does not take back, so that the dict of an item cannot be modified and written back as a whole. Found in RG4.80 (\#4077); ideally the round trip works (the placeholder keeps the graphics data), at least a clear message names the key and what to do.
+  - **notes:** mbs.ModifyObject(n, mbs.GetObject(n)) keeps the object: the placeholder of the graphics data that GetObject gives without addGraphicsData keeps the graphics data, and GetObject of ObjectKinematicTree returns the graphics of its links.
+  - date resolved: **2026-12-12 17:24**, date raised: 2026-12-12
 - **1.14.309** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The enriched basis of a reduced body: modal derivatives, nonlinear snapshots and EnrichBasis (#4087)
   - description: Revision1.15 step RG16.17.2 (FEMredesign.md section 6, N1): ComputeModalDerivatives, ComputeNonlinearSnapshots and EnrichBasis (mass-weighted SVD, appended, the existing columns unchanged) for the geometric nonlinearity of reduced bodies; tested on the cantilever of FEMredesign.md 6.2 with the full projected force.
   - **notes:** FEMmodel.ComputeModalDerivatives, ComputeNonlinearSnapshots and EnrichBasis enrich the basis of a reduced body for geometrically nonlinear deformation: the modal derivatives of its modes and the nonlinear static states of turned interfaces and loads, appended mass-orthonormal with the existing columns unchanged.
