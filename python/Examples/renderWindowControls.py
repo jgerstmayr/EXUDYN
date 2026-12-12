@@ -44,7 +44,7 @@ sHeight = mbs.AddSensor(SensorBody(bodyNumber=oMass, outputVariableType=exu.Outp
 mbs.Assemble()
 
 #the elements without location are placed in a column at the left side of the window, from top downwards
-controls = WindowControls(SC, columnWidth=0.3, rowHeight=0.07, top=0.3)
+controls = WindowControls(SC)
 sStiffness = controls.Slider('stiffness', minMax=[50, 2000], value=stiffness, format='= {:.0f} N/m',
                 function=lambda value: mbs.SetObjectParameter(oSpring, 'stiffness', value))
 controls.Slider('damping', minMax=[0, 20], value=damping, format='= {:.1f} Ns/m',

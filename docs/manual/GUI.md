@@ -239,8 +239,9 @@ model, so that a click on a button never rotates the model. The elements are not
 images and into `RedrawAndGetImage`; the scopes have their own switch, `window.showScopes`.
 
 `exudyn.interactive.WindowControls` gives each element its own Python function and places the elements without a
-location in a column at the left side of the window, below the texts of the renderer; its argument `top` sets the
-upper edge of the column, relative to the window height. The function of a label returns its text; it is called after
+location in a column at the left side of the window, below the texts of the renderer; its arguments `top`,
+`columnWidth` and `rowHeight` set the upper edge of the column, its width and the height of each element, relative to
+the window (0.25, 0.3 and 0.07), and `fontSize` the text of the elements (14 points). The function of a label returns its text; it is called after
 each frame that shows the label, at most once per `period` seconds if given, and by `UpdateLabels()`:
 
 ```python

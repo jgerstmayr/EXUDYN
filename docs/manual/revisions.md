@@ -1056,6 +1056,9 @@ The development versions after 1.14.6, which lead to 1.15.
   a speed, a gap, a friction coefficient while the model runs, without a graphics user function.
   `SC.renderer.AddLabel` adds one to the render window, `SC.renderer.SetControlText` sets the text of a label, button
   or slider ({ref}`sec-gui-controls`, [rendererControlsTest.py](../../python/TestModels/graphics/rendererControlsTest.py)).
+- **Larger elements of `WindowControls`** (#4102): the column of the buttons, sliders and labels is 0.3 of the window
+  wide (was 0.22), each element 0.07 of the window high (was 0.055), and their text 14 points (was 12), set by the new
+  argument `fontSize`; a script that wants the former layout passes `columnWidth=0.22, rowHeight=0.055, fontSize=12`.
 
 ### Errors that say more
 

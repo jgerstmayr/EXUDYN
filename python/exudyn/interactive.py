@@ -82,6 +82,7 @@ class WindowControls:
         columnWidth: the width of the column of the elements without location, relative to the window width
         rowHeight: the height of each of them, relative to the window height
         top: the upper edge of the column, relative to the window height from its top
+        fontSize: the size of the texts in points, for the elements that are not given their own fontSize
 
     Example:
         controls = WindowControls(SC)
@@ -89,13 +90,14 @@ class WindowControls:
         controls.Slider('stiffness', minMax=[100, 1000], value=500, function=lambda value: mbs.SetObjectParameter(oSpring, 'stiffness', value))
         controls.Label(lambda: 'y = {:.3f} m'.format(mbs.GetSensorValues(sPosition)[1]))
     """
-    def __init__(self, systemContainer, columnWidth=0.22, rowHeight=0.055, top=0.25):
+    def __init__(self, systemContainer, columnWidth=0.3, rowHeight=0.07, top=0.25, fontSize=14):
         self.systemContainer = systemContainer
         self.functions = {}  #the function of each element by its ID
         self.labels = {}     #the function, the period and the time of the last text of each label by its ID
         self.columnWidth = columnWidth
         self.rowHeight = rowHeight
         self.top = top
+        self.fontSize = fontSize
         self.nextRow = 0  #the row of the next element without location
         systemContainer.renderer.SetControlUserFunction(self._UserFunction)
 
@@ -136,6 +138,7 @@ class WindowControls:
         Returns:
             the ID of the button
         """
+        kwargs.setdefault('fontSize', self.fontSize)
         controlID = self.systemContainer.renderer.AddButton(text, location=self._Location(location), toggle=toggle, state=state, **kwargs)
         self.functions[controlID] = function
         return controlID
@@ -155,6 +158,7 @@ class WindowControls:
         Returns:
             the ID of the slider
         """
+        kwargs.setdefault('fontSize', self.fontSize)
         controlID = self.systemContainer.renderer.AddSlider(text, location=self._Location(location), minMax=minMax, value=value,
                                                             format=format, **kwargs)
         self.functions[controlID] = function
@@ -178,6 +182,7 @@ class WindowControls:
             function = lambda: text
         elif not callable(function):
             raise TypeError('WindowControls.Label: function must be a function returning the text, or a str, but is ' + str(function))
+        kwargs.setdefault('fontSize', self.fontSize)
         controlID = self.systemContainer.renderer.AddLabel(str(function()), location=self._Location(location), **kwargs)
         self.labels[controlID] = [function, period, time.perf_counter()]
         return controlID

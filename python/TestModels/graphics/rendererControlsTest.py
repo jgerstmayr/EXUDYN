@@ -109,8 +109,9 @@ lHeight = windowControls.Label(lambda: 'y = {:.3f} m'.format(mbs.GetObjectOutput
 lFixed = windowControls.Label('spring-damper', period=0.5)
 controls = renderer.GetControls()
 locations = [c['location'] for c in controls]
-Check(abs(locations[0][0][1] - 0.25) < 1e-12 and abs(locations[1][0][1] - (0.25 + 0.055 + 0.01)) < 1e-12
-      and locations[0][0][0] == locations[2][0][0], 'the column of elements: ' + str(locations))
+Check(abs(locations[0][0][1] - 0.25) < 1e-12 and abs(locations[1][0][1] - (0.25 + 0.07 + 0.01)) < 1e-12
+      and abs(locations[0][1][0] - (0.01 + 0.3)) < 1e-12 and locations[0][0][0] == locations[2][0][0]
+      and [c['fontSize'] for c in controls] == [14., 14., 14., 14.], 'the column of elements: ' + str(locations))
 Check(controls[2]['text'] == 'y = -0.500 m' and controls[3]['text'] == 'spring-damper', 'the texts of the labels: ' + str(controls[2:]))
 Check(Refused(lambda: windowControls.Label(5), TypeError), 'a label needs a function or a str')
 windowControls.SetState(sStiffness, 1000., callFunction=True)
