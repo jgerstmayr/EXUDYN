@@ -56,7 +56,7 @@ namespace RendererControls
 		Real state = 0.;							//!< a button: 0 or 1; a slider: its value
 		std::array<Real, 2> minMax = { 0., 1. };	//!< the range of a slider
 		bool log = false;							//!< a slider: its position is the logarithm of the value, 0 < min (#4103)
-		STDstring format = "{:.3g}";				//!< the value of a slider after its text: {} or {:.Nf}, {:.Ne}, {:.Ng}; empty: no value
+		STDstring format = "= {:.3g}";			//!< the value of a slider after its text: {} or {:.Nf}, {:.Ne}, {:.Ng}; empty: no value
 
 		bool pressed = false;						//!< the mouse is pressed on it (drawn darker)
 
@@ -119,8 +119,9 @@ namespace RendererControls
 		char buffer[64];
 		std::snprintf(buffer, sizeof(buffer), printfFormat.c_str(), control.state);
 		STDstring text = control.text;
-		if (!text.empty() && !before.empty() && text.back() != ' ' && before[0] != ' ') { text += ' '; }
-		return text + before + buffer + after;
+		STDstring value = before + buffer + after;
+		if (!text.empty() && text.back() != ' ' && value[0] != ' ') { text += ' '; } //a space between the text and the value
+		return text + value;
 	}
 
 	//! the pixel rectangle of an element, x0 < x1, y0 < y1 from the top left of the window
