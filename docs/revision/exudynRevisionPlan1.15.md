@@ -105,7 +105,6 @@ when there is more time; RG14 is done by someone else.
   - RG4.87 A script that ends with the render window open exits with the exit code of Python, not 127
   - RG4.88 GetObjectParameter and SetObjectParameter: the note that graphics data cannot be got or set removed
   - RG4.89 realtime.factor changed during a simulation: the paced time accumulated step by step
-  - RG4.90 gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
   - RG4.91 Errors in the drawing of user items in the main thread shown, not dropped
   - RG4.92 RedrawAndGetImage with the raytracer while a multi-threaded render window runs: no wait for itself
 - **RG5** Performance
@@ -115,9 +114,6 @@ when there is more time; RG14 is done by someone else.
 - **RG6** Graphics and rendering
   - RG6.47 Logarithmic axes of the scopes (logX, logY) in OpenGL and the raytracer
   - RG6.48 componentNames of sensors in the legends of the scopes and of PlotSensor
-  - RG6.49 WindowControls.Label: a text updated by a function
-  - RG6.50 WindowControls: larger default height of the buttons, sliders and labels
-  - RG6.51 WindowControls.Slider with a logarithmic scale (log=True)
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -145,7 +141,7 @@ when there is more time; RG14 is done by someone else.
   - RG14.7 Export a SymbolicSystem in the per-kind form, with the GPU stages
 - **RG15** FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM
   - RG15.7 The FEM redesign of tiers 1 and 2: the linear CMS chain on FEMmodel, the mesh sources, ties and free-interface bases
-  - RG15.11 ObjectSolidFEM of several element types (FEMredesign.md S7) (1 open sub-step)
+  - RG15.11 ObjectSolidFEM of several element types (FEMredesign.md S7) (5 open sub-steps)
 - **RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
   - RG16.15 Part A: the reduced FFRF data from Exudyn's own tetrahedra
   - RG16.16 Part B: speed-dependent stiffening of rotors by geometric stiffening matrices (1 open sub-step)
@@ -162,9 +158,9 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 8 | Implementation problems and bugs |
+| RG4 | OPEN | 7 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
-| RG6 | OPEN | 5 | Graphics and rendering |
+| RG6 | OPEN | 2 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
 | RG10 | OPEN | 1 | Tooling and process |
@@ -172,7 +168,7 @@ when there is more time; RG14 is done by someone else.
 | RG12 | OPEN | 5 | Symbolic |
 | RG13 | OPEN | 4 | Advanced solvers |
 | RG14 | OPEN | 5 | Uniform evaluation of symbolic systems on the CPU and the GPU |
-| RG15 | OPEN | 3 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
+| RG15 | OPEN | 7 | FEM: what remains of ObjectSolidFEM, the materials and the general parts of exudyn.FEM |
 | RG16 | OPEN | 9 | FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body |
 | RG17 | CLOSED | 0 | Surfaces and curves: the markers and contacts of 3D curves and surfaces |
 | RG18 | OPEN | 1 | MultiContact: the future contact module |
@@ -580,9 +576,9 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4097. Suggestion C5 of the journal bearing examples; maintainer 2026-12-12: yes, fix as suggested. S.
 
-### **OPEN_RG4.90** gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
+### **CLOSED_RG4.90** gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
 
-#4098. Maintainer 2026-12-12: center distance and tooth geometry for the real play, an oscillation about the bottom that differs between the two stages, a wider pinion. M.
+#4098. Maintainer 2026-12-12: center distance and tooth geometry for the real play, an oscillation about the bottom that differs between the two stages, a wider pinion. M. Done 2026-12-12: InvoluteGear teeth had the thickness from the sampled profile (0.002*z*m too thick), internal gears pointed gaps and an open ring drawing, many teeth an error - fixed; new machines.InvoluteGearMesh (play and contact ratio at a center distance); gearBacklash.py with 14/42 teeth, play 2.75 degrees from center distance +4 mm and thinned teeth, the arm swinging inside the play at the bottom while the stage without play stops; involuteGearMeshTest.py. [log](exudynRevisionLog1.15.md#rg4-90)
 
 ### **OPEN_RG4.91** Errors in the drawing of user items in the main thread shown, not dropped
 
@@ -799,17 +795,17 @@ Done 2026-12-05, otherwise than proposed: the near distance exists - camera.near
 
 #4100. Suggestion C2; maintainer 2026-12-12: yes, the default keeps working without names. S.
 
-### **OPEN_RG6.49** WindowControls.Label: a text updated by a function
+### **CLOSED_RG6.49** WindowControls.Label: a text updated by a function
 
-#4101. Suggestion C3; maintainer 2026-12-12: add. S.
+#4101. Suggestion C3; maintainer 2026-12-12: add. S. Done 2026-12-12: WindowControls.Label(function, period) and SC.renderer.AddLabel/SetControlText; the main thread asks the label functions after each frame that shows a label (#4101). [log](exudynRevisionLog1.15.md#rg6-49)
 
-### **OPEN_RG6.50** WindowControls: larger default height of the buttons, sliders and labels
+### **CLOSED_RG6.50** WindowControls: larger default height of the buttons, sliders and labels
 
-#4102. Maintainer 2026-12-12: the elements are usually too small. S.
+#4102. Maintainer 2026-12-12: the elements are usually too small. S. Done 2026-12-12: WindowControls defaults columnWidth 0.3, rowHeight 0.07 and the new fontSize 14 (was 0.22, 0.055, 12); screenshots before/after at 1024x768 and 1600x1000 (#4102). [log](exudynRevisionLog1.15.md#rg6-50)
 
-### **OPEN_RG6.51** WindowControls.Slider with a logarithmic scale (log=True)
+### **CLOSED_RG6.51** WindowControls.Slider with a logarithmic scale (log=True)
 
-#4103. Suggestion C4; maintainer 2026-12-12: yes. S.
+#4103. Suggestion C4; maintainer 2026-12-12: yes. S. Done 2026-12-12: AddSlider/WindowControls.Slider(log=True), the track logarithmic in C++, the value itself in the label and the user function; minMax positive or ValueError (#4103). [log](exudynRevisionLog1.15.md#rg6-51)
 
 ## **OPEN_RG8** Compiled C++ user items
 
@@ -2044,9 +2040,13 @@ S-M.
 
 #4086. CreateSolidFEM one object for the whole mesh, GetSolidElements(padded=True), CreateSolidElementsFromFEM; #4063 (the node numbers of the tetrahedral object of a mixed mesh) belongs here. M. From RG15.11.2: _SolidPointsPerElement in FEM/nonlinear.py takes the column count of elementNodes as the node count (history data and points of padded rows). Done 2026-12-12: CreateSolidFEM one ObjectSolidFEM for every mix (elementNodes of the new GetSolidElements(padded=True), the node numbers of the FEMmodel, #4063), CreateSolidElementsFromFEM (renamed, ObjectSolidElement for the other types), _SolidPointsPerElement from the count before the padding; new solidFEMMixedMeshCreateTest.py, no reference value changed. [log](exudynRevisionLog1.15.md#rg15-11-4)
 
-#### **CLOSED_RG15.11.5** Tests and documentation of mixed meshes
+#### **OPEN_RG15.11.5** Tests and documentation of mixed meshes
 
 With #4062 (the explicit solvers and the lumped-mass inverse per body with shared nodes). M. Done 2026-12-12: the explicit solvers refuse computeMassMatrixInversePerBody for bodies sharing a node (#4062, 63 percent wrong before); solidFEMMixedMeshSolversTest.py - mixed meshes as one ObjectSolidFEM against one per type with the static, implicit and explicit solvers; FEMsolids.md section on meshes of several types, S7 marked built. [log](exudynRevisionLog1.15.md#rg15-11-5)
+
+##### **OPEN_RG15.11.5.1** Shared coordinates fixed to the ground allowed with computeMassMatrixInversePerBody
+
+#4111. Decided by the maintainer 2026-12-12: the check of #4062 skips the shared coordinates that are fixed to the ground. S.
 
 #### **OPEN_RG15.11.6** History materials for the other element types (optional)
 
@@ -2068,9 +2068,13 @@ Maintainer 2026-12-12 at the merge of RG15.11.2: check the alternatives to the -
 
 #4084. Found in RG15.11.3: PointFieldAt fits 6 components (the Voigt stress), the HistoryLocal output passes the history with its stride (7 for J2, more for Maxwell), the further components are not initialized. Approved by the maintainer 2026-12-12. S. Done 2026-12-12: PointFieldAt takes the number of components (template on the bound of the buffers, the Voigt calls bit-identical); HistoryLocal of ObjectSolidFEM and ObjectSolidTetrahedron gives all history variables; checked in materialSolidUserHistoryTest.py (TET4) and solidPlasticStrainNodesTest.py (TET10 and the view). [log](exudynRevisionLog1.15.md#rg15-11-10)
 
-#### **CLOSED_RG15.11.11** The point outputs of ObjectSolidFEM in the reference configuration with data nodes
+#### **OPEN_RG15.11.11** The point outputs of ObjectSolidFEM in the reference configuration with data nodes
 
 #4085. Found in RG15.11.3: the outputs at the integration points in ConfigurationType.Reference throw with data nodes, so InitialStressFromFunction fails on a mesh of a history material. Approved by the maintainer 2026-12-12; the divergence of SVK blocks in implicit dynamics at steps of 5 ms and more, also found there, is expected. S-M. Done 2026-12-12: the history of the data nodes in the reference configuration is that of the initial configuration, so the points of ObjectSolidFEM and ObjectSolidTetrahedron and InitialStressFromFunction work on a mesh of a history material; solidInitialStressTest.py (#4085). [log](exudynRevisionLog1.15.md#rg15-11-11)
+
+##### **OPEN_RG15.11.11.1** Zero history in the reference configuration
+
+#4110. Decided by the maintainer 2026-12-12: the reference configuration is the undeformed state with zero history of the data nodes, not that of the initial configuration; no flag, the initial coordinates unchanged; contacts and connectors not affected. S.
 
 #### **CLOSED_RG15.11.12** LoadSurfacePressure on an ObjectSolidFEM with data nodes
 

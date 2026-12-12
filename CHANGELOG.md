@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 318 | 1.14.321 |
+| 1.14 | Parker | 322 | 1.14.325 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,22 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.325** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` WindowControls.Slider with a logarithmic scale (log=True) (#4103)
+  - description: A slider that spans several decades, e.g. the speed of the journal bearing from 0.1 to 30000 rpm (tmp/journalBearing/exudynSuggestions.md C4), cannot be set at the low end with a linear scale. Wanted: controls.Slider(..., log=True): the position of the slider is the logarithm of the value, minMax positive, the shown value and the value passed to the function are the value itself. Maintainer 2026-12-12: yes.
+  - **notes:** \`WindowControls.Slider(..., log=True)\` and \`SC.renderer.AddSlider(..., log=True)\` give a slider on a logarithmic scale for a range over several decades, such as a speed from 0.1 to 30000 rpm.
+  - date resolved: **2026-12-12 21:47**, date raised: 2026-12-12
+- **1.14.324** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` WindowControls: a larger default height of the buttons, sliders and labels (#4102)
+  - description: Maintainer 2026-12-12: the default height of the elements of WindowControls (rowHeight=0.055 of the window height, and the size of their text) is usually too small. The default is to be increased so that the elements are readable and easy to hit at the usual window sizes, with the column layout (columnWidth, top) adjusted.
+  - **notes:** The buttons, sliders and labels of \`WindowControls\` are larger by default - 0.07 of the window high, in a column 0.3 wide, with 14-point text (\`fontSize\`).
+  - date resolved: **2026-12-12 21:47**, date raised: 2026-12-12
+- **1.14.323** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` WindowControls.Label: a text in the render window updated by a function (#4101)
+  - description: WindowControls has buttons and sliders but no element that shows a value continuously (speed, Sommerfeld number, eccentricity, minimum gap, friction coefficient in the journal bearing examples, tmp/journalBearing/exudynSuggestions.md C3); the text is now part of a graphics user function. Wanted: controls.Label(function, location=None, ...), the function returns the text, called at each redraw (or a given period). Maintainer 2026-12-12: add it.
+  - **notes:** \`WindowControls.Label(function)\` shows a text in the render window that a function gives after each frame, e.g. a speed or a gap while the model runs; \`SC.renderer.AddLabel\` and \`SetControlText\` are the renderer functions behind it.
+  - date resolved: **2026-12-12 21:47**, date raised: 2026-12-12
+- **1.14.322** `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` gearBacklash.py: the backlash is hardly visible, neither in the motion nor in the drawing of the teeth (#4098)
+  - description: Maintainer 2026-12-12: the example looks nice, but the results look strange. (1) The distance of the gear wheels should be larger so that the real backlash is modelled and seen (or other tooth profiles); (2) a backlash effect is expected at the beginning, then the arm should move back towards the bottom, e.g. giving an oscillatory motion - the difference between the stage with and without play is not visible; (3) the tooth geometry of exudyn.machines.InvoluteGear and graphics.InvoluteGear (backlash, center distance) is to be checked, possibly revised; (4) the gears overlap in the drawing with the same width: the smaller gear (pinion) gets a larger width. Raytraced images at the start and the end checked against the intended geometry.
+  - **notes:** InvoluteGear generates teeth of the standard thickness (they were too thick by about 0.002\*z\*m), internal gears with proper gaps and a closed ring drawing, and gears with many teeth; the new machines.InvoluteGearMesh gives the play, the operating pressure angle and the contact ratio of two gears at a center distance, and Examples/gearBacklash.py shows an arm swinging inside the play of a gear stage.
+  - date resolved: **2026-12-12 21:47**, date raised: 2026-12-12
 - **1.14.321** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RedrawAndGetImage with the raytracer does not return when a graphicsDataUserFunction raises an exception (#4092)
   - description: Without a running renderer, a graphicsDataUserFunction that raises (here GetObjectOutput of a connector with ConfigurationType.Visualization) makes SC.renderer.RedrawAndGetImage(useRaytracer=True) hang (aborted after 120 s) instead of raising the exception to the caller. Found with the journal bearing examples (tmp/journalBearing/exudynSuggestions.md, A3); to be reproduced first. The exception of the user function should reach the caller as for the other user functions.
   - **notes:** An error in a graphicsDataUserFunction raises an exudyn.ModelError from SC.renderer.RedrawAndGetImage(useRaytracer=True) and GetGraphicsData, instead of being lost, and the next call no longer hangs.

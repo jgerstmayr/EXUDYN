@@ -7857,3 +7857,146 @@ Done by a sub-agent in a worktree (wt_RG4.84, branch rg484, venvP312, after RG4.
 - Gates (venvP312): build ok; regenerate.py a no-op after the commit; it changed only the page of the new test model and testModelsIndex.md, committed with
   it; runTestSuite.py --parallel: all 595 test models and 133 mini examples successful, no reference value changed; pytest in python/testing: all pass (exit 0);
   checkAll: only the known solver.py __all__ order. Commit 1e165be7e on branch rg484.
+
+<a id="rg4-90"></a>
+### RG4.90 — gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked (2026-12-12, #4098)
+
+Done by a sub-agent in a worktree (wt_RG4.90, branch rg490, venvP311): the example showed no difference between the stages with and without play for
+three reasons, and the gear geometry had three faults.
+
+Found:
+- **InvoluteGear made every tooth too thick.** `anglePitchIntersect`, the polar angle of the involute at the pitch
+  circle, was taken from the first sampled profile point beyond the pitch circle instead of $\mathrm{inv}\,\alpha =
+  \tan\alpha - \alpha$; with the default `maxSteps=100` it was 0.002 rad too large, so each tooth was thicker by
+  $0.002\,z\,m$ on the pitch circle: 0.72 mm at 30 teeth and m = 12 mm (19.57 mm instead of 18.85 mm). Two drawn
+  gears without backlash interpenetrated by about 1 mm; the 5 mm of play of the old example were partly eaten by it.
+  The backlash convention itself is right: each gear thinned by backlash/2 of arc, so two gears with `backlash=j`
+  mesh with the play j (the old example passed 0.5*j to each gear, so the drawn play was half the connector's play).
+- **Internal gears were broken**: `angleTooth = angularBacklash` for `isInternalGear` dropped the half pitch (the
+  original py_gear_gen has $\pi/z \pm$ the backlash), so the gaps of the ring were pointed at the pitch circle; and
+  `graphics.InvoluteGear` only reversed the order of the segment list (`segments.reverse()`), not their direction,
+  so the ring was drawn with an inverted component and 64 open edges. Nobody used internal gears.
+- **Gears with many teeth raised an error** (from 100 teeth on with the old code, about 105 with the fixed angle):
+  the base circle lies below the root circle and the involute-shaped parts touch at the root, the root arc is empty
+  and `GenerateRoots` failed in a matmul.
+- **The example**: (1) the play was 0.005 m on the pitch circle, 1.6 degrees of the wheel, and the teeth
+  were drawn with half of it; (2) the servo of the pinion, 200 Nm/rad and 8 Nms/rad, is 1800 Nm/rad and 72 Nms/rad
+  at the wheel, a damping ratio of about 1.5: overdamped, and in the swing from -60 to +60 degrees the arm leans on
+  one flank nearly all the time, so both stages moved alike; (3) `relativeAngleOffset=np.pi/nTeeth0` = 0.31 of a
+  pitch instead of 0.5, so the pinion tooth sat off the middle of the wheel gap; (4) with 10 pinion teeth and no
+  undercut the tips of the wheel interfere with the pinion root at the standard center distance: 0.85 mm
+  penetration over a pitch (measured by polygon tests); 14 teeth have none.
+
+Done:
+- `machines.InvoluteGear`: `anglePitchIntersect = Involute(pressureAngle)` and `angleFullTooth` computed in the
+  constructor; internal gears $\pi/z + j/2$; the half tooth starts in the middle of the gap on the root circle when
+  the involute-shaped parts touch there, `GenerateHalfRoot` returns an empty array then. Tooth thickness now
+  18.833 mm against 18.850 (the rest is the linear interpolation on the chords, 1e-6 at maxSteps 300).
+- `graphics.InvoluteGear`: the ring of an internal gear as a closed solid (teeth segments reversed, the circle the
+  outer boundary).
+- New `machines.InvoluteGearMesh(gear0, gear1, centerDistance=None)`: the operating pressure angle
+  ($a'\cos\alpha' = a\cos\alpha$), the circumferential play on the pitch circles
+  $b_1 r_1$ with $b_1 = 2\pi/z_1 - \vartheta_1 - \vartheta_0 z_0/z_1 + 2(1+z_0/z_1)(\mathrm{inv}\,\alpha' -
+  \mathrm{inv}\,\alpha)$ from the actual tooth angles, and the contact ratio; refuses internal gears, different
+  modules, a distance out of range and interpenetrating teeth.
+- `Examples/gearBacklash.py`: 14/42 teeth, m = 9 mm (no interference); the play from the geometry by
+  InvoluteGearMesh: center distance +4 mm (3.08 mm of play, contact ratio 1.59 -> 1.18) and both gears with
+  backlash 6 mm, together 9.08 mm = 2.75 degrees of the wheel, 8.26 degrees of the pinion; this is the backlash of the
+  connector, the drawing has the same play. Pinion 30 mm wide, wheel 20 mm. The servo now swings the arm from -60
+  degrees to the bottom in 0.5 s and holds it; arm 0.45 m. With play: at the start the arm falls through half the play
+  onto the flank, crosses the play to the other flank while the servo accelerates faster than gravity (25 against
+  15 rad/s^2) and back when it slows down, and at the bottom swings as a pendulum inside the play, +-1.38 degrees
+  (+-11 mm at the ball) at about 0.7 Hz, undamped as the joints have no friction; without play the arm overshoots
+  0.4 degrees and stops. Swing in the last 1.5 s: 2.759 deg with play (play 2.752 deg), 0.0 without.
+- Raytraced images at t = 0, 0.1 (on the front flank), 0.34 (on the rear flank after the crossing), 1.52, 2.2 and 4,
+  zoomed on both meshes: the teeth touch on either flank without visible penetration, the stage without play fills
+  the gap; a ring with internal teeth and a pinion inside drawn and checked.
+- Test `TestModels/graphics/involuteGearMeshTest.py`: tooth thickness and internal gap on the pitch circle for 10, 30,
+  150 teeth with and without backlash (1e-5 m), the outline of 150 teeth monotonic in the angle, the ring drawn
+  closed (CheckTriangleOrientation); the play of the drawn teeth (wheel turned against the fixed pinion until the
+  outlines touch, both sides, polygon tests) against InvoluteGearMesh for +4 mm / 0, 0 / 4 mm, +4 mm / 6 mm: 3.0795
+  against 3.0773 mm, 4.0020 against 4.0000, 9.0801 against 9.0773 (0.03 to 0.07 %, the chords at maxSteps 250),
+  symmetric; the approximation 2*da*tan(alpha); the refusals. Result 5.779880890315486, 0.74 s in the suite.
+- Graphics regression reference of InvoluteGear re-recorded (points mean -6.13e-5 -> -3.95e-5, only this object).
+
+<a id="rg6-49"></a>
+### RG6.49 — WindowControls.Label: a text updated by a function (2026-12-12, #4101)
+Done by a sub-agent in a worktree (wt_RG6.49, branch rg649, venvP315).
+
+- **Found**: the C++ controls (`src/Graphics/RendererControls.h`) knew only Button and Slider, and no element could
+  change its text after it was added. The raytracer does not draw the controls at all (only the OpenGL `DrawControls`,
+  into saved images with `general.iconBarAndControlsInImages`), so a label is drawn there only.
+- **Done (C++)**: a third type `Label` - drawn as a push button (background, frame, centered text), no state, skipped
+  by `ControlIndexAt`, so the mouse passes through to the model. `SC.renderer.AddLabel(text, location, fontSize, color,
+  backgroundColor, view)` and `SC.renderer.SetControlText(controlID, text)` (any element; a redraw only if the text
+  changed). The update: `DrawControls` (render thread) sets `ControlList.labelsDrawn` when it draws a label; the main
+  thread, in `PyProcessRendererControlQueue` (called by the solver's idle operations and by `DoIdleTasks`), takes the
+  flag and calls the one control user function with the ID of each label and data = [0, 0, 0]. No Python function is
+  stored in C++ (a copy of a `py::function` in the render thread would touch reference counts without the GIL). The
+  loop redraw -> label function -> SetControlText -> redraw stops by itself, because SetControlText redraws only on a
+  changed text. `GetControls`/`SetDictionary`: a label has the keys id, type, view, location, text, fontSize, color,
+  backgroundColor (no 'state'); `SetControlState` on a label is refused with a ValueError naming SetControlText.
+- **Done (Python)**: `WindowControls.Label(function, location=None, period=0., **kwargs)` - function() returns the text
+  (str() of any value; a str gives a fixed text), called at creation, after each frame that shows the label, at most
+  once per `period` seconds; `WindowControls.UpdateLabels()` sets all texts now regardless of the period. Delete and
+  Clear remove the label functions.
+- **New public names** (not given in the task): `SC.renderer.AddLabel`, `SC.renderer.SetControlText`, the argument
+  `period` and the method `WindowControls.UpdateLabels`.
+- **Check with a real window** (window check script in the out folder, 1024x768, realtime 0.5 s of the spring-mass,
+  graphicsUpdateInterval 0.02): the label function was called 62 times (35 at 1600x1000), the final text equals the
+  text of the final state; image of the controls with iconBarAndControlsInImages.
+- **Test**: rendererControlsTest.py extended (AddLabel, SetControlText, the dict of a label, refused SetControlState and
+  unknown ID, WindowControls.Label with a function and with a str, the column position, TypeError for a non-function,
+  UpdateLabels after a changed state); result unchanged (-0.5). Example renderWindowControls.py shows the height in a
+  label. Docs: GUI.md section *Buttons, sliders and labels*, the pybind descriptions, revisions.md.
+- Gates (venvP315): build ok; runTestSuite.py --parallel: 588 test models and 133 mini examples successful, no
+  reference changed; pytest and checkAll: see the report.
+
+<a id="rg6-50"></a>
+### RG6.50 — WindowControls: larger default elements (2026-12-12, #4102)
+Done by a sub-agent in a worktree (wt_RG6.49, branch rg649, venvP315).
+
+- **Found**: the defaults were columnWidth 0.22, rowHeight 0.055 (42 px at 1024x768, 55 px at 1600x1000) and the
+  C++ default fontSize 12; all four examples that use WindowControls had already chosen columnWidth 0.3 and rowHeight
+  0.07 (serialRobotInteractiveLimits 0.25/0.05). OpenGL screenshots (window check script with
+  `general.iconBarAndControlsInImages`, a slider, two buttons and a label, window closes by itself; images
+  before_1024.png, before_1600.png, after_1024.png, after_1600.png in C:/DATA/cpp/ClaudeTemp_nosync/wt_RG6.49_out):
+  before, the slider text "stiffness = 400 N/m" ran out of the 0.22 column on both sides at 1024x768 and the elements
+  were narrow strips.
+- **Done**: `WindowControls(SC, columnWidth=0.3, rowHeight=0.07, top=0.25, fontSize=14)`; the new argument `fontSize`
+  is the default of every element that is not given its own. Rows are 54 px at 1024x768 and 70 px at 1600x1000; the
+  text fits a 0.3 column up to about 18 characters at 1024 px width on the maintainer's display (the slider label above
+  touches the left edge at 1024, fits easily at 1600). The C++ defaults of `AddButton`/`AddSlider`/`AddLabel`
+  (fontSize 12, location [[0,0],[0.1,0.05]]) are unchanged. top stays 0.25 (the renderer texts end at about 0.13 with
+  three lines; the room is for the further lines of the renderer).
+- **Not done (finding)**: the text in the elements sits in the upper half of a button (baseline at center + 0.35 font
+  size); a text wider than its element is not clipped and runs over the left edge of the window.
+- renderWindowControls.py uses the defaults now (was 0.3/0.07/top 0.3). rendererControlsTest.py checks the column
+  (0.07 rows, 0.3 width, fontSize 14); result unchanged (-0.5). GUI.md names the defaults; revisions.md says how to get
+  the former layout.
+- Gates (venvP315): see the report.
+
+<a id="rg6-51"></a>
+### RG6.51 — WindowControls.Slider with a logarithmic scale (2026-12-12, #4103)
+Done by a sub-agent in a worktree (wt_RG6.49, branch rg649, venvP315).
+
+- **Found**: the mapping between the track and the value is in C++ (`RendererControls::Control::SliderValue` and
+  `SliderPosition`), used by the drag, the mouse wheel and the drawing of the knob; a Python-only log slider (a linear
+  C++ slider over log10 of the value) would have shown the logarithm in the label, so the scale went into C++.
+- **Done (C++)**: `Control::log`; with log the position is (log10 v - log10 min)/(log10 max - log10 min) and the value
+  10^(...), clamped to minMax against the round-off of pow (std::pow/std::log10: src/Graphics may use the library
+  functions). `state` stays the value itself, so the label, `GetControlState`, `SetControlState` (range check in
+  minMax), the user function and the dict are the value. `AddSlider(..., log=False)` - the argument appended after
+  `view`, so that positional calls keep working; dict key `'log'` of a slider (GetControls, SetDictionary); log with
+  minMax[0] <= 0 raises `ExudynValueError` (a ValueError). The mouse wheel moves the slider by 1/100 (CTRL 1/1000) of
+  its track - for a linear slider the same as before (1/100 of the range); the code computed it through the range and
+  back to the position, now directly; the texts (pybind description, GUI.md, keyBindings.py) say "of its track".
+- **Done (Python)**: `WindowControls.Slider(..., log=False)` passes it on.
+- **Checks**: rendererControlsTest.py - AddSlider with log, value 10 in [0.1, 1000] kept as 10, the low end 0.1 set
+  exactly, minMax from 0 refused, WindowControls.Slider('damping', [0.1, 20], log=True) with its function; result
+  unchanged (-0.5). The position mapping itself is only reachable through the window: window check with
+  `Slider('n', [0.1, 30000], value=1500, log=True, format='= {:.4g} rpm')`, OpenGL screenshot log_1024.png: the label
+  reads "n = 1500 rpm" and the knob is at 0.76 of the track (expected log10(15000)/log10(300000) = 0.762).
+- Example renderWindowControls.py: the damping slider is logarithmic from 0.1 to 20 Ns/m (was linear 0 to 20).
+  Docs: GUI.md, pybind description of AddSlider and GetControls, revisions.md.
+- Gates (venvP315): see the report.

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.321.dev1
+- Exudyn version = 1.14.325.dev1
 - last change = 2026-12-12
-- Number of issues = 4110
-- Number of resolved issues = 4074 (321 in current version)
+- Number of issues = 4112
+- Number of resolved issues = 4078 (325 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,6 +12610,12 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` computeMassMatrixInversePerBody: shared coordinates fixed to the ground are not refused (#4111)
+  - description: Since \#4062 the explicit solvers refuse computeMassMatrixInversePerBody for bodies sharing a node. Coordinates that are fixed to the ground (constrained, e.g. by CoordinateConstraint to ground, or a node shared only at a support) do not change the motion when their inverse mass is per body; decided by the maintainer 2026-12-12: skip them in the check, so that such models run.
+  - date raised: 2026-12-12
+- `CHANGE` `LOW EFF` `raised by: Claude-JG` The history of data nodes in the reference configuration is zero (#4110)
+  - description: The reference configuration of ObjectSolidFEM and ObjectSolidTetrahedron takes the history (plastic strains, data nodes) of the initial configuration since \#4085. A script that copies a solved state into the initial configuration then gets reference outputs with that state's history. Decided by the maintainer 2026-12-12: the reference configuration is the undeformed, virgin state, with zero history; the initial coordinates stay unchanged. Contacts and connectors are not affected (they have outputs only in the current configuration).
+  - date raised: 2026-12-12
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeNonlinearSnapshots without interfaces: a warning that the snapshots of a clamped body carry rigid motion (#4107)
   - description: ComputeNonlinearSnapshots(interfaces=\[\]) uses inertia relief, so for a body that is clamped in the model the snapshots put rigid-body motion into the basis: a soft mode at 7 rad/s and twice the deflection in the spin-up test. Documented in FEMredesign.md N3; a warning (or an error) when the snapshots are used for a clamped body, or a clear statement in the docstring, would avoid the pitfall.
   - date raised: 2026-12-12
@@ -12619,23 +12625,11 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` ObjectReducedSolidForces: a reduced link between two interfaces in a joint chain at large deflection (#4105)
   - description: Remaining part of the hyper-reduced force: a reduced link with two interfaces (BestFit markers) in a chain of joints, deflected far into the nonlinear range, against the same link as ObjectSolidFEM; the basis with modal derivatives and the static snapshots of both interfaces. Needed before the hyper-reduced bodies are used in mechanisms.
   - date raised: 2026-12-12
-- `EXTENSION` `LOW EFF` `raised by: Claude-JG` WindowControls.Slider with a logarithmic scale (log=True) (#4103)
-  - description: A slider that spans several decades, e.g. the speed of the journal bearing from 0.1 to 30000 rpm (tmp/journalBearing/exudynSuggestions.md C4), cannot be set at the low end with a linear scale. Wanted: controls.Slider(..., log=True): the position of the slider is the logarithm of the value, minMax positive, the shown value and the value passed to the function are the value itself. Maintainer 2026-12-12: yes.
-  - date raised: 2026-12-12
-- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` WindowControls: a larger default height of the buttons, sliders and labels (#4102)
-  - description: Maintainer 2026-12-12: the default height of the elements of WindowControls (rowHeight=0.055 of the window height, and the size of their text) is usually too small. The default is to be increased so that the elements are readable and easy to hit at the usual window sizes, with the column layout (columnWidth, top) adjusted.
-  - date raised: 2026-12-12
-- `EXTENSION` `LOW EFF` `raised by: Claude-JG` WindowControls.Label: a text in the render window updated by a function (#4101)
-  - description: WindowControls has buttons and sliders but no element that shows a value continuously (speed, Sommerfeld number, eccentricity, minimum gap, friction coefficient in the journal bearing examples, tmp/journalBearing/exudynSuggestions.md C3); the text is now part of a graphics user function. Wanted: controls.Label(function, location=None, ...), the function returns the text, called at each redraw (or a given period). Maintainer 2026-12-12: add it.
-  - date raised: 2026-12-12
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` Sensors with a name per component (componentNames) for the legends of scopes and PlotSensor (#4100)
   - description: A sensor with several values, e.g. a SensorUserFunction with 3 values, appears in the legend of a scope as 'mu\[0\]', 'mu\[1\]', ...; the journal bearing examples therefore create 13 sensors with one value each (tmp/journalBearing/exudynSuggestions.md C2). Wanted: an optional list componentNames of a sensor, used by the scopes and by PlotSensor. Maintainer 2026-12-12: yes, but the default must keep working without component names, as now.
   - date raised: 2026-12-12
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` Logarithmic axes of the scopes of the render window (logX, logY) (#4099)
   - description: The scopes of the render window have linear axes only. A Stribeck curve (speed over 4 decades, friction coefficient over 3) or the eccentricity over the Sommerfeld number need logarithmic axes; the journal bearing examples (tmp/journalBearing/exudynSuggestions.md C1) therefore draw them with matplotlib. Wanted: logX and logY per scope, with decade ticks and labels, in the OpenGL renderer and in the raytracer; values \<= 0 are left out. Maintainer 2026-12-12: add it.
-  - date raised: 2026-12-12
-- `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` gearBacklash.py: the backlash is hardly visible, neither in the motion nor in the drawing of the teeth (#4098)
-  - description: Maintainer 2026-12-12: the example looks nice, but the results look strange. (1) The distance of the gear wheels should be larger so that the real backlash is modelled and seen (or other tooth profiles); (2) a backlash effect is expected at the beginning, then the arm should move back towards the bottom, e.g. giving an oscillatory motion - the difference between the stage with and without play is not visible; (3) the tooth geometry of exudyn.machines.InvoluteGear and graphics.InvoluteGear (backlash, center distance) is to be checked, possibly revised; (4) the gears overlap in the drawing with the same width: the smaller gear (pinion) gets a larger width. Raytraced images at the start and the end checked against the intended geometry.
   - date raised: 2026-12-12
 - `DOCU` `LOW EFF` `raised by: Claude-JG` GetObjectParameter and SetObjectParameter say that BodyGraphicsData cannot be got or set, but it can (#4095)
   - description: The descriptions of mbs.GetObjectParameter and mbs.SetObjectParameter say 'NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead'. Checked 2026-12-12: mbs.GetObjectParameter(o, 'VgraphicsData') returns the list of graphics dicts, and SetObjectParameter(o, 'VgraphicsData', \[graphics.Sphere(...)\]) replaces it. The note is to be removed or replaced by what holds (also for nodes, markers, loads and sensors if they carry the same note).

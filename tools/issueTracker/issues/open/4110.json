@@ -1,0 +1,11 @@
+{
+  "number": 4110,
+  "title": "The history of data nodes in the reference configuration is zero",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "The reference configuration of ObjectSolidFEM and ObjectSolidTetrahedron takes the history (plastic strains, data nodes) of the initial configuration since #4085. A script that copies a solved state into the initial configuration then gets reference outputs with that state's history. Decided by the maintainer 2026-12-12: the reference configuration is the undeformed, virgin state, with zero history; the initial coordinates stay unchanged. Contacts and connectors are not affected (they have outputs only in the current configuration).",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10"
+}

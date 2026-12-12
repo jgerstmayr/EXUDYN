@@ -2,11 +2,15 @@
   "number": 4098,
   "title": "gearBacklash.py: the backlash is hardly visible, neither in the motion nor in the drawing of the teeth",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXAMPLE",
   "effort": "MEDIUM",
   "description": "Maintainer 2026-12-12: the example looks nice, but the results look strange. (1) The distance of the gear wheels should be larger so that the real backlash is modelled and seen (or other tooth profiles); (2) a backlash effect is expected at the beginning, then the arm should move back towards the bottom, e.g. giving an oscillatory motion - the difference between the stage with and without play is not visible; (3) the tooth geometry of exudyn.machines.InvoluteGear and graphics.InvoluteGear (backlash, center distance) is to be checked, possibly revised; (4) the gears overlap in the drawing with the same width: the smaller gear (pinion) gets a larger width. Raytraced images at the start and the end checked against the intended geometry.",
   "dateRaised": "2026-12-12",
   "deadline": "2027-06-10",
-  "file": "python/Examples/gearBacklash.py"
+  "dateResolved": "2026-12-12 21:47",
+  "resolvedAuthor": "Claude-JG",
+  "file": "python/Examples/gearBacklash.py",
+  "releaseNotes": "InvoluteGear generates teeth of the standard thickness (they were too thick by about 0.002*z*m), internal gears with proper gaps and a closed ring drawing, and gears with many teeth; the new machines.InvoluteGearMesh gives the play, the operating pressure angle and the contact ratio of two gears at a center distance, and Examples/gearBacklash.py shows an arm swinging inside the play of a gear stage.",
+  "resolvedInVersion": "1.14.322"
 }
