@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 304 | 1.14.307 |
+| 1.14 | Parker | 306 | 1.14.309 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.309** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The enriched basis of a reduced body: modal derivatives, nonlinear snapshots and EnrichBasis (#4087)
+  - description: Revision1.15 step RG16.17.2 (FEMredesign.md section 6, N1): ComputeModalDerivatives, ComputeNonlinearSnapshots and EnrichBasis (mass-weighted SVD, appended, the existing columns unchanged) for the geometric nonlinearity of reduced bodies; tested on the cantilever of FEMredesign.md 6.2 with the full projected force.
+  - **notes:** FEMmodel.ComputeModalDerivatives, ComputeNonlinearSnapshots and EnrichBasis enrich the basis of a reduced body for geometrically nonlinear deformation: the modal derivatives of its modes and the nonlinear static states of turned interfaces and loads, appended mass-orthonormal with the existing columns unchanged.
+  - date resolved: **2026-12-12 16:49**, date raised: 2026-12-12
+- **1.14.308** `CHECK` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The results of a reduced rotor with speed-dependent stiffening must not depend on the signs of its modes (#4083)
+  - description: In the rerun of the scripts of the rotor paper of Holzinger et al. (RG16.16.23), flipping the signs of the modes of the reduced body at random moved the steady and transient results by up to 5.7 percent; a reduced body is invariant to the signs of its basis if all its data are computed in that basis, so some stiffening data (K\_omega, the parametric stiffening) are computed in another basis than the body, either in the paper's scripts or in exudyn.FEM. The fixed signs of \#4079 make the results reproducible, but hide the inconsistency: check ComputeParametricStiffeningMatrices, the geometric stiffening and ObjectFFRFreducedOrder for sign invariance (a test that flips a mode and compares).
+  - **notes:** A stiffened reduced body does not depend on the signs of its modes when all its stiffening data are computed in its own basis, now tested; the two-disk rotor of ffrfRotorWithDisks.py uses Young's modulus of the paper unscaled.
+  - date resolved: **2026-12-12 16:48**, date raised: 2026-12-12
 - **1.14.307** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CreateSolidFEM creates one ObjectSolidFEM for a mesh of several element types (#4086)
   - description: Revision1.15 step RG15.11.4: CreateSolidFEM one object for the whole mixed mesh (the -1 padded elementNodes), GetSolidElements(padded=True), CreateSolidElementsFromFEM; the node numbers of the tetrahedral object of a mixed mesh (\#4063); \_SolidPointsPerElement takes the node count from the entries before the padding.
   - **notes:** CreateSolidFEM creates one ObjectSolidFEM for a mesh of several element types, its elementNodes those of the new FEMmodel.GetSolidElements(padded=True), its node numbers those of the FEMmodel; CreateSolidTetrahedraFromFEM is renamed CreateSolidElementsFromFEM and adds ObjectSolidElement for the hexahedra, wedges and pyramids.

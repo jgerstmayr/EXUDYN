@@ -7251,3 +7251,121 @@ Gates (venvExuP313): build, regeneration, suite --parallel 586 and 133 pass, pyt
   solidElements.md name the new files.
 - Test: the full suite against the log of 1.14.182: all 668 results (538 test models, 130 mini examples) equal as
   strings; pytest, checkAll.
+
+<a id="rg16-16-24"></a>
+### RG16.16.24 — The stiffened reduced rotor independent of the signs of its modes; the rotor examples rerun with fixed signs (2026-12-12, #4083)
+
+**Log.** Done by a sub-agent in a worktree: the sign enters only in the paper's scripts, not in Exudyn.
+- Exudyn (probe `wt_RG16.16.24_out/probeSigns.py`, `probeSigns2.py`; disk rotor of Hex20, 10 free-free modes, 0.008 s
+  with an unbalance and spring bearings): the signs of random modes flipped (a) before the stiffening data are computed
+  (`ComputeParametricStiffeningMatrices` with one speed and degree 1 as the proposed approach, with two speeds,
+  `ComputeGeometricStiffeningMatrices` with the inertia-relief mode; HCB modes with the first seat clamped; `basisFunction`
+  with random signs in every basis it returns) and (b) after, with all derived data flipped (S K S, S f, S q0): the
+  motion changes by 4e-15 to 2.5e-13. (c) Flipped in the body only, the stiffening of the unflipped basis kept: 4 to 11
+  percent. A reduced body with all its data computed in its basis is invariant; nothing to fix in exudyn.FEM or
+  ObjectFFRFreducedOrder.
+- The scripts (tmp/HolzingerRotorPaper, not edited): the body comes from `helper.GetFemObject` -> `GenerateFEMObjects`
+  (its own `ComputeEigenmodes`, or HCB for the bladed rotor), and `K_omega` from `helper.ComputeSTSOMatrix` (lines
+  309-364), which calls `GenerateFEMObjects` again on the STSO data and reduces with that second basis,
+  `K_omega = (modeBasis1^T K2 modeBasis1 - K1Red)/w2^2`; `asmeRotor_V0.py` line 415 (likewise the other two rotors)
+  adds `omegaInit^2 K_omega` to `cms.stiffnessMatrixReduced` of the body. Two eigensolutions of the same matrices (for
+  the bladed rotor even of two Ansys exports, `bladedRotor_W1` and `bladedRotor_W1_STSO`, equal to 1e-15) agree only up
+  to the signs of the modes and, for the pairs of a rotor, their orientation within the pair; with a random start
+  vector of the eigensolver K_omega is in another basis than the body. With `computeStiffeningMatrix=False` K_omega
+  comes from the file of an earlier run, the same problem. The flip experiment of RG16.16.23 flipped the body only,
+  which is case (c). Rerun (`wt_RG16.16.24_out/paper`, the scripts' transients, proposed approach, signs of seed 1):
+  body flipped alone moves the maximum by -0.9 percent (two disks 900 Hz, 0.05 s), -1.8 / +4.4 percent (thick disk),
+  0 / +0.1 percent (bladed 5 Hz, 0.1 s); body and K_omega flipped together (S K_omega S) give the unflipped result to
+  10 digits. A consistent script computes K_omega with the basis of the body (`fem.modeBasis['matrix']` of the object
+  it simulates), as the `consistent` option of rerunPaper.py of RG16.16.23 does.
+- Test: ffrfParametricStiffeningRotorTest.py (7) - the disk rotor with three modes flipped before the fit gives the
+  same modal coordinates (with the signs) and node position to 3e-14; +0.22 s, the result unchanged.
+- Examples: Young's modulus of the two-disk rotor is that of the paper (maintainer: the factor 1.0007 is below 1e-3).
+  ffrfRotorWithDisks.py (both rotors) and ffrfBladedRotor.py rerun with the fixed signs, also the comparisons with
+  Ansys at the steps of the paper and the fine critical-speed scans of RG16.16.23: thick disk and bladed rotor
+  unchanged to 1e-10 (bitwise for the bladed transients), the old two-disk file with the fixed signs reproduces its
+  old numbers to 1e-13 - the results of the examples never depended on the signs. Two disks without the scaling:
+  free-free 866.6, 1807.1, 2317.8, 4171.8 Hz (were 866.9, 1807.7, 2318.6, 4173.2), on the bearings 867.7 Hz (868.0);
+  critical speeds 935 / 940 / 900 Hz and the largest steady deflection 5.8e-5 m unchanged; 900 Hz proposed 9.50e-5 m,
+  4.0e-6 m from Ansys (were 9.47e-5 m, 4.3e-6 m); 500 Hz 3.817e-5 m, 3.2e-7 m (unchanged); conventional 1.178e-4 m.
+- Manual: FEMmodes.md, the stiffening matrices belong to the basis they are computed for, a body does not depend on
+  the signs of its modes, stiffening of another basis (also of a second eigensolution) changes the motion by percents.
+
+<a id="rg16-17-2"></a>
+### RG16.17.2 — The enriched basis: modal derivatives, nonlinear snapshots and EnrichBasis (2026-12-12, #4087)
+
+Done by a sub-agent in a worktree: N1 of FEMredesign.md in Python, the new topic file `python/exudyn/FEM/reducedNonlinear.py`
+(mixin `_ReducedNonlinearMixin` of `FEMmodel`, beside `stiffening.py`; RG16.17.3 adds `TrainECSW` and the SVK tensors
+there). No C++, no hyper-reduction (as asked).
+
+- `FEMmodel.ComputeModalDerivatives(material=None, modeIndices=None, amplitudes=None, support=None, tolerance=1e-3,
+  numberOfIntegrationPoints=0, enforceFullIntegration=False, backend='native', verbose=False)` -> Theta (n x k):
+  K_0 theta_ij = -(dK_T/du . psi_j) psi_i for the pairs i <= j of modeIndices, the derivative of the tangent by
+  `_TangentDerivative` of stiffening.py (central difference of two `MeshEvaluator` tangents, exact for SVK), K_0 of the
+  evaluator. The supports of the basis: None clamps the nodes of ALL interfaces of the HCB basis (consistent with the
+  fixed-interface modes; the derivatives vanish there) and takes inertia relief (`_InertiaRelief`) for a basis without
+  interfaces; also `'inertiaRelief'` or interface indices. The dominant pairs: modeIndices=None takes the vibration modes
+  (the columns that vanish at all interface nodes, no rigid-body columns); the pairs are weighted by a_i a_j |theta_ij|_M,
+  amplitudes given or by default of equal strain energy (a_i ~ 1/(omega_i sqrt(m_i)), the weighting of Tiso's maximum
+  modal interaction), and those below tolerance x largest are dropped; the returned derivatives are those of the
+  columns as they are (not scaled), the order (0,0), (0,1), ..., (1,1), ... One factorization of K_0 (`_Factorize`,
+  backend native/pardiso/ngsolve) for all pairs.
+- `FEMmodel.ComputeNonlinearSnapshots(material=None, interfaces=None, amplitudes=None, pairs=True, loadVectors=None,
+  support=None, loadSteps=2, tolerance=1e-8, numberOfIntegrationPoints=0, enforceFullIntegration=False,
+  backend='native', verbose=False)` -> U (n x N_s), the full displacements of each load step (also the snapshots of the
+  ECSW training of RG16.17.3): the interfaces of the basis (or given), the first (support) clamped, the others moved
+  as rigid surfaces by t + (R(theta) - I)(X_i - X_c) in the six directions with both signs (12 paths) and with pairs
+  the 60 paths of two directions with the four sign combinations; amplitudes default [0.05 x the mesh size, 0.2 rad];
+  load vectors as further paths (with the interfaces at rest; for a free body `support='inertiaRelief'`, the loads
+  balanced and R^T M u = 0 by multipliers). Newton's method on the `MeshEvaluator` per path, step halving on failure.
+  Found: prescribing the interface nodes and iterating from the old free state distorts the elements at the interface
+  and takes 5 to 16 iterations; carrying the prescribed increment into the free coordinates with the first tangent (the
+  linearized predictor) gives 4 to 5 iterations for every path.
+- `FEMmodel.EnrichBasis(shapes, tolerance=1e-3, normalize=True)` -> the appended columns: the part in the span of the
+  basis removed (twice, round-off), for a basis in the mean-axis frame (all columns mass-orthogonal to the rigid-body
+  motions, `CheckMeanAxisConditions` < 1e-8) also the rigid-body part, so that the frame stays; shapes inside the span
+  (remainder < 1e-8) dropped; with normalize each remainder scaled to the mass norm 1 (the 1/a^2 of the design for any
+  shape); the mass-weighted SVD (eigh of X^T M X), the directions above tolerance x the largest singular value, projected
+  once more and mass-orthonormalized, `_ModeSigns` for a fixed sign; appended by the modeBasis setter, which clears the
+  stiffening data; nothing appended leaves the basis (and its stiffening) as it is.
+- Test `fem/femEnrichedBasisTest.py` (0.45 s): the cantilever of FEMredesign.md 6.2 on TET10 10 x 1 x 1 (60 elements,
+  567 coordinates; 6.2 used 20 x 2 x 2), E = 1e7, SVK, tip load 100 (nonlinear deflection 0.345, shortening 0.075),
+  HCB with the root clamped (RBE2, firstInterface), 6 modes; validation outside the training (tip load at 30 degrees in
+  y-z, and along z with an axial load of 50), the full mesh by Newton against the reduced Galerkin solve with the full
+  projected force: tip error linear basis 0.843 (6.2: 0.83), + 10 modal derivatives of modes 1-4 (m = 16) 5.54e-3
+  (6.2: 5.5e-3), + 6 snapshots of tip loads y, z, 45 degrees in 2 steps (m = 22) 5.43e-4 (6.2, m = 21: 3.1e-4); snapshots
+  alone (m = 12) 1.4e-3 (prototype; 6.2: 2.1e-3). Checks: the existing columns bit-identical, the new ones
+  mass-orthonormal (6e-14) and mass-orthogonal to the basis; theta_01 = theta_10 (1.5e-8 of theta_01, 1e-9 of theta_00:
+  the round-off of the tangent difference); theta_00 against (u(e) + u(-e))/e^2 of the nonlinear static responses
+  to +-e K_0 psi_0 (2.7e-4 at e max|psi| = 0.01, O(e^2)); zero at the clamped root; shapes in the span not appended;
+  the tip interface turned by -0.3 rad about z: the tip nodes exactly at (R - I) r, equilibrium of the inner nodes; a
+  free body (free-free modes): the derivatives by inertia relief with R^T M theta = 0, the enriched basis keeps the
+  mean-axis conditions (2e-13). Result 0.8495726710101492 (failed checks plus the three errors). Raytraced images
+  (full mesh, enriched, linear at rest and at the 30-degree load) checked: the enriched body lies on the full mesh, the
+  linear one barely bends (the nonlinear force on the linear basis locks).
+- Probes outside the test: the default modeIndices of the 6-mode basis (21 pairs, 19 kept at 1e-3; the pair (0, 5)
+  with the axial-torsion mode the largest), amplitudes dropping pairs; the HCB basis of root and tip with frame none,
+  72 interface paths with pairs in 0.87 s (567 coordinates), 42 of 72 directions kept at 1e-3; Neo-Hooke derivatives
+  1.9 % from SVK (the central difference is of order e^2 there); inertia-relief snapshots of a free body R^T M u = 4e-18;
+  the refusals (modeIndices, support, sizes, amplitudes, loadSteps). PARDISO not tested: venvP314 has no MKL.
+- Gates (venvP314): build OK; regenerate.py clean after the commit (new pages FEM.reducedNonlinear.md and the test
+  model page); runTestSuite.py --parallel: all 589 test models and 133 mini examples successful, no reference value
+  changed, the new test 0.45 s serial (1.36 s in the parallel run); pytest: all pass after the test model took
+  exudyn.cMath.norm/cos/sin (test_checkPythonMath); checkAll: only the known __all__ order of solver.py. Commit 230f69610
+  on branch rg16172.
+- Found: the generated reference cuts a docstring argument line that starts with "Word:" into a new argument, and joins
+  "numberOfIntegrationPoints, enforceFullIntegration: as in ..." to the argument before - in stiffening.py
+  (ComputeGeometricStiffeningMatrices: "bases: rotors, free bodies); ..." shows as an argument `bases`) and in other
+  FEM docstrings; the new module avoids both. Candidate for an issue.
+- Docs: FEMmodes.md (section The enriched basis of a geometrically nonlinear body), FEM.md (module table),
+  internals/femPackage.md (the module, the mixins of FEMmodel - `_StiffeningMixin` was missing from the class line),
+  revisions.md.
+- Deviations from the design note: `loadVectors` instead of `loadCases` (the name of ComputeStaticResponseModes and
+  ComputeInertiaReliefModes; `loadCases` names the inertia cases of GetInertiaLoadVectors); `normalize` instead of
+  `massWeighted` in EnrichBasis (the SVD is always mass-weighted, as the new columns must be mass-orthonormal); new
+  arguments `amplitudes`, `support`, `backend`, `verbose` of ComputeModalDerivatives and `support`, `loadSteps`,
+  `tolerance`, `backend`, ... of ComputeNonlinearSnapshots; the linear part is removed in EnrichBasis, not in
+  ComputeNonlinearSnapshots, so that the snapshots stay the full states for the ECSW training; every moved interface is
+  prescribed as a rigid surface (RBE2), also an RBE3 interface (the joint on a BestFit marker of the design needs a
+  system - left to RG16.17.4/5); the inertial unit loads and the POD of an ObjectSolidFEM run are load vectors of the
+  user (GetInertiaLoadVectors scaled), no own option.

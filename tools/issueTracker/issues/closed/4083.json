@@ -2,10 +2,14 @@
   "number": 4083,
   "title": "The results of a reduced rotor with speed-dependent stiffening must not depend on the signs of its modes",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "CHECK",
   "effort": "MEDIUM",
   "description": "In the rerun of the scripts of the rotor paper of Holzinger et al. (RG16.16.23), flipping the signs of the modes of the reduced body at random moved the steady and transient results by up to 5.7 percent; a reduced body is invariant to the signs of its basis if all its data are computed in that basis, so some stiffening data (K_omega, the parametric stiffening) are computed in another basis than the body, either in the paper's scripts or in exudyn.FEM. The fixed signs of #4079 make the results reproducible, but hide the inconsistency: check ComputeParametricStiffeningMatrices, the geometric stiffening and ObjectFFRFreducedOrder for sign invariance (a test that flips a mode and compares).",
   "dateRaised": "2026-12-12",
-  "deadline": "2027-06-10"
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-12 16:48",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "A stiffened reduced body does not depend on the signs of its modes when all its stiffening data are computed in its own basis, now tested; the two-disk rotor of ffrfRotorWithDisks.py uses Young's modulus of the paper unscaled.",
+  "resolvedInVersion": "1.14.308"
 }

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.307.dev1
+- Exudyn version = 1.14.309.dev1
 - last change = 2026-12-12
 - Number of issues = 4089
-- Number of resolved issues = 4060 (307 in current version)
+- Number of resolved issues = 4062 (309 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,12 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` The enriched basis of a reduced body: modal derivatives, nonlinear snapshots and EnrichBasis (#4087)
-  - description: Revision1.15 step RG16.17.2 (FEMredesign.md section 6, N1): ComputeModalDerivatives, ComputeNonlinearSnapshots and EnrichBasis (mass-weighted SVD, appended, the existing columns unchanged) for the geometric nonlinearity of reduced bodies; tested on the cantilever of FEMredesign.md 6.2 with the full projected force.
-  - date raised: 2026-12-12
-- `CHECK` `MEDIUM EFF` `raised by: Claude-JG` The results of a reduced rotor with speed-dependent stiffening must not depend on the signs of its modes (#4083)
-  - description: In the rerun of the scripts of the rotor paper of Holzinger et al. (RG16.16.23), flipping the signs of the modes of the reduced body at random moved the steady and transient results by up to 5.7 percent; a reduced body is invariant to the signs of its basis if all its data are computed in that basis, so some stiffening data (K\_omega, the parametric stiffening) are computed in another basis than the body, either in the paper's scripts or in exudyn.FEM. The fixed signs of \#4079 make the results reproducible, but hide the inconsistency: check ComputeParametricStiffeningMatrices, the geometric stiffening and ObjectFFRFreducedOrder for sign invariance (a test that flips a mode and compares).
-  - date raised: 2026-12-12
 - `CHECK` `LOW EFF` `raised by: Claude-JG` Explicit solvers with computeMassMatrixInversePerBody on bodies that share nodes, e.g. solid elements of a mixed mesh (#4062)
   - description: Found in the evaluation of RG15.11: single ObjectSolidElement of a mixed mesh share nodes across bodies; the lumped-mass inverse per body is then wrong. To check whether it is refused with a message, and refuse it if not.
   - date raised: 2026-12-11
