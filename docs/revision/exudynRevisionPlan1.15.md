@@ -103,6 +103,7 @@ when there is more time; RG14 is done by someone else.
   - RG4.86 The doc generator ends the summary of a module at the end of its first sentence, not at an abbreviation
   - RG4.87 A script that ends with the render window open exits with the exit code of Python, not 127
   - RG4.88 GetObjectParameter and SetObjectParameter: the note that graphics data cannot be got or set removed
+  - RG4.90 gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked (1 open sub-step)
   - RG4.91 Errors in the drawing of user items in the main thread shown, not dropped
   - RG4.92 RedrawAndGetImage with the raytracer while a multi-threaded render window runs: no wait for itself
   - RG4.93 solidElementHex20Test.py differs by 4e-12 from its reference under parallel load
@@ -164,7 +165,7 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 6 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 6 | Implementation problems and bugs |
+| RG4 | OPEN | 8 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
 | RG6 | OPEN | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
@@ -587,9 +588,13 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4097. Suggestion C5 of the journal bearing examples; maintainer 2026-12-12: yes, fix as suggested. S. Done 2026-12-12: the real-time pacing sums factor times the wall time piece by piece, so a factor changed during the run (slider, user function) acts from then on instead of rescaling the whole elapsed time; realtimeFactorChangeTest.py. [log](exudynRevisionLog1.15.md#rg4-89)
 
-### **CLOSED_RG4.90** gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
+### **OPEN_RG4.90** gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
 
 #4098. Maintainer 2026-12-12: center distance and tooth geometry for the real play, an oscillation about the bottom that differs between the two stages, a wider pinion. M. Done 2026-12-12: InvoluteGear teeth had the thickness from the sampled profile (0.002*z*m too thick), internal gears pointed gaps and an open ring drawing, many teeth an error - fixed; new machines.InvoluteGearMesh (play and contact ratio at a center distance); gearBacklash.py with 14/42 teeth, play 2.75 degrees from center distance +4 mm and thinned teeth, the arm swinging inside the play at the bottom while the stage without play stops; involuteGearMeshTest.py. [log](exudynRevisionLog1.15.md#rg4-90)
+
+#### **OPEN_RG4.90.1** gearBacklash.py with damped limits of the play
+
+#4122. Maintainer 2026-12-12; the values adjusted by the maintainer. S.
 
 ### **OPEN_RG4.91** Errors in the drawing of user items in the main thread shown, not dropped
 

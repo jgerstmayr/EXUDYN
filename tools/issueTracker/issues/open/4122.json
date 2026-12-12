@@ -1,0 +1,11 @@
+{
+  "number": 4122,
+  "title": "gearBacklash.py works with damped limits of the play as well",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXAMPLE",
+  "effort": "LOW",
+  "description": "After #4098 the arm swings inside the play undamped. Maintainer 2026-12-12: the example should also work with damping at the limits of the play (the tooth contact); the maintainer adjusts the values. A damping parameter of the tooth contact in the example, checked to run and to settle with damping.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10"
+}

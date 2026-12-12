@@ -10,7 +10,7 @@ General information on current version:
 
 - Exudyn version = 1.14.328.dev1
 - last change = 2026-12-12
-- Number of issues = 4122
+- Number of issues = 4123
 - Number of resolved issues = 4081 (328 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
@@ -12610,6 +12610,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `EXAMPLE` `LOW EFF` `raised by: Claude-JG` gearBacklash.py works with damped limits of the play as well (#4122)
+  - description: After \#4098 the arm swings inside the play undamped. Maintainer 2026-12-12: the example should also work with damping at the limits of the play (the tooth contact); the maintainer adjusts the values. A damping parameter of the tooth contact in the example, checked to run and to settle with damping.
+  - date raised: 2026-12-12
 - `DOCU` `LOW EFF` `raised by: Claude-JG` The TOC of the type definitions and of the items reference manual sorted alphabetically (#4121)
   - description: Maintainer 2026-12-12: the chapter Python-C++ interface, section Type definitions, lists many types unsorted in the TOC; the items of the reference manual (Node, Marker, Object, ... subsections) are also to be sorted alphabetically in the TOC.
   - date raised: 2026-12-12
