@@ -299,6 +299,9 @@ Found with it: the wedge velocity is wrong for a bearing turning about its axis 
 bearing, the angular velocities summed globally), and the item is described as a revolute joint, though it constrains
 nothing (RG26.1, #4113). Temperature: RG26.6, #4118.
 
+Added by the maintainer 2026-12-12: the three teaching examples joined into one demo with the features mixed, at least
+Gümbel's half circle with similar options and switches (RG26.9, #4128).
+
 ## 11. The suggestions of the window controls and scopes (C, D)
 
 Evaluated with the maintainer in the chat before they are planned (2026-12-12); recorded here when decided.
