@@ -209,7 +209,7 @@ Index TimerStructure::RegisterTimer(const char* name)
 OutputBuffer outputBuffer; //this is my customized output buffer, which can redirect the output stream;
 std::ostream pout(&outputBuffer);  // link ostream pout to buffer; pout behaves the same as std::cout
 
-bool globalPyRuntimeErrorFlag = false; //this flag is set true as soon as a PyError or SysError is raised; this causes to shut down secondary processes, such as graphics, etc.
+bool globalPyRuntimeErrorFlag = false; //set true by StopRendererOnError() where an error ends a run; this shuts down secondary processes, such as graphics, etc.
 bool deactivateGlobalPyRuntimeErrorFlag = false; //this flag is set true as soon as functions are called e.g. from command windows, which allow errors without shutting down the renderer
 std::atomic_flag outputBufferAtomicFlag = ATOMIC_FLAG_INIT;   //!< flag, which is used to lock access to outputBuffer
 
@@ -459,7 +459,9 @@ PyObject* PendingExceptionCause()
 //! The renderer reads globalPyRuntimeErrorFlag in five places (GlfwClient.cpp): it stops the render
 //! loop and, more importantly, keeps the render thread from calling into Python while Python is in
 //! an error state. This is the ONE place that knows the rule, so that every site which decides
-//! "this error ends the run" says so the same way (#2531).
+//! "this error ends the run" says so the same way (#2531). Those sites are the solver boundary
+//! (SolverExceptionHandling) and the user functions (UserFunctionExceptionHandling), which only the solver and
+//! the renderer call; not PyError and SysError, as the script may catch what they raise and go on (#4082).
 //! deactivateGlobalPyRuntimeErrorFlag is set by rendererPythonInterface.cpp around calls the
 //! renderer itself makes into Python, where an error may not take the window down.
 void StopRendererOnError()
@@ -497,7 +499,6 @@ std::string ErrorMessageBlock(const char* heading, const std::string& message,
 //! there, which covers every helper.
 void PyError(std::string error_msg, PyErrorType errorType)
 {
-	StopRendererOnError(); //stop graphics, etc.
 	STDstring fileName;
 	Index lineNumber;
 	PyGetCurrentFileInformation(fileName, lineNumber);
@@ -525,8 +526,6 @@ void PyError(std::string error_msg, PyErrorType errorType)
 //! no ofstream overload, for the reason written at PyError above (#2538)
 void SysError(std::string error_msg, PyErrorType errorType)
 {
-	StopRendererOnError(); //stop graphics, etc.
-
 	STDstring fileName;
 	Index lineNumber;
 	PyGetCurrentFileInformation(fileName, lineNumber);

@@ -409,6 +409,8 @@ pb.DefDataAccess('special.exceptions.dictionaryNonCopyable','if True (=default),
                         dataType='bool', isTopLevel = True)
 pb.DefDataAccess('special.exceptions.writeErrorsToLogFile','if True (=default), the message of a user or system error is also written into the log file of exudyn.SetWriteToFile(...), as a record of an unattended run; set False for a run that provokes and catches many errors, whose exceptions carry the same message',
                         dataType='bool', isTopLevel = True)
+pb.DefDataAccess('special.exceptions.stopRendererFlag','True after an error ended a run - an exception that ended a solver or an error in a user function - which closes the render window; an error raised by a function the script calls and caught by the script leaves it False; set False by SC.renderer.Start(); for tests, which may also reset it',
+                        dataType='bool', isTopLevel = True)
 pb.DefDataAccess('special.exceptions.parameterRangeChecks','if True (=default), writing an item or settings parameter outside its range (e.g. a negative mass or a non-positive number of steps) raises an error, on every write path (item classes, dictionaries, SetObjectParameter, ...); set False to accept any value, e.g. if a range limit turns out to be wrong',
                         dataType='bool', isTopLevel = True)
 

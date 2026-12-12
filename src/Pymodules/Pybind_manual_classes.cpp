@@ -170,6 +170,7 @@ py::str PyGetVersionString(bool addDetails = false)
 }
 
 extern bool suppressWarnings; //!< global flag to suppress warnings
+extern bool globalPyRuntimeErrorFlag; //!< set where an error ends a run; stops the render window (Stdoutput.cpp)
 //! set flag to suppress (=true) or enable (=false) warnings
 void PySuppressWarningsOld(bool flag)
 {
@@ -746,6 +747,8 @@ void Init_Pybind_manual_classes(py::module& m) {
 		.def_readwrite("dictionaryVersionMismatch", &PySpecialExceptions::dictionaryVersionMismatch)
 		.def_readwrite("parameterRangeChecks", &PySpecialExceptions::parameterRangeChecks)
 		.def_readwrite("writeErrorsToLogFile", &PySpecialExceptions::writeErrorsToLogFile)
+		.def_property("stopRendererFlag", [](const PySpecialExceptions&) { return globalPyRuntimeErrorFlag; },
+			[](PySpecialExceptions&, bool flag) { globalPyRuntimeErrorFlag = flag; }) //(#4082)
 
 		//representation:
 		.def("__repr__", [](const PySpecialExceptions& item) {

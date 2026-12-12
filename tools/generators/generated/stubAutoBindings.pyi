@@ -1857,6 +1857,8 @@ class SpecialExceptions:
     """if True (=default), GetDictionary(...) raises an error if a value cannot be copied into the dictionary."""
     writeErrorsToLogFile:bool
     """if True (=default), the message of a user or system error is also written into the log file of exudyn.SetWriteToFile(...), as a record of an unattended run; set False for a run that provokes and catches many errors, whose exceptions carry the same message."""
+    stopRendererFlag:bool
+    """True after an error ended a run - an exception that ended a solver or an error in a user function - which closes the render window; an error raised by a function the script calls and caught by the script leaves it False; set False by SC.renderer.Start(); for tests, which may also reset it."""
     parameterRangeChecks:bool
     """if True (=default), writing an item or settings parameter outside its range (e.g. a negative mass or a non-positive number of steps) raises an error, on every write path (item classes, dictionaries, SetObjectParameter, ...); set False to accept any value, e.g. if a range limit turns out to be wrong."""
 class SpecialBeams:

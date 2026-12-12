@@ -824,6 +824,12 @@ The development versions after 1.14.6, which lead to 1.15.
   stopped the render window and with it the simulation; the view is zoomed, and only a view with a window is drawn.
   The camera of `ROSInterface.AddCameraPublisher` with the render window open stopped it the same way, by a caught
   error ([ROS2MobileManipulator.py](../../python/Examples/robotics/ROS2MobileManipulator.py)).
+- **An Exudyn error that the script catches leaves the render window open** (#4082): an error raised by a function the
+  script calls - `SC.renderer.GetState(viewID)` of a view not enabled, an invalid item number - and caught by the
+  script, also in a user function, stopped the render window and with it the simulation. The render window closes
+  where an error ends a run: an exception that ends the solver or an error in a user function;
+  `exu.special.exceptions.stopRendererFlag` tells whether that happened
+  ([caughtErrorRendererTest.py](../../python/TestModels/graphics/caughtErrorRendererTest.py)).
 - **Views 1-3 show large scenes unclipped before a `ZoomAll`** (#4017): a view enabled by `renderer.EnableView` takes
   the scene size of view 0, which sets its near and far planes, and the renderer computes the scene of the view at its
   next update.

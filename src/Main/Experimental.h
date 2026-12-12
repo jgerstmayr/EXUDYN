@@ -185,6 +185,8 @@ public:
 
 };
 
+extern bool globalPyRuntimeErrorFlag; //!< exudyn.special.exceptions.stopRendererFlag, in Stdoutput.cpp (#4082)
+
 class PySpecialExceptions
 {
 public:
@@ -213,6 +215,7 @@ public:
         os << "  dictionaryNonCopyable = " << dictionaryNonCopyable << "\n";
         os << "  parameterRangeChecks = " << parameterRangeChecks << "\n";
         os << "  writeErrorsToLogFile = " << writeErrorsToLogFile << "\n";
+        os << "  stopRendererFlag = " << globalPyRuntimeErrorFlag << "\n";
         os << "\n";
     }
 
