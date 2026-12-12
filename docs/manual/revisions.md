@@ -97,7 +97,8 @@ The development versions after 1.14.6, which lead to 1.15.
   `machines.InvoluteGearMesh` gives the play of two gears at a center distance - the operating pressure angle, the
   circumferential play for the `backlash` of `ObjectConnectorCoordinateSpringDamperExt` and the contact ratio;
   `Examples/gearBacklash.py` takes its play from a larger center distance and thinned teeth and shows the arm
-  swinging inside the play at the bottom
+  swinging inside the play at the bottom, where it settles by the damping `dPlay` inside the play (#4122); the
+  damping of the flanks alone cannot stop a swing between them
   ([involuteGearMeshTest.py](../../python/TestModels/graphics/involuteGearMeshTest.py)).
 - **The closest point on a patch at a pole** (#3840): at the pole of an ellipsoid or sphere patch the closest point
   leaves the pole towards the point; a ball beside the bottom pole of a bowl (`SpherePatch(..., inward=True)` with its
