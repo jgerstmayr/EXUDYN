@@ -232,6 +232,31 @@ of VS Code and GitHub knows none of them.
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 ```
 
+**AI use** is said in the header, in a line after the author field, in the syntax and alignment of the file
+(`# AI-use:` in Python, `* @AI-use` in C++), with one of three values:
+
+- `Implemented by Anthropic Claude Code`: the file was created by Claude Code;
+- `Modified by Anthropic Claude Code`: Claude Code changed a file written before; a file split or moved out of an
+  older one counts as changed;
+- `Assisted by Anthropic Claude Code`: the author wrote the file, with the help of Claude Code.
+
+The author field names the roles in parentheses after a name, in the name order of the file (`Gerstmayr Johannes`
+in C++):
+
+- `Maintainer / Prompting`: the maintainer, who prompted Claude Code; a created file has
+  `Author: Johannes Gerstmayr (Maintainer / Prompting)`;
+- `Original implementation`: who wrote the file before Claude Code changed it; a changed file of the maintainer has
+  `Johannes Gerstmayr (Original implementation / Maintainer / Prompting)`, a changed file of another author keeps
+  its author line;
+- `Design / Prompting`: a contributor who designed the file and prompted Claude Code to implement it - the form
+  recommended for a contribution made this way, e.g. `Michael Pieber (Design / Prompting)`;
+- `Original co-implementation`: a co-author of the original code, e.g. the importers of `exudyn.FEM`.
+
+This holds for the hand-written C++ and Python files; generated files carry their generator line instead. A commit by
+Claude Code carries the trailer `Co-Authored-By: Claude`, and `tools/checkAll.py` fails on a file changed by such a
+commit without an AI-use line of one of the three values; `python tools/aiUseHeaders.py --write` writes the missing
+lines, and its table `exceptions` holds the files whose kind or author differs from these rules.
+
 ## 8. Deprecated and in transition
 
 These rules of the original convention are **not** consistently followed in the tree.

@@ -1253,6 +1253,12 @@ The development versions after 1.14.6, which lead to 1.15.
   `SolveDynamic` or `SolveStatic`; only a drawing copied the state of the solver into the visualization state, so they
   gave the state of the last image or of `Assemble`. With a running renderer the visualization state stays the one
   drawn last.
+- **The file headers say where Claude Code wrote or changed a file** (#4018): the C++ and Python files created with
+  Claude Code since September 2026 carry `AI-use: Implemented by Anthropic Claude Code`, with the author
+  `Johannes Gerstmayr (Maintainer / Prompting)`, the files changed with it `AI-use: Modified by Anthropic Claude
+  Code`, with the roles of the authors such as `Original implementation`, and a file written by its author with the
+  help of Claude Code `AI-use: Assisted by Anthropic Claude Code`; the examples, test models and library modules show
+  it in their header.
 
 ### Errors that say more
 
