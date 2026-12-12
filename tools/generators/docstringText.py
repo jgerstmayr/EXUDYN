@@ -134,10 +134,26 @@ def CleanStringForPyiDescription(text, enforcePeriod=False):
 
     return text
 
+#words ending with a period that do not end a sentence (compared in lower case)
+sentenceAbbreviations = {'e.g.', 'i.e.', 'cf.', 'vs.', 'etc.', 'approx.', 'resp.', 'incl.', 'w.r.t.', 'ca.',
+                         'st.', 'dr.', 'prof.', 'mr.', 'ms.', 'no.', 'nr.', 'fig.', 'eq.', 'eqs.', 'sec.', 'ref.',
+                         'refs.', 'chap.', 'vol.', 'pp.', 'al.'}
+
+def FirstSentenceEnd(text):
+    """the index of the period that ends the first sentence of text (a period followed by a space), or -1 if there
+    is none; a period after an abbreviation (e.g., i.e., St., ...), after a single capital letter (an initial), in
+    an ellipsis (...), standing alone (a dot product 'a . b') or followed by a digit does not end the sentence"""
+    for match in re.finditer(r'\. +(\S?)', text):
+        idx = match.start()
+        word = text[:idx + 1].split()[-1].lstrip('([{"\'')
+        if (word.lower() in sentenceAbbreviations or re.fullmatch(r'[A-Z]\.', word) or word.endswith('..')
+                or word == '.' or match.group(1).isdigit()):
+            continue
+        return idx
+    return -1
+
 def SplitSummaryDescription(text):
-    idx = text.find(". ")
-    if idx != -1 and text[:idx+1].endswith('e.g.'):
-        idx = text.find(". ",idx+1)
+    idx = FirstSentenceEnd(text)
 
     description = ''
     if idx == -1:

@@ -598,10 +598,7 @@ class MatrixContainer:
         ...
     @overload
     def GetPythonObject(self) -> Union[dict,ArrayLike]: 
-        """Convert MatrixContainer to numpy array (dense) or dictionary (sparse): containing nr.
-        
-        of rows, nr. of columns, numpy matrix with sparse triplets
-        """
+        """Convert MatrixContainer to numpy array (dense) or dictionary (sparse): containing nr. of rows, nr. of columns, numpy matrix with sparse triplets."""
         ...
     @overload
     def Convert2DenseMatrix(self) -> ArrayLike: 
@@ -678,24 +675,15 @@ class HT:
         ...
     @overload
     def SetCoordinatesEP(self, coordinates: ArrayLike) -> HT: 
-        """Set from the 7 coordinates of NodeRigidBodyEP, translation and Euler parameters, as given by GetCoordinates...
-        
-        or by a node; returns the HT (`returns a reference`)
-        """
+        """Set from the 7 coordinates of NodeRigidBodyEP, translation and Euler parameters, as given by GetCoordinates... or by a node; returns the HT (`returns a reference`)."""
         ...
     @overload
     def SetCoordinatesRxyz(self, coordinates: ArrayLike) -> HT: 
-        """Set from the 6 coordinates of NodeRigidBodyRxyz, translation and Tait-Bryan angles, as given by GetCoordinates...
-        
-        or by a node; returns the HT (`returns a reference`)
-        """
+        """Set from the 6 coordinates of NodeRigidBodyRxyz, translation and Tait-Bryan angles, as given by GetCoordinates... or by a node; returns the HT (`returns a reference`)."""
         ...
     @overload
     def SetCoordinatesRotationVector(self, coordinates: ArrayLike) -> HT: 
-        """Set from the 6 coordinates of NodeRigidBodyRotVecLG, translation and rotation vector, as given by GetCoordinates...
-        
-        or by a node; returns the HT (`returns a reference`)
-        """
+        """Set from the 6 coordinates of NodeRigidBodyRotVecLG, translation and rotation vector, as given by GetCoordinates... or by a node; returns the HT (`returns a reference`)."""
         ...
     @overload
     def RotationAngle(self) -> float: 

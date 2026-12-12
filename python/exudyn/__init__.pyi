@@ -844,10 +844,7 @@ class MatrixContainer:
         ...
     @overload
     def GetPythonObject(self) -> Union[dict,ArrayLike]: 
-        """Convert MatrixContainer to numpy array (dense) or dictionary (sparse): containing nr.
-        
-        of rows, nr. of columns, numpy matrix with sparse triplets
-        """
+        """Convert MatrixContainer to numpy array (dense) or dictionary (sparse): containing nr. of rows, nr. of columns, numpy matrix with sparse triplets."""
         ...
     @overload
     def Convert2DenseMatrix(self) -> ArrayLike: 
@@ -924,24 +921,15 @@ class HT:
         ...
     @overload
     def SetCoordinatesEP(self, coordinates: ArrayLike) -> HT: 
-        """Set from the 7 coordinates of NodeRigidBodyEP, translation and Euler parameters, as given by GetCoordinates...
-        
-        or by a node; returns the HT (`returns a reference`)
-        """
+        """Set from the 7 coordinates of NodeRigidBodyEP, translation and Euler parameters, as given by GetCoordinates... or by a node; returns the HT (`returns a reference`)."""
         ...
     @overload
     def SetCoordinatesRxyz(self, coordinates: ArrayLike) -> HT: 
-        """Set from the 6 coordinates of NodeRigidBodyRxyz, translation and Tait-Bryan angles, as given by GetCoordinates...
-        
-        or by a node; returns the HT (`returns a reference`)
-        """
+        """Set from the 6 coordinates of NodeRigidBodyRxyz, translation and Tait-Bryan angles, as given by GetCoordinates... or by a node; returns the HT (`returns a reference`)."""
         ...
     @overload
     def SetCoordinatesRotationVector(self, coordinates: ArrayLike) -> HT: 
-        """Set from the 6 coordinates of NodeRigidBodyRotVecLG, translation and rotation vector, as given by GetCoordinates...
-        
-        or by a node; returns the HT (`returns a reference`)
-        """
+        """Set from the 6 coordinates of NodeRigidBodyRotVecLG, translation and rotation vector, as given by GetCoordinates... or by a node; returns the HT (`returns a reference`)."""
         ...
     @overload
     def RotationAngle(self) -> float: 
@@ -4074,10 +4062,7 @@ class MainSystem:
         ...
     @overload
     def AssembleLTGLists(self) -> None: 
-        """Build LTG coordinate lists for objects (used to build global ODE2RHS, MassMatrix, etc.
-        
-        vectors and matrices) and store special object lists (body, connector, constraint, ...)
-        """
+        """Build LTG coordinate lists for objects (used to build global ODE2RHS, MassMatrix, etc. vectors and matrices) and store special object lists (body, connector, constraint, ...)."""
         ...
     @overload
     def AssembleInitializeSystemCoordinates(self) -> None: 
@@ -5032,9 +5017,7 @@ class Renderer:
         ...
     @overload
     def GetTexture(self, name: str) -> dict: 
-        """A texture as a dict: 'name', 'image', the pixels as AddTexture takes them - a numpy array of uint8 of shape (height, width) for TextureInterpretation.Grey and (height, width, channels) otherwise, its first row the top of the image -, 'interpretation', the name of the TextureInterpretation, e.g. 'RGB', and 'flags', the TextureFlags as int; GetDictionary and SC.GetDictionary give all textures this way, so that they can be saved, e.g.
-        
-        with SaveDictToHDF5; raises for an unknown name
+        """A texture as a dict: 'name', 'image', the pixels as AddTexture takes them - a numpy array of uint8 of shape (height, width) for TextureInterpretation.Grey and (height, width, channels) otherwise, its first row the top of the image -, 'interpretation', the name of the TextureInterpretation, e.g. 'RGB', and 'flags', the TextureFlags as int; GetDictionary and SC.GetDictionary give all textures this way, so that they can be saved, e.g. with SaveDictToHDF5; raises for an unknown name.
         
         Examples:
             texture = SC.renderer.GetTexture('redTop')
