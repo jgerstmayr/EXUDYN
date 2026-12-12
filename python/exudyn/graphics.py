@@ -2275,17 +2275,16 @@ def InvoluteGear(involuteGear, width,
     points = rotatedGearPoints.tolist()
     
     segments = gdu.SegmentsFromPoints(rotatedGearPoints).tolist()
-    
+    if involuteGear.isInternalGear: #the teeth bound the hole, the circle of radius the outside
+        segments = [[seg[1], seg[0]] for seg in segments]
+
     if (radius != 0 and not involuteGear.isInternalGear) or involuteGear.isInternalGear:
-        [pointsCircle, segmentsCircle] = gdu.CirclePointsAndSegments(radius=radius, invert=False,
+        [pointsCircle, segmentsCircle] = gdu.CirclePointsAndSegments(radius=radius, invert=involuteGear.isInternalGear,
                                                                  nTiles=nTilesCylinder)
         nPointsOff = len(points)
         points += pointsCircle
         for seg in segmentsCircle:
             segments.append([seg[0]+nPointsOff,seg[1]+nPointsOff])
-
-    if involuteGear.isInternalGear:
-        segments.reverse()
 
     beta = radians(helixAngleDeg)
     rotationZ = width/(0.5*baseCircleDiameter)*tan(beta)

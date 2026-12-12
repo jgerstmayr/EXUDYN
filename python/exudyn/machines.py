@@ -20,7 +20,7 @@ import exudyn.cMath as cMath #the math functions of the C++ code, the same bits 
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
 __all__ = [
-    'Involute', 'ApproxInvolute', 'InvInvolute', 'InvoluteGear', 'MetricThreadSizes', 'MetricThread',
+    'Involute', 'ApproxInvolute', 'InvInvolute', 'InvoluteGear', 'InvoluteGearMesh', 'MetricThreadSizes', 'MetricThread',
     'GetBallBearingData', 'CreateBallBearing',
     'rollerChainDimensions', 'RollerChain', 'RollerChainSprocket', 'RollerChainDrive',
     ]
@@ -92,7 +92,9 @@ class InvoluteGear:
             nTeeth: number of teeth on the gear
             pressureAngleDeg: pressure angle of the gear in degrees
             fillet: radius of the fillet connecting a tooth to the root circle
-            backlash: circumferential play between meshed teeth
+            backlash: circumferential play on the pitch circle between two meshed gears, both generated with this
+                backlash at the standard center distance: each tooth is thinned by backlash/2, the gap of an internal
+                gear widened by backlash/2; InvoluteGearMesh gives the play of two gears at any center distance
             maxSteps: maximum steps for generating the involute profile, not all of them used
             arcStepSize: step size for generating arcs for root
             reductionToleranceDeg: angle tolerance for polyline reduction in degrees
@@ -126,9 +128,10 @@ class InvoluteGear:
         # Angular properties
         self.angleToothAndGap = 2 * pi / nTeeth
         angularBacklash = backlash / (2 * self.pitchRadius)
-        self.angleTooth = self.angleToothAndGap / 2 - angularBacklash if not isInternalGear else angularBacklash
-        self.anglePitchIntersect = None
-        self.angleFullTooth = None
+        #the angle of the involute-shaped part at the pitch circle: the tooth, or the gap of an internal gear
+        self.angleTooth = self.angleToothAndGap / 2 + (-angularBacklash if not isInternalGear else angularBacklash)
+        self.anglePitchIntersect = Involute(self.pressureAngle) #the polar angle of the involute at the pitch circle
+        self.angleFullTooth = 2 * self.anglePitchIntersect + self.angleTooth #the involute-shaped part at the base circle
 
         self.maxSteps = maxSteps
         self.arcStepSize = arcStepSize
@@ -172,7 +175,11 @@ class InvoluteGear:
         phiList = np.linspace(0, pi, self.maxSteps)
         points = []
         reachedLimit = False
-        self.anglePitchIntersect = None
+        #with many teeth the base circle lies below the root circle and the involute-shaped parts touch there: the
+        #profile on the root circle starts in the middle of the gap
+        thetaStart = max(0, 0.5 * (self.angleFullTooth - self.angleToothAndGap))
+        if thetaStart > 0:
+            points.append(self.PolarToCartesian((self.rootRadius, thetaStart)).tolist())
 
         for phi in phiList:
             x = self.baseRadius * (cos(phi) + phi * sin(phi))
@@ -180,12 +187,11 @@ class InvoluteGear:
             point = (x, y)
             dist, theta = self.CartesianToPolar(point).tolist()
 
-            if self.anglePitchIntersect is None and dist >= self.pitchRadius:
-                self.anglePitchIntersect = theta
-                self.angleFullTooth = 2 * self.anglePitchIntersect + self.angleTooth
-            elif self.anglePitchIntersect is not None and theta >= self.angleFullTooth / 2:
+            if theta >= self.angleFullTooth / 2:
                 reachedLimit = True
                 break
+            if theta <= thetaStart and dist <= self.rootRadius:
+                continue
 
             if dist >= self.outerRadius:
                 points.append(self.PolarToCartesian((self.outerRadius, theta)).tolist())
@@ -207,6 +213,8 @@ class InvoluteGear:
         """
         rootArcLength = (self.angleToothAndGap - self.angleFullTooth) * self.rootRadius
         pointsRoot = []
+        if rootArcLength <= 0: #no root arc between the involute-shaped parts, see GenerateHalfTooth
+            return np.zeros((2, 0))
 
         for theta in np.arange(self.angleFullTooth, self.angleToothAndGap / 2 + self.angleFullTooth / 2,
                                self.arcStepSize / self.rootRadius):
@@ -277,6 +285,55 @@ class InvoluteGear:
                 pLast = p
         
         return np.array(gearFixed)
+
+def InvoluteGearMesh(gear0, gear1, centerDistance=None):
+    r"""the mesh of two external involute gears of the class InvoluteGear at a center distance $a'$: with the standard
+    center distance $a = r_0 + r_1$ (the pitch radii) and the operating pressure angle $\alpha'$,
+    $a' \cos \alpha' = a \cos \alpha$, the play in the angle of gear1 at fixed gear0 is
+    $b_1 = 2\pi/z_1 - \vartheta_1 - \vartheta_0\, z_0/z_1 + 2 (1 + z_0/z_1) (\mathrm{inv}\,\alpha' - \mathrm{inv}\,\alpha)$,
+    with the tooth angles $\vartheta_i$ at the pitch circles (thinned by the backlash of InvoluteGear); a center
+    distance larger than $a$ gives a play of about $2 (a' - a) \tan \alpha$ on the pitch circle; the interference of
+    the tips with the root of a pinion with few teeth (fewer than about 14 to 17 at 20 degrees), which a real pinion
+    avoids by undercut or profile shift, is not checked
+
+    Args:
+        gear0: the first gear, an InvoluteGear (e.g. the pinion)
+        gear1: the second gear, an InvoluteGear with the same module and pressure angle
+        centerDistance: the distance of the axes; None: the standard center distance $r_0 + r_1$
+
+    Returns:
+        dict with 'centerDistance'; 'pressureAngle', the operating pressure angle $\alpha'$ in radians; 'backlash', the
+        circumferential play on the pitch circles, $b_1 r_1$, so that the play in the angle of gear1 is
+        backlash/gear1.pitchRadius and of gear0 backlash/gear0.pitchRadius, as the backlash of
+        ObjectConnectorCoordinateSpringDamperExt on the joint angles; 'contactRatio', the number of tooth pairs in
+        contact on average, which should be larger than 1 for a continuous motion
+
+    Example:
+        mesh = machines.InvoluteGearMesh(machines.InvoluteGear(module=0.01, nTeeth=14), machines.InvoluteGear(module=0.01, nTeeth=42), centerDistance=0.283)
+        #mesh['backlash'] = 0.00227, about 2*0.003*tan(20 deg) = 0.00218; mesh['contactRatio'] = 1.31
+    """
+    if gear0.isInternalGear or gear1.isInternalGear:
+        raise ValueError('InvoluteGearMesh: only external gears are supported')
+    if abs(gear0.module - gear1.module) > 1e-12*gear0.module or abs(gear0.pressureAngle - gear1.pressureAngle) > 1e-12:
+        raise ValueError('InvoluteGearMesh: the gears need the same module and pressure angle')
+    a = gear0.pitchRadius + gear1.pitchRadius
+    if centerDistance is None:
+        centerDistance = a
+    baseRadii = gear0.baseRadius + gear1.baseRadius
+    if centerDistance < baseRadii or centerDistance >= gear0.outerRadius + gear1.outerRadius:
+        raise ValueError('InvoluteGearMesh: the center distance ' + str(centerDistance) + ' is out of the range of the mesh, '
+                         + str(baseRadii) + ' to ' + str(gear0.outerRadius + gear1.outerRadius))
+    alpha = gear0.pressureAngle
+    alphaOp = cMath.acos(baseRadii/centerDistance)
+    ratio = gear0.nTeeth/gear1.nTeeth
+    angleBacklash1 = (gear1.angleToothAndGap - gear1.angleTooth - gear0.angleTooth*ratio
+                      + 2*(1 + ratio)*(Involute(alphaOp) - Involute(alpha)))
+    if angleBacklash1 < -1e-12*gear1.angleToothAndGap: #0 at the standard center distance, to round-off
+        raise ValueError('InvoluteGearMesh: the teeth interpenetrate at the center distance ' + str(centerDistance))
+    contactRatio = ((sqrt(gear0.outerRadius**2 - gear0.baseRadius**2) + sqrt(gear1.outerRadius**2 - gear1.baseRadius**2)
+                     - centerDistance*sin(alphaOp)) / (pi*gear0.module*cos(alpha)))
+    return {'centerDistance': centerDistance, 'pressureAngle': alphaOp, 'backlash': angleBacklash1*gear1.pitchRadius,
+            'contactRatio': contactRatio}
 
 
 #%%++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

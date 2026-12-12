@@ -81,6 +81,17 @@ The development versions after 1.14.6, which lead to 1.15.
   clearance of $10^{-3}$ of the radius the deepest point was up to 35 degrees off and turned with the shaft, which
   penetrated the wall by several micrometers before the contact acted. Models of a small clearance give other results
   ([hollowContactTest.py](../../python/TestModels/contact/hollowContactTest.py)).
+- **The teeth of `exudyn.machines.InvoluteGear` have the thickness of the standard** (#4098): $\pi m/2$ minus half
+  the `backlash` on the pitch circle; the polar angle of the involute at the pitch circle came from the sampled
+  profile, which made each tooth thicker by about $0.002\,z\,m$ with the default `maxSteps` (0.7 mm at 30 teeth and a
+  module of 12 mm), so that two drawn gears overlapped. A gear with internal teeth has gaps of $\pi m/2$ plus half the
+  backlash (they were pointed), `graphics.InvoluteGear` draws its ring as a closed solid, and a gear of more than
+  about 100 teeth, with the base circle below the root circle, is generated instead of raising an error. The new
+  `machines.InvoluteGearMesh` gives the play of two gears at a center distance - the operating pressure angle, the
+  circumferential play for the `backlash` of `ObjectConnectorCoordinateSpringDamperExt` and the contact ratio;
+  `Examples/gearBacklash.py` takes its play from a larger center distance and thinned teeth and shows the arm
+  swinging inside the play at the bottom
+  ([involuteGearMeshTest.py](../../python/TestModels/graphics/involuteGearMeshTest.py)).
 - **The closest point on a patch at a pole** (#3840): at the pole of an ellipsoid or sphere patch the closest point
   leaves the pole towards the point; a ball beside the bottom pole of a bowl (`SpherePatch(..., inward=True)` with its
   poles vertical) fell through it before.
