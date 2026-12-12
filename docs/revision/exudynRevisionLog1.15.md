@@ -8533,3 +8533,75 @@ Done by a sub-agent in a worktree (wt_ctl494, branch ctl494, venvP312):
 - **Check**: `tools/regenerate.py`: "regeneration is a no-op"; `git status`/`git diff` after it shows only
   itemDefsSensors.py, so every generated file (C++, pybind, stubs, pages) is byte-identical. No revisions.md entry (no
   change for a user).
+
+<a id="rg26-7"></a>
+### RG26.7 — The forceUserFunction of ObjectJournalBearing returns the force and the torque (2026-12-12, #4119)
+
+Done by a sub-agent in a worktree (wt_jb26b, branch jb26b, venvP313):
+- Found: the user function got only the eccentricity normal to the axis, its rate, the scalar angular velocity
+  $(\omega_J - \omega_B)\cdot a$ and the bearing axis, and returned 3 values; a finite-length or misaligned model needs
+  the axial offset, the tilt of the journal and the full angular velocities, and gives a moment.
+- Done (decision J8): `forceUserFunction(mbs, t, itemNumber, relativePosition, relativeVelocity,
+  angularVelocityJournal, angularVelocityBearing, axisBearing, axisJournal)` returns 6 values, force and torque on the
+  journal at its center. `relativePosition` $d = p_{m0} - p_{m1}$ (full 3D), `relativeVelocity`
+  $v_{m0} - v_{m1} - \omega_{m1}\times d$ (seen from the bearing, the convention of RG26.1, not projected), the angular
+  velocities as global vectors, `axisBearing` the local z axis of marker 1, `axisJournal` the local z axis of marker 0.
+  The bearing gets the negative force and the torque $-T - d\times F$ (connector interface: `torques[0] = -T`,
+  `torques[1] = T + d x F` in the sign of the left-hand side). `ComputeBearingForce` computes the torque as well (zero
+  for the built-in models); the output Force is unchanged; no Torque output (RG26.3). The symbolic user function support
+  is generated from the signature (PySymbolicUserFunctionSet.h) and follows it; nothing hand-written for this item.
+- Documentation: the user function description and its example (computes eccentricity, rate and angular velocity from
+  the new arguments, returns `list(F) + [0,0,0]`; checked against the built-in short bearing at an off-center state,
+  equal), the overall and detailed description, docs/manual/theoryContact.md, revisions.md (What can break a script,
+  with the conversion of an old user function), docs/dev/internals/contactPrimitives.md, design note section 1.
+- Test: journalBearingTest.py: UFshortBearing on the new signature with zero torque reproduces the built-in short bearing
+  (9e-18, before the same check); +3 checks: the arguments for a tilted journal (0.01 rad) off the center, also along
+  the axis, both bodies moving and turning about three axes, against the marker kinematics, 4.4e-16; a constant force and
+  torque on two free bodies of isotropic inertia from rest over 0.1 s: the journal turns at $T t/J$ to 8.7e-7 (the
+  integration), the total momentum 0 and angular momentum 6.9e-10 (a missing torque or offset moment on the bearing
+  would give 4e-3 or 7e-4). Result 11.7890033780527 -> 14.7890033780527, the rest unchanged.
+- Gates (venvP313): build ok; regenerate.py a no-op after the commit; `runTestSuite.py --parallel`: ALL 603 test models and 134 mini examples successful, only journalBearingTest.py changed; pytest
+  (serially, no xdist): about 2494 passed, 25 skipped, none failed; checkAll: only the known solver.py `__all__` order.
+
+<a id="rg26-8"></a>
+### RG26.8 — GetObjectOutput of connectors in ConfigurationType.Visualization (2026-12-12, #4120)
+
+Done by a sub-agent in a worktree (wt_jb26b, branch jb26b, venvP313):
+- Found: `MainSystem::PyGetObjectOutputVariable` refused every connector outside `Current`, because the outputs are
+  computed from a `MarkerDataStructure` filled by `ComputeMarkerDataStructure` of the current state. The marker data
+  alone are not enough for all connectors: the joints read their Lagrange multipliers by `GetCurrentAEcoordinate`
+  (not by the multipliers that the marker data structure already carries), the contacts with a data node read the
+  current data coordinates (`ContactPrimitivePoints::OutputVariable`, the sphere and curve contacts), coordinate markers
+  fill `vectorValue`, which `VisualizationMarkerData` does not, the torsional spring reads the continuous angle of its
+  node, the hydraulic actuator its ODE1 pressures, and `ConstraintEquation` of a constraint on the connector interface
+  (`ComputeAlgebraicEquationsConnector`) reads the current system state (found by the test: differences of 1e-15 to
+  7e-10 between the lagging visualization state and the current one).
+- Done: a connector opts in by `OutputVariablesInVisualization()` (new `ItemFunctionLib` in definitions/itemFunctions.py,
+  default false in `CObjectConnector`); for `Visualization` the marker data come from `VisualizationMarkerData` (the
+  drawing of the contact forces), the Lagrange multipliers linked to the AE coordinates of the visualization state
+  (size checked), the time of the visualization state. `MarkerDataStructure` carries its `configuration` (Current from
+  `ComputeMarkerDataStructure`, Visualization from `VisualizationMarkerData`), which the contacts of convex primitives
+  use to read their data coordinates. The joints read the multipliers from the marker data in
+  `GetOutputVariableConnector` (identical for Current: the same linked vector), `JointGeneric` the time of the offset
+  user function from the marker data.
+- Available in Visualization (20 items): ConnectorSpringDamper, ConnectorCartesianSpringDamper,
+  ConnectorRigidBodySpringDamper, ConnectorLinearSpringDamper, ConnectorGravity, ConnectorDistance, JointRevoluteZ,
+  JointPrismaticX, JointSpherical, JointGeneric, JointHelicalZ, JointRevolute2D, JointPrismatic2D, JournalBearing,
+  ContactConvexConvex, ContactCylinderCylinder, ContactCylinderTriangle, ContactConeCone, ContactConeTriangle,
+  ContactPrimitiveConvex. Refused with a `NotImplementedFeatureError` naming the item: all others - ConnectorCoordinate,
+  ConnectorCoordinateVector, ConnectorCoordinateSpringDamper(Ext), ContactCoordinate, ConnectorInterfaceSpringDamper,
+  JointInterface, ConnectorReevingSystemSprings (coordinate markers); ConnectorTorsionalSpringDamper,
+  ConnectorHydraulicActuatorSimple, ConnectorRollingDiscPenalty, ContactConvexRoll, the sphere, circle, curve and surface
+  contacts, ContactCircleCable2D, ContactFrictionCircleCable2D, ContactCurveCircles (node or data coordinates);
+  JointCurve, JointCurve2D, JointSliding2D, JointALEMoving2D (node coordinates); JointUser, JointRollingDisc,
+  ObjectConnectorUser and the remaining ones not checked. `OutputVariableType.ConstraintEquation` is refused in
+  Visualization for all. `Initial` and `Reference` stay refused for connectors.
+- Test: connectorOutputsVisualizationTest.py (new, python/TestModels/connectors): 16 connectors of 13 kinds in one
+  dynamic simulation; a postStepUserFunction at about every 50th step sets the visualization state to the state of its
+  previous call and compares all outputs in Visualization with the Current outputs of that call: 112 pairs of item and
+  output, differences exactly 0; ConstraintEquation of the 8 constraints and the three refused connectors
+  (ConnectorCoordinate, TorsionalSpringDamper, ContactSphereSphere) raise, Initial raises. Result 124.
+- Documentation: the GetObjectOutput description (definitions/pybindMainSystem.py), revisions.md (What is new to use).
+- Gates (venvP313): build ok; regenerate.py a no-op after the commit; `runTestSuite.py --parallel` ALL 603 test models
+  and 134 mini examples successful, no reference value changed except the new test; pytest (serially, no xdist):
+  about 2481 passed, 19 skipped, none failed; checkAll: only the known solver.py `__all__` order.

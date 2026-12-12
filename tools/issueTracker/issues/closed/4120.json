@@ -1,0 +1,15 @@
+{
+  "number": 4120,
+  "title": "GetObjectOutput of connectors in ConfigurationType.Visualization",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "EXTENSION",
+  "effort": "LOW",
+  "description": "journalBearing.md section 2 (B5); decision J9 of the maintainer 2026-12-12: yes, a small general step, from the marker data of the visualization; connectors where this is a problem raise.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-13 00:25",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "`mbs.GetObjectOutput` gives the outputs of spring-dampers, the rigid joints, `ObjectJournalBearing` and the contacts of convex primitives also in `ConfigurationType.Visualization`, computed from the visualization state, so that a `graphicsDataUserFunction` can draw the connector forces of the state it shows; the other connectors raise a `NotImplementedFeatureError` there.",
+  "resolvedInVersion": "1.14.345"
+}

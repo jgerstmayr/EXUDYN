@@ -1,0 +1,15 @@
+{
+  "number": 4119,
+  "title": "ObjectJournalBearing: the forceUserFunction returns the force and the torque",
+  "author": "Claude-JG",
+  "status": "RESOLVED",
+  "type": "CHANGE",
+  "effort": "LOW",
+  "description": "journalBearing.md section 9; decision J8 of the maintainer 2026-12-12: return 6 values (force and torque); the arguments checked for what a finite-length or misaligned model needs (the axis of the journal, the angular velocities of both markers), as the signature changes anyway.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-13 00:25",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The `forceUserFunction` of `ObjectJournalBearing` gets the full relative position and velocity of the journal, the angular velocities and the axes of journal and bearing, and returns the force and the torque on the journal (6 values), so that finite-length and misaligned bearing models can be written in Python; a user function of the former signature must be adapted.",
+  "resolvedInVersion": "1.14.344"
+}

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.343.dev1
-- last change = 2026-12-12
+- Exudyn version = 1.14.345.dev1
+- last change = 2026-12-13
 - Number of issues = 4129
-- Number of resolved issues = 4096 (343 in current version)
+- Number of resolved issues = 4098 (345 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12615,12 +12615,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-12
 - `IMPROVEMENT` `MEDIUM EFF` `raised by: Claude-JG` The raytracer draws the buttons, sliders and labels with iconBarAndControlsInImages, also without a render window (#4127)
   - description: The elements of the render window (AddButton, AddSlider, AddLabel) are drawn by OpenGL only (GlfwClient DrawControls), on top of the frame; in the window, also over a raytraced frame, and into the saved frames with general.iconBarAndControlsInImages. RedrawAndGetImage(useRaytracer=True) without a render window and the frames of the offline raytracer have the scopes but not the elements, although the description of iconBarAndControlsInImages says they are in RedrawAndGetImage. Maintainer 2026-12-12: the controls and scopes are to stay in the recorded frames of an animation; the raytracer draws the elements as it draws the scopes (one builder of their primitives for both renderers, as ScopePlot), so that they are in every recorded frame and can be tested in raytraced images.
-  - date raised: 2026-12-12
-- `EXTENSION` `LOW EFF` `raised by: Claude-JG` GetObjectOutput of connectors in ConfigurationType.Visualization (#4120)
-  - description: journalBearing.md section 2 (B5); decision J9 of the maintainer 2026-12-12: yes, a small general step, from the marker data of the visualization; connectors where this is a problem raise.
-  - date raised: 2026-12-12
-- `CHANGE` `LOW EFF` `raised by: Claude-JG` ObjectJournalBearing: the forceUserFunction returns the force and the torque (#4119)
-  - description: journalBearing.md section 9; decision J8 of the maintainer 2026-12-12: return 6 values (force and torque); the arguments checked for what a finite-length or misaligned model needs (the axis of the journal, the angular velocities of both markers), as the signature changes anyway.
   - date raised: 2026-12-12
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: the viscosity of a temperature and a lumped thermal model (#4118)
   - description: journalBearing.md section 7.

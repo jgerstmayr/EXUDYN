@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 340 | 1.14.343 |
+| 1.14 | Parker | 342 | 1.14.345 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.345** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GetObjectOutput of connectors in ConfigurationType.Visualization (#4120)
+  - description: journalBearing.md section 2 (B5); decision J9 of the maintainer 2026-12-12: yes, a small general step, from the marker data of the visualization; connectors where this is a problem raise.
+  - **notes:** \`mbs.GetObjectOutput\` gives the outputs of spring-dampers, the rigid joints, \`ObjectJournalBearing\` and the contacts of convex primitives also in \`ConfigurationType.Visualization\`, computed from the visualization state, so that a \`graphicsDataUserFunction\` can draw the connector forces of the state it shows; the other connectors raise a \`NotImplementedFeatureError\` there.
+  - date resolved: **2026-12-13 00:25**, date raised: 2026-12-12
+- **1.14.344** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJournalBearing: the forceUserFunction returns the force and the torque (#4119)
+  - description: journalBearing.md section 9; decision J8 of the maintainer 2026-12-12: return 6 values (force and torque); the arguments checked for what a finite-length or misaligned model needs (the axis of the journal, the angular velocities of both markers), as the signature changes anyway.
+  - **notes:** The \`forceUserFunction\` of \`ObjectJournalBearing\` gets the full relative position and velocity of the journal, the angular velocities and the axes of journal and bearing, and returns the force and the torque on the journal (6 values), so that finite-length and misaligned bearing models can be written in Python; a user function of the former signature must be adapted.
+  - date resolved: **2026-12-13 00:25**, date raised: 2026-12-12
 - **1.14.343** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The common parameters of the sensors in one place (#4126)
   - description: From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). \`componentNames\` (RG6.48), like \`writeToFile\`, \`fileName\`, \`storeInternal\` and their access functions, is written out eight times in definitions/itemDefsSensors.py with the same description, so a change of the text needs eight edits that must stay identical. A list of the common sensor parameters and functions, appended to each sensor definition (or a description constant in the file), would keep them in one place; the generated files must stay byte-identical.
   - **notes:** The parameters and access functions common to all sensors are defined once in the item definitions; nothing changes for a user.
