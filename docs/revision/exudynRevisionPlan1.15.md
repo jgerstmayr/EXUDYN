@@ -104,7 +104,6 @@ when there is more time; RG14 is done by someone else.
   - RG4.86 The doc generator ends the summary of a module at the end of its first sentence, not at an abbreviation
   - RG4.87 A script that ends with the render window open exits with the exit code of Python, not 127
   - RG4.88 GetObjectParameter and SetObjectParameter: the note that graphics data cannot be got or set removed
-  - RG4.89 realtime.factor changed during a simulation: the paced time accumulated step by step
   - RG4.91 Errors in the drawing of user items in the main thread shown, not dropped
   - RG4.92 RedrawAndGetImage with the raytracer while a multi-threaded render window runs: no wait for itself
 - **RG5** Performance
@@ -112,7 +111,6 @@ when there is more time; RG14 is done by someone else.
   - RG5.10 Solve the systems of one SystemContainer in parallel, each on its own thread
   - RG5.18 Objects compute from the coordinates passed in, measured as a performance step
 - **RG6** Graphics and rendering
-  - RG6.48 componentNames of sensors in the legends of the scopes and of PlotSensor
 - **RG8** Compiled C++ user items
   - RG8.1 Move the item registry into one exported translation unit so that plugins share it
   - RG8.2 Check an ABI fingerprint when a plugin registers, and refuse a mismatch with a message
@@ -157,9 +155,9 @@ when there is more time; RG14 is done by someone else.
 |---|---|---|---|
 | RG1 | OPEN | 5 | Release and publication |
 | RG2 | CLOSED | 0 | Testing and verification |
-| RG4 | OPEN | 7 | Implementation problems and bugs |
+| RG4 | OPEN | 6 | Implementation problems and bugs |
 | RG5 | OPEN | 3 | Performance |
-| RG6 | OPEN | 1 | Graphics and rendering |
+| RG6 | OPEN | 0 | Graphics and rendering |
 | RG8 | OPEN | 10 | Compiled C++ user items |
 | RG9 | CLOSED | 0 | Structural core improvements |
 | RG10 | OPEN | 1 | Tooling and process |
@@ -571,9 +569,9 @@ Done 2026-12-03: ConstraintLevelError of the constraints, checked for every acti
 
 #4095. Found 2026-12-12 (checked: VgraphicsData is got and set); maintainer 2026-12-12: raise. S.
 
-### **OPEN_RG4.89** realtime.factor changed during a simulation: the paced time accumulated step by step
+### **CLOSED_RG4.89** realtime.factor changed during a simulation: the paced time accumulated step by step
 
-#4097. Suggestion C5 of the journal bearing examples; maintainer 2026-12-12: yes, fix as suggested. S.
+#4097. Suggestion C5 of the journal bearing examples; maintainer 2026-12-12: yes, fix as suggested. S. Done 2026-12-12: the real-time pacing sums factor times the wall time piece by piece, so a factor changed during the run (slider, user function) acts from then on instead of rescaling the whole elapsed time; realtimeFactorChangeTest.py. [log](exudynRevisionLog1.15.md#rg4-89)
 
 ### **CLOSED_RG4.90** gearBacklash.py: the play of the teeth seen in the motion and in the drawing, the tooth geometry checked
 
@@ -790,9 +788,9 @@ Done 2026-12-05, otherwise than proposed: the near distance exists - camera.near
 
 #4099. Suggestion C1 of the journal bearing examples; maintainer 2026-12-12: add. M. Done 2026-12-12: `logX`, `logY` per scope (VSettingsScope); decade ticks with sub-ticks 2..9, labels as the linear axis, ranges/zoom/drag in log10 coordinates, values <= 0 break the lines; static graphics in values; scopeLogAxesTest.py; GUI.md, internals/scope.md, revisions.md. [log](exudynRevisionLog1.15.md#rg6-47)
 
-### **OPEN_RG6.48** componentNames of sensors in the legends of the scopes and of PlotSensor
+### **CLOSED_RG6.48** componentNames of sensors in the legends of the scopes and of PlotSensor
 
-#4100. Suggestion C2; maintainer 2026-12-12: yes, the default keeps working without names. S.
+#4100. Suggestion C2; maintainer 2026-12-12: yes, the default keeps working without names. S. Done 2026-12-12: `componentNames` (list of str, default []) for all sensor types, shown as `name-component` in the scope legends and `name, component` in PlotSensor; a wrong number of names is a ModelError at the start of the simulation; new type StringList in the generator; sensorComponentNamesTest.py. [log](exudynRevisionLog1.15.md#rg6-48)
 
 ### **CLOSED_RG6.49** WindowControls.Label: a text updated by a function
 

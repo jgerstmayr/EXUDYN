@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.326.dev1
+- Exudyn version = 1.14.328.dev1
 - last change = 2026-12-12
 - Number of issues = 4113
-- Number of resolved issues = 4079 (326 in current version)
+- Number of resolved issues = 4081 (328 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12628,9 +12628,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` ObjectReducedSolidForces: a reduced link between two interfaces in a joint chain at large deflection (#4105)
   - description: Remaining part of the hyper-reduced force: a reduced link with two interfaces (BestFit markers) in a chain of joints, deflected far into the nonlinear range, against the same link as ObjectSolidFEM; the basis with modal derivatives and the static snapshots of both interfaces. Needed before the hyper-reduced bodies are used in mechanisms.
   - date raised: 2026-12-12
-- `EXTENSION` `LOW EFF` `raised by: Claude-JG` Sensors with a name per component (componentNames) for the legends of scopes and PlotSensor (#4100)
-  - description: A sensor with several values, e.g. a SensorUserFunction with 3 values, appears in the legend of a scope as 'mu\[0\]', 'mu\[1\]', ...; the journal bearing examples therefore create 13 sensors with one value each (tmp/journalBearing/exudynSuggestions.md C2). Wanted: an optional list componentNames of a sensor, used by the scopes and by PlotSensor. Maintainer 2026-12-12: yes, but the default must keep working without component names, as now.
-  - date raised: 2026-12-12
 - `DOCU` `LOW EFF` `raised by: Claude-JG` GetObjectParameter and SetObjectParameter say that BodyGraphicsData cannot be got or set, but it can (#4095)
   - description: The descriptions of mbs.GetObjectParameter and mbs.SetObjectParameter say 'NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead'. Checked 2026-12-12: mbs.GetObjectParameter(o, 'VgraphicsData') returns the list of graphics dicts, and SetObjectParameter(o, 'VgraphicsData', \[graphics.Sphere(...)\]) replaces it. The note is to be removed or replaced by what holds (also for nodes, markers, loads and sensors if they carry the same note).
   - date raised: 2026-12-12
@@ -12709,9 +12706,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Errors in the drawing of user items in the main thread are dropped without a message (#4108)
   - description: VisualizationExceptionHandling, used for the items drawn in the main thread (user bodies, NodeUser, loads with user functions), drops every error silently, with or without a render window; the user sees an item missing from the drawing and no reason. Found in RG4.85, where the errors of graphicsDataUserFunction now reach the caller. The error should at least be shown once (as the other drawing errors), or raised where the graphics are built without a window.
-  - date raised: 2026-12-12
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` realtime.factor changed during a simulation makes the simulation time jump or stall (#4097)
-  - description: The realtime pacing of the solver compares the simulation time with factor times the wall time elapsed since the start (CSolverBase.cpp, RealtimeElapsed), so a change of timeIntegration.realtime.factor during the run, e.g. by a slider for slow motion, scales the whole elapsed time at once: the simulation jumps ahead or stalls. Found with the journal bearing examples (tmp/journalBearing/exudynSuggestions.md C5), where the film dynamics (ms) and the rotation (up to 500 rev/s) need very different factors. Fix: accumulate the paced time step by step (paced time += factor \* wall time of the step); check that a change of the factor from a slider or a user function reaches the running solver.
   - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` A script run by python.exe that ends with the render window open exits with code 127 (#4094)
   - description: A script with the render window open that ends without SC.renderer.Stop(), or ends by an uncaught Exudyn error, ends within 1 s but with the process exit code 127 instead of 0 (or 1 for the uncaught error). Found in RG4.82. A caller (a batch run, a CI job, the test runners) cannot tell a correct end from a failure; the exit code should be that of the Python interpreter.

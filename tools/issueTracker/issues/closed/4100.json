@@ -2,10 +2,14 @@
   "number": 4100,
   "title": "Sensors with a name per component (componentNames) for the legends of scopes and PlotSensor",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "EXTENSION",
   "effort": "LOW",
   "description": "A sensor with several values, e.g. a SensorUserFunction with 3 values, appears in the legend of a scope as 'mu[0]', 'mu[1]', ...; the journal bearing examples therefore create 13 sensors with one value each (tmp/journalBearing/exudynSuggestions.md C2). Wanted: an optional list componentNames of a sensor, used by the scopes and by PlotSensor. Maintainer 2026-12-12: yes, but the default must keep working without component names, as now.",
   "dateRaised": "2026-12-12",
-  "deadline": "2027-06-10"
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-12 22:19",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "Sensors take `componentNames`, one name per value, which the legends of the render window scopes and of `PlotSensor` show instead of the generated component names; without names the legends are as before.",
+  "resolvedInVersion": "1.14.328"
 }

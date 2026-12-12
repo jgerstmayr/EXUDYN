@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 323 | 1.14.326 |
+| 1.14 | Parker | 325 | 1.14.328 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.328** `EXTENSION` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Sensors with a name per component (componentNames) for the legends of scopes and PlotSensor (#4100)
+  - description: A sensor with several values, e.g. a SensorUserFunction with 3 values, appears in the legend of a scope as 'mu\[0\]', 'mu\[1\]', ...; the journal bearing examples therefore create 13 sensors with one value each (tmp/journalBearing/exudynSuggestions.md C2). Wanted: an optional list componentNames of a sensor, used by the scopes and by PlotSensor. Maintainer 2026-12-12: yes, but the default must keep working without component names, as now.
+  - **notes:** Sensors take \`componentNames\`, one name per value, which the legends of the render window scopes and of \`PlotSensor\` show instead of the generated component names; without names the legends are as before.
+  - date resolved: **2026-12-12 22:19**, date raised: 2026-12-12
+- **1.14.327** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` realtime.factor changed during a simulation makes the simulation time jump or stall (#4097)
+  - description: The realtime pacing of the solver compares the simulation time with factor times the wall time elapsed since the start (CSolverBase.cpp, RealtimeElapsed), so a change of timeIntegration.realtime.factor during the run, e.g. by a slider for slow motion, scales the whole elapsed time at once: the simulation jumps ahead or stalls. Found with the journal bearing examples (tmp/journalBearing/exudynSuggestions.md C5), where the film dynamics (ms) and the rotation (up to 500 rev/s) need very different factors. Fix: accumulate the paced time step by step (paced time += factor \* wall time of the step); check that a change of the factor from a slider or a user function reaches the running solver.
+  - **notes:** A change of \`timeIntegration.realtime.factor\` during a simulation, e.g. by a slider for slow motion, acts from then on; the simulation no longer jumps ahead or stalls.
+  - date resolved: **2026-12-12 22:19**, date raised: 2026-12-12
 - **1.14.326** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Logarithmic axes of the scopes of the render window (logX, logY) (#4099)
   - description: The scopes of the render window have linear axes only. A Stribeck curve (speed over 4 decades, friction coefficient over 3) or the eccentricity over the Sommerfeld number need logarithmic axes; the journal bearing examples (tmp/journalBearing/exudynSuggestions.md C1) therefore draw them with matplotlib. Wanted: logX and logY per scope, with decade ticks and labels, in the OpenGL renderer and in the raytracer; values \<= 0 are left out. Maintainer 2026-12-12: add it.
   - **notes:** The scopes of the render window have logarithmic axes, \`logX\` and \`logY\` per scope, with ticks at the decades, in OpenGL and the raytracer; values \<= 0 are left out, and the zoom and drag with the mouse act on the logarithms.

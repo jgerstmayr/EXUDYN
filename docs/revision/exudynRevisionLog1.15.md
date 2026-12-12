@@ -8042,3 +8042,76 @@ Done by a sub-agent in a worktree (wt_RG6.47, branch rg647, venvP312).
   and the generated C++/stubs of the two settings, committed with it; runTestSuite.py --parallel: all 596 test models
   and 134 mini examples successful, no reference changed; pytest -n 8 in python/testing: all pass except test_parameterConversion (the record lacked the two new settings; reference rewritten with `parameterConversionRecord.py --record`, only logX/logY of the three scopes added) and solidElementHex20Test.py (4.3e-12 off its reference under -n 8 only; passes alone and in runTestSuite --parallel; unrelated to the scopes); checkAll: only the known solver.py __all__ order.
   Commit b1ff25102 on branch rg647.
+
+<a id="rg4-89"></a>
+### RG4.89 — realtime.factor changed during a simulation: the paced time accumulated step by step (2026-12-12, #4097)
+
+Done by a sub-agent in a worktree (wt_RG6.48, branch rg648, venvP313):
+- Found: `CSolverBase::FinishStep` (src/Solver/CSolverBase.cpp) waited until `factor * (wall time since the start -
+  pauses) >= t - startTime`, so a new factor scaled the whole elapsed wall time at once. The solver reads
+  `simulationSettings.timeIntegration.realtime.factor` from the user's settings object at every step (a reference, no
+  copy - confirmed by the old build: a pre-step user function changing 4 -> 1 at T/2 made the run stall). Measured
+  with the old build, T = 0.8 s, change at T/2: 4 -> 1 took 0.804 s (expected 0.5 s: it stalled until the wall time
+  caught up with the scaled one), 1 -> 4 took 0.409 s (jumped ahead, the rest without waiting).
+- Done: two members of CSolverBase, `realtimePacedTime` and `realtimeLastWallTime`, reset with `pausedSeconds` at
+  the start of SolveSystem; at each step and in the waiting loop the paced time grows by factor times the wall time
+  since the last update (pauses excluded as before, #2905), and the solver waits while it is below the simulated
+  time. A factor changed by a slider or a user function acts from then on. Being behind the paced time is still made
+  up later, as before. Description of `realtime.factor` (definitions/structureDefsSimulationSettings.py): a change
+  during the simulation acts from then on.
+- Test: new python/TestModels/solvers/realtimeFactorChangeTest.py (result 0, about 1.1 s): an untimed warm-up solve
+  (a slow first run would be behind and catch up), then two real-time runs of T = 0.8 s with 100 steps and the factor
+  changed by a pre-step user function at T/2, 4 -> 1 and 1 -> 4, both expected 0.5 s of wall time; measured
+  0.475-0.521 s and 0.502-0.516 s in 7 runs; bounds 0.44 to 0.68 s (old: 0.804 and 0.409 s). On Windows a sleep of
+  the waiting loop overshoots by some ms, at factor 4 this puts the paced time up to 4 times that ahead, which the
+  next phase credits (the 0.475 s).
+- Gates (venvP313): build ok; regenerate.py a no-op after the commit; `runTestSuite.py --parallel` all 596 test
+  models and 133 mini examples pass (realtimeFactorChangeTest 0.495 / 0.504 s under the parallel load), no reference
+  value changed; pytest in python/testing without failures; checkAll.py only the known solver.py `__all__` order.
+  Commit 81d09173d on rg648.
+- Docs: revisions.md "What is new to use", the description of realtime.factor.
+- Note: the test takes about 1.1 s in the suite, above the 0.5 s of WORKFLOW §5 (the task asked for < 2 s); it is not
+  in SlowTests() (limit 1.2 s). It is a timing test: a heavily loaded machine could push 4 -> 1 above 0.68 s.
+
+<a id="rg6-48"></a>
+### RG6.48 — componentNames of sensors in the legends of the scopes and of PlotSensor (2026-12-12, #4100)
+
+Done by a sub-agent in a worktree (wt_RG6.48, branch rg648, venvP313):
+- Found: the legend names of the scopes come from `LineName` in src/Graphics/ScopePlot.cpp (sensor name, and for
+  more than one component X/Y/Z, XX..XY or `[i]`); PlotSensor builds `name, <OutputVariable><component>` in
+  python/exudyn/plot.py (`bearing, UserFunction0` for a user function sensor). The item generator had no type for a
+  list of strings.
+- Done: a new definition type `TStringList` ('StringList': `std::vector<STDstring>` in C++, typedef in
+  src/Utilities/BasicDefinitions.h; a list of str in Python, `List[str]` in the stubs; exchanged as
+  `std::vector<std::string>`), written through a new `EPyUtils::FromPython(value, StringList&, context)` in
+  src/Pymodules/PyConversion.h: a list or tuple of str, everything else (a single str, None, numbers) an
+  `ExudynTypeError` naming `Sensor....componentNames`. `componentNames` (default `[]`) is a parameter of all 8 sensor
+  types (definitions/itemDefsSensors.py, DestComp+DestParam next to storeInternal) with `GetComponentNames()`
+  (definitions/itemFunctions.py, a virtual of CSensor). Scope legend: with names of the right number,
+  `<sensor name>-<component name>` for every component, also for a sensor of one value (`bearing-mu`); otherwise
+  as before (`bearing[0]`, `m0.Pos-X`); the over-X part of a line uses the same rule. PlotSensor: `<sensor name>,
+  <component name>` instead of `<sensor name>, <variable><component>`; the norm component and data from files or
+  numpy arrays unchanged. Length check: in `CSolverBase::WriteSensorsToFile` at the start time (the first evaluation
+  of every sensor in a simulation, where the number of values of a user function is known) a different number of
+  names raises a ModelError "sensor i: componentNames has n names, but the sensor has m values; give one name per
+  value or none"; PlotSensor raises a ValueError for a mismatch between the names and the stored columns; the scope
+  falls back to the generated names. The default (no names) is unchanged in both legends - checked in the images and
+  in the PlotSensor labels.
+- Test: new python/TestModels/graphics/sensorComponentNamesTest.py (result 0, 0.34 s in the suite): default `[]`,
+  names stored, a str refused, two names for three values refused at SolveDynamic, PlotSensor labels
+  `['bearing, mu', 'bearing, h0', 'bearing, eps', 'mass, PositionY']` (matplotlib), the PlotSensor mismatch error,
+  and the scope legend in the raytracer image (960x720, without window): the left edge of the legend at column 207
+  for the generated names and for names of the same length, at 115 for long names, 207 again for a wrong number of
+  names. Images of the scope looked at (generated `bearing[0..2]`, named `bearing-frictionCoeff..`, `bearing-filmThickness`,
+  `bearing-eccentricity`).
+- python/testing/parameterConversionReference.txt re-recorded (`--record`): the 8 componentNames parameters added,
+  all 15 probes ExudynTypeError (the first build without the FromPython overload gave RuntimeError, as jointTypes
+  still does).
+- Docs: GUI.md (scope legend), the PlotSensor docstring of `labels`, the parameter description, revisions.md "What is
+  new to use".
+- Gates (venvP313, 1.14.317.dev1): build ok; regenerate.py a no-op after the commit; `runTestSuite.py --parallel`
+  all 595 test models and 133 mini examples pass, no reference value changed; pytest in python/testing: only
+  realtimeFactorChangeTest.py failed (the test of RG4.89, registered in the working tree but not yet built; it passes
+  in RG4.89); checkAll.py only the known solver.py `__all__` order. Commit 91f1dfa7e on rg648.
+- Note: the parameter IDs of `Vshow` of the sensors move by one (componentNames is numbered before the visualization
+  parameters).
