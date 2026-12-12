@@ -995,6 +995,11 @@ The development versions after 1.14.6, which lead to 1.15.
   `GetObject(n, addGraphicsData=True)` of an `ObjectKinematicTree` gives the graphics of its links in
   `VgraphicsDataList`, which was an empty list, so that writing it back removed them
   ([itemDictionaryRoundTripTest.py](../../python/TestModels/system/itemDictionaryRoundTripTest.py)).
+- **`HistoryLocal` of the solids gives every history variable** (#4084): at the nodes of `ObjectSolidFEM` and at a
+  local position of `ObjectSolidTetrahedron`, the variables from the seventh on - the equivalent plastic strain of
+  `LawPlasticityJ2`, the branches of `LawViscoelasticMaxwell` after the first, the history of `MaterialSolidUser`
+  beyond six - were not computed and held arbitrary values; they are the field of the integration points as the first
+  six ([solidPlasticStrainNodesTest.py](../../python/TestModels/solids/solidPlasticStrainNodesTest.py)).
 
 ### Errors that say more
 

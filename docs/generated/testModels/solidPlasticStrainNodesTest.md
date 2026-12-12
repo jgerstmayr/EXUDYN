@@ -15,8 +15,9 @@ You can view and download this file on Github: [solidPlasticStrainNodesTest.py](
 #           stress. The plastic strain exists only at the 4 integration points of each element, in its data node; its
 #           output at a node (StrainPlasticLocal, GetObjectOutputSuperElement) is the linear field through the 4 points
 #           of each element at the node, averaged over the elements of the node. (1) The nodal output equals that field
-#           computed here from the data nodes. (2) A single element on the mesh (CreateSolidTetrahedraFromFEM, a view)
-#           gives at an integration point the value of the point. (3) At the surface the nodes see the field of the
+#           computed here from the data nodes, and so does the history of all 7 variables (HistoryLocal), with the
+#           equivalent plastic strain. (2) A single element on the mesh (CreateSolidTetrahedraFromFEM, a view) gives at an
+#           integration point the value of the point, the plastic strain and the history. (3) At the surface the nodes see the field of the
 #           points: the largest equivalent plastic strain of the nodes is not below that of the points. (4) The stresses
 #           at a node (StressLocal) are the linear field of the stresses of the integration points
 #           (GetObjectOutputIntegrationPoints) in the same way, not the stress of the strain at the node minus the plastic
@@ -88,19 +89,25 @@ elements = fem.GetSolidElements()
 dataNodes = mbs.GetObject(oMesh)['dataNodeNumbers']
 history = [np.array(mbs.GetNodeOutput(n, exu.OutputVariableType.Coordinates)).reshape(4, 7) for n in dataNodes]
 
-#(1) the field of the points at the nodes, averaged over the elements of a node
-nodalSum = np.zeros((len(fem.nodes['Position']), 6))
+#(1) the field of the points at the nodes, averaged over the elements of a node; of all 7 history variables, the plastic
+#strain and the equivalent plastic strain alpha
+nodalSum = np.zeros((len(fem.nodes['Position']), 7))
 count = np.zeros(len(fem.nodes['Position']))
 for (element, h) in zip(elements, history):
-    coefficients = np.linalg.solve(basis, h[:, :6])
+    coefficients = np.linalg.solve(basis, h)
     for (local, node) in enumerate(element):
         nodalSum[node] += np.concatenate([[1], nodeLocal[local]]) @ coefficients
         count[node] += 1
-expected = nodalSum/count[:, None]
+expectedHistory = nodalSum/count[:, None]
+expected = expectedHistory[:, :6]
 output = np.array([mbs.GetObjectOutputSuperElement(oMesh, exu.OutputVariableType.StrainPlasticLocal, k) for k in range(len(expected))])
 error = np.abs(output - expected).max()
 exu.Print('the nodal plastic strain against the field of the integration points: error', error, ', largest', np.abs(expected).max())
 Check(np.abs(expected).max() > 1e-3 and error < 1e-12*max(1, np.abs(expected).max()), 'the nodal plastic strain is the field of the points: ' + str(error))
+outputHistory = np.array([mbs.GetObjectOutputSuperElement(oMesh, exu.OutputVariableType.HistoryLocal, k) for k in range(len(expected))])
+errorHistory = np.abs(outputHistory - expectedHistory).max() if outputHistory.shape == expectedHistory.shape else np.inf
+exu.Print('the nodal history (HistoryLocal, 7 variables) against the field of the integration points: error', errorHistory, ', largest alpha', expectedHistory[:, 6].max())
+Check(expectedHistory[:, 6].max() > 1e-3 and errorHistory < 1e-12*np.abs(expectedHistory).max(), 'the nodal history is the field of the points: ' + str(errorHistory))
 
 #(2) the view gives the value of an integration point at the point
 viewHistory = np.array(mbs.GetNodeOutput(mbs.GetObject(oView)['dataNodeNumber'], exu.OutputVariableType.Coordinates)).reshape(4, 7)
@@ -108,6 +115,10 @@ errorView = max(np.abs(np.array(mbs.GetObjectOutputBody(oView, exu.OutputVariabl
                 for g in range(4))
 exu.Print('the view at its integration points: error', errorView, ', equivalent plastic strain', [round(Equivalent(viewHistory[g, :6]), 6) for g in range(4)])
 Check(Equivalent(viewHistory[0, :6]) > 1e-3 and errorView < 1e-14, 'the view at an integration point: ' + str(errorView))
+errorViewHistory = max(np.abs(np.array(mbs.GetObjectOutputBody(oView, exu.OutputVariableType.HistoryLocal, list(points[g]))) - viewHistory[g]).max()
+                       for g in range(4))
+exu.Print('the view: the history (7 variables) at its integration points, error', errorViewHistory)
+Check(errorViewHistory < 1e-14, 'the view: the history at an integration point: ' + str(errorViewHistory))
 
 #(3) the nodes at the surface reach the values of the points
 maxNodes = max(Equivalent(e) for e in output)
@@ -117,7 +128,7 @@ Check(maxNodes >= maxPoints, 'the nodes reach the plastic strain of the points: 
 
 #(4) the stresses at the nodes are the field of the stresses of the points (#3598)
 pointStress = np.array(mbs.GetObjectOutputIntegrationPoints(oMesh, exu.OutputVariableType.StressLocal)).reshape(len(elements), 4, 6)
-nodalSum[:] = 0
+nodalSum = np.zeros((len(fem.nodes['Position']), 6))
 for (element, S) in zip(elements, pointStress):
     coefficients = np.linalg.solve(basis, S)
     for (local, node) in enumerate(element):

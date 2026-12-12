@@ -5,7 +5,8 @@
 #           h0 of the start of the step and h as stored now, the update h1 returned after the stress, the output
 #           HistoryLocal. A cantilever of TET4 (ObjectSolidFEM) under a tip load, dynamic: (1) J2 plasticity with
 #           linear hardening, a radial return written as symbolic user law, against MaterialSolidBasic with
-#           LawPlasticityJ2, also in two threads, and its history at the mesh nodes against StrainPlasticLocal;
+#           LawPlasticityJ2, also in two threads, and its history at the mesh nodes against StrainPlasticLocal and, all 7
+#           variables of both laws, against the history of the elements;
 #           (2) a Maxwell branch by a backward Euler step with the step size t - mbs.systemData.GetTime(StartOfStep),
 #           against LawViscoelasticMaxwell; (3) the law without the data node and a result of the wrong size are
 #           refused. The result is the number of failed checks plus the last coordinate of the plastic cantilever.
@@ -131,6 +132,17 @@ history = np.array([mbsView.GetObjectOutputSuperElement(oUser, exu.OutputVariabl
 exu.Print('the largest plastic strain at the clamping', np.max(np.abs(plasticStrain)), ', the history of the user law', history.shape)
 Check(np.max(np.abs(plasticStrain)) > 1e-4, 'the cantilever yields')
 Compare('the history at the clamped nodes against StrainPlasticLocal', history[:, :6], plasticStrain, 1e-8)
+#all 7 components of HistoryLocal, also the equivalent plastic strain alpha: the one point of a TET4 has the history of
+#its element in the data node of the element, and a node the mean over its elements
+for (name, mbsHistory, oHistory) in [('the user law', mbsView, oUser), ('LawPlasticityJ2', mbsJ2, oJ2)]:
+    elementNodes = np.array(mbsHistory.GetObjectParameter(oHistory, 'elementNodes'))
+    dataNodes = mbsHistory.GetObjectParameter(oHistory, 'dataNodeNumbers')
+    nodeHistory = np.array([mbsHistory.GetObjectOutputSuperElement(oHistory, exu.OutputVariableType.HistoryLocal, i) for i in clamped])
+    elementHistory = np.array([np.mean([mbsHistory.GetNodeOutput(dataNodes[e], exu.OutputVariableType.Coordinates)
+                                        for e in range(len(elementNodes)) if i in elementNodes[e]], axis=0) for i in clamped])
+    Check(nodeHistory.shape == (len(clamped), 7), name + ': 7 history variables at the nodes, ' + str(nodeHistory.shape))
+    Check(np.max(np.abs(elementHistory[:, 6])) > 1e-4, name + ': alpha at the clamping')
+    Compare(name + ': HistoryLocal at the clamped nodes against the history of their elements', nodeHistory, elementHistory, 1e-13)
 
 #%%+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #(2) a Maxwell branch, its step size from mbs.systemData.GetTime
