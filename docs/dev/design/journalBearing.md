@@ -1,4 +1,4 @@
-# The journal bearing: a simple and an advanced lubricated revolute joint
+# The journal bearing: a simple and an advanced lubricated bearing connector
 
 The design note of the journal bearing after the teaching examples of the maintainer (tmp/journalBearing, 2026-12-12:
 the build-up of the film, the locus of the journal and Gümbel's semicircle, the Stribeck curve, with
