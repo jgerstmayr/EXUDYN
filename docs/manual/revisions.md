@@ -1156,6 +1156,10 @@ The development versions after 1.14.6, which lead to 1.15.
   one warning with the ID and the text of the label, which keeps its text, and is reported again only after the
   function has succeeded; it was a warning after every frame. `UpdateLabels()` raises it
   ([rendererControlsTest.py](../../python/TestModels/graphics/rendererControlsTest.py)).
+- **Buttons, sliders and labels in raytraced images** (#4127): with `general.iconBarAndControlsInImages` the raytracer
+  draws them into the images it makes without the window, `RedrawAndGetImage(useRaytracer=True)`, as OpenGL draws them
+  into the saved frames of the window, so that every recorded frame has them with the scopes; only OpenGL drew them.
+  The icon bar stays in the saved images of the window only ({ref}`sec-gui-controls`).
 
 ### Errors that say more
 

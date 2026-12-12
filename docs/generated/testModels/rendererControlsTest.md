@@ -10,11 +10,13 @@ You can view and download this file on Github: [rendererControlsTest.py](https:/
 #+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 # This is an EXUDYN example
 #
-# Details:  The buttons, sliders and labels of the render window (#3400, #4101, #4125), without a window:
+# Details:  The buttons, sliders and labels of the render window (#3400, #4101, #4125, #4127), without a window:
 #           SC.renderer.AddButton, AddSlider and AddLabel return their IDs, SetControlState and GetControlState set and
 #           give [state, 0, 0], SetControlText sets a text, the user function f(id, data) is called with
 #           callUserFunction as a click calls it, a slider with log=True keeps its value on a logarithmic track,
 #           GetDictionary/SetDictionary carry them with their IDs, and what is wrong is refused.
+#           With general.iconBarAndControlsInImages the raytraced image of RedrawAndGetImage has them: the frame of a
+#           button, its text centered, the knob of a linear and a logarithmic slider at its value; without, nothing.
 #           exudyn.interactive.WindowControls calls the function of each element, takes the text of a label from its
 #           function, warns once about a label function that raises, and places elements without location in a column.
 #           A mass on a spring-damper is simulated with the stiffness and the gravity set through the controls, a
@@ -31,6 +33,7 @@ import exudyn as exu
 from exudyn.itemInterface import MarkerBodyMass, LoadMassProportional
 from exudyn.interactive import WindowControls
 import exudyn.graphics as graphics
+import numpy as np
 
 testIsActive = exu.sys.get('testIsActive', False)
 
@@ -108,6 +111,62 @@ Check(Refused(lambda: renderer.SetDictionary({'controls': [{'type': 'Button', 'i
 Check(Refused(lambda: renderer.SetControlUserFunction(5), exu.ExudynTypeError), 'a user function that is no function')
 renderer.ClearControls()
 Check(renderer.GetControls() == [], 'ClearControls')
+
+#the elements in the raytraced image without a window, with general.iconBarAndControlsInImages; nothing else is drawn,
+#so that the image is white besides them; 640 x 480 pixels, so that the locations are whole pixels
+SCi = exu.SystemContainer()
+SCi.AddSystem().Assemble()
+vi = SCi.visualizationSettings
+vi.view0.window.renderWindowSize = [640, 480]
+vi.view0.window.showComputationInfo = False
+vi.view0.scene.drawCoordinateSystem = 0
+vi.view0.scene.drawWorldBasis = False
+ri = SCi.renderer
+ri.AddButton('PUSH', location=[[0.05, 0.05], [0.35, 0.15]], fontSize=14) #pixels x 32 to 224, y 24 to 72
+sImage = ri.AddSlider('q', location=[[0.05, 0.2], [0.45, 0.3]], minMax=[0, 10], value=2.5, fontSize=14) #x 32 to 288, y 96 to 144
+ri.AddLabel('HEIGHT', location=[[0.05, 0.35], [0.35, 0.45]], fontSize=14) #y 168 to 216
+ri.ZoomAll()
+def RaytracedImage():
+    return ri.RedrawAndGetImage(useRaytracer=True).astype(int)
+plain = RaytracedImage()
+Check(np.ptp(plain.reshape((-1, 3)), axis=0).max() == 0, 'without iconBarAndControlsInImages the image is not uniform')
+vi.general.iconBarAndControlsInImages = True
+image = RaytracedImage()
+#the frame: the outer pixels of the button, 0.45 of its background color; inside, the background blended with its alpha 0.8
+frameColor = [round(0.45*c*255) for c in [0.85, 0.87, 0.9]]
+Check(np.all(np.abs(image[24, 32:224] - frameColor) <= 1) and np.all(np.abs(image[71, 32:224] - frameColor) <= 1)
+      and np.all(np.abs(image[24:72, 32] - frameColor) <= 1) and np.all(np.abs(image[24:72, 223] - frameColor) <= 1),
+      'the frame of the button: ' + str(image[24, 100]))
+Check(np.array_equal(image[23, 32:224], plain[23, 32:224]) and np.array_equal(image[24:72, 31], plain[24:72, 31]),
+      'the frame is not at the edge of the button')
+Check(np.all(np.abs(image[25, 100] - [round(0.8*c*255 + 0.2*255) for c in [0.85, 0.87, 0.9]]) <= 1),
+      'the background of the button: ' + str(image[25, 100]))
+#the capitals of a button and of a label centered in the element
+def DarkRows(y0, y1):
+    """the first row and the row after the last of the dark text pixels inside the element from y0 to y1"""
+    rows = np.nonzero((image[y0 + 2:y1 - 2, 34:222].max(axis=2) < 100).any(axis=1))[0] + y0 + 2
+    return (rows.min(), rows.max() + 1) if len(rows) else (0, 0)
+for y0, y1, text in [(24, 72, 'PUSH'), (168, 216, 'HEIGHT')]:
+    top, bottom = DarkRows(y0, y1)
+    Check(abs(0.5*(top + bottom) - 0.5*(y0 + y1)) <= 1, 'the text ' + text + ' is not centered: rows ' + str((top, bottom)))
+#the knob of the slider: its middle in the row of the track, 0.75 of the height, at the position of the value
+def KnobCenter(value, log=False):
+    """the expected and the drawn middle of the knob in pixels"""
+    x0, x1, h = 32, 288, 48
+    knob = max(3, min(0.12*h, 0.05*(x1 - x0)))
+    xa, xb = x0 + knob + 0.02*h, x1 - knob - 0.02*h
+    s = (np.log10(value) - np.log10(0.1))/(np.log10(1000) - np.log10(0.1)) if log else value/10
+    columns = np.nonzero(image[96 + 36, 34:286].max(axis=1) < 40)[0] + 34
+    return xa + s*(xb - xa), 0.5*(columns.min() + columns.max() + 1) if len(columns) else 0.
+expected, drawn = KnobCenter(2.5)
+Check(abs(expected - drawn) <= 1, 'the knob of the slider at 2.5 of [0, 10]: ' + str((expected, drawn)))
+ri.DeleteControl(sImage)
+ri.AddSlider('n', location=[[0.05, 0.2], [0.45, 0.3]], minMax=[0.1, 1000], value=10., log=True, fontSize=14)
+image = RaytracedImage()
+expected, drawn = KnobCenter(10., log=True)
+Check(abs(expected - drawn) <= 1 and abs(drawn - 160) <= 1, 'the knob of a logarithmic slider at 10 of [0.1, 1000]: ' + str((expected, drawn)))
+vi.general.iconBarAndControlsInImages = False
+Check(np.array_equal(RaytracedImage(), plain), 'without iconBarAndControlsInImages the elements are drawn')
 
 #WindowControls: the function of each element, the column of the elements without location
 mass = 1.

@@ -1255,9 +1255,9 @@ void Raytracer::DrawString(const char* text, float fontSizeScaled, const RTVecto
 }
 
 
-//! the primitives of the scopes, in pixels of the window, into the image: the rectangles blended, the lines and texts as
-//! static objects (#3237)
-void Raytracer::DrawScopes(const ScopePlot::Graphics& scopeGraphics, Index width, Index height, RTfloat nearPlaneZ)
+//! the primitives of the scopes or of the buttons, sliders and labels, in pixels of the window, into the image: the
+//! rectangles blended, the lines and texts as static objects (#3237, #4127)
+void Raytracer::DrawPixelGraphics(const ScopePlot::Graphics& pixelGraphics, Index width, Index height, RTfloat nearPlaneZ)
 {
 	const RTfloat factorX = (RTfloat)RTS.imageWidth / (RTfloat)width; //pixels of the image per pixel of the window
 	const RTfloat factorY = (RTfloat)RTS.imageHeight / (RTfloat)height;
@@ -1265,7 +1265,7 @@ void Raytracer::DrawScopes(const ScopePlot::Graphics& scopeGraphics, Index width
 		return RTVector3D({ RTS.zoom * RTS.ratio * (2.f * p[0] / (RTfloat)width - 1.f), RTS.zoom * (2.f * p[1] / (RTfloat)height - 1.f), 0.f });
 	};
 	const RTfloat lineWidth = RTS.lineWidth;
-	for (const ScopePlot::Item& item : scopeGraphics.items)
+	for (const ScopePlot::Item& item : pixelGraphics.items)
 	{
 		if (item.type == ScopePlot::ItemType::Rectangle)
 		{
@@ -2095,7 +2095,16 @@ ResizableArray<GLLine> triangles6Edges;
 			float fontSize = settingsView.window.globalFontSize * RTS.displayScaling; //scaled by sensors.scopes.fontSizeFactor
 			ScopePlot::BuildScopes(*basicVisualizationSystemContainer, viewID, width, height, fontSize, scopeGraphics);
 			if (ScopePlot::MessageIsNew(scopeGraphics.message)) { PrintDelayed(scopeGraphics.message); }
-			DrawScopes(scopeGraphics, width, height, nearPlaneZ);
+			DrawPixelGraphics(scopeGraphics, width, height, nearPlaneZ);
+		}
+		//the buttons, sliders and labels over the scopes, as OpenGL draws them; in the window OpenGL draws them over the
+		//raytraced frame, so only the images made without it, RedrawAndGetImage(useRaytracer=True), get them here (#4127)
+		if (visSettings->general.iconBarAndControlsInImages && RTS.isCalledFromMainThread)
+		{
+			ScopePlot::Graphics controlGraphics;
+			RendererControls::BuildControls(basicVisualizationSystemContainer->GetRendererControls(), viewID, width, height,
+				RTS.displayScaling, bitmapFont, controlGraphics);
+			DrawPixelGraphics(controlGraphics, width, height, nearPlaneZ);
 		}
 
 
