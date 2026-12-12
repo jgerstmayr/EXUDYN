@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 302 | 1.14.305 |
+| 1.14 | Parker | 304 | 1.14.307 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.307** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CreateSolidFEM creates one ObjectSolidFEM for a mesh of several element types (#4086)
+  - description: Revision1.15 step RG15.11.4: CreateSolidFEM one object for the whole mixed mesh (the -1 padded elementNodes), GetSolidElements(padded=True), CreateSolidElementsFromFEM; the node numbers of the tetrahedral object of a mixed mesh (\#4063); \_SolidPointsPerElement takes the node count from the entries before the padding.
+  - **notes:** CreateSolidFEM creates one ObjectSolidFEM for a mesh of several element types, its elementNodes those of the new FEMmodel.GetSolidElements(padded=True), its node numbers those of the FEMmodel; CreateSolidTetrahedraFromFEM is renamed CreateSolidElementsFromFEM and adds ObjectSolidElement for the hexahedra, wedges and pyramids.
+  - date resolved: **2026-12-12 16:38**, date raised: 2026-12-12
+- **1.14.306** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` CreateSolidFEM of a mixed mesh: the tetrahedral object numbers only the nodes its elements use, so rows of the FEMmodel do not fit it (#4063)
+  - description: Found in the evaluation of RG15.11: in a mixed mesh the node numbers of the ObjectSolidFEM differ from those of the FEMmodel, so rows of GetSolidElementFaceNodes used on it are wrong unless mapped; to be resolved by RG15.11.4 (one object for the whole mesh) or documented.
+  - **notes:** The ObjectSolidFEM that CreateSolidFEM creates for a mesh of several element types numbers its nodes as the FEMmodel, so that the rows of GetSolidElementFaceNodes fit it.
+  - date resolved: **2026-12-12 16:38**, date raised: 2026-12-11
 - **1.14.305** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The per-type data of ObjectSolidFEM: initial stress, point outputs, data nodes, convection faces and the heat equation for every element type (#4080)
   - description: ObjectSolidFEM takes several element types (per-element node counts and offsets); the data that still assume one type - the initial stress and the outputs per integration point, the data nodes of history materials, the convection faces and the heat equation - are addressed by the offsets of each element, so that every supported type works in one object.
   - **notes:** The heat equation of ObjectSolidFEM (temperatureNodeNumber, convectionFaces) works for every element type and across the types of a mesh, and CreateSolidFEM takes initialTemperature for a mesh of any one element type.

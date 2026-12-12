@@ -6578,6 +6578,87 @@ built from the geometry of the paper with Exudyn's own meshing.
   maintainer: the shaft length of the bladed rotor read as 0.0935 m and k2 as the stiffness in y of the bearing at
   the hub; the default run times of the disk examples, 2 and 3.5 min.
 
+<a id="rg15-11-4"></a>
+### RG15.11.4 — One ObjectSolidFEM for a mixed mesh (2026-12-12, #4086, #4063)
+
+Done by a sub-agent in a worktree (wt_RG15.11.4, branch rg15114, venvP313).
+
+- **Found**: after RG15.11.2/.3 the object took every mix; what made a mixed mesh several objects was only
+  `CreateSolidFEM` (an `ObjectSolidFEM` per tetrahedral type, one `ObjectSolidElement` per other element, the
+  per-element parameters refused), `_SolidElementsSurface` (one type), `_SolidPointsPerElement` (the node count from
+  the columns, the points of the tetrahedra only) and `CreateSolidTetrahedraFromFEM` (4 or 10 columns). #4063 was a
+  consequence of the per-type objects: each numbered only the nodes of its elements.
+- **Done (Python)**: `FEMmodel.GetSolidElements(elementSet, elementType, padded=False)`: with `padded=True` all elements,
+  one row per element number (of the mesh or the set), as many columns as the largest type, the smaller rows ending
+  with -1; for a mesh of one type the array of before. `CreateSolidFEM` creates always one `ObjectSolidFEM`, its
+  `elementNodes` those of `GetSolidElements(elementSet, padded=True)` (the element order as given, decision 3), its
+  nodes the mesh nodes of its elements in the order of the mesh (for a whole mesh without orphan nodes the numbering
+  of the FEMmodel, #4063), all keyword parameters to the object (initialStress, convectionFaces with the element
+  numbers, numberOfIntegrationPoints - a nonzero one must be a rule of every type, checked by the object -,
+  enforceFullIntegration), `initialTemperature` for every mix, data nodes for every element with the history size of
+  its material times its points (empty for elements without history; a history in a non-tetrahedron is refused by the
+  object, RG15.11.6), the surface of all types together as one `triangleMesh` (faces of fewer nodes ending with -1,
+  `faceColors` by the element of each face), `activeElement=False` refused for every mesh (pointing to
+  `CreateSolidElementsFromFEM`); returns `[objectNumber, nodeList]` for every mesh. `_SolidElementsSurface` takes the
+  blocks of the types (a single type gives the same rows as before). `_SolidPointsPerElement(elementNodes,
+  numberOfIntegrationPoints, enforceFullIntegration)` gives the points of each row from its count before the -1
+  (`_SolidRowNodeCounts`) by a table of the default and full rules mirroring `SolidElementInfo`.
+  `CreateSolidTetrahedraFromFEM` renamed `CreateSolidElementsFromFEM` (no alias, decision 9): an
+  `ObjectSolidTetrahedron` for a tetrahedron, an `ObjectSolidElement` (with `enforceFullIntegration`) for the other
+  types, the initial stress at the point offsets of each element, the element of a point by the old test for the
+  tetrahedra (bit-identical natural coordinates) and by `exudyn.cFEM.LocalPosition` (bounding box first) for the other
+  types. `ComputeMassAndStiffnessMatrices`: the one object of `CreateSolidFEM`; a nonzero `numberOfIntegrationPoints`
+  (documented as "of the tetrahedra") is refused for a mesh of tetrahedra and other types with a ValueError, as no
+  rule is common to both - before, the tetrahedra took it and the single elements did not.
+- **No C++ change.**
+- **Docs**: docstrings of CreateSolidFEM, CreateSolidElementsFromFEM, GetSolidElements, ComputeMassAndStiffnessMatrices;
+  item pages ObjectSolidFEM and ObjectSolidElement (definitions: CreateSolidFEM one object of any mix, the views of
+  CreateSolidElementsFromFEM); FEMsolids.md (the workflow paragraph, the views), FEM.md (the table of the bodies, the
+  module table, the matrices); internals solidTetrahedra.md (section 10, the test table), femPackage.md; the design
+  notes FEMredesign.md (table) and materials.md renamed only; revisions.md (new entry #4086/#4063; the clauses "a mesh
+  of several types keeps one ObjectSolidElement per element", "CreateSolidFEM still creates one object per type" and
+  "initialTemperature for a mesh of any one type" of the entries #4068, #4075, #4080 updated). The full manual of
+  mixed meshes stays RG15.11.5.
+- **Test** `python/TestModels/fem/solidFEMMixedMeshCreateTest.py` (new, result -0.003400456522417772, 0.41 s): a bar of
+  Tet4, Hex8, Wedge6 and Pyramid5 blocks (0.5 x 0.2 x 0.2, 2 x 1 x 1 cells, merged) and one of Tet10, Hex20 and
+  Wedge15 blocks (enforceFullIntegration), clamped, the tetrahedra J2 plastic (yield 2e4/3e4, plastic history up to
+  1.1e-4/2.3e-4) and the others elastic, stored per element set; gravity, an initial stress field at the points, a tip
+  force on `MarkerSuperElementPosition` with the mesh node numbers of the FEMmodel: one ObjectSolidFEM of
+  `CreateSolidFEM` against one per type (CreateSolidFEM per element set on shared nodes): displacements 7.3e-14 and
+  5.6e-14, stresses at the points 2.5e-12 and 2.7e-12, history 6.3e-13 and 6.4e-13 relative (the assembly order
+  differs); the object's `elementNodes` equal `GetSolidElements(padded=True)`, its nodes those of the FEMmodel; data
+  nodes 7 x points for the tetrahedra, empty for the others; `CreateSolidElementsFromFEM` at a point in an element of
+  each type (natural coordinates off the centre): the type of the view, its position against
+  `GetEmbeddedPoint` (1e-12), its stresses at the points against those of its element in the mesh (1e-10); all
+  elements as views with the initial stress of their points (Hex20 27 points); the refusals of `activeElement=False`
+  and of `ComputeMassAndStiffnessMatrices(numberOfIntegrationPoints=4)` on the mixed mesh.
+- **Existing tests**: femSolidElementTypesTest.py - the Hex8+Wedge6+Pyramid5 bar is one ObjectSolidFEM (rows of
+  GetSolidElements(padded=True)), the static tip deflection unchanged to the bit (0.005060184827540782); the
+  Tet4+Hex8 mesh one ObjectSolidFEM with the heat equation instead of its refusal; activeElement=False refused for all
+  three meshes instead of inactive ObjectSolidElement. The tests of CreateSolidTetrahedraFromFEM renamed
+  (solidFEMMaterialsTest, solidFEMTest, solidHeatEquationTest, solidInitialStressTest, solidPlasticStrainNodesTest,
+  test_femPublicInterface). femMixedMeshImportTest (the mixed mesh now one object): result unchanged within the
+  tolerance (1.0472154590206042). No reference value changed.
+- Raytraced images of both bars at the start and after the static solution, deformation scaled 50 times
+  (C:/DATA/cpp/ClaudeTemp_nosync/wt_RG15.11.4_out/linear_*.png, quadratic_*.png): the tetrahedra at the clamp with
+  their diagonals, the hexahedra quads, the wedge diagonals on top, the pyramid bases at the tip; Tet10/Hex20/Wedge15
+  curved in one triangleMesh of 6- and 8-node faces; the Mises stress averaged at the nodes continuous across the
+  types, the plastic tetrahedra at the clamp capped.
+- Gates (venvP313): build ok; regenerate.py a no-op after the commit; runTestSuite.py --parallel 589 test models and
+  133 mini examples successful (one new); pytest in python/testing: one failure in the first run, test_modelsUseCurrentNames (the new model used exu.StartRenderer and WaitForUserToContinue in its interactive branch), fixed to SC.renderer.Start/DoIdleTasks/Stop, that test then passed, all others passed; checkAll only the known `solver.py __all__` order.
+  Commit f3279fea9 on branch rg15114.
+- Findings: (a) `CMarkerSuperElementSurface::GetSurfaceODE2Coordinates` loops over all nodes of the object
+  (`GetNumberOfNodes`, with the data nodes) and calls `GetGlobalODE2CoordinateIndex` on a NodeGenericData, so a
+  `LoadSurfacePressure` on a `MarkerSuperElementSurface` of an ObjectSolidFEM with data nodes (a plastic or
+  viscoelastic mesh, also a single-type Tet4 mesh) throws "InternalError: CNode::GetGlobalODE2CoordinateIndex" at
+  the first solve - not an issue yet; the test uses a MarkerSuperElementPosition instead. (b) `MeshEvaluator` keeps
+  `numberOfIntegrationPoints` for the tetrahedra and `enforceFullIntegration` for the other types (its own per-type
+  evaluators); with one object `CreateSolidFEM` applies both to every type, so the two differ only where
+  CreateSolidFEM refuses (a nonzero count not of every type).
+- Main session at the merge: the gates on the merged state; the open question of the ValueError in
+  ComputeMassAndStiffnessMatrices (a nonzero numberOfIntegrationPoints on tetrahedra and other types) kept as an
+  error, asked to the maintainer; finding (a) raised as #4088 (RG15.11.12).
+
 <a id="rg15-11"></a>
 ### RG15.11 — ObjectSolidFEM of several element types: the evaluation of FEMredesign.md S7 (2026-12-11, #4061, open)
 

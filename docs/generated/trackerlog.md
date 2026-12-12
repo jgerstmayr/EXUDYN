@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.305.dev1
+- Exudyn version = 1.14.307.dev1
 - last change = 2026-12-12
-- Number of issues = 4088
-- Number of resolved issues = 4058 (305 in current version)
+- Number of issues = 4089
+- Number of resolved issues = 4060 (307 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12613,9 +12613,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` The enriched basis of a reduced body: modal derivatives, nonlinear snapshots and EnrichBasis (#4087)
   - description: Revision1.15 step RG16.17.2 (FEMredesign.md section 6, N1): ComputeModalDerivatives, ComputeNonlinearSnapshots and EnrichBasis (mass-weighted SVD, appended, the existing columns unchanged) for the geometric nonlinearity of reduced bodies; tested on the cantilever of FEMredesign.md 6.2 with the full projected force.
   - date raised: 2026-12-12
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` CreateSolidFEM creates one ObjectSolidFEM for a mesh of several element types (#4086)
-  - description: Revision1.15 step RG15.11.4: CreateSolidFEM one object for the whole mixed mesh (the -1 padded elementNodes), GetSolidElements(padded=True), CreateSolidElementsFromFEM; the node numbers of the tetrahedral object of a mixed mesh (\#4063); \_SolidPointsPerElement takes the node count from the entries before the padding.
-  - date raised: 2026-12-12
 - `CHECK` `MEDIUM EFF` `raised by: Claude-JG` The results of a reduced rotor with speed-dependent stiffening must not depend on the signs of its modes (#4083)
   - description: In the rerun of the scripts of the rotor paper of Holzinger et al. (RG16.16.23), flipping the signs of the modes of the reduced body at random moved the steady and transient results by up to 5.7 percent; a reduced body is invariant to the signs of its basis if all its data are computed in that basis, so some stiffening data (K\_omega, the parametric stiffening) are computed in another basis than the body, either in the paper's scripts or in exudyn.FEM. The fixed signs of \#4079 make the results reproducible, but hide the inconsistency: check ComputeParametricStiffeningMatrices, the geometric stiffening and ObjectFFRFreducedOrder for sign invariance (a test that flips a mode and compares).
   - date raised: 2026-12-12
@@ -12692,6 +12689,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` LoadSurfacePressure on an ObjectSolidFEM with data nodes fails with an internal error (#4088)
+  - description: CMarkerSuperElementSurface::GetSurfaceODE2Coordinates loops over all nodes of the object (GetNumberOfNodes, with the data nodes) and calls GetGlobalODE2CoordinateIndex on a NodeGenericData, so a LoadSurfacePressure on a MarkerSuperElementSurface of an ObjectSolidFEM of a history material (plastic or viscoelastic, also a mesh of one type) fails at the first solve with 'InternalError: CNode::GetGlobalODE2CoordinateIndex'. Found in RG15.11.4 (\#4086). The loop should take only the nodes with ODE2 coordinates.
+  - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` The point outputs of ObjectSolidFEM in the reference configuration fail on a mesh with data nodes, so InitialStressFromFunction fails with a history material (#4085)
   - description: The outputs at the integration points in ConfigurationType.Reference throw for an ObjectSolidFEM with data nodes (a history material such as the J2 plasticity), and InitialStressFromFunction, which evaluates the points in the reference configuration, therefore fails on a plastic mesh. Found in RG15.11.3 (\#4080). The reference configuration needs no history: the outputs should take the initial history (or none) there.
   - date raised: 2026-12-12
@@ -12706,7 +12706,4 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
   - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.
-  - date raised: 2026-12-11
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` CreateSolidFEM of a mixed mesh: the tetrahedral object numbers only the nodes its elements use, so rows of the FEMmodel do not fit it (#4063)
-  - description: Found in the evaluation of RG15.11: in a mixed mesh the node numbers of the ObjectSolidFEM differ from those of the FEMmodel, so rows of GetSolidElementFaceNodes used on it are wrong unless mapped; to be resolved by RG15.11.4 (one object for the whole mesh) or documented.
   - date raised: 2026-12-11

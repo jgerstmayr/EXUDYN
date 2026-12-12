@@ -1962,9 +1962,9 @@ S-M.
 
 #4080. Initial stress and point outputs by the offsets, data nodes, convection faces per type, the heat equation for all types. S. Done 2026-12-12: the heat equation of ObjectSolidFEM for every element type and across the types (only the refusal removed; the loops were written per node count), CreateSolidFEM with initialTemperature for a mesh of any one type; the initial stress, the outputs, the data nodes and the convection faces per type confirmed on the layout of RG15.11.2; solidFEMMixedMeshDataTest.py (one object of seven types against one per type: identical; the conduction through bars of several types against the linear profile 4e-12). Single-type meshes bit-identical. Findings (not yet issues): the nodal history output of more than 6 components reads uninitialized memory (PointFieldAt); the reference-configuration point outputs throw with data nodes; SVK blocks diverge in implicit dynamics at large steps. [log](exudynRevisionLog1.15.md#rg15-11-3)
 
-#### **OPEN_RG15.11.4** One ObjectSolidFEM for a mixed mesh
+#### **CLOSED_RG15.11.4** One ObjectSolidFEM for a mixed mesh
 
-CreateSolidFEM one object for the whole mesh, GetSolidElements(padded=True), CreateSolidElementsFromFEM; #4063 (the node numbers of the tetrahedral object of a mixed mesh) belongs here. M. From RG15.11.2: _SolidPointsPerElement in FEM/nonlinear.py takes the column count of elementNodes as the node count (history data and points of padded rows).
+#4086. CreateSolidFEM one object for the whole mesh, GetSolidElements(padded=True), CreateSolidElementsFromFEM; #4063 (the node numbers of the tetrahedral object of a mixed mesh) belongs here. M. From RG15.11.2: _SolidPointsPerElement in FEM/nonlinear.py takes the column count of elementNodes as the node count (history data and points of padded rows). Done 2026-12-12: CreateSolidFEM one ObjectSolidFEM for every mix (elementNodes of the new GetSolidElements(padded=True), the node numbers of the FEMmodel, #4063), CreateSolidElementsFromFEM (renamed, ObjectSolidElement for the other types), _SolidPointsPerElement from the count before the padding; new solidFEMMixedMeshCreateTest.py, no reference value changed. [log](exudynRevisionLog1.15.md#rg15-11-4)
 
 #### **OPEN_RG15.11.5** Tests and documentation of mixed meshes
 
@@ -1993,6 +1993,10 @@ Maintainer 2026-12-12 at the merge of RG15.11.2: check the alternatives to the -
 #### **OPEN_RG15.11.11** The point outputs of ObjectSolidFEM in the reference configuration with data nodes
 
 #4085. Found in RG15.11.3: the outputs at the integration points in ConfigurationType.Reference throw with data nodes, so InitialStressFromFunction fails on a mesh of a history material. Approved by the maintainer 2026-12-12; the divergence of SVK blocks in implicit dynamics at steps of 5 ms and more, also found there, is expected. S-M.
+
+#### **OPEN_RG15.11.12** LoadSurfacePressure on an ObjectSolidFEM with data nodes
+
+#4088. Found in RG15.11.4: CMarkerSuperElementSurface::GetSurfaceODE2Coordinates loops over all nodes of the object, the data nodes included, so a LoadSurfacePressure on a MarkerSuperElementSurface of an ObjectSolidFEM of a history material fails at the first solve with an internal error. S.
 
 ## **OPEN_RG16** FFRFnonlinear: the reduced FFRF data from the tetrahedra, speed-dependent stiffening, the geometric nonlinearity of the reduced body
 
