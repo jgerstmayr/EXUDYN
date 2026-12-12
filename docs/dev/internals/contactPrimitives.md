@@ -215,8 +215,9 @@ about the axis; tilt is not considered.
   $F_r$ takes $|w|$, $F_t$ is unchanged and changes its sign with $w$ (#3345): the steady equilibrium is the exact mirror
   for the other direction, and $F_r$ stays continuous. The exact mirror of the whole force made the squeeze term of
   $F_t$ jump where $w$ changes its sign, which it does at the start from the center, and Newton failed.
-- Finite bearings are not built in: `forceUserFunction(mbs, t, itemNumber, eccentricity, eccentricity_t,
-  angularVelocity, axis)` replaces model and contact.
+- Finite bearings are not built in: `forceUserFunction(mbs, t, itemNumber, relativePosition, relativeVelocity,
+  angularVelocityJournal, angularVelocityBearing, axisBearing, axisJournal)` replaces model and contact and returns the
+  force and the torque on the journal; the bearing gets the negative force and torque with the moment of the offset.
 - Measured: the film force at the closed-form equilibrium of the short bearing is $m g$ to 1e-12; a rigid rotor whirls
   at eccentricity ratios below about 0.8 (oil whip), so the tests run at 0.86 (short) and 0.93 (long).
 

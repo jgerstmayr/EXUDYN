@@ -2039,7 +2039,7 @@ items = {
       'contactStiffness': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '0.', 'mustBeGiven': False, 'description': 'stiffness of the contact where the eccentricity exceeds the clearance [SI:N/m]'},
       'contactDamping': {'type': 'UReal', 'size': '', 'range': '>= 0', 'default': '0.', 'mustBeGiven': False, 'description': 'damping of the contact where the eccentricity exceeds the clearance [SI:N/(m s)]'},
       'activeConnector': {'type': 'Bool', 'size': '', 'range': '', 'default': 'True', 'mustBeGiven': False, 'description': 'flag, which determines, if the connector is active; used to deactivate (temporarily) a connector or constraint'},
-      'forceUserFunction': {'type': 'ObjectJournalBearingForceUserFunction', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'A Python function which replaces the force of the bearing model and of the contact and returns the force of the film on marker 0, the journal; see description below'},
+      'forceUserFunction': {'type': 'ObjectJournalBearingForceUserFunction', 'size': '', 'range': '', 'default': '0', 'mustBeGiven': False, 'description': 'A Python function which replaces the force of the bearing model and of the contact and returns the force and the torque of the film on marker 0, the journal; see description below'},
     },
     'visualization': {
       'show': {'type': 'Bool', 'size': '', 'range': '', 'default': 'False', 'mustBeGiven': False, 'description': 'set true, if item is shown in visualization and false if it is not shown; draws the bearing and the journal with the contact settings'},

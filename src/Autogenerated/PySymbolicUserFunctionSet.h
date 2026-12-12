@@ -40,7 +40,7 @@ public:
     std::function<StdVector(const MainSystem&,Real,Index,const StdVector&,const StdVector&,bool)> objectConnectorCoordinateVectorConstraintUserFunction;
     std::function<py::object(const MainSystem&,Real,Index,const StdVector&,const StdVector&,bool)> objectConnectorCoordinateVectorJacobianUserFunction;
     std::function<StdVector3D(const MainSystem&,Real,Index,Real,Real,StdVector3D,StdVector3D,Real)> objectContactSphereTriangleContactForceUserFunction;
-    std::function<StdVector3D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,Real,StdVector3D)> objectJournalBearingForceUserFunction;
+    std::function<StdVector6D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,StdVector3D,StdVector3D,StdVector3D,StdVector3D)> objectJournalBearingForceUserFunction;
     std::function<StdVector6D(const MainSystem&,Real,Index,StdVector6D)> objectJointGenericOffsetUserFunction;
     std::function<Real(const MainSystem&,Real,Index)> objectJointCurveCurveCoordinateUserFunction;
     std::function<Real(const MainSystem&,Real,Index,const StdVector&,const StdVector&,const StdVector&,const StdVector&)> markerNodeUserCoordinateUserFunction;
@@ -503,9 +503,9 @@ public:
         }
         else if (itemTypeName == "ObjectJournalBearing" && userFunctionName == "forceUserFunction")
         {            //define the user function as lambda function of this
-            objectJournalBearingForceUserFunction = [this](const MainSystem& mainSystem, Real arg0, Index arg1, StdVector3D arg2, StdVector3D arg3, Real arg4, StdVector3D arg5)
+            objectJournalBearingForceUserFunction = [this](const MainSystem& mainSystem, Real arg0, Index arg1, StdVector3D arg2, StdVector3D arg3, StdVector3D arg4, StdVector3D arg5, StdVector3D arg6, StdVector3D arg7)
                 {
-                    return this->EvaluateStdVector3D(mainSystem, arg0, arg1, arg2, arg3, arg4, arg5);
+                    return this->EvaluateStdVector6D(mainSystem, arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
                 };
         }
         else if (itemTypeName == "ObjectJointGeneric" && userFunctionName == "offsetUserFunction")
@@ -792,7 +792,7 @@ public:
 		{
 			return objectContactSphereTriangleContactForceUserFunction;
 		}
-        else if constexpr (std::is_same_v<UFT, std::function<StdVector3D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,Real,StdVector3D)>>)
+        else if constexpr (std::is_same_v<UFT, std::function<StdVector6D(const MainSystem&,Real,Index,StdVector3D,StdVector3D,StdVector3D,StdVector3D,StdVector3D,StdVector3D)>>)
 		{
 			return objectJournalBearingForceUserFunction;
 		}

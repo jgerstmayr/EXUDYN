@@ -30,8 +30,9 @@ axial motion and the tilting are free. It computes
   circumference from the largest gap in the direction of $\omega - 2\dot\gamma$, whatever the squeeze velocity;
 - the wedge term of $F_r$ with $|\omega - 2\dot\gamma|$ (the film on either side, #3345), $\varepsilon$ limited to
   `maximumEccentricityRatio`, a linear penalty contact with damping beyond the clearance;
-- a `forceUserFunction(mbs, t, itemNumber, eccentricity, eccentricity_t, angularVelocity, axis)` returning the force
-  on the journal, which replaces the model and the contact;
+- a `forceUserFunction(mbs, t, itemNumber, relativePosition, relativeVelocity, angularVelocityJournal,
+  angularVelocityBearing, axisBearing, axisJournal)` returning the force and the torque on the journal (6 values), which
+  replaces the model and the contact (#4119);
 - the force on marker 0 at the journal center, its negative on marker 1 with the moment of the offset; **no friction
   torque**, no moment of a misalignment (the eccentricity is taken normal to the axis of the bearing only);
 - outputs Displacement (eccentricity), Velocity, Distance (smallest film thickness $h_0$), Director1, Force;
