@@ -1,0 +1,12 @@
+{
+  "number": 4087,
+  "title": "The enriched basis of a reduced body: modal derivatives, nonlinear snapshots and EnrichBasis",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Revision1.15 step RG16.17.2 (FEMredesign.md section 6, N1): ComputeModalDerivatives, ComputeNonlinearSnapshots and EnrichBasis (mass-weighted SVD, appended, the existing columns unchanged) for the geometric nonlinearity of reduced bodies; tested on the cantilever of FEMredesign.md 6.2 with the full projected force.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10",
+  "file": "python/exudyn/FEM/CMS.py"
+}

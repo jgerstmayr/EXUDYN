@@ -1,0 +1,12 @@
+{
+  "number": 4086,
+  "title": "CreateSolidFEM creates one ObjectSolidFEM for a mesh of several element types",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "EXTENSION",
+  "effort": "MEDIUM",
+  "description": "Revision1.15 step RG15.11.4: CreateSolidFEM one object for the whole mixed mesh (the -1 padded elementNodes), GetSolidElements(padded=True), CreateSolidElementsFromFEM; the node numbers of the tetrahedral object of a mixed mesh (#4063); _SolidPointsPerElement takes the node count from the entries before the padding.",
+  "dateRaised": "2026-12-12",
+  "deadline": "2027-06-10",
+  "file": "python/exudyn/FEM/nonlinear.py"
+}
