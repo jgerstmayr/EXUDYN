@@ -1086,8 +1086,8 @@ The development versions after 1.14.6, which lead to 1.15.
 - **The outputs at the integration points in the reference configuration with a history material** (#4085):
   `mbs.GetObjectOutputIntegrationPoints(..., ConfigurationType.Reference)` of an `ObjectSolidFEM` or
   `ObjectSolidTetrahedron` with data nodes (plasticity, viscoelasticity, the history of `MaterialSolidUser`) failed
-  with an internal error, and with it `InitialStressFromFunction` on such a mesh; the reference configuration takes the
-  history of the initial configuration, the initial values of the data nodes
+  with an internal error, and with it `InitialStressFromFunction` on such a mesh; the reference configuration is the
+  undeformed state with zero history, whatever the initial values of the data nodes (#4110)
   ([solidInitialStressTest.py](../../python/TestModels/solids/solidInitialStressTest.py)).
 - **Labels in the render window** (#4101): `controls.Label(function)` of `exudyn.interactive.WindowControls` shows the
   text that `function()` returns, updated after each frame that shows it, or at most once per `period` seconds -

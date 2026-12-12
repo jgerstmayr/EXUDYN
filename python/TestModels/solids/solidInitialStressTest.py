@@ -13,7 +13,7 @@
 #           nu sigma/E, so that its radius grows by nu sigma/E and its gap opens. (4) LawPlasticityJ2 with a residual stress in a
 #           cube pulled along it yields earlier, at (yieldStress - S0)/E; the residual stress from InitialStressFromFunction
 #           on the mesh and on a single element with their data nodes, the stress S0 at the points of the reference
-#           configuration. (5) An initialStress of the wrong size is
+#           configuration, which has zero history also with nonzero initial values of the data nodes. (5) An initialStress of the wrong size is
 #           refused. The result is the number of failed checks plus the ratio of the frequencies of (2).
 #
 # Author:   Johannes Gerstmayr
@@ -201,7 +201,7 @@ mbs = SC.AddSystem()
 material = mbs.AddMaterial(MaterialSolidBasic(density=density, youngsModulus=E, poissonsRatio=nu,
                                               plasticity=LawPlasticityJ2(yieldStress=yieldStress, hardeningModulus=H)))
 fem, oCube, nodes = Mesh(mbs, [1, 1, 1], [2, 2, 2], material, linearKinematics=True)
-mbs.Assemble() #the points of InitialStressFromFunction, in the reference configuration, which has the initial history of the data nodes
+mbs.Assemble() #the points of InitialStressFromFunction, in the reference configuration, the undeformed state with zero history
 residualStress = lambda p, point: [S0x, 0, 0, 0, 0, 0]
 mbs.SetObjectParameter(oCube, 'initialStress', InitialStressFromFunction(mbs, oCube, residualStress))
 [[oView], _] = CreateSolidElementsFromFEM(mbs, oCube, point=[0.3, 0.2, 0.1], activeElement=False) #a TET10 of J2 with its own data node
@@ -214,6 +214,21 @@ exu.Print('residual stress of the J2 mesh: initialStress', np.abs(mbs.GetObject(
 Check(np.array(mbs.GetObject(oCube)['initialStress']).shape == (4*len(fem.GetSolidElements()), 6) and np.abs(mbs.GetObject(oCube)['initialStress'] - [S0x, 0, 0, 0, 0, 0]).max() == 0
       and viewStress.shape == (4, 6) and np.abs(viewStress - [S0x, 0, 0, 0, 0, 0]).max() == 0, 'InitialStressFromFunction on the J2 mesh and its single element')
 Check(max(np.abs(np.array(stress) - [S0x, 0, 0, 0, 0, 0]).max() for stress in stressReference) < 1e-12, 'the stress S0 at the points of the reference configuration of J2')
+#with a nonzero initial history the reference configuration stays the undeformed state with zero history, the initial
+#configuration has the initial values of the data nodes
+dataNodes = list(mbs.GetObject(oCube)['dataNodeNumbers']) + [mbs.GetObject(oView)['dataNodeNumber']]
+for n in dataNodes:
+    mbs.SetNodeParameter(n, 'initialCoordinates', [1e-3]*len(mbs.GetNode(n)['initialCoordinates']))
+mbs.Assemble()
+plastic = {c: [np.array(mbs.GetObjectOutputIntegrationPoints(o, exu.OutputVariableType.StrainPlasticLocal, c)) for o in [oCube, oView]]
+           for c in [exu.ConfigurationType.Reference, exu.ConfigurationType.Initial]}
+stressReference = [mbs.GetObjectOutputIntegrationPoints(o, exu.OutputVariableType.StressLocal, exu.ConfigurationType.Reference) for o in [oCube, oView]]
+exu.Print('nonzero initial history: plastic strain of the reference configuration', [np.abs(p).max() for p in plastic[exu.ConfigurationType.Reference]],
+          ', of the initial configuration', [np.abs(p).max() for p in plastic[exu.ConfigurationType.Initial]])
+Check(all(np.abs(p).max() == 0 for p in plastic[exu.ConfigurationType.Reference]) and all(np.abs(p).max() > 0 for p in plastic[exu.ConfigurationType.Initial])
+      and max(np.abs(np.array(stress) - [S0x, 0, 0, 0, 0, 0]).max() for stress in stressReference) < 1e-12, 'the zero history of the reference configuration')
+for n in dataNodes:
+    mbs.SetNodeParameter(n, 'initialCoordinates', [0.]*len(mbs.GetNode(n)['initialCoordinates']))
 mGround = mbs.AddMarker(MarkerNodeCoordinate(nodeNumber=mbs.AddNode(NodePointGround()), coordinate=0))
 for k in range(3): #symmetry conditions on x = 0, y = 0, z = 0; the face x = 1 pulled
     for i in fem.GetNodesInPlane([0, 0, 0], list(np.eye(3)[k])):
