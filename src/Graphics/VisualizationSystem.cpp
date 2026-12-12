@@ -603,16 +603,17 @@ void VisualizationSystem::UpdateGraphicsData(VisualizationSystemContainer& visua
 	}
 	catch (const std::exception& e) // reference to the base of a polymorphic object
 	{
-		//std::cout <<       "++++++++++++++++++++\n" << "Exception in VisualizationSystem::UpdateGraphicsData:\n" << e.what() << "\n********************\n";
+		graphicsData.ClearLock(); //MUST BE called before FlushData!!!
+		if (rethrowUpdateErrors) { throw; }
 		//works from visualization thread:
 		outputBuffer.WriteVisualization(STDstring("Exception in VisualizationSystem::UpdateGraphicsData(...):\n  ") + e.what() + "\n");
-		graphicsData.ClearLock(); //MUST BE called before FlushData!!!
 	}
 	catch (...)
 	{
-		outputBuffer.WriteVisualization(STDstring("********************\n")+"unknown exception in VisualizationSystem::UpdateGraphicsData(...)\n********************\n");
 		graphicsData.ClearLock(); //MUST BE called before FlushData!!!
 		graphicsData.FlushData(); //otherwise is in an undefined state
+		if (rethrowUpdateErrors) { throw; }
+		outputBuffer.WriteVisualization(STDstring("********************\n")+"unknown exception in VisualizationSystem::UpdateGraphicsData(...)\n********************\n");
 	}
 }
 

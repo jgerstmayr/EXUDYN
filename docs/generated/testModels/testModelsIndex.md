@@ -632,6 +632,7 @@ The test models of [graphics](https://github.com/jgerstmayr/EXUDYN/tree/master/p
 | {doc}`raytracerNOGLFWtest.py <raytracerNOGLFWtest>` | Create scissor-like chain of bodies and prismatic joints to test functionality |
 | {doc}`raytracerShortLinesTest.py <raytracerShortLinesTest>` | Polylines in the raytracer drawn without gaps (#4091): a circle of 4000 segments, each about 0.1 pixel long, as a ... |
 | {doc}`raytracerTransparentPlaneTest.py <raytracerTransparentPlaneTest>` | A large transparent plane in the raytracer, seen at a skew angle (#4026): the ray through the plane starts off the ... |
+| {doc}`raytracerUserFunctionErrorTest.py <raytracerUserFunctionErrorTest>` | An error in a graphicsDataUserFunction reaches the script when the graphics are built without a window (#4092): ... |
 | {doc}`rendererControlsTest.py <rendererControlsTest>` | The buttons and sliders of the render window (#3400), without a window: SC.renderer.AddButton and AddSlider return ... |
 | {doc}`rendererDictionaryTest.py <rendererDictionaryTest>` | SC.renderer.GetDictionary and SetDictionary (#2075): the materials, the static graphics of the scopes and the render ... |
 | {doc}`rendererItemChangesTest.py <rendererItemChangesTest>` | mbs.Reset(), adding, deleting and modifying items and setting visualization parameters while the renderer runs (#3239): ... |
