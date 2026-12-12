@@ -819,7 +819,13 @@ and passed to [](#sec-item-objectffrfreducedorder) by `mbs.CreateFFRFReducedOrde
 | for | a small prestress: the derivative of the stiffness at zero prestress, linear in $\Omega^2$; a body turning about several axes | a large prestress, fitted over the speed; a rotor or blade spinning about its axis, tilting slowly |
 
 Both contain the stiffening of the spin about the axis and are not used together. Neither contains the prestress of
-the angular and translational accelerations of the frame, nor the stiffening of other loads.
+the angular and translational accelerations of the frame, nor the stiffening of other loads. The matrices belong to
+the basis they are computed for, and a new basis clears them: a body with all its data computed in its own basis does
+not depend on the signs of its modes - in
+[ffrfParametricStiffeningRotorTest.py](../../python/TestModels/ffrf/ffrfParametricStiffeningRotorTest.py) a rotor
+with three modes flipped moves the same to 1e-13 -, while stiffening matrices of another basis, even of a second
+eigensolution of the same mesh, whose modes may differ in sign or, for a repeated eigenvalue, in their orientation,
+change its motion by percents.
 
 **Geometric stiffening.** The linear reduced body has the spin softening and the gyroscopic terms of a spinning
 frame, but not the stiffness of the centrifugal prestress. `GetInertiaLoadVectors` gives the nodal loads of the unit

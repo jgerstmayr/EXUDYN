@@ -502,6 +502,12 @@ The development versions after 1.14.6, which lead to 1.15.
   examples build a mesh of the same geometry
   ([ffrfRotorTwoDisksTest.py](../../python/TestModels/ffrf/ffrfRotorTwoDisksTest.py),
   [ansysTextMeshRotorTest.py](../../python/TestModels/fem/ansysTextMeshRotorTest.py)).
+- **A stiffened reduced body does not depend on the signs of its modes** (#4083): the geometric and the parametric
+  stiffening matrices are computed in the basis of the body, which moves the same with its modes of any sign, to
+  1e-13; stiffening matrices of another basis, even of a second eigensolution of the same mesh, change the motion by
+  percents, which made the results of the scripts of Holzinger et al. depend on the eigensolver. The two-disk rotor of
+  ffrfRotorWithDisks.py takes Young's modulus of the paper unscaled
+  ([ffrfParametricStiffeningRotorTest.py](../../python/TestModels/ffrf/ffrfParametricStiffeningRotorTest.py)).
 - **The tangents of a prestress by the MeshEvaluator** (#4055): `ComputeMassAndStiffnessMatrices(prestressState=...)`,
   `ComputeGeometricStiffeningMatrices` and `ComputeParametricStiffeningMatrices` take the tangent of the mesh, its
   derivative and the forces of the static states from `MeshEvaluator` instead of a system of `CreateSolidFEM`: the
