@@ -75,6 +75,12 @@ The development versions after 1.14.6, which lead to 1.15.
   besides the corners over a face, the points where the edges of the other shape near the face cross its boundary,
   so that a box sliding over the edge of a plate, or tipping about it, has a force that changes continuously - the
   implicit solver no longer reduces its step to $10^{-7}$ s there; models with such contacts give other results.
+- **A shaft in a bore of a small clearance touches where it is closest** (#4090): with `isHollowCylinder1` of
+  `ObjectContactCylinderCylinder` and `isHollowCone1` of `ObjectContactConeCone`, the contact points on a rim lie in
+  the direction of its eccentricity relative to the clearance of the rim, no longer relative to the radius; at a
+  clearance of $10^{-3}$ of the radius the deepest point was up to 35 degrees off and turned with the shaft, which
+  penetrated the wall by several micrometers before the contact acted. Models of a small clearance give other results
+  ([hollowContactTest.py](../../python/TestModels/contact/hollowContactTest.py)).
 - **The closest point on a patch at a pole** (#3840): at the pole of an ellipsoid or sphere patch the closest point
   leaves the pole towards the point; a ball beside the bottom pole of a bowl (`SpherePatch(..., inward=True)` with its
   poles vertical) fell through it before.
