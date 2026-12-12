@@ -523,6 +523,14 @@ The development versions after 1.14.6, which lead to 1.15.
   `FaceClosestPoint`), the Jacobians of the elements (`MeshJacobians`), the nodal strains and stresses
   (`MeshNodalOutputs`) and the element formulas of a mesh (`MeshEvaluator`), without a system; `exudyn.FEM` computes
   with them.
+- **The enriched basis of a geometrically nonlinear reduced body** (#4087): `FEMmodel.ComputeModalDerivatives` gives
+  the static modal derivatives of the modes of the basis with its support (the interfaces clamped, or inertia relief),
+  `ComputeNonlinearSnapshots` the nonlinear static states of the interfaces turned with their second-order rigid
+  motion and of given loads, and `EnrichBasis` appends them to `modeBasis`, mass-orthonormal and with the existing
+  columns unchanged (`exudyn.FEM.reducedNonlinear`). With the force of the mesh projected on the basis, the error of
+  a cantilever at large deflection is 84 percent with six eigenmodes, 0.55 percent with the modal derivatives of four
+  of them and 0.05 percent with the snapshots of three tip loads as well
+  ([femEnrichedBasisTest.py](../../python/TestModels/fem/femEnrichedBasisTest.py)).
 - **Linear analysis in `exudyn.analysis`** (#3959): `ComputeLinearStateSpace` gives the state-space model
   A, B, C, D of a model from loads (inputs) to sensors or marker outputs (outputs), linearized at the initial state or
   at the static equilibrium, the constraints eliminated by their null space, in the coordinates or in the lowest

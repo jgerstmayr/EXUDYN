@@ -26,6 +26,7 @@ from .meshExport import _MeshExportMixin
 from .meshGenerators import _MeshGeneratorMixin
 from .misc import CompressedRowSparseToDenseMatrix, _FileNameToMode
 from .ngsolveInterface import _NGsolveMixin
+from .reducedNonlinear import _ReducedNonlinearMixin
 from .stiffening import _StiffeningMixin
 
 #public API of this module; kept complete by tools/checkAll.py (#2444)
@@ -33,7 +34,7 @@ __all__ = [
     'FEMmodel',
     ]
 
-class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImportMixin, _GmshImportMixin, _MeshExportMixin, _ImportMixin, _NGsolveMixin, _CMSMixin, _StiffeningMixin):
+class FEMmodel(_MeshMixin, _MeshGeneratorMixin, _AbaqusImportMixin, _AnsysImportMixin, _GmshImportMixin, _MeshExportMixin, _ImportMixin, _NGsolveMixin, _CMSMixin, _StiffeningMixin, _ReducedNonlinearMixin):
     """a finite element model: the mesh, its node and element sets, the mass and stiffness matrices, the modes and the
     interfaces; it imports meshes from meshing or FEM programs (NETGEN/NGsolve [NGsolve2022], ABAQUS, ANSYS, ..) or
     creates them, computes the matrices, eigenmodes and reduced bases, stores and loads the data with SaveToFile(...)

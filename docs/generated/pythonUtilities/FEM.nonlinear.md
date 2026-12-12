@@ -191,4 +191,4 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`solidInitia
 - **class function description**: the strain energy of the displacements u, whose gradient is InternalForces(u)
 
 
-Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femMeshEvaluatorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshEvaluatorTest.py) (TM)
+Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`femEnrichedBasisTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femEnrichedBasisTest.py) (TM), [`femMeshEvaluatorTest.py`](https://github.com/jgerstmayr/EXUDYN/blob/master/python/TestModels/fem/femMeshEvaluatorTest.py) (TM)
