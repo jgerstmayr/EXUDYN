@@ -2688,7 +2688,7 @@ The class **MainSystem** has the following **functions and structures** regardin
   u = mbs.GetObjectOutputSuperElement(objectNumber = 1, variableType = exu.OutputVariableType.Position, meshNodeNumber = 12, configuration = exu.ConfigurationType.Initial)
   ```
 
-- **`GetObjectOutputIntegrationPoints(objectNumber, variableType, configuration = exu.ConfigurationType.Current)`**: get the output variable at the integration points of a body, as a numpy array of one row per point; for ObjectSolidFEM the points of its elements in their order, the order of its initialStress; available for ObjectSolidTetrahedron and ObjectSolidFEM: Position, Displacement (3 columns), StrainLocal, StressLocal, Strain, Stress, StrainPlasticLocal (6 columns, Voigt), call after mbs.Assemble()
+- **`GetObjectOutputIntegrationPoints(objectNumber, variableType, configuration = exu.ConfigurationType.Current)`**: get the output variable at the integration points of a body, as a numpy array of one row per point; for ObjectSolidFEM the points of its elements in their order, the order of its initialStress; available for ObjectSolidTetrahedron and ObjectSolidFEM: Position, Displacement (3 columns), StrainLocal, StressLocal, Strain, Stress, StrainPlasticLocal (6 columns, Voigt); in the reference configuration with the history of the initial configuration, for a material with a history; call after mbs.Assemble()
 
   *Example*:
 

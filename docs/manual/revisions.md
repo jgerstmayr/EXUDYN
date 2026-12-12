@@ -1031,6 +1031,12 @@ The development versions after 1.14.6, which lead to 1.15.
   coordinates; the same for the coordinates of `MarkerSuperElementCurve`. The pressure on such a mesh is that of the
   elastic mesh, and above the yield stress the uniaxial strain of the hardening law
   ([solidFEMPressureTest.py](../../python/TestModels/solids/solidFEMPressureTest.py)).
+- **The outputs at the integration points in the reference configuration with a history material** (#4085):
+  `mbs.GetObjectOutputIntegrationPoints(..., ConfigurationType.Reference)` of an `ObjectSolidFEM` or
+  `ObjectSolidTetrahedron` with data nodes (plasticity, viscoelasticity, the history of `MaterialSolidUser`) failed
+  with an internal error, and with it `InitialStressFromFunction` on such a mesh; the reference configuration takes the
+  history of the initial configuration, the initial values of the data nodes
+  ([solidInitialStressTest.py](../../python/TestModels/solids/solidInitialStressTest.py)).
 
 ### Errors that say more
 
