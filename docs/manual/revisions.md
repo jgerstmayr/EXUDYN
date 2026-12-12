@@ -1105,8 +1105,8 @@ The development versions after 1.14.6, which lead to 1.15.
   argument `fontSize`; a script that wants the former layout passes `columnWidth=0.22, rowHeight=0.055, fontSize=12`.
 - **Sliders with a logarithmic scale** (#4103): `SC.renderer.AddSlider(..., log=True)` and
   `WindowControls.Slider(..., log=True)` place the value on the track by its logarithm, each decade equally long, so
-  that a range such as 0.1 to 30000 can be set at its low end; `minMax` must be positive (else a `ValueError`), the
-  label, `GetControlState` and the user function give the value itself. The mouse wheel moves a slider by 1/100 of its
+  that a range such as 0.1 to 30000 can be set at its low end; `minMax` must be positive (else a `ValueError`), its
+  text, `GetControlState` and the user function give the value itself. The mouse wheel moves a slider by 1/100 of its
   track ({ref}`sec-gui-controls`, [rendererControlsTest.py](../../python/TestModels/graphics/rendererControlsTest.py)).
 - **Names of the values of a sensor** (#4100): every sensor takes `componentNames`, one name per value, e.g.
   `SensorUserFunction(name='bearing', ..., componentNames=['mu','h0','eps'])`; the legends of the scopes
