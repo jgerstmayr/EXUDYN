@@ -1178,6 +1178,12 @@ The development versions after 1.14.6, which lead to 1.15.
   draws them into the images it makes without the window, `RedrawAndGetImage(useRaytracer=True)`, as OpenGL draws them
   into the saved frames of the window, so that every recorded frame has them with the scopes; only OpenGL drew them.
   The icon bar stays in the saved images of the window only ({ref}`sec-gui-controls`).
+- **Smooth text in raytraced images** (#4129): each pixel of a text is the mean of the pixels of the 64-pixel font it
+  covers; one sample per pixel lost thin strokes at the usual 8 to 20 pixels, so that the smiley after "Solver
+  finished successfully" looked like '@'.
+- **A space between the text and the value of a slider** (#4130): `SC.renderer.AddSlider` has the default format
+  `'= {:.3g}'` as `WindowControls.Slider`, and a format that starts without a space gets one, e.g. 'stiffness 2.5'
+  for `'{:.3g}'`, where the default showed 'stiffness2.5'.
 
 ### Errors that say more
 

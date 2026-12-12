@@ -220,7 +220,7 @@ Relevant Examples (Ex) and TestModels (TM) with weblink to github: [`imagesToVid
   - `function`: function(value), or None
   - `minMax`: [min, max], the range of the value
   - `value`: the initial value; None: min
-  - `format`: the value after the text, a Python format with {} or {:.Nf}, {:.Ne}, {:.Ng}; empty: no value
+  - `format`: the value after the text and a space, a Python format with {} or {:.Nf}, {:.Ne}, {:.Ng}; empty: no value
   - `log`: True: the position on the track is the logarithm of the value, each decade equally long, for a range over several decades; needs 0 < min
 - **output**: the ID of the slider
 

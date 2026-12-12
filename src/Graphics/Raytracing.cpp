@@ -1115,23 +1115,30 @@ void Raytracer::RasterizeCharacter(int charIndex, const RTVector3D& posPixels,
 			Index pixelIdx = py * RTS.imageWidth + px;
 			if (!alwaysInFront && zWithBias <= RTS.zDepths[pixelIdx]) { continue; }
 
-			// Calculate Texture Coordinates (Nearest Neighbor Mapping)
-			// You could add bilinear filtering here if fontFactor is large.
-			int sx = (int)(dx / fontFactor);
-			int sy = (int)(dy / fontFactor);
+			// Texture coordinates: the mean of the source pixels covered by the pixel (box filter); the font has 64 px
+			// and is drawn mostly at 8 to 20 px, where a single sample per pixel loses thin strokes (#4129)
+			int sx0 = EXUstd::Minimum((int)(dx / fontFactor), srcW - 1);
+			int sy0 = EXUstd::Minimum((int)(dy / fontFactor), srcH - 1);
+			int sx1 = EXUstd::Minimum(EXUstd::Maximum(sx0 + 1, (int)((dx + 1) / fontFactor)), srcW);
+			int sy1 = EXUstd::Minimum(EXUstd::Maximum(sy0 + 1, (int)((dy + 1) / fontFactor)), srcH);
 
-			// Safety clamp for source coordinates
-			if (sx >= srcW) { sx = srcW - 1; }
-			if (sy >= srcH) { sy = srcH - 1; }
-
-			// Read from RGBA Bitmap (4 bytes per pixel)
-			int srcIdx = (sy * srcLineW + sx) * RTS.RTcolorDepth;
-
-			// Normalize texture values to 0.0 - 1.0
-			RTfloat texR = bitmap[srcIdx + 0] / 255.f;
-			RTfloat texG = bitmap[srcIdx + 1] / 255.f;
-			RTfloat texB = bitmap[srcIdx + 2] / 255.f;
-			RTfloat texA = bitmap[srcIdx + 3] / 255.f;
+			RTfloat texR = 0.f, texG = 0.f, texB = 0.f, texA = 0.f;
+			for (int sy = sy0; sy < sy1; ++sy)
+			{
+				for (int sx = sx0; sx < sx1; ++sx)
+				{
+					int srcIdx = (sy * srcLineW + sx) * RTS.RTcolorDepth; // RGBA bitmap, 4 bytes per pixel
+					texR += bitmap[srcIdx + 0];
+					texG += bitmap[srcIdx + 1];
+					texB += bitmap[srcIdx + 2];
+					texA += bitmap[srcIdx + 3];
+				}
+			}
+			const RTfloat sampleFactor = 1.f / (255.f * (RTfloat)((sx1 - sx0) * (sy1 - sy0))); // normalized to 0..1
+			texR *= sampleFactor;
+			texG *= sampleFactor;
+			texB *= sampleFactor;
+			texA *= sampleFactor;
 
 			// Combine Texture Color with Input Tint Color
 			// ResultAlpha = TextureAlpha * TintAlpha
