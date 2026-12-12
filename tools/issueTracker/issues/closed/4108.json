@@ -2,11 +2,15 @@
   "number": 4108,
   "title": "Errors in the drawing of user items in the main thread are dropped without a message",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "VisualizationExceptionHandling, used for the items drawn in the main thread (user bodies, NodeUser, loads with user functions), drops every error silently, with or without a render window; the user sees an item missing from the drawing and no reason. Found in RG4.85, where the errors of graphicsDataUserFunction now reach the caller. The error should at least be shown once (as the other drawing errors), or raised where the graphics are built without a window.",
   "dateRaised": "2026-12-12",
   "deadline": "2027-06-10",
-  "file": "src/Utilities/ExceptionsTemplates.h"
+  "dateResolved": "2026-12-12 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "file": "src/Utilities/ExceptionsTemplates.h",
+  "releaseNotes": "An error in the drawing of an item that calls a user function for it - a load drawn with its user function, a user body - is shown once as a warning instead of being dropped, and raised by RedrawAndGetImage(useRaytracer=True) and GetGraphicsData without a window.",
+  "resolvedInVersion": "1.14.334"
 }

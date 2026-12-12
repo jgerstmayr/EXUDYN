@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 327 | 1.14.330 |
+| 1.14 | Parker | 336 | 1.14.339 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,42 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.339** `EXAMPLE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` gearBacklash.py works with damped limits of the play as well (#4122)
+  - description: After \#4098 the arm swings inside the play undamped. Maintainer 2026-12-12: the example should also work with damping at the limits of the play (the tooth contact); the maintainer adjusts the values. A damping parameter of the tooth contact in the example, checked to run and to settle with damping.
+  - **notes:** Examples/gearBacklash.py has a damping inside the play, \`dPlay\`, with which the arm settles at the bottom instead of swinging between the flanks for ever.
+  - date resolved: **2026-12-12 23:10**, date raised: 2026-12-12
+- **1.14.338** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The TOC of the type definitions and of the items reference manual sorted alphabetically (#4121)
+  - description: Maintainer 2026-12-12: the chapter Python-C++ interface, section Type definitions, lists many types unsorted in the TOC; the items of the reference manual (Node, Marker, Object, ... subsections) are also to be sorted alphabetically in the TOC.
+  - **notes:** The type definitions of the Python-C++ interface and the items of each kind of the items reference manual are listed in alphabetical order.
+  - date resolved: **2026-12-12 23:10**, date raised: 2026-12-12
+- **1.14.337** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJournalBearing: the wedge velocity is wrong when the bearing turns about its axis (#4113)
+  - description: CObjectJournalBearing::ComputeBearingForce takes the eccentricity rate relative to the turning bearing (v - omega1 x d), so gamma\_t is relative to the bearing, but the wedge velocity omega = (omega\_J + omega\_B).axis is the global sum. The film force of Pinkus and Sternlicht needs omega\_J + omega\_B - 2 gamma\_t with gamma\_t global, or omega\_J - omega\_B - 2 gamma\_t with gamma\_t relative to the bearing: the code is off by 2 omega\_B. A journal and a bearing turning together at Omega with an offset get a wedge force of 2 Omega instead of none. Correct for a bearing that does not turn (all examples). Found by the maintainer from the description 2026-12-12. With it the description: ObjectJournalBearing is a connector without constraints (not a revolute joint): only the force normal to the axis, the axial motion and the tilting are free; angularVelocity of the user function and the table described as what they are.
+  - **notes:** ObjectJournalBearing gives the right film force for a bearing that turns about its axis (the wedge velocity was too large by twice its angular velocity); the forceUserFunction gets the angular velocity of the journal relative to the bearing, and the description states that the item constrains nothing.
+  - date resolved: **2026-12-12 23:10**, date raised: 2026-12-12
+- **1.14.336** `TESTING` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` solidElementHex20Test.py differs by 4e-12 from its reference under pytest -n 8 (#4112)
+  - description: Found in RG6.47 (venvP312) and seen before in venvP311 together with solidElementWedge and solidElementReducedIntegration: the result differs by about 4e-12 from the reference when the tests run under heavy parallel load (pytest -n 8) or with the numpy of another environment; alone it passes. Candidates: SerialTests() of runTestSuiteRefSol.py, or a tolerance that fits the conditioning of the model.
+  - **notes:** The tests of the solid elements HEX20 and WEDGE judge the bending eigenfrequency with a tolerance that fits its conditioning, so that they pass with every numpy and number of BLAS threads.
+  - date resolved: **2026-12-12 23:10**, date raised: 2026-12-12
+- **1.14.335** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` RedrawAndGetImage(useRaytracer=True) while a multi-threaded render window runs waits for itself and ends in a timeout (#4109)
+  - description: Found in RG4.85: RedrawAndGetImage(useRaytracer=True) called from the main thread while the multi-threaded renderer is running makes the main thread wait for itself to draw the user functions; the call ends with a timeout warning. To be reproduced with a window and fixed (draw the user functions directly in the calling thread, or refuse with a clear message).
+  - **notes:** RedrawAndGetImage(useRaytracer=True) while the render window runs draws the graphics of the user functions without the wait of 0.2 s and the timeout warning, and with these graphics in the image.
+  - date resolved: **2026-12-12 23:10**, date raised: 2026-12-12
+- **1.14.334** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Errors in the drawing of user items in the main thread are dropped without a message (#4108)
+  - description: VisualizationExceptionHandling, used for the items drawn in the main thread (user bodies, NodeUser, loads with user functions), drops every error silently, with or without a render window; the user sees an item missing from the drawing and no reason. Found in RG4.85, where the errors of graphicsDataUserFunction now reach the caller. The error should at least be shown once (as the other drawing errors), or raised where the graphics are built without a window.
+  - **notes:** An error in the drawing of an item that calls a user function for it - a load drawn with its user function, a user body - is shown once as a warning instead of being dropped, and raised by RedrawAndGetImage(useRaytracer=True) and GetGraphicsData without a window.
+  - date resolved: **2026-12-12 23:10**, date raised: 2026-12-12
+- **1.14.333** `DOCU` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` GetObjectParameter and SetObjectParameter say that BodyGraphicsData cannot be got or set, but it can (#4095)
+  - description: The descriptions of mbs.GetObjectParameter and mbs.SetObjectParameter say 'NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead'. Checked 2026-12-12: mbs.GetObjectParameter(o, 'VgraphicsData') returns the list of graphics dicts, and SetObjectParameter(o, 'VgraphicsData', \[graphics.Sphere(...)\]) replaces it. The note is to be removed or replaced by what holds (also for nodes, markers, loads and sensors if they carry the same note).
+  - **notes:** The descriptions of \`mbs.GetObjectParameter\` and \`mbs.SetObjectParameter\` name \`'VgraphicsData'\`, the graphics data of a body as a list of graphics dicts, which both take, instead of saying that it cannot be got or set.
+  - date resolved: **2026-12-12 23:10**, date raised: 2026-12-12
+- **1.14.332** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` A script run by python.exe that ends with the render window open exits with code 127 (#4094)
+  - description: A script with the render window open that ends without SC.renderer.Stop(), or ends by an uncaught Exudyn error, ends within 1 s but with the process exit code 127 instead of 0 (or 1 for the uncaught error). Found in RG4.82. A caller (a batch run, a CI job, the test runners) cannot tell a correct end from a failure; the exit code should be that of the Python interpreter.
+  - **notes:** A script that ends with the render window open, without SC.renderer.Stop(), ends with the exit code of Python instead of an abort of the process (exit code 127 in a bash).
+  - date resolved: **2026-12-12 23:10**, date raised: 2026-12-12
+- **1.14.331** <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` The doc generator cuts the summary of a module at the first '. ', also after an abbreviation (#4093)
+  - description: The one-line summary of a Python module in the generated documentation (e.g. docs/generated/pythonUtilities/FEM.md) ends at the first '. ' of the module docstring (utilityDocsModel.py, text.find('. ')), so an abbreviation such as 'St.' (St. Venant-Kirchhoff), 'e.g. ' or 'i.e. ' cuts the sentence. Found in RG16.17.3, where the module header was reworded to avoid it. The summary should end at the end of the first sentence, not at an abbreviation.
+  - **notes:** The summary of a module in the reference and the first line of a docstring in the type stubs end at the end of the first sentence, not at an abbreviation such as 'St.', 'e.g.' or 'nr.', an ellipsis or a dot product.
+  - date resolved: **2026-12-12 23:10**, date raised: 2026-12-12
 - **1.14.330** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` computeMassMatrixInversePerBody: shared coordinates fixed to the ground are not refused (#4111)
   - description: Since \#4062 the explicit solvers refuse computeMassMatrixInversePerBody for bodies sharing a node. Coordinates that are fixed to the ground (constrained, e.g. by CoordinateConstraint to ground, or a node shared only at a support) do not change the motion when their inverse mass is per body; decided by the maintainer 2026-12-12: skip them in the check, so that such models run.
   - **notes:** With \`timeIntegration.explicit.computeMassMatrixInversePerBody\`, bodies may share coordinates that a CoordinateConstraint to the ground fixes, e.g. two meshes clamped at their common nodes.

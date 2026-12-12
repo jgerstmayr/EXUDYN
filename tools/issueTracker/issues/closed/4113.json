@@ -2,10 +2,14 @@
   "number": 4113,
   "title": "ObjectJournalBearing: the wedge velocity is wrong when the bearing turns about its axis",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "CObjectJournalBearing::ComputeBearingForce takes the eccentricity rate relative to the turning bearing (v - omega1 x d), so gamma_t is relative to the bearing, but the wedge velocity omega = (omega_J + omega_B).axis is the global sum. The film force of Pinkus and Sternlicht needs omega_J + omega_B - 2 gamma_t with gamma_t global, or omega_J - omega_B - 2 gamma_t with gamma_t relative to the bearing: the code is off by 2 omega_B. A journal and a bearing turning together at Omega with an offset get a wedge force of 2 Omega instead of none. Correct for a bearing that does not turn (all examples). Found by the maintainer from the description 2026-12-12. With it the description: ObjectJournalBearing is a connector without constraints (not a revolute joint): only the force normal to the axis, the axial motion and the tilting are free; angularVelocity of the user function and the table described as what they are.",
   "dateRaised": "2026-12-12",
-  "deadline": "2027-06-10"
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-12 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "ObjectJournalBearing gives the right film force for a bearing that turns about its axis (the wedge velocity was too large by twice its angular velocity); the forceUserFunction gets the angular velocity of the journal relative to the bearing, and the description states that the item constrains nothing.",
+  "resolvedInVersion": "1.14.337"
 }

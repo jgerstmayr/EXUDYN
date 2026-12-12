@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.330.dev1
+- Exudyn version = 1.14.339.dev1
 - last change = 2026-12-12
 - Number of issues = 4127
-- Number of resolved issues = 4083 (330 in current version)
+- Number of resolved issues = 4092 (339 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12619,12 +12619,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` Long text of an element is not clipped (#4124)
   - description: From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). A text wider than its element - a label whose function returns a long string, a slider with a long format - is drawn beyond the frame over the scene or a neighbouring element. Clip it to the element (glScissor in DrawControls, or shorten it with "..." from the width of the bitmap font), and say in GUI.md what happens to a text that does not fit.
   - date raised: 2026-12-12
-- `EXAMPLE` `LOW EFF` `raised by: Claude-JG` gearBacklash.py works with damped limits of the play as well (#4122)
-  - description: After \#4098 the arm swings inside the play undamped. Maintainer 2026-12-12: the example should also work with damping at the limits of the play (the tooth contact); the maintainer adjusts the values. A damping parameter of the tooth contact in the example, checked to run and to settle with damping.
-  - date raised: 2026-12-12
-- `DOCU` `LOW EFF` `raised by: Claude-JG` The TOC of the type definitions and of the items reference manual sorted alphabetically (#4121)
-  - description: Maintainer 2026-12-12: the chapter Python-C++ interface, section Type definitions, lists many types unsorted in the TOC; the items of the reference manual (Node, Marker, Object, ... subsections) are also to be sorted alphabetically in the TOC.
-  - date raised: 2026-12-12
 - `EXTENSION` `LOW EFF` `raised by: Claude-JG` GetObjectOutput of connectors in ConfigurationType.Visualization (#4120)
   - description: journalBearing.md section 2 (B5); decision J9 of the maintainer 2026-12-12: yes, a small general step, from the marker data of the visualization; connectors where this is a problem raise.
   - date raised: 2026-12-12
@@ -12646,9 +12640,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 - `CHANGE` `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: the exact moving boundary of the positive pressure, filmBoundary=ZeroPressure as default (#4114)
   - description: journalBearing.md section 3; decision J1 of the maintainer 2026-12-12: ZeroPressure the default, FixedPiFilm selectable, a release note.
   - date raised: 2026-12-12
-- `TESTING` `LOW EFF` `raised by: Claude-JG` solidElementHex20Test.py differs by 4e-12 from its reference under pytest -n 8 (#4112)
-  - description: Found in RG6.47 (venvP312) and seen before in venvP311 together with solidElementWedge and solidElementReducedIntegration: the result differs by about 4e-12 from the reference when the tests run under heavy parallel load (pytest -n 8) or with the numpy of another environment; alone it passes. Candidates: SerialTests() of runTestSuiteRefSol.py, or a tolerance that fits the conditioning of the model.
-  - date raised: 2026-12-12
 - `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` ComputeNonlinearSnapshots without interfaces: a warning that the snapshots of a clamped body carry rigid motion (#4107)
   - description: ComputeNonlinearSnapshots(interfaces=\[\]) uses inertia relief, so for a body that is clamped in the model the snapshots put rigid-body motion into the basis: a soft mode at 7 rad/s and twice the deflection in the spin-up test. Documented in FEMredesign.md N3; a warning (or an error) when the snapshots are used for a clamped body, or a clear statement in the docstring, would avoid the pitfall.
   - date raised: 2026-12-12
@@ -12657,9 +12648,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
   - date raised: 2026-12-12
 - `TESTING` `MEDIUM EFF` `raised by: Claude-JG` ObjectReducedSolidForces: a reduced link between two interfaces in a joint chain at large deflection (#4105)
   - description: Remaining part of the hyper-reduced force: a reduced link with two interfaces (BestFit markers) in a chain of joints, deflected far into the nonlinear range, against the same link as ObjectSolidFEM; the basis with modal derivatives and the static snapshots of both interfaces. Needed before the hyper-reduced bodies are used in mechanisms.
-  - date raised: 2026-12-12
-- `DOCU` `LOW EFF` `raised by: Claude-JG` GetObjectParameter and SetObjectParameter say that BodyGraphicsData cannot be got or set, but it can (#4095)
-  - description: The descriptions of mbs.GetObjectParameter and mbs.SetObjectParameter say 'NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead'. Checked 2026-12-12: mbs.GetObjectParameter(o, 'VgraphicsData') returns the list of graphics dicts, and SetObjectParameter(o, 'VgraphicsData', \[graphics.Sphere(...)\]) replaces it. The note is to be removed or replaced by what holds (also for nodes, markers, loads and sensors if they carry the same note).
   - date raised: 2026-12-12
 - `EXTENSION` `HIGH EFF` `raised by: Claude-JG` ObjectSolidFEM of several element types (FEMredesign.md S7): evaluation first (#4061)
   - description: One ObjectSolidFEM for a mesh of mixed element types, as designed in FEMredesign.md S7. Approved by the maintainer 2026-12-11 as a step of its own; it starts with an evaluation of the design against the code of today (the C++ data, the FEMmodel functions, markers, loads, outputs, the cost), before further sub-steps are added.
@@ -12733,21 +12721,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 - <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The text of buttons, sliders and labels sits above the middle of the element (#4123)
   - description: From the cleanup review of group RG6 after RG6.47 to RG6.51 (2026-12-12). DrawControls places the baseline of the bitmap text at the middle of the element plus 0.35 of the font size; with the cell of the bitmap font, the glyphs of a label (and of a button) appear in the upper half of the element, most visibly at the larger defaults of WindowControls (0.07 of the window high, 14 points). Measure the glyph box of the bitmap font, center the glyphs (not the cell) for buttons and labels, keep the place of the slider text above its track, and check it with a screenshot at two window sizes and display scalings.
-  - date raised: 2026-12-12
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` ObjectJournalBearing: the wedge velocity is wrong when the bearing turns about its axis (#4113)
-  - description: CObjectJournalBearing::ComputeBearingForce takes the eccentricity rate relative to the turning bearing (v - omega1 x d), so gamma\_t is relative to the bearing, but the wedge velocity omega = (omega\_J + omega\_B).axis is the global sum. The film force of Pinkus and Sternlicht needs omega\_J + omega\_B - 2 gamma\_t with gamma\_t global, or omega\_J - omega\_B - 2 gamma\_t with gamma\_t relative to the bearing: the code is off by 2 omega\_B. A journal and a bearing turning together at Omega with an offset get a wedge force of 2 Omega instead of none. Correct for a bearing that does not turn (all examples). Found by the maintainer from the description 2026-12-12. With it the description: ObjectJournalBearing is a connector without constraints (not a revolute joint): only the force normal to the axis, the axial motion and the tilting are free; angularVelocity of the user function and the table described as what they are.
-  - date raised: 2026-12-12
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` RedrawAndGetImage(useRaytracer=True) while a multi-threaded render window runs waits for itself and ends in a timeout (#4109)
-  - description: Found in RG4.85: RedrawAndGetImage(useRaytracer=True) called from the main thread while the multi-threaded renderer is running makes the main thread wait for itself to draw the user functions; the call ends with a timeout warning. To be reproduced with a window and fixed (draw the user functions directly in the calling thread, or refuse with a clear message).
-  - date raised: 2026-12-12
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` Errors in the drawing of user items in the main thread are dropped without a message (#4108)
-  - description: VisualizationExceptionHandling, used for the items drawn in the main thread (user bodies, NodeUser, loads with user functions), drops every error silently, with or without a render window; the user sees an item missing from the drawing and no reason. Found in RG4.85, where the errors of graphicsDataUserFunction now reach the caller. The error should at least be shown once (as the other drawing errors), or raised where the graphics are built without a window.
-  - date raised: 2026-12-12
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` A script run by python.exe that ends with the render window open exits with code 127 (#4094)
-  - description: A script with the render window open that ends without SC.renderer.Stop(), or ends by an uncaught Exudyn error, ends within 1 s but with the process exit code 127 instead of 0 (or 1 for the uncaught error). Found in RG4.82. A caller (a batch run, a CI job, the test runners) cannot tell a correct end from a failure; the exit code should be that of the Python interpreter.
-  - date raised: 2026-12-12
-- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` The doc generator cuts the summary of a module at the first '. ', also after an abbreviation (#4093)
-  - description: The one-line summary of a Python module in the generated documentation (e.g. docs/generated/pythonUtilities/FEM.md) ends at the first '. ' of the module docstring (utilityDocsModel.py, text.find('. ')), so an abbreviation such as 'St.' (St. Venant-Kirchhoff), 'e.g. ' or 'i.e. ' cuts the sentence. Found in RG16.17.3, where the module header was reworded to avoid it. The summary should end at the end of the first sentence, not at an abbreviation.
   - date raised: 2026-12-12
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
   - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.

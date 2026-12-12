@@ -2,10 +2,14 @@
   "number": 4121,
   "title": "The TOC of the type definitions and of the items reference manual sorted alphabetically",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "effort": "LOW",
   "description": "Maintainer 2026-12-12: the chapter Python-C++ interface, section Type definitions, lists many types unsorted in the TOC; the items of the reference manual (Node, Marker, Object, ... subsections) are also to be sorted alphabetically in the TOC.",
   "dateRaised": "2026-12-12",
-  "deadline": "2027-06-10"
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-12 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The type definitions of the Python-C++ interface and the items of each kind of the items reference manual are listed in alphabetical order.",
+  "resolvedInVersion": "1.14.338"
 }

@@ -2,10 +2,14 @@
   "number": 4109,
   "title": "RedrawAndGetImage(useRaytracer=True) while a multi-threaded render window runs waits for itself and ends in a timeout",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "Found in RG4.85: RedrawAndGetImage(useRaytracer=True) called from the main thread while the multi-threaded renderer is running makes the main thread wait for itself to draw the user functions; the call ends with a timeout warning. To be reproduced with a window and fixed (draw the user functions directly in the calling thread, or refuse with a clear message).",
   "dateRaised": "2026-12-12",
-  "deadline": "2027-06-10"
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-12 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "RedrawAndGetImage(useRaytracer=True) while the render window runs draws the graphics of the user functions without the wait of 0.2 s and the timeout warning, and with these graphics in the image.",
+  "resolvedInVersion": "1.14.335"
 }

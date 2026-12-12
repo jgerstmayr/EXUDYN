@@ -2,10 +2,14 @@
   "number": 4112,
   "title": "solidElementHex20Test.py differs by 4e-12 from its reference under pytest -n 8",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "TESTING",
   "effort": "LOW",
   "description": "Found in RG6.47 (venvP312) and seen before in venvP311 together with solidElementWedge and solidElementReducedIntegration: the result differs by about 4e-12 from the reference when the tests run under heavy parallel load (pytest -n 8) or with the numpy of another environment; alone it passes. Candidates: SerialTests() of runTestSuiteRefSol.py, or a tolerance that fits the conditioning of the model.",
   "dateRaised": "2026-12-12",
-  "deadline": "2027-06-10"
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-12 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "The tests of the solid elements HEX20 and WEDGE judge the bending eigenfrequency with a tolerance that fits its conditioning, so that they pass with every numpy and number of BLAS threads.",
+  "resolvedInVersion": "1.14.336"
 }

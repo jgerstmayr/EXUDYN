@@ -287,11 +287,11 @@ Decided by the maintainer 2026-12-12 and planned as group RG26:
 | J1 | `ZeroPressure` the default | RG26.2, #4114 |
 | J2 | full Couette shear | RG26.3, #4115 |
 | J3 | the contact law of the contact primitives, exponent default 1; no static friction coefficient | RG26.4, #4116 |
-| J4 | a Python function in `exudyn.machines`; the pressure through one C++ function; an output type for special values (`Special` or `Info`) to be proposed first | RG26.3, #4115 |
-| J5 | no automatic hiding; the place of the settings (the item, `contact.show`, or a group `connectors.journalBearings` switchable in the visualization settings) to be proposed first | RG26.5, #4117 |
+| J4 | a Python function in `exudyn.machines`; the pressure through one C++ function; a new `OutputVariableType.Info` (decided after the proposal): a vector of the values special to an item, documented on the item page, with default component names for the legends | RG26.3, #4115 |
+| J5 | no automatic hiding; `gapMagnification`, `showFilm`, `showPressure`, `pressureScale`, `pressureTiling`, `pressureRange` in `visualizationSettings.connectors.journalBearings` (decided after the proposal); the item keeps `show` and `color` | RG26.5, #4117 |
 | J6 | as recommended: not before the advanced bearing | - |
 | J7 | as recommended, but the advanced bearing is not planned now; it stays in this note | - |
-| J8 | yes, 6 values (force and torque); the arguments checked, as the signature changes anyway | RG26.7, #4119 |
+| J8 | yes, 6 values (force and torque); the arguments: the relative position and velocity (not only normal to the axis), the angular velocities of journal and bearing, the axes of bearing and journal (decided after the proposal); no deprecation, the user function came with the last version | RG26.7, #4119 |
 | J9 | yes, a small general step; connectors where it is a problem raise | RG26.8, #4120 |
 | J10 | the group by sections 3, 4+6, 5, 8, 7; the advanced bearing not planned | RG26 |
 

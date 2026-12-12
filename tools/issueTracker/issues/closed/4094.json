@@ -2,10 +2,14 @@
   "number": 4094,
   "title": "A script run by python.exe that ends with the render window open exits with code 127",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "BUG",
   "effort": "LOW",
   "description": "A script with the render window open that ends without SC.renderer.Stop(), or ends by an uncaught Exudyn error, ends within 1 s but with the process exit code 127 instead of 0 (or 1 for the uncaught error). Found in RG4.82. A caller (a batch run, a CI job, the test runners) cannot tell a correct end from a failure; the exit code should be that of the Python interpreter.",
   "dateRaised": "2026-12-12",
-  "deadline": "2027-06-10"
+  "deadline": "2027-06-10",
+  "dateResolved": "2026-12-12 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "releaseNotes": "A script that ends with the render window open, without SC.renderer.Stop(), ends with the exit code of Python instead of an abort of the process (exit code 127 in a bash).",
+  "resolvedInVersion": "1.14.332"
 }

@@ -8213,3 +8213,234 @@ Done by a sub-agent in a worktree:
   passes (serial: venvP314 has no pytest-xdist); checkAll (the known solver.py order). Commit 1e55af096 on
   rg6cleanup2.
 - Raised: #4123, #4124, #4125, #4126.
+
+<a id="rg4-86"></a>
+### RG4.86 — The summary of a module ends at the end of its first sentence, not at an abbreviation (2026-12-12, #4093)
+
+Done by a sub-agent in a worktree: two generators cut a text at its first ". ": `FirstSentence` of
+tools/generators/utilityDocsModel.py (the one-line summary of a module in the lists of modules) and
+`SplitSummaryDescription` of tools/generators/docstringText.py (the summary line of a docstring in the stubs and in
+itemInterface.py; it skipped 'e.g.' only). Both now use the new `FirstSentenceEnd(text)` of docstringText.py: a period
+followed by a space ends the sentence unless it follows an abbreviation of a fixed list (e.g., i.e., cf., vs., etc.,
+approx., resp., incl., w.r.t., ca., St., Dr., Prof., Mr., Ms., No., Nr., Fig., Eq., Eqs., Sec., Ref., Refs., Chap.,
+Vol., pp., al.), a single capital letter (an initial), an ellipsis ('...'), stands alone (the dot product
+'(r - point) . r_u') or is followed by a digit. A rule "a lower-case letter after the period does not end the sentence"
+was tried and dropped: it joined sentences that start with a parameter name ('... is replaced. scope None is ...').
+No page of docs/generated changes (the only module header that hit it, FEM, was reworded in RG16.17.3); the stubs
+change in 16 docstrings, all for the better: 'nr. of rows' (MatrixContainer.GetPythonObject), 'GetCoordinates... or
+by a node' (HT.SetCoordinatesEP/Rxyz/RotationVector), 'MassMatrix, etc. vectors' (AssembleLTGLists), 'e.g. with
+SaveDictToHDF5' (Renderer.GetTexture), 'St. Venant-Kirchhoff' (MeshEvaluator.TangentDirectionalDerivative), the
+ellipses of FaceShapeFunctions, RotationMatrix2RotXYZ, GetFlatProgram and the dot products of Curve/Surface
+ClosestPoint, ArmConfiguration and MeshEvaluator.GeometricStiffness; in itemInterface.py ObjectJointPrismaticX ('w.r.t. the joint'). Test:
+python/testing/test_firstSentence.py (3 tests). Docs: revisions.md, tools/generators/README.md.
+
+<a id="rg4-87"></a>
+### RG4.87 — A script that ends with the render window open exits with the exit code of Python, not 127 (2026-12-12, #4094)
+
+Done by a sub-agent in a worktree (wt_render4x, branch render4x, venvP312):
+- **Found**: 127 is how a Git bash shows an aborted Windows process: `python -c "import os; os.abort()"` gives 127 in
+  the bash and 0xC0000409 (`__fastfail` of the MSVC `abort`) to `subprocess`. The abort comes from the static
+  `std::thread GlfwRenderer::rendererThread`: a script that ends without `SC.renderer.Stop()` leaves it joinable (also
+  after the user closed the window: only Stop/Start join it), and at the exit of the process the destructor of a
+  joinable `std::thread` - in the DLL detach of exudynCPP.pyd, after ExitProcess has ended the thread - calls
+  `std::terminate`. Confirmed without a window by a DLL of a few lines (cl /MD) with a static joinable `std::thread`,
+  loaded by ctypes: exit 0xC0000409 / 127; with the guard below 0, and 1 for an uncaught ValueError.
+- **Done (C++)**: `struct RendererThread : std::thread` (src/Graphics/GlfwClient.h), whose destructor detaches a
+  joinable thread; `GlfwRenderer::rendererThread` is one. Start and Stop join as before. The window itself ends with the
+  process, as before.
+- **Test**: `python/testing/test_rendererExitCode.py` (pytest, a subprocess each): a script that starts the renderer
+  and ends without Stop - 0, by `mbs.GetObject(99)` uncaught - 1, by `sys.exit(3)` - 3. Under pytest the window is
+  suppressed, so this checks the exit codes but not the render thread; run directly
+  (`python python/testing/test_rendererExitCode.py`) it runs the same three scripts with a render window (0.3 s each)
+  and prints the codes - **not run with a window** (not allowed for the sub-agent). The maintainer: run it once; before
+  the fix the first line would read 0xc0000409.
+- **Docs**: revisions.md ("What is new to use"), performanceErrors.md (section "The render window after an error", one
+  sentence).
+- Commit 26d1aa2d7 on branch render4x. Gates: see RG4.91.
+
+<a id="rg4-88"></a>
+### RG4.88 — GetObjectParameter and SetObjectParameter: the note that graphics data cannot be got or set removed (2026-12-12, #4095)
+
+Done by a sub-agent in a worktree: the descriptions of `GetObjectParameter` and `SetObjectParameter`
+(definitions/pybindMainSystem.py) said "NOTE that BodyGraphicsData cannot be get or set, use dictionary access
+instead"; they now say "for visualization parameters, use a 'V' as a prefix, e.g. 'VgraphicsData' for the graphics data
+of a body, a list of graphics dicts" (and the ';;' of SetObjectParameter became ';'). The node, marker, load and sensor
+functions carried no such note. Coverage before: GetObjectParameter(..., 'VgraphicsData') in textureTest.py and
+itemDictionaryRoundTripTest.py (count only), SetObjectParameter in rendererItemChangesTest.py (no read back).
+itemDictionaryRoundTripTest.py now gets the graphics of the ground, sets one `graphics.Sphere`, gets it back (one dict of
+type 'Spheres' - graphics.Sphere gives a 'Spheres' dict, not a TriangleList), sets the original list back and compares
+it with `Same`; its result (42 items, 0 errors) is unchanged. Docs: MainSystem.md, stubs and pybind_manual_classes.h
+regenerated, revisions.md.
+
+<a id="rg4-91"></a>
+### RG4.91 — Errors in the drawing of user items in the main thread shown, not dropped (2026-12-12, #4108)
+
+Done by a sub-agent in a worktree (wt_render4x, branch render4x, venvP312):
+- **Found**: as the issue says. `VisualizationExceptionHandling` (src/Utilities/ExceptionsTemplates.h) is used for
+  the items drawn in the main thread (#3003) - `UpdateMainThreadGraphics` for nodes, objects, markers, loads, sensors,
+  and the three loads in CLoad.cpp that evaluate their user function for the drawing - and swallowed every error. It
+  also left the cause of the swallowed exception (`SetPendingExceptionCause`) in the thread-local store, where the next
+  unrelated exception would have taken it.
+- **Done (C++)**: `VisualizationExceptionHandling(f, itemKind, itemNumber)` reports through
+  `ReportVisualizationError` (VisualizationSystem.cpp): where the graphics are built without a window
+  (`VisualizationSystem::rethrowUpdateErrors`, RG4.85) an error of the model is rethrown, so `GetGraphicsData` and
+  `RedrawAndGetImage(useRaytracer=True)` raise it at every call (the user's Python error as it is, e.g. ValueError for a
+  load user function, or the ModelError of `UserFunctionExceptionHandling`); otherwise the item is not drawn, the stored
+  cause is cleared and the message "<kind> <n> is not drawn, because its drawing raised an error:\n<what>" is shown
+  once per distinct message (at most 100) as the warning `renderer.drawingError` (PyWarning in the main thread, so
+  counted in `exudyn.diagnostics.warnings` and limited to its maxPrintedEvents; outside the main thread
+  `outputBuffer.WriteVisualization` as the render thread does). CTRL-C passes.
+- **Found by the gates**: `test_graphicsMiniExamples[MarkerNodeUser.py]` failed with `InternalError: Invalid call to
+  CMarker::GetPosition` from `GetGraphicsData`: the `CoordinateConstraint` on a `MarkerNodeUser` is drawn in the main
+  thread, and `VisualizationObjectConnectorCoordinate::UpdateGraphics` calls `GetPosition` of every marker, which
+  MarkerNodeUser (several nodes) does not have - silently not drawn until now. An `ExudynInternalError` or
+  `ExudynNotImplementedError` of a drawing is therefore never rethrown, only shown once (also without a window): an
+  item that Exudyn cannot draw must not stop the image. Now: "object 3 is not drawn, because its drawing raised an
+  error: Invalid call to CMarker::GetPosition", once over two calls. The drawing of the connector itself not changed
+  (finding below).
+- **Test** `python/TestModels/graphics/drawingErrorMainThreadTest.py` (new, 0.00 s): a mass point with a
+  `LoadForceVector` whose user function raises; 3 calls each of `GetGraphicsData` and `RedrawAndGetImage(True)` raise
+  it (before: no error, the load drawn with loadVector); then the user function works and the load has 5 lines in
+  `GetGraphicsData`. Result 7. Run alone with a window: the render window open for 1 s with the failing load, the count
+  of `renderer.drawingError` printed (1 expected) - **not run with a window**.
+- **Docs**: revisions.md ("What is new to use"), performanceErrors.md (section "The render window after an error").
+- Commit 91dbc6b67 on branch render4x (RG4.92 d6a79fe92, RG4.87 26d1aa2d7 after it).
+- Gates (venvP312, after the three commits): build ok; regenerate.py a no-op after the commits (it added the page of
+  the new test model and the index, committed with it); runTestSuite.py --parallel: all 602 test models and 134 mini
+  examples successful, one new reference value (drawingErrorMainThreadTest.py 7), none changed; pytest -n 8 in
+  python/testing: all pass (exit 0, dots and skips; before the internal-error exception above, MarkerNodeUser.py of
+  test_graphicsMiniExamples failed); checkAll: only the known solver.py `__all__` order.
+- **Finding, not fixed**: `ObjectConnectorCoordinate` (and probably the other coordinate connectors) draws a circle at
+  `GetPosition` of each marker; a marker without a position (MarkerNodeUser) raises InternalError there - now shown as
+  a warning. A check of the marker type, or skipping such a marker, would draw the constraint.
+
+<a id="rg4-92"></a>
+### RG4.92 — RedrawAndGetImage with the raytracer while a multi-threaded render window runs: no wait for itself (2026-12-12, #4109)
+
+Done by a sub-agent in a worktree (wt_render4x, branch render4x, venvP312), from the code; not reproduced with a window
+(not allowed for the sub-agent):
+- **Found (code path)**: `RedrawAndGetImage(useRaytracer=True)` -> `MainRenderer::UpdateGraphicsDataWithoutWindow` ->
+  `VisualizationSystem::UpdateGraphicsData` in the main thread. With a running multi-threaded renderer
+  `RendererIsSingleThreadedOrNotRunning()` is false, so the main thread took the branch of the render thread: set
+  `requestUserFunctionDrawing`, then waited 100 x 2 ms for it to be served by `ProcessUserFunctionDrawing` - which only
+  the main thread calls, the thread waiting. After 0.2 s: the timeout warning ("timeout for user function drawing ...",
+  once), the request reset, the graphics of the user functions (graphicsDataUserFunction, the items of #3003) missing
+  from the image. Second, smaller wait: `UpdateGraphicsData` locks the system with `SystemAccessGuard(..., false)`;
+  if the render thread holds that lock while it waits for the main thread to draw, the main thread spun without
+  serving it, until the render thread's 0.2 s timeout (again the warning, the frame without user graphics). The
+  semaphore `requestUserFunctionDrawingAtomicFlag` was not leaked (RG4.85 releases it on an error); the thread-local
+  `rethrowUpdateErrors` of RG4.85 is not involved, it only routes errors.
+- **Done (C++)**, VisualizationSystem.cpp: the branch that waits is taken only outside the main thread
+  (`&& !IsExudynMainThread()`); the main thread calls `ProcessUserFunctionDrawing` directly, as without a running
+  renderer. The system lock is taken with `serveDrawing = IsExudynMainThread()`, so the main thread serves the requests
+  of the render thread while it waits for the lock, as the MainSystem functions do. Affects every main-thread caller of
+  `UpdateGraphicsDataWithoutWindow` while a window runs: `RedrawAndGetImage(True)`, `GetGraphicsData`, `ZoomToItem`,
+  the scene size. Without a running renderer nothing changes (that branch was taken already).
+- **Test**: no new automated test - the case needs a running multi-threaded window. `raytracerUserFunctionErrorTest.py`
+  gets a run-alone part: with the render window open, `RedrawAndGetImage(useRaytracer=True)` again, timed, the red
+  pixels of the brick of the user function printed (result unchanged, 7). The suite runs without window: unchanged.
+- **To try by hand (maintainer)**: run `python/TestModels/graphics/raytracerUserFunctionErrorTest.py` directly (render
+  window of 80 x 60 opens for about 0.5 s, multi-threaded is the default on Windows). Expected: the line
+  "with the render window: red pixels ~1457, time ~0.0x s", and no "timeout for user function drawing" line. Before the
+  fix: time >= 0.2 s, red pixels 0 (the brick missing), the timeout line once. Also worth a look: the same with a
+  solver running in real time and `RedrawAndGetImage(True)` in a pre-step user function (the render thread then holds
+  the lock more often, which exercises the serving while waiting).
+- **Docs**: revisions.md ("What is new to use").
+- Commit d6a79fe92 on branch render4x. Gates: see RG4.91.
+
+<a id="rg4-93"></a>
+### RG4.93 — solidElementHex20Test.py differs by 4e-12 from its reference under parallel load (2026-12-12, #4112)
+
+Done by a sub-agent in a worktree (wt_jb26, branch jb26, venvP311):
+- Found: the result of solidElementHex20Test.py, solidElementWedgeTest.py and solidElementReducedIntegrationTest.py
+  is (failed checks plus) the lowest bending eigenfrequency of a block mesh of 10 x 2 x 2 cells, computed densely
+  through numpy (`cholesky`, `inv`, `eigvalsh` of $L^{-1} K L^{-T}$, n = 900 for HEX20). The problem is
+  ill-conditioned for the lowest eigenvalue: $\lambda_{max}/\lambda_{min}$ = 2.6e5, cond(K) = 2.5e5, cond(M) = 501;
+  the backward error of eigvalsh alone gives a relative error of eps times 2.6e5 / 2 = 2.9e-11 in f (2.9e-12 at
+  f = 0.1), and round-off perturbations of the entries of K and M move f by up to 1.5e-11. Measured in venvP311
+  (numpy 2.4.6, scipy-openblas 0.3.31, `OPENBLAS_NUM_THREADS` 1, 2, 4, all): Hex20 0.10048010189568 /
+  0.10048010189928 / 0.10048010188836 / 0.10048010189664 (reference 0.1004801018923741, up to 4.3e-12 off), Wedge
+  up to 1.2e-11 off (0.20808458612901 ... 0.20808458613893 against 0.20808458612671), ReducedIntegration up to 6.3e-13.
+  In venvP311 they fail also in the serial part of the suite, so `SerialTests()` (where all three were already) does
+  not help: the difference is that of the BLAS route and the environment, not of the parallel load.
+- Done: a tolerance that fits the conditioning, factor 2000 of `TestExamplesToleranceFactors()` (1e-10 with the base
+  5e-14 of Windows), with the reason; a failed check still changes the result by 1. The three removed from
+  `SerialTests()`, which the tolerance makes unnecessary (they run in parallel now). solidElementHex8Test.py and
+  solidElementPyramidTest.py stay in `SerialTests()`; they pass in venvP311.
+- Gates (venvP311): `runTestSuite.py --parallel` all pass after the three commits (Hex20 3.3e-12, Wedge 1.2e-11,
+  ReducedIntegration 6.3e-13 against the tolerance 1e-10); pytest -k solidElement 8 passed; regenerate.py a no-op;
+  checkAll.py only the known solver.py `__all__` order. No revisions.md entry: a test tolerance, nothing a user
+  meets. Commit 1f3abfd48 on jb26.
+
+<a id="rg26-1"></a>
+### RG26.1 — The wedge velocity of a turning bearing, and the description of ObjectJournalBearing (2026-12-12, #4113)
+
+Done by a sub-agent in a worktree (wt_jb26, branch jb26, venvP311):
+- Found: `CObjectJournalBearing::ComputeBearingForce` (src/ImplObjects/CObjectJournalBearing.cpp) took the eccentricity
+  rate relative to the turning bearing, $v_J - (v_B + \omega_B \times d)$, so $\dot\gamma$ was relative to the bearing,
+  but the angular velocity as the global sum $(\omega_J + \omega_B)\cdot a$. Confirmed with the old build (journal at
+  the offset [0.5c, 0.3c], Omega = 100 rad/s, short bearing of journalBearingTest.py): fixed bearing, journal at Omega
+  F = [-8.870, 2.646, 0] N; journal and bearing turning together at Omega F = [-17.740, 5.293, 0] N (2 Omega instead
+  of no force; long bearing [-335.4, 230.3, 0] N); bearing at Omega about a journal at rest [-26.61, 7.94, 0] N (3 Omega
+  instead of the force of the fixed bearing).
+- Done: the angular velocity is $(\omega_J - \omega_B)\cdot a$, relative to the bearing as the rate already was; the
+  wedge velocity $\omega - 2\dot\gamma$ then equals $\omega_J + \omega_B - 2\dot\gamma_0$ of a fixed frame. After the
+  fix: turning together 0 (short and long), the bearing turning about the journal at rest gives the force of the fixed
+  bearing to 1.8e-15. The `forceUserFunction` gets the same: `angularVelocity` $= \omega_J - \omega_B$ and
+  `eccentricity_t` seen from the bearing (convention: everything seen from the bearing, in global coordinates); for a
+  fixed bearing nothing changes.
+- Description (definitions/itemDefsObjects.py): a connector without constraints, not a revolute joint - only the force
+  normal to the axis, the axial motion and the tilting free, to be supplied by other joints or connectors (example
+  `ObjectJointGeneric` with `constrainedAxes=[0,0,1,1,1,0]`); the table gives the eccentricity rate as the formula
+  relative to the bearing, the attitude rate relative to the bearing and $\omega = (\omega_{m0} - \omega_{m1})\cdot a$;
+  a paragraph on the equivalence with the fixed-frame form of Pinkus and Sternlicht; the user function arguments and
+  the output Velocity say "seen from the bearing". The user function example takes `abs(w)` in $F_r$, as the built-in
+  short bearing. Also docs/manual/theoryContact.md (Journal bearing), docs/dev/design/journalBearing.md section 1,
+  revisions.md (What can break a script).
+- Test: journalBearingTest.py extended (separate systems, the initial state): turning together, short, long and user
+  function, force exactly 0; the bearing turning about the journal at rest against the journal in the fixed bearing;
+  the user function gets 75 rad/s for 100 and 25 rad/s. Result 8.7890033780527 -> 11.7890033780527 (+3 checks, the
+  existing part unchanged to the bit); the mini example ObjectJournalBearing.py and scopeLogAxesTest.py unchanged.
+- Gates (venvP311): build ok; regenerate.py a no-op after the commit; `runTestSuite.py --parallel` all pass except the
+  three known solid element models of #4112 (fixed by RG4.93 in the next commit); pytest in python/testing (serially -
+  pytest-xdist is not installed in venvP311, so no `-n 8`): only the same three failed; checkAll.py only the known
+  solver.py `__all__` order. Commit 9a0fdd9e7 on jb26.
+
+<a id="rg1-9-20"></a>
+### RG1.9.20 — The TOC of the type definitions and of the items reference manual sorted alphabetically (2026-12-12, #4121)
+
+Done by a sub-agent in a worktree: the type definitions are one page (docs/generated/cInterface/TypeDefinitions.md),
+its TOC entries are the sections of the 22 enumeration types, written in the order of the calls of
+definitions/pybindEnums.py (OutputVariableType, then the order of definitions/enumTypes.py). pybindEnums.py now wraps
+the two blocks in `DefOutputVariableType()` and `DefEnum(enum)` and calls them sorted by name (case-insensitive), so the
+page, the pybind registration in pybind_manual_classes.h and the stubs (stubEnums.pyi, __init__.pyi) follow the
+alphabet: AccessFunctionType ... OutputVariableType ... TextureInterpretation. enumTypes.py and the C++ EnumTypes.h keep
+their order. The pages of the item kinds (docs/generated/items/*Index.md) took the order of the definition files;
+itemDocsEmitter.WriteMarkdownPages sorts the items of a kind by name after the general page (nodeGeneral, ...), which
+stays first; materialEmitter.WriteMaterialPages sorts the material types and then the laws (the deliberate grouping
+of the page: the materials, then the laws of their groups), each by name. The chapter index itemsIndex.md (the kinds:
+Node, Object (Body), ... in the order of the reference) and the chapter index of the Python-C++ interface are kept.
+13 index pages change in order only. Build needed (pybind_manual_classes.h). Docs: revisions.md.
+
+<a id="rg4-90-1"></a>
+### RG4.90.1 — gearBacklash.py with damped limits of the play (2026-12-12, #4122)
+
+Done by a sub-agent in a worktree (wt_jb26, branch jb26, venvP311):
+- Found: the flank contact of the stage with play already had the damping dMesh = 20 Nms/rad (backlashDamping, damping
+  ratio about 0.14 of the contact). It cannot stop the swing at the bottom: the servo holds the pinion so that the
+  arm hangs in the middle of the play, and the pendulum swings freely between the flanks, its amplitude settling at
+  half the play; every flank impact only trims it back to that. Measured: the swing of the arm in the last 1.5 s is
+  2.76 deg (play 2.75 deg) with backlashDamping 20 and 2.755 deg with 200 - unchanged. Only a damping that acts inside
+  the play settles it.
+- Done: a parameter `dPlay` at the top of python/Examples/gearBacklash.py, "damping inside the play (oil, bearings),
+  Nms/rad at the wheel", given as `damping` of the ObjectConnectorCoordinateSpringDamperExt of the stage with play
+  (it acts always, backlashDamping is added in flank contact); dMesh is described as the damping of the flank contact.
+  Default dPlay = 1: the crossings of the play at the start are the same as without it (q/play between -0.54 and
+  +0.57 in the first 0.7 s for 0, 1 and 2), the swing decays: in the last 1.5 s 0.47 deg (q within -0.12..+0.06 of
+  the play) against 2.76 deg with dPlay = 0; dPlay = 2 gives 0.07 deg. The run is stable (modified Newton, discontinuous
+  step control as before). The Details header describes it.
+- Raytraced images at t = 0 and t = 4 (no window): both arms 60 deg left at the start, both hanging at the bottom at
+  the end, the gears meshing.
+- involuteGearMeshTest.py does not run the example (it only cites it); its result is unchanged. revisions.md: the
+  entry of #4098 (What can break a script) names dPlay. Gates as RG4.93 (suite --parallel all pass, regenerate.py
+  a no-op, checkAll.py). Commit 3ad3341a2 on jb26.

@@ -2,11 +2,15 @@
   "number": 4095,
   "title": "GetObjectParameter and SetObjectParameter say that BodyGraphicsData cannot be got or set, but it can",
   "author": "Claude-JG",
-  "status": "RAISED",
+  "status": "RESOLVED",
   "type": "DOCU",
   "effort": "LOW",
   "description": "The descriptions of mbs.GetObjectParameter and mbs.SetObjectParameter say 'NOTE that BodyGraphicsData cannot be get or set, use dictionary access instead'. Checked 2026-12-12: mbs.GetObjectParameter(o, 'VgraphicsData') returns the list of graphics dicts, and SetObjectParameter(o, 'VgraphicsData', [graphics.Sphere(...)]) replaces it. The note is to be removed or replaced by what holds (also for nodes, markers, loads and sensors if they carry the same note).",
   "dateRaised": "2026-12-12",
   "deadline": "2027-06-10",
-  "file": "definitions/pybindMainSystem.py"
+  "dateResolved": "2026-12-12 23:10",
+  "resolvedAuthor": "Claude-JG",
+  "file": "definitions/pybindMainSystem.py",
+  "releaseNotes": "The descriptions of `mbs.GetObjectParameter` and `mbs.SetObjectParameter` name `'VgraphicsData'`, the graphics data of a body as a list of graphics dicts, which both take, instead of saying that it cannot be got or set.",
+  "resolvedInVersion": "1.14.333"
 }
