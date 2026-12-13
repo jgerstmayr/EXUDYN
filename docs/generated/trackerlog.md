@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.366.dev1
+- Exudyn version = 1.14.368.dev1
 - last change = 2026-12-13
 - Number of issues = 4147
-- Number of resolved issues = 4119 (366 in current version)
+- Number of resolved issues = 4121 (368 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,12 +12610,6 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
-- `CHANGE` `LOW EFF` `raised by: Claude-JG` Journal bearing drawing: the pressure colors from the range settings of contour instead of connectors.journalBearings.pressureRange (#4146)
-  - description: The color range of the pressure follows the options of the contour plot (contour.automaticRange, minValue, maxValue, as far as they apply) instead of its own setting pressureRange, which is new in 1.15 and goes. Maintainer's request 2026-12-13.
-  - date raised: 2026-12-13
-- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` Journal bearing drawing: the film transparent like the pressure, one transparency setting, a gap between the film ring and the pressure hill (#4145)
-  - description: The white (cavitated) part of the oil film is drawn opaque while the pressure colors are transparent; one setting connectors.journalBearings for the transparency of the film and the pressure; the color ring of the film and the pressure hill show depth fighting (also in the raytracer), so a relative gap between the rings, a setting with the default about 0.01. Maintainer's request 2026-12-13.
-  - date raised: 2026-12-13
 - `DOCU` <span class="textblue">`LOW`</span> `LOW EFF` `raised by: Claude-JG` GetGraphicsData leaves out the sensor traces (#4142)
   - description: Found in RG4.105 (2026-12-13): the trace lines of visualizationSettings.sensors.traces are added only inside the raytracer and the OpenGL renderer, not to the graphics data, so SC.renderer.GetGraphicsData(), described as what the renderer would draw, has no traces and a test must count pixels of a raytraced image. Either add the trace lines (items \[-1, 0, code\]) or say in the description that they are not included.
   - date raised: 2026-12-13

@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 363 | 1.14.366 |
+| 1.14 | Parker | 365 | 1.14.368 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,14 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.368** `CHANGE` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Journal bearing drawing: the pressure colors from the range settings of contour instead of connectors.journalBearings.pressureRange (#4146)
+  - description: The color range of the pressure follows the options of the contour plot (contour.automaticRange, minValue, maxValue, as far as they apply) instead of its own setting pressureRange, which is new in 1.15 and goes. Maintainer's request 2026-12-13.
+  - **notes:** The pressure colors of ObjectJournalBearing follow the range of the contour plot - automatic per bearing, or contour.minValue to contour.maxValue with contour.automaticRange=False - in place of the setting pressureRange of the development versions.
+  - date resolved: **2026-12-13 13:16**, date raised: 2026-12-13
+- **1.14.367** `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Journal bearing drawing: the film transparent like the pressure, one transparency setting, a gap between the film ring and the pressure hill (#4145)
+  - description: The white (cavitated) part of the oil film is drawn opaque while the pressure colors are transparent; one setting connectors.journalBearings for the transparency of the film and the pressure; the color ring of the film and the pressure hill show depth fighting (also in the raytracer), so a relative gap between the rings, a setting with the default about 0.01. Maintainer's request 2026-12-13.
+  - **notes:** The film of ObjectJournalBearing, its cavitated white part included, and the pressure hill are drawn with the opacity \`connectors.journalBearings.alphaTransparency\`, and \`surfaceGap\` keeps them apart from the drawn bearing tube, which removes the flicker of coinciding surfaces.
+  - date resolved: **2026-12-13 13:16**, date raised: 2026-12-13
 - **1.14.366** `CHANGE` `HIGH EFF` `raised by: Claude-JG` `resolved by: Claude-JG` Authorship and AI use in the file headers: the files written or changed by Claude Code since 2026-09-09 say so (#4018)
   - description: The C++ and Python files created since 2026-09-09 carry '\# Author: Johannes Gerstmayr' or '\* @author Gerstmayr Johannes', though they were written by Claude Code on the prompts and with the review of the maintainer; files changed by it carry no note either. For the highest transparency each header gets an AI-use line: for a file created by Claude Code e.g. '\# Author: Johannes Gerstmayr (maintainer, prompts and review)' and '\# AI-use: implemented by Claude Code (Anthropic)', for a file modified by it '\# AI-use: modified with Claude Code (Anthropic)'. To decide: the exact wording for Python and C++, the criterion of created and modified (the header date against the first commit of the file, git log --follow --diff-filter=A), the files without header (generated files, Markdown, test models), the rule for new files (CODING\_STYLE.md, a check in tools/checkAll.py); then the list of files and one scripted change.
   - **notes:** The C++ and Python files written or changed with Claude Code say so in their header, with the roles of the authors: \`AI-use: Implemented by Anthropic Claude Code\` with the author \`Johannes Gerstmayr (Maintainer / Prompting)\`, \`AI-use: Modified by Anthropic Claude Code\` with the author of the original implementation, or \`AI-use: Assisted by Anthropic Claude Code\`.

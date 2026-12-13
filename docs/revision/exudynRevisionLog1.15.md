@@ -9401,3 +9401,61 @@ ai1038) was not merged; its script was taken over and extended. The list of file
   reference changed; pytest (serial) exit 0; checkAll: the new check OK, the known solver.py `__all__` order only.
 - Commits on ai1038b: 548891a12 (script, rule, check), 5a2187158 (the headers), 92c107a1c (the regenerated pages); after the
   maintainer's decision on the co-authors: 6d9c66be7 (rule), 24fb3b244 (39 headers), 7a72297df (25 regenerated pages).
+
+<a id="rg26-10"></a>
+### RG26.10 — The film transparent like the pressure, a gap against depth fighting (2026-12-13, #4145)
+
+Done by a sub-agent in a worktree (wt_rg2610, branch rg2610, venvP314):
+- **Found**: the cavitated half of the film was drawn with `EXUvis::white` (alpha 1), the colored parts with
+  `contour.alphaTransparency` (default 1; the demo set 0.7) - so in the demo the white half was opaque, the colored
+  half transparent. The depth fighting came from two pairs of coinciding surfaces with the bearing tube of
+  `contact.show.cylinders`: the bore of the film (radius R_B) on the bore of the tube (R_B), and the foot of the
+  pressure hill (radius 1.2 R_B where p -> 0: at both ends of the film region and, for the short bearing, at the two
+  ends of the length) on the outer surface of the tube (1.2 R_B). Raytraced images with surfaceGap 0 show the jagged
+  boundary of the hill on the tube; with 0.01 it is gone.
+- **Done**: two settings in `connectors.journalBearings`: `alphaTransparency` (float, default 1: the look of the
+  colored parts with the default contour.alphaTransparency 1 stays; the film, its white part included, and the hill
+  use it in place of `contour.alphaTransparency`, which the bearings no longer read) and `surfaceGap` g (float, default
+  0.01, relative to R_B): with `showFilm` the bore of the tube is drawn at (1+g) R_B (the film keeps R_B, as the drawn
+  clearance k c can be smaller than g R_B: with k = 1 it is R_B/1000), and the hill starts at (1.2+g) R_B. The defaults
+  (no film, no hill) draw as before: the reference sums of the defaults unchanged. Description of the item drawing,
+  `drawingSettings` (contour.alphaTransparency replaced by the two new ones), journalBearing.md section 8 and
+  revisions.md updated; the demo sets `jb.alphaTransparency = 0.7` instead of `contour.alphaTransparency`.
+- **Test** journalBearingDrawingTest.py: four checks more (the foot of the hill at (1.2+g) R_B; all colors of film and
+  hill with alpha 0.4; with film and tube no tube point at R_B and the tube bore at (1+g) R_B; with surfaceGap 0 the tube
+  bore at R_B again), the defaults of the two new settings in the defaults check, the image check of the farthest hill
+  point at (1.2+g) R_B + s pMax: 29.2682 -> 33.2682.
+- **Images** (raytraced, C:\DATA\cpp\ClaudeTemp_nosync\wt_rg2610_out): before_*.png, after2610_*.png (alpha 0.7: the
+  white part now transparent, the tube seen through), opaqueGap0_*.png against opaqueGap_*.png and
+  crop_angle_gap0_vs_gap.png (alpha 1: the jagged hill boundary of the coinciding surfaces, and without it).
+- **Checked**: the degree sign in the demo label 'beta=...°' is drawn by the bitmap font (UTF-8 C2 B0 -> glyph 174, a
+  superscript 0), seen on a raytraced image with iconBarAndControlsInImages (label.png).
+
+<a id="rg26-11"></a>
+### RG26.11 — The pressure colors from the range of contour, pressureRange removed (2026-12-13, #4146)
+
+Done by a sub-agent in a worktree (wt_rg2610, branch rg2610, venvP314):
+- **Checked**: `connectors.journalBearings.pressureRange` is not in v1.14.6 (`git show v1.14.6:definitions/structureDefsVisualizationSettings.py`
+  has no journal bearing settings at all): removed without deprecation, its entry in revisions.md edited.
+- **Done**: the colors of the film and the hill follow the range of the contour plot: `contour.automaticRange` (default
+  True) - automatic per frame and bearing, [min(0, pmin), pmax] of the sampled midplane pressure, as before; False -
+  `contour.minValue` to `contour.maxValue` [Pa], beyond it `contourColorMin`/`contourColorMax` (EncodeContourColor as
+  for any contour value). The color bar shows the range used (SetItemColorBar, the ranges of several bearings joined).
+  `contour.reduceRange` is not used: the automatic range is that of the frame, which is what reduceRange=True (its
+  default) gives; growing the range over the frames would need a range stored per bearing across FlushData (the
+  generated V-class has no place for it) - not cheap, said in the descriptions. `contour.minimumRelativeRange` is not
+  applied either (the automatic range starts at 0, so a nearly constant field does not occur).
+  The class description of VSettingsJournalBearings, the item drawing text and `drawingSettings` (pressureRange out,
+  contour.automaticRange, minValue, maxValue in), journalBearing.md section 8 (row removed, a paragraph on the range),
+  revisions.md (the drawing entry, citing #4146). The demo: `contour.automaticRange = False`, `minValue = 0`,
+  `maxValue = 6 p_mean` in place of `pressureRange = [0, 6 p_mean]`.
+- **Test** journalBearingDrawingTest.py: the pressureRange checks with contour.minValue/maxValue, one check more
+  (maxValue = 0.5 pMax: contourColorMax on the hill, contourColor0 still at the boundary): 33.2682 -> 34.2682.
+  parameterConversionReference.txt re-recorded (pressureRange out; alphaTransparency, surfaceGap in with RG26.10).
+- **Image**: after2611range_angle.png (contour range 0 .. 1.2e5 Pa fixed: the color bar shows 0 .. 1.2e5).
+- **Teaching files** of the maintainer in tmp/journalBearing (untracked; backup in backup_2026-12-13): gleitlagerModell.py
+  contour range instead of pressureRange, `jb.alphaTransparency = 0.7` instead of contour.alphaTransparency, the node
+  basis drawn (nodes.show, drawSimplified=False, showBasis, basisSize 0.8 R); 1/min -> rpm in all texts; the speed
+  sliders from 10 rpm (gleitlager01 linear 10..3000, gleitlager02 logarithmic 10..30000 as the demo; gleitlager03,
+  Stribeck, keeps 0..1000 for the mixed friction at low speed); Gleitlager_Exudyn.md likewise, with a sentence on the
+  transparency, the fixed color range and the turning basis. All three run without window.
