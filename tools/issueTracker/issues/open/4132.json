@@ -1,0 +1,11 @@
+{
+  "number": 4132,
+  "title": "SC.renderer.SetModelView(zoom=...) sets half the visible height, not the visible height of its description",
+  "author": "Claude-JG",
+  "status": "RAISED",
+  "type": "BUG",
+  "effort": "LOW",
+  "description": "Found in RG26.5 (measured on raytraced images): zoom is half the visible height of the window; the description says the visible height. The code or the description to be corrected, and the cases that use zoom (ZoomAll, ZoomToItem, the tests) checked.",
+  "dateRaised": "2026-12-13",
+  "deadline": "2027-06-11"
+}

@@ -8837,3 +8837,56 @@ Done by a sub-agent in a worktree (wt_jb2623, branch jb2623, venvP313):
 - Not done / open: demos/contactPrimitivesShowcase.py (not in the suite) now has journals that slow down by the
   friction torque - to be looked at; the suite reports the event `warnings.renderer.callbackFailed` 0 -> 2 against its baseline
   (a remark, not a failure); the journal bearing tests have no controls, the origin was not traced.
+
+<a id="rg26-5"></a>
+### RG26.5 — The drawing of the journal bearing in 3D: the magnified gap, the film and the pressure (2026-12-13, #4117)
+
+Done by a sub-agent in a worktree (wt_jb265, branch jb265, venvP312):
+- Found: the real clearance (R/1000) is invisible; the item drew the tube, the journal at its real size and the force
+  arrow only (`contact.show.cylinders`, `contact.show.forces`). The color bar of the renderers is drawn only for a
+  `contour.outputVariable`, and there is no OutputVariableType of a pressure; `SetModelView(zoom=...)` gives half the
+  visible height, not the visible height as its description says (measured: 600 px for 2 zoom).
+- Done (decision J5): the new group `visualizationSettings.connectors.journalBearings` (`VSettingsJournalBearings`):
+  `gapMagnification` (float > 0, drawn as at least 1, default 1), `showFilm`, `showPressure` (False), `pressureScale`
+  (0: the largest pressure as 0.5 R_B), `pressureTiling` ([72, 8]), `pressureRange` ([0, 0]: automatic per frame and
+  bearing, [min(0, pmin), pmax]); the item keeps `show` and `color`; the dialog builds the group from the structure.
+  `VisualizationObjectJournalBearing::UpdateGraphics`: the journal at the bearing center + k e with the radius
+  R_B - k c, k limited to 0.7 R_B/c (at k = 1 the former values bit for bit); the force arrow at the surface of the
+  drawn journal; the film as the ring between the drawn journal and the bore (both end faces and the bore, 6
+  triangles per facet), colored by `ExuJournalBearing::MidplanePressure` over the region of the film
+  [theta1, theta1 + pi] (`FilmStart`), white in the cavitated half; the hill over the film region and the length at
+  1.2 R_B + s p(theta, z) - the outer radius of the drawn tube, not 1.1 R_B of the design note, which lies inside the
+  tube wall - parabolic over z (short) or constant with end faces (long), flat facets with outward normals. No pressure
+  with the forceUserFunction or an inactive connector: the film white, no hill. The force code and the parameters of
+  the item are unchanged.
+- Colors: `EXUvis::EncodeContourColor` with the range of the bearing, so the renderers take the colors of the color bar
+  of `contour` (its colors and alphaTransparency) independently of `contour.outputVariable`. The color bar: new
+  `GraphicsData::SetItemColorBar(title, min, max)` (a string literal, reset by FlushData, ranges of several bearings
+  joined) and `ItemColorBarData`, used by `GetGraphicsDataStatic` (OpenGL and raytracer) and the overlay condition of
+  GlfwClient: if no `contour.outputVariable` is selected, the color bar shows "contour plot: pressure / journal
+  bearings, Pa" with the range.
+- Checked on raytraced images (no window) of a journal of 10 kg under gravity at 100 rad/s, k = 50, short (L = 10 mm)
+  and long (L = 40 mm) bearing, at t = 0.002 s and 0.5 s, axial and oblique views
+  (C:\DATA\cpp\ClaudeTemp_nosync\wt_jb265_out\jb_short_*.png, jb_long_*.png): at the start the pure squeeze film
+  symmetric to the line of centers below the journal; at the end the journal low right of the center (rotation
+  counterclockwise), the film colored from the largest gap in the direction of rotation, white in the other half, the
+  hill peaked before the smallest gap; the long bearing's hill constant over the length with its end faces.
+- Test journalBearingDrawingTest.py (new, connectors/, 0.2 s): with the defaults 384 triangles and 12 lines, and the sums
+  of the triangle points and colors equal to those of the build before the change (34.05486297607422,
+  2951.999755859375 short; 111.18193054199219 long) - the defaults draw as before; scale, tiling and range alone
+  draw nothing; film 432 and hill 576 triangles (short), 432 and 720 (long), 60 and 30 with tiling [10, 3], 432 and 0
+  with a user function; the cavitated half 216 white triangles; the hill from contourColor0 to contourColor4, with
+  pressureRange [0, 2 pMax] its largest value at contourColor2; the hill normals outward. Raytraced, orthographic
+  along the axis, 600 px: the tube outer radius 0.024 m, the drawn journal at k e = 2.5 mm with radius 15 mm (k 50)
+  and at 7 mm with 6 mm (k 1000, limited to 140), all to the pixel; the farthest point of the hill at 0.029980 m
+  against 1.2 R_B + s pMax = 0.030 m, its direction 0.73 deg from thetaPMax of Info; the color bar present with the
+  pressure and gone with showColorBar False. Result 27.2682 (27 checks and the counts / 1e4).
+- Documentation: the settings (generated VisualizationSettings page), the item page (`drawing`, `drawingSettings`,
+  the `show` parameter), revisions.md (What is new to use), design note sections 1 and 8 (what is, the deviations);
+  GUI.md lists no setting groups, unchanged. Fixed on the way: a TAB in "$p(\theta)$" of design note section 1.
+- Also: tools/itemDrawingReport.py reads a setting through a reference to a structure of two levels
+  (`settings = visualizationSettings.connectors.journalBearings`), which test_itemDrawing.py needs;
+  parameterConversionReference.txt recorded (the six settings).
+- Gates (venvP312): build ok; regenerate.py a no-op after the commit; `runTestSuite.py --parallel` ALL 606 test models
+  and 134 mini examples successful, no result changed, new journalBearingDrawingTest.py; pytest -n 8: 2476 passed, 25
+  skipped; checkAll: only the known solver.py `__all__` order. Commit 749e6d65d on jb265.

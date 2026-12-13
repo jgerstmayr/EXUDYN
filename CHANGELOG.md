@@ -12,7 +12,7 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 | release | name | resolved issues | highest version |
 |---|---|---|---|
-| 1.14 | Parker | 348 | 1.14.351 |
+| 1.14 | Parker | 349 | 1.14.352 |
 | 1.13 | Newborn | 892 | 1.13.975 |
 | 1.12 | Metheney | 367 | 1.12.462 |
 | 1.11 | McLaughlin | 240 | 1.11.240 |
@@ -31,6 +31,10 @@ This file is generated; it is written by the tracker whenever an issue closes.
 
 ## Version 1.14 - Parker (current)
 
+- **1.14.352** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJournalBearing: the drawing of the magnified gap, the film and the pressure in 3D (#4117)
+  - description: journalBearing.md section 8; decision J5 of the maintainer 2026-12-12: no automatic hiding of the journal; where the settings live (VObjectJournalBearing, contact.show, or a group connectors.journalBearings switchable in the visualization settings) proposed to the maintainer first.
+  - **notes:** The drawing of \`ObjectJournalBearing\` shows the clearance magnified, the oil film colored by the pressure and the pressure as a hill outside the bearing, with the color bar of the pressure, set in the new \`visualizationSettings.connectors.journalBearings\`.
+  - date resolved: **2026-12-13 02:20**, date raised: 2026-12-12
 - **1.14.351** `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` `resolved by: Claude-JG` ObjectJournalBearing: the friction torque of the film and the outputs (#4115)
   - description: journalBearing.md sections 4 and 6; decisions J2 (full Couette shear over the circumference) and J4 (the teaching quantities by a Python function in exudyn.machines; the pressure through one C++ function; an output type for such special values proposed to the maintainer first) of 2026-12-12.
   - **notes:** \`ObjectJournalBearing\` has the friction torque of the oil film on the journal and the bearing (Petroff's torque at the center, \`cavitatedShear\` for the cavitated region), the outputs DisplacementLocal, ForceLocal and Torque, and the new output \`OutputVariableType.Info\` with the eccentricity ratio, attitude angle, Sommerfeld number, smallest film thickness, largest pressure and power loss, named in the legends of scopes and PlotSensor; \`exudyn.machines.JournalBearingState\` and the closed forms \`SommerfeldNumber\`, \`EccentricityFromSommerfeld\`, \`AttitudeAngle\` evaluate a bearing, \`exudyn.cUtilities.JournalBearingPressure\` gives its pressure.

@@ -8,10 +8,10 @@ Every entry carries the **type** of the issue, then its **priority** and its **e
 
 General information on current version:
 
-- Exudyn version = 1.14.351.dev1
+- Exudyn version = 1.14.352.dev1
 - last change = 2026-12-13
-- Number of issues = 4132
-- Number of resolved issues = 4104 (351 in current version)
+- Number of issues = 4134
+- Number of resolved issues = 4105 (352 in current version)
 
 ## Resolved issues and resolved bugs before version 1.14
 
@@ -12610,14 +12610,14 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Open issues
 
+- `IMPROVEMENT` `LOW EFF` `raised by: Claude-JG` GetObjectOutput in ConfigurationType.Visualization after a solve without a render window returns the previous visualization state (#4133)
+  - description: Found in RG26.8 and RG26.5: the visualization state is copied from the current state only in UpdateGraphicsData, so without a running renderer GetObjectOutput(..., Visualization) after a solve gives the state of the last drawing, not the end state. Either the end of a solve updates the visualization state (as for the solution viewer), or the description says so.
+  - date raised: 2026-12-13
 - `EXAMPLE` `MEDIUM EFF` `raised by: Claude-JG` One journal bearing demo from the three teaching examples (#4128)
   - description: The three teaching examples of the maintainer (tmp/journalBearing: the build-up of the film, Guembel's half circle, the Stribeck curve) joined into one demo with the features mixed, using the features of RG26 (film boundary, friction torque, Info outputs, mixed friction, 3D drawing): at least Guembel's half circle with similar options and switches (sliders of speed and load, run-up, extra damping, pressure, trace, scopes). Maintainer 2026-12-12.
   - date raised: 2026-12-12
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: the viscosity of a temperature and a lumped thermal model (#4118)
   - description: journalBearing.md section 7.
-  - date raised: 2026-12-12
-- `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: the drawing of the magnified gap, the film and the pressure in 3D (#4117)
-  - description: journalBearing.md section 8; decision J5 of the maintainer 2026-12-12: no automatic hiding of the journal; where the settings live (VObjectJournalBearing, contact.show, or a group connectors.journalBearings switchable in the visualization settings) proposed to the maintainer first.
   - date raised: 2026-12-12
 - `EXTENSION` `MEDIUM EFF` `raised by: Claude-JG` ObjectJournalBearing: mixed friction, the asperity contact from a transition gap with friction (#4116)
   - description: journalBearing.md section 5; decision J3 of the maintainer 2026-12-12: the contact law as in the contact primitives, with an exponent of default 1; no static friction coefficient.
@@ -12701,6 +12701,9 @@ The following list contains the issues which have been **RESOLVED** in the accor
 
 ## Known bugs
 
+- <span class="textred">`BUG`</span> `LOW EFF` `raised by: Claude-JG` SC.renderer.SetModelView(zoom=...) sets half the visible height, not the visible height of its description (#4132)
+  - description: Found in RG26.5 (measured on raytraced images): zoom is half the visible height of the window; the description says the visible height. The code or the description to be corrected, and the cases that use zoom (ZoomAll, ZoomToItem, the tests) checked.
+  - date raised: 2026-12-13
 - <span class="textred">`BUG`</span> `MEDIUM EFF` `raised by: Claude-JG` Full mesh of ObjectSolidFEM with LoadDistributed FrameMotion in the turning frame diverges in time integration (#4076)
   - description: The full TET10 mesh of the disk rotors of ffrfRotorWithDisks.py (ObjectSolidFEM, nonlinear kinematics, LoadDistributed of type FrameMotion, bearings fixed in space as ObjectGenericODE2 in the turning frame, 500 Hz) fails in Newton within a few milliseconds also with a step of 1e-5, independent of the bearing damping, the sign of the circulatory term and full or modified Newton; the static solution of the same model is right. Suspected: the Jacobian of the Coriolis/centrifugal part of FrameMotion in dynamics. Found in RG16.16.13.
   - date raised: 2026-12-11
